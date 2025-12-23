@@ -1,17 +1,59 @@
 import { useAuth, useOAuth } from "@clerk/clerk-expo";
-import { AntDesign } from "@expo/vector-icons";
+import { Apple, Chrome } from "@tamagui/lucide-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useEffect } from "react";
+import { Alert, Image } from "react-native";
+import Animated, {
+  FadeInDown,
+  FadeInUp,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 import {
-  Alert,
-  Image,
-  StyleSheet,
+  Button,
+  H1,
+  Paragraph,
+  Separator,
+  Stack,
   Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { RFValue } from "react-native-responsive-fontsize";
+  XStack,
+  YStack,
+  styled,
+} from "tamagui";
 
-const LoginScreen = ({ navigation }) => {
+const GlassCard = styled(YStack, {
+  backgroundColor: "rgba(18, 18, 26, 0.7)",
+  borderRadius: "$xlarge",
+  borderWidth: 1,
+  borderColor: "rgba(255, 255, 255, 0.1)",
+  padding: "$xlarge",
+  alignItems: "center",
+});
+
+const OAuthButton = styled(Button, {
+  height: 56,
+  borderRadius: "$medium",
+  backgroundColor: "rgba(255, 255, 255, 0.05)",
+  borderWidth: 1,
+  borderColor: "rgba(255, 255, 255, 0.1)",
+  pressStyle: {
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    borderColor: "rgba(139, 92, 246, 0.5)",
+    scale: 0.98,
+  },
+  hoverStyle: {
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+  },
+  animation: "fast",
+});
+
+const AnimatedStack = Animated.createAnimatedComponent(Stack);
+const AnimatedYStack = Animated.createAnimatedComponent(YStack);
+
+const LoginScreen = ({ navigation }: { navigation: any }) => {
   const { isSignedIn } = useAuth();
 
   const { startOAuthFlow: startGoogleAuthFlow } = useOAuth({
@@ -21,253 +63,217 @@ const LoginScreen = ({ navigation }) => {
     strategy: "oauth_apple",
   });
 
+  // Floating animation for logo
+  const translateY = useSharedValue(0);
+
+  useEffect(() => {
+    translateY.value = withRepeat(
+      withSequence(
+        withTiming(-8, { duration: 2000 }),
+        withTiming(0, { duration: 2000 })
+      ),
+      -1,
+      true
+    );
+  }, [translateY]);
+
+  const floatingStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+  }));
+
   useEffect(() => {
     if (isSignedIn) {
       navigation.navigate("NotesDashboardScreen");
     }
-  }, [isSignedIn, navigation.navigate]);
+  }, [isSignedIn, navigation]);
 
   const onPress = async (authType: string) => {
     try {
       if (authType === "google") {
         const result = await startGoogleAuthFlow();
+        const { createdSessionId, setActive, signUp } = result;
 
-        const { createdSessionId, setActive, signIn, signUp } = result;
-
-        if (createdSessionId) {
+        if (createdSessionId && setActive) {
           await setActive({ session: createdSessionId });
           navigation.navigate("NotesDashboardScreen");
-        } else {
-          // Handle sign-up flow for new users
-          if (signUp && signUp.status === "missing_requirements") {
-            // Check if phone number is truly required or optional
-            const isPhoneRequired =
-              signUp.requiredFields.includes("phone_number");
+        } else if (signUp && signUp.status === "missing_requirements") {
+          const isPhoneRequired =
+            signUp.requiredFields.includes("phone_number");
 
-            if (isPhoneRequired) {
-              // If phone is required, we need to handle this differently
-              // For now, just try to create the account anyway
-              try {
-                await signUp.update({
-                  phoneNumber: "+1234567890", // Dummy number - you should handle this properly
-                });
-
-                const { createdSessionId: newSessionId } = await signUp.create(
-                  {}
-                );
-
-                if (newSessionId) {
-                  await setActive({ session: newSessionId });
-                  navigation.navigate("NotesDashboardScreen");
-                }
-              } catch (_updateError) {
-                Alert.alert(
-                  "Configuration Issue",
-                  "Your Clerk dashboard requires a phone number for sign-ups. Please update your Clerk dashboard settings to make phone number optional, or implement a phone number collection screen.",
-                  [{ text: "OK" }]
-                );
+          if (isPhoneRequired) {
+            try {
+              await signUp.update({ phoneNumber: "+1234567890" });
+              const { createdSessionId: newSessionId } = await signUp.create(
+                {}
+              );
+              if (newSessionId && setActive) {
+                await setActive({ session: newSessionId });
+                navigation.navigate("NotesDashboardScreen");
               }
-            } else {
-              // Phone is optional, just create the user
-              try {
-                const { createdSessionId: newSessionId } = await signUp.create(
-                  {}
-                );
-
-                if (newSessionId) {
-                  await setActive({ session: newSessionId });
-                  navigation.navigate("NotesDashboardScreen");
-                }
-              } catch (_signUpError) {
-                // Sign-up error handled silently
-              }
+            } catch (_updateError) {
+              Alert.alert(
+                "Configuration Issue",
+                "Please update your Clerk dashboard settings to make phone number optional."
+              );
             }
-          } else if (signIn?.firstFactorVerification?.error) {
-            Alert.alert(
-              "Sign In Error",
-              "This Google account is not associated with an existing user. Please sign up first.",
-              [{ text: "OK" }]
-            );
+          } else {
+            try {
+              const { createdSessionId: newSessionId } = await signUp.create(
+                {}
+              );
+              if (newSessionId && setActive) {
+                await setActive({ session: newSessionId });
+                navigation.navigate("NotesDashboardScreen");
+              }
+            } catch (_signUpError) {
+              // Sign-up error handled silently
+            }
           }
         }
       } else if (authType === "apple") {
         const result = await startAppleAuthFlow();
-
         const { createdSessionId, setActive } = result;
 
-        if (createdSessionId) {
+        if (createdSessionId && setActive) {
           await setActive({ session: createdSessionId });
           navigation.navigate("NotesDashboardScreen");
         }
       }
-    } catch (err) {
+    } catch (err: any) {
       Alert.alert(
         "Authentication Error",
-        `Failed to sign in with ${authType}. Error: ${err.message || "Unknown error"}`,
-        [{ text: "OK" }]
+        `Failed to sign in with ${authType}. ${err.message || "Unknown error"}`
       );
     }
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Image
-          source={require("../assets/icons/logo.png")} // Ensure the correct path to your logo image file
-          style={styles.logo}
-        />
-        <Text style={styles.title}>Log in to your account</Text>
-        <Text style={styles.subtitle}>Welcome! Please login below.</Text>
-        <TouchableOpacity
-          style={styles.buttonGoogle}
-          onPress={() => onPress("google")}
-        >
-          <Image
-            style={styles.googleIcon}
-            source={require("../assets/icons/google.png")}
-          />
-          <Text style={{ ...styles.buttonText, color: "#344054" }}>
-            Continue with Google
-          </Text>
-        </TouchableOpacity>
+    <LinearGradient
+      colors={["#0a0a0f", "#12121a", "#0a0a0f"]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ flex: 1 }}
+    >
+      {/* Decorative gradient orbs */}
+      <Stack
+        position="absolute"
+        top={-100}
+        right={-100}
+        width={300}
+        height={300}
+        borderRadius={150}
+        backgroundColor="$primary"
+        opacity={0.1}
+      />
+      <Stack
+        position="absolute"
+        bottom={-50}
+        left={-100}
+        width={250}
+        height={250}
+        borderRadius={125}
+        backgroundColor="$secondary"
+        opacity={0.08}
+      />
 
-        <TouchableOpacity
-          style={styles.buttonApple}
-          onPress={() => onPress("apple")}
-        >
-          <AntDesign name="apple1" size={24} color="black" />
-          <Text
-            style={{ ...styles.buttonText, color: "#344054", marginLeft: 12 }}
-          >
-            Continue with Apple
-          </Text>
-        </TouchableOpacity>
+      <YStack flex={1} justifyContent="center" paddingHorizontal="$large">
+        <AnimatedStack entering={FadeInUp.duration(800).delay(100)}>
+          <Animated.View style={floatingStyle}>
+            <YStack alignItems="center" marginBottom="$xlarge">
+              <Stack
+                width={80}
+                height={80}
+                borderRadius={20}
+                overflow="hidden"
+                backgroundColor="$surface"
+                justifyContent="center"
+                alignItems="center"
+                borderWidth={1}
+                borderColor="$glassBorder"
+              >
+                <Image
+                  source={require("../assets/icons/logo.png")}
+                  style={{ width: 60, height: 60, borderRadius: 12 }}
+                  resizeMode="contain"
+                />
+              </Stack>
+            </YStack>
+          </Animated.View>
+        </AnimatedStack>
 
-        <View style={styles.signupContainer}>
-          <Text style={{ fontFamily: "Regular" }}>Don’t have an account? </Text>
-          <Text>Sign up above.</Text>
-        </View>
-      </View>
-    </View>
+        <AnimatedYStack entering={FadeInDown.duration(800).delay(200)}>
+          <GlassCard>
+            <H1
+              fontSize={28}
+              fontWeight="700"
+              color="$text"
+              textAlign="center"
+              marginBottom="$small"
+            >
+              Welcome Back
+            </H1>
+            <Paragraph
+              fontSize={16}
+              color="$textMuted"
+              textAlign="center"
+              marginBottom="$xlarge"
+            >
+              Sign in to continue to your notes
+            </Paragraph>
+
+            <YStack width="100%" gap="$medium">
+              <OAuthButton
+                onPress={() => onPress("google")}
+                icon={<Chrome size={22} color="#fff" />}
+              >
+                <Text fontSize={16} fontWeight="600" color="$text">
+                  Continue with Google
+                </Text>
+              </OAuthButton>
+
+              <OAuthButton
+                onPress={() => onPress("apple")}
+                icon={<Apple size={22} color="#fff" />}
+              >
+                <Text fontSize={16} fontWeight="600" color="$text">
+                  Continue with Apple
+                </Text>
+              </OAuthButton>
+            </YStack>
+
+            <XStack
+              alignItems="center"
+              marginVertical="$large"
+              width="100%"
+              gap="$medium"
+            >
+              <Separator flex={1} backgroundColor="$glassBorder" />
+              <Text fontSize={13} color="$textSubtle">
+                Secure authentication
+              </Text>
+              <Separator flex={1} backgroundColor="$glassBorder" />
+            </XStack>
+
+            <Paragraph fontSize={13} color="$textSubtle" textAlign="center">
+              By continuing, you agree to our Terms of Service and Privacy
+              Policy
+            </Paragraph>
+          </GlassCard>
+        </AnimatedYStack>
+
+        <AnimatedStack entering={FadeInDown.duration(800).delay(400)}>
+          <YStack alignItems="center" marginTop="$xlarge">
+            <Paragraph fontSize={14} color="$textMuted">
+              Don't have an account?{" "}
+              <Text color="$primary" fontWeight="600">
+                Sign up above
+              </Text>
+            </Paragraph>
+          </YStack>
+        </AnimatedStack>
+      </YStack>
+    </LinearGradient>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-  card: {
-    backgroundColor: "#fff",
-    padding: 10,
-    alignItems: "center",
-    width: "98%",
-  },
-  logo: {
-    width: 74,
-    height: 74,
-    marginTop: 20,
-  },
-  title: {
-    marginTop: 49,
-    fontSize: RFValue(21),
-    fontFamily: "SemiBold",
-  },
-  subtitle: {
-    marginTop: 8,
-    fontSize: RFValue(14),
-    color: "#000",
-    fontFamily: "Regular",
-    marginBottom: 32,
-    textAlign: "center",
-  },
-  input: {
-    width: "100%",
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    borderRadius: 10,
-    padding: 14,
-    marginBottom: 16,
-    fontFamily: "Regular",
-    fontSize: RFValue(14),
-  },
-  buttonEmail: {
-    backgroundColor: "#0D87E1",
-    padding: 15,
-    borderRadius: 10,
-    width: "100%",
-    marginBottom: 24,
-    minHeight: 44,
-  },
-  buttonText: {
-    textAlign: "center",
-    color: "#FFF",
-    fontFamily: "SemiBold",
-    fontSize: RFValue(14),
-  },
-  buttonTextWithIcon: {
-    marginLeft: 10,
-  },
-  dividerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
-    marginBottom: 24,
-  },
-  divider: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "#000",
-  },
-  dividerText: {
-    marginHorizontal: 10,
-    color: "#000",
-    fontFamily: "Medium",
-  },
-  buttonGoogle: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFF",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    width: "100%",
-    marginBottom: 12,
-    height: 44,
-  },
-  buttonApple: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#FFF",
-    padding: 15,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    width: "100%",
-    marginBottom: 32,
-  },
-  signupContainer: {
-    flexDirection: "row",
-  },
-  signupText: {
-    color: "#4D9DE0",
-    fontFamily: "SemiBold",
-  },
-  googleIcon: {
-    width: 24,
-    height: 24,
-    marginRight: 12,
-  },
-  errorText: {
-    fontSize: RFValue(14),
-    color: "tomato",
-    fontFamily: "Medium",
-    alignSelf: "flex-start",
-    marginBottom: 8,
-    marginLeft: 4,
-  },
-});
 
 export default LoginScreen;
