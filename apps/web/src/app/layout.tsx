@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, Lato, Montserrat } from "next/font/google";
-import { cn } from "@/lib/utils";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import ConvexClientProvider from "./ConvexClientProvider";
+import { TamaguiProvider } from "./TamaguiProvider";
 
 const inter = Inter({ subsets: ["latin"] });
-const montserrat = Montserrat({ subsets: ["latin"] });
-const lato = Lato({ weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Notes App",
-  description: "This is an app to take notes.",
+  description: "A simple notes app with AI summaries.",
 };
 
 export default function RootLayout({
@@ -20,10 +18,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body
-        className={cn(inter.className, montserrat.className, lato.className)}
-      >
-        <ConvexClientProvider>{children}</ConvexClientProvider>
+      <head>
+        <link rel="stylesheet" href="/tamagui.css" />
+      </head>
+      <body className={inter.className} style={{ margin: 0, padding: 0 }}>
+        <TamaguiProvider>
+          <ConvexClientProvider>{children}</ConvexClientProvider>
+        </TamaguiProvider>
       </body>
     </html>
   );

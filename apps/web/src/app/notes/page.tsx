@@ -1,11 +1,14 @@
+"use client";
+
 import Header from "@/components/Header";
 import Notes from "@/components/notes/Notes";
+import { YStack } from "tamagui";
 
-export default function Home() {
+export default function NotesPage() {
   return (
-    <main className="bg-[#EDEDED] h-screen">
+    <YStack flex={1} backgroundColor="$background" minHeight="100vh">
       <Header />
       <Notes />
-    </main>
+    </YStack>
   );
 }

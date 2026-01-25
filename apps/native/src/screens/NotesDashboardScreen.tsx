@@ -1,21 +1,21 @@
 import { useUser } from "@clerk/clerk-expo";
-import { AntDesign, Feather } from "@expo/vector-icons";
+import { Plus, Search } from "@tamagui/lucide-icons";
 import { api } from "@packages/backend/convex/_generated/api";
 import { useQuery } from "convex/react";
 import { useState } from "react";
+import { FlatList, Pressable } from "react-native";
 import {
-  Dimensions,
-  FlatList,
-  Image,
-  StyleSheet,
+  Avatar,
+  Button,
+  H2,
+  Input,
+  Paragraph,
   Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { RFValue } from "react-native-responsive-fontsize";
+  XStack,
+  YStack,
+} from "tamagui";
 
-const NotesDashboardScreen = ({ navigation }) => {
+const NotesDashboardScreen = ({ navigation }: { navigation: any }) => {
   const user = useUser();
   const imageUrl = user?.user?.imageUrl;
   const firstName = user?.user?.firstName;
@@ -31,202 +31,139 @@ const NotesDashboardScreen = ({ navigation }) => {
       )
     : allNotes;
 
-  const renderItem = ({ item }) => (
-    <TouchableOpacity
-      onPress={() =>
-        navigation.navigate("InsideNoteScreen", {
-          item: item,
-        })
-      }
-      activeOpacity={0.5}
-      style={styles.noteItem}
+  const renderItem = ({
+    item,
+  }: {
+    item: NonNullable<typeof allNotes>[number];
+  }) => (
+    <Pressable
+      onPress={() => navigation.navigate("InsideNoteScreen", { item })}
     >
-      <Text style={styles.noteText}>{item.title}</Text>
-    </TouchableOpacity>
+      <YStack
+        paddingVertical="$md"
+        paddingHorizontal="$lg"
+        borderBottomWidth={1}
+        borderBottomColor="$border"
+      >
+        <Text fontSize={16} fontWeight="500" color="$color" numberOfLines={1}>
+          {item.title}
+        </Text>
+        <Paragraph
+          fontSize={14}
+          color="$textMuted"
+          numberOfLines={2}
+          marginTop="$xs"
+        >
+          {item.content}
+        </Paragraph>
+        {item.summary && (
+          <Text fontSize={12} color="$textSubtle" marginTop="$xs">
+            AI summary available
+          </Text>
+        )}
+      </YStack>
+    </Pressable>
   );
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Image
-          source={require("../assets/icons/logo2small.png")} // Replace with your logo image file
-          style={styles.logo}
-        />
-      </View>
-
-      <View style={styles.yourNotesContainer}>
-        {/* @ts-ignore, for css purposes */}
-        <Image style={styles.avatarSmall} />
-        <Text style={styles.title}>Your Notes</Text>
+    <YStack flex={1} backgroundColor="$background">
+      {/* Header */}
+      <XStack
+        paddingHorizontal="$lg"
+        paddingVertical="$md"
+        alignItems="center"
+        justifyContent="space-between"
+        borderBottomWidth={1}
+        borderBottomColor="$border"
+      >
+        <YStack>
+          <Text fontSize={13} color="$textSubtle">
+            Welcome back
+          </Text>
+          <H2 fontSize={20} fontWeight="600" color="$color">
+            {firstName || "Notes"}
+          </H2>
+        </YStack>
         {imageUrl ? (
-          <Image style={styles.avatarSmall} source={{ uri: imageUrl }} />
+          <Avatar circular size="$3">
+            <Avatar.Image src={imageUrl} />
+            <Avatar.Fallback backgroundColor="$backgroundSecondary" />
+          </Avatar>
         ) : (
-          <Text>{firstName ? firstName : ""}</Text>
+          <YStack
+            width={36}
+            height={36}
+            borderRadius={18}
+            backgroundColor="$backgroundSecondary"
+            alignItems="center"
+            justifyContent="center"
+          >
+            <Text fontSize={16} fontWeight="500" color="$color">
+              {firstName?.[0] || "U"}
+            </Text>
+          </YStack>
         )}
-      </View>
-      <View style={styles.searchContainer}>
-        <Feather
-          name="search"
-          size={20}
-          color="grey"
-          style={styles.searchIcon}
-        />
-        <TextInput
+      </XStack>
+
+      {/* Search */}
+      <XStack
+        paddingHorizontal="$lg"
+        paddingVertical="$md"
+        alignItems="center"
+        gap="$sm"
+        borderBottomWidth={1}
+        borderBottomColor="$border"
+      >
+        <Search size={18} color="$textSubtle" />
+        <Input
+          flex={1}
           value={search}
           onChangeText={setSearch}
-          placeholder="Search"
-          style={styles.searchInput}
+          placeholder="Search notes..."
+          placeholderTextColor="$textSubtle"
+          backgroundColor="transparent"
+          borderWidth={0}
+          fontSize={15}
+          color="$color"
+          padding={0}
         />
-      </View>
+      </XStack>
+
+      {/* Notes List */}
       {!finalNotes || finalNotes.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Text style={styles.emptyStateText}>
-            Create your first note to{"\n"}get started
-          </Text>
-        </View>
+        <YStack flex={1} alignItems="center" justifyContent="center" padding="$xl">
+          <H2 fontSize={18} fontWeight="500" color="$color">
+            No notes yet
+          </H2>
+          <Paragraph fontSize={14} color="$textMuted" marginTop="$sm">
+            Tap + to create your first note
+          </Paragraph>
+        </YStack>
       ) : (
         <FlatList
           data={finalNotes}
           renderItem={renderItem}
           keyExtractor={(item) => item._id}
-          style={styles.notesList}
-          contentContainerStyle={{
-            marginTop: 19,
-            borderTopWidth: 0.5,
-            borderTopColor: "rgba(0, 0, 0, 0.59)",
-          }}
+          showsVerticalScrollIndicator={false}
         />
       )}
 
-      <TouchableOpacity
+      {/* FAB */}
+      <Button
+        position="absolute"
+        bottom={30}
+        right={24}
+        width={56}
+        height={56}
+        borderRadius={28}
+        backgroundColor="$color"
+        pressStyle={{ opacity: 0.8 }}
         onPress={() => navigation.navigate("CreateNoteScreen")}
-        style={styles.newNoteButton}
       >
-        <AntDesign name="pluscircle" size={20} color="#fff" />
-        <Text style={styles.newNoteButtonText}>Create a New Note</Text>
-      </TouchableOpacity>
-    </View>
+        <Plus size={24} color="#fff" />
+      </Button>
+    </YStack>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "white",
-  },
-  header: {
-    backgroundColor: "#0D87E1",
-    height: 67,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  logo: {
-    width: 46,
-    height: 46,
-    borderRadius: 20,
-    resizeMode: "contain",
-  },
-  title: {
-    fontSize: RFValue(17.5),
-    fontFamily: "MMedium",
-    alignSelf: "center",
-  },
-  yourNotesContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 13,
-    marginTop: 19,
-  },
-  avatarSmall: {
-    width: 28,
-    height: 28,
-    borderRadius: 10,
-  },
-  searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "grey",
-    borderRadius: 10,
-    padding: 10,
-    marginHorizontal: 15,
-    marginTop: 30,
-  },
-  searchIcon: {
-    marginRight: 10,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: RFValue(15),
-    fontFamily: "MRegular",
-    color: "#2D2D2D",
-  },
-  notesList: {
-    flex: 1,
-  },
-  noteItem: {
-    padding: 20,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "rgba(0, 0, 0, 0.59)",
-
-    backgroundColor: "#F9FAFB",
-  },
-  noteText: {
-    fontSize: 16,
-    fontFamily: "MLight",
-    color: "#2D2D2D",
-  },
-
-  newNoteButton: {
-    flexDirection: "row",
-    backgroundColor: "#0D87E1",
-    borderRadius: 7,
-    width: Dimensions.get("window").width / 1.6,
-    alignSelf: "center",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 44,
-    position: "absolute",
-    bottom: 35,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.27,
-    shadowRadius: 4.65,
-
-    elevation: 6,
-  },
-  newNoteButtonText: {
-    color: "white",
-    fontSize: RFValue(15),
-    fontFamily: "MMedium",
-    marginLeft: 10,
-  },
-  switchContainer: {
-    position: "absolute",
-    top: 20,
-    right: 20,
-  },
-  emptyStateText: {
-    textAlign: "center",
-    alignSelf: "center",
-    fontSize: RFValue(15),
-    color: "grey",
-    fontFamily: "MLight",
-  },
-  emptyState: {
-    width: "100%",
-    height: "35%",
-    marginTop: 19,
-    backgroundColor: "#F9FAFB",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 0.5,
-    borderColor: "rgba(0, 0, 0, 0.59)",
-  },
-});
 
 export default NotesDashboardScreen;

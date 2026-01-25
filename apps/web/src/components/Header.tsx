@@ -1,145 +1,108 @@
 "use client";
 
-import { useUser } from "@clerk/clerk-react";
-import {
-  Disclosure,
-  DisclosureButton,
-  DisclosurePanel,
-} from "@headlessui/react";
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import { useUser, SignOutButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Logo from "./common/Logo";
-import { UserNav } from "./common/UserNav";
-
-type NavigationItem = {
-  name: string;
-  href: string;
-  current: boolean;
-};
-
-const navigation: NavigationItem[] = [
-  { name: "Benefits", href: "#Benefits", current: true },
-  { name: "Reviews", href: "#reviews", current: false },
-];
+import { Button, Text, XStack, YStack, Avatar } from "tamagui";
+import { LogOut } from "lucide-react";
 
 export default function Header() {
   const { user } = useUser();
   const pathname = usePathname();
 
   return (
-    <Disclosure as="nav" className=" ">
-      {({ open }) => (
-        <>
-          <div className="flex items-center bg-white h-16 sm:h-20">
-            <div className="container px-2 sm:px-0">
-              <div className="relative flex h-16 items-center justify-between">
-                <div className="flex sm:hidden shrink-0 items-center">
-                  <Logo isMobile={true} />
-                </div>
-                <div className="sm:flex hidden shrink-0 items-center">
-                  <Logo />
-                </div>
-                {pathname === "/" && (
-                  <div className="flex flex-1 items-center justify-center ">
-                    <div className="hidden sm:ml-6 sm:block">
-                      <ul className="flex space-x-28">
-                        {navigation.map((item) => (
-                          <li key={item.name}>
-                            <Link
-                              href={item.href}
-                              className="text-[#2D2D2D] text-center text-xl not-italic font-normal leading-[normal]"
-                              aria-current={item.current ? "page" : undefined}
-                            >
-                              {item.name}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                )}
-                {user ? (
-                  <div className="hidden sm:flex absolute inset-y-0 right-0 gap-6 items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-                    <Link href="/notes">
-                      <button
-                        type="button"
-                        className=" text-white text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-[22px] py-[11px] button"
-                      >
-                        See your Notes
-                      </button>
-                    </Link>
-                    <div className="flex items-center gap-2">
-                      <UserNav
-                        image={user?.imageUrl}
-                        name={user?.fullName || "User"}
-                        email={user?.primaryEmailAddress?.emailAddress || ""}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="hidden sm:flex absolute inset-y-0 right-0 gap-6 items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-                    <Link
-                      href="/notes"
-                      className="border rounded-lg border-solid border-[#2D2D2D] text-[#2D2D2D] text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-[22px] py-2.5"
-                    >
-                      Sign in
-                    </Link>
-                    <Link
-                      href="/notes"
-                      className=" text-white text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-[22px] py-[11px] button"
-                    >
-                      Get Started
-                    </Link>
-                  </div>
-                )}
-                <div className="block sm:hidden">
-                  {/* Mobile menu button*/}
-                  <DisclosureButton className="relative inline-flex  items-center justify-center rounded-md p-2 text-gray-400 focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-white">
-                    <span className="absolute -inset-0.5" />
-                    <span className="sr-only">Open main menu</span>
-                    {open ? (
-                      <XMarkIcon className="block h-6 w-6" aria-hidden="true" />
-                    ) : (
-                      <Bars3Icon className="block h-6 w-6" aria-hidden="true" />
-                    )}
-                  </DisclosureButton>
-                </div>
-              </div>
-            </div>
-          </div>
+    <XStack
+      paddingHorizontal="$lg"
+      paddingVertical="$md"
+      alignItems="center"
+      justifyContent="space-between"
+      borderBottomWidth={1}
+      borderBottomColor="$border"
+      backgroundColor="$background"
+    >
+      <Link href="/" style={{ textDecoration: "none" }}>
+        <Text fontSize={20} fontWeight="600" color="$color">
+          Notes
+        </Text>
+      </Link>
 
-          <DisclosurePanel className="sm:hidden">
-            <div className="space-y-1 px-2 pb-3 pt-2 flex flex-col gap-3 items-start">
-              {navigation.map((item) => (
-                <DisclosureButton
-                  key={item.name}
-                  as={Link}
-                  href={item.href}
-                  className="text-[#2D2D2D] text-center text-xl not-italic font-normal leading-[normal]"
-                  aria-current={item.current ? "page" : undefined}
+      <XStack alignItems="center" gap="$md">
+        {user ? (
+          <>
+            {pathname !== "/notes" && (
+              <Link href="/notes">
+                <Button
+                  size="$3"
+                  backgroundColor="$color"
+                  color="$background"
+                  borderRadius="$sm"
+                  pressStyle={{ opacity: 0.8 }}
                 >
-                  {item.name}
-                </DisclosureButton>
-              ))}
-              <div className="flex gap-6 items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-                <Link
-                  href="/notes"
-                  className="border rounded-lg border-solid border-[#2D2D2D] text-[#2D2D2D] text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-5 py-[5px]"
+                  My Notes
+                </Button>
+              </Link>
+            )}
+            <XStack alignItems="center" gap="$sm">
+              {user.imageUrl ? (
+                <Avatar circular size="$3">
+                  <Avatar.Image src={user.imageUrl} />
+                  <Avatar.Fallback backgroundColor="$backgroundSecondary" />
+                </Avatar>
+              ) : (
+                <YStack
+                  width={32}
+                  height={32}
+                  borderRadius={16}
+                  backgroundColor="$backgroundSecondary"
+                  alignItems="center"
+                  justifyContent="center"
                 >
-                  Sign in
-                </Link>
-                <Link
-                  href="/notes"
-                  className=" text-white text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-5 py-1.5 button"
+                  <Text fontSize={14} fontWeight="500" color="$color">
+                    {user.firstName?.[0] || "U"}
+                  </Text>
+                </YStack>
+              )}
+              <SignOutButton>
+                <Button
+                  size="$3"
+                  backgroundColor="transparent"
+                  borderWidth={0}
+                  paddingHorizontal="$sm"
                 >
-                  Get Started
-                </Link>
-              </div>
-            </div>
-          </DisclosurePanel>
-        </>
-      )}
-    </Disclosure>
+                  <LogOut size={18} color="#666" />
+                </Button>
+              </SignOutButton>
+            </XStack>
+          </>
+        ) : (
+          <XStack gap="$sm">
+            <Link href="/notes">
+              <Button
+                size="$3"
+                backgroundColor="transparent"
+                color="$color"
+                borderWidth={1}
+                borderColor="$border"
+                borderRadius="$sm"
+                pressStyle={{ opacity: 0.8 }}
+              >
+                Sign in
+              </Button>
+            </Link>
+            <Link href="/notes">
+              <Button
+                size="$3"
+                backgroundColor="$color"
+                color="$background"
+                borderRadius="$sm"
+                pressStyle={{ opacity: 0.8 }}
+              >
+                Get Started
+              </Button>
+            </Link>
+          </XStack>
+        )}
+      </XStack>
+    </XStack>
   );
 }
