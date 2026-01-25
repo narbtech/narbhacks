@@ -39,8 +39,8 @@ export default function App() {
     Platform.OS === "ios" ? 50 : StatusBar.currentHeight || 0;
 
   return (
-    <TamaguiProvider config={config} defaultTheme="dark">
-      <Theme name="dark">
+    <TamaguiProvider config={config} defaultTheme="light">
+      <Theme name="light">
         <ConvexClientProvider>
           <View flex={1} backgroundColor="$background">
             <View
@@ -50,7 +50,7 @@ export default function App() {
               <StatusBar
                 translucent
                 backgroundColor="transparent"
-                barStyle="light-content"
+                barStyle="dark-content"
               />
             </View>
             <View flex={1}>

@@ -4,32 +4,86 @@ import { api } from "@packages/backend/convex/_generated/api";
 import type { Id } from "@packages/backend/convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import { useState } from "react";
-import ComplexToggle from "../home/ComplexToggle";
+import { Button, H1, Paragraph, Text, XStack, YStack } from "tamagui";
 
 interface NoteDetailsProps {
   noteId: Id<"notes">;
 }
 
 const NoteDetails = ({ noteId }: NoteDetailsProps) => {
-  const [isSummary, setIsSummary] = useState(false);
+  const [activeTab, setActiveTab] = useState<"original" | "summary">("original");
   const currentNote = useQuery(api.notes.getNote, { id: noteId });
 
+  const hasSummary = !!currentNote?.summary;
+
   return (
-    <div className="container space-y-6 sm:space-y-9 py-20 px-[26px] sm:px-0">
-      <div className="flex justify-center items-center">
-        <ComplexToggle isSummary={isSummary} setIsSummary={setIsSummary} />
-      </div>
-      <h3 className="text-black text-center pb-5 text-xl sm:text-[32px] not-italic font-semibold leading-[90.3%] tracking-[-0.8px]">
+    <YStack flex={1} padding="$lg" maxWidth={800} marginHorizontal="auto" width="100%">
+      {/* Tab Switcher */}
+      <XStack
+        alignSelf="center"
+        backgroundColor="$backgroundSecondary"
+        borderRadius="$md"
+        padding="$xs"
+        marginBottom="$lg"
+      >
+        <Button
+          size="$3"
+          backgroundColor={activeTab === "original" ? "$background" : "transparent"}
+          borderRadius="$sm"
+          onPress={() => setActiveTab("original")}
+          borderWidth={0}
+        >
+          <Text
+            fontSize={14}
+            fontWeight="500"
+            color={activeTab === "original" ? "$color" : "$textMuted"}
+          >
+            Original
+          </Text>
+        </Button>
+
+        <Button
+          size="$3"
+          backgroundColor={activeTab === "summary" ? "$background" : "transparent"}
+          borderRadius="$sm"
+          onPress={() => hasSummary && setActiveTab("summary")}
+          opacity={hasSummary ? 1 : 0.4}
+          disabled={!hasSummary}
+          borderWidth={0}
+        >
+          <Text
+            fontSize={14}
+            fontWeight="500"
+            color={activeTab === "summary" ? "$color" : "$textMuted"}
+          >
+            Summary
+          </Text>
+        </Button>
+      </XStack>
+
+      {/* Title */}
+      <H1
+        fontSize={28}
+        fontWeight="600"
+        color="$color"
+        textAlign="center"
+        marginBottom="$lg"
+      >
         {currentNote?.title}
-      </h3>
-      <p className="text-black text-xl sm:text-[28px] not-italic font-normal leading-[130.3%] tracking-[-0.7px]">
-        {!isSummary
-          ? currentNote?.content
-          : currentNote?.summary
-            ? currentNote?.summary
-            : "No Summary available"}
-      </p>
-    </div>
+      </H1>
+
+      {/* Content */}
+      <YStack>
+        <Text fontSize={12} color="$textSubtle" marginBottom="$md">
+          {activeTab === "original" ? "Original Content" : "AI Summary"}
+        </Text>
+        <Paragraph fontSize={18} lineHeight={28} color="$color">
+          {activeTab === "original"
+            ? currentNote?.content
+            : currentNote?.summary || "No summary available"}
+        </Paragraph>
+      </YStack>
+    </YStack>
   );
 };
 

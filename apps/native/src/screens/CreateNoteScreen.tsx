@@ -1,14 +1,8 @@
-import { ArrowLeft, Check, Plus, Sparkles, Wand2 } from "@tamagui/lucide-icons";
+import { ArrowLeft, Check } from "@tamagui/lucide-icons";
 import { api } from "@packages/backend/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
-import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
-import Animated, {
-  FadeInDown,
-  FadeInUp,
-  SlideInRight,
-} from "react-native-reanimated";
 import {
   Button,
   Checkbox,
@@ -17,90 +11,11 @@ import {
   Label,
   Paragraph,
   Spinner,
-  Stack,
   Text,
   TextArea,
   XStack,
   YStack,
-  styled,
 } from "tamagui";
-
-const GlassHeader = styled(XStack, {
-  backgroundColor: "rgba(18, 18, 26, 0.95)",
-  borderBottomWidth: 1,
-  borderBottomColor: "rgba(255, 255, 255, 0.05)",
-  paddingHorizontal: "$medium",
-  paddingVertical: "$medium",
-  alignItems: "center",
-  justifyContent: "space-between",
-});
-
-const IconButton = styled(Button, {
-  width: 44,
-  height: 44,
-  borderRadius: 12,
-  backgroundColor: "rgba(255, 255, 255, 0.05)",
-  borderWidth: 1,
-  borderColor: "rgba(255, 255, 255, 0.08)",
-  pressStyle: {
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    scale: 0.95,
-  },
-  animation: "fast",
-});
-
-const GlassInput = styled(Input, {
-  backgroundColor: "rgba(255, 255, 255, 0.03)",
-  borderWidth: 1,
-  borderColor: "rgba(255, 255, 255, 0.08)",
-  borderRadius: "$medium",
-  paddingHorizontal: "$medium",
-  paddingVertical: "$medium",
-  fontSize: 16,
-  color: "$text",
-  placeholderTextColor: "$textSubtle",
-  focusStyle: {
-    borderColor: "$primary",
-    backgroundColor: "rgba(139, 92, 246, 0.05)",
-  },
-});
-
-const GlassTextArea = styled(TextArea, {
-  backgroundColor: "rgba(255, 255, 255, 0.03)",
-  borderWidth: 1,
-  borderColor: "rgba(255, 255, 255, 0.08)",
-  borderRadius: "$medium",
-  paddingHorizontal: "$medium",
-  paddingVertical: "$medium",
-  fontSize: 16,
-  color: "$text",
-  placeholderTextColor: "$textSubtle",
-  minHeight: 200,
-  focusStyle: {
-    borderColor: "$primary",
-    backgroundColor: "rgba(139, 92, 246, 0.05)",
-  },
-});
-
-const AIFeatureCard = styled(XStack, {
-  backgroundColor: "rgba(139, 92, 246, 0.08)",
-  borderRadius: "$large",
-  borderWidth: 1,
-  borderColor: "rgba(139, 92, 246, 0.2)",
-  padding: "$medium",
-  alignItems: "center",
-  gap: "$medium",
-});
-
-const CreateButton = styled(Button, {
-  height: 56,
-  borderRadius: "$medium",
-  pressStyle: {
-    scale: 0.98,
-    opacity: 0.9,
-  },
-  animation: "fast",
-});
 
 export default function CreateNoteScreen({
   navigation,
@@ -118,11 +33,11 @@ export default function CreateNoteScreen({
 
   const createUserNote = async () => {
     if (!noteTitle.trim()) {
-      Alert.alert("Missing Title", "Please enter a title for your note");
+      Alert.alert("Missing Title", "Please enter a title");
       return;
     }
     if (!noteContent.trim()) {
-      Alert.alert("Missing Content", "Please enter content for your note");
+      Alert.alert("Missing Content", "Please enter content");
       return;
     }
 
@@ -136,18 +51,7 @@ export default function CreateNoteScreen({
       });
       navigation.navigate("NotesDashboardScreen");
     } catch (error: any) {
-      let errorMessage = "Failed to create note. ";
-      if (error.message?.includes("User not found")) {
-        errorMessage += "Please make sure you're logged in.";
-      } else if (
-        error.message?.includes("NetworkError") ||
-        error.message?.includes("Failed to fetch")
-      ) {
-        errorMessage += "Please check your internet connection.";
-      } else {
-        errorMessage += error.message || "Please try again.";
-      }
-      Alert.alert("Error", errorMessage);
+      Alert.alert("Error", error.message || "Failed to create note");
     } finally {
       setIsCreating(false);
     }
@@ -156,18 +60,27 @@ export default function CreateNoteScreen({
   return (
     <YStack flex={1} backgroundColor="$background">
       {/* Header */}
-      <Animated.View entering={FadeInUp.duration(500)}>
-        <GlassHeader>
-          <IconButton
-            onPress={() => navigation.goBack()}
-            icon={<ArrowLeft size={22} color="$text" />}
-          />
-          <H2 fontSize={18} fontWeight="600" color="$text">
-            New Note
-          </H2>
-          <Stack width={44} />
-        </GlassHeader>
-      </Animated.View>
+      <XStack
+        paddingHorizontal="$md"
+        paddingVertical="$md"
+        alignItems="center"
+        justifyContent="space-between"
+        borderBottomWidth={1}
+        borderBottomColor="$border"
+      >
+        <Button
+          size="$3"
+          circular
+          backgroundColor="transparent"
+          onPress={() => navigation.goBack()}
+        >
+          <ArrowLeft size={22} color="$color" />
+        </Button>
+        <H2 fontSize={17} fontWeight="600" color="$color">
+          New Note
+        </H2>
+        <YStack width={40} />
+      </XStack>
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -175,145 +88,121 @@ export default function CreateNoteScreen({
       >
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 120 }}
+          contentContainerStyle={{ paddingBottom: 100 }}
         >
-          <YStack padding="$large" gap="$large">
-            {/* Title Input */}
-            <Animated.View entering={FadeInDown.duration(500).delay(100)}>
-              <YStack gap="$small">
-                <Label fontSize={14} fontWeight="600" color="$textMuted">
-                  Title
-                </Label>
-                <GlassInput
-                  value={noteTitle}
-                  onChangeText={setNoteTitle}
-                  placeholder="Give your note a title..."
-                />
-              </YStack>
-            </Animated.View>
+          <YStack padding="$lg" gap="$lg">
+            {/* Title */}
+            <YStack gap="$xs">
+              <Label fontSize={13} fontWeight="500" color="$textMuted">
+                Title
+              </Label>
+              <Input
+                value={noteTitle}
+                onChangeText={setNoteTitle}
+                placeholder="Note title..."
+                placeholderTextColor="$textSubtle"
+                backgroundColor="$backgroundSecondary"
+                borderWidth={1}
+                borderColor="$border"
+                borderRadius="$md"
+                paddingHorizontal="$md"
+                paddingVertical="$md"
+                fontSize={16}
+                color="$color"
+              />
+            </YStack>
 
-            {/* Content Input */}
-            <Animated.View entering={FadeInDown.duration(500).delay(200)}>
-              <YStack gap="$small">
-                <Label fontSize={14} fontWeight="600" color="$textMuted">
-                  Content
-                </Label>
-                <GlassTextArea
-                  value={noteContent}
-                  onChangeText={setNoteContent}
-                  placeholder="Start writing your thoughts..."
-                  textAlignVertical="top"
-                />
-              </YStack>
-            </Animated.View>
+            {/* Content */}
+            <YStack gap="$xs">
+              <Label fontSize={13} fontWeight="500" color="$textMuted">
+                Content
+              </Label>
+              <TextArea
+                value={noteContent}
+                onChangeText={setNoteContent}
+                placeholder="Write your note..."
+                placeholderTextColor="$textSubtle"
+                backgroundColor="$backgroundSecondary"
+                borderWidth={1}
+                borderColor="$border"
+                borderRadius="$md"
+                paddingHorizontal="$md"
+                paddingVertical="$md"
+                fontSize={16}
+                color="$color"
+                minHeight={180}
+                textAlignVertical="top"
+              />
+            </YStack>
 
-            {/* AI Features Section */}
-            <Animated.View entering={FadeInDown.duration(500).delay(300)}>
-              <YStack gap="$medium">
-                <XStack alignItems="center" gap="$small">
-                  <Wand2 size={18} color="$primary" />
-                  <Label fontSize={14} fontWeight="600" color="$textMuted">
-                    AI Features
-                  </Label>
-                </XStack>
-
-                <AIFeatureCard
-                  opacity={openaiKeySet ? 1 : 0.5}
-                  onPress={() =>
-                    openaiKeySet &&
-                    setIsAdvancedSummarizationEnabled(!isAdvancedSummarizationEnabled)
-                  }
-                >
-                  <Stack
-                    width={44}
-                    height={44}
-                    borderRadius={12}
-                    backgroundColor="$primarySoft"
-                    alignItems="center"
-                    justifyContent="center"
-                  >
-                    <Sparkles size={22} color="$primary" />
-                  </Stack>
-                  <YStack flex={1}>
-                    <Text fontSize={15} fontWeight="600" color="$text">
-                      AI Summarization
-                    </Text>
-                    <Paragraph fontSize={13} color="$textMuted">
-                      {openaiKeySet
-                        ? "Generate an AI-powered summary"
-                        : "OPENAI_API_KEY required"}
-                    </Paragraph>
-                  </YStack>
-                  <Checkbox
-                    size="$5"
-                    checked={isAdvancedSummarizationEnabled}
-                    onCheckedChange={(checked) =>
-                      openaiKeySet &&
-                      setIsAdvancedSummarizationEnabled(checked as boolean)
-                    }
-                    disabled={!openaiKeySet}
-                    borderColor="$primary"
-                    backgroundColor={
-                      isAdvancedSummarizationEnabled
-                        ? "$primary"
-                        : "transparent"
-                    }
-                  >
-                    <Checkbox.Indicator>
-                      <Check size={16} color="#fff" />
-                    </Checkbox.Indicator>
-                  </Checkbox>
-                </AIFeatureCard>
+            {/* AI Option */}
+            <XStack
+              alignItems="center"
+              gap="$md"
+              padding="$md"
+              backgroundColor="$backgroundSecondary"
+              borderRadius="$md"
+              borderWidth={1}
+              borderColor="$border"
+              opacity={openaiKeySet ? 1 : 0.5}
+              onPress={() =>
+                openaiKeySet &&
+                setIsAdvancedSummarizationEnabled(!isAdvancedSummarizationEnabled)
+              }
+            >
+              <Checkbox
+                size="$4"
+                checked={isAdvancedSummarizationEnabled}
+                onCheckedChange={(checked) =>
+                  openaiKeySet && setIsAdvancedSummarizationEnabled(checked as boolean)
+                }
+                disabled={!openaiKeySet}
+                borderColor="$border"
+                backgroundColor={
+                  isAdvancedSummarizationEnabled ? "$color" : "transparent"
+                }
+              >
+                <Checkbox.Indicator>
+                  <Check size={14} color="#fff" />
+                </Checkbox.Indicator>
+              </Checkbox>
+              <YStack flex={1}>
+                <Text fontSize={15} fontWeight="500" color="$color">
+                  AI Summary
+                </Text>
+                <Paragraph fontSize={13} color="$textMuted">
+                  {openaiKeySet
+                    ? "Generate an AI summary"
+                    : "OpenAI key required"}
+                </Paragraph>
               </YStack>
-            </Animated.View>
+            </XStack>
           </YStack>
         </ScrollView>
 
         {/* Create Button */}
-        <Animated.View
-          entering={SlideInRight.duration(500).delay(400)}
-          style={{
-            position: "absolute",
-            bottom: 30,
-            left: 24,
-            right: 24,
-          }}
+        <YStack
+          position="absolute"
+          bottom={30}
+          left={24}
+          right={24}
         >
-          <CreateButton
+          <Button
+            size="$5"
+            backgroundColor="$color"
+            color="$background"
+            borderRadius="$md"
             onPress={createUserNote}
             disabled={isCreating}
-            unstyled
+            pressStyle={{ opacity: 0.8 }}
           >
-            <LinearGradient
-              colors={
-                isCreating
-                  ? ["#6b6b6b", "#4a4a4a"]
-                  : ["#8b5cf6", "#06b6d4"]
-              }
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{
-                height: 56,
-                borderRadius: 12,
-                alignItems: "center",
-                justifyContent: "center",
-                flexDirection: "row",
-                gap: 10,
-              }}
-            >
-              {isCreating ? (
-                <Spinner size="small" color="#fff" />
-              ) : (
-                <>
-                  <Plus size={22} color="#fff" strokeWidth={2.5} />
-                  <Text fontSize={17} fontWeight="600" color="#fff">
-                    Create Note
-                  </Text>
-                </>
-              )}
-            </LinearGradient>
-          </CreateButton>
-        </Animated.View>
+            {isCreating ? (
+              <Spinner size="small" color="$background" />
+            ) : (
+              "Create Note"
+            )}
+          </Button>
+        </YStack>
       </KeyboardAvoidingView>
     </YStack>
   );

@@ -2,10 +2,11 @@
 
 import { api } from "@packages/backend/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
-import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
+import { Button, H1, Input, Paragraph, Text, XStack, YStack } from "tamagui";
+import { Search, Plus, Trash2 } from "lucide-react";
 import CreateNote from "./CreateNote";
-import NoteItem from "./NoteItem";
 
 const Notes = () => {
   const [search, setSearch] = useState("");
@@ -22,37 +23,80 @@ const Notes = () => {
     : allNotes;
 
   return (
-    <div className="container pb-10">
-      <h1 className="text-[#2D2D2D] text-center text-[20px] sm:text-[43px] not-italic font-normal sm:font-medium leading-[114.3%] tracking-[-1.075px] sm:mt-8 my-4  sm:mb-10">
+    <YStack flex={1} backgroundColor="$background" padding="$lg" maxWidth={800} marginHorizontal="auto" width="100%">
+      <H1 fontSize={28} fontWeight="600" color="$color" textAlign="center" marginBottom="$lg">
         Your Notes
-      </h1>
-      <div className="px-5 sm:px-0">
-        <div className="bg-white flex items-center h-[39px] sm:h-[55px] rounded-sm border border-solid gap-2 sm:gap-5 mb-10 border-[rgba(0,0,0,0.40)] px-3 sm:px-11">
-          <Image
-            src={"/images/search.svg"}
-            width={23}
-            height={22}
-            alt="search"
-            className="cursor-pointer sm:w-[23px] sm:h-[22px] w-[20px] h-[20px]"
-          />
-          <input
-            type="text"
-            placeholder="Search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="flex-1 text-[#2D2D2D] text-[17px] sm:text-2xl not-italic font-light leading-[114.3%] tracking-[-0.6px] focus:outline-0 focus:ring-0 focus:border-0 border-0"
-          />
-        </div>
-      </div>
+      </H1>
 
-      <div className="border-[0.5px] mb-20 divide-y-[0.5px] divide-[#00000096] border-[#00000096]">
-        {finalNotes?.map((note) => (
-          <NoteItem key={note._id} note={note} deleteNote={deleteNote} />
-        ))}
-      </div>
+      {/* Search */}
+      <XStack
+        alignItems="center"
+        gap="$sm"
+        paddingHorizontal="$md"
+        paddingVertical="$sm"
+        borderWidth={1}
+        borderColor="$border"
+        borderRadius="$md"
+        marginBottom="$lg"
+        backgroundColor="$background"
+      >
+        <Search size={18} color="#999" />
+        <Input
+          flex={1}
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search notes..."
+          backgroundColor="transparent"
+          borderWidth={0}
+          fontSize={16}
+          color="$color"
+          padding={0}
+        />
+      </XStack>
+
+      {/* Notes List */}
+      <YStack borderWidth={1} borderColor="$border" borderRadius="$md" marginBottom="$lg">
+        {!finalNotes || finalNotes.length === 0 ? (
+          <YStack padding="$xl" alignItems="center">
+            <Paragraph color="$textMuted">No notes yet</Paragraph>
+          </YStack>
+        ) : (
+          finalNotes.map((note, index) => (
+            <XStack
+              key={note._id}
+              borderBottomWidth={index < finalNotes.length - 1 ? 1 : 0}
+              borderBottomColor="$border"
+              padding="$md"
+              alignItems="center"
+              justifyContent="space-between"
+              hoverStyle={{ backgroundColor: "$backgroundSecondary" }}
+            >
+              <Link href={`/notes/${note._id}`} style={{ flex: 1, textDecoration: "none" }}>
+                <YStack flex={1}>
+                  <Text fontSize={16} fontWeight="500" color="$color">
+                    {note.title}
+                  </Text>
+                  <Paragraph fontSize={14} color="$textMuted" numberOfLines={1}>
+                    {note.content}
+                  </Paragraph>
+                </YStack>
+              </Link>
+              <Button
+                size="$3"
+                backgroundColor="transparent"
+                borderWidth={0}
+                onPress={() => deleteNote({ noteId: note._id })}
+                hoverStyle={{ backgroundColor: "$backgroundSecondary" }}
+              >
+                <Trash2 size={18} color="#999" />
+              </Button>
+            </XStack>
+          ))
+        )}
+      </YStack>
 
       <CreateNote />
-    </div>
+    </YStack>
   );
 };
 
