@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/narb_light_ascii.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": false,
     "splash": {
       "image": "./assets/narb_light_ascii.png",
       "resizeMode": "contain",
@@ -20,7 +19,8 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "This app uses location to show your current position.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "This app uses location to show your current position."
-      }
+      },
+      "bundleIdentifier": "com.anonymous.narbhacks"
     },
     "android": {
       "adaptiveIcon": {
@@ -29,7 +29,9 @@
       },
       "permissions": [
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "web": {
