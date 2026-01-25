@@ -1,4 +1,4 @@
-# Fullstack monorepo template feat. Expo, Turbo, Next.js, Convex, Clerk
+# narbhacks
 
 This is a modern TypeScript monorepo template with AI web and native apps
 featuring:
@@ -171,7 +171,7 @@ clients for [Python](https://docs.convex.dev/client/python),
 [Rust](https://docs.convex.dev/client/rust),
 [ReactNative](https://docs.convex.dev/client/react-native), and
 [Node](https://docs.convex.dev/client/javascript), as well as a straightforward
-[HTTP API](https://github.com/get-convex/narby-js/blob/main/src/browser/http_client.ts#L40).
+[HTTP API](https://github.com/get-convex/convex-js/blob/main/src/browser/http_client.ts#L40).
 
 The database supports
 [NoSQL-style documents](https://docs.convex.dev/database/document-storage) with
