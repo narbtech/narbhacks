@@ -137,7 +137,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...hk("https://hk-usa.com/wp-content/uploads/2026/05/P2000-P2000SK-Operators-Manual-5.12.2026-FINAL.pdf", "P2000 and P2000SK Operator's Manual"),
+    ...hk(
+      "https://hk-usa.com/wp-content/uploads/2026/05/P2000-P2000SK-Operators-Manual-5.12.2026-FINAL.pdf",
+      "P2000 and P2000SK Operator's Manual"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -155,7 +158,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...hk("https://hk-usa.com/wp-content/uploads/2023/09/Mark-23-Operators-Manual-5-26-21.pdf", "Mark 23 Operator's Manual"),
+    ...hk(
+      "https://hk-usa.com/wp-content/uploads/2023/09/Mark-23-Operators-Manual-5-26-21.pdf",
+      "Mark 23 Operator's Manual"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -174,7 +180,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...sig("https://www.sigsauer.com/p320-m17.html", "P320-M17 9mm Luger Pistol"),
+    ...sig(
+      "https://www.sigsauer.com/p320-m17.html",
+      "P320-M17 9mm Luger Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -193,7 +202,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...sig("https://www.sigsauer.com/p320-m18.html", "P320-M18 9mm Luger Pistol"),
+    ...sig(
+      "https://www.sigsauer.com/p320-m18.html",
+      "P320-M18 9mm Luger Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -213,7 +225,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, O10],
-    ...sig("https://www.sigsauer.com/p226-legion-full-size.html", "SIG LEGION P226 Full Size 9mm Pistol"),
+    ...sig(
+      "https://www.sigsauer.com/p226-legion-full-size.html",
+      "SIG LEGION P226 Full Size 9mm Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -234,7 +249,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, O10],
-    ...wal("https://waltherarms.com/defense/pdp-standard-full-size-4-5-in", "PDP Full Size 4.5 in"),
+    ...wal(
+      "https://waltherarms.com/defense/pdp-standard-full-size-4-5-in",
+      "PDP Full Size 4.5 in"
+    ),
     lastVerified: TODAY,
   },
   /* ---------------- SIG Sauer: researched ---------------- */
@@ -255,7 +273,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, O10, O15],
-    ...sig("https://www.sigsauer.com/p320-full-size.html", "P320 FULL-SIZE 9mm Luger Pistol"),
+    ...sig(
+      "https://www.sigsauer.com/p320-full-size.html",
+      "P320 FULL-SIZE 9mm Luger Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -275,7 +296,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, O10, O15],
-    ...sig("https://www.sigsauer.com/p320-xcarry.html", "P320-XCARRY 9mm Luger Pistol"),
+    ...sig(
+      "https://www.sigsauer.com/p320-xcarry.html",
+      "P320-XCARRY 9mm Luger Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -295,7 +319,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, O10, O15, "barrel.threaded"],
-    ...sig("https://www.sigsauer.com/p320-xcarry-legion.html", "P320-XCARRY LEGION Pistol"),
+    ...sig(
+      "https://www.sigsauer.com/p320-xcarry-legion.html",
+      "P320-XCARRY LEGION Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -357,7 +384,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, O10, O15],
-    ...sig("https://www.sigsauer.com/p365-xmacro-1.html", "P365-XMACRO 9mm Luger Pistol"),
+    ...sig(
+      "https://www.sigsauer.com/p365-xmacro-1.html",
+      "P365-XMACRO 9mm Luger Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -397,7 +427,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...sig("https://www.sigsauer.com/p365-380.html", "P365-380 380 AUTO Pistol"),
+    ...sig(
+      "https://www.sigsauer.com/p365-380.html",
+      "P365-380 380 AUTO Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -436,7 +469,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, O10],
-    ...sig("https://www.sigsauer.com/p226-mk25-full-size.html", "P226 MK25 9mm Luger Pistol"),
+    ...sig(
+      "https://www.sigsauer.com/p226-mk25-full-size.html",
+      "P226 MK25 9mm Luger Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -455,7 +491,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [RIFLE, SAR],
-    ...sig("https://www.sigsauer.com/mcx-spear-lt-1.html", "MCX-SPEAR LT 762x39 16\" RIFLE"),
+    ...sig(
+      "https://www.sigsauer.com/mcx-spear-lt-1.html",
+      'MCX-SPEAR LT 762x39 16" RIFLE'
+    ),
     lastVerified: TODAY,
   },
 
@@ -544,8 +583,7 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     caliber: ".45 ACP",
     action: "Double/single-action semi-automatic",
     barrelLengthIn: 4.46,
-    summary:
-      "Full-size .45 ACP pistol from HK with a 4.46-inch barrel.",
+    summary: "Full-size .45 ACP pistol from HK with a 4.46-inch barrel.",
     loadout: {},
     finishes: {},
     interfaces: {},
@@ -628,7 +666,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, O10, O15],
-    ...hk("https://hk-usa.com/product/mr556-a4-pistol-11/", "MR556 A4 Pistol 11\""),
+    ...hk(
+      "https://hk-usa.com/product/mr556-a4-pistol-11/",
+      'MR556 A4 Pistol 11"'
+    ),
     lastVerified: TODAY,
   },
 
@@ -650,7 +691,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, O10, O15],
-    ...wal("https://waltherarms.com/defense/pdp/pdp-f-series-pro-3-5-in", "PDP F-Series Pro 3.5\""),
+    ...wal(
+      "https://waltherarms.com/defense/pdp/pdp-f-series-pro-3-5-in",
+      'PDP F-Series Pro 3.5"'
+    ),
     lastVerified: TODAY,
   },
   {
@@ -672,7 +716,7 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     regulatory: [HG, O10, O15],
     ...wal(
       "https://waltherarms.com/defense/pdp/match/pdp-steel-frame-match-full-size-5-in",
-      "PDP Steel Frame Match Full Size 5\""
+      'PDP Steel Frame Match Full Size 5"'
     ),
     lastVerified: TODAY,
   },
@@ -709,7 +753,10 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...wal("https://waltherarms.com/defense/pdp/steel-frame", "PDP Steel Frame"),
+    ...wal(
+      "https://waltherarms.com/defense/pdp/steel-frame",
+      "PDP Steel Frame"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -729,7 +776,7 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...wal("https://waltherarms.com/firearms/pps/pps-m2", "PPS 3.2\" 7RD 9MM"),
+    ...wal("https://waltherarms.com/firearms/pps/pps-m2", 'PPS 3.2" 7RD 9MM'),
     lastVerified: TODAY,
   },
   {
@@ -810,65 +857,288 @@ export const FIREARMS_SIG_HK_WALTHER: Rec[] = [
   },
 
   /* ---------------- SIG Sauer: listed ---------------- */
-  listed("sig-sauer-p320-compact", SS, "P320 Compact", "SIG P320", "handgun.striker", { variant: "Compact" }),
-  listed("sig-sauer-p320-carry", SS, "P320 Carry", "SIG P320", "handgun.striker", { variant: "Carry" }),
-  listed("sig-sauer-p320-xfive", SS, "P320 XFIVE", "SIG P320", "handgun.striker", { variant: "XFive" }),
-  listed("sig-sauer-p320-legion", SS, "P320 Legion", "SIG P320", "handgun.striker", { variant: "Legion" }),
-  listed("sig-sauer-p320-axg-legion", SS, "P320 AXG Legion", "SIG P320", "handgun.striker", { variant: "AXG Legion" }),
-  listed("sig-sauer-p320-axg-pro", SS, "P320 AXG Pro", "SIG P320", "handgun.striker", { variant: "AXG Pro" }),
-  listed("sig-sauer-p320-xten", SS, "P320-XTEN", "SIG P320", "handgun.striker", { variant: "XTEN" }),
-  listed("sig-sauer-p320-rxp-xcarry", SS, "P320 RXP XCarry", "SIG P320", "handgun.striker", { variant: "RXP XCarry" }),
-  listed("sig-sauer-p320-spectre-comp", SS, "P320 Spectre Comp", "SIG P320", "handgun.striker", { variant: "Spectre Comp" }),
+  listed(
+    "sig-sauer-p320-compact",
+    SS,
+    "P320 Compact",
+    "SIG P320",
+    "handgun.striker",
+    { variant: "Compact" }
+  ),
+  listed(
+    "sig-sauer-p320-carry",
+    SS,
+    "P320 Carry",
+    "SIG P320",
+    "handgun.striker",
+    { variant: "Carry" }
+  ),
+  listed(
+    "sig-sauer-p320-xfive",
+    SS,
+    "P320 XFIVE",
+    "SIG P320",
+    "handgun.striker",
+    { variant: "XFive" }
+  ),
+  listed(
+    "sig-sauer-p320-legion",
+    SS,
+    "P320 Legion",
+    "SIG P320",
+    "handgun.striker",
+    { variant: "Legion" }
+  ),
+  listed(
+    "sig-sauer-p320-axg-legion",
+    SS,
+    "P320 AXG Legion",
+    "SIG P320",
+    "handgun.striker",
+    { variant: "AXG Legion" }
+  ),
+  listed(
+    "sig-sauer-p320-axg-pro",
+    SS,
+    "P320 AXG Pro",
+    "SIG P320",
+    "handgun.striker",
+    { variant: "AXG Pro" }
+  ),
+  listed(
+    "sig-sauer-p320-xten",
+    SS,
+    "P320-XTEN",
+    "SIG P320",
+    "handgun.striker",
+    { variant: "XTEN" }
+  ),
+  listed(
+    "sig-sauer-p320-rxp-xcarry",
+    SS,
+    "P320 RXP XCarry",
+    "SIG P320",
+    "handgun.striker",
+    { variant: "RXP XCarry" }
+  ),
+  listed(
+    "sig-sauer-p320-spectre-comp",
+    SS,
+    "P320 Spectre Comp",
+    "SIG P320",
+    "handgun.striker",
+    { variant: "Spectre Comp" }
+  ),
   listed("sig-sauer-p365", SS, "P365", "SIG P365", "handgun.striker"),
-  listed("sig-sauer-p365-xl-spectre-comp", SS, "P365XL Spectre Comp", "SIG P365", "handgun.striker", { variant: "XL Spectre Comp" }),
-  listed("sig-sauer-p365-axg-legion", SS, "P365 AXG Legion", "SIG P365", "handgun.striker", { variant: "AXG Legion" }),
-  listed("sig-sauer-p365-xmacro-comp", SS, "P365-XMACRO Comp", "SIG P365", "handgun.striker", { variant: "XMacro Comp" }),
+  listed(
+    "sig-sauer-p365-xl-spectre-comp",
+    SS,
+    "P365XL Spectre Comp",
+    "SIG P365",
+    "handgun.striker",
+    { variant: "XL Spectre Comp" }
+  ),
+  listed(
+    "sig-sauer-p365-axg-legion",
+    SS,
+    "P365 AXG Legion",
+    "SIG P365",
+    "handgun.striker",
+    { variant: "AXG Legion" }
+  ),
+  listed(
+    "sig-sauer-p365-xmacro-comp",
+    SS,
+    "P365-XMACRO Comp",
+    "SIG P365",
+    "handgun.striker",
+    { variant: "XMacro Comp" }
+  ),
   listed("sig-sauer-p226", SS, "P226", "SIG P226", "handgun.hammer"),
-  listed("sig-sauer-p226-x-five", SS, "P226 X-Five", "SIG P226", "handgun.hammer", { variant: "X-Five" }),
+  listed(
+    "sig-sauer-p226-x-five",
+    SS,
+    "P226 X-Five",
+    "SIG P226",
+    "handgun.hammer",
+    { variant: "X-Five" }
+  ),
   listed("sig-sauer-p229", SS, "P229", "SIG P229", "handgun.hammer"),
-  listed("sig-sauer-p229-legion", SS, "P229 Legion", "SIG P229", "handgun.hammer", { variant: "Legion" }),
+  listed(
+    "sig-sauer-p229-legion",
+    SS,
+    "P229 Legion",
+    "SIG P229",
+    "handgun.hammer",
+    { variant: "Legion" }
+  ),
   listed("sig-sauer-p220", SS, "P220", "SIG P220", "handgun.hammer"),
-  listed("sig-sauer-p220-legion", SS, "P220 Legion", "SIG P220", "handgun.hammer", { variant: "Legion" }),
+  listed(
+    "sig-sauer-p220-legion",
+    SS,
+    "P220 Legion",
+    "SIG P220",
+    "handgun.hammer",
+    { variant: "Legion" }
+  ),
   listed("sig-sauer-p210", SS, "P210", "SIG P210", "handgun.hammer"),
   listed("sig-sauer-p211-gto", SS, "P211-GTO", "SIG P211", "handgun.1911"),
-  listed("sig-sauer-1911-we-the-people", SS, "1911 We The People", "SIG 1911", "handgun.1911", { variant: "We The People" }),
-  listed("sig-sauer-1911-max", SS, "1911 Max", "SIG 1911", "handgun.1911", { variant: "Max" }),
-  listed("sig-sauer-mcx-spear", SS, "MCX-SPEAR", "SIG MCX", "rifle.modern", { variant: "Spear" }),
-  listed("sig-sauer-mcx-spear-lt", SS, "MCX-SPEAR LT", "SIG MCX", "rifle.modern", { variant: "Spear LT" }),
-  listed("sig-sauer-mcx-regulator", SS, "MCX-Regulator", "SIG MCX", "rifle.modern", { variant: "Regulator" }),
-  listed("sig-sauer-mcx-rattler-lt", SS, "MCX-RATTLER LT", "SIG MCX", "handgun.large", { variant: "Rattler LT" }),
-  listed("sig-sauer-mpx-k", SS, "MPX K", "SIG MPX", "handgun.large", { variant: "K" }),
-  listed("sig-sauer-mpx-carbine", SS, "MPX Carbine", "SIG MPX", "rifle.pcc", { variant: "Carbine" }),
-  listed("sig-sauer-m400-switchblade", SS, "M400 Switchblade", "SIG M400", "rifle.ar", { variant: "Switchblade" }),
-  listed("sig-sauer-716i-tread", SS, "716i Tread", "SIG 716i", "rifle.ar10", { variant: "Tread" }),
+  listed(
+    "sig-sauer-1911-we-the-people",
+    SS,
+    "1911 We The People",
+    "SIG 1911",
+    "handgun.1911",
+    { variant: "We The People" }
+  ),
+  listed("sig-sauer-1911-max", SS, "1911 Max", "SIG 1911", "handgun.1911", {
+    variant: "Max",
+  }),
+  listed("sig-sauer-mcx-spear", SS, "MCX-SPEAR", "SIG MCX", "rifle.modern", {
+    variant: "Spear",
+  }),
+  listed(
+    "sig-sauer-mcx-spear-lt",
+    SS,
+    "MCX-SPEAR LT",
+    "SIG MCX",
+    "rifle.modern",
+    { variant: "Spear LT" }
+  ),
+  listed(
+    "sig-sauer-mcx-regulator",
+    SS,
+    "MCX-Regulator",
+    "SIG MCX",
+    "rifle.modern",
+    { variant: "Regulator" }
+  ),
+  listed(
+    "sig-sauer-mcx-rattler-lt",
+    SS,
+    "MCX-RATTLER LT",
+    "SIG MCX",
+    "handgun.large",
+    { variant: "Rattler LT" }
+  ),
+  listed("sig-sauer-mpx-k", SS, "MPX K", "SIG MPX", "handgun.large", {
+    variant: "K",
+  }),
+  listed("sig-sauer-mpx-carbine", SS, "MPX Carbine", "SIG MPX", "rifle.pcc", {
+    variant: "Carbine",
+  }),
+  listed(
+    "sig-sauer-m400-switchblade",
+    SS,
+    "M400 Switchblade",
+    "SIG M400",
+    "rifle.ar",
+    { variant: "Switchblade" }
+  ),
+  listed("sig-sauer-716i-tread", SS, "716i Tread", "SIG 716i", "rifle.ar10", {
+    variant: "Tread",
+  }),
   listed("sig-sauer-cross", SS, "CROSS", "SIG CROSS", "rifle.bolt"),
 
   /* ---------------- Heckler & Koch: listed ---------------- */
   listed("hk-vp9", HKB, "VP9", "HK VP9", "handgun.striker"),
-  listed("hk-vp9-tactical", HKB, "VP9 Tactical", "HK VP9", "handgun.striker", { variant: "Tactical" }),
+  listed("hk-vp9-tactical", HKB, "VP9 Tactical", "HK VP9", "handgun.striker", {
+    variant: "Tactical",
+  }),
   listed("hk-vp9l", HKB, "VP9L", "HK VP9", "handgun.striker", { variant: "L" }),
-  listed("hk-usp9", HKB, "USP9", "HK USP", "handgun.hammer", { variant: "9mm" }),
-  listed("hk-usp40", HKB, "USP40", "HK USP", "handgun.hammer", { variant: ".40 S&W" }),
-  listed("hk-usp45", HKB, "USP45", "HK USP", "handgun.hammer", { variant: ".45 ACP" }),
-  listed("hk-usp-compact", HKB, "USP Compact", "HK USP", "handgun.hammer", { variant: "Compact" }),
-  listed("hk-usp-tactical", HKB, "USP Tactical", "HK USP", "handgun.hammer", { variant: "Tactical" }),
-  listed("hk-usp-expert", HKB, "USP Expert", "HK USP", "handgun.hammer", { variant: "Expert" }),
-  listed("hk-p2000sk", HKB, "P2000SK", "HK P2000", "handgun.hammer", { variant: "SK" }),
+  listed("hk-usp9", HKB, "USP9", "HK USP", "handgun.hammer", {
+    variant: "9mm",
+  }),
+  listed("hk-usp40", HKB, "USP40", "HK USP", "handgun.hammer", {
+    variant: ".40 S&W",
+  }),
+  listed("hk-usp45", HKB, "USP45", "HK USP", "handgun.hammer", {
+    variant: ".45 ACP",
+  }),
+  listed("hk-usp-compact", HKB, "USP Compact", "HK USP", "handgun.hammer", {
+    variant: "Compact",
+  }),
+  listed("hk-usp-tactical", HKB, "USP Tactical", "HK USP", "handgun.hammer", {
+    variant: "Tactical",
+  }),
+  listed("hk-usp-expert", HKB, "USP Expert", "HK USP", "handgun.hammer", {
+    variant: "Expert",
+  }),
+  listed("hk-p2000sk", HKB, "P2000SK", "HK P2000", "handgun.hammer", {
+    variant: "SK",
+  }),
   listed("hk-cc9", HKB, "CC9", "HK SP5", "handgun.large", { variant: "CC9" }),
-  listed("hk-mr556-a4", HKB, "MR556 A4", "HK MR556", "rifle.ar", { generation: "A4" }),
-  listed("hk-mr762-a4", HKB, "MR762 A4", "HK MR762", "rifle.ar10", { generation: "A4" }),
+  listed("hk-mr556-a4", HKB, "MR556 A4", "HK MR556", "rifle.ar", {
+    generation: "A4",
+  }),
+  listed("hk-mr762-a4", HKB, "MR762 A4", "HK MR762", "rifle.ar10", {
+    generation: "A4",
+  }),
   listed("hk-usc", HKB, "USC", "HK USC", "rifle.pcc"),
 
   /* ---------------- Walther: listed ---------------- */
-  listed("walther-pdp-full-size-4", WB, 'PDP Full Size 4"', "Walther PDP", "handgun.striker", { variant: "Full Size, 4-inch barrel" }),
-  listed("walther-pdp-full-size-5", WB, 'PDP Full Size 5"', "Walther PDP", "handgun.striker", { variant: "Full Size, 5-inch barrel" }),
-  listed("walther-pdp-compact-3-5", WB, 'PDP Compact 3.5"', "Walther PDP", "handgun.striker", { variant: "Compact, 3.5-inch barrel" }),
-  listed("walther-pdp-f-series-pro-4", WB, 'PDP F-Series Pro 4"', "Walther PDP", "handgun.striker", { variant: "F-Series Pro, 4-inch barrel" }),
-  listed("walther-pdp-match", WB, "PDP Match", "Walther PDP", "handgun.striker", { variant: "Match" }),
-  listed("walther-ppq-m1", WB, "PPQ M1", "Walther PPQ", "handgun.striker", { generation: "M1" }),
+  listed(
+    "walther-pdp-full-size-4",
+    WB,
+    'PDP Full Size 4"',
+    "Walther PDP",
+    "handgun.striker",
+    { variant: "Full Size, 4-inch barrel" }
+  ),
+  listed(
+    "walther-pdp-full-size-5",
+    WB,
+    'PDP Full Size 5"',
+    "Walther PDP",
+    "handgun.striker",
+    { variant: "Full Size, 5-inch barrel" }
+  ),
+  listed(
+    "walther-pdp-compact-3-5",
+    WB,
+    'PDP Compact 3.5"',
+    "Walther PDP",
+    "handgun.striker",
+    { variant: "Compact, 3.5-inch barrel" }
+  ),
+  listed(
+    "walther-pdp-f-series-pro-4",
+    WB,
+    'PDP F-Series Pro 4"',
+    "Walther PDP",
+    "handgun.striker",
+    { variant: "F-Series Pro, 4-inch barrel" }
+  ),
+  listed(
+    "walther-pdp-match",
+    WB,
+    "PDP Match",
+    "Walther PDP",
+    "handgun.striker",
+    { variant: "Match" }
+  ),
+  listed("walther-ppq-m1", WB, "PPQ M1", "Walther PPQ", "handgun.striker", {
+    generation: "M1",
+  }),
   listed("walther-p99", WB, "P99", "Walther P99", "handgun.striker"),
   listed("walther-ppk", WB, "PPK", "Walther PPK", "handgun.hammer"),
-  listed("walther-ppk-s-22lr", WB, "PPK/S .22 LR", "Walther PPK", "handgun.hammer", { variant: "PPK/S, .22 LR" }),
-  listed("walther-pps-m2-8rd", WB, 'PPS M2 3.2" 8RD', "Walther PPS", "handgun.striker", { generation: "M2", variant: "8-round" }),
-  listed("walther-ccp-m2", WB, "CCP M2", "Walther CCP", "handgun.striker", { generation: "M2" }),
+  listed(
+    "walther-ppk-s-22lr",
+    WB,
+    "PPK/S .22 LR",
+    "Walther PPK",
+    "handgun.hammer",
+    { variant: "PPK/S, .22 LR" }
+  ),
+  listed(
+    "walther-pps-m2-8rd",
+    WB,
+    'PPS M2 3.2" 8RD',
+    "Walther PPS",
+    "handgun.striker",
+    { generation: "M2", variant: "8-round" }
+  ),
+  listed("walther-ccp-m2", WB, "CCP M2", "Walther CCP", "handgun.striker", {
+    generation: "M2",
+  }),
 ];

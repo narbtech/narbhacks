@@ -274,8 +274,7 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
     capacity: 9,
     weightOz: 38,
     msrpUsd: 878,
-    summary:
-      "The Garrison 1911 in 9mm Luger, with a nine-round magazine.",
+    summary: "The Garrison 1911 in 9mm Luger, with a nine-round magazine.",
     publisher: SA,
     retailerId: "springfield-armory",
     url: `${SAH}/1911-series-handguns/1911-garrison-handguns/1911-garrison-9mm-handgun/`,
@@ -310,8 +309,7 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
     caliber: "6.5 Creedmoor",
     action: "Bolt-action",
     barrelLengthIn: 22,
-    summary:
-      "The Waypoint bolt rifle in 6.5 Creedmoor with a 22-inch barrel.",
+    summary: "The Waypoint bolt rifle in 6.5 Creedmoor with a 22-inch barrel.",
     publisher: SA,
     retailerId: "springfield-armory",
     url: `${SAH}/model-2020-series-rifles/model-2020-waypoint-rifles/model-2020-waypoint-65-creedmoor-rifle-evergreen/`,
@@ -327,8 +325,7 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
     caliber: "6.5 PRC",
     action: "Bolt-action",
     barrelLengthIn: 24,
-    summary:
-      "Long-action Waypoint chambered in 6.5 PRC with a 24-inch barrel.",
+    summary: "Long-action Waypoint chambered in 6.5 PRC with a 24-inch barrel.",
     publisher: SA,
     retailerId: "springfield-armory",
     url: `${SAH}/model-2020-series-rifles/model-2020-waypoint-rifles/model-2020-waypoint-65-prc-rifle-evergreen/`,
@@ -344,7 +341,8 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
     caliber: ".300 Winchester Magnum",
     action: "Bolt-action",
     barrelLengthIn: 24,
-    summary: "Waypoint bolt rifle in .300 Winchester Magnum with a 24-inch barrel.",
+    summary:
+      "Waypoint bolt rifle in .300 Winchester Magnum with a 24-inch barrel.",
     publisher: SA,
     retailerId: "springfield-armory",
     url: `${SAH}/model-2020-series-rifles/model-2020-waypoint-rifles/model-2020-waypoint-300-win-mag-rifle-evergreen/`,
@@ -453,8 +451,7 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
     action: "Double-action revolver",
     capacity: 6,
     barrelLengthIn: 7.5,
-    summary:
-      "Super Redhawk chambered for .454 Casull with a 7.5-inch barrel.",
+    summary: "Super Redhawk chambered for .454 Casull with a 7.5-inch barrel.",
     publisher: RUG,
     retailerId: "ruger",
     url: "https://ruger.com/products/superRedhawkStandard/specSheets/5505.html",
@@ -728,7 +725,7 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
     publisher: "Colt",
     retailerId: "colt",
     url: "https://www.colt.com/detail-page/anaconda-45-colt-6/",
-    title: "Anaconda (.45 Colt, 6\")",
+    title: 'Anaconda (.45 Colt, 6")',
   }),
   S({
     id: "colt-single-action-army-45-colt",
@@ -774,8 +771,7 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
     action: "Single-action semi-automatic",
     capacity: 16,
     barrelLengthIn: 3.9,
-    summary:
-      "Compact 2011 with a 3.9-inch barrel and 16-round magazines.",
+    summary: "Compact 2011 with a 3.9-inch barrel and 16-round magazines.",
     publisher: "Staccato",
     retailerId: "staccato",
     url: "https://staccato2011.com/products/staccato-c2",
@@ -929,7 +925,8 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
     caliber: ".44 Magnum",
     action: "Gas-operated semi-automatic",
     capacity: 8,
-    summary: "Mark XIX Desert Eagle in .44 Magnum with an eight-round magazine.",
+    summary:
+      "Mark XIX Desert Eagle in .44 Magnum with an eight-round magazine.",
     publisher: "Magnum Research",
     retailerId: "magnum-research",
     url: "https://magnumresearch.com/desert-eagle",
@@ -978,7 +975,8 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
     caliber: "9mm Luger",
     action: STRIKER,
     barrelLengthIn: 4.5,
-    summary: "Full-size optic-ready 9mm from Shadow Systems with a 4.5-inch barrel.",
+    summary:
+      "Full-size optic-ready 9mm from Shadow Systems with a 4.5-inch barrel.",
     publisher: "Shadow Systems",
     retailerId: "shadow-systems",
     url: "https://shadowsystemscorp.com/dr920",
@@ -986,102 +984,207 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
   }),
 
   /* ================= Listed: Springfield Armory ================= */
-  L(SA, "Hellcat OSP", "Springfield Hellcat", "handgun.striker", { variant: "OSP" }),
-  L(SA, "Hellcat Pro OSP", "Springfield Hellcat", "handgun.striker", { variant: "Pro OSP" }),
-  L(SA, "Echelon 4.5F", "Springfield Echelon", "handgun.striker", { variant: "4.5F Full-size" }),
-  L(SA, "XD-S Mod.2 3.3", "Springfield XD-S Mod.2", "handgun.striker", { variant: "3.3-inch" }),
-  L(SA, "XD Mod.2 Service 4", "Springfield XD Mod.2", "handgun.striker", { variant: "Service, 4-inch" }),
-  L(SA, "XD Mod.2 Sub-Compact 3", "Springfield XD Mod.2", "handgun.striker", { variant: "Sub-Compact, 3-inch" }),
-  L(SA, "XD-M Elite 4.5 9mm", "Springfield XD-M Elite", "handgun.striker", { variant: "4.5-inch" }),
-  L(SA, "Prodigy 4.25 9mm", "Springfield Prodigy", "handgun.1911", { variant: "4.25-inch, 9mm" }),
-  L(SA, "Prodigy 5 9mm", "Springfield Prodigy", "handgun.1911", { variant: "5-inch, 9mm" }),
+  L(SA, "Hellcat OSP", "Springfield Hellcat", "handgun.striker", {
+    variant: "OSP",
+  }),
+  L(SA, "Hellcat Pro OSP", "Springfield Hellcat", "handgun.striker", {
+    variant: "Pro OSP",
+  }),
+  L(SA, "Echelon 4.5F", "Springfield Echelon", "handgun.striker", {
+    variant: "4.5F Full-size",
+  }),
+  L(SA, "XD-S Mod.2 3.3", "Springfield XD-S Mod.2", "handgun.striker", {
+    variant: "3.3-inch",
+  }),
+  L(SA, "XD Mod.2 Service 4", "Springfield XD Mod.2", "handgun.striker", {
+    variant: "Service, 4-inch",
+  }),
+  L(SA, "XD Mod.2 Sub-Compact 3", "Springfield XD Mod.2", "handgun.striker", {
+    variant: "Sub-Compact, 3-inch",
+  }),
+  L(SA, "XD-M Elite 4.5 9mm", "Springfield XD-M Elite", "handgun.striker", {
+    variant: "4.5-inch",
+  }),
+  L(SA, "Prodigy 4.25 9mm", "Springfield Prodigy", "handgun.1911", {
+    variant: "4.25-inch, 9mm",
+  }),
+  L(SA, "Prodigy 5 9mm", "Springfield Prodigy", "handgun.1911", {
+    variant: "5-inch, 9mm",
+  }),
   L(SA, "1911 Emissary", "Springfield 1911 Emissary", "handgun.1911"),
   L(SA, "1911 Ronin", "Springfield 1911 Ronin", "handgun.1911"),
-  L(SA, "1911 Ronin Operator", "Springfield 1911 Ronin", "handgun.1911", { variant: "Operator" }),
+  L(SA, "1911 Ronin Operator", "Springfield 1911 Ronin", "handgun.1911", {
+    variant: "Operator",
+  }),
   L(SA, "1911 TRP", "Springfield 1911 TRP", "handgun.1911"),
   L(SA, "1911 Operator", "Springfield 1911 Operator", "handgun.1911"),
   L(SA, "SA-35", "Springfield SA-35", "handgun.hammer"),
   L(SA, "Saint Edge", "Springfield Saint Edge", "rifle.ar"),
   L(SA, "Hellion", "Springfield Hellion", "rifle.bullpup"),
-  L(SA, "M1A Standard Issue", "Springfield M1A", "rifle.classic", { variant: "Standard Issue" }),
-  L(SA, "M1A SOCOM 16", "Springfield M1A", "rifle.classic", { variant: "SOCOM 16" }),
-  L(SA, "M1A Loaded", "Springfield M1A", "rifle.classic", { variant: "Loaded" }),
+  L(SA, "M1A Standard Issue", "Springfield M1A", "rifle.classic", {
+    variant: "Standard Issue",
+  }),
+  L(SA, "M1A SOCOM 16", "Springfield M1A", "rifle.classic", {
+    variant: "SOCOM 16",
+  }),
+  L(SA, "M1A Loaded", "Springfield M1A", "rifle.classic", {
+    variant: "Loaded",
+  }),
 
   /* ================= Listed: Ruger handguns ================= */
-  L(RUG, "LCP II .380", "Ruger LCP II", "handgun.striker", { variant: ".380 ACP" }),
-  L(RUG, "LCP II .22 LR", "Ruger LCP II", "handgun.striker", { variant: ".22 LR" }),
-  L(RUG, "LCP MAX Manual Safety", "Ruger LCP MAX", "handgun.striker", { variant: "Manual safety" }),
+  L(RUG, "LCP II .380", "Ruger LCP II", "handgun.striker", {
+    variant: ".380 ACP",
+  }),
+  L(RUG, "LCP II .22 LR", "Ruger LCP II", "handgun.striker", {
+    variant: ".22 LR",
+  }),
+  L(RUG, "LCP MAX Manual Safety", "Ruger LCP MAX", "handgun.striker", {
+    variant: "Manual safety",
+  }),
   L(RUG, "Security-9", "Ruger Security-9", "handgun.striker"),
-  L(RUG, "Security-9 Compact", "Ruger Security-9", "handgun.striker", { variant: "Compact" }),
+  L(RUG, "Security-9 Compact", "Ruger Security-9", "handgun.striker", {
+    variant: "Compact",
+  }),
   L(RUG, "MAX-9", "Ruger MAX-9", "handgun.striker"),
   L(RUG, "RXM", "Ruger RXM", "handgun.striker"),
-  L(RUG, "American Pistol 9mm", "Ruger American Pistol", "handgun.striker", { variant: "9mm" }),
-  L(RUG, "American Pistol Compact", "Ruger American Pistol", "handgun.striker", { variant: "Compact" }),
+  L(RUG, "American Pistol 9mm", "Ruger American Pistol", "handgun.striker", {
+    variant: "9mm",
+  }),
+  L(
+    RUG,
+    "American Pistol Compact",
+    "Ruger American Pistol",
+    "handgun.striker",
+    { variant: "Compact" }
+  ),
   L(RUG, "Ruger-57", "Ruger-57", "handgun.striker"),
   L(RUG, "SR22", "Ruger SR22", "handgun.striker"),
   L(RUG, "LC9s", "Ruger LC9s", "handgun.striker"),
-  L(RUG, "Mark IV Target", "Ruger Mark IV", "handgun.hammer", { generation: "Mark IV", variant: "Target" }),
-  L(RUG, "Mark IV Hunter", "Ruger Mark IV", "handgun.hammer", { generation: "Mark IV", variant: "Hunter" }),
-  L(RUG, "Mark IV 22/45 Lite", "Ruger Mark IV", "handgun.hammer", { generation: "Mark IV", variant: "22/45 Lite" }),
-  L(RUG, "SR1911 Officer-Style", "Ruger SR1911", "handgun.1911", { variant: "Officer-style" }),
-  L(RUG, "SR1911 Commander-Style", "Ruger SR1911", "handgun.1911", { variant: "Commander-style" }),
-  L(RUG, "GP100 .357 Magnum 6-inch", "Ruger GP100", "handgun.revolver", { variant: "6-inch" }),
+  L(RUG, "Mark IV Target", "Ruger Mark IV", "handgun.hammer", {
+    generation: "Mark IV",
+    variant: "Target",
+  }),
+  L(RUG, "Mark IV Hunter", "Ruger Mark IV", "handgun.hammer", {
+    generation: "Mark IV",
+    variant: "Hunter",
+  }),
+  L(RUG, "Mark IV 22/45 Lite", "Ruger Mark IV", "handgun.hammer", {
+    generation: "Mark IV",
+    variant: "22/45 Lite",
+  }),
+  L(RUG, "SR1911 Officer-Style", "Ruger SR1911", "handgun.1911", {
+    variant: "Officer-style",
+  }),
+  L(RUG, "SR1911 Commander-Style", "Ruger SR1911", "handgun.1911", {
+    variant: "Commander-style",
+  }),
+  L(RUG, "GP100 .357 Magnum 6-inch", "Ruger GP100", "handgun.revolver", {
+    variant: "6-inch",
+  }),
   L(RUG, "SP101 .357 Magnum", "Ruger SP101", "handgun.revolver"),
   L(RUG, "LCRx", "Ruger LCR", "handgun.revolver", { variant: "LCRx" }),
   L(RUG, "Wrangler", "Ruger Wrangler", "handgun.sa-revolver"),
   L(RUG, "Super Wrangler", "Ruger Super Wrangler", "handgun.sa-revolver"),
   L(RUG, "Blackhawk", "Ruger Blackhawk", "handgun.sa-revolver"),
-  L(RUG, "Super Blackhawk", "Ruger Blackhawk", "handgun.sa-revolver", { variant: "Super Blackhawk" }),
+  L(RUG, "Super Blackhawk", "Ruger Blackhawk", "handgun.sa-revolver", {
+    variant: "Super Blackhawk",
+  }),
   L(RUG, "New Vaquero", "Ruger Vaquero", "handgun.sa-revolver"),
   L(RUG, "Single-Six", "Ruger Single-Six", "handgun.sa-revolver"),
-  L(RUG, "Redhawk", "Ruger Redhawk", "handgun.revolver", { variant: "Other chamberings" }),
-  L(RUG, "Super Redhawk Alaskan", "Ruger Super Redhawk", "handgun.revolver", { variant: "Alaskan" }),
+  L(RUG, "Redhawk", "Ruger Redhawk", "handgun.revolver", {
+    variant: "Other chamberings",
+  }),
+  L(RUG, "Super Redhawk Alaskan", "Ruger Super Redhawk", "handgun.revolver", {
+    variant: "Alaskan",
+  }),
 
   /* ================= Listed: Taurus ================= */
   L(TAU, "G2c", "Taurus G2", "handgun.striker", { variant: "G2c" }),
   L(TAU, "G2s", "Taurus G2", "handgun.striker", { variant: "G2s" }),
-  L(TAU, "G3 Tactical", "Taurus G3", "handgun.striker", { variant: "Tactical" }),
+  L(TAU, "G3 Tactical", "Taurus G3", "handgun.striker", {
+    variant: "Tactical",
+  }),
   L(TAU, "G3X", "Taurus G3", "handgun.striker", { variant: "G3X" }),
   L(TAU, "GX4", "Taurus GX4", "handgun.striker"),
   L(TAU, "GX4 XL", "Taurus GX4", "handgun.striker", { variant: "XL" }),
   L(TAU, "GX4 Carry", "Taurus GX4", "handgun.striker", { variant: "Carry" }),
-  L(TAU, "GX4 T.O.R.O.", "Taurus GX4", "handgun.striker", { variant: "T.O.R.O." }),
+  L(TAU, "GX4 T.O.R.O.", "Taurus GX4", "handgun.striker", {
+    variant: "T.O.R.O.",
+  }),
   L(TAU, "TX22", "Taurus TX22", "handgun.striker"),
-  L(TAU, "TX22 Compact", "Taurus TX22", "handgun.striker", { variant: "Compact" }),
+  L(TAU, "TX22 Compact", "Taurus TX22", "handgun.striker", {
+    variant: "Compact",
+  }),
   L(TAU, "TH9", "Taurus TH", "handgun.striker", { variant: "TH9" }),
   L(TAU, "TH9c", "Taurus TH", "handgun.striker", { variant: "TH9c" }),
   L(TAU, "TH40", "Taurus TH", "handgun.striker", { variant: "TH40" }),
   L(TAU, "PT92", "Taurus PT92", "handgun.hammer"),
   L(TAU, "PT1911", "Taurus PT1911", "handgun.1911"),
   L(TAU, "605", "Taurus 605", "handgun.revolver"),
-  L(TAU, "856 Ultra-Lite", "Taurus 856", "handgun.revolver", { variant: "Ultra-Lite" }),
-  L(TAU, "856 Defender", "Taurus 856", "handgun.revolver", { variant: "Defender" }),
+  L(TAU, "856 Ultra-Lite", "Taurus 856", "handgun.revolver", {
+    variant: "Ultra-Lite",
+  }),
+  L(TAU, "856 Defender", "Taurus 856", "handgun.revolver", {
+    variant: "Defender",
+  }),
   L(TAU, "Raging Bull", "Taurus Raging Bull", "handgun.revolver"),
-  L(TAU, "Tracker 992", "Taurus Tracker", "handgun.revolver", { variant: "992" }),
+  L(TAU, "Tracker 992", "Taurus Tracker", "handgun.revolver", {
+    variant: "992",
+  }),
 
   /* ================= Listed: Kimber ================= */
-  L("Kimber", "Micro 9 Two-Tone", "Kimber Micro 9", "handgun.1911", { variant: "Two-Tone" }),
-  L("Kimber", "Micro 9 Rapide", "Kimber Micro 9", "handgun.1911", { variant: "Rapide" }),
-  L("Kimber", "Micro .380", "Kimber Micro", "handgun.1911", { variant: ".380 ACP" }),
-  L("Kimber", "KDS9c Silver", "Kimber KDS9c", "handgun.1911", { variant: "Silver" }),
+  L("Kimber", "Micro 9 Two-Tone", "Kimber Micro 9", "handgun.1911", {
+    variant: "Two-Tone",
+  }),
+  L("Kimber", "Micro 9 Rapide", "Kimber Micro 9", "handgun.1911", {
+    variant: "Rapide",
+  }),
+  L("Kimber", "Micro .380", "Kimber Micro", "handgun.1911", {
+    variant: ".380 ACP",
+  }),
+  L("Kimber", "KDS9c Silver", "Kimber KDS9c", "handgun.1911", {
+    variant: "Silver",
+  }),
   L("Kimber", "Stainless II", "Kimber Stainless II", "handgun.1911"),
   L("Kimber", "Pro Carry II", "Kimber Pro Carry II", "handgun.1911"),
   L("Kimber", "Ultra Carry II", "Kimber Ultra Carry II", "handgun.1911"),
-  L("Kimber", "Custom TLE II", "Kimber Custom II", "handgun.1911", { variant: "TLE II" }),
-  L("Kimber", "Super Carry Pro", "Kimber Super Carry", "handgun.1911", { variant: "Pro" }),
-  L("Kimber", "K6s 2-inch", "Kimber K6s", "handgun.revolver", { variant: "2-inch" }),
+  L("Kimber", "Custom TLE II", "Kimber Custom II", "handgun.1911", {
+    variant: "TLE II",
+  }),
+  L("Kimber", "Super Carry Pro", "Kimber Super Carry", "handgun.1911", {
+    variant: "Pro",
+  }),
+  L("Kimber", "K6s 2-inch", "Kimber K6s", "handgun.revolver", {
+    variant: "2-inch",
+  }),
 
   /* ================= Listed: Colt ================= */
-  L("Colt", "1911 Government Model", "Colt 1911", "handgun.1911", { variant: "Government" }),
-  L("Colt", "1911 Commander", "Colt 1911", "handgun.1911", { variant: "Commander" }),
+  L("Colt", "1911 Government Model", "Colt 1911", "handgun.1911", {
+    variant: "Government",
+  }),
+  L("Colt", "1911 Commander", "Colt 1911", "handgun.1911", {
+    variant: "Commander",
+  }),
   L("Colt", "Gold Cup Lite", "Colt Gold Cup", "handgun.1911"),
-  L("Colt", "Combat Unit Rail Gun", "Colt 1911", "handgun.1911", { variant: "Combat Unit" }),
+  L("Colt", "Combat Unit Rail Gun", "Colt 1911", "handgun.1911", {
+    variant: "Combat Unit",
+  }),
   L("Colt", "Mustang", "Colt Mustang", "handgun.hammer"),
-  L("Colt", "Python 6-inch", "Colt Python", "handgun.revolver", { variant: "6-inch" }),
+  L("Colt", "Python 6-inch", "Colt Python", "handgun.revolver", {
+    variant: "6-inch",
+  }),
   L("Colt", "Cobra", "Colt Cobra", "handgun.revolver"),
   L("Colt", "Detective Special", "Colt Detective Special", "handgun.revolver"),
-  L("Colt", "King Cobra Target", "Colt King Cobra", "handgun.revolver", { variant: "Target" }),
-  L("Colt", "Cowboy Single Action Army", "Colt Single Action Army", "handgun.sa-revolver", { variant: "Cowboy" }),
+  L("Colt", "King Cobra Target", "Colt King Cobra", "handgun.revolver", {
+    variant: "Target",
+  }),
+  L(
+    "Colt",
+    "Cowboy Single Action Army",
+    "Colt Single Action Army",
+    "handgun.sa-revolver",
+    { variant: "Cowboy" }
+  ),
 
   /* ================= Listed: Staccato ================= */
   L("Staccato", "XL", "Staccato XL", "handgun.1911"),
@@ -1097,8 +1200,12 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
   L("Kel-Tec", "PF9", "Kel-Tec PF9", "handgun.striker"),
   L("Kel-Tec", "CP33", "Kel-Tec CP33", "handgun.striker"),
   L("Kel-Tec", "P50", "Kel-Tec P50", "handgun.large"),
-  L("Kel-Tec", "SUB2000 Gen2", "Kel-Tec SUB2000", "rifle.pcc", { generation: "Gen2" }),
-  L("Kel-Tec", "SU-16C", "Kel-Tec SU-16", "rifle.modern", { variant: "SU-16C" }),
+  L("Kel-Tec", "SUB2000 Gen2", "Kel-Tec SUB2000", "rifle.pcc", {
+    generation: "Gen2",
+  }),
+  L("Kel-Tec", "SU-16C", "Kel-Tec SU-16", "rifle.modern", {
+    variant: "SU-16C",
+  }),
   L("Kel-Tec", "RDB-C", "Kel-Tec RDB", "rifle.bullpup", { variant: "RDB-C" }),
   L("Kel-Tec", "KSG-25", "Kel-Tec KSG", "shotgun.pump", { variant: "KSG-25" }),
 
@@ -1114,47 +1221,113 @@ export const FIREARMS_US_MAKERS: FirearmInput[] = [
   L("Nighthawk Custom", "Falcon", "Nighthawk Falcon", "handgun.1911"),
   L("Nighthawk Custom", "Shadow Hawk", "Nighthawk Shadow Hawk", "handgun.1911"),
   L("Nighthawk Custom", "Lady Hawk", "Nighthawk Lady Hawk", "handgun.1911"),
-  L("Rock Island Armory", "1911 Tactical", "Rock Island 1911", "handgun.1911", { variant: "Tactical" }),
-  L("Rock Island Armory", "1911 A2 FS", "Rock Island 1911", "handgun.1911", { variant: "A2 Full-size" }),
-  L("Rock Island Armory", "Rock Ultra FS", "Rock Island 1911", "handgun.1911", { variant: "Rock Ultra Full-size" }),
-  L("Bersa", "Thunder 380", "Bersa Thunder", "handgun.hammer", { variant: ".380 ACP" }),
-  L("Bersa", "Thunder 9 Pro", "Bersa Thunder", "handgun.hammer", { variant: "9 Pro" }),
+  L("Rock Island Armory", "1911 Tactical", "Rock Island 1911", "handgun.1911", {
+    variant: "Tactical",
+  }),
+  L("Rock Island Armory", "1911 A2 FS", "Rock Island 1911", "handgun.1911", {
+    variant: "A2 Full-size",
+  }),
+  L("Rock Island Armory", "Rock Ultra FS", "Rock Island 1911", "handgun.1911", {
+    variant: "Rock Ultra Full-size",
+  }),
+  L("Bersa", "Thunder 380", "Bersa Thunder", "handgun.hammer", {
+    variant: ".380 ACP",
+  }),
+  L("Bersa", "Thunder 9 Pro", "Bersa Thunder", "handgun.hammer", {
+    variant: "9 Pro",
+  }),
   L("Bersa", "BP9CC", "Bersa BP", "handgun.striker", { variant: "BP9CC" }),
   L("Stoeger", "STR-9", "Stoeger STR-9", "handgun.striker"),
-  L("Stoeger", "STR-9C", "Stoeger STR-9", "handgun.striker", { variant: "Compact" }),
-  L("Stoeger", "STR-9SC", "Stoeger STR-9", "handgun.striker", { variant: "Sub-Compact" }),
+  L("Stoeger", "STR-9C", "Stoeger STR-9", "handgun.striker", {
+    variant: "Compact",
+  }),
+  L("Stoeger", "STR-9SC", "Stoeger STR-9", "handgun.striker", {
+    variant: "Sub-Compact",
+  }),
   L("Hi-Point", "C9", "Hi-Point C9", "handgun.striker"),
   L("Hi-Point", "JCP", "Hi-Point JCP", "handgun.striker"),
   L("Hi-Point", "CF380", "Hi-Point CF380", "handgun.striker"),
   L("Hi-Point", "YC9", "Hi-Point YC9", "handgun.striker"),
-  L("Hi-Point", "995TS Carbine", "Hi-Point Carbine", "rifle.pcc", { variant: "995TS 9mm" }),
-  L("Hi-Point", "4595TS Carbine", "Hi-Point Carbine", "rifle.pcc", { variant: "4595TS .45 ACP" }),
-  L("Charter Arms", "Undercover", "Charter Arms Undercover", "handgun.revolver"),
+  L("Hi-Point", "995TS Carbine", "Hi-Point Carbine", "rifle.pcc", {
+    variant: "995TS 9mm",
+  }),
+  L("Hi-Point", "4595TS Carbine", "Hi-Point Carbine", "rifle.pcc", {
+    variant: "4595TS .45 ACP",
+  }),
+  L(
+    "Charter Arms",
+    "Undercover",
+    "Charter Arms Undercover",
+    "handgun.revolver"
+  ),
   L("Charter Arms", "Bulldog", "Charter Arms Bulldog", "handgun.revolver"),
-  L("Charter Arms", "Pathfinder", "Charter Arms Pathfinder", "handgun.revolver"),
+  L(
+    "Charter Arms",
+    "Pathfinder",
+    "Charter Arms Pathfinder",
+    "handgun.revolver"
+  ),
   L("Charter Arms", "Mag Pug", "Charter Arms Mag Pug", "handgun.revolver"),
-  L("North American Arms", "Black Widow", "North American Arms Mini-Revolver", "handgun.sa-revolver", { variant: "Black Widow" }),
-  L("North American Arms", "Mini-Revolver", "North American Arms Mini-Revolver", "handgun.sa-revolver"),
-  L("North American Arms", "Sidewinder", "North American Arms Sidewinder", "handgun.sa-revolver"),
+  L(
+    "North American Arms",
+    "Black Widow",
+    "North American Arms Mini-Revolver",
+    "handgun.sa-revolver",
+    { variant: "Black Widow" }
+  ),
+  L(
+    "North American Arms",
+    "Mini-Revolver",
+    "North American Arms Mini-Revolver",
+    "handgun.sa-revolver"
+  ),
+  L(
+    "North American Arms",
+    "Sidewinder",
+    "North American Arms Sidewinder",
+    "handgun.sa-revolver"
+  ),
   L("Magnum Research", "BFR", "Magnum Research BFR", "handgun.sa-revolver"),
   L("Mossberg", "MC2c", "Mossberg MC2", "handgun.striker", { variant: "MC2c" }),
-  L("Mossberg", "MC2sc", "Mossberg MC2", "handgun.striker", { variant: "MC2sc" }),
+  L("Mossberg", "MC2sc", "Mossberg MC2", "handgun.striker", {
+    variant: "MC2sc",
+  }),
   L("Savage Arms", "Stance", "Savage Stance", "handgun.striker"),
   L("Girsan", "MC1911 S", "Girsan MC1911", "handgun.1911", { variant: "S" }),
   L("Girsan", "MC P35", "Girsan MC P35", "handgun.hammer"),
   L("Tisas", "1911 Duty", "Tisas 1911", "handgun.1911", { variant: "Duty" }),
-  L("Tisas", "Stingray 1911", "Tisas 1911", "handgun.1911", { variant: "Stingray" }),
-  L("Tisas", "PX-9 Gen3", "Tisas PX-9", "handgun.striker", { generation: "Gen3" }),
-  L("Arex", "Rex Zero 1S", "Arex Rex Zero 1", "handgun.striker", { variant: "1S" }),
-  L("Arex", "Rex Zero 1CP", "Arex Rex Zero 1", "handgun.striker", { variant: "1CP" }),
+  L("Tisas", "Stingray 1911", "Tisas 1911", "handgun.1911", {
+    variant: "Stingray",
+  }),
+  L("Tisas", "PX-9 Gen3", "Tisas PX-9", "handgun.striker", {
+    generation: "Gen3",
+  }),
+  L("Arex", "Rex Zero 1S", "Arex Rex Zero 1", "handgun.striker", {
+    variant: "1S",
+  }),
+  L("Arex", "Rex Zero 1CP", "Arex Rex Zero 1", "handgun.striker", {
+    variant: "1CP",
+  }),
   L("IWI", "Masada", "IWI Masada", "handgun.striker"),
   L("IWI", "Jericho 941", "IWI Jericho 941", "handgun.hammer"),
-  L("Steyr", "M9-A2 MF", "Steyr M-A2", "handgun.striker", { variant: "M9-A2 MF" }),
-  L("Steyr", "L9-A2 MF", "Steyr L-A2", "handgun.striker", { variant: "L9-A2 MF" }),
-  L("Steyr", "C9-A2 MF", "Steyr C-A2", "handgun.striker", { variant: "C9-A2 MF" }),
-  L("Chiappa", "Rhino 60DS", "Chiappa Rhino", "handgun.revolver", { variant: "60DS" }),
-  L("Chiappa", "Rhino 200DS", "Chiappa Rhino", "handgun.revolver", { variant: "200DS" }),
+  L("Steyr", "M9-A2 MF", "Steyr M-A2", "handgun.striker", {
+    variant: "M9-A2 MF",
+  }),
+  L("Steyr", "L9-A2 MF", "Steyr L-A2", "handgun.striker", {
+    variant: "L9-A2 MF",
+  }),
+  L("Steyr", "C9-A2 MF", "Steyr C-A2", "handgun.striker", {
+    variant: "C9-A2 MF",
+  }),
+  L("Chiappa", "Rhino 60DS", "Chiappa Rhino", "handgun.revolver", {
+    variant: "60DS",
+  }),
+  L("Chiappa", "Rhino 200DS", "Chiappa Rhino", "handgun.revolver", {
+    variant: "200DS",
+  }),
   L("Heritage", "Rough Rider", "Heritage Rough Rider", "handgun.sa-revolver"),
-  L("Diamondback", "DB9 Gen4", "Diamondback DB9", "handgun.striker", { generation: "Gen4" }),
+  L("Diamondback", "DB9 Gen4", "Diamondback DB9", "handgun.striker", {
+    generation: "Gen4",
+  }),
   L("Diamondback", "DB15", "Diamondback DB15", "rifle.ar"),
 ];

@@ -1,74 +1,217 @@
 "use client";
 
-import { ExternalLink, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ExternalLink } from "lucide-react";
+import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
 import { firearms } from "../../catalog";
+import { familyOf, searchCatalog, typeLabel } from "../../catalog/search";
 import { FIREARM_TAXONOMY, type Firearm } from "../../contracts";
 import { useTenant } from "../../state/tenant";
 import { Badge } from "../kit/badge";
-import { Button } from "../kit/button";
-import { Input, Select } from "../kit/input";
+import { Select } from "../kit/input";
 import { Switch } from "../kit/switch";
-import { EmptyState, SOURCE_LINK, VisibilityTally } from "./shared";
+import {
+  BulkActions,
+  type BulkChoice,
+  Disclosure,
+  EmptyState,
+  FilterField,
+  HIT_AREA,
+  SOURCE_LINK,
+  VisibleFigure,
+} from "./shared";
+
+interface FamilyGroup {
+  key: string;
+  family: string;
+  rows: Firearm[];
+}
+interface MakerGroup {
+  brand: string;
+  families: FamilyGroup[];
+  count: number;
+  researched: number;
+}
+
+const byModel = (a: Firearm, b: Firearm) =>
+  Number(b.status === "researched") - Number(a.status === "researched") ||
+  a.model.localeCompare(b.model);
+
+function groupByMaker(rows: readonly Firearm[]): MakerGroup[] {
+  const makers = new Map<string, Map<string, Firearm[]>>();
+  for (const f of rows) {
+    const fam = makers.get(f.brand) ?? new Map<string, Firearm[]>();
+    const key = familyOf(f);
+    const list = fam.get(key) ?? [];
+    list.push(f);
+    fam.set(key, list);
+    makers.set(f.brand, fam);
+  }
+  return [...makers.entries()]
+    .map(([brand, fam]) => {
+      const families = [...fam.entries()]
+        .map(([family, list]) => ({
+          key: `${brand}|${family}`,
+          family,
+          rows: list.sort(byModel),
+        }))
+        .sort((a, b) => a.family.localeCompare(b.family));
+      return {
+        brand,
+        families,
+        count: families.reduce((n, f) => n + f.rows.length, 0),
+        researched: families.reduce(
+          (n, f) => n + f.rows.filter((r) => r.status === "researched").length,
+          0
+        ),
+      };
+    })
+    .sort((a, b) => a.brand.localeCompare(b.brand));
+}
+
+const countShown = (rows: readonly Firearm[], hidden: ReadonlySet<string>) =>
+  rows.reduce((n, f) => (hidden.has(f.id) ? n : n + 1), 0);
 
 export function FirearmsTab() {
   const hiddenIds = useTenant((s) => s.tenant.hiddenFirearmIds);
   const setVisible = useTenant((s) => s.setFirearmVisible);
-  const [q, setQ] = useState("");
-  const [cls, setCls] = useState("all");
   const hidden = useMemo(() => new Set(hiddenIds), [hiddenIds]);
+  const [q, setQ] = useState("");
+  const dq = useDeferredValue(q);
+  const [cls, setCls] = useState("all");
+  const [type, setType] = useState("all");
+  const [status, setStatus] = useState<"all" | "researched" | "listed">("all");
+  const total = firearms.length;
 
-  const visibleRows = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return firearms.filter((f) => {
-      if (cls !== "all") {
-        const c = FIREARM_TAXONOMY.find((x) => x.id === cls);
-        if (!c?.types.some((t) => t.id === f.type)) return false;
-      }
-      if (!needle) return true;
-      return `${f.brand} ${f.model} ${f.caliber}`
-        .toLowerCase()
-        .includes(needle);
-    });
-  }, [q, cls]);
+  const setMany = useCallback(
+    (ids: readonly string[], visible: boolean) => {
+      for (const id of ids) setVisible(id, visible);
+    },
+    [setVisible]
+  );
 
-  const groups = FIREARM_TAXONOMY.map((c) => ({
-    ...c,
-    types: c.types
-      .map((t) => ({
-        ...t,
-        rows: visibleRows.filter((f) => f.type === t.id),
+  const typeCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const f of firearms) m.set(f.type, (m.get(f.type) ?? 0) + 1);
+    return m;
+  }, []);
+  const classTypes = useMemo(() => {
+    const c = FIREARM_TAXONOMY.find((x) => x.id === cls);
+    return c ? c.types.filter((t) => typeCounts.has(t.id)) : [];
+  }, [cls, typeCounts]);
+
+  const rows = useMemo(() => {
+    const needle = dq.trim();
+    let list: readonly Firearm[] = firearms;
+    if (needle) {
+      const out: Firearm[] = [];
+      for (const h of searchCatalog(needle, {
+        kinds: ["firearm"],
+        limit: 5000,
       }))
-      .filter((t) => t.rows.length > 0),
-  })).filter((c) => c.types.length > 0);
+        if (h.firearm) out.push(h.firearm);
+      list = out;
+    }
+    const classSet = new Set(
+      FIREARM_TAXONOMY.find((x) => x.id === cls)?.types.map((t) => t.id)
+    );
+    return list.filter(
+      (f) =>
+        (cls === "all" || classSet.has(f.type)) &&
+        (type === "all" || f.type === type) &&
+        (status === "all" || f.status === status)
+    );
+    // `total` re-runs this when the lookup agent adds a record
+  }, [dq, cls, type, status, total]);
 
-  const shownAll = firearms.filter((f) => !hidden.has(f.id)).length;
-  const shownNow = visibleRows.filter((f) => !hidden.has(f.id)).length;
-  const bulk = (visible: boolean) => {
-    for (const f of visibleRows) setVisible(f.id, visible);
+  const groups = useMemo(() => groupByMaker(rows), [rows]);
+  const filtered = rows.length !== total;
+  const autoOpen = filtered && groups.length <= 3;
+
+  const shownAll = countShown(firearms, hidden);
+  const listedShown = firearms.filter(
+    (f) => f.status === "listed" && !hidden.has(f.id)
+  );
+  const researchedHidden = firearms.filter(
+    (f) => f.status === "researched" && hidden.has(f.id)
+  );
+  const hiddenNow = firearms.filter((f) => hidden.has(f.id));
+
+  const choices: BulkChoice[] = [
+    {
+      id: "hide-listed",
+      label: "Hide every listed model",
+      count: listedShown.length,
+      question: `Hide ${listedShown.length} listed models that are shown now? Researched models are not changed.`,
+      confirm: `Hide ${listedShown.length}`,
+      run: () =>
+        setMany(
+          listedShown.map((f) => f.id),
+          false
+        ),
+    },
+    {
+      id: "only-researched",
+      label: "Show only researched models",
+      count: listedShown.length + researchedHidden.length,
+      question: `Hide ${listedShown.length} listed models and show ${researchedHidden.length} researched models that are hidden?`,
+      confirm: "Show only researched",
+      run: () => {
+        setMany(
+          listedShown.map((f) => f.id),
+          false
+        );
+        setMany(
+          researchedHidden.map((f) => f.id),
+          true
+        );
+      },
+    },
+    {
+      id: "show-all",
+      label: "Show all",
+      count: hiddenNow.length,
+      question: `Show all ${hiddenNow.length} hidden models?`,
+      confirm: `Show ${hiddenNow.length}`,
+      run: () =>
+        setMany(
+          hiddenNow.map((f) => f.id),
+          true
+        ),
+    },
+  ];
+
+  const resetFilters = () => {
+    setQ("");
+    setCls("all");
+    setType("all");
+    setStatus("all");
   };
 
   return (
     <div className="space-y-4 pt-4">
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
-        <div className="relative">
-          <Search
-            size={16}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-3 text-fog-500"
-          />
-          <Input
-            aria-label="Search firearms by brand, model or caliber"
-            placeholder="Search brand, model or caliber"
-            className="pl-9"
+      <p className="max-w-3xl text-sm text-fog-400">
+        <span className="font-semibold text-fog-200">Listed</span> models are on
+        file by maker, model and type only. Nothing has been read about them
+        yet, so they carry no caliber, price or sources. Researched models have
+        specifications with a source.
+      </p>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <FilterField
+            label="Filter firearms by maker, model, caliber or type"
+            placeholder="Filter by maker, model or caliber"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={setQ}
           />
         </div>
         <Select
           aria-label="Filter by class"
           value={cls}
-          onChange={(e) => setCls(e.target.value)}
+          onChange={(e) => {
+            setCls(e.target.value);
+            setType("all");
+          }}
         >
           <option value="all">All classes</option>
           {FIREARM_TAXONOMY.map((c) => (
@@ -77,114 +220,246 @@ export function FirearmsTab() {
             </option>
           ))}
         </Select>
+        <Select
+          aria-label="Filter by type"
+          value={type}
+          disabled={cls === "all"}
+          onChange={(e) => setType(e.target.value)}
+        >
+          <option value="all">
+            {cls === "all" ? "Pick a class for types" : "All types"}
+          </option>
+          {classTypes.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.label} ({typeCounts.get(t.id)})
+            </option>
+          ))}
+        </Select>
+        <Select
+          aria-label="Filter by research status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value as typeof status)}
+        >
+          <option value="all">Researched and listed</option>
+          <option value="researched">Researched only</option>
+          <option value="listed">Listed only</option>
+        </Select>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-3">
-          <VisibilityTally
-            shown={shownAll}
-            hidden={firearms.length - shownAll}
-            scope="all firearms"
-          />
-          {visibleRows.length !== firearms.length ? (
-            <VisibilityTally
-              shown={shownNow}
-              hidden={visibleRows.length - shownNow}
-              scope="current filter"
-            />
-          ) : null}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            onClick={() => bulk(true)}
-            disabled={visibleRows.length === 0}
-          >
-            Show all in filter ({visibleRows.length})
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => bulk(false)}
-            disabled={visibleRows.length === 0}
-          >
-            Hide all in filter ({visibleRows.length})
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <VisibleFigure shown={shownAll} total={total} noun="firearms" />
+        <BulkActions choices={choices} />
       </div>
+
+      <p className="gs-eyebrow" aria-live="polite">
+        {filtered
+          ? `${rows.length} models from ${groups.length} makers match`
+          : `${groups.length} makers`}
+        {filtered ? (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="ml-3 normal-case tracking-normal text-accent underline-offset-2 hover:underline"
+          >
+            Clear filters
+          </button>
+        ) : null}
+      </p>
 
       {groups.length === 0 ? (
-        <EmptyState>No firearms match this search and filter.</EmptyState>
+        <EmptyState>No firearms match this filter.</EmptyState>
       ) : (
-        groups.map((c) => (
-          <div key={c.id} className="space-y-3">
-            <h3 className="font-display text-lg font-semibold tracking-wide text-fog-50">
-              {c.label}
-            </h3>
-            {c.types.map((t) => (
-              <div key={t.id}>
-                <p className="gs-eyebrow mb-1.5">
-                  {t.label} · {t.rows.length}
-                </p>
-                <ul className="divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-850">
-                  {t.rows.map((f) => (
-                    <FirearmRow
-                      key={f.id}
-                      f={f}
-                      shown={!hidden.has(f.id)}
-                      onChange={(v) => setVisible(f.id, v)}
-                    />
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        ))
+        <ul className="divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-850">
+          {groups.map((g) => (
+            <MakerRow
+              key={g.brand}
+              group={g}
+              hidden={hidden}
+              autoOpen={autoOpen}
+              filtered={filtered}
+              setMany={setMany}
+            />
+          ))}
+        </ul>
       )}
     </div>
+  );
+}
+
+const MakerRow = memo(function MakerRow({
+  group,
+  hidden,
+  autoOpen,
+  filtered,
+  setMany,
+}: {
+  group: MakerGroup;
+  hidden: ReadonlySet<string>;
+  autoOpen: boolean;
+  filtered: boolean;
+  setMany(ids: readonly string[], visible: boolean): void;
+}) {
+  const [override, setOverride] = useState<boolean | null>(null);
+  const open = override ?? autoOpen;
+  const all = group.families.flatMap((f) => f.rows);
+  const shown = countShown(all, hidden);
+  const ids = all.map((f) => f.id);
+  return (
+    <li>
+      <div className="flex items-center gap-3 px-3 py-1.5 sm:px-4">
+        <Disclosure
+          open={open}
+          onToggle={() => setOverride(!open)}
+          label={`${open ? "Collapse" : "Expand"} ${group.brand}`}
+          className="flex-1"
+        >
+          <span className="block font-display font-semibold text-fog-50">
+            {group.brand}
+          </span>
+          <span className="gs-num block text-xs text-fog-400">
+            {group.count} {group.count === 1 ? "model" : "models"} ·{" "}
+            {group.families.length}{" "}
+            {group.families.length === 1 ? "line" : "lines"} ·{" "}
+            {group.researched} researched · {shown} shown
+          </span>
+        </Disclosure>
+        <Switch
+          className={`relative ${HIT_AREA}`}
+          checked={shown === all.length}
+          onCheckedChange={(v) => setMany(ids, v)}
+          aria-label={`${shown === all.length ? "Hide" : "Show"} ${filtered ? "matching " : "all "}${group.brand} models`}
+        />
+      </div>
+      {open ? (
+        <ul className="divide-y divide-ink-700 border-t border-ink-700 bg-ink-900/40">
+          {group.families.map((fam) => (
+            <FamilyRow
+              key={fam.key}
+              fam={fam}
+              hidden={hidden}
+              autoOpen={autoOpen && fam.rows.length <= 8}
+              setMany={setMany}
+            />
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+});
+
+function FamilyRow({
+  fam,
+  hidden,
+  autoOpen,
+  setMany,
+}: {
+  fam: FamilyGroup;
+  hidden: ReadonlySet<string>;
+  autoOpen: boolean;
+  setMany(ids: readonly string[], visible: boolean): void;
+}) {
+  const [override, setOverride] = useState<boolean | null>(null);
+  const open = override ?? autoOpen;
+  if (fam.rows.length === 1) {
+    const f = fam.rows[0];
+    return <FirearmRow f={f} shown={!hidden.has(f.id)} setMany={setMany} />;
+  }
+  const shown = countShown(fam.rows, hidden);
+  const researched = fam.rows.filter((f) => f.status === "researched").length;
+  const ids = fam.rows.map((f) => f.id);
+  return (
+    <li>
+      <div className="flex items-center gap-3 py-1 pl-6 pr-3 sm:pl-9 sm:pr-4">
+        <Disclosure
+          open={open}
+          onToggle={() => setOverride(!open)}
+          label={`${open ? "Collapse" : "Expand"} ${fam.family} variants`}
+          className="flex-1"
+        >
+          <span className="block font-display font-semibold text-fog-100">
+            {fam.family}
+          </span>
+          <span className="gs-num block text-xs text-fog-400">
+            {fam.rows.length} variants · {researched} researched · {shown} shown
+          </span>
+        </Disclosure>
+        <Switch
+          className={`relative ${HIT_AREA}`}
+          checked={shown === fam.rows.length}
+          onCheckedChange={(v) => setMany(ids, v)}
+          aria-label={`${shown === fam.rows.length ? "Hide" : "Show"} all ${fam.family} variants`}
+        />
+      </div>
+      {open ? (
+        <ul className="divide-y divide-ink-700 border-t border-ink-700">
+          {fam.rows.map((f) => (
+            <FirearmRow
+              key={f.id}
+              f={f}
+              shown={!hidden.has(f.id)}
+              setMany={setMany}
+              nested
+            />
+          ))}
+        </ul>
+      ) : null}
+    </li>
   );
 }
 
 function FirearmRow({
   f,
   shown,
-  onChange,
+  setMany,
+  nested,
 }: {
   f: Firearm;
   shown: boolean;
-  onChange(v: boolean): void;
+  setMany(ids: readonly string[], visible: boolean): void;
+  nested?: boolean;
 }) {
   const src = f.sources[0];
+  const detail = [f.generation, f.variant].filter(Boolean).join(" · ");
   return (
     <li
-      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_auto_auto] ${shown ? "" : "bg-ink-900/60"}`}
+      className={`flex items-center gap-3 py-2 pr-3 sm:pr-4 ${nested ? "pl-10 sm:pl-14" : "pl-6 sm:pl-9"} ${shown ? "" : "bg-ink-900/60"}`}
     >
-      <p
-        className={`min-w-0 font-display font-semibold ${shown ? "text-fog-50" : "text-fog-400 line-through decoration-fog-500/50"}`}
-      >
-        {f.brand} {f.model}
-      </p>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 max-sm:col-span-2 max-sm:row-start-2 sm:contents">
-        <p className="gs-num text-sm text-fog-300">{f.caliber}</p>
-        <div className="min-w-0 text-sm">
-          {src ? (
-            <a
-              href={src.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={SOURCE_LINK}
-            >
-              <span className="truncate">{src.publisher}</span>
-              <ExternalLink size={12} aria-hidden="true" className="shrink-0" />
-            </a>
+      <div className="min-w-0 flex-1">
+        <p
+          className={`font-display font-semibold ${shown ? "text-fog-50" : "text-fog-400 line-through decoration-fog-500/50"}`}
+        >
+          {f.model}
+        </p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fog-400">
+          <span>{typeLabel(f)}</span>
+          {detail ? <span>{detail}</span> : null}
+          {f.status === "researched" ? (
+            <>
+              <span className="gs-num">{f.caliber}</span>
+              {src ? (
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={SOURCE_LINK}
+                >
+                  <span>{src.publisher}</span>
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              ) : null}
+            </>
+          ) : (
+            <Badge tone="warn">Not yet researched</Badge>
+          )}
+          {f.origin === "agent" ? (
+            <Badge tone="accent">Found by lookup</Badge>
           ) : null}
         </div>
       </div>
-      <Badge tone={shown ? "ok" : "warn"} className="hidden sm:inline-flex">
-        {shown ? "Shown" : "Hidden"}
-      </Badge>
       <Switch
+        className={`relative ${HIT_AREA}`}
         checked={shown}
-        onCheckedChange={onChange}
+        onCheckedChange={(v) => setMany([f.id], v)}
         aria-label={`Show ${f.brand} ${f.model} to customers`}
       />
     </li>

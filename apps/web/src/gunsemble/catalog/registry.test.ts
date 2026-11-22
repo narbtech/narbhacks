@@ -47,9 +47,9 @@ describe("runtime firearm registry", () => {
     expect(firearmsOfType("handgun.striker")).toContain(f);
     expect(firearmsOnPlatform("pistol")).toContain(f);
     const types = browseTree().flatMap((c) => c.types);
-    expect(
-      types.find((t) => t.id === "handgun.striker")?.firearms
-    ).toContain(f);
+    expect(types.find((t) => t.id === "handgun.striker")?.firearms).toContain(
+      f
+    );
   });
 
   it("forces origin agent even when the record claims to be from the catalog", () => {

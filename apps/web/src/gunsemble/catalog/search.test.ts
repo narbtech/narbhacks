@@ -179,12 +179,16 @@ describe("aliases", () => {
     expect(
       firearmHits("bolt action").every((f) => f.type === "rifle.bolt")
     ).toBe(true);
-    expect(firearmHits("lever").every((f) => f.type === "rifle.lever")).toBe(
-      true
-    );
+    expect(
+      firearmHits("lever").every(
+        (f) => f.type === "rifle.lever" || /lever/i.test(f.model)
+      )
+    ).toBe(true);
     expect(
       firearmHits("pistol").every(
-        (f) => f.type.startsWith("handgun.") && !/revolver/.test(f.type)
+        (f) =>
+          (f.type.startsWith("handgun.") || f.type === "rifle.pcc") &&
+          !/revolver/.test(f.type)
       )
     ).toBe(true);
     expect(

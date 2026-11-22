@@ -197,7 +197,12 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, "magazine.over-10"],
-    ...mfr("Glock", "glock", "https://us.glock.com/Products/G17%20Gen4", "G17 Gen4"),
+    ...mfr(
+      "Glock",
+      "glock",
+      "https://us.glock.com/Products/G17%20Gen4",
+      "G17 Gen4"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -217,7 +222,12 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Glock", "glock", "https://us.glock.com/en/products/law-enforcement/pistols/g23", "G23"),
+    ...mfr(
+      "Glock",
+      "glock",
+      "https://us.glock.com/en/products/law-enforcement/pistols/g23",
+      "G23"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -236,7 +246,12 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Smith & Wesson", "smith-wesson", "https://smith-wesson.com/firearms/model-governor-0", "Model Governor"),
+    ...mfr(
+      "Smith & Wesson",
+      "smith-wesson",
+      "https://smith-wesson.com/firearms/model-governor-0",
+      "Model Governor"
+    ),
     lastVerified: TODAY,
   },
   /* ================= Glock: researched ================= */
@@ -395,8 +410,7 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
     path: "law-enforcement/pistols/g27",
     caliber: ".40 S&W",
     capacity: "9",
-    summary:
-      "Subcompact .40 S&W Glock on the same compact frame as the 26.",
+    summary: "Subcompact .40 S&W Glock on the same compact frame as the 26.",
   }),
   glock({
     id: "glock-42",
@@ -555,7 +569,13 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
 
   /* ================= Glock: listed ================= */
   gl("glock-17-gen3", "G17", "Glock 17", "Gen3"),
-  gl("glock-17l-gen5-mos", "G17L Gen5 MOS", "Glock 17", "Gen5", "L long slide MOS"),
+  gl(
+    "glock-17l-gen5-mos",
+    "G17L Gen5 MOS",
+    "Glock 17",
+    "Gen5",
+    "L long slide MOS"
+  ),
   gl("glock-19-gen4-mos", "G19 Gen4 MOS", "Glock 19", "Gen4", "MOS"),
   gl("glock-45-mos", "G45 MOS", "Glock 19", undefined, "G45 MOS"),
   gl("glock-34-gen3", "G34", "Glock 34", "Gen3"),
@@ -784,8 +804,7 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
     capacity: "7",
     barrel: 3,
     weight: 35.8,
-    summary:
-      "Compact seven-shot L-frame .357 Magnum with a short barrel.",
+    summary: "Compact seven-shot L-frame .357 Magnum with a short barrel.",
     regulatory: [HG],
   }),
   swRec({
@@ -968,46 +987,281 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
   }),
 
   /* ================= Smith & Wesson: listed ================= */
-  sw("smith-wesson-mp9-m2-compact-3-6", "M&P9 M2.0 Subcompact", "S&W M&P9", "handgun.striker", "M2.0", "Subcompact"),
-  sw("smith-wesson-mp9-m2-full-size-5-inch", "M&P9 M2.0 Full Size 5-Inch", "S&W M&P9", "handgun.striker", "M2.0", "Full size, 5-inch barrel"),
-  sw("smith-wesson-mp9-m2-compact-metal", "M&P9 M2.0 Metal Compact", "S&W M&P9", "handgun.striker", "M2.0", "Metal Compact"),
-  sw("smith-wesson-mp9-m2-metal-acro", "M&P9 M2.0 Metal with Aimpoint ACRO Cut", "S&W M&P9", "handgun.striker", "M2.0", "Metal, ACRO cut"),
-  sw("smith-wesson-mp9-m2-spec-series-metal", "M&P9 Metal M2.0 2023 Spec Series", "S&W M&P9", "handgun.striker", "M2.0", "Metal, Spec Series"),
-  sw("smith-wesson-mp9-m2-compact-carry-comp", "Performance Center M&P9 M2.0 Compact Carry Comp", "S&W M&P9", "handgun.striker", "M2.0", "Performance Center Compact Carry Comp"),
-  sw("smith-wesson-mp9-m2-threaded-full-size", "M&P9 M2.0 Threaded Barrel Optics Ready Full Size", "S&W M&P9", "handgun.striker", "M2.0", "Threaded barrel, optics ready"),
-  sw("smith-wesson-mp40-m2-compact", "M&P40 M2.0 Compact", "S&W M&P40", "handgun.striker", "M2.0", "Compact"),
-  sw("smith-wesson-mp45-m2", "M&P45 M2.0", "S&W M&P45", "handgun.striker", "M2.0"),
-  sw("smith-wesson-mp10mm-m2", "M&P10mm M2.0", "S&W M&P10mm", "handgun.striker", "M2.0"),
-  sw("smith-wesson-mp9-shield-plus-optics-ready", "M&P9 Shield Plus Optics Ready", "S&W M&P Shield Plus", "handgun.striker", undefined, "Optics ready"),
-  sw("smith-wesson-pc-mp9-shield-plus-carry-kit", "Performance Center M&P9 Shield Plus with Carry Kit", "S&W M&P Shield Plus", "handgun.striker", undefined, "Performance Center, carry kit"),
-  sw("smith-wesson-mp9-shield-plus-thumb-safety", "M&P9 Shield Plus with Thumb Safety", "S&W M&P Shield Plus", "handgun.striker", undefined, "Thumb safety"),
-  sw("smith-wesson-mp380-shield-ez", "M&P380 Shield EZ", "S&W M&P Shield EZ", "handgun.striker", undefined, ".380 ACP"),
-  sw("smith-wesson-mp-shield-9", "M&P9 Shield", "S&W M&P Shield", "handgun.striker"),
-  sw("smith-wesson-mp40-shield", "M&P40 Shield", "S&W M&P Shield", "handgun.striker"),
-  sw("smith-wesson-bodyguard-380", "Bodyguard 380", "S&W Bodyguard", "handgun.striker", "1.0"),
-  sw("smith-wesson-bodyguard-2-0-thumb-safety", "Bodyguard 2.0 Thumb Safety", "S&W Bodyguard", "handgun.striker", "2.0", "Thumb safety"),
-  sw("smith-wesson-pc-bodyguard-2-0-carry-comp", "Performance Center Bodyguard 2.0 Carry Comp", "S&W Bodyguard", "handgun.striker", "2.0", "Performance Center Carry Comp"),
-  sw("smith-wesson-bodyguard-38-2-0", "Bodyguard 38 2.0", "S&W Bodyguard 38", "handgun.revolver", "2.0"),
-  sw("smith-wesson-csx-9mm", "CSX", "S&W CSX", "handgun.striker", undefined, "Original"),
+  sw(
+    "smith-wesson-mp9-m2-compact-3-6",
+    "M&P9 M2.0 Subcompact",
+    "S&W M&P9",
+    "handgun.striker",
+    "M2.0",
+    "Subcompact"
+  ),
+  sw(
+    "smith-wesson-mp9-m2-full-size-5-inch",
+    "M&P9 M2.0 Full Size 5-Inch",
+    "S&W M&P9",
+    "handgun.striker",
+    "M2.0",
+    "Full size, 5-inch barrel"
+  ),
+  sw(
+    "smith-wesson-mp9-m2-compact-metal",
+    "M&P9 M2.0 Metal Compact",
+    "S&W M&P9",
+    "handgun.striker",
+    "M2.0",
+    "Metal Compact"
+  ),
+  sw(
+    "smith-wesson-mp9-m2-metal-acro",
+    "M&P9 M2.0 Metal with Aimpoint ACRO Cut",
+    "S&W M&P9",
+    "handgun.striker",
+    "M2.0",
+    "Metal, ACRO cut"
+  ),
+  sw(
+    "smith-wesson-mp9-m2-spec-series-metal",
+    "M&P9 Metal M2.0 2023 Spec Series",
+    "S&W M&P9",
+    "handgun.striker",
+    "M2.0",
+    "Metal, Spec Series"
+  ),
+  sw(
+    "smith-wesson-mp9-m2-compact-carry-comp",
+    "Performance Center M&P9 M2.0 Compact Carry Comp",
+    "S&W M&P9",
+    "handgun.striker",
+    "M2.0",
+    "Performance Center Compact Carry Comp"
+  ),
+  sw(
+    "smith-wesson-mp9-m2-threaded-full-size",
+    "M&P9 M2.0 Threaded Barrel Optics Ready Full Size",
+    "S&W M&P9",
+    "handgun.striker",
+    "M2.0",
+    "Threaded barrel, optics ready"
+  ),
+  sw(
+    "smith-wesson-mp40-m2-compact",
+    "M&P40 M2.0 Compact",
+    "S&W M&P40",
+    "handgun.striker",
+    "M2.0",
+    "Compact"
+  ),
+  sw(
+    "smith-wesson-mp45-m2",
+    "M&P45 M2.0",
+    "S&W M&P45",
+    "handgun.striker",
+    "M2.0"
+  ),
+  sw(
+    "smith-wesson-mp10mm-m2",
+    "M&P10mm M2.0",
+    "S&W M&P10mm",
+    "handgun.striker",
+    "M2.0"
+  ),
+  sw(
+    "smith-wesson-mp9-shield-plus-optics-ready",
+    "M&P9 Shield Plus Optics Ready",
+    "S&W M&P Shield Plus",
+    "handgun.striker",
+    undefined,
+    "Optics ready"
+  ),
+  sw(
+    "smith-wesson-pc-mp9-shield-plus-carry-kit",
+    "Performance Center M&P9 Shield Plus with Carry Kit",
+    "S&W M&P Shield Plus",
+    "handgun.striker",
+    undefined,
+    "Performance Center, carry kit"
+  ),
+  sw(
+    "smith-wesson-mp9-shield-plus-thumb-safety",
+    "M&P9 Shield Plus with Thumb Safety",
+    "S&W M&P Shield Plus",
+    "handgun.striker",
+    undefined,
+    "Thumb safety"
+  ),
+  sw(
+    "smith-wesson-mp380-shield-ez",
+    "M&P380 Shield EZ",
+    "S&W M&P Shield EZ",
+    "handgun.striker",
+    undefined,
+    ".380 ACP"
+  ),
+  sw(
+    "smith-wesson-mp-shield-9",
+    "M&P9 Shield",
+    "S&W M&P Shield",
+    "handgun.striker"
+  ),
+  sw(
+    "smith-wesson-mp40-shield",
+    "M&P40 Shield",
+    "S&W M&P Shield",
+    "handgun.striker"
+  ),
+  sw(
+    "smith-wesson-bodyguard-380",
+    "Bodyguard 380",
+    "S&W Bodyguard",
+    "handgun.striker",
+    "1.0"
+  ),
+  sw(
+    "smith-wesson-bodyguard-2-0-thumb-safety",
+    "Bodyguard 2.0 Thumb Safety",
+    "S&W Bodyguard",
+    "handgun.striker",
+    "2.0",
+    "Thumb safety"
+  ),
+  sw(
+    "smith-wesson-pc-bodyguard-2-0-carry-comp",
+    "Performance Center Bodyguard 2.0 Carry Comp",
+    "S&W Bodyguard",
+    "handgun.striker",
+    "2.0",
+    "Performance Center Carry Comp"
+  ),
+  sw(
+    "smith-wesson-bodyguard-38-2-0",
+    "Bodyguard 38 2.0",
+    "S&W Bodyguard 38",
+    "handgun.revolver",
+    "2.0"
+  ),
+  sw(
+    "smith-wesson-csx-9mm",
+    "CSX",
+    "S&W CSX",
+    "handgun.striker",
+    undefined,
+    "Original"
+  ),
   sw("smith-wesson-sd9-ve", "SD9 VE", "S&W SD9", "handgun.striker"),
   sw("smith-wesson-sd40-ve", "SD40 VE", "S&W SD40", "handgun.striker"),
   sw("smith-wesson-response", "Response", "S&W Response", "handgun.striker"),
-  sw("smith-wesson-model-10-classic", "Model 10 Classic", "S&W Model 10", "handgun.revolver", undefined, "Classic"),
+  sw(
+    "smith-wesson-model-10-classic",
+    "Model 10 Classic",
+    "S&W Model 10",
+    "handgun.revolver",
+    undefined,
+    "Classic"
+  ),
   sw("smith-wesson-model-27", "Model 27", "S&W Model 27", "handgun.revolver"),
-  sw("smith-wesson-model-29-classic-4-inch", "Model 29 Classic 4-Inch", "S&W Model 29", "handgun.revolver", undefined, "Classic, 4-inch barrel"),
-  sw("smith-wesson-model-629-5-inch", "Model 629 5-Inch Barrel", "S&W Model 629", "handgun.revolver", undefined, "5-inch barrel"),
-  sw("smith-wesson-model-442", "Model 442", "S&W Model 442", "handgun.revolver"),
-  sw("smith-wesson-model-686-4-inch", "Model 686 4-Inch Barrel", "S&W 686", "handgun.revolver", undefined, "4-inch barrel"),
-  sw("smith-wesson-686-plus-4-inch", "Model 686 Plus 4-Inch", "S&W 686", "handgun.revolver", undefined, "Plus, 4-inch barrel"),
-  sw("smith-wesson-686-plus-mountain-gun", "Model 686 Plus Mountain Gun", "S&W 686", "handgun.revolver", undefined, "Plus, Mountain Gun"),
-  sw("smith-wesson-686-deluxe", "Model 686 Deluxe", "S&W 686", "handgun.revolver", undefined, "Deluxe"),
+  sw(
+    "smith-wesson-model-29-classic-4-inch",
+    "Model 29 Classic 4-Inch",
+    "S&W Model 29",
+    "handgun.revolver",
+    undefined,
+    "Classic, 4-inch barrel"
+  ),
+  sw(
+    "smith-wesson-model-629-5-inch",
+    "Model 629 5-Inch Barrel",
+    "S&W Model 629",
+    "handgun.revolver",
+    undefined,
+    "5-inch barrel"
+  ),
+  sw(
+    "smith-wesson-model-442",
+    "Model 442",
+    "S&W Model 442",
+    "handgun.revolver"
+  ),
+  sw(
+    "smith-wesson-model-686-4-inch",
+    "Model 686 4-Inch Barrel",
+    "S&W 686",
+    "handgun.revolver",
+    undefined,
+    "4-inch barrel"
+  ),
+  sw(
+    "smith-wesson-686-plus-4-inch",
+    "Model 686 Plus 4-Inch",
+    "S&W 686",
+    "handgun.revolver",
+    undefined,
+    "Plus, 4-inch barrel"
+  ),
+  sw(
+    "smith-wesson-686-plus-mountain-gun",
+    "Model 686 Plus Mountain Gun",
+    "S&W 686",
+    "handgun.revolver",
+    undefined,
+    "Plus, Mountain Gun"
+  ),
+  sw(
+    "smith-wesson-686-deluxe",
+    "Model 686 Deluxe",
+    "S&W 686",
+    "handgun.revolver",
+    undefined,
+    "Deluxe"
+  ),
   sw("smith-wesson-model-60", "Model 60", "S&W Model 60", "handgun.revolver"),
-  sw("smith-wesson-model-637", "Model 637", "S&W Model 637", "handgun.revolver"),
-  sw("smith-wesson-model-500", "Model 500", "S&W Model 500", "handgun.revolver"),
-  sw("smith-wesson-mp15-sport-iii-red-dot", "M&P15 Sport III with CT Red Dot", "S&W M&P15", "rifle.ar", "Sport III", "Crimson Trace red dot"),
-  sw("smith-wesson-mp15-sport-ii", "M&P15 Sport II", "S&W M&P15", "rifle.ar", "Sport II"),
-  sw("smith-wesson-volunteer-xv-pro", "Volunteer XV Pro", "S&W Volunteer XV", "rifle.ar", undefined, "Pro"),
-  sw("smith-wesson-volunteer-xv-dmr", "Volunteer XV DMR", "S&W Volunteer XV", "rifle.ar", undefined, "DMR"),
-  sw("smith-wesson-mp15-22-sport", "M&P15-22 Sport", "S&W M&P15-22", "rifle.rimfire"),
+  sw(
+    "smith-wesson-model-637",
+    "Model 637",
+    "S&W Model 637",
+    "handgun.revolver"
+  ),
+  sw(
+    "smith-wesson-model-500",
+    "Model 500",
+    "S&W Model 500",
+    "handgun.revolver"
+  ),
+  sw(
+    "smith-wesson-mp15-sport-iii-red-dot",
+    "M&P15 Sport III with CT Red Dot",
+    "S&W M&P15",
+    "rifle.ar",
+    "Sport III",
+    "Crimson Trace red dot"
+  ),
+  sw(
+    "smith-wesson-mp15-sport-ii",
+    "M&P15 Sport II",
+    "S&W M&P15",
+    "rifle.ar",
+    "Sport II"
+  ),
+  sw(
+    "smith-wesson-volunteer-xv-pro",
+    "Volunteer XV Pro",
+    "S&W Volunteer XV",
+    "rifle.ar",
+    undefined,
+    "Pro"
+  ),
+  sw(
+    "smith-wesson-volunteer-xv-dmr",
+    "Volunteer XV DMR",
+    "S&W Volunteer XV",
+    "rifle.ar",
+    undefined,
+    "DMR"
+  ),
+  sw(
+    "smith-wesson-mp15-22-sport",
+    "M&P15-22 Sport",
+    "S&W M&P15-22",
+    "rifle.rimfire"
+  ),
   sw("smith-wesson-mp12", "M&P12", "S&W M&P12", "shotgun.pump"),
 ];

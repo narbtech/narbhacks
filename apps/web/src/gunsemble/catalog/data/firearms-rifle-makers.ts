@@ -102,7 +102,11 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     barrelLengthIn: 10.3,
     summary:
       "A short-barreled AR carbine with a 10.3-inch barrel and ambidextrous controls. Because of the barrel length it is a registered NFA item.",
-    regulatory: ["firearm.rifle", "firearm.semi-auto-rifle", "nfa.short-barrel"],
+    regulatory: [
+      "firearm.rifle",
+      "firearm.semi-auto-rifle",
+      "nfa.short-barrel",
+    ],
     ...mfr(
       "Daniel Defense",
       "daniel-defense",
@@ -805,7 +809,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Colt's civilian M4-pattern carbine with a 16.1-inch chrome-lined barrel and 30-round magazine.",
     regulatory: [...SEMI],
-    sources: [{ url: "https://www.sportsmans.com/shooting-gear-gun-supplies/modern-sporting-rifles/colt-6920-m4-carbine-556mm-nato-161in-matte-black-semi-automatic-modern-sporting-rifle-301-rounds/p/1663887", publisher: "Sportsman's Warehouse", kind: "retailer", title: "Colt 6920 M4 Carbine 5.56mm 16.1in", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://www.sportsmans.com/shooting-gear-gun-supplies/modern-sporting-rifles/colt-6920-m4-carbine-556mm-nato-161in-matte-black-semi-automatic-modern-sporting-rifle-301-rounds/p/1663887",
+        publisher: "Sportsman's Warehouse",
+        kind: "retailer",
+        title: "Colt 6920 M4 Carbine 5.56mm 16.1in",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -822,7 +834,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "The core DDM4 V7 carbine with a 16-inch barrel and mid-length gas system; also sold in .300 Blackout and with longer or shorter barrels.",
     regulatory: [...SEMI],
-    sources: [{ url: "https://www.sportsmans.com/daniel-defense-ddm4-v7-semi-automatic-rifle", publisher: "Sportsman's Warehouse", kind: "retailer", title: "Daniel Defense DDM4 V7", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://www.sportsmans.com/daniel-defense-ddm4-v7-semi-automatic-rifle",
+        publisher: "Sportsman's Warehouse",
+        kind: "retailer",
+        title: "Daniel Defense DDM4 V7",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -839,7 +859,12 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Short-barrel M1A with a 16.25-inch barrel, 1:11 twist and 37.25-inch overall length.",
     regulatory: [...SEMI],
-    ...mfr("Springfield Armory", "springfield-armory", "https://www.springfield-armory.com/m1a-series-rifles/socom-16-rifles/", "M1A SOCOM 16 Rifles"),
+    ...mfr(
+      "Springfield Armory",
+      "springfield-armory",
+      "https://www.springfield-armory.com/m1a-series-rifles/socom-16-rifles/",
+      "M1A SOCOM 16 Rifles"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -856,7 +881,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Compact tactical-style T3x with a 24-inch barrel, a detachable 10-round magazine and a Picatinny optics rail, shown in 6.5 Creedmoor.",
     regulatory: [...RIFLE],
-    sources: [{ url: "https://www.gun-tests.com/rifles/tikka-t3x-ctr-jrtxc382cas-6-5-creedmoor/", publisher: "Gun Tests", kind: "other", title: "Tikka T3X CTR JRTXC382CAS 6.5 Creedmoor", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://www.gun-tests.com/rifles/tikka-t3x-ctr-jrtxc382cas-6-5-creedmoor/",
+        publisher: "Gun Tests",
+        kind: "other",
+        title: "Tikka T3X CTR JRTXC382CAS 6.5 Creedmoor",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -872,7 +905,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Hunting rifle in the B-14 line, sold in 6.5 Creedmoor and .308 among other chamberings.",
     regulatory: [...RIFLE],
-    sources: [{ url: "https://www.sportsmans.com/bergara-b-14-hunter-bolt-action-rifle", publisher: "Sportsman's Warehouse", kind: "retailer", title: "Bergara B14 Hunter", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://www.sportsmans.com/bergara-b-14-hunter-bolt-action-rifle",
+        publisher: "Sportsman's Warehouse",
+        kind: "retailer",
+        title: "Bergara B14 Hunter",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -888,7 +929,12 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Entry-level scoped-package Axis II, with listed chamberings including .223 Remington and 6.5 Creedmoor on 20 or 22-inch barrels.",
     regulatory: [...RIFLE],
-    ...mfr("Savage Arms", "savage-arms", "https://savagearms.com/firearms/productsheet/axis-ii-xp", "Axis II XP product sheet"),
+    ...mfr(
+      "Savage Arms",
+      "savage-arms",
+      "https://savagearms.com/firearms/productsheet/axis-ii-xp",
+      "Axis II XP product sheet"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -905,7 +951,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Predator version of the Gen II American with a 22-inch barrel and Burnt Bronze Cerakote finish.",
     regulatory: [...RIFLE],
-    sources: [{ url: "https://www.cabelas.com/shop/en/ruger-american-gen-ii-predator-bolt-action-rifle-with-ai-style-magwell-308-win-4018577", publisher: "Cabela's", kind: "retailer", title: "Ruger American Gen II Predator .308 Win", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://www.cabelas.com/shop/en/ruger-american-gen-ii-predator-bolt-action-rifle-with-ai-style-magwell-308-win-4018577",
+        publisher: "Cabela's",
+        kind: "retailer",
+        title: "Ruger American Gen II Predator .308 Win",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -923,7 +977,12 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Light-handling Model 70 sporter with a 22-inch barrel, 42.25-inch overall length and a stated weight of 6 lb 12 oz.",
     regulatory: [...RIFLE],
-    ...mfr("Winchester Repeating Arms", "winchester", "https://www.winchesterguns.com/products/rifles/model-70/model-70-featherweight.html", "Model 70 Featherweight"),
+    ...mfr(
+      "Winchester Repeating Arms",
+      "winchester",
+      "https://www.winchesterguns.com/products/rifles/model-70/model-70-featherweight.html",
+      "Model 70 Featherweight"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -940,7 +999,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Upgraded Model 70 with fancy-grade walnut, shown here in .300 Winchester Magnum with a 26-inch barrel.",
     regulatory: [...RIFLE],
-    sources: [{ url: "https://www.cheaperthandirt.com/winchester-model-70-super-grade-bolt-action-rifle-.300-winchester-magnum-26-barrel-3-rounds-fancy-grade-walnut-stock-blued-steel-bolt-and-barrel/FC-048702116599.html", publisher: "Cheaper Than Dirt", kind: "retailer", title: "Winchester Model 70 Super Grade .300 Win Mag", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://www.cheaperthandirt.com/winchester-model-70-super-grade-bolt-action-rifle-.300-winchester-magnum-26-barrel-3-rounds-fancy-grade-walnut-stock-blued-steel-bolt-and-barrel/FC-048702116599.html",
+        publisher: "Cheaper Than Dirt",
+        kind: "retailer",
+        title: "Winchester Model 70 Super Grade .300 Win Mag",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -957,7 +1024,12 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Walnut-stocked X-Bolt 2 hunting rifle offered in many chamberings, with 22-inch barrels on the short-action calibers like 6.5 Creedmoor.",
     regulatory: [...RIFLE],
-    ...mfr("Browning", "browning", "https://www.browning.com/products/firearms/rifles/x-bolt/x-bolt-hunter.html", "X-Bolt 2 Hunter"),
+    ...mfr(
+      "Browning",
+      "browning",
+      "https://www.browning.com/products/firearms/rifles/x-bolt/x-bolt-hunter.html",
+      "X-Bolt 2 Hunter"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -974,7 +1046,12 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Classic-series 336 carbine-style lever gun with a 20.25-inch barrel and six-round tube.",
     regulatory: [...RIFLE],
-    ...mfr("Marlin", "marlin", "https://marlinfirearms.com/s/leverAction-ClassicSeries/", "Classic Series Lever-Action Rifles"),
+    ...mfr(
+      "Marlin",
+      "marlin",
+      "https://marlinfirearms.com/s/leverAction-ClassicSeries/",
+      "Classic Series Lever-Action Rifles"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -991,7 +1068,12 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Stainless, laminate-stocked 1895 with a 19.1-inch barrel, six-round capacity and 37.25-inch overall length.",
     regulatory: [...RIFLE],
-    ...mfr("Marlin", "marlin", "https://www.marlinfirearms.com/s/model_1895sbl", "Model 1895 SBL"),
+    ...mfr(
+      "Marlin",
+      "marlin",
+      "https://www.marlinfirearms.com/s/model_1895sbl",
+      "Model 1895 SBL"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -1008,7 +1090,12 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Stainless 1894 in .44 Magnum with a 16.1-inch barrel and eight-round capacity.",
     regulatory: [...RIFLE],
-    ...mfr("Marlin", "marlin", "https://marlinfirearms.com/s/leverAction-SBLSeries/", "SBL Series Lever-Action Rifles"),
+    ...mfr(
+      "Marlin",
+      "marlin",
+      "https://marlinfirearms.com/s/leverAction-SBLSeries/",
+      "SBL Series Lever-Action Rifles"
+    ),
     lastVerified: TODAY,
   },
   {
@@ -1023,7 +1110,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Henry's side-loading-gate lever rifle in .30-30, with a round blued steel barrel; the line is also sold in other chamberings.",
     regulatory: [...RIFLE],
-    sources: [{ url: "https://www.scheels.com/p/henry-side-gate-30-30-winchester-rifle/619835-H009G/", publisher: "Scheels", kind: "retailer", title: "Henry Side Gate .30-30 Winchester", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://www.scheels.com/p/henry-side-gate-30-30-winchester-rifle/619835-H009G/",
+        publisher: "Scheels",
+        kind: "retailer",
+        title: "Henry Side Gate .30-30 Winchester",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -1041,7 +1136,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Youth-size Vanguard with a 20-inch barrel, listed at about 6.5 lb.",
     regulatory: [...RIFLE],
-    sources: [{ url: "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/weatherby-vanguard-compact-matte-blued-bolt-action-rifle-243-winchester-20in/p/1761245", publisher: "Sportsman's Warehouse", kind: "retailer", title: "Weatherby Vanguard Compact .243 Winchester", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/weatherby-vanguard-compact-matte-blued-bolt-action-rifle-243-winchester-20in/p/1761245",
+        publisher: "Sportsman's Warehouse",
+        kind: "retailer",
+        title: "Weatherby Vanguard Compact .243 Winchester",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -1059,7 +1162,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Synthetic-stocked SPS with a 24-inch carbon steel barrel and four-round magazine.",
     regulatory: [...RIFLE],
-    sources: [{ url: "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/remington-700-sps-65-creedmoor-bolt-action-rifle/p/p58784", publisher: "Sportsman's Warehouse", kind: "retailer", title: "Remington 700 SPS 6.5 Creedmoor", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/remington-700-sps-65-creedmoor-bolt-action-rifle/p/p58784",
+        publisher: "Sportsman's Warehouse",
+        kind: "retailer",
+        title: "Remington 700 SPS 6.5 Creedmoor",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -1078,7 +1189,15 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
     summary:
       "Shorter SPS with a 20-inch barrel and four-round magazine, listed at about 7 lb.",
     regulatory: [...RIFLE],
-    sources: [{ url: "https://grabagun.com/remington-700-sps-compact-6-5-creedmoor-20-barrel-4-rounds.html", publisher: "GrabAGun", kind: "retailer", title: "Remington 700 SPS Compact 6.5 Creedmoor", retrievedAt: TODAY }],
+    sources: [
+      {
+        url: "https://grabagun.com/remington-700-sps-compact-6-5-creedmoor-20-barrel-4-rounds.html",
+        publisher: "GrabAGun",
+        kind: "retailer",
+        title: "Remington 700 SPS Compact 6.5 Creedmoor",
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [],
     lastVerified: TODAY,
   },
@@ -1097,22 +1216,34 @@ const PCC = "rifle.pcc" as const;
 const LISTED: z.input<typeof Firearm>[] = [
   /* ---- Daniel Defense ---- */
   listed("Daniel Defense", "M4A1 RIII", "Daniel Defense M4A1", AR),
-  listed("Daniel Defense", "DD5 V4", "Daniel Defense DD5", AR10, { generation: "V4" }),
+  listed("Daniel Defense", "DD5 V4", "Daniel Defense DD5", AR10, {
+    generation: "V4",
+  }),
   listed("Daniel Defense", "Delta 5", "Daniel Defense Delta 5", BOLT),
 
   /* ---- Aero Precision ---- */
-  listed("Aero Precision", "M4E1 Pro Rifle 16-inch", "Aero Precision M4E1", AR, { variant: "Pro, 16-inch" }),
+  listed(
+    "Aero Precision",
+    "M4E1 Pro Rifle 16-inch",
+    "Aero Precision M4E1",
+    AR,
+    { variant: "Pro, 16-inch" }
+  ),
   listed("Aero Precision", "M5 .308 Complete Rifle", "Aero Precision M5", AR10),
   listed("Aero Precision", "Solus", "Aero Precision Solus", BOLT),
 
   /* ---- Palmetto State Armory ---- */
-  listed("Palmetto State Armory", "PA-10 16-inch .308", "PSA PA-10", AR10, { variant: "16-inch" }),
+  listed("Palmetto State Armory", "PA-10 16-inch .308", "PSA PA-10", AR10, {
+    variant: "16-inch",
+  }),
   listed("Palmetto State Armory", "Sabre AR-15 Rifle", "PSA Sabre AR-15", AR),
   listed("Palmetto State Armory", "JAKL-15", "PSA JAKL", AR),
   listed("Palmetto State Armory", "JAKL-10", "PSA JAKL", AR10),
 
   /* ---- Premium and boutique ARs ---- */
-  listed("LWRC", "IC-DI", "LWRC IC", AR, { variant: "Direct impingement, 16.1-inch" }),
+  listed("LWRC", "IC-DI", "LWRC IC", AR, {
+    variant: "Direct impingement, 16.1-inch",
+  }),
   listed("Knight's Armament", "SR-15", "Knight's Armament SR-15", AR),
   listed("Knight's Armament", "SR-25", "Knight's Armament SR-25", AR10),
   listed("Noveske", "N4", "Noveske N4", AR),
@@ -1122,8 +1253,12 @@ const LISTED: z.input<typeof Firearm>[] = [
   listed("Colt", "AR15A4 Rifle", "Colt AR-15 A4", AR),
   listed("Ruger", "SFAR", "Ruger SFAR", AR10),
   listed("Ruger", "LC Carbine", "Ruger LC Carbine", PCC),
-  listed("Ruger", "Mini-14 Tactical", "Ruger Mini-14", CLS, { variant: "Tactical" }),
-  listed("Ruger", "Mini-14 Target", "Ruger Mini-14", CLS, { variant: "Target" }),
+  listed("Ruger", "Mini-14 Tactical", "Ruger Mini-14", CLS, {
+    variant: "Tactical",
+  }),
+  listed("Ruger", "Mini-14 Target", "Ruger Mini-14", CLS, {
+    variant: "Target",
+  }),
   listed("Stag Arms", "Stag 15 Tactical", "Stag 15", AR),
   listed("Windham Weaponry", "SRC", "Windham Weaponry SRC", AR),
   listed("Rock River Arms", "LAR-15", "Rock River LAR-15", AR),
@@ -1138,9 +1273,13 @@ const LISTED: z.input<typeof Firearm>[] = [
   listed("Barrett", "MRAD", "Barrett MRAD", BOLT),
   listed("Desert Tech", "MDRX", "Desert Tech MDR", BULL),
   listed("Desert Tech", "SRS", "Desert Tech SRS", BOLT),
-  listed("IWI", "Galil ACE Gen II", "IWI Galil ACE", MOD, { generation: "Gen II" }),
+  listed("IWI", "Galil ACE Gen II", "IWI Galil ACE", MOD, {
+    generation: "Gen II",
+  }),
   listed("IWI", "Carmel", "IWI Carmel", AR),
-  listed("Steyr Arms", "AUG A3 M1 Scout", "Steyr AUG", BULL, { variant: "Scout" }),
+  listed("Steyr Arms", "AUG A3 M1 Scout", "Steyr AUG", BULL, {
+    variant: "Scout",
+  }),
   listed("Auto-Ordnance", "M1 Carbine", "M1 Carbine", CLS),
   listed("Inland", "M1 Carbine", "M1 Carbine", CLS),
 
@@ -1148,47 +1287,109 @@ const LISTED: z.input<typeof Firearm>[] = [
   listed("Tikka", "T3x Superlite", "Tikka T3x", BOLT, { variant: "Superlite" }),
   listed("Tikka", "T3x UPR", "Tikka T3x", BOLT, { variant: "UPR" }),
   listed("Tikka", "T3x TACT A1", "Tikka T3x", BOLT, { variant: "TACT A1" }),
-  listed("Tikka", "T3x Super Varmint", "Tikka T3x", BOLT, { variant: "Super Varmint" }),
+  listed("Tikka", "T3x Super Varmint", "Tikka T3x", BOLT, {
+    variant: "Super Varmint",
+  }),
   listed("Tikka", "T1x", "Tikka T1x", RIM),
   listed("Sako", "S20", "Sako S20", BOLT),
   listed("Sako", "90", "Sako 90", BOLT),
   listed("Bergara", "B-14 Ridge", "Bergara B-14", BOLT, { variant: "Ridge" }),
   listed("Bergara", "B-14 Timber", "Bergara B-14", BOLT, { variant: "Timber" }),
   listed("Bergara", "B-14 BMP", "Bergara B-14", BOLT, { variant: "BMP" }),
-  listed("Bergara", "Premier Series LRP", "Bergara Premier", BOLT, { variant: "LRP" }),
-  listed("Savage Arms", "110 Hunter", "Savage 110", BOLT, { variant: "Hunter" }),
-  listed("Savage Arms", "Impulse Elite Precision", "Savage Impulse", BOLT, { variant: "Elite Precision" }),
+  listed("Bergara", "Premier Series LRP", "Bergara Premier", BOLT, {
+    variant: "LRP",
+  }),
+  listed("Savage Arms", "110 Hunter", "Savage 110", BOLT, {
+    variant: "Hunter",
+  }),
+  listed("Savage Arms", "Impulse Elite Precision", "Savage Impulse", BOLT, {
+    variant: "Elite Precision",
+  }),
   listed("Savage Arms", "A22", "Savage A22", RIM),
   listed("Savage Arms", "Mark II", "Savage Mark II", RIM),
   listed("Savage Arms", "Model 64", "Savage 64", RIM),
-  listed("Remington", "Model 700 CDL", "Remington 700", BOLT, { variant: "CDL" }),
-  listed("Remington", "Model 700 SPS Stainless", "Remington 700", BOLT, { variant: "SPS Stainless" }),
-  listed("Remington", "Model 700 ADL", "Remington 700", BOLT, { variant: "ADL" }),
-  listed("Remington", "Model 700 Magpul Enhanced", "Remington 700", BOLT, { variant: "Magpul Enhanced" }),
-  listed("Remington", "Model 700 Alpha 1 Hunter", "Remington 700", BOLT, { variant: "Alpha 1 Hunter" }),
-  listed("Remington", "Model 700 5-R", "Remington 700", BOLT, { variant: "5-R" }),
-  listed("Remington", "Model 700 BDL", "Remington 700", BOLT, { variant: "BDL" }),
+  listed("Remington", "Model 700 CDL", "Remington 700", BOLT, {
+    variant: "CDL",
+  }),
+  listed("Remington", "Model 700 SPS Stainless", "Remington 700", BOLT, {
+    variant: "SPS Stainless",
+  }),
+  listed("Remington", "Model 700 ADL", "Remington 700", BOLT, {
+    variant: "ADL",
+  }),
+  listed("Remington", "Model 700 Magpul Enhanced", "Remington 700", BOLT, {
+    variant: "Magpul Enhanced",
+  }),
+  listed("Remington", "Model 700 Alpha 1 Hunter", "Remington 700", BOLT, {
+    variant: "Alpha 1 Hunter",
+  }),
+  listed("Remington", "Model 700 5-R", "Remington 700", BOLT, {
+    variant: "5-R",
+  }),
+  listed("Remington", "Model 700 BDL", "Remington 700", BOLT, {
+    variant: "BDL",
+  }),
   listed("Remington", "Model 783", "Remington 783", BOLT),
-  listed("Winchester", "Model 70 Extreme Weather SS", "Winchester Model 70", BOLT, { variant: "Extreme Weather SS" }),
-  listed("Winchester", "Model 70 Extreme Weather MB", "Winchester Model 70", BOLT, { variant: "Extreme Weather MB" }),
+  listed(
+    "Winchester",
+    "Model 70 Extreme Weather SS",
+    "Winchester Model 70",
+    BOLT,
+    { variant: "Extreme Weather SS" }
+  ),
+  listed(
+    "Winchester",
+    "Model 70 Extreme Weather MB",
+    "Winchester Model 70",
+    BOLT,
+    { variant: "Extreme Weather MB" }
+  ),
   listed("Winchester", "XPR", "Winchester XPR", BOLT),
-  listed("Browning", "X-Bolt 2 Speed", "Browning X-Bolt 2", BOLT, { variant: "Speed" }),
-  listed("Browning", "X-Bolt 2 Medallion", "Browning X-Bolt 2", BOLT, { variant: "Medallion" }),
-  listed("Browning", "T-Bolt Sporter", "Browning T-Bolt", RIM, { variant: "Sporter" }),
+  listed("Browning", "X-Bolt 2 Speed", "Browning X-Bolt 2", BOLT, {
+    variant: "Speed",
+  }),
+  listed("Browning", "X-Bolt 2 Medallion", "Browning X-Bolt 2", BOLT, {
+    variant: "Medallion",
+  }),
+  listed("Browning", "T-Bolt Sporter", "Browning T-Bolt", RIM, {
+    variant: "Sporter",
+  }),
   listed("Browning", "BAR Mk 3", "Browning BAR", CLS, { generation: "Mk 3" }),
-  listed("Browning", "BLR Lightweight", "Browning BLR", LEVER, { variant: "Lightweight" }),
-  listed("Ruger", "American Rifle Gen II Ranch", "Ruger American Gen II", BOLT, { variant: "Ranch" }),
+  listed("Browning", "BLR Lightweight", "Browning BLR", LEVER, {
+    variant: "Lightweight",
+  }),
+  listed(
+    "Ruger",
+    "American Rifle Gen II Ranch",
+    "Ruger American Gen II",
+    BOLT,
+    { variant: "Ranch" }
+  ),
   listed("Ruger", "Hawkeye", "Ruger Hawkeye", BOLT),
   listed("Ruger", "Precision Rifle", "Ruger Precision Rifle", BOLT),
   listed("Ruger", "Precision Rimfire", "Ruger Precision Rimfire", RIM),
   listed("Ruger", "No. 1", "Ruger No. 1", BOLT),
   listed("Weatherby", "Vanguard", "Weatherby Vanguard", BOLT),
   listed("Weatherby", "Mark V", "Weatherby Mark V", BOLT),
-  listed("Weatherby", "Model 307 Alpine CT", "Weatherby 307", BOLT, { variant: "Alpine CT" }),
-  listed("Weatherby", "Model 307 Range XP", "Weatherby 307", BOLT, { variant: "Range XP" }),
-  listed("Weatherby", "Model 307 Adventure SD", "Weatherby 307", BOLT, { variant: "Adventure SD" }),
-  listed("Weatherby", "Model 307 Alpine MDT", "Weatherby 307", BOLT, { variant: "Alpine MDT" }),
-  listed("Christensen Arms", "Ridgeline FFT", "Christensen Arms Ridgeline", BOLT, { variant: "FFT" }),
+  listed("Weatherby", "Model 307 Alpine CT", "Weatherby 307", BOLT, {
+    variant: "Alpine CT",
+  }),
+  listed("Weatherby", "Model 307 Range XP", "Weatherby 307", BOLT, {
+    variant: "Range XP",
+  }),
+  listed("Weatherby", "Model 307 Adventure SD", "Weatherby 307", BOLT, {
+    variant: "Adventure SD",
+  }),
+  listed("Weatherby", "Model 307 Alpine MDT", "Weatherby 307", BOLT, {
+    variant: "Alpine MDT",
+  }),
+  listed(
+    "Christensen Arms",
+    "Ridgeline FFT",
+    "Christensen Arms Ridgeline",
+    BOLT,
+    { variant: "FFT" }
+  ),
   listed("Christensen Arms", "MPR", "Christensen Arms MPR", BOLT),
   listed("Howa", "1500", "Howa 1500", BOLT),
   listed("Mossberg", "MVP Patrol", "Mossberg MVP", BOLT, { variant: "Patrol" }),
@@ -1199,15 +1400,43 @@ const LISTED: z.input<typeof Firearm>[] = [
 
   /* ---- Lever action ---- */
   listed("Henry", "Lever Action Supreme", "Henry Lever Action Supreme", LEVER),
-  listed("Henry", "Golden Boy Silver", "Henry Golden Boy", RIM, { variant: "Silver" }),
-  listed("Henry", "Classic Lever Action .22", "Henry Classic", RIM, { variant: "H001 Classic" }),
+  listed("Henry", "Golden Boy Silver", "Henry Golden Boy", RIM, {
+    variant: "Silver",
+  }),
+  listed("Henry", "Classic Lever Action .22", "Henry Classic", RIM, {
+    variant: "H001 Classic",
+  }),
   listed("Henry", "Long Ranger", "Henry Long Ranger", LEVER),
-  listed("Marlin", "Model 336 Dark Series", "Marlin 336", LEVER, { variant: "Dark Series" }),
-  listed("Winchester", "Model 1873 Carbine", "Winchester Model 1873", LEVER, { variant: "Carbine" }),
-  listed("Winchester", "Model 1873 Deluxe Sporting", "Winchester Model 1873", LEVER, { variant: "Deluxe Sporting" }),
-  listed("Winchester", "Model 1892 Short Rifle", "Winchester Model 1892", LEVER, { variant: "Short Rifle" }),
-  listed("Winchester", "Model 1892 Carbine", "Winchester Model 1892", LEVER, { variant: "Carbine" }),
-  listed("Winchester", "Model 1886 Saddle Ring Carbine", "Winchester Model 1886", LEVER, { variant: "Saddle Ring Carbine" }),
+  listed("Marlin", "Model 336 Dark Series", "Marlin 336", LEVER, {
+    variant: "Dark Series",
+  }),
+  listed("Winchester", "Model 1873 Carbine", "Winchester Model 1873", LEVER, {
+    variant: "Carbine",
+  }),
+  listed(
+    "Winchester",
+    "Model 1873 Deluxe Sporting",
+    "Winchester Model 1873",
+    LEVER,
+    { variant: "Deluxe Sporting" }
+  ),
+  listed(
+    "Winchester",
+    "Model 1892 Short Rifle",
+    "Winchester Model 1892",
+    LEVER,
+    { variant: "Short Rifle" }
+  ),
+  listed("Winchester", "Model 1892 Carbine", "Winchester Model 1892", LEVER, {
+    variant: "Carbine",
+  }),
+  listed(
+    "Winchester",
+    "Model 1886 Saddle Ring Carbine",
+    "Winchester Model 1886",
+    LEVER,
+    { variant: "Saddle Ring Carbine" }
+  ),
   listed("Rossi", "R95", "Rossi R95", LEVER),
   listed("Rossi", "Rio Bravo", "Rossi Rio Bravo", LEVER),
 ];
