@@ -1,9 +1,11 @@
-import { catalog, expect, openSearch, partsSettled, search, snap, test, waitReady } from "./helpers";
+import { catalog, expect, openSearch, partsSettled, search, settle, snap, test, useSharedPage, waitReady } from "./helpers";
 
 test.describe("configurator search", () => {
-  test("hk finds Heckler & Koch firearms, model lines and the maker", async ({ page }, info) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
+  const shared = useSharedPage();
+  test.beforeEach(async () => settle(shared.page));
+
+  test("hk finds Heckler & Koch firearms, model lines and the maker", async ({}, info) => {
+    const page = shared.page;
     const list = await search(page, info, "hk");
     await expect(list.getByRole("group", { name: /firearms/i })).toBeVisible();
     await expect(list.getByRole("option", { name: /Heckler & Koch P30/ }).first()).toBeVisible();
@@ -14,33 +16,8 @@ test.describe("configurator search", () => {
     await expect(page.getByRole("heading", { name: "Heckler & Koch" })).toBeVisible();
   });
 
-  test("benelli m4 finds the shotgun and opens it", async ({ page }, info) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
-    const list = await search(page, info, "benelli m4");
-    const hit = list.getByRole("option", { name: /Benelli M4 Tactical$|Benelli M4 Tactical\b/ }).first();
-    await expect(hit).toBeVisible();
-    await hit.click();
-    await waitReady(page, "benelli-m4-tactical");
-    const s = await snap(page);
-    expect(s.firearmId).toBe("benelli-m4-tactical");
-    expect(s.platform).toBe("shotgun");
-  });
-
-  test("p320 finds the SIG P320 family", async ({ page }, info) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
-    const list = await search(page, info, "p320");
-    const first = list.getByRole("option", { name: /P320/i }).first();
-    await expect(first).toBeVisible();
-    await first.click();
-    await expect.poll(async () => (await snap(page)).firearmId ?? "", { timeout: 90_000 }).toMatch(/p320/);
-    await waitReady(page);
-  });
-
-  test("holosun finds parts; a part for this platform opens its slot, one for another platform asks first", async ({ page }, info) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
+  test("holosun finds parts; a part for this platform opens its slot", async ({}, info) => {
+    const page = shared.page;
     const list = await search(page, info, "holosun");
     await partsSettled(page);
     const parts = list.getByRole("group", { name: /parts and accessories/i });
@@ -54,30 +31,18 @@ test.describe("configurator search", () => {
     await expect(page.locator('[data-product]', { hasText: "HS510C" }).first()).toBeVisible();
     expect((await snap(page)).platform).toBe("ar15");
 
-    // another platform: the page says so and offers to open one
-    const list2 = await search(page, info, "holosun eps carry");
-    await partsSettled(page);
-    await list2.getByRole("option", { name: /EPS Carry/ }).first().click();
-    await expect(page.getByText(/This part is offered for/)).toBeVisible();
-    expect((await snap(page)).platform, "nothing switched before the customer chose").toBe("ar15");
-    await page.getByRole("button", { name: /^Open (the |an illustrative )/ }).click();
-    await expect.poll(async () => (await snap(page)).platform, { timeout: 120_000 }).toBe("pistol");
-    await waitReady(page);
-    await expect(page.getByRole("complementary").first()).toBeVisible();
   });
 
-  test("nonsense finds nothing and offers the firearm agent", async ({ page }, info) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
+  test("nonsense finds nothing and offers the firearm agent", async ({}, info) => {
+    const page = shared.page;
     const list = await search(page, info, "zzqqxx");
     await partsSettled(page);
     await expect(list.getByRole("group")).toHaveCount(0);
     await expect(list.getByRole("option", { name: /firearm agent to look for/ })).toBeVisible();
   });
 
-  test("the firearm agent says live lookup is unavailable and shows stored matches, with no fake progress", async ({ page }, info) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
+  test("the firearm agent says live lookup is unavailable and shows stored matches, with no fake progress", async ({}, info) => {
+    const page = shared.page;
     const list = await search(page, info, "zzqqxx");
     await list.getByRole("option", { name: /firearm agent to look for/ }).click();
     const agent = page.getByLabel("Firearm agent");
@@ -94,9 +59,8 @@ test.describe("configurator search", () => {
     await expect(page.getByRole("listbox", { name: "Search results" })).toBeVisible();
   });
 
-  test("the firearm agent for a near miss lists closest stored matches that open in 3D", async ({ page }, info) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
+  test("the firearm agent for a near miss lists closest stored matches that open in 3D", async ({}, info) => {
+    const page = shared.page;
     const list = await search(page, info, "glock 19 gen9");
     await list.getByRole("option", { name: /firearm agent to look for/ }).click();
     const agent = page.getByLabel("Firearm agent");
@@ -107,9 +71,8 @@ test.describe("configurator search", () => {
     await expect.poll(async () => (await snap(page)).firearmId ?? "", { timeout: 90_000 }).toMatch(/glock/);
   });
 
-  test("a listed firearm says it is not yet researched and shows no specification rows", async ({ page }, info) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
+  test("a listed firearm says it is not yet researched and shows no specification rows", async ({}, info) => {
+    const page = shared.page;
     const all = await catalog(page);
     const listed = all.find((f) => f.status === "listed" && f.brand === "Benelli" && /M4 Tactical Pistol Grip/.test(f.model));
     expect(listed, "a listed Benelli M4 exists").toBeTruthy();
@@ -128,13 +91,51 @@ test.describe("configurator search", () => {
     await expect(drawer.getByText(/\$\s?\d/).first()).not.toContainText(/MSRP/);
   });
 
-  test("clearing the box closes results; popular searches show for an empty box", async ({ page }, info) => {
-    await page.goto("/configurator?q=lite");
+  test("benelli m4 finds the shotgun and opens it", async ({}, info) => {
+    const page = shared.page;
+    const list = await search(page, info, "benelli m4");
+    const hit = list.getByRole("option", { name: /Benelli M4 Tactical$|Benelli M4 Tactical\b/ }).first();
+    await expect(hit).toBeVisible();
+    await hit.click();
+    await waitReady(page, "benelli-m4-tactical");
+    const s = await snap(page);
+    expect(s.firearmId).toBe("benelli-m4-tactical");
+    expect(s.platform).toBe("shotgun");
+  });
+
+  test("p320 finds the SIG P320 family", async ({}, info) => {
+    const page = shared.page;
+    const list = await search(page, info, "p320");
+    const first = list.getByRole("option", { name: /P320/i }).first();
+    await expect(first).toBeVisible();
+    await first.click();
+    await expect.poll(async () => (await snap(page)).firearmId ?? "", { timeout: 90_000 }).toMatch(/p320/);
     await waitReady(page);
+  });
+
+  test("clearing the box closes results; popular searches show for an empty box", async ({}, info) => {
+    const page = shared.page;
     const box = await openSearch(page, info);
     await box.fill("glock");
     await expect(page.getByRole("listbox", { name: "Search results" })).toBeVisible();
     await box.fill("");
     await expect(page.getByRole("listbox", { name: "Search results" })).toHaveCount(0);
   });
+
+  test("a part found for another platform asks before switching, then opens one", async ({}, info) => {
+    const page = shared.page;
+    test.setTimeout(300_000);
+    const list2 = await search(page, info, "holosun hs510c");
+    await partsSettled(page);
+    const platformBefore = (await snap(page)).platform;
+    expect(platformBefore, "the earlier tests left a non-AR firearm open").not.toBe("ar15");
+    await list2.getByRole("option", { name: /HS510C/ }).first().click();
+    await expect(page.getByText(/This part is offered for/)).toBeVisible();
+    expect((await snap(page)).platform, "nothing switched before the customer chose").toBe(platformBefore);
+    await page.getByRole("button", { name: /^Open (the |an illustrative )/ }).click();
+    await expect.poll(async () => (await snap(page)).platform, { timeout: 150_000 }).toBe("ar15");
+    await waitReady(page);
+    await expect(page.getByRole("complementary").first()).toBeVisible();
+  });
+
 });

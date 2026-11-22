@@ -1,4 +1,4 @@
-import { expect, headerAction, isPhone, openCategory, openConfigurator, snap, test, waitReady } from "./helpers";
+import { expect, headerAction, isPhone, openCategory, settle, snap, test, useSharedPage, waitReady } from "./helpers";
 import type { Page } from "@playwright/test";
 
 const viewState = (page: Page) =>
@@ -12,8 +12,11 @@ async function viewMenu(page: Page) {
 }
 
 test.describe("view controls", () => {
-  test("the explode slider drives the model's explode state and back", async ({ page }, info) => {
-    await openConfigurator(page);
+  const shared = useSharedPage();
+  test.beforeEach(async () => settle(shared.page));
+
+  test("the explode slider drives the model's explode state and back", async ({}, info) => {
+    const page = shared.page;
     expect((await snap(page)).explode).toBe(0);
     if (isPhone(info)) {
       const menu = await viewMenu(page);
@@ -30,8 +33,8 @@ test.describe("view controls", () => {
     }
   });
 
-  test("a camera view changes the view and Reset view returns to the hero view", async ({ page }) => {
-    await openConfigurator(page);
+  test("a camera view changes the view and Reset view returns to the hero view", async () => {
+    const page = shared.page;
     const hero = await viewState(page);
     const menu = await viewMenu(page);
     await menu.getByRole("menuitem", { name: "Top" }).click();
@@ -44,8 +47,8 @@ test.describe("view controls", () => {
     await expect.poll(async () => JSON.parse(await viewState(page))?.id ?? JSON.parse(await viewState(page))).toBe(JSON.parse(hero)?.id ?? JSON.parse(hero));
   });
 
-  test("view options toggle labels, spin and markers", async ({ page }) => {
-    await openConfigurator(page);
+  test("view options toggle labels, spin and markers", async () => {
+    const page = shared.page;
     const menu = await viewMenu(page);
     const labels = menu.getByRole("menuitemcheckbox", { name: "Part labels" });
     await expect(labels).toHaveAttribute("aria-checked", "false");
@@ -55,8 +58,8 @@ test.describe("view controls", () => {
     expect(await page.evaluate(() => (window as unknown as { __gunsemble: { getState(): { labels: boolean } } }).__gunsemble.getState().labels)).toBe(true);
   });
 
-  test("the screenshot dialog shows an image", async ({ page }) => {
-    await openConfigurator(page);
+  test("the screenshot dialog shows an image", async () => {
+    const page = shared.page;
     const menu = await viewMenu(page);
     await menu.getByRole("menuitem", { name: "Screenshot" }).click();
     const dlg = page.getByRole("dialog", { name: "Screenshot" });
@@ -72,8 +75,8 @@ test.describe("view controls", () => {
     await expect(dlg).toHaveCount(0);
   });
 
-  test("Compare with stock previews the stock build and returns to the customer's build", async ({ page }) => {
-    await openConfigurator(page);
+  test("Compare with stock previews the stock build and returns to the customer's build", async () => {
+    const page = shared.page;
     const drawer = await openCategory(page, "Optics");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
     await drawer.locator('button[aria-pressed="false"]:enabled').first().click();
@@ -87,8 +90,8 @@ test.describe("view controls", () => {
     expect((await snap(page)).picks.optic, "the customer's build is untouched by the preview").toBe(mine.picks.optic);
   });
 
-  test("Detailed view and back keeps the build, and the choice is remembered", async ({ page }, info) => {
-    await openConfigurator(page);
+  test("Detailed view and back keeps the build, and the choice is remembered", async ({}, info) => {
+    const page = shared.page;
     const drawer = await openCategory(page, "Barrel");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
     await drawer.locator('button[aria-pressed="false"]:enabled').first().click();
@@ -112,8 +115,8 @@ test.describe("view controls", () => {
     expect(back.status).toBe("ready");
   });
 
-  test("Reset to stock restores the stock build", async ({ page }, info) => {
-    await openConfigurator(page);
+  test("Reset to stock restores the stock build", async ({}, info) => {
+    const page = shared.page;
     const stock = await snap(page);
     const drawer = await openCategory(page, "Barrel");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();

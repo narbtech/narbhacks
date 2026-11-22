@@ -143,10 +143,10 @@ export async function openConfigurator(page: Page, query = ""): Promise<void> {
 
 /** The search combobox, opening the phone's search sheet first when needed. */
 export async function openSearch(page: Page, info: TestInfo): Promise<Locator> {
-  if (isPhone(info)) {
+  const box = page.getByRole("combobox", { name: "Search firearms, parts, makers" });
+  if (isPhone(info) && !(await box.isVisible())) {
     await page.getByRole("button", { name: "Search firearms, parts, makers" }).click();
   }
-  const box = page.getByRole("combobox", { name: "Search firearms, parts, makers" });
   await expect(box).toBeVisible();
   return box;
 }
@@ -268,4 +268,65 @@ export async function expectNoHScroll(page: Page): Promise<void> {
     bw: document.body.scrollWidth,
   }));
   expect(o.sw, `scrollWidth ${o.sw} > innerWidth ${o.iw}`).toBeLessThanOrEqual(o.iw);
+}
+
+export interface Shared {
+  page: Page;
+  issues: string[];
+}
+
+/**
+ * One browser page shared by every test in the enclosing describe block, loaded once.
+ * The block runs serially. Application console errors are collected for the whole block and
+ * asserted when it ends. Use for read-mostly journeys, where reloading the 3D page per test would
+ * only cost minutes under software rendering.
+ */
+export function useSharedPage(opts: { path: string; ready: boolean } = { path: "/configurator?q=lite", ready: true }): Shared {
+  const ref = {} as Shared;
+  let ctx: import("@playwright/test").BrowserContext | undefined;
+  test.describe.configure({ mode: "serial" });
+  test.beforeAll(async ({ browser }, info) => {
+    const use = info.project.use as Record<string, unknown>;
+    ctx = await browser.newContext({
+      baseURL: use.baseURL as string | undefined,
+      viewport: (use.viewport as { width: number; height: number } | null | undefined) ?? undefined,
+      userAgent: use.userAgent as string | undefined,
+      deviceScaleFactor: use.deviceScaleFactor as number | undefined,
+      isMobile: use.isMobile as boolean | undefined,
+      hasTouch: use.hasTouch as boolean | undefined,
+    });
+    await markTourSeen(ctx);
+    await ctx.addInitScript(() => {
+      const add = () => {
+        const el = document.createElement("style");
+        el.textContent = "nextjs-portal{pointer-events:none!important}";
+        document.documentElement.appendChild(el);
+      };
+      if (document.documentElement) add();
+      else document.addEventListener("DOMContentLoaded", add);
+    });
+    ref.page = await ctx.newPage();
+    ref.issues = trackErrors(ref.page);
+    await ref.page.goto(opts.path);
+    if (opts.ready) await waitReady(ref.page);
+  });
+  test.afterAll(async () => {
+    await ctx?.close();
+    expect(ref.issues, "console errors / page errors from the application").toEqual([]);
+  });
+  return ref;
+}
+
+/** Close any open drawer, dialog, menu or panel so the next test starts from the plain simple view. */
+export async function settle(page: Page): Promise<void> {
+  await page.evaluate(() => (window as unknown as { __gunsemble?: { getState(): { resetBuild?(): void } } }).__gunsemble?.getState().resetBuild?.());
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Escape").catch(() => undefined);
+    const close = page.getByRole("complementary").getByRole("button", { name: "Close", exact: true });
+    if (await close.count()) await close.first().click().catch(() => undefined);
+    const panel = page.getByRole("region", { name: "Choose a firearm" }).getByRole("button", { name: "Close", exact: true });
+    if (await panel.count()) await panel.first().click().catch(() => undefined);
+    const dlg = page.getByRole("dialog").getByRole("button", { name: "Close", exact: true });
+    if (await dlg.count()) await dlg.first().click().catch(() => undefined);
+  }
 }

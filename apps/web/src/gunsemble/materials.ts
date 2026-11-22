@@ -264,6 +264,14 @@ function scaled(hex: string, k: number): string {
   return `#${new THREE.Color(hex).multiplyScalar(k).getHexString()}`;
 }
 
+const grey = new THREE.Color();
+function oiled(hex: string): string {
+  const c = new THREE.Color(hex);
+  const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+  grey.setRGB(l, l, l);
+  return `#${c.lerp(grey, 0.22).multiplyScalar(0.92 * DIELECTRIC_GAIN).getHexString()}`;
+}
+
 const L = {
   /** Type III hard anodising: satin, with the bead-blast grain under the dye. */
   anodized: (color: string): Look => ({
@@ -304,18 +312,17 @@ const L = {
   }),
   /** Hot salt bluing on polished steel: deep blue-black under an oil film. */
   blued: (): Look => ({
-    color: "#3a4356",
+    // Thin-film iridescence was tried for the oxide and read as an oil
+    // slick; the depth comes from a dark blue base under a clear oil coat.
+    color: "#343b48",
     metalness: 1,
     roughness: 0.13,
     normal: "brushed",
     normalScale: 0.025,
     anisotropy: 0.2,
     anisotropyRotation: ALONG,
-    clearcoat: 0.55,
+    clearcoat: 0.5,
     clearcoatRoughness: 0.06,
-    iridescence: 0.3,
-    iridescenceIOR: 1.9,
-    iridescenceThickness: 320,
   }),
   /** Bluing over bead blast: no polish, no gloss. */
   matteBlued: (): Look => ({
@@ -383,8 +390,8 @@ const L = {
   }),
   /** Oil-finished wood: figure, open pores, a thin satin coat. */
   wood: (color: string, figure: SurfaceMap, coat: number): Look => ({
-    // the figure map averages ~0.75, so the base colour starts a little brighter
-    color: scaled(color, 1.05 * DIELECTRIC_GAIN),
+    // oil darkens and browns timber: pull the swatch a little towards its own grey
+    color: oiled(color),
     metalness: 0,
     roughness: 0.55,
     albedo: figure,
@@ -788,7 +795,7 @@ export function emphasise(
       m.emissiveIntensity = base.emissiveIntensity * 1.2;
     } else {
       m.emissive = glow;
-      m.emissiveIntensity = how === "selected" ? 0.09 : 0.035;
+      m.emissiveIntensity = how === "selected" ? 0.05 : 0.02;
     }
     emphasised.set(id, m);
   }

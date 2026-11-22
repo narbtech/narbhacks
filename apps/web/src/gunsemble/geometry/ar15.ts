@@ -139,10 +139,9 @@ const ease = (t: number) => {
 /* ------------------------------------------------------------------ */
 
 export function upperReceiver(): PartGeo {
-  // The upper is built from five lengths of extruded cross-section instead of
-  // one extrusion with boolean cuts: closed at both ends, open underneath over
-  // the magazine and hammer, and open on the right at the ejection port. The
-  // lengths overlap by 0.7 mm so each one's end chamfer hides in its neighbour.
+  // The upper is built from lengths of extruded cross-section instead of one
+  // extrusion with boolean cuts: closed at both ends, open underneath over the
+  // magazine and hammer, and open on the right at the ejection port.
   const outerR = arc(0, 0, 16.5, -30, 38, 10);
   const outerL = arc(0, 0, 16.5, 142, 210, 10);
   const top: Pt[] = [
@@ -216,13 +215,15 @@ export function upperReceiver(): PartGeo {
     0.8
   );
   const L = AR.UPPER_LEN;
+  // sections butt exactly with square ends: chamfered ends would leave a
+  // visible groove at every joint
   const body = [
-    extrudeZY(withHoles(outer, raceway), -L, -149.3, 0.6),
-    extrudeZY(openUnder, -150.7, -125.3, 0.6),
-    extrudeZY(portMain, -126.7, -53.3, 0.6),
-    extrudeZY(portStub, -126.7, -53.3, 0.6),
-    extrudeZY(openUnder, -54.7, -23.3, 0.6),
-    extrudeZY(withHoles(outer, raceway), -24.7, 0, 0.6),
+    extrudeZY(withHoles(outer, raceway), -L, -150),
+    extrudeZY(openUnder, -150, -126),
+    extrudeZY(portMain, -126, -54),
+    extrudeZY(portStub, -126, -54),
+    extrudeZY(openUnder, -54, -24),
+    extrudeZY(withHoles(outer, raceway), -24, 0),
   ];
 
   // forward assist housing, angled in towards the carrier (its inner end is

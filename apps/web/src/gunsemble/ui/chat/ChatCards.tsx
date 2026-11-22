@@ -142,7 +142,9 @@ function Part({
         </p>
       ) : null}
       {card.fit?.state === "INCOMPATIBLE" ? (
-        <p className="mt-2 text-xs text-bad">{card.fit.headline}</p>
+        <p className="mt-2 text-xs text-bad">
+          {card.fit.reason ?? card.fit.headline}
+        </p>
       ) : null}
       <Button
         size="sm"

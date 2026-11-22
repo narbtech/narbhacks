@@ -1,4 +1,4 @@
-import { catalog, CATEGORY_NAV, expect, isPhone, openConfigurator, snap, test, waitReady } from "./helpers";
+import { catalog, CATEGORY_NAV, expect, isPhone, settle, snap, test, useSharedPage, waitReady } from "./helpers";
 
 async function openBrowser(page: import("@playwright/test").Page) {
   await CATEGORY_NAV(page).getByRole("button", { name: "Firearm", exact: true }).click();
@@ -7,10 +7,17 @@ async function openBrowser(page: import("@playwright/test").Page) {
   return panel;
 }
 
+async function openById(page: import("@playwright/test").Page, id: string) {
+  await page.evaluate((i) => (window as unknown as { __gunsemble: { getState(): { openFirearm(x: string): unknown } } }).__gunsemble.getState().openFirearm(i), id);
+  await waitReady(page, id);
+}
+
 test.describe("browsing firearms", () => {
-  test("by type: a type opens to model lines, a model line expands to variants, a variant opens", async ({ page }) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
+  const shared = useSharedPage();
+  test.beforeEach(async () => settle(shared.page));
+
+  test("by type: a type opens to model lines, a model line expands to variants, a variant opens", async () => {
+    const page = shared.page;
     const all = await catalog(page);
     const panel = await openBrowser(page);
     await expect(panel.getByRole("button", { name: "By type" })).toHaveAttribute("aria-pressed", "true");
@@ -37,9 +44,8 @@ test.describe("browsing firearms", () => {
     await expect(panel).toBeHidden();
   });
 
-  test("by maker: makers are counted, one opens to its model lines", async ({ page }) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
+  test("by maker: makers are counted, one opens to its model lines", async () => {
+    const page = shared.page;
     const all = await catalog(page);
     const makers = new Set(all.map((f) => f.brand));
     const panel = await openBrowser(page);
@@ -57,9 +63,8 @@ test.describe("browsing firearms", () => {
     }
   });
 
-  test("the filter finds firearms and says when nothing matches", async ({ page }) => {
-    await page.goto("/configurator?q=lite");
-    await waitReady(page);
+  test("the filter finds firearms and says when nothing matches", async () => {
+    const page = shared.page;
     const panel = await openBrowser(page);
     const filter = panel.getByRole("textbox", { name: "Filter firearms" });
     await filter.fill("p320");
@@ -70,9 +75,9 @@ test.describe("browsing firearms", () => {
     await expect(filter).toHaveValue("");
   });
 
-  test("the variant picker switches variant within the model line", async ({ page }) => {
-    await page.goto("/configurator?q=lite&build=pistol%3Bfa%3Dglock-19-gen5-mos");
-    await waitReady(page, "glock-19-gen5-mos");
+  test("the variant picker switches variant within the model line", async () => {
+    const page = shared.page;
+    await openById(page, "glock-19-gen5-mos");
     const all = await catalog(page);
     const family = all.find((f) => f.id === "glock-19-gen5-mos")!.family;
     await page.getByRole("button", { name: /^Your build:/ }).click();
@@ -91,10 +96,10 @@ test.describe("browsing firearms", () => {
     expect(all.find((f) => f.id === now)?.family).toBe(family);
   });
 
-  test("the header's variant picker shows on a wide desktop", async ({ page }, info) => {
+  test("the header's variant picker shows on a wide desktop", async ({}, info) => {
     test.skip(isPhone(info), "the header picker is desktop-only");
-    await page.goto("/configurator?q=lite&build=pistol%3Bfa%3Dglock-19-gen5-mos");
-    await waitReady(page, "glock-19-gen5-mos");
+    const page = shared.page;
+    await openById(page, "glock-19-gen5-mos");
     await expect(page.getByRole("button", { name: /Choose another of \d+ variants/ })).toBeVisible();
   });
 });

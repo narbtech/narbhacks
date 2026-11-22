@@ -83,11 +83,3 @@ export function onTutorialRequest(fn: Listener): () => void {
     listeners.delete(fn);
   };
 }
-
-// TEMP-TEST-HOOK
-if (typeof window !== "undefined") {
-  (window as unknown as Record<string, unknown>).__gsTutorial = {
-    startTutorial,
-    resetTutorial,
-  };
-}

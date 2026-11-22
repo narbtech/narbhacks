@@ -132,7 +132,7 @@ export type Card =
       title: string;
       price: { amount: number; kind: "msrp" | "sample" };
       /** From the compatibility engine; absent when no firearm was named. */
-      fit?: { state: CompatState; headline: string };
+      fit?: { state: CompatState; headline: string; reason?: string };
       /** The kind of firearm the part is drawn for. */
       forKind: string;
       /** The part is for the firearm that is open right now. */
@@ -146,8 +146,10 @@ export type Card =
       title: string;
       subtitle: string;
       msrpUsd?: number;
-      fit?: { state: CompatState; headline: string };
+      fit?: { state: CompatState; headline: string; reason?: string };
     };
+
+type Fit = { state: CompatState; headline: string; reason?: string };
 
 export interface TurnAction {
   kind: "lookup";
@@ -1308,7 +1310,7 @@ function fitFor(
   platformId: PlatformId,
   slotId: string,
   productId: string
-): { state: CompatState; headline: string } | undefined {
+): Fit | undefined {
   try {
     if (!isLoaded(platformId)) return undefined;
     const def = platform(platformId);
@@ -1316,7 +1318,7 @@ function fitFor(
     const product = slot?.options.find((p) => p.id === productId);
     if (!slot || !product) return undefined;
     const v = verdictForProduct(def, baseBuild(def, firearm.id), slot, product);
-    return { state: v.state, headline: v.headline };
+    return { state: v.state, headline: v.headline, reason: v.reasons[0]?.text };
   } catch {
     return undefined;
   }
@@ -1479,7 +1481,11 @@ function fromAssistant(r: AssistantReply, ctx: FinderContext): BotTurn {
       slotLabel: h.slotLabel,
       title: `${h.product.brand} ${h.product.name}`,
       price: { amount: price.amount, kind: price.kind },
-      fit: { state: h.verdict.state, headline: h.verdict.headline },
+      fit: {
+        state: h.verdict.state,
+        headline: h.verdict.headline,
+        reason: h.verdict.reasons[0]?.text,
+      },
       forKind: kindOf(platformId),
       onOpenFirearm: open === platformId || !ctx.firearm,
     });

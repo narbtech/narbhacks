@@ -35,7 +35,6 @@ import {
   mirrorZ,
   type PartGeo,
   type Pt,
-  picatinny,
   poly,
   rbox,
   ring,
@@ -1344,7 +1343,7 @@ function triggerGuard(w: number): THREE.BufferGeometry {
     // a touch thicker at the bottom, where the hand bears on it
     const th = 2.7 + 0.5 * Math.sin(Math.PI * t);
     rings.push(
-      ring(0, 0, th, w, (u, v) => [p.x + nx * u, p.y + ny * u, v], 18, 2.6)
+      ring(0, 0, th, w, (u, v) => [p.x + nx * u, p.y + ny * u, v], 18, 3.4)
     );
   }
   return loft(rings);
@@ -1431,10 +1430,11 @@ export function frame(o: FrameOpts = {}): PartGeo {
     [20, T - 0.4, -31.5, W * 0.97],
     [12, T - 0.4, -28.6, W * 0.97],
     [4, T - 0.5, -25, W * 0.96],
-    [-3 - tail * 0.5, T - 0.6, -21.6, W * 0.93],
-    [-8.5 - tail, T - 0.8, -19.6, W * 0.86],
-    [-11.6 - tail, T - 1.1, -18.7, W * 0.74],
-    [-13 - tail, T - 1.6, -18.0, W * 0.5],
+    [-3 - tail * 0.5, T - 0.6, -23.2, W * 0.94],
+    [-8 - tail, T - 0.7, -22.4, W * 0.9],
+    [-11.4 - tail, T - 0.9, -21.4, W * 0.84],
+    [-13.4 - tail, T - 1.3, -20.2, W * 0.72],
+    [-14.3 - tail, T - 2.0, -19.0, W * 0.5],
   ];
   k.add("frame", loft(tang.map(([x, t, b, h]) => xRing(x, t, b, h, 32, 3.4))));
 

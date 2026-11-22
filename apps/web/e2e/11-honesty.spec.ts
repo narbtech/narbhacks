@@ -1,4 +1,4 @@
-import { catalog, CATEGORY_NAV, expect, openCategory, openConfigurator, snap, test } from "./helpers";
+import { catalog, CATEGORY_NAV, expect, openCategory, settle, snap, test, useSharedPage } from "./helpers";
 import type { Page } from "@playwright/test";
 
 /** Claims the product must never make: a purchase, a shipment, a guaranteed physical fit. */
@@ -57,17 +57,23 @@ test.describe("honesty audit: data", () => {
 });
 
 test.describe("honesty audit: configurator", () => {
-  test("the stage is labelled Illustrative 3D model, in both layouts", async ({ page }, info) => {
-    await openConfigurator(page);
+  const shared = useSharedPage();
+  test.beforeEach(async () => settle(shared.page));
+
+  test("the stage is labelled Illustrative 3D model, in both layouts", async ({}, info) => {
+    const page = shared.page;
     await expect(page.getByText("Illustrative 3D model")).toBeVisible();
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("menuitem", { name: "Detailed view" }).click();
     await expect(page.getByText("Illustrative 3D model").first()).toBeVisible();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Simple view" }).click();
+    await expect(CATEGORY_NAV(page)).toBeVisible();
     void info;
   });
 
-  test("every price in a drawer is labelled MSRP or sample, and the total says estimate unless every price is sourced", async ({ page }) => {
-    await openConfigurator(page);
+  test("every price in a drawer is labelled MSRP or sample, and the total says estimate unless every price is sourced", async () => {
+    const page = shared.page;
     const pill = page.getByRole("button", { name: /^Your build:/ });
     const label = (await pill.getAttribute("aria-label"))!;
     expect(label).toMatch(/estimate|MSRP/i);
@@ -94,8 +100,8 @@ test.describe("honesty audit: configurator", () => {
     expect(rowsChecked).toBeGreaterThan(5);
   });
 
-  test("a documented fit shows its source; an unverified fit says the retailer must confirm", async ({ page }) => {
-    await openConfigurator(page);
+  test("a documented fit shows its source; an unverified fit says the retailer must confirm", async () => {
+    const page = shared.page;
     const drawer = await openCategory(page, "Optics");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
     const rows = drawer.locator("[data-product]");
@@ -122,8 +128,8 @@ test.describe("honesty audit: configurator", () => {
     expect(documented + unverified, "saw at least one verdict").toBeGreaterThan(0);
   });
 
-  test("no page text claims a purchase, a shipment or a guaranteed fit", async ({ page }) => {
-    await openConfigurator(page);
+  test("no page text claims a purchase, a shipment or a guaranteed fit", async () => {
+    const page = shared.page;
     const texts: string[] = [await visibleText(page)];
     for (const cat of ["Optics", "Barrel", "Stock", "Accessories", "Magazine", "Internals"]) {
       if (!(await CATEGORY_NAV(page).getByRole("button", { name: cat, exact: true }).count())) continue;
@@ -136,8 +142,8 @@ test.describe("honesty audit: configurator", () => {
     expect(texts.join("\n")).not.toMatch(/\bNaN\b|\bundefined\b|\[object Object\]/);
   });
 
-  test("the summary offers 'where to buy' as a hand-off, not a purchase", async ({ page }) => {
-    await openConfigurator(page);
+  test("the summary offers 'where to buy' as a hand-off, not a purchase", async () => {
+    const page = shared.page;
     await page.getByRole("button", { name: /^Your build:/ }).click();
     const d = page.getByRole("complementary", { name: "Your build" });
     await expect(d.getByText(/Find where to buy this firearm/)).toBeVisible();

@@ -134,30 +134,91 @@ interface Station {
   w: number;
   /** superellipse exponent: 2 = ellipse, larger = squarer */
   n: number;
+  /** width of the upper half relative to the lower (a comb is narrower than the belly) */
+  wt?: number;
+  /**
+   * Barrel channel radius. When set, `top` is the height of the wood's lips
+   * either side of the barrel and the section is hollowed into a U around it.
+   */
+  ch?: number;
 }
 
-/** Closed solid through superellipse cross-sections stacked along +X. */
-function loft(st: Station[], seg = 36): THREE.BufferGeometry {
-  const ring = (s: Station): THREE.Vector3[] => {
+const spow = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** e;
+
+/** Cross-section outline in (z, y), counter-clockwise from the right side. */
+function ringPoints(s: Station, seg: number): THREE.Vector2[] {
+  const e = 2 / s.n;
+  const out: THREE.Vector2[] = [];
+  if (s.ch === undefined) {
     const yc = (s.top + s.bot) / 2;
     const h = (s.top - s.bot) / 2;
-    const e = 2 / s.n;
-    const out: THREE.Vector3[] = [];
+    const wt = s.wt ?? 1;
     for (let j = 0; j < seg; j++) {
       const a = (j / seg) * Math.PI * 2;
-      const c = Math.cos(a);
       const sn = Math.sin(a);
+      const f = 1 + (wt - 1) * Math.max(0, sn);
       out.push(
-        new THREE.Vector3(
-          s.x,
-          yc + h * Math.sign(sn) * Math.abs(sn) ** e,
-          s.w * Math.sign(c) * Math.abs(c) ** e
-        )
+        new THREE.Vector2(s.w * f * spow(Math.cos(a), e), yc + h * spow(sn, e))
       );
     }
     return out;
-  };
-  const rings = st.map(ring);
+  }
+  // channelled section: outer flanks rise to two lips that hug the barrel
+  const ch = s.ch;
+  const zl = Math.min(ch + 1.8, s.w - 0.8);
+  const yc = Math.min(0, s.top - 8);
+  const NQ = 8;
+  const NA = 14;
+  const NL = 20;
+  for (let i = 0; i < NQ; i++) {
+    const t = ((i / NQ) * Math.PI) / 2;
+    out.push(
+      new THREE.Vector2(
+        zl + (s.w - zl) * Math.cos(t) ** e,
+        yc + (s.top - yc) * Math.sin(t) ** e
+      )
+    );
+  }
+  out.push(new THREE.Vector2(zl - 0.3, s.top), new THREE.Vector2(ch + 0.4, s.top - 0.7));
+  const yIn = s.top - 1.4;
+  const th0 = Math.asin(Math.max(-1, Math.min(1, yIn / ch)));
+  const span = Math.PI + 2 * th0;
+  for (let i = 0; i < NA; i++) {
+    const th = th0 - (span * i) / (NA - 1);
+    out.push(new THREE.Vector2(ch * Math.cos(th), ch * Math.sin(th)));
+  }
+  out.push(
+    new THREE.Vector2(-(ch + 0.4), s.top - 0.7),
+    new THREE.Vector2(-(zl - 0.3), s.top)
+  );
+  for (let i = 1; i <= NQ; i++) {
+    const t = ((1 - i / NQ) * Math.PI) / 2;
+    out.push(
+      new THREE.Vector2(
+        -(zl + (s.w - zl) * Math.cos(t) ** e),
+        yc + (s.top - yc) * Math.sin(t) ** e
+      )
+    );
+  }
+  for (let j = 1; j < NL; j++) {
+    const a = Math.PI + (j / NL) * Math.PI;
+    out.push(
+      new THREE.Vector2(
+        s.w * spow(Math.cos(a), e),
+        yc + (yc - s.bot) * spow(Math.sin(a), e)
+      )
+    );
+  }
+  return out;
+}
+
+/** Closed solid through cross-sections stacked along +X (ascending x). */
+function loft(st: Station[], seg = 36): THREE.BufferGeometry {
+  const rings2 = st.map((s) => ringPoints(s, seg));
+  const n = rings2[0].length;
+  const rings = rings2.map((r, i) =>
+    r.map((p) => new THREE.Vector3(st[i].x, p.y, p.x))
+  );
   const pos: number[] = [];
   const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
     pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
@@ -165,26 +226,138 @@ function loft(st: Station[], seg = 36): THREE.BufferGeometry {
   for (let i = 0; i + 1 < rings.length; i++) {
     const A = rings[i];
     const B = rings[i + 1];
-    for (let j = 0; j < seg; j++) {
-      const k = (j + 1) % seg;
+    for (let j = 0; j < n; j++) {
+      const k = (j + 1) % n;
       tri(A[j], B[j], A[k]);
       tri(B[j], B[k], A[k]);
     }
   }
-  const cap = (r: THREE.Vector3[], s: Station, first: boolean) => {
-    const c = new THREE.Vector3(s.x, (s.top + s.bot) / 2, 0);
-    for (let j = 0; j < seg; j++) {
-      const k = (j + 1) % seg;
-      if (first) tri(c, r[j], r[k]);
-      else tri(c, r[k], r[j]);
+  // end caps, triangulated so U-shaped (channelled) sections close properly
+  const cap = (ri: number, first: boolean) => {
+    const pts = rings2[ri];
+    const r = rings[ri];
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts, [])) {
+      const area =
+        (pts[b].x - pts[a].x) * (pts[c].y - pts[a].y) -
+        (pts[c].x - pts[a].x) * (pts[b].y - pts[a].y);
+      // counter-clockwise in (z, y) faces -X
+      if (area > 0 === first) tri(r[a], r[b], r[c]);
+      else tri(r[a], r[c], r[b]);
     }
   };
-  cap(rings[0], st[0], true);
-  cap(rings[rings.length - 1], st[st.length - 1], false);
+  cap(0, true);
+  cap(rings.length - 1, false);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
   return norm(g);
+}
+
+/** A point on a lofted section at angle `deg` (0 = right side, 90 = top), pushed out by d. */
+function surfacePoint(s: Station, deg: number, d: number): THREE.Vector3 {
+  const e = 2 / s.n;
+  const a = (deg * Math.PI) / 180;
+  const sn = Math.sin(a);
+  if (s.ch !== undefined) {
+    // channelled forend: only the flanks below the lips carry panels
+    const yc = Math.min(0, s.top - 8);
+    const h = (sn < 0 ? yc - s.bot : s.top - yc) + d;
+    return new THREE.Vector3(
+      s.x,
+      yc + h * spow(sn, e),
+      (s.w + d) * spow(Math.cos(a), e)
+    );
+  }
+  const yc = (s.top + s.bot) / 2;
+  const h = (s.top - s.bot) / 2 + d;
+  const f = 1 + ((s.wt ?? 1) - 1) * Math.max(0, sn);
+  return new THREE.Vector3(
+    s.x,
+    yc + h * spow(sn, e),
+    (s.w + d) * f * spow(Math.cos(a), e)
+  );
+}
+
+/**
+ * Cut checkering: a field of small pyramids standing on a lofted surface,
+ * over [x0, x1] and the angle span `span(x)` gives (tapering to points).
+ */
+function checkering(
+  p: Profile,
+  x0: number,
+  x1: number,
+  span: (x: number) => [number, number] | null,
+  pitch = 2.6,
+  depth = 0.6
+): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
+    pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  };
+  const nx = Math.max(2, Math.round((x1 - x0) / pitch));
+  const mid = stationAt(p, (x0 + x1) / 2);
+  const sp = span((x0 + x1) / 2) ?? [0, 1];
+  const arc = (((sp[1] - sp[0]) * Math.PI) / 180) * mid.w * 0.9;
+  const na = Math.max(2, Math.round(arc / pitch));
+  const grid: (THREE.Vector3 | null)[][] = [];
+  const centre: (THREE.Vector3 | null)[][] = [];
+  for (let i = 0; i <= nx; i++) {
+    const x = x0 + ((x1 - x0) * i) / nx;
+    const r = span(x);
+    const st = stationAt(p, x);
+    grid.push(
+      Array.from({ length: na + 1 }, (_, j) =>
+        r ? surfacePoint(st, r[0] + ((r[1] - r[0]) * j) / na, 0.05) : null
+      )
+    );
+    if (i < nx) {
+      const xc = x + (x1 - x0) / nx / 2;
+      const rc = span(xc);
+      const sc = stationAt(p, xc);
+      centre.push(
+        Array.from({ length: na }, (_, j) =>
+          rc
+            ? surfacePoint(sc, rc[0] + ((rc[1] - rc[0]) * (j + 0.5)) / na, depth)
+            : null
+        )
+      );
+    }
+  }
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < na; j++) {
+      const A = grid[i][j];
+      const B = grid[i + 1][j];
+      const C = grid[i + 1][j + 1];
+      const D = grid[i][j + 1];
+      const T = centre[i][j];
+      if (!A || !B || !C || !D || !T) continue;
+      tri(A, B, T);
+      tri(B, C, T);
+      tri(C, D, T);
+      tri(D, A, T);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return norm(g);
+}
+
+/** Panel angle span that tapers to a point at both ends of [x0, x1]. */
+function taperedSpan(
+  x0: number,
+  x1: number,
+  mid: number,
+  half: number,
+  point = 0.3
+): (x: number) => [number, number] | null {
+  return (x) => {
+    if (x < x0 - 0.01 || x > x1 + 0.01) return null;
+    const t = (x - x0) / (x1 - x0);
+    const k = Math.min(1, Math.min(t, 1 - t) / point);
+    const h = Math.max(0.5, half * k);
+    return [mid - h, mid + h];
+  };
 }
 
 /** Chaikin corner cutting: turns a control polygon into a smooth curve. */
@@ -221,6 +394,10 @@ interface Profile {
   bot: Pt[];
   w: Pt[];
   n: Pt[];
+  /** relative width of the upper half */
+  wt?: Pt[];
+  /** barrel channel radius (forends) */
+  ch?: Pt[];
 }
 
 function stationAt(p: Profile, x: number): Station {
@@ -230,6 +407,8 @@ function stationAt(p: Profile, x: number): Station {
     bot: at(p.bot, x),
     w: at(p.w, x),
     n: at(p.n, x),
+    ...(p.wt ? { wt: at(p.wt, x) } : {}),
+    ...(p.ch ? { ch: at(p.ch, x) } : {}),
   };
 }
 
@@ -279,21 +458,39 @@ export function receiver(
     ],
     2
   );
-  let body = extrudeXY(side, -H, H, 2.4, 3);
+  // generous radius on every edge of the forging, as on the real receiver
+  let body = extrudeXY(side, -H, H, 3.4, 4);
   const cutters: THREE.BufferGeometry[] = [
     // hammer slot through the top rear
     box(-206 + dx, -181 + dx, -22, 20, -4.6, 4.6),
   ];
+  let mouth: THREE.BufferGeometry | null = null;
   if (frame === "small") {
     // top ejection: the receiver is open over the bolt
-    cutters.push(box(-118, -36, 3, T + 6, -7.2, 7.2));
+    cutters.push(
+      extrudeXZ(poly([[-118, -7.2], [-36, -7.2], [-36, 7.2], [-118, 7.2]], 3), 3, T + 6)
+    );
   } else {
-    // ejection port, deep enough to show the bolt's flank
-    cutters.push(box(-136, -40, -2, 12.5, 4, H + 6));
+    // ejection port, deep enough to show the bolt's flank...
+    cutters.push(
+      extrudeXY(poly([[-136, -4], [-40, -4], [-40, 12], [-136, 12]], 3), 2, H + 6)
+    );
+    // ...and a chamfer round its mouth
+    mouth = extrudeXY(
+      poly([[-137.2, -5.2], [-38.8, -5.2], [-38.8, 13.2], [-137.2, 13.2]], 4),
+      H - 1.2,
+      H + 6,
+      1.2,
+      1
+    );
   }
-  // shallow pocket the loading gate sits in
-  if (gate) cutters.push(box(-95, -49, -32, -13, H - 1.1, H + 6));
+  // pocket the loading gate sits down in, with a hairline all round it
+  if (gate)
+    cutters.push(
+      extrudeXY(poly([[-95, -32.2], [-49, -32.2], [-49, -12.8], [-95, -12.8]], 5.5), H - 1.6, H + 6)
+    );
   body = cut(body, merge(cutters));
+  if (mouth) body = cut(body, mouth);
 
   const k = new Kit().add(mat, body);
   // upper tang (plan view), screwed down into the wrist
@@ -390,7 +587,14 @@ export function bolt(frame: Frame = "large"): PartGeo {
     ],
     1.5
   );
-  k.add("metal", extrudeXY(side, -6.8, 6.8, 1, 2));
+  // polished flank: what shows through the ejection port
+  k.add("steelBright", extrudeXY(side, -6.8, 6.8, 1, 2));
+  // relief groove along the flank, and the cartridge-guide cut at its front
+  k.add(
+    "steel",
+    box(-118, -36, 1.2, 2.6, 6.4, 7),
+    box(-44, -31, -6, -1, 6.4, 7)
+  );
   // extractor along the top right
   k.add("steelBright", box(-60, -26, 7.5, 10.8, 3.5, 7.2));
   // bolt handle through the port, with a grooved knob
@@ -466,20 +670,21 @@ export function ejector(): PartGeo {
 
 export function loadingGate(frame: Frame = "large"): PartGeo {
   const H = FRAME[frame].half;
+  // spring flap sitting just below the receiver's surface, hinged at the rear
   const plate = poly(
     [
-      [-93, -31],
-      [-51, -31],
-      [-51, -14],
-      [-93, -14],
+      [-94.4, -31.6],
+      [-49.6, -31.6],
+      [-49.6, -13.4],
+      [-94.4, -13.4],
     ],
     5
   );
   return new Kit()
     .add(
       "metal",
-      extrudeXY(plate, H - 1.1, H + 0.3, 0.6, 2),
-      // the gate's thumb notch
+      extrudeXY(plate, H - 1.6, H - 0.45, 0.4, 2),
+      // the gate's thumb-press lip at the front
       extrudeXY(
         poly(
           [
@@ -490,11 +695,17 @@ export function loadingGate(frame: Frame = "large"): PartGeo {
           ],
           2
         ),
-        H + 0.2,
-        H + 0.6
+        H - 0.6,
+        H - 0.1,
+        0.2,
+        1
       )
     )
-    .add("steel", cylZ(2.2, H + 0.2, H + 0.9, -86, -22.5, 12))
+    .add(
+      "steel",
+      cylZ(2.2, H - 0.6, H + 0.1, -86, -22.5, 16),
+      box(-87.8, -84.2, -22.85, -22.15, H, H + 0.2)
+    )
     .build();
 }
 
@@ -518,7 +729,7 @@ export function hammer(): PartGeo {
   );
   const k = new Kit().add(
     "metal",
-    extrudeXY(withHoles(side, circle(-192, -12, 1.8)), -4.2, 4.2, 0.8, 2)
+    extrudeXY(withHoles(side, circle(-192, -12, 1.8)), -4.2, 4.2, 1.3, 3)
   );
   // checkering on the spur
   for (let i = 0; i < 5; i++) {
@@ -546,7 +757,7 @@ export function trigger(): PartGeo {
     ],
     1.2
   );
-  return new Kit().add("metal", extrudeXY(blade, -3.2, 3.2, 0.8, 2)).build();
+  return new Kit().add("metal", extrudeXY(blade, -3.2, 3.2, 1.3, 3)).build();
 }
 
 export type LoopStyle = "standard" | "medium" | "large";
@@ -640,7 +851,8 @@ export function lever(
     mix(6, 7, t)
   );
   const shape = withHoles(poly(outline, 2), hole, circle(px, py, 2.4));
-  const k = new Kit().add("metal", extrudeXY(shape, -4.4, 4.4, 1.2, 3));
+  // bevelled nearly round, so the loop reads as bent bar stock, not a plate
+  const k = new Kit().add("metal", extrudeXY(shape, -4.4, 4.4, 2.7, 4));
   // lever plunger lug that drops the locking block
   k.add("metal", box(-172 + dx, -128 + dx, -33, -29, -3, 3));
   if (wrap !== "none") {
@@ -649,7 +861,7 @@ export function lever(
       sx((x + holePts[i + 1][0]) / 2),
       (y + holePts[i + 1][1]) / 2,
     ]);
-    const mat: MatKey = wrap === "leather" ? "bakelite" : "polymer";
+    const mat: MatKey = wrap === "leather" ? "leather" : "polymer";
     for (let i = 0; i + 1 < mid.length; i++) {
       const [ax, ay] = mid[i];
       const [bx, by] = mid[i + 1];
@@ -730,9 +942,12 @@ export function barrel(
       const a = ((i + 0.5) / 8) * Math.PI * 2;
       oct.push([Math.cos(a) * OCT_CORNER, Math.sin(a) * OCT_CORNER]);
     }
+    // crisp flats with a hairline chamfer; the muzzle is counterbored so the
+    // crown sits recessed, protected from knocks
     k.add(
       "metal",
-      extrudeZY(withHoles(poly(oct, 0.6), circle(0, 0, 5.9)), 0, mx, 0.6, 1)
+      extrudeZY(withHoles(poly(oct, 0.4), circle(0, 0, 5.9)), 0, mx - 1.5, 0),
+      extrudeZY(withHoles(poly(oct, 0.4), circle(0, 0, 8.2)), mx - 1.5, mx, 0.4, 1)
     );
   } else {
     const pts: Pt[] = [
@@ -850,6 +1065,13 @@ export function magazineTube(
     )
   );
   k.add("steel", cylX(2.6, end + 6, end + 6.8, y, 0, 14));
+  // screw slot and the knurled grip ring on the plug
+  k.add("black", box(end + 6.7, end + 6.95, y - 2.3, y + 2.3, -0.4, 0.4));
+  for (let i = 0; i < 18; i++) {
+    const g = box(end + 0.8, end + 4.4, 8.05, 8.6, -0.45, 0.45);
+    g.rotateX((i / 18) * Math.PI * 2);
+    k.add("metal", tr(g, 0, y, 0));
+  }
   return k.build();
 }
 
@@ -902,7 +1124,8 @@ export function tubeBand(
 ): PartGeo {
   const x = bandX(len, half);
   const r = barrelOuter(x, profile);
-  const g = extrudeZY(hullAroundBarrelAndTube(r, 1.8), x - 5, x + 5, 0.8, 2);
+  // rolled band: fully rounded edges
+  const g = extrudeZY(hullAroundBarrelAndTube(r, 1.8), x - 5, x + 5, 1.7, 4);
   return new Kit()
     .add("metal", g)
     .add("steel", cylZ(2.2, -r - 2.4, -r - 1.2, x, -9, 12))
@@ -926,10 +1149,11 @@ const FE_END: Record<ForendStyle, number> = {
 export const forendEnd = (s: ForendStyle) => FE_END[s];
 
 const FOREND: Profile = {
+  // `top` is the height of the lips either side of the barrel channel
   top: [
-    [2, 4.5],
-    [240, 3.2],
-    [FOREND_END, 2.6],
+    [2, 6.5],
+    [240, 5],
+    [FOREND_END, 4.4],
   ],
   bot: smooth([
     [2, -33.5],
@@ -938,21 +1162,25 @@ const FOREND: Profile = {
     [FOREND_END, -30.5],
   ]),
   w: smooth([
-    [2, 17.4],
-    [40, 17.8],
+    [2, 16.4],
+    [50, 17.4],
     [200, 16.6],
     [FOREND_END, 15.4],
   ]),
   n: [
-    [2, 2.7],
-    [FOREND_END, 2.5],
+    [2, 2.5],
+    [FOREND_END, 2.3],
+  ],
+  ch: [
+    [2, barrelR(2) + 0.8],
+    [FOREND_END + 20, barrelR(FOREND_END + 20) + 0.8],
   ],
 };
 
 const FOREND_LAM: Profile = {
   top: [
-    [2, 5],
-    [268, 3],
+    [2, 7],
+    [268, 5],
   ],
   bot: smooth([
     [2, -35],
@@ -961,15 +1189,16 @@ const FOREND_LAM: Profile = {
     [268, -32],
   ]),
   w: smooth([
-    [2, 18.5],
+    [2, 17],
     [50, 20.5],
     [220, 20],
     [268, 16.5],
   ]),
   n: [
-    [2, 2.9],
-    [268, 2.6],
+    [2, 2.8],
+    [268, 2.5],
   ],
+  ch: FOREND.ch,
 };
 
 const feProfile = (s: ForendStyle) => (s === "lam" ? FOREND_LAM : FOREND);
@@ -1013,7 +1242,18 @@ export function forendWood(style: ForendStyle = "classic"): PartGeo {
     body = cut(body, merge(cutters));
     return new Kit().add("polymer", body).build();
   }
-  return new Kit().add("furniture", body).build();
+  const k = new Kit().add("furniture", body);
+  if (style === "classic" || style === "lam") {
+    // checkering panels on both flanks, where the support hand grips
+    const fp = feProfile(style);
+    for (const m of [-22, 202]) {
+      k.add(
+        "furniture",
+        checkering(fp, 46, 194, taperedSpan(46, 194, m, 30, 0.22), 3)
+      );
+    }
+  }
+  return k.build();
 }
 
 export function forendCap(style: ForendStyle = "classic"): PartGeo {
@@ -1026,12 +1266,13 @@ export function forendCap(style: ForendStyle = "classic"): PartGeo {
       .add(
         "metal",
         loft(
-          [
-            { ...grow(s, 0.6), x: bx - 6 },
-            { ...grow(s, 1.6), x: bx - 4.5 },
-            { ...grow(s, 1.6), x: bx + 4.5 },
-            { ...grow(s, 0.6), x: bx + 6 },
-          ],
+          // a closed ring of rolled sheet over barrel, forend and tube
+          [0.6, 1.6, 1.6, 0.6].map((d, i) => ({
+            ...grow(s, d),
+            ch: undefined,
+            top: barrelR(bx) + 0.8 + d,
+            x: bx + [-6, -4.5, 4.5, 6][i],
+          })),
           40
         )
       )
@@ -1039,13 +1280,14 @@ export function forendCap(style: ForendStyle = "classic"): PartGeo {
       .build();
   }
   const s0 = stationAt(feProfile(style), end);
+  // rolled steel cap: its lips close in on the barrel at the front
   const st: Station[] = [
     { ...grow(s0, -0.2), x: end },
-    { ...grow(s0, 0.3), x: end + 1.5 },
-    { ...grow(s0, 0.3), x: end + 8 },
-    { ...grow(s0, -1.2), x: end + 11 },
-    { ...grow(s0, -3.5), x: end + 12.5 },
-  ];
+    { ...grow(s0, 0.4), x: end + 1.5 },
+    { ...grow(s0, 0.4), x: end + 8 },
+    { ...grow(s0, -0.9), x: end + 11 },
+    { ...grow(s0, -2.6), x: end + 12.5 },
+  ].map((t) => ({ ...t, ch: barrelR(t.x) + 0.4 }));
   return new Kit()
     .add("metal", loft(st, 40))
     .add(
@@ -1231,13 +1473,21 @@ export function stockShape(style: StockStyle): StockShape | null {
   }
 }
 
+// the wrist dips behind the tang, then the comb nose rises a little
 const STOCK_TOP: Pt[] = smooth([
   [LV.REC_REAR, 7.4],
-  [-262, 5],
-  [-290, -1],
-  [-318, -6],
+  [-250, 4.6],
+  [-280, -3],
+  [-300, -5],
+  [-322, -3.6],
+  [-350, -4.8],
   [LV.BUTT_X, -16],
 ]);
+const STOCK_WT: Pt[] = [
+  [LV.REC_REAR, 0.94],
+  [-300, 0.84],
+  [LV.BUTT_X, 0.86],
+];
 
 /** Straight Monte Carlo comb of the laminated sporter. */
 const STOCK_TOP_MC: Pt[] = smooth([
@@ -1268,10 +1518,12 @@ export function stockProfile(style: StockShape): Profile {
       ],
       2
     ),
+    // the wrist pinches in behind the receiver, then swells into the grip
     w: smooth([
       [R, 14.2],
-      [-258, 15.4],
-      [-300, 17.4],
+      [-232, 13.3],
+      [-262, 15.6],
+      [-300, 17.2],
       [-370, 19.8],
       [B, 20.6],
     ]),
@@ -1280,6 +1532,7 @@ export function stockProfile(style: StockShape): Profile {
       [-280, 2.7],
       [B, 2.45],
     ],
+    wt: STOCK_WT,
   };
   if (style === "pistol") return pistol;
   if (style === "lam") return { ...pistol, top: STOCK_TOP_MC };
@@ -1297,8 +1550,9 @@ export function stockProfile(style: StockShape): Profile {
     ),
     w: smooth([
       [R, 14.2],
-      [-262, 14.6],
-      [-330, 18],
+      [-240, 13.2],
+      [-290, 15.2],
+      [-340, 18.2],
       [B, 20.6],
     ]),
     n: [
@@ -1306,6 +1560,7 @@ export function stockProfile(style: StockShape): Profile {
       [-290, 2.6],
       [B, 2.45],
     ],
+    wt: STOCK_WT,
   };
 }
 
@@ -1326,10 +1581,20 @@ export function woodStock(style: StockStyle): PartGeo {
   const shape = stockShape(style) ?? "pistol";
   const p = stockProfile(shape);
   const mat: MatKey = style === "synth" ? "polymer" : "furniture";
+  // stop just short of the receiver so the joint reads as a hairline
   const k = new Kit().add(
     mat,
-    loft(stations(p, LV.BUTT_X, LV.REC_REAR, 5), 40)
+    loft(stations(p, LV.BUTT_X, LV.REC_REAR - 0.6, 5), 40)
   );
+  // checkering (or moulded stipple) panels on both sides of the wrist
+  const [cx0, cx1, mid, half] =
+    shape === "straight" ? [-274, -222, 0, 52] : [-292, -228, -22, 48];
+  for (const m of [mid, 180 - mid]) {
+    k.add(
+      mat,
+      checkering(p, cx0, cx1, taperedSpan(cx0, cx1, m, half, 0.28), 2.4)
+    );
+  }
   if (shape !== "straight") {
     // grip cap, squared to the slope of the grip's underside
     const gx = -289;
@@ -1578,26 +1843,38 @@ export function stockAdapter(): PartGeo {
 /** Collapsible polymer stock body riding on the buffer tube, M-LOK slots on both sides. */
 export function adjustableStock(): PartGeo {
   const B = LV.BUTT_X;
-  const side = poly(
+  // moulded body: rounded sections that widen towards the butt
+  const bot: Pt[] = smooth(
     [
-      [-330, 13, 4],
-      [B, 13, 3],
-      [B, -110, 3],
-      [-446, -104, 8],
-      [-352, -28, 12],
-      [-330, -24, 4],
+      [-330, -24],
+      [-352, -29],
+      [-446, -103],
+      [B, -110],
     ],
     2
   );
-  let body = extrudeXY(side, -18, 18, 4, 3);
+  const st: Station[] = [];
+  for (let x = B; x <= -330.01; x += 6) {
+    const t = (x - B) / (-330 - B);
+    st.push({
+      x,
+      top: 13 - 1.5 * t,
+      bot: at(bot, x),
+      w: 18 - 3 * t,
+      n: 3.4,
+      wt: 0.92,
+    });
+  }
+  st.push({ x: -330, top: 11.5, bot: -24, w: 15, n: 3.4, wt: 0.92 });
+  let body = loft(st, 40);
   const pockets: THREE.BufferGeometry[] = [];
   for (const [cx, cy] of [
     [-432, -44],
     [-432, -74],
   ] as Pt[]) {
     pockets.push(
-      extrudeXY(slot(cx, cy, 32, 7.4), 16, 22),
-      extrudeXY(slot(cx, cy, 32, 7.4), -22, -16)
+      extrudeXY(slot(cx, cy, 32, 7.4), 15.6, 24),
+      extrudeXY(slot(cx, cy, 32, 7.4), -24, -15.6)
     );
   }
   body = cut(body, merge(pockets));
@@ -1649,9 +1926,10 @@ export function cuffSlots(
 
 export function cuff(
   style: StockShape,
-  leather: "bakelite" | "polymer",
+  hide: "bakelite" | "polymer",
   rounds = 6
 ): PartGeo {
+  const leather: MatKey = hide === "bakelite" ? "leather" : "polymer";
   const p = stockProfile(style);
   const [x0, x1] = cuffRange(rounds);
   const st = stations(p, x0, x1, 6).map((s, i, all) =>
@@ -1861,7 +2139,7 @@ export function buckhornRear(profile: BarrelProfile = "round"): PartGeo {
     .add(
       "steel",
       rbox(x - 7, x + 7, r - 1.6, yb, -9, 9, 1),
-      extrudeZY(leaf, x - 0.8, x + 0.8),
+      extrudeZY(leaf, x - 0.8, x + 0.8, 0.35, 2),
       // elevation ladder behind the leaf
       extrudeXY(
         poly(
@@ -1941,7 +2219,22 @@ export function ghostRingRear(style: RearStyle): PartGeo {
       -153,
       -145
     ),
-    tubeX(ro, ri, -153, -145, y, 0, 32)
+    // aperture ring with rounded rims
+    latheX(
+      [
+        [-153, ri],
+        [-153, ro - 1],
+        [-152, ro],
+        [-146, ro],
+        [-145, ro - 1],
+        [-145, ri + 0.8],
+        [-145.8, ri],
+        [-153, ri],
+      ],
+      y,
+      0,
+      32
+    )
   );
   if (xs) {
     // windage ears either side of the aperture
@@ -2173,7 +2466,7 @@ export type SlingStyle = "leather" | "nylon" | "padded";
 
 /** Strap hanging between the two stud eyes, with swivels at both ends. */
 export function sling(front: Pt, rear: Pt, style: SlingStyle): PartGeo {
-  const mat: MatKey = style === "leather" ? "bakelite" : "polymer";
+  const mat: MatKey = style === "leather" ? "leather" : "polymer";
   const half = style === "padded" ? 15 : style === "leather" ? 10 : 11;
   const thick = style === "padded" ? 4.4 : 2.4;
   const sag = 60;

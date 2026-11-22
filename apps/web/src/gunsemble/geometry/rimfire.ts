@@ -25,6 +25,7 @@ import {
   helixX,
   Kit,
   latheX,
+  loft,
   type MatKey,
   memo,
   merge,
@@ -35,6 +36,7 @@ import {
   picatinny,
   poly,
   prismX,
+  prismZ,
   railClamp,
   rbox,
   rotX,
@@ -43,6 +45,7 @@ import {
   sphere,
   tr,
   tubeX,
+  type Vec3,
   withHoles,
 } from "./kit";
 
@@ -93,93 +96,6 @@ function lerpTable(table: Pt[], x: number): number {
     }
   }
   return table[table.length - 1][1];
-}
-
-/**
- * Cut every triangle that straddles one of the planes x = xs[i], so that
- * between breakpoints of a piecewise-linear taper each flat face stays flat.
- */
-function sliceX(g: Geo, xs: number[]): Geo {
-  type V = [number, number, number];
-  const src = g.attributes.position.array as ArrayLike<number>;
-  let tris: V[][] = [];
-  for (let i = 0; i + 8 < src.length; i += 9) {
-    tris.push([
-      [src[i], src[i + 1], src[i + 2]],
-      [src[i + 3], src[i + 4], src[i + 5]],
-      [src[i + 6], src[i + 7], src[i + 8]],
-    ]);
-  }
-  const at = (a: V, b: V, x: number): V => {
-    const t = (x - a[0]) / (b[0] - a[0]);
-    return [x, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-  };
-  const eps = 1e-4;
-  for (const x of xs) {
-    const next: V[][] = [];
-    for (const t of tris) {
-      const s = t.map((v) => v[0] - x);
-      const neg = s.filter((d) => d < -eps).length;
-      const pos = s.filter((d) => d > eps).length;
-      if (!neg || !pos) {
-        next.push(t);
-        continue;
-      }
-      // the vertex alone on its side of the plane (ignoring ones on the plane)
-      let lone = -1;
-      for (let i = 0; i < 3; i++) {
-        const side = Math.sign(s[i]);
-        const others = [s[(i + 1) % 3], s[(i + 2) % 3]];
-        if (side !== 0 && others.every((o) => Math.sign(o) !== side)) lone = i;
-      }
-      const A = t[lone];
-      const B = t[(lone + 1) % 3];
-      const C = t[(lone + 2) % 3];
-      const sB = s[(lone + 1) % 3];
-      const sC = s[(lone + 2) % 3];
-      if (Math.abs(sB) <= eps || Math.abs(sC) <= eps) {
-        // the plane runs through B or C: two triangles
-        if (Math.abs(sB) <= eps) {
-          const Q = at(A, C, x);
-          next.push([A, B, Q], [B, C, Q]);
-        } else {
-          const P = at(A, B, x);
-          next.push([A, P, C], [P, B, C]);
-        }
-        continue;
-      }
-      const P = at(A, B, x);
-      const Q = at(A, C, x);
-      next.push([A, P, Q], [P, B, C], [P, C, Q]);
-    }
-    tris = next;
-  }
-  const out = new Float32Array(tris.length * 9);
-  tris.forEach((t, i) => {
-    out.set([...t[0], ...t[1], ...t[2]], i * 9);
-  });
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(out, 3));
-  return geo;
-}
-
-/**
- * Scale Z by a width that varies along X, so one extrusion can taper like a
- * carved stock. Faces are sliced at the taper's breakpoints first so the
- * flanks stay flat between them instead of folding along big facets.
- */
-function taperZ(src: Geo, table: Pt[], w0: number): Geo {
-  const g = sliceX(
-    src,
-    table.map(([x]) => x)
-  );
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    p.setZ(i, (p.getZ(i) * lerpTable(table, p.getX(i))) / w0);
-  }
-  p.needsUpdate = true;
-  g.computeVertexNormals();
-  return g;
 }
 
 /* ------------------------------------------------------------------ */
@@ -596,36 +512,7 @@ export function triggerHousing(style: TriggerStyle): PartGeo {
     10,
     0.8
   );
-  const guard = extrudeXY(
-    withHoles(
-      poly(
-        [
-          [-94, -28, 0],
-          [-94, -46, 6],
-          [-110, -55, 10],
-          [-152, -55, 12],
-          [-172, -45, 8],
-          [-175, -28, 0],
-        ],
-        2
-      ),
-      poly(
-        [
-          [-106, -31],
-          [-106, -44, 5],
-          [-116, -49.5, 6],
-          [-150, -49.5, 8],
-          [-166, -41, 6],
-          [-168, -31],
-        ],
-        1.5
-      )
-    ),
-    -5.2,
-    5.2,
-    1.2,
-    2
-  );
+  const guard = guardLoop();
   const k = new Kit().add(mat, body, guard);
   if (style === "tg2000" || style === "match") {
     // machined housing: lightening pockets along the flanks
@@ -638,6 +525,54 @@ export function triggerHousing(style: TriggerStyle): PartGeo {
     );
   }
   return k.build();
+}
+
+/**
+ * The trigger guard as a rolled loop: an oval section swept round a smooth
+ * centreline, thick at the front post (which carries the safety) and slim
+ * round the bow.
+ */
+function guardLoop(): Geo {
+  const path = new THREE.CatmullRomCurve3(
+    [
+      [-100, -27],
+      [-100, -38],
+      [-102.5, -46.5],
+      [-111, -51.8],
+      [-130, -52.4],
+      [-150, -52],
+      [-162, -48],
+      [-169, -41.5],
+      [-171.5, -34],
+      [-171.5, -27],
+    ].map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    false,
+    "centripetal"
+  );
+  const N = 44;
+  const n = 16;
+  const rings: Vec3[][] = [];
+  for (let k = 0; k <= N; k++) {
+    const u = k / N;
+    const P = path.getPointAt(u);
+    const T = path.getTangentAt(u);
+    const nx = -T.y;
+    const ny = T.x;
+    // radial thickness: a solid post at the front, a slim rolled bow
+    const a = u < 0.22 ? 5.6 - 2.9 * (u / 0.22) ** 2 : 2.7;
+    const b = 5.2;
+    const r: Vec3[] = [];
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * Math.PI * 2;
+      const c = Math.cos(t);
+      const sn = Math.sin(t);
+      const cu = Math.sign(c) * Math.abs(c) ** 0.8;
+      const sv = Math.sign(sn) * Math.abs(sn) ** 0.8;
+      r.push([P.x + nx * a * cu, P.y + ny * a * cu, b * sv]);
+    }
+    rings.push(r);
+  }
+  return loft(rings);
 }
 
 export function trigger(style: TriggerStyle): PartGeo {
@@ -1179,42 +1114,203 @@ function inletCutter(): Geo {
 /** Slot through the bottom for the trigger guard and magazine release. */
 const guardSlot = () => box(-176, RF.MAG_X0 - 1.5, -90, -28, -6.5, 6.5);
 
+/* lofted stock bodies ------------------------------------------------ */
+
+const envCache = new Map<StockStyle, Pt[]>();
+/** The side profile, with its fillets, as a dense closed polyline. */
+function envelope(style: StockStyle): Pt[] {
+  let e = envCache.get(style);
+  if (!e) {
+    e = poly(outlineOf(style), 3)
+      .getPoints(8)
+      .map((v) => [v.x, v.y] as Pt);
+    envCache.set(style, e);
+  }
+  return e;
+}
+
+/** Bottom and top of the side profile at x. */
+function spanAt(env: Pt[], x: number): [number, number] | null {
+  let lo = Number.POSITIVE_INFINITY;
+  let hi = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < env.length; i++) {
+    const a = env[i];
+    const b = env[(i + 1) % env.length];
+    if ((a[0] - x) * (b[0] - x) > 0 || a[0] === b[0]) continue;
+    const y = a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
+    lo = Math.min(lo, y);
+    hi = Math.max(hi, y);
+  }
+  return hi > lo ? [lo, hi] : null;
+}
+
+const concaveButt = (style: StockStyle) =>
+  style === "carbine" || style === "synthetic" || style === "youth";
+
+interface Section {
+  yc: number;
+  H: number;
+  W: number;
+  p: number;
+}
+
+/**
+ * Cross-section of a stock at x: a superellipse between the profile's top and
+ * bottom, flat-sided along the receiver, a softer oval in the butt and forend.
+ */
+function sectionAt(style: StockStyle, x: number): Section | null {
+  const env = envelope(style);
+  const sp = spanAt(env, x);
+  if (!sp) return null;
+  let xmax = Number.NEGATIVE_INFINITY;
+  for (const [px] of env) xmax = Math.max(xmax, px);
+  const [lo, hi] = sp;
+  const square = style === "hunter" || style === "backpacker" ? 1.2 : 0;
+  const p = (x > -187 && x < 0.5 ? 6 : x <= -187 ? 2.7 : 3) + square;
+  // the forend tip rounds off in plan as well as in profile
+  const tip = Math.min(1, 0.45 + 0.55 * Math.sqrt(Math.max(0, xmax - x) / 16));
+  return {
+    yc: (lo + hi) / 2,
+    H: (hi - lo) / 2,
+    W: stockWidth(style, x) * tip,
+    p,
+  };
+}
+
+/** Width factor across the height of a section (h from -1 at the bottom to 1 at the top). */
+function shapeFactor(style: StockStyle, x: number, h: number): number {
+  if (x <= -187) {
+    // the comb is narrower than the belly of the butt; the grip has a palm swell
+    let g = 1 - 0.2 * Math.max(0, h) ** 2;
+    const gx = style === "youth" ? youthX(-215) : -215;
+    const d = (x - gx) / 30;
+    if (Math.abs(d) < 1 && h < 0.2)
+      g +=
+        0.07 * (1 - d * d) * Math.sin(Math.PI * Math.min(1, (0.2 - h) / 1.2));
+    return g;
+  }
+  if (x >= 0.5) return 1 - 0.14 * Math.max(0, -h) ** 1.6;
+  return 1;
+}
+
+/** Half-width of the stock surface at (x, y), for laying panels on it. */
+function surfaceZ(style: StockStyle, x: number, y: number): number {
+  const s = sectionAt(style, x);
+  if (!s) return 0;
+  const h = (y - s.yc) / s.H;
+  if (Math.abs(h) >= 1) return 0;
+  return s.W * shapeFactor(style, x, h) * (1 - Math.abs(h) ** s.p) ** (1 / s.p);
+}
+
+function loftStock(style: StockStyle): Geo {
+  const outline = outlineOf(style);
+  const env = envelope(style);
+  let xmin = Number.POSITIVE_INFINITY;
+  let xmax = Number.NEGATIVE_INFINITY;
+  for (const [x] of env) {
+    xmin = Math.min(xmin, x);
+    xmax = Math.max(xmax, x);
+  }
+  const concave = concaveButt(style);
+  const bx = (v: number) => (style === "youth" ? youthX(v) : v);
+  const start = concave ? bx(-480) + 1 : xmin + 0.4;
+  const end = xmax - 0.4;
+  const xs: number[] = [start, start + 1.5, end - 3, end - 1.2, end];
+  for (let x = start; x < end; x += 9) xs.push(x);
+  for (const [vx] of outline)
+    for (const d of [-0.35, 0.35])
+      if (vx + d > start && vx + d < end) xs.push(vx + d);
+  xs.sort((a, b) => a - b);
+  const stations = xs.filter((x, i) => i === 0 || x - xs[i - 1] > 0.3);
+
+  const n = 32;
+  const rings: Vec3[][] = [];
+  stations.forEach((x, k) => {
+    const sec = sectionAt(style, x);
+    if (!sec) return;
+    const e = 2 / sec.p;
+    const r: Vec3[] = [];
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * Math.PI * 2;
+      const c = Math.cos(t);
+      const si = Math.sin(t);
+      const zN = Math.sign(c) * Math.abs(c) ** e;
+      const hN = Math.sign(si) * Math.abs(si) ** e;
+      const y = sec.yc + sec.H * hN;
+      const z = sec.W * shapeFactor(style, x, hN) * zN;
+      let px = x;
+      if (concave && k === 0) {
+        // the carbine's butt is dished to sit on the shoulder
+        const tt = Math.min(1, Math.max(0, (sec.yc + sec.H - y) / (2 * sec.H)));
+        px = bx(carbineButt(tt) + 0.6);
+      }
+      r.push([px, y, z]);
+    }
+    rings.push(r);
+  });
+  return loft(rings);
+}
+
+/** Recessed checkering panels: the cutters, and the textured floors set into them. */
+function checkerPanels(
+  style: StockStyle,
+  panels: Pt[][]
+): { cutter: Geo[]; inserts: Geo[] } {
+  const cutter: Geo[] = [];
+  const inserts: Geo[] = [];
+  for (const pts of panels) {
+    let cx = 0;
+    let cy = 0;
+    for (const [x, y] of pts) {
+      cx += x / pts.length;
+      cy += y / pts.length;
+    }
+    let zs = Number.POSITIVE_INFINITY;
+    for (const [x, y] of [...pts, [cx, cy] as Pt])
+      zs = Math.min(zs, surfaceZ(style, x, y));
+    const z0 = zs - 1.1;
+    const c = extrudeXY(poly(pts, 4), z0, z0 + 30);
+    cutter.push(c, mirrorZ(c));
+    // a border of plain wood is left round the textured floor
+    const inner = pts.map(
+      ([x, y]) => [cx + (x - cx) * 0.9, cy + (y - cy) * 0.86] as Pt
+    );
+    const f = extrudeXY(poly(inner, 3), z0 - 0.2, z0 + 0.45);
+    inserts.push(f, mirrorZ(f));
+  }
+  return { cutter, inserts };
+}
+
 export function stock(style: StockStyle): PartGeo {
   if (style === "chassis") return chassisStock();
   const k = new Kit();
-  const w0 = 20;
   const bull = !["carbine", "synthetic", "youth"].includes(style);
-  const angular = style === "hunter" || style === "backpacker";
-  const outline = outlineOf(style);
-  const bevel = angular ? 6 : 9;
-
-  let shape = poly(outline, 3);
+  const holes: Geo[] = [];
   if (style === "backpacker") {
     // sling and carry slot through the toe
-    shape = withHoles(shape, slot(-420, -100, 52, 13, 8));
+    holes.push(extrudeXY(slot(-420, -100, 52, 13, 8), -40, 40, 0));
   }
   if (style === "thumbhole") {
-    shape = withHoles(
-      shape,
-      poly(
-        [
-          [-244, -8],
-          [-282, -2],
-          [-322, -14],
-          [-330, -42],
-          [-310, -76],
-          [-262, -78],
-          [-246, -54],
-        ],
-        13
+    holes.push(
+      extrudeXY(
+        poly(
+          [
+            [-244, -8],
+            [-282, -2],
+            [-322, -14],
+            [-330, -42],
+            [-310, -76],
+            [-262, -78],
+            [-246, -54],
+          ],
+          13
+        ),
+        -40,
+        40
       )
     );
   }
-  let g = taperZ(
-    extrudeXY(shape, -w0, w0, bevel, angular ? 3 : 4),
-    WIDTH[style],
-    w0
-  );
+  let g = loftStock(style);
 
   const channel = bull
     ? cylX(BULL_R + 0.7, -1, 320, 0, 0, 40)
@@ -1248,36 +1344,49 @@ export function stock(style: StockStyle): PartGeo {
     }
   }
 
+  const PANELS: Partial<Record<StockStyle, Pt[][]>> = {
+    synthetic: [
+      [
+        [-232, -40],
+        [-206, -36],
+        [-192, -48],
+        [-208, -66],
+        [-230, -68],
+      ],
+      [
+        [40, -12],
+        [210, -10],
+        [210, -24],
+        [40, -30],
+      ],
+    ],
+    montecarlo: [
+      [
+        [-236, -48],
+        [-208, -42],
+        [-196, -56],
+        [-212, -78],
+        [-234, -82],
+      ],
+      [
+        [50, -14],
+        [200, -12],
+        [200, -28],
+        [50, -34],
+      ],
+    ],
+  };
+  const panels = PANELS[style] ? checkerPanels(style, PANELS[style]) : null;
+  if (panels) extra.push(...panels.cutter);
+  extra.push(...holes);
+
   g = cut(g, inletCutter(), merge(extra));
 
   const wood: MatKey = style === "synthetic" ? "polymer" : "furniture";
   k.add(wood, g);
+  if (panels) k.add(style === "synthetic" ? "rubber" : "wood", panels.inserts);
 
   if (style === "montecarlo") {
-    // cut checkering on the grip and forend, in a darker oiled tone
-    const panels: Geo[] = [];
-    const panel = (pts: Pt[]) => {
-      const p = taperZ(
-        extrudeXY(poly(pts, 5), w0 - 0.6, w0 + 0.6, 0.3),
-        WIDTH.montecarlo,
-        w0
-      );
-      panels.push(p, mirrorZ(p));
-    };
-    panel([
-      [-238, -46],
-      [-206, -40],
-      [-192, -54],
-      [-210, -78],
-      [-236, -82],
-    ]);
-    panel([
-      [50, -12],
-      [200, -10],
-      [200, -28],
-      [50, -36],
-    ]);
-    k.add("wood", panels);
     // contrasting forend tip and grip cap
     k.add("black", rbox(-238, -212, -101, -96, -12, 12, 2));
     k.add(
@@ -1306,31 +1415,6 @@ export function stock(style: StockStyle): PartGeo {
   }
 
   if (style === "synthetic") {
-    // moulded checkering panels on the grip and forend
-    const panels: Geo[] = [];
-    const panel = (pts: Pt[]) => {
-      // built at the nominal width and tapered like the stock, so it follows the flank
-      const p = taperZ(
-        extrudeXY(poly(pts, 4), w0 - 0.7, w0 + 0.7, 0.4),
-        WIDTH.synthetic,
-        w0
-      );
-      panels.push(p, mirrorZ(p));
-    };
-    panel([
-      [-232, -40],
-      [-206, -36],
-      [-190, -48],
-      [-208, -68],
-      [-232, -70],
-    ]);
-    panel([
-      [40, -10],
-      [210, -8],
-      [210, -24],
-      [40, -32],
-    ]);
-    k.add("rubber", panels);
     // sling swivel studs
     k.add(
       "steel",
@@ -1380,17 +1464,33 @@ export function stock(style: StockStyle): PartGeo {
   return k.build();
 }
 
+/** A stock's own cross-section at x, as a ring for `loft`, optionally shifted and shrunk. */
+function stockRing(
+  style: StockStyle,
+  x: number,
+  xOf: (y: number, sec: Section) => number,
+  shrink = 1
+): Vec3[] {
+  const sec = sectionAt(style, x);
+  if (!sec) throw new Error(`rimfire: no stock section at ${x}`);
+  const n = 32;
+  const e = 2 / sec.p;
+  const out: Vec3[] = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i / n) * Math.PI * 2;
+    const c = Math.cos(t);
+    const si = Math.sin(t);
+    const zN = Math.sign(c) * Math.abs(c) ** e;
+    const hN = Math.sign(si) * Math.abs(si) ** e;
+    const y = sec.yc + sec.H * hN * shrink;
+    const z = sec.W * shapeFactor(style, x, hN) * zN * shrink;
+    out.push([xOf(y, sec), y, z]);
+  }
+  return out;
+}
+
 export function buttPlate(style: StockStyle): PartGeo {
   const k = new Kit();
-  const PAD: Partial<
-    Record<StockStyle, { top: number; bottom: number; back: number }>
-  > = {
-    hunter: { top: -5, bottom: -122, back: -490 },
-    backpacker: { top: -4, bottom: -122, back: -490 },
-    thumbhole: { top: 1, bottom: -124, back: -492 },
-    montecarlo: { top: -4, bottom: -124, back: -492 },
-    varmint: { top: 14, bottom: -124, back: -492 },
-  };
   if (style === "chassis") {
     k.add(
       "rubber",
@@ -1412,100 +1512,57 @@ export function buttPlate(style: StockStyle): PartGeo {
     );
     return k.build();
   }
-  const pad = PAD[style];
-  if (pad) {
-    const { top, bottom, back } = pad;
-    const w = stockWidth(style, -470);
+  if (concaveButt(style)) {
+    // plate dished to the butt's curve, with a rolled back edge
+    const bx = (v: number) => (style === "youth" ? youthX(v) : v);
+    const x = bx(-480) + 1;
+    const along = (off: number) => (y: number, sec: Section) => {
+      const t = Math.min(1, Math.max(0, (sec.yc + sec.H - y) / (2 * sec.H)));
+      return bx(carbineButt(t) + off);
+    };
     k.add(
-      "rubber",
-      extrudeXY(
-        poly(
-          [
-            [-474.5, top],
-            [back + 2, top - 0.5, 4],
-            [back, top - 8],
-            [back, bottom + 8],
-            [back + 2, bottom + 0.5, 4],
-            [-474.5, bottom],
-          ],
-          3
-        ),
-        -w,
-        w,
-        3,
-        3
-      )
+      "polymer",
+      loft([
+        stockRing(style, x, along(0.7), 0.995),
+        stockRing(style, x, along(-4.8), 0.995),
+        stockRing(style, x, along(-5.8), 0.965),
+        stockRing(style, x, along(-6.2), 0.9),
+      ])
     );
-    k.add(
-      style === "hunter" ? "polymer" : "black",
-      extrudeXY(
-        poly(
-          [
-            [-471.6, top - 0.5],
-            [-474.8, top - 0.5],
-            [-474.8, bottom + 0.5],
-            [-471.6, bottom + 0.5],
-          ],
-          1.5
-        ),
-        -w + 0.6,
-        w - 0.6,
-        1,
-        1
-      )
-    );
-    if (style === "hunter" || style === "backpacker") {
-      // length-of-pull spacer
-      k.add(
-        "polymer",
-        extrudeXY(
-          poly(
-            [
-              [-478, top - 1],
-              [-481, top - 1],
-              [-481, bottom + 1],
-              [-478, bottom + 1],
-            ],
-            1
-          ),
-          -w + 0.4,
-          w + 0.4 - 0.8,
-          0.6
-        )
-      );
+    const sec = sectionAt(style, x);
+    for (const t of [0.18, 0.82]) {
+      const y = sec ? sec.yc + sec.H - 2 * sec.H * t : -40;
+      const sx = bx(carbineButt(t) - 6.2);
+      k.add("steel", cylX(3.2, sx - 0.6, sx + 0.4, y, 0, 14));
+    }
+    if (style === "synthetic" && sec) {
+      // moulded grip ribs across the plate
+      for (let t = 0.3; t < 0.72; t += 0.06) {
+        const xr = carbineButt(t) - 6.2;
+        const y = sec.yc + sec.H - 2 * sec.H * t;
+        const w = surfaceZ(style, x, y) - 4;
+        k.add("polymer", rbox(xr - 0.9, xr + 0.3, y - 1, y + 1, -w, w, 0.4));
+      }
     }
     return k.build();
   }
-  const front: Pt[] = [];
-  const rear: Pt[] = [];
-  for (let i = 0; i <= 12; i++) {
-    const t = i / 12;
-    const y = CARBINE_HEEL + (CARBINE_TOE - CARBINE_HEEL) * t;
-    const sx = style === "youth" ? youthX : (x: number) => x;
-    front.push([sx(carbineButt(t) + 0.4), y]);
-    rear.push([sx(carbineButt(t) - 6), y]);
-  }
-  rear.reverse();
-  const w = stockWidth(style, -478) - 0.4;
-  k.add("polymer", extrudeXY(poly([...front, ...rear], 1.5), -w, w, 2.2, 2));
-  for (const t of [0.18, 0.82]) {
-    const x = (style === "youth" ? youthX : (v: number) => v)(
-      carbineButt(t) - 6
-    );
-    const y = CARBINE_HEEL + (CARBINE_TOE - CARBINE_HEEL) * t;
-    k.add("steel", cylX(3.2, x - 0.8, x + 0.2, y, 0, 14));
-  }
-  if (style === "synthetic") {
-    // moulded grip ribs across the plate
-    for (let t = 0.3; t < 0.72; t += 0.06) {
-      const x = carbineButt(t) - 6;
-      const y = CARBINE_HEEL + (CARBINE_TOE - CARBINE_HEEL) * t;
-      k.add(
-        "polymer",
-        rbox(x - 0.9, x + 0.3, y - 1, y + 1, -w + 4, w - 4, 0.4)
-      );
-    }
-  }
+  // recoil pad: spacer line, then a rubber pad that rolls in at the back
+  const x = -471.6;
+  const back = style === "hunter" || style === "backpacker" ? -490 : -492;
+  const at = (v: number) => () => v;
+  k.add(
+    style === "hunter" || style === "backpacker" ? "polymer" : "black",
+    loft([stockRing(style, x, at(-471.8)), stockRing(style, x, at(-475))])
+  );
+  k.add(
+    "rubber",
+    loft([
+      stockRing(style, x, at(-475), 0.998),
+      stockRing(style, x, at(back + 3), 1.0),
+      stockRing(style, x, at(back + 0.8), 0.965),
+      stockRing(style, x, at(back), 0.9),
+    ])
+  );
   return k.build();
 }
 
@@ -1525,7 +1582,7 @@ export function barrelBand(): PartGeo {
     ]);
   const k = new Kit().add(
     "metal",
-    extrudeZY(withHoles(ring(1.6), ring(0)), x0, x1, 0.5)
+    extrudeZY(withHoles(ring(1.8), ring(0)), x0, x1, 0.6, 2)
   );
   // clamp screw on the left
   k.add("steel", cylZ(2.6, -w - 3.2, -w - 1.4, RF.BAND_X, yb + 5, 14));
@@ -2637,6 +2694,17 @@ function chassisStock(): PartGeo {
   );
   bed = cut(bed, inletCutter(), guardSlot());
   k.add("black", fore, bed);
+  // socket-head screws: forend clamp, bedding block and grip
+  for (const z of [-1, 1]) {
+    for (const x of [8, 22]) {
+      k.add("steel", cylZ(2.8, z * 17.4, z * 18.3, x, -4, 14));
+      k.add("black", prismZ(1.3, z * 18, z * 18.5, 6, x, -4));
+    }
+    for (const x of [-182, -60])
+      k.add("steel", cylZ(3, z * 17.4, z * 18.3, x, -30, 14));
+  }
+  // anti-rotation lug and seam between forend and bed
+  k.add("steel", rbox(-2, 2.5, -40, -6, -17.9, 17.9, 0.6));
   // buffer-tube style rail the butt slides on
   k.add("black", cylX(14.6, -390, -197, -6, 0, 32));
   for (let x = -380; x < -300; x += 12)
