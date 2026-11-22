@@ -12,18 +12,25 @@ const DEFAULT_STORE = "Gunsemble";
  * The red-dot G: an open ring, three hash marks and the dot of a reflex
  * sight. Drawn on a 120 unit square; the ring takes the text colour.
  */
+export const RETICLE = {
+  /** Ring and bar are one stroked path: the arc from 1 o'clock round to 3 o'clock, then the bar back in. */
+  ring: "M88.3 17.9A50 50 0 1 0 100 50L68 50",
+  hashes: ["M50 15L50 30", "M15 50L30 50", "M50 70L50 85"],
+  dot: { cx: 50, cy: 50, r: 9 },
+} as const;
+
 function ReticleG({ dot }: { dot: string }) {
   return (
     <g transform="translate(10 10)">
       <path
-        d="M88.3 17.9A50 50 0 1 0 100 50L68 50"
+        d={RETICLE.ring}
         fill="none"
         stroke="currentColor"
         strokeWidth="20"
         strokeLinejoin="miter"
       />
       <path
-        d="M50 15L50 30M15 50L30 50M50 70L50 85"
+        d={RETICLE.hashes.join("")}
         fill="none"
         stroke="currentColor"
         strokeWidth="6"
@@ -53,7 +60,7 @@ export function Mark({
 }
 
 /** The other eight letters, in the logo's own lettering: x offset, then a stroked path or a filled polygon. */
-const LETTERS: { x: number; d?: string; points?: string }[] = [
+export const LETTERS: { x: number; d?: string; points?: string }[] = [
   { x: 134, d: "M0 0L0 76A24 24 0 0 0 24 100L60 100A24 24 0 0 0 84 76L84 0" },
   {
     x: 252,

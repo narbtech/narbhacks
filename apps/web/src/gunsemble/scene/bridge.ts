@@ -23,6 +23,16 @@ export const bridge: {
   capture(maxWidth?: number): Promise<string | null>;
   /** Move the camera in (factor below 1) or out (above 1). */
   zoomBy(factor: number): void;
+  /** Frame the whole firearm in the free area, keeping the current angle. */
+  fit(): void;
+  /** Camera distance from its target (scene units), or null when the viewer is not up. For tests and diagnostics. */
+  distance(): number | null;
+  /**
+   * Pixels of the viewport covered by interface (a sheet, a side panel), so
+   * framing centres the model in what is left. Changing them re-frames.
+   */
+  insets: { top: number; right: number; bottom: number; left: number };
+  setInsets(insets: Partial<{ top: number; right: number; bottom: number; left: number }>): void;
   /**
    * Gun-space point (mm) to viewport pixels, for overlays that follow the
    * model. Returns null when the point is behind the camera.
@@ -30,6 +40,8 @@ export const bridge: {
   project(
     point: readonly [number, number, number]
   ): { x: number; y: number } | null;
+  /** Set by the camera rig: re-frame after the insets changed. */
+  onInsets: (() => void) | null;
 } = {
   camera: null,
   width: 0,
@@ -38,5 +50,13 @@ export const bridge: {
   onFrame: null,
   capture: async () => null,
   zoomBy: () => {},
+  fit: () => {},
+  distance: () => null,
+  insets: { top: 84, right: 0, bottom: 108, left: 0 },
+  setInsets(next) {
+    bridge.insets = { ...bridge.insets, ...next };
+    bridge.onInsets?.();
+  },
+  onInsets: null,
   project: () => null,
 };

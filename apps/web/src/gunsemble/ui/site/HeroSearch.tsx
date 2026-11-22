@@ -9,6 +9,7 @@ import { useTenant } from "../../state/tenant";
 import { Badge } from "../kit/badge";
 import { cn } from "../kit/cn";
 import { useNav } from "../nav";
+import { tour } from "../tour";
 
 const LISTED_NOTE = /\s·\snot yet researched$/i;
 
@@ -85,7 +86,7 @@ export function HeroSearch() {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" {...tour("home-search")}>
       <form
         aria-label="Search firearms"
         onSubmit={(e) => {

@@ -11,6 +11,7 @@ import { Badge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { AppLink } from "../nav";
+import { tour } from "../tour";
 import { HeroSearch } from "./HeroSearch";
 import { CropMarks, Wrap } from "./parts";
 
@@ -114,7 +115,7 @@ export function Hero() {
           </div>
           <div className="gs-rise mt-5" style={{ ["--d" as string]: "300ms" }}>
             <Button asChild variant="primary" size="lg">
-              <AppLink to="configurator">
+              <AppLink to="configurator" {...tour("home-launch")}>
                 Launch Configurator
                 <ArrowRight size={18} aria-hidden="true" />
               </AppLink>
@@ -191,7 +192,10 @@ function HeroStage() {
       style={{ ["--d" as string]: "120ms" }}
       aria-label="Interactive 3D model"
     >
-      <div className="gs-grid relative h-[360px] overflow-hidden rounded-panel border border-ink-600 sm:h-[440px] lg:h-[460px] xl:h-[480px]">
+      <div
+        {...tour("home-model")}
+        className="gs-grid relative h-[360px] overflow-hidden rounded-panel border border-ink-600 sm:h-[440px] lg:h-[460px] xl:h-[480px]"
+      >
         {/* centre lines, drawn in on load */}
         <span
           aria-hidden="true"
