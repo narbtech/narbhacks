@@ -724,7 +724,7 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
       const swap = muzzles.find((m) => m.id === "cl-mz-brake58");
       picks.muzzle = swap?.id ?? null;
       changes.push(
-        `${muzzle.name} swapped for the ${swap?.name}: the ${barrel?.name} is threaded 5/8x24.`
+        `${muzzle.name} swapped for the ${swap?.name}: castle-nut devices do not fit the threaded short barrel.`
       );
     } else if (muzzle.tags?.includes("threaded") && !isThreaded(barrel)) {
       const swap = muzzles[0];
@@ -758,7 +758,8 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const optic = pick(next, "optic");
   if (optic && blocked(next, "optic", optic)) {
     picks.optic = null;
-    changes.push(`${optic.name} removed: ${blocked(next, "optic", optic)?.toLowerCase()}.`);
+    const why = blocked(next, "optic", optic) ?? "";
+    changes.push(`${optic.name} removed: ${why.charAt(0).toLowerCase()}${why.slice(1)}.`);
   }
 
   const style = styleOf(stock);
