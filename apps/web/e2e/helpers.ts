@@ -29,9 +29,22 @@ export function trackErrors(page: Page): string[] {
   return issues;
 }
 
-export const test = base.extend<{ issues: string[] }>({
+/** Mark the first-visit tutorial as seen for a page or context so it does not cover the interface. */
+export async function markTourSeen(target: Page | import("@playwright/test").BrowserContext): Promise<void> {
+  await target.addInitScript(() => {
+    try {
+      window.localStorage.setItem("gunsemble.tutorial.v1", JSON.stringify({ home: true, configurator: true }));
+    } catch {
+      /* storage blocked */
+    }
+  });
+}
+
+export const test = base.extend<{ issues: string[]; showTour: boolean }>({
+  /** Set true with test.use({ showTour: true }) to see the first-visit tutorial; otherwise it is marked as seen. */
+  showTour: [false, { option: true }],
   issues: [
-    async ({ page }, use) => {
+    async ({ page, showTour }, use) => {
       const issues = trackErrors(page);
       // the Next.js dev indicator floats over the page and eats taps; it is not part of the application
       await page.addInitScript(() => {
@@ -44,6 +57,15 @@ export const test = base.extend<{ issues: string[] }>({
         if (document.documentElement) add();
         else document.addEventListener("DOMContentLoaded", add);
       });
+      if (!showTour) {
+        await page.addInitScript(() => {
+          try {
+            window.localStorage.setItem("gunsemble.tutorial.v1", JSON.stringify({ home: true, configurator: true }));
+          } catch {
+            /* storage blocked */
+          }
+        });
+      }
       await use(issues);
       expect(issues, "console errors / page errors from the application").toEqual([]);
     },

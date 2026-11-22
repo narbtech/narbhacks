@@ -1,4 +1,4 @@
-import { expect, headerAction, isPhone, openCategory, openConfigurator, snap, test, trackErrors, waitReady } from "./helpers";
+import { expect, headerAction, markTourSeen, isPhone, openCategory, openConfigurator, snap, test, trackErrors, waitReady } from "./helpers";
 import type { Page } from "@playwright/test";
 
 /** Fit the first enabled option of the first slot of a category. */
@@ -99,6 +99,7 @@ test.describe("saved builds and sharing", () => {
     const ctx = await browser.newContext({ viewport: page.viewportSize() ?? undefined });
     const other = await ctx.newPage();
     const issues = trackErrors(other);
+    await markTourSeen(other);
     await other.goto(`${link}${link.includes("?") ? "&" : "?"}q=lite`);
     await waitReady(other);
     const theirs = await snap(other);

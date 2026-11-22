@@ -94,16 +94,25 @@ const ease = (t: number) => {
 /* ------------------------------------------------------------------ */
 
 export function upperReceiver(): PartGeo {
-  const outer = poly([
-    [-13.5, -19],
-    [13.5, -19],
-    [13.5, -10],
-    ...arc(0, 0, 16.5, -30, 38, 10),
+  // The upper is built from five lengths of extruded cross-section instead of
+  // one extrusion with boolean cuts: closed at both ends, open underneath over
+  // the magazine and hammer, and open on the right at the ejection port. The
+  // lengths overlap by 0.7 mm so each one's end chamfer hides in its neighbour.
+  const outerR = arc(0, 0, 16.5, -30, 38, 10);
+  const outerL = arc(0, 0, 16.5, 142, 210, 10);
+  const top: Pt[] = [
     [10.6, 15],
     [10.6, 21],
     [-10.6, 21],
     [-10.6, 15],
-    ...arc(0, 0, 16.5, 142, 210, 10),
+  ];
+  const outer = poly([
+    [-13.5, -19],
+    [13.5, -19],
+    [13.5, -10],
+    ...outerR,
+    ...top,
+    ...outerL,
     [-13.5, -10],
   ]);
   // bolt carrier raceway with the charging handle channel on top
@@ -114,18 +123,82 @@ export function upperReceiver(): PartGeo {
     [-8.8, 9.6],
     ...arc(0, 0, 13, 132.6, 407.4, 28),
   ]);
-  let body = extrudeZY(withHoles(outer, raceway), -AR.UPPER_LEN, 0, 0.6);
-  body = cut(
-    body,
-    merge([
-      box(-126, -54, -9.5, 5.5, 6, 30), // ejection port
-      box(-150, -24, -25, -8, -9, 9), // open underside over the magazine and hammer
-    ])
+  // where the 9 mm-wide slot underneath meets the raceway
+  const slotA = (Math.atan2(-Math.sqrt(169 - 81), 9) * 180) / Math.PI;
+  const innerL = arc(0, 0, 13, 180 - slotA, 132.6, 12);
+  const channel: Pt[] = [
+    [-8.8, 18.5],
+    [8.8, 18.5],
+  ];
+  const openUnder = poly([
+    [9, -19, 0.6],
+    [13.5, -19],
+    [13.5, -10],
+    ...outerR,
+    ...top,
+    ...outerL,
+    [-13.5, -10],
+    [-13.5, -19],
+    [-9, -19, 0.6],
+    ...innerL,
+    ...channel,
+    ...arc(0, 0, 13, 47.4, slotA, 12),
+  ]);
+  // at the port the right wall is gone between y = -9.5 and 5.5, leaving a
+  // stub below it; the port edges are radiused like a machined opening
+  const portTop = (Math.asin(5.5 / 16.5) * 180) / Math.PI;
+  const portTopIn = (Math.asin(5.5 / 13) * 180) / Math.PI;
+  const portMain = poly([
+    [15.56, 5.5, 0.9],
+    ...arc(0, 0, 16.5, portTop + 2, 38, 8),
+    ...top,
+    ...outerL,
+    [-13.5, -10],
+    [-13.5, -19],
+    [-9, -19, 0.6],
+    ...innerL,
+    ...channel,
+    ...arc(0, 0, 13, 47.4, portTopIn + 2, 8),
+    [11.78, 5.5, 0.9],
+  ]);
+  const portStub = poly(
+    [
+      [9, -19, 0.6],
+      [13.5, -19, 0],
+      [13.73, -9.5],
+      [9, -9.5],
+    ],
+    0.8
   );
+  const L = AR.UPPER_LEN;
+  const body = [
+    extrudeZY(withHoles(outer, raceway), -L, -149.3, 0.6),
+    extrudeZY(openUnder, -150.7, -125.3, 0.6),
+    extrudeZY(portMain, -126.7, -53.3, 0.6),
+    extrudeZY(portStub, -126.7, -53.3, 0.6),
+    extrudeZY(openUnder, -54.7, -23.3, 0.6),
+    extrudeZY(withHoles(outer, raceway), -24.7, 0, 0.6),
+  ];
 
-  // forward assist housing, angled in towards the carrier
-  let fa = tr(rotY(cylX(7.4, -22, 12), 20), -160, 1.5, 17.5);
-  fa = cut(fa, cylX(13, -200, -110));
+  // forward assist housing, angled in towards the carrier (its inner end is
+  // hidden by the carrier, so it needs no trimming)
+  const fa = tr(rotY(cylX(7.4, -22, 12, 0, 0, 28), 20), -160, 1.5, 17.5);
+  // the web that ties the housing into the side of the receiver
+  const faWeb = extrudeXY(
+    poly(
+      [
+        [-176, -4],
+        [-150, -4],
+        [-155, -12.8],
+        [-171, -12.8],
+      ],
+      2
+    ),
+    11,
+    16.6,
+    1,
+    2
+  );
 
   const deflector = extrudeXZ(
     poly(
@@ -146,10 +219,14 @@ export function upperReceiver(): PartGeo {
   return new Kit()
     .add(
       "receiver",
-      body,
+      ...body,
       picatinny(-194, -2, AR.RAIL_TOP, { phase: AR.RAIL_PHASE, neck: 9.2 }),
       fa,
+      faWeb,
       deflector,
+      // dust cover hinge knuckles at either end of the port
+      tubeX(2.7, 1.5, -131, -126.5, -10.4, 17, 14),
+      tubeX(2.7, 1.5, -53.5, -49, -10.4, 17, 14),
       rbox(-21, -7, -27.5, -18, -5.5, 5.5, 2.5), // pivot lug
       rbox(-188, -174, -27.5, -18, -5.5, 5.5, 2.5), // takedown lug
       tubeX(15.9, 13, -1, 16) // threaded nose under the barrel nut

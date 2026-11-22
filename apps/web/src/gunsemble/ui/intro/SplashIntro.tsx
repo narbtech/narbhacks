@@ -190,8 +190,8 @@ export function SplashIntro() {
       {phase === "pending" ? (
         // Runs while the page is parsed, before hydration: a returning visitor
         // never sees the cover. The class mismatch is intended (suppressed above).
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: static script, no user input
         <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: static script, no user input
           dangerouslySetInnerHTML={{
             __html: `try{if(sessionStorage.getItem(${JSON.stringify(FLAG)})==="1")document.currentScript.parentNode.classList.add("gsi-skip")}catch(e){}`,
           }}

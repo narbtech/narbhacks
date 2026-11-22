@@ -159,12 +159,14 @@ function placeFloat(
   return best;
 }
 
-function readBottomBar(el: Element): number {
-  const read = (node: Element) =>
-    Number.parseFloat(
-      getComputedStyle(node).getPropertyValue("--gs-bottom-bar")
-    ) || 0;
-  return Math.max(read(document.documentElement), read(el));
+/** `--gs-bottom-bar` may be a calc() with a safe-area term, so let the browser resolve it. */
+function makeBarProbe(): HTMLDivElement {
+  const probe = document.createElement("div");
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText =
+    "position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:var(--gs-bottom-bar, 0px)";
+  document.body.appendChild(probe);
+  return probe;
 }
 
 function useMedia(query: string): boolean {
@@ -338,6 +340,7 @@ export function TutorialHost() {
       window.addEventListener("resize", measureViewport);
       return () => window.removeEventListener("resize", measureViewport);
     }
+    const probe = makeBarProbe();
     let el: Element | null = null;
     let scrolled = false;
     let lostAt = performance.now();
@@ -358,7 +361,7 @@ export function TutorialHost() {
       lostAt = performance.now();
       const b = holeOf(el.getBoundingClientRect());
       setBox((prev) => (sameBox(prev, b) ? prev : b));
-      setBar(readBottomBar(el));
+      setBar(probe.offsetHeight);
     };
     measure();
     const iv = window.setInterval(measure, 100);
@@ -367,6 +370,7 @@ export function TutorialHost() {
     window.visualViewport?.addEventListener("resize", measure);
     return () => {
       window.clearInterval(iv);
+      probe.remove();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
       window.visualViewport?.removeEventListener("resize", measure);

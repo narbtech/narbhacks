@@ -854,3 +854,99 @@ export function memo(key: string, build: () => PartGeo): PartGeo {
 }
 
 export { THREE };
+
+/* ------------------------------------------------------------------ */
+/* lofting: organic parts                                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Skin a solid through a series of closed cross-sections. Every ring has the
+ * same number of points, listed the same way round; neighbouring rings are
+ * joined with quads. The two ends are capped flat, or, with `closed`, the
+ * last ring is joined back to the first (a loop such as a trigger guard).
+ *
+ * This is the tool for parts that are not extrusions: grips with a palm
+ * swell, stocks, forends, guards. Faces come out pointing outward whatever
+ * the ring order.
+ */
+export function loft(
+  rings: Vec3[][],
+  opts: { closed?: boolean; caps?: boolean } = {}
+): THREE.BufferGeometry {
+  const n = rings[0]?.length ?? 0;
+  if (rings.length < 2 || n < 3 || rings.some((r) => r.length !== n))
+    throw new Error("kit.loft: needs two or more rings of equal size");
+  const pos: number[] = [];
+  const tri = (a: Vec3, b: Vec3, c: Vec3) => pos.push(...a, ...b, ...c);
+  const last = opts.closed ? rings.length : rings.length - 1;
+  for (let k = 0; k < last; k++) {
+    const A = rings[k];
+    const B = rings[(k + 1) % rings.length];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      tri(A[i], B[i], B[j]);
+      tri(A[i], B[j], A[j]);
+    }
+  }
+  if (!opts.closed && opts.caps !== false) {
+    const cap = (ring: Vec3[], flip: boolean) => {
+      const c: Vec3 = [0, 0, 0];
+      for (const p of ring) {
+        c[0] += p[0] / n;
+        c[1] += p[1] / n;
+        c[2] += p[2] / n;
+      }
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        if (flip) tri(c, ring[j], ring[i]);
+        else tri(c, ring[i], ring[j]);
+      }
+    };
+    cap(rings[0], false);
+    cap(rings[rings.length - 1], true);
+  }
+  // orient by signed volume so the faces point out whatever the ring order
+  let volume = 0;
+  for (let i = 0; i < pos.length; i += 9) {
+    volume +=
+      pos[i] * (pos[i + 4] * pos[i + 8] - pos[i + 5] * pos[i + 7]) -
+      pos[i + 1] * (pos[i + 3] * pos[i + 8] - pos[i + 5] * pos[i + 6]) +
+      pos[i + 2] * (pos[i + 3] * pos[i + 7] - pos[i + 4] * pos[i + 6]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  if (volume < 0) flipWinding(g);
+  g.computeVertexNormals();
+  return norm(g);
+}
+
+/**
+ * A rounded cross-section as a ring of points, for `loft`: centred at
+ * (u, v) with half-widths (ru, rv). `power` 2 is an ellipse; 3 to 5 gives the
+ * squarer, flat-sided oval of a grip or forend. `map` places each (u, v) in
+ * space, e.g. `(u, v) => [x, u, v]` for a section across the bore axis.
+ */
+export function ring(
+  u: number,
+  v: number,
+  ru: number,
+  rv: number,
+  map: (u: number, v: number) => Vec3,
+  n = 20,
+  power = 2
+): Vec3[] {
+  const out: Vec3[] = [];
+  const e = 2 / power;
+  for (let i = 0; i < n; i++) {
+    const t = (i / n) * Math.PI * 2;
+    const c = Math.cos(t);
+    const s = Math.sin(t);
+    out.push(
+      map(
+        u + ru * Math.sign(c) * Math.abs(c) ** e,
+        v + rv * Math.sign(s) * Math.abs(s) ** e
+      )
+    );
+  }
+  return out;
+}
