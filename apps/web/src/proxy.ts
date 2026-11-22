@@ -11,6 +11,8 @@ export default clerkMiddleware(async (auth, request) => {
   return NextResponse.next();
 });
 
+// Clerk only runs where it is needed. The configurator at "/" is public and
+// must load without any Clerk configuration.
 export const config = {
-  matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/", "/(api|trpc)(.*)"],
+  matcher: ["/notes(.*)", "/(api|trpc)(.*)"],
 };

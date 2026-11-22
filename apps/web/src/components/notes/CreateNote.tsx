@@ -66,6 +66,7 @@ export default function CreateNote() {
             maxWidth={500}
             margin="$md"
             gap="$md"
+            // @ts-expect-error Tamagui's stack types leave out onClick, but it reaches the DOM on web
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
             <XStack justifyContent="space-between" alignItems="center">
