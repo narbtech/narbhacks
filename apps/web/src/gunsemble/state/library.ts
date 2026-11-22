@@ -1,30 +1,11 @@
-import { z } from "zod";
 import { create } from "zustand";
-import { SavedBuild } from "../contracts";
+import type { SavedBuild } from "../contracts";
+import { useProfile } from "./profile";
+import { MAX_BUILDS, readBuilds, writeBuilds } from "./storage";
 import { useStore } from "./store";
 
-const KEY = "gunsemble:library";
-
-function load(): SavedBuild[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(KEY);
-    if (!raw) return [];
-    // stored data is untrusted input like any other: drop anything malformed
-    const parsed = z.array(SavedBuild).safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : [];
-  } catch {
-    return [];
-  }
-}
-
-function persist(builds: SavedBuild[]) {
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(builds));
-  } catch {
-    // storage full or unavailable: the list still works for this visit
-  }
-}
+/** Whose builds these are: the active profile, or null for the guest. */
+const scope = () => useProfile.getState().activeId;
 
 const newId = () =>
   `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -42,14 +23,19 @@ interface LibraryState {
   restore(id: string): Promise<boolean>;
 }
 
-/** Saved builds, kept in this browser. No account needed. */
+/**
+ * Saved builds, kept in this browser. No account needed.
+ *
+ * `builds` is the active profile's set (or the guest's). It reloads whenever
+ * the active profile changes; see `state/profile.ts` and `state/storage.ts`.
+ */
 export const useLibrary = create<LibraryState>((set, get) => {
   const update = (builds: SavedBuild[]) => {
-    persist(builds);
+    if (!writeBuilds(scope(), builds)) useProfile.setState({ storageOk: false });
     set({ builds });
   };
-  return {
-    builds: load(),
+  const api: LibraryState = {
+    builds: readBuilds(scope()),
     save(name, thumbnail) {
       const code = useStore.getState().code();
       const build = useStore.getState().build;
@@ -64,7 +50,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
         updatedAt: now,
         thumbnail,
       };
-      update([saved, ...get().builds].slice(0, 40));
+      update([saved, ...get().builds].slice(0, MAX_BUILDS));
       return saved;
     },
     overwrite(id, thumbnail) {
@@ -103,7 +89,7 @@ export const useLibrary = create<LibraryState>((set, get) => {
         createdAt: now,
         updatedAt: now,
       };
-      update([copy, ...get().builds].slice(0, 40));
+      update([copy, ...get().builds].slice(0, MAX_BUILDS));
       return copy;
     },
     remove(id) {
@@ -115,4 +101,10 @@ export const useLibrary = create<LibraryState>((set, get) => {
       return useStore.getState().openCode(saved.code);
     },
   };
+  // switching, creating, deleting or importing a profile changes which set is shown
+  useProfile.subscribe((state, prev) => {
+    if (state.activeId !== prev.activeId || state.rev !== prev.rev)
+      set({ builds: readBuilds(state.activeId) });
+  });
+  return api;
 });

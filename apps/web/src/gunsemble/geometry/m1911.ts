@@ -25,6 +25,7 @@ import {
   cylZ,
   deg,
   extrudeXY,
+  extrudeXZ,
   extrudeZY,
   helixX,
   Kit,
@@ -59,7 +60,7 @@ export const GOVT = {
   PLATE_T: 2.2,
   /** Recoil spring axis. */
   SPRING_Y: -14.2,
-  FRAME_TOP: -19.6,
+  FRAME_TOP: -20.1,
   FRAME_FRONT: 184,
   /** Accessory rail: y of its mounting face and where it starts. */
   RAIL_Y: -40,
@@ -148,6 +149,36 @@ const SECTION: P3[] = [
 
 export type SlideStyle = "gi" | "modern" | "optic";
 
+/** A V-groove cut into the right flat (plan-view triangle swept up the side). */
+function vGroove(x: number, w: number, depth: number): THREE.BufferGeometry {
+  return extrudeXZ(
+    poly([
+      [x - w / 2, 12.6],
+      [x + w / 2, 12.6],
+      [x + w / 2, 11.5],
+      [x, 11.5 - depth],
+      [x - w / 2, 11.5],
+    ]),
+    -17.2,
+    3.2
+  );
+}
+
+/** Saw-tooth cocking serration: a square shoulder at the back, ramping out to the flat. */
+function sawTooth(x: number, w: number): THREE.BufferGeometry {
+  return extrudeXZ(
+    poly([
+      [x, 12.6],
+      [x + w, 12.6],
+      [x + w, 11.5],
+      [x + 0.25, 10.45],
+      [x, 10.45],
+    ]),
+    -17.2,
+    3.2
+  );
+}
+
 export function slide(style: SlideStyle, L = GOVT.SLIDE_LEN): PartGeo {
   const G = GOVT;
   const nose = L - 21;
@@ -191,18 +222,18 @@ export function slide(style: SlideStyle, L = GOVT.SLIDE_LEN): PartGeo {
     // fine vertical grooves, as on the original pattern
     for (let i = 0; i < 18; i++) {
       const x = 6 + i * 1.75;
-      both(box(x, x + 0.85, -17.5, 3.5, 10.6, 12.5));
+      both(vGroove(x, 1.2, 0.85));
     }
   } else {
     for (let i = 0; i < 9; i++) {
       const x = 7 + i * 3.4;
-      both(box(x, x + 1.7, -17.5, 3.5, 10.4, 12.5));
+      both(sawTooth(x, 2.9));
     }
     // front serrations sit behind the nose, and never run into the port
     for (let i = 0; i < 8; i++) {
       const x = L - 57 + i * 3.4;
       if (x < 121) continue;
-      both(box(x, x + 1.7, -17.5, 3.5, 10.4, 12.5));
+      both(sawTooth(x, 2.9));
     }
   }
   if (style === "optic") {
@@ -1032,7 +1063,7 @@ export function frame(
     atY(-30.2, 43, 2),
     ...TANG,
   ];
-  let body = extrudeXY(poly(outline), -11, 11, 1, 2);
+  let body = extrudeXY(poly(outline), -11, 11, 1.1, 3);
   body = cut(
     body,
     merge([
@@ -1041,7 +1072,7 @@ export function frame(
       box(70.5, 86, -37, -27, -4.4, 4.4), // trigger slot
     ])
   );
-  const guard = extrudeXY(guardShape(), -5.2, 5.2, 1.5, 2);
+  const guard = extrudeXY(guardShape(), -5.2, 5.2, 2.2, 3);
   const k = new Kit().add("metal", body, guard);
   if (railed) {
     k.add(
@@ -1133,9 +1164,9 @@ export function frameDS(front = GOVT.FRAME_FRONT): PartGeo {
     gp(41, 43.4, 1),
     atY(-36.6, 43.4, 1),
   ];
-  let grip = extrudeXY(poly(mod), -14.2, 14.2, 3, 3);
+  let grip = extrudeXY(poly(mod), -14.2, 14.2, 4.6, 4);
   grip = cut(grip, wellPrism(11.2, -30, end + 12, 4.5, 41.6));
-  const guard = extrudeXY(guardShape(), -6.2, 6.2, 1.8, 2);
+  const guard = extrudeXY(guardShape(), -6.2, 6.2, 2.6, 3);
   const flare = magwellShell(
     end - 2,
     end + 9,
@@ -1546,35 +1577,60 @@ export function hammer(style: HammerStyle): PartGeo {
   ];
   const ext = (pts: Pt[]) => extrudeXY(poly(pts, 1.3), -3.5, 3.5, 0.5, 2);
   if (style === "spur") {
+    // body at full width, the spur a step narrower so it reads as its own feature
     geos.push(
       ext([
         [5, -5],
         [6.5, 3],
-        [5, 14],
-        [3.5, 21],
-        [0, 23.8],
-        [-6.5, 22.8],
-        [-8, 20.5],
-        [-5, 17.5],
-        [-4.2, 10],
+        [5.4, 12],
+        [3, 16],
+        [-4.6, 15],
+        [-4.4, 10],
         [-6.2, 2],
         [-5.2, -6],
         [0, -8],
-      ])
+      ]),
+      extrudeXY(
+        poly(
+          [
+            [4.6, 13],
+            [3.5, 21],
+            [0, 23.8],
+            [-6.5, 22.8],
+            [-8.4, 20.2],
+            [-5.4, 17.4],
+            [-4.4, 12],
+          ],
+          1.1
+        ),
+        -2.9,
+        2.9,
+        0.45,
+        2
+      )
     );
-    // serrations across the spur so a thumb can ride it down
-    const ridges: P3[] = [
-      [2.4, 22.3, -39],
-      [0.2, 23.75, 0],
-      [-2.2, 23.55, 9],
-      [-4.6, 23.15, 9],
+    // checkering across the spur so a thumb can ride it down
+    const top: Pt[] = [
+      [3.4, 21],
+      [1.6, 22.9],
+      [0, 23.7],
+      [-6.3, 22.7],
+      [-8, 20.5],
     ];
-    for (const [x, y, a] of ridges) {
-      const g = box(-0.4, 0.4, -0.6, 0.7, -3.1, 3.1);
-      rotZ(g, a);
-      tr(g, x, y, 0);
-      geos.push(g);
+    for (let i = 0; i < top.length - 1; i++) {
+      const [x0, y0] = top[i];
+      const [x1, y1] = top[i + 1];
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
+      for (let t = 0.6; t < len - 0.3; t += 1.25) {
+        const g = box(-0.35, 0.35, -0.5, 0.55, -2.6, 2.6);
+        rotZ(g, ang);
+        tr(g, x0 + ((x1 - x0) * t) / len, y0 + ((y1 - y0) * t) / len, 0);
+        geos.push(g);
+      }
     }
+    // hammer strut pin, proud of both faces
+    geos.push(cylZ(1, -3.7, 3.7, -2.2, -3.4, 10));
   } else if (style === "round") {
     // short rounded spur, bobbed enough to clear a high-ride beavertail
     geos.push(

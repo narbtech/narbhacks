@@ -109,19 +109,35 @@ function ring(r: number, tube: number, x: number, y: number, z: number) {
 
 export function body(): PartGeo {
   const { BODY_TOP: TOP, BODY_REAR: R, HALF_REAR: HR, HALF_FRONT: HF } = BP;
-  // the wide rear section holds the action, magazine well and hammer pack
-  const rearOutline = poly(
-    [
-      [R, TOP, 0],
-      [44, TOP, 6],
-      [14, -40, 4],
-      [10, -66, 3],
-      [-70, -68, 3],
-      [-82, -72, 8],
-      [-150, -84, 14],
-      [R, -92, 0],
-    ],
-    4
+  /** Cutters on both sides of the body at once. */
+  const sides = (
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+    half: number,
+    depth: number
+  ) => [
+    box(x0, x1, y0, y1, half - depth, half + 8),
+    box(x0, x1, y0, y1, -half - 8, -half + depth),
+  ];
+  // the wide rear section holds the action, magazine well and hammer pack;
+  // the sling slot through the toe of the butt is part of the profile
+  const rearOutline = withHoles(
+    poly(
+      [
+        [R, TOP, 0],
+        [44, TOP, 6],
+        [14, -40, 4],
+        [10, -66, 3],
+        [-70, -68, 3],
+        [-82, -72, 8],
+        [-150, -84, 14],
+        [R, -92, 0],
+      ],
+      4
+    ),
+    slot(-196, -78, 22, 7)
   );
   let rear = extrudeXY(rearOutline, -HR, HR, 7, 3);
   rear = cut(
@@ -129,6 +145,10 @@ export function body(): PartGeo {
     merge([
       box(-64, 4, -130, -16, -12.8, 12.8), // magazine well
       cylX(13.6, -170, 0), // carrier raceway, seen through the ejection port
+      // hairline seam where the upper and lower shells meet
+      ...sides(R + 3, 34, -10.6, -9.4, HR, 0.9),
+      // recessed side panel low on the butt
+      ...sides(-190, -118, -66, -28, HR, 1.6),
     ]),
     merge([
       box(-82, -6, -7, 16, 0, 40), // ejection port, right
@@ -154,34 +174,75 @@ export function body(): PartGeo {
     6,
     3
   );
-  // charging handle slots on both sides, so it can be swapped or doubled up
   front = cut(
     front,
-    merge([box(52, 168, 8, 19, -30, -16.5), box(52, 168, 8, 19, 16.5, 30)])
+    merge([
+      // charging handle slots on both sides, so it can be swapped or doubled up
+      box(52, 168, 8, 19, -30, -16.5),
+      box(52, 168, 8, 19, 16.5, 30),
+      // the shell seam carries on to the front
+      ...sides(-8, 168, -10.6, -9.4, HF, 0.9),
+    ])
   );
 
   const k = new Kit().add("furniture", rear, front);
-  // moulded cheek-rest panel and the raised rib over the action
-  k.add(
-    "furniture",
-    extrudeXY(
-      poly(
-        [
-          [-206, TOP - 4],
-          [-112, TOP - 4],
-          [-104, TOP - 14],
-          [-110, -40],
-          [-200, -54],
-          [-208, -44],
-        ],
-        8
-      ),
-      -HR - 1.2,
-      HR + 1.2,
-      2,
-      2
-    )
-  );
+  for (const s of [1, -1]) {
+    /** z of a feature standing `out` mm proud of a face at half width `h`. */
+    const zs = (h: number, a: number, b: number): [number, number] =>
+      s > 0 ? [h + a, h + b] : [-h - b, -h - a];
+    // reinforcing ribs across the recessed butt panel, flush with the skin
+    for (const x of [-166, -142]) {
+      const [z0, z1] = zs(HR, -1.8, 0);
+      k.add("furniture", rbox(x, x + 4, -66, -28, z0, z1, 0.8));
+    }
+    // raised rim round the ejection port
+    {
+      const [z0, z1] = zs(HR, -0.6, 1.2);
+      k.add(
+        "furniture",
+        extrudeXY(
+          withHoles(rect(-87, -1, -12, 21, 5), rect(-82, -6, -7, 16, 2)),
+          z0,
+          z1,
+          0.6,
+          2
+        )
+      );
+    }
+    // raised track lips above and below the charging handle slot
+    {
+      const [z0, z1] = zs(HF, -0.6, 1.4);
+      k.add(
+        "furniture",
+        rbox(48, 167, 19, 23, z0, z1, 0.8),
+        rbox(48, 167, 4, 8, z0, z1, 0.8),
+        rbox(46, 52, 4, 23, z0, z1, 0.8)
+      );
+    }
+    // rubber cheek pad where the face rests
+    {
+      const [z0, z1] = zs(HR, -0.4, 0.9);
+      k.add(
+        "rubber",
+        extrudeXY(
+          poly(
+            [
+              [-204, 20],
+              [-118, 20],
+              [-110, 6],
+              [-118, -4],
+              [-204, -4],
+            ],
+            5
+          ),
+          z0,
+          z1,
+          0.6,
+          2
+        )
+      );
+    }
+  }
   // magwell flare: a lip round the mouth so a fresh magazine finds its way in
   k.add(
     "furniture",
@@ -191,9 +252,12 @@ export function body(): PartGeo {
       HR - 3,
       2,
       2
-    )
+    ),
+    // fences either side of the magazine release paddle
+    rbox(-90, -66, -80, -70, 11.5, 15, 1.4),
+    rbox(-90, -66, -80, -70, -15, -11.5, 1.4)
   );
-  // seam between the hatch and the body, and the barrel's exit collar
+  // barrel exit collar at the front face
   k.add("polymer", tubeX(16.5, 13.4, 170, 172.5, 0, 0, 28));
   return k.build();
 }
@@ -206,10 +270,10 @@ export function rearHatch(): PartGeo {
       extrudeXY(
         poly(
           [
-            [R, TOP, 0],
+            [R - 0.5, TOP, 0],
             [H, TOP, 8],
             [H, -92, 8],
-            [R, -92, 0],
+            [R - 0.5, -92, 0],
           ],
           0
         ),

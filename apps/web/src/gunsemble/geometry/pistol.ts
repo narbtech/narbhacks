@@ -92,14 +92,19 @@ export function gripPt(s: number, d: number): Pt {
 /** Distance down the grip at which the line `d` back from the front strap crosses height y. */
 const gripS = (y: number, d: number) => (G0[1] + SIN * d - y) / COS;
 
-/** Slide cross-section, drawn as [z, y]. */
-const slideSection = (bottom = PISTOL.SLIDE_BOTTOM): Pt[] => [
-  [-12.75, bottom],
-  [12.75, bottom],
-  [12.75, 8.3],
-  [10.6, 10.5],
-  [-10.6, 10.5],
-  [-12.75, 8.3],
+/**
+ * Slide cross-section, drawn as [z, y]: flat flanks, a broad chamfer to the
+ * top, and small radii on every long edge so the light catches them.
+ */
+const slideSection = (
+  bottom = PISTOL.SLIDE_BOTTOM
+): [number, number, number][] => [
+  [-12.75, bottom, 0.6],
+  [12.75, bottom, 0.6],
+  [12.75, 8.3, 1.2],
+  [10.6, 10.5, 1.2],
+  [-10.6, 10.5, 1.2],
+  [-12.75, 8.3, 1.2],
 ];
 
 /* ------------------------------------------------------------------ */
@@ -307,6 +312,20 @@ export function slide(style: SlideStyle, o: SlideOpts = {}): PartGeo {
       // one long lightening slot down each flank
       both(box(110 + dL, 134 + dL, -3.4, 2.6, 8.4, 14));
       break;
+  }
+  if (style !== "hypercomp") {
+    // the top front edge of the nose is broken at a shallow angle
+    later.push([
+      extrudeXY(
+        poly([
+          [L - 5, 10.8],
+          [L + 1, 10.8],
+          [L + 1, 7.9],
+        ]),
+        -14,
+        14
+      ),
+    ]);
   }
   body = cut(body, merge(cutters));
   for (const pass of later) body = cut(body, merge(pass));
@@ -584,12 +603,12 @@ export function opticCoverPlate(): PartGeo {
       "slide",
       extrudeZY(
         poly([
-          [-12.75, 8.05],
-          [12.75, 8.05],
-          [12.75, 8.3],
-          [10.6, 10.5],
-          [-10.6, 10.5],
-          [-12.75, 8.3],
+          [-12.75, 8.05, 0],
+          [12.75, 8.05, 0],
+          [12.75, 8.3, 0.2],
+          [10.6, 10.5, 1.2],
+          [-10.6, 10.5, 1.2],
+          [-12.75, 8.3, 0.2],
         ]),
         PISTOL.DECK_X0 + 0.15,
         PISTOL.DECK_X1 - 0.15,
@@ -693,9 +712,22 @@ export function barrel(
     [74, 7.2],
   ];
   if (threaded) {
-    pts.push([T0, 7.2], [T0, 6.35], [T1 - 0.6, 6.35], [T1, 5.8], [T1, 4.55]);
+    pts.push(
+      [T0, 7.2],
+      [T0, 6.35],
+      [T1 - 0.6, 6.35],
+      [T1, 5.8],
+      // recessed crown protects the rifling at the muzzle
+      [T1, 5.3],
+      [T1 - 0.9, 4.55]
+    );
   } else {
-    pts.push([174.5 + dL, 7.2], [175.3 + dL, 6.4], [175.3 + dL, 4.55]);
+    pts.push(
+      [174.5 + dL, 7.2],
+      [175.3 + dL, 6.4],
+      [175.3 + dL, 5.6],
+      [174.3 + dL, 4.55]
+    );
   }
   pts.push([74, 4.55]);
   let tube = latheX(pts, 0, 0, 36);

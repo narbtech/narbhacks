@@ -1,20 +1,11 @@
 import { it } from "vitest";
-import { firearms } from "../catalog";
-import { searchCatalog, searchParts, makers, typeLabel } from "../catalog/search";
+import { firearms, catalogItems } from "../catalog";
+import { searchTokens, makers } from "../catalog/search";
+import { PLATFORM_ORDER } from "../platforms";
 it("explore", async () => {
-  const byType: Record<string, number> = {};
-  const cal: Record<string, number> = {};
-  let listed = 0;
-  for (const f of firearms) { byType[f.type] = (byType[f.type] ?? 0) + 1; cal[f.caliber] = (cal[f.caliber] ?? 0) + 1; if (f.status === "listed") listed++; }
-  console.log(firearms.length, listed, JSON.stringify(byType), makers().length);
-  console.log(JSON.stringify(Object.entries(cal).sort((a,b)=>b[1]-a[1]).slice(0,40)));
-  for (const q of ["glock 19 gen 5 mos", "glock 19", "benelli m4", "zzzz", "a pistol", "shotgun", "glock", "9mm", "optic", "red dot", "mossberg 590","sig p365"]) {
-    const h = searchCatalog(q, { limit: 6 });
-    console.log(q, "=>", h.map(x => `${x.kind}:${x.title}[${Math.round(x.score)}]${x.status ?? ""}`).join(" | "));
-  }
-  for (const q of ["optic", "red dot", "magazine", "glock light"]) {
-    const h = await searchParts(q, { limit: 5 });
-    console.log(q, "=>", h.map(x => `${x.title}(${x.platform}/${x.slot})`).join(" | "));
-  }
-  console.log(firearms.find(f=>f.status==="listed")?.id, typeLabel(firearms[0]!));
+  for (const q of [".45 ACP","9mm Luger","Heckler & Koch","$300 under", "an optic for my Glock?", "5.56x45mm NATO", "12 gauge", ".357 Magnum", "ar-15", "what's the difference", "Smith & Wesson", "16\" barrel"]) console.log(q, JSON.stringify(searchTokens(q)));
+  console.log(makers().map(m=>m.brand).join(", "));
+  console.log(PLATFORM_ORDER.join(","));
+  console.log(catalogItems.length, catalogItems.slice(0,3).map(i=>i.id+":"+i.category));
+  const bl = firearms.filter(f=>f.barrelLengthIn).length; console.log("barrel", bl);
 }, 60000);

@@ -6,7 +6,6 @@
  * data lives on this device. A real account system would supply another
  * implementation (reads and writes against a server) and call `setStorage`.
  */
-import { z } from "zod";
 import { SavedBuild } from "../contracts";
 
 export interface KeyValueStorage {
@@ -114,5 +113,3 @@ export function writeBuilds(scope: Scope, builds: SavedBuild[]): boolean {
 export function removeBuilds(scope: Scope): void {
   storage().remove(buildsKey(scope));
 }
-
-export const BuildList = z.array(SavedBuild);

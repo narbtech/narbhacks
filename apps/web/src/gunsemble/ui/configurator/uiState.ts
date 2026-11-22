@@ -9,6 +9,7 @@ export type PhoneTab = "firearms" | "loadout" | "build" | "details" | "parts";
 export type DialogName = "saved" | "share" | "assistant" | "screenshot" | null;
 
 export type Layout = "simple" | "detailed";
+export type Snap = "peek" | "half" | "full";
 
 /** The simple view's one drawer: a category's slots, the build summary, or an item's details. */
 export type Drawer =
@@ -44,6 +45,14 @@ interface PageUi {
   drawer: Drawer;
   /** Simple view: the firearm browser shown over the stage. */
   browserOpen: boolean;
+  /** Phone: a sheet that is not one of the drawer's kinds. */
+  phoneSheet: "categories" | "more" | null;
+  /** Phone: how far the sheet is pulled up. */
+  snap: Snap;
+  searchOpen: boolean;
+  setPhoneSheet(sheet: "categories" | "more" | null): void;
+  setSnap(snap: Snap): void;
+  setSearchOpen(open: boolean): void;
   setLayout(layout: Layout): void;
   setDrawer(drawer: Drawer): void;
   setBrowserOpen(open: boolean): void;
@@ -80,6 +89,13 @@ export const usePageUi = create<PageUi>((set) => ({
   layout: loadLayout(),
   drawer: null,
   browserOpen: false,
+  phoneSheet: null,
+  snap: "peek",
+  searchOpen: false,
+  setPhoneSheet: (phoneSheet) =>
+    set(phoneSheet ? { phoneSheet, drawer: null, browserOpen: false, snap: "half" } : { phoneSheet }),
+  setSnap: (snap) => set({ snap }),
+  setSearchOpen: (searchOpen) => set({ searchOpen }),
   setLayout(layout) {
     try {
       window.localStorage.setItem(LAYOUT_KEY, layout);
@@ -90,7 +106,14 @@ export const usePageUi = create<PageUi>((set) => ({
     useStore.setState({ markers: layout === "detailed" });
     set({ layout, drawer: null, browserOpen: false });
   },
-  setDrawer: (drawer) => set({ drawer, browserOpen: false }),
+  setDrawer: (drawer) =>
+    set((s) => ({
+      drawer,
+      browserOpen: false,
+      phoneSheet: null,
+      // a part opens at peek so the model stays in view; the build summary opens half way
+      snap: !drawer ? s.snap : drawer.kind === "group" ? (s.drawer?.kind === "group" ? s.snap : "peek") : "half",
+    })),
   setBrowserOpen: (browserOpen) =>
     set(browserOpen ? { browserOpen, drawer: null } : { browserOpen }),
   leftMode: "loadout",

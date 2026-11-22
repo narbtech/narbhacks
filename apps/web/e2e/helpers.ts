@@ -14,19 +14,25 @@ const IGNORED = [
  * `test` with an automatic console watcher: any pageerror or console error from
  * the application fails the test when it ends.
  */
+/** Collect application console errors and page errors from a page. */
+export function trackErrors(page: Page): string[] {
+  const issues: string[] = [];
+  page.on("pageerror", (e) => {
+    const m = `pageerror: ${e.message}`;
+    if (!IGNORED.some((r) => r.test(m))) issues.push(m);
+  });
+  page.on("console", (msg) => {
+    if (msg.type() !== "error") return;
+    const m = `console.error: ${msg.text()} @ ${msg.location().url}`;
+    if (!IGNORED.some((r) => r.test(m))) issues.push(m);
+  });
+  return issues;
+}
+
 export const test = base.extend<{ issues: string[] }>({
   issues: [
     async ({ page }, use) => {
-      const issues: string[] = [];
-      page.on("pageerror", (e) => {
-        const m = `pageerror: ${e.message}`;
-        if (!IGNORED.some((r) => r.test(m))) issues.push(m);
-      });
-      page.on("console", (msg) => {
-        if (msg.type() !== "error") return;
-        const m = `console.error: ${msg.text()} @ ${msg.location().url}`;
-        if (!IGNORED.some((r) => r.test(m))) issues.push(m);
-      });
+      const issues = trackErrors(page);
       await use(issues);
       expect(issues, "console errors / page errors from the application").toEqual([]);
     },
