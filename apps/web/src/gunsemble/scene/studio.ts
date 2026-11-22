@@ -30,7 +30,7 @@ function panelTexture(gradient: boolean): THREE.DataTexture {
       };
       let v = edge(ex, 0.55) * edge(ey, 0.45);
       // a fill card that is brightest at the top and falls to nothing at the bottom
-      if (gradient) v *= 0.15 + 0.85 * ((y + 0.5) / n) ** 1.2;
+      if (gradient) v *= 0.06 + 0.94 * ((y + 0.5) / n) ** 2;
       const i = (y * n + x) * 4;
       data[i] = data[i + 1] = data[i + 2] = Math.round(v * 255);
       data[i + 3] = 255;
@@ -61,12 +61,12 @@ const SOURCES: Source[] = [
   // low strip behind the camera, cooler: a second, thinner streak below it
   { at: [0, -1.4, 10], size: [22, 0.7], rgb: [4.2, 4.7, 5.6] },
   // rim strip behind the gun at low elevation: draws the top line of the model
-  { at: [0, 2.8, -10], size: [24, 1.7], rgb: [7.5, 8, 8.8] },
+  { at: [0, 2.8, -10], size: [24, 1.7], rgb: [4.6, 4.9, 5.4] },
   // large graduated fill card behind the camera: keeps flats from going dead
   {
     at: [0, 0.6, 12],
     size: [28, 9],
-    rgb: [2.6, 2.6, 2.7],
+    rgb: [3.2, 3.2, 3.3],
     gradient: true,
   },
   // end cards for muzzles and butt plates, one warm, one cool

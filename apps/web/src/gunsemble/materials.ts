@@ -136,7 +136,7 @@ export const FINISHES: Record<string, Finish> = {
   walnut: {
     id: "walnut",
     label: "Walnut",
-    color: "#6b4226",
+    color: "#5e3d27",
     metalness: 0,
     roughness: 0.5,
     surface: "wood",
@@ -144,7 +144,7 @@ export const FINISHES: Record<string, Finish> = {
   darkwalnut: {
     id: "darkwalnut",
     label: "Dark Walnut",
-    color: "#472a18",
+    color: "#3e2717",
     metalness: 0,
     roughness: 0.48,
     surface: "wood",
@@ -304,7 +304,7 @@ const L = {
   }),
   /** Hot salt bluing on polished steel: deep blue-black under an oil film. */
   blued: (): Look => ({
-    color: "#4a5468",
+    color: "#3a4356",
     metalness: 1,
     roughness: 0.13,
     normal: "brushed",
@@ -384,7 +384,7 @@ const L = {
   /** Oil-finished wood: figure, open pores, a thin satin coat. */
   wood: (color: string, figure: SurfaceMap, coat: number): Look => ({
     // the figure map averages ~0.75, so the base colour starts a little brighter
-    color: scaled(color, 1.3 * DIELECTRIC_GAIN),
+    color: scaled(color, 1.05 * DIELECTRIC_GAIN),
     metalness: 0,
     roughness: 0.55,
     albedo: figure,
@@ -460,7 +460,7 @@ const FIXED: Record<string, Look> = {
     normal: "grain",
     normalScale: 0.3,
   },
-  wood: L.wood("#5a3520", "walnut", 0.18),
+  wood: L.wood("#5e3d27", "walnut", 0.18),
   blued: L.blued(),
   parkerized: L.phosphate("#4b4e4b"),
   // phenolic resin: hard and glossy

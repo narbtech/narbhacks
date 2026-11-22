@@ -326,23 +326,24 @@ function woodFigure(kind: WoodKind) {
       lum = (pick ? 0.62 : 0.92) * (0.75 + 0.25 * glue);
       lum *= 0.94 + 0.06 * fibre(u * 6, v * 256);
     } else {
-      const rings = (((v * (kind === "birch" ? 9 : 13) + w) % 1) + 1) % 1;
+      const walnut = kind === "walnut";
+      const rings = (((v * (walnut ? 8 : 9) + w) % 1) + 1) % 1;
       // earlywood rises slowly, latewood falls off sharply at the ring boundary
-      const late = smooth(0.55, 0.97, rings) * (1 - smooth(0.97, 1, rings));
-      const ringAmp = kind === "birch" ? 0.12 : 0.3;
-      const streaks =
-        kind === "walnut" ? smooth(0.58, 0.85, streak(u * 2, v * 9)) * 0.35 : 0;
+      const late = smooth(0.5, 0.96, rings) * (1 - smooth(0.96, 1, rings));
+      const ringAmp = walnut ? 0.34 : 0.12;
+      const streaks = walnut
+        ? smooth(0.5, 0.85, streak(u * 2, v * 9)) * 0.38
+        : 0;
       const pores =
-        smooth(0.62, 0.85, fleck(u * 24, v * 256)) *
-        (kind === "walnut" ? 0.22 : 0.08);
-      const fib = fibre(u * 6, v * 256) * 0.1;
+        smooth(0.66, 0.88, fleck(u * 24, v * 256)) * (walnut ? 0.14 : 0.05);
+      const fib = fibre(u * 6, v * 256) * 0.04;
       lum =
-        0.92 -
+        0.9 -
         ringAmp * late -
         streaks -
         pores -
         fib +
-        0.12 * (tone(u * 3, v * 3) - 0.5);
+        0.16 * (tone(u * 3, v * 3) - 0.5);
     }
     lum = Math.max(0.2, Math.min(1, lum));
     const dark = 1 - lum;

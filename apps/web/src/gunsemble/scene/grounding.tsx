@@ -230,8 +230,8 @@ export function ContactShadow({
       uniforms: {
         tight: { value: tight.texture },
         wide: { value: wide.texture },
-        contact: { value: 0.62 },
-        ambient: { value: 0.55 },
+        contact: { value: 0.85 },
+        ambient: { value: 0.8 },
       },
     });
     return {
@@ -332,10 +332,10 @@ export function ContactShadow({
     // ambient: a wide blur at half resolution, twice
     const hw = kit.wide.width;
     const hh = kit.wide.height;
-    blur(kit.raw, kit.ping2, 4 / hw, 0);
-    blur(kit.ping2, kit.wide, 0, 4 / hh);
-    blur(kit.wide, kit.ping2, 3 / hw, 0);
-    blur(kit.ping2, kit.wide, 0, 3 / hh);
+    blur(kit.raw, kit.ping2, 2.5 / hw, 0);
+    blur(kit.ping2, kit.wide, 0, 2.5 / hh);
+    blur(kit.wide, kit.ping2, 2 / hw, 0);
+    blur(kit.ping2, kit.wide, 0, 2 / hh);
 
     gl.setRenderTarget(prevTarget);
     gl.autoClear = prevAutoClear;

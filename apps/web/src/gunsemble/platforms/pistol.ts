@@ -1975,8 +1975,9 @@ function assemble(build: Build): Assembly {
     "Frame",
     FRAME,
     "Polymer receiver: the serialised part, and legally the firearm. Grip, trigger guard and accessory rail are moulded in one piece.",
-    part(`pistol/frame/${E}/${dL}/${rail}/${fingers}/${compFrame}`, slim, () =>
-      ps.frame({ end: E, dL, rail, fingers, comp: compFrame })
+    memo(
+      `pistol/frame/${E}/${dL}/${rail}/${fingers}/${compFrame}/${slim}`,
+      () => ps.frame({ end: E, dL, rail, fingers, comp: compFrame, slim })
     ),
     [0, -15, 0],
     fromSlot("frame", frameP)
@@ -2013,7 +2014,9 @@ function assemble(build: Build): Assembly {
     "Magazine catch",
     FRAME,
     "Button behind the trigger guard. Press to drop the magazine.",
-    part(`pistol/magcatch/${katch}`, slim, () => ps.magCatch(katch)),
+    memo(`pistol/magcatch/${katch}/${slim}`, () =>
+      ps.magCatch(katch, ps.catchFace(slim))
+    ),
     [0, -15, -48],
     ctl && stop === "std" ? fromSlot("controls", ctl) : {}
   );

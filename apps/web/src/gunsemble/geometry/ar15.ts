@@ -18,7 +18,6 @@ import {
   extrudeXY,
   extrudeXZ,
   extrudeZY,
-  fuse,
   helixX,
   Kit,
   latheX,
@@ -103,8 +102,10 @@ function notchedRing(
     if (o1 <= o0 || i1 <= i0) continue;
     const steps = Math.max(2, Math.round((o1 - o0) / 10));
     const pts: Pt[] = [];
-    for (let k = 0; k <= steps; k++) pts.push(pt(rOut, o0 + ((o1 - o0) * k) / steps));
-    for (let k = steps; k >= 0; k--) pts.push(pt(rIn, i0 + ((i1 - i0) * k) / steps));
+    for (let k = 0; k <= steps; k++)
+      pts.push(pt(rOut, o0 + ((o1 - o0) * k) / steps));
+    for (let k = steps; k >= 0; k--)
+      pts.push(pt(rIn, i0 + ((i1 - i0) * k) / steps));
     out.push(extrudeZY(poly(pts), x0, x1, bevel));
   }
   return out;
@@ -633,7 +634,10 @@ export function gasBlock(gasX: number): PartGeo {
       "steel",
       // octagonal block bored for the barrel journal, drawn as a profile with a hole
       extrudeZY(
-        withHoles(poly(ngon(14.4 * Math.cos(Math.PI / 8), 8)), circleLow(0, 0, 9.5, 24)),
+        withHoles(
+          poly(ngon(14.4 * Math.cos(Math.PI / 8), 8)),
+          circleLow(0, 0, 9.5, 24)
+        ),
         gasX - 13,
         gasX + 13,
         0.5
@@ -1144,6 +1148,44 @@ export const MUZZLE_R: Record<MuzzleStyle, number> = {
   omega: 18.3,
 };
 
+/** Longitudinal ribs standing proud of a tube: reads as fluting or knurling at a glance. */
+function ribsX(
+  r: number,
+  x0: number,
+  x1: number,
+  n: number,
+  w: number,
+  h: number,
+  phase = 0
+): THREE.BufferGeometry[] {
+  return Array.from({ length: n }, (_, i) =>
+    rotX(
+      rbox(x0, x1, r - 0.6, r + h, -w / 2, w / 2, Math.min(0.5, w / 3)),
+      phase + (i * 360) / n
+    )
+  );
+}
+
+/**
+ * Suppressor front end: an end cap with wrench flats, a short nose and the
+ * dark bore. The body lathe stops at `x0`.
+ */
+function canCap(k: Kit, x0: number, len: number, r: number, sides: number) {
+  const x1 = x0 + len;
+  k.add(
+    "steel",
+    prismX(r, x0 - 0.5, x1 - 3, sides),
+    latheX([
+      [x1 - 3, 4.4],
+      [x1 - 3, r * 0.93],
+      [x1, r * 0.85],
+      [x1, 4.4],
+      [x1 - 3, 4.4],
+    ])
+  );
+  k.add("lensDark", cylX(4.4, x1 - 0.4, x1 + 0.2, 0, 0, 16));
+}
+
 /** Newer devices and cans; the original four are drawn by muzzleDevice below. */
 function muzzleDevice2(style: MuzzleStyle, k: Kit): void {
   if (style === "warcomp") {
@@ -1243,12 +1285,8 @@ function muzzleDevice2(style: MuzzleStyle, k: Kit): void {
           [0, 13.5],
           [5, 13.5],
           [8, 19],
-          [132, 19],
-          [136, 18],
-          [140, 18],
-          [140, 4.4],
-          [134, 4.4],
-          [134, 3.6],
+          [128, 19],
+          [128, 3.6],
           [0, 3.6],
         ],
         0,
@@ -1265,6 +1303,9 @@ function muzzleDevice2(style: MuzzleStyle, k: Kit): void {
       );
     }
     k.add("steel", tubeX(19.3, 18.5, 18, 24, 0, 0, 44));
+    canCap(k, 128, 12, 19.2, 8);
+    // knurled grip band behind the cap
+    k.add("black", ribsX(19, 100, 122, 36, 1.2, 0.7));
   } else if (style === "saker") {
     k.add(
       "black",
@@ -1276,11 +1317,8 @@ function muzzleDevice2(style: MuzzleStyle, k: Kit): void {
           [6, 20.2],
           [28, 20.2],
           [31, 19.3],
-          [176, 19.3],
-          [182, 16.5],
-          [182, 4.2],
-          [176, 4.2],
-          [176, 3.6],
+          [170, 19.3],
+          [170, 3.6],
           [0, 3.6],
         ],
         0,
@@ -1291,6 +1329,9 @@ function muzzleDevice2(style: MuzzleStyle, k: Kit): void {
     // ASR mount collar
     for (let i = 0; i < 12; i++)
       k.add("black", rotX(box(8, 26, 20, 21, -1.4, 1.4), i * 30));
+    canCap(k, 170, 12, 19.6, 6);
+    // fluted body
+    k.add("black", ribsX(19.3, 44, 160, 12, 2.4, 0.9, 15));
   } else if (style === "omega") {
     k.add(
       "black",
@@ -1312,7 +1353,9 @@ function muzzleDevice2(style: MuzzleStyle, k: Kit): void {
       tubeX(18.7, 18, 84, 92, 0, 0, 44)
     );
     // wrench-flat front cap
-    k.add("steel", cut(prismX(17.6, 180, 186, 8), cylX(5, 170, 190)));
+    canCap(k, 179.5, 6.5, 17.6, 8);
+    // knurled band at the mount end
+    k.add("black", ribsX(18.3, 14, 34, 40, 1, 0.6));
   }
 }
 
@@ -1410,16 +1453,11 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
     for (let x = 14; x < 34; x += 3.4) {
       pts.push([x, 19.5], [x + 0.7, 18.7], [x + 1.7, 18.7], [x + 2.4, 19.5]);
     }
-    pts.push(
-      [166, 19.5],
-      [170, 17.6],
-      [172, 17.6],
-      [172, 4.2],
-      [166, 4.2],
-      [166, 3.6],
-      [0, 3.6]
-    );
+    pts.push([158, 19.5], [158, 3.6], [0, 3.6]);
     k.add("black", latheX(pts, 0, 0, 44));
+    canCap(k, 158, 14, 19.4, 8);
+    // fluted midsection
+    k.add("black", ribsX(19.5, 48, 148, 12, 2.2, 0.9));
   }
   return k.build();
 }
@@ -1492,13 +1530,7 @@ export function lowerReceiver(): PartGeo {
     [-66, -19.5],
   ]);
   const coreRear = poly(
-    [
-      [-108, -41, 0],
-      [-108, -46, 0],
-      ...rear,
-      [-152, -19.5, 0],
-      [-152, -41, 0],
-    ],
+    [[-108, -41, 0], [-108, -46, 0], ...rear, [-152, -19.5, 0], [-152, -41, 0]],
     3
   );
   const wellProfile: P3[] = [
@@ -2106,7 +2138,8 @@ export const TUBE_REAR = -392;
 export function bufferTube(): PartGeo {
   // the keel's position holes are holes in its plan outline
   const plan = rect(-384, -232, -4.6, 4.6);
-  for (let x = -372; x <= -250; x += 24.4) plan.holes.push(circleLow(x, 0, 3.1, 12));
+  for (let x = -372; x <= -250; x += 24.4)
+    plan.holes.push(circleLow(x, 0, 3.1, 12));
   const keel = extrudeXZ(plan, -21.5, -12, 0.4);
   return new Kit()
     .add(

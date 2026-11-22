@@ -15,7 +15,6 @@
  * frame (`GRIP_END` is the compact's), and slimline guns are the same parts
  * squeezed in Z by `SLIM` in the platform.
  */
-import type * as THREE from "three";
 import {
   bothSides,
   box,
@@ -36,7 +35,6 @@ import {
   mirrorZ,
   type PartGeo,
   type Pt,
-  type Vec3,
   picatinny,
   poly,
   rbox,
@@ -45,8 +43,10 @@ import {
   rotY,
   rotZ,
   slot,
+  THREE,
   tr,
   tubeX,
+  type Vec3,
   withHoles,
 } from "./kit";
 
@@ -1174,11 +1174,11 @@ function gripHalf(g: GripSpec, s: number) {
   return g.slim ? z * 0.84 : z;
 }
 
-const GRIP_POW = (g: GripSpec) => (g.slim ? 4.2 : 3.4);
+const GRIP_POW = (g: GripSpec) => (g.slim ? 4.4 : 3.8);
 
 /** Width factor across the section: tight at the front strap, full mid-palm, eased at the back. */
 function gripTaper(g: GripSpec, t: number) {
-  const f = g.slim ? 0.9 : 0.8;
+  const f = g.slim ? 0.92 : 0.88;
   return t < 0.45
     ? f + (1 - f) * Math.sin((t / 0.45) * (Math.PI / 2))
     : 0.9 + 0.1 * Math.cos(((t - 0.45) / 0.55) * (Math.PI / 2));
@@ -1310,8 +1310,7 @@ const xRing = (
   half: number,
   n: number,
   p: number
-) =>
-  ring((top + bot) / 2, 0, (top - bot) / 2, half, (u, v) => [x, u, v], n, p);
+) => ring((top + bot) / 2, 0, (top - bot) / 2, half, (u, v) => [x, u, v], n, p);
 
 /** Loop of the trigger guard: a rounded section swept round its centre line. */
 function triggerGuard(w: number): THREE.BufferGeometry {
@@ -1424,10 +1423,7 @@ export function frame(o: FrameOpts = {}): PartGeo {
     [F - 0.6, T - 0.3, -22.2, W - 0.5],
     [F, T - 0.8, -21.6, W - 1.4],
   ];
-  k.add(
-    "frame",
-    loft(body.map(([x, t, b, h]) => xRing(x, t, b, h, 36, 5)))
-  );
+  k.add("frame", loft(body.map(([x, t, b, h]) => xRing(x, t, b, h, 36, 5))));
 
   // beavertail: the backstrap carried up and back over the web of the hand
   const tail = g.comp ? 7 : 0;
@@ -1440,10 +1436,7 @@ export function frame(o: FrameOpts = {}): PartGeo {
     [-11.6 - tail, T - 1.1, -18.7, W * 0.74],
     [-13 - tail, T - 1.6, -18.0, W * 0.5],
   ];
-  k.add(
-    "frame",
-    loft(tang.map(([x, t, b, h]) => xRing(x, t, b, h, 32, 3.4)))
-  );
+  k.add("frame", loft(tang.map(([x, t, b, h]) => xRing(x, t, b, h, 32, 3.4))));
 
   // the grip, its stipple pads, and the dark mouth of the magazine well
   k.add("frame", gripSolid(g));
@@ -1453,7 +1446,8 @@ export function frame(o: FrameOpts = {}): PartGeo {
     gripPad(g, 9, E - 8, -Math.PI / 2 - 0.5, -Math.PI / 2 + 0.62),
     gripPad(g, 22, E - 5, -0.42, 0.42),
   ];
-  if (!g.fingers) pads.push(gripPad(g, 15, E - 5, Math.PI - 0.5, Math.PI + 0.5));
+  if (!g.fingers)
+    pads.push(gripPad(g, 15, E - 5, Math.PI - 0.5, Math.PI + 0.5));
   k.add("frame", pads);
   const wellHalf = slim ? 8.4 : 11.4;
   k.add(
@@ -1468,7 +1462,10 @@ export function frame(o: FrameOpts = {}): PartGeo {
   k.add("frame", triggerGuard(slim ? 6.4 : 7.4));
 
   // index pads for the support-hand thumb
-  k.add("frame", bothSides(rbox(121, 143, -21.4, -16.8, W - 0.35, W + 0.55, 0.5)));
+  k.add(
+    "frame",
+    bothSides(rbox(121, 143, -21.4, -16.8, W - 0.35, W + 0.55, 0.5))
+  );
 
   const span = railSpan(dL, rail);
   if (span) k.add("frame", railGeo(span[0], span[1], rail === "short" ? 2 : 5));
@@ -1664,8 +1661,10 @@ export function slideStop(size: ControlSize = "std"): PartGeo {
     rbox(x0, x1, y0, y1, zo, -13.3, 0.7),
     cylZ(1.9, -13.4, 6, 104, -18.6, 10)
   );
-  for (let x = x0 + 1.4; x < x1 - 1; x += 2.1)
+  for (let x = x0 + 1.4; x < x1 - 2.6; x += 2.1)
     k.add("steel", box(x, x + 0.9, y0 + 0.6, y1 - 0.5, zo - 0.4, zo + 0.2));
+  // raised ledge at the front of the pad for the thumb to push down on
+  k.add("steel", rbox(x1 - 2.2, x1, y0 - 0.4, y1, zo - 0.9, -13.3, 0.5));
   return k.build();
 }
 
@@ -1686,35 +1685,76 @@ export function slideLock(): PartGeo {
   return k.build();
 }
 
+/** Footprint of the magazine release button and how far it stands proud of its scallop. */
 const CATCH_PAD: Record<ControlSize, [number, number, number, number, number]> =
   {
-    std: [53, 62.5, -46.6, -39, -17],
-    ext: [53, 62.5, -46.9, -38.7, -18.7],
-    large: [52.4, 63.2, -47.6, -38.2, -19.4],
+    std: [53.6, 62, -46.4, -39.2, 0.7],
+    ext: [53.4, 62.2, -46.7, -38.9, 2.0],
+    large: [52.6, 63, -47.4, -38.2, 2.7],
   };
 
-export function magCatch(size: ControlSize = "std"): PartGeo {
-  const [x0, x1, y0, y1, zo] = CATCH_PAD[size];
+/**
+ * Magazine release. `face` is how far the grip surface sits from the bore
+ * plane at the button (`catchFace`), so the button seats in its scallop on
+ * every frame width.
+ */
+export function magCatch(size: ControlSize = "std", face = 14.6): PartGeo {
+  const [x0, x1, y0, y1, proud] = CATCH_PAD[size];
   const mat: MatKey = size === "large" ? "steel" : "polymer";
+  const zo = -(face - 1.5 + proud);
   const k = new Kit().add(
     mat,
-    rbox(x0, x1, y0, y1, zo, -13.6, 1),
-    box(54, 61.5, -45.6, -40, -13.8, 14.2)
+    // button head with a domed edge, and the cross bar through the frame
+    extrudeXY(
+      poly(
+        [
+          [x0, y0 + 1.2],
+          [x0 + 1.4, y0],
+          [x1 - 1.4, y0],
+          [x1, y0 + 1.2],
+          [x1, y1 - 1.2],
+          [x1 - 1.4, y1],
+          [x0 + 1.4, y1],
+          [x0, y1 - 1.2],
+        ],
+        0.8
+      ),
+      zo,
+      -(face - 3.5),
+      0.7,
+      2
+    ),
+    box(54.4, 61.2, -45.4, -40.2, -(face - 3.2), face - 3)
   );
-  for (let y = y0 + 1.2; y < y1 - 1; y += 1.9)
-    k.add(mat, box(x0 + 1, x1 - 1, y, y + 0.8, zo - 0.5, zo + 0.1));
+  // checkered thumb face
+  const cols = 4;
+  const rows = 3;
+  const cw = (x1 - x0 - 2.4) / cols;
+  const rh = (y1 - y0 - 2.2) / rows;
+  for (let i = 0; i < cols; i++)
+    for (let j = 0; j < rows; j++) {
+      const x = x0 + 1.2 + i * cw;
+      const y = y0 + 1.1 + j * rh;
+      k.add(
+        mat,
+        box(x + 0.2, x + cw - 0.2, y + 0.2, y + rh - 0.2, zo - 0.35, zo + 0.1)
+      );
+    }
   return k.build();
 }
 
 export function framePins(): PartGeo {
-  return new Kit()
-    .add(
-      "steel",
-      cylZ(1.9, -13.7, 13.7, 88, -23, 12),
-      cylZ(1.9, -13.7, 13.7, 97, -19.6, 12),
-      cylZ(1.9, -15.35, 15.35, 14, -27.5, 12)
-    )
-    .build();
+  // pin ends sit a hair proud of the frame, each in a dark relief ring
+  const k = new Kit();
+  for (const [x, y, z] of [
+    [88, -23, 13.3],
+    [97, -19.6, 13.3],
+    [14, -27.5, 13.0],
+  ] as const) {
+    k.add("steel", cylZ(1.9, -z - 0.05, z + 0.05, x, y, 14));
+    k.add("black", ...bothSides(cylZ(2.6, z - 0.25, z - 0.02, x, y, 16)));
+  }
+  return k.build();
 }
 
 /* magazines ---------------------------------------------------------- */
