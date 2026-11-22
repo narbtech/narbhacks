@@ -9,9 +9,9 @@ import { EngagementPanel } from "../ui/dashboard/engagement";
 import { FirearmsTab } from "../ui/dashboard/firearms-tab";
 import { HealthPanel } from "../ui/dashboard/health";
 import { IntegrationsPanel } from "../ui/dashboard/integrations";
-import { mergeProducts } from "../ui/dashboard/products";
+import { groupProducts, mergeProducts } from "../ui/dashboard/products";
 import { ProductsTab } from "../ui/dashboard/products-tab";
-import { Section } from "../ui/dashboard/shared";
+import { Disclosure, Section } from "../ui/dashboard/shared";
 import { SuppliesTab } from "../ui/dashboard/supplies-tab";
 import { useBrandStyle, Wordmark } from "../ui/kit/brand";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/kit/tabs";
@@ -31,10 +31,13 @@ export default function DashboardPage() {
     };
   }, []);
   const products = useMemo(() => mergeProducts(defs ?? []), [defs]);
-  const platforms = useMemo(
-    () => (defs ?? []).map((d) => ({ id: d.id, short: d.short })),
-    [defs]
+  const groups = useMemo(
+    () => groupProducts(defs ?? [], products),
+    [defs, products]
   );
+  const platformCount = defs?.length ?? 0;
+  const [showSample, setShowSample] = useState(false);
+  const [showIntegrations, setShowIntegrations] = useState(false);
 
   return (
     <div style={brand} className="min-h-dvh">
@@ -106,9 +109,9 @@ export default function DashboardPage() {
                   <ProductsTab
                     products={products}
                     loading={defs === null}
-                    platformCount={platforms.length}
+                    groups={groups}
+                    platformCount={platformCount}
                     platformTotal={PLATFORM_ORDER.length}
-                    platforms={platforms}
                   />
                 </TabsContent>
                 <TabsContent value="supplies">
@@ -125,7 +128,7 @@ export default function DashboardPage() {
             >
               <HealthPanel
                 products={products}
-                platformCount={platforms.length}
+                platformCount={platformCount}
                 platformTotal={PLATFORM_ORDER.length}
               />
             </Section>
@@ -135,7 +138,11 @@ export default function DashboardPage() {
               eyebrow="Customer engagement"
               title="What analytics would show"
             >
-              <EngagementPanel products={products} />
+              <EngagementPanel
+                products={products}
+                open={showSample}
+                onToggle={() => setShowSample(!showSample)}
+              />
             </Section>
 
             <Section
@@ -144,7 +151,20 @@ export default function DashboardPage() {
               title="Not built yet"
               note="None of these work today. This is how each would connect."
             >
-              <IntegrationsPanel />
+              <Disclosure
+                open={showIntegrations}
+                onToggle={() => setShowIntegrations(!showIntegrations)}
+                label="Show the planned integrations"
+              >
+                <span className="font-display font-semibold text-fog-50">
+                  Show the planned integrations
+                </span>
+              </Disclosure>
+              {showIntegrations ? (
+                <div className="mt-3">
+                  <IntegrationsPanel />
+                </div>
+              ) : null}
             </Section>
           </>
         )}

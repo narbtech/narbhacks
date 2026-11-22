@@ -50,12 +50,17 @@ const SHIP_LABEL: Record<typeof ship.status, string> = {
 
 interface Step {
   agent: AgentId;
+  /** One line shown in the run; the finding opens under it. */
+  short: string;
   finding: React.ReactNode;
 }
 
 const STEPS: Step[] = [
   {
     agent: "optics",
+    short: research
+      ? `${research.specs.length} documented specs from ${research.sources.length} source${research.sources.length === 1 ? "" : "s"}`
+      : "No stored research",
     finding: research ? (
       <>
         <span className="text-fog-100">
@@ -77,6 +82,9 @@ const STEPS: Step[] = [
   },
   {
     agent: "retailer-vetting",
+    short: exact
+      ? `${exact.retailerName}: ${exact.vetted ? "passed vetting" : "seller checks not run"}`
+      : "No listing on file",
     finding: (
       <>
         <span className="text-fog-100">
@@ -95,6 +103,7 @@ const STEPS: Step[] = [
   },
   {
     agent: "ffl-shipping",
+    short: `Ship to ${stateName}: ${SHIP_LABEL[ship.status].toLowerCase()}`,
     finding: (
       <>
         <span className="text-fog-100">
@@ -171,55 +180,56 @@ export function Discovery() {
     <section
       id="discovery"
       aria-labelledby="discovery-title"
-      className="scroll-mt-20 border-t border-ink-700 bg-ink-950 py-20 sm:py-28"
+      className="scroll-mt-20 border-t border-ink-700 bg-ink-950 py-20 sm:py-24"
     >
       <Wrap className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="min-w-0">
           <SectionHead
             id="discovery-title"
             eyebrow="AI-assisted discovery"
-            title="Specialists that research, check the seller, then hand over"
-            lede={`When a customer asks Gunsemble to find something, an orchestrator picks the specialists the request needs. Each one follows the same research rules: manufacturer documentation first, a source and date for every fact, and silence reported as unknown, never as a fit.`}
+            title="Specialists research it, vet the seller, then hand over"
+            lede="An orchestrator picks the specialists each request needs."
           />
-          <div className="mt-8 rounded-panel border border-ink-600 bg-ink-900 p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="accent">Demonstration</Badge>
-              <Badge>Demo mode</Badge>
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-fog-300">
-              In demo mode the agents replay sourced research stored in the
-              catalog: no model is called and nothing is fetched from the web.
-              Live research turns on when a model API key is configured.
-            </p>
-            <p className="mt-3 border-t border-ink-600 pt-3 text-sm leading-relaxed text-fog-300">
-              <span className="font-semibold text-fog-100">
-                Firearm lookup.
-              </span>{" "}
-              When a customer searches for a model that is not in the stored
-              catalog, the firearms specialist researches it live once a model
-              API key is configured; this demo build says plainly that the model
-              is not on file instead of guessing.
-            </p>
-          </div>
-          <details className="group mt-4 rounded-panel border border-ink-600 bg-ink-900">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-display text-sm font-semibold text-fog-100 [&::-webkit-details-marker]:hidden">
-              All {specialists.length} specialists and what each one does
+          <p className="mt-6 flex flex-wrap items-center gap-2 text-sm leading-relaxed text-fog-300">
+            <Badge tone="accent">Demonstration</Badge>
+            In demo mode the agents replay sourced research stored in the
+            catalog. Live research turns on when a model API key is configured.
+          </p>
+          <details className="group mt-6 rounded-panel border border-ink-600 bg-ink-900">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm text-fog-300 hover:text-fog-50 [&::-webkit-details-marker]:hidden">
+              The rules and all {specialists.length} specialists
               <ChevronDown
                 size={16}
-                className="shrink-0 text-fog-400 transition-transform group-open:rotate-180"
+                className="shrink-0 transition-transform group-open:rotate-180"
                 aria-hidden="true"
               />
             </summary>
-            <ul className="grid gap-3 border-t border-ink-600 px-5 py-4">
-              {specialists.map((a) => (
-                <li key={a.id} className="text-sm leading-snug">
-                  <span className="font-display font-semibold text-fog-100">
-                    {a.name}
-                  </span>{" "}
-                  <span className="text-fog-400">{a.role}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="grid gap-4 border-t border-ink-600 px-5 py-4 text-sm leading-relaxed text-fog-300">
+              <p>
+                Every specialist follows the same rules: manufacturer
+                documentation first, a source and date for every fact, and
+                silence reported as unknown, never as a fit.
+              </p>
+              <p>
+                <span className="font-semibold text-fog-100">
+                  Firearm lookup.
+                </span>{" "}
+                When a customer searches for a model that is not in the stored
+                catalog, the firearms specialist researches it live once a model
+                API key is configured; this demo build says plainly that the
+                model is not on file instead of guessing.
+              </p>
+              <ul className="grid gap-2.5">
+                {specialists.map((a) => (
+                  <li key={a.id} className="leading-snug">
+                    <span className="font-display font-semibold text-fog-100">
+                      {a.name}
+                    </span>{" "}
+                    <span className="text-fog-400">{a.role}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </details>
         </div>
 
@@ -276,17 +286,24 @@ export function Discovery() {
                               : "Queued"}
                         </p>
                       </div>
-                      <p className="mt-0.5 text-[13px] leading-snug text-fog-400">
-                        {agent.role}
-                      </p>
-                      <div
+                      <details
                         className={cn(
-                          "mt-3 border-l border-ink-500 pl-3 text-sm leading-relaxed transition-opacity duration-300",
+                          "group/f mt-1 transition-opacity duration-300",
                           status !== "done" && "opacity-40"
                         )}
                       >
-                        {s.finding}
-                      </div>
+                        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm text-fog-300 hover:text-fog-50 [&::-webkit-details-marker]:hidden">
+                          <span className="min-w-0">{s.short}</span>
+                          <ChevronDown
+                            size={14}
+                            className="shrink-0 text-fog-500 transition-transform group-open/f:rotate-180"
+                            aria-hidden="true"
+                          />
+                        </summary>
+                        <div className="mt-2 border-l border-ink-500 pl-3 text-sm leading-relaxed">
+                          {s.finding}
+                        </div>
+                      </details>
                     </div>
                   </li>
                 );
@@ -330,19 +347,6 @@ export function Discovery() {
                   </Button>
                 ) : null}
               </div>
-              {searches.length > 0 ? (
-                <p className="mt-3 text-[13px] leading-relaxed text-fog-400">
-                  Also searchable at vetted sellers:{" "}
-                  {searches
-                    .slice(0, 4)
-                    .map((l) => l.retailerName)
-                    .join(", ")}
-                  {searches.length > 4
-                    ? ` and ${searches.length - 4} more`
-                    : ""}
-                  .
-                </p>
-              ) : null}
             </div>
           </div>
         </div>

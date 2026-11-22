@@ -75,3 +75,38 @@ export function MenuRadio({
     </RadixMenu.RadioGroup>
   );
 }
+
+/** An on/off choice; shows a check when on. */
+export function MenuCheck({
+  checked,
+  onCheckedChange,
+  children,
+}: {
+  checked: boolean;
+  onCheckedChange(checked: boolean): void;
+  children: ReactNode;
+}) {
+  return (
+    <RadixMenu.CheckboxItem
+      checked={checked}
+      onCheckedChange={onCheckedChange}
+      onSelect={(e) => e.preventDefault()}
+      className={item}
+    >
+      <span className="grid w-4 place-items-center text-accent">
+        <RadixMenu.ItemIndicator>
+          <Check size={14} />
+        </RadixMenu.ItemIndicator>
+      </span>
+      <span className="flex-1">{children}</span>
+    </RadixMenu.CheckboxItem>
+  );
+}
+
+export function MenuSeparator() {
+  return <RadixMenu.Separator className="my-1 h-px bg-ink-600" />;
+}
+
+export function MenuLabel({ children }: { children: ReactNode }) {
+  return <RadixMenu.Label className="gs-eyebrow px-2.5 pb-1 pt-1.5">{children}</RadixMenu.Label>;
+}

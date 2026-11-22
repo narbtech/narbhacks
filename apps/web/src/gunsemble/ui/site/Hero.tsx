@@ -1,14 +1,13 @@
 "use client";
 
-import { ArrowRight, Hand, LayoutDashboard, LoaderCircle } from "lucide-react";
+import { ArrowRight, ChevronDown, Hand, LoaderCircle } from "lucide-react";
 import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react";
 import { firearms, getFirearm } from "../../catalog";
-import { makers, typeLabel } from "../../catalog/search";
+import { typeLabel } from "../../catalog/search";
 import type { Firearm, FirearmTypeId, PlatformId } from "../../contracts";
 import { loadPlatform } from "../../platforms";
 import { useStore } from "../../state/store";
 import { Badge } from "../kit/badge";
-import { Wordmark } from "../kit/brand";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { AppLink } from "../nav";
@@ -85,30 +84,14 @@ function resolveSlots(): HeroPick[] {
 type Availability = "checking" | "ready" | "missing";
 
 export function Hero() {
-  const total = firearms.length;
-  const researched = firearms.filter((f) => f.status === "researched").length;
-  const makerCount = makers().length;
-
   return (
     <section aria-labelledby="hero-title" className="relative">
-      <Wrap className="grid gap-8 pb-12 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto] lg:gap-x-10 lg:gap-y-7 lg:pb-16">
-        <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
-          <div
-            className="gs-rise hidden sm:block"
-            style={{ ["--d" as string]: "0ms" }}
-          >
-            <Wordmark size="lg" />
-          </div>
-          <p
-            className="gs-eyebrow gs-rise text-fog-400 sm:mt-6"
-            style={{ ["--d" as string]: "80ms" }}
-          >
-            3D visualization for firearm retailers
-          </p>
+      <Wrap className="grid gap-8 pb-12 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-x-12 lg:pb-16">
+        <div className="min-w-0">
           <h1
             id="hero-title"
-            className="gs-rise mt-3 font-display text-[2.9rem] font-semibold leading-[0.95] tracking-tight text-fog-50 sm:text-6xl xl:text-[4.4rem]"
-            style={{ ["--d" as string]: "140ms" }}
+            className="gs-rise font-display text-[2.9rem] font-semibold leading-[0.95] tracking-tight text-fog-50 sm:text-6xl xl:text-[4.6rem]"
+            style={{ ["--d" as string]: "60ms" }}
           >
             Build It.
             <br />
@@ -117,64 +100,32 @@ export function Hero() {
             <span className="text-accent">Own It.</span>
           </h1>
           <p
-            className="gs-rise mt-5 max-w-[34rem] text-pretty text-base leading-relaxed text-fog-300 sm:text-[17px]"
-            style={{ ["--d" as string]: "220ms" }}
+            className="gs-rise mt-5 max-w-[30rem] text-pretty text-base leading-relaxed text-fog-300 sm:text-lg"
+            style={{ ["--d" as string]: "160ms" }}
           >
-            Your customers find a firearm, turn it in 3D, fit real accessories
-            to it, see what the manufacturer documents as a fit, and get taken
-            to where the exact item is sold.
+            Find any firearm, fit real accessories in 3D, and see what is
+            documented to fit.
           </p>
           <div
-            className="gs-rise relative z-20 mt-6"
-            style={{ ["--d" as string]: "260ms" }}
+            className="gs-rise relative z-20 mt-7"
+            style={{ ["--d" as string]: "240ms" }}
           >
             <HeroSearch />
           </div>
-          <div
-            className="gs-rise mt-5 flex flex-wrap items-center gap-x-3 gap-y-1"
-            style={{ ["--d" as string]: "300ms" }}
-          >
+          <div className="gs-rise mt-5" style={{ ["--d" as string]: "300ms" }}>
             <Button asChild variant="primary" size="lg">
               <AppLink to="configurator">
                 Launch Configurator
                 <ArrowRight size={18} aria-hidden="true" />
               </AppLink>
             </Button>
-            <Button asChild variant="ghost" size="lg">
-              <AppLink to="dashboard">
-                <LayoutDashboard size={18} aria-hidden="true" />
-                See the retailer dashboard
-              </AppLink>
-            </Button>
           </div>
         </div>
-        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+        <div className="min-w-0">
           <HeroStage />
-        </div>
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
-          <dl
-            className="gs-rise grid max-w-md grid-cols-3 gap-4 border-t border-ink-600 pt-5"
-            style={{ ["--d" as string]: "380ms" }}
-          >
-            <Fact value={total} label="Firearms on file" />
-            <Fact value={researched} label="Researched, with sources" />
-            <Fact value={makerCount} label="Makers" />
-          </dl>
         </div>
       </Wrap>
     </section>
-  );
-}
-
-function Fact({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="sr-only">{label}</dt>
-      <dd className="gs-num text-3xl font-semibold text-fog-50">{value}</dd>
-      <dd aria-hidden="true" className="mt-1 text-xs leading-snug text-fog-400">
-        {label}
-      </dd>
-    </div>
   );
 }
 
@@ -292,7 +243,6 @@ function HeroStage() {
             <Hand size={12} aria-hidden="true" />
             Drag the model to turn it
           </p>
-          <p className="gs-num text-[11px] text-fog-500">EXPLODE {pct}%</p>
         </div>
       </div>
       {/* controls sit under the stage so the stage stays free to drag */}
@@ -352,15 +302,27 @@ function StageControls({
   const explode = useStore((s) => s.explode);
   const setExplode = useStore((s) => s.setExplode);
   const sliderId = useId();
+  const [more, setMore] = useState(false);
+  const offered = picks.filter(
+    (p) => p.always || avail[p.firearm.platform] === "ready"
+  );
+  const MAX = 6;
+  const shown = more ? offered : offered.slice(0, MAX);
+  const extra = offered.length - MAX;
   return (
-    <div className="flex flex-col gap-3 rounded-panel border border-ink-600 bg-ink-900 p-3">
-      <fieldset className="min-w-0 flex-1">
-        <legend className="gs-eyebrow mb-2 px-1">Show another firearm</legend>
-        <div className="gs-scroll flex snap-x gap-1.5 overflow-x-auto overscroll-x-contain pb-1.5">
-          {picks.map(({ label, always, firearm: f }) => {
-            const a = avail[f.platform];
-            const missing = a === "missing";
-            if (!always && a !== "ready") return null;
+    <div className="flex flex-col gap-2 rounded-panel border border-ink-600 bg-ink-900 px-3 py-2.5">
+      <fieldset className="min-w-0">
+        <legend className="sr-only">Show another firearm</legend>
+        <div
+          className={cn(
+            "flex gap-1.5",
+            more
+              ? "flex-wrap"
+              : "gs-scroll overflow-x-auto overscroll-x-contain"
+          )}
+        >
+          {shown.map(({ label, always, firearm: f }) => {
+            const missing = always && avail[f.platform] === "missing";
             const active =
               current === f.id || (!current && shownPlatform === f.platform);
             const loading = pending === f.id;
@@ -369,6 +331,7 @@ function StageControls({
                 key={f.id}
                 type="button"
                 aria-pressed={active}
+                aria-label={`${label}: ${f.brand} ${f.model}${missing ? " (3D model still being built)" : ""}`}
                 disabled={missing || (!!pending && !loading)}
                 onClick={() => pick(f)}
                 title={
@@ -377,41 +340,45 @@ function StageControls({
                     : `${f.brand} ${f.model} (${typeLabel(f)})`
                 }
                 className={cn(
-                  "flex min-h-[58px] w-[156px] min-w-0 shrink-0 snap-start flex-col items-start justify-center gap-0.5 rounded-md border px-2.5 py-1.5 text-left transition-colors",
+                  "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border px-3 font-display text-[13px] font-semibold tracking-wide transition-colors",
                   active
-                    ? "border-accent bg-accent/10"
-                    : "border-ink-600 bg-ink-850/60 hover:border-fog-500",
-                  missing &&
-                    "cursor-not-allowed opacity-45 hover:border-ink-600"
+                    ? "border-accent bg-accent/10 text-accent"
+                    : "border-ink-600 text-fog-300 hover:border-fog-500 hover:text-fog-50",
+                  missing && "cursor-not-allowed opacity-45"
                 )}
               >
-                <span
-                  className={cn(
-                    "w-full truncate font-display text-[11px] font-semibold uppercase tracking-[0.12em]",
-                    active ? "text-accent" : "text-fog-400"
-                  )}
-                >
-                  {label}
-                </span>
-                <span className="line-clamp-2 w-full text-[12.5px] leading-tight text-fog-100">
-                  {missing
-                    ? "Being modelled"
-                    : loading
-                      ? "Loading..."
-                      : `${f.brand} ${f.model}`}
-                </span>
+                {loading ? (
+                  <LoaderCircle
+                    size={13}
+                    className="animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : null}
+                {label}
               </button>
             );
           })}
+          {extra > 0 ? (
+            <button
+              type="button"
+              aria-expanded={more}
+              onClick={() => setMore((v) => !v)}
+              className="inline-flex h-10 shrink-0 items-center gap-1 rounded-md px-2.5 text-[13px] text-fog-400 hover:text-fog-50"
+            >
+              {more ? "Fewer" : `${extra} more`}
+              <ChevronDown
+                size={14}
+                className={cn("transition-transform", more && "rotate-180")}
+                aria-hidden="true"
+              />
+            </button>
+          ) : null}
         </div>
       </fieldset>
-      <div className="flex min-w-0 flex-col gap-1 px-1">
-        <div className="flex items-center justify-between">
-          <label htmlFor={sliderId} className="gs-eyebrow">
-            Break it down
-          </label>
-          <span className="gs-num text-sm text-fog-100">{pct}%</span>
-        </div>
+      <div className="flex min-w-0 items-center gap-3 px-1">
+        <label htmlFor={sliderId} className="gs-eyebrow shrink-0">
+          Break it down
+        </label>
         <input
           id={sliderId}
           type="range"
@@ -420,9 +387,12 @@ function StageControls({
           step={1}
           value={Math.round(explode * 100)}
           onChange={(e) => setExplode(Number(e.target.value) / 100)}
-          className="gs-range h-10 w-full cursor-pointer"
+          className="gs-range h-10 min-w-0 flex-1 cursor-pointer"
           aria-valuetext={`${pct}% exploded`}
         />
+        <span className="gs-num w-10 shrink-0 text-right text-sm text-fog-100">
+          {pct}%
+        </span>
       </div>
     </div>
   );

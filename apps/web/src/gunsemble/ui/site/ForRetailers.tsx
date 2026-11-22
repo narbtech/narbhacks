@@ -18,32 +18,32 @@ const FEATURES = [
   {
     Icon: EyeOff,
     title: "Your catalog, your call",
-    text: "Hide any firearm or accessory your store does not want customers to see. Hidden entries drop out of what your customers can browse.",
+    text: "Hide any firearm or accessory from your customers.",
   },
   {
     Icon: Palette,
     title: "Your name and accent colour",
-    text: "Set your store name, tagline and accent colour in the dashboard, and the configurator and this page take them on.",
+    text: "Set your store name and accent colour in the dashboard.",
   },
   {
     Icon: Link2,
     title: "Builds customers bring to the counter",
-    text: "Every build has a share link that reopens it exactly, so a customer can plan at home and show your staff what they mean.",
+    text: "Every build has a share link that reopens it exactly.",
   },
   {
     Icon: Scale,
     title: "A fit engine you can audit",
-    text: "Compatibility is decided by deterministic rules from recorded evidence, and every verdict carries its reasons and sources.",
+    text: "Deterministic rules, with reasons and sources for each verdict.",
   },
   {
     Icon: MonitorSmartphone,
     title: "Kiosk and phone friendly",
-    text: "Large touch targets and a layout that works on a counter kiosk, a tablet and a customer's own phone.",
+    text: "Works on a counter kiosk, a tablet and a phone.",
   },
   {
     Icon: DatabaseZap,
     title: "Ready for your inventory",
-    text: "Every catalog record is validated against one schema, so store inventory and manufacturer feeds can be added as new sources.",
+    text: "One validated schema, ready for inventory and maker feeds.",
   },
 ];
 
@@ -53,7 +53,7 @@ export function ForRetailers() {
     <section
       id="retailers"
       aria-labelledby="retailers-title"
-      className="scroll-mt-20 border-t border-ink-700 bg-ink-900 py-20 sm:py-28"
+      className="scroll-mt-20 border-t border-ink-700 bg-ink-900 py-20 sm:py-24"
     >
       <Wrap>
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -61,7 +61,7 @@ export function ForRetailers() {
             id="retailers-title"
             eyebrow="For retailers"
             title="What your store gets"
-            lede="Gunsemble is licensed to firearm stores, manufacturers and retail chains. Each store gets its own configuration: branding and what its customers can see."
+            lede="Licensed to firearm stores, manufacturers and retail chains."
           />
           <Button
             asChild

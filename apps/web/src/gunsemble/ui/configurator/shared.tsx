@@ -269,3 +269,26 @@ export function Highlight({ text, query }: { text: string; query: string }) {
     </>
   );
 }
+
+const FIT_WORD = {
+  CONFIRMED: { word: "Documented", dot: "bg-ok", text: "text-ok" },
+  UNVERIFIED: { word: "Check fit", dot: "bg-warn", text: "text-warn" },
+  INCOMPATIBLE: { word: "Does not fit", dot: "bg-bad", text: "text-bad" },
+} as const;
+
+/** One small dot and one word: the quiet form of a fit verdict. */
+export function FitDot({
+  state,
+  className,
+}: {
+  state: "CONFIRMED" | "UNVERIFIED" | "INCOMPATIBLE";
+  className?: string;
+}) {
+  const f = FIT_WORD[state];
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 text-xs", f.text, className)}>
+      <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", f.dot)} aria-hidden="true" />
+      {f.word}
+    </span>
+  );
+}

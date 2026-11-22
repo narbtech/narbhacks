@@ -29,7 +29,7 @@ export async function chooseFirearm(id: string) {
   await useStore.getState().openFirearm(id);
   const s = useStore.getState();
   if (s.status === "ready" && s.build?.firearmId === id) {
-    usePageUi.setState({ leftMode: "loadout", phoneTab: "loadout" });
+    usePageUi.setState({ leftMode: "loadout", phoneTab: "loadout", browserOpen: false });
   }
 }
 

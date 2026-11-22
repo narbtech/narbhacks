@@ -75,13 +75,52 @@ export const SG = {
 };
 
 export const muzzleX = (lenIn: number) => SG.BREECH + lenIn * 25.4;
-/** Front end of the magazine tube. */
-export const tubeEnd = (extended: boolean) => (extended ? 466 : 345);
+/** Front end of the magazine tube; each extra 2¾-inch shell adds about 40 mm. */
+export const tubeEnd = (rounds: number) => Math.round(345 + (rounds - 5) * 40.33);
+/** Where the factory 5-shot tube ends and a screw-on extension takes over. */
+export const STD_TUBE_END = 345;
 
-export type BarrelStyle = "plain" | "shield" | "vent";
-export type ForendStyle = "corncob" | "moe" | "wood" | "slim" | "alu";
-export type StockStyle = "field" | "sga" | "leo" | "walnut";
+export type BarrelStyle =
+  | "plain"
+  | "shield"
+  | "vent"
+  | "slug"
+  | "cantilever"
+  | "turkey";
+export type ForendStyle =
+  | "corncob"
+  | "moe"
+  | "wood"
+  | "slim"
+  | "alu"
+  | "moe870"
+  | "dsf"
+  | "hogue"
+  | "ribbed"
+  | "m4"
+  | "semiwood";
+export type StockStyle =
+  | "field"
+  | "sga"
+  | "leo"
+  | "walnut"
+  | "urbino"
+  | "hogue"
+  | "m4tele"
+  | "cruiser"
+  | "youth"
+  | "thumbhole"
+  | "sporting"
+  | "m4fixed";
 export type Action = "pump" | "semi";
+export type ChokeStyle = "flush" | "extended" | "ported" | "turkey";
+export type HandleKind = "std" | "big" | "red";
+
+/** Barrels with a ventilated rib (and Accu-Choke threads). */
+export const hasRib = (s: BarrelStyle) => s === "vent" || s === "turkey";
+
+/** Integral cantilever scope rail of the rifled slug barrel. */
+export const CANT = { x0: -140, x1: 40, top: 34 };
 
 /** Barrel outer radius at x (chamber swell tapering to the tube). */
 export function barrelR(x: number): number {
@@ -203,15 +242,23 @@ export function receiver(): PartGeo {
   return new Kit().add("metal", right, left, top, tang, front).build();
 }
 
-export function safetyButton(): PartGeo {
+export function safetyButton(kind: "std" | "big" | "red" = "std"): PartGeo {
+  const mat: MatKey =
+    kind === "std" ? "polymer" : kind === "big" ? "aluminum" : "redAnodized";
+  // the oversized buttons stand taller and wider for a gloved thumb
+  const h = kind === "std" ? 5 : 8;
+  const w = kind === "std" ? 7 : 9;
   const k = new Kit().add(
-    "polymer",
-    rbox(-214, -200, SG.REC_TOP - 1, SG.REC_TOP + 5, -7, 7, 2.2, 2)
+    mat,
+    rbox(-215, -199, SG.REC_TOP - 1, SG.REC_TOP + h, -w, w, 2.2, 2)
   );
   // grip serrations across the thumb face
   for (let i = 0; i < 5; i++) {
     const x = -212 + i * 2.6;
-    k.add("polymer", box(x, x + 1.1, SG.REC_TOP + 5, SG.REC_TOP + 5.8, -6, 6));
+    k.add(
+      mat,
+      box(x, x + 1.1, SG.REC_TOP + h, SG.REC_TOP + h + 0.8, -w + 1, w - 1)
+    );
   }
   k.add("steel", box(-209, -205, SG.REC_TOP - 10, SG.REC_TOP - 1, -2.5, 2.5));
   return k.build();
@@ -225,7 +272,8 @@ export function barrel(
   lenIn: number,
   style: BarrelStyle,
   te: number,
-  gas: boolean
+  gas: boolean,
+  chokeFitted = false
 ): PartGeo {
   const mx = muzzleX(lenIn);
   const BORE = 9.2;
@@ -265,7 +313,7 @@ export function barrel(
     }
   }
 
-  if (style === "vent") {
+  if (hasRib(style)) {
     // ventilated sighting rib on posts, with a mid bead
     const x0 = 40;
     const x1 = mx - 4;
@@ -275,9 +323,27 @@ export function barrel(
     }
     k.add("metal", box(x1 - 10, x1, 9, 15.4, -3, 3));
     k.add("metal", box(x0, x0 + 10, 12, 15.4, -4, 4));
-    k.add("brass", sphere(1.4, (x0 + x1) / 2, 18.4, 0, 10));
-    // Accu-Choke tube visible inside the muzzle
-    k.add("steelBright", tubeX(BORE, 8.3, mx - 50, mx + 0.6, 0, 0, 32));
+    if (style === "turkey") {
+      // fibre-optic mid sight on a turkey barrel
+      k.add("green", cylX(1.3, (x0 + x1) / 2 - 4, (x0 + x1) / 2 + 4, 19, 0, 10));
+      k.add("metal", box((x0 + x1) / 2 - 5, (x0 + x1) / 2 + 5, 17.4, 18, -2.5, 2.5));
+    } else {
+      k.add("brass", sphere(1.4, (x0 + x1) / 2, 18.4, 0, 10));
+    }
+    // factory Accu-Choke tube visible inside the muzzle
+    if (!chokeFitted) {
+      k.add("steelBright", tubeX(BORE, 8.3, mx - 50, mx + 0.6, 0, 0, 32));
+    }
+  }
+
+  if (style === "cantilever") {
+    // scope rail cantilevered back over the receiver from a block on the barrel
+    k.add(
+      "metal",
+      rbox(-4, 62, 9, CANT.top - 8.5, -8.5, 8.5, 2),
+      picatinny(CANT.x0, CANT.x1, CANT.top, { phase: SG.RAIL_PHASE, neck: 9 })
+    );
+    k.add("steel", cylZ(2.2, -9, 9, 14, CANT.top - 14, 10), cylZ(2.2, -9, 9, 48, CANT.top - 14, 10));
   }
 
   if (style === "shield") {
@@ -301,13 +367,29 @@ export function barrel(
   return k.build();
 }
 
-export function magazineTube(te: number): PartGeo {
-  return new Kit()
+/** `ext` names the material of a screw-on extension; null is a one-piece tube. */
+export function magazineTube(te: number, ext: MatKey | null = null): PartGeo {
+  const k = new Kit();
+  const Y = SG.TUBE_Y;
+  if (!ext || te <= STD_TUBE_END) {
+    return k
+      .add(
+        "metal",
+        tubeX(SG.TUBE_R, SG.TUBE_R - 0.9, -22, te, Y, 0, 32),
+        // threads for the magazine cap
+        tubeX(SG.TUBE_R + 0.3, SG.TUBE_R - 0.9, te - 8, te, Y, 0, 32)
+      )
+      .build();
+  }
+  const j = STD_TUBE_END;
+  return k
+    .add("metal", tubeX(SG.TUBE_R, SG.TUBE_R - 0.9, -22, j, Y, 0, 32))
     .add(
-      "metal",
-      tubeX(SG.TUBE_R, SG.TUBE_R - 0.9, -22, te, SG.TUBE_Y, 0, 32),
-      // threads for the magazine cap
-      tubeX(SG.TUBE_R + 0.3, SG.TUBE_R - 0.9, te - 8, te, SG.TUBE_Y, 0, 32)
+      ext,
+      // coupling that screws onto the factory cap threads, then the extension
+      tubeX(SG.TUBE_R + 2.4, SG.TUBE_R - 0.9, j - 8, j + 14, Y, 0, 32),
+      tubeX(SG.TUBE_R + 0.2, SG.TUBE_R - 0.9, j + 14, te, Y, 0, 32),
+      tubeX(SG.TUBE_R + 0.5, SG.TUBE_R - 0.9, te - 8, te, Y, 0, 32)
     )
     .build();
 }
@@ -323,19 +405,21 @@ export function magazineSpring(te: number): PartGeo {
     .build();
 }
 
-export function follower(): PartGeo {
+export function follower(mat: MatKey = "aluminum", long = false): PartGeo {
+  // anti-tilt followers are longer so they cannot cock sideways in the tube
+  const L = long ? 34 : 17;
   return new Kit()
     .add(
-      "aluminum",
+      mat,
       latheX(
         [
           [0, 0],
           [0, 8],
           [2, 10.6],
           [4, 11.4],
-          [16, 11.4],
-          [17, 9],
-          [17, 0],
+          [L - 1, 11.4],
+          [L, 9],
+          [L, 0],
         ],
         SG.TUBE_Y,
         0,
@@ -396,25 +480,91 @@ export function barrelClamp(x: number): PartGeo {
     .build();
 }
 
+/** Choke tube; local x = 0 at the muzzle face, +X forward of it. */
+export function chokeTube(style: ChokeStyle, mat: MatKey): PartGeo {
+  const k = new Kit();
+  const IN = 8.3;
+  // threaded body inside the barrel
+  k.add("steelBright", tubeX(9.2, IN, -50, 0.4, 0, 0, 32));
+  if (style === "flush") {
+    k.add(mat, tubeX(10.4, IN, 0, 1.4, 0, 0, 32));
+    for (let i = 0; i < 6; i++) {
+      k.add("black", rotX(box(0.6, 1.5, 9.2, 10.5, -0.8, 0.8), i * 60));
+    }
+    return k.build();
+  }
+  const L = style === "turkey" ? 46 : style === "ported" ? 34 : 28;
+  const R = style === "turkey" ? 12.8 : 12.2;
+  let body = latheX(
+    [
+      [0, IN],
+      [0, R],
+      [L - 3, R],
+      [L, R - 1.6],
+      [L, IN - (style === "turkey" ? 1.6 : 0.4)],
+      [0, IN],
+    ],
+    0,
+    0,
+    32
+  );
+  if (style !== "extended") {
+    // gas ports through the front half, two rows on each side and the top
+    const ports: THREE.BufferGeometry[] = [];
+    for (const a of [-60, 0, 60]) {
+      for (let x = L * 0.45; x < L - 5; x += 7.5) {
+        ports.push(rotX(cylY(2.1, 4, 16, x, 0, 10), a));
+      }
+    }
+    body = cut(body, merge(ports));
+  }
+  k.add(mat, body);
+  // knurled wrench band
+  for (let i = 0; i < 16; i++) {
+    k.add(mat, rotX(box(1.5, 9, R - 0.2, R + 0.9, -1, 1), i * 22.5));
+  }
+  return k.build();
+}
+
 /* ------------------------------------------------------------------ */
 /* forends                                                             */
 /* ------------------------------------------------------------------ */
 
-export const PUMP_LEN: Record<"corncob" | "moe" | "wood", number> = {
+export const PUMP_LEN: Record<
+  "corncob" | "moe" | "wood" | "moe870" | "dsf" | "hogue" | "ribbed",
+  number
+> = {
   corncob: 215,
   moe: 222,
   wood: 236,
+  moe870: 240,
+  dsf: 232,
+  hogue: 205,
+  ribbed: 210,
 };
 
+export const isSemiForend = (style: ForendStyle) =>
+  style === "slim" || style === "alu" || style === "m4" || style === "semiwood";
+
 export function forendX(style: ForendStyle): [number, number] {
-  if (style === "slim" || style === "alu") return [SG.SEMI_X0, SG.SEMI_X1];
-  return [SG.PUMP_X0, SG.PUMP_X0 + PUMP_LEN[style]];
+  if (isSemiForend(style)) return [SG.SEMI_X0, SG.SEMI_X1];
+  return [
+    SG.PUMP_X0,
+    SG.PUMP_X0 + PUMP_LEN[style as keyof typeof PUMP_LEN],
+  ];
 }
 
 /** Where a light's rail section sits on an M-LOK forend: [y, z] of the 3 o'clock face. */
 export function mlokFace(style: ForendStyle): [number, number] {
   return style === "alu" ? [ALU_CY, ALU_R] : [SG.TUBE_Y, MOE_W];
 }
+
+/** Lamp of the light built into a dedicated light forend (gun space). */
+export const DSF_LAMP: [number, number, number] = [
+  SG.PUMP_X0 + 232 + 1,
+  SG.TUBE_Y + 3,
+  0,
+];
 
 const MOE_W = 23;
 const ALU_CY = -12;
@@ -464,7 +614,7 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     k.add(mat, cut(body, channel(x0, x1)));
   }
 
-  if (style === "moe") {
+  if (style === "moe" || style === "moe870") {
     const section = (grow: number) =>
       withHoles(
         poly(
@@ -507,8 +657,17 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
         cut(extrudeZY(section(0), x0 + 8, x1 - 10, 0.8), channel(x0, x1)),
         merge(slots)
       ),
-      // flared rear and the hand stop lip at the front
-      cut(extrudeZY(section(2.2), x0, x0 + 10, 1.4, 2), channel(x0, x1)),
+      // flared rear (a full hand stop on the 870 forend) and the front lip
+      cut(
+        extrudeZY(
+          section(style === "moe870" ? 4.2 : 2.2),
+          x0,
+          x0 + (style === "moe870" ? 12 : 10),
+          1.4,
+          2
+        ),
+        channel(x0, x1)
+      ),
       cut(extrudeZY(section(4.2), x1 - 12, x1, 1.8, 2), channel(x0, x1))
     );
   }
@@ -535,6 +694,119 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     const body = latheX(pts, Y, 0, 40);
     taperZ(body, () => 0.95);
     k.add(mat, cut(body, channel(x0, x1)));
+  }
+
+  if (style === "hogue" || style === "ribbed" || style === "semiwood") {
+    const pts: Pt[] = [
+      [x0, 16.5],
+      [x0, 21],
+      [x0 + 6, 23.6],
+    ];
+    if (style === "hogue") {
+      // overmoulded finger ridges
+      for (let i = 0; i < 4; i++) {
+        const x = x0 + 40 + i * 32;
+        pts.push([x, 23.6], [x + 8, 25.8], [x + 16, 23.6]);
+      }
+    } else if (style === "ribbed") {
+      // the factory synthetic forend: a few wide grip grooves
+      for (let x = x0 + 30; x + 20 < x1 - 30; x += 22) {
+        pts.push([x, 24], [x + 3, 21.8], [x + 13, 21.8], [x + 16, 24]);
+      }
+    } else {
+      pts.push([x0 + 60, 24.4], [x0 + 200, 23.4]);
+    }
+    pts.push([x1 - 6, 23], [x1, 20], [x1, 16.5], [x0, 16.5]);
+    const body = latheX(pts, Y, 0, 40);
+    taperZ(body, () => (style === "semiwood" ? 0.9 : 0.95));
+    k.add(style === "hogue" ? "rubber" : mat, cut(body, channel(x0, x1)));
+  }
+
+  if (style === "dsf") {
+    // dedicated light forend: grip body with the lamp housing at the front
+    const sec = withHoles(
+      poly(
+        [
+          [-14, Y - 23],
+          [14, Y - 23],
+          [24, Y - 10],
+          [24, Y + 10],
+          [15, -6],
+          [-15, -6],
+          [-24, Y + 10],
+          [-24, Y - 10],
+        ],
+        6
+      ),
+      circle(0, Y, 16.2)
+    );
+    k.add(
+      mat,
+      cut(extrudeZY(sec, x0, x1 - 56, 1.6, 3), channel(x0, x1)),
+      cut(
+        latheX(
+          [
+            [x1 - 60, 16.2],
+            [x1 - 60, 25],
+            [x1 - 20, 26.5],
+            [x1 - 4, 26.5],
+            [x1, 24],
+            [x1, 16.2],
+          ],
+          Y,
+          0,
+          40
+        ),
+        channel(x0, x1)
+      )
+    );
+    // pressure switch pads on both sides
+    for (const s of [1, -1]) {
+      k.add("rubber", rbox(x0 + 60, x0 + 150, Y - 8, Y + 6, s * 23, s * 25.4, 1.5));
+    }
+    // lamp: bezel ring and lens under the tube
+    k.add("black", tubeX(9.6, 7, x1 - 2, x1 + 0.6, Y + 3 - 14, 0, 24));
+    k.add("lensDark", cylX(7.2, x1 - 3, x1 + 0.2, Y + 3 - 14, 0, 20));
+    k.add("glass", cylX(7, x1 + 0.2, x1 + 0.5, Y + 3 - 14, 0, 20));
+  }
+
+  if (style === "m4") {
+    // slab-sided ventilated forend in the Benelli M4 manner, around barrel and tube
+    const CY = -13;
+    const sec = withHoles(
+      poly(
+        [
+          [-21, CY - 31],
+          [21, CY - 31],
+          [24, CY - 20],
+          [24, CY + 20],
+          [18, CY + 29],
+          [-18, CY + 29],
+          [-24, CY + 20],
+          [-24, CY - 20],
+        ],
+        6
+      ),
+      poly(
+        [
+          [-21, CY - 28],
+          [21, CY - 28],
+          [21.5, CY + 19],
+          [16, CY + 26],
+          [-16, CY + 26],
+          [-21.5, CY + 19],
+        ],
+        4
+      )
+    );
+    const vents: THREE.BufferGeometry[] = [];
+    for (let x = x0 + 50; x < x1 - 40; x += 34) {
+      for (const yy of [CY + 8, CY - 10]) {
+        vents.push(extrudeXY(slot(x + (yy > CY ? 0 : 17), yy, 22, 8), -26, 26));
+      }
+    }
+    k.add(mat, cut(extrudeZY(sec, x0 + 6, x1, 1.2, 2), merge(vents)));
+    k.add(mat, extrudeZY(withHoles(poly(ngon(26, 8, CY)), poly(ngon(22, 8, CY))), x0, x0 + 8, 1));
   }
 
   if (style === "alu") {
@@ -640,7 +912,7 @@ export function gasPiston(): PartGeo {
     .build();
 }
 
-export function bolt(action: Action): PartGeo {
+export function bolt(action: Action, handle: HandleKind = "std"): PartGeo {
   const F = SG.BREECH;
   const k = new Kit();
   k.add(
@@ -656,17 +928,21 @@ export function bolt(action: Action): PartGeo {
     k.add("steelBright", box(F - 20, F + 0.8, -3, 3, s * 10.6, s * 12));
   }
   if (action === "semi") {
-    // bolt handle out through the ejection port
+    // bolt handle out through the ejection port; oversized ones reach further
+    const r = handle === "std" ? 6 : 8.5;
+    const reach = handle === "std" ? 34 : 38;
+    const knobMat: MatKey =
+      handle === "std" ? "steelBright" : handle === "big" ? "black" : "redAnodized";
+    k.add("steelBright", cylZ(3.2, 8, reach - 4, F - 34, 2, 16));
     k.add(
-      "steelBright",
-      cylZ(3.2, 8, 30, F - 34, 2, 16),
+      knobMat,
       latheX(
         [
           [-6, 0],
-          [-6, 4],
-          [-4, 6],
-          [4, 6],
-          [6, 4],
+          [-6, r - 2],
+          [-4, r],
+          [4, r],
+          [6, r - 2],
           [6, 0],
         ],
         0,
@@ -674,7 +950,7 @@ export function bolt(action: Action): PartGeo {
         20
       )
         .rotateY(-Math.PI / 2)
-        .translate(F - 34, 2, 34)
+        .translate(F - 34, 2, reach)
     );
   }
   return k.build();
@@ -763,7 +1039,7 @@ export function shell(): PartGeo {
 /* trigger group                                                       */
 /* ------------------------------------------------------------------ */
 
-export function triggerGroup(action: Action): PartGeo {
+export function triggerGroup(action: Action, bigRelease = false): PartGeo {
   const k = new Kit();
   const I = SG.REC_INNER - 0.2;
   k.add(
@@ -862,7 +1138,11 @@ export function triggerGroup(action: Action): PartGeo {
     );
   } else {
     // bolt release button on the right of the guard
-    k.add("steelBright", rbox(-140, -128, -52, -46, 6.5, 10, 1.4));
+    if (bigRelease) {
+      k.add("black", rbox(-146, -124, -55, -45, 6.5, 12, 2));
+    } else {
+      k.add("steelBright", rbox(-140, -128, -52, -46, 6.5, 10, 1.4));
+    }
   }
   return k.build();
 }

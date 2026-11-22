@@ -295,9 +295,48 @@ export const muzzleX = (lengthIn: number) => lengthIn * 25.4 - 8;
 /** x of the shoulder the muzzle device tightens against. */
 export const muzzleShoulderX = (lengthIn: number) => muzzleX(lengthIn) - 16;
 
-export function barrel(lengthIn: number, gasX: number, mat: MatKey): PartGeo {
+/**
+ * Outside radius under the handguard and forward of the gas block. "std" is
+ * the original medium contour; the others are what the product names say.
+ */
+export type BarrelProfile =
+  | "std"
+  | "pencil"
+  | "gov"
+  | "heavy"
+  | "gunner"
+  | "carbon";
+const PROFILE_R: Record<
+  Exclude<BarrelProfile, "carbon">,
+  { under: number; fwd: number }
+> = {
+  std: { under: 10.3, fwd: 9.2 },
+  pencil: { under: 8.6, fwd: 7.9 },
+  gov: { under: 8.2, fwd: 9.52 },
+  heavy: { under: 11.6, fwd: 11.6 },
+  gunner: { under: 10.1, fwd: 8.7 },
+};
+
+export function barrel(
+  lengthIn: number,
+  gasX: number,
+  mat: MatKey,
+  profile: BarrelProfile = "std"
+): PartGeo {
+  if (profile === "carbon") return carbonBarrel(lengthIn, gasX);
   const mx = muzzleX(lengthIn);
   const sh = muzzleShoulderX(lengthIn);
+  const { under, fwd } = PROFILE_R[profile];
+  const front: Pt[] = [[sh, fwd]];
+  // the government contour's step-down for an under-barrel launcher clamp
+  if (profile === "gov" && gasX + 80 < sh - 30) {
+    front.unshift(
+      [gasX + 58, fwd],
+      [gasX + 58, 8.3],
+      [gasX + 66, 8.3],
+      [gasX + 66, fwd]
+    );
+  }
   const pts: Pt[] = [
     [-10, 5.2],
     [-10, 12.6],
@@ -306,14 +345,14 @@ export function barrel(lengthIn: number, gasX: number, mat: MatKey): PartGeo {
     [18.6, 14.5],
     [18.6, 12.2],
     [72, 12.2],
-    [92, 10.3],
-    [gasX - 16.5, 10.3],
+    [92, under],
+    [gasX - 16.5, under],
     [gasX - 16.5, 10.9],
     [gasX - 13.5, 10.9],
     [gasX - 13.5, 9.52],
     [gasX + 13.5, 9.52],
-    [gasX + 13.5, 9.2],
-    [sh, 9.2],
+    [gasX + 13.5, fwd],
+    ...front,
     [sh, 6.3],
     [mx - 0.6, 6.3],
     [mx, 5.7],
@@ -323,6 +362,103 @@ export function barrel(lengthIn: number, gasX: number, mat: MatKey): PartGeo {
     [-10, 5.2],
   ];
   return new Kit().add(mat, latheX(pts, 0, 0, 44)).build();
+}
+
+/**
+ * Carbon-wrapped barrel: a slim steel liner that shows at the chamber, the gas
+ * journal and the muzzle, with fat matte carbon sleeves in between.
+ */
+function carbonBarrel(lengthIn: number, gasX: number): PartGeo {
+  const mx = muzzleX(lengthIn);
+  const sh = muzzleShoulderX(lengthIn);
+  const liner = latheX(
+    [
+      [-10, 5.2],
+      [-10, 12.6],
+      [15.8, 12.6],
+      [15.8, 14.5],
+      [18.6, 14.5],
+      [18.6, 12.2],
+      [60, 12.2],
+      [62, 8.2],
+      [gasX - 16.5, 8.2],
+      [gasX - 16.5, 10.9],
+      [gasX - 13.5, 10.9],
+      [gasX - 13.5, 9.52],
+      [gasX + 13.5, 9.52],
+      [gasX + 13.5, 8.2],
+      [sh - 26, 8.2],
+      [sh - 26, 9.4],
+      [sh, 9.4],
+      [sh, 6.3],
+      [mx - 0.6, 6.3],
+      [mx, 5.7],
+      [mx, 2.8],
+      [-4, 2.8],
+      [-4, 5.2],
+      [-10, 5.2],
+    ],
+    0,
+    0,
+    44
+  );
+  const sleeve = (a: number, b: number) =>
+    latheX(
+      [
+        [a, 8.2],
+        [a, 12],
+        [a + 3, 13.4],
+        [b - 3, 13.4],
+        [b, 12],
+        [b, 8.2],
+        [a, 8.2],
+      ],
+      0,
+      0,
+      44
+    );
+  return new Kit()
+    .add("steel", liner)
+    .add("polymer", sleeve(63, gasX - 17), sleeve(gasX + 14, sh - 27))
+    .build();
+}
+
+/**
+ * A2-pattern front sight base: the gas block with the triangular sight tower,
+ * bayonet lug and handguard cap of a classic carbine.
+ */
+export function frontSightBase(gasX: number): PartGeo {
+  const x = gasX;
+  return new Kit()
+    .add(
+      "steel",
+      tubeX(13.6, 9.5, x - 15, x + 13, 0, 0, 28),
+      extrudeXY(
+        poly(
+          [
+            [x - 15, 6],
+            [x + 13, 6],
+            [x + 5, 47],
+            [x - 6, 47],
+          ],
+          1.5
+        ),
+        -5,
+        5,
+        0.6
+      ),
+      // protective ears either side of the post
+      rbox(x - 7, x + 4.5, 43, 61, -9.6, -5.2, 1.2),
+      rbox(x - 7, x + 4.5, 43, 61, 5.2, 9.6, 1.2),
+      rbox(x - 7, x + 4.5, 42, 48, -9.6, 9.6, 1.2),
+      rbox(x - 3, x + 12, -20, -10, -4, 4, 1),
+      // front sling swivel
+      tubeX(5.2, 3.6, x - 12, x - 9, -19, 0, 16),
+      // handguard cap
+      tubeX(23, 9.6, x - 18, x - 15, 0, 0, 40)
+    )
+    .add("steelBright", cylY(1.3, 47, 59.5, x - 1.2, 0, 8))
+    .build();
 }
 
 export function gasBlock(gasX: number): PartGeo {
@@ -465,6 +601,317 @@ export function handguardQuad(lengthIn: number): PartGeo {
       cylZ(2.7, -21.5, 21.5, x0 + 24, -15.5, 10)
     )
     .build();
+}
+
+/* shaped free-float handguards -------------------------------------- */
+
+/** Cross-section families of the newer handguards (the 8-sided "mlok" and "quad" stay as above). */
+export type HgShape = "oct" | "round12" | "round16" | "ris3" | "hybrid";
+
+export interface HgFace {
+  /** outward normal, degrees about X: 0 = top, 90 = right, 180 = bottom */
+  angle: number;
+  /** distance of the outside surface from the bore */
+  d: number;
+  /** extent of the face across its width (tangential coordinate) */
+  t0: number;
+  t1: number;
+  slots: boolean;
+}
+
+const norm360 = (a: number) => ((a % 360) + 360) % 360;
+
+/**
+ * Faces of a convex polygon given its face normals and distances. Each face
+ * runs between its intersections with the two neighbouring faces, so plates
+ * of unequal width (the squarer RIS III) still close up.
+ */
+function facesOf(
+  angles: number[],
+  dists: number[],
+  slotted: (a: number) => boolean
+): HgFace[] {
+  const n = angles.length;
+  const meet = (i: number, j: number) => {
+    const ai = deg2(angles[i]);
+    const aj = deg2(angles[j]);
+    const det = Math.sin(aj - ai);
+    const py = (dists[i] * Math.sin(aj) - dists[j] * Math.sin(ai)) / det;
+    const pz = (Math.cos(ai) * dists[j] - Math.cos(aj) * dists[i]) / det;
+    return [py, pz] as const;
+  };
+  const tOn = (i: number, p: readonly [number, number]) => {
+    const a = deg2(angles[i]);
+    return -p[0] * Math.sin(a) + p[1] * Math.cos(a);
+  };
+  return angles.map((angle, i) => ({
+    angle,
+    d: dists[i],
+    t0: tOn(i, meet((i + n - 1) % n, i)),
+    t1: tOn(i, meet(i, (i + 1) % n)),
+    slots: slotted(norm360(angle)),
+  }));
+}
+const deg2 = (d: number) => (d * Math.PI) / 180;
+
+/** Face layout for a handguard shape; `r` is its 3 / 6 / 9 o'clock face distance. */
+export function hgFaces(shape: HgShape, r: number): HgFace[] {
+  const regular = (sides: number, keep: (a: number) => boolean) =>
+    facesOf(
+      Array.from({ length: sides }, (_, i) => (i * 360) / sides),
+      Array.from({ length: sides }, () => r),
+      keep
+    );
+  switch (shape) {
+    case "round12":
+      return regular(12, (a) => a >= 60 && a <= 300);
+    case "round16":
+      return regular(16, (a) => a % 45 === 0 && a !== 0);
+    case "hybrid":
+      // the upper diagonals carry short Picatinny sections instead
+      return regular(8, (a) => a !== 0 && a !== 45 && a !== 315);
+    case "ris3":
+      return facesOf(
+        [0, 45, 90, 135, 180, 225, 270, 315],
+        [r - 1.5, r - 0.6, r, r - 0.6, r, r - 0.6, r, r - 0.6],
+        (a) => a !== 0
+      );
+    default:
+      return regular(8, (a) => a !== 0);
+  }
+}
+
+/** M-LOK slot centres along a face, matching the original octagonal rail's layout. */
+export function hgSlotCentres(face: HgFace, x0: number, x1: number): number[] {
+  const out: number[] = [];
+  const stagger = face.angle % 90 === 0 ? 0 : 20;
+  for (let cx = x0 + 62 + stagger; cx + 22 < x1; cx += 40) out.push(cx);
+  return out;
+}
+
+/** Vertices of the polygon offset by `grow`, as [z, y] for extrudeZY. */
+function outlineOf(faces: HgFace[], grow: number): Pt[] {
+  const pts: Pt[] = [];
+  const n = faces.length;
+  for (let i = 0; i < n; i++) {
+    const f = faces[i];
+    const g = faces[(i + 1) % n];
+    const ai = deg2(f.angle);
+    const aj = deg2(g.angle);
+    const di = f.d + grow;
+    const dj = g.d + grow;
+    const det = Math.sin(aj - ai);
+    const py = (di * Math.sin(aj) - dj * Math.sin(ai)) / det;
+    const pz = (Math.cos(ai) * dj - Math.cos(aj) * di) / det;
+    pts.push([pz, py]);
+  }
+  return pts;
+}
+
+/** Plates rolled into a tube, as the octagonal rail does, with optional holes per face. */
+function plateTube(
+  k: Kit,
+  mat: MatKey,
+  faces: HgFace[],
+  x0: number,
+  x1: number,
+  wall: number,
+  holes: (f: HgFace) => THREE.Path[]
+) {
+  for (const f of faces) {
+    const plate = rect(x0, x1, f.t0, f.t1);
+    plate.holes.push(...holes(f));
+    k.add(mat, rotX(extrudeXZ(plate, f.d - wall, f.d, 0.5), f.angle));
+  }
+}
+
+/** Free-float M-LOK handguard of any of the HgShape cross-sections. */
+export function handguardShaped(
+  shape: HgShape,
+  r: number,
+  lengthIn: number
+): PartGeo {
+  const x0 = AR.HG_START;
+  const x1 = x0 + lengthIn * 25.4;
+  const faces = hgFaces(shape, r);
+  const top = faces[0].d;
+  const bottom = faces.find((f) => f.angle === 180)?.d ?? r;
+  const k = new Kit();
+  plateTube(k, "handguard", faces, x0, x1, 2.7, (f) =>
+    f.slots
+      ? hgSlotCentres(f, x0, x1).map((cx) =>
+          slot(cx, (f.t0 + f.t1) / 2, 32, 7)
+        )
+      : []
+  );
+  k.add(
+    "handguard",
+    extrudeZY(
+      withHoles(poly(outlineOf(faces, 1.5)), poly(outlineOf(faces, -1))),
+      x0,
+      x0 + 34,
+      0.9
+    ),
+    rbox(x0 + 3, x0 + 31, -(bottom + 8), -(bottom - 0.5), -8, 8, 1.6),
+    box(x0, x1, top - 0.9, 21.2, -7.8, 7.8),
+    picatinny(x0, x1, AR.RAIL_TOP, { phase: AR.RAIL_PHASE, neck: 9.2 })
+  );
+  if (shape === "hybrid") {
+    const d45 = faces[1].d;
+    for (const roll of [45, 315]) {
+      k.add(
+        "handguard",
+        picatinny(Math.max(x0 + 40, x1 - 92), x1, d45 + 7, {
+          roll,
+          phase: AR.RAIL_PHASE,
+          neck: 7.4,
+        })
+      );
+    }
+  }
+  if (shape === "ris3") {
+    // the RIS III's thicker nose ring
+    k.add(
+      "handguard",
+      extrudeZY(
+        withHoles(poly(outlineOf(faces, 1.2)), poly(outlineOf(faces, -1.2))),
+        x1 - 9,
+        x1,
+        0.8
+      )
+    );
+  }
+  k.add(
+    "steel",
+    cylZ(2.7, -9.6, 9.6, x0 + 10, -(bottom + 3.9), 10),
+    cylZ(2.7, -9.6, 9.6, x0 + 24, -(bottom + 3.9), 10)
+  );
+  return k.build();
+}
+
+export type A2Handguard = "m4" | "moe";
+
+/**
+ * Classic two-piece drop-in handguard that runs from the delta ring to the
+ * front sight base's cap at x1. "m4" is the vented factory oval with its
+ * aluminium heat shield; "moe" is Magpul's polymer one with M-LOK slots.
+ */
+export function handguardA2(kind: A2Handguard, x1: number): PartGeo {
+  const xs = AR.HG_START + 9;
+  const k = new Kit();
+  if (kind === "m4") {
+    const faces = hgFaces("round16", 21);
+    plateTube(k, "furniture", faces, xs, x1, 2.4, (f) => {
+      const a = norm360(f.angle);
+      const vented = a <= 45 || a >= 315 || (a >= 135 && a <= 225);
+      if (!vented) return [];
+      const out: THREE.Path[] = [];
+      for (let cx = xs + 22; cx < x1 - 16; cx += 17)
+        out.push(circle(cx, (f.t0 + f.t1) / 2, 2.9));
+      return out;
+    });
+    k.add("aluminum", tubeX(17.8, 17, xs + 4, x1 - 4, 0, 0, 32));
+    // the moulded rib where the two halves meet
+    k.add("furniture", box(xs, x1, -1.4, 1.4, 20.4, 22), box(xs, x1, -1.4, 1.4, -22, -20.4));
+  } else {
+    const faces = hgFaces("round12", 21.5);
+    plateTube(k, "furniture", faces, xs, x1, 2.6, (f) => {
+      const a = norm360(f.angle);
+      if (a !== 90 && a !== 180 && a !== 270) return [];
+      const out: THREE.Path[] = [];
+      for (let cx = xs + 34; cx + 22 < x1 - 10; cx += 40)
+        out.push(slot(cx, (f.t0 + f.t1) / 2, 32, 7));
+      return out;
+    });
+    // flared front lip and grip ribs along the top
+    k.add(
+      "furniture",
+      extrudeZY(
+        withHoles(poly(outlineOf(faces, 1.6)), poly(outlineOf(faces, -1.5))),
+        x1 - 9,
+        x1,
+        0.8
+      )
+    );
+    for (const a of [-30, 0, 30]) {
+      for (let x = xs + 16; x < x1 - 18; x += 9) {
+        k.add("furniture", rotX(box(x, x + 3.2, 21, 22.1, -2, 2), a));
+      }
+    }
+  }
+  return k.build();
+}
+
+/** Delta ring and slip ring that hold the rear of a two-piece handguard. */
+export function deltaRing(): PartGeo {
+  return new Kit()
+    .add(
+      "steel",
+      latheX(
+        [
+          [1, 18.6],
+          [1, 23.8],
+          [4, 25.2],
+          [12, 25.2],
+          [15, 23.4],
+          [15, 21.6],
+          [10, 21.6],
+          [10, 18.6],
+          [1, 18.6],
+        ],
+        0,
+        0,
+        40
+      )
+    )
+    .build();
+}
+
+export type CoverKind = "type1" | "type2" | "panel";
+
+/**
+ * M-LOK covers on the handguard's diagonal faces, the ones accessories do not
+ * use. Drawn in gun space so they sit exactly over the slots.
+ */
+export function railCovers(
+  shape: HgShape,
+  r: number,
+  lengthIn: number,
+  kind: CoverKind
+): PartGeo {
+  const x0 = AR.HG_START;
+  const x1 = x0 + lengthIn * 25.4;
+  const k = new Kit();
+  for (const f of hgFaces(shape, r)) {
+    const a = norm360(f.angle);
+    if (!f.slots || a % 90 === 0) continue;
+    const tc = (f.t0 + f.t1) / 2;
+    const hw = Math.min(5.6, (f.t1 - f.t0) / 2 - 0.4);
+    const xs = hgSlotCentres(f, x0, x1);
+    if (!xs.length) continue;
+    const geos: THREE.BufferGeometry[] = [];
+    if (kind === "type1") {
+      for (const cx of xs)
+        geos.push(rbox(cx - 18, cx + 18, f.d - 0.4, f.d + 2, tc - hw, tc + hw, 0.9));
+    } else if (kind === "type2") {
+      // panels that span two slots each, with grip ridges
+      for (let i = 0; i < xs.length; i += 2) {
+        const a0 = xs[i] - 19;
+        const a1 = (xs[i + 1] ?? xs[i]) + 19;
+        geos.push(rbox(a0, a1, f.d - 0.4, f.d + 2.4, tc - hw, tc + hw, 1));
+        for (let x = a0 + 5; x < a1 - 4; x += 6)
+          geos.push(box(x, x + 2, f.d + 2.2, f.d + 3.4, tc - hw + 1.2, tc + hw - 1.2));
+      }
+    } else {
+      const a0 = xs[0] - 20;
+      const a1 = xs[xs.length - 1] + 20;
+      geos.push(rbox(a0, a1, f.d - 0.4, f.d + 3, tc - hw - 0.3, tc + hw + 0.3, 1.4, 3));
+      for (let x = a0 + 8; x < a1 - 6; x += 10)
+        geos.push(box(x, x + 4, f.d + 2.6, f.d + 3.6, tc - hw + 1, tc + hw - 1));
+    }
+    k.add(kind === "panel" ? "rubber" : "polymer", rotX(merge(geos), f.angle));
+  }
+  return k.build();
 }
 
 /* muzzle devices: local frame has x = 0 at the barrel shoulder ------- */

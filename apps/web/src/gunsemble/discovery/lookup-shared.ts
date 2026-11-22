@@ -66,7 +66,11 @@ export function confidentMatch(query: string): Firearm | undefined {
     ]);
     if (!q.every((t) => [...all].some((a) => covers(t, a)))) continue;
     const covered = [...name].filter((t) => q.some((x) => covers(x, t)));
-    scored.push({ f, extra: name.size - covered.length, named: covered.length });
+    scored.push({
+      f,
+      extra: name.size - covered.length,
+      named: covered.length,
+    });
   }
   if (scored.length === 0) return undefined;
   scored.sort((a, b) => a.extra - b.extra);

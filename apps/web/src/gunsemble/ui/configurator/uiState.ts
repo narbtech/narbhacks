@@ -1,11 +1,32 @@
 import { create } from "zustand";
 import type { PlatformId } from "../../contracts";
 import { useStore } from "../../state/store";
+import { type GroupId, groupOfSlot } from "./categories";
 
 export type LeftMode = "firearms" | "loadout";
 export type RightTab = "build" | "details" | "parts";
 export type PhoneTab = "firearms" | "loadout" | "build" | "details" | "parts";
 export type DialogName = "saved" | "share" | "assistant" | "screenshot" | null;
+
+export type Layout = "simple" | "detailed";
+
+/** The simple view's one drawer: a category's slots, the build summary, or an item's details. */
+export type Drawer =
+  | { kind: "group"; group: GroupId; slot: string | null }
+  | { kind: "summary" }
+  | { kind: "details" }
+  | null;
+
+const LAYOUT_KEY = "gunsemble:view";
+
+function loadLayout(): Layout {
+  if (typeof window === "undefined") return "simple";
+  try {
+    return window.localStorage.getItem(LAYOUT_KEY) === "detailed" ? "detailed" : "simple";
+  } catch {
+    return "simple";
+  }
+}
 
 /** How the firearm browser is filed, and what it is narrowed to. */
 export interface BrowseFocus {
@@ -17,6 +38,13 @@ export interface BrowseFocus {
 }
 
 interface PageUi {
+  layout: Layout;
+  drawer: Drawer;
+  /** Simple view: the firearm browser shown over the stage. */
+  browserOpen: boolean;
+  setLayout(layout: Layout): void;
+  setDrawer(drawer: Drawer): void;
+  setBrowserOpen(open: boolean): void;
   leftMode: LeftMode;
   rightTab: RightTab;
   phoneTab: PhoneTab;
@@ -47,6 +75,21 @@ interface PageUi {
 
 /** Page-level UI state of the configurator: which panel and tab are showing. */
 export const usePageUi = create<PageUi>((set) => ({
+  layout: loadLayout(),
+  drawer: null,
+  browserOpen: false,
+  setLayout(layout) {
+    try {
+      window.localStorage.setItem(LAYOUT_KEY, layout);
+    } catch {
+      // storage unavailable: the choice lasts for this visit
+    }
+    // slot markers are part of the detailed toolset; the simple view starts without them
+    useStore.setState({ markers: layout === "detailed" });
+    set({ layout, drawer: null, browserOpen: false });
+  },
+  setDrawer: (drawer) => set({ drawer, browserOpen: false }),
+  setBrowserOpen: (browserOpen) => set(browserOpen ? { browserOpen, drawer: null } : { browserOpen }),
   leftMode: "loadout",
   rightTab: "build",
   phoneTab: "loadout",
@@ -66,15 +109,24 @@ export const usePageUi = create<PageUi>((set) => ({
     set((s) => ({
       leftMode: "firearms",
       phoneTab: "firearms",
+      browserOpen: true,
+      drawer: null,
       focus: focus ? { ...s.focus, ...focus } : s.focus,
     })),
   openSlot(slotId, highlight = null) {
     useStore.getState().setOpenSlot(slotId);
-    set({ leftMode: "loadout", phoneTab: "loadout", highlight });
+    const slot = useStore.getState().def?.slots.find((s) => s.id === slotId);
+    set({
+      leftMode: "loadout",
+      phoneTab: "loadout",
+      highlight,
+      browserOpen: false,
+      drawer: slot ? { kind: "group", group: groupOfSlot(slot), slot: slotId } : null,
+    });
   },
   showItem(itemId) {
     useStore.getState().select(null);
-    set({ itemId, rightTab: "details", phoneTab: "details" });
+    set({ itemId, rightTab: "details", phoneTab: "details", drawer: { kind: "details" }, browserOpen: false });
   },
   showDetails: () => set({ rightTab: "details", phoneTab: "details" }),
 }));

@@ -187,101 +187,138 @@ export function FirearmsTab() {
     setStatus("all");
   };
 
+  const [listOverride, setListOverride] = useState<boolean | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const listOpen = listOverride ?? (filtered || q.trim() !== "");
+
   return (
     <div className="space-y-4 pt-4">
-      <p className="max-w-3xl text-sm text-fog-400">
-        <span className="font-semibold text-fog-200">Listed</span> models are on
-        file by maker, model and type only. Nothing has been read about them
-        yet, so they carry no caliber, price or sources. Researched models have
-        specifications with a source.
-      </p>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
-        <div className="sm:col-span-2 lg:col-span-1">
-          <FilterField
-            label="Filter firearms by maker, model, caliber or type"
-            placeholder="Filter by maker, model or caliber"
-            value={q}
-            onChange={setQ}
-          />
-        </div>
-        <Select
-          aria-label="Filter by class"
-          value={cls}
-          onChange={(e) => {
-            setCls(e.target.value);
-            setType("all");
-          }}
-        >
-          <option value="all">All classes</option>
-          {FIREARM_TAXONOMY.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label}
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label="Filter by type"
-          value={type}
-          disabled={cls === "all"}
-          onChange={(e) => setType(e.target.value)}
-        >
-          <option value="all">
-            {cls === "all" ? "Pick a class for types" : "All types"}
-          </option>
-          {classTypes.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label} ({typeCounts.get(t.id)})
-            </option>
-          ))}
-        </Select>
-        <Select
-          aria-label="Filter by research status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as typeof status)}
-        >
-          <option value="all">Researched and listed</option>
-          <option value="researched">Researched only</option>
-          <option value="listed">Listed only</option>
-        </Select>
-      </div>
-
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <VisibleFigure shown={shownAll} total={total} noun="firearms" />
-        <BulkActions choices={choices} />
+        <p className="max-w-md text-sm text-fog-400">
+          <span className="font-semibold text-fog-200">Listed</span> models are
+          on file by maker, model and type only; nothing has been read about
+          them yet, so they carry no caliber, price or sources.
+        </p>
       </div>
 
-      <p className="gs-eyebrow" aria-live="polite">
-        {filtered
-          ? `${rows.length} models from ${groups.length} makers match`
-          : `${groups.length} makers`}
-        {filtered ? (
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="ml-3 normal-case tracking-normal text-accent underline-offset-2 hover:underline"
-          >
-            Clear filters
-          </button>
-        ) : null}
-      </p>
+      <FilterField
+        label="Filter firearms by maker, model, caliber or type"
+        placeholder="Find a maker or model, for example Glock 19"
+        value={q}
+        onChange={setQ}
+      />
 
-      {groups.length === 0 ? (
-        <EmptyState>No firearms match this filter.</EmptyState>
-      ) : (
-        <ul className="divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-850">
-          {groups.map((g) => (
-            <MakerRow
-              key={g.brand}
-              group={g}
-              hidden={hidden}
-              autoOpen={autoOpen}
-              filtered={filtered}
-              setMany={setMany}
-            />
-          ))}
-        </ul>
-      )}
+      <div className="rounded-lg border border-ink-600 bg-ink-850">
+        <div className="px-3 py-1 sm:px-4">
+          <Disclosure
+            open={bulkOpen}
+            onToggle={() => setBulkOpen(!bulkOpen)}
+            label="Bulk actions"
+          >
+            <span className="font-display font-semibold text-fog-50">
+              Bulk actions
+            </span>{" "}
+            <span className="text-xs text-fog-400">
+              Hide or show many models at once
+            </span>
+          </Disclosure>
+        </div>
+        {bulkOpen ? (
+          <div className="border-t border-ink-700 p-3 sm:px-4">
+            <BulkActions choices={choices} />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="rounded-lg border border-ink-600 bg-ink-850">
+        <div className="px-3 py-1 sm:px-4">
+          <Disclosure
+            open={listOpen}
+            onToggle={() => setListOverride(!listOpen)}
+            label="Manage makers and models"
+          >
+            <span className="font-display font-semibold text-fog-50">
+              Manage makers and models
+            </span>{" "}
+            <span className="gs-num text-xs text-fog-400">
+              {filtered
+                ? `${rows.length} models from ${groups.length} makers match`
+                : `${groups.length} makers`}
+            </span>
+          </Disclosure>
+        </div>
+        {listOpen ? (
+          <div className="space-y-3 border-t border-ink-700 p-3 sm:p-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Select
+                aria-label="Filter by class"
+                value={cls}
+                onChange={(e) => {
+                  setCls(e.target.value);
+                  setType("all");
+                }}
+              >
+                <option value="all">All classes</option>
+                {FIREARM_TAXONOMY.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                aria-label="Filter by type"
+                value={type}
+                disabled={cls === "all"}
+                onChange={(e) => setType(e.target.value)}
+              >
+                <option value="all">
+                  {cls === "all" ? "Pick a class for types" : "All types"}
+                </option>
+                {classTypes.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label} ({typeCounts.get(t.id)})
+                  </option>
+                ))}
+              </Select>
+              <Select
+                aria-label="Filter by research status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as typeof status)}
+              >
+                <option value="all">Researched and listed</option>
+                <option value="researched">Researched only</option>
+                <option value="listed">Listed only</option>
+              </Select>
+            </div>
+            {filtered ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="min-h-10 text-sm text-accent underline-offset-2 hover:underline"
+              >
+                Clear filters
+              </button>
+            ) : null}
+            {groups.length === 0 ? (
+              <EmptyState>No firearms match this filter.</EmptyState>
+            ) : (
+              <ul className="divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-900/30">
+                {groups.map((g) => (
+                  <MakerRow
+                    key={g.brand}
+                    group={g}
+                    hidden={hidden}
+                    autoOpen={autoOpen}
+                    filtered={filtered}
+                    setMany={setMany}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

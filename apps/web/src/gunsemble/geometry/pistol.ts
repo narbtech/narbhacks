@@ -6,6 +6,14 @@
  * 25.5 wide, its top is y = PISTOL.SLIDE_TOP. Proportions follow the real
  * pattern so optics, lights and magazines line up, but these are stand-in
  * models, not CAD.
+ *
+ * Size classes: everything ahead of the trigger guard (slide nose, barrel,
+ * recoil spring, dust cover, rail, front sight) moves forward by `dL`, the
+ * difference between the barrel class and the 4.0" compact, in mm (see
+ * `classShift`). The breech, optic deck and grip never move, so a 3.1" and a
+ * 5.3" slide share the same rear half. Grip length is set separately by the
+ * frame (`GRIP_END` is the compact's), and slimline guns are the same parts
+ * squeezed in Z by `SLIM` in the platform.
  */
 import type * as THREE from "three";
 import {
@@ -61,6 +69,13 @@ export const PISTOL = {
   RAKE: 20,
 };
 
+/** Forward shift of the muzzle-end parts for a barrel class, relative to the 4.0" compact. */
+export const classShift = (lengthIn: number) =>
+  Math.round((lengthIn - 4) * 25.4 * 10) / 10;
+
+/** Width factor of a single-stack slimline gun against the double-stack parts. */
+export const SLIM = 0.86;
+
 const RAKE = (PISTOL.RAKE * Math.PI) / 180;
 const SIN = Math.sin(RAKE);
 const COS = Math.cos(RAKE);
@@ -90,10 +105,42 @@ const slideSection = (bottom = PISTOL.SLIDE_BOTTOM): Pt[] => [
 /* slide assembly                                                      */
 /* ------------------------------------------------------------------ */
 
-export type SlideStyle = "standard" | "window";
+/**
+ * Factory slides are "standard"; the rest are the cut patterns of the
+ * aftermarket slides on offer, each drawn so it reads differently at a glance.
+ */
+export type SlideStyle =
+  | "standard"
+  | "window"
+  | "duty"
+  | "hypercomp"
+  | "zps1"
+  | "zps4"
+  | "zps5"
+  | "piranha"
+  | "reptile"
+  | "special"
+  | "ggp5"
+  | "ggp3";
 
-export function slide(style: SlideStyle): PartGeo {
-  let body = extrudeZY(poly(slideSection()), 0, PISTOL.SLIDE_LEN, 0.8);
+export interface SlideOpts {
+  /** Forward shift of the nose for the barrel class (`classShift`). */
+  dL?: number;
+  /** Milled optic deck under a cover plate. */
+  optic?: boolean;
+  /** Cocking serrations at the muzzle end as well as the back. */
+  front?: boolean;
+}
+
+/** Where a slide-integral compensator ends, past the slide face. */
+export const HYPERCOMP_LEN = 25;
+
+export function slide(style: SlideStyle, o: SlideOpts = {}): PartGeo {
+  const dL = o.dL ?? 0;
+  const optic = o.optic ?? true;
+  const front = o.front ?? true;
+  const L = PISTOL.SLIDE_LEN + dL;
+  let body = extrudeZY(poly(slideSection()), 0, L, 0.8);
 
   // hollow it out: barrel/recoil-spring tunnel up front, shallower pick-up
   // channel under the breech block, and the striker channel from the back
@@ -103,8 +150,8 @@ export function slide(style: SlideStyle): PartGeo {
       extrudeXY(
         poly([
           [4, -20],
-          [166, -20],
-          [166, 7.3],
+          [166 + dL, -20],
+          [166 + dL, 7.3],
           [72, 7.3],
           [72, -6.5],
           [4, -6.5],
@@ -118,18 +165,24 @@ export function slide(style: SlideStyle): PartGeo {
 
   const cutters: THREE.BufferGeometry[] = [
     box(73, 105, -1.5, 20, -2.5, 20), // ejection port
-    cylX(7.5, 160, 180, 0, 0, 28), // barrel
-    cylX(2.9, 160, 180, PISTOL.SPRING_Y, 0, 16), // guide rod
+    cylX(7.5, 160 + dL, 180 + dL, 0, 0, 28), // barrel
+    cylX(2.9, 160 + dL, 180 + dL, PISTOL.SPRING_Y, 0, 16), // guide rod
     box(4, 11, 8.6, 12, -14, 14), // rear sight dovetail
-    box(PISTOL.DECK_X0, PISTOL.DECK_X1, PISTOL.DECK_Y, 12, -14, 14), // optic cut
   ];
+  if (optic)
+    cutters.push(
+      box(PISTOL.DECK_X0, PISTOL.DECK_X1, PISTOL.DECK_Y, 12, -14, 14)
+    );
   const both = (g: THREE.BufferGeometry) => {
     cutters.push(g, mirrorZ(g));
   };
   // tapered nose, so the muzzle finds its way into a holster
-  both(rotY(box(165, 182, -20, 14, 12.75, 22), 18, [165, 0, 12.75]));
+  both(
+    rotY(box(165 + dL, 182 + dL, -20, 14, 12.75, 22), 18, [165 + dL, 0, 12.75])
+  );
 
-  const lean = style === "window" ? -25 : 0;
+  const angled = ["window", "duty", "zps5", "ggp5", "ggp3"].includes(style);
+  const lean = angled ? -25 : 0;
   // saw-tooth cocking serration: a square shoulder at the back for the
   // fingers to pull against, ramping out to the surface at the front
   const serration = (x: number) =>
@@ -147,21 +200,131 @@ export function slide(style: SlideStyle): PartGeo {
       lean,
       [x + 1.6, -2.5, 0]
     );
-  for (let i = 0; i < 8; i++) both(serration(8 + i * 4.3));
-  if (style === "window") {
-    // lightening windows: three angled slots through each side, one on top
-    for (let i = 0; i < 3; i++) {
-      const x = 124 + i * 11.5;
-      both(rotZ(box(x, x + 4.6, -9, 6.6, 8.4, 14), lean, [x + 2.3, -1.2, 0]));
+  /** `n` front serrations ending where the factory set ends. */
+  const frontSerr = (n: number) => {
+    for (let i = 0; i < n; i++)
+      both(serration(128 + dL + (7 - n) * 4.3 + i * 4.3));
+  };
+  /** Separate passes for features that overlap the serrations. */
+  const later: THREE.BufferGeometry[][] = [];
+
+  const scallop = (cx: number) => {
+    // a shallow concave dish on each flank, from a huge cylinder grazing the side
+    const g = cylY(120, -16, 12, cx, PISTOL.HALF_W + 118.8, 96);
+    return [g, mirrorZ(g)];
+  };
+
+  const rearSerr = !["zps1", "piranha", "reptile"].includes(style);
+  if (rearSerr) for (let i = 0; i < 8; i++) both(serration(8 + i * 4.3));
+
+  switch (style) {
+    case "standard":
+      if (front) frontSerr(dL < -10 ? 5 : 7);
+      break;
+    case "window":
+      // lightening windows: three angled slots through each side, one on top
+      for (let i = 0; i < 3; i++) {
+        const x = 124 + dL + i * 11.5;
+        both(
+          rotZ(box(x, x + 4.6, -9, 6.6, 8.4, 14), lean, [x + 2.3, -1.2, 0])
+        );
+      }
+      cutters.push(extrudeXZ(slot(136 + dL, 0, 34, 7.4), 5, 12));
+      for (let i = 0; i < 2; i++) both(serration(110.5 + dL + i * 4.3));
+      break;
+    case "duty": {
+      frontSerr(7);
+      // deep chamfers along the top edges of the nose
+      const ch = extrudeZY(
+        poly([
+          [13.6, 5.4],
+          [13.6, 11.6],
+          [7.4, 11.6],
+        ]),
+        104 + dL,
+        L + 1
+      );
+      later.push([ch, mirrorZ(ch)]);
+      break;
     }
-    cutters.push(extrudeXZ(slot(136, 0, 34, 7.4), 5, 12));
-    for (let i = 0; i < 2; i++) both(serration(110.5 + i * 4.3));
-  } else {
-    for (let i = 0; i < 7; i++) both(serration(128 + i * 4.3));
+    case "hypercomp":
+      // big top window over the ported barrel
+      cutters.push(extrudeXZ(slot(141 + dL, 0, 30, 8.4), 5, 12));
+      break;
+    case "zps1":
+      later.push([...scallop(26), ...scallop(144 + dL)]);
+      break;
+    case "zps4":
+      later.push(scallop(144 + dL));
+      break;
+    case "zps5":
+      later.push(scallop(146 + dL));
+      for (let i = 0; i < 2; i++) {
+        const x = 113 + dL + i * 9;
+        both(rotZ(box(x, x + 4.2, -8, 5.6, 8.4, 14), lean, [x + 2.1, -1.2, 0]));
+      }
+      break;
+    case "piranha":
+      // teeth bitten out of both top edges, front and back
+      for (const x0 of [8, 124 + dL]) {
+        for (let i = 0; i < 9; i++) {
+          const x = x0 + i * 4.2;
+          both(
+            rotX(box(x, x + 2.2, 6.6, 14.6, 9.4, 17.4), 45, [x, 10.6, 13.4])
+          );
+        }
+      }
+      break;
+    case "reptile":
+      // scale pattern: rows of shallow diamonds on both flanks
+      for (const x0 of [9, 128 + dL]) {
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 6; c++) {
+            const x = x0 + c * 5.6 + (r % 2) * 2.8;
+            const y = -9 + r * 5.6;
+            both(rotZ(box(x - 1.7, x + 1.7, y - 1.7, y + 1.7, 12, 14), 45, [x, y, 0]));
+          }
+        }
+      }
+      break;
+    case "special":
+      frontSerr(7);
+      cutters.push(extrudeXZ(slot(140 + dL, 0, 26, 6.4), 5, 12));
+      break;
+    case "ggp5":
+      frontSerr(7);
+      cutters.push(extrudeXZ(slot(141 + dL, 0, 30, 7.6), 5, 12));
+      // flat across the top of the nose, stopping short of the front sight
+      later.push([box(104 + dL, 158 + dL, 9.7, 12, -14, 14)]);
+      break;
+    case "ggp3":
+      frontSerr(4);
+      // one long lightening slot down each flank
+      both(box(110 + dL, 134 + dL, -3.4, 2.6, 8.4, 14));
+      break;
   }
   body = cut(body, merge(cutters));
+  for (const pass of later) body = cut(body, merge(pass));
 
-  return new Kit().add("slide", body).build();
+  const k = new Kit().add("slide", body);
+  if (style === "hypercomp") {
+    // the kit's compensator is machined in the slide's own profile
+    let comp = extrudeZY(
+      withHoles(poly(slideSection(-12)), circle(0, 0, 5.4)),
+      L - 0.5,
+      L + HYPERCOMP_LEN,
+      0.8
+    );
+    comp = cut(
+      comp,
+      merge([
+        box(L + 4, L + 9, 2, 20, -5.4, 5.4),
+        box(L + 13, L + 18, 2, 20, -5.4, 5.4),
+      ])
+    );
+    k.add("slide", comp);
+  }
+  return k.build();
 }
 
 export function slideCoverPlate(): PartGeo {
@@ -172,6 +335,42 @@ export function slideCoverPlate(): PartGeo {
       box(-2.1, -1.6, -3, 0.6, -5, 5)
     )
     .build();
+}
+
+export type BackPlateStyle = "red" | "gold" | "aluminum" | "black" | "engraved";
+
+const PLATE_MAT: Record<BackPlateStyle, MatKey> = {
+  red: "redAnodized",
+  gold: "gold",
+  aluminum: "aluminum",
+  black: "black",
+  engraved: "stainless",
+};
+
+/** Machined replacement for the polymer slide cover plate. */
+export function backPlate(style: BackPlateStyle): PartGeo {
+  const k = new Kit().add(
+    PLATE_MAT[style],
+    rbox(-2.5, 0.2, -12.6, 5.6, -8.8, 8.8, 0.6),
+    box(-2.1, -1.6, -3, 0.6, -5, 5)
+  );
+  if (style === "engraved") {
+    // a cut border and a centre diamond, filled dark like real engraving
+    const x0 = -2.56;
+    const x1 = -2.3;
+    k.add(
+      "black",
+      box(x0, x1, 3.6, 4.0, -6.8, 6.8),
+      box(x0, x1, -10.6, -10.2, -6.8, 6.8),
+      box(x0, x1, -10.6, 4.0, 6.4, 6.8),
+      box(x0, x1, -10.6, 4.0, -6.8, -6.4),
+      rotX(box(x0, x1, -4.8, -1.8, -1.5, 1.5), 45, [x0, -3.3, 0])
+    );
+  } else {
+    // a single shallow groove across the face so the plate reads as machined
+    k.add("black", box(-2.56, -2.3, -3.8, -2.8, -6.6, 6.6));
+  }
+  return k.build();
 }
 
 export function striker(): PartGeo {
@@ -214,25 +413,76 @@ export function extractor(): PartGeo {
     .build();
 }
 
-export type SightDot = "none" | "white" | "tritium";
+/**
+ * Insert in a sight face. "tritium" is a lamp in a white ring, "tritiumBig" a
+ * wider ring, "plainTrit" a lamp in a dark ring, "bigTrit" a larger lamp,
+ * "ringAmber" / "ringGreen" a lamp in a broad painted ring, "dome" a lamp
+ * under a white dome lens. Fibre and "u" / "serrated" are handled by the
+ * sight builders.
+ */
+export type SightDot =
+  | "none"
+  | "white"
+  | "tritium"
+  | "tritiumBig"
+  | "plainTrit"
+  | "bigTrit"
+  | "ringAmber"
+  | "ringGreen"
+  | "dome"
+  | "fiberRed"
+  | "fiberGreen"
+  | "u"
+  | "serrated";
 
 function sightDot(k: Kit, dot: SightDot, x: number, y: number, z: number) {
-  if (dot === "none") return;
-  if (dot === "white") {
-    k.add("white", cylX(1.05, x - 0.35, x + 0.25, y, z, 14));
-  } else {
-    k.add("white", tubeX(1.35, 0.8, x - 0.35, x + 0.2, y, z, 16));
-    k.add("tritium", cylX(0.8, x - 0.4, x + 0.25, y, z, 12));
+  switch (dot) {
+    case "white":
+      k.add("white", cylX(1.05, x - 0.35, x + 0.25, y, z, 14));
+      return;
+    case "tritium":
+      k.add("white", tubeX(1.35, 0.8, x - 0.35, x + 0.2, y, z, 16));
+      k.add("tritium", cylX(0.8, x - 0.4, x + 0.25, y, z, 12));
+      return;
+    case "tritiumBig":
+      k.add("white", tubeX(1.75, 0.85, x - 0.35, x + 0.2, y, z, 18));
+      k.add("tritium", cylX(0.85, x - 0.4, x + 0.25, y, z, 12));
+      return;
+    case "plainTrit":
+      k.add("black", tubeX(1.35, 0.8, x - 0.3, x + 0.2, y, z, 16));
+      k.add("tritium", cylX(0.8, x - 0.4, x + 0.25, y, z, 12));
+      return;
+    case "bigTrit":
+      k.add("black", tubeX(1.6, 1.1, x - 0.3, x + 0.2, y, z, 16));
+      k.add("tritium", cylX(1.1, x - 0.4, x + 0.25, y, z, 14));
+      return;
+    case "ringAmber":
+    case "ringGreen":
+      k.add(
+        dot === "ringAmber" ? "amber" : "green",
+        tubeX(2.05, 0.8, x - 0.4, x + 0.2, y, z, 20)
+      );
+      k.add("tritium", cylX(0.8, x - 0.45, x + 0.25, y, z, 12));
+      return;
+    case "dome":
+      k.add("white", latheX([[x - 0.9, 0], [x - 0.9, 0.9], [x - 0.3, 1.7], [x + 0.2, 1.75], [x + 0.2, 0]], y, z, 18));
+      k.add("tritium", cylX(0.7, x - 1.0, x - 0.2, y, z, 12));
+      return;
+    default:
   }
 }
 
 /** Height of the top of the sights above the slide, standard vs suppressor height. */
 const sightTop = (tall: boolean) => PISTOL.SLIDE_TOP + (tall ? 8.8 : 4.6);
 
-export function frontSight(tall: boolean, dot: SightDot): PartGeo {
+export function frontSight(
+  tall: boolean,
+  dot: SightDot,
+  body: MatKey = "steel"
+): PartGeo {
   const H = sightTop(tall) - 0.3;
   const k = new Kit().add(
-    "steel",
+    body,
     extrudeXY(
       poly(
         [
@@ -249,14 +499,26 @@ export function frontSight(tall: boolean, dot: SightDot): PartGeo {
     ),
     rbox(159.4, 169.4, 10.2, 11.2, -2.9, 2.9, 0.4)
   );
-  sightDot(k, dot, 161.1, H - 1.9, 0);
+  if (dot === "fiberRed" || dot === "fiberGreen") {
+    // light pipe along the top of the blade: its end glows at the shooter
+    k.add(
+      dot === "fiberRed" ? "red" : "green",
+      cylX(0.95, 160.9, 166.2, H - 1.5, 0, 12)
+    );
+  } else {
+    sightDot(k, dot, 161.1, H - 1.9, 0);
+  }
   return k.build();
 }
 
-export function rearSight(tall: boolean, dot: SightDot): PartGeo {
+export function rearSight(
+  tall: boolean,
+  dot: SightDot,
+  body: MatKey = "steel"
+): PartGeo {
   const H = sightTop(tall);
   const k = new Kit().add(
-    "steel",
+    body,
     extrudeZY(
       poly([
         [-11, 8.6],
@@ -275,8 +537,24 @@ export function rearSight(tall: boolean, dot: SightDot): PartGeo {
       0.4
     )
   );
-  sightDot(k, dot, 3, H - 2, 5.3);
-  sightDot(k, dot, 3, H - 2, -5.3);
+  if (dot === "u") {
+    // white outline round the notch, as on the factory polymer sights
+    k.add(
+      "white",
+      box(2.7, 3.05, H - 4.3, H - 3.5, -2.8, 2.8),
+      ...bothSides(box(2.7, 3.05, H - 4.3, H - 0.4, 2.0, 2.8))
+    );
+  } else if (dot === "serrated") {
+    // blacked-out face: fine horizontal grooves kill glare
+    for (let y = 9.4; y < H - 0.9; y += 1.0) {
+      if (y + 0.4 < H - 3.5)
+        k.add("black", box(2.75, 3.05, y, y + 0.4, -10.4, 10.4));
+      else k.add("black", ...bothSides(box(2.75, 3.05, y, y + 0.4, 2.3, 10)));
+    }
+  } else {
+    sightDot(k, dot, 3, H - 2, 5.3);
+    sightDot(k, dot, 3, H - 2, -5.3);
+  }
   return k.build();
 }
 
@@ -313,26 +591,107 @@ export function opticCoverPlate(): PartGeo {
 /* barrel and recoil system                                            */
 /* ------------------------------------------------------------------ */
 
-export function barrel(threaded: boolean, protector: boolean): PartGeo {
+/** Flutes cut in the exposed length of the barrel. */
+export type BarrelFlute = "none" | "straight" | "wide" | "spiral" | "flame";
+
+export interface BarrelOpts {
+  dL?: number;
+  flute?: BarrelFlute;
+  /** Coating; the "barrel" finish zone unless the product names one. */
+  mat?: MatKey;
+}
+
+/** Cutters for the flutes between x0 and x1 on a tube of radius 7.2. */
+function fluteCutters(flute: BarrelFlute, x0: number, x1: number) {
+  const out: THREE.BufferGeometry[] = [];
+  if (flute === "straight" || flute === "wide") {
+    const n = flute === "wide" ? 3 : 6;
+    const w = flute === "wide" ? 2.2 : 1.1;
+    for (let i = 0; i < n; i++)
+      out.push(
+        rotX(
+          extrudeXZ(slot((x0 + x1) / 2, 0, x1 - x0, 2 * w), 6.5, 9),
+          (360 / n) * i + 30
+        )
+      );
+  } else if (flute === "flame") {
+    // tapered flutes, broad at the chamber and running out towards the muzzle
+    for (let i = 0; i < 6; i++)
+      out.push(
+        rotX(
+          extrudeXZ(
+            poly(
+              [
+                [x0, -1.5],
+                [x1 - 1, -0.35],
+                [x1, 0],
+                [x1 - 1, 0.35],
+                [x0, 1.5],
+              ],
+              0.3
+            ),
+            6.3,
+            9
+          ),
+          60 * i
+        )
+      );
+  }
+  return out;
+}
+
+/**
+ * Spiral flutes as dark inlaid strips: a true helical cut would need
+ * overlapping cutters, which the boolean library cannot take in one pass.
+ */
+function spiralStrips(x0: number, x1: number) {
+  const out: THREE.BufferGeometry[] = [];
+  const n = Math.max(3, Math.floor((x1 - x0) / 6));
+  const step = (x1 - x0) / n;
+  for (let f = 0; f < 4; f++) {
+    for (let s = 0; s < n; s++) {
+      const x = x0 + s * step;
+      out.push(
+        rotX(box(x, x + step + 0.3, 6.9, 7.32, -1.1, 1.1), f * 90 + s * 13)
+      );
+    }
+  }
+  return out;
+}
+
+export function barrel(
+  threaded: boolean,
+  protector: boolean,
+  o: BarrelOpts = {}
+): PartGeo {
+  const dL = o.dL ?? 0;
+  const mat = o.mat ?? "barrel";
+  const flute = o.flute ?? "none";
+  const T0 = PISTOL.THREAD_X0 + dL;
+  const T1 = PISTOL.THREAD_X1 + dL;
   const pts: Pt[] = [
     [74, 4.55],
     [74, 7.2],
   ];
   if (threaded) {
     pts.push(
-      [PISTOL.THREAD_X0, 7.2],
-      [PISTOL.THREAD_X0, 6.35],
-      [PISTOL.THREAD_X1 - 0.6, 6.35],
-      [PISTOL.THREAD_X1, 5.8],
-      [PISTOL.THREAD_X1, 4.55]
+      [T0, 7.2],
+      [T0, 6.35],
+      [T1 - 0.6, 6.35],
+      [T1, 5.8],
+      [T1, 4.55]
     );
   } else {
-    pts.push([174.5, 7.2], [175.3, 6.4], [175.3, 4.55]);
+    pts.push([174.5 + dL, 7.2], [175.3 + dL, 6.4], [175.3 + dL, 4.55]);
   }
   pts.push([74, 4.55]);
+  let tube = latheX(pts, 0, 0, 36);
+  const fx1 = threaded ? T0 - 3 : 168 + dL;
+  if (flute !== "none" && flute !== "spiral")
+    tube = cut(tube, merge(fluteCutters(flute, 110, fx1)));
   const k = new Kit().add(
-    "barrel",
-    latheX(pts, 0, 0, 36),
+    mat,
+    tube,
     // chamber block: the hood is what shows in the ejection port
     rbox(72, 106, -8.2, 10.2, -8.6, 8.6, 1.2),
     // locking lug and cam under the chamber
@@ -353,52 +712,77 @@ export function barrel(threaded: boolean, protector: boolean): PartGeo {
       0.6
     )
   );
+  if (flute === "spiral") k.add("black", spiralStrips(110, fx1));
   // the bore swallows light: without this it mirrors the studio like a chrome tube
-  k.add(
-    "rubber",
-    cylX(4.5, 80, (threaded ? PISTOL.THREAD_X1 : 175.3) - 3.5, 0, 0, 20)
-  );
+  k.add("rubber", cylX(4.5, 80, (threaded ? T1 : 175.3 + dL) - 3.5, 0, 0, 20));
   if (threaded && protector) {
     const pp: Pt[] = [
-      [PISTOL.THREAD_X0 + 0.4, 6.2],
-      [PISTOL.THREAD_X0 + 0.4, 7.4],
+      [T0 + 0.4, 6.2],
+      [T0 + 0.4, 7.4],
     ];
-    for (let x = PISTOL.THREAD_X0 + 1.2; x < PISTOL.THREAD_X1 - 1.4; x += 2.2) {
+    for (let x = T0 + 1.2; x < T1 - 1.4; x += 2.2) {
       pp.push([x, 8], [x + 1.3, 8], [x + 1.6, 7.5], [x + 1.9, 7.5]);
     }
-    pp.push(
-      [PISTOL.THREAD_X1 + 0.2, 7.6],
-      [PISTOL.THREAD_X1 + 0.2, 6.2],
-      [PISTOL.THREAD_X0 + 0.4, 6.2]
-    );
+    pp.push([T1 + 0.2, 7.6], [T1 + 0.2, 6.2], [T0 + 0.4, 6.2]);
     k.add("steel", latheX(pp, 0, 0, 28));
   }
   return k.build();
 }
 
-export function recoilSpring(): PartGeo {
+/** Guide rod under the recoil spring: material and how it ends at the muzzle. */
+export type GuideRod = "steel" | "polymer" | "stainless" | "tungsten";
+
+export function recoilSpring(dL = 0, rod: GuideRod = "steel"): PartGeo {
   const y = PISTOL.SPRING_Y;
-  return new Kit()
-    .add(
-      "steelBright",
+  const F = 174.4 + dL;
+  const k = new Kit();
+  if (rod === "steel" || rod === "polymer") {
+    // captive factory assembly: the flanged tip stops just short of the slide face
+    const r = rod === "polymer" ? 2.55 : 2.4;
+    k.add(
+      rod === "polymer" ? "polymer" : "steelBright",
       latheX(
         [
           [101, 0],
           [101, 4.4],
           [103.4, 4.4],
-          [103.4, 2.4],
-          [171, 2.4],
-          [171, 2.75],
-          [174.4, 2.75],
-          [174.4, 0],
+          [103.4, r],
+          [171 + dL, r],
+          [171 + dL, 2.75],
+          [F, 2.75],
+          [F, 0],
         ],
         y,
         0,
         16
       )
-    )
-    .add("steel", helixX(3.25, 0.62, 104.4, 170.6, 17, y, 0))
-    .build();
+    );
+  } else {
+    // non-captive aftermarket rod: a bigger head, and a tip that shows past the slide
+    const tung = rod === "tungsten";
+    k.add(
+      tung ? "parkerized" : "stainless",
+      latheX(
+        [
+          [101, 0],
+          [101, tung ? 4.8 : 4.4],
+          [104.2, tung ? 4.8 : 4.4],
+          [104.2, 2.4],
+          [F - 2.5, 2.4],
+          [F - 2.5, 2.75],
+          [F + 1.8, 2.75],
+          [F + 2.4, tung ? 2.4 : 1.6],
+          [F + 2.6, 0],
+        ],
+        y,
+        0,
+        18
+      )
+    );
+    if (tung) k.add("black", cylX(1.1, F + 2.2, F + 2.7, y, 0, 6));
+  }
+  k.add("steel", helixX(3.25, 0.62, 104.4, 170.6 + dL, 17 + dL / 4.2, y, 0));
+  return k.build();
 }
 
 export type PistolMuzzle = "comp" | "suppressor";

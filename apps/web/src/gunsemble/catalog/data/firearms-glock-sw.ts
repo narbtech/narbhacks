@@ -309,8 +309,7 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
   glock({
     id: "glock-45",
     model: "G45",
-    family: "Glock 19",
-    variant: "G45",
+    family: "Glock 45",
     path: "law-enforcement/pistols/g45",
     caliber: MM9,
     capacity: "17",
@@ -577,7 +576,7 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
     "L long slide MOS"
   ),
   gl("glock-19-gen4-mos", "G19 Gen4 MOS", "Glock 19", "Gen4", "MOS"),
-  gl("glock-45-mos", "G45 MOS", "Glock 19", undefined, "G45 MOS"),
+  gl("glock-45-mos", "G45 MOS", "Glock 45", undefined, "MOS"),
   gl("glock-34-gen3", "G34", "Glock 34", "Gen3"),
   gl("glock-34-gen5", "G34 Gen5", "Glock 34", "Gen5"),
   gl("glock-35-gen3", "G35", "Glock 35", "Gen3"),
@@ -595,8 +594,8 @@ export const FIREARMS_GLOCK_SW: FirearmInput[] = [
   gl("glock-21-gen3", "G21", "Glock 21", "Gen3"),
   gl("glock-21-sf", "G21 SF", "Glock 21", undefined, "SF short frame"),
   gl("glock-29-sf", "G29 SF", "Glock 29", undefined, "SF short frame"),
-  gl("glock-45-gen6", "G45 Gen6", "Glock 19", "Gen6", "G45"),
-  gl("glock-45-v", "G45 V", "Glock 19", undefined, "G45 V"),
+  gl("glock-45-gen6", "G45 Gen6", "Glock 45", "Gen6"),
+  gl("glock-45-v", "G45 V", "Glock 45", undefined, "V"),
 
   /* ================= Smith & Wesson: researched ================= */
   swRec({

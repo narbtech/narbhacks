@@ -5,31 +5,20 @@ import { getFirearm, priceOf } from "../../catalog";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { CompatState } from "../../contracts";
 import { useStore } from "../../state/store";
+import type { Build, PlatformDef } from "../../types";
 import { money } from "../format";
 import { CompatBadge } from "../kit/badge";
 import { cn } from "../kit/cn";
 import { focusSlot } from "./actions";
-import { Price, SectionTitle } from "./shared";
+import { FitDot, Price, SectionTitle } from "./shared";
 
-/** The build sheet: what is fitted, what it adds up to, and what to know about it. */
-export function BuildPanel() {
-  const def = useStore((s) => s.def);
-  const build = useStore((s) => s.build);
-  const notes = useStore((s) => s.assembly.notes);
-  if (!def || !build)
-    return <p className="p-4 text-sm text-fog-400">No build is open.</p>;
-
+/** What the build adds up to; shared by the build sheet and the simple view's summary pill. */
+export function summarize(def: PlatformDef, build: Build) {
   const firearm = getFirearm(build.firearmId);
   const lines = def.slots.flatMap((slot) => {
     const product = slot.options.find((o) => o.id === build.picks[slot.id]);
     return product
-      ? [
-          {
-            slot,
-            product,
-            verdict: verdictForProduct(def, build, slot, product),
-          },
-        ]
+      ? [{ slot, product, verdict: verdictForProduct(def, build, slot, product) }]
       : [];
   });
   // a real firearm without an MSRP on file gets no stand-in price
@@ -60,6 +49,18 @@ export function BuildPanel() {
     INCOMPATIBLE: 0,
   };
   for (const l of lines) counts[l.verdict.state]++;
+  return { firearm, lines, base, total, allSourced, totalLabel, counts };
+}
+
+/** The build sheet: what is fitted, what it adds up to, and what to know about it. */
+export function BuildPanel({ quiet }: { quiet?: boolean }) {
+  const def = useStore((s) => s.def);
+  const build = useStore((s) => s.build);
+  const notes = useStore((s) => s.assembly.notes);
+  if (!def || !build)
+    return <p className="p-4 text-sm text-fog-400">No build is open.</p>;
+  const { firearm, lines, base, total, allSourced, totalLabel, counts } =
+    summarize(def, build);
 
   return (
     <div className="space-y-5 p-4">
@@ -149,7 +150,11 @@ export function BuildPanel() {
                   <span className="block text-sm leading-snug text-fog-50">
                     {product.brand} {product.name}
                   </span>
-                  <CompatBadge state={verdict.state} short className="mt-1" />
+                  {quiet ? (
+                    <FitDot state={verdict.state} className="mt-1" />
+                  ) : (
+                    <CompatBadge state={verdict.state} short className="mt-1" />
+                  )}
                 </span>
                 <Price product={product} />
               </button>

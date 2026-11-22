@@ -14,6 +14,7 @@ import {
   FIREARM_TAXONOMY,
   Firearm,
   type FirearmTypeId,
+  type Listing,
   type PlatformId,
   ProductResearch,
   Retailer,
@@ -33,6 +34,7 @@ import { CATALOG_ITEMS } from "./data/items";
 import { MANUFACTURERS } from "./data/manufacturers";
 import { RETAILERS } from "./data/retailers";
 import { SHIP_RULES } from "./data/ship-rules";
+import { normalizeRecord } from "./normalize";
 import { RESEARCH_FURNITURE } from "./research/furniture";
 import { RESEARCH_LIGHTS } from "./research/lights-lasers";
 import { RESEARCH_OPTICS } from "./research/optics";
@@ -51,11 +53,14 @@ function load<S extends z.ZodTypeAny>(
   set: string,
   schema: S,
   rows: unknown[],
-  idOf: (row: z.output<S>) => string
+  idOf: (row: z.output<S>) => string,
+  /** When two records share an id: true if `next` should replace `kept` without complaint. */
+  supersedes?: (next: z.output<S>, kept: z.output<S>) => boolean
 ): z.output<S>[] {
   const out: z.output<S>[] = [];
-  const seen = new Set<string>();
-  for (const row of rows) {
+  const seen = new Map<string, number>();
+  for (const raw of rows) {
+    const row = normalizeRecord(raw);
     const parsed = schema.safeParse(row);
     const rawId = String(
       (row as { id?: string; productId?: string })?.id ??
@@ -72,11 +77,14 @@ function load<S extends z.ZodTypeAny>(
       continue;
     }
     const id = idOf(parsed.data);
-    if (seen.has(id)) {
-      dataIssues.push({ set, id, problem: "duplicate id" });
+    const at = seen.get(id);
+    if (at !== undefined) {
+      if (supersedes?.(parsed.data, out[at])) out[at] = parsed.data;
+      else if (!supersedes?.(out[at], parsed.data))
+        dataIssues.push({ set, id, problem: "duplicate id" });
       continue;
     }
-    seen.add(id);
+    seen.set(id, out.length);
     out.push(parsed.data);
   }
   return out;
@@ -97,7 +105,9 @@ export const firearms: Firearm[] = load(
     ...FIREARMS_RIFLE_MAKERS,
     ...FIREARMS_SHOTGUN_AK_MAKERS,
   ],
-  (f) => f.id
+  (f) => f.id,
+  // a model first filed by name and later researched: the researched record wins
+  (next, kept) => next.status === "researched" && kept.status === "listed"
 );
 export const catalogItems: CatalogItem[] = load(
   "items",
@@ -134,6 +144,61 @@ const firearmById = new Map(firearms.map((f) => [f.id, f]));
 const researchById = new Map(research.map((r) => [r.productId, r]));
 const retailerById = new Map(retailers.map((r) => [r.id, r]));
 
+/**
+ * A maker whose own product page a record links to, but who has no entry in
+ * the retailer registry yet, is filed here as an unvetted manufacturer: the
+ * only thing known about the site is that a researcher saw that page on it.
+ */
+function fileMakers(
+  listings: readonly Listing[],
+  brand: string,
+  sells: Retailer["sells"][number]
+) {
+  for (const l of listings) {
+    if (l.kind !== "manufacturer-page" || retailerById.has(l.retailerId))
+      continue;
+    let domain: string;
+    try {
+      domain = new URL(l.url).hostname.replace(/^www\./, "");
+    } catch {
+      continue;
+    }
+    const parsed = Retailer.safeParse({
+      id: l.retailerId,
+      name: brand,
+      domain,
+      type: "manufacturer",
+      sells: [sells],
+      vetting: {
+        status: "unvetted",
+        checks: [
+          {
+            id: "https",
+            pass: true,
+            evidence: {
+              url: l.url,
+              publisher: brand,
+              kind: "manufacturer",
+              retrievedAt: l.checkedAt,
+            },
+          },
+        ],
+        vettedAt: l.checkedAt,
+      },
+    });
+    if (!parsed.success) continue;
+    retailers.push(parsed.data);
+    retailerById.set(parsed.data.id, parsed.data);
+  }
+}
+for (const f of firearms) fileMakers(f.listings, f.brand, "firearms");
+for (const i of catalogItems)
+  fileMakers(
+    i.listings,
+    i.brand,
+    i.category === "ammunition" ? "ammunition" : "accessories"
+  );
+
 export const getFirearm = (id: string | null | undefined) =>
   (id && firearmById.get(id)) || undefined;
 
@@ -163,6 +228,7 @@ export function registerFirearm(record: unknown): Firearm | null {
   if (at >= 0) firearms[at] = f;
   else firearms.push(f);
   firearmById.set(f.id, f);
+  fileMakers(f.listings, f.brand, "firearms");
   return f;
 }
 

@@ -218,24 +218,27 @@ export function HeroSearch() {
         </div>
       ) : null}
 
-      {suggestions.length > 0 ? (
-        <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-fog-500">
-          Try
-          {suggestions.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => {
-                setQuery(s);
-                setOpenList(true);
-                input.current?.focus();
-              }}
-              className="min-h-8 rounded border border-ink-600 px-2 text-fog-300 hover:border-fog-500 hover:text-fog-50"
-            >
-              {s}
-            </button>
-          ))}
-        </p>
+      {openList && !query.trim() && suggestions.length > 0 ? (
+        <div className="absolute inset-x-0 top-full z-30 mt-2 rounded-panel border border-ink-500 bg-ink-850 p-3 shadow-panel">
+          <p className="gs-eyebrow">Popular searches</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {suggestions.map((sug) => (
+              <button
+                key={sug}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setQuery(sug);
+                  setOpenList(true);
+                  input.current?.focus();
+                }}
+                className="min-h-9 rounded border border-ink-600 px-2.5 text-[13px] text-fog-300 hover:border-fog-500 hover:text-fog-50"
+              >
+                {sug}
+              </button>
+            ))}
+          </div>
+        </div>
       ) : null}
     </div>
   );

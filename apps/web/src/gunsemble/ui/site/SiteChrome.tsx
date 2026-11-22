@@ -8,8 +8,6 @@ import { Wrap } from "./parts";
 
 const ANCHORS = [
   { href: "#how", label: "How it works" },
-  { href: "#compatibility", label: "Compatibility" },
-  { href: "#discovery", label: "Discovery" },
   { href: "#retailers", label: "For retailers" },
 ];
 
@@ -32,6 +30,14 @@ export function SiteHeader() {
                 </a>
               </li>
             ))}
+            <li>
+              <AppLink
+                to="dashboard"
+                className="rounded-md px-3 py-2 text-sm text-fog-300 transition-colors hover:text-fog-50"
+              >
+                Retailer dashboard
+              </AppLink>
+            </li>
           </ul>
         </nav>
         <div className="flex items-center gap-2">

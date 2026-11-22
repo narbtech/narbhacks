@@ -1299,9 +1299,6 @@ const LISTED: z.input<typeof Firearm>[] = [
   listed("Bergara", "Premier Series LRP", "Bergara Premier", BOLT, {
     variant: "LRP",
   }),
-  listed("Savage Arms", "110 Hunter", "Savage 110", BOLT, {
-    variant: "Hunter",
-  }),
   listed("Savage Arms", "Impulse Elite Precision", "Savage Impulse", BOLT, {
     variant: "Elite Precision",
   }),

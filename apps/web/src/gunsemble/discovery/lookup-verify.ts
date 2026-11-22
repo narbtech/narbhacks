@@ -106,20 +106,31 @@ function pagesOf(ev: CapturedEvidence): Page[] {
 
 const NUM = /\d+(?:\.\d+)?/g;
 
-/** Does `text` state `value` as a number, with `context` nearby? */
+/**
+ * Does `text` state `value` as a number in the right context? Either the
+ * label comes before it in the same clause ("Barrel length: 4.0") or the
+ * unit follows it ("4.0-inch barrel", "24 oz").
+ */
 function statesNumber(
   text: string,
   value: number,
-  context: RegExp,
-  alt?: (n: number, around: string) => boolean
+  label: RegExp,
+  unit: RegExp | null,
+  alt?: (n: number, after: string) => boolean
 ): boolean {
   for (const m of text.matchAll(NUM)) {
     const n = Number(m[0]);
     const at = m.index ?? 0;
-    const around = text.slice(Math.max(0, at - 50), at + m[0].length + 30);
-    if (!context.test(around)) continue;
+    // the clause the number sits in: back to the last separator, at most 40 characters
+    const before =
+      text
+        .slice(Math.max(0, at - 40), at)
+        .split(/[;|\n]|\.\s|,\s/)
+        .pop() ?? "";
+    const after = text.slice(at + m[0].length, at + m[0].length + 20);
+    if (!label.test(before) && !(unit?.test(after) ?? false)) continue;
     if (Math.abs(n - value) < 0.005) return true;
-    if (alt?.(n, text.slice(at, at + m[0].length + 6))) return true;
+    if (alt?.(n, after)) return true;
   }
   return false;
 }
@@ -149,7 +160,7 @@ function supportingPage(
 }
 
 const lbToOz = (n: number, after: string) =>
-  /^\d+(?:\.\d+)?\s*(lb|lbs|pound)/.test(after) ? n * 16 : Number.NaN;
+  /^\s*(lb|lbs|pound)/.test(after) ? n * 16 : Number.NaN;
 
 const SPEC_CHECKS = {
   caliber:
@@ -164,25 +175,36 @@ const SPEC_CHECKS = {
     const first = Number(v.match(/\d+/)?.[0] ?? Number.NaN);
     if (!Number.isFinite(first)) return (t) => statesString(t, v);
     return (t) =>
-      statesNumber(t, first, /capacity|round|rds?\b|magazine|mag\b|shell|shot/);
+      statesNumber(
+        t,
+        first,
+        /capacity|magazine|\bmag\b/,
+        /^\s*(\+\s*1\s*)?(-?\s*)?(rounds?|rds?\b|shells?|shots?)/
+      );
   },
   barrelLengthIn:
     (v: number): Check =>
     (t) =>
-      statesNumber(t, v, /barrel/),
+      statesNumber(
+        t,
+        v,
+        /barrel/,
+        /^\s*(?:"|''|in\.?|inch(?:es)?|-inch)\s*barrel/
+      ),
   weightOz:
     (v: number): Check =>
     (t) =>
       statesNumber(
         t,
         v,
-        /weight|weighs|\boz\b|ounce|\blbs?\b|pound/,
+        /weigh/,
+        /^\s*(oz\b|ounces?|lbs?\b|pounds?)/,
         (n, after) => Math.abs(lbToOz(n, after) - v) <= 0.6
       ),
   msrpUsd:
     (v: number): Check =>
     (t) =>
-      statesNumber(t, v, /\$|msrp|price|usd|retail/),
+      statesNumber(t, v, /\$\s*$|msrp|price|retail/, /^\s*usd\b/),
 } as const;
 
 const SPEC_LABEL = {

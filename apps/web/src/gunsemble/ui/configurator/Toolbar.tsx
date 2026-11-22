@@ -35,7 +35,7 @@ import { Tooltip } from "../kit/tooltip";
 import { ExplodeSlider } from "./ExplodeSlider";
 import { usePageUi } from "./uiState";
 
-const VIEWS: { id: ViewName; label: string }[] = [
+export const VIEWS: { id: ViewName; label: string }[] = [
   { id: "hero", label: "Hero" },
   { id: "right", label: "Right side" },
   { id: "left", label: "Left side" },
@@ -44,7 +44,7 @@ const VIEWS: { id: ViewName; label: string }[] = [
   { id: "shooter", label: "Sights" },
 ];
 
-const QUALITY: { value: Quality; label: string; hint: string }[] = [
+export const QUALITY: { value: Quality; label: string; hint: string }[] = [
   { value: "high", label: "High", hint: "Sharpest" },
   { value: "balanced", label: "Balanced", hint: "Smoother" },
   { value: "lite", label: "Lite", hint: "Older devices" },
@@ -87,7 +87,7 @@ const Divider = () => (
   <span className="mx-0.5 h-6 w-px shrink-0 bg-ink-600" aria-hidden="true" />
 );
 
-function useFullscreen(target: RefObject<HTMLElement | null>) {
+export function useFullscreen(target: RefObject<HTMLElement | null>) {
   const [supported, setSupported] = useState(false);
   const [active, setActive] = useState(false);
   useEffect(() => {
@@ -109,6 +109,37 @@ function useFullscreen(target: RefObject<HTMLElement | null>) {
     }
   };
   return { supported, active, toggle };
+}
+
+/** Before/after: show the firearm's stock build, or go back to the current one. */
+export function compareWithStock() {
+  const st = useStore.getState();
+  if (st.preview) {
+    st.showPreview("", null);
+    return;
+  }
+  if (!st.def || !st.build) return;
+  const stock = encodeBuild(baseBuild(st.def, st.build.firearmId), st.def);
+  if (stock === st.code()) {
+    st.notify("This build is still the stock configuration, so there is nothing to compare yet.");
+    return;
+  }
+  st.showPreview("Stock", stock);
+}
+
+/** Capture the view and show it in the screenshot dialog. */
+export async function takeScreenshot() {
+  const st = useStore.getState();
+  try {
+    const url = await bridge.capture();
+    if (!url) {
+      st.notify("Screenshots are not available in this viewer yet.");
+      return;
+    }
+    usePageUi.setState({ shot: url, dialog: "screenshot" });
+  } catch {
+    st.notify("The screenshot could not be taken.");
+  }
 }
 
 /** Viewport controls: camera, explode, overlays, compare, fullscreen, screenshot, quality. */
@@ -133,37 +164,11 @@ export function Toolbar({
   const [capturing, setCapturing] = useState(false);
   const st = useStore.getState();
 
-  const compare = () => {
-    const { def, build, preview } = useStore.getState();
-    if (preview) {
-      st.showPreview("", null);
-      return;
-    }
-    if (!def || !build) return;
-    const stock = encodeBuild(baseBuild(def, build.firearmId), def);
-    if (stock === st.code()) {
-      st.notify(
-        "This build is still the stock configuration, so there is nothing to compare yet."
-      );
-      return;
-    }
-    st.showPreview("Stock", stock);
-  };
-
+  const compare = compareWithStock;
   const shoot = async () => {
     setCapturing(true);
-    try {
-      const url = await bridge.capture();
-      if (!url) {
-        st.notify("Screenshots are not available in this viewer yet.");
-        return;
-      }
-      usePageUi.setState({ shot: url, dialog: "screenshot" });
-    } catch {
-      st.notify("The screenshot could not be taken.");
-    } finally {
-      setCapturing(false);
-    }
+    await takeScreenshot();
+    setCapturing(false);
   };
 
   return (

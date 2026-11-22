@@ -33,11 +33,6 @@ const REM_SPS = src(
   "https://www.remarms.com/rifles/bolt-action/model-700/model-700-sps",
   "Model 700 SPS"
 );
-const WIN_70 = src(
-  "Winchester Repeating Arms",
-  "https://www.winchesterguns.com/products/rifles/model-70/model-70-featherweight.html",
-  "Model 70 Featherweight"
-);
 const MOSS_PAT = src(
   "Mossberg",
   "https://www.mossberg.com/mossberg-patriot-synthetic-27864.html",
@@ -105,8 +100,7 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "ruger-american-gen2-308",
     brand: "Ruger",
     model: "American Rifle Generation II Standard",
-    family: "Ruger American Rifle",
-    generation: "Gen II",
+    family: "Ruger American Gen II",
     variant: "Standard",
     type: "rifle.bolt",
     platform: "bolt",
@@ -181,24 +175,6 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     regulatory: ["firearm.rifle"],
     sources: [REM_SPS],
     listings: [mfr("remington", REM_SPS.url, REM_SPS.title)],
-    lastVerified: D,
-  },
-  {
-    id: "winchester-model-70-featherweight-308",
-    brand: "Winchester",
-    model: "Model 70 Featherweight",
-    family: "Winchester Model 70",
-    variant: "Featherweight",
-    type: "rifle.bolt",
-    platform: "bolt",
-    caliber: ".308 Winchester",
-    action: "Bolt-action",
-    weightOz: 108,
-    summary:
-      "A walnut-stocked lightweight hunting rifle with a free-floated barrel and alloy bottom metal, offered across many chamberings.",
-    regulatory: ["firearm.rifle"],
-    sources: [WIN_70],
-    listings: [mfr("winchester", WIN_70.url, WIN_70.title)],
     lastVerified: D,
   },
   {

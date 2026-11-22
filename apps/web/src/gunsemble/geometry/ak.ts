@@ -8,7 +8,8 @@
  * piston run on y = AK.GAS_Y. These are stand-in models built to plausible
  * AKM proportions, not dimensional CAD of any one rifle.
  */
-import type * as THREE from "three";
+import * as THREE from "three";
+import * as ar from "./ar15";
 import {
   arc,
   box,
@@ -22,6 +23,7 @@ import {
   extrudeZY,
   helixX,
   Kit,
+  movedPart,
   latheX,
   type MatKey,
   merge,
@@ -404,27 +406,46 @@ export function bolt(): PartGeo {
 /* barrel and gas system                                               */
 /* ------------------------------------------------------------------ */
 
-export function barrel(): PartGeo {
-  const M = AK.MUZZLE;
+/** Barrel crown for a barrel length in inches (16.3 in lands on AK.MUZZLE). */
+export const muzzleX = (lengthIn: number) =>
+  AK.MUZZLE + (lengthIn - 16.3) * 25.4;
+/** Face the muzzle device seats against: 9 mm of thread shows ahead of it. */
+export const deviceX = (lengthIn: number) => muzzleX(lengthIn) - 9;
+/**
+ * Short barrels have no room for a separate front sight block ahead of the gas
+ * block, so they carry an AK-104/105 style combined gas block and front sight.
+ */
+export const hasCombo = (lengthIn: number) => deviceX(lengthIn) - 38 < 290;
+/** Front of the combined gas block / front sight on a short barrel. */
+export const comboFront = (lengthIn: number) =>
+  Math.min(deviceX(lengthIn), 292);
+
+export function barrel(lengthIn = 16.3, heavy = false): PartGeo {
+  const M = muzzleX(lengthIn);
+  const D = deviceX(lengthIn);
+  const combo = hasCombo(lengthIn);
+  const h = heavy ? 1.5 : 0;
   const pts: Pt[] = [
     [AK.BOLT_FACE, 3.95],
     [AK.BOLT_FACE, 12.5],
     [-2, 12.5],
     [-2, 11.5],
     [72, 11.5],
-    [98, 9.4],
-    [250, 9.1],
-    [330, 8.4],
-    [AK.FSB_FRONT, 8.4],
-    [AK.FSB_FRONT, 7],
+    [98, 9.4 + h],
+    [250, 9.1 + h],
+  ];
+  if (combo) pts.push([D, 8.6]);
+  else pts.push([D - 38, 8.4 + h], [D, 8.4 + h]);
+  pts.push(
+    [D, 7],
     [M - 0.6, 7],
     [M, 6.3],
     [M, 3.95],
-    [AK.BOLT_FACE, 3.95],
-  ];
+    [AK.BOLT_FACE, 3.95]
+  );
   const k = new Kit().add("metal", latheX(pts, 0, 0, 40));
   // M14x1 left-hand threads showing ahead of the front sight block
-  for (let x = AK.FSB_FRONT + 1; x < M - 1; x += 1.6) {
+  for (let x = D + 1; x < M - 1; x += 1.6) {
     k.add("metal", cylX(7.3, x, x + 0.7, 0, 0, 24));
   }
   return k.build();
@@ -536,7 +557,7 @@ export function gasBlock(): PartGeo {
     .build();
 }
 
-export function frontSightBlock(): PartGeo {
+export function frontSightBlock(front = AK.FSB_FRONT, heavy = false): PartGeo {
   const lug = cut(
     rbox(338, 362, -20.5, -8, -5, 5, 1.5),
     cylX(3.3, 330, 370, AK.ROD_Y, 0, 14)
@@ -555,7 +576,7 @@ export function frontSightBlock(): PartGeo {
   return new Kit()
     .add(
       "metal",
-      tubeX(12.2, 8.3, 330, AK.FSB_FRONT),
+      tubeX(heavy ? 13.4 : 12.2, 8.3, 330, AK.FSB_FRONT),
       extrudeXY(
         poly(
           [
@@ -581,15 +602,57 @@ export function frontSightBlock(): PartGeo {
       cylZ(1.6, -12.8, 12.8, 337, -4, 10),
       cylZ(1.6, -12.8, 12.8, 362, -4, 10)
     )
+    .transform(new THREE.Matrix4().makeTranslation(front - AK.FSB_FRONT, 0, 0))
     .build();
 }
 
-export function cleaningRod(): PartGeo {
+/** AK-104/105 style combined gas block and front sight for short barrels. */
+export function comboBlock(x1: number): PartGeo {
+  const x0 = 247;
+  const G = AK.GAS_Y;
+  const ears = poly([
+    [-10.5, 50],
+    [-10.5, 26, 8],
+    [10.5, 26, 8],
+    [10.5, 50],
+    [7.6, 50],
+    [7.6, 29, 6],
+    [-7.6, 29, 6],
+    [-7.6, 50],
+  ]);
+  const post = x1 - 11;
+  return new Kit()
+    .add(
+      "metal",
+      tubeX(13, 8.3, x0, x1),
+      rbox(x0 + 3, x1, 0, G, -8.4, 8.4, 2),
+      latheX(
+        [
+          [x0, 0],
+          [x0, 10],
+          [x1 - 2, 10],
+          [x1, 8],
+          [x1, 0],
+        ],
+        G,
+        0,
+        32
+      ),
+      extrudeZY(ears, post - 7, post + 7, 0.8),
+      cylY(1.5, 28, 46, post, 0, 10),
+      cylX(2, x1 - 9, x1 + 1.5, -3, 9.8, 10),
+      cylZ(1.6, -13.2, 13.2, x0 + 8, -4.5, 10),
+      cylZ(1.6, -13.2, 13.2, x1 - 6, -4.5, 10)
+    )
+    .build();
+}
+
+export function cleaningRod(front = 363): PartGeo {
   const Y = AK.ROD_Y;
   return new Kit()
     .add(
       "metal",
-      cylX(3, 236, 363, Y, 0, 14),
+      cylX(3, 236, front, Y, 0, 14),
       latheX(
         [
           [234, 0],
@@ -601,7 +664,7 @@ export function cleaningRod(): PartGeo {
         0,
         14
       ),
-      rbox(362, 372.5, Y - 3.8, Y + 3.8, -3.4, 3.4, 1.2)
+      rbox(front - 1, front + 9.5, Y - 3.8, Y + 3.8, -3.4, 3.4, 1.2)
     )
     .build();
 }
@@ -626,9 +689,25 @@ export function handguardRetainer(): PartGeo {
 
 /* handguards --------------------------------------------------------- */
 
-export type HandguardStyle = "wood" | "moe" | "mlok";
+export type HandguardStyle =
+  | "wood"
+  | "moe"
+  | "mlok"
+  | "mlok-long"
+  | "quad"
+  | "ultimak";
 
-export function gasTubeUpper(style: HandguardStyle): PartGeo {
+/** Front end of the long M-LOK handguard, which runs over the gas block. */
+export const MLOK_LONG_X1 = 328;
+/** Rail-top radius of the quad rail's side and bottom rails. */
+export const QUAD_TOP = 27;
+/** Top of the UltiMAK-style gas tube rail. */
+export const ULTIMAK_TOP = 33;
+
+export function gasTubeUpper(
+  style: HandguardStyle,
+  mat: MatKey = "furniture"
+): PartGeo {
   const G = AK.GAS_Y;
   const k = new Kit().add(
     "metal",
@@ -653,7 +732,7 @@ export function gasTubeUpper(style: HandguardStyle): PartGeo {
       ...arch(12.4, 21, 32.5).slice(1, -1),
       [-12.4, 21],
     ]);
-    k.add("furniture", extrudeZY(withHoles(sec, hole()), 70, 234, 2.4, 3));
+    k.add(mat, extrudeZY(withHoles(sec, hole()), 70, 234, 2.4, 3));
   } else if (style === "moe") {
     const sec = poly(
       [
@@ -666,10 +745,43 @@ export function gasTubeUpper(style: HandguardStyle): PartGeo {
       ],
       2.5
     );
-    k.add("furniture", extrudeZY(withHoles(sec, hole()), 70, 234, 2, 2));
+    k.add(mat, extrudeZY(withHoles(sec, hole()), 70, 234, 2, 2));
     // the moulded ribs along the top
     for (const z of [-5, 0, 5]) {
-      k.add("furniture", rbox(80, 224, 32, 33.8, z - 1, z + 1, 0.6));
+      k.add(mat, rbox(80, 224, 32, 33.8, z - 1, z + 1, 0.6));
+    }
+  } else if (style === "ultimak") {
+    // bare gas tube carrying a low rail block in front of the rear sight
+    k.add(
+      "black",
+      extrudeZY(withHoles(rect(-11, 11, 13.6, 27, 2), hole()), 78, 206, 0.8),
+      picatinny(78, 206, ULTIMAK_TOP, { phase: 0, neck: 7.4 })
+    );
+    for (const x of [92, 192]) {
+      k.add("steel", cylZ(2.2, -12, 12, x, 16, 10));
+    }
+  } else if (style === "mlok-long") {
+    const sec = rect(-13, 13, 11.8, 28.6, 2.5);
+    // over the gas block the cover opens out into an inverted U
+    const hood = poly([
+      [-13, 11.8, 0],
+      [-13, 31, 2.5],
+      [13, 31, 2.5],
+      [13, 11.8, 0],
+      [10.6, 11.8, 0],
+      [10.6, 30, 0],
+      [-10.6, 30, 0],
+      [-10.6, 11.8, 0],
+    ]);
+    k.add(
+      "black",
+      extrudeZY(withHoles(sec, hole()), 66, 250, 0.8),
+      extrudeZY(hood, 248, MLOK_LONG_X1, 0.8),
+      picatinny(66, MLOK_LONG_X1, AK.MI_RAIL_TOP, { phase: 0, neck: 10.6 })
+    );
+    for (let x = 84; x < MLOK_LONG_X1 - 14; x += 28) {
+      k.add("steel", rbox(x, x + 18, 16, 24, 12.9, 13.3, 1));
+      k.add("steel", rbox(x, x + 18, 16, 24, -13.3, -12.9, 1));
     }
   } else {
     const sec = rect(-13, 13, 11.8, 28.6, 2.5);
@@ -694,7 +806,10 @@ function barrelChannel(g: Geo, x0: number, x1: number): Geo {
   return out;
 }
 
-export function lowerHandguard(style: HandguardStyle): PartGeo {
+export function lowerHandguard(
+  style: HandguardStyle,
+  mat: MatKey = "furniture"
+): PartGeo {
   const x0 = AK.HG_REAR;
   const x1 = AK.HG_FRONT;
   const k = new Kit();
@@ -714,7 +829,7 @@ export function lowerHandguard(style: HandguardStyle): PartGeo {
       5,
       3
     );
-    k.add("furniture", barrelChannel(side, x0, x1));
+    k.add(mat, barrelChannel(side, x0, x1));
     // palm swells either side of the front
     const swell = extrudeXY(
       poly(
@@ -731,7 +846,7 @@ export function lowerHandguard(style: HandguardStyle): PartGeo {
       2.8,
       3
     );
-    k.add("furniture", swell, mirrorZ(swell));
+    k.add(mat, swell, mirrorZ(swell));
     return k.build();
   }
   if (style === "moe") {
@@ -750,18 +865,37 @@ export function lowerHandguard(style: HandguardStyle): PartGeo {
       4,
       2
     );
-    k.add("furniture", barrelChannel(side, x0, x1));
+    k.add(mat, barrelChannel(side, x0, x1));
     // horizontal grip ribs down each side
     for (const y of [-3, -8, -13]) {
       const r = rbox(84, 206, y - 1, y + 1, 16.4, 17.7, 0.6);
-      k.add("furniture", r, mirrorZ(r));
+      k.add(mat, r, mirrorZ(r));
+    }
+    return k.build();
+  }
+
+  if (style === "quad") {
+    // aluminium quad rail: a U body with Picatinny at 3, 6 and 9 o'clock
+    const q0 = AK.HG_REAR + 4;
+    const q1 = AK.HG_FRONT - 1;
+    k.add(
+      "black",
+      extrudeZY(uBand(19, -19, 2.6, 11.8, 7), q0, q1, 0.6),
+      box(q0, q1, 4, 11.8, 16.4, 19),
+      mirrorZ(box(q0, q1, 4, 11.8, 16.4, 19))
+    );
+    for (const roll of [90, 180, 270]) {
+      k.add(
+        "black",
+        picatinny(q0 + 8, q1 - 2, QUAD_TOP, { phase: 0, neck: 9, roll })
+      );
     }
     return k.build();
   }
 
   // aluminium M-LOK lower: five flat faces from 3 to 9 o'clock
   const a0 = AK.MLOK_X0;
-  const a1 = AK.MLOK_X1;
+  const a1 = style === "mlok-long" ? MLOK_LONG_X1 : AK.MLOK_X1;
   const R = AK.MLOK_R;
   const WALL = 2.6;
   const half = R * Math.tan(Math.PI / 8);
@@ -804,14 +938,43 @@ export function lowerHandguard(style: HandguardStyle): PartGeo {
 
 /* muzzle devices: local x = 0 at the front sight block face ----------- */
 
-export type MuzzleStyle = "slant" | "ak74" | "flash" | "suppressor";
+export type MuzzleStyle =
+  | "slant"
+  | "ak74"
+  | "flash"
+  | "suppressor"
+  | "modern"
+  | "drakon"
+  | "dualport"
+  | "ak12"
+  | "booster";
 
 export const MUZZLE_LEN: Record<MuzzleStyle, number> = {
   slant: 33,
   ak74: 72,
   flash: 60,
   suppressor: 196,
+  modern: 58,
+  drakon: 62,
+  dualport: 50,
+  ak12: 70,
+  booster: 58,
 };
+
+/** Plain threaded cylinder that the ported brakes are cut from. */
+function brakeBlank(len: number, r: number): Geo {
+  return latheX([
+    [0, 7],
+    [0, r - 0.6],
+    [1.2, r],
+    [len - 3, r],
+    [len, r - 1.6],
+    [len, 4.8],
+    [10, 4.8],
+    [10, 7],
+    [0, 7],
+  ]);
+}
 
 export function muzzleDevice(style: MuzzleStyle): PartGeo {
   const k = new Kit();
@@ -873,6 +1036,90 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
       )
     );
     k.add("metal", body);
+  } else if (style === "modern") {
+    let body = brakeBlank(58, 11);
+    body = cut(
+      body,
+      merge([
+        box(22, 30, -5, 5, -16, 16),
+        box(35, 43, -5, 5, -16, 16),
+        box(48, 54, -4, 4, -16, 16),
+      ])
+    );
+    body = cut(
+      body,
+      merge([
+        cylY(1.8, 3, 16, 25, 0, 10),
+        cylY(1.8, 3, 16, 31, 0, 10),
+        cylY(1.8, 3, 16, 38, 0, 10),
+      ])
+    );
+    k.add("metal", body);
+  } else if (style === "drakon") {
+    let body = brakeBlank(62, 12);
+    body = cut(
+      body,
+      merge([
+        box(16, 27, -6.5, 6.5, -18, 18),
+        box(31, 42, -6.5, 6.5, -18, 18),
+        box(46, 57, -6.5, 6.5, -18, 18),
+      ])
+    );
+    body = cut(body, merge([20, 36, 51].map((x) => box(x - 2, x + 2, 4, 16, -5, 5))));
+    k.add("steel", body);
+  } else if (style === "dualport") {
+    let body = brakeBlank(50, 11);
+    body = cut(
+      body,
+      merge([box(22, 32, -6, 6, -16, 16), box(37, 46, -6, 6, -16, 16)])
+    );
+    k.add("metal", body);
+  } else if (style === "ak12") {
+    let body = latheX([
+      [0, 7],
+      [0, 11.4],
+      [1.2, 12],
+      [70, 12],
+      [70, 8.6],
+      [64, 8.6],
+      [64, 4.8],
+      [10, 4.8],
+      [10, 7],
+      [0, 7],
+    ]);
+    body = cut(
+      body,
+      merge([
+        box(38, 60, -7.5, 7.5, -18, 18), // big lateral windows
+        box(20, 32, 6.5, 18, -2.2, 2.2), // top slot
+      ])
+    );
+    k.add("metal", body);
+  } else if (style === "booster") {
+    // Krinkov-style expansion chamber with a flared bell
+    k.add(
+      "metal",
+      latheX(
+        [
+          [0, 7],
+          [0, 10],
+          [10, 10],
+          [16, 13.5],
+          [50, 13.5],
+          [58, 15.5],
+          [58, 12.5],
+          [52, 10.5],
+          [18, 10.5],
+          [14, 4.8],
+          [10, 4.8],
+          [10, 7],
+          [0, 7],
+        ],
+        0,
+        0,
+        36
+      )
+    );
   } else {
     const L = MUZZLE_LEN.suppressor;
     const pts: Pt[] = [

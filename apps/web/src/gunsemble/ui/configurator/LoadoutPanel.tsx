@@ -135,7 +135,7 @@ function SlotRow({ slot }: { slot: SlotDef }) {
   );
 }
 
-function Supplies() {
+export function Supplies() {
   const def = useStore((s) => s.def);
   const build = useStore((s) => s.build);
   const itemId = usePageUi((s) => s.itemId);

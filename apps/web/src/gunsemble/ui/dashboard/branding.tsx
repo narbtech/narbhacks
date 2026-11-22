@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, RotateCcw } from "lucide-react";
+import { ChevronRight, ExternalLink, RotateCcw } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { DEFAULT_TENANT, useTenant } from "../../state/tenant";
 import { Mark } from "../kit/brand";
@@ -29,6 +29,7 @@ export function BrandingPanel() {
   const [tagline, setTagline] = useState(tenant.tagline);
   const [accent, setAccent] = useState(tenant.accent);
   const [confirming, setConfirming] = useState(false);
+  const [more, setMore] = useState(false);
   const ids = { name: useId(), tag: useId(), accent: useId() };
 
   // follow the store when it changes elsewhere (reset, another tab's save on reload)
@@ -79,24 +80,7 @@ export function BrandingPanel() {
           ) : null}
         </div>
         <div>
-          <label htmlFor={ids.tag} className="gs-eyebrow">
-            Tagline
-          </label>
-          <Input
-            id={ids.tag}
-            className="mt-1.5"
-            value={tagline}
-            maxLength={120}
-            onChange={(e) => {
-              setTagline(e.target.value);
-              update({ tagline: e.target.value });
-            }}
-          />
-        </div>
-        <div>
-          <label htmlFor={ids.accent} className="gs-eyebrow">
-            Accent colour
-          </label>
+          <p className="gs-eyebrow">Accent colour</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {SWATCHES.map((s) => {
               const active = previewAccent.toLowerCase() === s.hex;
@@ -134,46 +118,94 @@ export function BrandingPanel() {
               }}
               className="h-10 w-12 cursor-pointer rounded-md border border-ink-500 bg-ink-900 p-1"
             />
-            <Input
-              id={ids.accent}
-              className="w-28 font-mono uppercase"
-              value={accent}
-              maxLength={7}
-              spellCheck={false}
-              aria-invalid={!accentOk}
-              aria-describedby={`${ids.accent}-help`}
-              onChange={(e) => {
-                setAccent(e.target.value);
-                if (HEX.test(e.target.value))
-                  update({ accent: e.target.value });
-              }}
-            />
           </div>
-          <p
-            id={`${ids.accent}-help`}
-            className={cn(
-              "mt-1 text-xs",
-              accentOk ? "text-fog-500" : "text-bad"
-            )}
-          >
-            {accentOk
-              ? "Six-digit hex, for example #2e9bff."
-              : "Not saved yet: use six hex digits such as #2e9bff."}
-          </p>
         </div>
-        <div className="flex flex-wrap gap-2 border-t border-ink-600 pt-4">
-          <Button
-            variant="outline"
-            onClick={() => setConfirming(true)}
-            disabled={!dirty}
+        <div>
+          <button
+            type="button"
+            onClick={() => setMore(!more)}
+            aria-expanded={more}
+            className="flex min-h-10 items-center gap-2 rounded-md text-left font-display text-sm font-semibold text-fog-100 outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <RotateCcw size={16} aria-hidden="true" />
-            Reset to defaults
-          </Button>
-          {!dirty ? (
-            <p className="self-center text-xs text-fog-500">
-              Nothing to reset: branding and catalog are at their defaults.
-            </p>
+            <ChevronRight
+              size={16}
+              aria-hidden="true"
+              className={cn(
+                "transition-transform motion-reduce:transition-none",
+                more && "rotate-90"
+              )}
+            />
+            More branding options
+            <span className="text-xs font-normal text-fog-400">
+              tagline, exact colour code, reset
+            </span>
+          </button>
+          {more ? (
+            <div className="mt-3 space-y-5">
+              <div>
+                <label htmlFor={ids.tag} className="gs-eyebrow">
+                  Tagline
+                </label>
+                <Input
+                  id={ids.tag}
+                  className="mt-1.5"
+                  value={tagline}
+                  maxLength={120}
+                  onChange={(e) => {
+                    setTagline(e.target.value);
+                    update({ tagline: e.target.value });
+                  }}
+                />
+              </div>
+              <div>
+                <label htmlFor={ids.accent} className="gs-eyebrow">
+                  Accent colour code
+                </label>
+                <div className="mt-1.5">
+                  <Input
+                    id={ids.accent}
+                    className="w-28 font-mono uppercase"
+                    value={accent}
+                    maxLength={7}
+                    spellCheck={false}
+                    aria-invalid={!accentOk}
+                    aria-describedby={`${ids.accent}-help`}
+                    onChange={(e) => {
+                      setAccent(e.target.value);
+                      if (HEX.test(e.target.value))
+                        update({ accent: e.target.value });
+                    }}
+                  />
+                </div>
+                <p
+                  id={`${ids.accent}-help`}
+                  className={cn(
+                    "mt-1 text-xs",
+                    accentOk ? "text-fog-500" : "text-bad"
+                  )}
+                >
+                  {accentOk
+                    ? "Six-digit hex, for example #2e9bff."
+                    : "Not saved yet: use six hex digits such as #2e9bff."}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 border-t border-ink-600 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirming(true)}
+                  disabled={!dirty}
+                >
+                  <RotateCcw size={16} aria-hidden="true" />
+                  Reset to defaults
+                </Button>
+                {!dirty ? (
+                  <p className="self-center text-xs text-fog-500">
+                    Nothing to reset: branding and catalog are at their
+                    defaults.
+                  </p>
+                ) : null}
+              </div>
+            </div>
           ) : null}
         </div>
       </div>

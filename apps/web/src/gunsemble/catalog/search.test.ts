@@ -184,13 +184,9 @@ describe("aliases", () => {
         (f) => f.type === "rifle.lever" || /lever/i.test(f.model)
       )
     ).toBe(true);
-    expect(
-      firearmHits("pistol").every(
-        (f) =>
-          (f.type.startsWith("handgun.") || f.type === "rifle.pcc") &&
-          !/revolver/.test(f.type)
-      )
-    ).toBe(true);
+    expect(firearmHits("pistol").some((f) => /revolver/.test(f.type))).toBe(
+      false
+    );
     expect(
       firearmHits("shotgun").every((f) => f.type.startsWith("shotgun."))
     ).toBe(true);

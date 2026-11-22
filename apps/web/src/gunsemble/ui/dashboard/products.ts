@@ -54,3 +54,38 @@ export function mergeProducts(defs: PlatformDef[]): MergedProduct[] {
     `${a.brand} ${a.name}`.localeCompare(`${b.brand} ${b.name}`)
   );
 }
+
+export interface SlotGroup {
+  key: string;
+  label: string;
+  products: MergedProduct[];
+}
+export interface PlatformGroup {
+  id: PlatformId;
+  name: string;
+  slots: SlotGroup[];
+}
+
+/** Platform, then slot, then products. A product offered in several places appears in each. */
+export function groupProducts(
+  defs: PlatformDef[],
+  merged: MergedProduct[]
+): PlatformGroup[] {
+  const byId = new Map(merged.map((m) => [m.id, m]));
+  return defs.map((def) => ({
+    id: def.id,
+    name: def.short,
+    slots: def.slots
+      .map((slot) => ({
+        key: `${def.id}:${slot.id}`,
+        label: slot.label,
+        products: slot.options
+          .map((o) => byId.get(o.id))
+          .filter((m): m is MergedProduct => m !== undefined)
+          .sort((a, b) =>
+            `${a.brand} ${a.name}`.localeCompare(`${b.brand} ${b.name}`)
+          ),
+      }))
+      .filter((s) => s.products.length > 0),
+  }));
+}
