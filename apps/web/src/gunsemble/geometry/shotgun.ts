@@ -2091,7 +2091,7 @@ export function sling(kind: SlingKind, f: Pt, r: Pt): PartGeo {
   const strap: MatKey = kind === "leather" ? "bakelite" : "polymer";
   const w = kind === "leather" ? 17 : 15.5;
   // a longer sling hangs lower
-  const sag = Math.min(150, Math.hypot(r[0] - f[0], r[1] - f[1]) * 0.17);
+  const sag = Math.min(110, Math.hypot(r[0] - f[0], r[1] - f[1]) * 0.12);
   const N = 28;
   const at = (t: number): Pt => {
     const x = f[0] + (r[0] - f[0]) * t;

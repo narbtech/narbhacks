@@ -1478,7 +1478,7 @@ function assemble(build: Build): Assembly {
     STOCK,
     "Long bolt through the stock into the rear of the receiver.",
     cruiser
-      ? memo("sg/stockbolt/grip", () => sg.stockBolt(-262))
+      ? memo("sg/stockbolt/grip", () => sg.stockBolt(-240))
       : memo("sg/stockbolt", () => sg.stockBolt()),
     [-160, 0, 0]
   );
@@ -1714,7 +1714,7 @@ function assemble(build: Build): Assembly {
   const slingMid: Vec3 = [
     (front[0] + rear[0]) / 2,
     (front[1] + rear[1]) / 2 -
-      Math.min(150, Math.hypot(rear[0] - front[0], rear[1] - front[1]) * 0.17),
+      Math.min(110, Math.hypot(rear[0] - front[0], rear[1] - front[1]) * 0.12),
     0,
   ];
   const anchors: Record<string, Vec3> = {

@@ -220,7 +220,7 @@ export function AgentLookup({
       ) : null}
 
       {run.state === "done" ? (
-        <Outcome result={run.result} onOpen={onOpen} />
+        <Outcome result={run.result} onOpen={onOpen} excludeId={excludeId} />
       ) : null}
     </section>
   );

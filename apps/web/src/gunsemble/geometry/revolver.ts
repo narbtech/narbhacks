@@ -1964,7 +1964,9 @@ function saGrip(style: "plow" | "birdshead"): PartGeo {
     extrudeXY(poly(g.frame, 1), -7.2, 7.2, 1, 1),
     box(-34, -10, -32, 4, -3.6, 3.6)
   );
-  const panel = extrudeXY(poly(g.panel, 2), 6.8, 12.5, 2.4, 3);
+  // small fillets keep the panel filling its frame; the bevel does the rounding
+  const corners = g.panel.map(([x, y]) => [x, y, 2.5] as FPt);
+  const panel = extrudeXY(poly(corners), 6.8, 12.5, 2.4, 3);
   // the single-action grip rakes back further than it is drawn
   const rake = (geo: THREE.BufferGeometry) => rotZ(geo, -12, [-10, -40, 0]);
   return new Kit()

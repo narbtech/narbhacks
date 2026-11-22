@@ -107,11 +107,11 @@ export const FIREARM_TAXONOMY = [
         platform: "ar15",
       },
       { id: "rifle.ak", label: "AK-pattern rifles", platform: "ak" },
-      { id: "rifle.bullpup", label: "Bullpup rifles", platform: "ar15" },
+      { id: "rifle.bullpup", label: "Bullpup rifles", platform: "bullpup" },
       {
         id: "rifle.classic",
         label: "Classic semi-auto rifles",
-        platform: "rimfire",
+        platform: "classic",
       },
       { id: "rifle.bolt", label: "Bolt-action rifles", platform: "bolt" },
       { id: "rifle.lever", label: "Lever-action rifles", platform: "lever" },

@@ -2274,7 +2274,7 @@ export function sling(
   const W = style === "vcas" ? 13 : 12;
   const z1 = -AK.HALF - 9;
   const z0 = z1 - 2;
-  const sag = Math.max(fy, ry) - 210;
+  const sag = Math.max(fy, ry) - 150;
   const mx = (fx + rx) / 2 - 40;
   const pt = (t: number): Pt => {
     const u = 1 - t;

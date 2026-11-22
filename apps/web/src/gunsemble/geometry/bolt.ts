@@ -2690,8 +2690,8 @@ export function sling(style: SlingStyle, front: Vec3, rear: Vec3): PartGeo {
   const k = new Kit();
   const w0 = style === "rls" ? 25 : style === "leather" ? 28 : 32;
   const drop = 9;
-  const a: Vec3 = [front[0], front[1] - drop, 0];
-  const b: Vec3 = [rear[0], rear[1] - drop, 0];
+  const a: Vec3 = [front[0], front[1] - drop - w0 / 2, 0];
+  const b: Vec3 = [rear[0], rear[1] - drop - w0 / 2, 0];
   const n = 40;
   const pts: Vec3[] = [];
   for (let i = 0; i <= n; i++) {
@@ -2717,37 +2717,40 @@ export function sling(style: SlingStyle, front: Vec3, rear: Vec3): PartGeo {
         : 0;
     const w = (w0 + 26 * pad) / 2;
     const th = (style === "leather" ? 3.5 : 2.2) / 2 + 2.6 * pad;
+    // hanging from swivels, the strap shows its flat face from the side
     return [
-      [p[0] + nx * th, p[1] + ny * th, w],
-      [p[0] - nx * th, p[1] - ny * th, w],
-      [p[0] - nx * th, p[1] - ny * th, -w],
-      [p[0] + nx * th, p[1] + ny * th, -w],
+      [p[0] + nx * w, p[1] + ny * w, th],
+      [p[0] - nx * w, p[1] - ny * w, th],
+      [p[0] - nx * w, p[1] - ny * w, -th],
+      [p[0] + nx * w, p[1] + ny * w, -th],
     ];
   });
   const mat: MatKey =
     style === "comfort" ? "rubber" : style === "leather" ? "wood" : "polymer";
   k.add(mat, ringsToSolid(rings));
-  // swivel loops on the studs
+  // swivel loops on the studs, with the strap passing through them
   for (const p of [front, rear]) {
     const h = w0 / 2 + 1.5;
+    const cx = p[0];
+    const cy = p[1] - drop - h + 4;
     k.add(
       "steel",
-      extrudeZY(
+      extrudeXY(
         withHoles(
-          rect(-h - 2.4, h + 2.4, p[1] - drop - 4, p[1] - drop + 5, 2),
-          rect(-h, h, p[1] - drop - 1.6, p[1] - drop + 2.6, 1)
+          rect(cx - 4.5, cx + 4.5, cy - h - 2.4, cy + h + 2.4, 2),
+          rect(cx - 2, cx + 2, cy - h, cy + h, 1)
         ),
-        p[0] - 1.6,
-        p[0] + 1.6
+        -1.6,
+        1.6
       ),
       cylZ(1.6, -4, 4, p[0], p[1], 10),
-      rbox(p[0] - 1.6, p[0] + 1.6, p[1] - drop + 2, p[1] + 1, -1.5, 1.5, 0.6)
+      rbox(p[0] - 1.6, p[0] + 1.6, cy + h, p[1] + 1, -1.5, 1.5, 0.6)
     );
   }
   if (style === "vickers") {
     // pull-tab adjuster and buckle a third of the way along
     const p = pts[14];
-    k.add("black", rbox(p[0] - 9, p[0] + 9, p[1] - 3, p[1] + 3, -19, 19, 1.5));
+    k.add("black", rbox(p[0] - 10, p[0] + 10, p[1] - 19, p[1] + 19, -3, 3, 1.5));
   }
   return k.build();
 }
