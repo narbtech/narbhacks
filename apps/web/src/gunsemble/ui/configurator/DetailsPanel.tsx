@@ -10,8 +10,8 @@ import {
   X,
 } from "lucide-react";
 import { catalogItems, getFirearm, getResearch } from "../../catalog";
-import { PRODUCT_CATEGORIES } from "../../contracts";
 import { verdictForItem, verdictForProduct } from "../../compat/verdicts";
+import { PRODUCT_CATEGORIES } from "../../contracts";
 import { selectShown, useStore } from "../../state/store";
 import type { PartInstance } from "../../types";
 import { money } from "../format";
@@ -43,18 +43,37 @@ export function DetailsPanel() {
   return <FirearmDetails />;
 }
 
-function Heading({ eyebrow, brand, name, onClose }: { eyebrow: string; brand?: string; name: string; onClose?(): void }) {
+function Heading({
+  eyebrow,
+  brand,
+  name,
+  onClose,
+}: {
+  eyebrow: string;
+  brand?: string;
+  name: string;
+  onClose?(): void;
+}) {
   return (
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1">
         <p className="gs-eyebrow">{eyebrow}</p>
         {brand ? (
-          <p className="mt-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fog-400">{brand}</p>
+          <p className="mt-1 font-display text-xs font-semibold uppercase tracking-[0.16em] text-fog-400">
+            {brand}
+          </p>
         ) : null}
-        <h2 className="font-display text-xl font-semibold leading-tight text-fog-50">{name}</h2>
+        <h2 className="font-display text-xl font-semibold leading-tight text-fog-50">
+          {name}
+        </h2>
       </div>
       {onClose ? (
-        <Button size="icon" variant="ghost" aria-label="Clear selection" onClick={onClose}>
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label="Clear selection"
+          onClick={onClose}
+        >
           <X size={16} />
         </Button>
       ) : null}
@@ -69,10 +88,15 @@ function PartDetails({ part }: { part: PartInstance }) {
   const hidden = useStore((s) => !!s.hidden[part.key]);
   const previewing = useStore((s) => !!s.preview);
   const st = useStore.getState();
-  const slot = part.slot ? def?.slots.find((s) => s.id === part.slot) : undefined;
+  const slot = part.slot
+    ? def?.slots.find((s) => s.id === part.slot)
+    : undefined;
   const product = part.product;
   const research = product ? getResearch(product.id) : undefined;
-  const verdict = def && build && slot && product && !previewing ? verdictForProduct(def, build, slot, product) : null;
+  const verdict =
+    def && build && slot && product && !previewing
+      ? verdictForProduct(def, build, slot, product)
+      : null;
   const offset = part.slot ? (build?.offsets[part.slot] ?? 0) : 0;
 
   return (
@@ -86,23 +110,47 @@ function PartDetails({ part }: { part: PartInstance }) {
       {product ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Price product={product} />
-          {research?.sku ? <span className="font-mono text-xs text-fog-400">SKU {research.sku}</span> : null}
+          {research?.sku ? (
+            <span className="font-mono text-xs text-fog-400">
+              SKU {research.sku}
+            </span>
+          ) : null}
         </div>
       ) : null}
-      <p className="text-sm leading-relaxed text-fog-300">{product?.blurb ?? part.blurb}</p>
+      <p className="text-sm leading-relaxed text-fog-300">
+        {product?.blurb ?? part.blurb}
+      </p>
       {product && part.blurb && product.blurb !== part.blurb ? (
         <p className="text-xs leading-relaxed text-fog-500">{part.blurb}</p>
       ) : null}
 
       <div className="grid grid-cols-3 gap-2">
-        <Button size="sm" variant={isolate ? "primary" : "secondary"} aria-pressed={isolate} onClick={() => st.setIsolate(!isolate)}>
+        <Button
+          size="sm"
+          variant={isolate ? "primary" : "secondary"}
+          aria-pressed={isolate}
+          onClick={() => st.setIsolate(!isolate)}
+        >
           <ScanSearch size={14} aria-hidden="true" /> Isolate
         </Button>
-        <Button size="sm" variant="secondary" aria-pressed={hidden} onClick={() => st.toggleHidden(part.key)}>
-          {hidden ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+        <Button
+          size="sm"
+          variant="secondary"
+          aria-pressed={hidden}
+          onClick={() => st.toggleHidden(part.key)}
+        >
+          {hidden ? (
+            <Eye size={14} aria-hidden="true" />
+          ) : (
+            <EyeOff size={14} aria-hidden="true" />
+          )}
           {hidden ? "Show" : "Hide"}
         </Button>
-        <Button size="sm" variant="secondary" onClick={() => st.focusOn(part.key)}>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => st.focusOn(part.key)}
+        >
           <Focus size={14} aria-hidden="true" /> Zoom to
         </Button>
       </div>
@@ -121,8 +169,12 @@ function PartDetails({ part }: { part: PartInstance }) {
               <ChevronLeft size={16} />
             </Button>
             <p className="flex-1 text-center">
-              <span className="gs-num text-lg font-semibold text-fog-50">{offset > 0 ? `+${offset}` : offset}</span>
-              <span className="block text-xs text-fog-500">rail slots from the default spot</span>
+              <span className="gs-num text-lg font-semibold text-fog-50">
+                {offset > 0 ? `+${offset}` : offset}
+              </span>
+              <span className="block text-xs text-fog-500">
+                rail slots from the default spot
+              </span>
             </p>
             <Button
               size="icon"
@@ -144,7 +196,9 @@ function PartDetails({ part }: { part: PartInstance }) {
           <SectionTitle>Documented specs</SectionTitle>
           <SpecList rows={research.specs} />
           {research.inferred ? (
-            <p className="mt-2 text-xs leading-relaxed text-fog-500">Inferred, not from a source: {research.inferred}</p>
+            <p className="mt-2 text-xs leading-relaxed text-fog-500">
+              Inferred, not from a source: {research.inferred}
+            </p>
           ) : null}
           <ul className="mt-2 space-y-1">
             {research.sources.map((s) => (
@@ -162,8 +216,13 @@ function PartDetails({ part }: { part: PartInstance }) {
 
       {product && !previewing ? (
         <section>
-          <SectionTitle>Take me to this {nounFor(product.category ?? slot?.category)}</SectionTitle>
-          <FindPanel target={productTarget(product, slot?.category)} firearmId={build?.firearmId ?? null} />
+          <SectionTitle>
+            Take me to this {nounFor(product.category ?? slot?.category)}
+          </SectionTitle>
+          <FindPanel
+            target={productTarget(product, slot?.category)}
+            firearmId={build?.firearmId ?? null}
+          />
         </section>
       ) : null}
     </div>
@@ -179,18 +238,31 @@ function ItemDetails({ itemId }: { itemId: string }) {
   const verdict = def && build ? verdictForItem(item, def, build) : null;
   return (
     <div className="space-y-5 p-4">
-      <Heading eyebrow={PRODUCT_CATEGORIES[item.category]} brand={item.brand} name={item.name} onClose={clear} />
+      <Heading
+        eyebrow={PRODUCT_CATEGORIES[item.category]}
+        brand={item.brand}
+        name={item.name}
+        onClose={clear}
+      />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         {item.msrpUsd ? (
           <span className="inline-flex items-baseline gap-1.5">
-            <span className="gs-num text-sm font-semibold text-fog-50">{money(item.msrpUsd)}</span>
-            <span className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-fog-300">MSRP</span>
+            <span className="gs-num text-sm font-semibold text-fog-50">
+              {money(item.msrpUsd)}
+            </span>
+            <span className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-fog-300">
+              MSRP
+            </span>
           </span>
         ) : null}
-        {item.sku ? <span className="font-mono text-xs text-fog-400">SKU {item.sku}</span> : null}
+        {item.sku ? (
+          <span className="font-mono text-xs text-fog-400">SKU {item.sku}</span>
+        ) : null}
       </div>
       <p className="text-sm leading-relaxed text-fog-300">{item.summary}</p>
-      <p className="text-xs text-fog-500">Catalog item: there is no 3D model of it.</p>
+      <p className="text-xs text-fog-500">
+        Catalog item: there is no 3D model of it.
+      </p>
       {verdict ? <FitmentBlock verdict={verdict} /> : null}
       <section>
         <SectionTitle>Documented specs</SectionTitle>
@@ -205,7 +277,10 @@ function ItemDetails({ itemId }: { itemId: string }) {
       </section>
       <section>
         <SectionTitle>Take me to this {nounFor(item.category)}</SectionTitle>
-        <FindPanel target={itemTarget(item)} firearmId={build?.firearmId ?? null} />
+        <FindPanel
+          target={itemTarget(item)}
+          firearmId={build?.firearmId ?? null}
+        />
       </section>
     </div>
   );
@@ -214,7 +289,8 @@ function ItemDetails({ itemId }: { itemId: string }) {
 function FirearmDetails() {
   const def = useStore((s) => s.def);
   const build = useStore((s) => s.build);
-  if (!def || !build) return <p className="p-4 text-sm text-fog-400">Nothing is open yet.</p>;
+  if (!def || !build)
+    return <p className="p-4 text-sm text-fog-400">Nothing is open yet.</p>;
   const firearm = getFirearm(build.firearmId);
   if (!firearm) {
     return (
@@ -222,8 +298,9 @@ function FirearmDetails() {
         <Heading eyebrow="Generic platform preview" name={def.name} />
         <p className="text-sm leading-relaxed text-fog-300">{def.blurb}</p>
         <p className="text-sm leading-relaxed text-fog-400">
-          This build is not tied to a catalog firearm, so there are no model facts or sellers to show. Choose a
-          firearm to see its documented specs.
+          This build is not tied to a catalog firearm, so there are no model
+          facts or sellers to show. Choose a firearm to see its documented
+          specs.
         </p>
       </div>
     );
@@ -232,15 +309,27 @@ function FirearmDetails() {
   const facts = [
     { label: "Caliber", value: firearm.caliber },
     { label: "Action", value: firearm.action },
-    ...(firearm.capacity ? [{ label: "Capacity", value: `${firearm.capacity} rounds` }] : []),
-    ...(firearm.barrelLengthIn ? [{ label: "Barrel length", value: `${firearm.barrelLengthIn} in` }] : []),
-    ...(firearm.weightOz ? [{ label: "Weight", value: `${firearm.weightOz} oz` }] : []),
-    ...(firearm.msrpUsd ? [{ label: "MSRP", value: money(firearm.msrpUsd) }] : []),
+    ...(firearm.capacity
+      ? [{ label: "Capacity", value: `${firearm.capacity} rounds` }]
+      : []),
+    ...(firearm.barrelLengthIn
+      ? [{ label: "Barrel length", value: `${firearm.barrelLengthIn} in` }]
+      : []),
+    ...(firearm.weightOz
+      ? [{ label: "Weight", value: `${firearm.weightOz} oz` }]
+      : []),
+    ...(firearm.msrpUsd
+      ? [{ label: "MSRP", value: money(firearm.msrpUsd) }]
+      : []),
     ...firearm.specs,
   ];
   return (
     <div className="space-y-5 p-4">
-      <Heading eyebrow={type ?? "Firearm"} brand={firearm.brand} name={firearm.model} />
+      <Heading
+        eyebrow={type ?? "Firearm"}
+        brand={firearm.brand}
+        name={firearm.model}
+      />
       <p className="text-sm leading-relaxed text-fog-300">{firearm.summary}</p>
       <p className="text-xs leading-relaxed text-fog-500">
         Select a part on the model or in the loadout to see its details here.

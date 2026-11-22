@@ -36,7 +36,8 @@ export function ScreenshotDialog() {
               </a>
             </Button>
             <p className="text-xs text-fog-400">
-              If the download does not start, press and hold (or right-click) the image and save it.
+              If the download does not start, press and hold (or right-click)
+              the image and save it.
             </p>
           </div>
         </div>

@@ -734,10 +734,10 @@ function assemble(build: Build): Assembly {
       ACC,
       "Short Picatinny section bolted into the forend's M-LOK slots for the light to clamp to.",
       memo("sg/mlokrail", sg.mlokRail),
-      [40, -130, 45],
+      [40, -130, 75],
       { at: [lightX, faceY, faceZ], roll: 90 }
     );
-    add("light", "Weapon light", ACC, light.blurb, m.geo, [40, -130, 95], {
+    add("light", "Weapon light", ACC, light.blurb, m.geo, [40, -130, 140], {
       ...fromSlot("light", light),
       at: [lightX, faceY, faceZ + sg.MLOK_RAIL_H],
       roll: 90,
@@ -763,7 +763,7 @@ function assemble(build: Build): Assembly {
       ACC,
       "Six spare 12 gauge shells, brass down, ready to top up the tube or load a slug.",
       memo("sg/carriershells", sg.carrierShells),
-      [0, 0, -130]
+      [0, 0, -160]
     );
   }
 

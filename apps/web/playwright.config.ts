@@ -1,0 +1,43 @@
+import { defineConfig, devices } from "@playwright/test";
+
+/**
+ * End-to-end tests drive the real app in a browser.
+ *
+ *   pnpm --filter web-app test:e2e
+ *
+ * They start `next dev` on port 3210 unless E2E_BASE_URL points at a running
+ * instance. The 3D view needs WebGL; on machines without a GPU the flags below
+ * make Chromium render in software, which is slow, hence the long timeouts.
+ * Set PLAYWRIGHT_CHROMIUM_PATH to use an already-installed Chromium.
+ */
+const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3210";
+
+export default defineConfig({
+  testDir: "./e2e",
+  timeout: 120_000,
+  expect: { timeout: 30_000 },
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: [["list"]],
+  use: {
+    baseURL,
+    trace: "off",
+    launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined,
+      args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+    },
+  },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "phone", use: { ...devices["Pixel 7"] } },
+  ],
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: "pnpm exec next dev -p 3210",
+        url: baseURL,
+        reuseExistingServer: true,
+        timeout: 120_000,
+      },
+});

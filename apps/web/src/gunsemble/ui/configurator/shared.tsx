@@ -28,7 +28,9 @@ export function useHiddenIds() {
 }
 
 const TYPE_LABELS = new Map<string, string>(
-  FIREARM_TAXONOMY.flatMap((c) => c.types.map((t): [string, string] => [t.id, t.label]))
+  FIREARM_TAXONOMY.flatMap((c) =>
+    c.types.map((t): [string, string] => [t.id, t.label])
+  )
 );
 
 /** Display label of a firearm type id, such as "AR-pattern rifles". */
@@ -46,7 +48,10 @@ export function Price({
   const p = priceOf(product);
   return (
     <span
-      className={cn("inline-flex items-baseline gap-1.5 whitespace-nowrap", className)}
+      className={cn(
+        "inline-flex items-baseline gap-1.5 whitespace-nowrap",
+        className
+      )}
     >
       <span className="gs-num text-sm font-semibold text-fog-50">
         {money(p.amount)}
@@ -102,7 +107,11 @@ export function nounFor(category: ProductCategoryId | undefined): string {
   if (category === "muzzle.suppressor") return "suppressor";
   if (category.startsWith("magazine")) return "magazine";
   if (category === "ammunition") return "ammunition";
-  if (category === "action.part" || category === "spring" || category === "other")
+  if (
+    category === "action.part" ||
+    category === "spring" ||
+    category === "other"
+  )
     return "part";
   if (category === "shell.carrier") return "shell carrier";
   return category;
@@ -157,7 +166,10 @@ export function SpecList({
   return (
     <dl className="divide-y divide-ink-600/70 rounded-md border border-ink-600">
       {rows.map((r) => (
-        <div key={`${r.label}:${r.value}`} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-3 py-2">
+        <div
+          key={`${r.label}:${r.value}`}
+          className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-3 py-2"
+        >
           <dt className="text-xs text-fog-400">{r.label}</dt>
           <dd className="min-w-0 text-sm text-fog-100">
             <span className="break-words">{r.value}</span>

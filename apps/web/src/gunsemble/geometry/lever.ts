@@ -931,30 +931,24 @@ export function woodStock(style: "pistol" | "straight"): PartGeo {
     loft(stations(p, LV.BUTT_X, LV.REC_REAR, 5), 40)
   );
   if (style === "pistol") {
-    // grip cap
+    // grip cap, squared to the slope of the grip's underside
     const gx = -289;
-    k.add(
-      "polymer",
-      tr(
-        rotZ(
-          latheX(
-            [
-              [-2, 0],
-              [-2, 12],
-              [1.4, 12.6],
-              [2, 0],
-            ],
-            0,
-            0,
-            28
-          ),
-          -72
-        ),
-        gx,
-        -90.6,
-        0
-      )
+    const b = (x: number) => at(p.bot, x);
+    const slope = (b(gx + 5) - b(gx - 5)) / 10;
+    const cap = latheX(
+      [
+        [-1.6, 0],
+        [-1.6, 10.5],
+        [1.2, 11],
+        [1.6, 0],
+      ],
+      0,
+      0,
+      28
     );
+    cap.scale(1, 1, 0.6);
+    rotZ(cap, (Math.atan2(-1, slope) * 180) / Math.PI);
+    k.add("polymer", tr(cap, gx, b(gx) + 1.1, 0));
   }
   return k.build();
 }

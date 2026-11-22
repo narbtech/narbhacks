@@ -63,7 +63,12 @@ export function ForRetailers() {
             title="What your store gets"
             lede="Gunsemble is licensed to firearm stores, manufacturers and retail chains. Each store gets its own configuration: branding and what its customers can see."
           />
-          <Button asChild variant="outline" size="lg" className="self-start lg:self-auto">
+          <Button
+            asChild
+            variant="outline"
+            size="lg"
+            className="self-start lg:self-auto"
+          >
             <AppLink to="dashboard">
               Open the dashboard demo
               <ArrowRight size={18} aria-hidden="true" />
@@ -93,8 +98,11 @@ export function ForRetailers() {
           />
           <span className="min-w-0">
             This page is showing the branding for{" "}
-            <span className="font-semibold text-fog-100">{tenant.storeName}</span>{" "}
-            with accent <span className="font-mono text-fog-100">{tenant.accent}</span>.
+            <span className="font-semibold text-fog-100">
+              {tenant.storeName}
+            </span>{" "}
+            with accent{" "}
+            <span className="font-mono text-fog-100">{tenant.accent}</span>.
             Change either in the dashboard and it updates here.
           </span>
         </div>

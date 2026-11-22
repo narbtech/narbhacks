@@ -276,59 +276,57 @@ export function recoilLug(): PartGeo {
     .build();
 }
 
-export type Contour = "sporter" | "heavy" | "threaded";
+export type Contour = "sporter" | "heavy" | "medium";
 
 /** x of the muzzle crown for a barrel length in inches (measured from the bolt face). */
 export const muzzleX = (lengthIn: number) => lengthIn * 25.4 - 5;
 /** x of the shoulder a muzzle device tightens against on a threaded barrel. */
 export const threadShoulderX = (lengthIn: number) => muzzleX(lengthIn) - 16;
-/** Outside radius of a barrel contour at x. */
-export function barrelRadius(contour: Contour, lengthIn: number, x: number) {
-  const mx = muzzleX(lengthIn);
-  if (contour === "sporter") {
-    return curve([
-      [40, 14.6],
-      [140, 10.9],
-      [mx, 8.4],
-    ])(x);
-  }
-  if (contour === "heavy") {
-    return curve([
-      [70, 15.2],
-      [110, 14.3],
-      [mx, 11.6],
-    ])(x);
-  }
-  return curve([
+
+const CONTOURS: Record<Contour, (mx: number) => Pt[]> = {
+  sporter: (mx) => [
+    [6.35, 14.6],
+    [40, 14.6],
+    [48, 14.3],
+    [140, 10.9],
+    [mx, 8.4],
+  ],
+  heavy: (mx) => [
+    [6.35, 15.2],
+    [70, 15.2],
+    [110, 14.3],
+    [mx, 11.6],
+  ],
+  medium: (mx) => [
+    [6.35, 14.8],
     [50, 14.8],
     [140, 12.3],
-    [threadShoulderX(lengthIn), 10.4],
-  ])(x);
-}
+    [mx, 10.2],
+  ],
+};
 
-export function barrel(contour: Contour, lengthIn: number): PartGeo {
-  const B = BA.SHOULDER;
+export function barrel(contour: Contour, lengthIn: number, threaded: boolean): PartGeo {
   const mx = muzzleX(lengthIn);
+  const end = threaded ? threadShoulderX(lengthIn) : mx;
+  const r = curve(CONTOURS[contour](mx));
   const bore = 3.9;
-  const pts: Pt[] = [[B, bore]];
-  if (contour === "sporter") {
-    pts.push([B, 14.6], [40, 14.6], [48, 14.3]);
-    for (let x = 70; x < mx - 2; x += 40) pts.push([x, barrelRadius(contour, lengthIn, x)]);
-    pts.push([mx - 1.2, 8.4], [mx, 7.4], [mx, bore + 1.2], [mx - 1.5, bore]);
-  } else if (contour === "heavy") {
-    pts.push([B, 15.2], [70, 15.2], [90, 14.8], [110, 14.3]);
-    pts.push([mx - 1.4, 11.6], [mx, 10.4], [mx, bore + 1.4], [mx - 1.8, bore]);
-  } else {
-    const sh = threadShoulderX(lengthIn);
-    pts.push([B, 14.8], [50, 14.8]);
-    for (let x = 70; x < sh - 20; x += 40) pts.push([x, barrelRadius(contour, lengthIn, x)]);
-    pts.push([sh - 0.8, 10.4], [sh, 9.8], [sh, 7.94]);
-    for (let x = sh + 1.5; x < mx - 2; x += 2) {
+  const pts: Pt[] = [[BA.SHOULDER, bore]];
+  for (const [x] of CONTOURS[contour](mx)) {
+    if (x < end - 30) pts.push([x, r(x)]);
+  }
+  for (let x = 160; x < end - 30; x += 50) pts.push([x, r(x)]);
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const re = r(end);
+  if (threaded) {
+    pts.push([end - 0.8, re], [end, re - 0.6], [end, 7.94]);
+    for (let x = end + 1.5; x < mx - 2; x += 2) {
       pts.push([x, 7.94], [x + 0.6, 7.3], [x + 1.2, 7.94]);
     }
     pts.push([mx - 0.6, 7.94], [mx, 7.3], [mx, bore + 1], [mx - 1.4, bore]);
+  } else {
+    pts.push([mx - 1.3, re], [mx, re - 1], [mx, bore + 1.3], [mx - 1.6, bore]);
   }
-  pts.push([B, bore]);
+  pts.push([BA.SHOULDER, bore]);
   return new Kit().add("metal", latheX(pts, 0, 0, 44)).build();
 }
 
@@ -1120,7 +1118,7 @@ function inlet(g: BufferGeometry, x1: number): BufferGeometry {
   return cut(
     g,
     // receiver, with the shroud channel and tang behind it
-    merge([cylX(17.9, BA.RX0 - 0.5, 0.5, 0, 0, 40), box(-1, 8.5, -35, 0, -11.2, 11.2)]),
+    merge([cylX(17.9, BA.RX0 - 0.5, 9, 0, 0, 40), box(-1, 8.5, -35, 0, -11.2, 11.2)]),
     merge([cylX(13.6, -256, BA.RX0, 0, 0, 32), box(-246, BA.RX0, -19.5, -8, -8.2, 8.2)]),
     // free-float barrel channel
     cylX(16.6, 8, x1 + 5, 0, 0, 40),

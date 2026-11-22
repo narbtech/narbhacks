@@ -163,9 +163,9 @@ export function Discovery() {
   );
 
   const finished = done >= STEPS.length;
-  const specialists = (Object.values(AGENTS) as (typeof AGENTS)[AgentId][]).filter(
-    (a) => a.id !== "orchestrator"
-  );
+  const specialists = (
+    Object.values(AGENTS) as (typeof AGENTS)[AgentId][]
+  ).filter((a) => a.id !== "orchestrator");
 
   return (
     <section
@@ -219,7 +219,9 @@ export function Discovery() {
           <div className="gs-grid relative overflow-hidden rounded-panel border border-ink-600">
             <div className="relative border-b border-ink-600 bg-ink-900/80 px-5 py-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="gs-eyebrow">Demo run, replayed from the catalog</p>
+                <p className="gs-eyebrow">
+                  Demo run, replayed from the catalog
+                </p>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -326,7 +328,10 @@ export function Discovery() {
                     .slice(0, 4)
                     .map((l) => l.retailerName)
                     .join(", ")}
-                  {searches.length > 4 ? ` and ${searches.length - 4} more` : ""}.
+                  {searches.length > 4
+                    ? ` and ${searches.length - 4} more`
+                    : ""}
+                  .
                 </p>
               ) : null}
             </div>
@@ -351,7 +356,10 @@ function StatusDot({ status }: { status: "done" | "running" | "queued" }) {
       {status === "done" ? (
         <Check size={14} />
       ) : status === "running" ? (
-        <LoaderCircle size={14} className="animate-spin motion-reduce:animate-none" />
+        <LoaderCircle
+          size={14}
+          className="animate-spin motion-reduce:animate-none"
+        />
       ) : (
         <Circle size={8} />
       )}

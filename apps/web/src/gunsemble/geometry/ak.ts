@@ -1155,11 +1155,11 @@ export function stock(style: StockStyle): PartGeo {
       "furniture",
       extrudeXY(
         poly([
-          [R, 8.2, 0],
-          [-472, -23, 2],
+          [R, 6, 0],
+          [-472, -29, 2],
           [-474, -148, 2],
-          [-300, -62, 30],
-          [-262, -46, 12],
+          [-300, -64, 30],
+          [-262, -47, 12],
           [R, AK.BOTTOM, 0],
         ]),
         -15,
@@ -1174,8 +1174,8 @@ export function stock(style: StockStyle): PartGeo {
       extrudeXY(
         poly(
           [
-            [-473.5, -22],
-            [-480, -23.5],
+            [-473.5, -28],
+            [-480, -29.5],
             [-480, -148.5],
             [-473.5, -149.5],
           ],

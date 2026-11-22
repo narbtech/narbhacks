@@ -16,6 +16,11 @@ export interface Nav {
   href(route: Route, build?: string): string;
   /** Client-side navigation where the host supports it; plain links otherwise. */
   go(route: Route, build?: string): void;
+  /**
+   * Full address that reopens a build, for sharing. Null where the page's
+   * address cannot carry one (the single-file preview).
+   */
+  shareUrl(build: string): string | null;
   current: Route;
 }
 
@@ -26,6 +31,12 @@ const fallback: Nav = {
       : ROUTE_PATHS[route],
   go(route, build) {
     window.location.assign(this.href(route, build));
+  },
+  shareUrl(build) {
+    return new URL(
+      this.href("configurator", build),
+      window.location.href
+    ).toString();
   },
   current: "home",
 };

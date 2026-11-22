@@ -10,6 +10,7 @@ import type {
   Product,
   SlotDef,
 } from "../types";
+import { slotAnchors } from "./anchors";
 import { PISTOL_LIGHTS, PISTOL_OPTICS, tag } from "./shared";
 
 /* ------------------------------------------------------------------ */
@@ -722,7 +723,26 @@ function assemble(build: Build): Assembly {
     });
   }
 
-  return { parts, notes };
+  const anchors = slotAnchors(slots, parts, {
+    sides: {
+      slide: "right",
+      barrel: "front",
+      muzzle: "front",
+      trigger: "bottom",
+      magazine: "bottom",
+      magwell: "rear",
+      light: "top",
+    },
+    empty: {
+      muzzle: [182, 8, 0],
+      optic: [38, 18, 0],
+      light: [144, -44, 0],
+      magazine: [22, -112, 0],
+      magwell: [10, -112, 0],
+    },
+  });
+
+  return { parts, notes, anchors };
 }
 
 export const PISTOL: PlatformDef = {

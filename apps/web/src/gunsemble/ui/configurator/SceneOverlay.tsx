@@ -49,7 +49,9 @@ export function SceneOverlay() {
       /* part name tags */
       const order = parts
         .map((p) => p.key)
-        .sort((a, b) => (anchors.get(b)?.size ?? 0) - (anchors.get(a)?.size ?? 0));
+        .sort(
+          (a, b) => (anchors.get(b)?.size ?? 0) - (anchors.get(a)?.size ?? 0)
+        );
       if (st.selected && order.indexOf(st.selected) > 0) {
         order.splice(order.indexOf(st.selected), 1);
         order.unshift(st.selected);
@@ -73,11 +75,27 @@ export function SceneOverlay() {
         const x = (v.x * 0.5 + 0.5) * width;
         const y = (-v.y * 0.5 + 0.5) * height;
         const w = el.offsetWidth;
-        const box = [x - w / 2, y - LABEL_LIFT - LABEL_H, x + w / 2, y - LABEL_LIFT];
-        const offscreen = v.z > 1 || box[2] < 0 || box[0] > width || box[3] < 0 || box[1] > height;
+        const box = [
+          x - w / 2,
+          y - LABEL_LIFT - LABEL_H,
+          x + w / 2,
+          y - LABEL_LIFT,
+        ];
+        const offscreen =
+          v.z > 1 ||
+          box[2] < 0 ||
+          box[0] > width ||
+          box[3] < 0 ||
+          box[1] > height;
         const clash =
           st.selected !== key &&
-          taken.some((t) => box[0] < t[2] + 4 && box[2] > t[0] - 4 && box[1] < t[3] + 3 && box[3] > t[1] - 3);
+          taken.some(
+            (t) =>
+              box[0] < t[2] + 4 &&
+              box[2] > t[0] - 4 &&
+              box[1] < t[3] + 3 &&
+              box[3] > t[1] - 3
+          );
         if (offscreen || clash) {
           hide(el);
           continue;
@@ -90,7 +108,10 @@ export function SceneOverlay() {
       const on = st.markers && !st.preview && st.status === "ready";
       const placed: { x: number; y: number }[] = [];
       const slotOrder = st.openSlot
-        ? [...slots].sort((a, b) => Number(b.id === st.openSlot) - Number(a.id === st.openSlot))
+        ? [...slots].sort(
+            (a, b) =>
+              Number(b.id === st.openSlot) - Number(a.id === st.openSlot)
+          )
         : slots;
       for (const slot of slotOrder) {
         const el = markers.current.get(slot.id);
@@ -108,7 +129,11 @@ export function SceneOverlay() {
         if (anchor) {
           const e = part?.explode ?? [0, 0, 0];
           const t = st.explode;
-          pt = bridge.project([anchor[0] + e[0] * t, anchor[1] + e[1] * t, anchor[2] + e[2] * t]);
+          pt = bridge.project([
+            anchor[0] + e[0] * t,
+            anchor[1] + e[1] * t,
+            anchor[2] + e[2] * t,
+          ]);
         }
         if (!pt && part) {
           // no anchor for this slot yet: pin it to its fitted part instead
@@ -116,7 +141,11 @@ export function SceneOverlay() {
           if (a) {
             v.copy(a.local);
             a.group.localToWorld(v).project(camera);
-            if (v.z <= 1) pt = { x: (v.x * 0.5 + 0.5) * width, y: (-v.y * 0.5 + 0.5) * height };
+            if (v.z <= 1)
+              pt = {
+                x: (v.x * 0.5 + 0.5) * width,
+                y: (-v.y * 0.5 + 0.5) * height,
+              };
           }
         }
         const visible =
@@ -125,7 +154,9 @@ export function SceneOverlay() {
           pt.x < width - 8 &&
           pt.y > 8 &&
           pt.y < height - 8 &&
-          !placed.some((q) => pt && Math.hypot(q.x - pt.x, q.y - pt.y) < MARKER_GAP);
+          !placed.some(
+            (q) => pt && Math.hypot(q.x - pt.x, q.y - pt.y) < MARKER_GAP
+          );
         if (!pt || !visible) {
           hide(el);
           continue;
@@ -141,7 +172,10 @@ export function SceneOverlay() {
   }, [parts, slots]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" data-testid="scene-overlay">
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+      data-testid="scene-overlay"
+    >
       <div aria-hidden="true">
         {parts.map((p) => (
           <div
@@ -186,7 +220,16 @@ export function SceneOverlay() {
               )}
               aria-hidden="true"
             >
-              {product ? <span className={cn("h-1.5 w-1.5 rounded-full", isOpen ? "bg-accent-ink" : "bg-accent")} /> : "+"}
+              {product ? (
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    isOpen ? "bg-accent-ink" : "bg-accent"
+                  )}
+                />
+              ) : (
+                "+"
+              )}
             </span>
             <span
               className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 whitespace-nowrap rounded border border-ink-500 bg-ink-900/95 px-2 py-0.5 font-display text-xs tracking-wide text-fog-100 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"

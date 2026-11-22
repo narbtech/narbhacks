@@ -10,7 +10,7 @@
  * Stand-in models with plausible proportions (about 940 mm overall on the
  * 18.5 inch carbine), not dimensional CAD of any product.
  */
-import type * as THREE from "three";
+import * as THREE from "three";
 import type { AccessoryModel } from "./accessories";
 import {
   arc,
@@ -92,14 +92,89 @@ function lerpTable(table: Pt[], x: number): number {
   return table[table.length - 1][1];
 }
 
-/** Scale Z by a width that varies along X, so one extrusion can taper like a carved stock. */
-function taperZ(g: Geo, table: Pt[], w0: number): Geo {
+/**
+ * Cut every triangle that straddles one of the planes x = xs[i], so that
+ * between breakpoints of a piecewise-linear taper each flat face stays flat.
+ */
+function sliceX(g: Geo, xs: number[]): Geo {
+  type V = [number, number, number];
+  const src = g.attributes.position.array as ArrayLike<number>;
+  let tris: V[][] = [];
+  for (let i = 0; i + 8 < src.length; i += 9) {
+    tris.push([
+      [src[i], src[i + 1], src[i + 2]],
+      [src[i + 3], src[i + 4], src[i + 5]],
+      [src[i + 6], src[i + 7], src[i + 8]],
+    ]);
+  }
+  const at = (a: V, b: V, x: number): V => {
+    const t = (x - a[0]) / (b[0] - a[0]);
+    return [x, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  };
+  const eps = 1e-4;
+  for (const x of xs) {
+    const next: V[][] = [];
+    for (const t of tris) {
+      const s = t.map((v) => v[0] - x);
+      const neg = s.filter((d) => d < -eps).length;
+      const pos = s.filter((d) => d > eps).length;
+      if (!neg || !pos) {
+        next.push(t);
+        continue;
+      }
+      // the vertex alone on its side of the plane (ignoring ones on the plane)
+      let lone = -1;
+      for (let i = 0; i < 3; i++) {
+        const side = Math.sign(s[i]);
+        const others = [s[(i + 1) % 3], s[(i + 2) % 3]];
+        if (side !== 0 && others.every((o) => Math.sign(o) !== side)) lone = i;
+      }
+      const A = t[lone];
+      const B = t[(lone + 1) % 3];
+      const C = t[(lone + 2) % 3];
+      const sB = s[(lone + 1) % 3];
+      const sC = s[(lone + 2) % 3];
+      if (Math.abs(sB) <= eps || Math.abs(sC) <= eps) {
+        // the plane runs through B or C: two triangles
+        if (Math.abs(sB) <= eps) {
+          const Q = at(A, C, x);
+          next.push([A, B, Q], [B, C, Q]);
+        } else {
+          const P = at(A, B, x);
+          next.push([A, P, C], [P, B, C]);
+        }
+        continue;
+      }
+      const P = at(A, B, x);
+      const Q = at(A, C, x);
+      next.push([A, P, Q], [P, B, C], [P, C, Q]);
+    }
+    tris = next;
+  }
+  const out = new Float32Array(tris.length * 9);
+  tris.forEach((t, i) => {
+    out.set([...t[0], ...t[1], ...t[2]], i * 9);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(out, 3));
+  return geo;
+}
+
+/**
+ * Scale Z by a width that varies along X, so one extrusion can taper like a
+ * carved stock. Faces are sliced at the taper's breakpoints first so the
+ * flanks stay flat between them instead of folding along big facets.
+ */
+function taperZ(src: Geo, table: Pt[], w0: number): Geo {
+  const g = sliceX(
+    src,
+    table.map(([x]) => x)
+  );
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     p.setZ(i, (p.getZ(i) * lerpTable(table, p.getX(i))) / w0);
   }
   p.needsUpdate = true;
-  g.deleteAttribute("normal");
   g.computeVertexNormals();
   return g;
 }
@@ -440,7 +515,7 @@ export function recoilSprings(): PartGeo {
   const x1 = RF.BOLT_STOP[0] + 4;
   for (const y of [-1.8, -6.2]) {
     k.add("steelBright", cylX(1.05, x1, x0, y, 10.8, 10));
-    k.add("steel", helixX(2.1, 0.42, x1 + 4, x0 - 4, 30, y, 10.8));
+    k.add("steel", helixX(2.1, 0.42, x1 + 4, x0 - 4, 20, y, 10.8));
   }
   // rear plate that bears against the bolt stop pin
   k.add("steel", rbox(x1 - 2, x1 + 1, -8.8, 0.8, 8.8, 12.8, 0.5));
@@ -823,15 +898,17 @@ function thumbholeOutline(): P3[] {
   ];
 }
 
-/** Receiver inlet and trigger-housing pocket, as one cutter. */
+/** Receiver inlet, trigger-housing pocket and magazine well, as one cutter. */
 function inletCutter(): Geo {
   return extrudeXY(
     poly([
       [-187, 40],
       [0.5, 40],
       [0.5, RF.REC_BOTTOM - 0.5],
-      [-86, RF.REC_BOTTOM - 0.5],
-      [-86, -31],
+      [RF.MAG_X1 + 1, RF.REC_BOTTOM - 0.5],
+      [RF.MAG_X1 + 1, -90],
+      [RF.MAG_X0 - 1, -90],
+      [RF.MAG_X0 - 1, -31],
       [-187, -31],
     ]),
     -RF.REC_HALF - 0.3,
@@ -839,20 +916,15 @@ function inletCutter(): Geo {
   );
 }
 
-/** Openings through the bottom for the trigger guard, magazine release and magazine. */
-function bottomCutters(): Geo[] {
-  return [
-    box(-176, -36.5, -90, -28, -6.5, 6.5),
-    box(RF.MAG_X0 - 1, RF.MAG_X1 + 1, -90, -20, -12.9, 12.9),
-  ];
-}
+/** Slot through the bottom for the trigger guard and magazine release. */
+const guardSlot = () => box(-176, RF.MAG_X0 - 1.5, -90, -28, -6.5, 6.5);
 
 export function stock(style: StockStyle): PartGeo {
   const k = new Kit();
   const w0 = 20;
   const bull = style === "hunter" || style === "thumbhole";
   let outline: P3[];
-  let bevel = 7;
+  let bevel = 9;
   if (style === "hunter") {
     outline = hunterOutline();
     bevel = 4.5;
@@ -878,19 +950,28 @@ export function stock(style: StockStyle): PartGeo {
     );
   }
   let g = taperZ(
-    extrudeXY(shape, -w0, w0, bevel, style === "hunter" ? 2 : 3),
+    extrudeXY(shape, -w0, w0, bevel, style === "hunter" ? 2 : 4),
     WIDTH[style],
     w0
   );
 
-  const channel: Geo[] = bull
-    ? [cylX(BULL_R + 0.7, -1, 320, 0, 0, 40)]
-    : [
-        cylX(taperR(0) + 0.6, -1, 40, 0, 0, 40),
-        cylX(taperR(40) + 0.6, 40, 300, 0, 0, 40, taperR(300) + 0.6),
-      ];
+  const channel = bull
+    ? cylX(BULL_R + 0.7, -1, 320, 0, 0, 40)
+    : latheX(
+        [
+          [-1, 0],
+          [-1, taperR(0) + 0.6],
+          [40, taperR(40) + 0.6],
+          [300, taperR(300) + 0.6],
+          [300, 0],
+        ],
+        0,
+        0,
+        40
+      );
 
-  const extra: Geo[] = [];
+  // everything but the inlet is disjoint, so it goes in a single boolean
+  const extra: Geo[] = [guardSlot(), channel];
   if (style === "hunter") {
     // M-LOK slots: three along each side, three underneath
     for (const x of [80, 125, 170]) {
@@ -906,13 +987,7 @@ export function stock(style: StockStyle): PartGeo {
     }
   }
 
-  g = cut(
-    g,
-    inletCutter(),
-    ...bottomCutters(),
-    ...channel,
-    extra.length ? merge(extra) : null
-  );
+  g = cut(g, inletCutter(), merge(extra));
 
   const wood: MatKey = style === "synthetic" ? "polymer" : "furniture";
   k.add(wood, g);

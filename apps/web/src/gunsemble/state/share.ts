@@ -1,4 +1,5 @@
 import { getFirearm } from "../catalog";
+import { derivedLoadout } from "../catalog/loadouts";
 import { defaultBuild, isPlatformId } from "../platforms";
 import type { Build, PlatformDef, PlatformId } from "../types";
 
@@ -17,7 +18,8 @@ export function baseBuild(def: PlatformDef, firearmId: string | null): Build {
   const firearm = getFirearm(firearmId);
   if (!firearm || firearm.platform !== def.id) return build;
   build.firearmId = firearm.id;
-  for (const [slotId, productId] of Object.entries(firearm.loadout)) {
+  const loadout = { ...derivedLoadout(firearm), ...firearm.loadout };
+  for (const [slotId, productId] of Object.entries(loadout)) {
     const slot = def.slots.find((s) => s.id === slotId);
     if (!slot) continue;
     if (productId === null) {

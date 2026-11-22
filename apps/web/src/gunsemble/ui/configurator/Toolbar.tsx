@@ -17,9 +17,20 @@ import {
 import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { bridge } from "../../scene/bridge";
 import { baseBuild, encodeBuild } from "../../state/share";
-import { type Quality, selectShown, useStore, type ViewName } from "../../state/store";
+import {
+  type Quality,
+  selectShown,
+  useStore,
+  type ViewName,
+} from "../../state/store";
 import { cn } from "../kit/cn";
-import { Menu, MenuContent, MenuRadio, MenuItem, MenuTrigger } from "../kit/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuRadio,
+  MenuTrigger,
+} from "../kit/menu";
 import { Tooltip } from "../kit/tooltip";
 import { ExplodeSlider } from "./ExplodeSlider";
 import { usePageUi } from "./uiState";
@@ -61,7 +72,8 @@ function ToolButton({
         onClick={onClick}
         className={cn(
           "grid h-10 w-10 shrink-0 place-items-center rounded-md text-fog-300 transition-colors hover:bg-ink-700 hover:text-fog-50",
-          pressed && "bg-accent/15 text-accent hover:bg-accent/20 hover:text-accent",
+          pressed &&
+            "bg-accent/15 text-accent hover:bg-accent/20 hover:text-accent",
           className
         )}
       >
@@ -71,14 +83,19 @@ function ToolButton({
   );
 }
 
-const Divider = () => <span className="mx-0.5 h-6 w-px shrink-0 bg-ink-600" aria-hidden="true" />;
+const Divider = () => (
+  <span className="mx-0.5 h-6 w-px shrink-0 bg-ink-600" aria-hidden="true" />
+);
 
 function useFullscreen(target: RefObject<HTMLElement | null>) {
   const [supported, setSupported] = useState(false);
   const [active, setActive] = useState(false);
   useEffect(() => {
     if (typeof document === "undefined") return;
-    setSupported(!!document.fullscreenEnabled && !!document.documentElement.requestFullscreen);
+    setSupported(
+      !!document.fullscreenEnabled &&
+        !!document.documentElement.requestFullscreen
+    );
     const sync = () => setActive(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
@@ -95,14 +112,22 @@ function useFullscreen(target: RefObject<HTMLElement | null>) {
 }
 
 /** Viewport controls: camera, explode, overlays, compare, fullscreen, screenshot, quality. */
-export function Toolbar({ stage, variant }: { stage: RefObject<HTMLElement | null>; variant: "float" | "row" }) {
+export function Toolbar({
+  stage,
+  variant,
+}: {
+  stage: RefObject<HTMLElement | null>;
+  variant: "float" | "row";
+}) {
   const spin = useStore((s) => s.spin);
   const labels = useStore((s) => s.labels);
   const markers = useStore((s) => s.markers);
   const beams = useStore((s) => s.beams);
   const quality = useStore((s) => s.quality);
   const previewing = useStore((s) => !!s.preview);
-  const hasEmitters = useStore((s) => selectShown(s).assembly.parts.some((p) => p.emitters?.length));
+  const hasEmitters = useStore((s) =>
+    selectShown(s).assembly.parts.some((p) => p.emitters?.length)
+  );
   const ready = useStore((s) => s.status === "ready");
   const fs = useFullscreen(stage);
   const [capturing, setCapturing] = useState(false);
@@ -117,7 +142,9 @@ export function Toolbar({ stage, variant }: { stage: RefObject<HTMLElement | nul
     if (!def || !build) return;
     const stock = encodeBuild(baseBuild(def, build.firearmId), def);
     if (stock === st.code()) {
-      st.notify("This build is still the stock configuration, so there is nothing to compare yet.");
+      st.notify(
+        "This build is still the stock configuration, so there is nothing to compare yet."
+      );
       return;
     }
     st.showPreview("Stock", stock);
@@ -146,12 +173,16 @@ export function Toolbar({ stage, variant }: { stage: RefObject<HTMLElement | nul
       className={cn(
         "flex items-center gap-0.5",
         variant === "float"
-          ? "gs-glass px-1.5 py-1 shadow-panel"
+          ? "gs-glass max-w-full overflow-x-auto px-1.5 py-1 shadow-panel [scrollbar-width:none]"
           : "gs-scroll w-full overflow-x-auto overflow-y-hidden border-y border-ink-600 bg-ink-900 px-2 py-1 [scrollbar-width:none]",
         !ready && "pointer-events-none opacity-50"
       )}
     >
-      <ToolButton label={spin ? "Stop turntable" : "Turntable spin"} pressed={spin} onClick={() => st.toggle("spin")}>
+      <ToolButton
+        label={spin ? "Stop turntable" : "Turntable spin"}
+        pressed={spin}
+        onClick={() => st.toggle("spin")}
+      >
         <RotateCw size={18} />
       </ToolButton>
       <ToolButton label="Zoom in" onClick={() => bridge.zoomBy(0.8)}>
@@ -166,10 +197,10 @@ export function Toolbar({ stage, variant }: { stage: RefObject<HTMLElement | nul
             <button
               type="button"
               aria-label="Camera views"
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2.5 font-display text-sm text-fog-300 hover:bg-ink-700 hover:text-fog-50"
+              className="flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 font-display lg:px-0 2xl:px-2.5 text-sm text-fog-300 hover:bg-ink-700 hover:text-fog-50"
             >
               <Video size={18} aria-hidden="true" />
-              Views
+              <span className="lg:sr-only 2xl:not-sr-only">Views</span>
             </button>
           </MenuTrigger>
         </Tooltip>
@@ -184,14 +215,26 @@ export function Toolbar({ stage, variant }: { stage: RefObject<HTMLElement | nul
       <Divider />
       <ExplodeSlider compact className="px-1.5" />
       <Divider />
-      <ToolButton label={labels ? "Hide part labels" : "Show part labels"} pressed={labels} onClick={() => st.toggle("labels")}>
+      <ToolButton
+        label={labels ? "Hide part labels" : "Show part labels"}
+        pressed={labels}
+        onClick={() => st.toggle("labels")}
+      >
         <Tag size={18} />
       </ToolButton>
-      <ToolButton label={markers ? "Hide slot markers" : "Show slot markers"} pressed={markers} onClick={() => st.toggle("markers")}>
+      <ToolButton
+        label={markers ? "Hide slot markers" : "Show slot markers"}
+        pressed={markers}
+        onClick={() => st.toggle("markers")}
+      >
         <MapPin size={18} />
       </ToolButton>
       {hasEmitters ? (
-        <ToolButton label={beams ? "Lights and lasers off" : "Lights and lasers on"} pressed={beams} onClick={() => st.toggle("beams")}>
+        <ToolButton
+          label={beams ? "Lights and lasers off" : "Lights and lasers on"}
+          pressed={beams}
+          onClick={() => st.toggle("beams")}
+        >
           <Lightbulb size={18} />
         </ToolButton>
       ) : null}
@@ -204,11 +247,19 @@ export function Toolbar({ stage, variant }: { stage: RefObject<HTMLElement | nul
       </ToolButton>
       <Divider />
       {fs.supported ? (
-        <ToolButton label={fs.active ? "Exit fullscreen" : "Fullscreen"} pressed={fs.active} onClick={fs.toggle}>
+        <ToolButton
+          label={fs.active ? "Exit fullscreen" : "Fullscreen"}
+          pressed={fs.active}
+          onClick={fs.toggle}
+        >
           {fs.active ? <Minimize size={18} /> : <Expand size={18} />}
         </ToolButton>
       ) : null}
-      <ToolButton label="Screenshot" onClick={shoot} className={capturing ? "animate-pulse" : undefined}>
+      <ToolButton
+        label="Screenshot"
+        onClick={shoot}
+        className={capturing ? "animate-pulse" : undefined}
+      >
         <Camera size={18} />
       </ToolButton>
       <Menu>
@@ -217,15 +268,19 @@ export function Toolbar({ stage, variant }: { stage: RefObject<HTMLElement | nul
             <button
               type="button"
               aria-label={`Render quality: ${quality}`}
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2.5 font-display text-sm capitalize text-fog-300 hover:bg-ink-700 hover:text-fog-50"
+              className="flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 font-display lg:px-0 2xl:px-2.5 text-sm capitalize text-fog-300 hover:bg-ink-700 hover:text-fog-50"
             >
               <Gauge size={18} aria-hidden="true" />
-              {quality}
+              <span className="lg:sr-only 2xl:not-sr-only">{quality}</span>
             </button>
           </MenuTrigger>
         </Tooltip>
         <MenuContent label="Render quality" side="top" align="end">
-          <MenuRadio value={quality} onValueChange={(q) => st.setQuality(q as Quality)} options={QUALITY} />
+          <MenuRadio
+            value={quality}
+            onValueChange={(q) => st.setQuality(q as Quality)}
+            options={QUALITY}
+          />
         </MenuContent>
       </Menu>
     </div>

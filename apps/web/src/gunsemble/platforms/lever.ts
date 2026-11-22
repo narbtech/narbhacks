@@ -463,7 +463,7 @@ function assemble(build: Build): Assembly {
     ACTION,
     "Rises behind the bolt as the lever closes and wedges it shut against the pressure of the shot.",
     memo("lever/lockblock", lv.lockingBlock),
-    [0, 0, -60]
+    [-40, -70, -45]
   );
   add(
     "ejector",
@@ -471,7 +471,7 @@ function assemble(build: Build): Assembly {
     ACTION,
     "Spring steel strip on the left wall that flicks the empty case out of the side port.",
     memo("lever/ejector", lv.ejector),
-    [0, 0, -60]
+    [40, 52, -50]
   );
   add(
     "loading-gate",
@@ -479,7 +479,7 @@ function assemble(build: Build): Assembly {
     ACTION,
     "Spring-loaded door on the right side: cartridges are pushed through it into the magazine tube.",
     memo("lever/gate", lv.loadingGate),
-    [0, 0, 55]
+    [40, -52, 55]
   );
   add(
     "hammer",
@@ -697,7 +697,8 @@ function assemble(build: Build): Assembly {
       [0, 98, 0]
     );
     const m = accessory(optic.p?.model as string);
-    const seat = snap(-40);
+    // a magnified optic sits further back for eye relief
+    const seat = snap(optic.tags?.includes("magnified") ? -75 : -40);
     const lo = Math.ceil((lv.LV.RAIL_X0 - m.span[0] - seat) / 10);
     const hi = Math.floor((lv.LV.RAIL_X1 - m.span[1] - seat) / 10);
     const min = Math.min(lo, 0);

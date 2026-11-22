@@ -24,7 +24,9 @@ export function FirearmBrowser() {
     () =>
       [
         ...new Set(
-          tree.flatMap((c) => c.types.flatMap((t) => t.firearms.map((f) => f.brand)))
+          tree.flatMap((c) =>
+            c.types.flatMap((t) => t.firearms.map((f) => f.brand))
+          )
         ),
       ].sort(),
     [tree]
@@ -54,14 +56,16 @@ export function FirearmBrowser() {
   const count = (id: string) =>
     tree
       .filter((c) => id === "all" || c.id === id)
-      .reduce((n, c) => n + c.types.reduce((m, t) => m + t.firearms.length, 0), 0);
+      .reduce(
+        (n, c) => n + c.types.reduce((m, t) => m + t.firearms.length, 0),
+        0
+      );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="space-y-2.5 border-b border-ink-600 p-3">
-        <div
-          className="grid grid-cols-4 gap-1 rounded-md bg-ink-900 p-1"
-          role="group"
+        <fieldset
+          className="grid min-w-0 grid-cols-4 gap-1 rounded-md bg-ink-900 p-1"
           aria-label="Firearm class"
         >
           {[{ id: "all", label: "All" }, ...tree].map((c) => (
@@ -76,29 +80,34 @@ export function FirearmBrowser() {
               )}
             >
               {c.label}
-              <span className="gs-num text-[10px] text-fog-500">{count(c.id)}</span>
+              <span className="gs-num text-[10px] text-fog-500">
+                {count(c.id)}
+              </span>
             </button>
           ))}
-        </div>
+        </fieldset>
         <div className="flex gap-2">
-          <label className="relative min-w-0 flex-1">
-            <span className="sr-only">Search firearms</span>
+          <div className="relative min-w-0 flex-1">
             <Search
               size={15}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fog-500"
               aria-hidden="true"
             />
             <Input
+              aria-label="Search firearms"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Model, brand or caliber"
               className="pl-9"
               type="search"
             />
-          </label>
-          <label className="w-[38%] shrink-0">
-            <span className="sr-only">Brand</span>
-            <Select value={brand} onChange={(e) => setBrand(e.target.value)}>
+          </div>
+          <div className="w-[38%] shrink-0">
+            <Select
+              aria-label="Brand"
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+            >
               <option value="">All brands</option>
               {brands.map((b) => (
                 <option key={b} value={b}>
@@ -106,7 +115,7 @@ export function FirearmBrowser() {
                 </option>
               ))}
             </Select>
-          </label>
+          </div>
         </div>
       </div>
 
@@ -127,7 +136,9 @@ export function FirearmBrowser() {
               <div key={t.id} className="mt-2">
                 <h3 className="gs-eyebrow sticky top-0 z-10 flex items-center justify-between bg-ink-850/95 py-1.5 backdrop-blur">
                   {t.label}
-                  <span className="gs-num text-fog-500">{t.firearms.length}</span>
+                  <span className="gs-num text-fog-500">
+                    {t.firearms.length}
+                  </span>
                 </h3>
                 <ul className="space-y-1">
                   {t.firearms.map((f) => {
@@ -145,7 +156,8 @@ export function FirearmBrowser() {
                           }}
                           className={cn(
                             "group relative flex min-h-12 w-full items-center gap-3 rounded-md border border-transparent px-3 py-2 text-left transition-colors hover:border-ink-500 hover:bg-ink-700/60",
-                            on && "border-accent/50 bg-accent/10 hover:border-accent/70"
+                            on &&
+                              "border-accent/50 bg-accent/10 hover:border-accent/70"
                           )}
                         >
                           <span
@@ -165,7 +177,9 @@ export function FirearmBrowser() {
                             <span className="mt-0.5 block font-mono text-[11px] text-fog-400">
                               {f.caliber}
                               {f.capacity ? ` · ${f.capacity} rd` : ""}
-                              {f.barrelLengthIn ? ` · ${f.barrelLengthIn}" bbl` : ""}
+                              {f.barrelLengthIn
+                                ? ` · ${f.barrelLengthIn}" bbl`
+                                : ""}
                             </span>
                           </span>
                           {loading ? (

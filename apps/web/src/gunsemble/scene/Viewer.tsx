@@ -20,8 +20,9 @@ import {
   Vignette,
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { GlbPart, useAssetFor } from "../assets/GlbPart";
 import { emphasise, ghostMaterial, materialFor } from "../materials";
 import { defaultBuild } from "../platforms";
 import { selectShown, useStore, type ViewName } from "../state/store";
@@ -182,6 +183,10 @@ function PartView({ part }: { part: PartInstance }) {
   const finishes =
     useStore((s) => selectShown(s).build?.finishes) ?? NO_FINISHES;
   const beams = useStore((s) => s.beams);
+  // a licensed model registered for this product replaces the placeholder once it has loaded
+  const asset = useAssetFor(part.product?.id);
+  const [assetReady, setAssetReady] = useState(false);
+  const showAsset = !!asset && assetReady && !ghost;
 
   // a freshly fitted part starts a little way out along its explode path and settles in
   const settle = useRef(1);
@@ -264,8 +269,15 @@ function PartView({ part }: { part: PartInstance }) {
       onClick={ghost || hidden ? undefined : onClick}
       onDoubleClick={ghost || hidden ? undefined : onDouble}
     >
+      {asset && !ghost ? (
+        <GlbPart
+          record={asset}
+          onStatus={(status) => setAssetReady(status === "ready")}
+        />
+      ) : null}
       {part.geo.map((piece) => (
         <mesh
+          visible={!showAsset}
           key={piece.mat}
           geometry={piece.geo}
           material={

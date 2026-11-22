@@ -63,17 +63,26 @@ export function SiteFooter() {
           <nav aria-label="Screens" className="mt-6">
             <ul className="flex flex-col gap-1 text-sm">
               <li>
-                <AppLink to="home" className="inline-flex min-h-10 items-center text-fog-300 hover:text-fog-50">
+                <AppLink
+                  to="home"
+                  className="inline-flex min-h-10 items-center text-fog-300 hover:text-fog-50"
+                >
                   Home
                 </AppLink>
               </li>
               <li>
-                <AppLink to="configurator" className="inline-flex min-h-10 items-center text-fog-300 hover:text-fog-50">
+                <AppLink
+                  to="configurator"
+                  className="inline-flex min-h-10 items-center text-fog-300 hover:text-fog-50"
+                >
                   Configurator
                 </AppLink>
               </li>
               <li>
-                <AppLink to="dashboard" className="inline-flex min-h-10 items-center text-fog-300 hover:text-fog-50">
+                <AppLink
+                  to="dashboard"
+                  className="inline-flex min-h-10 items-center text-fog-300 hover:text-fog-50"
+                >
                   Retailer dashboard
                 </AppLink>
               </li>

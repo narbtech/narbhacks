@@ -26,6 +26,8 @@ export function NextNav({ children }: { children: ReactNode }) {
     return {
       href,
       go: (route, build) => router.push(href(route, build)),
+      shareUrl: (build) =>
+        new URL(href("configurator", build), window.location.href).toString(),
       current,
     };
   }, [router, pathname]);

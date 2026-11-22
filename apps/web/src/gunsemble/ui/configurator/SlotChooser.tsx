@@ -3,8 +3,8 @@
 import { ArrowLeft, Ban, Check, Search } from "lucide-react";
 import { useState } from "react";
 import { priceOf } from "../../catalog";
-import type { CompatState } from "../../contracts";
 import { verdictForProduct } from "../../compat/verdicts";
+import type { CompatState } from "../../contracts";
 import { useStore } from "../../state/store";
 import type { SlotDef } from "../../types";
 import { CompatBadge } from "../kit/badge";
@@ -64,29 +64,35 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
               {slot.label}
             </h2>
             {slot.hint ? (
-              <p className="mt-0.5 text-xs leading-relaxed text-fog-400">{slot.hint}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-fog-400">
+                {slot.hint}
+              </p>
             ) : null}
           </div>
         </div>
-        <label className="relative block">
-          <span className="sr-only">Search {slot.label.toLowerCase()} options</span>
+        <div className="relative block">
           <Search
             size={15}
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fog-500"
             aria-hidden="true"
           />
           <Input
+            aria-label={`Search ${slot.label.toLowerCase()} options`}
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={`Search ${all.length} options`}
             className="pl-9"
           />
-        </label>
+        </div>
         <div className="grid grid-cols-3 gap-2">
-          <label>
-            <span className="sr-only">Brand</span>
-            <Select value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9 px-2 text-xs">
+          <div>
+            <Select
+              aria-label="Brand"
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+              className="h-9 px-2 text-xs"
+            >
               <option value="">All brands</option>
               {brands.map((b) => (
                 <option key={b} value={b}>
@@ -94,10 +100,10 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
                 </option>
               ))}
             </Select>
-          </label>
-          <label>
-            <span className="sr-only">Fit status</span>
+          </div>
+          <div>
             <Select
+              aria-label="Fit status"
               value={fit}
               onChange={(e) => setFit(e.target.value as "" | CompatState)}
               className="h-9 px-2 text-xs"
@@ -107,15 +113,19 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
               <option value="UNVERIFIED">Not verified</option>
               <option value="INCOMPATIBLE">Does not fit</option>
             </Select>
-          </label>
-          <label>
-            <span className="sr-only">Sort</span>
-            <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 px-2 text-xs">
+          </div>
+          <div>
+            <Select
+              aria-label="Sort"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as Sort)}
+              className="h-9 px-2 text-xs"
+            >
               <option value="default">Featured</option>
               <option value="price-asc">Price: low first</option>
               <option value="price-desc">Price: high first</option>
             </Select>
-          </label>
+          </div>
         </div>
       </div>
 
@@ -134,13 +144,19 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
               )}
             >
               <span className="flex-1 text-sm text-fog-100">None</span>
-              <span className="text-xs text-fog-500">Leave this slot empty</span>
-              {current === null ? <Check size={16} className="text-accent" aria-label="Fitted" /> : null}
+              <span className="text-xs text-fog-500">
+                Leave this slot empty
+              </span>
+              {current === null ? (
+                <Check size={16} className="text-accent" aria-label="Fitted" />
+              ) : null}
             </button>
           </li>
         ) : null}
         {rows.length === 0 ? (
-          <li className="px-1 py-6 text-sm text-fog-400">Nothing matches these filters.</li>
+          <li className="px-1 py-6 text-sm text-fog-400">
+            Nothing matches these filters.
+          </li>
         ) : null}
         {rows.map(({ p, v }) => {
           const on = p.id === current;
@@ -157,7 +173,8 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
                   on
                     ? "border-accent/60 bg-accent/10"
                     : "border-ink-600/70 hover:border-ink-500 hover:bg-ink-700/60",
-                  blocked && "cursor-not-allowed border-dashed opacity-70 hover:border-ink-600/70 hover:bg-transparent"
+                  blocked &&
+                    "cursor-not-allowed border-dashed opacity-70 hover:border-ink-600/70 hover:bg-transparent"
                 )}
               >
                 <span className="flex items-start gap-3">
@@ -165,7 +182,9 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
                     <span className="block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-fog-400">
                       {p.brand}
                     </span>
-                    <span className="block text-sm leading-snug text-fog-50">{p.name}</span>
+                    <span className="block text-sm leading-snug text-fog-50">
+                      {p.name}
+                    </span>
                   </span>
                   <Price product={p} className="pt-3" />
                 </span>
@@ -179,8 +198,17 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
                 </span>
                 {blocked ? (
                   <span className="mt-1.5 flex gap-1.5 text-xs leading-snug text-bad">
-                    <Ban size={13} className="mt-px shrink-0" aria-hidden="true" />
-                    {v.reasons.find((r) => r.code === "rule.blocked" || r.code.endsWith("incompatible") || r.code.endsWith("mismatch"))?.text ?? v.headline}
+                    <Ban
+                      size={13}
+                      className="mt-px shrink-0"
+                      aria-hidden="true"
+                    />
+                    {v.reasons.find(
+                      (r) =>
+                        r.code === "rule.blocked" ||
+                        r.code.endsWith("incompatible") ||
+                        r.code.endsWith("mismatch")
+                    )?.text ?? v.headline}
                   </span>
                 ) : null}
               </button>

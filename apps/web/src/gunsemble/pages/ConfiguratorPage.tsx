@@ -3,11 +3,6 @@
 import { Crosshair, Layers } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useStore } from "../state/store";
-import { useBrandStyle } from "../ui/kit/brand";
-import { cn } from "../ui/kit/cn";
-import { Dialog } from "../ui/kit/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/kit/tabs";
-import { TooltipProvider } from "../ui/kit/tooltip";
 import { AssistantPanel } from "../ui/configurator/AssistantPanel";
 import { BuildPanel } from "../ui/configurator/BuildPanel";
 import { DetailsPanel } from "../ui/configurator/DetailsPanel";
@@ -20,7 +15,16 @@ import { ScreenshotDialog } from "../ui/configurator/ScreenshotDialog";
 import { ShareDialog } from "../ui/configurator/ShareDialog";
 import { Stage } from "../ui/configurator/Stage";
 import { Toasts } from "../ui/configurator/Toasts";
-import { type PhoneTab, type RightTab, usePageUi } from "../ui/configurator/uiState";
+import {
+  type PhoneTab,
+  type RightTab,
+  usePageUi,
+} from "../ui/configurator/uiState";
+import { useBrandStyle } from "../ui/kit/brand";
+import { cn } from "../ui/kit/cn";
+import { Dialog } from "../ui/kit/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/kit/tabs";
+import { TooltipProvider } from "../ui/kit/tooltip";
 
 const DESKTOP = "(min-width: 1024px)";
 
@@ -59,8 +63,15 @@ function LeftPanel() {
   const mode = usePageUi((s) => s.leftMode);
   const setMode = usePageUi((s) => s.setLeftMode);
   return (
-    <aside className="gs-glass flex w-[340px] shrink-0 flex-col overflow-hidden" aria-label="Firearms and loadout">
-      <div className="grid grid-cols-2 gap-1 border-b border-ink-600 p-1.5" role="tablist" aria-label="Left panel">
+    <aside
+      className="gs-glass flex w-[300px] shrink-0 xl:w-[320px] 2xl:w-[340px] flex-col overflow-hidden"
+      aria-label="Firearms and loadout"
+    >
+      <div
+        className="grid grid-cols-2 gap-1 border-b border-ink-600 p-1.5"
+        role="tablist"
+        aria-label="Left panel"
+      >
         {(
           [
             { id: "firearms", label: "Firearms", Icon: Crosshair },
@@ -78,7 +89,11 @@ function LeftPanel() {
               mode === id && "bg-ink-700 text-fog-50"
             )}
           >
-            <Icon size={15} className={mode === id ? "text-accent" : undefined} aria-hidden="true" />
+            <Icon
+              size={15}
+              className={mode === id ? "text-accent" : undefined}
+              aria-hidden="true"
+            />
             {label}
           </button>
         ))}
@@ -92,8 +107,15 @@ function RightPanel() {
   const tab = usePageUi((s) => s.rightTab);
   const setTab = usePageUi((s) => s.setRightTab);
   return (
-    <aside className="gs-glass flex w-[360px] shrink-0 flex-col overflow-hidden" aria-label="Build, details and parts">
-      <Tabs value={tab} onValueChange={(v) => setTab(v as RightTab)} className="flex min-h-0 flex-1 flex-col">
+    <aside
+      className="gs-glass flex w-[320px] shrink-0 xl:w-[340px] 2xl:w-[360px] flex-col overflow-hidden"
+      aria-label="Build, details and parts"
+    >
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setTab(v as RightTab)}
+        className="flex min-h-0 flex-1 flex-col"
+      >
         <TabsList className="px-1.5">
           <TabsTrigger value="build">Build</TabsTrigger>
           <TabsTrigger value="details">Details</TabsTrigger>
@@ -125,7 +147,11 @@ function PhonePanels() {
   const tab = usePageUi((s) => s.phoneTab);
   const setTab = usePageUi((s) => s.setPhoneTab);
   return (
-    <Tabs value={tab} onValueChange={(v) => setTab(v as PhoneTab)} className="flex min-h-0 flex-1 flex-col bg-ink-850">
+    <Tabs
+      value={tab}
+      onValueChange={(v) => setTab(v as PhoneTab)}
+      className="flex min-h-0 flex-1 flex-col bg-ink-850"
+    >
       <TabsList>
         {PHONE_TABS.map((t) => (
           <TabsTrigger key={t.id} value={t.id} className="px-1 text-[13px]">
@@ -159,7 +185,9 @@ function Dialogs() {
   };
   return (
     <>
-      {dialog === "saved" ? <SavedBuildsDialog open onOpenChange={close} /> : null}
+      {dialog === "saved" ? (
+        <SavedBuildsDialog open onOpenChange={close} />
+      ) : null}
       {dialog === "share" ? <ShareDialog open onOpenChange={close} /> : null}
       <Dialog
         open={dialog === "assistant"}
@@ -182,18 +210,26 @@ export default function ConfiguratorPage() {
   useSelectionFollowsDetails();
 
   useEffect(() => {
-    void useStore.getState().boot({ firearmId: "bcm-recce-16-mcmr", platform: "ar15" });
+    void useStore
+      .getState()
+      .boot({ firearmId: "bcm-recce-16-mcmr", platform: "ar15" });
   }, []);
 
   return (
     <TooltipProvider delayDuration={250}>
-      <div style={brand} className="gs-root flex h-dvh flex-col overflow-hidden">
+      <div
+        style={brand}
+        className="gs-root flex h-dvh flex-col overflow-hidden"
+      >
         <Header compact={!desktop} />
         {desktop ? (
           <main className="flex min-h-0 flex-1 gap-3 p-3">
             <h1 className="sr-only">Configurator</h1>
             <LeftPanel />
-            <Stage layout="desktop" className="min-w-0 flex-1 rounded-[var(--radius-panel)] border border-ink-600/80" />
+            <Stage
+              layout="desktop"
+              className="min-w-0 flex-1 rounded-[var(--radius-panel)] border border-ink-600/80"
+            />
             <RightPanel />
           </main>
         ) : (

@@ -765,7 +765,7 @@ function assemble(build: Build): Assembly {
         "Weapon light",
         90,
         snap(ak.AK.MLOK_X1 + (light.p?.seat as number) + 8),
-        [0, -150, 90]
+        [70, -95, 110]
       );
     }
     const foregrip = pick(build, "foregrip");

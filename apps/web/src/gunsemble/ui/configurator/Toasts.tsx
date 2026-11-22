@@ -13,7 +13,9 @@ export function Toasts() {
 
   useEffect(() => {
     if (!toasts.length) return;
-    const timers = toasts.map((t) => window.setTimeout(() => dismiss(t.id), LIFETIME));
+    const timers = toasts.map((t) =>
+      window.setTimeout(() => dismiss(t.id), LIFETIME)
+    );
     return () => {
       for (const id of timers) window.clearTimeout(id);
     };
@@ -28,10 +30,15 @@ export function Toasts() {
         <div
           key={t.id}
           className="gs-glass pointer-events-auto flex w-full max-w-sm items-start gap-2.5 bg-ink-800/95 py-2 pl-3 pr-1 shadow-panel"
-          role="status"
         >
-          <Info size={16} className="mt-1 shrink-0 text-accent" aria-hidden="true" />
-          <p className="flex-1 py-0.5 text-sm leading-relaxed text-fog-100">{t.text}</p>
+          <Info
+            size={16}
+            className="mt-1 shrink-0 text-accent"
+            aria-hidden="true"
+          />
+          <p className="flex-1 py-0.5 text-sm leading-relaxed text-fog-100">
+            {t.text}
+          </p>
           <button
             type="button"
             onClick={() => dismiss(t.id)}

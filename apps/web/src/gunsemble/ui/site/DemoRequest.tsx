@@ -25,7 +25,8 @@ function validate(f: Fields): Errors {
   if (!f.store.trim()) e.store = "Enter your store or company name.";
   if (!f.email.trim()) e.email = "Enter an email address so we can reply.";
   else if (!EMAIL.test(f.email.trim()))
-    e.email = "That email address does not look complete, for example name@store.com.";
+    e.email =
+      "That email address does not look complete, for example name@store.com.";
   if (f.message.length > MAX_MESSAGE)
     e.message = `Keep the message under ${MAX_MESSAGE} characters.`;
   return e;
@@ -51,9 +52,7 @@ export function DemoRequest() {
     setErrors(e);
     const first = ORDER.find((k) => e[k]);
     if (first) {
-      form.current
-        ?.querySelector<HTMLElement>(`[name="${first}"]`)
-        ?.focus();
+      form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
     setSubmitted({
@@ -81,15 +80,17 @@ export function DemoRequest() {
           />
           <p className="mt-6 flex gap-2 text-sm leading-relaxed text-fog-400">
             <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-            This is a preview build. The form checks what you type, but does
-            not send it anywhere.
+            This is a preview build. The form checks what you type, but does not
+            send it anywhere.
           </p>
         </div>
 
         <div className="min-w-0 rounded-panel border border-ink-600 bg-ink-900 p-5 sm:p-8">
           {submitted ? (
-            <div ref={done} tabIndex={-1} className="focus:outline-none" role="status">
-              <p className="gs-eyebrow text-accent">Request not sent: preview only</p>
+            <div ref={done} tabIndex={-1} className="focus:outline-none">
+              <p className="gs-eyebrow text-accent">
+                Request not sent: preview only
+              </p>
               <h3 className="mt-3 font-display text-2xl font-semibold text-fog-50">
                 Here is the request you entered
               </h3>
@@ -108,9 +109,14 @@ export function DemoRequest() {
                     ["Message", submitted.message || "(none)"],
                   ] as const
                 ).map(([k, v]) => (
-                  <div key={k} className="grid gap-1 bg-ink-850 px-4 py-3 sm:grid-cols-[110px_minmax(0,1fr)]">
+                  <div
+                    key={k}
+                    className="grid gap-1 bg-ink-850 px-4 py-3 sm:grid-cols-[110px_minmax(0,1fr)]"
+                  >
                     <dt className="gs-eyebrow">{k}</dt>
-                    <dd className="whitespace-pre-wrap break-words text-fog-100">{v}</dd>
+                    <dd className="whitespace-pre-wrap break-words text-fog-100">
+                      {v}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -130,15 +136,54 @@ export function DemoRequest() {
               </div>
             </div>
           ) : (
-            <form ref={form} noValidate onSubmit={onSubmit} className="grid gap-5">
+            <form
+              ref={form}
+              noValidate
+              onSubmit={onSubmit}
+              className="grid gap-5"
+            >
               <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Your name" name="name" autoComplete="name" value={fields.name} onChange={set("name")} error={errors.name} />
-                <Field label="Store or company" name="store" autoComplete="organization" value={fields.store} onChange={set("store")} error={errors.store} />
+                <Field
+                  label="Your name"
+                  name="name"
+                  autoComplete="name"
+                  value={fields.name}
+                  onChange={set("name")}
+                  error={errors.name}
+                />
+                <Field
+                  label="Store or company"
+                  name="store"
+                  autoComplete="organization"
+                  value={fields.store}
+                  onChange={set("store")}
+                  error={errors.store}
+                />
               </div>
-              <Field label="Work email" name="email" type="email" autoComplete="email" inputMode="email" value={fields.email} onChange={set("email")} error={errors.email} />
-              <Field label="Message" name="message" optional multiline value={fields.message} onChange={set("message")} error={errors.message} placeholder="How many locations, what you sell, what you would like to see." />
+              <Field
+                label="Work email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={fields.email}
+                onChange={set("email")}
+                error={errors.email}
+              />
+              <Field
+                label="Message"
+                name="message"
+                optional
+                multiline
+                value={fields.message}
+                onChange={set("message")}
+                error={errors.message}
+                placeholder="How many locations, what you sell, what you would like to see."
+              />
               <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                <p className="text-xs text-fog-500">Name, store and email are required.</p>
+                <p className="text-xs text-fog-500">
+                  Name, store and email are required.
+                </p>
                 <Button type="submit" variant="primary" size="lg">
                   <Send size={16} aria-hidden="true" />
                   Request a demo
@@ -190,9 +235,14 @@ function Field({
   };
   return (
     <div className="grid min-w-0 gap-1.5">
-      <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-sm font-medium text-fog-100">
+      <label
+        htmlFor={id}
+        className="flex items-baseline justify-between gap-2 text-sm font-medium text-fog-100"
+      >
         {label}
-        {optional ? <span className="text-xs font-normal text-fog-500">Optional</span> : null}
+        {optional ? (
+          <span className="text-xs font-normal text-fog-500">Optional</span>
+        ) : null}
       </label>
       {multiline ? (
         <textarea
@@ -217,7 +267,11 @@ function Field({
       )}
       {error ? (
         <p id={errId} className="flex items-start gap-1.5 text-[13px] text-bad">
-          <CircleAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <CircleAlert
+            size={14}
+            className="mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
           {error}
         </p>
       ) : null}

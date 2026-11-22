@@ -14,10 +14,18 @@ export const metadata: Metadata = {
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Saira:wght@400;500;600;700&display=swap";
 
-export default function GunsembleLayout({ children }: { children: React.ReactNode }) {
+export default function GunsembleLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <div className="gs-root min-h-dvh">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossOrigin="anonymous"
+      />
       <link rel="stylesheet" href={FONTS} precedence="default" />
       <NextNav>{children}</NextNav>
     </div>

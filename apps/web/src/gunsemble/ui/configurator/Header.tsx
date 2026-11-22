@@ -1,12 +1,21 @@
 "use client";
 
-import { Bookmark, Ellipsis, Home, LayoutDashboard, MessageSquareText, RotateCcw, Share2, SplitSquareHorizontal } from "lucide-react";
+import {
+  Bookmark,
+  Ellipsis,
+  Home,
+  LayoutDashboard,
+  MessageSquareText,
+  RotateCcw,
+  Share2,
+  SplitSquareHorizontal,
+} from "lucide-react";
 import { getFirearm } from "../../catalog";
 import { useStore } from "../../state/store";
 import { Wordmark } from "../kit/brand";
 import { Button } from "../kit/button";
-import { Tooltip } from "../kit/tooltip";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../kit/menu";
+import { Tooltip } from "../kit/tooltip";
 import { AppLink, useNav } from "../nav";
 import { typeLabel } from "./shared";
 import { usePageUi } from "./uiState";
@@ -22,9 +31,27 @@ export function Header({ compact }: { compact?: boolean }) {
   const type = typeLabel(firearm?.type);
 
   const actions = [
-    { id: "save", label: "Save build", short: "Save", Icon: Bookmark, run: () => setDialog("saved") },
-    { id: "compare", label: "Compare saved builds", short: "Compare", Icon: SplitSquareHorizontal, run: () => setDialog("saved") },
-    { id: "share", label: "Share build", short: "Share", Icon: Share2, run: () => setDialog("share") },
+    {
+      id: "save",
+      label: "Save build",
+      short: "Save",
+      Icon: Bookmark,
+      run: () => setDialog("saved"),
+    },
+    {
+      id: "compare",
+      label: "Compare saved builds",
+      short: "Compare",
+      Icon: SplitSquareHorizontal,
+      run: () => setDialog("saved"),
+    },
+    {
+      id: "share",
+      label: "Share build",
+      short: "Share",
+      Icon: Share2,
+      run: () => setDialog("share"),
+    },
     {
       id: "reset",
       label: "Reset to stock",
@@ -32,7 +59,9 @@ export function Header({ compact }: { compact?: boolean }) {
       Icon: RotateCcw,
       run: () => {
         useStore.getState().resetBuild();
-        useStore.getState().notify("Build reset to the firearm's stock configuration.");
+        useStore
+          .getState()
+          .notify("Build reset to the firearm's stock configuration.");
       },
     },
   ];
@@ -57,10 +86,16 @@ export function Header({ compact }: { compact?: boolean }) {
       </div>
       {compact ? null : (
         <nav className="flex items-center gap-1 text-sm" aria-label="Pages">
-          <AppLink to="home" className="rounded-md px-2.5 py-2 text-fog-400 hover:text-fog-50">
+          <AppLink
+            to="home"
+            className="rounded-md px-2.5 py-2 text-fog-400 hover:text-fog-50"
+          >
             Home
           </AppLink>
-          <AppLink to="dashboard" className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-fog-400 hover:text-fog-50">
+          <AppLink
+            to="dashboard"
+            className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-fog-400 hover:text-fog-50"
+          >
             <LayoutDashboard size={14} aria-hidden="true" /> Retailer dashboard
           </AppLink>
         </nav>
@@ -70,13 +105,26 @@ export function Header({ compact }: { compact?: boolean }) {
           compact ? (
             id === "share" || id === "save" ? (
               <Tooltip key={id} label={label}>
-                <Button size="icon" variant="ghost" aria-label={label} disabled={!ready} onClick={run}>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={label}
+                  disabled={!ready}
+                  onClick={run}
+                >
                   <Icon size={18} />
                 </Button>
               </Tooltip>
             ) : null
           ) : (
-            <Button key={id} size="sm" variant="ghost" disabled={!ready} onClick={run} title={label}>
+            <Button
+              key={id}
+              size="sm"
+              variant="ghost"
+              disabled={!ready}
+              onClick={run}
+              title={label}
+            >
               <Icon size={15} aria-hidden="true" /> {short}
             </Button>
           )
@@ -100,12 +148,19 @@ export function Header({ compact }: { compact?: boolean }) {
                 <Home size={15} aria-hidden="true" /> Home
               </MenuItem>
               <MenuItem onSelect={() => nav.go("dashboard")}>
-                <LayoutDashboard size={15} aria-hidden="true" /> Retailer dashboard
+                <LayoutDashboard size={15} aria-hidden="true" /> Retailer
+                dashboard
               </MenuItem>
             </MenuContent>
           </Menu>
         ) : null}
-        <Button size={compact ? "icon" : "sm"} variant="primary" onClick={() => setDialog("assistant")} aria-label="Ask the assistant" className={compact ? "ml-1" : "ml-2"}>
+        <Button
+          size={compact ? "icon" : "sm"}
+          variant="primary"
+          onClick={() => setDialog("assistant")}
+          aria-label="Ask the assistant"
+          className={compact ? "ml-1" : "ml-2"}
+        >
           <MessageSquareText size={compact ? 18 : 15} aria-hidden="true" />
           {compact ? null : "Ask"}
         </Button>

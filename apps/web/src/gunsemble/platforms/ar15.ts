@@ -10,6 +10,7 @@ import type {
   Product,
   SlotDef,
 } from "../types";
+import { slotAnchors } from "./anchors";
 import {
   BIPODS,
   FOREGRIPS,
@@ -1272,7 +1273,37 @@ function assemble(build: Build): Assembly {
     });
   }
 
-  return { parts, notes };
+  const anchors = slotAnchors(slots, parts, {
+    sides: {
+      stock: "top",
+      grip: "bottom",
+      magazine: "bottom",
+      trigger: "bottom",
+      muzzle: "top",
+      chargingHandle: "top",
+      foregrip: "top",
+      bipod: "top",
+      light: "top",
+    },
+    // the barrel and bolt carrier are mostly hidden, so their markers sit where they show
+    fixed: {
+      barrel: [Math.max(hgEnd - 18, 60), -30, 0],
+      handguard: [hgEnd * 0.42, 4, 30],
+      bcg: [-90, -2, 26],
+    },
+    empty: {
+      magazine: [-25, -100, 0],
+      optic: [-65, 44, 0],
+      magnifier: [-140, 44, 0],
+      sights: [-185, 44, 0],
+      light: [hgEnd - 60, 8, 36],
+      laser: [hgEnd - 90, 44, 0],
+      foregrip: [hgEnd * 0.56, -40, 0],
+      bipod: [hgEnd - 32, -44, 0],
+    },
+  });
+
+  return { parts, notes, anchors };
 }
 
 export const AR15: PlatformDef = {

@@ -6,7 +6,12 @@ import { CompatBadge } from "../kit/badge";
 import { cn } from "../kit/cn";
 import { SectionHead, Wrap } from "./parts";
 
-const STATES: { state: CompatState; text: string; rule: string; line: string }[] = [
+const STATES: {
+  state: CompatState;
+  text: string;
+  rule: string;
+  line: string;
+}[] = [
   {
     state: "CONFIRMED",
     text: "The manufacturer's documentation supports this combination, and the source is shown right next to it.",

@@ -1,0 +1,86 @@
+// Builds the single-file preview: dist-preview/gunsemble.html + app.js.
+//
+//   pnpm --filter web-app preview:bundle
+//
+// The HTML holds the compiled stylesheet; app.js holds the whole application.
+// Open the HTML from any static host (or publish the pair as a private page)
+// to demo Gunsemble without a domain, a server or any API key.
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import tailwind from "@tailwindcss/postcss";
+import { build } from "esbuild";
+import postcss from "postcss";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const out = path.join(root, "dist-preview");
+await mkdir(out, { recursive: true });
+
+const js = await build({
+  entryPoints: [path.join(root, "src/gunsemble/preview/entry.tsx")],
+  bundle: true,
+  minify: true,
+  format: "iife",
+  target: "es2020",
+  jsx: "automatic",
+  outfile: path.join(out, "app.js"),
+  define: { "process.env.NODE_ENV": '"production"' },
+  alias: { "@": path.join(root, "src") },
+  legalComments: "none",
+  logLevel: "warning",
+  metafile: true,
+});
+
+const cssPath = path.join(root, "src/gunsemble/styles/gunsemble.css");
+const css = await postcss([tailwind({ optimize: { minify: true } })]).process(
+  await readFile(cssPath, "utf8"),
+  { from: cssPath }
+);
+
+const FONTS =
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Saira:wght@400;500;600;700&display=swap";
+
+const html = `<title>Gunsemble</title>
+<link rel="stylesheet" href="${FONTS}">
+<style>
+/* Layout: one application, three screens (home, configurator, dashboard), switched by URL hash. */
+:root {
+  color-scheme: dark;
+  /* colour: graphite workspace, cool grey text, one electric-blue accent */
+  --page-bg: #06080b;
+  --page-text: #e6ebf2;
+  --page-dim: #8a97a8;
+  --page-accent: #2e9bff;
+  /* type: Saira for display and figures, Inter for reading, JetBrains Mono for data */
+  --font-saira: "Saira";
+  --font-inter: "Inter";
+  --font-jetbrains: "JetBrains Mono";
+}
+html, body { height: 100%; }
+body { background: var(--page-bg); color: var(--page-text); }
+#gunsemble { min-height: 100%; }
+.boot {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  margin: 0;
+  padding: 0 16px;
+  font: 600 13px/1 "Saira", "Arial Narrow", system-ui, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--page-dim);
+}
+</style>
+<style>
+${css.css}
+</style>
+<div id="gunsemble" class="gs-root"><p class="boot">Loading Gunsemble</p></div>
+<script src="app.js"></script>
+`;
+await writeFile(path.join(out, "gunsemble.html"), html);
+
+const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
+const appBytes = Object.values(js.metafile.outputs)[0].bytes;
+console.log(
+  `dist-preview/app.js ${kb(appBytes)}, gunsemble.html ${kb(html.length)} (css ${kb(css.css.length)})`
+);

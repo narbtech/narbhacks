@@ -1,61 +1,189 @@
 # narbhacks
 
-## Armory Bench: 3D firearm configurator
+## Gunsemble
 
-The web app's home page (`apps/web`, route `/`) is a 3D configurator where a
-customer builds a rifle or pistol, pulls it apart part by part, and previews
-optics, sights, lights, lasers and furniture before buying.
+**Build It. See It. Own It.** A 3D firearm and accessory visualization platform:
+customers pick a real firearm, fit real accessories and see them on the model
+at once, see what is documented to fit, and get taken to a vetted seller for
+the exact item. The business model is licensing to firearm stores,
+manufacturers and retail chains.
+
+The web app lives in `apps/web`. It needs no domain, no account, no database
+and no API key to run.
+
+### Run it
 
 ```sh
 pnpm install
-pnpm --filter web-app dev      # http://localhost:3000
+pnpm --filter web-app dev          # http://localhost:3000
 ```
 
-It needs no sign-in and no backend keys. (The notes example further down still
-needs Convex and Clerk; it lives under `/notes`.)
+| Screen | Address | What it is |
+| --- | --- | --- |
+| Landing page | `/` | Product page with a live 3D model |
+| Configurator | `/configurator` | The 3D configurator (accepts `?build=<code>`) |
+| Retailer dashboard | `/dashboard` | Demo of a store's branding and catalog controls |
 
-What it does:
+Other commands, all from `apps/web`:
 
-- **Two platforms**: an AR-15 rifle and a compact striker-fired pistol.
-- **Every part is its own object**: tap one to see what it is and what it does,
-  isolate it, hide it, or zoom to it. The Exploded slider pulls the whole gun
-  apart.
-- **Swappable parts and attachments**: barrels, handguards, muzzle devices,
-  stocks, grips, magazines, triggers, optics (Holosun, Trijicon, Aimpoint,
-  EOTech, Vortex), magnifiers, iron sights, weapon lights, lasers, foregrips
-  and bipods. Rail-mounted items can be moved slot by slot.
-- **Fit rules**: parts that do not fit the current build are greyed out with
-  the reason, and dependent parts are swapped automatically (a short barrel
-  pulls in a handguard that fits it).
-- **Build sheet**: line items, running total, legal notes (short barrels,
-  suppressors, magazine limits) and a share link that reproduces the build.
+```sh
+pnpm test                 # unit tests (Vitest)
+pnpm test:e2e             # browser tests (Playwright; starts its own dev server)
+pnpm build                # production build
+pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a preview")
+```
 
-Where things live (`apps/web/src/configurator`):
+### What is in it
+
+- **Ten firearm platforms in 3D**, each split into its real parts with an
+  exploded view: AR-pattern rifle, striker-fired pistol, AK-pattern rifle,
+  bolt-action rifle, pump and semi-automatic shotgun, 1911, double-action
+  revolver, lever-action rifle, rimfire rifle, pistol-caliber carbine.
+- **A researched catalog**: real firearms filed by class and type, real
+  accessories and parts, ammunition and other supplies, each record carrying
+  the manufacturer page it came from.
+- **A deterministic compatibility engine** with three states: documented fit,
+  does not fit, fit not verified. Nothing is marked compatible without a
+  source on both sides.
+- **Discovery agents**: specialist agents (optics, mounting, lighting,
+  furniture, firearms, ammunition, retailer vetting, ship-to checks and more)
+  behind an orchestrator. With no API key they replay the research stored in
+  the catalog; with `ANTHROPIC_API_KEY` set, `/api/discovery` runs them live
+  with web search.
+- **"Take me to this"**: for any firearm or accessory, the manufacturer's
+  page plus search links at vetted retailers, and a ship-to check for the
+  customer's state.
+- **A catalog assistant** that answers plain-language questions from the
+  catalog (no language model involved, so every answer is auditable).
+- **Save, compare, share**: builds are saved in the browser, compared side by
+  side, and shared as a link that reproduces the exact build.
+- **Retailer dashboard**: store name and accent colour, per-item catalog
+  visibility, catalog health figures, and a clearly labelled sample of what
+  engagement analytics would look like.
+
+### How it is put together
+
+Everything is under `apps/web/src/gunsemble/`:
 
 | Path | What it holds |
 | --- | --- |
-| `platforms/ar15.ts`, `platforms/pistol.ts` | The catalog (products, prices, specs), fit rules, and where each part sits and travels when exploded |
-| `geometry/kit.ts` | Modelling toolkit: extrusions, lathes, boolean cuts, Picatinny rails |
-| `geometry/ar15.ts`, `geometry/pistol.ts` | Part models for each platform |
-| `geometry/optics.ts`, `gadgets.ts`, `pistolAccessories.ts` | Attachment models, keyed by the `p.model` id a product names |
-| `materials.ts` | Finishes and materials |
-| `scene/Viewer.tsx` | The 3D view: camera, lighting, selection, exploded animation |
-| `state/store.ts`, `state/share.ts` | Build state and the share-link format |
-| `ui/` | Panels and on-canvas controls |
+| `contracts/` | Zod schemas shared by everything: catalog records, sources, compatibility verdicts, discovery runs, retailer settings, saved builds |
+| `catalog/data/`, `catalog/research/` | The seeded catalog: firearms, supplies, retailers, ship-to rules, and documented facts for configurator products |
+| `catalog/index.ts` | Catalog repository (validates records at load and drops bad ones) |
+| `compat/` | The compatibility engine and its tests |
+| `discovery/` | Runtime agent definitions, orchestrator, demo provider, live Claude provider (server only), ship-to check, retailer vetting |
+| `assistant/` | Deterministic catalog assistant and the adapter where a language model can plug in |
+| `platforms/` | One file per 3D platform: its slots, products, fit rules and how the parts assemble and explode |
+| `geometry/` | The modelling toolkit and the part models |
+| `assets/` | Licensed-model pipeline: asset manifest with licence tracking, GLB validator, loader with fallback |
+| `scene/` | The WebGL viewer: camera, lighting, materials, shadows, effects |
+| `state/` | Stores: configurator, saved builds, retailer settings, ship-to state |
+| `ui/`, `pages/` | Interface components and the three screens |
+| `preview/` | Entry point of the single-file preview build |
 
-To add a product, add an entry to the slot's list in the platform file. If it
-needs a new shape, add a builder under `geometry/` and reference it by id.
-`/dev/models?set=optics` (development only) shows every attachment model on a
-contact sheet.
+Routes are in `apps/web/src/app/(gunsemble)/`, the API in
+`apps/web/src/app/api/` (`/api/health`, `/api/catalog/*`, `/api/discovery`,
+`/api/ship-check`).
 
-Two things to know before this goes in front of customers:
+Development-only pages: `/dev/platform?id=ak` (one platform on a bare bench),
+`/dev/models?set=optics` (accessory contact sheet), `/dev/assets` (the GLB
+pipeline).
 
-- **The models are stand-ins.** They are built in code to real-world
-  proportions so parts line up, but they are not manufacturer CAD. Each part
-  is a list of meshes, so swapping in a supplied or scanned model per product
-  is the intended next step.
-- **Prices are placeholders.** They are ballpark street prices typed into the
-  catalog. Wire them to your inventory before anyone relies on the total.
+### Rules the data follows
+
+- Every catalog record has a source URL that a research agent actually saw.
+  Facts not stated by a source are left out, not guessed.
+- A product's fit is CONFIRMED only when a source says so, or when the
+  product and the firearm each document the same interface. Missing evidence
+  is UNVERIFIED and is shown as such. Physical fit is always for the retailer
+  or manufacturer to confirm.
+- Prices typed into the platform files are sample prices and are labelled
+  "sample" in the interface. Only an MSRP found on a maker's page is shown as
+  a price.
+- The 3D models are illustrative: built in code to plausible proportions for a
+  family of firearms, not dimensional models of any product. They are labelled
+  so in the interface.
+- Sample analytics are labelled as sample.
+
+### Sharing a preview without a domain
+
+**Single-file preview.** `pnpm preview:bundle` writes
+`apps/web/dist-preview/gunsemble.html` and `app.js`: the whole application
+(all three screens, navigated by `#home`, `#configurator`, `#dashboard`) with
+no server. Put the two files on any static host, or publish them as a private
+page, and send the link.
+
+**Vercel preview deployment** (an automatically generated `.vercel.app`
+address; no domain needed):
+
+1. `npm i -g vercel` and `vercel login`.
+2. From the repository root: `vercel link`, and in the project settings set
+   **Root Directory** to `apps/web`.
+3. `vercel` (without `--prod`) creates a preview deployment and prints its URL.
+4. To keep it private, turn on **Deployment Protection** (Vercel
+   Authentication) for preview deployments in the project settings.
+5. Optional: add `ANTHROPIC_API_KEY` as an environment variable to turn on
+   live discovery.
+
+Do not run `vercel --prod` or attach a domain until you are ready to launch.
+
+### Bringing in manufacturer data and licensed 3D models
+
+- **Catalog data**: add or replace records in `catalog/data/` and
+  `catalog/research/`. They are plain typed arrays validated against
+  `contracts/`. A manufacturer feed or a retailer inventory export becomes a
+  script that writes the same shapes (`Firearm`, `ProductResearch`,
+  `CatalogItem`, `Listing`), or a repository that serves them from a database.
+- **Compatibility**: a manufacturer's fitment table maps onto `Fitment`
+  records ("confirmed" or "incompatible" against a firearm id or a pattern
+  family) and `InterfaceClaim`s, each with its source. The engine needs
+  nothing else.
+- **3D models**: register a GLB in `assets/manifest.ts` with its licence,
+  holder and the product id it stands in for. The viewer validates the file
+  (format, triangle budget, self-contained, sensible scale) and swaps it in
+  for the placeholder; if it fails, the placeholder stays. Only a
+  manufacturer-supplied model may be marked `fidelity: "manufacturer"`.
+- **Retailers**: one `TenantConfig` per store (branding and hidden catalog
+  entries). The demo keeps it in the browser; production backs the same shape
+  with a tenant table and authentication.
+
+### What is not finished
+
+This is a demo, not a production service. Known gaps:
+
+- **Ship-to rules are empty.** No state-law source was retrieved, so every
+  ship-to check answers "unknown, the seller and your FFL decide". The engine
+  and the data shape (`ShipRule`) are in place; the research is not.
+- **Retailer vetting is partial.** Sixteen retailers carry recorded checks.
+  Manufacturer sites are linked as "the maker's own page" with no seller
+  checks run. No retailer's stock, price or shipping policy is read live.
+- **"Take me to this" opens a search at the retailer**, not a product page:
+  no retailer product URLs were verified, so none are invented.
+- **Live discovery is written but has never been run.** `/api/discovery` with
+  `ANTHROPIC_API_KEY` set calls Claude with web search; it has not been
+  exercised against the real API here. Rate limits and a cost cap are in the
+  code and equally untested.
+- **Most compatibility verdicts are "not verified".** Only combinations with a
+  source on both sides are marked documented. Many products still have no
+  interface on file.
+- **The 3D models are illustrative.** No manufacturer or licensed model is
+  loaded; the GLB pipeline ships with one generated sample file to prove the
+  path. Every firearm of a type shares that type's model.
+- **Prices are mostly sample figures**, labelled as such. Only MSRPs seen on a
+  maker's page are shown as prices.
+- **No accounts, database or payments.** Saved builds and retailer settings
+  live in the browser. Multi-store hosting, sign-in, roles, an inventory feed
+  and real analytics are production work.
+- **The demo-request form does not send anything.** It prepares the message
+  for the visitor to copy.
+- **Not deployed.** No Vercel credentials were available, so there is no
+  staging address; the steps above are untested here.
+- **Tested in headless Chromium only**, with software rendering. Not yet tried
+  on a physical phone, Safari or Firefox.
+- **The catalog is a sample**, not every firearm sold in the United States:
+  about eighty firearms across eleven types. NFA items, state-restricted
+  features and anything needing a licence beyond a standard FFL transfer are
+  tagged, not handled.
 
 ## Notes example (template)
 

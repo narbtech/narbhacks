@@ -2,16 +2,16 @@
 
 import { ChevronRight, Package, Repeat2 } from "lucide-react";
 import { getFirearm, itemsFor } from "../../catalog";
-import { PRODUCT_CATEGORIES } from "../../contracts";
 import { verdictForItem, verdictForProduct } from "../../compat/verdicts";
+import { PRODUCT_CATEGORIES } from "../../contracts";
 import { useStore } from "../../state/store";
 import type { SlotDef } from "../../types";
-import { Button } from "../kit/button";
 import { CompatBadge } from "../kit/badge";
+import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
+import { focusSlot } from "./actions";
 import { FinishSwatches } from "./FinishSwatches";
 import { SlotChooser } from "./SlotChooser";
-import { focusSlot } from "./actions";
 import { useHiddenIds } from "./shared";
 import { usePageUi } from "./uiState";
 
@@ -98,11 +98,7 @@ function SlotRow({ slot }: { slot: SlotDef }) {
           )}
           aria-hidden="true"
         >
-          {product ? (
-            <span className="h-2 w-2 rounded-full bg-accent" />
-          ) : (
-            "+"
-          )}
+          {product ? <span className="h-2 w-2 rounded-full bg-accent" /> : "+"}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-fog-400">
@@ -116,8 +112,10 @@ function SlotRow({ slot }: { slot: SlotDef }) {
           >
             {product ? `${product.brand} ${product.name}` : "Empty"}
           </span>
+          {verdict ? (
+            <CompatBadge state={verdict.state} short className="mt-1" />
+          ) : null}
         </span>
-        {verdict ? <CompatBadge state={verdict.state} short /> : null}
         <ChevronRight
           size={16}
           className="shrink-0 text-fog-500 group-hover:text-fog-100"
@@ -143,7 +141,8 @@ function Supplies() {
     <section className="pt-4">
       <h3 className="gs-eyebrow mb-1">Supplies</h3>
       <p className="mb-2 text-xs text-fog-500">
-        Catalog items for this firearm. They have no 3D model; choose one to read its details.
+        Catalog items for this firearm. They have no 3D model; choose one to
+        read its details.
       </p>
       <ul className="space-y-1">
         {items.map((item) => {
@@ -159,7 +158,11 @@ function Supplies() {
                   itemId === item.id && "border-accent/50 bg-accent/10"
                 )}
               >
-                <Package size={16} className="shrink-0 text-fog-500" aria-hidden="true" />
+                <Package
+                  size={16}
+                  className="shrink-0 text-fog-500"
+                  aria-hidden="true"
+                />
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-fog-400">
                     {PRODUCT_CATEGORIES[item.category]}

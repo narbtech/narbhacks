@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowLeft, Box, LoaderCircle, TriangleAlert, Undo2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Box,
+  LoaderCircle,
+  TriangleAlert,
+  Undo2,
+} from "lucide-react";
 import { useRef } from "react";
 import { getFirearm } from "../../catalog";
 import Viewer from "../../scene/Viewer";
@@ -21,7 +27,11 @@ function Caption() {
   const key = hovered ?? selected;
   const part = key ? parts.find((p) => p.key === key) : undefined;
   const firearm = getFirearm(build?.firearmId);
-  const eyebrow = part ? (hovered && hovered !== selected ? "Pointing at" : "Selected") : "On the bench";
+  const eyebrow = part
+    ? hovered && hovered !== selected
+      ? "Pointing at"
+      : "Selected"
+    : "On the bench";
   const title = part
     ? part.product
       ? `${part.product.brand} ${part.product.name}`
@@ -33,8 +43,14 @@ function Caption() {
   return (
     <div className="pointer-events-none min-w-0" aria-live="polite">
       <p className="gs-eyebrow">{eyebrow}</p>
-      <p className="truncate font-display text-lg font-semibold leading-tight text-fog-50 sm:text-2xl">{title}</p>
-      {part ? <p className="truncate text-xs text-fog-400">{part.product ? part.name : part.group}</p> : null}
+      <p className="truncate font-display text-lg font-semibold leading-tight text-fog-50 sm:text-2xl">
+        {title}
+      </p>
+      {part ? (
+        <p className="truncate text-xs text-fog-400">
+          {part.product ? part.name : part.group}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -44,11 +60,19 @@ function PreviewBanner() {
   if (!preview) return null;
   return (
     <div className="gs-glass pointer-events-auto flex items-center gap-3 border-accent/50 py-1.5 pl-3 pr-1.5 shadow-panel">
-      <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-accent motion-reduce:animate-none" aria-hidden="true" />
+      <span
+        className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-accent motion-reduce:animate-none"
+        aria-hidden="true"
+      />
       <p className="font-display text-sm tracking-wide text-fog-50">
-        Showing: <span className="font-semibold text-accent">{preview.label}</span>
+        Showing:{" "}
+        <span className="font-semibold text-accent">{preview.label}</span>
       </p>
-      <Button size="sm" variant="primary" onClick={() => useStore.getState().showPreview("", null)}>
+      <Button
+        size="sm"
+        variant="primary"
+        onClick={() => useStore.getState().showPreview("", null)}
+      >
         <Undo2 size={14} aria-hidden="true" /> Back to my build
       </Button>
     </div>
@@ -64,11 +88,22 @@ function StatusLayer() {
   if (status === "ready") return null;
   if (status === "loading") {
     return (
-      <div className={cn("absolute inset-0 z-20 grid place-items-center", def && "bg-ink-950/45")}>
-        <div className="gs-glass flex items-center gap-3 px-4 py-3 shadow-panel" role="status">
-          <LoaderCircle size={18} className="animate-spin text-accent motion-reduce:animate-none" aria-hidden="true" />
-          <span className="font-display text-sm tracking-wide text-fog-100">Loading the 3D model</span>
-        </div>
+      <div
+        className={cn(
+          "absolute inset-0 z-20 grid place-items-center",
+          def && "bg-ink-950/45"
+        )}
+      >
+        <output className="gs-glass flex items-center gap-3 px-4 py-3 shadow-panel">
+          <LoaderCircle
+            size={18}
+            className="animate-spin text-accent motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+          <span className="font-display text-sm tracking-wide text-fog-100">
+            Loading the 3D model
+          </span>
+        </output>
       </div>
     );
   }
@@ -77,9 +112,12 @@ function StatusLayer() {
     <div className="absolute inset-0 z-20 grid place-items-center bg-ink-950/70 p-4">
       <div className="gs-glass max-w-md p-5 shadow-panel" role="alert">
         <TriangleAlert size={22} className="text-warn" aria-hidden="true" />
-        <h2 className="mt-2 font-display text-xl font-semibold text-fog-50">This 3D model is not available yet</h2>
+        <h2 className="mt-2 font-display text-xl font-semibold text-fog-50">
+          This 3D model is not available yet
+        </h2>
         <p className="mt-2 text-sm leading-relaxed text-fog-300">
-          {error ?? "The model could not be loaded."} You can still browse the catalog and choose another firearm.
+          {error ?? "The model could not be loaded."} You can still browse the
+          catalog and choose another firearm.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="primary" onClick={browse}>
@@ -93,7 +131,8 @@ function StatusLayer() {
                 if (code) void useStore.getState().openCode(code);
               }}
             >
-              Back to {previous ? `${previous.brand} ${previous.model}` : def.name}
+              Back to{" "}
+              {previous ? `${previous.brand} ${previous.model}` : def.name}
             </Button>
           ) : null}
         </div>
@@ -102,10 +141,17 @@ function StatusLayer() {
   );
 }
 
-const HINT = "Drag to rotate · Right-drag or two fingers to pan · Scroll or pinch to zoom";
+const HINT =
+  "Drag to rotate · Right-drag or two fingers to pan · Scroll or pinch to zoom";
 
 /** The 3D viewport with everything that floats over it. */
-export function Stage({ layout, className }: { layout: "desktop" | "phone"; className?: string }) {
+export function Stage({
+  layout,
+  className,
+}: {
+  layout: "desktop" | "phone";
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   return (
     <div
@@ -136,7 +182,9 @@ export function Stage({ layout, className }: { layout: "desktop" | "phone"; clas
             <p className="text-center text-[11px] text-fog-500">{HINT}</p>
           </div>
         ) : (
-          <p className="pointer-events-none absolute inset-x-0 bottom-1.5 z-10 text-center text-[10px] text-fog-500">{HINT}</p>
+          <p className="pointer-events-none absolute inset-x-0 bottom-1.5 z-10 text-center text-[10px] text-fog-500">
+            {HINT}
+          </p>
         )}
       </div>
       {layout === "phone" ? <Toolbar stage={ref} variant="row" /> : null}

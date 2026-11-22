@@ -14,7 +14,12 @@ export function PartsPanel() {
   const hidden = useStore((s) => s.hidden);
   const st = useStore.getState();
   if (!def) return null;
-  const groups = [...def.groups, ...new Set(parts.map((p) => p.group).filter((g) => !def.groups.includes(g)))];
+  const groups = [
+    ...def.groups,
+    ...new Set(
+      parts.map((p) => p.group).filter((g) => !def.groups.includes(g))
+    ),
+  ];
   const anyHidden = Object.keys(hidden).length > 0;
 
   return (
@@ -25,7 +30,12 @@ export function PartsPanel() {
           <p className="text-xs text-fog-500">
             <span className="gs-num text-fog-300">{parts.length}</span> parts
           </p>
-          <Button size="sm" variant="ghost" disabled={!anyHidden} onClick={() => st.showAll()}>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={!anyHidden}
+            onClick={() => st.showAll()}
+          >
             Show all parts
           </Button>
         </div>
@@ -45,7 +55,9 @@ export function PartsPanel() {
                     key={p.key}
                     className={cn(
                       "flex items-start gap-1 rounded-md border border-transparent transition-colors",
-                      on ? "border-accent/50 bg-accent/10" : "hover:bg-ink-700/50"
+                      on
+                        ? "border-accent/50 bg-accent/10"
+                        : "hover:bg-ink-700/50"
                     )}
                   >
                     <button
@@ -54,10 +66,17 @@ export function PartsPanel() {
                       onClick={() => st.select(on ? null : p.key)}
                       onMouseEnter={() => st.hover(p.key)}
                       onMouseLeave={() => st.hover(null)}
-                      className={cn("min-h-11 min-w-0 flex-1 px-3 py-2 text-left", off && "opacity-50")}
+                      className={cn(
+                        "min-h-11 min-w-0 flex-1 px-3 py-2 text-left",
+                        off && "opacity-50"
+                      )}
                     >
-                      <span className="block text-sm font-medium text-fog-50">{p.name}</span>
-                      <span className="block text-xs leading-relaxed text-fog-400">{p.blurb}</span>
+                      <span className="block text-sm font-medium text-fog-50">
+                        {p.name}
+                      </span>
+                      <span className="block text-xs leading-relaxed text-fog-400">
+                        {p.blurb}
+                      </span>
                     </button>
                     <Button
                       size="icon"

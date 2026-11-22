@@ -1206,7 +1206,7 @@ export function mlokRail(): PartGeo {
 
 const CARRIER_X = [-172, -150, -128, -106, -84, -62];
 const CARRIER_Z = -SG.REC_HALF - 15.5;
-const CARRIER_HEAD_Y = -42;
+const CARRIER_HEAD_Y = -47;
 
 export function shellCarrier(kind: "sureshell" | "card"): PartGeo {
   const k = new Kit();
@@ -1217,12 +1217,12 @@ export function shellCarrier(kind: "sureshell" | "card"): PartGeo {
       // back plate bolted through the receiver pins
       rbox(-186, -48, -40, 18, Z0 - 3.2, Z0 + 0.2, 1.2),
       // two front retaining bars with a divider between each shell
-      rbox(-186, -48, -24, -14, Z0 - 28, Z0 - 25, 1),
-      rbox(-186, -48, 2, 10, Z0 - 28, Z0 - 25, 1)
+      rbox(-186, -48, -28, -18, Z0 - 28, Z0 - 25, 1),
+      rbox(-186, -48, -2, 6, Z0 - 28, Z0 - 25, 1)
     );
     for (let i = 0; i <= CARRIER_X.length; i++) {
       const x = CARRIER_X[0] - 11 + i * 22;
-      k.add("black", box(x - 1.2, x + 1.2, -24, 10, Z0 - 27, Z0 - 2.6));
+      k.add("black", box(x - 1.2, x + 1.2, -28, 6, Z0 - 27, Z0 - 2.6));
     }
     k.add(
       "steel",
@@ -1234,7 +1234,7 @@ export function shellCarrier(kind: "sureshell" | "card"): PartGeo {
   // hook-and-loop panel on the receiver and a card of elastic loops
   k.add("polymer", box(-184, -50, -36, 14, Z0 - 0.8, Z0 + 0.2));
   k.add("furniture", rbox(-186, -48, -38, 16, Z0 - 4.6, Z0 - 0.8, 1.2));
-  for (const y of [-22, 0]) {
+  for (const y of [-26, -4]) {
     const pts: Pt[] = [];
     // elastic band arching over each shell
     for (let i = 0; i < CARRIER_X.length; i++) {

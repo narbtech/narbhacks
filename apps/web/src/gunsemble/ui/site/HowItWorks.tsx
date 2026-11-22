@@ -75,7 +75,10 @@ export function HowItWorks() {
         />
         <ol className="mt-14 grid gap-px overflow-hidden rounded-panel border border-ink-600 bg-ink-600 md:grid-cols-2 xl:grid-cols-4">
           {steps.map((s, i) => (
-            <li key={s.title} className="relative flex flex-col bg-ink-900 p-6 sm:p-7">
+            <li
+              key={s.title}
+              className="relative flex flex-col bg-ink-900 p-6 sm:p-7"
+            >
               <div className="flex items-center gap-3">
                 <span className="gs-num text-sm font-semibold text-accent">
                   {String(i + 1).padStart(2, "0")}

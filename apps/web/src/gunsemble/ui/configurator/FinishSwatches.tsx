@@ -20,7 +20,10 @@ export function FinishSwatches() {
               <span className="text-fog-300">{zone.label}</span>
               <span className="text-xs text-fog-400">{current?.label}</span>
             </p>
-            <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label={`${zone.label} finish`}>
+            <fieldset
+              className="mt-1.5 flex min-w-0 flex-wrap gap-1"
+              aria-label={`${zone.label} finish`}
+            >
               {zone.options.map((id) => {
                 const f = FINISHES[id];
                 if (!f) return null;
@@ -38,14 +41,16 @@ export function FinishSwatches() {
                     <span
                       className={cn(
                         "h-7 w-7 rounded-full border-2 shadow-[inset_0_1px_2px_rgb(255_255_255/0.25)] transition-transform",
-                        on ? "scale-110 border-accent" : "border-ink-500 hover:border-fog-400"
+                        on
+                          ? "scale-110 border-accent"
+                          : "border-ink-500 hover:border-fog-400"
                       )}
                       style={{ background: f.color }}
                     />
                   </button>
                 );
               })}
-            </div>
+            </fieldset>
           </div>
         );
       })}

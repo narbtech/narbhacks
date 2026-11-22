@@ -323,7 +323,7 @@ const ACC = "Accessories";
 
 const R = rv.REV;
 /** Where the cylinder assembly lands when it swings out in the exploded view. */
-const SWING: Vec3 = [0, -12, -78];
+const SWING: Vec3 = [40, -95, -55];
 
 function assemble(build: Build): Assembly {
   const parts: PartInstance[] = [];
@@ -420,7 +420,7 @@ function assemble(build: Build): Assembly {
     memo(`revolver/ejector/${shots}/${inches}`, () =>
       rv.ejector(shots, inches)
     ),
-    swing(116)
+    [SWING[0] + 62, SWING[1] - 36, SWING[2]]
   );
   for (let k = 0; k < shots; k++) {
     add(
@@ -429,7 +429,7 @@ function assemble(build: Build): Assembly {
       AMMO,
       ".357 Magnum round: rimmed brass case, so it headspaces on the rim against the cylinder face. The cylinder also fires .38 Special.",
       memo(`revolver/round/${shots}/${k}`, () => rv.cartridge(shots, k)),
-      swing(-62)
+      swing(-70)
     );
   }
 
@@ -515,7 +515,7 @@ function assemble(build: Build): Assembly {
     LOCK,
     "Pawl driven up by the trigger. It pushes the ratchet on the extractor star round to the next chamber.",
     memo("revolver/hand", rv.hand),
-    [-14, 22, 30]
+    [10, 48, 10]
   );
   add(
     "cylinder-stop",
@@ -523,7 +523,7 @@ function assemble(build: Build): Assembly {
     LOCK,
     "Spring bolt that pops up into a notch in the cylinder to hold each chamber exactly in line with the bore.",
     memo("revolver/stop", rv.cylinderStop),
-    [-28, -30, 30]
+    [-2, -42, 10]
   );
   add(
     "mainspring",
