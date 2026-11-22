@@ -13,7 +13,14 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { getFirearm } from "../../catalog";
 import type { SearchHit, SearchKind } from "../../catalog/search";
 import { useStore } from "../../state/store";
@@ -25,7 +32,10 @@ import { popularSearches, useSearchResults } from "./searchModel";
 import { Highlight, ListedTag, platformKind } from "./shared";
 import { usePageUi } from "./uiState";
 
-type View = { k: "results" } | { k: "agent"; q: string } | { k: "part"; hit: SearchHit };
+type View =
+  | { k: "results" }
+  | { k: "agent"; q: string }
+  | { k: "part"; hit: SearchHit };
 type Row = { key: string; hit?: SearchHit };
 
 const ICON: Record<SearchKind, typeof Crosshair> = {
@@ -39,7 +49,10 @@ const ICON: Record<SearchKind, typeof Crosshair> = {
 /** True while the user is typing somewhere, so "/" belongs to that field. */
 export function typingIn(target: EventTarget | null) {
   const el = target as HTMLElement | null;
-  return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  return (
+    !!el &&
+    (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+  );
 }
 
 /**
@@ -47,7 +60,13 @@ export function typingIn(target: EventTarget | null) {
  * supplies, with the firearm agent as the last resort. `dropdown` sits in the
  * desktop header; `sheet` fills the phone's full-screen search.
  */
-export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; onDone?(): void }) {
+export function SearchBox({
+  layout,
+  onDone,
+}: {
+  layout: "dropdown" | "sheet";
+  onDone?(): void;
+}) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(layout === "sheet");
   const [active, setActive] = useState(-1);
@@ -61,7 +80,8 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
 
   const rows: Row[] = useMemo(() => {
     const out: Row[] = [];
-    for (const g of groups) for (const hit of g.hits) out.push({ key: `${hit.kind}:${hit.id}`, hit });
+    for (const g of groups)
+      for (const hit of g.hits) out.push({ key: `${hit.kind}:${hit.id}`, hit });
     if (q) out.push({ key: "agent" });
     return out;
   }, [groups, q]);
@@ -99,7 +119,10 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
     if (layout !== "dropdown") return;
     const key = (e: globalThis.KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if ((k === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typingIn(e.target))) {
+      if (
+        (k === "k" && (e.metaKey || e.ctrlKey)) ||
+        (e.key === "/" && !typingIn(e.target))
+      ) {
         e.preventDefault();
         input.current?.focus();
         input.current?.select();
@@ -137,7 +160,12 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
         return;
       case "part": {
         const st = useStore.getState();
-        if (hit.platform && hit.slot && st.def?.id === hit.platform && st.status === "ready") {
+        if (
+          hit.platform &&
+          hit.slot &&
+          st.def?.id === hit.platform &&
+          st.status === "ready"
+        ) {
           void showPart(hit.platform, hit.slot, hit.id);
           close();
         } else setView({ k: "part", hit });
@@ -149,8 +177,11 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
-      if (view.k !== "results") setView({ k: "results" });
-      else if (layout === "dropdown" && (q || open)) {
+      if (view.k !== "results") {
+        // step back inside the panel rather than closing a surrounding sheet
+        e.stopPropagation();
+        setView({ k: "results" });
+      } else if (layout === "dropdown" && (q || open)) {
         if (q) setQuery("");
         else close();
       } else close();
@@ -173,21 +204,38 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
   // keep the active row in view
   useEffect(() => {
     if (active < 0) return;
-    document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
+    document
+      .getElementById(`${listId}-${active}`)
+      ?.scrollIntoView({ block: "nearest" });
   }, [active, listId]);
 
   const showPanel = layout === "sheet" || open;
   let index = -1;
 
   const body = (
-    <div className={cn("gs-scroll min-h-0", layout === "dropdown" ? "max-h-[min(70dvh,640px)] p-2" : "flex-1 px-3 pb-6")}>
+    <div
+      className={cn(
+        "gs-scroll min-h-0",
+        layout === "dropdown"
+          ? "max-h-[min(70dvh,640px)] p-2"
+          : "flex-1 px-3 pb-6"
+      )}
+    >
       {view.k === "agent" ? (
         <div className="p-2">
           <BackButton onClick={() => setView({ k: "results" })} />
-          <AgentLookup query={view.q} onOpen={close} onCancel={() => setView({ k: "results" })} />
+          <AgentLookup
+            query={view.q}
+            onOpen={close}
+            onCancel={() => setView({ k: "results" })}
+          />
         </div>
       ) : view.k === "part" ? (
-        <PartElsewhere hit={view.hit} onBack={() => setView({ k: "results" })} onDone={close} />
+        <PartElsewhere
+          hit={view.hit}
+          onBack={() => setView({ k: "results" })}
+          onDone={close}
+        />
       ) : !q ? (
         <div className="p-2">
           {popular.length ? (
@@ -211,26 +259,38 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
             </>
           ) : (
             <p className="text-sm text-fog-400">
-              Type a maker, a model, a part or a cartridge, for example a model name and its generation.
+              Type a maker, a model, a part or a cartridge, for example a model
+              name and its generation.
             </p>
           )}
         </div>
       ) : (
+        // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
         <div role="listbox" id={listId} aria-label="Search results">
           {groups.map((g) => (
-            <div key={g.kind} role="group" aria-label={g.label} className="mb-1">
+            // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
+            <div
+              key={g.kind}
+              role="group"
+              aria-label={g.label}
+              className="mb-1"
+            >
               <p className="gs-eyebrow flex items-center justify-between px-2 pb-1 pt-2">
                 {g.label}
                 <span className="gs-num text-fog-500">
-                  {g.total > g.hits.length ? `${g.hits.length} of ${g.total}` : g.total}
+                  {g.total > g.hits.length
+                    ? `${g.hits.length} of ${g.total}`
+                    : g.total}
                 </span>
               </p>
               {g.hits.map((hit) => {
                 index += 1;
                 const i = index;
                 const Icon = ICON[hit.kind];
-                const listed = hit.firearm?.status === "listed" && hit.kind === "firearm";
+                const listed =
+                  hit.firearm?.status === "listed" && hit.kind === "firearm";
                 return (
+                  // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
                   <div
                     key={`${hit.kind}:${hit.id}`}
                     id={`${listId}-${i}`}
@@ -246,16 +306,27 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
                       active === i && "bg-ink-700"
                     )}
                   >
-                    <Icon size={16} className="shrink-0 text-fog-500" aria-hidden="true" />
+                    <Icon
+                      size={16}
+                      className="shrink-0 text-fog-500"
+                      aria-hidden="true"
+                    />
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate text-sm", listed ? "text-fog-300" : "text-fog-50")}>
+                      <span
+                        className={cn(
+                          "block truncate text-sm",
+                          listed ? "text-fog-300" : "text-fog-50"
+                        )}
+                      >
                         <Highlight text={hit.title} query={q} />
                       </span>
                       <span className="block truncate text-xs text-fog-500">
                         {hit.subtitle.replace(/ · not yet researched$/, "")}
                       </span>
                     </span>
-                    {listed ? <ListedTag className="hidden sm:inline-flex" /> : null}
+                    {listed ? (
+                      <ListedTag className="hidden sm:inline-flex" />
+                    ) : null}
                   </div>
                 );
               })}
@@ -263,16 +334,23 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
           ))}
           {partsPending ? (
             <p className="flex items-center gap-2 px-2 py-2 text-xs text-fog-500">
-              <LoaderCircle size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              <LoaderCircle
+                size={13}
+                className="animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
+              />
               Searching parts and accessories…
             </p>
           ) : null}
           {!groups.length && !partsPending ? (
-            <p className="px-2 py-3 text-sm text-fog-400">Nothing in the catalog matches &ldquo;{q}&rdquo;.</p>
+            <p className="px-2 py-3 text-sm text-fog-400">
+              Nothing in the catalog matches &ldquo;{q}&rdquo;.
+            </p>
           ) : null}
           {(() => {
             const i = rows.length - 1;
             return (
+              // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
               <div
                 id={`${listId}-${i}`}
                 role="option"
@@ -287,9 +365,14 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
                   active === i && "border-accent/60 bg-ink-700"
                 )}
               >
-                <Sparkles size={16} className="shrink-0 text-accent" aria-hidden="true" />
+                <Sparkles
+                  size={16}
+                  className="shrink-0 text-accent"
+                  aria-hidden="true"
+                />
                 <span className="min-w-0 flex-1 text-sm text-fog-100">
-                  Can&rsquo;t find it? Send the firearm agent to look for &ldquo;{q}&rdquo;
+                  Can&rsquo;t find it? Send the firearm agent to look for
+                  &ldquo;{q}&rdquo;
                 </span>
               </div>
             );
@@ -300,7 +383,13 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
   );
 
   return (
-    <div ref={wrap} className={cn("relative", layout === "sheet" && "flex min-h-0 flex-1 flex-col")}>
+    <div
+      ref={wrap}
+      className={cn(
+        "relative",
+        layout === "sheet" && "flex min-h-0 flex-1 flex-col"
+      )}
+    >
       <div className={cn("relative", layout === "sheet" && "p-3")}>
         <Search
           size={16}
@@ -317,10 +406,13 @@ export function SearchBox({ layout, onDone }: { layout: "dropdown" | "sheet"; on
           aria-expanded={showPanel}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={active >= 0 && view.k === "results" ? `${listId}-${active}` : undefined}
+          aria-activedescendant={
+            active >= 0 && view.k === "results"
+              ? `${listId}-${active}`
+              : undefined
+          }
           aria-label="Search firearms, parts, makers"
           placeholder="Search firearms, parts, makers"
-          autoFocus={layout === "sheet"}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -376,9 +468,19 @@ function BackButton({ onClick }: { onClick(): void }) {
 }
 
 /** A part found for another kind of firearm: say so, and offer to open one. */
-function PartElsewhere({ hit, onBack, onDone }: { hit: SearchHit; onBack(): void; onDone(): void }) {
+function PartElsewhere({
+  hit,
+  onBack,
+  onDone,
+}: {
+  hit: SearchHit;
+  onBack(): void;
+  onDone(): void;
+}) {
   const current = useStore((s) => s.def);
-  const lastId = usePageUi((s) => (hit.platform ? s.lastFirearm[hit.platform] : undefined));
+  const lastId = usePageUi((s) =>
+    hit.platform ? s.lastFirearm[hit.platform] : undefined
+  );
   const last = getFirearm(lastId);
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   if (!hit.platform || !hit.slot) return null;
@@ -389,13 +491,21 @@ function PartElsewhere({ hit, onBack, onDone }: { hit: SearchHit; onBack(): void
     <div className="space-y-3 p-2">
       <BackButton onClick={onBack} />
       <div className="flex items-start gap-3">
-        <Boxes size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+        <Boxes
+          size={18}
+          className="mt-0.5 shrink-0 text-accent"
+          aria-hidden="true"
+        />
         <div>
-          <p className="font-display text-base font-medium text-fog-50">{hit.title}</p>
+          <p className="font-display text-base font-medium text-fog-50">
+            {hit.title}
+          </p>
           <p className="mt-1 text-sm leading-relaxed text-fog-300">
             This part is offered for {kind.toLowerCase()}
-            {current ? `, and the model on screen is a different kind (${current.name})` : ""}. Open one to see it
-            fitted.
+            {current
+              ? `, and the model on screen is a different kind (${current.name})`
+              : ""}
+            . Open one to see it fitted.
           </p>
         </div>
       </div>
@@ -409,11 +519,17 @@ function PartElsewhere({ hit, onBack, onDone }: { hit: SearchHit; onBack(): void
           else setState("failed");
         }}
       >
-        {state === "busy" ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : null}
-        {last ? `Open the ${last.brand} ${last.model}` : `Open the ${kind.toLowerCase()} model`}
+        {state === "busy" ? (
+          <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
+        ) : null}
+        {last
+          ? `Open the ${last.brand} ${last.model}`
+          : `Open the ${kind.toLowerCase()} model`}
       </Button>
       {state === "failed" ? (
-        <p className="text-sm text-warn">That 3D model could not be opened yet. Try again later.</p>
+        <p className="text-sm text-warn">
+          That 3D model could not be opened yet. Try again later.
+        </p>
       ) : null}
     </div>
   );

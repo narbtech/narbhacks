@@ -24,7 +24,6 @@ import { Button } from "../kit/button";
 import { FindPanel } from "./FindPanel";
 import { FitmentBlock } from "./FitmentBlock";
 import { ListedNotice } from "./ListedNotice";
-import { VariantPicker } from "./VariantPicker";
 import {
   firearmTarget,
   itemTarget,
@@ -37,6 +36,7 @@ import {
   typeLabel,
 } from "./shared";
 import { usePageUi } from "./uiState";
+import { VariantPicker } from "./VariantPicker";
 
 /** Details of the selected part, the chosen supply item, or else the firearm itself. */
 export function DetailsPanel() {

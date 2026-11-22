@@ -43,26 +43,26 @@ function Steps({ steps }: { steps: AgentStep[] }) {
       {steps.map((s, i) => {
         const Icon = STEP_ICON[s.status];
         return (
-          <li
-            // biome-ignore lint/suspicious/noArrayIndexKey: steps arrive in order and are not reordered
-            key={`${s.agentId}-${i}`}
-            className="flex gap-2 text-sm"
-          >
+          <li key={`${s.agentId}-${i}`} className="flex gap-2 text-sm">
             <Icon
               size={15}
               aria-label={s.status}
               className={cn(
                 "mt-0.5 shrink-0",
-                s.status === "running" && "animate-spin text-accent motion-reduce:animate-none",
+                s.status === "running" &&
+                  "animate-spin text-accent motion-reduce:animate-none",
                 s.status === "done" && "text-ok",
                 s.status === "failed" && "text-bad",
-                (s.status === "queued" || s.status === "skipped") && "text-fog-500"
+                (s.status === "queued" || s.status === "skipped") &&
+                  "text-fog-500"
               )}
             />
             <span className="min-w-0">
               <span className="text-fog-100">{s.title}</span>
               {s.summary ? (
-                <span className="block text-xs leading-relaxed text-fog-400">{s.summary}</span>
+                <span className="block text-xs leading-relaxed text-fog-400">
+                  {s.summary}
+                </span>
               ) : null}
             </span>
           </li>
@@ -72,16 +72,26 @@ function Steps({ steps }: { steps: AgentStep[] }) {
   );
 }
 
-function FirearmCard({ firearm, onOpen }: { firearm: Firearm; onOpen(): void }) {
+function FirearmCard({
+  firearm,
+  onOpen,
+}: {
+  firearm: Firearm;
+  onOpen(): void;
+}) {
   const [busy, setBusy] = useState(false);
   return (
     <div className="rounded-md border border-ink-500 bg-ink-900/60 p-3">
       <p className="font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-fog-400">
         {firearm.brand}
       </p>
-      <p className="font-display text-base font-medium text-fog-50">{firearm.model}</p>
+      <p className="font-display text-base font-medium text-fog-50">
+        {firearm.model}
+      </p>
       {firearmLine(firearm) ? (
-        <p className="mt-0.5 font-mono text-[11px] text-fog-400">{firearmLine(firearm)}</p>
+        <p className="mt-0.5 font-mono text-[11px] text-fog-400">
+          {firearmLine(firearm)}
+        </p>
       ) : null}
       {firearm.status === "listed" ? <ListedTag className="mt-1.5" /> : null}
       <Button
@@ -96,7 +106,9 @@ function FirearmCard({ firearm, onOpen }: { firearm: Firearm; onOpen(): void }) 
           onOpen();
         }}
       >
-        {busy ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true" /> : null}
+        {busy ? (
+          <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
+        ) : null}
         Open in 3D
       </Button>
     </div>
@@ -145,7 +157,10 @@ export function AgentLookup({
         if (c.signal.aborted) return;
         setRun({
           state: "failed",
-          message: e instanceof Error && e.message ? e.message : "The search could not run.",
+          message:
+            e instanceof Error && e.message
+              ? e.message
+              : "The search could not run.",
         });
       }
     );
@@ -159,7 +174,11 @@ export function AgentLookup({
   };
 
   return (
-    <section className="space-y-3" aria-live="polite" aria-label="Firearm agent">
+    <section
+      className="space-y-3"
+      aria-live="polite"
+      aria-label="Firearm agent"
+    >
       <p className="flex items-center gap-2 font-display text-sm font-medium text-fog-50">
         <Sparkles size={15} className="text-accent" aria-hidden="true" />
         Firearm agent: &ldquo;{query}&rdquo;
@@ -171,7 +190,11 @@ export function AgentLookup({
             <Steps steps={run.steps} />
           ) : (
             <p className="flex items-center gap-2 text-sm text-fog-300">
-              <LoaderCircle size={15} className="animate-spin text-accent motion-reduce:animate-none" aria-hidden="true" />
+              <LoaderCircle
+                size={15}
+                className="animate-spin text-accent motion-reduce:animate-none"
+                aria-hidden="true"
+              />
               Looking…
             </p>
           )}
@@ -184,19 +207,27 @@ export function AgentLookup({
       {run.state === "failed" ? (
         <div className="space-y-2">
           <p className="text-sm text-bad">{run.message}</p>
-          <Button size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
             Try again
           </Button>
         </div>
       ) : null}
 
-      {run.state === "done" ? <Outcome result={run.result} onOpen={onOpen} /> : null}
+      {run.state === "done" ? (
+        <Outcome result={run.result} onOpen={onOpen} />
+      ) : null}
     </section>
   );
 }
 
 function Outcome({ result, onOpen }: { result: LookupResult; onOpen(): void }) {
-  const found = (result.status === "found-local" || result.status === "found-live") && result.firearm;
+  const found =
+    (result.status === "found-local" || result.status === "found-live") &&
+    result.firearm;
   const alternatives = result.alternatives.filter(
     (h) => h.firearm && h.firearm.id !== result.firearm?.id
   );
@@ -229,14 +260,20 @@ function Outcome({ result, onOpen }: { result: LookupResult; onOpen(): void }) {
           ) : null}
         </>
       ) : (
-        <p className="flex gap-2 text-sm leading-relaxed text-fog-200">
-          <SearchX size={16} className="mt-0.5 shrink-0 text-warn" aria-hidden="true" />
+        <p className="flex gap-2 text-sm leading-relaxed text-fog-100">
+          <SearchX
+            size={16}
+            className="mt-0.5 shrink-0 text-warn"
+            aria-hidden="true"
+          />
           {result.message}
         </p>
       )}
       {alternatives.length ? (
         <div>
-          <p className="gs-eyebrow mb-1.5">{found ? "Also close" : "Closest in the catalog"}</p>
+          <p className="gs-eyebrow mb-1.5">
+            {found ? "Also close" : "Closest in the catalog"}
+          </p>
           <ul className="space-y-1">
             {alternatives.slice(0, 6).map((h) =>
               h.firearm ? (
@@ -263,14 +300,25 @@ function AltButton({ firearm, onOpen }: { firearm: Firearm; onOpen(): void }) {
       className="flex min-h-10 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left hover:bg-ink-700"
     >
       <span className="min-w-0 flex-1">
-        <span className={cn("block text-sm", firearm.status === "listed" ? "text-fog-300" : "text-fog-50")}>
+        <span
+          className={cn(
+            "block text-sm",
+            firearm.status === "listed" ? "text-fog-300" : "text-fog-50"
+          )}
+        >
           {firearm.brand} {firearm.model}
         </span>
         {firearmLine(firearm) ? (
-          <span className="block truncate font-mono text-[11px] text-fog-500">{firearmLine(firearm)}</span>
+          <span className="block truncate font-mono text-[11px] text-fog-500">
+            {firearmLine(firearm)}
+          </span>
         ) : null}
       </span>
-      <ArrowRight size={14} className="shrink-0 text-fog-500" aria-hidden="true" />
+      <ArrowRight
+        size={14}
+        className="shrink-0 text-fog-500"
+        aria-hidden="true"
+      />
     </button>
   );
 }

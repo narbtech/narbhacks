@@ -48,26 +48,34 @@ export function confidentMatch(query: string): Firearm | undefined {
   const q = tokensOf(query);
   if (q.length === 0) return undefined;
   const hits = searchCatalog(query, { kinds: ["firearm"], limit: 60 });
-  const scored: { f: Firearm; extra: number }[] = [];
+  const scored: { f: Firearm; extra: number; named: number }[] = [];
   for (const h of hits) {
     const f = h.firearm;
     if (!f || h.kind !== "firearm") continue;
+    const brand = new Set(tokensOf(f.brand));
+    // the model's own name, without the maker's name
     const name = new Set(
-      tokensOf(`${f.model} ${f.generation ?? ""} ${f.variant ?? ""}`)
+      tokensOf(`${f.model} ${f.generation ?? ""} ${f.variant ?? ""}`).filter(
+        (t) => !brand.has(t)
+      )
     );
     const all = new Set([
       ...name,
-      ...tokensOf(`${f.brand} ${f.family ?? ""} ${f.caliber}`),
+      ...brand,
+      ...tokensOf(`${f.family ?? ""} ${f.caliber}`),
     ]);
     if (!q.every((t) => [...all].some((a) => covers(t, a)))) continue;
-    const extra = [...name].filter((t) => !q.some((x) => covers(x, t))).length;
-    scored.push({ f, extra });
+    const covered = [...name].filter((t) => q.some((x) => covers(x, t)));
+    scored.push({ f, extra: name.size - covered.length, named: covered.length });
   }
   if (scored.length === 0) return undefined;
   scored.sort((a, b) => a.extra - b.extra);
   const [best, next] = scored;
-  if (!best) return undefined;
-  if (!next || best.extra < next.extra) return best.f;
+  // the query has to name the model itself, not just the maker or the line
+  if (!best || best.named === 0) return undefined;
+  if (!next) return best.f;
+  // several candidates: only a query that names all of one model, and not all of the next
+  if (best.extra === 0 && next.extra > 0) return best.f;
   return undefined;
 }
 

@@ -53,7 +53,10 @@ export function catalogQuality(
   const perClass: Record<string, number> = {};
   const perType: Record<string, number> = {};
   const brands = new Set<string>();
-  const lines = new Map<string, { brand: string; family: string; by: Map<string, string[]> }>();
+  const lines = new Map<
+    string,
+    { brand: string; family: string; by: Map<string, string[]> }
+  >();
   const models = new Map<string, DuplicateModel>();
   const missing = { barrelLengthIn: 0, capacity: 0, weightOz: 0, msrpUsd: 0 };
   const withoutFamilyIds: string[] = [];
@@ -75,7 +78,11 @@ export function catalogQuality(
 
     const family = familyOf(f);
     const key = `${f.brand}|${family}`;
-    const line = lines.get(key) ?? { brand: f.brand, family, by: new Map<string, string[]>() };
+    const line = lines.get(key) ?? {
+      brand: f.brand,
+      family,
+      by: new Map<string, string[]>(),
+    };
     const ids = line.by.get(f.type) ?? [];
     ids.push(f.id);
     line.by.set(f.type, ids);

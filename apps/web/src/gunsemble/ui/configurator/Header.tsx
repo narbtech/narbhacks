@@ -33,7 +33,13 @@ export function Header({ compact }: { compact?: boolean }) {
   const type = typeLabel(firearm?.type);
 
   const actions = [
-    { id: "save", label: "Save build", short: "Save", Icon: Bookmark, run: () => setDialog("saved") },
+    {
+      id: "save",
+      label: "Save build",
+      short: "Save",
+      Icon: Bookmark,
+      run: () => setDialog("saved"),
+    },
     {
       id: "compare",
       label: "Compare saved builds",
@@ -41,7 +47,13 @@ export function Header({ compact }: { compact?: boolean }) {
       Icon: SplitSquareHorizontal,
       run: () => setDialog("saved"),
     },
-    { id: "share", label: "Share build", short: "Share", Icon: Share2, run: () => setDialog("share") },
+    {
+      id: "share",
+      label: "Share build",
+      short: "Share",
+      Icon: Share2,
+      run: () => setDialog("share"),
+    },
     {
       id: "reset",
       label: "Reset to stock",
@@ -49,7 +61,9 @@ export function Header({ compact }: { compact?: boolean }) {
       Icon: RotateCcw,
       run: () => {
         useStore.getState().resetBuild();
-        useStore.getState().notify("Build reset to the firearm's stock configuration.");
+        useStore
+          .getState()
+          .notify("Build reset to the firearm's stock configuration.");
       },
     },
   ];
@@ -57,7 +71,11 @@ export function Header({ compact }: { compact?: boolean }) {
   if (compact) {
     return (
       <header className="flex min-h-14 items-center gap-1 border-b border-ink-600/80 bg-ink-900/90 px-3">
-        <AppLink to="home" aria-label="Home" className="mr-auto shrink-0 rounded-md">
+        <AppLink
+          to="home"
+          aria-label="Home"
+          className="mr-auto shrink-0 rounded-md"
+        >
           <Wordmark />
         </AppLink>
         <SearchSheet />
@@ -65,7 +83,13 @@ export function Header({ compact }: { compact?: boolean }) {
           .filter((a) => a.id === "save" || a.id === "share")
           .map(({ id, label, Icon, run }) => (
             <Tooltip key={id} label={label}>
-              <Button size="icon" variant="ghost" aria-label={label} disabled={!ready} onClick={run}>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={label}
+                disabled={!ready}
+                onClick={run}
+              >
                 <Icon size={18} />
               </Button>
             </Tooltip>
@@ -88,7 +112,8 @@ export function Header({ compact }: { compact?: boolean }) {
               <Home size={15} aria-hidden="true" /> Home
             </MenuItem>
             <MenuItem onSelect={() => nav.go("dashboard")}>
-              <LayoutDashboard size={15} aria-hidden="true" /> Retailer dashboard
+              <LayoutDashboard size={15} aria-hidden="true" /> Retailer
+              dashboard
             </MenuItem>
           </MenuContent>
         </Menu>
@@ -114,7 +139,9 @@ export function Header({ compact }: { compact?: boolean }) {
       <div className="w-[200px] min-w-0 shrink xl:w-[240px]">
         {build ? (
           <>
-            <p className="gs-eyebrow truncate text-[11px]">{firearm ? type : "Generic platform preview"}</p>
+            <p className="gs-eyebrow truncate text-[11px]">
+              {firearm ? type : "Generic platform preview"}
+            </p>
             <p className="truncate font-display text-base font-medium text-fog-50">
               {firearm ? `${firearm.brand} ${firearm.model}` : def?.name}
             </p>
@@ -125,7 +152,10 @@ export function Header({ compact }: { compact?: boolean }) {
         <SearchBox layout="dropdown" />
       </div>
       <nav className="flex shrink-0 items-center text-sm" aria-label="Pages">
-        <AppLink to="home" className="rounded-md px-2.5 py-2 text-fog-400 hover:text-fog-50">
+        <AppLink
+          to="home"
+          className="rounded-md px-2.5 py-2 text-fog-400 hover:text-fog-50"
+        >
           Home
         </AppLink>
         <AppLink
@@ -138,13 +168,25 @@ export function Header({ compact }: { compact?: boolean }) {
       <div className="flex shrink-0 items-center gap-0.5">
         {actions.map(({ id, label, short, Icon, run }) => (
           <Tooltip key={id} label={label}>
-            <Button size="sm" variant="ghost" disabled={!ready} onClick={run} aria-label={label} className="px-2.5">
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={!ready}
+              onClick={run}
+              aria-label={label}
+              className="px-2.5"
+            >
               <Icon size={15} aria-hidden="true" />
               <span className="hidden 2xl:inline">{short}</span>
             </Button>
           </Tooltip>
         ))}
-        <Button size="sm" variant="primary" onClick={() => setDialog("assistant")} className="ml-2">
+        <Button
+          size="sm"
+          variant="primary"
+          onClick={() => setDialog("assistant")}
+          className="ml-2"
+        >
           <MessageSquareText size={15} aria-hidden="true" />
           Ask
         </Button>

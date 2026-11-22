@@ -9,12 +9,22 @@ import { chooseFirearm } from "./actions";
 import { firearmLine, useHiddenIds } from "./shared";
 
 /** "Glock 19 · Gen5 MOS · 7 variants": switch to another variant of the same model line. */
-export function VariantPicker({ firearm, className }: { firearm: Firearm; className?: string }) {
+export function VariantPicker({
+  firearm,
+  className,
+}: {
+  firearm: Firearm;
+  className?: string;
+}) {
   const hidden = useHiddenIds();
-  const variants = variantsOf(firearm).filter((f) => f.id === firearm.id || !hidden.firearms.has(f.id));
+  const variants = variantsOf(firearm).filter(
+    (f) => f.id === firearm.id || !hidden.firearms.has(f.id)
+  );
   if (variants.length < 2) return null;
   const family = familyOf(firearm);
-  const which = [firearm.generation, firearm.variant].filter(Boolean).join(" ") || firearm.model;
+  const which =
+    [firearm.generation, firearm.variant].filter(Boolean).join(" ") ||
+    firearm.model;
   return (
     <Menu>
       <MenuTrigger asChild>
@@ -27,12 +37,17 @@ export function VariantPicker({ firearm, className }: { firearm: Firearm; classN
           )}
         >
           <span className="truncate">
-            {family} · <span className="text-fog-50">{which}</span> · {variants.length} variants
+            {family} · <span className="text-fog-50">{which}</span> ·{" "}
+            {variants.length} variants
           </span>
           <ChevronDown size={13} className="shrink-0" aria-hidden="true" />
         </button>
       </MenuTrigger>
-      <MenuContent label={`${family} variants`} align="start" className="gs-scroll max-h-[60dvh] w-[min(360px,90vw)]">
+      <MenuContent
+        label={`${family} variants`}
+        align="start"
+        className="gs-scroll max-h-[60dvh] w-[min(360px,90vw)]"
+      >
         <MenuRadio
           value={firearm.id}
           onValueChange={(id) => {
@@ -41,7 +56,9 @@ export function VariantPicker({ firearm, className }: { firearm: Firearm; classN
           options={variants.map((v) => ({
             value: v.id,
             label: v.model,
-            hint: firearmLine(v) || (v.status === "listed" ? "not yet researched" : undefined),
+            hint:
+              firearmLine(v) ||
+              (v.status === "listed" ? "not yet researched" : undefined),
           }))}
         />
       </MenuContent>

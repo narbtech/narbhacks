@@ -220,11 +220,15 @@ export default function ConfiguratorPage() {
 
   // remember the firearm last opened on each platform, for parts found by search
   useEffect(() => {
-    const note = (b: { platform: PlatformId; firearmId: string | null } | null) => {
+    const note = (
+      b: { platform: PlatformId; firearmId: string | null } | null
+    ) => {
       if (!b?.firearmId) return;
       const ui = usePageUi.getState();
       if (ui.lastFirearm[b.platform] === b.firearmId) return;
-      usePageUi.setState({ lastFirearm: { ...ui.lastFirearm, [b.platform]: b.firearmId } });
+      usePageUi.setState({
+        lastFirearm: { ...ui.lastFirearm, [b.platform]: b.firearmId },
+      });
     };
     note(useStore.getState().build);
     return useStore.subscribe((s, prev) => {

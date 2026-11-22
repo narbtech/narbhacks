@@ -1,7 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { ChevronRight, Search } from "lucide-react";
+import { type ReactNode, useState } from "react";
+import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
+import { Input } from "../kit/input";
 
 /** A titled block of the dashboard. */
 export function Section({
@@ -122,3 +125,164 @@ export function EmptyState({ children }: { children: ReactNode }) {
 
 export const SOURCE_LINK =
   "text-accent underline-offset-2 hover:underline inline-flex items-center gap-1";
+
+/** A labelled filter field with a search icon. */
+export function FilterField({
+  label,
+  placeholder,
+  value,
+  onChange,
+}: {
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange(v: string): void;
+}) {
+  return (
+    <div className="relative">
+      <Search
+        size={16}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-3 text-fog-500"
+      />
+      <Input
+        type="search"
+        aria-label={label}
+        placeholder={placeholder}
+        className="pl-9"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+
+/** A disclosure button: chevron, label, and aria-expanded. */
+export function Disclosure({
+  open,
+  onToggle,
+  children,
+  label,
+  className,
+}: {
+  open: boolean;
+  onToggle(): void;
+  children: ReactNode;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-label={label}
+      className={cn(
+        "flex min-h-10 min-w-0 items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-accent",
+        className
+      )}
+    >
+      <ChevronRight
+        size={16}
+        aria-hidden="true"
+        className={cn(
+          "shrink-0 text-fog-400 transition-transform motion-reduce:transition-none",
+          open && "rotate-90"
+        )}
+      />
+      <span className="min-w-0 flex-1">{children}</span>
+    </button>
+  );
+}
+
+/** A switch with a 40 px touch area around it. */
+export const HIT_AREA =
+  "before:absolute before:-inset-2 before:content-[''] before:rounded-full";
+
+export interface BulkChoice {
+  id: string;
+  label: string;
+  /** Sentence shown while waiting for confirmation. */
+  question: string;
+  confirm: string;
+  /** How many records the action would change. */
+  count: number;
+  run(): void;
+}
+
+/** Bulk buttons with an inline confirmation step (no confirm() dialog). */
+export function BulkActions({ choices }: { choices: BulkChoice[] }) {
+  const [pending, setPending] = useState<string | null>(null);
+  const active = choices.find((c) => c.id === pending);
+  if (active) {
+    return (
+      <div
+        role="alertdialog"
+        aria-label="Confirm bulk change"
+        className="flex flex-wrap items-center gap-2 rounded-lg border border-warn/50 bg-warn/10 p-2 pl-3"
+      >
+        <p className="text-sm text-fog-50">{active.question}</p>
+        <Button
+          variant="primary"
+          autoFocus
+          onClick={() => {
+            active.run();
+            setPending(null);
+          }}
+        >
+          {active.confirm}
+        </Button>
+        <Button variant="ghost" onClick={() => setPending(null)}>
+          Cancel
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-wrap gap-2">
+      {choices.map((c) => (
+        <Button
+          key={c.id}
+          disabled={c.count === 0}
+          onClick={() => setPending(c.id)}
+        >
+          {c.label} ({c.count})
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/** "412 of 890 visible" with the proportion bar. */
+export function VisibleFigure({
+  shown,
+  total,
+  noun,
+}: {
+  shown: number;
+  total: number;
+  noun: string;
+}) {
+  const pct = total === 0 ? 0 : Math.round((shown / total) * 100);
+  return (
+    <div className="min-w-0">
+      <p className="font-display text-fog-300">
+        <span className="gs-num text-2xl font-semibold text-fog-50">
+          {shown}
+        </span>{" "}
+        <span className="gs-num text-base">of {total}</span>{" "}
+        <span className="text-sm">{noun} visible to customers</span>
+      </p>
+      <div
+        className="mt-1.5 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-ink-600"
+        role="img"
+        aria-label={`${pct}% of ${noun} shown to customers`}
+      >
+        <div
+          className="h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}

@@ -14,10 +14,15 @@ export function ListedNotice({ firearm }: { firearm: Firearm }) {
   return (
     <div className="space-y-3 rounded-md border border-dashed border-ink-500 p-3">
       <p className="flex gap-2 text-sm leading-relaxed text-fog-300">
-        <Info size={16} className="mt-0.5 shrink-0 text-fog-400" aria-hidden="true" />
+        <Info
+          size={16}
+          className="mt-0.5 shrink-0 text-fog-400"
+          aria-hidden="true"
+        />
         <span>
-          This model is on file by name only: we have no specifications or sources for it yet. The 3D model is the
-          illustrative one for {kind}, and every fit result for it is unverified.
+          This model is on file by name only: we have no specifications or
+          sources for it yet. The 3D model is the illustrative one for {kind},
+          and every fit result for it is unverified.
         </span>
       </p>
       {research ? (

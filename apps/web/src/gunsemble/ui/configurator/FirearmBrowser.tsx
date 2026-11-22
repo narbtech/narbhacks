@@ -2,8 +2,13 @@
 
 import { ArrowLeft, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { browseTree, firearms as allFirearms, getFirearm } from "../../catalog";
-import { familiesOfMaker, familyOf, makers, searchCatalog } from "../../catalog/search";
+import { firearms as allFirearms, browseTree, getFirearm } from "../../catalog";
+import {
+  familiesOfMaker,
+  familyOf,
+  makers,
+  searchCatalog,
+} from "../../catalog/search";
 import type { Firearm } from "../../contracts";
 import { useStore } from "../../state/store";
 import { Button } from "../kit/button";
@@ -29,7 +34,9 @@ function linesOf(list: Firearm[]): Line[] {
     line.firearms.push(f);
     by.set(key, line);
   }
-  return [...by.values()].sort((a, b) => a.brand.localeCompare(b.brand) || a.family.localeCompare(b.family));
+  return [...by.values()].sort(
+    (a, b) => a.brand.localeCompare(b.brand) || a.family.localeCompare(b.family)
+  );
 }
 
 /** Every catalog firearm, by type or by maker, with a filter. Long lists open in steps. */
@@ -44,7 +51,10 @@ export function FirearmBrowser() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="space-y-2.5 border-b border-ink-600 p-3">
-        <fieldset className="grid min-w-0 grid-cols-2 gap-1 rounded-md bg-ink-900 p-1" aria-label="Browse firearms">
+        <fieldset
+          className="grid min-w-0 grid-cols-2 gap-1 rounded-md bg-ink-900 p-1"
+          aria-label="Browse firearms"
+        >
           {(
             [
               { id: "type", label: "By type" },
@@ -104,9 +114,17 @@ export function FirearmBrowser() {
 }
 
 function Filtered({ query, hidden }: { query: string; hidden: string[] }) {
-  const hits = searchCatalog(query, { kinds: ["firearm", "family"], hiddenFirearms: hidden, limit: 80 });
+  const hits = searchCatalog(query, {
+    kinds: ["firearm", "family"],
+    hiddenFirearms: hidden,
+    limit: 80,
+  });
   if (!hits.length)
-    return <p className="px-1 py-6 text-sm text-fog-400">No firearms match &ldquo;{query}&rdquo;.</p>;
+    return (
+      <p className="px-1 py-6 text-sm text-fog-400">
+        No firearms match &ldquo;{query}&rdquo;.
+      </p>
+    );
   const hide = new Set(hidden);
   return (
     <div className="space-y-1">
@@ -117,13 +135,24 @@ function Filtered({ query, hidden }: { query: string; hidden: string[] }) {
         if (h.kind === "family" && h.firearm) {
           const f = h.firearm;
           const variants = allFirearms.filter(
-            (x) => x.brand === f.brand && familyOf(x) === familyOf(f) && !hide.has(x.id)
+            (x) =>
+              x.brand === f.brand &&
+              familyOf(x) === familyOf(f) &&
+              !hide.has(x.id)
           );
           return (
-            <FamilyRow key={`fam:${h.id}`} brand={f.brand} family={h.title} firearms={variants} query={query} />
+            <FamilyRow
+              key={`fam:${h.id}`}
+              brand={f.brand}
+              family={h.title}
+              firearms={variants}
+              query={query}
+            />
           );
         }
-        return h.firearm ? <FirearmRow key={h.id} f={h.firearm} query={query} /> : null;
+        return h.firearm ? (
+          <FirearmRow key={h.id} f={h.firearm} query={query} />
+        ) : null;
       })}
     </div>
   );
@@ -133,7 +162,9 @@ function ByType({ hidden, size }: { hidden: string[]; size: number }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: size tracks catalog growth
   const tree = useMemo(() => browseTree(hidden), [hidden, size]);
   const currentType = useStore((s) => getFirearm(s.build?.firearmId)?.type);
-  const [open, setOpen] = useState<Set<string>>(() => new Set(currentType ? [currentType] : []));
+  const [open, setOpen] = useState<Set<string>>(
+    () => new Set(currentType ? [currentType] : [])
+  );
   const [cls, setCls] = useState("all");
   const toggle = (id: string) =>
     setOpen((s) => {
@@ -145,11 +176,17 @@ function ByType({ hidden, size }: { hidden: string[]; size: number }) {
   const count = (id: string) =>
     tree
       .filter((c) => id === "all" || c.id === id)
-      .reduce((n, c) => n + c.types.reduce((m, t) => m + t.firearms.length, 0), 0);
+      .reduce(
+        (n, c) => n + c.types.reduce((m, t) => m + t.firearms.length, 0),
+        0
+      );
 
   return (
     <>
-      <fieldset className="mb-2 grid min-w-0 grid-cols-4 gap-1" aria-label="Firearm class">
+      <fieldset
+        className="mb-2 grid min-w-0 grid-cols-4 gap-1"
+        aria-label="Firearm class"
+      >
         {[{ id: "all", label: "All" }, ...tree].map((c) => (
           <button
             key={c.id}
@@ -162,7 +199,9 @@ function ByType({ hidden, size }: { hidden: string[]; size: number }) {
             )}
           >
             {c.label}
-            <span className="gs-num text-[10px] text-fog-500">{count(c.id)}</span>
+            <span className="gs-num text-[10px] text-fog-500">
+              {count(c.id)}
+            </span>
           </button>
         ))}
       </fieldset>
@@ -170,7 +209,9 @@ function ByType({ hidden, size }: { hidden: string[]; size: number }) {
         .filter((c) => cls === "all" || c.id === cls)
         .map((c) => (
           <div key={c.id} className="pt-2">
-            {cls === "all" ? <h2 className="gs-eyebrow px-1 pb-1">{c.label}</h2> : null}
+            {cls === "all" ? (
+              <h2 className="gs-eyebrow px-1 pb-1">{c.label}</h2>
+            ) : null}
             {c.types.map((t) => {
               const lines = linesOf(t.firearms);
               return (
@@ -185,7 +226,12 @@ function ByType({ hidden, size }: { hidden: string[]; size: number }) {
                     items={lines}
                     label="model lines"
                     render={(l) => (
-                      <FamilyRow key={`${l.brand}|${l.family}`} brand={l.brand} family={l.family} firearms={l.firearms} />
+                      <FamilyRow
+                        key={`${l.brand}|${l.family}`}
+                        brand={l.brand}
+                        family={l.family}
+                        firearms={l.firearms}
+                      />
                     )}
                   />
                 </Group>
@@ -209,14 +255,27 @@ function ByMaker({ hidden, size }: { hidden: string[]; size: number }) {
     const lines = familiesOfMaker(focus.maker, hidden);
     return (
       <div className="space-y-1">
-        <Button size="sm" variant="ghost" className="-ml-1" onClick={() => setFocus({ maker: null, family: null })}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="-ml-1"
+          onClick={() => setFocus({ maker: null, family: null })}
+        >
           <ArrowLeft size={14} aria-hidden="true" /> All makers
         </Button>
-        <h2 className="px-1 font-display text-lg font-semibold text-fog-50">{focus.maker}</h2>
+        <h2 className="px-1 font-display text-lg font-semibold text-fog-50">
+          {focus.maker}
+        </h2>
         <p className="px-1 pb-1 text-xs text-fog-500">
-          {maker ? `${maker.count} firearms, ${maker.researched} researched` : "No firearms on file"}
+          {maker
+            ? `${maker.count} firearms, ${maker.researched} researched`
+            : "No firearms on file"}
         </p>
-        <MakerLines key={`${focus.maker}|${focus.family}`} lines={lines} openFamily={focus.family} />
+        <MakerLines
+          key={`${focus.maker}|${focus.family}`}
+          lines={lines}
+          openFamily={focus.family}
+        />
       </div>
     );
   }
@@ -233,17 +292,31 @@ function ByMaker({ hidden, size }: { hidden: string[]; size: number }) {
           open={open === m.brand}
           onToggle={() => setOpen((o) => (o === m.brand ? null : m.brand))}
         >
-          {open === m.brand ? <MakerLines lines={familiesOfMaker(m.brand, hidden)} openFamily={null} /> : null}
+          {open === m.brand ? (
+            <MakerLines
+              lines={familiesOfMaker(m.brand, hidden)}
+              openFamily={null}
+            />
+          ) : null}
         </Group>
       ))}
     </div>
   );
 }
 
-function MakerLines({ lines, openFamily }: { lines: Line[]; openFamily: string | null }) {
+function MakerLines({
+  lines,
+  openFamily,
+}: {
+  lines: Line[];
+  openFamily: string | null;
+}) {
   // a line the customer asked for goes first
   const ordered = openFamily
-    ? [...lines.filter((l) => l.family === openFamily), ...lines.filter((l) => l.family !== openFamily)]
+    ? [
+        ...lines.filter((l) => l.family === openFamily),
+        ...lines.filter((l) => l.family !== openFamily),
+      ]
     : lines;
   return (
     <div className="space-y-1">

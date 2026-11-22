@@ -39,7 +39,10 @@ export function FirearmRow({
       )}
     >
       <span
-        className={cn("absolute inset-y-2 left-0 w-0.5 rounded-full", current ? "bg-accent" : "bg-transparent")}
+        className={cn(
+          "absolute inset-y-2 left-0 w-0.5 rounded-full",
+          current ? "bg-accent" : "bg-transparent"
+        )}
         aria-hidden="true"
       />
       <span className="min-w-0 flex-1">
@@ -57,17 +60,29 @@ export function FirearmRow({
         >
           <Highlight text={f.model} query={query} />
         </span>
-        {line ? <span className="mt-0.5 block truncate font-mono text-[11px] text-fog-500">{line}</span> : null}
+        {line ? (
+          <span className="mt-0.5 block truncate font-mono text-[11px] text-fog-500">
+            {line}
+          </span>
+        ) : null}
         {listed ? <ListedTag className="mt-1" /> : null}
       </span>
       {pending && loading ? (
-        <LoaderCircle size={16} className="shrink-0 animate-spin text-accent" aria-label="Loading" />
+        <LoaderCircle
+          size={16}
+          className="shrink-0 animate-spin text-accent"
+          aria-label="Loading"
+        />
       ) : current ? (
         <span className="shrink-0 font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
           On screen
         </span>
       ) : (
-        <ChevronRight size={16} className="shrink-0 text-fog-500 group-hover:text-fog-100" aria-hidden="true" />
+        <ChevronRight
+          size={16}
+          className="shrink-0 text-fog-500 group-hover:text-fog-100"
+          aria-hidden="true"
+        />
       )}
     </button>
   );
@@ -92,10 +107,16 @@ export function FamilyRow({
   const currentId = useStore((s) => s.build?.firearmId);
   const holdsCurrent = firearms.some((f) => f.id === currentId);
   const [open, setOpen] = useState(!!defaultOpen || holdsCurrent);
-  if (firearms.length === 1 && firearms[0]) return <FirearmRow f={firearms[0]} query={query} />;
+  if (firearms.length === 1 && firearms[0])
+    return <FirearmRow f={firearms[0]} query={query} />;
   const researched = firearms.filter((f) => f.status === "researched").length;
   return (
-    <div className={cn("rounded-md border", open ? "border-ink-600 bg-ink-900/40" : "border-transparent")}>
+    <div
+      className={cn(
+        "rounded-md border",
+        open ? "border-ink-600 bg-ink-900/40" : "border-transparent"
+      )}
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -120,12 +141,18 @@ export function FamilyRow({
             <Highlight text={family} query={query} />
           </span>
           <span className="mt-0.5 block text-[11px] text-fog-500">
-            {firearms.length} variants{researched && researched < firearms.length ? ` · ${researched} researched` : ""}
+            {firearms.length} variants
+            {researched && researched < firearms.length
+              ? ` · ${researched} researched`
+              : ""}
           </span>
         </span>
         <ChevronDown
           size={16}
-          className={cn("shrink-0 text-fog-500 transition-transform", open && "rotate-180")}
+          className={cn(
+            "shrink-0 text-fog-500 transition-transform",
+            open && "rotate-180"
+          )}
           aria-hidden="true"
         />
       </button>
@@ -198,10 +225,18 @@ export function Group({
       >
         <ChevronRight
           size={14}
-          className={cn("shrink-0 text-fog-500 transition-transform", open && "rotate-90")}
+          className={cn(
+            "shrink-0 text-fog-500 transition-transform",
+            open && "rotate-90"
+          )}
           aria-hidden="true"
         />
-        <span className={cn("flex-1 font-display text-sm font-medium tracking-wide", quiet ? "text-fog-300" : "text-fog-100")}>
+        <span
+          className={cn(
+            "flex-1 font-display text-sm font-medium tracking-wide",
+            quiet ? "text-fog-300" : "text-fog-100"
+          )}
+        >
           {title}
         </span>
         <span className="gs-num text-xs text-fog-500">{count}</span>

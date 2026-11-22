@@ -108,7 +108,7 @@ export function ShareDialog({ open, onOpenChange }: DialogProps) {
             />
             {link
               ? "The link reopens this exact build. Nothing is stored on a server: the build is written into the link itself."
-              : "Links to a build work on the hosted site; here, keep the build code and paste it there to reopen this build."}
+              : "Links to a build work on the hosted site; here you can copy the build code to keep it."}
           </p>
 
           {link ? (

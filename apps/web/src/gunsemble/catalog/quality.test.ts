@@ -33,7 +33,12 @@ const listed = (id: string, over: Record<string, unknown> = {}) =>
 describe("catalogQuality", () => {
   const list = [
     rec({ id: "a-1", model: "One", family: "Acme One", barrelLengthIn: 4 }),
-    rec({ id: "a-2", model: "Two", family: "Acme One", type: "handgun.hammer" }),
+    rec({
+      id: "a-2",
+      model: "Two",
+      family: "Acme One",
+      type: "handgun.hammer",
+    }),
     rec({ id: "a-3", model: "Three" }),
     rec({ id: "a-3b", model: "THREE" }),
     listed("a-listed"),

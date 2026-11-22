@@ -166,8 +166,7 @@ export function BuildPanel() {
             </p>
             {firearm && !base ? (
               <p className="mt-1 text-xs text-fog-400">
-                The firearm&rsquo;s price is not on file, so it is not
-                included.
+                The firearm&rsquo;s price is not on file, so it is not included.
               </p>
             ) : null}
           </div>

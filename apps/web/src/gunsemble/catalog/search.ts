@@ -259,15 +259,15 @@ export function searchTokens(input: string): string[] {
   s = s.replace(/(\d+(?:\.\d+)?)\s*(?:["”″]|'')/g, "$1in ");
   s = s.replace(/['’`]/g, "");
   s = s.replace(/&/g, " and ");
-  s = s.replace(/\b([a-z]) and ([a-z])(?![a-z])/g, "$1$2");
+  s = s.replace(/\b([a-z])\s+and\s+([a-z])(?![a-z])/g, "$1$2");
   s = s.replace(/(\d)\/(\d)/g, "$1$2");
   s = s.replace(
     /(\d+(?:\.\d+)?)(?:x|\s+x\s+)(\d+(?:\.\d+)?)(?:\s*mm\b)?/g,
     "$1x$2"
   );
-  s = s.replace(/(\d+(?:\.\d+)?)\s*(?:inches|inch|in)\b/g, "$1in");
-  s = s.replace(/(\d+)\s*(?:gauge|gage|ga)\b/g, "$1ga");
-  s = s.replace(/(\d+(?:\.\d+)?)\s*mm\b/g, "$1mm");
+  s = s.replace(/(\d+(?:\.\d+)?)[\s-]*(?:inches|inch|in)\b/g, "$1in");
+  s = s.replace(/(\d+)[\s-]*(?:gauge|gage|ga)\b/g, "$1ga");
+  s = s.replace(/(\d+(?:\.\d+)?)[\s-]*mm\b/g, "$1mm");
   s = s.replace(/\./g, (_m, at: number, whole: string) =>
     /\d/.test(whole[at - 1] ?? "") && /\d/.test(whole[at + 1] ?? "") ? "." : " "
   );
@@ -553,7 +553,7 @@ const bestFirst = (a: FirearmEntry, b: FirearmEntry) =>
 let index: Index | undefined;
 
 function getIndex(): Index {
-  const signature = `${firearms.length}:${catalogItems.length}`;
+  const signature = `${firearms.length}:${firearms[firearms.length - 1]?.id}:${catalogItems.length}`;
   if (index && index.signature === signature) return index;
 
   const fe = firearms.map(firearmEntry);
@@ -728,18 +728,22 @@ interface Scored {
   score: number;
   tier: number;
   weak: boolean;
+  /** At least one token matched only through a typo repair. */
+  fuzzy: boolean;
 }
 
 function evaluate(entry: Entry, q: Query): Scored | null {
   let base = 0;
   let allName = true;
   let weak = false;
+  let fuzzy = false;
   const lastGroup = q.groups.length - 1;
   for (let gi = 0; gi <= lastGroup; gi++) {
     const g = q.groups[gi] as Group;
     let bestScore = 0;
     let bestName = false;
     let bestProse = false;
+    let bestFuzzy = false;
     for (const alt of g.alts) {
       let sum = 0;
       let name = true;
@@ -767,14 +771,16 @@ function evaluate(entry: Entry, q: Query): Scored | null {
         bestScore = sum;
         bestName = name;
         bestProse = prose;
+        bestFuzzy = !!alt.fuzzy;
       }
     }
     if (bestScore === 0) return null;
     base += bestScore;
     allName = allName && bestName;
     weak = weak || bestProse;
+    fuzzy = fuzzy || bestFuzzy;
   }
-  if (weak) return { score: base * 0.3, tier: 0, weak: true };
+  if (weak) return { score: base * 0.3, tier: 0, weak: true, fuzzy };
   let tier = 0;
   for (const form of q.forms) {
     for (const cand of entry.cands) {
@@ -785,7 +791,7 @@ function evaluate(entry: Entry, q: Query): Scored | null {
     if (tier === T_EXACT) break;
   }
   if (tier < T_NAME && allName) tier = T_NAME;
-  return { score: tier + base, tier, weak: false };
+  return { score: tier + base, tier, weak: false, fuzzy };
 }
 
 const finish = (s: number, e: Entry) =>
@@ -920,7 +926,9 @@ export function searchCatalog(
         id: fam.key,
         title: fam.family,
         subtitle: `${members.length} variants`,
-        score: finish(Math.max(r.tier, T_PREFIX) + (r.score - r.tier), fam) + 500,
+        score: r.fuzzy
+          ? finish(r.score, fam) + 200
+          : finish(Math.max(r.tier, T_PREFIX) + (r.score - r.tier), fam) + 500,
         brand: fam.brand,
         firearm: best.f,
         count: members.length,
@@ -1135,7 +1143,7 @@ let popular: { signature: string; list: string[] } | undefined;
 
 /** A short list of example searches, each checked to return hits right now. */
 export function popularSearches(): string[] {
-  const signature = `${firearms.length}:${catalogItems.length}`;
+  const signature = `${firearms.length}:${firearms[firearms.length - 1]?.id}:${catalogItems.length}`;
   if (popular && popular.signature === signature) return [...popular.list];
   const list = POPULAR_CANDIDATES.filter(
     (q) => searchCatalog(q, { limit: 1 }).length > 0

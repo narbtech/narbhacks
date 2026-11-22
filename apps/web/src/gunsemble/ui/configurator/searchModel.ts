@@ -44,11 +44,18 @@ export function useSearchResults(query: string) {
       const all = searchCatalog(q, { ...opts, kinds: [g.kind] }).filter(
         (h) => !(h.kind === "supply" && hidden.products.has(h.id))
       );
-      return { kind: g.kind, label: g.label, hits: all.slice(0, g.show), total: all.length };
+      return {
+        kind: g.kind,
+        label: g.label,
+        hits: all.slice(0, g.show),
+        total: all.length,
+      };
     });
   }, [q, hidden]);
 
-  const [parts, setParts] = useState<{ q: string; hits: SearchHit[] } | null>(null);
+  const [parts, setParts] = useState<{ q: string; hits: SearchHit[] } | null>(
+    null
+  );
   useEffect(() => {
     if (!q) return;
     let live = true;
@@ -73,7 +80,12 @@ export function useSearchResults(query: string) {
   for (const g of GROUPS) {
     if (g.kind === "part") {
       if (partsReady && parts.hits.length)
-        groups.push({ kind: "part", label: g.label, hits: parts.hits.slice(0, g.show), total: parts.hits.length });
+        groups.push({
+          kind: "part",
+          label: g.label,
+          hits: parts.hits.slice(0, g.show),
+          total: parts.hits.length,
+        });
       continue;
     }
     const found = local.find((x) => x.kind === g.kind);
@@ -84,7 +96,8 @@ export function useSearchResults(query: string) {
 
 /** Suggested searches for an empty box, when the catalog offers them. */
 export function popularSearches(): string[] {
-  const fn = (Search as unknown as { popularSearches?: () => unknown }).popularSearches;
+  const fn = (Search as unknown as { popularSearches?: () => unknown })
+    .popularSearches;
   if (typeof fn !== "function") return [];
   try {
     const out = fn();
@@ -94,7 +107,8 @@ export function popularSearches(): string[] {
         if (typeof x === "string") return x;
         if (x && typeof x === "object") {
           const o = x as { query?: unknown; label?: unknown; text?: unknown };
-          for (const v of [o.query, o.label, o.text]) if (typeof v === "string") return v;
+          for (const v of [o.query, o.label, o.text])
+            if (typeof v === "string") return v;
         }
         return "";
       })

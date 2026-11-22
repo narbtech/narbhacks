@@ -11,7 +11,10 @@ export function SearchSheet() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typingIn(e.target))) {
+      if (
+        (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) ||
+        (e.key === "/" && !typingIn(e.target))
+      ) {
         e.preventDefault();
         setOpen(true);
       }
@@ -22,7 +25,11 @@ export function SearchSheet() {
   return (
     <RadixDialog.Root open={open} onOpenChange={setOpen}>
       <RadixDialog.Trigger asChild>
-        <Button size="icon" variant="ghost" aria-label="Search firearms, parts, makers">
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label="Search firearms, parts, makers"
+        >
           <Search size={18} />
         </Button>
       </RadixDialog.Trigger>
@@ -31,11 +38,15 @@ export function SearchSheet() {
           className="gs-root fixed inset-0 z-50 flex flex-col bg-ink-900 outline-none"
           onOpenAutoFocus={(e) => {
             e.preventDefault();
-            (e.currentTarget as HTMLElement | null)?.querySelector<HTMLInputElement>("input")?.focus();
+            (e.currentTarget as HTMLElement | null)
+              ?.querySelector<HTMLInputElement>("input")
+              ?.focus();
           }}
         >
           <div className="flex items-center justify-between border-b border-ink-600 px-3 py-2">
-            <RadixDialog.Title className="font-display text-base font-semibold tracking-wide">Search</RadixDialog.Title>
+            <RadixDialog.Title className="font-display text-base font-semibold tracking-wide">
+              Search
+            </RadixDialog.Title>
             <RadixDialog.Description className="sr-only">
               Find firearms, model lines, makers, parts and supplies.
             </RadixDialog.Description>

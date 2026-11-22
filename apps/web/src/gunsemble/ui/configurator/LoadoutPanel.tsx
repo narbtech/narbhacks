@@ -13,8 +13,8 @@ import { focusSlot } from "./actions";
 import { FinishSwatches } from "./FinishSwatches";
 import { SlotChooser } from "./SlotChooser";
 import { useHiddenIds } from "./shared";
-import { VariantPicker } from "./VariantPicker";
 import { usePageUi } from "./uiState";
+import { VariantPicker } from "./VariantPicker";
 
 /** The current platform's slots as a loadout, plus supplies and finishes. */
 export function LoadoutPanel() {
@@ -47,7 +47,9 @@ export function LoadoutPanel() {
           <p className="truncate font-display text-[15px] font-medium text-fog-50">
             {firearm ? `${firearm.brand} ${firearm.model}` : def.name}
           </p>
-          {firearm ? <VariantPicker firearm={firearm} className="mt-1.5" /> : null}
+          {firearm ? (
+            <VariantPicker firearm={firearm} className="mt-1.5" />
+          ) : null}
           {firearm?.status === "listed" ? (
             <p className="mt-1.5 text-xs leading-relaxed text-fog-500">
               On file by name only. Fit results are unverified; see Details.
