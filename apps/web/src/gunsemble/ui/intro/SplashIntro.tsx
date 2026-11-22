@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { BRAND_DOT, LETTERS, RETICLE } from "../kit/brand";
+import { introDone } from "../tutorial/ready";
 
 /**
  * Startup animation: the dot of a reflex sight racks into focus, the sight
@@ -142,6 +143,11 @@ export function SplashIntro() {
     window.addEventListener(REPLAY_EVENT, onReplay);
     return () => window.removeEventListener(REPLAY_EVENT, onReplay);
   }, []);
+
+  // Tell the tutorial the moment the cover is gone, so the two never overlap.
+  useEffect(() => {
+    if (phase === "gone") introDone();
+  }, [phase]);
 
   // While playing: skip on any input, and always finish.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `run` restarts the timers on replay

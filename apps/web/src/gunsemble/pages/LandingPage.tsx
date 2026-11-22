@@ -15,7 +15,10 @@ import { SiteStyles } from "../ui/site/SiteStyles";
 export default function LandingPage() {
   const brand = useBrandStyle();
   return (
-    <div className="gs-site min-h-dvh overflow-x-clip bg-ink-950" style={brand}>
+    <div
+      className="gs-site min-h-dvh overflow-x-clip bg-ink-950 pb-20"
+      style={brand}
+    >
       <SiteStyles />
       <SiteHeader />
       <main>

@@ -182,6 +182,7 @@ export function ChatDock() {
         ref={tabRef}
         type="button"
         {...tour("chat")}
+        aria-label="What are you looking for? Open the chat"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => (open ? close() : useChat.getState().setOpen(true))}
@@ -193,7 +194,11 @@ export function ChatDock() {
         )}
       >
         <MessageCircle size={16} className="text-accent" aria-hidden="true" />
-        <span className="font-display text-[12px] font-semibold uppercase tracking-[0.08em]">
+        {/* a phone has no room for the question: the tab shrinks to one word */}
+        <span className="font-display text-[12px] font-semibold uppercase tracking-[0.08em] sm:hidden">
+          Ask
+        </span>
+        <span className="hidden font-display text-[12px] font-semibold uppercase tracking-[0.08em] sm:inline">
           Looking for something?
         </span>
       </button>
