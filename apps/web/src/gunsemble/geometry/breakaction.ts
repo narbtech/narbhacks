@@ -294,6 +294,15 @@ function lookup(curve: Pt[]): (x: number) => number {
 }
 const curve = (pts: Pt[], passes = 3) => lookup(smooth(pts, passes));
 
+function ellipse(cx: number, cy: number, rx: number, ry: number, n = 36): THREE.Shape {
+  const pts: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+  }
+  return poly(pts);
+}
+
 /** Add f(x) to every vertex's y: tilts a straight extrusion onto a sloping line. */
 function shearY(geo: THREE.BufferGeometry, f: (x: number) => number) {
   const p = geo.attributes.position;
@@ -357,9 +366,7 @@ export function receiver(layout: Layout): PartGeo {
           ([x, y]) => [x, y, 0] as [number, number, number]
         ),
         [0, -14.2, 0],
-        [0, 18, 1.2],
-        [-8, 18, 4],
-        [-16, 12.5, 4],
+        [0, 12, 1.2],
         [-62, d.recTop, 7],
         [-78, 4, 5],
         [-82, -10, 10],
@@ -431,26 +438,65 @@ export function receiver(layout: Layout): PartGeo {
   screw.applyMatrix4(tangFrame(d));
   k.add("steel", screw);
 
-  // engraved border and medallion on both sides, following the side's taper
+  // Fences: the receiver swells around the breech face where the barrels
+  // close, then eases back into the body.
+  if (!d.sxs) {
+    const f = (x: number, g: number): Station => ({
+      x,
+      top: d.recTop + g,
+      bot: 2,
+      w: d.half + g,
+      n: 5,
+    });
+    k.add("receiver", loft([f(-15, -1.2), f(-10, 0.6), f(-3, 1.1), f(-0.7, 0.9), f(0, 0.2)], 36));
+  } else {
+    for (const [, bz] of d.bores) {
+      k.add(
+        "receiver",
+        latheX(
+          [
+            [-20, 0],
+            [-20, 7],
+            [-13, 12.6],
+            [-5, 15.1],
+            [-1.2, 15],
+            [0, 14.3],
+            [0, 0],
+          ],
+          0,
+          bz,
+          36
+        )
+      );
+    }
+  }
+
+  // Engraving suggested only by panel steps: a raised side panel whose
+  // recessed border groove and oval cartouche catch a line of shadow.
   const bx0 = -66;
-  const bx1 = d.sxs ? -10 : 44;
+  const bx1 = d.sxs ? -20 : 44;
   const by0 = d.recBot + 6;
-  const by1 = d.sxs ? d.recTop - 5 : d.recTop - 7;
-  const band = withHoles(
-    rect(bx0, bx1, by0, by1, 7),
-    rect(bx0 + 0.9, bx1 - 0.9, by0 + 0.9, by1 - 0.9, 6.2)
-  );
+  const by1 = d.sxs ? 6 : d.recTop - 7;
   const mx = (bx0 + bx1) / 2 + (d.sxs ? 0 : 8);
   const my = (by0 + by1) / 2;
-  const ring = withHoles(circle(0, 0, 12), circle(0, 0, 11.1));
-  for (const s of [1, -1]) {
-    const z0 = s * (d.half - 0.15);
-    const z1 = s * (d.half + 0.12);
-    const b = extrudeXY(band, Math.min(z0, z1), Math.max(z0, z1));
-    const r = extrudeXY(ring, Math.min(z0, z1), Math.max(z0, z1));
-    r.scale(1.5, d.sxs ? 0.8 : 1, 1);
-    r.translate(mx, my, 0);
-    k.add("steel", taperZ(b, taper), taperZ(r, taper));
+  const rx = d.sxs ? 11 : 17;
+  const ry = d.sxs ? 7 : 11;
+  const frame = withHoles(
+    rect(bx0, bx1, by0, by1, 7),
+    rect(bx0 + 0.8, bx1 - 0.8, by0 + 0.8, by1 - 0.8, 6.2)
+  );
+  const field = withHoles(
+    rect(bx0 + 1.6, bx1 - 1.6, by0 + 1.6, by1 - 1.6, 5.4),
+    ellipse(mx, my, rx + 0.8, ry + 0.8)
+  );
+  const island = ellipse(mx, my, rx, ry);
+  for (const sgn of [1, -1]) {
+    const z0 = sgn * (d.half - 0.4);
+    const z1 = sgn * (d.half + 0.35);
+    for (const sh of [frame, field, island]) {
+      const g = extrudeXY(sh, Math.min(z0, z1), Math.max(z0, z1), 0.22, 1);
+      k.add("receiver", taperZ(g, taper));
+    }
   }
   return k.build();
 }

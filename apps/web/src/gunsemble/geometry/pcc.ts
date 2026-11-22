@@ -23,16 +23,19 @@ import {
   helixX,
   Kit,
   latheX,
+  loft,
   type MatKey,
   merge,
   norm,
   type PartGeo,
   type Pt,
+  type Vec3,
   picatinny,
   poly,
   prismX,
   rbox,
   rect,
+  ring,
   rotX,
   rotZ,
   slot,
@@ -707,62 +710,119 @@ export function stock(style: StockStyle): PartGeo {
 /* lower receiver group                                                */
 /* ------------------------------------------------------------------ */
 
+/** Back and front strap of the grip at height y: [rear x, front x]. */
+function gripEdges(y: number): [number, number] {
+  return [-176 + ((y + 44) * 26) / 100, -133 + ((y + 58) * 24) / 88];
+}
+
+/**
+ * Pistol grip moulded onto the lower, lofted through horizontal sections:
+ * a squared oval that swells under the palm, a beavertail at the top of the
+ * back strap and a rounded, flared heel.
+ */
+function gripLoft(): THREE.BufferGeometry[] {
+  const rings: Vec3[][] = [];
+  const N = 30;
+  const Y0 = -38;
+  const Y1 = -146;
+  const steps = 16;
+  const sect = (y: number, shrink: number) => {
+    const t = (Y0 - y) / (Y0 - Y1);
+    const [back, front] = gripEdges(Math.max(y, Y1 + 4));
+    const c = (back + front) / 2;
+    const ru = ((front - back) / 2) * shrink;
+    // palm swell, widest just below the middle
+    const rv = (12 + 2.6 * Math.sin(Math.PI * t ** 0.85)) * shrink;
+    // beavertail: the rear of the top sections reaches back over the hand
+    const tail = Math.max(0, 1 - t / 0.18) * 0.35;
+    return ring(
+      c,
+      0,
+      ru,
+      rv,
+      (u, v) => [u < c ? c + (u - c) * (1 + tail) : u, y, v],
+      N,
+      2.5
+    );
+  };
+  for (let i = 0; i <= steps; i++) rings.push(sect(Y0 + ((Y1 + 4 - Y0) * i) / steps, 1));
+  // rounded heel
+  rings.push(sect(Y1 + 1.5, 0.93), sect(Y1, 0.78), sect(Y1 - 0.8, 0.5));
+  const out = [loft(rings)];
+  // raised texture panels on both sides, following the swell
+  const panel = (side: 1 | -1) => {
+    const pr: Vec3[][] = [];
+    for (let i = 0; i <= 8; i++) {
+      const y = -62 - i * 9.5;
+      const t = (Y0 - y) / (Y0 - Y1);
+      const [back, front] = gripEdges(y);
+      const c = (back + front) / 2;
+      const ru = (front - back) / 2;
+      const rv = 12 + 2.6 * Math.sin(Math.PI * t ** 0.85);
+      const pts: Vec3[] = [];
+      const arc = (off: number, rev: boolean) => {
+        const a: Vec3[] = [];
+        for (let k = 0; k <= 8; k++) {
+          const ang = ((-55 + (110 * k) / 8) * Math.PI) / 180;
+          // superellipse point at angle, measured from the side
+          const cs = Math.sin(ang);
+          const sn = Math.cos(ang);
+          const e = 2 / 2.5;
+          const u = c + ru * 0.86 * Math.sign(cs) * Math.abs(cs) ** e;
+          const v = (rv + off) * Math.sign(sn) * Math.abs(sn) ** e;
+          a.push([u, y, side * v]);
+        }
+        return rev ? a.reverse() : a;
+      };
+      pts.push(...arc(0.7, false), ...arc(-1.5, true));
+      pr.push(pts);
+    }
+    return loft(pr);
+  };
+  out.push(panel(1), panel(-1));
+  return out;
+}
+
 export function lowerReceiver(): PartGeo {
+  const T = PCC.DECK - 0.5; // hairline gap under the upper
   const outline = poly(
     [
-      [8, -16, 0],
-      [-206, -16, 0],
-      [-208, -36, 4],
-      [-176, -44, 8],
-      [-200, -134, 8],
-      [-194, -146, 6],
-      [-156, -146, 8],
-      [-132, -62, 6],
-      [-124, -76, 3],
-      [-70, -76, 3],
+      [8, T, 0],
+      [-206, T, 0],
+      [-208, -34, 5],
+      [-180, -42, 6],
+      [-172, -50, 4],
+      [-136, -54, 4],
+      [-128, -64, 6],
+      [-124, -76, 5],
+      [-70, -76, 5],
       [-62, -80, 2],
-      [-62, -92, 0],
-      [-4, -92, 0],
+      [-62, -90, 0],
+      [-4, -90, 0],
       [-4, -78, 2],
       [2, -34, 4],
       [8, -24, 0],
     ],
     2
   );
+  // trigger guard opening: undercut at the back where the middle finger sits
   const guardHole = poly(
     [
-      [-120, -50],
-      [-66, -50],
-      [-66, -67],
-      [-118, -67],
-      [-124, -60],
+      [-121, -49],
+      [-66, -49],
+      [-66, -67.5],
+      [-114, -67.5],
+      [-120, -63],
+      [-124, -56],
     ],
     5
   );
-  const body = extrudeXY(withHoles(outline, guardHole), -12.5, 12.5, 2, 2);
-  // magazine well sleeve, wider than the rest so the magazine fits inside
-  const sleeve = extrudeXY(
-    poly(
-      [
-        [-61, -18],
-        [-5, -18],
-        [-3, -91],
-        [-63, -91],
-      ],
-      2
-    ),
-    -15.5,
-    15.5,
-    1.2,
-    1
-  );
-  // the sleeve wraps the body there, so each is cut on its own rather than fused
+  const body = extrudeXY(withHoles(outline, guardHole), -12.5, 12.5, 2.6, 3);
   const well = box(-51, -17, -110, -10, -11.6, 11.6);
-  const sleeveCut = cut(sleeve, well);
   let solid = cut(
     body,
     merge([
-      well.clone(), // magazine well
+      well,
       box(-150, -84, -30, -10, -8.4, 8.4), // fire control pocket
       box(-201, -187, -30, -10, -6.4, 6.4), // rear lug pocket
       box(-6, 7, -30, -10, -6.4, 6.4), // front lug pocket
@@ -777,23 +837,33 @@ export function lowerReceiver(): PartGeo {
       cylZ(2.1, -14, 14, -134, -30, 12),
     ])
   );
-  // a flared mouth on the magazine well for fast reloads
-  const flare = cut(
-    extrudeXY(rect(-65, -1, -100, -91, 2), -17.5, 17.5, 2, 2),
-    box(-52, -16, -110, -80, -12.4, 12.4)
+  // Magazine-well sleeve and its flared mouth drawn in plan with the well as
+  // a hole: no boolean, so the big flat sides shade evenly.
+  const sleeve = extrudeXZ(
+    withHoles(rect(-62, -4, -15.5, 15.5, 3), rect(-51, -17, -11.6, 11.6, 1)),
+    -90,
+    -18.5,
+    1.2,
+    2
   );
-  const k = new Kit().add("furniture", solid, sleeveCut, flare);
-  // moulded stipple panels on the grip, following its rake
-  for (const z of [12.6, -13.3]) {
-    for (let i = 0; i < 6; i++) {
-      const y = -66 - i * 12;
-      const back = -176 + ((y + 44) * 24) / 90;
-      const front = -132 + ((y + 62) * 24) / 84;
-      const x = (back + front) / 2;
-      k.add("furniture", rbox(x - 13, x + 13, y - 3, y + 3, z, z + 0.7, 0.3));
-    }
-  }
-  return k.build();
+  const flare = extrudeXZ(
+    withHoles(rect(-66, 0, -17.5, 17.5, 5), rect(-53.5, -14.5, -13.4, 13.4, 3)),
+    -100,
+    -89,
+    2,
+    3
+  );
+  // thin funnel lip inside the flare
+  const lip = extrudeXZ(
+    withHoles(rect(-53.6, -14.4, -13.5, 13.5, 3), rect(-51, -17, -11.6, 11.6, 1)),
+    -93,
+    -89.5,
+    0.6,
+    1
+  );
+  return new Kit()
+    .add("furniture", solid, sleeve, flare, lip, gripLoft())
+    .build();
 }
 
 export function trigger(flat = false, mat: MatKey = "steel"): PartGeo {
