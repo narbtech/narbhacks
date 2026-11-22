@@ -84,15 +84,15 @@ export const frontSightX = (len: number) => muzzleX(len) - 22;
 /** Tapered barrel: about 25 mm at the receiver, 19 mm at an 18.5" muzzle. */
 export const barrelR = (x: number) => Math.max(9, 12.5 - (2.9 * x) / 440);
 
-export type Profile = "round" | "oct";
+export type BarrelProfile = "round" | "oct";
 /** Octagon barrels are straight: half the width across the flats, and to the corners. */
 const OCT_FLAT = 11.6;
 const OCT_CORNER = OCT_FLAT / Math.cos(Math.PI / 8);
 /** Height of the barrel's top surface above the bore (where sights sit). */
-export const barrelTop = (x: number, p: Profile) =>
+export const barrelTop = (x: number, p: BarrelProfile) =>
   p === "oct" ? OCT_FLAT : barrelR(x);
 /** Radius a band or ring has to clear. */
-export const barrelOuter = (x: number, p: Profile) =>
+export const barrelOuter = (x: number, p: BarrelProfile) =>
   p === "oct" ? OCT_CORNER : barrelR(x);
 
 /**
@@ -693,36 +693,65 @@ export function saddleRing(frame: Frame, mat: MatKey): PartGeo {
 /* barrel and magazine                                                 */
 /* ------------------------------------------------------------------ */
 
-/**
- * Barrel from the chamber to the muzzle. A threaded barrel ends in an
- * 11/16-24 tenon; `cap` adds the thread protector when nothing is fitted.
- */
-export function barrel(len: number, threaded: boolean, cap: boolean): PartGeo {
+export function barrel(
+  len: number,
+  threaded: boolean,
+  cap: boolean,
+  profile: BarrelProfile = "round"
+): PartGeo {
   const mx = muzzleX(len);
-  const pts: Pt[] = [
-    [LV.BREECH, 5.9],
-    [LV.BREECH, 12.5],
-    [0, 12.5],
-  ];
-  if (threaded) {
-    const r = barrelR(mx);
-    pts.push(
-      [mx - 0.6, r],
-      [mx, r - 0.6],
-      [mx, 8.73],
-      [mx + 14.4, 8.73],
-      [mx + 15, 8.1],
-      [mx + 15, 6.4],
-      [mx + 14, 5.9]
+  const k = new Kit();
+  if (profile === "oct") {
+    // straight octagon barrel: chamber section inside the receiver, then flats
+    k.add(
+      "metal",
+      latheX(
+        [
+          [LV.BREECH, 5.9],
+          [LV.BREECH, 12.5],
+          [0.5, 12.5],
+          [0.5, 5.9],
+          [LV.BREECH, 5.9],
+        ],
+        0,
+        0,
+        32
+      )
+    );
+    const oct: Pt[] = [];
+    for (let i = 0; i < 8; i++) {
+      const a = ((i + 0.5) / 8) * Math.PI * 2;
+      oct.push([Math.cos(a) * OCT_CORNER, Math.sin(a) * OCT_CORNER]);
+    }
+    k.add(
+      "metal",
+      extrudeZY(withHoles(poly(oct, 0.6), circle(0, 0, 5.9)), 0, mx, 0.6, 1)
     );
   } else {
+    const pts: Pt[] = [
+      [LV.BREECH, 5.9],
+      [LV.BREECH, 12.5],
+      [0, 12.5],
+    ];
     const r = barrelR(mx);
-    pts.push([mx - 0.8, r], [mx, r - 0.9], [mx, 7.4], [mx - 1.6, 5.9]);
+    if (threaded) {
+      pts.push(
+        [mx - 0.6, r],
+        [mx, r - 0.6],
+        [mx, 8.73],
+        [mx + 14.4, 8.73],
+        [mx + 15, 8.1],
+        [mx + 15, 6.4],
+        [mx + 14, 5.9]
+      );
+    } else {
+      pts.push([mx - 0.8, r], [mx, r - 0.9], [mx, 7.4], [mx - 1.6, 5.9]);
+    }
+    pts.push([LV.BREECH, 5.9]);
+    k.add("metal", latheX(pts, 0, 0, 44));
   }
-  pts.push([LV.BREECH, 5.9]);
-  const k = new Kit().add("metal", latheX(pts, 0, 0, 44));
   // dovetail blank where a barrel rear sight would go
-  const rr = barrelR(LV.REAR_SIGHT_X);
+  const rr = barrelTop(LV.REAR_SIGHT_X, profile);
   k.add(
     "metal",
     box(LV.REAR_SIGHT_X - 5, LV.REAR_SIGHT_X + 5, rr - 2, rr + 0.6, -4.5, 4.5)
@@ -750,10 +779,47 @@ export function barrel(len: number, threaded: boolean, cap: boolean): PartGeo {
   return k.build();
 }
 
-export function magazineTube(len: number): PartGeo {
-  const end = tubeEndX(len);
+/**
+ * Magazine tube. With `frontLoad` (no loading gate) it carries a removable
+ * inner tube: a knurled cap at the front and a loading port cut in its side.
+ */
+export function magazineTube(len: number, half = false, frontLoad = false): PartGeo {
+  const end = tubeEndX(len, half);
   const y = LV.TUBE_Y;
-  const k = new Kit().add("metal", tubeX(LV.TUBE_R, 7, -40, end, y, 0, 32));
+  let tube = tubeX(LV.TUBE_R, 7, -40, end, y, 0, 32);
+  const k = new Kit();
+  if (frontLoad) {
+    // loading port on the right, uncovered when the inner tube is drawn
+    tube = cut(tube, box(end - 78, end - 38, y - 3.6, y + 3.6, 2, 12));
+    k.add("steelBright", tubeX(6.9, 6.2, end - 90, end, y, 0, 24));
+    k.add(
+      "metal",
+      latheX(
+        [
+          [end, 6.2],
+          [end, 9.2],
+          [end + 1, 9.8],
+          [end + 13, 9.8],
+          [end + 14, 9],
+          [end + 14, 4],
+          [end + 19, 4],
+          [end + 20, 0],
+        ],
+        y,
+        0,
+        32
+      )
+    );
+    for (let i = 0; i < 16; i++) {
+      const g = box(end + 3, end + 11, 9.4, 10.2, -0.55, 0.55);
+      g.rotateX((i / 16) * Math.PI * 2);
+      tr(g, 0, y, 0);
+      k.add("steel", g);
+    }
+    k.add("metal", tube);
+    return k.build();
+  }
+  k.add("metal", tube);
   // tube plug and its screw
   k.add(
     "metal",
@@ -776,8 +842,8 @@ export function magazineTube(len: number): PartGeo {
   return k.build();
 }
 
-export function tubeSpring(len: number): PartGeo {
-  const end = tubeEndX(len);
+export function tubeSpring(len: number, half = false): PartGeo {
+  const end = tubeEndX(len, half);
   const y = LV.TUBE_Y;
   const x0 = 46;
   const x1 = end - 6;
@@ -803,8 +869,8 @@ export function tubeSpring(len: number): PartGeo {
 }
 
 /** Ring around barrel and tube, the shape of a figure-of-eight hull. */
-function hullAroundBarrelAndTube(x: number, pad: number): THREE.Shape {
-  const rb = barrelR(x) + pad;
+function hullAroundBarrelAndTube(rBarrel: number, pad: number): THREE.Shape {
+  const rb = rBarrel + pad;
   const rt = LV.TUBE_R + pad;
   const yt = LV.TUBE_Y;
   // tangent angle between the two circles
@@ -815,15 +881,20 @@ function hullAroundBarrelAndTube(x: number, pad: number): THREE.Shape {
     ...arc(0, yt, rt, 180 + a, 360 - a, 14),
   ];
   // shape is drawn in (z, y)
-  return poly(pts.map(([u, v]) => [u, v]));
+  return poly(pts);
 }
 
-export function tubeBand(len: number): PartGeo {
-  const x = bandX(len);
-  const g = extrudeZY(hullAroundBarrelAndTube(x, 1.8), x - 5, x + 5, 0.8, 2);
+export function tubeBand(
+  len: number,
+  half = false,
+  profile: BarrelProfile = "round"
+): PartGeo {
+  const x = bandX(len, half);
+  const r = barrelOuter(x, profile);
+  const g = extrudeZY(hullAroundBarrelAndTube(r, 1.8), x - 5, x + 5, 0.8, 2);
   return new Kit()
     .add("metal", g)
-    .add("steel", cylZ(2.2, -barrelR(x) - 2.4, -barrelR(x) - 1.2, x, -9, 12))
+    .add("steel", cylZ(2.2, -r - 2.4, -r - 1.2, x, -9, 12))
     .build();
 }
 
@@ -831,7 +902,17 @@ export function tubeBand(len: number): PartGeo {
 /* forend and handguards                                               */
 /* ------------------------------------------------------------------ */
 
+/** classic: walnut with a cap; carbine: shorter, held by a barrel band; lam: beavertail; synth: polymer with M-LOK slots. */
+export type ForendStyle = "classic" | "carbine" | "lam" | "synth";
+
 export const FOREND_END = 255;
+const FE_END: Record<ForendStyle, number> = {
+  classic: FOREND_END,
+  carbine: 205,
+  lam: 268,
+  synth: FOREND_END,
+};
+export const forendEnd = (s: ForendStyle) => FE_END[s];
 
 const FOREND: Profile = {
   top: [
@@ -857,27 +938,106 @@ const FOREND: Profile = {
   ],
 };
 
-export function forendWood(): PartGeo {
-  return new Kit()
-    .add("furniture", loft(stations(FOREND, 2, FOREND_END, 14), 40))
-    .build();
+const FOREND_LAM: Profile = {
+  top: [
+    [2, 5],
+    [268, 3],
+  ],
+  bot: smooth([
+    [2, -35],
+    [40, -37],
+    [220, -36],
+    [268, -32],
+  ]),
+  w: smooth([
+    [2, 18.5],
+    [50, 20.5],
+    [220, 20],
+    [268, 16.5],
+  ]),
+  n: [
+    [2, 2.9],
+    [268, 2.6],
+  ],
+};
+
+const feProfile = (s: ForendStyle) => (s === "lam" ? FOREND_LAM : FOREND);
+
+/** Half width and centre height of the forend's side at x (for side-mounted parts). */
+export function forendSide(s: ForendStyle, x: number): { z: number; y: number } {
+  const st = stationAt(feProfile(s), x);
+  return { z: st.w, y: (st.top + st.bot) / 2 };
 }
 
-export function forendCap(): PartGeo {
-  const s0 = stationAt(FOREND, FOREND_END);
+export function forendWood(style: ForendStyle = "classic"): PartGeo {
+  const end = FE_END[style];
+  let body = loft(stations(feProfile(style), 2, end, 14), 40);
+  if (style === "carbine") {
+    // the carbine forend's nose rounds off ahead of the band
+    const s = stationAt(FOREND, end);
+    body = merge([
+      loft(stations(FOREND, 2, end - 4, 14), 40),
+      loft(
+        [
+          { ...s, x: end - 4 },
+          { ...grow(s, -1), x: end + 2 },
+          { ...grow(s, -4), x: end + 5 },
+        ],
+        40
+      ),
+    ]);
+  }
+  if (style === "synth") {
+    const cutters: THREE.BufferGeometry[] = [];
+    for (const cx of [95, 155, 215]) {
+      const { z, y } = forendSide("synth", cx);
+      cutters.push(
+        extrudeXY(slot(cx, y, 32, 7.4), z - 2.4, z + 4),
+        extrudeXY(slot(cx, y, 32, 7.4), -z - 4, -z + 2.4)
+      );
+    }
+    body = cut(body, merge(cutters));
+    return new Kit().add("polymer", body).build();
+  }
+  return new Kit().add("furniture", body).build();
+}
+
+export function forendCap(style: ForendStyle = "classic"): PartGeo {
+  const end = FE_END[style];
+  if (style === "carbine") {
+    // barrel band around forend, barrel and tube, with its retaining spring
+    const bx = end - 16;
+    const s = stationAt(FOREND, bx);
+    return new Kit()
+      .add(
+        "metal",
+        loft(
+          [
+            { ...grow(s, 0.6), x: bx - 6 },
+            { ...grow(s, 1.6), x: bx - 4.5 },
+            { ...grow(s, 1.6), x: bx + 4.5 },
+            { ...grow(s, 0.6), x: bx + 6 },
+          ],
+          40
+        )
+      )
+      .add("steel", box(bx - 22, bx - 7, -8, -4, s.w - 0.4, s.w + 0.8))
+      .build();
+  }
+  const s0 = stationAt(feProfile(style), end);
   const st: Station[] = [
-    { ...grow(s0, -0.2), x: FOREND_END },
-    { ...grow(s0, 0.3), x: FOREND_END + 1.5 },
-    { ...grow(s0, 0.3), x: FOREND_END + 8 },
-    { ...grow(s0, -1.2), x: FOREND_END + 11 },
-    { ...grow(s0, -3.5), x: FOREND_END + 12.5 },
+    { ...grow(s0, -0.2), x: end },
+    { ...grow(s0, 0.3), x: end + 1.5 },
+    { ...grow(s0, 0.3), x: end + 8 },
+    { ...grow(s0, -1.2), x: end + 11 },
+    { ...grow(s0, -3.5), x: end + 12.5 },
   ];
   return new Kit()
     .add("metal", loft(st, 40))
     .add(
       "steel",
-      cylZ(2.6, s0.w - 0.5, s0.w + 0.9, FOREND_END + 5, -14, 14),
-      cylZ(2.6, -s0.w - 0.9, -s0.w + 0.5, FOREND_END + 5, -14, 14)
+      cylZ(2.6, s0.w - 0.5, s0.w + 0.9, end + 5, -14, 14),
+      cylZ(2.6, -s0.w - 0.9, -s0.w + 0.5, end + 5, -14, 14)
     )
     .build();
 }

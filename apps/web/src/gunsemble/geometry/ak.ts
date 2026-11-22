@@ -1262,13 +1262,26 @@ export function firePins(): PartGeo {
     .build();
 }
 
-export function safetyLever(): PartGeo {
+export type SafetyStyle = "std" | "notch" | "tab";
+
+export function safetyLever(style: SafetyStyle = "std"): PartGeo {
   const z0 = AK.HALF + 0.2;
   const z1 = z0 + 1.6;
+  // the hold-open notch catches the charging handle with the bolt locked back
+  const notch: [number, number, number][] =
+    style === "std"
+      ? []
+      : [
+          [-170, 9.6, 0.6],
+          [-170, 3.6, 0.8],
+          [-161, 3.6, 0.8],
+          [-161, 9.6, 0.6],
+        ];
   const lever = poly(
     [
       [-224, -8],
       [-206, 9.6],
+      ...notch,
       [-127, 9.6],
       [-121, 6],
       [-121, 0.8],
@@ -1285,9 +1298,79 @@ export function safetyLever(): PartGeo {
       cylZ(7, z0, z1, -216, -11, 24),
       cylZ(3.2, z1, z1 + 1, -216, -11, 16),
       // finger tab, bent out at the front
-      rbox(-130, -119, -6, 3, z1 - 0.6, z1 + 3.6, 1)
+      style === "tab"
+        ? extrudeXY(
+            poly(
+              [
+                [-134, 3],
+                [-116, 3],
+                [-112, -4],
+                [-114, -16],
+                [-124, -16],
+                [-134, -6],
+              ],
+              2.5
+            ),
+            z1 - 0.6,
+            z1 + 4.2,
+            0.8,
+            2
+          )
+        : rbox(-130, -119, -6, 3, z1 - 0.6, z1 + 3.6, 1)
     )
     .build();
+}
+
+export type KnobStyle = "round" | "paddle";
+
+/** Charging handle extension that screws onto the end of the carrier's handle. */
+export function chargingKnob(style: KnobStyle): PartGeo {
+  const k = new Kit();
+  if (style === "round") {
+    k.add(
+      "black",
+      latheX(
+        [
+          [0, 0],
+          [0, 5.4],
+          [2, 7.2],
+          [14, 7.2],
+          [16, 5.8],
+          [16, 0],
+        ],
+        0,
+        0,
+        24
+      )
+        .rotateY(-Math.PI / 2)
+        .translate(-118, 8.5, 28.6)
+    );
+    for (let z = 32; z < 43; z += 2.6) {
+      k.add("black", cylZ(7.6, z, z + 1, -118, 8.5, 24));
+    }
+  } else {
+    // wide flat paddle for a thumb or the edge of the hand
+    k.add(
+      "black",
+      extrudeXY(
+        poly(
+          [
+            [-128, 2],
+            [-108, 2],
+            [-104, 22],
+            [-130, 22],
+          ],
+          3
+        ),
+        28.6,
+        33,
+        1,
+        2
+      ),
+      cylZ(5, 28.4, 30, -118, 8.5, 18)
+    );
+  }
+  return k.build();
 }
 
 export function magCatch(): PartGeo {

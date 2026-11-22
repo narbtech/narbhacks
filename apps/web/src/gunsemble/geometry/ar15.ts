@@ -916,7 +916,18 @@ export function railCovers(
 
 /* muzzle devices: local frame has x = 0 at the barrel shoulder ------- */
 
-export type MuzzleStyle = "a2" | "prong" | "brake" | "suppressor";
+export type MuzzleStyle =
+  | "a2"
+  | "prong"
+  | "brake"
+  | "suppressor"
+  | "warcomp"
+  | "keybrake"
+  | "procomp"
+  | "gamma"
+  | "flow"
+  | "saker"
+  | "omega";
 
 /** Overall length of a muzzle device forward of the barrel shoulder. */
 export const MUZZLE_LEN: Record<MuzzleStyle, number> = {
@@ -924,10 +935,210 @@ export const MUZZLE_LEN: Record<MuzzleStyle, number> = {
   prong: 58,
   brake: 60,
   suppressor: 172,
+  warcomp: 58,
+  keybrake: 54,
+  procomp: 50,
+  gamma: 58,
+  flow: 140,
+  saker: 182,
+  omega: 186,
 };
+
+/** Outside radius of each device, so the platform can keep handguards clear of cans. */
+export const MUZZLE_R: Record<MuzzleStyle, number> = {
+  a2: 11,
+  prong: 11.2,
+  brake: 11.6,
+  suppressor: 19.5,
+  warcomp: 11.4,
+  keybrake: 12.6,
+  procomp: 11.8,
+  gamma: 13.5,
+  flow: 19,
+  saker: 20.8,
+  omega: 18.3,
+};
+
+/** Newer devices and cans; the original four are drawn by muzzleDevice below. */
+function muzzleDevice2(style: MuzzleStyle, k: Kit): void {
+  if (style === "warcomp") {
+    let body = latheX([
+      [0, 3.4],
+      [0, 10.6],
+      [1.5, 11.4],
+      [24, 11.4],
+      [27, 10.6],
+      [58, 10],
+      [58, 6.6],
+      [16, 6.6],
+      [16, 3.4],
+      [0, 3.4],
+    ]);
+    body = cut(
+      body,
+      merge([
+        ...[60, 180, 300].map((a) => rotX(box(29, 64, 4.6, 14, -2.6, 2.6), a)),
+        cylY(2, 4, 16, 7, 0, 10),
+        cylY(2, 4, 16, 13, 0, 10),
+        cylY(2, 4, 16, 19, 0, 10),
+      ])
+    );
+    k.add("steel", body);
+  } else if (style === "keybrake") {
+    let body = latheX([
+      [0, 3.4],
+      [0, 11],
+      [1.5, 12],
+      [12, 12],
+      [13, 12.6],
+      [52.5, 12.6],
+      [54, 11.4],
+      [54, 3.6],
+      [0, 3.4],
+    ]);
+    body = cut(
+      body,
+      merge([
+        box(17, 25, -7, 7, -20, 20),
+        box(30, 38, -7, 7, -20, 20),
+        box(43, 49, -7, 7, -20, 20),
+      ])
+    );
+    k.add("steel", body);
+    // ratchet teeth the suppressor's latch bites into
+    for (let i = 0; i < 16; i++)
+      k.add("steel", rotX(box(3, 10, 11.6, 12.9, -1, 1), i * 22.5));
+  } else if (style === "procomp") {
+    let body = latheX([
+      [0, 3.4],
+      [0, 11],
+      [1.5, 11.8],
+      [48, 11.8],
+      [50, 10.6],
+      [50, 3.6],
+      [0, 3.4],
+    ]);
+    body = cut(
+      body,
+      merge([
+        box(12, 15.5, 4, 16, -6, 6),
+        box(20, 23.5, 4, 16, -6, 6),
+        box(28, 31.5, 4, 16, -6, 6),
+        box(36, 39.5, 4, 16, -6, 6),
+        cylZ(2.2, 4, 16, 18, 0, 10),
+        cylZ(2.2, -16, -4, 18, 0, 10),
+        cylZ(2.2, 4, 16, 34, 0, 10),
+        cylZ(2.2, -16, -4, 34, 0, 10),
+      ])
+    );
+    k.add("steel", body);
+  } else if (style === "gamma") {
+    let body = latheX([
+      [0, 3.4],
+      [0, 10.4],
+      [1.5, 11.4],
+      [18, 11.4],
+      [22, 13.5],
+      [56, 13.5],
+      [58, 12],
+      [58, 3.6],
+      [0, 3.4],
+    ]);
+    body = cut(
+      body,
+      merge([box(26, 37, -7.5, 7.5, -20, 20), box(42, 52, -7.5, 7.5, -20, 20)])
+    );
+    k.add("steel", body);
+  } else if (style === "flow") {
+    k.add(
+      "black",
+      latheX(
+        [
+          [0, 3.6],
+          [0, 13.5],
+          [5, 13.5],
+          [8, 19],
+          [132, 19],
+          [136, 18],
+          [140, 18],
+          [140, 4.4],
+          [134, 4.4],
+          [134, 3.6],
+          [0, 3.6],
+        ],
+        0,
+        0,
+        44
+      )
+    );
+    // flow-through vents around the front cap and a steel band at the mount
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5;
+      k.add("lensDark", cylX(2.3, 139.4, 140.4, Math.cos(a) * 11.5, Math.sin(a) * 11.5, 10));
+    }
+    k.add("steel", tubeX(19.3, 18.5, 18, 24, 0, 0, 44));
+  } else if (style === "saker") {
+    k.add(
+      "black",
+      latheX(
+        [
+          [0, 3.6],
+          [0, 13],
+          [4, 13],
+          [6, 20.2],
+          [28, 20.2],
+          [31, 19.3],
+          [176, 19.3],
+          [182, 16.5],
+          [182, 4.2],
+          [176, 4.2],
+          [176, 3.6],
+          [0, 3.6],
+        ],
+        0,
+        0,
+        44
+      )
+    );
+    // ASR mount collar
+    for (let i = 0; i < 12; i++)
+      k.add("black", rotX(box(8, 26, 20, 21, -1.4, 1.4), i * 30));
+  } else if (style === "omega") {
+    k.add(
+      "black",
+      latheX(
+        [
+          [0, 3.6],
+          [0, 12],
+          [6, 12],
+          [9, 18.3],
+          [178, 18.3],
+          [180, 17],
+          [180, 4],
+          [0, 3.6],
+        ],
+        0,
+        0,
+        44
+      ),
+      tubeX(18.7, 18, 84, 92, 0, 0, 44)
+    );
+    // wrench-flat front cap
+    k.add("steel", cut(prismX(17.6, 180, 186, 8), cylX(5, 170, 190)));
+  }
+}
 
 export function muzzleDevice(style: MuzzleStyle): PartGeo {
   const k = new Kit();
+  if (
+    style !== "a2" &&
+    style !== "prong" &&
+    style !== "brake" &&
+    style !== "suppressor"
+  ) {
+    muzzleDevice2(style, k);
+    return k.build();
+  }
   if (style === "a2") {
     let body = latheX([
       [0, 3.4],
