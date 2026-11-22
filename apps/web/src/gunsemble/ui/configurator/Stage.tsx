@@ -191,7 +191,7 @@ export function Stage({
         </div>
         <SceneOverlay />
         {simple ? (
-          <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
+          <div className="pointer-events-none absolute inset-x-0 top-20 z-10 flex justify-center px-3">
             <PartTag />
           </div>
         ) : (

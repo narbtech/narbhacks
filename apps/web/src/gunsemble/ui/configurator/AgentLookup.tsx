@@ -123,11 +123,14 @@ function FirearmCard({
 export function AgentLookup({
   query,
   forceLive,
+  excludeId,
   onOpen,
   onCancel,
 }: {
   query: string;
   forceLive?: boolean;
+  /** A firearm already on screen, left out of "closest matches". */
+  excludeId?: string;
   /** Called after a firearm from the result has been opened. */
   onOpen(): void;
   onCancel(): void;
@@ -223,12 +226,23 @@ export function AgentLookup({
   );
 }
 
-function Outcome({ result, onOpen }: { result: LookupResult; onOpen(): void }) {
+function Outcome({
+  result,
+  onOpen,
+  excludeId,
+}: {
+  result: LookupResult;
+  onOpen(): void;
+  excludeId?: string;
+}) {
   const found =
     (result.status === "found-local" || result.status === "found-live") &&
     result.firearm;
   const alternatives = result.alternatives.filter(
-    (h) => h.firearm && h.firearm.id !== result.firearm?.id
+    (h) =>
+      h.firearm &&
+      h.firearm.id !== result.firearm?.id &&
+      h.firearm.id !== excludeId
   );
   return (
     <div className="space-y-3">

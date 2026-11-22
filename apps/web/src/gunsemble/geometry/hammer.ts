@@ -788,13 +788,15 @@ export function frame(style: FrameStyle): PartGeo {
   let body = extrudeXY(poly(outline), -FRAME_HALF, FRAME_HALF, 1, 2);
   body = cut(
     body,
-    merge([
-      wellPrism(10.4, -30, end + 5, WELL_D0, WELL_D1),
-      box(-26, 14, -33, -15, -4.2, 4.2), // hammer slot
-      box(82, 100, -36, -26, -4.6, 4.6), // trigger slot
-      // undercut where the guard meets the front strap: the hand rides higher
-      steel ? cylZ(4.2, -12, 12, 59.6, -38.8, 20) : null,
-    ].filter((g): g is Geo => !!g))
+    merge(
+      [
+        wellPrism(10.4, -30, end + 5, WELL_D0, WELL_D1),
+        box(-26, 14, -33, -15, -4.2, 4.2), // hammer slot
+        box(82, 100, -36, -26, -4.6, 4.6), // trigger slot
+        // undercut where the guard meets the front strap: the hand rides higher
+        steel ? cylZ(4.2, -12, 12, 59.6, -38.8, 20) : null,
+      ].filter((g): g is Geo => !!g)
+    )
   );
   // open channel under the slide for the barrel lug, locking insert and spring
   // and a step just under the slide, so slide and frame read as two parts
@@ -1471,7 +1473,14 @@ function rightPanel(style: Exclude<GripStyle, "wrap">, end: number): Kit {
         const b = gripPt(s, d1);
         if (!inside(a, inner) && !inside(b, inner)) continue;
         if (!inside(a, inner) || !inside(b, inner)) continue;
-        const g = box(0, Math.hypot(b[0] - a[0], b[1] - a[1]), -0.7, 0.7, 0, 0.5);
+        const g = box(
+          0,
+          Math.hypot(b[0] - a[0], b[1] - a[1]),
+          -0.7,
+          0.7,
+          0,
+          0.5
+        );
         along(g, a, b);
         tr(g, 0, 0, face - 0.5);
         k.add(mat, g);
@@ -1545,7 +1554,8 @@ function wrapFront(s: number, end: number): number {
 function wrapGrip(end: number): Kit {
   const sTop = 26;
   const front: P3[] = [];
-  for (let s = sTop; s <= end - 1.6; s += 2) front.push(gp(s, wrapFront(s, end)));
+  for (let s = sTop; s <= end - 1.6; s += 2)
+    front.push(gp(s, wrapFront(s, end)));
   const side: P3[] = [
     atY(-28.5, 45, 3),
     atY(-31.5, 17, 3),
@@ -1556,7 +1566,12 @@ function wrapGrip(end: number): Kit {
     gp(26, 50, 4),
   ];
   const strap: P3[] = [...front, gp(end - 1.6, 0.6), gp(sTop, 0.6)];
-  const back: P3[] = [gp(26, 47.4), gp(end - 1.6, 47.4), gp(end - 1.6, 50.6), gp(26, 50.6)];
+  const back: P3[] = [
+    gp(26, 47.4),
+    gp(end - 1.6, 47.4),
+    gp(end - 1.6, 50.6),
+    gp(26, 50.6),
+  ];
   const face = PANEL_FACE.wrap;
   const panel = extrudeXY(poly(side), FRAME_HALF, face, 1.8, 3);
   const k = new Kit().add(
@@ -1626,7 +1641,8 @@ const MAG_SPEC: Record<number, { body: number; pad: number }> = {
   17: { body: 85, pad: 93 },
   20: { body: 98, pad: 108 },
 };
-export const magBottom = (rounds: number) => (MAG_SPEC[rounds] ?? MAG_SPEC[15]).pad;
+export const magBottom = (rounds: number) =>
+  (MAG_SPEC[rounds] ?? MAG_SPEC[15]).pad;
 
 export function magazine(rounds: number): PartGeo {
   const { body } = MAG_SPEC[rounds] ?? MAG_SPEC[15];
@@ -1757,7 +1773,12 @@ export function magBasePad(rounds: number): PartGeo {
     );
     for (let s = body + 2; s < pad - 2.5; s += 2.4) {
       const g = extrudeXY(
-        poly([gripPt(s, 46), gripPt(s + 1, 46), gripPt(s + 1, 46.9), gripPt(s, 46.9)]),
+        poly([
+          gripPt(s, 46),
+          gripPt(s + 1, 46),
+          gripPt(s + 1, 46.9),
+          gripPt(s, 46.9),
+        ]),
         -9,
         9
       );

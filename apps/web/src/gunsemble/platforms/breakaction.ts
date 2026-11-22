@@ -1,6 +1,13 @@
 import { accessory } from "../geometry/accessories";
 import * as ba from "../geometry/breakaction";
-import { type MatKey, memo, movedPart, type PartGeo, THREE, type Vec3 } from "../geometry/kit";
+import {
+  type MatKey,
+  memo,
+  movedPart,
+  type PartGeo,
+  THREE,
+  type Vec3,
+} from "../geometry/kit";
 import type {
   Assembly,
   Build,
@@ -23,7 +30,8 @@ const actions: Product[] = tag(
       brand: "Gunsemble",
       name: "Action closed",
       price: 0,
-      blurb: "Barrels locked up against the standing breech, as the gun is carried and fired.",
+      blurb:
+        "Barrels locked up against the standing breech, as the gun is carried and fired.",
       p: { open: false },
     },
     {
@@ -46,7 +54,8 @@ const barrelSets: Product[] = tag(
       brand: "Factory",
       name: '26" over/under field barrels',
       price: 1100,
-      blurb: "The short, lively over/under set for upland birds in thick cover.",
+      blurb:
+        "The short, lively over/under set for upland birds in thick cover.",
       p: { len: 26, layout: "ou", sport: false },
     },
     {
@@ -54,7 +63,8 @@ const barrelSets: Product[] = tag(
       brand: "Factory",
       name: '28" over/under field barrels',
       price: 1100,
-      blurb: "The all-round length: steady enough for clays, light enough to carry all day.",
+      blurb:
+        "The all-round length: steady enough for clays, light enough to carry all day.",
       p: { len: 28, layout: "ou", sport: false },
     },
     {
@@ -92,7 +102,8 @@ const barrelSets: Product[] = tag(
       brand: "Factory",
       name: '20" side-by-side coach barrels',
       price: 1000,
-      blurb: "Short side-by-side set in the old stagecoach style: quick and handy at close range.",
+      blurb:
+        "Short side-by-side set in the old stagecoach style: quick and handy at close range.",
       tags: ["sxs"],
       p: { len: 20, layout: "sxs", sport: false },
     },
@@ -124,7 +135,8 @@ const chokes: Product[] = tag(
       brand: "Carlson's",
       name: "Sporting Clays choke tubes",
       price: 90,
-      blurb: "Black extended tubes with a short knurled collar, made for swapping between stations.",
+      blurb:
+        "Black extended tubes with a short knurled collar, made for swapping between stations.",
       p: { style: "carlson" },
     },
     {
@@ -132,7 +144,8 @@ const chokes: Product[] = tag(
       brand: "Factory",
       name: "Extended ported choke tubes",
       price: 150,
-      blurb: "Long extended tubes with rows of ports that bleed off gas just before the shot leaves.",
+      blurb:
+        "Long extended tubes with rows of ports that bleed off gas just before the shot leaves.",
       p: { style: "ported" },
     },
   ],
@@ -146,7 +159,8 @@ const stocks: Product[] = tag(
       brand: "Factory",
       name: "Walnut field stock, round-knob pistol grip",
       price: 480,
-      blurb: "The classic over/under stock: a relaxed pistol grip with a capped knob.",
+      blurb:
+        "The classic over/under stock: a relaxed pistol grip with a capped knob.",
       p: { style: "pistol" },
     },
     {
@@ -154,7 +168,8 @@ const stocks: Product[] = tag(
       brand: "Factory",
       name: "Walnut English straight-grip stock",
       price: 480,
-      blurb: "Slim, straight wrist in the traditional game-gun style; lets the hand slide back for a second trigger.",
+      blurb:
+        "Slim, straight wrist in the traditional game-gun style; lets the hand slide back for a second trigger.",
       p: { style: "english" },
     },
     {
@@ -172,7 +187,8 @@ const stocks: Product[] = tag(
       brand: "Factory",
       name: "Walnut Monte Carlo stock with cheekpiece",
       price: 520,
-      blurb: "A comb held high and level to the heel with a cheekpiece on the left side, for trap-style high shooting.",
+      blurb:
+        "A comb held high and level to the heel with a cheekpiece on the left side, for trap-style high shooting.",
       p: { style: "monte" },
     },
     {
@@ -180,7 +196,8 @@ const stocks: Product[] = tag(
       brand: "Factory",
       name: "Black synthetic stock and forend",
       price: 300,
-      blurb: "Weatherproof polymer furniture with rubber grip panels; the forend is moulded to match.",
+      blurb:
+        "Weatherproof polymer furniture with rubber grip panels; the forend is moulded to match.",
       tags: ["synthetic"],
       p: { style: "synthetic" },
     },
@@ -195,7 +212,8 @@ const forends: Product[] = tag(
       brand: "Factory",
       name: "Schnabel forend",
       price: 260,
-      blurb: "Slim over/under forend finished with a small downturned lip at the tip.",
+      blurb:
+        "Slim over/under forend finished with a small downturned lip at the tip.",
       p: { style: "schnabel" },
     },
     {
@@ -203,7 +221,8 @@ const forends: Product[] = tag(
       brand: "Factory",
       name: "Rounded field forend",
       price: 240,
-      blurb: "Plain forend with a rounded tip that rises to meet the barrels; fits either barrel set.",
+      blurb:
+        "Plain forend with a rounded tip that rises to meet the barrels; fits either barrel set.",
       p: { style: "round" },
     },
     {
@@ -211,7 +230,8 @@ const forends: Product[] = tag(
       brand: "Factory",
       name: "Beavertail sporting forend",
       price: 290,
-      blurb: "Wide, deep forend that fills the hand and keeps fingers away from hot barrels on a busy day.",
+      blurb:
+        "Wide, deep forend that fills the hand and keeps fingers away from hot barrels on a busy day.",
       p: { style: "beaver" },
     },
     {
@@ -219,7 +239,8 @@ const forends: Product[] = tag(
       brand: "Factory",
       name: "Splinter forend",
       price: 240,
-      blurb: "The slim, traditional side-by-side forend: just enough wood to hold the forend iron.",
+      blurb:
+        "The slim, traditional side-by-side forend: just enough wood to hold the forend iron.",
       p: { style: "splinter" },
     },
   ],
@@ -233,7 +254,8 @@ const pads: Product[] = tag(
       brand: "Factory",
       name: "Thin rubber butt pad",
       price: 35,
-      blurb: "A slim black pad that keeps the butt from slipping without adding length.",
+      blurb:
+        "A slim black pad that keeps the butt from slipping without adding length.",
       p: { style: "thin" },
     },
     {
@@ -241,7 +263,8 @@ const pads: Product[] = tag(
       brand: "Factory",
       name: "Thick ventilated recoil pad",
       price: 50,
-      blurb: "Deep pad with open vents through its sides that collapse a little on each shot.",
+      blurb:
+        "Deep pad with open vents through its sides that collapse a little on each shot.",
       p: { style: "vent" },
     },
     {
@@ -249,7 +272,8 @@ const pads: Product[] = tag(
       brand: "Pachmayr",
       name: "Decelerator recoil pad",
       price: 60,
-      blurb: "Thick, soft solid pad with a white line spacer; soaks up a long day of heavy loads.",
+      blurb:
+        "Thick, soft solid pad with a white line spacer; soaks up a long day of heavy loads.",
       p: { style: "decel" },
     },
     {
@@ -257,7 +281,8 @@ const pads: Product[] = tag(
       brand: "Factory",
       name: "Leather-covered pad",
       price: 140,
-      blurb: "A stitched leather cover over the pad: smooth, so it never snags clothing on the way up.",
+      blurb:
+        "A stitched leather cover over the pad: smooth, so it never snags clothing on the way up.",
       p: { style: "leather" },
     },
     {
@@ -265,7 +290,8 @@ const pads: Product[] = tag(
       brand: "Graco",
       name: "Adjustable butt plate",
       price: 160,
-      blurb: "Pad on slide bars that move it up, down and sideways to suit the shooter's shoulder.",
+      blurb:
+        "Pad on slide bars that move it up, down and sideways to suit the shooter's shoulder.",
       p: { style: "adjustable" },
     },
   ],
@@ -279,7 +305,8 @@ const sights: Product[] = tag(
       brand: "Factory",
       name: "Brass front bead",
       price: 10,
-      blurb: "Small brass bead at the muzzle end of the rib: a reference, not a sight to aim with.",
+      blurb:
+        "Small brass bead at the muzzle end of the rib: a reference, not a sight to aim with.",
       p: { front: "brass", mid: false },
     },
     {
@@ -287,7 +314,8 @@ const sights: Product[] = tag(
       brand: "TruGlo",
       name: "Fat Bead (red)",
       price: 20,
-      blurb: "Screws in place of the bead; a short red fibre-optic pipe gathers daylight into a bright dot.",
+      blurb:
+        "Screws in place of the bead; a short red fibre-optic pipe gathers daylight into a bright dot.",
       p: { front: "red", mid: false },
     },
     {
@@ -295,7 +323,8 @@ const sights: Product[] = tag(
       brand: "HiViz",
       name: "CompSight (green)",
       price: 40,
-      blurb: "Longer green fibre-optic pipe in a housing that clips over the rib's sides.",
+      blurb:
+        "Longer green fibre-optic pipe in a housing that clips over the rib's sides.",
       p: { front: "green", mid: false },
     },
     {
@@ -303,7 +332,8 @@ const sights: Product[] = tag(
       brand: "Factory",
       name: "White front bead with steel mid bead",
       price: 25,
-      blurb: "Bright white front bead with a small steel bead halfway down the rib to check head position.",
+      blurb:
+        "Bright white front bead with a small steel bead halfway down the rib to check head position.",
       p: { front: "white", mid: true },
     },
   ],
@@ -317,7 +347,8 @@ const triggers: Product[] = tag(
       brand: "Factory",
       name: "Single selective trigger",
       price: 0,
-      blurb: "One trigger fires both barrels in turn; the toggle in the tang safety picks which goes first.",
+      blurb:
+        "One trigger fires both barrels in turn; the toggle in the tang safety picks which goes first.",
       p: { style: "sst", blade: "steel" },
     },
     {
@@ -325,7 +356,8 @@ const triggers: Product[] = tag(
       brand: "Factory",
       name: "Adjustable-blade trigger, gold blade",
       price: 180,
-      blurb: "Wide gold-plated blade on a slotted carrier that slides fore and aft to set length of pull.",
+      blurb:
+        "Wide gold-plated blade on a slotted carrier that slides fore and aft to set length of pull.",
       p: { style: "adj", blade: "gold" },
     },
     {
@@ -341,7 +373,8 @@ const triggers: Product[] = tag(
       brand: "Factory",
       name: "Double triggers",
       price: 120,
-      blurb: "The front trigger fires the right barrel, the rear trigger the left: an instant choice of choke.",
+      blurb:
+        "The front trigger fires the right barrel, the rear trigger the left: an instant choice of choke.",
       tags: ["double"],
       p: { style: "double", blade: "steel" },
     },
@@ -350,7 +383,9 @@ const triggers: Product[] = tag(
 );
 
 // PISTOL_OPTICS entries carry no "dot" tag yet; every one is a small reflex dot that suits a rib plate
-const optics: Product[] = PISTOL_OPTICS.filter((o) => !o.tags?.includes("magnified"));
+const optics: Product[] = PISTOL_OPTICS.filter(
+  (o) => !o.tags?.includes("magnified")
+);
 
 const carriers: Product[] = tag(
   [
@@ -359,7 +394,8 @@ const carriers: Product[] = tag(
       brand: "Tourbon",
       name: "Leather shotgun buttstock shell holder",
       price: 40,
-      blurb: "Brown leather sleeve laced over the butt with loops for six shells on the right side.",
+      blurb:
+        "Brown leather sleeve laced over the butt with loops for six shells on the right side.",
       p: { mat: "bakelite", count: 6 },
     },
     {
@@ -478,7 +514,9 @@ const slots: SlotDef[] = [
   },
 ];
 
-const bySlot = new Map(slots.map((s) => [s.id, new Map(s.options.map((o) => [o.id, o]))]));
+const bySlot = new Map(
+  slots.map((s) => [s.id, new Map(s.options.map((o) => [o.id, o]))])
+);
 
 function pick(build: Build, slotId: string): Product | undefined {
   const id = build.picks[slotId];
@@ -492,20 +530,32 @@ function pick(build: Build, slotId: string): Product | undefined {
 const layoutOf = (build: Build): ba.Layout =>
   (pick(build, "barrels")?.p?.layout as ba.Layout | undefined) ?? "ou";
 
-function blocked(build: Build, slotId: string, product: Product): string | null {
+function blocked(
+  build: Build,
+  slotId: string,
+  product: Product
+): string | null {
   const layout = layoutOf(build);
   if (slotId === "forend") {
     const style = product.p?.style;
-    if (style === "splinter" && layout === "ou") return "Splinter forends are for the side-by-side barrels";
+    if (style === "splinter" && layout === "ou")
+      return "Splinter forends are for the side-by-side barrels";
     if ((style === "schnabel" || style === "beaver") && layout === "sxs") {
       return "Shaped for over/under barrels; the side-by-side takes a splinter or rounded forend";
     }
   }
-  if (slotId === "trigger" && product.p?.style === "double" && layout === "ou") {
+  if (
+    slotId === "trigger" &&
+    product.p?.style === "double" &&
+    layout === "ou"
+  ) {
     return "Double triggers are offered on the side-by-side barrel sets";
   }
   // a barrel change is never blocked: reconcile swaps the forend and trigger to suit
-  if (slotId === "shellCarrier" && pick(build, "stock")?.p?.style === "adjcomb") {
+  if (
+    slotId === "shellCarrier" &&
+    pick(build, "stock")?.p?.style === "adjcomb"
+  ) {
     return "The cuff would cover the adjustable comb's hardware";
   }
   return null;
@@ -528,12 +578,16 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const tr = pick(next, "trigger");
   if (tr && blocked(next, "trigger", tr)) {
     picks.trigger = "ou-tr-sst";
-    changes.push("Double triggers swapped for the single selective trigger: they are offered on side-by-side barrels.");
+    changes.push(
+      "Double triggers swapped for the single selective trigger: they are offered on side-by-side barrels."
+    );
   }
   const sc = pick(next, "shellCarrier");
   if (sc && blocked(next, "shellCarrier", sc)) {
     picks.shellCarrier = null;
-    changes.push(`${sc.name} removed: it would cover the adjustable comb hardware.`);
+    changes.push(
+      `${sc.name} removed: it would cover the adjustable comb hardware.`
+    );
   }
   return { build: next, changes };
 }
@@ -550,7 +604,11 @@ const STOCK = "Stock & pad";
 const SIGHT = "Sights & optic";
 const ACC = "Accessories";
 
-const add3 = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const add3 = (a: Vec3, b: Vec3): Vec3 => [
+  a[0] + b[0],
+  a[1] + b[1],
+  a[2] + b[2],
+];
 
 function assemble(build: Build): Assembly {
   const parts: PartInstance[] = [];
@@ -564,7 +622,16 @@ function assemble(build: Build): Assembly {
     explode: Vec3,
     extra: Partial<PartInstance> = {}
   ) => {
-    parts.push({ key, name, group, blurb, geo, explode, at: [0, 0, 0], ...extra });
+    parts.push({
+      key,
+      name,
+      group,
+      blurb,
+      geo,
+      explode,
+      at: [0, 0, 0],
+      ...extra,
+    });
   };
   const fromSlot = (slot: string, product: Product) => ({ slot, product });
 
@@ -602,7 +669,6 @@ function assemble(build: Build): Assembly {
   const wood: MatKey = stockStyle === "synthetic" ? "polymer" : "furniture";
 
   const names = sxs ? ["right", "left"] : ["under", "over"];
-  const Names = sxs ? ["Right", "Left"] : ["Under", "Over"];
 
   /* receiver and action ---------------------------------------------- */
   add(
@@ -676,7 +742,9 @@ function assemble(build: Build): Assembly {
       : tStyle === "adj"
         ? "Adjustable blade on a slotted carrier; the mechanism shifts to the second barrel after the first shot."
         : "Single selective trigger: fires one barrel, then the recoil sets it up for the other.",
-    memo(`${K}/trigger/${tStyle}/${blade}`, () => ba.trigger(layout, tStyle, blade)),
+    memo(`${K}/trigger/${tStyle}/${blade}`, () =>
+      ba.trigger(layout, tStyle, blade)
+    ),
     [38, -62, 0],
     fromSlot("trigger", trg)
   );
@@ -723,7 +791,10 @@ function assemble(build: Build): Assembly {
     sxs ? "Barrels (side-by-side)" : "Barrels (over/under)",
     BARREL,
     `${len}" 12 gauge barrels joined at the breech in a monobloc${sxs ? ", laid side by side" : " with side ribs between the tubes"}.${ported ? " Ported near the muzzles to cut muzzle rise." : ""} The hook under the monobloc sits on the hinge pin.`,
-    hinged(bKey, memo(bKey, () => ba.barrels(layout, len, sport, ported))),
+    hinged(
+      bKey,
+      memo(bKey, () => ba.barrels(layout, len, sport, ported))
+    ),
     BE,
     fromSlot("barrels", bar)
   );
@@ -735,7 +806,10 @@ function assemble(build: Build): Assembly {
     sxs
       ? "Narrow rib filed concave between the barrels, so the eye runs straight down the middle."
       : `${sport ? "Wide, raised" : "Ventilated"} sighting rib on posts along the over barrel: a flat plane for the eye that sheds heat shimmer.`,
-    hinged(rKey, memo(rKey, () => ba.rib(layout, len, sport))),
+    hinged(
+      rKey,
+      memo(rKey, () => ba.rib(layout, len, sport))
+    ),
     add3(BE, hv([0, 26, 0]))
   );
   const ckStyle = ck.p?.style as ba.ChokeStyle;
@@ -746,7 +820,10 @@ function assemble(build: Build): Assembly {
       `Choke tube (${names[i]})`,
       BARREL,
       `${i === 0 ? "Improved cylinder" : "Modified"} tube in the ${names[i]} barrel: the constriction that sets how tight the pattern holds.`,
-      hinged(key, memo(key, () => ba.choke(layout, len, i, ckStyle))),
+      hinged(
+        key,
+        memo(key, () => ba.choke(layout, len, i, ckStyle))
+      ),
       add3(BE, hv([110, sxs ? 0 : i * 14 - 6, sxs ? (i === 0 ? 30 : -30) : 0])),
       i === 0 ? fromSlot("chokes", ck) : {}
     );
@@ -758,8 +835,14 @@ function assemble(build: Build): Assembly {
       `Ejector (${names[i]})`,
       BARREL,
       "Slides in a channel in the monobloc. Opening lifts the shell rim; a fired case is kicked clear, a live shell is only raised.",
-      hinged(key, memo(key, () => ba.ejector(layout, i, open))),
-      add3(BE, hv([-72, i === 0 ? -8 : 20, (sxs ? i === 0 : i === 0) ? 46 : -46]))
+      hinged(
+        key,
+        memo(key, () => ba.ejector(layout, i, open))
+      ),
+      add3(
+        BE,
+        hv([-72, i === 0 ? -8 : 20, (sxs ? i === 0 : i === 0) ? 46 : -46])
+      )
     );
   }
   for (const i of [0, 1]) {
@@ -769,8 +852,14 @@ function assemble(build: Build): Assembly {
       `Shell (${names[i]} chamber)`,
       BARREL,
       `12 gauge 2¾" shell in the ${names[i]} chamber${open ? ", lifted by the ejector so it can be taken out by hand" : ""}.`,
-      hinged(key, memo(key, () => ba.shell(layout, i, open))),
-      add3(BE, hv([-160, sxs ? 10 : 10 + i * 8, sxs ? (i === 0 ? 18 : -18) : 0]))
+      hinged(
+        key,
+        memo(key, () => ba.shell(layout, i, open))
+      ),
+      add3(
+        BE,
+        hv([-160, sxs ? 10 : 10 + i * 8, sxs ? (i === 0 ? 18 : -18) : 0])
+      )
     );
   }
 
@@ -787,7 +876,10 @@ function assemble(build: Build): Assembly {
       : front === "white"
         ? "White bead at the muzzle end of the rib."
         : `${front === "red" ? "Red" : "Green"} fibre-optic pipe that glows in daylight at the end of the rib.`,
-    hinged(fKey, memo(fKey, () => ba.frontSight(layout, len, sport, front))),
+    hinged(
+      fKey,
+      memo(fKey, () => ba.frontSight(layout, len, sport, front))
+    ),
     add3(BE, hv([0, 54, 0])),
     fromSlot("sights", si)
   );
@@ -798,7 +890,10 @@ function assemble(build: Build): Assembly {
       "Mid bead",
       SIGHT,
       "Small steel bead halfway down the rib: stacked under the front bead it shows the head is down on the comb.",
-      hinged(mKey, memo(mKey, () => ba.midBead(layout, len, sport))),
+      hinged(
+        mKey,
+        memo(mKey, () => ba.midBead(layout, len, sport))
+      ),
       add3(BE, hv([0, 46, 0]))
     );
   }
@@ -812,7 +907,10 @@ function assemble(build: Build): Assembly {
     "Forend",
     FORE,
     `${fe.name}. Snapped onto the barrels under the ${sxs ? "tubes" : "under barrel"}, it holds them to the receiver; pull its latch and it lifts off for takedown.`,
-    hinged(feKey, memo(feKey, () => ba.forend(layout, feStyle, wood))),
+    hinged(
+      feKey,
+      memo(feKey, () => ba.forend(layout, feStyle, wood))
+    ),
     FE,
     fromSlot("forend", fe)
   );
@@ -822,7 +920,10 @@ function assemble(build: Build): Assembly {
     "Forend iron",
     FORE,
     "Steel insert in the forend whose curved knuckle bears on the receiver and works the ejectors and cocking rods.",
-    hinged(ironKey, memo(ironKey, () => ba.forendIron(layout))),
+    hinged(
+      ironKey,
+      memo(ironKey, () => ba.forendIron(layout))
+    ),
     add3(FE, [0, -60, 0])
   );
   const latchKey = `${K}/latch/${feStyle}`;
@@ -831,7 +932,10 @@ function assemble(build: Build): Assembly {
     "Forend latch",
     FORE,
     "Lever in the belly of the forend: pull it down to release the forend from the barrels.",
-    hinged(latchKey, memo(latchKey, () => ba.forendLatch(layout, feStyle))),
+    hinged(
+      latchKey,
+      memo(latchKey, () => ba.forendLatch(layout, feStyle))
+    ),
     add3(FE, [40, -46, 0])
   );
 
@@ -851,7 +955,9 @@ function assemble(build: Build): Assembly {
     "Stock bolt",
     STOCK,
     "Long bolt from the butt through the stock into the receiver; it comes out through the butt once the pad is off.",
-    memo(`${K}/stockbolt/${stockStyle}`, () => ba.stockBolt(layout, stockStyle)),
+    memo(`${K}/stockbolt/${stockStyle}`, () =>
+      ba.stockBolt(layout, stockStyle)
+    ),
     [-110, -190, 0]
   );
   const padStyle = pad.p?.style as ba.PadStyle;
@@ -860,7 +966,9 @@ function assemble(build: Build): Assembly {
     "Recoil pad",
     STOCK,
     pad.blurb,
-    memo(`${K}/pad/${padStyle}/${stockStyle}`, () => ba.recoilPad(layout, padStyle, stockStyle)),
+    memo(`${K}/pad/${padStyle}/${stockStyle}`, () =>
+      ba.recoilPad(layout, padStyle, stockStyle)
+    ),
     add3(SE, [-60, 0, 0]),
     fromSlot("recoilPad", pad)
   );
@@ -873,7 +981,10 @@ function assemble(build: Build): Assembly {
       "Rib optic plate",
       SIGHT,
       "Short plate clamped to the rib by screws through its side jaws, drilled for the red dot's footprint.",
-      hinged(pKey, memo(pKey, () => ba.opticPlate(layout, len, sport))),
+      hinged(
+        pKey,
+        memo(pKey, () => ba.opticPlate(layout, len, sport))
+      ),
       add3(BE, hv([-40, 40, 0]))
     );
     const model = optic.p?.model as string;
@@ -882,9 +993,17 @@ function assemble(build: Build): Assembly {
     const oKey = `${K}/optic/${model}/${len}/${sport}`;
     const seat = new THREE.Matrix4().makeTranslation(ba.OPTIC_X, deck, 0);
     const placed = memo(oKey, () => movedPart(m.geo, seat));
-    add("optic", "Red dot", SIGHT, optic.blurb, hinged(oKey, placed), add3(BE, hv([-40, 80, 0])), {
-      ...fromSlot("optic", optic),
-    });
+    add(
+      "optic",
+      "Red dot",
+      SIGHT,
+      optic.blurb,
+      hinged(oKey, placed),
+      add3(BE, hv([-40, 80, 0])),
+      {
+        ...fromSlot("optic", optic),
+      }
+    );
   }
 
   /* butt cuff -------------------------------------------------------- */
@@ -896,7 +1015,9 @@ function assemble(build: Build): Assembly {
       "Butt cuff",
       ACC,
       sc.blurb,
-      memo(`${K}/cuff/${stockStyle}/${mat}/${count}`, () => ba.cuff(layout, stockStyle, mat, count)),
+      memo(`${K}/cuff/${stockStyle}/${mat}/${count}`, () =>
+        ba.cuff(layout, stockStyle, mat, count)
+      ),
       add3(SE, [0, 0, 60]),
       fromSlot("shellCarrier", sc)
     );
@@ -905,7 +1026,9 @@ function assemble(build: Build): Assembly {
       "Spare shells",
       ACC,
       `${count} spare 12 gauge shells riding in the cuff's loops.`,
-      memo(`${K}/cuffshells/${stockStyle}/${count}`, () => ba.cuffShells(layout, stockStyle, count)),
+      memo(`${K}/cuffshells/${stockStyle}/${count}`, () =>
+        ba.cuffShells(layout, stockStyle, count)
+      ),
       add3(SE, [0, 0, 110])
     );
   }
@@ -923,7 +1046,11 @@ function assemble(build: Build): Assembly {
     chokes: hp([M + ba.CHOKE_EXT[ckStyle] + 12, sxs ? 0 : 12, 0]),
     trigger: [-46, d.plateBot - 48, 6],
     stock: [-300, (prof.top + prof.bot) / 2 + 10, prof.w + 10],
-    forend: hp([(feEnd + 100) / 2, ba.forendBottom(layout, feStyle, (feEnd + 100) / 2) - 10, 0]),
+    forend: hp([
+      (feEnd + 100) / 2,
+      ba.forendBottom(layout, feStyle, (feEnd + 100) / 2) - 10,
+      0,
+    ]),
     recoilPad: [padX - 10, (butt.top + butt.bot) / 2, 0],
     sights: hp([fsX, ba.ribTop(layout, sport, len, fsX) + 12, 0]),
     optic: hp([ba.OPTIC_X, ba.opticDeck(layout, sport, len) + 34, 0]),
@@ -970,7 +1097,14 @@ export const BREAKACTION: PlatformDef = {
     {
       id: "furniture",
       label: "Stock & forend",
-      options: ["walnut", "darkwalnut", "rosewood", "laminate", "greylam", "black"],
+      options: [
+        "walnut",
+        "darkwalnut",
+        "rosewood",
+        "laminate",
+        "greylam",
+        "black",
+      ],
       defaultId: "walnut",
     },
   ],

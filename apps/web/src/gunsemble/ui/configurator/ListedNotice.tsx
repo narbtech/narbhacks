@@ -29,6 +29,7 @@ export function ListedNotice({ firearm }: { firearm: Firearm }) {
         <AgentLookup
           query={`${firearm.brand} ${firearm.model}`}
           forceLive
+          excludeId={firearm.id}
           onOpen={() => setResearch(false)}
           onCancel={() => setResearch(false)}
         />

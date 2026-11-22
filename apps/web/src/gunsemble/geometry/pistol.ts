@@ -211,7 +211,7 @@ export function slide(style: SlideStyle, o: SlideOpts = {}): PartGeo {
 
   const scallop = (cx: number) => {
     // a shallow concave dish on each flank, from a huge cylinder grazing the side
-    const g = cylY(120, -16, 12, cx, PISTOL.HALF_W + 118.8, 96);
+    const g = cylY(80, -16, 12, cx, PISTOL.HALF_W + 77.8, 96);
     return [g, mirrorZ(g)];
   };
 

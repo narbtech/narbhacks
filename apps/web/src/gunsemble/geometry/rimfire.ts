@@ -30,11 +30,11 @@ import {
   merge,
   mirrorZ,
   norm,
-  prismX,
   type PartGeo,
   type Pt,
   picatinny,
   poly,
+  prismX,
   railClamp,
   rbox,
   rotX,
@@ -1280,7 +1280,11 @@ export function stock(style: StockStyle): PartGeo {
     k.add("wood", panels);
     // contrasting forend tip and grip cap
     k.add("black", rbox(-238, -212, -101, -96, -12, 12, 2));
-    k.add("steel", cylY(2.6, -129, -118, -430, 0, 12), cylY(2.6, -42, -32, 240, 0, 12));
+    k.add(
+      "steel",
+      cylY(2.6, -129, -118, -430, 0, 12),
+      cylY(2.6, -42, -32, 240, 0, 12)
+    );
   }
   if (style === "varmint") {
     k.add(
@@ -1485,7 +1489,9 @@ export function buttPlate(style: StockStyle): PartGeo {
   const w = stockWidth(style, -478) - 0.4;
   k.add("polymer", extrudeXY(poly([...front, ...rear], 1.5), -w, w, 2.2, 2));
   for (const t of [0.18, 0.82]) {
-    const x = (style === "youth" ? youthX : (v: number) => v)(carbineButt(t) - 6);
+    const x = (style === "youth" ? youthX : (v: number) => v)(
+      carbineButt(t) - 6
+    );
     const y = CARBINE_HEEL + (CARBINE_TOE - CARBINE_HEEL) * t;
     k.add("steel", cylX(3.2, x - 0.8, x + 0.2, y, 0, 14));
   }
@@ -1654,7 +1660,14 @@ export function magazine(style: MagStyle): PartGeo {
       const a = (i / 9) * Math.PI * 2;
       k.add(
         "brass",
-        cylX(2.9, x0 + 3, x1 - 6, -26 + Math.sin(a) * 9.4, Math.cos(a) * 9.4, 10)
+        cylX(
+          2.9,
+          x0 + 3,
+          x1 - 6,
+          -26 + Math.sin(a) * 9.4,
+          Math.cos(a) * 9.4,
+          10
+        )
       );
     }
     k.add(
@@ -2033,7 +2046,10 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
     // three big side ports each side and flats across the top
     const ports: Geo[] = [];
     for (const x of [12, 21, 30]) {
-      ports.push(box(x, x + 6, -4.6, 4.6, 5, 14), box(x, x + 6, -4.6, 4.6, -14, -5));
+      ports.push(
+        box(x, x + 6, -4.6, 4.6, 5, 14),
+        box(x, x + 6, -4.6, 4.6, -14, -5)
+      );
     }
     ports.push(box(6, 40, 9.6, 14, -14, 14));
     body = cut(body, merge(ports));
@@ -2067,7 +2083,8 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
       k.add("black", prismX(13.4, 1, 13, 6, 0, 0));
       k.add("steel", cylX(12.95, 58, 59.2, 0, 0, 48));
     } else {
-      for (let x = L - 26; x < L - 8; x += 3) k.add("steel", cylX(12.95, x, x + 1.2, 0, 0, 48));
+      for (let x = L - 26; x < L - 8; x += 3)
+        k.add("steel", cylX(12.95, x, x + 1.2, 0, 0, 48));
       k.add("steel", cylX(12.9, 14, 15.2, 0, 0, 48));
     }
     return k.build();
@@ -2286,17 +2303,30 @@ export function barrelSpec(spec: BarrelSpec): PartGeo {
       const f1 = end - 44;
       k.add(
         mat,
-        latheX([...shank, [f0 + 0.5, BULL_R], [f0 + 0.5, 2.9], [RF.BREECH, 2.9]], 0, 0, 48),
+        latheX(
+          [...shank, [f0 + 0.5, BULL_R], [f0 + 0.5, 2.9], [RF.BREECH, 2.9]],
+          0,
+          0,
+          48
+        ),
         extrudeZY(flutedSection(BULL_R, 1.9, 6), f0, f1),
         latheX(
-          [[f1 - 0.5, 2.9], [f1 - 0.5, BULL_R], ...muzzle(BULL_R), [f1 - 0.5, 2.9]],
+          [
+            [f1 - 0.5, 2.9],
+            [f1 - 0.5, BULL_R],
+            ...muzzle(BULL_R),
+            [f1 - 0.5, 2.9],
+          ],
           0,
           0,
           48
         )
       );
     } else {
-      k.add(mat, latheX([...shank, ...muzzle(BULL_R), [RF.BREECH, 2.9]], 0, 0, 48));
+      k.add(
+        mat,
+        latheX([...shank, ...muzzle(BULL_R), [RF.BREECH, 2.9]], 0, 0, 48)
+      );
     }
   } else {
     const outside: Pt[] = [[40, 11.7]];
@@ -2304,7 +2334,12 @@ export function barrelSpec(spec: BarrelSpec): PartGeo {
       if (x < end - 2) outside.push([x, taperR(x)]);
     k.add(
       mat,
-      latheX([...shank, ...outside, ...muzzle(taperR(end)), [RF.BREECH, 2.9]], 0, 0, 48)
+      latheX(
+        [...shank, ...outside, ...muzzle(taperR(end)), [RF.BREECH, 2.9]],
+        0,
+        0,
+        48
+      )
     );
   }
   if (threaded) {
@@ -2329,10 +2364,16 @@ export function takedownCollar(): PartGeo {
 }
 
 /** Keep the part of a built part on one side of the plane x = x0 (for a split stock). */
-export function splitPart(part: PartGeo, x0: number, keep: "rear" | "fore"): PartGeo {
+export function splitPart(
+  part: PartGeo,
+  x0: number,
+  keep: "rear" | "fore"
+): PartGeo {
   const out: PartGeo = [];
   const cutter =
-    keep === "rear" ? box(x0, 800, -400, 400, -100, 100) : box(-800, x0, -400, 400, -100, 100);
+    keep === "rear"
+      ? box(x0, 800, -400, 400, -100, 100)
+      : box(-800, x0, -400, 400, -100, 100);
   for (const piece of part) {
     if (!piece.geo.boundingBox) piece.geo.computeBoundingBox();
     const b = piece.geo.boundingBox;
@@ -2372,7 +2413,19 @@ export function boltReceiver(): PartGeo {
     body,
     merge([
       // loading and ejection port, open up over the top right
-      extrudeXY(poly([[-112, 24], [-42, 24], [-42, -2], [-112, -2]], 2), 3, 22),
+      extrudeXY(
+        poly(
+          [
+            [-112, 24],
+            [-42, 24],
+            [-42, -2],
+            [-112, -2],
+          ],
+          2
+        ),
+        3,
+        22
+      ),
       // notch the bolt handle drops into when the bolt is locked
       box(BOLT_HANDLE_AX - 8, BOLT_HANDLE_AX + 8, -6, 24, 7, 22),
       box(BOLT_REC_X0 + 2, -12, RF.REC_BOTTOM - 1, -9.5, -10.6, 10.6),
@@ -2380,14 +2433,24 @@ export function boltReceiver(): PartGeo {
   );
   const k = new Kit().add("metal", body);
   for (const x of [RF.HAMMER_X, RF.TRIGGER_X])
-    k.add("metal", cylZ(3.6, -RF.REC_HALF - 0.25, RF.REC_HALF + 0.25, x, RF.PIN_Y, 20));
+    k.add(
+      "metal",
+      cylZ(3.6, -RF.REC_HALF - 0.25, RF.REC_HALF + 0.25, x, RF.PIN_Y, 20)
+    );
   return k.build();
 }
 
 export function boltActionBolt(): PartGeo {
-  const k = new Kit().add("steelBright", cylX(8.6, BOLT_REC_X0 + 2, RF.BREECH, 3, 0, 32));
+  const k = new Kit().add(
+    "steelBright",
+    cylX(8.6, BOLT_REC_X0 + 2, RF.BREECH, 3, 0, 32)
+  );
   // locking lug and extractor
-  k.add("steel", rbox(-60, RF.BREECH + 1, 9, 12.5, -3, 3, 0.8), rbox(-34, RF.BREECH + 0.5, 1, 6, 8.2, 10, 0.5));
+  k.add(
+    "steel",
+    rbox(-60, RF.BREECH + 1, 9, 12.5, -3, 3, 0.8),
+    rbox(-34, RF.BREECH + 0.5, 1, 6, 8.2, 10, 0.5)
+  );
   // bolt shroud with the cocking indicator behind the receiver
   k.add(
     "black",
@@ -2413,7 +2476,9 @@ export function boltActionHandle(knob: "round" | "tactical"): PartGeo {
   const x = BOLT_HANDLE_AX;
   const k = new Kit();
   const stem = cylZ(3.1, 6, 30, x, 3, 16);
-  const pieces: { mat: MatKey; geo: Geo }[] = [{ mat: "steelBright", geo: stem }];
+  const pieces: { mat: MatKey; geo: Geo }[] = [
+    { mat: "steelBright", geo: stem },
+  ];
   if (knob === "round") {
     pieces.push({ mat: "steelBright", geo: sphere(7, x, 3, 33, 20) });
   } else {
@@ -2460,7 +2525,10 @@ export function ballHandle(): PartGeo {
 /* ------------------------------------------------------------------ */
 
 export type RailKind = "factory" | "moa20" | "moa30";
-export const RAIL_KINDS: Record<RailKind, { top: number; x0: number; x1: number }> = {
+export const RAIL_KINDS: Record<
+  RailKind,
+  { top: number; x0: number; x1: number }
+> = {
   factory: { top: RF.RAIL_TOP, x0: RF.RAIL_X0, x1: RF.RAIL_X1 },
   moa20: { top: 32.5, x0: -186, x1: 12 },
   moa30: { top: 36, x0: -176, x1: -6 },
@@ -2470,22 +2538,39 @@ export function scopeRail(kind: RailKind): PartGeo {
   if (kind === "factory") return scopeBase();
   const { top, x0, x1 } = RAIL_KINDS[kind];
   const neck = top - 21.5 + 0.1;
-  const saddle = poly([[-7.8, 21.5], [7.8, 21.5], ...arc(0, 5, 13.7, 55.3, 124.7, 10)]);
+  const saddle = poly([
+    [-7.8, 21.5],
+    [7.8, 21.5],
+    ...arc(0, 5, 13.7, 55.3, 124.7, 10),
+  ]);
   const parts: Geo[] = [
     picatinny(x0, x1, top, { phase: RF.RAIL_PHASE, neck: Math.max(neck, 9) }),
     extrudeZY(saddle, x0, Math.min(x1, 0)),
   ];
   if (kind === "moa30") {
     // tall base with lightening windows down each side
-    let base = extrudeZY(poly([[-7.8, top - 3.5], [7.8, top - 3.5], [7.8, 21], [-7.8, 21]]), x0, x1);
+    let base = extrudeZY(
+      poly([
+        [-7.8, top - 3.5],
+        [7.8, top - 3.5],
+        [7.8, 21],
+        [-7.8, 21],
+      ]),
+      x0,
+      x1
+    );
     const windows: Geo[] = [];
-    for (let x = x0 + 18; x < x1 - 18; x += 30) windows.push(box(x - 9, x + 9, 24.5, top - 7, -10, 10));
+    for (let x = x0 + 18; x < x1 - 18; x += 30)
+      windows.push(box(x - 9, x + 9, 24.5, top - 7, -10, 10));
     base = cut(base, merge(windows));
     parts.push(base);
   }
   const k = new Kit().add("black", parts);
   for (let x = x0 + 15; x < x1 - 10; x += 40)
-    k.add("steel", cylY(2.5, top - 3.6, top - 2.9, Math.floor((x - 5) / 10) * 10 + 5, 0, 14));
+    k.add(
+      "steel",
+      cylY(2.5, top - 3.6, top - 2.9, Math.floor((x - 5) / 10) * 10 + 5, 0, 14)
+    );
   // the cant that gives the scope more elevation travel: the front sits lower
   const moa = kind === "moa20" ? 20 : 30;
   return k.build().map(({ geo, mat }) => {
@@ -2526,9 +2611,13 @@ function chassisStock(): PartGeo {
   );
   const slots: Geo[] = [];
   for (const x of [60, 105, 150, 195, 240]) {
-    slots.push(box(x - 16, x + 16, -24, -16.4, 14, 20), box(x - 16, x + 16, -24, -16.4, -20, -14));
+    slots.push(
+      box(x - 16, x + 16, -24, -16.4, 14, 20),
+      box(x - 16, x + 16, -24, -16.4, -20, -14)
+    );
   }
-  for (const x of [110, 150, RF.BIPOD_X, 230]) slots.push(box(x - 16, x + 16, -44, -38, -3.8, 3.8));
+  for (const x of [110, 150, RF.BIPOD_X, 230])
+    slots.push(box(x - 16, x + 16, -44, -38, -3.8, 3.8));
   fore = cut(fore, merge(slots));
   // bedding block the receiver drops into
   let bed = extrudeXY(
@@ -2550,7 +2639,8 @@ function chassisStock(): PartGeo {
   k.add("black", fore, bed);
   // buffer-tube style rail the butt slides on
   k.add("black", cylX(14.6, -390, -197, -6, 0, 32));
-  for (let x = -380; x < -300; x += 12) k.add("black", cylX(14.9, x, x + 3, -6, 0, 32));
+  for (let x = -380; x < -300; x += 12)
+    k.add("black", cylX(14.9, x, x + 3, -6, 0, 32));
   // pistol grip
   k.add(
     "polymer",
@@ -2597,8 +2687,16 @@ function chassisStock(): PartGeo {
     rbox(-380, -470, 12, 24, -13, 13, 4, 2),
     rbox(-388, -462, 22, 27, -12, 12, 2, 2)
   );
-  k.add("steel", cylZ(7, -19, 19, -400, -14, 20), cylZ(4.5, -19, 19, -430, 17, 16));
-  k.add("steel", cylZ(5, 17.4, 19, -440, -96, 18), cylZ(5, -19, -17.4, -440, -96, 18));
+  k.add(
+    "steel",
+    cylZ(7, -19, 19, -400, -14, 20),
+    cylZ(4.5, -19, 19, -430, 17, 16)
+  );
+  k.add(
+    "steel",
+    cylZ(5, 17.4, 19, -440, -96, 18),
+    cylZ(5, -19, -17.4, -440, -96, 18)
+  );
   return k.build();
 }
 
@@ -2651,7 +2749,8 @@ export function sling(style: SlingStyle, front: Pt, rear: Pt): PartGeo {
     return out;
   };
   const half = style === "comfort" ? 13 : style === "leather" ? 11 : 15;
-  const strapMat: MatKey = style === "leather" ? "wood" : style === "comfort" ? "rubber" : "polymer";
+  const strapMat: MatKey =
+    style === "leather" ? "wood" : style === "comfort" ? "rubber" : "polymer";
   k.add(strapMat, extrudeXY(ribbon(curve(0, 1, 40), 1.4), -half, half, 0.5));
   if (style !== "leather") {
     // padded shoulder section
@@ -2660,7 +2759,10 @@ export function sling(style: SlingStyle, front: Pt, rear: Pt): PartGeo {
   } else {
     // keeper loop and buckle
     const [bx, by] = curve(0.18, 0.18, 1)[0];
-    k.add("brass", rbox(bx - 5, bx + 5, by - 4, by + 4, -half - 1.4, half + 1.4, 1));
+    k.add(
+      "brass",
+      rbox(bx - 5, bx + 5, by - 4, by + 4, -half - 1.4, half + 1.4, 1)
+    );
   }
   for (const [x, y] of [front, rear]) {
     // stud and swivel loop
@@ -2690,8 +2792,16 @@ export function microPrism(): AccessoryModel {
       cylZ(8, 15, 21, -3, cy, 24)
     );
     k.add("rubber", tubeX(15.8, 12, -44, -40, cy, 0, 36));
-    k.add("lensDark", cylX(11.6, 32.4, 33, cy, 0, 32), cylX(12.6, -40.4, -39.8, cy, 0, 32));
-    k.add("glass", cylX(11.8, 32.8, 33.8, cy, 0, 32), cylX(12.8, -41.2, -40.2, cy, 0, 32));
+    k.add(
+      "lensDark",
+      cylX(11.6, 32.4, 33, cy, 0, 32),
+      cylX(12.6, -40.4, -39.8, cy, 0, 32)
+    );
+    k.add(
+      "glass",
+      cylX(11.8, 32.8, 33.8, cy, 0, 32),
+      cylX(12.8, -41.2, -40.2, cy, 0, 32)
+    );
     return k.build();
   });
   return { geo, span: [-23, 23] };

@@ -219,7 +219,8 @@ const magazines: Product[] = tag(
       brand: "Springfield Armory",
       name: "M1A 5-round magazine",
       price: 45,
-      blurb: "Short steel magazine for hunting seasons with a round limit; it barely clears the stock.",
+      blurb:
+        "Short steel magazine for hunting seasons with a round limit; it barely clears the stock.",
       p: { rounds: 5 },
     },
     {
@@ -246,7 +247,8 @@ const magazines: Product[] = tag(
       name: "25-round steel magazine",
       price: 60,
       regulatory: ["magazine.over-10", "magazine.over-15"],
-      blurb: "Extended steel magazine for long strings between reloads; it hangs well below the stock.",
+      blurb:
+        "Extended steel magazine for long strings between reloads; it hangs well below the stock.",
       tags: ["hicap"],
       p: { rounds: 25 },
     },
@@ -402,7 +404,8 @@ const slings: Product[] = tag(
       brand: "Factory",
       name: "Nylon two-point sling",
       price: 25,
-      blurb: "Light black webbing with a quick-adjust buckle, between the front and rear swivels.",
+      blurb:
+        "Light black webbing with a quick-adjust buckle, between the front and rear swivels.",
       p: { style: "nylon" },
     },
   ],
@@ -549,7 +552,9 @@ const slots: SlotDef[] = [
   },
 ];
 
-const bySlot = new Map(slots.map((s) => [s.id, new Map(s.options.map((o) => [o.id, o]))]));
+const bySlot = new Map(
+  slots.map((s) => [s.id, new Map(s.options.map((o) => [o.id, o]))])
+);
 
 function pick(build: Build, slotId: string): Product | undefined {
   const id = build.picks[slotId];
@@ -560,17 +565,22 @@ function pick(build: Build, slotId: string): Product | undefined {
 /* fit helpers                                                         */
 /* ------------------------------------------------------------------ */
 
-const styleOf = (s?: Product) => (s?.p?.style as cl.StockStyle | undefined) ?? "walnut";
+const styleOf = (s?: Product) =>
+  (s?.p?.style as cl.StockStyle | undefined) ?? "walnut";
 const isChassis = (s?: Product) => styleOf(s) === "chassis";
 const isThreaded = (b?: Product) => !!b?.p?.threaded;
 const isDot = (o?: Product) => !!o?.tags?.includes("dot");
 const isScope = (o?: Product) => !!o?.tags?.includes("scope");
 /** The forward rail a red dot can sit on: the Ultimak-style handguard or the chassis forend. */
 const hasScoutRail = (build: Build) =>
-  isChassis(pick(build, "stock")) || pick(build, "handguard")?.p?.style === "scout";
+  isChassis(pick(build, "stock")) ||
+  pick(build, "handguard")?.p?.style === "scout";
 
 /** Allowed rear-ring positions (slot centres) for a scope on a mount, or null if the rings cannot both clamp. */
-function ringRange(kind: cl.ScopeKind, mStyle: cl.MountStyle): [number, number] | null {
+function ringRange(
+  kind: cl.ScopeKind,
+  mStyle: cl.MountStyle
+): [number, number] | null {
   const spec = cl.SCOPES[kind];
   const gap = spec.rings[1] - spec.rings[0];
   const [r0, r1] = cl.mountRail(cl.MOUNTS[mStyle]);
@@ -598,7 +608,8 @@ function seatOn(
 /** Rail extent of the forward scout rail for this build. */
 function scoutRailSpan(build: Build): [number, number] {
   const len = (pick(build, "barrel")?.p?.len as number | undefined) ?? 22;
-  if (isChassis(pick(build, "stock"))) return [cl.CL.SCOUT_X0, cl.stockTip(len) - 6];
+  if (isChassis(pick(build, "stock")))
+    return [cl.CL.SCOUT_X0, cl.stockTip(len) - 6];
   const [a, b] = cl.scoutRailX(len);
   return [a + 3, b - 3];
 }
@@ -637,10 +648,17 @@ function scoutCollision(build: Build): boolean {
 /* fit rules                                                           */
 /* ------------------------------------------------------------------ */
 
-function blocked(build: Build, slotId: string, product: Product): string | null {
+function blocked(
+  build: Build,
+  slotId: string,
+  product: Product
+): string | null {
   const stock = pick(build, "stock");
   const barrel = pick(build, "barrel");
-  const trial: Build = { ...build, picks: { ...build.picks, [slotId]: product.id } };
+  const trial: Build = {
+    ...build,
+    picks: { ...build.picks, [slotId]: product.id },
+  };
   if (slotId === "muzzle") {
     if (product.tags?.includes("castle") && isThreaded(barrel)) {
       return "Castle-nut mounted on the standard muzzle; the short barrel is threaded 5/8x24";
@@ -664,28 +682,50 @@ function blocked(build: Build, slotId: string, product: Product): string | null 
     }
   }
   if (slotId === "opticMount") {
-    if (product.p?.style === "sa" && pick(build, "sights")?.p?.style === "ghost") {
+    if (
+      product.p?.style === "sa" &&
+      pick(build, "sights")?.p?.style === "ghost"
+    ) {
       return "Its rail runs over the rear sight, too low for the ghost ring's ears";
     }
     const optic = pick(build, "optic");
-    if (isScope(optic) && !ringRange(optic?.p?.kind as cl.ScopeKind, product.p?.style as cl.MountStyle)) {
+    if (
+      isScope(optic) &&
+      !ringRange(
+        optic?.p?.kind as cl.ScopeKind,
+        product.p?.style as cl.MountStyle
+      )
+    ) {
       return `The rail is too short for the ${optic?.name}'s ring spacing`;
     }
-    if (scoutCollision(trial)) return "The scope would hit the forward scout rail";
+    if (scoutCollision(trial))
+      return "The scope would hit the forward scout rail";
   }
   if (slotId === "optic") {
     const mt = pick(build, "opticMount");
     if (isDot(product)) {
-      if (!mt && !hasScoutRail(build)) return "Needs a receiver scope mount or the forward scout rail";
+      if (!mt && !hasScoutRail(build))
+        return "Needs a receiver scope mount or the forward scout rail";
     } else {
       if (!mt) return "Needs a receiver scope mount first";
-      if (isScope(product) && !ringRange(product.p?.kind as cl.ScopeKind, mt.p?.style as cl.MountStyle)) {
+      if (
+        isScope(product) &&
+        !ringRange(
+          product.p?.kind as cl.ScopeKind,
+          mt.p?.style as cl.MountStyle
+        )
+      ) {
         return `Its rings are too far apart for the ${mt.brand} mount's rail`;
       }
     }
-    if (scoutCollision(trial)) return "Its objective would hit the forward scout rail";
+    if (scoutCollision(trial))
+      return "Its objective would hit the forward scout rail";
   }
-  if (slotId === "handguard" && product.p?.style === "scout" && scoutCollision(trial)) {
+  if (
+    slotId === "handguard" &&
+    product.p?.style === "scout" &&
+    scoutCollision(trial)
+  ) {
     return "The receiver scope's objective sits where this rail starts";
   }
   return null;
@@ -737,29 +777,42 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
 
   if (isChassis(stock) && picks.handguard) {
     picks.handguard = null;
-    changes.push("Top handguard removed: the chassis forend covers the barrel.");
+    changes.push(
+      "Top handguard removed: the chassis forend covers the barrel."
+    );
   } else if (!isChassis(stock) && !picks.handguard) {
     picks.handguard = handguards[0].id;
-    changes.push(`${handguards[0].name} refitted: the ${stock?.name} needs one over the barrel.`);
+    changes.push(
+      `${handguards[0].name} refitted: the ${stock?.name} needs one over the barrel.`
+    );
   }
 
   const cheek = pick(next, "cheekPad");
   if (cheek && blocked(next, "cheekPad", cheek)) {
     picks.cheekPad = null;
-    changes.push(`${cheek.name} removed: the ${stock?.name} has an adjustable cheek piece.`);
+    changes.push(
+      `${cheek.name} removed: the ${stock?.name} has an adjustable cheek piece.`
+    );
   }
 
   const irons = pick(next, "sights");
-  if (irons?.p?.style === "ghost" && pick(next, "opticMount")?.p?.style === "sa") {
+  if (
+    irons?.p?.style === "ghost" &&
+    pick(next, "opticMount")?.p?.style === "sa"
+  ) {
     picks.sights = sights[0].id;
-    changes.push(`Sights changed to the ${sights[0].name}: the ghost-ring ears hit the mount's rail.`);
+    changes.push(
+      `Sights changed to the ${sights[0].name}: the ghost-ring ears hit the mount's rail.`
+    );
   }
 
   const optic = pick(next, "optic");
   if (optic && blocked(next, "optic", optic)) {
     picks.optic = null;
     const why = blocked(next, "optic", optic) ?? "";
-    changes.push(`${optic.name} removed: ${why.charAt(0).toLowerCase()}${why.slice(1)}.`);
+    changes.push(
+      `${optic.name} removed: ${why.charAt(0).toLowerCase()}${why.slice(1)}.`
+    );
   }
 
   const style = styleOf(stock);
@@ -807,7 +860,16 @@ function assemble(build: Build): Assembly {
     explode: Vec3,
     extra: Partial<PartInstance> = {}
   ) => {
-    parts.push({ key, name, group, blurb, geo, explode, at: [0, 0, 0], ...extra });
+    parts.push({
+      key,
+      name,
+      group,
+      blurb,
+      geo,
+      explode,
+      at: [0, 0, 0],
+      ...extra,
+    });
   };
   const fromSlot = (slot: string, product: Product) => ({ slot, product });
 
@@ -821,13 +883,16 @@ function assemble(build: Build): Assembly {
   const threaded = isThreaded(barrel);
   const rawMuzzle = pick(build, "muzzle");
   const muzzle =
-    rawMuzzle && (rawMuzzle.tags?.includes("threaded") ?? false) === threaded ? rawMuzzle : undefined;
+    rawMuzzle && (rawMuzzle.tags?.includes("threaded") ?? false) === threaded
+      ? rawMuzzle
+      : undefined;
   const hg = chassis ? undefined : pick(build, "handguard");
   const mount = pick(build, "opticMount");
   const optic = pick(build, "optic");
   const bipod = pick(build, "bipod");
   const slingP = pick(build, "sling");
-  const cheek = sStyle === "precision" || chassis ? undefined : pick(build, "cheekPad");
+  const cheek =
+    sStyle === "precision" || chassis ? undefined : pick(build, "cheekPad");
 
   const len = barrel.p?.len as number;
   const contour = barrel.p?.contour as cl.Contour;
@@ -872,7 +937,9 @@ function assemble(build: Build): Assembly {
     "Gas cylinder",
     GAS,
     "Clamps under the barrel near the muzzle. Gas bled from the bore drives the piston inside it backwards, which shoves the operating rod.",
-    memo(`classic/gascyl/${contour}/${len}`, () => cl.gasCylinder(contour, len)),
+    memo(`classic/gascyl/${contour}/${len}`, () =>
+      cl.gasCylinder(contour, len)
+    ),
     [0, UP, 0]
   );
   add(
@@ -922,7 +989,7 @@ function assemble(build: Build): Assembly {
     OPERATING,
     "The long rod on the right. The piston throws it back, its cam turns the bolt open by the roller, then the spring drives it home. Its handle is how you charge the rifle.",
     memo(`classic/oprod/${g0}`, () => cl.opRod(g0)),
-    [-60, -75, 90]
+    [-60, 60, 90]
   );
   add(
     "op-rod-spring",
@@ -1053,7 +1120,9 @@ function assemble(build: Build): Assembly {
       : sightStyle === "match"
         ? "Narrow match blade between protective wings: it covers less of the target at long range."
         : "Winged front post in a dovetail. It drifts sideways to zero windage.",
-    memo(`classic/front/${sightStyle}/${fsBase.toFixed(2)}`, () => cl.frontSight(sightStyle, fsBase)),
+    memo(`classic/front/${sightStyle}/${fsBase.toFixed(2)}`, () =>
+      cl.frontSight(sightStyle, fsBase)
+    ),
     sightOnFs ? [90, UP + 40, 0] : [40, UP + 40, 0],
     { at: [fsX, 0, 0] }
   );
@@ -1068,7 +1137,9 @@ function assemble(build: Build): Assembly {
         "Forward scout rail",
         BARRELLED,
         "Replaces the top handguard and clamps to the barrel; its Picatinny top puts a red dot well forward for both-eyes-open shooting.",
-        memo(`classic/scout/${contour}/${len}`, () => cl.scoutRail(contour, len)),
+        memo(`classic/scout/${contour}/${len}`, () =>
+          cl.scoutRail(contour, len)
+        ),
         [0, UP + 70, 0],
         fromSlot("handguard", hg)
       );
@@ -1079,7 +1150,9 @@ function assemble(build: Build): Assembly {
         "Top handguard",
         BARRELLED,
         "Covers the top of the barrel so the support hand never touches hot steel. Clips to the receiver ring at the back and sits under the front band.",
-        memo(`classic/hg/${hs}/${contour}/${len}`, () => cl.handguard(hs, contour, len, "furniture")),
+        memo(`classic/hg/${hs}/${contour}/${len}`, () =>
+          cl.handguard(hs, contour, len, "furniture")
+        ),
         [0, UP + 70, 0],
         fromSlot("handguard", hg)
       );
@@ -1096,11 +1169,12 @@ function assemble(build: Build): Assembly {
     );
   }
   const hgR = cl.handguardR(contour, len);
-  anchors.handguard = scout && !chassis
-    ? [100, C.SCOUT_TOP + 10, 0]
-    : chassis
+  anchors.handguard =
+    scout && !chassis
       ? [100, C.SCOUT_TOP + 10, 0]
-      : [140, (hgR[0] + hgR[1]) / 2 + 10, 0];
+      : chassis
+        ? [100, C.SCOUT_TOP + 10, 0]
+        : [140, (hgR[0] + hgR[1]) / 2 + 10, 0];
 
   /* trigger group ------------------------------------------------------------ */
   const ts = trig.p?.style as cl.TriggerStyle;
@@ -1242,7 +1316,11 @@ function assemble(build: Build): Assembly {
 
   /* cheek pad -------------------------------------------------------------------------- */
   {
-    const s = cl.stockSection(sStyle === "chassis" ? "walnut" : sStyle, tip, cl.COMB_X);
+    const s = cl.stockSection(
+      sStyle === "chassis" ? "walnut" : sStyle,
+      tip,
+      cl.COMB_X
+    );
     if (cheek) {
       const cs = cheek.p?.style as cl.CheekStyle;
       add(
@@ -1256,9 +1334,15 @@ function assemble(build: Build): Assembly {
         cs === "leather" ? [0, STOCK_DROP, -80] : [0, 10, 0],
         fromSlot("cheekPad", cheek)
       );
-      anchors.cheekPad = [cl.COMB_X, s.top + (cs === "riser" ? 32 : 14), -(s.hw + 8)];
+      anchors.cheekPad = [
+        cl.COMB_X,
+        s.top + (cs === "riser" ? 32 : 14),
+        -(s.hw + 8),
+      ];
     } else {
-      anchors.cheekPad = chassis ? [-480, 20, -24] : [cl.COMB_X, s.top + 6, -(s.hw + 6)];
+      anchors.cheekPad = chassis
+        ? [-480, 20, -24]
+        : [cl.COMB_X, s.top + 6, -(s.hw + 6)];
     }
   }
 
@@ -1318,24 +1402,54 @@ function assemble(build: Build): Assembly {
             optic.blurb,
             memo(`classic/scope/${kind}`, () => cl.scope(kind)),
             [0, UP + 270, 0],
-            { ...fromSlot("optic", optic), at: [xo, cy, 0], travel: { min, max } }
+            {
+              ...fromSlot("optic", optic),
+              at: [xo, cy, 0],
+              travel: { min, max },
+            }
           );
           const ring = memo(`classic/ring/${spec.tubeR}/${spec.h}`, () =>
             cl.scopeRing(spec.tubeR, spec.h)
           );
           const ringBlurb = `Clamps the ${spec.tubeR > 13 ? "30 mm" : "one-inch"} scope tube to the mount; the cross bolt sits in a rail slot so the scope cannot shift under recoil.`;
-          add("rear-ring", "Rear scope ring", OPTIC, ringBlurb, ring, [0, UP + 220, 0], {
-            at: [rear, M.top, 0],
-          });
-          add("front-ring", "Front scope ring", OPTIC, ringBlurb, ring, [0, UP + 220, 0], {
-            at: [rear + gap, M.top, 0],
-          });
-          anchors.optic = [xo + spec.rings[0] + gap / 2, cy + spec.tubeR + 24, 0];
+          add(
+            "rear-ring",
+            "Rear scope ring",
+            OPTIC,
+            ringBlurb,
+            ring,
+            [0, UP + 220, 0],
+            {
+              at: [rear, M.top, 0],
+            }
+          );
+          add(
+            "front-ring",
+            "Front scope ring",
+            OPTIC,
+            ringBlurb,
+            ring,
+            [0, UP + 220, 0],
+            {
+              at: [rear + gap, M.top, 0],
+            }
+          );
+          anchors.optic = [
+            xo + spec.rings[0] + gap / 2,
+            cy + spec.tubeR + 24,
+            0,
+          ];
         }
       } else {
         const [r0, r1] = cl.mountRail(M);
         const m = accessory(optic.p?.model as string);
-        const s = seatOn(offset, m.span, Math.round((r0 + r1) / 20) * 10, r0, r1);
+        const s = seatOn(
+          offset,
+          m.span,
+          Math.round((r0 + r1) / 20) * 10,
+          r0,
+          r1
+        );
         add("optic", "Optic", OPTIC, optic.blurb, m.geo, [0, UP + 270, 0], {
           ...fromSlot("optic", optic),
           at: [s.x, M.top, 0],
@@ -1394,7 +1508,9 @@ function assemble(build: Build): Assembly {
 
   /* sling -------------------------------------------------------------------------------------- */
   const rear: [number, number] = [rsx, rsy + 0.6 - 16];
-  const front: [number, number] = bipod ? [bx - 40, by - 14] : [g0 + 49, -33 - 12];
+  const front: [number, number] = bipod
+    ? [bx - 40, by - 14]
+    : [g0 + 49, -33 - 12];
   if (slingP) {
     const ss = slingP.p?.style as cl.SlingStyle;
     add(
@@ -1402,7 +1518,9 @@ function assemble(build: Build): Assembly {
       "Sling",
       ACC,
       slingP.blurb,
-      memo(`classic/sling/${ss}/${rear.join(",")}/${front.join(",")}`, () => cl.sling(ss, rear, front)),
+      memo(`classic/sling/${ss}/${rear.join(",")}/${front.join(",")}`, () =>
+        cl.sling(ss, rear, front)
+      ),
       [-40, -470, 0],
       fromSlot("sling", slingP)
     );
@@ -1488,7 +1606,16 @@ export const CLASSIC: PlatformDef = {
     {
       id: "furniture",
       label: "Stock & handguard",
-      options: ["walnut", "darkwalnut", "birch", "laminate", "greylam", "black", "fde", "odg"],
+      options: [
+        "walnut",
+        "darkwalnut",
+        "birch",
+        "laminate",
+        "greylam",
+        "black",
+        "fde",
+        "odg",
+      ],
       defaultId: "walnut",
     },
   ],

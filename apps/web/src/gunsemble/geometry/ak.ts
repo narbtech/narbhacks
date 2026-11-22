@@ -1549,11 +1549,12 @@ export function pistolGrip(style: GripStyle, matOverride?: MatKey): PartGeo {
     );
     geos.push(p, mirrorZ(p));
   }
+  const bottom = Math.min(...outlines[style].map((q) => q[1]));
   const rake = style === "k2" ? 8 : style === "moe" ? 16 : 18;
   const place = (g: Geo) => tr(rotZ(g, -rake), -203, AK.BOTTOM, 0);
   return new Kit()
     .add(mat, geos.map(place))
-    .add("steel", place(cylY(4, -105.5, -102, -3, 0, 12)))
+    .add("steel", place(cylY(4, bottom - 0.5, bottom + 3, -3, 0, 12)))
     .build();
 }
 
@@ -1893,14 +1894,6 @@ export function magazine(
       )
     );
     k.add("steel", box(cx - 4, cx + 4, cy - 22, cy + 22, -D - 6, -D - 2.5));
-    for (let a = 0; a < 360; a += 30) {
-      const r = rotZ(
-        box(cx + 70, cx + 81.8, cy - 1.2, cy + 1.2, -D + 6, D - 6),
-        a,
-        [cx, cy, 0]
-      );
-      k.add(mat, r);
-    }
   }
   // floorplate
   const fp = polymer ? 4 : 2.4;

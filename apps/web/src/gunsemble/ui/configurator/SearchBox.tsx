@@ -527,7 +527,7 @@ function PartElsewhere({
             {hit.title}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-fog-300">
-            This part is offered for {kind.toLowerCase()}
+            This part is offered for {kind}
             {current
               ? `, and the model on screen is a different kind (${current.name})`
               : ""}
@@ -550,7 +550,7 @@ function PartElsewhere({
         ) : null}
         {last
           ? `Open the ${last.brand} ${last.model}`
-          : `Open the ${kind.toLowerCase()} model`}
+          : `Open an illustrative ${kind.replace(/s$/, "")}`}
       </Button>
       {state === "failed" ? (
         <p className="text-sm text-warn">

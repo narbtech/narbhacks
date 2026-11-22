@@ -2513,7 +2513,7 @@ function assemble(build: Build): Assembly {
       memo(`ar/sling/${style}/${key}`, () =>
         ar.sling(slingFront, slingRear, style)
       ),
-      [0, -110, -170],
+      [0, -40, -240],
       fromSlot("sling", slingPick)
     );
   }

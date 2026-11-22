@@ -2405,7 +2405,8 @@ export function magazine(
   if (style === "drum") {
     drumBody(k, band);
   } else if (style === "lancer") {
-    const body: MatKey = tint === "clear" ? "glass" : "lensDark";
+    // no translucent smoke material exists, so the smoke bodies are a dark gloss
+    const body: MatKey = tint === "clear" ? "glass" : "blued";
     // steel feed lips over a translucent polymer body
     k.add("steel", extrudeXY(poly(band(0, 9, HALF, -HALF, 2)), -11, 11, 1, 2));
     k.add(body, extrudeXY(poly(band(9, L, HALF, -HALF, 22)), -11, 11, 1.4, 2));
@@ -2430,7 +2431,7 @@ export function magazine(
     if (tint === "smoke-gen2") {
       for (let s = 96; s < L - 14; s += 11) {
         k.add(
-          "lensDark",
+          "blued",
           extrudeXY(poly(band(s, s + 4.5, HALF + 0.45, -HALF - 0.45, 1)), -11.45, 11.45, 0.4)
         );
       }
@@ -2798,7 +2799,7 @@ export type SlingStyle = "vickers" | "ms1";
  * rifle. The strap's broad face looks sideways, as a slung strap does.
  */
 export function sling(front: Vec3, rear: Vec3, style: SlingStyle): PartGeo {
-  const sag = 0.17 * Math.abs(front[0] - rear[0]);
+  const sag = 0.12 * Math.abs(front[0] - rear[0]);
   const N = 30;
   const at = (t: number): Vec3 => [
     front[0] + (rear[0] - front[0]) * t,

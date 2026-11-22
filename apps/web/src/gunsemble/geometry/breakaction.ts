@@ -39,11 +39,11 @@ import {
   type Pt,
   poly,
   rbox,
+  rect,
   rotX,
   rotZ,
   slot,
   sphere,
-  rect,
   tr,
   tubeX,
   type Vec3,
@@ -313,7 +313,8 @@ function taperZ(geo: THREE.BufferGeometry, f: (x: number) => number) {
 /* receiver and action                                                 */
 /* ------------------------------------------------------------------ */
 
-const asinD = (v: number) => (Math.asin(Math.max(-1, Math.min(1, v))) * 180) / Math.PI;
+const asinD = (v: number) =>
+  (Math.asin(Math.max(-1, Math.min(1, v))) * 180) / Math.PI;
 
 /** The receiver's top tang slope, shared by the tang, safety and stock. */
 function tangFrame(d: Dims): THREE.Matrix4 {
@@ -384,8 +385,15 @@ export function receiver(layout: Layout): PartGeo {
     const cutter = poly([
       [0, 70],
       [0, yFloor],
-      ...arc(px, py, d.knuckle, 180 - asinD((yFloor - py) / d.knuckle), -90, 16).map(
-        ([x, y], i) => (i === 0 ? ([px - dx, yFloor] as Pt) : ([x, y] as Pt))
+      ...arc(
+        px,
+        py,
+        d.knuckle,
+        180 - asinD((yFloor - py) / d.knuckle),
+        -90,
+        16
+      ).map(([x, y], i) =>
+        i === 0 ? ([px - dx, yFloor] as Pt) : ([x, y] as Pt)
       ),
       [px, -45],
       [120, -45],
@@ -485,7 +493,10 @@ export function topLever(layout: Layout, open: boolean): PartGeo {
   k.add("receiver", cylY(4.6, y0 - 14, y0 + 0.4, sx, 0, 20));
   // chequered thumb piece
   for (let i = 0; i < 5; i++) {
-    k.add("steel", box(-77 + i * 2.4, -76 + i * 2.4, y0 + 4.2, y0 + 4.9, 6.5, 13.5));
+    k.add(
+      "steel",
+      box(-77 + i * 2.4, -76 + i * 2.4, y0 + 4.2, y0 + 4.9, 6.5, 13.5)
+    );
   }
   if (open) {
     k.transform(
@@ -533,9 +544,19 @@ export function lockingBolt(layout: Layout, open: boolean): PartGeo {
       20
     );
   if (!d.sxs) {
-    k.add("steelBright", rbox(-34, -2, 29, 37.5, -13, 13, 1.5), lug(34, 11), lug(34, -11));
+    k.add(
+      "steelBright",
+      rbox(-34, -2, 29, 37.5, -13, 13, 1.5),
+      lug(34, 11),
+      lug(34, -11)
+    );
   } else {
-    k.add("steelBright", rbox(-34, -2, -12, 12, -4.5, 4.5, 1.5), lug(8.5, 0), lug(-8.5, 0));
+    k.add(
+      "steelBright",
+      rbox(-34, -2, -12, 12, -4.5, 4.5, 1.5),
+      lug(8.5, 0),
+      lug(-8.5, 0)
+    );
   }
   if (open) k.transform(new THREE.Matrix4().makeTranslation(-5, 0, 0));
   return k.build();
@@ -571,7 +592,8 @@ export function firingPin(layout: Layout, i: number): PartGeo {
   return new Kit().add("steelBright", g).build();
 }
 
-const hammerZ = (d: Dims, i: number) => (d.sxs ? d.bores[i][1] : i === 0 ? 5 : -5);
+const hammerZ = (d: Dims, i: number) =>
+  d.sxs ? d.bores[i][1] : i === 0 ? 5 : -5;
 
 export function hammer(layout: Layout, i: number): PartGeo {
   const d = DIMS[layout];
@@ -605,7 +627,11 @@ export function hammerSprings(layout: Layout): PartGeo {
     const z = hammerZ(d, i);
     const y = d.recBot + 3.2;
     k.add("steelBright", helixX(2.6, 0.55, -73, -52, 8, y, z));
-    k.add("steel", cylX(1.1, -75, -50, y, z, 10), cylX(3.2, -76, -74, y, z, 14));
+    k.add(
+      "steel",
+      cylX(1.1, -75, -50, y, z, 10),
+      cylX(3.2, -76, -74, y, z, 14)
+    );
   }
   return k.build();
 }
@@ -638,7 +664,10 @@ export function triggerPlate(layout: Layout): PartGeo {
   const d = DIMS[layout];
   const hw = d.rearHalf - 1;
   return new Kit()
-    .add("receiver", rbox(REAR_X + 0.2, 6, d.plateBot, d.recBot + 1, -hw, hw, 1.8, 2))
+    .add(
+      "receiver",
+      rbox(REAR_X + 0.2, 6, d.plateBot, d.recBot + 1, -hw, hw, 1.8, 2)
+    )
     .add(
       "steel",
       cylY(2.4, d.plateBot - 0.35, d.plateBot + 0.2, -66, 0, 14),
@@ -801,7 +830,13 @@ function monobloc(d: Dims): THREE.BufferGeometry[] {
   return [
     extrudeZY(withHoles(monoOutline(d), ...holes(RIM_R), ...lugs), 0, 3),
     extrudeZY(withHoles(monoOutline(d), ...holes(CHAMBER_R), ...lugs), 3, 8),
-    extrudeZY(withHoles(monoOutline(d), ...holes(CHAMBER_R)), 8, MONO_X1, 1.2, 2),
+    extrudeZY(
+      withHoles(monoOutline(d), ...holes(CHAMBER_R)),
+      8,
+      MONO_X1,
+      1.2,
+      2
+    ),
   ];
 }
 
@@ -848,7 +883,9 @@ export function barrels(
 
   // monobloc and lump, relieved concentric with the pin so they clear the
   // knuckle as the barrels swing open
-  const lump = d.sxs ? box(6, 44, -22, -12, -6.8, 6.8) : box(6, 49, -16.6, -13, -9, 9);
+  const lump = d.sxs
+    ? box(6, 44, -22, -12, -6.8, 6.8)
+    : box(6, 49, -16.6, -13, -9, 9);
   const hook = cylZ(d.knuckle + 0.3, -30, 30, px, py, 40);
   const [m0, m1, m2] = monobloc(d);
   k.add("metal", m0, m1, cut(m2, hook), lump);
@@ -871,10 +908,15 @@ export function barrels(
     // side ribs joining the tubes: solid on field sets, ventilated on sporting
     const segs: [number, number][] = [];
     if (sport) {
-      for (let x = MONO_X1; x < M - 20; x += 46) segs.push([x, Math.min(x + 30, M - 2)]);
+      for (let x = MONO_X1; x < M - 20; x += 46)
+        segs.push([x, Math.min(x + 30, M - 2)]);
     } else segs.push([MONO_X1, M - 2]);
     for (const [a, b] of segs) {
-      k.add("metal", box(a, b, 7.6, 16.4, 5, 6.2), box(a, b, 7.6, 16.4, -6.2, -5));
+      k.add(
+        "metal",
+        box(a, b, 7.6, 16.4, 5, 6.2),
+        box(a, b, 7.6, 16.4, -6.2, -5)
+      );
     }
   } else {
     // bottom rib between the tubes
@@ -924,7 +966,12 @@ function ribTopSxs(x: number): number {
 }
 
 /** Sighting plane height at x: top of the O/U rib, or the SxS rib's dish. */
-export function ribTop(layout: Layout, sport: boolean, len: number, x: number): number {
+export function ribTop(
+  layout: Layout,
+  sport: boolean,
+  len: number,
+  x: number
+): number {
   if (layout === "sxs") return ribTopSxs(x);
   const M = muzzleX(len);
   const t0 = sport ? 45.2 : 42.6;
@@ -944,7 +991,10 @@ export function rib(layout: Layout, len: number, sport: boolean): PartGeo {
   const hw = ribHalf(layout, sport);
   const top = (x: number) => ribTop(layout, sport, len, x);
   // solid over the monobloc
-  k.add("metal", shearY(rbox(2, MONO_X1, 36, 41, -hw, hw, 0.6), (x) => top(x) - 41));
+  k.add(
+    "metal",
+    shearY(rbox(2, MONO_X1, 36, 41, -hw, hw, 0.6), (x) => top(x) - 41)
+  );
   // the sighting plane on its posts
   k.add("metal", shearY(rbox(MONO_X1 - 1, M - 1, -2.2, 0, -hw, hw, 0.7), top));
   const pitch = sport ? 30 : 40;
@@ -953,7 +1003,10 @@ export function rib(layout: Layout, len: number, sport: boolean): PartGeo {
     const tt = 24 + tubeR(x, false) - 0.8;
     k.add("metal", box(x - 3, x + 3, tt, top(x) - 2, -pw, pw));
   }
-  k.add("metal", box(M - 14, M - 1.5, 24 + tubeR(M, false) - 0.8, top(M) - 2, -pw, pw));
+  k.add(
+    "metal",
+    box(M - 14, M - 1.5, 24 + tubeR(M, false) - 0.8, top(M) - 2, -pw, pw)
+  );
   return k.build();
 }
 
@@ -966,7 +1019,8 @@ export function ejector(layout: Layout, i: number, raised: boolean): PartGeo {
     const s = i === 0 ? 1 : -1;
     const z0 = 12.65;
     const z1 = 15.45;
-    const lo = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a]) as [number, number];
+    const lo = (a: number, b: number) =>
+      (s > 0 ? [a, b] : [-b, -a]) as [number, number];
     const [za, zb] = lo(z0, z1);
     const [ta, tb] = lo(11.25, z0 + 0.4);
     k.add(
@@ -976,7 +1030,8 @@ export function ejector(layout: Layout, i: number, raised: boolean): PartGeo {
     );
   } else {
     const s = Math.sign(bz);
-    const lo = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a]) as [number, number];
+    const lo = (a: number, b: number) =>
+      (s > 0 ? [a, b] : [-b, -a]) as [number, number];
     const [za, zb] = lo(23.95, 25.1);
     const [ta, tb] = lo(23.25, 24.2);
     k.add(
@@ -999,7 +1054,12 @@ export const CHOKE_EXT: Record<ChokeStyle, number> = {
   ported: 38,
 };
 
-export function choke(layout: Layout, len: number, i: number, style: ChokeStyle): PartGeo {
+export function choke(
+  layout: Layout,
+  len: number,
+  i: number,
+  style: ChokeStyle
+): PartGeo {
   const d = DIMS[layout];
   const [by, bz] = d.bores[i];
   const M = muzzleX(len);
@@ -1020,7 +1080,14 @@ export function choke(layout: Layout, len: number, i: number, style: ChokeStyle)
   }
   const R = tubeR(M, d.sxs) + 0.25;
   const body = style === "carlson" ? "black" : "steel";
-  const band: MatKey = style === "ported" ? "gold" : style === "carlson" ? "aluminum" : i === 0 ? "redAnodized" : "gold";
+  const band: MatKey =
+    style === "ported"
+      ? "gold"
+      : style === "carlson"
+        ? "aluminum"
+        : i === 0
+          ? "redAnodized"
+          : "gold";
   let ext = latheX(
     [
       [M, rIn],
@@ -1053,10 +1120,16 @@ export function choke(layout: Layout, len: number, i: number, style: ChokeStyle)
   const b0 = style === "ported" ? M + E - 14 : M + E - 12;
   const ridges: Pt[] = [[b0, R - 0.2]];
   for (let j = 0; j < 8; j++) {
-    ridges.push([b0 + j * 1.25 + 0.3, R + 0.55], [b0 + j * 1.25 + 0.95, R + 0.15]);
+    ridges.push(
+      [b0 + j * 1.25 + 0.3, R + 0.55],
+      [b0 + j * 1.25 + 0.95, R + 0.15]
+    );
   }
   ridges.push([b0 + 10.2, R - 0.2]);
-  k.add(band, latheX([...ridges, [b0 + 10.2, R - 1.5], [b0, R - 1.5]], by, bz, 36));
+  k.add(
+    band,
+    latheX([...ridges, [b0 + 10.2, R - 1.5], [b0, R - 1.5]], by, bz, 36)
+  );
   return k.build();
 }
 
@@ -1080,7 +1153,10 @@ export function frontSight(
   const k = new Kit();
   if (kind === "brass" || kind === "white") {
     k.add("steel", cylY(0.9, y - 1, y + 0.6, x, 0, 10));
-    k.add(kind === "brass" ? "brass" : "white", sphere(kind === "brass" ? 1.9 : 2.1, x, y + 1.8, 0, 18));
+    k.add(
+      kind === "brass" ? "brass" : "white",
+      sphere(kind === "brass" ? 1.9 : 2.1, x, y + 1.8, 0, 18)
+    );
   } else if (kind === "red") {
     // round fibre-optic bead: the pipe faces the shooter
     k.add(
@@ -1105,8 +1181,24 @@ export function frontSight(
     k.add(
       "black",
       rbox(x - 16, x + 3, y - 0.2, y + 3.2, -3.2, 3.2, 1),
-      rbox(x - 16, x + 3, y - 2.4, y + 0.4, -ribHalf(layout, sport) - 0.9, -ribHalf(layout, sport) + 0.1, 0.4),
-      rbox(x - 16, x + 3, y - 2.4, y + 0.4, ribHalf(layout, sport) - 0.1, ribHalf(layout, sport) + 0.9, 0.4),
+      rbox(
+        x - 16,
+        x + 3,
+        y - 2.4,
+        y + 0.4,
+        -ribHalf(layout, sport) - 0.9,
+        -ribHalf(layout, sport) + 0.1,
+        0.4
+      ),
+      rbox(
+        x - 16,
+        x + 3,
+        y - 2.4,
+        y + 0.4,
+        ribHalf(layout, sport) - 0.1,
+        ribHalf(layout, sport) + 0.9,
+        0.4
+      ),
       box(x - 13, x + 1, y + 3.2, y + 4.6, -2.4, -1.3),
       box(x - 13, x + 1, y + 3.2, y + 4.6, 1.3, 2.4)
     );
@@ -1119,7 +1211,11 @@ export function midBead(layout: Layout, len: number, sport: boolean): PartGeo {
   const x = midBeadX(len);
   const y = ribTop(layout, sport, len, x);
   return new Kit()
-    .add("steelBright", sphere(1.3, x, y + 1.1, 0, 14), cylY(0.7, y - 0.6, y + 0.4, x, 0, 8))
+    .add(
+      "steelBright",
+      sphere(1.3, x, y + 1.1, 0, 14),
+      cylY(0.7, y - 0.6, y + 0.4, x, 0, 8)
+    )
     .build();
 }
 
@@ -1188,7 +1284,10 @@ interface FeStation {
   yb: number;
 }
 
-const FOREND_TABLE: Record<Layout, Partial<Record<ForendStyle, FeStation[]>>> = {
+const FOREND_TABLE: Record<
+  Layout,
+  Partial<Record<ForendStyle, FeStation[]>>
+> = {
   ou: {
     schnabel: [
       { x: 92, w: 19, yb: -29 },
@@ -1243,7 +1342,11 @@ export function forendEnd(layout: Layout, style: ForendStyle): number {
   const t = FOREND_TABLE[layout][style] ?? FOREND_TABLE[layout].round ?? [];
   return t[t.length - 1].x;
 }
-export function forendBottom(layout: Layout, style: ForendStyle, x: number): number {
+export function forendBottom(
+  layout: Layout,
+  style: ForendStyle,
+  x: number
+): number {
   const t = FOREND_TABLE[layout][style] ?? FOREND_TABLE[layout].round ?? [];
   return lookup(t.map((s) => [s.x, s.yb] as Pt))(x);
 }
@@ -1260,7 +1363,12 @@ function channelY(d: Dims, x: number, z: number): number {
   return y;
 }
 
-function forendRing(d: Dims, s: FeStation, style: ForendStyle, rear: boolean): Ring {
+function forendRing(
+  d: Dims,
+  s: FeStation,
+  style: ForendStyle,
+  rear: boolean
+): Ring {
   const NO = 28;
   const NI = 20;
   const r = tubeR(s.x, d.sxs) + 0.35;
@@ -1297,7 +1405,10 @@ function forendRing(d: Dims, s: FeStation, style: ForendStyle, rear: boolean): R
     const a = Math.PI - al + ((Math.PI + 2 * al) * i) / (NO - 1);
     const c = Math.cos(a);
     const sn = Math.sin(a);
-    outer.push([s.w * Math.sign(c) * Math.abs(c) ** e, yc + h * Math.sign(sn) * Math.abs(sn) ** e]);
+    outer.push([
+      s.w * Math.sign(c) * Math.abs(c) ** e,
+      yc + h * Math.sign(sn) * Math.abs(sn) ** e,
+    ]);
   }
   const [px, py] = d.pin;
   const R = d.forendR;
@@ -1314,17 +1425,30 @@ function forendRing(d: Dims, s: FeStation, style: ForendStyle, rear: boolean): R
   });
 }
 
-export function forend(layout: Layout, style: ForendStyle, mat: MatKey): PartGeo {
+export function forend(
+  layout: Layout,
+  style: ForendStyle,
+  mat: MatKey
+): PartGeo {
   const d = DIMS[layout];
   const table = FOREND_TABLE[layout][style] ?? FOREND_TABLE[layout].round ?? [];
-  const wAt = curve(table.map((s) => [s.x, s.w] as Pt), 2);
-  const ybAt = curve(table.map((s) => [s.x, s.yb] as Pt), 2);
+  const wAt = curve(
+    table.map((s) => [s.x, s.w] as Pt),
+    2
+  );
+  const ybAt = curve(
+    table.map((s) => [s.x, s.yb] as Pt),
+    2
+  );
   const x0 = table[0].x;
   const x1 = table[table.length - 1].x;
-  const rings: Ring[] = [forendRing(d, { x: x0, w: wAt(x0), yb: ybAt(x0) }, style, true)];
+  const rings: Ring[] = [
+    forendRing(d, { x: x0, w: wAt(x0), yb: ybAt(x0) }, style, true),
+  ];
   const xs: number[] = [];
   for (let x = x0; x < x1 - 20; x += 12) xs.push(x);
-  for (let x = Math.max(x0, x1 - 20); x <= x1 + 0.01; x += 2.5) xs.push(Math.min(x, x1));
+  for (let x = Math.max(x0, x1 - 20); x <= x1 + 0.01; x += 2.5)
+    xs.push(Math.min(x, x1));
   for (const x of xs.filter((x, i, a) => i === 0 || x > a[i - 1] + 0.3)) {
     rings.push(forendRing(d, { x, w: wAt(x), yb: ybAt(x) }, style, false));
   }
@@ -1339,11 +1463,7 @@ export function forendIron(layout: Layout): PartGeo {
   const bot = d.sxs ? -22 : d.recBot;
   const aT = asinD((top - py) / R);
   const aB = asinD((bot - py) / R);
-  const shape = poly([
-    ...arc(px, py, R, aT, aB, 14),
-    [150, bot],
-    [150, top],
-  ]);
+  const shape = poly([...arc(px, py, R, aT, aB, 14), [150, bot], [150, top]]);
   const hz = d.sxs ? 9.5 : 13;
   return new Kit()
     .add("receiver", extrudeXY(shape, -hz, hz, 0.8, 2))
@@ -1354,7 +1474,10 @@ export function forendIron(layout: Layout): PartGeo {
 export function forendLatch(layout: Layout, style: ForendStyle): PartGeo {
   const x0 = 150;
   const x1 = 192;
-  const yb = Math.max(forendBottom(layout, style, x0), forendBottom(layout, style, x1));
+  const yb = Math.max(
+    forendBottom(layout, style, x0),
+    forendBottom(layout, style, x1)
+  );
   return new Kit()
     .add("receiver", rbox(x0, x1, yb - 1.1, yb + 4, -5, 5, 1.2, 2))
     .add("steel", box(x1 - 6, x1 - 2, yb - 1.4, yb - 0.6, -3.5, 3.5))
@@ -1365,7 +1488,12 @@ export function forendLatch(layout: Layout, style: ForendStyle): PartGeo {
 /* stock                                                               */
 /* ------------------------------------------------------------------ */
 
-export type StockStyle = "pistol" | "english" | "adjcomb" | "monte" | "synthetic";
+export type StockStyle =
+  | "pistol"
+  | "english"
+  | "adjcomb"
+  | "monte"
+  | "synthetic";
 
 interface Prof {
   top: (x: number) => number;
@@ -1398,7 +1526,8 @@ export function stockProf(layout: Layout, style: StockStyle): Prof {
   const H = -10 + dy;
   const T = -152 + dy;
   const B = BUTT_X;
-  const belly = (x: number) => pB - 40 + ((T - (pB - 40)) * (x + 212)) / (B + 212);
+  const belly = (x: number) =>
+    pB - 40 + ((T - (pB - 40)) * (x + 212)) / (B + 212);
 
   let topPts = baseTop(d);
   if (style === "monte") {
@@ -1472,9 +1601,7 @@ export function stockProf(layout: Layout, style: StockStyle): Prof {
   ];
   const top0 = curve(topPts);
   const top =
-    style === "adjcomb"
-      ? (x: number) => top0(x) - 12 * combMask(x)
-      : top0;
+    style === "adjcomb" ? (x: number) => top0(x) - 12 * combMask(x) : top0;
   return { top, bot: curve(botPts, 2), w: curve(wPts), n: lookup(nPts) };
 }
 
@@ -1488,15 +1615,26 @@ function combMask(x: number): number {
   return 1;
 }
 
-export function stockStation(layout: Layout, style: StockStyle, x: number): Station {
+export function stockStation(
+  layout: Layout,
+  style: StockStyle,
+  x: number
+): Station {
   const p = stockProf(layout, style);
   return { x, top: p.top(x), bot: p.bot(x), w: p.w(x), n: p.n(x) };
 }
 
-function stockStations(layout: Layout, style: StockStyle, x0: number, x1: number, step: number) {
+function stockStations(
+  layout: Layout,
+  style: StockStyle,
+  x0: number,
+  x1: number,
+  step: number
+) {
   const out: Station[] = [];
   const n = Math.max(2, Math.ceil((x1 - x0) / step));
-  for (let i = 0; i <= n; i++) out.push(stockStation(layout, style, x0 + ((x1 - x0) * i) / n));
+  for (let i = 0; i <= n; i++)
+    out.push(stockStation(layout, style, x0 + ((x1 - x0) * i) / n));
   return out;
 }
 
@@ -1582,16 +1720,29 @@ export const PAD_T: Record<PadStyle, number> = {
   adjustable: 24,
 };
 
-export function recoilPad(layout: Layout, style: PadStyle, stockStyle: StockStyle): PartGeo {
+export function recoilPad(
+  layout: Layout,
+  style: PadStyle,
+  stockStyle: StockStyle
+): PartGeo {
   const B = BUTT_X;
   const s = stockStation(layout, stockStyle, B);
-  const at = (dx: number, g: number, base: Station = s): Station => ({ ...grow(base, g), x: B + dx });
+  const at = (dx: number, g: number, base: Station = s): Station => ({
+    ...grow(base, g),
+    x: B + dx,
+  });
   const k = new Kit();
   if (style === "thin") {
-    k.add("rubber", loft([at(-12, -2.2), at(-10, -0.4), at(-3, 0.25), at(0, 0.05)], 44));
+    k.add(
+      "rubber",
+      loft([at(-12, -2.2), at(-10, -0.4), at(-3, 0.25), at(0, 0.05)], 44)
+    );
   } else if (style === "vent") {
     k.add("polymer", loft([at(-2.4, 0.1), at(0, 0.1)], 44));
-    const pad = loft([at(-26, -2.8), at(-23, -0.5), at(-5, 0.45), at(-2.4, 0.25)], 44);
+    const pad = loft(
+      [at(-26, -2.8), at(-23, -0.5), at(-5, 0.45), at(-2.4, 0.25)],
+      44
+    );
     const slots: THREE.BufferGeometry[] = [];
     for (let y = s.bot + 22; y < s.top - 20; y += 15) {
       slots.push(extrudeXY(slot(B - 13.5, y, 13, 5.6), -40, 40));
@@ -1600,17 +1751,33 @@ export function recoilPad(layout: Layout, style: PadStyle, stockStyle: StockStyl
   } else if (style === "decel") {
     k.add("polymer", loft([at(-2.4, 0.1), at(0, 0.1)], 44));
     k.add("white", loft([at(-3.4, 0.2), at(-2.4, 0.2)], 44));
-    k.add("rubber", loft([at(-25, -4), at(-21, -0.9), at(-12, 0.5), at(-3.4, 0.25)], 44));
+    k.add(
+      "rubber",
+      loft([at(-25, -4), at(-21, -0.9), at(-12, 0.5), at(-3.4, 0.25)], 44)
+    );
   } else if (style === "leather") {
-    k.add("bakelite", loft([at(-18, -3), at(-15.5, -0.4), at(-2, 0.4), at(0, 0.1)], 44));
-    k.add("brass", loft([at(-3.4, 0.55), at(-3, 0.55)], 44), loft([at(-14.6, 0.05), at(-14.2, 0.05)], 44));
+    k.add(
+      "bakelite",
+      loft([at(-18, -3), at(-15.5, -0.4), at(-2, 0.4), at(0, 0.1)], 44)
+    );
+    k.add(
+      "brass",
+      loft([at(-3.4, 0.55), at(-3, 0.55)], 44),
+      loft([at(-14.6, 0.05), at(-14.2, 0.05)], 44)
+    );
   } else {
     k.add("aluminum", loft([at(-3, -0.6), at(0, -0.6)], 44));
     const off: Station = { ...s, top: s.top - 6, bot: s.bot - 6, zc: 3 };
-    k.add("rubber", loft([at(-24, -3.4, off), at(-21, -1.4, off), at(-10.5, -1, off)], 44));
+    k.add(
+      "rubber",
+      loft([at(-24, -3.4, off), at(-21, -1.4, off), at(-10.5, -1, off)], 44)
+    );
     k.add("aluminum", loft([at(-10.5, -1.8, off), at(-9, -1.8, off)], 44));
     for (const z of [-7, 9]) {
-      k.add("steelBright", box(B - 9.2, B - 2.8, s.bot + 18, s.top - 22, z - 2, z + 2));
+      k.add(
+        "steelBright",
+        box(B - 9.2, B - 2.8, s.bot + 18, s.top - 22, z - 2, z + 2)
+      );
     }
     k.add("steel", cylZ(2.6, 10.8, 13, B - 6, (s.top + s.bot) / 2, 12));
   }
@@ -1637,7 +1804,12 @@ export function cuffSpan(count: number): [number, number] {
   return count === 6 ? [-399, -263] : [-391, -275];
 }
 
-export function cuff(layout: Layout, style: StockStyle, leather: MatKey, count: number): PartGeo {
+export function cuff(
+  layout: Layout,
+  style: StockStyle,
+  leather: MatKey,
+  count: number
+): PartGeo {
   const [x0, x1] = cuffSpan(count);
   const st = stockStations(layout, style, x0, x1, 6).map((s, i, all) =>
     grow(s, i === 0 || i === all.length - 1 ? 1.4 : 2.8)
@@ -1648,7 +1820,10 @@ export function cuff(layout: Layout, style: StockStyle, leather: MatKey, count: 
   const zIn = Math.min(...slots.map((s) => s.z)) - SHELL_R - 0.8;
   const zOut = zIn + 2 * SHELL_R + 3.4;
   for (const dy of [-22, 14]) {
-    k.add(leather, rbox(x0 + 1, x1 - 1, yc + dy, yc + dy + 10, zIn, zOut, 1.6, 2));
+    k.add(
+      leather,
+      rbox(x0 + 1, x1 - 1, yc + dy, yc + dy + 10, zIn, zOut, 1.6, 2)
+    );
     k.add(
       "brass",
       box(x0 + 2, x1 - 2, yc + dy + 1.2, yc + dy + 1.6, zOut - 0.1, zOut + 0.1),
@@ -1658,11 +1833,16 @@ export function cuff(layout: Layout, style: StockStyle, leather: MatKey, count: 
   return k.build();
 }
 
-export function cuffShells(layout: Layout, style: StockStyle, count: number): PartGeo {
+export function cuffShells(
+  layout: Layout,
+  style: StockStyle,
+  count: number
+): PartGeo {
   const k = new Kit();
   for (const s of cuffSlots(layout, style, count)) {
     const p = shellPieces();
-    const place = (g: THREE.BufferGeometry) => tr(rotZ(g, 90), s.x, s.yc - SHELL_LEN / 2, s.z);
+    const place = (g: THREE.BufferGeometry) =>
+      tr(rotZ(g, 90), s.x, s.yc - SHELL_LEN / 2, s.z);
     k.add("shellRed", place(p.hull));
     k.add("brass", p.brass.map(place));
   }
@@ -1675,9 +1855,16 @@ export function cuffShells(layout: Layout, style: StockStyle, count: number): Pa
 
 export const OPTIC_X = 108;
 export const opticDeck = (layout: Layout, sport: boolean, len: number) =>
-  Math.max(ribTop(layout, sport, len, OPTIC_X - 30), ribTop(layout, sport, len, OPTIC_X + 30)) + 4.6;
+  Math.max(
+    ribTop(layout, sport, len, OPTIC_X - 30),
+    ribTop(layout, sport, len, OPTIC_X + 30)
+  ) + 4.6;
 
-export function opticPlate(layout: Layout, len: number, sport: boolean): PartGeo {
+export function opticPlate(
+  layout: Layout,
+  len: number,
+  sport: boolean
+): PartGeo {
   const X = OPTIC_X;
   const yTop = opticDeck(layout, sport, len);
   const rt = ribTop(layout, sport, len, X);
@@ -1686,9 +1873,23 @@ export function opticPlate(layout: Layout, len: number, sport: boolean): PartGeo
   k.add("black", rbox(X - 30, X + 30, rt + 0.1, yTop, -hw - 4, hw + 4, 1.2, 2));
   const depth = layout === "sxs" ? 2 : 4.6;
   for (const s of [1, -1]) {
-    k.add("black", rbox(X - 26, X + 26, rt - depth, rt + 1, s > 0 ? hw + 0.2 : -hw - 3.4, s > 0 ? hw + 3.4 : -hw - 0.2, 0.8));
+    k.add(
+      "black",
+      rbox(
+        X - 26,
+        X + 26,
+        rt - depth,
+        rt + 1,
+        s > 0 ? hw + 0.2 : -hw - 3.4,
+        s > 0 ? hw + 3.4 : -hw - 0.2,
+        0.8
+      )
+    );
     for (const x of [X - 16, X + 16]) {
-      k.add("steel", cylZ(2, s * (hw + 3.2), s * (hw + 4.4), x, rt - depth / 2 + 0.4, 12));
+      k.add(
+        "steel",
+        cylZ(2, s * (hw + 3.2), s * (hw + 4.4), x, rt - depth / 2 + 0.4, 12)
+      );
     }
   }
   return k.build();

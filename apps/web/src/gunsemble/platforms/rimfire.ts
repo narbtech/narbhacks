@@ -229,22 +229,25 @@ const barrels: Product[] = tag(
       [20, "20", false],
       [22, "22", false],
       [16.12, "16.1", true],
-    ].map(([len, label, threaded]): Product => ({
-      id: `rf-bbl-f${String(label).replace(".", "")}${threaded ? "t" : ""}`,
-      ...(threaded ? { regulatory: ["barrel.threaded" as const] } : {}),
-      brand: "Factory",
-      name: `${label}" tapered ${Number(len) >= 20 ? "sporter" : "carbine"} barrel${threaded ? ", threaded," : ""} with sights`,
-      price: threaded ? 150 : 120,
-      blurb: `Tapered ${label} inch barrel with dovetailed open sights${threaded ? " and a 1/2x28 threaded muzzle" : ""}.`,
-      tags: threaded ? ["sights", "threaded"] : ["sights"],
-      p: spec("taper", Number(len), { threaded: Boolean(threaded) }),
-    })),
+    ].map(
+      ([len, label, threaded]): Product => ({
+        id: `rf-bbl-f${String(label).replace(".", "")}${threaded ? "t" : ""}`,
+        ...(threaded ? { regulatory: ["barrel.threaded" as const] } : {}),
+        brand: "Factory",
+        name: `${label}" tapered ${Number(len) >= 20 ? "sporter" : "carbine"} barrel${threaded ? ", threaded," : ""} with sights`,
+        price: threaded ? 150 : 120,
+        blurb: `Tapered ${label} inch barrel with dovetailed open sights${threaded ? " and a 1/2x28 threaded muzzle" : ""}.`,
+        tags: threaded ? ["sights", "threaded"] : ["sights"],
+        p: spec("taper", Number(len), { threaded: Boolean(threaded) }),
+      })
+    ),
     {
       id: "rf-bbl-f24",
       brand: "Factory",
       name: '24" sporter barrel, no sights',
       price: 140,
-      blurb: "Long tapered barrel for a bolt-action target or hunting rifle, drilled for no sights: it is meant for a scope.",
+      blurb:
+        "Long tapered barrel for a bolt-action target or hunting rifle, drilled for no sights: it is meant for a scope.",
       p: spec("taper", 24),
     },
     {
@@ -262,7 +265,8 @@ const barrels: Product[] = tag(
       brand: "Factory",
       name: '18" bull barrel, threaded',
       price: 190,
-      blurb: "Heavy 0.920 inch barrel with a 1/2x28 threaded muzzle for a suppressor.",
+      blurb:
+        "Heavy 0.920 inch barrel with a 1/2x28 threaded muzzle for a suppressor.",
       tags: ["bull", "threaded"],
       p: spec("bull", 18, { threaded: true }),
     },
@@ -275,7 +279,11 @@ const barrels: Product[] = tag(
       blurb:
         "Thin steel barrel held under tension inside an aluminium sleeve: light, stiff and threaded at the muzzle.",
       tags: ["bull", "threaded"],
-      p: spec("bull", 16.13, { threaded: true, sleeve: "alloy", sleeveMat: "black" }),
+      p: spec("bull", 16.13, {
+        threaded: true,
+        sleeve: "alloy",
+        sleeveMat: "black",
+      }),
     },
     {
       id: "rf-bbl-vqcarbon",
@@ -283,9 +291,14 @@ const barrels: Product[] = tag(
       brand: "Volquartsen",
       name: '16.5" carbon-fibre barrel, threaded',
       price: 450,
-      blurb: "Steel liner wrapped in carbon fibre to bull-barrel size at a fraction of the weight.",
+      blurb:
+        "Steel liner wrapped in carbon fibre to bull-barrel size at a fraction of the weight.",
       tags: ["bull", "threaded"],
-      p: spec("bull", 16.5, { threaded: true, sleeve: "carbon", sleeveMat: "black" }),
+      p: spec("bull", 16.5, {
+        threaded: true,
+        sleeve: "carbon",
+        sleeveMat: "black",
+      }),
     },
     {
       id: "rx-tacsol-xring-165-bull-sights",
@@ -305,14 +318,19 @@ const barrels: Product[] = tag(
       price: 300,
       blurb: "Fluted, threaded lightweight bull barrel in a green finish.",
       tags: ["bull", "threaded"],
-      p: spec("bull", 16.5, { threaded: true, fluted: true, mat: "parkerized" }),
+      p: spec("bull", 16.5, {
+        threaded: true,
+        fluted: true,
+        mat: "parkerized",
+      }),
     },
     {
       id: "rx-tacsol-xring-165-takedown",
       brand: "Tactical Solutions",
       name: "Tactical Solutions X-Ring 16.5 in .22 LR tapered barrel for 10/22 Takedown",
       price: 290,
-      blurb: "Tapered lightweight barrel made to lock into the takedown receiver.",
+      blurb:
+        "Tapered lightweight barrel made to lock into the takedown receiver.",
       tags: ["takedown-only"],
       p: spec("taper", 16.5, { mat: "black" }),
     },
@@ -360,7 +378,8 @@ const magazines: Product[] = tag(
       brand: "Ruger",
       name: "BX-1 10-round rotary magazine, clear",
       price: 25,
-      blurb: "The flush rotary in a clear body, so the rounds left are visible at a glance.",
+      blurb:
+        "The flush rotary in a clear body, so the rounds left are visible at a glance.",
       tags: ["cap-10", "semi"],
       p: { style: "bx1clear", rounds: 10 },
     },
@@ -370,7 +389,8 @@ const magazines: Product[] = tag(
       brand: "Butler Creek",
       name: "Butler Creek Steel Lips 25-round 10/22 magazine",
       price: 25,
-      blurb: "Curved smoke-polymer magazine with stainless feed lips that hold their shape.",
+      blurb:
+        "Curved smoke-polymer magazine with stainless feed lips that hold their shape.",
       tags: ["cap-25", "hicap", "semi"],
       p: { style: "bc25", rounds: 25 },
     },
@@ -380,7 +400,8 @@ const magazines: Product[] = tag(
       brand: "Ruger",
       name: "Ruger BX-25x2 50-round magazine",
       price: 45,
-      blurb: "Two 25-round magazines coupled side by side: drop one, flip, and the second is ready.",
+      blurb:
+        "Two 25-round magazines coupled side by side: drop one, flip, and the second is ready.",
       tags: ["cap-50", "hicap", "semi"],
       p: { style: "bx25x2", rounds: 50 },
     },
@@ -453,7 +474,8 @@ const triggers: Product[] = tag(
       brand: "Factory",
       name: "Adjustable bolt-action trigger",
       price: 0,
-      blurb: "Single-stage trigger whose weight and over-travel can be set by screws.",
+      blurb:
+        "Single-stage trigger whose weight and over-travel can be set by screws.",
       tags: ["bolt"],
       p: { style: "bolt" },
     },
@@ -529,7 +551,8 @@ const compactScope: Product = {
   brand: "Vortex",
   name: "Crossfire II 2-7x32 Rimfire",
   price: 170,
-  blurb: "Short, light one-inch scope with a rimfire reticle, in low Picatinny rings.",
+  blurb:
+    "Short, light one-inch scope with a rimfire reticle, in low Picatinny rings.",
   tags: ["magnified", "scope"],
   p: { model: "rimfire-scope-compact" },
 };
@@ -582,7 +605,8 @@ const muzzles: Product[] = tag(
       brand: "Factory",
       name: "Ported muzzle brake, 1/2x28",
       price: 50,
-      blurb: "Side-ported brake with a flat top; mostly cosmetic on a .22, and loud for the shooter beside you.",
+      blurb:
+        "Side-ported brake with a flat top; mostly cosmetic on a .22, and loud for the shooter beside you.",
       p: { style: "brake" },
     },
     {
@@ -592,7 +616,8 @@ const muzzles: Product[] = tag(
       brand: "Rugged Suppressors",
       name: "Mustang 22 suppressor",
       price: 300,
-      blurb: "Light rimfire suppressor with a serviceable core for easy cleaning.",
+      blurb:
+        "Light rimfire suppressor with a serviceable core for easy cleaning.",
       tags: ["nfa"],
       p: { style: "mustang" },
     },
@@ -603,7 +628,8 @@ const muzzles: Product[] = tag(
       brand: "Dead Air",
       name: "Mask HD suppressor",
       price: 400,
-      blurb: "Modular rimfire suppressor that can run long for quiet or short for handling.",
+      blurb:
+        "Modular rimfire suppressor that can run long for quiet or short for handling.",
       tags: ["nfa"],
       p: { style: "mask" },
     },
@@ -637,7 +663,8 @@ const boltHandles: Product[] = tag(
       brand: "Factory",
       name: "Round-knob charging handle",
       price: 30,
-      blurb: "Charging handle with a round aluminium knob that is easy to find by feel.",
+      blurb:
+        "Charging handle with a round aluminium knob that is easy to find by feel.",
       tags: ["semi"],
       p: { extended: false, kind: "ball" },
     },
@@ -655,7 +682,8 @@ const boltHandles: Product[] = tag(
       brand: "Factory",
       name: "Oversized tactical bolt knob",
       price: 35,
-      blurb: "Large grooved knob threaded onto the bolt handle for a faster, surer grip.",
+      blurb:
+        "Large grooved knob threaded onto the bolt handle for a faster, surer grip.",
       tags: ["bolt"],
       p: { extended: false, kind: "boltTactical" },
     },
@@ -670,7 +698,8 @@ const rails: Product[] = tag(
       brand: "Factory",
       name: "Picatinny scope base",
       price: 0,
-      blurb: "The short rail the rifle ships with, screwed to the receiver top.",
+      blurb:
+        "The short rail the rifle ships with, screwed to the receiver top.",
       p: { kind: "factory" },
     },
     {
@@ -687,7 +716,8 @@ const rails: Product[] = tag(
       brand: "Factory",
       name: "30 MOA tall one-piece rail",
       price: 80,
-      blurb: "Taller, lightened rail with a 30 MOA cant for long-range rimfire.",
+      blurb:
+        "Taller, lightened rail with a 30 MOA cant for long-range rimfire.",
       p: { kind: "moa30" },
     },
   ],
@@ -701,7 +731,8 @@ const slings: Product[] = tag(
       brand: "Magpul",
       name: "MS1 Padded sling",
       price: 50,
-      blurb: "Two-point nylon sling with a sliding shoulder pad; adjusts with a pull tab.",
+      blurb:
+        "Two-point nylon sling with a sliding shoulder pad; adjusts with a pull tab.",
       p: { style: "ms1" },
     },
     {
@@ -709,7 +740,8 @@ const slings: Product[] = tag(
       brand: "Butler Creek",
       name: "Comfort Stretch rifle sling",
       price: 30,
-      blurb: "Wide neoprene sling with a little stretch that soaks up the bounce on a long walk.",
+      blurb:
+        "Wide neoprene sling with a little stretch that soaks up the bounce on a long walk.",
       p: { style: "comfort" },
     },
     {
@@ -717,7 +749,8 @@ const slings: Product[] = tag(
       brand: "Factory",
       name: "Leather carry sling with swivels",
       price: 40,
-      blurb: "Plain oiled-leather strap with a brass buckle, the classic look on a wood stock.",
+      blurb:
+        "Plain oiled-leather strap with a brass buckle, the classic look on a wood stock.",
       p: { style: "leather" },
     },
   ],
@@ -977,7 +1010,13 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
 
   // parts follow the receiver: the receiver is the bigger choice
   const action = actionOf(next);
-  for (const slotId of ["stock", "barrel", "magazine", "trigger", "boltHandle"]) {
+  for (const slotId of [
+    "stock",
+    "barrel",
+    "magazine",
+    "trigger",
+    "boltHandle",
+  ]) {
     const current = pick(next, slotId);
     if (!current || fitsAction(slotId, current, action)) continue;
     const id = FALLBACK[action][slotId];
@@ -1160,7 +1199,11 @@ function assemble(build: Build): Assembly {
       [-230, UP, 62],
       fromSlot("boltHandle", handle)
     );
-    anchors.boltHandle = [rf.BOLT_HANDLE_AX, -12, knob === "tactical" ? 50 : 42];
+    anchors.boltHandle = [
+      rf.BOLT_HANDLE_AX,
+      -12,
+      knob === "tactical" ? 50 : 42,
+    ];
   } else {
     add(
       "bolt",
@@ -1182,7 +1225,11 @@ function assemble(build: Build): Assembly {
       [-215, UP, 62],
       fromSlot("boltHandle", handle)
     );
-    anchors.boltHandle = [R.BOLT_HANDLE_X, -4, ext ? 48 : hKind === "ball" ? 40 : 31];
+    anchors.boltHandle = [
+      R.BOLT_HANDLE_X,
+      -4,
+      ext ? 48 : hKind === "ball" ? 40 : 31,
+    ];
     add(
       "recoil-spring",
       "Recoil springs and guide rods",
@@ -1243,9 +1290,8 @@ function assemble(build: Build): Assembly {
       mat: bp.mat as MatKey,
       sleeveMat: bp.sleeveMat as MatKey,
     };
-    barrelGeo = memo(
-      `rimfire/barrelspec/${Object.values(sp).join("/")}`,
-      () => rf.barrelSpec(sp)
+    barrelGeo = memo(`rimfire/barrelspec/${Object.values(sp).join("/")}`, () =>
+      rf.barrelSpec(sp)
     );
   } else {
     const st = bStyle as rf.BarrelStyle;
@@ -1427,8 +1473,10 @@ function assemble(build: Build): Assembly {
     const rounds = mag.p?.rounds as number;
     const magBlurb: Partial<Record<rf.MagStyle, string>> = {
       bx1: "Ten rounds wound round a spring-loaded rotor, sitting flush with the stock.",
-      bx1clear: "Ten rounds wound round a rotor in a clear body, sitting flush with the stock.",
-      bx25x2: "Two 25-round magazines coupled together; the spare rides beside the one in the well.",
+      bx1clear:
+        "Ten rounds wound round a rotor in a clear body, sitting flush with the stock.",
+      bx25x2:
+        "Two 25-round magazines coupled together; the spare rides beside the one in the well.",
       cz5: "Single-stack box magazine for the bolt-action receiver.",
       cz10: "Single-stack box magazine for the bolt-action receiver.",
     };
@@ -1459,8 +1507,7 @@ function assemble(build: Build): Assembly {
       "Carbine stock with a shorter butt, sized for younger and smaller shooters.",
     montecarlo:
       "Walnut sporter: the raised comb lifts the cheek to scope height.",
-    varmint:
-      "Laminated stock with a wide flat forend for shooting off a rest.",
+    varmint: "Laminated stock with a wide flat forend for shooting off a rest.",
     backpacker:
       "Polymer stock for the takedown rifle, with a carry slot through the butt.",
     chassis:
@@ -1496,7 +1543,8 @@ function assemble(build: Build): Assembly {
       [BBL[0], -DROP, 0]
     );
   }
-  const plated = sStyle === "carbine" || sStyle === "synthetic" || sStyle === "youth";
+  const plated =
+    sStyle === "carbine" || sStyle === "synthetic" || sStyle === "youth";
   add(
     "butt-plate",
     plated ? "Butt plate" : "Recoil pad",
@@ -1552,7 +1600,11 @@ function assemble(build: Build): Assembly {
       fromSlot("sling", slingP)
     );
   }
-  anchors.sling = [(sf[0] + sr[0]) / 2, Math.min(sf[1], sr[1]) - (slingP ? 90 : 10), 0];
+  anchors.sling = [
+    (sf[0] + sr[0]) / 2,
+    Math.min(sf[1], sr[1]) - (slingP ? 90 : 10),
+    0,
+  ];
 
   /* optic ---------------------------------------------------------------- */
   const aperture = !!irons?.tags?.includes("aperture");

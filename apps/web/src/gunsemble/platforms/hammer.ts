@@ -625,7 +625,11 @@ function blocked(
     return "Needs the threaded barrel";
   if (slotId === "magwell" && wrapped(build))
     return "The wrap-around grip covers the frame bottom it clamps to";
-  if (slotId === "grips" && product.p?.style === "wrap" && pick(build, "magwell"))
+  if (
+    slotId === "grips" &&
+    product.p?.style === "wrap" &&
+    pick(build, "magwell")
+  )
     return "Remove the magwell first: the wrap-around grip covers its mount";
   return null;
 }
@@ -981,9 +985,7 @@ function assemble(build: Build): Assembly {
       "Left grip panel",
       GRIPS,
       grip.blurb,
-      memo(`hammer/grip/${gs}/left/${end}`, () =>
-        g.gripPanel(gs, "left", end)
-      ),
+      memo(`hammer/grip/${gs}/left/${end}`, () => g.gripPanel(gs, "left", end)),
       [0, -6, -38],
       fromSlot("grips", grip)
     );
@@ -1086,7 +1088,9 @@ function assemble(build: Build): Assembly {
     frame: [Math.min(F.front, 160) - 10, -24, 13.5],
     barrel: [96, 15, 4],
     muzzle: [
-      muzzle ? g.muzzleEnd(muzzle.p?.style as g.HfMuzzle, long) + 3 : muzzleX + 3,
+      muzzle
+        ? g.muzzleEnd(muzzle.p?.style as g.HfMuzzle, long) + 3
+        : muzzleX + 3,
       0,
       0,
     ],
