@@ -256,6 +256,7 @@ export function Workspace(p: Props) {
           <span className="tile-code">{c.id}</span>
           <h1>{c.name}</h1>
           <span className="tile-cat">{CATEGORIES[c.category].name}</span>
+          {c.chosen ? <span className="chosen">Current site logo</span> : null}
         </div>
         <div className="ws-head-actions">
           <button

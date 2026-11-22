@@ -72,6 +72,7 @@ export function Compare(p: Props) {
                     <a href={`#logo-${c.id.toLowerCase()}`}>{c.name}</a>
                   </h2>
                   <span className="tile-cat">{CATEGORIES[c.category].name}</span>
+                  {c.chosen ? <span className="chosen">Current site logo</span> : null}
                 </div>
                 <button
                   type="button"

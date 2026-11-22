@@ -109,7 +109,8 @@ function useActions() {
 
 function MoreMenu({ items, ready }: { items: Action[]; ready: boolean }) {
   return (
-    <Menu>
+    // not modal: a dialog opened from an item must not inherit the menu's locked page
+    <Menu modal={false}>
       <Tooltip label="More">
         <MenuTrigger asChild>
           <Button size="icon" variant="ghost" aria-label="More">

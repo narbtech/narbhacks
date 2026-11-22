@@ -93,7 +93,7 @@ export function save(s: Saved) {
 }
 
 export function settingsFor(all: Record<string, Partial<Settings>>, c: LogoConcept): Settings {
-  const s = { ...DEFAULT_SETTINGS, ...(all[c.id] ?? {}) };
+  const s = { ...DEFAULT_SETTINGS, ...(c.defaults ?? {}), ...(all[c.id] ?? {}) };
   if (!c.hasIcon) s.showIcon = true;
   return s;
 }

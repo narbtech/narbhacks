@@ -454,6 +454,23 @@ textarea {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+.chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+  justify-self: start;
+}
+.chosen::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+}
 .tile-name {
   font-size: 19px;
   font-weight: 600;
