@@ -109,18 +109,6 @@ function ring(r: number, tube: number, x: number, y: number, z: number) {
 
 export function body(): PartGeo {
   const { BODY_TOP: TOP, BODY_REAR: R, HALF_REAR: HR, HALF_FRONT: HF } = BP;
-  /** Cutters on both sides of the body at once. */
-  const sides = (
-    x0: number,
-    x1: number,
-    y0: number,
-    y1: number,
-    half: number,
-    depth: number
-  ) => [
-    box(x0, x1, y0, y1, half - depth, half + 8),
-    box(x0, x1, y0, y1, -half - 8, -half + depth),
-  ];
   // the wide rear section holds the action, magazine well and hammer pack;
   // the sling slot through the toe of the butt is part of the profile
   const rearOutline = withHoles(
@@ -137,20 +125,16 @@ export function body(): PartGeo {
       ],
       4
     ),
-    slot(-196, -78, 22, 7)
+    slot(-166, -73, 24, 7)
   );
   let rear = extrudeXY(rearOutline, -HR, HR, 7, 3);
   rear = cut(
     rear,
     merge([
       box(-64, 4, -130, -16, -12.8, 12.8), // magazine well
-      cylX(13.6, -170, 0), // carrier raceway, seen through the ejection port
-      // hairline seam where the upper and lower shells meet
-      ...sides(R + 3, 34, -10.6, -9.4, HR, 0.9),
-      // recessed side panel low on the butt
-      ...sides(-190, -118, -66, -28, HR, 1.6),
     ]),
     merge([
+      // the ports are cut to the bore line, so the carrier shows through them
       box(-82, -6, -7, 16, 0, 40), // ejection port, right
       box(-82, -6, -7, 16, -40, 0), // spare port, left, under its cover
     ])
@@ -180,8 +164,6 @@ export function body(): PartGeo {
       // charging handle slots on both sides, so it can be swapped or doubled up
       box(52, 168, 8, 19, -30, -16.5),
       box(52, 168, 8, 19, 16.5, 30),
-      // the shell seam carries on to the front
-      ...sides(-8, 168, -10.6, -9.4, HF, 0.9),
     ])
   );
 
@@ -190,10 +172,30 @@ export function body(): PartGeo {
     /** z of a feature standing `out` mm proud of a face at half width `h`. */
     const zs = (h: number, a: number, b: number): [number, number] =>
       s > 0 ? [h + a, h + b] : [-h - b, -h - a];
-    // reinforcing ribs across the recessed butt panel, flush with the skin
-    for (const x of [-166, -142]) {
-      const [z0, z1] = zs(HR, -1.8, 0);
-      k.add("furniture", rbox(x, x + 4, -66, -28, z0, z1, 0.8));
+    // parting line where the upper and lower shells meet: the lower shell
+    // stands a fraction proud, which throws a hairline shadow
+    {
+      const [z0, z1] = zs(HR, -1, 0.5);
+      k.add("furniture", rbox(R + 4, 26, -12, -9.6, z0, z1, 0.4));
+      const [f0, f1] = zs(HF, -1, 0.5);
+      k.add("furniture", rbox(20, 166, -12, -9.6, f0, f1, 0.4));
+    }
+    // panel low on the butt: a raised frame with reinforcing ribs across it
+    // reads as a recessed moulding without a boolean through the shell
+    {
+      const [z0, z1] = zs(HR, -0.6, 1.1);
+      k.add(
+        "furniture",
+        extrudeXY(
+          withHoles(rect(-194, -114, -70, -24, 6), rect(-190, -118, -66, -28, 4)),
+          z0,
+          z1,
+          0.5,
+          2
+        )
+      );
+      for (const x of [-166, -142])
+        k.add("furniture", rbox(x, x + 4, -66, -28, z0, z1, 0.8));
     }
     // raised rim round the ejection port
     {
@@ -296,7 +298,8 @@ export function rearHatch(): PartGeo {
 export type PadStyle = "slim" | "thick";
 
 export function buttPad(style: PadStyle): PartGeo {
-  const H = BP.HATCH_REAR;
+  // a hairline gap to the hatch so the rubber reads as its own part
+  const H = BP.HATCH_REAR - 0.5;
   const depth = style === "thick" ? 28 : 14;
   const x1 = H - depth;
   const outline = poly(
@@ -330,6 +333,11 @@ export function buttPad(style: PadStyle): PartGeo {
     for (let y = -78; y <= 10; y += 11)
       k.add("rubber", box(x1 - 0.8, x1 + 1, y, y + 4, -18, 18));
   }
+  // the two screws that hold the pad on, sunk in counterbores
+  for (const y of [-4, -66]) {
+    k.add("rubber", tubeX(6, 3.6, x1 - 0.6, x1 + 3, y, 0, 18));
+    k.add("steel", cylX(3.6, x1 + 2.4, x1 + 3.2, y, 0, 14));
+  }
   return k.build();
 }
 
@@ -359,6 +367,8 @@ export function ejectionPortCover(): PartGeo {
     "furniture",
     rbox(-81, -7, -6, 15, -BP.HALF_REAR - 0.6, -BP.HALF_REAR + 6, 2)
   );
+  // hinge pin along the top edge: the cover flips up to clear the port
+  k.add("steel", cylX(1.6, -80, -8, 14, -BP.HALF_REAR - 0.2, 10));
   for (let x = -72; x <= -18; x += 9)
     k.add(
       "furniture",
@@ -475,11 +485,14 @@ export function barrel(lengthIn: number): PartGeo {
     [g - 14, 9.6],
     [g + 14, 9.6],
     [g + 14, 9.3],
-    [sh, 9.3],
+    [g + 40, 9.1],
+    [sh - 1, 8.8],
+    [sh, 8.2],
     [sh, 6.3],
     [mx - 0.6, 6.3],
     [mx, 5.7],
-    [mx, 2.8],
+    [mx, 3.9],
+    [mx - 0.9, 2.8],
     [-8, 2.8],
     [-8, 4.6],
     [-14, 4.6],
@@ -527,7 +540,7 @@ export type ForendStyle = keyof typeof FOREND_END;
 
 /** Standard polymer forend: hand stop, short side rails under covers. */
 export function forendStd(rightCover: boolean): PartGeo {
-  const x0 = BP.BODY_FRONT;
+  const x0 = BP.BODY_FRONT + 0.6;
   const x1 = FOREND_END.std;
   const section = withHoles(
     poly(
@@ -566,6 +579,25 @@ export function forendStd(rightCover: boolean): PartGeo {
   // grip ribs under the forend
   for (let x = 184; x <= 252; x += 9)
     k.add("furniture", rbox(x, x + 4, -35, -31, -16, 16, 1));
+  // overmoulded grip panels on both flanks, just proud of the skin
+  for (const s of [1, -1]) {
+    const panel = extrudeXY(
+      poly(
+        [
+          [184, -24],
+          [228, -24],
+          [230, 12],
+          [186, 12],
+        ],
+        6
+      ),
+      s > 0 ? 24.1 : -25.3,
+      s > 0 ? 25.3 : -24.1,
+      0.5,
+      2
+    );
+    k.add("rubber", panel);
+  }
   const rail = { phase: BP.RAIL_PHASE, neck: 8 };
   k.add(
     "metal",
@@ -589,7 +621,7 @@ export function forendStd(rightCover: boolean): PartGeo {
 
 /** Aluminium M-LOK forend tube with a full-length top rail. */
 export function forendMlok(style: "mlok" | "ext"): PartGeo {
-  const x0 = BP.BODY_FRONT;
+  const x0 = BP.BODY_FRONT + 0.6;
   const x1 = FOREND_END[style];
   const R = BP.MLOK_FACE;
   const WALL = 2.6;
@@ -661,14 +693,24 @@ export const MUZZLE_LEN: Record<MuzzleStyle, number> = {
 
 export function muzzleDevice(style: MuzzleStyle): PartGeo {
   const k = new Kit();
+  /** Wrench flats on both sides near the rear of a device. */
+  const flats = (r: number) => [
+    box(2, 12, -20, 20, r - 1.6, r + 4),
+    box(2, 12, -20, 20, -r - 4, -r + 1.6),
+  ];
+  if (style !== "suppressor") {
+    // crush washer that times the device against the shoulder
+    k.add("steelBright", tubeX(9.6, 6.4, -1.6, 0, 0, 0, 28));
+  }
   if (style === "birdcage") {
     let body = latheX([
       [0, 3.4],
       [0, 10.2],
       [1.5, 10.9],
-      [42, 10.9],
-      [46, 9.4],
-      [46, 6.6],
+      [42.5, 10.9],
+      [46, 9.6],
+      [46, 7.6],
+      [45, 6.6],
       [14, 6.6],
       [14, 3.4],
       [0, 3.4],
@@ -677,7 +719,7 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
     const slots = [-72, -36, 0, 36, 72].map((a) =>
       rotX(box(18, 41, 6.3, 14, -1.4, 1.4), a)
     );
-    body = cut(body, merge(slots));
+    body = cut(body, merge([...slots, ...flats(10.9)]));
     return k.add("steel", body).build();
   }
   if (style === "prong") {
@@ -719,6 +761,9 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
         box(13, 23, -6.6, 6.6, -20, 20),
         box(28, 38, -6.6, 6.6, -20, 20),
         box(43, 51, -6.6, 6.6, -20, 20),
+        // wrench flats, clear of the ports
+        box(2, 10, -20, 20, 10.2, 16),
+        box(2, 10, -20, 20, -16, -10.2),
       ])
     );
     body = cut(
@@ -1115,7 +1160,11 @@ export function magRelease(): PartGeo {
         1,
         2
       ),
-      cylZ(2, -12.5, 12.5, -70, -62, 10)
+      cylZ(2, -12.5, 12.5, -70, -62, 10),
+      // thumb serrations across the paddle face
+      ...[-86, -82.5, -79].map((x) =>
+        rbox(x, x + 1.6, -87.2 + (x + 86) * -0.2, -82, -9, 9, 0.5)
+      )
     )
     .build();
 }
@@ -1182,8 +1231,67 @@ export function grip(style: GripStyle): PartGeo {
     5,
     3
   );
-  tr(rotZ(g, -rake), 90, BP.GRIP_TOP, 0);
-  k.add("furniture", g);
+  /** Seat a piece drawn in the upright grip frame. */
+  const seat = (geo: THREE.BufferGeometry) =>
+    tr(rotZ(geo, -rake), 90, BP.GRIP_TOP, 0);
+  k.add("furniture", seat(g));
+  // stippled panels on both flanks, swelling a little proud like a palm swell
+  const panel: Pt[] =
+    style === "slim"
+      ? [
+          [10, -14],
+          [10.5, -60],
+          [9, -96],
+          [-15, -98],
+          [-17, -56],
+          [-15, -14],
+        ]
+      : [
+          [12, -14],
+          [13, -42],
+          [11, -74],
+          [9, -98],
+          [-18, -100],
+          [-21, -78],
+          [-22, -40],
+          [-18, -14],
+        ];
+  for (const sd of [1, -1]) {
+    k.add(
+      "rubber",
+      seat(
+        extrudeXY(
+          poly(panel, 6),
+          sd > 0 ? half - 0.6 : -half - 1.6,
+          sd > 0 ? half + 1.6 : -half + 0.6,
+          1.1,
+          3
+        )
+      )
+    );
+  }
+  // flared base that stops the hand sliding off the bottom
+  k.add(
+    "furniture",
+    seat(
+      extrudeXY(
+        poly(
+          [
+            [style === "slim" ? -21 : -25, -104],
+            [style === "slim" ? 16 : 18, -100],
+            [style === "slim" ? 17 : 19.5, -110],
+            [8, -116],
+            [style === "slim" ? -20 : -23.5, -117],
+          ],
+          3
+        ),
+        -half - 0.8,
+        half + 0.8,
+        3,
+        3
+      )
+    )
+  );
   // grip screw
   k.add(
     "steel",
@@ -1219,7 +1327,24 @@ export function grip(style: GripStyle): PartGeo {
         ),
         -8,
         8,
-        3,
+        3.4,
+        3
+      ),
+      // the bottom of the loop is thicker: it takes the knocks when grounded
+      extrudeXY(
+        poly(
+          [
+            [80, -153],
+            [140, -151],
+            [151, -143],
+            [140, -142],
+            [86, -146],
+          ],
+          3
+        ),
+        -10.5,
+        10.5,
+        4,
         3
       )
     );
@@ -1244,8 +1369,8 @@ export function grip(style: GripStyle): PartGeo {
         ),
         -t,
         t,
-        2,
-        2
+        Math.min(t - 0.6, 3),
+        3
       )
     );
   }

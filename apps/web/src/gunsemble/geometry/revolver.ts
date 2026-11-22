@@ -39,6 +39,7 @@ import {
   tubeX,
   withHoles,
 } from "./kit";
+import { flipWinding, norm } from "./kit";
 
 type FPt = Pt | [number, number, number];
 
@@ -419,16 +420,16 @@ export function crane(): PartGeo {
   let arm = extrudeXY(
     poly(
       [
-        [42.6, -9.2, 0.6],
-        [57.5, -9.2, 0.6],
-        [57.5, -31, 5],
-        [54.6, -38.3, 1.2],
-        [42.6, -38.3, 0.6],
+        [42.9, -9.55, 0.6],
+        [57.3, -9.55, 0.6],
+        [57.3, -31, 5],
+        [54.4, -38.15, 1.2],
+        [42.9, -38.15, 0.6],
       ],
       0.6
     ),
-    -REV.HALF_W + 0.05,
-    REV.HALF_W - 0.05,
+    -REV.HALF_W + 0.4,
+    REV.HALF_W - 0.4,
     0.8,
     1
   );
@@ -460,9 +461,12 @@ export function crane(): PartGeo {
 /* ------------------------------------------------------------------ */
 
 /** Outline of the frame from the side: top strap, nose, window, tang. */
+/** Height of the frame's flat sides under the crowned top strap. */
+const STRAP_SIDE = REV.TOP - 3.2;
+
 const FRAME_OUTLINE: FPt[] = [
-  [50, REV.TOP, 6],
-  [REV.NOSE_X, 10.8, 1],
+  [52, STRAP_SIDE, 2],
+  [REV.NOSE_X, STRAP_SIDE, 1],
   [REV.NOSE_X, -9, 0.5],
   [42.5, -9, 0.8],
   [42.5, 7.5, 1.2],
@@ -477,8 +481,8 @@ const FRAME_OUTLINE: FPt[] = [
   gp(6, 32, 3),
   gp(-9, 43, 7),
   [-32, 0, 6],
-  [-10, 10, 5],
-  [-3, REV.TOP, 1.5],
+  [-11, 8.4, 4],
+  [-5, STRAP_SIDE, 1],
 ];
 
 /** Enclosed-hammer frame: the rear rises into a shroud that hides the hammer. */
@@ -487,8 +491,50 @@ const ENCLOSED_OUTLINE: FPt[] = [
   gp(-9, 43, 9),
   [-37, 4, 10],
   [-24, REV.TOP, 8],
-  [-3, REV.TOP, 1.5],
+  [-7, REV.TOP - 0.4, 2],
+  [-2.5, STRAP_SIDE, 0],
 ];
+
+/**
+ * Crowned top strap with the shallow sight channel down its middle, laid
+ * over the flat-sided frame from the breech to the barrel shoulder.
+ */
+function topStrap(x0: number, x1: number): THREE.BufferGeometry {
+  const W = REV.HALF_W;
+  const rise = REV.TOP - STRAP_SIDE;
+  const side: Pt[] = [];
+  for (let i = 0; i <= 10; i++) {
+    const z = W - (i / 10) * (W - 2.7);
+    side.push([z, STRAP_SIDE + rise * Math.sqrt(1 - (z / (W + 0.6)) ** 2)]);
+  }
+  const right: Pt[] = [
+    [W, STRAP_SIDE - 1.6],
+    ...side,
+    [2.2, REV.TOP - 0.75],
+  ];
+  const left = right.map(([z, y]) => [-z, y] as Pt).reverse();
+  return extrudeZY(poly([...right, ...left]), x0, x1, 0.8, 2);
+}
+
+/** Round recoil shield behind the cylinder, as wide as the cylinder itself. */
+function recoilShield(x0: number, r: number): THREE.BufferGeometry {
+  return cut(
+    latheX(
+      [
+        [x0, 0],
+        [x0, r - 0.9],
+        [x0 + 0.9, r],
+        [-2.4, r],
+        [-1.6, r - 0.8],
+        [-1.6, 0],
+      ],
+      REV.CYL_Y,
+      0,
+      64
+    ),
+    box(x0 - 1, -1, -40, 20, -3.4, 3.4)
+  );
+}
 
 /** `enclosed`: the small "hammerless" frame with a shroud over the hammer. */
 export function frame(enclosed = false): PartGeo {
@@ -496,8 +542,8 @@ export function frame(enclosed = false): PartGeo {
     poly(enclosed ? ENCLOSED_OUTLINE : FRAME_OUTLINE, 1),
     -REV.HALF_W,
     REV.HALF_W,
-    1.4,
-    1
+    1.6,
+    2
   );
   main = cut(
     main,
@@ -519,12 +565,13 @@ export function frame(enclosed = false): PartGeo {
     outer.push([C[0] + Math.cos(a) * 28, C[1] + Math.sin(a) * 28]);
     inner.push([C[0] + Math.cos(a) * 23.5, C[1] + Math.sin(a) * 23.5]);
   }
+  // rolled edges: the guard is as round in section as the finger expects
   const guard = extrudeXY(
     poly([...outer, ...inner.reverse()]),
     -4.2,
     4.2,
-    1.5,
-    1
+    2.1,
+    3
   );
   // GP100-style grip peg: the grip slides over it and hides it
   const peg = extrudeXY(
@@ -534,13 +581,23 @@ export function frame(enclosed = false): PartGeo {
     1.2,
     1
   );
-  return (
-    new Kit()
-      .add("metal", main, guard, peg)
+  // machined faces keep crisp double-chamfered edges; the cast and rolled
+  // parts (strap crown, guard, shield) shade smoothly
+  return [
+    ...new Kit()
+      .add("metal", main, peg)
       // frame-mounted firing pin bushing in the breech face
       .add("steelBright", cylX(2.2, -1.75, -1.55, 0, 0, 16))
-      .build()
-  );
+      .build(20),
+    ...new Kit()
+      .add(
+        "metal",
+        guard,
+        topStrap(-2.5, 55),
+        recoilShield(-6.4, 17.4)
+      )
+      .build(50),
+  ];
 }
 
 export function sidePlate(): PartGeo {
@@ -548,7 +605,7 @@ export function sidePlate(): PartGeo {
   const plate = extrudeXY(
     poly(
       [
-        [-3.5, -36, 2],
+        [-7, -36, 2],
         [36, -36, 2],
         [36, -40.4, 1.5],
         [-5, -40.4, 1],
@@ -557,7 +614,7 @@ export function sidePlate(): PartGeo {
         [-35, -12, 8],
         [-28, -4, 6],
         [-13, 3.5, 4],
-        [-3.5, 3.5, 2],
+        [-7, 3.5, 2],
       ],
       1
     ),
@@ -1588,10 +1645,144 @@ export const gripHalf = (style: GripStyle) =>
 /** Where the Lasergrips beam leaves the right panel (gun space). */
 export const LASER_AT: [number, number, number] = [-3.4, -35.6, 12.2];
 
+/** Closed surface through rings of points (all the same length), capped at both ends. */
+function loft(rings: [number, number, number][][]): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const tri = (a: number[], b: number[], c: number[]) => pos.push(...a, ...b, ...c);
+  const n = rings[0].length;
+  for (let i = 0; i + 1 < rings.length; i++) {
+    const A = rings[i];
+    const B = rings[i + 1];
+    for (let j = 0; j < n; j++) {
+      const k = (j + 1) % n;
+      tri(A[j], B[j], B[k]);
+      tri(A[j], B[k], A[k]);
+    }
+  }
+  const cap = (ring: number[][], flip: boolean) => {
+    const c = [0, 1, 2].map((a) => ring.reduce((t, p) => t + p[a], 0) / ring.length);
+    for (let j = 0; j < n; j++) {
+      const k = (j + 1) % n;
+      if (flip) tri(c, ring[k], ring[j]);
+      else tri(c, ring[j], ring[k]);
+    }
+  };
+  cap(rings[0], false);
+  cap(rings[rings.length - 1], true);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  // orient outward: the enclosed volume must come out positive
+  let vol = 0;
+  for (let i = 0; i < pos.length; i += 9) {
+    const [ax, ay, az, bx, by, bz, cx, cy, cz] = pos.slice(i, i + 9);
+    vol += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+  }
+  geo.computeVertexNormals();
+  const out = norm(geo);
+  if (vol < 0) flipWinding(out);
+  out.computeVertexNormals();
+  return out;
+}
+
+/** Grip-axis coordinates [s, d] of a point drawn in gun space. */
+const toSD = (x: number, y: number): Pt => {
+  const dx = x - G0[0];
+  const dy = y - G0[1];
+  return [-(SIN * dx + COS * dy), -COS * dx + SIN * dy];
+};
+
+const sgnPow = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** e;
+
+/**
+ * A wraparound grip as a real handle: sliced along the grip axis, each slice a
+ * rounded section that is thinnest at the front strap, swells under the palm
+ * and eases off again at the backstrap.
+ */
+interface GripSolid {
+  geo: THREE.BufferGeometry;
+  /** Surface height (|z|) at a point on the side of the grip. */
+  zAt: (s: number, d: number) => number;
+}
+
+function gripSolid(g: GripShape, roundness: number): GripSolid {
+  const pts = poly(g.outline, 4)
+    .getPoints(6)
+    .map((v) => toSD(v.x, v.y));
+  let s0 = Number.POSITIVE_INFINITY;
+  let s1 = Number.NEGATIVE_INFINITY;
+  for (const [sv] of pts) {
+    s0 = Math.min(s0, sv);
+    s1 = Math.max(s1, sv);
+  }
+  const span = (sv: number): [number, number] => {
+    let lo = Number.POSITIVE_INFINITY;
+    let hi = Number.NEGATIVE_INFINITY;
+    for (let i = 0; i < pts.length; i++) {
+      const [sa, da] = pts[i];
+      const [sb, db] = pts[(i + 1) % pts.length];
+      if ((sa - sv) * (sb - sv) > 0 || sa === sb) continue;
+      const d = da + ((db - da) * (sv - sa)) / (sb - sa);
+      lo = Math.min(lo, d);
+      hi = Math.max(hi, d);
+    }
+    return lo <= hi ? [lo, hi] : [0, 0];
+  };
+  const H = (sv: number) =>
+    g.half * (0.9 + 0.1 * Math.sin(Math.PI * Math.min(1, Math.max(0, (sv - s0) / (s1 - s0)))));
+  const h = (sv: number, u: number) =>
+    H(sv) * (0.74 + 0.26 * Math.sin(Math.PI * (0.1 + 0.8 * Math.min(1, Math.max(0, u)))));
+  const e = 2 / roundness;
+  const N = 32;
+  const rings: [number, number, number][][] = [];
+  const M = 40;
+  for (let i = 0; i <= M; i++) {
+    // cosine spacing packs slices into the rounded ends
+    const t = (1 - Math.cos((Math.PI * i) / M)) / 2;
+    const sv = s0 + 0.2 + (s1 - s0 - 0.4) * t;
+    const [dF, dB] = span(sv);
+    const c = (dF + dB) / 2;
+    const a = Math.max(0.05, (dB - dF) / 2);
+    const ring: [number, number, number][] = [];
+    for (let j = 0; j < N; j++) {
+      const th = (j / N) * Math.PI * 2;
+      const d = c + a * sgnPow(Math.cos(th), e);
+      const [x, y] = gripPt(sv, d);
+      ring.push([x, y, sgnPow(Math.sin(th), e) * h(sv, (d - dF) / (2 * a))]);
+    }
+    rings.push(ring);
+  }
+  const zAt = (sv: number, d: number) => {
+    const [dF, dB] = span(sv);
+    const a = (dB - dF) / 2;
+    if (a <= 0) return 0;
+    const q = Math.min(1, Math.abs(d - (dF + dB) / 2) / a);
+    return (1 - q ** roundness) ** (1 / roundness) * h(sv, (d - dF) / (2 * a));
+  };
+  return { geo: loft(rings), zAt };
+}
+
+const ROUNDNESS: Partial<Record<GripStyle, number>> = {
+  g10: 3.4,
+  laserSq: 2.8,
+  service: 2.8,
+  target: 2.6,
+};
+
+const solids = new Map<GripStyle, GripSolid>();
+function solidFor(style: Exclude<GripStyle, "plow" | "birdshead">): GripSolid {
+  let hit = solids.get(style);
+  if (!hit) {
+    hit = gripSolid(GRIPS[style], ROUNDNESS[style] ?? 2.4);
+    solids.set(style, hit);
+  }
+  return hit;
+}
+
 export function grip(style: GripStyle): PartGeo {
   if (style === "plow" || style === "birdshead") return saGrip(style);
   const g = GRIPS[style];
-  let body = extrudeXY(poly(g.outline, 4), -g.half, g.half, g.bevel, 3);
+  const solid = solidFor(style);
+  let body = solid.geo.clone();
   // channel for the frame's grip peg
   body = cut(
     body,
@@ -1608,7 +1799,8 @@ export function grip(style: GripStyle): PartGeo {
       for (let d = 3; d <= 33; d += 4.6) {
         const [x, y] = gripPt(s, d + ((s / 4.6) % 2 ? 2.3 : 0));
         for (const side of [1, -1]) {
-          const z0 = side * (g.half - 0.15);
+          const sd = toSD(x, y);
+          const z0 = side * (solid.zAt(sd[0], sd[1]) - 0.35);
           k.add("grips", prismZ(1.9, z0, z0 + side * 0.9, 4, x, y));
         }
       }
@@ -1652,7 +1844,8 @@ export function grip(style: GripStyle): PartGeo {
     for (let i = 0; i < 46; i++) {
       const [x, y] = gripPt(6 + rnd() * 66, 6 + rnd() * 26);
       const side = i % 2 ? 1 : -1;
-      k.add("wood", sphere(1 + rnd() * 1.6, x, y, side * (g.half - 0.6), 8));
+      const sd = toSD(x, y);
+      k.add("wood", sphere(1 + rnd() * 1.6, x, y, side * (solid.zAt(sd[0], sd[1]) - 0.6), 8));
     }
   }
   if (style === "monogrip" || style === "tamer" || style === "squarebutt") {
@@ -1661,8 +1854,8 @@ export function grip(style: GripStyle): PartGeo {
       for (let d = 10; d <= 30; d += 6) {
         const [x, y] = gripPt(s, d);
         for (const side of [1, -1]) {
-          const z0 = side * (g.half - 0.2);
-          k.add("grips", cylZ(1.4, z0, z0 + side * 0.45, x, y, 8));
+          const z0 = side * (solid.zAt(s, d) - 0.3);
+          k.add("grips", cylZ(1.4, z0, z0 + side * 0.5, x, y, 8));
         }
       }
     }
@@ -1671,10 +1864,12 @@ export function grip(style: GripStyle): PartGeo {
 }
 
 export function gripScrew(style: GripStyle): PartGeo {
-  const h = gripHalf(style);
-  const [x, y] = isSaGrip(style) ? SA_SCREW : gripPt(34, 17);
-  const zl = -h + (style === "g10" ? 0.2 : 1.2);
-  const zr = h - (style === "g10" ? 0.2 : 1.2);
+  const sa = style === "plow" || style === "birdshead";
+  // the heads sit in counterbores, just proud of the curved grip surface
+  const h = sa ? gripHalf(style) : solidFor(style).zAt(34, 17);
+  const [x, y] = sa ? SA_SCREW : gripPt(34, 17);
+  const zl = -h + (sa ? 1.2 : 0.9);
+  const zr = h - (sa ? 1.2 : 0.9);
   return new Kit()
     .add(
       "steel",

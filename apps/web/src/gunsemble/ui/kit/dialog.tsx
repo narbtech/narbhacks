@@ -29,7 +29,7 @@ export function Dialog({
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="gs-root fixed inset-0 z-50 bg-ink-950/70 backdrop-blur-sm" />
+        <RadixDialog.Overlay className="gs-root fixed inset-0 z-50 bg-ink-950/80 [@media(hover:hover)_and_(pointer:fine)]:bg-ink-950/70 [@media(hover:hover)_and_(pointer:fine)]:backdrop-blur-sm" />
         <RadixDialog.Content
           className={cn(
             "gs-root gs-glass fixed z-50 flex flex-col bg-ink-850/95 shadow-panel outline-none",

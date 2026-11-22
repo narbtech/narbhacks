@@ -1381,6 +1381,32 @@ export const CATCH_AT: Pt = (() => {
   return [x, y];
 })();
 
+/** Thin ring standing proud of a face perpendicular to Z. */
+function latheZRing(
+  cx: number,
+  cy: number,
+  rOut: number,
+  rIn: number,
+  z0: number,
+  z1: number
+) {
+  const g = latheX(
+    [
+      [z0, rIn],
+      [z0, rOut],
+      [z1, rOut],
+      [z1, rIn],
+      [z0, rIn],
+    ],
+    0,
+    0,
+    28
+  );
+  // rotateY(-90deg) carries +X (the lathe axis) to +Z
+  g.rotateY(-Math.PI / 2);
+  return tr(g, cx, cy, 0);
+}
+
 /** `face` is the frame's half width at the grip: the button stands proud of it. */
 export function magCatch(face = 11): PartGeo {
   const [cx, cy] = CATCH_AT;
@@ -1388,6 +1414,7 @@ export function magCatch(face = 11): PartGeo {
   const k = new Kit().add(
     "metal",
     cylZ(4.4, -13.3 - o, -10.9, cx, cy, 28),
+    latheZRing(cx, cy, 4.4, 3.6, -13.75 - o, -13.2 - o),
     box(cx - 2.6, cx + 2.6, cy - 2.3, cy + 2.3, -11, -7.5),
     box(cx - 2.6, cx + 2.6, cy - 2.3, cy + 2.3, 7.5, 9.2)
   );
@@ -1848,7 +1875,8 @@ export type GripStyle =
   | "coarse"
   | "pebble"
   | "ribbed"
-  | "flat";
+  | "flat"
+  | "pearl";
 
 /** Right-hand panel outline; the top is cut level and the front corner clears the magazine catch. */
 const panelOutline = (end: number): P3[] => [
@@ -1884,6 +1912,7 @@ const PANEL_FACE: Record<GripStyle, number> = {
   pebble: 15.5,
   ribbed: 15.2,
   flat: 14.9,
+  pearl: 15.6,
 };
 
 function rightPanel(
@@ -1906,8 +1935,35 @@ function rightPanel(
     k.add(mat, extrudeXY(shape, 11, face, 1.2, 2));
     return k;
   }
+  if (style === "pearl") {
+    // thin slab rolled at the edges, swelling towards the middle like shell
+    k.add(
+      mat,
+      extrudeXY(shape, 11, 14.2, 1.6, 4),
+      extrudeXY(
+        poly(panelInner(end).map(([x, y]) => [x, y, 6] as P3)),
+        13.6,
+        face,
+        1.9,
+        4
+      )
+    );
+    return k;
+  }
+  // a flat border left standing around the texture, as on cut panels
+  const border = (top: number) =>
+    extrudeXY(
+      withHoles(
+        poly(panelOutline(end)),
+        poly(inner.map(([x, y]) => [x, y, 2] as P3))
+      ),
+      top - 0.9,
+      top,
+      0.35,
+      2
+    );
   if (style === "diamond") {
-    k.add(mat, extrudeXY(shape, 11, 14.3, 0.7, 2));
+    k.add(mat, extrudeXY(shape, 11, 14.3, 0.9, 3), border(15.05));
     const near = (s: number, d: number, grow: number) =>
       screws.some(
         ([ss, sd]) =>
@@ -1949,12 +2005,13 @@ function rightPanel(
   if (style === "coarse" || style === "pebble") {
     // coarse: big aggressive pyramids; pebble: low rounded bumps in rubber
     const base = style === "coarse" ? 14.3 : 14.9;
-    k.add(mat, extrudeXY(shape, 11, base, style === "coarse" ? 0.8 : 1.4, 2));
+    k.add(mat, extrudeXY(shape, 11, base, style === "coarse" ? 0.9 : 1.4, 3));
+    if (style === "coarse") k.add(mat, border(base + 1.1));
     const h = style === "coarse" ? 1.6 : 1.05;
     const pts = lattice(h, inner, (s, d) => nearScrew(s, d, 5.6));
     k.add(mat, pyramids(pts, h, style === "coarse" ? 1.15 : 0.5, base - 0.05));
   } else {
-    k.add(mat, extrudeXY(shape, 11, 14.4, 0.8, 2));
+    k.add(mat, extrudeXY(shape, 11, 14.4, 0.9, 3), border(face));
     if (style === "g10") {
       // herringbone ridges milled across the slab
       for (let c = 0; c < 6; c++) {
@@ -2075,6 +2132,8 @@ export function gripScrews(
       cylZ(3.5, z, z + 0.95, x, y, 22, 2.8),
       cylZ(1.6, 9, z, x, y, 10)
     );
+    // escutcheon: the bushing collar the screw head sits in
+    k.add("steelBright", cylZ(4.2, z - 0.35, z + 0.12, x, y, 24, 4.0));
     const slotCut = box(-2.9, 2.9, -0.36, 0.36, z + 0.62, z + 1);
     rotZ(slotCut, 30);
     tr(slotCut, x, y, 0);
@@ -2116,7 +2175,7 @@ export function magazine(spec: MagSpec): PartGeo {
       ],
       1
     );
-  k.add(spec.body, extrudeXY(outline(MAG_TOP), -7.2, 7.2, 1.2, 2));
+  k.add(spec.body, extrudeXY(outline(MAG_TOP), -7.2, 7.2, 2.2, 3));
   if (spec.wide) {
     // double-stack body below the frame, tapering into single-feed lips
     k.add(spec.body, extrudeXY(outline(-40), -10.6, 10.6, 2.4, 3));
@@ -2174,6 +2233,23 @@ export function magazine(spec: MagSpec): PartGeo {
   // the top round under the feed lips
   const x0 = gripPt(gripS(MAG_TOP, MAG_D1), MAG_D1)[0] + 2.2;
   const cy = MAG_TOP + 1.6;
+  // feed lips: the tube's walls curl in over the top round
+  const lip = extrudeZY(
+    poly(
+      [
+        [4.4, MAG_TOP + 1.2],
+        [7.2, MAG_TOP - 1.5],
+        [7.2, MAG_TOP + 1.5],
+        [5.6, MAG_TOP + 3.9],
+        [3.9, MAG_TOP + 3.9],
+      ],
+      0.5
+    ),
+    x0 - 2.4,
+    x0 + 16,
+    0.3
+  );
+  k.add(spec.body, lip, mirrorZ(lip));
   k.add(
     "brass",
     latheX(

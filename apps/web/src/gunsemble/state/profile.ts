@@ -15,7 +15,7 @@
  */
 import { z } from "zod";
 import { create } from "zustand";
-import { SavedBuild } from "../contracts";
+import type { SavedBuild } from "../contracts";
 import { US_STATES } from "../discovery/shipping";
 import {
   MAX_BUILDS,
@@ -187,7 +187,9 @@ const newId = () =>
 const now = () => new Date().toISOString();
 const clean = (name: string) => name.replace(/\s+/g, " ").trim().slice(0, 40);
 const toggled = (list: string[], id: string, max: number) =>
-  list.includes(id) ? list.filter((x) => x !== id) : [id, ...list].slice(0, max);
+  list.includes(id)
+    ? list.filter((x) => x !== id)
+    : [id, ...list].slice(0, max);
 
 function readStored(): Pick<
   ProfileState,
@@ -340,7 +342,10 @@ export const useProfile = create<ProfileState>((set, get) => {
         ...target,
         ...rest,
         name: rest.name === undefined ? target.name : clean(rest.name),
-        email: rest.email?.trim() || undefined,
+        email:
+          rest.email === undefined
+            ? target.email
+            : rest.email.trim() || undefined,
         prefs: { ...target.prefs, ...prefs },
       });
       if (!merged.success) return;
@@ -441,16 +446,25 @@ export const useProfile = create<ProfileState>((set, get) => {
 
     importData(text) {
       if (text.length > 8_000_000)
-        return { ok: false, error: "That file is too large to be a profile export." };
+        return {
+          ok: false,
+          error: "That file is too large to be a profile export.",
+        };
       let json: unknown;
       try {
         json = JSON.parse(text);
       } catch {
-        return { ok: false, error: "That file is not a Gunsemble profile export." };
+        return {
+          ok: false,
+          error: "That file is not a Gunsemble profile export.",
+        };
       }
       const parsed = ProfileExport.safeParse(json);
       if (!parsed.success)
-        return { ok: false, error: "That file is not a Gunsemble profile export." };
+        return {
+          ok: false,
+          error: "That file is not a Gunsemble profile export.",
+        };
       const file = parsed.data;
       const incoming = parseBuilds(file.builds);
 
@@ -459,18 +473,19 @@ export const useProfile = create<ProfileState>((set, get) => {
         const scope = get().activeId;
         const have = readBuilds(scope);
         const ids = new Set(have.map((b) => b.id));
-        const merged = [...have, ...incoming.filter((b) => !ids.has(b.id))].slice(
-          0,
-          MAX_BUILDS
-        );
+        const merged = [
+          ...have,
+          ...incoming.filter((b) => !ids.has(b.id)),
+        ].slice(0, MAX_BUILDS);
         markBuildsWrite(writeBuilds(scope, merged));
-        if (file.guest)
+        const guest = file.guest;
+        if (guest)
           editMemory((m) => ({
             favouriteFirearms: [
-              ...new Set([...m.favouriteFirearms, ...file.guest!.favouriteFirearms]),
+              ...new Set([...m.favouriteFirearms, ...guest.favouriteFirearms]),
             ].slice(0, MAX_FAVOURITES),
             favouriteMakers: [
-              ...new Set([...m.favouriteMakers, ...file.guest!.favouriteMakers]),
+              ...new Set([...m.favouriteMakers, ...guest.favouriteMakers]),
             ].slice(0, MAX_FAVOURITES),
             recent: m.recent,
           }));
@@ -516,7 +531,8 @@ export const selectActive = (s: ProfileState): Profile | null =>
   s.profiles.find((p) => p.id === s.activeId) ?? null;
 
 /** Favourites and recent for whoever is active (a profile, or the guest). */
-export const selectMemory = (s: ProfileState): Memory => selectActive(s) ?? s.guest;
+export const selectMemory = (s: ProfileState): Memory =>
+  selectActive(s) ?? s.guest;
 
 /** Read storage in the browser as soon as this module loads there. */
 if (typeof window !== "undefined") useProfile.getState().hydrate();

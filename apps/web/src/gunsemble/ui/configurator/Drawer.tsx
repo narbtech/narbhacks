@@ -1,7 +1,6 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect } from "react";
 import { getFirearm } from "../../catalog";
 import { useStore } from "../../state/store";
 import { Button } from "../kit/button";
@@ -13,9 +12,8 @@ import { FindPanel } from "./FindPanel";
 import { FinishSwatches } from "./FinishSwatches";
 import { ListedNotice } from "./ListedNotice";
 import { Supplies } from "./LoadoutPanel";
-import { typingIn } from "./SearchBox";
 import { SlotOptions } from "./SlotOptions";
-import { firearmTarget } from "./shared";
+import { BackButton, firearmTarget } from "./shared";
 import { usePageUi } from "./uiState";
 import { VariantPicker } from "./VariantPicker";
 
@@ -27,18 +25,6 @@ import { VariantPicker } from "./VariantPicker";
 export function Drawer({ variant }: { variant: "side" | "sheet" }) {
   const drawer = usePageUi((s) => s.drawer);
   const setDrawer = usePageUi((s) => s.setDrawer);
-
-  useEffect(() => {
-    if (!drawer) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || typingIn(e.target))
-        return;
-      if (usePageUi.getState().dialog) return;
-      setDrawer(null);
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [drawer, setDrawer]);
 
   if (!drawer) return null;
   const title =
@@ -58,14 +44,15 @@ export function Drawer({ variant }: { variant: "side" | "sheet" }) {
           : "fixed inset-x-0 bottom-0 max-h-[68dvh] rounded-b-none border-b-0"
       )}
     >
-      <header className="flex items-center gap-3 border-b border-ink-600/70 py-2 pl-4 pr-2">
+      <header className="relative flex items-center gap-2 border-b border-ink-600/70 py-2 pl-3 pr-2">
         {variant === "sheet" ? (
           <span
             className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-ink-500"
             aria-hidden="true"
           />
         ) : null}
-        <h2 className="flex-1 font-display text-lg font-semibold tracking-wide text-fog-50">
+        <BackButton />
+        <h2 className="min-w-0 flex-1 truncate font-display text-lg font-semibold tracking-wide text-fog-50">
           {title}
         </h2>
         <Button

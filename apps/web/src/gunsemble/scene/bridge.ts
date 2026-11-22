@@ -23,6 +23,8 @@ export const bridge: {
   capture(maxWidth?: number): Promise<string | null>;
   /** Move the camera in (factor below 1) or out (above 1). */
   zoomBy(factor: number): void;
+  /** Turn the camera around the model by these angles (degrees), for keyboard control. */
+  orbit(azimuthDeg: number, polarDeg: number): void;
   /** Frame the whole firearm in the free area, keeping the current angle. */
   fit(): void;
   /** Camera distance from its target (scene units), or null when the viewer is not up. For tests and diagnostics. */
@@ -51,6 +53,7 @@ export const bridge: {
   capture: async () => null,
   zoomBy: () => {},
   fit: () => {},
+  orbit: () => {},
   distance: () => null,
   insets: { top: 84, right: 0, bottom: 108, left: 0 },
   setInsets(next) {

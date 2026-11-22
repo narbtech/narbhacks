@@ -36,7 +36,7 @@ const barrels: Product[] = tag(
       blurb:
         "Short barrel that shrinks an already short rifle to carbine-of-a-carbine size. Under 16 inches, so it changes the legal category of the build.",
       tags: ["threaded", "short"],
-      p: { len: 13 },
+      p: { len: 13, lengthIn: 13 },
     },
     {
       id: "bu-bbl-165",
@@ -46,7 +46,7 @@ const barrels: Product[] = tag(
       blurb:
         "The standard barrel: full rifle velocity in a gun barely longer than a carbine with its stock collapsed.",
       tags: ["threaded"],
-      p: { len: 16.5 },
+      p: { len: 16.5, lengthIn: 16.5 },
     },
     {
       id: "bu-bbl-18",
@@ -56,7 +56,7 @@ const barrels: Product[] = tag(
       blurb:
         "A little more velocity and sight radius for longer shots, and room for the extended forend.",
       tags: ["threaded"],
-      p: { len: 18 },
+      p: { len: 18, lengthIn: 18 },
     },
     {
       id: "bu-bbl-20",
@@ -66,7 +66,7 @@ const barrels: Product[] = tag(
       blurb:
         "Full rifle-length barrel that still makes a rifle shorter than most 16 inch carbines.",
       tags: ["threaded"],
-      p: { len: 20 },
+      p: { len: 20, lengthIn: 20 },
     },
   ],
   { category: "barrel", regulatory: ["barrel.threaded"] }

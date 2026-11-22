@@ -121,11 +121,16 @@ export function DemoRequest() {
                 ))}
               </dl>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button variant="secondary" onClick={() => setSubmitted(null)}>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => setSubmitted(null)}
+                >
                   Edit request
                 </Button>
                 <Button
                   variant="ghost"
+                  size="lg"
                   onClick={() => {
                     setFields(EMPTY);
                     setSubmitted(null);

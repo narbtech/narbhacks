@@ -31,7 +31,8 @@ interface LibraryState {
  */
 export const useLibrary = create<LibraryState>((set, get) => {
   const update = (builds: SavedBuild[]) => {
-    if (!writeBuilds(scope(), builds)) useProfile.setState({ storageOk: false });
+    if (!writeBuilds(scope(), builds))
+      useProfile.setState({ storageOk: false });
     set({ builds });
   };
   const api: LibraryState = {

@@ -246,7 +246,7 @@ export function Discovery() {
                   size="sm"
                   onClick={play}
                   aria-label="Replay the demonstration run"
-                  className="h-10"
+                  className="h-11"
                 >
                   <RotateCcw size={14} aria-hidden="true" />
                   Replay
@@ -292,7 +292,7 @@ export function Discovery() {
                           status !== "done" && "opacity-40"
                         )}
                       >
-                        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm text-fog-300 hover:text-fog-50 [&::-webkit-details-marker]:hidden">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm text-fog-300 hover:text-fog-50 [&::-webkit-details-marker]:hidden">
                           <span className="min-w-0">{s.short}</span>
                           <ChevronDown
                             size={14}

@@ -4,7 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { Wordmark } from "../kit/brand";
 import { Button } from "../kit/button";
 import { AppLink } from "../nav";
+import { ProfileButton } from "../profile/ProfileButton";
 import { Wrap } from "./parts";
+import { useIsPhone } from "./Sheet";
 
 const ANCHORS = [
   { href: "#how", label: "How it works" },
@@ -12,8 +14,9 @@ const ANCHORS = [
 ];
 
 export function SiteHeader() {
+  const phone = useIsPhone();
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-700/80 bg-ink-950/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-ink-700/80 bg-ink-950">
       <Wrap className="flex h-16 items-center justify-between gap-4">
         <AppLink to="home" aria-label="Home" className="shrink-0 rounded">
           <Wordmark />
@@ -44,13 +47,14 @@ export function SiteHeader() {
           <Button asChild variant="ghost" className="hidden sm:inline-flex">
             <a href="#demo">Request a demo</a>
           </Button>
-          <Button asChild variant="primary">
+          <Button asChild variant="primary" className="h-11">
             <AppLink to="configurator">
               <span className="sm:hidden">Launch</span>
               <span className="hidden sm:inline">Launch Configurator</span>
               <ArrowRight size={16} aria-hidden="true" />
             </AppLink>
           </Button>
+          <ProfileButton compact={phone} />
         </div>
       </Wrap>
     </header>
@@ -71,7 +75,7 @@ export function SiteFooter() {
               <li>
                 <AppLink
                   to="home"
-                  className="inline-flex min-h-10 items-center text-fog-300 hover:text-fog-50"
+                  className="inline-flex min-h-11 items-center text-fog-300 hover:text-fog-50"
                 >
                   Home
                 </AppLink>
@@ -79,7 +83,7 @@ export function SiteFooter() {
               <li>
                 <AppLink
                   to="configurator"
-                  className="inline-flex min-h-10 items-center text-fog-300 hover:text-fog-50"
+                  className="inline-flex min-h-11 items-center text-fog-300 hover:text-fog-50"
                 >
                   Configurator
                 </AppLink>
@@ -87,7 +91,7 @@ export function SiteFooter() {
               <li>
                 <AppLink
                   to="dashboard"
-                  className="inline-flex min-h-10 items-center text-fog-300 hover:text-fog-50"
+                  className="inline-flex min-h-11 items-center text-fog-300 hover:text-fog-50"
                 >
                   Retailer dashboard
                 </AppLink>

@@ -42,6 +42,7 @@ import {
   rotY,
   rotZ,
   slot,
+  tr,
   tubeX,
   withHoles,
 } from "./kit";
@@ -1044,6 +1045,32 @@ function wellPrism(
 /** Bottom of the compact grip, measured down the grip axis. */
 export const GRIP_END = 78;
 
+/**
+ * Squeeze a grip-region solid in Z: full width at mid-palm, narrower towards
+ * the front strap and backstrap, blending out above the top of the grip so
+ * the frame's upper body is untouched.
+ */
+function palmSwell(geo: THREE.BufferGeometry) {
+  const pos = geo.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) {
+    const dx = pos.getX(i) - G0[0];
+    const dy = pos.getY(i) - G0[1];
+    const sv = -(SIN * dx + COS * dy);
+    const d = -COS * dx + SIN * dy;
+    const w = Math.min(1, Math.max(0, (sv + 4) / 14));
+    const t = Math.min(1, Math.abs(d - 27) / 27);
+    const f = 1 - 0.14 * t * t * w;
+    pos.setZ(i, pos.getZ(i) * f);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+}
+
+const swollen = (g: THREE.BufferGeometry) => {
+  palmSwell(g);
+  return g;
+};
+
 export interface FrameOpts {
   /** Bottom of the grip down the grip axis: 58 subcompact, 78 compact, 94 full. */
   end?: number;
@@ -1231,6 +1258,36 @@ export function frame(o: FrameOpts = {}): PartGeo {
       );
     }
   }
+  // stippled bands on the front strap and backstrap, so all four faces of the grip carry texture
+  const bandS0 = 22;
+  const bandS1 = E - 4;
+  if (!fingers)
+    grooves.push(
+      extrudeXY(
+        poly(
+          [
+            gripPt(bandS0, -0.35),
+            gripPt(bandS1, -0.35),
+            gripPt(bandS1, 1.6),
+            gripPt(bandS0, 1.6),
+          ],
+          0.6
+        ),
+        -10.2,
+        10.2,
+        0.4
+      )
+    );
+  const backLine = (off: number): Pt[] =>
+    [
+      gripPt(bandS0, 49.5 + off),
+      gripPt(38, 51 + off),
+      ...(E - 20 > 40 ? [gripPt(E - 20, 51 + off)] : []),
+      gripPt(bandS1, 49.9 + off),
+    ];
+  grooves.push(
+    extrudeXY(poly([...backLine(0.35), ...backLine(-1.8).reverse()], 0.6), -9.8, 9.8, 0.4)
+  );
   if (fingers) {
     // humps between the fingers on the front strap
     for (const sv of [25, 46, 67]) {
@@ -1239,6 +1296,9 @@ export function frame(o: FrameOpts = {}): PartGeo {
       grooves.push(extrudeXY(circle(x, y, 6), -11.6, 11.6, 3.4, 3));
     }
   }
+
+  // a real grip is not a slab: narrower at the front strap and backstrap, full in the palm
+  for (const g of [grip, panel, ...grooves]) palmSwell(g);
 
   const k = new Kit().add(
     "frame",
@@ -1341,15 +1401,17 @@ const TRIGGER_BLADE: Record<TriggerShape, Pt[]> = {
     [80.6, -44],
     [81.4, -29],
   ],
+  // the shoe sweeps back to a rearward tip, so the face is hollow for the finger
   curved: [
-    [86.6, -29],
-    [85, -37],
-    [84.2, -44],
-    [86.4, -51],
-    [82.2, -51.6],
-    [79.6, -44],
-    [80.2, -37],
-    [81.6, -29],
+    [87.0, -29],
+    [87.6, -38],
+    [86.8, -46],
+    [84.2, -52.2],
+    [80.4, -53.6],
+    [79.8, -52.2],
+    [82.0, -46.5],
+    [82.8, -38],
+    [82.2, -29],
   ],
   hook: [
     [86.4, -29],
@@ -1376,21 +1438,32 @@ export function trigger(
 ): PartGeo {
   const curved = shape === "curved";
   const blade = TRIGGER_BLADE[shape];
+  // the safety blade stands proud of the finger face, in the middle of the shoe
   const safety: Pt[] = curved
     ? [
-        [86, -33.5],
-        [84.6, -43],
-        [86, -50],
-        [87.6, -49.4],
-        [86.4, -43],
-        [87.6, -34],
+        [83.4, -33],
+        [84.2, -38],
+        [83.4, -46.5],
+        [81.2, -50.5],
+        [79.0, -50.5],
+        [80.8, -46.5],
+        [81.6, -38],
+        [81.6, -33],
       ]
-    : [
-        [86.6, -33],
-        [85.4, -49.4],
-        [87.2, -50.4],
-        [88.2, -33.6],
-      ];
+    : shape === "straight"
+      ? [
+          [81.6, -32.5],
+          [81.6, -49.5],
+          [79.0, -49.5],
+          [79.0, -32.5],
+        ]
+      : [
+          [82.4, -33],
+          [81.8, -49.5],
+          [79.6, -49.5],
+          [79.4, -44],
+          [80.0, -33],
+        ];
   const w = shape === "straight" ? 4.3 : 3.7;
   return new Kit()
     .add(shoe, extrudeXY(poly(blade, curved ? 1.6 : 0.8), -w, w, 1.1, 2))
@@ -1473,6 +1546,12 @@ export function slideLock(): PartGeo {
   );
   for (const z of [13.3, -14.9]) {
     k.add("steel", rbox(107.8, 115.2, -22.2, -18.2, z, z + 1.6, 0.5));
+    // ribs that the fingertips pull down on
+    const zo = z > 0 ? z + 1.6 : z;
+    for (let i = 0; i < 3; i++) {
+      const x = 108.9 + i * 2.2;
+      k.add("steel", rbox(x, x + 0.9, -21.7, -18.7, zo - 0.3, zo + 0.3, 0.2));
+    }
   }
   return k.build();
 }
@@ -1553,17 +1632,26 @@ export function magazine(o: MagOpts): PartGeo {
   );
   if (style !== "magpul") {
     // witness holes up the spine
+    // dark round holes in the back face, read from behind the grip
     for (let s = 20; s < Math.min(end, E - 2) - 8; s += 9) {
-      const [x, y] = gripPt(s, D1 + 0.05);
-      k.add("steel", cylZ(1.3, -1.2, 1.2, x, y, 8));
+      const [x, y] = gripPt(s, D1 + 0.02);
+      k.add("black", tr(rotZ(cylX(1.15, -0.2, 0.2, 0, 0, 14), 160), x, y, 0));
     }
+  }
+  // feed lips folded in over the top round, rear two-thirds of the mouth
+  {
+    const xr = gripPt(gripS(TOP_Y, D1), D1)[0];
+    const xf = gripPt(gripS(TOP_Y, D0), D0)[0];
+    const xl = xf - (xf - xr) * 0.35;
+    const lip = rbox(xr + 0.4, xl, TOP_Y - 0.6, TOP_Y + 1.5, half - 2.6, half, 0.5);
+    k.add("polymer", lip, mirrorZ(lip));
   }
   if (end > E && style !== "magpul") {
     // sleeve that carries the grip's lines down a longer magazine
     const sleeveEnd = end - E <= 20 ? end - 0.6 : E + 16;
     k.add(
       "frame",
-      extrudeXY(
+      swollen(extrudeXY(
         poly(
           [
             gripPt(E + 0.6, 0.6),
@@ -1577,7 +1665,7 @@ export function magazine(o: MagOpts): PartGeo {
         14.6 * w,
         4.5,
         3
-      )
+      ))
     );
   }
   const plate = o.plate ?? "std";
@@ -1706,7 +1794,7 @@ export function basePad(end: number, style: BasePadStyle): PartGeo {
     [...gripPt(e2, 48.5), 5] as [number, number, number],
     gripPt(e1, 48.5),
   ];
-  let body = extrudeXY(poly(outline, 3), -14.2, 14.2, 3.5, 3);
+  let body = swollen(extrudeXY(poly(outline, 3), -14.2, 14.2, 3.5, 3));
   if (sp.pocket) {
     const pocket = extrudeXY(
       poly(

@@ -53,6 +53,42 @@ export const AR = {
   HG_START: 1,
 };
 
+/**
+ * M-LOK slot with five-segment ends. The kit's slot() uses smooth arcs, which
+ * on a fifty-slot rail cost more triangles than everything else on the rifle.
+ */
+function slotLow(cx: number, cy: number, len: number, w: number) {
+  const r = w / 2;
+  const h = len / 2 - r;
+  return poly([
+    ...arc(cx + h, cy, r, -90, 90, 5),
+    ...arc(cx - h, cy, r, 90, 270, 5),
+  ]);
+}
+
+/** Move every vertex of g through f (used to give flat extrusions real cross-sections). */
+function warp(
+  g: THREE.BufferGeometry,
+  f: (x: number, y: number, z: number) => [number, number, number]
+): THREE.BufferGeometry {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = f(p.getX(i), p.getY(i), p.getZ(i));
+    p.setXYZ(i, x, y, z);
+  }
+  p.needsUpdate = true;
+  g.computeVertexNormals();
+  g.computeBoundingBox();
+  return g;
+}
+
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+/** Smoothstep, for tapers that blend in without a crease. */
+const ease = (t: number) => {
+  const u = clamp01(t);
+  return u * u * (3 - 2 * u);
+};
+
 /* ------------------------------------------------------------------ */
 /* upper receiver group                                                */
 /* ------------------------------------------------------------------ */
@@ -523,7 +559,7 @@ export function handguardMlok(lengthIn: number): PartGeo {
     if (angle !== 0) {
       const stagger = angle % 90 === 0 ? 0 : 20;
       for (let cx = x0 + 62 + stagger; cx + 22 < x1; cx += 40) {
-        plate.holes.push(slot(cx, 0, 32, 7));
+        plate.holes.push(slotLow(cx, 0, 32, 7));
       }
     }
     k.add("handguard", rotX(extrudeXZ(plate, R - WALL, R, 0.5), angle));
@@ -541,7 +577,8 @@ export function handguardMlok(lengthIn: number): PartGeo {
       ),
       rbox(x0 + 3, x0 + 31, -27.5, -19, -8, 8, 1.6),
       box(x0, x1, 18.6, 21.2, -7.8, 7.8),
-      picatinny(x0, x1, AR.RAIL_TOP, { phase: AR.RAIL_PHASE, neck: 9.2 })
+      picatinny(x0, x1, AR.RAIL_TOP, { phase: AR.RAIL_PHASE, neck: 9.2 }),
+      ...antiRotationTabs(x0)
     )
     .add(
       "steel",
@@ -549,6 +586,17 @@ export function handguardMlok(lengthIn: number): PartGeo {
       cylZ(2.7, -9.6, 9.6, x0 + 24, -23.4, 10)
     )
     .build();
+}
+
+/**
+ * Anti-rotation tabs: two fingers off the rear of a free-float rail that sit
+ * either side of the upper receiver's rail and keep the top rails in line.
+ */
+function antiRotationTabs(x0: number): THREE.BufferGeometry[] {
+  return [
+    rbox(x0 - 7, x0 + 3, 13, 18.6, 10.7, 13.2, 0.8),
+    rbox(x0 - 7, x0 + 3, 13, 18.6, -13.2, -10.7, 0.8),
+  ];
 }
 
 /** Radius of the Picatinny rail tops on the side and bottom of the quad rail. */
@@ -740,7 +788,7 @@ export function handguardShaped(
   const k = new Kit();
   plateTube(k, "handguard", faces, x0, x1, 2.7, (f) =>
     f.slots
-      ? hgSlotCentres(f, x0, x1).map((cx) => slot(cx, (f.t0 + f.t1) / 2, 32, 7))
+      ? hgSlotCentres(f, x0, x1).map((cx) => slotLow(cx, (f.t0 + f.t1) / 2, 32, 7))
       : []
   );
   k.add(
@@ -753,7 +801,8 @@ export function handguardShaped(
     ),
     rbox(x0 + 3, x0 + 31, -(bottom + 8), -(bottom - 0.5), -8, 8, 1.6),
     box(x0, x1, top - 0.9, 21.2, -7.8, 7.8),
-    picatinny(x0, x1, AR.RAIL_TOP, { phase: AR.RAIL_PHASE, neck: 9.2 })
+    picatinny(x0, x1, AR.RAIL_TOP, { phase: AR.RAIL_PHASE, neck: 9.2 }),
+    ...antiRotationTabs(x0)
   );
   if (shape === "hybrid") {
     const d45 = faces[1].d;
@@ -823,7 +872,7 @@ export function handguardA2(kind: A2Handguard, x1: number): PartGeo {
       if (a !== 90 && a !== 180 && a !== 270) return [];
       const out: THREE.Path[] = [];
       for (let cx = xs + 34; cx + 22 < x1 - 10; cx += 40)
-        out.push(slot(cx, (f.t0 + f.t1) / 2, 32, 7));
+        out.push(slotLow(cx, (f.t0 + f.t1) / 2, 32, 7));
       return out;
     });
     // flared front lip and grip ribs along the top
@@ -1239,11 +1288,29 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
 /* lower receiver group                                                */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The flared lip round the bottom of the magazine well, which guides a
+ * magazine in. Drawn in plan as a ring and laid along the well's sloped bottom.
+ */
+function magwellFlare(): THREE.BufferGeometry {
+  const ring = extrudeXZ(
+    withHoles(
+      rect(-63.6, 6.6, -15.8, 15.8, 2.5),
+      rect(-58.5, 2.5, -11.3, 11.3, 1.5)
+    ),
+    -74.2,
+    -69.4,
+    0.9,
+    2
+  );
+  return rotZ(ring, (Math.atan2(-10.5, 66.5) * 180) / Math.PI, [-62, -73.5, 0]);
+}
+
 export function lowerReceiver(): PartGeo {
   const body = extrudeXY(
     poly(
       [
-        [-55, -19, 0],
+        [-55, -19.5, 0],
         [-55, -46, 0],
         [-124, -46],
         [-131, -62, 1.5],
@@ -1253,7 +1320,7 @@ export function lowerReceiver(): PartGeo {
         [-214, -22, 4],
         [-214, -8, 0],
         [-198.2, -8, 0],
-        [-198.2, -19, 0],
+        [-198.2, -19.5, 0],
       ],
       3
     ),
@@ -1264,8 +1331,8 @@ export function lowerReceiver(): PartGeo {
   const well = extrudeXY(
     poly(
       [
-        [-62, -19, 0],
-        [2, -19, 0],
+        [-62, -19.5, 0],
+        [2, -19.5, 0],
         [6, -23],
         [6, -32],
         [4.5, -84],
@@ -1299,8 +1366,54 @@ export function lowerReceiver(): PartGeo {
       "receiver",
       solid,
       tubeX(17.2, 14.6, -214, -198.2), // buffer tower
-      rbox(-81, -57, -49, -31, 10.6, 14.4, 1.2), // magazine release fence
-      rbox(-75, -56, -40, -20, -14.7, -10.6, 1.2) // bolt catch boss
+      // raised fence round the magazine release button
+      extrudeXY(
+        withHoles(
+          poly(
+            [
+              [-84, -52],
+              [-54, -52],
+              [-54, -28],
+              [-84, -28],
+            ],
+            4
+          ),
+          poly(
+            [
+              [-78.6, -47.2],
+              [-59.4, -47.2],
+              [-59.4, -33.4],
+              [-78.6, -33.4],
+            ],
+            2.5
+          )
+        ),
+        10.6,
+        15.2,
+        0.9,
+        2
+      ),
+      rbox(-75, -56, -40, -20.5, -14.7, -10.6, 1.2), // bolt catch boss
+      magwellFlare(),
+      // trigger guard ears either side of the guard's pins
+      rbox(-67, -57, -77.5, -69, 5.7, 9.6, 1.4),
+      rbox(-67, -57, -77.5, -69, -9.6, -5.7, 1.4),
+      rbox(-130, -120, -71, -60, 5.7, 9.6, 1.4),
+      rbox(-130, -120, -71, -60, -9.6, -5.7, 1.4)
+    )
+    // selector markings: a dot ahead of the lever for safe, an arrow above the pivot for fire
+    .add(
+      "steelBright",
+      cylZ(1.4, -11.85, -11.2, -113, -32, 12),
+      extrudeXY(
+        poly([
+          [-143.6, -21.6],
+          [-138.4, -21.6],
+          [-141, -25.6],
+        ]),
+        -11.85,
+        -11.2
+      )
     )
     .build();
 }
@@ -1462,60 +1575,76 @@ const GRIPS: Record<
   },
 };
 
-function pistolGripNew(style: NewGrip): PartGeo {
-  const c = GRIPS[style];
-  const g = extrudeXY(
-    poly([...c.front, ...c.back, [-6, 13]], c.r),
-    -c.half,
-    c.half,
-    5,
-    3
+/**
+ * A grip drawn upright (top centre at the origin) and then leaned back. The
+ * flat extrusion is warped so it narrows towards the front strap, which gives
+ * the teardrop cross-section of a real grip, and a texture panel stands proud
+ * on each side where the moulded grip has one.
+ */
+function shapeGrip(
+  pts: (Pt | [number, number, number])[],
+  r: number,
+  half: number,
+  rake: number,
+  mat: MatKey,
+  panel: MatKey | null
+): PartGeo {
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const front = Math.max(...xs);
+  const back = Math.min(...xs);
+  const bottom = Math.min(...ys);
+  const taper = (x: number, y: number, z: number): [number, number, number] => [
+    x,
+    y,
+    z * (0.7 + 0.3 * ease((front - x) / (front - back))) *
+      // and a little narrower towards the base
+      (1 - 0.06 * ease((-40 - y) / (bottom + 40 === 0 ? 1 : -(bottom + 40)))),
+  ];
+  const place = (g: THREE.BufferGeometry) =>
+    tr(rotZ(g, -rake), -140, -58.5, 0);
+  const k = new Kit().add(
+    mat,
+    place(warp(extrudeXY(poly(pts, r), -half, half, 5, 3), taper))
   );
-  tr(rotZ(g, -c.rake), -140, -58.5, 0);
-  const k = new Kit().add(c.mat, g);
-  if (style === "k2plus") {
-    // rubber overmoulded side panels
-    const panel = poly(
-      [
-        [14, -12],
-        [15, -40],
-        [13.5, -80],
-        [-17, -84],
-        [-19.5, -48],
-        [-18.5, -14],
-      ],
+  if (panel) {
+    // the panel spans the palm area, scaled to the grip's length
+    const sy = (bottom + 14) / -82;
+    const P = poly(
+      (
+        [
+          [12.5, -12],
+          [14, -40],
+          [12.5, -82],
+          [-15.5, -84],
+          [-18.5, -48],
+          [-17, -14],
+        ] as Pt[]
+      ).map(([x, y]) => [x, y < -12 ? -12 + (y + 12) * sy : y] as Pt),
       4
     );
-    for (const [z0, z1] of [
-      [c.half - 0.6, c.half + 0.9],
-      [-c.half - 0.9, -c.half + 0.6],
-    ] as Pt[]) {
-      const p = extrudeXY(panel, z0, z1, 0.5, 2);
-      tr(rotZ(p, -c.rake), -140, -58.5, 0);
-      k.add("rubber", p);
+    for (const sgn of [1, -1]) {
+      const z0 = sgn * (half - 0.8);
+      const z1 = sgn * (half + 0.55);
+      k.add(
+        panel,
+        place(warp(extrudeXY(P, Math.min(z0, z1), Math.max(z0, z1), 0.35, 2), taper))
+      );
     }
   }
-  const bottom = Math.min(
-    ...c.front.map((p) => p[1]),
-    ...c.back.map((p) => p[1])
-  );
-  k.add(
-    "steel",
-    tr(
-      rotZ(cylY(4, bottom - 1, bottom + 3, -2, 0, 10), -c.rake),
-      -140,
-      -58.5,
-      0
-    )
-  );
+  // grip screw, up through the bottom
+  k.add("steel", place(cylY(4, bottom - 1, bottom + 3, -2, 0, 10)));
   return k.build();
 }
 
 export function pistolGrip(style: GripStyle): PartGeo {
-  if (style !== "a2" && style !== "moe" && style !== "vertical")
-    return pistolGripNew(style);
+  if (style !== "a2" && style !== "moe" && style !== "vertical") {
+    const c = GRIPS[style];
+    const panel: MatKey | null =
+      style === "hogue" ? null : style === "k2plus" ? "rubber" : c.mat;
+    return shapeGrip([...c.front, ...c.back, [-6, 13]], c.r, c.half, c.rake, c.mat, panel);
+  }
   const rake = style === "vertical" ? 13 : style === "moe" ? 22 : 26;
-  // drawn upright with the top centre at the origin, then leaned back
   const front: Pt[] =
     style === "a2"
       ? [
@@ -1547,13 +1676,7 @@ export function pistolGrip(style: GripStyle): PartGeo {
           [-29, 21],
           [-18, 18],
         ];
-  const profile = poly([...front, ...back, [-6, 13]], 5);
-  const g = extrudeXY(profile, -14, 14, 5, 3);
-  tr(rotZ(g, -rake), -140, -58.5, 0);
-  const k = new Kit().add("furniture", g);
-  // grip screw, up through the bottom
-  k.add("steel", tr(rotZ(cylY(4, -96, -93, -2, 0, 10), -rake), -140, -58.5, 0));
-  return k.build();
+  return shapeGrip([...front, ...back, [-6, 13]], 5, 14, rake, "furniture", "furniture");
 }
 
 export function trigger(flat: boolean, mat: MatKey): PartGeo {

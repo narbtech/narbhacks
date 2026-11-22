@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronRight, Search } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { Input } from "../kit/input";
@@ -107,8 +107,8 @@ export function VisibilityTally({
         aria-label={`${pct}% of entries shown to customers`}
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width]"
-          style={{ width: `${pct}%` }}
+          className="h-full w-full origin-left rounded-full bg-accent transition-transform motion-reduce:transition-none"
+          style={{ transform: `scaleX(${pct / 100})` }}
         />
       </div>
     </div>
@@ -279,10 +279,74 @@ export function VisibleFigure({
         aria-label={`${pct}% of ${noun} shown to customers`}
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none"
-          style={{ width: `${pct}%` }}
+          className="h-full w-full origin-left rounded-full bg-accent transition-transform motion-reduce:transition-none"
+          style={{ transform: `scaleX(${pct / 100})` }}
         />
       </div>
     </div>
+  );
+}
+
+/** A Back control, at least 44 px tall. */
+export function BackButton({
+  onClick,
+  children = "Back",
+  className,
+}: {
+  onClick(): void;
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "inline-flex min-h-11 items-center gap-1 rounded-md pr-3 text-sm font-medium text-fog-100 outline-none hover:text-accent focus-visible:ring-2 focus-visible:ring-accent",
+        className
+      )}
+    >
+      <ChevronLeft size={20} aria-hidden="true" />
+      {children}
+    </button>
+  );
+}
+
+/** Calls `onEscape` when Escape is pressed while `active`. */
+export function useEscape(active: boolean, onEscape: () => void) {
+  useEffect(() => {
+    if (!active) return;
+    const h = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onEscape();
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [active, onEscape]);
+}
+
+/** The row on a summary that opens a Manage view. */
+export function ManageRow({
+  title,
+  hint,
+  onClick,
+}: {
+  title: string;
+  hint: string;
+  onClick(): void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-14 w-full items-center gap-3 rounded-lg border border-ink-600 bg-ink-850 px-4 text-left outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-accent"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block font-display font-semibold text-fog-50">
+          {title}
+        </span>
+        <span className="gs-num block text-xs text-fog-400">{hint}</span>
+      </span>
+      <ChevronRight size={18} aria-hidden="true" className="text-fog-400" />
+    </button>
   );
 }

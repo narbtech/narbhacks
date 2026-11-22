@@ -7,16 +7,20 @@ import { familyOf, searchCatalog, typeLabel } from "../../catalog/search";
 import { FIREARM_TAXONOMY, type Firearm } from "../../contracts";
 import { useTenant } from "../../state/tenant";
 import { Badge } from "../kit/badge";
+import { Button } from "../kit/button";
 import { Select } from "../kit/input";
 import { Switch } from "../kit/switch";
 import {
+  BackButton,
   BulkActions,
   type BulkChoice,
   Disclosure,
   EmptyState,
   FilterField,
   HIT_AREA,
+  ManageRow,
   SOURCE_LINK,
+  useEscape,
   VisibleFigure,
 } from "./shared";
 
@@ -187,9 +191,25 @@ export function FirearmsTab() {
     setStatus("all");
   };
 
-  const [listOverride, setListOverride] = useState<boolean | null>(null);
+  const [view, setView] = useState<"summary" | "manage">("summary");
   const [bulkOpen, setBulkOpen] = useState(false);
-  const listOpen = listOverride ?? (filtered || q.trim() !== "");
+  const [maxMakers, setMaxMakers] = useState(30);
+  const listOpen = view === "manage";
+  const goBack = useCallback(() => {
+    setView("summary");
+    setQ("");
+    setCls("all");
+    setType("all");
+    setStatus("all");
+  }, []);
+  // Escape goes back one level: first the bulk panel, then the manage view
+  useEscape(
+    bulkOpen || listOpen,
+    useCallback(() => {
+      if (bulkOpen) setBulkOpen(false);
+      else goBack();
+    }, [bulkOpen, goBack])
+  );
 
   return (
     <div className="space-y-4 pt-4">
@@ -206,50 +226,48 @@ export function FirearmsTab() {
         label="Filter firearms by maker, model, caliber or type"
         placeholder="Find a maker or model, for example Glock 19"
         value={q}
-        onChange={setQ}
+        onChange={(v) => {
+          setQ(v);
+          if (v.trim()) setView("manage");
+        }}
       />
 
-      <div className="rounded-lg border border-ink-600 bg-ink-850">
-        <div className="px-3 py-1 sm:px-4">
-          <Disclosure
-            open={bulkOpen}
-            onToggle={() => setBulkOpen(!bulkOpen)}
-            label="Bulk actions"
-          >
-            <span className="font-display font-semibold text-fog-50">
-              Bulk actions
-            </span>{" "}
-            <span className="text-xs text-fog-400">
-              Hide or show many models at once
-            </span>
-          </Disclosure>
-        </div>
-        {bulkOpen ? (
-          <div className="border-t border-ink-700 p-3 sm:px-4">
-            <BulkActions choices={choices} />
+      {listOpen ? null : (
+        <div className="rounded-lg border border-ink-600 bg-ink-850">
+          <div className="px-3 py-1 sm:px-4">
+            <Disclosure
+              open={bulkOpen}
+              onToggle={() => setBulkOpen(!bulkOpen)}
+              label="Bulk actions"
+            >
+              <span className="font-display font-semibold text-fog-50">
+                Bulk actions
+              </span>{" "}
+              <span className="text-xs text-fog-400">
+                Hide or show many models at once
+              </span>
+            </Disclosure>
           </div>
-        ) : null}
-      </div>
-
-      <div className="rounded-lg border border-ink-600 bg-ink-850">
-        <div className="px-3 py-1 sm:px-4">
-          <Disclosure
-            open={listOpen}
-            onToggle={() => setListOverride(!listOpen)}
-            label="Manage makers and models"
-          >
-            <span className="font-display font-semibold text-fog-50">
-              Manage makers and models
-            </span>{" "}
-            <span className="gs-num text-xs text-fog-400">
-              {filtered
-                ? `${rows.length} models from ${groups.length} makers match`
-                : `${groups.length} makers`}
-            </span>
-          </Disclosure>
+          {bulkOpen ? (
+            <div className="border-t border-ink-700 p-3 sm:px-4">
+              <BulkActions choices={choices} />
+            </div>
+          ) : null}
         </div>
+      )}
+
+      {listOpen ? (
+        <BackButton onClick={goBack}>Back to summary</BackButton>
+      ) : (
+        <ManageRow
+          title="Manage makers and models"
+          hint={`${groups.length} makers, ${rows.length} models`}
+          onClick={() => setView("manage")}
+        />
+      )}
+      <div>
         {listOpen ? (
-          <div className="space-y-3 border-t border-ink-700 p-3 sm:p-4">
+          <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-3">
               <Select
                 aria-label="Filter by class"
@@ -304,7 +322,7 @@ export function FirearmsTab() {
               <EmptyState>No firearms match this filter.</EmptyState>
             ) : (
               <ul className="divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-900/30">
-                {groups.map((g) => (
+                {groups.slice(0, maxMakers).map((g) => (
                   <MakerRow
                     key={g.brand}
                     group={g}
@@ -316,6 +334,11 @@ export function FirearmsTab() {
                 ))}
               </ul>
             )}
+            {groups.length > maxMakers ? (
+              <Button onClick={() => setMaxMakers(maxMakers + 40)}>
+                Show more makers ({groups.length - maxMakers} left)
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -342,7 +365,7 @@ const MakerRow = memo(function MakerRow({
   const shown = countShown(all, hidden);
   const ids = all.map((f) => f.id);
   return (
-    <li>
+    <li className="[contain-intrinsic-size:auto_56px] [content-visibility:auto]">
       <div className="flex items-center gap-3 px-3 py-1.5 sm:px-4">
         <Disclosure
           open={open}

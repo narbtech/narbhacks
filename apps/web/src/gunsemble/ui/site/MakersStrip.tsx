@@ -1,13 +1,14 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import { useMemo } from "react";
+import { ChevronRight } from "lucide-react";
+import { useMemo, useState } from "react";
 import { firearms } from "../../catalog";
 import { makers } from "../../catalog/search";
 import { useTenant } from "../../state/tenant";
 import { cn } from "../kit/cn";
 import { useOpenFirearm } from "./HeroSearch";
 import { Wrap } from "./parts";
+import { Sheet } from "./Sheet";
 
 const TOP = 12;
 
@@ -29,6 +30,7 @@ export function MakersStrip() {
       }));
   }, [hidden]);
 
+  const [sheet, setSheet] = useState(false);
   const total = firearms.length;
   const researched = firearms.filter((f) => f.status === "researched").length;
 
@@ -40,7 +42,7 @@ export function MakersStrip() {
       </>
     );
     const base =
-      "inline-flex min-h-9 max-w-full shrink-0 items-center gap-2 rounded border border-ink-600 px-2.5 text-[13px]";
+      "inline-flex min-h-11 max-w-full shrink-0 items-center gap-2 rounded-md border border-ink-600 px-3 text-sm";
     return m.target ? (
       <button
         type="button"
@@ -67,8 +69,9 @@ export function MakersStrip() {
 
   return (
     <section
+      id="after-hero"
       aria-labelledby="makers-title"
-      className="border-t border-ink-700 bg-ink-900 py-8"
+      className="scroll-mt-16 border-t border-ink-700 bg-ink-900 py-8"
     >
       <Wrap>
         <h2
@@ -100,27 +103,33 @@ export function MakersStrip() {
           ))}
         </ul>
         {list.length > TOP ? (
-          <details className="group mt-2">
-            <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1 text-[13px] text-accent hover:underline [&::-webkit-details-marker]:hidden">
+          <>
+            <button
+              type="button"
+              onClick={() => setSheet(true)}
+              className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm text-accent hover:underline"
+            >
               All {list.length} makers
-              <ChevronDown
-                size={14}
-                className="transition-transform group-open:rotate-180"
-                aria-hidden="true"
-              />
-            </summary>
-            <p className="mt-1 text-xs text-fog-500">
-              Firearms on file per maker. Select one to open its first
-              researched firearm in the configurator.
-            </p>
-            <ul className="mt-3 flex flex-wrap gap-1.5">
-              {list.slice(TOP).map((m) => (
-                <li key={m.brand} className="max-w-full">
-                  {chip(m)}
-                </li>
-              ))}
-            </ul>
-          </details>
+              <ChevronRight size={15} aria-hidden="true" />
+            </button>
+            <Sheet
+              open={sheet}
+              onOpenChange={setSheet}
+              title={`All ${list.length} makers`}
+            >
+              <p className="px-4 pt-4 text-sm text-fog-400">
+                Firearms on file per maker. Select one to open its first
+                researched firearm in the configurator.
+              </p>
+              <ul className="flex flex-wrap gap-2 p-4">
+                {list.map((m) => (
+                  <li key={m.brand} className="max-w-full">
+                    {chip(m)}
+                  </li>
+                ))}
+              </ul>
+            </Sheet>
+          </>
         ) : null}
       </Wrap>
     </section>

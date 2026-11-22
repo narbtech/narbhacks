@@ -7,12 +7,15 @@ import { Badge } from "../kit/badge";
 import { Switch } from "../kit/switch";
 import type { MergedProduct, PlatformGroup } from "./products";
 import {
+  BackButton,
   BulkActions,
   type BulkChoice,
   Disclosure,
   EmptyState,
   FilterField,
   HIT_AREA,
+  ManageRow,
+  useEscape,
   VisibleFigure,
 } from "./shared";
 
@@ -39,10 +42,21 @@ export function ProductsTab({
   const hidden = useMemo(() => new Set(hiddenIds), [hiddenIds]);
   const [q, setQ] = useState("");
   const dq = useDeferredValue(q);
-  const [listOverride, setListOverride] = useState<boolean | null>(null);
+  const [screen, setScreen] = useState<"summary" | "manage">("summary");
   const [bulkOpen, setBulkOpen] = useState(false);
   const needle = dq.trim().toLowerCase();
-  const listOpen = listOverride ?? needle !== "";
+  const listOpen = screen === "manage";
+  const goBack = useCallback(() => {
+    setScreen("summary");
+    setQ("");
+  }, []);
+  useEscape(
+    bulkOpen || listOpen,
+    useCallback(() => {
+      if (bulkOpen) setBulkOpen(false);
+      else goBack();
+    }, [bulkOpen, goBack])
+  );
 
   const setMany = useCallback(
     (ids: readonly string[], v: boolean) => {
@@ -124,50 +138,48 @@ export function ProductsTab({
         label="Filter products by brand, name, slot or category"
         placeholder="Find a product, for example Aimpoint or muzzle"
         value={q}
-        onChange={setQ}
+        onChange={(v) => {
+          setQ(v);
+          if (v.trim()) setScreen("manage");
+        }}
       />
 
-      <div className="rounded-lg border border-ink-600 bg-ink-850">
-        <div className="px-3 py-1 sm:px-4">
-          <Disclosure
-            open={bulkOpen}
-            onToggle={() => setBulkOpen(!bulkOpen)}
-            label="Bulk actions"
-          >
-            <span className="font-display font-semibold text-fog-50">
-              Bulk actions
-            </span>{" "}
-            <span className="text-xs text-fog-400">
-              Hide or show many products at once
-            </span>
-          </Disclosure>
-        </div>
-        {bulkOpen ? (
-          <div className="border-t border-ink-700 p-3 sm:px-4">
-            <BulkActions choices={choices} />
+      {listOpen ? null : (
+        <div className="rounded-lg border border-ink-600 bg-ink-850">
+          <div className="px-3 py-1 sm:px-4">
+            <Disclosure
+              open={bulkOpen}
+              onToggle={() => setBulkOpen(!bulkOpen)}
+              label="Bulk actions"
+            >
+              <span className="font-display font-semibold text-fog-50">
+                Bulk actions
+              </span>{" "}
+              <span className="text-xs text-fog-400">
+                Hide or show many products at once
+              </span>
+            </Disclosure>
           </div>
-        ) : null}
-      </div>
-
-      <div className="rounded-lg border border-ink-600 bg-ink-850">
-        <div className="px-3 py-1 sm:px-4">
-          <Disclosure
-            open={listOpen}
-            onToggle={() => setListOverride(!listOpen)}
-            label="Manage products by platform and slot"
-          >
-            <span className="font-display font-semibold text-fog-50">
-              Manage products by platform and slot
-            </span>{" "}
-            <span className="gs-num text-xs text-fog-400">
-              {needle
-                ? `${view.matching} products match`
-                : `${view.groups.length} platforms`}
-            </span>
-          </Disclosure>
+          {bulkOpen ? (
+            <div className="border-t border-ink-700 p-3 sm:px-4">
+              <BulkActions choices={choices} />
+            </div>
+          ) : null}
         </div>
+      )}
+
+      {listOpen ? (
+        <BackButton onClick={goBack}>Back to summary</BackButton>
+      ) : (
+        <ManageRow
+          title="Manage products by platform and slot"
+          hint={`${view.groups.length} platforms, ${view.matching} products`}
+          onClick={() => setScreen("manage")}
+        />
+      )}
+      <div>
         {listOpen ? (
-          <div className="border-t border-ink-700 p-3 sm:p-4">
+          <div>
             {loading ? (
               <EmptyState>Loading the accessory and parts catalog…</EmptyState>
             ) : view.groups.length === 0 ? (

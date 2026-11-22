@@ -156,7 +156,7 @@ function OptionRow({
   highlighted: boolean;
   verdict: Verdict;
 }) {
-  const [details, setDetails] = useState(false);
+  const details = usePageUi((s) => s.optionDetails === product.id);
   const build = useStore((s) => s.build);
   const blocked = verdict.state === "INCOMPATIBLE" && !on;
   return (
@@ -199,7 +199,7 @@ function OptionRow({
         <button
           type="button"
           aria-expanded={details}
-          onClick={() => setDetails((d) => !d)}
+          onClick={() => usePageUi.getState().setOptionDetails(details ? null : product.id)}
           className="shrink-0 rounded-md px-2.5 text-xs text-fog-400 hover:bg-ink-700/60 hover:text-fog-100"
         >
           Details

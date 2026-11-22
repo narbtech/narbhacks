@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ChevronLeft, ExternalLink } from "lucide-react";
 import { useMemo } from "react";
 import { getResearch, priceOf } from "../../catalog";
 import {
@@ -16,6 +16,9 @@ import type { Product } from "../../types";
 import { money } from "../format";
 import { cn } from "../kit/cn";
 import type { FindTarget } from "./contracts";
+import { usePageUi } from "./uiState";
+
+const usePageUiBack = () => usePageUi.getState().back();
 
 /** Catalog entries the retailer switched off in the dashboard. */
 export function useHiddenIds() {
@@ -299,5 +302,30 @@ export function FitDot({
       />
       {f.word}
     </span>
+  );
+}
+
+/** The same Back control at the top left of every sheet, drawer and panel: one level up. */
+export function BackButton({
+  label = "Back",
+  onClick,
+  className,
+}: {
+  label?: string;
+  onClick?(): void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick ?? (() => usePageUiBack())}
+      className={cn(
+        "-ml-1 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md pl-1 pr-2.5 text-sm font-medium text-fog-300 hover:bg-ink-700 hover:text-fog-50 active:bg-ink-600",
+        className
+      )}
+    >
+      <ChevronLeft size={18} aria-hidden="true" />
+      {label}
+    </button>
   );
 }

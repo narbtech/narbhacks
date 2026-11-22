@@ -11,8 +11,10 @@
  * forward position) unless its builder says otherwise. Proportions follow the
  * real pattern; these are stand-in models, not CAD.
  */
-import type * as THREE from "three";
 import {
+  arc,
+  flipWinding,
+  THREE,
   bothSides,
   box,
   circle,
@@ -138,6 +140,189 @@ function taperZ(geo: THREE.BufferGeometry, f: (x: number) => number) {
   return geo;
 }
 
+/**
+ * One station of a loft: a rounded section centred on `c` in the side view.
+ * The section spans `a1` towards `dir` (degrees in the X-Y plane) and `a0` the
+ * other way, with half-widths `b1` / `b0` (in Z) on those two sides; `n` is the
+ * superellipse exponent (2 = ellipse, larger = squarer).
+ */
+interface Station {
+  c: Pt;
+  dir: number;
+  a0: number;
+  a1: number;
+  b0: number;
+  b1: number;
+  n?: number;
+}
+
+/**
+ * Skin a list of stations into a closed solid. Stocks, grips and pads are
+ * organic shapes whose sections swell and taper, which an extrusion cannot do.
+ */
+function loft(st: Station[], N = 28): THREE.BufferGeometry {
+  const rings: THREE.Vector3[][] = st.map((s) => {
+    const d = (s.dir * Math.PI) / 180;
+    const ax = Math.cos(d);
+    const ay = Math.sin(d);
+    const e = 2 / (s.n ?? 2.6);
+    const ring: THREE.Vector3[] = [];
+    for (let k = 0; k < N; k++) {
+      const t = (k / N) * Math.PI * 2;
+      const sn = Math.sin(t);
+      const cs = Math.cos(t);
+      const along = (sn >= 0 ? s.a1 : s.a0) * Math.sign(sn) * Math.abs(sn) ** e;
+      const half = s.b0 + (s.b1 - s.b0) * ((sn + 1) / 2);
+      const z = half * Math.sign(cs) * Math.abs(cs) ** e;
+      ring.push(new THREE.Vector3(s.c[0] + ax * along, s.c[1] + ay * along, z));
+    }
+    return ring;
+  });
+  const pos: number[] = [];
+  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) =>
+    pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  for (let i = 0; i + 1 < rings.length; i++) {
+    for (let k = 0; k < N; k++) {
+      const a = rings[i][k];
+      const b = rings[i + 1][k];
+      const c = rings[i + 1][(k + 1) % N];
+      const d = rings[i][(k + 1) % N];
+      tri(a, b, c);
+      tri(a, c, d);
+    }
+  }
+  // which way the sides face: compare a side normal with the way out of the axis
+  const centre = (r: THREE.Vector3[]) =>
+    r.reduce((m, v) => m.add(v), new THREE.Vector3()).divideScalar(r.length);
+  const c0 = centre(rings[0]);
+  const c1 = centre(rings[1]);
+  const n = new THREE.Vector3()
+    .subVectors(rings[1][0], rings[0][0])
+    .cross(new THREE.Vector3().subVectors(rings[1][1], rings[0][0]));
+  const out = new THREE.Vector3().subVectors(rings[0][0], c0.clone().lerp(c1, 0.5));
+  const flip = n.dot(out) < 0;
+  const cap = (r: THREE.Vector3[], c: THREE.Vector3, away: THREE.Vector3) => {
+    const m = new THREE.Vector3()
+      .subVectors(r[0], c)
+      .cross(new THREE.Vector3().subVectors(r[1], c));
+    const same = m.dot(away) > 0 !== flip;
+    for (let k = 0; k < N; k++) {
+      const a = r[k];
+      const b = r[(k + 1) % N];
+      if (same) tri(c, a, b);
+      else tri(c, b, a);
+    }
+  };
+  const last = rings.length - 1;
+  const cl = centre(rings[last]);
+  cap(rings[0], c0, c0.clone().sub(c1));
+  cap(rings[last], cl, cl.clone().sub(centre(rings[last - 1])));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  if (flip) flipWinding(g);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Piecewise-linear y(x) through points sorted by x (either direction). */
+function interp(pts: Pt[], x: number): number {
+  const p = [...pts].sort((a, b) => a[0] - b[0]);
+  if (x <= p[0][0]) return p[0][1];
+  for (let i = 1; i < p.length; i++) {
+    if (x <= p[i][0]) {
+      const t = (x - p[i - 1][0]) / (p[i][0] - p[i - 1][0]);
+      return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t;
+    }
+  }
+  return p[p.length - 1][1];
+}
+
+/** Round off a polyline's corners (two Chaikin passes). */
+function smooth(pts: Pt[], passes = 2): Pt[] {
+  let p = pts;
+  for (let k = 0; k < passes; k++) {
+    const q: Pt[] = [p[0]];
+    for (let i = 0; i + 1 < p.length; i++) {
+      const [ax, ay] = p[i];
+      const [bx, by] = p[i + 1];
+      q.push([ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25]);
+      q.push([ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75]);
+    }
+    q.push(p[p.length - 1]);
+    p = q;
+  }
+  return p;
+}
+
+/** Side-view profile and widths of a buttstock, for `loft`. */
+interface StockSpec {
+  x0: number;
+  x1: number;
+  top: Pt[];
+  bot: Pt[];
+  /** half-widths at the comb and at the belly, front and rear */
+  wTop: [number, number];
+  wBot: [number, number];
+  /** extra belly width (palm swell) centred on x */
+  swell?: [x: number, w: number];
+}
+
+function stockStations(s: StockSpec, n = 30): Station[] {
+  const top = smooth(s.top);
+  const bot = smooth(s.bot);
+  const out: Station[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const x = s.x0 + (s.x1 - s.x0) * t;
+    const yt = interp(top, x);
+    const yb = interp(bot, x);
+    let wb = s.wBot[0] + (s.wBot[1] - s.wBot[0]) * t;
+    if (s.swell) wb += s.swell[1] * Math.exp(-(((x - s.swell[0]) / 30) ** 2));
+    out.push({
+      c: [x, (yt + yb) / 2],
+      dir: 90,
+      a0: (yt - yb) / 2,
+      a1: (yt - yb) / 2,
+      b0: wb,
+      b1: s.wTop[0] + (s.wTop[1] - s.wTop[0]) * t,
+      n: 2.8,
+    });
+  }
+  return out;
+}
+
+/** A grip lofted down its own axis from `top` for `len` mm, raked `rake` degrees. */
+function gripLoft(
+  top: Pt,
+  len: number,
+  rake: number,
+  fore: [number, number],
+  half: [number, number]
+): THREE.BufferGeometry {
+  const dir = -90 - rake; // pointing down and back
+  const d = (dir * Math.PI) / 180;
+  const st: Station[] = [];
+  const n = 12;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    // round the bottom off over the last few stations
+    const end = t > 0.85 ? Math.sqrt(1 - ((t - 0.85) / 0.15) ** 2 * 0.75) : 1;
+    const swell = 1 + 0.08 * Math.sin(Math.PI * t);
+    const c: Pt = [top[0] + Math.cos(d) * len * t, top[1] + Math.sin(d) * len * t];
+    const a = (fore[0] + (fore[1] - fore[0]) * t) * swell * end;
+    st.push({
+      c,
+      dir: dir + 90, // the section spans fore and aft of the axis
+      a0: a,
+      a1: a * 1.05,
+      b0: (half[0] + (half[1] - half[0]) * t) * swell * end,
+      b1: (half[0] + (half[1] - half[0]) * t) * swell * end,
+      n: 2.4,
+    });
+  }
+  return loft(st, 24);
+}
+
 function ngon(inradius: number, sides: number, cy = 0): Pt[] {
   const R = inradius / Math.cos(Math.PI / sides);
   const out: Pt[] = [];
@@ -152,24 +337,60 @@ function ngon(inradius: number, sides: number, cy = 0): Pt[] {
 /* receiver                                                            */
 /* ------------------------------------------------------------------ */
 
+/** Receiver section (drawn as [z, y]): flat sides, a rounded top, chamfered feet. */
+function recSection(hollow: boolean): Pt[] {
+  const { REC_BOTTOM: B, REC_HALF: H, REC_INNER: I } = SG;
+  const pts: Pt[] = [
+    [-H + 1.2, B],
+    [-H, B + 1.2],
+    [-H, 11],
+  ];
+  for (const [z, y] of arc(0, 0, 1, 180, 0, 16)) pts.push([z * H, 11 + y * 9]);
+  pts.push([H, B + 1.2], [H - 1.2, B]);
+  if (hollow) {
+    // open underneath: the loading port and the trigger housing pocket
+    pts.push([I, B], [I, 10]);
+    for (const [z, y] of arc(0, 0, 1, 0, 180, 10)) pts.push([z * I, 10 + y * 6.5]);
+    pts.push([-I, B]);
+  }
+  return pts;
+}
+
 export function receiver(): PartGeo {
-  const { REC_TOP: T, REC_BOTTOM: B, REC_HALF: H, REC_INNER: I, PORT } = SG;
-  // the slab sides are flat plates, so the ejection port and pin holes are
-  // simply holes in the right-hand profile
-  const wall = () =>
-    poly(
-      [
-        [-206, B, 2],
-        [0, B, 2],
-        [0, 17, 0],
-        [-206, 17, 0],
-      ],
-      0
-    );
-  const pinHole = () => circle(-135, -34, 2.6);
-  const right = extrudeXY(
+  const { REC_TOP: T, PORT } = SG;
+  // one extrusion of the open-bottomed section: slab sides and a rounded top
+  let body = extrudeZY(poly(recSection(true), 0), -212, -6, 0.6, 1);
+  body = cut(
+    body,
+    merge([
+      extrudeXY(
+        poly(
+          [
+            [PORT.x0, PORT.y0],
+            [PORT.x1, PORT.y0],
+            [PORT.x1, PORT.y1],
+            [PORT.x0, PORT.y1],
+          ],
+          3.5
+        ),
+        10,
+        24
+      ),
+      cylZ(2.6, -24, 24, -135, -34, 16),
+    ])
+  );
+  // ejection port edge relief: a shallow chamfered step around the opening
+  const relief = extrudeXY(
     withHoles(
-      wall(),
+      poly(
+        [
+          [PORT.x0 - 2, PORT.y0 - 2],
+          [PORT.x1 + 2, PORT.y0 - 2],
+          [PORT.x1 + 2, PORT.y1 + 1.2],
+          [PORT.x0 - 2, PORT.y1 + 1.2],
+        ],
+        5
+      ),
       poly(
         [
           [PORT.x0, PORT.y0],
@@ -177,70 +398,40 @@ export function receiver(): PartGeo {
           [PORT.x1, PORT.y1],
           [PORT.x0, PORT.y1],
         ],
-        3
-      ),
-      pinHole()
+        3.5
+      )
     ),
-    I,
-    H
-  );
-  const left = extrudeXY(withHoles(wall(), pinHole()), -H, -I);
-  const top = extrudeZY(
-    poly(
-      [
-        [-H, 12, 0],
-        [H, 12, 0],
-        [H, T, 5],
-        [-H, T, 5],
-      ],
-      0
-    ),
-    -214,
-    0,
-    0.8,
-    2
+    SG.REC_HALF - 0.5,
+    SG.REC_HALF + 0.35,
+    0.3
   );
   // solid rear: tang for the safety on top, stock seat behind
-  const rear = extrudeXY(
-    poly(
-      [
-        [-205, T, 0],
-        [-215, T, 3],
-        [SG.REC_X0, 6, 4],
-        [SG.REC_X0, -18, 3],
-        [-219, B, 3],
-        [-205, B, 0],
-      ],
-      0
-    ),
-    -H,
-    H,
-    3,
-    3
+  let rear = extrudeZY(poly(recSection(false), 0), SG.REC_X0, -205, 0.8, 1);
+  rear = cut(
+    rear,
+    merge([
+      rotZ(box(-300, -214, 20.5, 90, -30, 30), 44, [-214, 20.5, 0]),
+      rotZ(box(-300, -220, -100, -44.5, -30, 30), -71, [-220, -44.5, 0]),
+      box(-216, -198, T - 3, T + 3, -3, 3),
+    ])
   );
   // front wall the barrel extension and magazine tube pass through
   const front = extrudeZY(
     withHoles(
-      poly(
-        [
-          [-H, B, 2],
-          [H, B, 2],
-          [H, T, 5],
-          [-H, T, 5],
-        ],
-        0
-      ),
+      poly(recSection(false), 0),
       circle(0, 0, 14.8),
       circle(0, SG.TUBE_Y, SG.TUBE_R + 0.2)
     ),
     -8,
     0,
-    1,
+    0.8,
     2
   );
-  // safety slot in the tang
-  const tang = cut(rear, box(-216, -198, T - 2, T + 2, -3, 3));
-  return new Kit().add("metal", right, left, top, tang, front).build();
+  return new Kit()
+    .add("metal", body, relief, rear, front)
+    // pin heads for the receiver's front cross pin, proud of the slab sides
+    .add("steel", cylZ(2.2, -SG.REC_HALF - 0.4, SG.REC_HALF + 0.4, -16, -38, 14))
+    .build();
 }
 
 export function safetyButton(kind: "std" | "big" | "red" = "std"): PartGeo {
@@ -286,11 +477,21 @@ export function barrel(
         [SG.BREECH, BORE],
         [SG.BREECH, 13.4],
         [SG.BREECH + 2, 14.6],
+        // collar where the barrel seats against the receiver face
+        [-0.5, 14.6],
+        [0, 15.4],
+        [5, 15.4],
+        [5.6, 14.6],
         [60, 14.6],
+        [90, 13.2],
         [150, 11],
-        [mx - 2, 11],
-        [mx, 10.3],
-        [mx, BORE],
+        [mx - 1.6, 11],
+        // crowned muzzle: outer chamfer and a recessed, radiused crown
+        [mx - 0.4, 10.6],
+        [mx, 10.1],
+        [mx, 9.9],
+        [mx - 0.7, 9.4],
+        [mx - 1.4, BORE],
         [SG.BREECH, BORE],
       ],
       0,
@@ -315,15 +516,67 @@ export function barrel(
   }
 
   if (hasRib(style)) {
-    // ventilated sighting rib on posts, with a mid bead
+    // ventilated sighting rib on slender posts, with a mid bead
     const x0 = 40;
     const x1 = mx - 4;
-    k.add("metal", box(x0, x1, 15.2, 17.6, -4, 4));
-    for (let x = x0 + 8; x < x1 - 10; x += 38) {
-      k.add("metal", box(x, x + 6, 9, 15.4, -3, 3));
+    k.add(
+      "metal",
+      extrudeZY(
+        poly([
+          [-3.8, 15.2],
+          [3.8, 15.2],
+          [3.8, 16.9],
+          [3.2, 17.5],
+          [-3.2, 17.5],
+          [-3.8, 16.9],
+        ]),
+        x0 + 6,
+        x1,
+        0.4
+      ),
+      // the rib's rear ramp down onto the barrel
+      extrudeXY(
+        poly([
+          [x0, 13.6],
+          [x0 + 7, 15.2],
+          [x0 + 7, 17.5],
+          [x0 + 2, 15.6],
+        ]),
+        -3.6,
+        3.6,
+        0.3
+      )
+    );
+    for (let x = x0 + 18; x < x1 - 14; x += 30) {
+      k.add(
+        "metal",
+        extrudeXY(
+          poly([
+            [x - 3, 10.4],
+            [x + 3, 10.4],
+            [x + 1.6, 15.4],
+            [x - 1.6, 15.4],
+          ]),
+          -2.2,
+          2.2,
+          0.3
+        )
+      );
     }
-    k.add("metal", box(x1 - 10, x1, 9, 15.4, -3, 3));
-    k.add("metal", box(x0, x0 + 10, 12, 15.4, -4, 4));
+    k.add(
+      "metal",
+      extrudeXY(
+        poly([
+          [x1 - 9, 10.4],
+          [x1, 10.4],
+          [x1, 15.4],
+          [x1 - 6, 15.4],
+        ]),
+        -2.6,
+        2.6,
+        0.3
+      )
+    );
     if (style === "turkey") {
       // fibre-optic mid sight on a turkey barrel
       k.add(
@@ -358,21 +611,46 @@ export function barrel(
   }
 
   if (style === "shield") {
-    // perforated heat shield: five flat facets over the top of the barrel
-    const R = 16;
-    const half = R * Math.tan((17.5 * Math.PI) / 180) + 0.3;
+    // perforated heat shield: seven narrow facets curving over the barrel,
+    // with rows of round holes (octagons read as round at this size)
+    const R = 16.2;
+    const step = 22.5;
+    const half = R * Math.tan(((step / 2) * Math.PI) / 180) + 0.15;
     const x0 = 40;
     const x1 = Math.min(mx - 70, 340);
-    for (const a of [-70, -35, 0, 35, 70]) {
+    const hole = (cx: number, cz: number) =>
+      poly(
+        arc(cx, cz, 2.3, 0, 315, 7).map(([u, v]) => [u, v] as Pt),
+        0
+      );
+    for (let i = -3; i <= 3; i++) {
       const plate = rect(x0, x1, -half, half, 0);
-      for (let cx = x0 + 22; cx + 14 < x1; cx += 26) {
-        plate.holes.push(slot(cx, 0, 16, 5.4));
+      if (Math.abs(i) < 3) {
+        const stagger = Math.abs(i) % 2 ? 6 : 0;
+        for (let cx = x0 + 14 + stagger; cx + 8 < x1; cx += 12) {
+          plate.holes.push(hole(cx, 0));
+        }
       }
-      k.add("black", rotX(extrudeXZ(plate, R - 1.4, R, 0.3), a));
+      k.add("black", rotX(extrudeXZ(plate, R - 1.2, R, 0.2), i * step));
     }
-    // mounting bands
+    // mounting bands with their clamp screws
     for (const x of [x0 + 4, x1 - 8]) {
-      k.add("black", tubeX(13.4, 11, x, x + 6, 0, 0, 28));
+      k.add(
+        "black",
+        latheX(
+          [
+            [x, 11],
+            [x, 16.4],
+            [x + 6, 16.4],
+            [x + 6, 11],
+            [x, 11],
+          ],
+          0,
+          0,
+          32
+        )
+      );
+      k.add("steel", cylY(2, 16, 17.4, x + 3, 0, 10));
     }
   }
   return k.build();
@@ -448,24 +726,32 @@ export function magazineCap(te: number): PartGeo {
     latheX(
       [
         [x0, 0],
-        [x0, 15.4],
-        [x1 - 5, 15.4],
-        [x1 - 1, 13.5],
-        [x1, 10],
-        [x1, 0],
+        [x0, 14.6],
+        [x0 + 0.8, 15.4],
+        [x0 + 4, 15.4],
+        // groove between the skirt and the knurled band
+        [x0 + 4.6, 14.6],
+        [x0 + 6, 14.6],
+        [x0 + 6.6, 15.4],
+        [x1 - 6, 15.4],
+        [x1 - 4.5, 14.6],
+        [x1 - 1.6, 13.4],
+        [x1, 10.5],
+        [x1 + 0.6, 6],
+        [x1 + 0.6, 0],
       ],
       SG.TUBE_Y,
       0,
-      32
+      36
     )
   );
   // knurled grip ribs
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 24; i++) {
     k.add(
       "metal",
       rotX(
-        box(x0 + 2, x1 - 6, SG.TUBE_Y + 15, SG.TUBE_Y + 16.3, -1.1, 1.1),
-        i * 20,
+        box(x0 + 7.4, x1 - 6.6, SG.TUBE_Y + 15, SG.TUBE_Y + 16, -0.8, 0.8),
+        i * 15,
         [0, SG.TUBE_Y, 0]
       )
     );
@@ -480,13 +766,18 @@ export function barrelClamp(x: number): PartGeo {
     circle(0, 0, 11.2),
     circle(0, SG.TUBE_Y, SG.TUBE_R + 0.2)
   );
+  // two halves split between the bores, so the split line shows
+  const body = cut(
+    extrudeZY(ring, x - 10, x + 10, 1.2, 2),
+    box(x - 12, x + 12, SG.TUBE_Y / 2 - 0.35, SG.TUBE_Y / 2 + 0.35, -20, 20)
+  );
   return new Kit()
-    .add("black", extrudeZY(ring, x - 10, x + 10, 1.2, 2))
+    .add("black", body)
     .add(
       "steel",
-      cylZ(2.4, -17.5, 17.5, x, SG.TUBE_Y / 2, 12),
-      prismZ(3.8, 15.2, 17.8, 6, x, SG.TUBE_Y / 2),
-      cylZ(3.6, -17.8, -15.2, x, SG.TUBE_Y / 2, 14)
+      cylZ(2.4, -17.5, 17.5, x, SG.TUBE_Y / 2 - 4, 12),
+      prismZ(3.8, 15.2, 17.8, 6, x, SG.TUBE_Y / 2 - 4),
+      cylZ(3.6, -17.8, -15.2, x, SG.TUBE_Y / 2 - 4, 14)
     )
     .build();
 }

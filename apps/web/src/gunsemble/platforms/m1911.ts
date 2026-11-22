@@ -328,7 +328,7 @@ const grips: Product[] = tag(
       price: 70,
       blurb:
         "Thin, smooth panels with a pearly white sheen for a presentation pistol.",
-      p: { style: "flat", mat: "white" },
+      p: { style: "pearl", mat: "white" },
     },
     {
       id: "m19-gr-hardwood",

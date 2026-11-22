@@ -231,6 +231,8 @@ export function Rig({
       c.dollyTo(THREE.MathUtils.clamp(c.distance * factor, c.minDistance, c.maxDistance), true);
     };
     bridge.fit = () => fitAll(true);
+    bridge.orbit = (az, polar) =>
+      controls.current?.rotate(THREE.MathUtils.degToRad(az), THREE.MathUtils.degToRad(polar), true);
     bridge.distance = () => controls.current?.distance ?? null;
     bridge.onInsets = () => {
       if (!first.current) fitAll(true);
@@ -238,6 +240,7 @@ export function Rig({
     return () => {
       bridge.zoomBy = () => {};
       bridge.fit = () => {};
+      bridge.orbit = () => {};
       bridge.distance = () => null;
       bridge.onInsets = null;
     };

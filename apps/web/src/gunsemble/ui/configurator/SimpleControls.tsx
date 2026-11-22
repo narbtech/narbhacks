@@ -33,7 +33,6 @@ import { summarize } from "./BuildPanel";
 import { type GroupId, groupsFor } from "./categories";
 import { ExplodeSlider } from "./ExplodeSlider";
 import { FirearmBrowser } from "./FirearmBrowser";
-import { typingIn } from "./SearchBox";
 import {
   compareWithStock,
   QUALITY,
@@ -41,6 +40,7 @@ import {
   useFullscreen,
   VIEWS,
 } from "./Toolbar";
+import { BackButton } from "./shared";
 import { usePageUi } from "./uiState";
 
 const ICONS: Record<GroupId, typeof Crosshair> = {
@@ -274,31 +274,25 @@ export function ViewCluster({
 }
 
 /** The firearm browser as a large panel over the stage; it closes when a firearm is picked. */
-export function FirearmOverlay({ variant }: { variant: "panel" | "sheet" }) {
+export function FirearmOverlay({ variant }: { variant: "panel" | "sheet" | "full" }) {
   const open = usePageUi((s) => s.browserOpen);
   const setOpen = usePageUi((s) => s.setBrowserOpen);
-  useEffect(() => {
-    if (!open) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented && !typingIn(e.target))
-        setOpen(false);
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [open, setOpen]);
   if (!open) return null;
   return (
     <section
       aria-label="Choose a firearm"
       className={cn(
-        "gs-glass z-40 flex flex-col bg-ink-850/97 shadow-panel",
+        "z-40 flex flex-col shadow-panel",
         variant === "panel"
-          ? "absolute inset-y-3 left-1/2 w-[min(760px,calc(100%-1.5rem))] -translate-x-1/2"
-          : "fixed inset-x-0 bottom-0 top-14 rounded-b-none"
+          ? "gs-glass absolute inset-y-3 left-1/2 w-[min(760px,calc(100%-1.5rem))] -translate-x-1/2 bg-ink-850/97"
+          : variant === "sheet"
+            ? "gs-glass fixed inset-x-0 bottom-0 top-14 rounded-b-none bg-ink-850/97"
+            : "fixed inset-0 bg-ink-900 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       )}
     >
-      <header className="flex items-center gap-3 border-b border-ink-600/70 py-2 pl-4 pr-2">
-        <h2 className="flex-1 font-display text-lg font-semibold tracking-wide text-fog-50">
+      <header className="flex items-center gap-2 border-b border-ink-600/70 py-2 pl-3 pr-2">
+        <BackButton />
+        <h2 className="min-w-0 flex-1 truncate font-display text-lg font-semibold tracking-wide text-fog-50">
           Choose a firearm
         </h2>
         <Button

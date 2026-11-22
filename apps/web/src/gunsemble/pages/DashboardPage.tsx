@@ -11,14 +11,25 @@ import { HealthPanel } from "../ui/dashboard/health";
 import { IntegrationsPanel } from "../ui/dashboard/integrations";
 import { groupProducts, mergeProducts } from "../ui/dashboard/products";
 import { ProductsTab } from "../ui/dashboard/products-tab";
-import { Disclosure, Section } from "../ui/dashboard/shared";
+import { BackButton, Disclosure, Section } from "../ui/dashboard/shared";
 import { SuppliesTab } from "../ui/dashboard/supplies-tab";
 import { useBrandStyle, Wordmark } from "../ui/kit/brand";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/kit/tabs";
-import { AppLink } from "../ui/nav";
+import { AppLink, useNav } from "../ui/nav";
+import { ProfileButton } from "../ui/profile/ProfileButton";
 
 export default function DashboardPage() {
   const brand = useBrandStyle();
+  const nav = useNav();
+  const goBack = () => {
+    let from = "";
+    try {
+      from = new URL(document.referrer).pathname;
+    } catch {
+      // no referrer
+    }
+    nav.go(from.startsWith("/configurator") ? "configurator" : "home");
+  };
   // tenant settings come from this browser, so render them only after mount
   const [mounted, setMounted] = useState(false);
   const [defs, setDefs] = useState<PlatformDef[] | null>(null);
@@ -43,10 +54,12 @@ export default function DashboardPage() {
     <div style={brand} className="min-h-dvh">
       <header className="border-b border-ink-600 bg-ink-850">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+            <BackButton onClick={goBack}>Back</BackButton>
             <AppLink to="home" className="min-w-0 rounded">
               <Wordmark />
             </AppLink>
+            <ProfileButton compact />
             <h1 className="font-display text-xl font-semibold tracking-wide text-fog-50">
               Retailer dashboard
             </h1>
@@ -54,13 +67,13 @@ export default function DashboardPage() {
           <nav aria-label="Screens" className="flex gap-1 text-sm">
             <AppLink
               to="home"
-              className="inline-flex min-h-10 items-center rounded-md px-3 text-fog-300 hover:bg-ink-700 hover:text-fog-50"
+              className="inline-flex min-h-11 items-center rounded-md px-3 text-fog-300 hover:bg-ink-700 hover:text-fog-50"
             >
               Home
             </AppLink>
             <AppLink
               to="configurator"
-              className="inline-flex min-h-10 items-center rounded-md px-3 text-fog-300 hover:bg-ink-700 hover:text-fog-50"
+              className="inline-flex min-h-11 items-center rounded-md px-3 text-fog-300 hover:bg-ink-700 hover:text-fog-50"
             >
               Configurator
             </AppLink>
@@ -74,7 +87,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl space-y-12 px-4 pb-28 pt-8 sm:px-6">
         {!mounted ? (
           <p className="text-sm text-fog-400">Loading your store settings…</p>
         ) : (
@@ -96,11 +109,16 @@ export default function DashboardPage() {
             >
               <Tabs defaultValue="firearms">
                 <TabsList>
-                  <TabsTrigger value="firearms">Firearms</TabsTrigger>
-                  <TabsTrigger value="products">
-                    Accessories and parts
+                  <TabsTrigger value="firearms" className="min-h-12">
+                    Firearms
                   </TabsTrigger>
-                  <TabsTrigger value="supplies">Supplies</TabsTrigger>
+                  <TabsTrigger value="products" className="min-h-12">
+                    <span className="sm:hidden">Parts</span>
+                    <span className="max-sm:hidden">Accessories and parts</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="supplies" className="min-h-12">
+                    Supplies
+                  </TabsTrigger>
                 </TabsList>
                 <TabsContent value="firearms">
                   <FirearmsTab />

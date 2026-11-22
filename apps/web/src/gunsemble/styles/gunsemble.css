@@ -69,11 +69,19 @@
   }
   /* translucent surface that sits over the 3D viewport */
   .gs-glass {
-    background: color-mix(in oklab, var(--color-ink-850) 78%, transparent);
-    backdrop-filter: blur(14px) saturate(1.2);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    /* nearly opaque by default: blurring what is behind a panel is very
+       costly on phone graphics chips, and these panels sit over a WebGL view */
+    background: color-mix(in oklab, var(--color-ink-850) 94%, transparent);
     border: 1px solid color-mix(in oklab, var(--color-fog-100) 9%, transparent);
     border-radius: var(--radius-panel);
+  }
+  /* the frosted look only where there is a mouse and, usually, a desktop GPU */
+  @media (hover: hover) and (pointer: fine) {
+    .gs-glass {
+      background: color-mix(in oklab, var(--color-ink-850) 78%, transparent);
+      backdrop-filter: blur(14px) saturate(1.2);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    }
   }
   .gs-scroll {
     overflow-y: auto;

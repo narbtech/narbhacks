@@ -1,7 +1,21 @@
 "use client";
 
-import { ArrowRight, ChevronDown, Hand, LoaderCircle } from "lucide-react";
-import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ChevronDown,
+  Hand,
+  LoaderCircle,
+} from "lucide-react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { firearms, getFirearm } from "../../catalog";
 import { typeLabel } from "../../catalog/search";
 import type { Firearm, FirearmTypeId, PlatformId } from "../../contracts";
@@ -14,6 +28,7 @@ import { AppLink } from "../nav";
 import { tour } from "../tour";
 import { HeroSearch } from "./HeroSearch";
 import { CropMarks, Wrap } from "./parts";
+import { useIsPhone } from "./Sheet";
 
 const Viewer = lazy(() => import("../../scene/Viewer"));
 
@@ -85,6 +100,50 @@ function resolveSlots(): HeroPick[] {
 type Availability = "checking" | "ready" | "missing";
 
 export function Hero() {
+  const phone = useIsPhone();
+  return phone ? <PhoneHero /> : <DesktopHero />;
+}
+
+function LaunchButton({ className }: { className?: string }) {
+  return (
+    <Button asChild variant="primary" size="lg" className={className}>
+      <AppLink to="configurator" {...tour("home-launch")}>
+        Launch Configurator
+        <ArrowRight size={18} aria-hidden="true" />
+      </AppLink>
+    </Button>
+  );
+}
+
+/** Phone: promise, then search under the thumb, a big Launch button, then a smaller model. */
+function PhoneHero() {
+  return (
+    <section aria-labelledby="hero-title" className="relative">
+      <Wrap className="pb-8 pt-5">
+        <h1
+          id="hero-title"
+          className="gs-rise text-balance font-display text-[1.9rem] font-semibold leading-[1.05] tracking-tight text-fog-50"
+        >
+          Build It. See It. <span className="text-accent">Own It.</span>
+        </h1>
+        <div
+          className="gs-rise relative z-20 mt-5"
+          style={{ ["--d" as string]: "80ms" }}
+        >
+          <HeroSearch phone />
+        </div>
+        <div className="gs-rise mt-3" style={{ ["--d" as string]: "140ms" }}>
+          <LaunchButton className="h-14 w-full text-[17px]" />
+        </div>
+        <div className="mt-6">
+          <HeroStage phone />
+        </div>
+      </Wrap>
+    </section>
+  );
+}
+
+function DesktopHero() {
   return (
     <section aria-labelledby="hero-title" className="relative">
       <Wrap className="grid gap-8 pb-12 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-x-12 lg:pb-16">
@@ -114,12 +173,7 @@ export function Hero() {
             <HeroSearch />
           </div>
           <div className="gs-rise mt-5" style={{ ["--d" as string]: "300ms" }}>
-            <Button asChild variant="primary" size="lg">
-              <AppLink to="configurator" {...tour("home-launch")}>
-                Launch Configurator
-                <ArrowRight size={18} aria-hidden="true" />
-              </AppLink>
-            </Button>
+            <LaunchButton />
           </div>
         </div>
         <div className="min-w-0">
@@ -130,7 +184,23 @@ export function Hero() {
   );
 }
 
-function HeroStage() {
+/** Mount the WebGL view only while the stage is near the viewport; unmounting it stops all drawing. */
+function useNearViewport(ref: React.RefObject<HTMLElement | null>) {
+  const [near, setNear] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => setNear(entries.some((e) => e.isIntersecting)),
+      { rootMargin: "200px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return near;
+}
+
+function HeroStage({ phone }: { phone?: boolean }) {
   const status = useStore((s) => s.status);
   const explode = useStore((s) => s.explode);
   const firearmId = useStore((s) => s.build?.firearmId ?? null);
@@ -141,6 +211,8 @@ function HeroStage() {
     {}
   );
   const picks = useMemo(resolveSlots, []);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(stageRef);
 
   useEffect(() => {
     setMounted(true);
@@ -193,8 +265,12 @@ function HeroStage() {
       aria-label="Interactive 3D model"
     >
       <div
+        ref={stageRef}
         {...tour("home-model")}
-        className="gs-grid relative h-[360px] overflow-hidden rounded-panel border border-ink-600 sm:h-[440px] lg:h-[460px] xl:h-[480px]"
+        className={cn(
+          "gs-grid relative overflow-hidden rounded-panel border border-ink-600",
+          phone ? "h-[280px]" : "h-[440px] lg:h-[460px] xl:h-[480px]"
+        )}
       >
         {/* centre lines, drawn in on load */}
         <span
@@ -210,8 +286,13 @@ function HeroStage() {
         <CropMarks />
 
         {/* Canvas sits inside a margin so a finger on the stage edge still scrolls the page */}
-        <div className="absolute inset-x-7 bottom-11 top-11 overflow-hidden rounded-[6px] border border-ink-600 sm:inset-x-8 sm:bottom-12 sm:top-12">
-          {mounted ? (
+        <div
+          className={cn(
+            "absolute overflow-hidden rounded-[6px] border border-ink-600",
+            phone ? "inset-x-10 bottom-10 top-10" : "inset-x-8 bottom-12 top-12"
+          )}
+        >
+          {mounted && near ? (
             <Suspense fallback={<StageLoading text="Loading the 3D viewer" />}>
               <Viewer />
             </Suspense>
@@ -242,13 +323,29 @@ function HeroStage() {
           </p>
           <Badge className="shrink-0 bg-ink-900/70">Illustrative model</Badge>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 sm:p-4">
           <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-fog-500">
             <Hand size={12} aria-hidden="true" />
-            Drag the model to turn it
+            {phone
+              ? "Drag the model · swipe the edges to scroll"
+              : "Drag the model to turn it"}
           </p>
         </div>
       </div>
+      {phone ? (
+        <button
+          type="button"
+          onClick={() =>
+            document
+              .getElementById("after-hero")
+              ?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+          className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-md text-sm text-fog-400 active:bg-ink-800"
+        >
+          <ArrowDown size={16} aria-hidden="true" />
+          Scroll past the model
+        </button>
+      ) : null}
       {/* controls sit under the stage so the stage stays free to drag */}
       <div className="mt-3">
         <StageControls
@@ -259,6 +356,7 @@ function HeroStage() {
           shownPlatform={shownPlatform}
           avail={avail}
           pct={pct}
+          phone={phone}
         />
       </div>
     </section>
@@ -294,7 +392,9 @@ function StageControls({
   shownPlatform,
   avail,
   pct,
+  phone,
 }: {
+  phone?: boolean;
   picks: HeroPick[];
   pick: (f: Firearm) => void;
   pending: string | null;
@@ -319,10 +419,11 @@ function StageControls({
         <legend className="sr-only">Show another firearm</legend>
         <div
           className={cn(
-            "flex gap-1.5",
-            more
-              ? "flex-wrap"
-              : "gs-scroll overflow-x-auto overscroll-x-contain"
+            phone
+              ? "grid grid-cols-3 gap-2"
+              : more
+                ? "flex flex-wrap gap-1.5"
+                : "gs-scroll flex gap-1.5 overflow-x-auto overscroll-x-contain"
           )}
         >
           {shown.map(({ label, always, firearm: f }) => {
@@ -344,7 +445,9 @@ function StageControls({
                     : `${f.brand} ${f.model} (${typeLabel(f)})`
                 }
                 className={cn(
-                  "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border px-3 font-display text-[13px] font-semibold tracking-wide transition-colors",
+                  phone
+                    ? "inline-flex h-12 min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 font-display text-[15px] font-semibold"
+                    : "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border px-3 font-display text-[13px] font-semibold tracking-wide transition-colors",
                   active
                     ? "border-accent bg-accent/10 text-accent"
                     : "border-ink-600 text-fog-300 hover:border-fog-500 hover:text-fog-50",
@@ -367,7 +470,12 @@ function StageControls({
               type="button"
               aria-expanded={more}
               onClick={() => setMore((v) => !v)}
-              className="inline-flex h-10 shrink-0 items-center gap-1 rounded-md px-2.5 text-[13px] text-fog-400 hover:text-fog-50"
+              className={cn(
+                "inline-flex shrink-0 items-center justify-center gap-1 rounded-md px-2.5 text-fog-400 hover:text-fog-50",
+                phone
+                  ? "h-12 border border-ink-700 text-[15px]"
+                  : "h-10 text-[13px]"
+              )}
             >
               {more ? "Fewer" : `${extra} more`}
               <ChevronDown
@@ -391,7 +499,7 @@ function StageControls({
           step={1}
           value={Math.round(explode * 100)}
           onChange={(e) => setExplode(Number(e.target.value) / 100)}
-          className="gs-range h-10 min-w-0 flex-1 cursor-pointer"
+          className="gs-range h-11 min-w-0 flex-1 cursor-pointer"
           aria-valuetext={`${pct}% exploded`}
         />
         <span className="gs-num w-10 shrink-0 text-right text-sm text-fog-100">

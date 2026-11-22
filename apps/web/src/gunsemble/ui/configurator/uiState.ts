@@ -50,6 +50,13 @@ interface PageUi {
   /** Phone: how far the sheet is pulled up. */
   snap: Snap;
   searchOpen: boolean;
+  /** The option whose details are unfolded in the drawer (one at a time). */
+  optionDetails: string | null;
+  /** The open category was chosen from the phone's category chooser. */
+  cameFromChooser: boolean;
+  setOptionDetails(id: string | null): void;
+  /** Close the top-most open view, one level at a time. Resolves false when nothing was open. */
+  back(): boolean;
   setPhoneSheet(sheet: "categories" | "more" | null): void;
   setSnap(snap: Snap): void;
   setSearchOpen(open: boolean): void;
@@ -92,6 +99,27 @@ export const usePageUi = create<PageUi>((set) => ({
   phoneSheet: null,
   snap: "peek",
   searchOpen: false,
+  optionDetails: null,
+  cameFromChooser: false,
+  setOptionDetails: (optionDetails) => set({ optionDetails }),
+  back() {
+    const s = usePageUi.getState();
+    if (s.dialog) set({ dialog: null });
+    else if (s.searchOpen) set({ searchOpen: false });
+    else if (s.browserOpen) {
+      if (s.focus.family) set({ focus: { ...s.focus, family: null } });
+      else if (s.focus.maker) set({ focus: { ...s.focus, maker: null } });
+      else set({ browserOpen: false });
+    } else if (s.optionDetails) set({ optionDetails: null });
+    else if (s.drawer?.kind === "group" && s.drawer.slot)
+      set({ drawer: { ...s.drawer, slot: null } });
+    else if (s.drawer)
+      // a category opened from the phone's chooser goes back to the chooser
+      set({ drawer: null, phoneSheet: s.cameFromChooser ? "categories" : null, cameFromChooser: false });
+    else if (s.phoneSheet) set({ phoneSheet: null });
+    else return false;
+    return true;
+  },
   setPhoneSheet: (phoneSheet) =>
     set(phoneSheet ? { phoneSheet, drawer: null, browserOpen: false, snap: "half" } : { phoneSheet }),
   setSnap: (snap) => set({ snap }),
@@ -111,6 +139,8 @@ export const usePageUi = create<PageUi>((set) => ({
       drawer,
       browserOpen: false,
       phoneSheet: null,
+      optionDetails: null,
+      cameFromChooser: !!drawer && drawer.kind === "group" && s.phoneSheet === "categories",
       // a part opens at peek so the model stays in view; the build summary opens half way
       snap: !drawer ? s.snap : drawer.kind === "group" ? (s.drawer?.kind === "group" ? s.snap : "peek") : "half",
     })),
@@ -164,3 +194,16 @@ export const usePageUi = create<PageUi>((set) => ({
   },
   showDetails: () => set({ rightTab: "details", phoneTab: "details" }),
 }));
+
+/** How many Back presses it takes to get to the bare model. */
+export function viewDepth(s: PageUi): number {
+  return (
+    (s.dialog ? 1 : 0) +
+    (s.searchOpen ? 1 : 0) +
+    (s.browserOpen ? 1 + (s.focus.maker ? 1 : 0) + (s.focus.family ? 1 : 0) : 0) +
+    (s.optionDetails ? 1 : 0) +
+    (s.drawer ? (s.drawer.kind === "group" && s.drawer.slot ? 2 : 1) : 0) +
+    (s.cameFromChooser ? 1 : 0) +
+    (s.phoneSheet ? 1 : 0)
+  );
+}

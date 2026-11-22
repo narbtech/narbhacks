@@ -27,6 +27,7 @@ import {
   cylZ,
   deg,
   extrudeXY,
+  extrudeXZ,
   extrudeZY,
   helixX,
   Kit,
@@ -39,6 +40,7 @@ import {
   type Pt,
   picatinny,
   poly,
+  prismZ,
   rbox,
   rotY,
   rotZ,
@@ -162,14 +164,16 @@ export const FRAME_SPEC: Record<
 
 /** Slide cross-section, drawn as [z, y]: flat sides, a broad rounded top. */
 const SECTION: P3[] = [
-  [-12.2, -15.5, 0.6],
-  [12.2, -15.5, 0.6],
+  [-11.3, -15.5, 0],
+  [11.3, -15.5, 0],
+  [12.2, -14.6, 0],
   [12.2, 4, 0],
   [11.3, 9.4, 3],
   [7.6, 12.6, 3],
   [-7.6, 12.6, 3],
   [-11.3, 9.4, 3],
   [-12.2, 4, 0],
+  [-12.2, -14.6, 0],
 ];
 
 export type SlideStyle = "std" | "optic" | "long";
@@ -205,16 +209,37 @@ export function slide(style: SlideStyle): PartGeo {
   cs.push(cylX(3.5, L - 9, L + 1, HF.SPRING_Y, 0, 16)); // guide rod hole
   cs.push(cylX(2.4, -1, B + 1, 0, 0, 14)); // firing pin channel
   // ejection port across the top-right, where the barrel's chamber block locks
-  cs.push(box(B + 2, B + 38, -1, 20, -6.5, 20));
+  cs.push(
+    extrudeXY(
+      poly([
+        [B + 2, -1],
+        [B + 38, -1],
+        [B + 38, 20],
+        [B + 2, 20],
+      ]),
+      -6.5,
+      20
+    )
+  );
   cs.push(box(4, 14, T - 3.4, 20, -20, 20)); // rear sight dovetail
   const fx = L - 24;
   cs.push(box(fx, fx + 10, T - 3, 20, -20, 20)); // front sight dovetail
   cs.push(box(80, 93, -16, -12.5, -13, -9.6)); // slide stop notch, left
-  // rear cocking serrations
-  for (let i = 0; i < 9; i++) {
-    const x = 6.4 + i * 3.4;
-    both(box(x, x + 1.8, -12.5, 5.5, 11, 13));
-  }
+  // rear cocking serrations: cut as sloped grooves (a square shoulder for the
+  // fingers to pull against, ramping out towards the muzzle) that run out
+  // just below the top radius
+  const groove = (x: number) =>
+    extrudeXZ(
+      poly([
+        [x, 12.6],
+        [x, 11.1],
+        [x + 0.9, 11.1],
+        [x + 2.4, 12.6],
+      ]),
+      -12.6,
+      5.8
+    );
+  for (let i = 0; i < 9; i++) both(groove(6.2 + i * 3.4));
   // the rear of the slide is cut back at the top, over the hammer
   cs.push(
     extrudeXY(
@@ -231,10 +256,7 @@ export function slide(style: SlideStyle): PartGeo {
     cs.push(box(HF.DECK_X0, HF.DECK_X1, HF.DECK_Y, 20, -20, 20));
   }
   if (style === "long") {
-    for (let i = 0; i < 6; i++) {
-      const x = L - 38 + i * 3.4;
-      both(box(x, x + 1.8, -12.5, 5.5, 11, 13));
-    }
+    for (let i = 0; i < 6; i++) both(groove(L - 38 + i * 3.4));
     // lightening windows: they take weight off the front so the long slide still cycles
     for (const cx of [128, 154]) {
       both(extrudeXY(slot(cx, 2.2, 24, 6), 7, 14));
@@ -243,18 +265,31 @@ export function slide(style: SlideStyle): PartGeo {
   // tapered nose sides, so the muzzle finds its way into a holster
   both(rotY(box(L - 7, L + 14, -20, 20, 12.2, 24), 16, [L - 7, 0, 12.2]));
   body = cut(body, merge(cs));
-  // sloped top of the nose (overlaps the side tapers, so its own pass)
+  // sloped top of the nose (overlaps the side tapers, so its own pass), and a
+  // chamfered lip round the ejection port where the brass leaves
   body = cut(
     body,
-    extrudeXY(
-      poly([
-        [L - 14, 13.5],
-        [L + 1, 13.5],
-        [L + 1, 7.9],
-      ]),
-      -20,
-      20
-    )
+    merge([
+      extrudeXY(
+        poly([
+          [L - 14, 13.5],
+          [L + 1, 13.5],
+          [L + 1, 7.9],
+        ]),
+        -20,
+        20
+      ),
+      extrudeXZ(
+        poly([
+          [B + 2, 11.2],
+          [B + 38, 11.2],
+          [B + 39.2, 12.6],
+          [B + 0.8, 12.6],
+        ]),
+        -1.8,
+        10
+      ),
+    ])
   );
   return new Kit().add("slide", body).build();
 }
@@ -438,6 +473,21 @@ function notched(
   ];
 }
 
+/** Anti-glare serrations across the shooter's face of a rear sight, either side of the notch. */
+function serrateRear(
+  k: Kit,
+  x0: number,
+  y0: number,
+  y1: number,
+  half: number,
+  notch: number
+) {
+  for (let y = y0; y < y1; y += 0.75) {
+    const g = box(x0 - 0.28, x0 + 0.1, y, y + 0.35, notch + 0.5, half - 0.7);
+    k.add("steel", g, mirrorZ(g));
+  }
+}
+
 export function rearSight(style: SightStyle): PartGeo {
   const H = SIGHT_TOP[style];
   const base = HF.SLIDE_TOP - 3.4;
@@ -445,6 +495,7 @@ export function rearSight(style: SightStyle): PartGeo {
   if (style === "3dot") {
     k.add("steel", notched(4, 15, H, 10.4, 1.6, 2.8, 13.2, base));
     dots(k, "white", 3.7, H - 2, [4.8, -4.8]);
+    serrateRear(k, 4, HF.SLIDE_TOP + 0.4, H - 3.4, 10.4, 1.6);
   } else if (style === "night") {
     // ledge-faced rear: the flat front face can rack the slide off a belt
     k.add(
@@ -453,6 +504,7 @@ export function rearSight(style: SightStyle): PartGeo {
       box(14.6, 15.6, H - 3.2, H, -10.6, 10.6)
     );
     dots(k, "tritium", 3.1, H - 2.2, [5.2, -5.2]);
+    serrateRear(k, 3.4, HF.SLIDE_TOP + 0.4, H - 3.8, 10.8, 1.8);
   } else if (style === "fiber") {
     // adjustable target rear: a body in the dovetail carrying a sprung leaf
     k.add(
@@ -482,6 +534,7 @@ export function rearSight(style: SightStyle): PartGeo {
   } else {
     k.add("steel", notched(3.6, 15.6, H, 10.4, 1.9, 3.4, 15, base));
     dots(k, "tritium", 3.3, H - 2.2, [5.4, -5.4]);
+    serrateRear(k, 3.6, HF.SLIDE_TOP + 0.4, H - 3.8, 10.4, 1.9);
   }
   return k.build();
 }
@@ -505,12 +558,20 @@ export function barrel(
     [B, 7.3],
     [104, 7.3],
     [105.5, 7],
-    [M + (threaded ? 1 : 0), 6.9],
+    // the muzzle swells into a cone that centres it in the slide's nose
+    [M - 13, 6.9],
+    [M - 10, 7.45],
   ];
   if (threaded) {
-    pts.push([M + 1, 6.3], [T1 - 0.6, 6.3], [T1, 5.7], [T1, 4.6]);
+    pts.push([M + 1, 7.45], [M + 1.4, 6.3]);
+    // cut threads, so the light catches each flank
+    for (let x = M + 2; x < T1 - 1; x += 0.9) {
+      pts.push([x, 6.3], [x + 0.45, 5.85]);
+    }
+    pts.push([T1 - 0.6, 6.1], [T1, 5.5], [T1, 5.2], [T1 - 0.7, 4.6]);
   } else {
-    pts.push([M, 6.1], [M - 0.6, 4.6]);
+    // radiused edge and a recessed target crown
+    pts.push([M - 0.7, 7.45], [M, 6.8], [M, 5.4], [M - 0.8, 4.6]);
   }
   pts.push([B, 4.6]);
   const k = new Kit().add(
@@ -785,7 +846,9 @@ export function frame(style: FrameStyle): PartGeo {
     gp(18, BACK, 4),
     ...tang,
   ];
-  let body = extrudeXY(poly(outline), -FRAME_HALF, FRAME_HALF, 1, 2);
+  // generous rounded edges: the straps and dust cover of a machined frame are
+  // radiused all round, and the break catches a line of light
+  let body = extrudeXY(poly(outline), -FRAME_HALF, FRAME_HALF, 1.8, 3);
   body = cut(
     body,
     merge(
@@ -804,8 +867,9 @@ export function frame(style: FrameStyle): PartGeo {
     body,
     merge([
       box(18, F.front - 6, -23.5, -15, -8.6, 8.6),
-      box(-30, 200, -18.6, -15, 10.5, 14),
-      box(-30, 200, -18.6, -15, -14, -10.5),
+      // the frame's rail lips are narrower than the slide: a dark shadow line
+      box(-30, 200, -17.4, -15, 9.8, 14),
+      box(-30, 200, -17.4, -15, -14, -9.8),
     ])
   );
 
@@ -844,12 +908,13 @@ export function frame(style: FrameStyle): PartGeo {
         [GF - 11, -58.5, 8],
         [51.5, -59.5, 0],
       ];
+  // rolled edges inside and out, as on a forged or cast guard
   const guard = extrudeXY(
     withHoles(poly(guardOuter), poly(guardInner)),
     -5.6,
     5.6,
-    1.5,
-    2
+    2.2,
+    3
   );
 
   const k = new Kit().add("metal", body, guard);
@@ -942,21 +1007,40 @@ export function slideStop(slim: boolean): PartGeo {
         ],
         0
       ),
-      -12.8,
+      -13.2,
       -FRAME_HALF + 0.05,
-      0.4,
-      2
+      0.7,
+      3
     ),
-    cylZ(1.9, -FRAME_HALF - 0.1, 8, px, py, 14)
+    cylZ(1.9, -FRAME_HALF - 0.1, 8, px, py, 14),
+    // domed head of the cross pin, proud of the lever
+    cylZ(2.9, -13.8, -13.1, px, py, 20, 2.1)
   );
   if (!slim) {
-    // extended thumb pad with grooves, easy to find under stress
-    k.add("steel", rbox(57.6, 71, -25, -17.6, -14.6, -12.4, 0.8));
-    for (let x = 58.6; x < 70; x += 1.9)
-      k.add("steel", box(x, x + 0.8, -24.2, -18.4, -15, -14.4));
+    // extended thumb pad: a raised, rounded shelf with grooves across it
+    k.add(
+      "steel",
+      extrudeXY(
+        poly(
+          [
+            [57.4, -17.6],
+            [71.4, -17.4],
+            [72, -24.6],
+            [58, -25.2],
+          ],
+          2.2
+        ),
+        -14.8,
+        -12.6,
+        0.8,
+        3
+      )
+    );
+    for (let x = 59; x < 70.5; x += 1.9)
+      k.add("steel", rbox(x, x + 0.9, -24, -18.6, -15.2, -14.4, 0.3, 1));
   } else {
     for (let x = 65; x < 72; x += 1.9)
-      k.add("steel", box(x, x + 0.8, -23.4, -18.6, -13.2, -12.6));
+      k.add("steel", rbox(x, x + 0.8, -23.4, -18.6, -13.6, -12.8, 0.25, 1));
   }
   return k.build();
 }
@@ -966,7 +1050,8 @@ export function takedownLever(): PartGeo {
   return new Kit()
     .add(
       "steel",
-      cylZ(4.6, -13, -FRAME_HALF + 0.05, px, py, 24),
+      cylZ(4.6, -13.4, -FRAME_HALF + 0.05, px, py, 28),
+      cylZ(3.6, -14, -13.3, px, py, 28, 4.5),
       extrudeXY(
         poly(
           [
@@ -979,14 +1064,16 @@ export function takedownLever(): PartGeo {
           ],
           1.5
         ),
-        -13,
+        -13.4,
         -FRAME_HALF + 0.05,
-        0.4,
-        2
+        0.7,
+        3
       ),
+      // finger tab at the end of the arm
+      rbox(122, 127.4, -31, -27.4, -14.6, -12.8, 0.8, 2),
       cylZ(2.2, -FRAME_HALF - 0.1, FRAME_HALF + 0.3, px, py, 14)
     )
-    .add("steelBright", cylZ(1.2, -13.4, -12.9, px, py, 12))
+    .add("steelBright", cylZ(1.2, -14.4, -13.9, px, py, 12))
     .build();
 }
 
@@ -1023,7 +1110,9 @@ export function controls(style: ControlStyle): PartGeo {
   const k = new Kit().add(
     "steel",
     cylZ(2.2, -FRAME_HALF - 0.1, FRAME_HALF + 0.1, px, py, 14),
-    cylZ(4.2, -13.2, Z, px, py, 22)
+    cylZ(4.4, -13.4, Z, px, py, 28),
+    // domed hub over the pivot
+    cylZ(3.2, -14.1, -13.3, px, py, 28, 4.3)
   );
   if (style === "decocker") {
     k.add(
@@ -1044,10 +1133,10 @@ export function controls(style: ControlStyle): PartGeo {
           ],
           0
         ),
-        -13,
+        -13.4,
         Z,
-        0.4,
-        2
+        0.7,
+        3
       ),
       // the paddle the thumb presses down to drop the hammer safely
       extrudeXY(
@@ -1058,17 +1147,17 @@ export function controls(style: ControlStyle): PartGeo {
             [45, -30.6],
             [37, -29.6],
           ],
-          1.2
+          1.8
         ),
-        -15,
-        -12.6,
-        0.6,
-        2
+        -15.4,
+        -12.8,
+        1,
+        3
       ),
       cylZ(3, Z, FRAME_HALF + 0.9, px, py, 18)
     );
     for (let i = 0; i < 4; i++) {
-      const g = box(-0.4, 0.4, -3.2, 3.2, -15.4, -14.8);
+      const g = rbox(-0.45, 0.45, -3, 3, -15.9, -15, 0.3, 1);
       rotZ(g, 16);
       tr(g, 38.5 + i * 2.2, -26.4 + i * 0.6, 0);
       k.add("steel", g);
@@ -1087,10 +1176,10 @@ export function controls(style: ControlStyle): PartGeo {
         ],
         0
       ),
-      -13,
+      -13.4,
       Z,
-      0.4,
-      2
+      0.7,
+      3
     );
     // shelf the thumb rides on; pushed up it blocks hammer and trigger
     const shelf = extrudeXY(
@@ -1101,18 +1190,18 @@ export function controls(style: ControlStyle): PartGeo {
           [42, -21],
           [24, -21.2],
         ],
-        1
+        1.4
       ),
-      -16,
-      -12.6,
-      0.6,
-      2
+      -16.2,
+      -12.8,
+      1,
+      3
     );
-    const hub = cylZ(4.2, -13.2, Z, px, py, 22);
+    const hub = cylZ(4.4, -13.4, Z, px, py, 28);
     k.add("steel", lever, shelf, mirrorZ(lever), mirrorZ(shelf), mirrorZ(hub));
     for (let x = 25; x < 40; x += 2.2) {
-      k.add("steel", box(x, x + 0.8, -17.6, -16.8, -15.6, -13));
-      k.add("steel", box(x, x + 0.8, -17.6, -16.8, 13, 15.6));
+      k.add("steel", rbox(x, x + 0.8, -17.7, -16.6, -15.8, -13, 0.3, 1));
+      k.add("steel", rbox(x, x + 0.8, -17.7, -16.6, 13, 15.8, 0.3, 1));
     }
   } else {
     // low-profile decocker: a short paddle that will not snag a holster
@@ -1131,10 +1220,10 @@ export function controls(style: ControlStyle): PartGeo {
           ],
           0
         ),
-        -12.4,
+        -12.6,
         Z,
-        0.3,
-        2
+        0.5,
+        3
       ),
       cylZ(3, Z, FRAME_HALF + 0.6, px, py, 18)
     );
@@ -1194,40 +1283,83 @@ export function hammer(style: HammerStyle): PartGeo {
         ];
   const outline = poly([...lower, ...top] as P3[], 1.3);
   const geos: Geo[] = [];
-  if (style === "skeleton") {
-    // lightened: it falls faster, so lock time is shorter
-    geos.push(
-      extrudeXY(
-        withHoles(outline, circle(-11.4, 28.6, 3), slot(-3.4, 11, 11, 4, 62)),
-        -3.8,
-        3.8,
-        0.5,
-        2
-      )
-    );
-  } else {
-    geos.push(extrudeXY(outline, -3.8, 3.8, 0.5, 2));
-  }
+  // the body is slimmer than the spur: it rides in the frame's hammer slot
+  const holes =
+    style === "skeleton"
+      ? [circle(-11.4, 28.6, 2.6), slot(-3.4, 11, 11, 4, 62)]
+      : [];
+  geos.push(extrudeXY(withHoles(outline, ...holes), -3.1, 3.1, 0.7, 3));
+  // a wider, well-rounded thumb pad on top of the spur
+  const pad: (Pt | P3)[] =
+    style === "bobbed"
+      ? [
+          [-6.2, 22.5],
+          [-8.4, 27.4, 1.8],
+          [-13, 26.8, 2],
+          [-13.6, 21.6, 2],
+        ]
+      : [
+          [-6.4, 25.4],
+          [-7.2, 32.4, 2],
+          [-11.4, 34.4, 2.6],
+          [-16.4, 32.4, 2.6],
+          [-17, 27.4, 2],
+          [-14.6, 23.4, 2],
+        ];
+  const padShape = poly(pad as P3[], 1.2);
+  if (style === "skeleton") padShape.holes.push(circle(-11.4, 28.6, 2.6));
+  geos.push(extrudeXY(padShape, -4.3, 4.3, 1.1, 3));
   if (style !== "bobbed") {
-    // serrations across the spur so a thumb can ride it
-    for (const [x, y, a] of [
-      [-8.8, 34, 22],
-      [-11.4, 34.8, 0],
-      [-14, 34, -22],
-      [-16.2, 32.4, -50],
-    ] as P3[]) {
-      const g = box(-0.45, 0.45, -0.7, 0.7, -3.4, 3.4);
-      rotZ(g, a);
-      tr(g, x, y, 0);
+    // checkering across the spur, following its curve so a thumb can ride it
+    for (let a = 30; a <= 165; a += 15) {
+      const r = 5.9;
+      const g = rbox(-0.42, 0.42, -0.5, 0.75, -3.6, 3.6, 0.3, 1);
+      rotZ(g, a - 90);
+      tr(
+        g,
+        -11.4 + Math.cos(deg(a)) * r,
+        28.6 + Math.sin(deg(a)) * r,
+        0
+      );
+      geos.push(g);
+    }
+  } else {
+    // shallow grooves on the bobbed top for a thumb to find when decocking by hand
+    for (let x = -12.2; x < -8; x += 1.6) {
+      const g = rbox(-0.35, 0.35, -0.5, 0.6, -3.4, 3.4, 0.25, 1);
+      tr(g, x, 27.2 + (x + 10) * 0.12, 0);
       geos.push(g);
     }
   }
+  // half-cock and full-cock hooks on the lower edge, where the sear bears
+  const hooks = extrudeXY(
+    poly(
+      [
+        [-1.5, -9.2],
+        [1, -11],
+        [3.2, -10.6],
+        [3.6, -8.8],
+      ],
+      0.4
+    ),
+    -2.4,
+    2.4,
+    0.3,
+    1
+  );
+  geos.push(hooks);
   const g = merge(geos);
   rotZ(g, HF.COCK);
   tr(g, px, py, 0);
   return new Kit()
     .add(style === "skeleton" ? "steelBright" : "steel", g)
-    .add("steel", cylZ(1.7, -FRAME_HALF - 0.15, FRAME_HALF + 0.15, px, py, 14))
+    .add(
+      "steel",
+      cylZ(1.7, -FRAME_HALF - 0.15, FRAME_HALF + 0.15, px, py, 14),
+      // pin heads, a hair proud of each side of the frame
+      cylZ(2.2, FRAME_HALF - 0.2, FRAME_HALF + 0.35, px, py, 18, 1.9),
+      cylZ(1.9, -FRAME_HALF - 0.35, -FRAME_HALF + 0.2, px, py, 18, 2.2)
+    )
     .build();
 }
 
@@ -1465,31 +1597,46 @@ function rightPanel(style: Exclude<GripStyle, "wrap">, end: number): Kit {
     gp(end - 4, 43, 0),
   ]);
   if (style === "alu") {
-    // thin machined slab with angled grooves: it slims the double-stack grip
-    k.add(mat, extrudeXY(shape, FRAME_HALF, face - 0.5, 0.4, 1));
-    for (let s = 2; s < end; s += 3.2) {
-      for (const [d0, d1] of [
-        [6.5, 21],
-        [29, 41.5],
-      ]) {
-        const a = gripPt(s, d0);
-        const b = gripPt(s, d1);
-        if (!inside(a, inner) && !inside(b, inner)) continue;
-        if (!inside(a, inner) || !inside(b, inner)) continue;
-        const g = box(
-          0,
-          Math.hypot(b[0] - a[0], b[1] - a[1]),
-          -0.7,
-          0.7,
-          0,
-          0.5
-        );
-        along(g, a, b);
-        tr(g, 0, 0, face - 0.5);
-        k.add(mat, g);
+    // thin machined slab with deep angled ribs: it slims the double-stack grip
+    k.add(mat, extrudeXY(shape, FRAME_HALF, face - 1.1, 0.5, 2));
+    const [sx, sy] = gripPt(ss, sd);
+    const a = deg(24 - HF.RAKE);
+    const dir: Pt = [Math.cos(a), Math.sin(a)];
+    for (let t = -8; t < end + 6; t += 2.9) {
+      const [ox, oy] = gripPt(t, 24);
+      // walk along the rib line and keep the runs that sit on the panel face
+      let run: number | null = null;
+      for (let u = -34; u <= 34.01; u += 0.5) {
+        const p: Pt = [ox + dir[0] * u, oy + dir[1] * u];
+        const ok =
+          inside(p, inner) && Math.hypot(p[0] - sx, p[1] - sy) > 6.4;
+        if (ok && run === null) run = u;
+        if ((!ok || u > 34) && run !== null) {
+          const len = u - run;
+          if (len > 3) {
+            const m = (u + run) / 2 - 0.25;
+            k.add(
+              mat,
+              extrudeXY(
+                slot(
+                  ox + dir[0] * m,
+                  oy + dir[1] * m,
+                  len - 0.5,
+                  1.5,
+                  24 - HF.RAKE
+                ),
+                face - 1.2,
+                face,
+                0.35,
+                1
+              )
+            );
+          }
+          run = null;
+        }
       }
     }
-    k.add(mat, cylZ(5, face - 0.6, face, ...gripPt(ss, sd), 24));
+    k.add(mat, cylZ(5.6, face - 1.2, face, sx, sy, 28));
     return k;
   }
   if (style === "walnut") {
@@ -1621,10 +1768,8 @@ export function gripScrew3d(
     cylZ(3.4, z, z + 0.95, x, y, 22, 2.7),
     cylZ(1.6, 9, z, x, y, 10)
   );
-  const slotCut = box(-2.8, 2.8, -0.36, 0.36, z + 0.62, z + 1);
-  rotZ(slotCut, 30);
-  tr(slotCut, x, y, 0);
-  k.add("black", slotCut);
+  // hex socket head: a dark recess reads as a hole under any light
+  k.add("black", prismZ(1.25, z + 0.55, z + 0.98, 6, x, y));
   if (side === "left") k.transform(new THREE.Matrix4().makeScale(1, 1, -1));
   return k.build();
 }
