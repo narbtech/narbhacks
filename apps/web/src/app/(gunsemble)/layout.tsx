@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@/gunsemble/styles/gunsemble.css";
+import { AppChrome } from "@/gunsemble/ui/chrome/AppChrome";
 import { NextNav } from "./NextNav";
 
 export const metadata: Metadata = {
@@ -27,7 +28,10 @@ export default function GunsembleLayout({
         crossOrigin="anonymous"
       />
       <link rel="stylesheet" href={FONTS} precedence="default" />
-      <NextNav>{children}</NextNav>
+      <NextNav>
+        {children}
+        <AppChrome />
+      </NextNav>
     </div>
   );
 }

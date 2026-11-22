@@ -13,6 +13,7 @@ import ConfiguratorPage from "../pages/ConfiguratorPage";
 import DashboardPage from "../pages/DashboardPage";
 import LandingPage from "../pages/LandingPage";
 import { useStore } from "../state/store";
+import { AppChrome } from "../ui/chrome/AppChrome";
 import { type Nav, NavProvider, type Route } from "../ui/nav";
 
 const ROUTES: Route[] = ["home", "configurator", "dashboard"];
@@ -57,6 +58,7 @@ function PreviewApp() {
       ) : (
         <LandingPage />
       )}
+      <AppChrome />
     </NavProvider>
   );
 }
