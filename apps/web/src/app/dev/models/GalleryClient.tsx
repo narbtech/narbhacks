@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-const Gallery = dynamic(() => import("@/configurator/dev/Gallery"), {
+const Gallery = dynamic(() => import("@/gunsemble/dev/Gallery"), {
   ssr: false,
 });
 

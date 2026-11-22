@@ -1,25 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Inter } from "next/font/google";
-import "./globals.css";
+import { Inter } from "next/font/google";
 
 const inter = Inter({ subsets: ["latin"] });
-// condensed face the configurator uses for labels, part names and prices
-const display = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-});
 
 export const metadata: Metadata = {
-  title: "Armory Bench — 3D firearm configurator",
+  title: "Gunsemble",
   description:
-    "Build a rifle or pistol in 3D, break it down part by part, and preview optics, sights, lights and lasers before you buy.",
+    "Build It. See It. Own It. Explore firearms in 3D and preview real accessories before you buy.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a0b0d",
+  themeColor: "#06080b",
 };
 
 export default function RootLayout({
@@ -29,10 +22,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body
-        className={`${inter.className} ${display.variable}`}
-        style={{ margin: 0, padding: 0 }}
-      >
+      <body className={inter.className} style={{ margin: 0, padding: 0 }}>
         {children}
       </body>
     </html>

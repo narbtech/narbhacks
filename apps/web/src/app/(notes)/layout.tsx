@@ -1,3 +1,6 @@
+// The template's global reset. It is unlayered, so it would override Tailwind's
+// spacing utilities if it loaded on the Gunsemble pages; keep it to the notes pages.
+import "../globals.css";
 import ConvexClientProvider from "../ConvexClientProvider";
 import { TamaguiProvider } from "../TamaguiProvider";
 

@@ -1,8 +1,8 @@
 "use client";
 
+import { YStack } from "tamagui";
 import Header from "@/components/Header";
 import Notes from "@/components/notes/Notes";
-import { YStack } from "tamagui";
 
 export default function NotesPage() {
   return (

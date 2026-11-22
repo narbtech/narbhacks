@@ -11,8 +11,8 @@ export default clerkMiddleware(async (auth, request) => {
   return NextResponse.next();
 });
 
-// Clerk only runs where it is needed. The configurator at "/" is public and
-// must load without any Clerk configuration.
+// Clerk only runs where it is needed: the notes example. The Gunsemble pages
+// and its /api routes are public and must work without any Clerk configuration.
 export const config = {
-  matcher: ["/notes(.*)", "/(api|trpc)(.*)"],
+  matcher: ["/notes(.*)"],
 };

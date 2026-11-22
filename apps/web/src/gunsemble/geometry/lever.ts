@@ -1,0 +1,1512 @@
+/**
+ * Lever-action rifle part geometry (Marlin 1895 pattern, .45-70).
+ *
+ * Datum: x = 0 is the front face of the receiver (where the forend butts up),
+ * the bore is y = 0 / z = 0, +Z is the shooter's right (ejection port and
+ * loading gate side). The bolt face, and so the start of the barrel length,
+ * sits at x = LV.BREECH inside the receiver. The tubular magazine runs under
+ * the barrel on y = LV.TUBE_Y. Proportions follow the real pattern so the
+ * sights, rail and accessories line up, but these are stand-in models.
+ */
+import * as THREE from "three";
+import {
+  arc,
+  box,
+  circle,
+  cut,
+  cylX,
+  cylY,
+  cylZ,
+  extrudeXY,
+  extrudeXZ,
+  extrudeZY,
+  helixX,
+  Kit,
+  latheX,
+  type MatKey,
+  merge,
+  norm,
+  type PartGeo,
+  type Pt,
+  picatinny,
+  poly,
+  prismX,
+  rbox,
+  rotZ,
+  slot,
+  sphere,
+  tr,
+  tubeX,
+  withHoles,
+} from "./kit";
+
+export const LV = {
+  /** bolt face: barrel lengths are measured from here */
+  BREECH: -30,
+  REC_TOP: 15,
+  REC_BOT: -36,
+  /** rear face of the receiver, where the buttstock starts */
+  REC_REAR: -205,
+  REC_HALF: 14,
+  TUBE_Y: -21,
+  TUBE_R: 8,
+  /** receiver-and-barrel Picatinny rail */
+  RAIL_TOP: 26,
+  RAIL_X0: -128,
+  RAIL_X1: 70,
+  RAIL_PHASE: 5,
+  /** centre line of the M-LOK handguard's cross-section */
+  HG_Y: -9,
+  /** half width of the M-LOK handguard at its 3 and 9 o'clock faces */
+  HG_SIDE: 19,
+  /** where the wood stock's butt ends and the recoil pad starts */
+  BUTT_X: -478,
+  PAD_X: -500,
+  /** centre of the lever pivot screw */
+  PIVOT: [-14, -33] as Pt,
+  /** buckhorn rear sight dovetail on the barrel */
+  REAR_SIGHT_X: 110,
+};
+
+const IN = 25.4;
+export const muzzleX = (len: number) => len * IN + LV.BREECH;
+/** End of the magazine tube: it stops just short of the front sight. */
+export const tubeEndX = (len: number) => muzzleX(len) - 34;
+/** Magazine tube band (hanger) that ties the tube to the barrel. */
+export const bandX = (len: number) => tubeEndX(len) - 26;
+export const frontSightX = (len: number) => muzzleX(len) - 22;
+/** Tapered barrel: about 25 mm at the receiver, 19 mm at an 18.5" muzzle. */
+export const barrelR = (x: number) => Math.max(9, 12.5 - (2.9 * x) / 440);
+/** Cartridges the tube holds: roughly one per 2.6" of tube. */
+export const tubeCapacity = (len: number) => Math.round((len - 3) / 2.6);
+
+/* ------------------------------------------------------------------ */
+/* lofting: organic wood shapes from cross-sections                     */
+/* ------------------------------------------------------------------ */
+
+interface Station {
+  x: number;
+  top: number;
+  bot: number;
+  /** half width */
+  w: number;
+  /** superellipse exponent: 2 = ellipse, larger = squarer */
+  n: number;
+}
+
+/** Closed solid through superellipse cross-sections stacked along +X. */
+function loft(st: Station[], seg = 36): THREE.BufferGeometry {
+  const ring = (s: Station): THREE.Vector3[] => {
+    const yc = (s.top + s.bot) / 2;
+    const h = (s.top - s.bot) / 2;
+    const e = 2 / s.n;
+    const out: THREE.Vector3[] = [];
+    for (let j = 0; j < seg; j++) {
+      const a = (j / seg) * Math.PI * 2;
+      const c = Math.cos(a);
+      const sn = Math.sin(a);
+      out.push(
+        new THREE.Vector3(
+          s.x,
+          yc + h * Math.sign(sn) * Math.abs(sn) ** e,
+          s.w * Math.sign(c) * Math.abs(c) ** e
+        )
+      );
+    }
+    return out;
+  };
+  const rings = st.map(ring);
+  const pos: number[] = [];
+  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
+    pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  };
+  for (let i = 0; i + 1 < rings.length; i++) {
+    const A = rings[i];
+    const B = rings[i + 1];
+    for (let j = 0; j < seg; j++) {
+      const k = (j + 1) % seg;
+      tri(A[j], B[j], A[k]);
+      tri(B[j], B[k], A[k]);
+    }
+  }
+  const cap = (r: THREE.Vector3[], s: Station, first: boolean) => {
+    const c = new THREE.Vector3(s.x, (s.top + s.bot) / 2, 0);
+    for (let j = 0; j < seg; j++) {
+      const k = (j + 1) % seg;
+      if (first) tri(c, r[j], r[k]);
+      else tri(c, r[k], r[j]);
+    }
+  };
+  cap(rings[0], st[0], true);
+  cap(rings[rings.length - 1], st[st.length - 1], false);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return norm(g);
+}
+
+/** Chaikin corner cutting: turns a control polygon into a smooth curve. */
+function smooth(pts: Pt[], passes = 3): Pt[] {
+  let p = pts;
+  for (let n = 0; n < passes; n++) {
+    const out: Pt[] = [p[0]];
+    for (let i = 0; i + 1 < p.length; i++) {
+      const [ax, ay] = p[i];
+      const [bx, by] = p[i + 1];
+      out.push([0.75 * ax + 0.25 * bx, 0.75 * ay + 0.25 * by]);
+      out.push([0.25 * ax + 0.75 * bx, 0.25 * ay + 0.75 * by]);
+    }
+    out.push(p[p.length - 1]);
+    p = out;
+  }
+  return p;
+}
+
+/** Piecewise-linear lookup in a curve given as [x, value] (any x order). */
+function at(curve: Pt[], x: number): number {
+  const c = [...curve].sort((a, b) => a[0] - b[0]);
+  if (x <= c[0][0]) return c[0][1];
+  for (let i = 0; i + 1 < c.length; i++) {
+    const [x0, v0] = c[i];
+    const [x1, v1] = c[i + 1];
+    if (x <= x1) return v0 + ((v1 - v0) * (x - x0)) / (x1 - x0 || 1);
+  }
+  return c[c.length - 1][1];
+}
+
+interface Profile {
+  top: Pt[];
+  bot: Pt[];
+  w: Pt[];
+  n: Pt[];
+}
+
+function stationAt(p: Profile, x: number): Station {
+  return { x, top: at(p.top, x), bot: at(p.bot, x), w: at(p.w, x), n: at(p.n, x) };
+}
+
+/** Stations every `step` mm from x1 down to x0 (sorted ascending). */
+function stations(p: Profile, x0: number, x1: number, step: number) {
+  const out: Station[] = [];
+  const n = Math.max(2, Math.ceil((x1 - x0) / step));
+  for (let i = 0; i <= n; i++) out.push(stationAt(p, x0 + ((x1 - x0) * i) / n));
+  return out;
+}
+
+const grow = (s: Station, d: number): Station => ({
+  ...s,
+  top: s.top + d,
+  bot: s.bot - d,
+  w: s.w + d,
+});
+
+/* ------------------------------------------------------------------ */
+/* receiver and action                                                 */
+/* ------------------------------------------------------------------ */
+
+export function receiver(): PartGeo {
+  const H = LV.REC_HALF;
+  const side = poly(
+    [
+      [0, LV.REC_TOP, 2],
+      [-176, LV.REC_TOP, 3],
+      [-183, 9, 2],
+      [LV.REC_REAR, 8.5, 1.5],
+      [LV.REC_REAR, LV.REC_BOT, 3],
+      [-10, LV.REC_BOT, 9],
+      [0, -26, 4],
+    ],
+    2
+  );
+  let body = extrudeXY(side, -H, H, 2.4, 3);
+  body = cut(
+    body,
+    merge([
+      // ejection port, deep enough to show the bolt's flank
+      box(-136, -40, -2, 12.5, 4, H + 6),
+      // shallow pocket the loading gate sits in
+      box(-95, -49, -32, -13, H - 1.1, H + 6),
+      // hammer slot through the top rear
+      box(-206, -181, -22, 20, -4.6, 4.6),
+    ])
+  );
+
+  const k = new Kit().add("metal", body);
+  // upper tang (plan view), screwed down into the wrist
+  k.add(
+    "metal",
+    extrudeXZ(
+      poly(
+        [
+          [-200, -8],
+          [-250, -6.5],
+          [-266, -4, 4],
+          [-268, 0, 4],
+          [-266, 4, 4],
+          [-250, 6.5],
+          [-200, 8],
+        ],
+        1
+      ),
+      2,
+      8.6,
+      1,
+      2
+    )
+  );
+  // lower tang under the wrist
+  k.add(
+    "metal",
+    extrudeXZ(
+      poly(
+        [
+          [-190, -8.5],
+          [-248, -7],
+          [-262, -4, 4],
+          [-264, 0, 4],
+          [-262, 4, 4],
+          [-248, 7],
+          [-190, 8.5],
+        ],
+        1
+      ),
+      -42.5,
+      -33,
+      1,
+      2
+    )
+  );
+  // screw heads: tang screws, hammer screw, front band screw, gate screw
+  k.add(
+    "steel",
+    cylY(3.2, 8.2, 9.2, -245, 0, 14),
+    cylY(3, -43.2, -42.2, -238, 0, 14),
+    cylZ(3.4, H - 0.6, H + 0.9, -193, -12, 16),
+    cylZ(3.4, -H - 0.9, -H + 0.6, -193, -12, 16),
+    cylZ(2.6, H - 0.6, H + 0.8, -60, 6, 14),
+    cylZ(2.6, -H - 0.8, -H + 0.6, -60, -26, 14),
+    cylZ(2.6, -H - 0.8, -H + 0.6, -120, -26, 14)
+  );
+  // magazine tube boss on the receiver front
+  k.add("metal", cylX(LV.TUBE_R + 2, -4, 1.5, LV.TUBE_Y, 0, 28));
+  return k.build();
+}
+
+export function bolt(): PartGeo {
+  const k = new Kit();
+  const side = poly(
+    [
+      [-30, -8],
+      [-30, 10],
+      [-170, 11],
+      [-181, 8],
+      [-181, -8],
+    ],
+    1.5
+  );
+  k.add("metal", extrudeXY(side, -6.8, 6.8, 1, 2));
+  // extractor along the top right
+  k.add("steelBright", box(-60, -26, 7.5, 10.8, 3.5, 7.2));
+  // bolt handle through the port, with a grooved knob
+  const knob = latheX(
+    [
+      [0, 0],
+      [0, 4.6],
+      [1.2, 5.6],
+      [11, 5.6],
+      [12, 4.8],
+      [12, 0],
+    ],
+    0,
+    0,
+    20
+  );
+  knob.rotateY(-Math.PI / 2);
+  tr(knob, -126, 4, 12);
+  k.add("metal", cylZ(3.8, 5, 14, -126, 4, 16), knob);
+  for (let i = 0; i < 4; i++) {
+    k.add("steel", cylZ(5.75, 14.6 + i * 2.6, 15.4 + i * 2.6, -126, 4, 20));
+  }
+  // firing pin tail the hammer strikes
+  k.add("steelBright", cylX(2.2, -185, -180, 3, 0, 12));
+  return k.build();
+}
+
+export function lockingBlock(): PartGeo {
+  return new Kit()
+    .add(
+      "steelBright",
+      extrudeXY(
+        poly(
+          [
+            [-172, -34],
+            [-162, -34],
+            [-162, 6],
+            [-165, 9],
+            [-172, 9],
+          ],
+          0.8
+        ),
+        -5.8,
+        5.8,
+        0.5
+      )
+    )
+    .build();
+}
+
+export function ejector(): PartGeo {
+  return new Kit()
+    .add(
+      "steel",
+      extrudeXY(
+        poly(
+          [
+            [-96, 0],
+            [-46, 2],
+            [-38, 6],
+            [-42, 8],
+            [-96, 5],
+          ],
+          1
+        ),
+        -9.2,
+        -7.4
+      ),
+      cylZ(1.6, -10.2, -7.4, -88, 2.5, 10)
+    )
+    .build();
+}
+
+export function loadingGate(): PartGeo {
+  const H = LV.REC_HALF;
+  const plate = poly(
+    [
+      [-93, -31],
+      [-51, -31],
+      [-51, -14],
+      [-93, -14],
+    ],
+    5
+  );
+  return new Kit()
+    .add(
+      "metal",
+      extrudeXY(plate, H - 1.1, H + 0.3, 0.6, 2),
+      // the gate's thumb notch
+      extrudeXY(
+        poly(
+          [
+            [-58, -29],
+            [-52, -29],
+            [-52, -16],
+            [-58, -16],
+          ],
+          2
+        ),
+        H + 0.2,
+        H + 0.6
+      )
+    )
+    .add("steel", cylZ(2.2, H + 0.2, H + 0.9, -86, -22.5, 12))
+    .build();
+}
+
+export function hammer(): PartGeo {
+  const side = poly(
+    [
+      [-181, -24, 2],
+      [-181, 10, 2],
+      [-184, 16, 4],
+      [-193, 22, 5],
+      [-206, 26.5, 4],
+      [-219, 30.5, 2],
+      [-223, 28.5, 2],
+      [-217, 23, 4],
+      [-203, 15, 4],
+      [-199, 2, 4],
+      [-198, -20, 2],
+      [-190, -27, 3],
+    ],
+    1.5
+  );
+  const k = new Kit().add(
+    "metal",
+    extrudeXY(withHoles(side, circle(-192, -12, 1.8)), -4.2, 4.2, 0.8, 2)
+  );
+  // checkering on the spur
+  for (let i = 0; i < 5; i++) {
+    const x = -207 - i * 3;
+    const y = 27 + i * 1.05;
+    k.add("steel", rotZ(box(x - 0.6, x + 0.6, y - 0.4, y + 0.9, -4.4, 4.4), -18, [x, y, 0]));
+  }
+  return k.build();
+}
+
+export function trigger(): PartGeo {
+  const blade = poly(
+    [
+      [-152, -26],
+      [-162, -26],
+      [-163, -38],
+      [-166, -48, 6],
+      [-163, -60, 3],
+      [-160, -61, 2],
+      [-160, -50, 5],
+      [-156, -40],
+    ],
+    1.2
+  );
+  return new Kit()
+    .add("metal", extrudeXY(blade, -3.2, 3.2, 0.8, 2))
+    .build();
+}
+
+export type LoopStyle = "standard" | "large";
+
+export function lever(style: LoopStyle): PartGeo {
+  const big = style === "large";
+  const [px, py] = LV.PIVOT;
+  // the loop (guard + finger loop) drawn from the front bar back
+  const outline: [number, number, number][] = [
+    [px + 6, -30, 4],
+    [-128, -30, 1],
+    [-131, -40, 3],
+    [-136, -54, 6],
+    [-147, -63, 6],
+    [-162, -66, 6],
+    [-176, -61, 6],
+    [-184, -51, 4],
+    [-187, -42, 2],
+    [-198, -42, 2],
+    [-240, -44, 3],
+    ...(big
+      ? ([
+          [-252, -50, 6],
+          [-259, -78, 12],
+          [-250, -110, 14],
+          [-226, -121, 12],
+          [-198, -116, 10],
+          [-186, -98, 8],
+        ] as [number, number, number][])
+      : ([
+          [-249, -50, 6],
+          [-253, -72, 10],
+          [-245, -92, 12],
+          [-226, -100, 10],
+          [-203, -96, 8],
+          [-190, -84, 6],
+        ] as [number, number, number][])),
+    [-180, -75, 6],
+    [-160, -76, 8],
+    [-139, -71, 8],
+    [-127, -58, 6],
+    [-121, -43, 3],
+    [-40, -41, 2],
+    [px - 4, -41, 6],
+    [px - 10, py, 8],
+  ];
+  const hole = big
+    ? poly(
+        [
+          [-199, -51],
+          [-243, -52],
+          [-249, -66],
+          [-245, -100],
+          [-227, -111],
+          [-205, -107],
+          [-195, -90],
+          [-194, -60],
+        ],
+        7
+      )
+    : poly(
+        [
+          [-199, -51],
+          [-238, -52],
+          [-243, -63],
+          [-238, -83],
+          [-225, -90],
+          [-208, -87],
+          [-199, -76],
+          [-197, -60],
+        ],
+        6
+      );
+  const shape = withHoles(poly(outline, 2), hole, circle(px, py, 2.4));
+  const k = new Kit().add("metal", extrudeXY(shape, -4.4, 4.4, 1.2, 3));
+  // lever plunger lug that drops the locking block
+  k.add("metal", box(-172, -128, -33, -29, -3, 3));
+  return k.build();
+}
+
+export function leverPivotScrew(): PartGeo {
+  const [px, py] = LV.PIVOT;
+  const H = LV.REC_HALF;
+  return new Kit()
+    .add(
+      "metal",
+      cylZ(4.6, H - 0.4, H + 1.6, px, py, 24),
+      cylZ(4.6, -H - 1.6, -H + 0.4, px, py, 24)
+    )
+    .add(
+      "steel",
+      cylZ(2.2, -H, H, px, py, 12),
+      box(px - 3.8, px + 3.8, py - 0.45, py + 0.45, H + 1.3, H + 1.75)
+    )
+    .build();
+}
+
+/* ------------------------------------------------------------------ */
+/* barrel and magazine                                                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Barrel from the chamber to the muzzle. A threaded barrel ends in an
+ * 11/16-24 tenon; `cap` adds the thread protector when nothing is fitted.
+ */
+export function barrel(len: number, threaded: boolean, cap: boolean): PartGeo {
+  const mx = muzzleX(len);
+  const pts: Pt[] = [
+    [LV.BREECH, 5.9],
+    [LV.BREECH, 12.5],
+    [0, 12.5],
+  ];
+  if (threaded) {
+    const r = barrelR(mx);
+    pts.push(
+      [mx - 0.6, r],
+      [mx, r - 0.6],
+      [mx, 8.73],
+      [mx + 14.4, 8.73],
+      [mx + 15, 8.1],
+      [mx + 15, 6.4],
+      [mx + 14, 5.9]
+    );
+  } else {
+    const r = barrelR(mx);
+    pts.push([mx - 0.8, r], [mx, r - 0.9], [mx, 7.4], [mx - 1.6, 5.9]);
+  }
+  pts.push([LV.BREECH, 5.9]);
+  const k = new Kit().add("metal", latheX(pts, 0, 0, 44));
+  // dovetail blank where a barrel rear sight would go
+  const rr = barrelR(LV.REAR_SIGHT_X);
+  k.add(
+    "metal",
+    box(LV.REAR_SIGHT_X - 5, LV.REAR_SIGHT_X + 5, rr - 2, rr + 0.6, -4.5, 4.5)
+  );
+  if (threaded && cap) {
+    const g = latheX(
+      [
+        [mx + 0.5, 6.2],
+        [mx + 0.5, 10.6],
+        [mx + 15.5, 10.6],
+        [mx + 16.5, 9.6],
+        [mx + 16.5, 6.2],
+      ],
+      0,
+      0,
+      28
+    );
+    k.add("steel", g);
+    for (let i = 0; i < 12; i++) {
+      const g2 = box(mx + 3, mx + 13, 10.2, 11, -0.6, 0.6);
+      g2.rotateX((i / 12) * Math.PI * 2);
+      k.add("steel", g2);
+    }
+  }
+  return k.build();
+}
+
+export function magazineTube(len: number): PartGeo {
+  const end = tubeEndX(len);
+  const y = LV.TUBE_Y;
+  const k = new Kit().add("metal", tubeX(LV.TUBE_R, 7, -40, end, y, 0, 32));
+  // tube plug and its screw
+  k.add(
+    "metal",
+    latheX(
+      [
+        [end - 6, 6.9],
+        [end - 6, 7.9],
+        [end, 7.9],
+        [end + 0.2, 8.3],
+        [end + 5, 8.3],
+        [end + 6.2, 7.2],
+        [end + 6.2, 0],
+      ],
+      y,
+      0,
+      32
+    )
+  );
+  k.add("steel", cylX(2.6, end + 6, end + 6.8, y, 0, 14));
+  return k.build();
+}
+
+export function tubeSpring(len: number): PartGeo {
+  const end = tubeEndX(len);
+  const y = LV.TUBE_Y;
+  const x0 = 46;
+  const x1 = end - 6;
+  return new Kit()
+    .add("steelBright", helixX(5.6, 0.7, x0, x1, (x1 - x0) / 7, y, 0))
+    .add(
+      "polymer",
+      latheX(
+        [
+          [-6, 0],
+          [-6, 4.5],
+          [-3, 6.6],
+          [x0 - 2, 6.6],
+          [x0, 5],
+          [x0, 0],
+        ],
+        y,
+        0,
+        24
+      )
+    )
+    .build();
+}
+
+/** Ring around barrel and tube, the shape of a figure-of-eight hull. */
+function hullAroundBarrelAndTube(x: number, pad: number): THREE.Shape {
+  const rb = barrelR(x) + pad;
+  const rt = LV.TUBE_R + pad;
+  const yt = LV.TUBE_Y;
+  // tangent angle between the two circles
+  const d = -yt;
+  const a = Math.asin((rb - rt) / d) * (180 / Math.PI);
+  const pts: Pt[] = [
+    ...arc(0, 0, rb, -a, 180 + a, 18),
+    ...arc(0, yt, rt, 180 + a, 360 - a, 14),
+  ];
+  // shape is drawn in (z, y)
+  return poly(pts.map(([u, v]) => [u, v]));
+}
+
+export function tubeBand(len: number): PartGeo {
+  const x = bandX(len);
+  const g = extrudeZY(hullAroundBarrelAndTube(x, 1.8), x - 5, x + 5, 0.8, 2);
+  return new Kit()
+    .add("metal", g)
+    .add("steel", cylZ(2.2, -barrelR(x) - 2.4, -barrelR(x) - 1.2, x, -9, 12))
+    .build();
+}
+
+/* ------------------------------------------------------------------ */
+/* forend and handguards                                               */
+/* ------------------------------------------------------------------ */
+
+export const FOREND_END = 255;
+
+const FOREND: Profile = {
+  top: [
+    [2, 4.5],
+    [240, 3.2],
+    [FOREND_END, 2.6],
+  ],
+  bot: smooth([
+    [2, -33.5],
+    [30, -34],
+    [200, -32.5],
+    [FOREND_END, -30.5],
+  ]),
+  w: smooth([
+    [2, 17.4],
+    [40, 17.8],
+    [200, 16.6],
+    [FOREND_END, 15.4],
+  ]),
+  n: [
+    [2, 2.7],
+    [FOREND_END, 2.5],
+  ],
+};
+
+export function forendWood(): PartGeo {
+  return new Kit()
+    .add("furniture", loft(stations(FOREND, 2, FOREND_END, 14), 40))
+    .build();
+}
+
+export function forendCap(): PartGeo {
+  const s0 = stationAt(FOREND, FOREND_END);
+  const st: Station[] = [
+    { ...grow(s0, -0.2), x: FOREND_END },
+    { ...grow(s0, 0.3), x: FOREND_END + 1.5 },
+    { ...grow(s0, 0.3), x: FOREND_END + 8 },
+    { ...grow(s0, -1.2), x: FOREND_END + 11 },
+    { ...grow(s0, -3.5), x: FOREND_END + 12.5 },
+  ];
+  return new Kit()
+    .add("metal", loft(st, 40))
+    .add(
+      "steel",
+      cylZ(2.6, s0.w - 0.5, s0.w + 0.9, FOREND_END + 5, -14, 14),
+      cylZ(2.6, -s0.w - 0.9, -s0.w + 0.5, FOREND_END + 5, -14, 14)
+    )
+    .build();
+}
+
+export type HandguardShape = "oct" | "round";
+
+/** M-LOK handguard that replaces the forend and wraps barrel and tube. */
+export function handguardMlok(shape: HandguardShape, len: number): PartGeo {
+  const x0 = 2;
+  const x1 = x0 + len;
+  const yc = LV.HG_Y;
+  const S = LV.HG_SIDE;
+  const T = 2.6;
+  const ring = (d: number): THREE.Shape =>
+    shape === "oct"
+      ? poly(
+          [
+            [-8 + d * 0.4, 25 - d + yc],
+            [8 - d * 0.4, 25 - d + yc],
+            [S - d, 14 - d * 0.4 + yc],
+            [S - d, -14 + d * 0.4 + yc],
+            [8 - d * 0.4, -25 + d + yc],
+            [-8 + d * 0.4, -25 + d + yc],
+            [-S + d, -14 + d * 0.4 + yc],
+            [-S + d, 14 - d * 0.4 + yc],
+          ],
+          2
+        )
+      : poly(
+          [
+            [0, 24.5 - d + yc],
+            [S - d, 12 + yc],
+            [S - d, -12 + yc],
+            [0, -24.5 + d + yc],
+            [-S + d, -12 + yc],
+            [-S + d, 12 + yc],
+          ],
+          11
+        );
+  const outer = ring(0);
+  outer.holes.push(ring(T));
+  let shell = extrudeZY(outer, x0, x1, 0.6, 1);
+
+  // M-LOK slots: 32 x 7.4 mm on a 40 mm pitch at 3, 6 and 9 o'clock
+  const cutters: THREE.BufferGeometry[] = [];
+  const n = Math.floor((len - 30) / 40);
+  const first = x0 + (len - (n - 1) * 40) / 2;
+  for (let i = 0; i < n; i++) {
+    const cx = first + i * 40;
+    const sideSlot = extrudeXY(slot(cx, yc, 32, 7.4), S - T - 2, S + 2);
+    cutters.push(sideSlot, extrudeXY(slot(cx, yc, 32, 7.4), -S - 2, -S + T + 2));
+    cutters.push(extrudeXZ(slot(cx, 0, 32, 7.4), -25 + yc - 2, -25 + yc + T + 2));
+    if (shape === "oct" && i % 2 === 0 && i + 1 < n) {
+      // lightening slots in the upper chamfers
+      cutters.push(
+        tr(rotXg(extrudeXZ(slot(cx + 20, 0, 22, 6), -3, 3), 50), 0, yc + 19.5, 13.5),
+        tr(rotXg(extrudeXZ(slot(cx + 20, 0, 22, 6), -3, 3), -50), 0, yc + 19.5, -13.5)
+      );
+    }
+  }
+  shell = cut(shell, merge(cutters));
+
+  const k = new Kit().add("black", shell);
+  // receiver end: clamp collar with two cross bolts
+  k.add(
+    "black",
+    extrudeZY(withHoles(ring(-1.2), ring(T)), x0, x0 + 14, 0.6, 1)
+  );
+  k.add(
+    "steel",
+    cylZ(2.4, -S - 2.4, S + 2.4, x0 + 7, yc + 13, 12),
+    cylZ(2.4, -S - 2.4, S + 2.4, x0 + 7, yc - 15, 12)
+  );
+  // short top rail on the octagonal guard
+  if (shape === "oct") {
+    k.add(
+      "black",
+      picatinny(x1 - 72, x1 - 4, 25 + yc + 6, { phase: LV.RAIL_PHASE, neck: 6.5 })
+    );
+  }
+  return k.build();
+}
+
+function rotXg(g: THREE.BufferGeometry, d: number) {
+  g.rotateX((d * Math.PI) / 180);
+  return g;
+}
+
+/** Short Picatinny section that bolts into M-LOK slots. Mounting face at y = 0. */
+export function mlokRail(slots: number): PartGeo {
+  const len = slots * 10 + 2;
+  return new Kit()
+    .add("black", picatinny(-len / 2, len / 2, 7.2, { phase: 0, neck: 7.2 }))
+    .add(
+      "steel",
+      cylY(2.4, 3.6, 7.4, -len / 2 + 6, 0, 8),
+      cylY(2.4, 3.6, 7.4, len / 2 - 6, 0, 8)
+    )
+    .build();
+}
+export const MLOK_RAIL_H = 7.2;
+
+/* ------------------------------------------------------------------ */
+/* buttstocks                                                          */
+/* ------------------------------------------------------------------ */
+
+export type StockStyle = "pistol" | "straight" | "adjustable";
+
+const STOCK_TOP: Pt[] = smooth([
+  [LV.REC_REAR, 7.4],
+  [-262, 5],
+  [-290, -1],
+  [-318, -6],
+  [LV.BUTT_X, -16],
+]);
+
+export function stockProfile(style: "pistol" | "straight"): Profile {
+  const R = LV.REC_REAR;
+  const B = LV.BUTT_X;
+  return style === "pistol"
+    ? {
+        top: STOCK_TOP,
+        bot: smooth(
+          [
+            [R, -37.4],
+            [-240, -41.5],
+            [-258, -51],
+            [-271, -72],
+            [-281, -88],
+            [-296, -93],
+            [-314, -90],
+            [-338, -92],
+            [B, -138],
+          ],
+          2
+        ),
+        w: smooth([
+          [R, 14.2],
+          [-258, 15.4],
+          [-300, 17.4],
+          [-370, 19.8],
+          [B, 20.6],
+        ]),
+        n: [
+          [R, 3.4],
+          [-280, 2.7],
+          [B, 2.45],
+        ],
+      }
+    : {
+        top: STOCK_TOP,
+        bot: smooth(
+          [
+            [R, -37.4],
+            [-262, -44],
+            [-305, -60],
+            [-385, -96],
+            [B, -138],
+          ],
+          2
+        ),
+        w: smooth([
+          [R, 14.2],
+          [-262, 14.6],
+          [-330, 18],
+          [B, 20.6],
+        ]),
+        n: [
+          [R, 3.4],
+          [-290, 2.6],
+          [B, 2.45],
+        ],
+      };
+}
+
+export const stockBottom = (style: "pistol" | "straight", x: number) =>
+  at(stockProfile(style).bot, x);
+
+export function woodStock(style: "pistol" | "straight"): PartGeo {
+  const p = stockProfile(style);
+  const k = new Kit().add(
+    "furniture",
+    loft(stations(p, LV.BUTT_X, LV.REC_REAR, 5), 40)
+  );
+  if (style === "pistol") {
+    // grip cap
+    const gx = -289;
+    k.add(
+      "polymer",
+      tr(
+        rotZ(
+          latheX(
+            [
+              [-2, 0],
+              [-2, 12],
+              [1.4, 12.6],
+              [2, 0],
+            ],
+            0,
+            0,
+            28
+          ),
+          -72
+        ),
+        gx,
+        -90.6,
+        0
+      )
+    );
+  }
+  return k.build();
+}
+
+/** Butt pad matched to the stock's end section. */
+export function recoilPad(style: StockStyle): PartGeo {
+  const k = new Kit();
+  const B = LV.BUTT_X;
+  const P = LV.PAD_X;
+  if (style === "adjustable") {
+    k.add("rubber", rbox(P, B - 1, -110, 13, -18.5, 18.5, 5, 3));
+    for (let y = -100; y < 6; y += 9) {
+      k.add("rubber", box(P - 0.6, P + 0.6, y, y + 4, -15, 15));
+    }
+    return k.build();
+  }
+  const s = stationAt(stockProfile(style), B);
+  k.add(
+    "polymer",
+    loft(
+      [
+        { ...s, x: B - 2.6 },
+        { ...s, x: B },
+      ],
+      40
+    )
+  );
+  k.add(
+    "rubber",
+    loft(
+      [
+        { ...grow(s, 0.1), x: P + 2.5 },
+        { ...grow(s, 0.3), x: P + 6 },
+        { ...grow(s, 0), x: B - 2.6 },
+      ].sort((a, b) => a.x - b.x),
+      40
+    ),
+    loft([{ ...grow(s, -2.4), x: P }, { ...grow(s, 0.1), x: P + 2.5 }], 40)
+  );
+  return k.build();
+}
+
+/** Adapter that puts an AR-pattern buffer tube and grip on the lever receiver. */
+export function stockAdapter(): PartGeo {
+  const R = LV.REC_REAR;
+  const k = new Kit();
+  k.add(
+    "polymer",
+    loft(
+      [
+        { x: -242, top: 9, bot: -39, w: 14, n: 3.2 },
+        { x: -222, top: 9, bot: -40, w: 14.4, n: 3.2 },
+        { x: R, top: 7.6, bot: -37.4, w: 14.2, n: 3.4 },
+      ].sort((a, b) => a.x - b.x),
+      36
+    ),
+    // grip mount under the tube
+    rbox(-292, -236, -42, -16, -12, 12, 4, 3),
+    // AR-style grip, behind the lever loop
+    extrudeXY(
+      poly(
+        [
+          [-262, -40, 3],
+          [-276, -78, 10],
+          [-283, -103, 4],
+          [-310, -108, 4],
+          [-312, -96, 8],
+          [-300, -64, 12],
+          [-294, -40, 3],
+        ],
+        3
+      ),
+      -12.5,
+      12.5,
+      4,
+      3
+    )
+  );
+  // buffer tube and castle nut
+  k.add(
+    "black",
+    cylX(14.7, -455, -238, -6, 0, 32),
+    latheX(
+      [
+        [-460, 0],
+        [-460, 12],
+        [-456, 14.7],
+      ],
+      -6,
+      0,
+      32
+    )
+  );
+  const nut = prismX(17.5, -248, -240, 12, -6, 0, false);
+  k.add("steel", nut);
+  return k.build();
+}
+
+/** Collapsible polymer stock body riding on the buffer tube, M-LOK slots on both sides. */
+export function adjustableStock(): PartGeo {
+  const B = LV.BUTT_X;
+  const side = poly(
+    [
+      [-330, 13, 4],
+      [B, 13, 3],
+      [B, -110, 3],
+      [-446, -104, 8],
+      [-352, -28, 12],
+      [-330, -24, 4],
+    ],
+    2
+  );
+  let body = extrudeXY(side, -18, 18, 4, 3);
+  const pockets: THREE.BufferGeometry[] = [];
+  for (const [cx, cy] of [
+    [-432, -44],
+    [-432, -74],
+  ] as Pt[]) {
+    pockets.push(
+      extrudeXY(slot(cx, cy, 32, 7.4), 16, 22),
+      extrudeXY(slot(cx, cy, 32, 7.4), -22, -16)
+    );
+  }
+  body = cut(body, merge(pockets));
+  const k = new Kit().add("polymer", body);
+  // cheek riser on top
+  k.add("polymer", rbox(-455, -350, 12, 22, -13, 13, 4, 3));
+  k.add("steel", cylY(2.2, 21, 22.6, -372, 0, 10), cylY(2.2, 21, 22.6, -432, 0, 10));
+  // adjustment latch under the tube and a QD socket
+  k.add(
+    "black",
+    rbox(-358, -334, -30, -21, -5, 5, 2),
+    cylZ(5.2, -20, -17.5, -466, -96, 18)
+  );
+  return k.build();
+}
+
+/* ------------------------------------------------------------------ */
+/* cartridge cuff                                                      */
+/* ------------------------------------------------------------------ */
+
+export const CUFF_X0 = -446;
+export const CUFF_X1 = -362;
+const CUFF_ROUNDS = 6;
+const CART_R = 6.4;
+
+export function cuffSlots(style: "pistol" | "straight"): { x: number; z: number; yc: number }[] {
+  const p = stockProfile(style);
+  const out: { x: number; z: number; yc: number }[] = [];
+  for (let i = 0; i < CUFF_ROUNDS; i++) {
+    const x = CUFF_X0 + 9 + i * 13.2;
+    const s = stationAt(p, x);
+    out.push({ x, z: s.w + 2.6 + CART_R, yc: (s.top + s.bot) / 2 });
+  }
+  return out;
+}
+
+export function cuff(
+  style: "pistol" | "straight",
+  leather: "bakelite" | "polymer"
+): PartGeo {
+  const p = stockProfile(style);
+  const st = stations(p, CUFF_X0, CUFF_X1, 6).map((s, i, all) =>
+    grow(s, i === 0 || i === all.length - 1 ? 1.4 : 2.6)
+  );
+  const k = new Kit().add(leather, loft(st, 40));
+  // elastic loop strip across the cartridges on the right side
+  const slots = cuffSlots(style);
+  const yc = slots[2].yc;
+  const zIn = Math.min(...slots.map((s) => s.z)) - CART_R - 0.6;
+  k.add(
+    leather,
+    rbox(CUFF_X0 + 1, CUFF_X1 - 1, yc - 9, yc + 9, zIn, zIn + 2 * CART_R + 3.2, 1.6, 2)
+  );
+  // stitching lines
+  k.add(
+    "brass",
+    box(CUFF_X0 + 2, CUFF_X1 - 2, yc + 7.6, yc + 8.1, zIn + 2 * CART_R + 3.1, zIn + 2 * CART_R + 3.3),
+    box(CUFF_X0 + 2, CUFF_X1 - 2, yc - 8.1, yc - 7.6, zIn + 2 * CART_R + 3.1, zIn + 2 * CART_R + 3.3)
+  );
+  return k.build();
+}
+
+/** .45-70 Government round along +X, rim at x = 0. */
+function cartridge(): { brass: THREE.BufferGeometry; lead: THREE.BufferGeometry } {
+  const brass = latheX(
+    [
+      [0, 0],
+      [0, 7.7],
+      [1.7, 7.7],
+      [1.9, 6.3],
+      [2.8, 6.45],
+      [53.5, 6.12],
+      [53.5, 5.8],
+    ],
+    0,
+    0,
+    24
+  );
+  const lead = latheX(
+    [
+      [53, 5.84],
+      [56, 5.84],
+      [59, 5.2],
+      [62, 3.6],
+      [63.6, 1.6],
+      [64.1, 0],
+    ],
+    0,
+    0,
+    24
+  );
+  return { brass, lead };
+}
+
+export function cuffCartridges(style: "pistol" | "straight"): PartGeo {
+  const k = new Kit();
+  for (const s of cuffSlots(style)) {
+    const c = cartridge();
+    for (const [g, mat] of [
+      [c.brass, "brass"],
+      [c.lead, "copper"],
+    ] as [THREE.BufferGeometry, MatKey][]) {
+      rotZ(g, 90);
+      tr(g, s.x, s.yc - 38, s.z);
+      k.add(mat, g);
+    }
+  }
+  return k.build();
+}
+
+/* ------------------------------------------------------------------ */
+/* sights and rail                                                     */
+/* ------------------------------------------------------------------ */
+
+export type FrontStyle = "hooded" | "xs" | "skinner";
+
+export function frontSight(len: number, style: FrontStyle): PartGeo {
+  const x = frontSightX(len);
+  const r = barrelR(x);
+  const k = new Kit();
+  // banded ramp
+  k.add(
+    "steel",
+    tubeX(r + 1.6, r - 0.3, x - 9, x + 5, 0, 0, 32),
+    extrudeXY(
+      poly(
+        [
+          [x - 20, r - 1],
+          [x + 7, r - 1],
+          [x + 7, r + 7.5],
+          [x + 1, r + 8],
+          [x - 20, r + 1],
+        ],
+        1.2
+      ),
+      -3.4,
+      3.4,
+      0.6,
+      2
+    )
+  );
+  const top = style === "hooded" ? 19.5 : 22;
+  const blade = poly(
+    [
+      [x - 4, r + 6],
+      [x + 3, r + 6],
+      [x + 3, top - 1],
+      [x + 1, top],
+      [x - 2, top],
+      [x - 4, top - 3],
+    ],
+    0.6
+  );
+  const bladeMat: MatKey = style === "skinner" ? "brass" : "steel";
+  k.add(bladeMat, extrudeXY(blade, -1.1, 1.1, 0.3));
+  if (style === "hooded") {
+    k.add("brass", sphere(1.25, x + 1.6, top - 0.6, 0, 12));
+    // hood resting on the ramp
+    const hood = cut(
+      tubeX(7.4, 6.6, x - 7, x + 6, top - 4, 0, 32),
+      box(x - 8, x + 7, top - 30, r + 7, -10, 10)
+    );
+    k.add("steel", hood);
+  } else if (style === "xs") {
+    k.add("white", box(x + 2.95, x + 3.25, top - 7, top - 0.6, -0.5, 0.5));
+    // protective wings
+    k.add(
+      "steel",
+      extrudeXY(
+        poly(
+          [
+            [x - 5, r + 6],
+            [x + 5, r + 6],
+            [x + 4, top - 2],
+            [x - 3, top - 2],
+          ],
+          1
+        ),
+        3.2,
+        4.6,
+        0.3
+      ),
+      extrudeXY(
+        poly(
+          [
+            [x - 5, r + 6],
+            [x + 5, r + 6],
+            [x + 4, top - 2],
+            [x - 3, top - 2],
+          ],
+          1
+        ),
+        -4.6,
+        -3.2,
+        0.3
+      )
+    );
+  }
+  return k.build();
+}
+
+/** Semi-buckhorn rear on the barrel dovetail, with its elevation ladder. */
+export function buckhornRear(): PartGeo {
+  const x = LV.REAR_SIGHT_X;
+  const r = barrelR(x);
+  const yb = r + 2.2;
+  const half: Pt[] = [
+    [14, yb],
+    [14, 17.5],
+    [15.5, 22.5],
+    [14.4, 25.6],
+    [12.2, 23.4],
+    [7, 19.8],
+    [2.2, 19.2],
+    [1.1, 19.2],
+    [0, 17.6],
+  ];
+  const outline: Pt[] = [
+    ...half,
+    ...half
+      .slice(0, -1)
+      .reverse()
+      .map(([z, y]) => [-z, y] as Pt),
+  ];
+  const leaf = poly(outline, 0.5);
+  return new Kit()
+    .add(
+      "steel",
+      rbox(x - 7, x + 7, r - 1.6, yb, -9, 9, 1),
+      extrudeZY(leaf, x - 0.8, x + 0.8),
+      // elevation ladder behind the leaf
+      extrudeXY(
+        poly(
+          [
+            [x + 1, yb],
+            [x + 8, yb],
+            [x + 8, yb + 1.4],
+            [x + 5, yb + 1.4],
+            [x + 5, yb + 2.8],
+            [x + 1, yb + 3.6],
+          ],
+          0.3
+        ),
+        -4,
+        4
+      )
+    )
+    .add("white", box(x - 0.9, x - 0.7, 17, 18.4, -0.4, 0.4))
+    .build();
+}
+
+export type RearStyle = "xs" | "skinner";
+
+/** Receiver-mounted aperture ("ghost ring") rear sight. */
+export function ghostRingRear(style: RearStyle): PartGeo {
+  const xs = style === "xs";
+  const y = 27;
+  const k = new Kit();
+  const ro = xs ? 7.6 : 5.6;
+  const ri = xs ? 3.2 : 2.6;
+  k.add(
+    "black",
+    rbox(-172, -132, LV.REC_TOP - 0.6, LV.REC_TOP + 3, -7, 7, 1.2),
+    extrudeZY(
+      poly(
+        [
+          [-4, LV.REC_TOP + 2],
+          [4, LV.REC_TOP + 2],
+          [3, y - ro + 1],
+          [-3, y - ro + 1],
+        ],
+        1
+      ),
+      -153,
+      -145
+    ),
+    tubeX(ro, ri, -153, -145, y, 0, 32)
+  );
+  if (xs) {
+    // windage ears either side of the aperture
+    k.add(
+      "black",
+      rbox(-155, -143, LV.REC_TOP + 2, y + 2, 7.4, 10.4, 1),
+      rbox(-155, -143, LV.REC_TOP + 2, y + 2, -10.4, -7.4, 1)
+    );
+  } else {
+    k.add("brass", tubeX(ri + 1.2, ri, -146, -144.6, y, 0, 24));
+  }
+  k.add(
+    "steel",
+    cylY(2.3, LV.REC_TOP + 3, LV.REC_TOP + 3.8, -166, 0, 10),
+    cylY(2.3, LV.REC_TOP + 3, LV.REC_TOP + 3.8, -136, 0, 10)
+  );
+  return k.build();
+}
+
+/** Picatinny rail over the receiver and the rear of the barrel. */
+export function topRail(): PartGeo {
+  const x0 = LV.RAIL_X0;
+  const x1 = LV.RAIL_X1;
+  const T = LV.RAIL_TOP;
+  const k = new Kit().add(
+    "black",
+    picatinny(x0, x1, T, { phase: LV.RAIL_PHASE, neck: T - LV.REC_TOP + 0.4 })
+  );
+  // stand-off saddle where the rail runs out over the barrel
+  const saddle = cut(
+    extrudeZY(
+      poly(
+        [
+          [-9, 9],
+          [9, 9],
+          [9, T - 8.5],
+          [-9, T - 8.5],
+        ],
+        2
+      ),
+      0,
+      x1 - 2,
+      0.8,
+      2
+    ),
+    latheX(
+      [
+        [-4, 0],
+        [-4, barrelR(-4) + 0.1],
+        [x1 + 4, barrelR(x1 + 4) + 0.1],
+        [x1 + 4, 0],
+      ],
+      0,
+      0,
+      40
+    )
+  );
+  k.add("black", saddle);
+  k.add(
+    "steel",
+    cylY(2.6, T - 3.4, T - 3, -112, 0, 10),
+    cylY(2.6, T - 3.4, T - 3, -40, 0, 10),
+    cylY(2.6, T - 3.4, T - 3, 30, 0, 10)
+  );
+  return k.build();
+}
+
+/* ------------------------------------------------------------------ */
+/* sling studs                                                         */
+/* ------------------------------------------------------------------ */
+
+export function slingStuds(front: [number, number], rear: [number, number], rearDown: number): PartGeo {
+  const stud = (x: number, y: number, ang: number) => {
+    const g = merge([
+      cylY(2.8, -9, 0.5, 0, 0, 12),
+      cylZ(3.4, -2.2, 2.2, 0, -7, 16),
+    ]);
+    const h = cut(g, cylZ(1.5, -3, 3, 0, -7, 12));
+    rotZ(h, ang);
+    return tr(h, x, y, 0);
+  };
+  return new Kit()
+    .add("steel", stud(front[0], front[1], 0), stud(rear[0], rear[1], rearDown))
+    .build();
+}
+
+/* ------------------------------------------------------------------ */
+/* muzzle devices                                                      */
+/* ------------------------------------------------------------------ */
+
+export type MuzzleStyle = "brake" | "suppressor";
+
+/** Local frame: x = 0 is the barrel's thread shoulder. */
+export function muzzleDevice(style: MuzzleStyle): PartGeo {
+  const k = new Kit();
+  if (style === "brake") {
+    let body = latheX(
+      [
+        [0, 9],
+        [0, 11.4],
+        [1.2, 12.6],
+        [56, 12.6],
+        [58, 11.4],
+        [58, 7],
+        [0, 9],
+      ],
+      0,
+      0,
+      36
+    );
+    const ports: THREE.BufferGeometry[] = [];
+    for (const x of [16, 28, 40]) {
+      ports.push(box(x, x + 7, -5.5, 5.5, -20, 20));
+    }
+    ports.push(box(22, 46, 4, 20, -2.4, 2.4));
+    body = cut(body, merge(ports));
+    k.add("black", body, prismX(13.2, 2, 9, 6, 0, 0, true));
+    return k.build();
+  }
+  // .45-calibre suppressor
+  k.add(
+    "black",
+    latheX(
+      [
+        [0, 9],
+        [0, 15],
+        [4, 15],
+        [8, 19],
+        [16, 23],
+        [196, 23],
+        [200, 21],
+        [200, 7.6],
+      ],
+      0,
+      0,
+      48
+    ),
+    prismX(16.5, 1, 9, 8, 0, 0, true)
+  );
+  k.add(
+    "steel",
+    latheX(
+      [
+        [199.6, 7.6],
+        [199.6, 19.5],
+        [202, 18],
+        [202, 7.6],
+      ],
+      0,
+      0,
+      40
+    ),
+    tubeX(23.3, 22.5, 22, 26, 0, 0, 48),
+    tubeX(23.3, 22.5, 186, 190, 0, 0, 48)
+  );
+  return k.build();
+}
