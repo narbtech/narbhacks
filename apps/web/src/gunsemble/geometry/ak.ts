@@ -1894,6 +1894,22 @@ export function magazine(
       )
     );
     k.add("steel", box(cx - 4, cx + 4, cy - 22, cy + 22, -D - 6, -D - 2.5));
+    // pressed stiffening rings on both faces, stepping up towards the hub
+    const steps: [number, MatKey][] = [
+      [72, mat],
+      [68, "black"],
+      [54, mat],
+      [50, "black"],
+      [38, mat],
+    ];
+    steps.forEach(([r, m], i) => {
+      const t = 0.8 * (i + 1);
+      k.add(
+        m,
+        cylZ(r, D - 0.5, D + t, cx, cy, 48),
+        cylZ(r, -D - t, -D + 0.5, cx, cy, 48)
+      );
+    });
   }
   // floorplate
   const fp = polymer ? 4 : 2.4;

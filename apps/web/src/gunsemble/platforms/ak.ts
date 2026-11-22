@@ -538,7 +538,7 @@ const magazines: Product[] = tag(
       blurb:
         "Heavy steel drum on a short feed tower, wound from the key on its left face.",
       tags: ["hicap"],
-      p: { style: "drum", rounds: 75, mat: "parkerized" },
+      p: { style: "drum", rounds: 75, mat: "steel" },
     },
     {
       id: "ak-mag-545",

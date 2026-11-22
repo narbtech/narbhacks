@@ -18,6 +18,7 @@ interface FitProps {
   label?: string;
   /** Hidden from assistive tech (when the surrounding control names it). */
   decorative?: boolean;
+  align?: "xMidYMid" | "xMinYMid" | "xMaxYMid";
 }
 
 /** The artwork fitted inside its box (both width and height), centred. */
@@ -30,6 +31,7 @@ export function LogoFit({
   style,
   label,
   decorative,
+  align = "xMidYMid",
 }: FitProps) {
   const r = draw(concept, params, kind);
   if (!r) return <div className={`logo-missing ${className ?? ""}`}>Artwork unavailable</div>;
@@ -39,7 +41,7 @@ export function LogoFit({
       viewBox={box(r.viewBox, pad).join(" ")}
       className={className}
       style={{ display: "block", width: "100%", height: "100%", ...style }}
-      preserveAspectRatio="xMidYMid meet"
+      preserveAspectRatio={`${align} meet`}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative ? true : undefined}
       aria-label={decorative ? undefined : (label ?? `Gunsemble logo, ${concept.name}`)}

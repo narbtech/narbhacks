@@ -55,7 +55,7 @@ function Website({ concept, settings: s }: MockProps) {
       <div className="m-site" style={{ background: bg, color: fg }}>
         <nav className="m-nav" style={{ borderColor: `${fg}1f` }}>
           <div className="m-nav-logo">
-            <LogoFit concept={concept} params={paramsOn(concept, s, bg, "web", "horizontal")} decorative />
+            <LogoFit concept={concept} params={paramsOn(concept, s, bg, "web", "horizontal")} align="xMinYMid" decorative />
           </div>
           <ul className="m-nav-links">
             <li>Platform</li>
@@ -328,7 +328,7 @@ function Social({ concept, settings: s }: MockProps) {
         }}
       >
         <div className="m-banner-logo">
-          <LogoFit concept={concept} params={paramsOn(concept, s, tile, "banner", "horizontal")} decorative />
+          <LogoFit concept={concept} params={paramsOn(concept, s, tile, "banner", "horizontal")} align="xMaxYMid" decorative />
         </div>
       </div>
       <div className="m-profile">

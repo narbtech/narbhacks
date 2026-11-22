@@ -1054,7 +1054,7 @@ function assemble(build: Build): Assembly {
       GRIPS,
       magwell.blurb,
       memo(`hammer/magwell/${style}/${end}`, () => g.magwell(style, end)),
-      drop(52, -14),
+      drop(36, -64),
       fromSlot("magwell", magwell)
     );
   }

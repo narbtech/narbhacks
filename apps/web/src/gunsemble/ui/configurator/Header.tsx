@@ -117,7 +117,12 @@ function MoreMenu({ items, ready }: { items: Action[]; ready: boolean }) {
           </Button>
         </MenuTrigger>
       </Tooltip>
-      <MenuContent align="end" className="w-60">
+      <MenuContent
+        align="end"
+        className="w-60"
+        // a dialog opened from here manages focus itself; returning focus to the trigger would pop its tooltip over it
+        onCloseAutoFocus={(e) => e.preventDefault()}
+      >
         {items.map((a, i) =>
           a.id === "-" ? (
             // biome-ignore lint/suspicious/noArrayIndexKey: separators have no identity

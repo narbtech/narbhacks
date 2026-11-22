@@ -18,7 +18,8 @@ export const CATEGORIES: Record<CategoryId, { name: string; blurb: string }> = {
   },
   B: {
     name: "Futuristic wordmarks",
-    blurb: "Custom geometric lettering: cuts, angles, negative space, ligatures.",
+    blurb:
+      "Custom geometric lettering: cuts, angles, negative space, ligatures.",
   },
   C: {
     name: "Minimalist tech branding",
@@ -92,6 +93,16 @@ export interface LogoConcept {
   philosophy: string;
   /** True when there is a symbol or illustrative detail that `showIcon` switches. */
   hasIcon: boolean;
+  /**
+   * Settings this concept opens with, where they differ from DEFAULT_PARAMS
+   * (a concept designed around a red accent, say). The app lays these over
+   * the defaults before any change the owner makes.
+   */
+  defaults?: Partial<
+    Pick<LogoParams, "primary" | "secondary" | "weight" | "spacing" | "layout">
+  >;
+  /** The concept the owner has already chosen for the product. The app labels it. */
+  chosen?: boolean;
   /**
    * The designer's own judgement, 1 to 10. Be honest and varied: an intricate
    * illustrative concept does not score 9 for scalability.

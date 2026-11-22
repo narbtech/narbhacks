@@ -295,7 +295,8 @@ const barrels: Product[] = tag(
       brand: "E. Arthur Brown",
       name: "EABCO Accuracy barrel for Remington 700, 6.5 Creedmoor 1:8, blued",
       price: 350,
-      blurb: "Blued replacement barrel in a medium contour; drawn here at 24 inches.",
+      blurb:
+        "Blued replacement barrel in a medium contour; drawn here at 24 inches.",
       p: { contour: "medium", len: 24, lengthIn: 24, mat: "blued" },
     },
     ...FACTORY_BARRELS.map(factoryBarrel),
@@ -315,7 +316,8 @@ const barrels: Product[] = tag(
       brand: "Factory",
       name: 'Fluted stainless barrel, 24"',
       price: 500,
-      blurb: "Medium stainless contour with six straight flutes to save weight.",
+      blurb:
+        "Medium stainless contour with six straight flutes to save weight.",
       p: {
         contour: "medium",
         len: 24,
@@ -353,7 +355,8 @@ const muzzles: Product[] = tag(
       brand: "American Precision Arms",
       name: "Little Bastard muzzle brake",
       price: 150,
-      blurb: "Short, light brake with two big side ports, popular on hunting rifles.",
+      blurb:
+        "Short, light brake with two big side ports, popular on hunting rifles.",
       p: { style: "lb" },
     },
     {
@@ -375,7 +378,8 @@ const muzzles: Product[] = tag(
       brand: "SilencerCo",
       name: "Harvester 300 suppressor",
       price: 800,
-      blurb: "Short hunting suppressor that keeps a bolt gun handy in the field.",
+      blurb:
+        "Short hunting suppressor that keeps a bolt gun handy in the field.",
       tags: ["nfa"],
       p: { style: "harvester" },
     },
@@ -386,7 +390,8 @@ const muzzles: Product[] = tag(
       brand: "Thunder Beast Arms",
       name: "Thunder Beast Arms Ultra 9 suppressor (Gen2)",
       price: 1200,
-      blurb: "Long, quiet precision-rifle suppressor built for heavy use from a bipod.",
+      blurb:
+        "Long, quiet precision-rifle suppressor built for heavy use from a bipod.",
       tags: ["nfa"],
       p: { style: "ultra9" },
     },
@@ -441,7 +446,8 @@ const scopes: Product[] = tag(
       brand: "Vortex",
       name: "Diamondback Tactical 4-16x44 FFP",
       price: 450,
-      blurb: "Mid-range first-focal-plane scope with exposed turrets and side focus.",
+      blurb:
+        "Mid-range first-focal-plane scope with exposed turrets and side focus.",
       tags: ["magnified", "scope"],
       p: { kind: "dbt" },
     },
@@ -513,7 +519,8 @@ const bases: Product[] = tag(
       brand: "Factory",
       name: "One-piece Picatinny base",
       price: 40,
-      blurb: "Aluminium rail screwed to the receiver; flat, with no built-in elevation.",
+      blurb:
+        "Aluminium rail screwed to the receiver; flat, with no built-in elevation.",
       p: { style: "factory" },
     },
     {
@@ -601,7 +608,8 @@ const magazines: Product[] = [
     brand: "Factory",
     name: "Internal magazine, 5 rounds",
     price: 60,
-    blurb: "Deeper internal box for small cartridges, with a deeper floorplate.",
+    blurb:
+      "Deeper internal box for small cartridges, with a deeper floorplate.",
     p: { rounds: 5, system: "bdl", body: "flush" },
   },
   {
@@ -716,7 +724,8 @@ const triggers: Product[] = tag(
       brand: "Timney",
       name: "Timney HIT trigger for Remington 700",
       price: 300,
-      blurb: "Black drop-in unit with a bladed shoe and a very light adjustable pull.",
+      blurb:
+        "Black drop-in unit with a bladed shoe and a very light adjustable pull.",
       p: { kind: "hit" },
     },
     {
@@ -771,7 +780,8 @@ const bolts: Product[] = tag(
       brand: "Factory",
       name: "Standard bolt, polished body",
       price: 0,
-      blurb: "Bright polished bolt body with the shroud in the action's finish.",
+      blurb:
+        "Bright polished bolt body with the shroud in the action's finish.",
       p: { style: "std" },
     },
     {
@@ -779,7 +789,8 @@ const bolts: Product[] = tag(
       brand: "Factory",
       name: "Fluted bolt with tactical shroud",
       price: 250,
-      blurb: "Flutes along the body carry grit away; the faceted black shroud is easier to grip.",
+      blurb:
+        "Flutes along the body carry grit away; the faceted black shroud is easier to grip.",
       p: { style: "fluted" },
     },
     {
@@ -801,7 +812,8 @@ const slings: Product[] = tag(
       brand: "Magpul",
       name: "RLS sling",
       price: 30,
-      blurb: "Light, narrow nylon carry sling that cinches into a shooting loop.",
+      blurb:
+        "Light, narrow nylon carry sling that cinches into a shooting loop.",
       p: { style: "rls" },
     },
     {
@@ -809,7 +821,8 @@ const slings: Product[] = tag(
       brand: "Butler Creek",
       name: "Comfort Stretch rifle sling",
       price: 30,
-      blurb: "Wide neoprene shoulder pad that stretches to take the weight off a long walk.",
+      blurb:
+        "Wide neoprene shoulder pad that stretches to take the weight off a long walk.",
       p: { style: "comfort" },
     },
     {
@@ -817,7 +830,8 @@ const slings: Product[] = tag(
       brand: "Blue Force Gear",
       name: "Vickers Combat Applications Sling",
       price: 50,
-      blurb: "Two-point sling with a pull tab to tighten or slacken it in a second.",
+      blurb:
+        "Two-point sling with a pull tab to tighten or slacken it in a second.",
       p: { style: "vickers" },
     },
     {
@@ -839,7 +853,8 @@ const cheeks: Product[] = tag(
       brand: "Beartooth Products",
       name: "Comb Raising Kit 2.0",
       price: 60,
-      blurb: "Neoprene sleeve with foam inserts that raises the comb to line your eye up with a scope.",
+      blurb:
+        "Neoprene sleeve with foam inserts that raises the comb to line your eye up with a scope.",
       p: { style: "beartooth" },
     },
     {
@@ -855,7 +870,8 @@ const cheeks: Product[] = tag(
       brand: "Factory",
       name: "Lace-up leather cheek pad",
       price: 50,
-      blurb: "Leather cover with a padded comb, laced on so nothing is screwed into the stock.",
+      blurb:
+        "Leather cover with a padded comb, laced on so nothing is screwed into the stock.",
       p: { style: "leather" },
     },
   ],
@@ -869,7 +885,8 @@ const sights: Product[] = tag(
       brand: "Factory",
       name: "Hooded bead front and folding leaf rear",
       price: 60,
-      blurb: "Traditional hunting irons banded to the barrel, for when the scope fogs or fails.",
+      blurb:
+        "Traditional hunting irons banded to the barrel, for when the scope fogs or fails.",
       p: { style: "factory" },
     },
     {
@@ -877,7 +894,8 @@ const sights: Product[] = tag(
       brand: "Williams Gun Sight",
       name: "FireSight fibre-optic sight set",
       price: 50,
-      blurb: "Red fibre front and green fibre rear that gather light for quick shots in timber.",
+      blurb:
+        "Red fibre front and green fibre rear that gather light for quick shots in timber.",
       p: { style: "firesight" },
     },
   ],
@@ -891,7 +909,8 @@ const LOCAL_BIPODS: Product[] = tag(
       brand: "B&T Industries (Atlas)",
       name: "Atlas BT46-NC PSR bipod, no clamp",
       price: 300,
-      blurb: "Precision bipod with five leg positions, shown on a plain base plate.",
+      blurb:
+        "Precision bipod with five leg positions, shown on a plain base plate.",
       p: { local: "atlas-nc" },
     },
     {
@@ -907,7 +926,8 @@ const LOCAL_BIPODS: Product[] = tag(
       brand: "MDT",
       name: "MDT Ckye-Pod Gen 2 single pull standard bipod",
       price: 600,
-      blurb: "Wide-stance competition bipod with spiked feet and big pan and cant range.",
+      blurb:
+        "Wide-stance competition bipod with spiked feet and big pan and cant range.",
       p: { local: "ckye" },
     },
   ],
@@ -1090,10 +1110,7 @@ function scopeSeat(spec: ba.ScopeSpec, steps = 0) {
   const rr = Math.round((spec.ocular + spec.rings[0]) / 10) * 10;
   const gap = spec.rings[1] - spec.rings[0];
   const min = Math.min(0, Math.ceil((ba.BA.RAIL_X0 + 11 - rr) / 10));
-  const max = Math.max(
-    0,
-    Math.floor((ba.BA.RAIL_X1 - 11 - (rr + gap)) / 10)
-  );
+  const max = Math.max(0, Math.floor((ba.BA.RAIL_X1 - 11 - (rr + gap)) / 10));
   const s = Math.max(min, Math.min(max, steps));
   const rear = rr + s * 10;
   return { rear, gap, xo: rear - spec.rings[0], min, max };
@@ -1137,9 +1154,11 @@ function blocked(
     const bm = pick(build, "bottomMetal");
     const m5bm = has(bm, "m5");
     if (has(stock, "chassis")) {
-      if (sys !== "aics") return "The chassis takes AICS-pattern detachable magazines";
+      if (sys !== "aics")
+        return "The chassis takes AICS-pattern detachable magazines";
     } else if (has(stock, "m5")) {
-      if (sys !== "m5") return "This stock is inletted for M5-pattern magazines";
+      if (sys !== "m5")
+        return "This stock is inletted for M5-pattern magazines";
     } else if (m5bm) {
       if (sys !== "m5") return "The M5 bottom metal takes M5-pattern magazines";
     } else if (sys === "m5") {
@@ -1150,7 +1169,8 @@ function blocked(
   }
   if (slotId === "bottomMetal" && stock && has(product, "m5")) {
     if (has(stock, "chassis")) return "The chassis has its own magazine well";
-    if (has(stock, "wood")) return "The wood stock is inletted for a hinged floorplate";
+    if (has(stock, "wood"))
+      return "The wood stock is inletted for a hinged floorplate";
   }
   if (slotId === "rings") return ringFit(pick(build, "optic"), product);
   if (slotId === "cheek" && stock && has(stock, "chassis")) {
@@ -1158,7 +1178,8 @@ function blocked(
   }
   if (slotId === "sights") {
     const barrel = pick(build, "barrel");
-    if (barrel?.p?.style === "carbon") return "Iron sights need a steel barrel to band to";
+    if (barrel?.p?.style === "carbon")
+      return "Iron sights need a steel barrel to band to";
   }
   return null;
 }
@@ -1185,7 +1206,9 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
       ) ??
       fits
         .filter((b) => has(b, "threaded") === threaded)
-        .sort((a, b) => Math.abs(lengthOf(a) - len) - Math.abs(lengthOf(b) - len))[0];
+        .sort(
+          (a, b) => Math.abs(lengthOf(a) - len) - Math.abs(lengthOf(b) - len)
+        )[0];
     if (best) {
       picks.barrel = best.id;
       changes.push(
@@ -1198,7 +1221,9 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const nowBarrel = pick(next, "barrel");
   if (muzzle && nowBarrel && !has(nowBarrel, "threaded")) {
     picks.muzzle = null;
-    changes.push(`${muzzle.name} removed: the ${nowBarrel.name} is not threaded.`);
+    changes.push(
+      `${muzzle.name} removed: the ${nowBarrel.name} is not threaded.`
+    );
   }
 
   const bm = pick(next, "bottomMetal");
@@ -1228,7 +1253,8 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const ring = pick(next, "rings");
   if (ring && blocked(next, "rings", ring)) {
     picks.rings = "ba-rg-auto";
-    if (pick(next, "optic")) changes.push("Rings set back to the scope's own height.");
+    if (pick(next, "optic"))
+      changes.push("Rings set back to the scope's own height.");
   }
 
   const cheek = pick(next, "cheek");
@@ -1316,7 +1342,8 @@ function assemble(build: Build): Assembly {
   const len = lengthOf(barrel);
   const threaded = has(barrel, "threaded");
   const barrelMat = (barrel.p?.mat as MatKey | undefined) ?? "metal";
-  const barrelStyle = (barrel.p?.style as ba.BarrelStyle | undefined) ?? "plain";
+  const barrelStyle =
+    (barrel.p?.style as ba.BarrelStyle | undefined) ?? "plain";
   const magBody = mag.p?.body as ba.MagBody;
   const rounds = mag.p?.rounds as number;
   const magSys = mag.p?.system as string;
@@ -1399,9 +1426,13 @@ function assemble(build: Build): Assembly {
     const fx = (threaded ? ba.threadShoulderX(len) : ba.muzzleX(len)) - 30;
     const rx = 200;
     const fr =
-      Math.round(ba.barrelRadius(contour, len, fx, barrelStyle, threaded) * 10) / 10;
+      Math.round(
+        ba.barrelRadius(contour, len, fx, barrelStyle, threaded) * 10
+      ) / 10;
     const rr =
-      Math.round(ba.barrelRadius(contour, len, rx, barrelStyle, threaded) * 10) / 10;
+      Math.round(
+        ba.barrelRadius(contour, len, rx, barrelStyle, threaded) * 10
+      ) / 10;
     add(
       "front-sight",
       "Front sight",

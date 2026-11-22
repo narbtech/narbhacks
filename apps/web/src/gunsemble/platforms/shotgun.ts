@@ -1673,7 +1673,7 @@ function assemble(build: Build): Assembly {
       memo(`sg/sling/${sk}/${front.join(",")}/${rear.join(",")}`, () =>
         sg.sling(sk, front, rear)
       ),
-      [0, -150, -150],
+      [0, -270, -40],
       fromSlot("sling", slingP)
     );
   }

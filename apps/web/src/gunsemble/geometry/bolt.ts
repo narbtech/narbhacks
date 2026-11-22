@@ -639,15 +639,15 @@ export function boltShroud(style: BoltStyle = "std"): PartGeo {
               [-205, 0],
             ]
           : [
-          [-247, 0],
-          [-247, 6.5],
-          [-245, 9.4],
-          [-236, 11.6],
-          [-220, 12.6],
-          [-216.5, 12.6],
-          [-216.5, 9.2],
-          [-205, 9.2],
-          [-205, 0],
+              [-247, 0],
+              [-247, 6.5],
+              [-245, 9.4],
+              [-236, 11.6],
+              [-220, 12.6],
+              [-216.5, 12.6],
+              [-216.5, 9.2],
+              [-205, 9.2],
+              [-205, 0],
             ],
         0,
         0,
@@ -992,7 +992,8 @@ export function magBottom(body: MagBody, rounds: number): number {
   return -67 - (rounds - 5) * 7.4;
 }
 /** How far a hinged floorplate drops to cover an internal box. */
-export const floorplateDepth = (rounds: number) => (rounds >= 5 ? -55.5 : -52.5);
+export const floorplateDepth = (rounds: number) =>
+  rounds >= 5 ? -55.5 : -52.5;
 
 function topRound(k: Kit) {
   k.add(
@@ -1280,7 +1281,12 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
       for (let x = 26; x < 60; x += 6) {
         pts.push([x, R], [x + 0.8, R - 0.6], [x + 2.2, R - 0.6], [x + 3, R]);
       }
-      pts.push([len - 12, R], [len - 10, R - 1.2], [len - 2, R - 1.2], [len, R - 3]);
+      pts.push(
+        [len - 12, R],
+        [len - 10, R - 1.2],
+        [len - 2, R - 1.2],
+        [len, R - 3]
+      );
     } else {
       pts.push([len - 18, R], [len - 16, 17.4], [len - 1.5, 17.4], [len, 15.5]);
     }
@@ -1560,11 +1566,7 @@ const LOFTS: Record<LoftStyle, LoftStock> = {
   outlander: {
     ...hogue,
     top: mapPts(hogue.top, (x, y) => (x < -300 ? y + 3 : y)),
-    bot: [
-      ...hogue.bot.filter(([x]) => x < 360),
-      [372, -40],
-      [382, -31],
-    ],
+    bot: [...hogue.bot.filter(([x]) => x < 360), [372, -40], [382, -31]],
     n: [
       [-480, 3.6],
       [382, 3.6],
@@ -1847,7 +1849,8 @@ function loftStock(style: LoftStyle): PartGeo {
   }
   if (style === "hunter" || style === "renegade") {
     // length-of-pull spacers
-    for (const x of [s.x0 + 8, s.x0 + 15]) k.add("polymer", shell(x, x + 2.2, 0.5));
+    for (const x of [s.x0 + 8, s.x0 + 15])
+      k.add("polymer", shell(x, x + 2.2, 0.5));
   }
   if (style === "hunter") {
     // M-LOK slots under the forend
@@ -1888,13 +1891,62 @@ interface ChassisSpec {
 }
 
 const CHASSIS: Record<ChassisStyle, ChassisSpec> = {
-  chassis: { forend: 386, arca: 0, butt: "skeleton", cheek: true, core: "furniture", sideSlots: true },
-  acc: { forend: 400, arca: 280, butt: "spine", cheek: true, core: "furniture", sideSlots: true },
-  xrs: { forend: 300, arca: 0, butt: "solid", cheek: false, core: "black", sideSlots: false },
-  lss: { forend: 350, arca: 0, butt: "tube", cheek: true, core: "furniture", sideSlots: true },
-  lsscomp: { forend: 380, arca: 254, butt: "tube", cheek: true, core: "furniture", sideSlots: false },
-  pro700: { forend: 340, arca: 0, butt: "pro", cheek: true, core: "furniture", sideSlots: true },
-  folding: { forend: 360, arca: 0, butt: "folding", cheek: true, core: "furniture", sideSlots: true },
+  chassis: {
+    forend: 386,
+    arca: 0,
+    butt: "skeleton",
+    cheek: true,
+    core: "furniture",
+    sideSlots: true,
+  },
+  acc: {
+    forend: 400,
+    arca: 280,
+    butt: "spine",
+    cheek: true,
+    core: "furniture",
+    sideSlots: true,
+  },
+  xrs: {
+    forend: 300,
+    arca: 0,
+    butt: "solid",
+    cheek: false,
+    core: "black",
+    sideSlots: false,
+  },
+  lss: {
+    forend: 350,
+    arca: 0,
+    butt: "tube",
+    cheek: true,
+    core: "furniture",
+    sideSlots: true,
+  },
+  lsscomp: {
+    forend: 380,
+    arca: 254,
+    butt: "tube",
+    cheek: true,
+    core: "furniture",
+    sideSlots: false,
+  },
+  pro700: {
+    forend: 340,
+    arca: 0,
+    butt: "pro",
+    cheek: true,
+    core: "furniture",
+    sideSlots: true,
+  },
+  folding: {
+    forend: 360,
+    arca: 0,
+    butt: "folding",
+    cheek: true,
+    core: "furniture",
+    sideSlots: true,
+  },
 };
 
 const isChassis = (s: StockStyle): s is ChassisStyle => s in CHASSIS;
@@ -2297,12 +2349,60 @@ export interface ScopeSpec {
 }
 
 export const SCOPES: Record<ScopeKind, ScopeSpec> = {
-  vxf: { tubeR: 12.7, h: 26, rings: [118, 208], len: 315, ocular: -295, objR: 23.6, bellU: 236 },
-  pst: { tubeR: 15, h: 30, rings: [135, 255], len: 396, ocular: -300, objR: 29.5, bellU: 300 },
-  lpvo: { tubeR: 15, h: 24, rings: [118, 198], len: 267, ocular: -290, objR: 18.5, bellU: 222 },
-  vxf27: { tubeR: 12.7, h: 24, rings: [110, 190], len: 280, ocular: -290, objR: 20.4, bellU: 225 },
-  dbt: { tubeR: 15, h: 28, rings: [127, 237], len: 340, ocular: -297, objR: 25.7, bellU: 262 },
-  razor56: { tubeR: 17, h: 36, rings: [135, 255], len: 395, ocular: -305, objR: 33, bellU: 285 },
+  vxf: {
+    tubeR: 12.7,
+    h: 26,
+    rings: [118, 208],
+    len: 315,
+    ocular: -295,
+    objR: 23.6,
+    bellU: 236,
+  },
+  pst: {
+    tubeR: 15,
+    h: 30,
+    rings: [135, 255],
+    len: 396,
+    ocular: -300,
+    objR: 29.5,
+    bellU: 300,
+  },
+  lpvo: {
+    tubeR: 15,
+    h: 24,
+    rings: [118, 198],
+    len: 267,
+    ocular: -290,
+    objR: 18.5,
+    bellU: 222,
+  },
+  vxf27: {
+    tubeR: 12.7,
+    h: 24,
+    rings: [110, 190],
+    len: 280,
+    ocular: -290,
+    objR: 20.4,
+    bellU: 225,
+  },
+  dbt: {
+    tubeR: 15,
+    h: 28,
+    rings: [127, 237],
+    len: 340,
+    ocular: -297,
+    objR: 25.7,
+    bellU: 262,
+  },
+  razor56: {
+    tubeR: 17,
+    h: 36,
+    rings: [135, 255],
+    len: 395,
+    ocular: -305,
+    objR: 33,
+    bellU: 285,
+  },
 };
 
 /** Scope in its own frame: the eyepiece face is x = 0, the tube axis is y = z = 0. */
@@ -2481,7 +2581,8 @@ export function scopeRing(tubeR: number, h: number): PartGeo {
 /** The later scopes: compact 2-7x, 4-16x tactical and a 56 mm long-range scope. */
 function scopeMore(kind: "vxf27" | "dbt" | "razor56"): PartGeo {
   const k = new Kit();
-  const lensAt = (r: number, x: number) => cylX(r, x - 0.35, x + 0.35, 0, 0, 32);
+  const lensAt = (r: number, x: number) =>
+    cylX(r, x - 0.35, x + 0.35, 0, 0, 32);
   if (kind === "vxf27") {
     k.add(
       "black",
@@ -2750,7 +2851,10 @@ export function sling(style: SlingStyle, front: Vec3, rear: Vec3): PartGeo {
   if (style === "vickers") {
     // pull-tab adjuster and buckle a third of the way along
     const p = pts[14];
-    k.add("black", rbox(p[0] - 10, p[0] + 10, p[1] - 19, p[1] + 19, -3, 3, 1.5));
+    k.add(
+      "black",
+      rbox(p[0] - 10, p[0] + 10, p[1] - 19, p[1] + 19, -3, 3, 1.5)
+    );
   }
   return k.build();
 }
@@ -2811,7 +2915,10 @@ export function cheekPiece(style: CheekStyle, stockStyle: StockStyle): PartGeo {
     for (let i = 0; i < 5; i++) {
       const x = a + 18 + i * 18;
       const s = sec(x);
-      k.add("white", box(x - 6, x + 6, s.bot + 20, s.bot + 22, s.hw + 1.8, s.hw + 3));
+      k.add(
+        "white",
+        box(x - 6, x + 6, s.bot + 20, s.bot + 22, s.hw + 1.8, s.hw + 3)
+      );
     }
   }
   return k.build();
@@ -2843,7 +2950,11 @@ export function frontSight(style: SightStyle, r: number): PartGeo {
     )
   );
   if (style === "factory") {
-    k.add(mat, box(-1.2, 1.2, r + 7, r + 14, -1, 1), tubeX(5.6, 4.9, -6, 5, r + 13.5, 0, 24));
+    k.add(
+      mat,
+      box(-1.2, 1.2, r + 7, r + 14, -1, 1),
+      tubeX(5.6, 4.9, -6, 5, r + 13.5, 0, 24)
+    );
     k.add("gold", sphere(1.7, 0, r + 14.5, 0));
   } else {
     k.add(
@@ -2908,7 +3019,10 @@ export type BipodStyle = "atlas-nc" | "atlas-lw17" | "ckye";
  * centred on x = 0, body and legs build up into +y (the platform rolls it 180
  * degrees to hang under the forend).
  */
-export function bipod(style: BipodStyle): { geo: PartGeo; span: [number, number] } {
+export function bipod(style: BipodStyle): {
+  geo: PartGeo;
+  span: [number, number];
+} {
   const k = new Kit();
   const ckye = style === "ckye";
   if (style === "atlas-lw17") {
@@ -2936,7 +3050,11 @@ export function bipod(style: BipodStyle): { geo: PartGeo; span: [number, number]
       knobZ(8, -40, -26, 0, 16).translate(0, 30, 0)
     );
   } else {
-    k.add("black", rbox(-22, 22, 5, 24, -17, 17, 5, 3), knobZ(6, -26, -17, 0, 12).translate(0, 15, 0));
+    k.add(
+      "black",
+      rbox(-22, 22, 5, 24, -17, 17, 5, 3),
+      knobZ(6, -26, -17, 0, 12).translate(0, 15, 0)
+    );
   }
   const pivot: Vec3 = ckye ? [0, 32, 24] : [0, 18, 19];
   const splay = ckye ? 30 : 18;
@@ -2969,14 +3087,12 @@ export function bipod(style: BipodStyle): { geo: PartGeo; span: [number, number]
       k.add(
         "rubber",
         place(
-          latheY(
-            [
-              [legLen - 2, 0],
-              [legLen - 2, 6.6],
-              [legLen + 8, 7.4],
-              [legLen + 13, 0],
-            ]
-          ),
+          latheY([
+            [legLen - 2, 0],
+            [legLen - 2, 6.6],
+            [legLen + 8, 7.4],
+            [legLen + 13, 0],
+          ]),
           side
         )
       );
