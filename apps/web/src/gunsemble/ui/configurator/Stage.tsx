@@ -7,7 +7,9 @@ import {
   TriangleAlert,
   Undo2,
 } from "lucide-react";
-import { type ReactNode, type RefObject, useRef } from "react";
+import { type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject, useRef } from "react";
+import { bridge } from "../../scene/bridge";
+import { tour } from "../tour";
 import { getFirearm } from "../../catalog";
 import Viewer from "../../scene/Viewer";
 import { selectShown, useStore } from "../../state/store";
@@ -160,6 +162,28 @@ function PartTag() {
   );
 }
 
+/** Keyboard control of the camera while the stage itself has focus. */
+function stageKeys(e: KeyboardEvent<HTMLDivElement>) {
+  if (e.target !== e.currentTarget || e.altKey || e.metaKey || e.ctrlKey) return;
+  const step: Record<string, () => void> = {
+    ArrowLeft: () => bridge.orbit(-12, 0),
+    ArrowRight: () => bridge.orbit(12, 0),
+    ArrowUp: () => bridge.orbit(0, -8),
+    ArrowDown: () => bridge.orbit(0, 8),
+    "+": () => bridge.zoomBy(0.85),
+    "=": () => bridge.zoomBy(0.85),
+    "-": () => bridge.zoomBy(1.18),
+    _: () => bridge.zoomBy(1.18),
+    f: () => bridge.fit(),
+    F: () => bridge.fit(),
+    "0": () => bridge.fit(),
+  };
+  const run = step[e.key];
+  if (!run) return;
+  e.preventDefault();
+  run();
+}
+
 /**
  * The 3D viewport with everything that floats over it. The detailed view
  * brings its own toolbar; the simple view passes its controls in `overlay`.
@@ -169,17 +193,26 @@ export function Stage({
   variant = "detailed",
   overlay,
   className,
+  style,
 }: {
   layout: "desktop" | "phone";
   variant?: "detailed" | "simple";
   overlay?: (stage: RefObject<HTMLDivElement | null>) => ReactNode;
   className?: string;
+  style?: CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const simple = variant === "simple";
   return (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: the 3D view takes arrow keys and + / − when focused
     <div
       ref={ref}
+      {...tour("stage")}
+      style={style}
+      tabIndex={0}
+      role="application"
+      aria-label="3D view of the firearm. Arrow keys turn it, plus and minus zoom, F fits it to the screen."
+      onKeyDown={stageKeys}
       className={cn(
         "relative flex flex-col overflow-hidden bg-[radial-gradient(120%_90%_at_50%_35%,#1a212a_0%,#0a0d11_62%,#06080b_100%)]",
         className

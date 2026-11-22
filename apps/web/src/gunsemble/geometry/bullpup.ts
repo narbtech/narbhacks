@@ -110,9 +110,10 @@ function ring(r: number, tube: number, x: number, y: number, z: number) {
 export function body(): PartGeo {
   const { BODY_TOP: TOP, BODY_REAR: R, HALF_REAR: HR, HALF_FRONT: HF } = BP;
   // Each section is two bevelled side walls plus a square-edged core that
-  // reaches into the walls past their inner bevels. Ports, slots and the
-  // magazine well are holes and notches in those profiles, so the shell
-  // needs no booleans and still gets rounded edges round every opening.
+  // reaches into the walls past their inner bevels. The magazine well is a
+  // notch in the core profile and the openings are holes in it; only the
+  // thin walls need a boolean for the openings (a deep bevel would close a
+  // profile hole up), which keeps the cuts small.
   const port = () => rect(-82, -6, -7, 16, 2);
   const sling = () => slot(-166, -73, 24, 7);
   const rearPts: (Pt | [number, number, number])[] = [
@@ -126,9 +127,17 @@ export function body(): PartGeo {
     [R, -92, 0],
   ];
   const WALL = 12.8; // inner face of the walls = half width of the magazine well
+  const openings = (...shapes: THREE.Shape[]) =>
+    merge(shapes.map((sh) => extrudeXY(sh, -HR - 10, HR + 10)));
   const rear = [
-    extrudeXY(withHoles(poly(rearPts, 4), port(), sling()), WALL, HR, 7, 3),
-    extrudeXY(withHoles(poly(rearPts, 4), sling()), -HR, -WALL, 7, 3),
+    cut(
+      extrudeXY(poly(rearPts, 4), WALL, HR, 7, 3),
+      openings(port(), sling())
+    ),
+    cut(
+      extrudeXY(poly(rearPts, 4), -HR, -WALL, 7, 3),
+      openings(port(), sling())
+    ),
     extrudeXY(
       withHoles(
         poly(
@@ -172,8 +181,8 @@ export function body(): PartGeo {
     );
   const chSlot = () => rect(52, 166, 8, 19, 1.5);
   const front = [
-    extrudeXY(withHoles(frontOutline(), chSlot()), 12, HF, 6, 3),
-    extrudeXY(withHoles(frontOutline(), chSlot()), -HF, -12, 6, 3),
+    cut(extrudeXY(frontOutline(), 12, HF, 6, 3), openings(chSlot())),
+    cut(extrudeXY(frontOutline(), -HF, -12, 6, 3), openings(chSlot())),
     extrudeXY(withHoles(frontOutline(), chSlot()), -HF + 6.2, HF - 6.2),
   ];
 

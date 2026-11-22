@@ -214,6 +214,14 @@ export function chargingHandle(ambi: boolean): PartGeo {
   k.add("steel", rbox(-208, -196.5, 15.6, 21.6, -wing - 3.6, -wing + 2, 1));
   if (ambi)
     k.add("steel", rbox(-208, -196.5, 15.6, 21.6, wing - 2, wing + 3.6, 1));
+  // finger ridges on the latch and the roll pin it pivots on
+  for (const sgn of ambi ? [-1, 1] : [-1]) {
+    for (const dz of [-2.2, 0, 2.2]) {
+      const z = sgn * (wing + 0.6) + dz;
+      k.add("steel", rbox(-207, -199, 21.2, 22.3, z - 0.5, z + 0.5, 0.3));
+    }
+    k.add("steelBright", cylY(1.1, 21.5, 21.9, -199.5, sgn * (wing - 4.5), 8));
+  }
   return k.build();
 }
 
@@ -1599,7 +1607,7 @@ function shapeGrip(
     y,
     z * (0.7 + 0.3 * ease((front - x) / (front - back))) *
       // and a little narrower towards the base
-      (1 - 0.06 * ease((-40 - y) / (bottom + 40 === 0 ? 1 : -(bottom + 40)))),
+      (1 - 0.06 * ease((-40 - y) / Math.max(1, -40 - bottom))),
   ];
   const place = (g: THREE.BufferGeometry) =>
     tr(rotZ(g, -rake), -140, -58.5, 0);
@@ -2257,6 +2265,16 @@ export function stockHalf(style: StockStyle): number {
 }
 
 /** Fixed A2 rifle stock; it hides a full-length rifle receiver extension. */
+/**
+ * Stocks are moulded with a full cheek at the tube and a narrower toe, so the
+ * flat extrusion is pinched towards the bottom to give it a real cross-section.
+ */
+const stockTaper = (x: number, y: number, z: number): [number, number, number] => [
+  x,
+  y,
+  z * (1 - 0.24 * ease((-22 - y) / 72)),
+];
+
 function stockA2(): PartGeo {
   const outline = poly(
     [
@@ -2272,11 +2290,11 @@ function stockA2(): PartGeo {
     5
   );
   return new Kit()
-    .add("furniture", extrudeXY(outline, -19, 19, 7, 3))
+    .add("furniture", warp(extrudeXY(outline, -19, 19, 7, 3), stockTaper))
     .add(
       "furniture",
       // checkered butt plate with its storage trap door
-      rbox(-460, -451, -108, 16, -17.5, 17.5, 3.5, 3),
+      warp(rbox(-460, -451, -108, 16, -17.5, 17.5, 3.5, 3), stockTaper),
       rbox(-461.5, -459, -82, -12, -10, 10, 1.5)
     )
     .add(
@@ -2292,17 +2310,18 @@ function stockNew(style: NewStock): PartGeo {
   const k = new Kit();
   k.add(
     "furniture",
-    extrudeXY(
-      withHoles(poly(c.outline, 5), ...c.windows.map((w) => poly(w, 4))),
-      -c.half,
-      c.half,
-      c.half > 19 ? 8 : 5,
-      3
+    warp(
+      extrudeXY(
+        withHoles(poly(c.outline, 5), ...c.windows.map((w) => poly(w, 4))),
+        -c.half,
+        c.half,
+        c.half > 19 ? 8 : 5,
+        3
+      ),
+      stockTaper
     )
   );
-  k.add(
-    "rubber",
-    rbox(
+  k.add("rubber", warp(rbox(
       c.butt - 9,
       c.butt + 1,
       c.toe + 1,
@@ -2311,8 +2330,7 @@ function stockNew(style: NewStock): PartGeo {
       c.half - 1.5,
       3.5,
       3
-    )
-  );
+    ), stockTaper));
   const [lx0, lx1, ly0, ly1] = c.latch;
   k.add("furniture", rbox(lx0, lx1, ly0, ly1, -7.5, 7.5, 2.5));
   if (c.tubes) {
@@ -2497,16 +2515,22 @@ export function stock(style: StockStyle): PartGeo {
   };
   k.add(
     "furniture",
-    extrudeXY(
-      withHoles(poly(outline[style], 5), poly(windows[style], 4)),
-      -half,
-      half,
-      wide ? 8 : 5,
-      3
+    warp(
+      extrudeXY(
+        withHoles(poly(outline[style], 5), poly(windows[style], 4)),
+        -half,
+        half,
+        wide ? 8 : 5,
+        3
+      ),
+      stockTaper
     )
   );
   // butt pad
-  k.add("rubber", rbox(-409, -399, -99, 15, -half + 1.5, half - 1.5, 3.5, 3));
+  k.add(
+    "rubber",
+    warp(rbox(-409, -399, -99, 15, -half + 1.5, half - 1.5, 3.5, 3), stockTaper)
+  );
   // adjustment latch under the front of the stock
   if (style === "m4") {
     k.add("furniture", rbox(-300, -256, -40, -26, -7, 7, 2.5));
@@ -2571,13 +2595,51 @@ export function magazine(
 
   const k = new Kit();
   const mat: MatKey = style === "usgi" ? "aluminum" : "furniture";
+  /**
+   * The open top of a box magazine: a hollow throat with turned-in feed lips,
+   * the follower inside it, and the top round resting on the follower.
+   */
+  const throat = (m: MatKey) => {
+    k.add(
+      m,
+      extrudeXZ(
+        withHoles(
+          rect(XC - HALF, XC + HALF, -11, 11, 1.5),
+          rect(XC - HALF + 2.2, XC + HALF - 2.5, -8.6, 8.6, 1)
+        ),
+        Y0 - 9.5,
+        Y0,
+        0.5
+      ),
+      rbox(XC - HALF + 4, XC + HALF - 10, Y0 - 1.6, Y0 + 0.6, 6.2, 9.6, 0.6),
+      rbox(XC - HALF + 4, XC + HALF - 10, Y0 - 1.6, Y0 + 0.6, -9.6, -6.2, 0.6)
+    );
+    k.add(
+      "polymer",
+      rbox(XC - HALF + 3, XC + HALF - 4, Y0 - 8.4, Y0 - 5.6, -8.2, 8.2, 0.8),
+      // the follower's raised step that staggers the column of rounds
+      rbox(XC - HALF + 3, XC + HALF - 4, Y0 - 6, Y0 - 4.7, 0.6, 8.2, 0.5)
+    );
+  };
+  if (style !== "drum" && style !== "usgi") {
+    // over-insertion stop: a ridge just below the magazine well's lip
+    k.add(
+      style === "lancer" ? "polymer" : mat,
+      extrudeXY(
+        poly(band(66, 70.5, HALF + 1.6, -HALF - 1.6, 1), 0.8),
+        -10.4,
+        10.4,
+        0.6
+      )
+    );
+  }
   if (style === "drum") {
     drumBody(k, band);
   } else if (style === "lancer") {
     // no translucent smoke material exists, so the smoke bodies are a dark gloss
     const body: MatKey = tint === "clear" ? "glass" : "blued";
     // steel feed lips over a translucent polymer body
-    k.add("steel", extrudeXY(poly(band(0, 9, HALF, -HALF, 2)), -11, 11, 1, 2));
+    throat("steel");
     k.add(body, extrudeXY(poly(band(9, L, HALF, -HALF, 22)), -11, 11, 1.4, 2));
     k.add(
       "polymer",
@@ -2618,7 +2680,8 @@ export function magazine(
       }
     }
   } else {
-    k.add(mat, extrudeXY(poly(band(0, L, HALF, -HALF, 22)), -11, 11, 1.4, 2));
+    throat(mat);
+    k.add(mat, extrudeXY(poly(band(9, L, HALF, -HALF, 22)), -11, 11, 1.4, 2));
     k.add(
       style === "usgi" ? "steel" : "furniture",
       extrudeXY(

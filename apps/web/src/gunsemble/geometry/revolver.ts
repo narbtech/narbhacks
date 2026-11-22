@@ -17,11 +17,13 @@ import {
   cylZ,
   extrudeXY,
   extrudeZY,
+  flipWinding,
   helixX,
   Kit,
   latheX,
   merge,
   mirrorZ,
+  norm,
   type PartGeo,
   type Pt,
   picatinny,
@@ -39,7 +41,6 @@ import {
   tubeX,
   withHoles,
 } from "./kit";
-import { flipWinding, norm } from "./kit";
 
 type FPt = Pt | [number, number, number];
 
@@ -197,7 +198,7 @@ export function cylinder(
     withHoles(disc(0, cy, R, 96), ...holes, disc(0, cy, sa ? 3.2 : 4.6, 24)),
     3,
     REV.CYL_X1,
-    0.9,
+    1.1,
     2
   );
   const rearHoles = [];
@@ -238,6 +239,19 @@ export function cylinder(
     }
   }
   body = cut(body, merge(cutters));
+  // the turn line: a shallow lead ramp ahead of each notch, worn by the stop
+  const leads: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < shots; k++) {
+    const a = 270 + (k * 360) / shots;
+    leads.push(
+      rotX(box(7.2, 10.3, cy + R - 0.45, cy + R + 2, 1.7, 7.5), 90 - a, [
+        0,
+        cy,
+        0,
+      ])
+    );
+  }
+  body = cut(body, merge(leads));
   return new Kit().add("metal", body, rear).build();
 }
 
@@ -507,11 +521,7 @@ function topStrap(x0: number, x1: number): THREE.BufferGeometry {
     const z = W - (i / 10) * (W - 2.7);
     side.push([z, STRAP_SIDE + rise * Math.sqrt(1 - (z / (W + 0.6)) ** 2)]);
   }
-  const right: Pt[] = [
-    [W, STRAP_SIDE - 1.6],
-    ...side,
-    [2.2, REV.TOP - 0.75],
-  ];
+  const right: Pt[] = [[W, STRAP_SIDE - 1.6], ...side, [2.2, REV.TOP - 0.75]];
   const left = right.map(([z, y]) => [-z, y] as Pt).reverse();
   return extrudeZY(poly([...right, ...left]), x0, x1, 0.8, 2);
 }
@@ -590,12 +600,7 @@ export function frame(enclosed = false): PartGeo {
       .add("steelBright", cylX(2.2, -1.75, -1.55, 0, 0, 16))
       .build(20),
     ...new Kit()
-      .add(
-        "metal",
-        guard,
-        topStrap(-2.5, 55),
-        recoilShield(-6.4, 17.4)
-      )
+      .add("metal", guard, topStrap(-2.5, 55), recoilShield(-6.4, 17.4))
       .build(50),
   ];
 }
@@ -801,15 +806,33 @@ export type BarrelProfile = "full" | "rib" | "slab" | "half" | "taper" | "sa";
 export const SA_NOSE = 64;
 
 /** Round barrel turned on the lathe, bored through. */
+/** Recessed target crown: an 11 degree cone cut into the muzzle face. */
+function crownCutter(x1: number) {
+  return latheX(
+    [
+      [x1 - 2.2, 0],
+      [x1 - 2.2, 4.4],
+      [x1 + 0.6, 6.9],
+      [x1 + 2, 6.9],
+      [x1 + 2, 0],
+    ],
+    0,
+    0,
+    32
+  );
+}
+
 function roundBarrel(x0: number, x1: number, r0: number, r1: number) {
   return latheX(
     [
-      [x0, 4.5],
-      [x0, r0],
+      [x0 + 0.35, 4.5],
+      [x0 + 0.35, r0 - 0.4],
+      [x0 + 0.8, r0],
       [x1 - 0.8, r1],
       [x1, r1 - 0.8],
-      [x1, 4.5],
-      [x0, 4.5],
+      [x1, Math.min(6.4, r1 - 1.4)],
+      [x1 - 2, 4.5],
+      [x0 + 0.35, 4.5],
     ],
     0,
     0,
@@ -831,16 +854,28 @@ export function barrel(
   const section =
     prof === "slab"
       ? poly(
+          // flat-sided heavy barrel: a raised top rib on bevelled shoulders,
+          // straight sides, and a round-bottomed full lug
           [
-            [-8.4, LUG_C - 8.4],
-            [8.4, LUG_C - 8.4],
-            [8.4, BBL_R],
-            [-8.4, BBL_R],
-          ],
-          3.2
+            [-8.4, LUG_C - 4, 7],
+            [8.4, LUG_C - 4, 7],
+            [8.4, 4.5, 2.5],
+            [4.8, BBL_R - 0.6, 1],
+            [4.4, BBL_R, 0.5],
+            [-4.4, BBL_R, 0.5],
+            [-4.8, BBL_R - 0.6, 1],
+            [-8.4, 4.5, 2.5],
+          ]
         )
       : poly(barrelSection());
-  let lug = extrudeZY(withHoles(section, disc(0, 0, 4.5, 28)), x0, x1, 1.1, 2);
+  // a hairline step at the barrel shoulder keeps barrel and frame apart
+  let lug = extrudeZY(
+    withHoles(section, disc(0, 0, 4.5, 28)),
+    x0 + 0.35,
+    x1,
+    1.1,
+    2
+  );
   // the underlug's nose is swept back so it holsters cleanly
   const sweep = rotZ(
     box(x1 - 14, x1 + 20, LUG_C - 20, LUG_C - 2, -12, 12),
@@ -849,7 +884,11 @@ export function barrel(
   );
   lug = cut(
     lug,
-    merge([cylX(3.2, x0 - 1, rodEnd(inches) + 1, REV.CYL_Y, 0, 20), sweep])
+    merge([
+      cylX(3.2, x0 - 1, rodEnd(inches) + 1, REV.CYL_Y, 0, 20),
+      sweep,
+      crownCutter(x1),
+    ])
   );
   const k = new Kit().add(
     "metal",
@@ -1276,7 +1315,7 @@ const HAMMERS: Record<HammerStyle, FPt[]> = {
 
 export function hammer(style: HammerStyle): PartGeo {
   const body = HAMMERS[style];
-  const k = new Kit().add("steel", extrudeXY(poly(body), -3.2, 3.2, 0.8, 2));
+  const k = new Kit().add("steel", extrudeXY(poly(body), -3.2, 3.2, 1.15, 3));
   if (style === "target") {
     // wide target spur: a broad checkered pad over the narrow hammer body
     k.add(
@@ -1406,8 +1445,8 @@ export function trigger(style: TriggerStyle = "smooth"): PartGeo {
         ),
         -3.8,
         3.8,
-        1.4,
-        2
+        2.2,
+        3
       )
     )
     .add("steelBright", cylZ(1.6, -4.3, 4.3, 23, -38.6, 12))
@@ -1648,7 +1687,8 @@ export const LASER_AT: [number, number, number] = [-3.4, -35.6, 12.2];
 /** Closed surface through rings of points (all the same length), capped at both ends. */
 function loft(rings: [number, number, number][][]): THREE.BufferGeometry {
   const pos: number[] = [];
-  const tri = (a: number[], b: number[], c: number[]) => pos.push(...a, ...b, ...c);
+  const tri = (a: number[], b: number[], c: number[]) =>
+    pos.push(...a, ...b, ...c);
   const n = rings[0].length;
   for (let i = 0; i + 1 < rings.length; i++) {
     const A = rings[i];
@@ -1660,7 +1700,9 @@ function loft(rings: [number, number, number][][]): THREE.BufferGeometry {
     }
   }
   const cap = (ring: number[][], flip: boolean) => {
-    const c = [0, 1, 2].map((a) => ring.reduce((t, p) => t + p[a], 0) / ring.length);
+    const c = [0, 1, 2].map(
+      (a) => ring.reduce((t, p) => t + p[a], 0) / ring.length
+    );
     for (let j = 0; j < n; j++) {
       const k = (j + 1) % n;
       if (flip) tri(c, ring[k], ring[j]);
@@ -1675,7 +1717,10 @@ function loft(rings: [number, number, number][][]): THREE.BufferGeometry {
   let vol = 0;
   for (let i = 0; i < pos.length; i += 9) {
     const [ax, ay, az, bx, by, bz, cx, cy, cz] = pos.slice(i, i + 9);
-    vol += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    vol +=
+      ax * (by * cz - bz * cy) -
+      ay * (bx * cz - bz * cx) +
+      az * (bx * cy - by * cx);
   }
   geo.computeVertexNormals();
   const out = norm(geo);
@@ -1728,9 +1773,14 @@ function gripSolid(g: GripShape, roundness: number): GripSolid {
     return lo <= hi ? [lo, hi] : [0, 0];
   };
   const H = (sv: number) =>
-    g.half * (0.9 + 0.1 * Math.sin(Math.PI * Math.min(1, Math.max(0, (sv - s0) / (s1 - s0)))));
+    g.half *
+    (0.9 +
+      0.1 *
+        Math.sin(Math.PI * Math.min(1, Math.max(0, (sv - s0) / (s1 - s0)))));
   const h = (sv: number, u: number) =>
-    H(sv) * (0.74 + 0.26 * Math.sin(Math.PI * (0.1 + 0.8 * Math.min(1, Math.max(0, u)))));
+    H(sv) *
+    (0.74 +
+      0.26 * Math.sin(Math.PI * (0.1 + 0.8 * Math.min(1, Math.max(0, u)))));
   const e = 2 / roundness;
   const N = 32;
   const rings: [number, number, number][][] = [];
@@ -1780,7 +1830,6 @@ function solidFor(style: Exclude<GripStyle, "plow" | "birdshead">): GripSolid {
 
 export function grip(style: GripStyle): PartGeo {
   if (style === "plow" || style === "birdshead") return saGrip(style);
-  const g = GRIPS[style];
   const solid = solidFor(style);
   let body = solid.geo.clone();
   // channel for the frame's grip peg
@@ -1845,7 +1894,10 @@ export function grip(style: GripStyle): PartGeo {
       const [x, y] = gripPt(6 + rnd() * 66, 6 + rnd() * 26);
       const side = i % 2 ? 1 : -1;
       const sd = toSD(x, y);
-      k.add("wood", sphere(1 + rnd() * 1.6, x, y, side * (solid.zAt(sd[0], sd[1]) - 0.6), 8));
+      k.add(
+        "wood",
+        sphere(1 + rnd() * 1.6, x, y, side * (solid.zAt(sd[0], sd[1]) - 0.6), 8)
+      );
     }
   }
   if (style === "monogrip" || style === "tamer" || style === "squarebutt") {
@@ -1936,8 +1988,8 @@ export function barrelRail(inches: number, profile: BarrelProfile): PartGeo {
 /* ------------------------------------------------------------------ */
 
 const SA_OUTLINE: FPt[] = [
-  [50, REV.TOP, 6],
-  [SA_NOSE, 11, 1],
+  [52, STRAP_SIDE, 2],
+  [SA_NOSE, STRAP_SIDE, 1],
   [SA_NOSE, -18, 3],
   [56, -29, 8],
   [46, -40, 3],
@@ -1946,7 +1998,7 @@ const SA_OUTLINE: FPt[] = [
   [-24, -14, 4],
   [-26, -2, 6],
   [-14, 6, 6],
-  [-3, REV.TOP, 1.5],
+  [-5, STRAP_SIDE, 1],
 ];
 
 /**
@@ -1970,8 +2022,8 @@ export function saFrame(): PartGeo {
     ),
     -REV.HALF_W,
     REV.HALF_W,
-    1.4,
-    1
+    1.6,
+    2
   );
   main = cut(
     main,
@@ -1984,10 +2036,7 @@ export function saFrame(): PartGeo {
     ])
   );
   // round recoil shield, notched on the right where the loading gate sits
-  const shield = cut(
-    cylX(19.5, -7, -1.6, REV.CYL_Y, 0, 64),
-    box(-8, -1, -28.5, -10, 6.3, 22)
-  );
+  const shield = cut(recoilShield(-7, 19.5), box(-8, -1, -28.5, -10, 6.3, 22));
   const C: Pt = [14, -40];
   const outer: Pt[] = [];
   const inner: Pt[] = [];
@@ -2000,14 +2049,18 @@ export function saFrame(): PartGeo {
     poly([...outer, ...inner.reverse()]),
     -3.6,
     3.6,
-    1.2,
-    1
+    1.8,
+    3
   );
-  return new Kit()
-    .add("metal", main, shield, guard)
-    .add("steel", cylZ(1.6, -10.4, 10.4, 60, -20.5, 12))
-    .add("steelBright", cylX(2.2, -7.15, -6.95, 0, 0, 16))
-    .build();
+  return [
+    ...new Kit()
+      .add("metal", main)
+      // base pin latch, proud on both sides of the frame
+      .add("steel", cylZ(1.6, -10.4, 10.4, 60, -20.5, 12))
+      .add("steelBright", cylX(2.2, -7.15, -6.95, 0, 0, 16))
+      .build(20),
+    ...new Kit().add("metal", shield, guard, topStrap(-2.5, 60)).build(50),
+  ];
 }
 
 /** Base pin: the cylinder turns on it; it slides out forward to free the cylinder. */
@@ -2043,10 +2096,19 @@ export function loadingGate(): PartGeo {
         ),
         -7.2,
         -1.8,
-        0.6,
-        1
+        0.8,
+        2
       ),
-      box(-7.6, -6.6, -24, -15, 15.2, 16.4)
+      // hinge knuckle at the bottom of the gate
+      cylX(1.7, -7.4, -1.7, -27, 9.2, 16),
+      // thumb tab on the outer edge
+      rbox(-7.8, -5.6, -23.5, -15, 15.6, 17.6, 0.6)
+    )
+    .add(
+      "steel",
+      [0, 1, 2, 3].map((i) =>
+        box(-7.95, -7.7, -22.5 + i * 2, -21.8 + i * 2, 15.8, 17.4)
+      )
     )
     .build();
 }
@@ -2058,17 +2120,25 @@ export function ejectorHousing(inches: number): PartGeo {
   const [hy, hz] = chamberYZ(6, 5); // the chamber lined up with the gate
   const k = new Kit().add(
     "metal",
-    latheX(
-      [
-        [xs, 0],
-        [xs, 5],
-        [xe - 4, 5],
-        [xe, 3.2],
-        [xe, 0],
-      ],
-      hy,
-      hz,
-      28
+    // hollow tube with a slot along its outer side that shows the rod
+    cut(
+      latheX(
+        [
+          [xs, 0],
+          [xs, 5],
+          [xe - 4, 5],
+          [xe, 3.6],
+          [xe, 0],
+          [xe - 6, 0],
+          [xe - 6, 3],
+          [xs + 12, 3],
+          [xs + 12, 0],
+        ],
+        hy,
+        hz,
+        28
+      ),
+      box(xs + 16, xe - 12, hy - 1.3, hy + 1.3, hz + 1, hz + 8)
     ),
     extrudeZY(
       poly([
@@ -2087,6 +2157,7 @@ export function ejectorHousing(inches: number): PartGeo {
     rbox(xs + 5, xs + 14, hy - 4, hy + 1.5, hz + 3.5, hz + 7.4, 1.4)
   );
   k.add("steel", cylZ(2.2, hz + 4.6, hz + 5.4, xe - 14, hy, 14));
+  k.add("steelBright", cylX(2.4, xs + 13, xe - 7, hy, hz, 16));
   return k.build();
 }
 
@@ -2136,16 +2207,16 @@ const SA_GRIPS: Record<"plow" | "birdshead", { frame: FPt[]; panel: FPt[] }> = {
       [-10, -36, 0],
     ],
     panel: [
-      [-10, -44, 2],
-      [-13.5, -58, 6],
-      [-16.5, -72, 8],
-      [-23.5, -85, 8],
-      [-33, -91, 3],
-      [-41, -87, 4],
-      [-39.5, -73, 6],
-      [-37.5, -58, 8],
-      [-33, -42, 5],
-      [-26, -38, 3],
+      [-10, -43, 2],
+      [-13, -57, 6],
+      [-15.8, -72, 8],
+      [-22.6, -86, 8],
+      [-33.6, -92.4, 3],
+      [-42, -87.6, 4],
+      [-40.4, -73, 6],
+      [-38.4, -58, 8],
+      [-33.6, -38, 5],
+      [-26, -36.5, 3],
     ],
   },
 };

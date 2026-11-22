@@ -74,8 +74,14 @@ export function SearchBox({
   const input = useRef<HTMLInputElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const listId = useId();
-  const { groups, partsPending } = useSearchResults(query);
-  const q = query.trim();
+  // results follow the typing after a short pause, so each key stays instant
+  const [settled, setSettled] = useState(query);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSettled(query), 110);
+    return () => window.clearTimeout(t);
+  }, [query]);
+  const { groups, partsPending } = useSearchResults(settled);
+  const q = settled.trim();
   const popular = useMemo(() => popularSearches(), []);
   const suggestions = useMemo(
     () =>

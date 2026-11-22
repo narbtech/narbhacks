@@ -120,7 +120,7 @@ function GroupContent({
   );
 }
 
-function SummaryContent() {
+export function SummaryContent() {
   const firearmId = useStore((s) => s.build?.firearmId);
   const firearm = getFirearm(firearmId);
   return (

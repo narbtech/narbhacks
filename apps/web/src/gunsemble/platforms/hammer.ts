@@ -26,7 +26,7 @@ const slides: Product[] = tag(
       price: 360,
       blurb:
         "Carbon-steel service slide with rear cocking serrations and dovetailed sights, for the 4.4 inch barrel.",
-      p: { style: "std" },
+      p: { style: "std", lengthIn: 4.4 },
     },
     {
       id: "hf-sl-optic",
@@ -36,7 +36,7 @@ const slides: Product[] = tag(
       blurb:
         "The service slide with a pocket milled ahead of the rear sight for a red dot on the RMR footprint, closed by a cover plate.",
       tags: ["optic-ready"],
-      p: { style: "optic" },
+      p: { style: "optic", lengthIn: 4.4 },
     },
     {
       id: "hf-sl-long",
@@ -46,7 +46,7 @@ const slides: Product[] = tag(
       blurb:
         "Longer slide for a 5 inch class barrel, with front serrations and lightening windows so it still cycles briskly.",
       tags: ["long"],
-      p: { style: "long" },
+      p: { style: "long", lengthIn: 5 },
     },
   ],
   { category: "action.part", requires: [] }
@@ -62,7 +62,7 @@ const frames: Product[] = tag(
       blurb:
         "Anodised aluminium frame with a full-size grip and a Picatinny rail under the dust cover. The serialised part, so it ships to a licensed dealer.",
       tags: ["railed"],
-      p: { style: "alloy" },
+      p: { style: "alloy", size: "full" },
     },
     {
       id: "hf-fr-compact",
@@ -71,7 +71,7 @@ const frames: Product[] = tag(
       price: 420,
       blurb:
         "Shorter grip and a shorter, smooth dust cover with no rail, for concealed carry. Ships to a licensed dealer.",
-      p: { style: "compact" },
+      p: { style: "compact", size: "compact" },
     },
     {
       id: "hf-fr-steel",
@@ -81,7 +81,7 @@ const frames: Product[] = tag(
       blurb:
         "Heavy steel frame with a full-length railed dust cover, an extended beavertail, a checkered front strap and an undercut, squared guard. Ships to a licensed dealer.",
       tags: ["railed"],
-      p: { style: "steel" },
+      p: { style: "steel", size: "full" },
     },
   ],
   { category: "action.part", requires: [] }
@@ -96,7 +96,7 @@ const barrels: Product[] = tag(
       price: 190,
       blurb:
         "Nitrided 9 mm barrel that ends just inside the slide. Its length follows the slide: 4.4 inches on the service slide, 5 inch class on the long one.",
-      p: { threaded: false },
+      p: { threaded: false, lengthIn: 4.4 },
     },
     {
       id: "hf-bb-thr",
@@ -107,7 +107,7 @@ const barrels: Product[] = tag(
       blurb:
         "Titanium-nitride barrel that runs past the slide with 1/2x28 threads for a compensator or suppressor. Ships with a knurled thread protector.",
       tags: ["threaded"],
-      p: { threaded: true },
+      p: { threaded: true, lengthIn: 4.4 },
     },
   ],
   { category: "barrel", requires: [] }

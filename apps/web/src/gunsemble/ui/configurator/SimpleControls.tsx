@@ -30,7 +30,8 @@ import {
 } from "../kit/menu";
 import { Tooltip } from "../kit/tooltip";
 import { summarize } from "./BuildPanel";
-import { type GroupId, groupsFor } from "./categories";
+import { groupsFor } from "./categories";
+import { GROUP_ICONS } from "./categoryIcons";
 import { ExplodeSlider } from "./ExplodeSlider";
 import { FirearmBrowser } from "./FirearmBrowser";
 import {
@@ -43,16 +44,6 @@ import {
 import { BackButton } from "./shared";
 import { usePageUi } from "./uiState";
 
-const ICONS: Record<GroupId, typeof Crosshair> = {
-  firearm: Crosshair,
-  optics: Telescope,
-  barrel: MoveRight,
-  stock: Hand,
-  accessories: Flashlight,
-  magazine: Layers,
-  internals: Cog,
-  finish: Palette,
-};
 
 /** At most eight labelled buttons, the same set for every platform. */
 export function CategoryBar({ variant }: { variant: "bar" | "chips" }) {
@@ -72,7 +63,7 @@ export function CategoryBar({ variant }: { variant: "bar" | "chips" }) {
       )}
     >
       {groups.map((g) => {
-        const Icon = ICONS[g.id];
+        const Icon = GROUP_ICONS[g.id];
         const active =
           g.id === "firearm"
             ? browserOpen

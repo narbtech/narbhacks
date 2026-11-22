@@ -86,7 +86,7 @@ export function ProfileButton({ compact }: { compact?: boolean }) {
 
   return (
     <TooltipProvider>
-      <Menu>
+      <Menu modal={false}>
         {compact ? (
           <Tooltip label={active ? active.name : "Profile"}>
             <MenuTrigger asChild>{trigger}</MenuTrigger>

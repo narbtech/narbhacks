@@ -775,9 +775,9 @@ export function barrelClamp(x: number): PartGeo {
     .add("black", body)
     .add(
       "steel",
-      cylZ(2.4, -17.5, 17.5, x, SG.TUBE_Y / 2 - 4, 12),
-      prismZ(3.8, 15.2, 17.8, 6, x, SG.TUBE_Y / 2 - 4),
-      cylZ(3.6, -17.8, -15.2, x, SG.TUBE_Y / 2 - 4, 14)
+      cylZ(2.4, -17.5, 17.5, x, SG.TUBE_Y / 2, 12),
+      prismZ(3.8, 15.2, 17.8, 6, x, SG.TUBE_Y / 2),
+      cylZ(3.6, -17.8, -15.2, x, SG.TUBE_Y / 2, 14)
     )
     .build();
 }
@@ -868,9 +868,29 @@ export const DSF_LAMP: [number, number, number] = [
 const MOE_W = 23;
 const ALU_CY = -12;
 const ALU_R = 31;
-/** Barrel channel along the top of a forend that wraps the magazine tube. */
-const channel = (x0: number, x1: number) =>
-  cylX(12.8, x0 - 2, x1 + 2, 0, 0, 36);
+/**
+ * Press the barrel channel into a lathed forend by moving any vertex that lies
+ * inside the barrel's clearance out onto it: far cheaper than a boolean cut.
+ */
+function groove(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const R = 12.9;
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    const z = p.getZ(i);
+    const r = Math.hypot(y, z);
+    if (r < R && r > 1e-6) p.setXYZ(i, p.getX(i), (y * R) / r, (z * R) / r);
+  }
+  p.needsUpdate = true;
+  return g;
+}
+
+/** The barrel channel across a section's top edge at height y, right to left. */
+const grooveTop = (y: number): [number, number, number][] => {
+  const a = (Math.asin(Math.max(-1, y / 12.9)) * 180) / Math.PI;
+  return arc(0, 0, 12.9, a, -180 - a, 8).map(([z, yy]) => [z, yy, 0]);
+};
+
 
 export function forend(style: ForendStyle, mat: MatKey): PartGeo {
   const [x0, x1] = forendX(style);
@@ -883,11 +903,24 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
       [x0, 21],
       [x0 + 5, 24.6],
     ];
+    // rounded ribs with deep grooves between them
     for (let x = x0 + 9; x + 9 < x1 - 6; x += 10.5) {
-      pts.push([x, 24.6], [x + 2, 22.2], [x + 5.5, 22.2], [x + 7.5, 24.6]);
+      pts.push(
+        [x, 23.8],
+        [x + 0.8, 24.6],
+        [x + 2.4, 24.9],
+        [x + 4, 24.6],
+        [x + 4.8, 23.8],
+        [x + 6, 22.3],
+        [x + 8.2, 22.1],
+        [x + 9.6, 23]
+      );
     }
-    pts.push([x1 - 5, 24.6], [x1, 21.5], [x1, 16.2], [x0, 16.2]);
-    k.add(mat, cut(latheX(pts, Y, 0, 36), channel(x0, x1)));
+    pts.push([x1 - 5, 24.6], [x1 - 1, 23], [x1, 21], [x1, 16.2], [x0, 16.2]);
+    const cob = latheX(pts, Y, 0, 36);
+    // a touch oval, as the moulding is
+    taperZ(cob, () => 0.95);
+    k.add(mat, groove(cob));
   }
 
   if (style === "wood") {
@@ -910,7 +943,7 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     );
     // slightly oval, as a hand-shaped forend is
     taperZ(body, () => 0.92);
-    k.add(mat, cut(body, channel(x0, x1)));
+    k.add(mat, groove(body));
   }
 
   if (style === "moe" || style === "moe870") {
@@ -923,8 +956,7 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
             [MOE_W + grow, Y - 11],
             [MOE_W + grow, Y + 9],
             [15 + grow, -6 + grow * 0.3],
-            [10, -6 + grow * 0.3],
-            [-10, -6 + grow * 0.3],
+            ...grooveTop(-6 + grow * 0.3),
             [-15 - grow, -6 + grow * 0.3],
             [-MOE_W - grow, Y + 9],
             [-MOE_W - grow, Y - 11],
@@ -952,22 +984,16 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     }
     k.add(
       mat,
-      cut(
-        cut(extrudeZY(section(0), x0 + 8, x1 - 10, 0.8), channel(x0, x1)),
-        merge(slots)
-      ),
+      cut(extrudeZY(section(0), x0 + 8, x1 - 10, 0.8), merge(slots)),
       // flared rear (a full hand stop on the 870 forend) and the front lip
-      cut(
-        extrudeZY(
-          section(style === "moe870" ? 4.2 : 2.2),
-          x0,
-          x0 + (style === "moe870" ? 12 : 10),
-          1.4,
-          2
-        ),
-        channel(x0, x1)
+      extrudeZY(
+        section(style === "moe870" ? 4.2 : 2.2),
+        x0,
+        x0 + (style === "moe870" ? 12 : 10),
+        1.4,
+        2
       ),
-      cut(extrudeZY(section(4.2), x1 - 12, x1, 1.8, 2), channel(x0, x1))
+      extrudeZY(section(4.2), x1 - 12, x1, 1.8, 2)
     );
   }
 
@@ -992,7 +1018,7 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     );
     const body = latheX(pts, Y, 0, 40);
     taperZ(body, () => 0.95);
-    k.add(mat, cut(body, channel(x0, x1)));
+    k.add(mat, groove(body));
   }
 
   if (style === "hogue" || style === "ribbed" || style === "semiwood") {
@@ -1018,7 +1044,7 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     pts.push([x1 - 6, 23], [x1, 20], [x1, 16.5], [x0, 16.5]);
     const body = latheX(pts, Y, 0, 40);
     taperZ(body, () => (style === "semiwood" ? 0.9 : 0.95));
-    k.add(style === "hogue" ? "rubber" : mat, cut(body, channel(x0, x1)));
+    k.add(style === "hogue" ? "rubber" : mat, groove(body));
   }
 
   if (style === "dsf") {
@@ -1031,6 +1057,7 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
           [24, Y - 10],
           [24, Y + 10],
           [15, -6],
+          ...grooveTop(-6),
           [-15, -6],
           [-24, Y + 10],
           [-24, Y - 10],
@@ -1041,9 +1068,8 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     );
     k.add(
       mat,
-      cut(extrudeZY(sec, x0, x1 - 56, 1.6, 3), channel(x0, x1)),
-      cut(
-        latheX(
+      extrudeZY(sec, x0, x1 - 56, 1.6, 3),
+      groove(latheX(
           [
             [x1 - 60, 16.2],
             [x1 - 60, 25],
@@ -1055,9 +1081,7 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
           Y,
           0,
           40
-        ),
-        channel(x0, x1)
-      )
+        ))
     );
     // pressure switch pads on both sides
     for (const s of [1, -1]) {
@@ -1073,48 +1097,71 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
   }
 
   if (style === "m4") {
-    // slab-sided ventilated forend in the Benelli M4 manner, around barrel and tube
-    const CY = -13;
-    const sec = withHoles(
-      poly(
-        [
-          [-21, CY - 31],
-          [21, CY - 31],
-          [24, CY - 20],
-          [24, CY + 20],
-          [18, CY + 29],
-          [-18, CY + 29],
-          [-24, CY + 20],
-          [-24, CY - 20],
-        ],
-        6
-      ),
-      poly(
-        [
-          [-21, CY - 28],
-          [21, CY - 28],
-          [21.5, CY + 19],
-          [16, CY + 26],
-          [-16, CY + 26],
-          [-21.5, CY + 19],
-        ],
-        4
-      )
+    // Benelli M4-style forend: an open-topped trough round the magazine tube and
+    // the lower half of the barrel, with a row of long vents along each side
+    const sec = poly(
+      [
+        [-13.6, 4, 0.8],
+        [-21.5, -5, 8],
+        [-23, -33, 10],
+        [-15, -45.5, 9],
+        [15, -45.5, 9],
+        [23, -33, 10],
+        [21.5, -5, 8],
+        [13.6, 4, 0.8],
+        [11.8, 4, 0.8],
+        [19.2, -6, 6],
+        [20.4, -32.5, 8],
+        [13.4, -42.5, 7],
+        [-13.4, -42.5, 7],
+        [-20.4, -32.5, 8],
+        [-19.2, -6, 6],
+        [-11.8, 4, 0.8],
+      ],
+      0
     );
     const vents: THREE.BufferGeometry[] = [];
-    for (let x = x0 + 50; x < x1 - 40; x += 34) {
-      for (const yy of [CY + 8, CY - 10]) {
-        vents.push(extrudeXY(slot(x + (yy > CY ? 0 : 17), yy, 22, 8), -26, 26));
-      }
+    for (let x = x0 + 46; x + 30 < x1 - 30; x += 46) {
+      vents.push(extrudeXY(slot(x + 18, -19, 36, 8.5), -30, 30));
     }
-    k.add(mat, cut(extrudeZY(sec, x0 + 6, x1, 1.2, 2), merge(vents)));
+    let body = cut(extrudeZY(sec, x0 + 6, x1 - 8, 1.6, 3), merge(vents));
+    // tapers slightly towards the muzzle
+    body = taperZ(body, (x) => 1 - 0.05 * Math.max(0, (x - x0) / (x1 - x0)));
+    k.add(mat, body);
+    // moulded front cap round the tube, and the rear lip that meets the receiver
     k.add(
       mat,
+      groove(latheX(
+          [
+            [x1 - 9, 16.2],
+            [x1 - 9, 21.5],
+            [x1 - 3, 21.5],
+            [x1, 19.5],
+            [x1, 16.2],
+            [x1 - 9, 16.2],
+          ],
+          Y,
+          0,
+          36
+        )),
       extrudeZY(
-        withHoles(poly(ngon(26, 8, CY)), poly(ngon(22, 8, CY))),
+        poly(
+          [
+            [-22.6, -44.5],
+            [22.6, -44.5],
+            [22.6, 2],
+            [19.5, 2],
+            [19.5, -41],
+            [-19.5, -41],
+            [-19.5, 2],
+            [-22.6, 2],
+          ],
+          2
+        ),
         x0,
-        x0 + 8,
-        1
+        x0 + 7,
+        1.2,
+        2
       )
     );
   }
@@ -1359,6 +1406,8 @@ export function triggerGroup(action: Action, bigRelease = false): PartGeo {
   k.add(
     "black",
     extrudeXY(rect(-205, -128, -44, -24, 2), -I, I, 0.6),
+    // the housing's lower edge stands just proud of the receiver, a visible seam
+    rbox(-205, -128, -46, -43.4, -I + 0.4, I - 0.4, 1.2, 2),
     extrudeXY(
       withHoles(
         poly(
@@ -1492,30 +1541,175 @@ export const BUTT: Record<StockStyle, number> = {
   m4fixed: SG.BUTT_X,
 };
 
-/** Shorten a field-stock outline behind the wrist so its butt lands at `bx`. */
-function lop(pts: [number, number, number][], bx: number) {
+/** Shorten a field-stock profile behind the wrist so its butt lands at `bx`. */
+function lop(pts: Pt[], bx: number): Pt[] {
   const k = (bx + 300) / (SG.BUTT_X + 300);
-  return pts.map(
-    ([x, y, r]) =>
-      [x < -300 ? -300 + (x + 300) * k : x, y, r] as [number, number, number]
-  );
+  return pts.map(([x, y]) => [x < -300 ? -300 + (x + 300) * k : x, y] as Pt);
 }
 
-const FIELD_PTS = (X0: number, BX: number): [number, number, number][] => [
-  [X0, 9, 0],
-  [X0 - 16, 2, 12],
-  [-288, -15, 24],
-  [BX, -38, 5],
-  [BX, -176, 5],
-  [-340, -108, 40],
-  [-300, -90, 16],
-  [-274, -70, 16],
-  [-248, -53, 10],
-  [X0, -44, 0],
+const X0 = SG.REC_X0 + 1;
+const BX = SG.BUTT_X;
+const FIELD_TOP: Pt[] = [
+  [X0, 9],
+  [X0 - 16, 2],
+  [-288, -15],
+  [BX, -38],
+];
+const FIELD_BOT: Pt[] = [
+  [X0, -44],
+  [-248, -53],
+  [-274, -70],
+  [-300, -90],
+  [-340, -108],
+  [BX, -176],
+];
+/** The sporting stock's top is let down where the adjustable comb sits. */
+const SPORT_TOP: Pt[] = [
+  [X0, 9],
+  [X0 - 16, 2],
+  [-290, -15],
+  [-300, -24],
+  [-456, -43],
+  [-466, -36],
+  [BX, -38],
+];
+const PG_BOT = (bx: number): Pt[] => [
+  [X0, -44],
+  [-246, -58],
+  [-292, -84],
+  [-330, -96],
+  [bx, -142],
 ];
 
+/** Buttstock profile for each style that has one. */
+function stockSpec(style: StockStyle): StockSpec | null {
+  const bx = BUTT[style];
+  switch (style) {
+    case "field":
+      return {
+        x0: X0,
+        x1: bx,
+        top: FIELD_TOP,
+        bot: FIELD_BOT,
+        wTop: [13.5, 15.5],
+        wBot: [17, 20.5],
+        swell: [-286, 2.2],
+      };
+    case "walnut":
+      return {
+        x0: X0,
+        x1: bx,
+        top: [
+          [X0, 9],
+          [X0 - 20, 0],
+          [-292, -16],
+          [bx, -42],
+        ],
+        bot: [
+          [X0, -44],
+          [-238, -52],
+          [-262, -80],
+          [-280, -103],
+          [-300, -104],
+          [-325, -112],
+          [bx, -176],
+        ],
+        wTop: [12, 14],
+        wBot: [15.5, 19.5],
+        swell: [-282, 2],
+      };
+    case "youth":
+    case "hogue":
+      return {
+        x0: X0,
+        x1: bx,
+        top: lop(FIELD_TOP, bx),
+        bot: lop(FIELD_BOT, bx),
+        wTop: style === "hogue" ? [15, 16.5] : [13.5, 15],
+        wBot: style === "hogue" ? [18, 20] : [16.5, 19.5],
+        swell: [-286, 2.2],
+      };
+    case "sporting":
+      return {
+        x0: X0,
+        x1: bx,
+        top: SPORT_TOP,
+        bot: FIELD_BOT,
+        wTop: [13.5, 15.5],
+        wBot: [17, 20.5],
+        swell: [-286, 2.2],
+      };
+    case "thumbhole":
+      return {
+        x0: X0,
+        x1: bx,
+        top: [
+          [X0, 10],
+          [X0 - 14, 5],
+          [-300, -4],
+          [bx, -28],
+        ],
+        bot: [
+          [X0, -44],
+          [-252, -64],
+          [-276, -114],
+          [-304, -113],
+          [-340, -112],
+          [bx, -170],
+        ],
+        wTop: [15, 16],
+        wBot: [18, 21],
+      };
+    case "sga":
+      return {
+        x0: X0,
+        x1: bx,
+        top: [
+          [X0, 12],
+          [X0 - 18, 6],
+          [-300, -2],
+          [bx, -20],
+        ],
+        bot: [
+          [X0, -44],
+          [-236, -56],
+          [-262, -74],
+          [-290, -86],
+          [-325, -92],
+          [bx, -150],
+        ],
+        wTop: [14, 16],
+        wBot: [16.5, 18.5],
+      };
+    case "urbino":
+    case "m4fixed":
+      return {
+        x0: X0,
+        x1: bx,
+        top:
+          style === "m4fixed"
+            ? [
+                [X0, 12],
+                [X0 - 24, 4],
+                [-300, 4],
+                [bx, -4],
+              ]
+            : [
+                [X0, 12],
+                [X0 - 20, 6],
+                [bx, -6],
+              ],
+        bot: PG_BOT(bx),
+        wTop: style === "m4fixed" ? [15, 16.5] : [14, 15.5],
+        wBot: style === "m4fixed" ? [17, 19.5] : [16, 17.5],
+      };
+    default:
+      return null;
+  }
+}
+
 /** AR-style receiver adapter and pistol grip shared by the telescoping kits. */
-function adapterAndGrip(k: Kit, mat: MatKey, X0: number) {
+function adapterAndGrip(k: Kit, mat: MatKey) {
   k.add(
     "black",
     extrudeXY(
@@ -1532,281 +1726,119 @@ function adapterAndGrip(k: Kit, mat: MatKey, X0: number) {
       ),
       -16,
       16,
-      3,
-      3
-    )
-  );
-  k.add(
-    mat,
-    extrudeXY(
-      P(
-        [
-          [-234, -45, 3],
-          [-264, -42, 6],
-          [-290, -120, 8],
-          [-282, -129, 5],
-          [-258, -127, 6],
-          [-248, -98, 14],
-          [-236, -70, 10],
-        ],
-        4
-      ),
-      -13.5,
-      13.5,
       4,
       3
     )
   );
+  // the grip sits close behind the trigger guard, where the hand falls
+  k.add(mat, gripLoft([-238, -42], 82, 18, [17, 15], [13, 13.8]));
 }
-
-/** Pistol grip of the fixed pistol-grip stocks (Urbino, M4 type). */
-const PG_STOCK = (X0: number, BX: number): [number, number, number][] => [
-  [X0, 12, 0],
-  [X0 - 20, 6, 8],
-  [BX, -6, 5],
-  [BX, -142, 5],
-  [-330, -96, 16],
-  [-292, -86, 8],
-  [-282, -140, 8],
-  [-256, -142, 8],
-  [-246, -88, 12],
-  [-234, -56, 8],
-  [X0, -44, 0],
-];
 
 export function stock(style: StockStyle, mat: MatKey): PartGeo {
   const k = new Kit();
-  const X0 = SG.REC_X0 + 1;
-  const BX = SG.BUTT_X;
+  const spec = stockSpec(style);
 
-  const fieldLike = (
-    pts: [number, number, number][],
-    bx: number,
-    w0: number,
-    w1: number,
-    bevel: number,
-    m: MatKey,
-    holes: THREE.Path[] = []
-  ) => {
-    const body = extrudeXY(withHoles(P(pts), ...holes), -21, 21, bevel, 3);
-    taperZ(body, (x) => {
-      const t = Math.min(1, Math.max(0, (X0 - x) / (X0 - bx)));
-      return (w0 + (w1 - w0) * t) / 21;
-    });
-    k.add(m, body);
-  };
-
-  if (style === "field" || style === "walnut") {
-    const wood = style === "walnut";
-    const pts: [number, number, number][] = wood
-      ? [
-          [X0, 9, 0],
-          [X0 - 20, 0, 14],
-          [-292, -16, 24],
-          [BX - 3, -42, 4],
-          [BX - 3, -176, 4],
-          [-325, -112, 40],
-          [-300, -104, 6],
-          [-280, -104, 6],
-          [-262, -80, 16],
-          [-238, -52, 10],
-          [X0, -44, 0],
-        ]
-      : FIELD_PTS(X0, BX);
-    fieldLike(pts, BX, wood ? 15.5 : 17, wood ? 19.5 : 21, wood ? 7 : 5.5, mat);
-    if (wood) {
-      // pistol grip cap
-      k.add("polymer", rbox(-301, -279, -107, -102.5, -14, 14, 2));
-    } else {
-      // rear sling stud
-      k.add("steel", cylY(2.8, -160, -147, -440, 0, 10));
+  if (spec) {
+    let body = loft(stockStations(spec), 28);
+    if (style === "thumbhole") {
+      body = cut(body, extrudeXY(slot(-284, -56, 48, 19, 72), -30, 30));
+    } else if (style === "urbino") {
+      body = cut(
+        body,
+        extrudeXY(
+          P(
+            [
+              [-324, -30],
+              [spec.x1 + 26, -28],
+              [spec.x1 + 26, -112],
+              [-352, -82],
+            ],
+            8
+          ),
+          -30,
+          30
+        )
+      );
+    } else if (style === "sga") {
+      body = cut(body, extrudeXY(slot(-470, -118, 18, 8, 25), -30, 30));
     }
-    return k.build();
+    k.add(style === "hogue" ? "rubber" : mat, body);
   }
 
-  if (style === "youth" || style === "hogue" || style === "sporting") {
+  if (style === "sga" || style === "urbino" || style === "m4fixed") {
+    k.add(mat, gripLoft([-252, -58], 84, style === "sga" ? 8 : 12, [18, 15], [14, 14.6]));
+  }
+
+  if (style === "field" || style === "youth" || style === "hogue" || style === "sporting" || style === "thumbhole") {
     const bx = BUTT[style];
-    // the Hogue stock is overmoulded in soft rubber all over
-    fieldLike(
-      lop(FIELD_PTS(X0, BX), bx),
-      bx,
-      17,
-      style === "hogue" ? 20 : 21,
-      style === "hogue" ? 7 : 5.5,
-      style === "hogue" ? "rubber" : mat
-    );
     const studX = -300 + (-440 + 300) * ((bx + 300) / (BX + 300));
-    k.add("steel", cylY(2.8, -160, -147, studX, 0, 10));
-    if (style === "sporting") {
-      // adjustable comb riding on two posts above the stock's top line
-      const c = [
-        [-300, -15],
-        [-462, -33],
-      ];
-      k.add(
-        mat,
-        extrudeXY(
-          P(
-            [
-              [c[0][0] - 4, c[0][1] + 2, 3],
-              [c[1][0] + 8, c[1][1] + 2, 3],
-              [c[1][0] + 8, c[1][1] + 15, 6],
-              [c[0][0] - 24, c[0][1] + 14, 14],
-            ],
-            3
-          ),
-          -16,
-          16,
-          4,
-          3
-        )
-      );
-      for (const x of [-330, -430]) {
-        const y = -15 + ((x + 300) / 162) * 18;
-        k.add("steelBright", cylY(3.6, y - 4, y + 3.5, x, 0, 12));
-      }
-    }
-    return k.build();
+    const yb = interp(smooth(spec?.bot ?? FIELD_BOT), studX);
+    k.add("steel", cylY(2.8, yb - 9, yb + 3, studX, 0, 10), cylY(4.5, yb - 1, yb + 0.6, studX, 0, 14));
+  }
+  if (style === "walnut") {
+    // pistol grip cap
+    k.add("polymer", rbox(-301, -279, -106.5, -102, -14, 14, 2));
   }
 
-  if (style === "thumbhole") {
-    fieldLike(
-      [
-        [X0, 10, 0],
-        [X0 - 14, 5, 10],
-        [-300, -4, 20],
-        [BX, -28, 5],
-        [BX, -170, 5],
-        [-340, -112, 40],
-        [-304, -112, 10],
-        [-276, -114, 10],
-        [-252, -64, 12],
-        [X0, -44, 0],
-      ],
-      BX,
-      18,
-      21,
-      6,
-      mat,
-      [slot(-282, -54, 46, 19, 72)]
-    );
-    k.add("steel", cylY(2.8, -158, -145, -440, 0, 10));
-    return k.build();
-  }
-
-  if (style === "sga") {
-    const outline = withHoles(
-      P([
-        [X0, 12, 0],
-        [X0 - 18, 6, 8],
-        [-300, -2, 14],
-        [BX + 1, -20, 5],
-        [BX + 1, -150, 5],
-        [-325, -92, 18],
-        [-284, -86, 10],
-        [-272, -138, 8],
-        [-246, -142, 8],
-        [-240, -90, 14],
-        [-232, -56, 8],
-        [X0, -44, 0],
-      ]),
-      // sling loop through the toe
-      slot(-470, -118, 18, 8, 25)
-    );
-    k.add(mat, extrudeXY(outline, -18.5, 18.5, 5, 3));
-    // grip texture bands
-    for (let i = 0; i < 5; i++) {
-      k.add(
-        mat,
-        tr(
-          rotZ(rbox(-1.2, 1.2, -6, 6, -16.6, 16.6, 0.8), -78),
-          -246 - i * 0.5,
-          -98 - i * 8,
-          0
-        )
-      );
+  if (style === "sporting") {
+    // adjustable comb raised on two posts above its pocket in the stock
+    const lo: Pt[] = [
+      [-302, -24 + 5],
+      [-456, -43 + 5],
+    ];
+    const hi: Pt[] = [
+      [-298, -10],
+      [-460, -29],
+    ];
+    const st: Station[] = [];
+    for (let i = 0; i <= 10; i++) {
+      const x = -300 + (-458 + 300) * (i / 10);
+      const yt = interp(hi, x);
+      const yb = interp(lo, x);
+      const end = i === 0 || i === 10 ? 0.92 : 1;
+      st.push({
+        c: [x, (yt + yb) / 2],
+        dir: 90,
+        a0: ((yt - yb) / 2) * end,
+        a1: ((yt - yb) / 2) * end,
+        b0: 13 * end,
+        b1: 12 * end,
+        n: 2.6,
+      });
     }
-    return k.build();
-  }
-
-  if (style === "urbino" || style === "m4fixed") {
-    const bx = BUTT[style];
-    const holes =
-      style === "urbino"
-        ? [
-            P(
-              [
-                [-322, -28],
-                [bx + 26, -26],
-                [bx + 26, -112],
-                [-352, -80],
-              ],
-              8
-            ),
-          ]
-        : [];
-    k.add(
-      mat,
-      extrudeXY(
-        withHoles(P(PG_STOCK(X0, bx)), ...holes),
-        style === "m4fixed" ? -19.5 : -17.5,
-        style === "m4fixed" ? 19.5 : 17.5,
-        5,
-        3
-      )
-    );
-    if (style === "m4fixed") {
-      // raised cheek comb
-      k.add(
-        mat,
-        extrudeXY(
-          P(
-            [
-              [-292, -1],
-              [bx + 20, -11],
-              [bx + 20, 3, 6],
-              [-306, 8, 10],
-            ],
-            3
-          ),
-          -15,
-          15,
-          4,
-          3
-        )
-      );
+    k.add(mat, loft(st, 24));
+    for (const x of [-330, -430]) {
+      const y0 = interp(SPORT_TOP, x);
+      const y1 = interp(lo, x);
+      k.add("steelBright", cylY(3.4, y0 - 2, y1 + 2, x, 0, 14));
     }
-    return k.build();
   }
 
   if (style === "cruiser") {
-    // pistol grip only: no shoulder stock
+    // pistol grip only: a short neck off the receiver and the grip itself
     k.add(
       mat,
       extrudeXY(
         P([
           [X0, 9, 0],
-          [X0 - 12, 6, 6],
-          [-256, -22, 14],
-          [-298, -98, 14],
-          [-292, -114, 10],
-          [-266, -114, 10],
-          [-248, -80, 14],
-          [-238, -54, 8],
+          [X0 - 10, 6, 6],
+          [-252, -18, 12],
+          [-260, -40, 8],
           [X0, -44, 0],
         ]),
         -16,
         16,
         5,
         3
-      )
+      ),
+      gripLoft([-244, -30], 92, 24, [21, 17], [15, 15.5])
     );
-    // grip-cap lanyard loop
-    k.add("steel", cylZ(2, -8, 8, -282, -114, 10));
     return k.build();
   }
 
-  adapterAndGrip(k, mat, X0);
+  if (style === "leo" || style === "m4tele") {
+    adapterAndGrip(k, mat);
+  }
 
   if (style === "m4tele") {
     // skeletal three-position stock on a short tube
@@ -1825,7 +1857,7 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
         ),
         -17,
         17,
-        4,
+        5,
         3
       ),
       extrudeXY(
@@ -1840,7 +1872,7 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
         ),
         -18,
         18,
-        2,
+        2.5,
         2
       ),
       // diagonal strut from the toe up to the tube
@@ -1856,48 +1888,48 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
         ),
         -9,
         9,
-        2,
-        2
+        3,
+        3
       )
     );
     k.add("black", rbox(-352, -322, -30, -20, -6, 6, 2));
-    return k.build();
   }
 
-  // Mesa LEO: buffer tube and a CTR-style telescoping stock
-  k.add(
-    "black",
-    cylX(15.4, -262, -446, -6, 0, 32),
-    // stock lock lever under the tube
-    rbox(-352, -322, -30, -20, -6, 6, 2)
-  );
-  k.add(
-    mat,
-    extrudeXY(
-      P(
-        [
-          [-336, 14, 6],
-          [BX, 14, 4],
-          [BX, -112, 4],
-          [-480, -116, 6],
-          [-404, -28, 14],
-          [-352, -24, 6],
-          [-336, -16, 6],
-        ],
-        4
-      ),
-      -17,
-      17,
-      4,
-      3
-    )
-  );
+  if (style === "leo") {
+    // buffer tube and a CTR-style telescoping stock
+    k.add(
+      "black",
+      cylX(15.4, -262, -446, -6, 0, 32),
+      // stock lock lever under the tube
+      rbox(-352, -322, -30, -20, -6, 6, 2)
+    );
+    k.add(
+      mat,
+      extrudeXY(
+        P(
+          [
+            [-336, 14, 6],
+            [BX, 14, 4],
+            [BX, -112, 4],
+            [-480, -116, 6],
+            [-404, -28, 14],
+            [-352, -24, 6],
+            [-336, -16, 6],
+          ],
+          4
+        ),
+        -17,
+        17,
+        5,
+        3
+      )
+    );
+  }
   return k.build();
 }
 
-/** Recoil pad or butt plate; none for the pistol-grip-only cruiser. */
+/** Recoil pad, butt plate or grip cap, shaped to the stock it ends. */
 export function recoilPad(style: StockStyle): PartGeo {
-  const BX = SG.BUTT_X;
   const k = new Kit();
   if (style === "leo" || style === "m4tele") {
     const x1 = style === "leo" ? BX + 1 : -469;
@@ -1919,99 +1951,75 @@ export function recoilPad(style: StockStyle): PartGeo {
         ),
         -18,
         18,
-        3,
+        4,
         3
       )
     );
     return k.build();
   }
-  const spec: Record<
-    Exclude<StockStyle, "leo" | "m4tele">,
-    [top: number, bot: number, hw: number, thick: number]
-  > = {
-    field: [-38, -180, 22.5, 24],
-    walnut: [-40, -178, 20, 15],
-    sga: [-18, -152, 20, 20],
-    youth: [-38, -180, 22.5, 24],
-    sporting: [-38, -180, 22.5, 24],
-    hogue: [-38, -180, 21, 26],
-    thumbhole: [-28, -172, 21.5, 22],
-    urbino: [-4, -144, 18.5, 20],
-    m4fixed: [-4, -144, 20.5, 22],
-    cruiser: [0, 0, 0, 0],
-  };
   if (style === "cruiser") {
-    // grip cap instead of a pad
-    k.add("rubber", rbox(-296, -262, -118, -112, -14, 14, 2));
+    // grip cap across the bottom of the grip, with a lanyard loop
+    const d = ((-90 - 24) * Math.PI) / 180;
+    const bx = -244 + Math.cos(d) * 92;
+    const by = -30 + Math.sin(d) * 92;
+    k.add("rubber", tr(rotZ(rbox(-16, 16, -2.5, 1.5, -13, 13, 1.5), -24), bx, by, 0));
+    k.add("steel", tr(rotZ(cylZ(1.8, -6, 6, 0, -4.5, 10), -24), bx, by, 0));
     return k.build();
   }
-  const [top, bot, hw, thick] = spec[style];
-  const x1 = BUTT[style] + (style === "walnut" || style === "sga" ? 0 : 1);
-  const x0 = x1 - thick;
+  const spec = stockSpec(style);
+  if (!spec) return k.build();
+  const thick: Partial<Record<StockStyle, number>> = {
+    walnut: 15,
+    sga: 20,
+    hogue: 26,
+    thumbhole: 22,
+    urbino: 20,
+    m4fixed: 22,
+  };
+  const T = thick[style] ?? 24;
+  const xb = spec.x1;
+  const top = smooth(spec.top);
+  const bot = smooth(spec.bot);
+  const yt = interp(top, xb);
+  const yb = interp(bot, xb);
+  const at = (x: number, grow: number, wGrow = grow): Station => ({
+    c: [x, (yt + yb) / 2 + 0.5],
+    dir: 90,
+    a0: ((yt - yb) / 2) * grow + 1,
+    a1: ((yt - yb) / 2) * grow + 1,
+    b0: spec.wBot[1] * wGrow,
+    b1: spec.wTop[1] * wGrow,
+    n: 2.8,
+  });
+  let x = xb - 0.5; // hairline gap between stock and pad
+  if (style === "walnut" || style === "sga") {
+    // white-line spacer on the walnut stock, length-of-pull spacer on the SGA
+    const t = style === "walnut" ? 1.4 : 6;
+    k.add(
+      style === "walnut" ? "white" : "polymer",
+      loft([at(x, 1), at(x - t, 1)], 28)
+    );
+    x -= t + 0.4;
+  }
   k.add(
     "rubber",
-    extrudeXY(
-      P([
-        [x1, top + 1, 2],
-        [x0 + 3, top + 2, 4],
-        [x0, top - 6, 6],
-        [x0, bot + 6, 6],
-        [x0 + 3, bot - 2, 4],
-        [x1, bot - 1, 2],
-      ]),
-      -hw,
-      hw,
-      4,
-      3
+    loft(
+      [
+        at(x, 1.0),
+        at(x - 3, 1.03),
+        at(x - T + 5, 1.03),
+        at(x - T + 1.6, 0.99),
+        at(x - T, 0.9, 0.85),
+      ],
+      28
     )
   );
-  if (style === "walnut") {
-    // white line spacer between pad and wood
-    k.add(
-      "white",
-      extrudeXY(
-        P(
-          [
-            [x1 + 1, top],
-            [x1 - 0.8, top],
-            [x1 - 0.8, bot],
-            [x1 + 1, bot],
-          ],
-          0
-        ),
-        -hw + 1,
-        hw - 1
-      )
-    );
-  }
-  if (style === "sga") {
-    // length-of-pull spacer
-    k.add(
-      "polymer",
-      extrudeXY(
-        P(
-          [
-            [x1 + 1, top],
-            [x1 - 6, top],
-            [x1 - 6, bot],
-            [x1 + 1, bot],
-          ],
-          1
-        ),
-        -hw + 0.6,
-        hw - 0.6,
-        1.5
-      )
-    );
-  }
   if (style === "field" || style === "youth" || style === "sporting") {
-    // vented pad: horizontal slots on the sides
-    for (let y = bot + 22; y < top - 14; y += 18) {
+    // vented pad: recessed horizontal slots along the sides
+    const hw = spec.wBot[1] * 1.03;
+    for (let y = yb + 22; y < (yt + yb) / 2 + 14; y += 18) {
       for (const s of [1, -1]) {
-        k.add(
-          "polymer",
-          box(x0 + 6, x1 - 6, y, y + 5, s * hw - 0.6, s * hw + 0.3)
-        );
+        k.add("polymer", box(x - T + 7, x - 6, y, y + 5, s * hw - 0.8, s * hw + 0.2));
       }
     }
   }
@@ -2148,7 +2156,7 @@ export function ghostRear(): PartGeo {
   const k = new Kit();
   k.add(
     "steel",
-    rbox(-196, -164, T - 0.5, T + 5, -11, 11, 1.8),
+    rbox(-196, -164, T - 4, T + 5, -11, 11, 1.8),
     bothSides(
       extrudeXY(
         P(
@@ -2218,7 +2226,7 @@ export function opticRail(): PartGeo {
       phase: SG.RAIL_PHASE,
       neck: RAIL_TOP - REC_TOP + 0.5,
     }),
-    rbox(x0 - 2, x1 + 2, REC_TOP - 0.5, REC_TOP + 2, -9.5, 9.5, 1)
+    rbox(x0 - 2, x1 + 2, REC_TOP - 4, REC_TOP + 2, -9.5, 9.5, 1)
   );
   for (const x of [x0 + 10, (x0 + x1) / 2, x1 - 10]) {
     k.add("steel", cylY(2.6, RAIL_TOP - 5.2, RAIL_TOP - 4.6, x, 0, 10));
@@ -2245,7 +2253,7 @@ export function fullRail(): PartGeo {
       phase: SG.RAIL_PHASE,
       neck: RAIL_TOP - REC_TOP + 0.5,
     }),
-    rbox(x0 - 2, x1 + 2, REC_TOP - 0.5, REC_TOP + 2, -9.5, 9.5, 1)
+    rbox(x0 - 2, x1 + 2, REC_TOP - 4, REC_TOP + 2, -9.5, 9.5, 1)
   );
   for (const x of [x0 + 12, -140, -70, x1 - 12]) {
     k.add("steel", cylY(2.6, RAIL_TOP - 5.2, RAIL_TOP - 4.6, x, 0, 10));
@@ -2258,7 +2266,7 @@ export const PLATE = { x: -100, top: SG.REC_TOP + 3.6 };
 export function microPlate(): PartGeo {
   const k = new Kit().add(
     "black",
-    rbox(PLATE.x - 30, PLATE.x + 30, SG.REC_TOP - 0.5, PLATE.top, -11, 11, 1.5)
+    rbox(PLATE.x - 30, PLATE.x + 30, SG.REC_TOP - 4, PLATE.top, -11, 11, 1.5)
   );
   for (const x of [PLATE.x - 22, PLATE.x + 22]) {
     k.add("steel", cylY(2.8, PLATE.top - 0.4, PLATE.top + 0.3, x, 0, 12));

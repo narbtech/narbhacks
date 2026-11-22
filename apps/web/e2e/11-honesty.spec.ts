@@ -1,0 +1,204 @@
+import { catalog, CATEGORY_NAV, expect, openCategory, openConfigurator, snap, test } from "./helpers";
+import type { Page } from "@playwright/test";
+
+/** Claims the product must never make: a purchase, a shipment, a guaranteed physical fit. */
+const OVERCLAIMS =
+  /\b(order (placed|confirmed|complete)|thank you for your (order|purchase)|your order|purchase complete|has shipped|will ship (today|tomorrow)|guaranteed to fit|guarantee[sd]? fit|perfect fit|100% compatible|fits perfectly|in stock|add to cart|checkout)\b/i;
+
+async function visibleText(page: Page): Promise<string> {
+  return page.locator("body").innerText();
+}
+
+test.describe("honesty audit: data", () => {
+  test("every researched firearm has a source; no listed firearm carries a caliber, capacity, price or spec", async ({ request }) => {
+    const all = ((await (await request.get("/api/catalog/firearms")).json()) as { firearms: Record<string, unknown>[] }).firearms;
+    const researched = all.filter((f) => f.status === "researched");
+    const listed = all.filter((f) => f.status === "listed");
+    expect(researched.length).toBeGreaterThan(300);
+    expect(listed.length).toBeGreaterThan(300);
+    for (const f of researched) {
+      const sources = f.sources as { url: string; publisher: string }[];
+      expect(sources.length, `${f.id} has no source`).toBeGreaterThan(0);
+      for (const s of sources) expect(s.url, `${f.id} source url`).toMatch(/^https?:\/\//);
+      expect(f.caliber, `${f.id} caliber`).toBeTruthy();
+    }
+    const offenders: string[] = [];
+    for (const f of listed) {
+      const has = (k: string) => {
+        const v = f[k];
+        return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== "" && !(typeof v === "object" && Object.keys(v as object).length === 0);
+      };
+      for (const k of ["caliber", "capacity", "barrelLengthIn", "weightOz", "summary", "action", "specs", "sources", "listings", "msrp", "price", "msrpUsd"]) {
+        if (has(k)) offenders.push(`${f.id}.${k}`);
+      }
+    }
+    expect(offenders, "listed firearms carrying researched fields").toEqual([]);
+  });
+
+  test("a vetted retailer has passing, evidenced checks; an FFL policy has a source", async ({ request }) => {
+    const { retailers } = (await (await request.get("/api/catalog/retailers")).json()) as {
+      retailers: { id: string; fflPolicy?: string; fflPolicySource?: unknown; vetting: { status: string; checks: { id: string; pass: boolean; evidence?: { url: string } }[] } }[];
+    };
+    const bad: string[] = [];
+    for (const r of retailers) {
+      if (r.fflPolicy && !r.fflPolicySource) bad.push(`${r.id}: FFL policy without a source`);
+      if (r.vetting.status === "vetted") {
+        if (!r.vetting.checks.length) bad.push(`${r.id}: vetted with no checks`);
+        for (const c of r.vetting.checks) if (!c.pass || !c.evidence?.url) bad.push(`${r.id}: vetted but check ${c.id} lacks pass/evidence`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test("every product has a source", async ({ request }) => {
+    const { items } = (await (await request.get("/api/catalog/items")).json()) as { items: { id: string; sources: { url: string }[] }[] };
+    for (const i of items) expect(i.sources.length, `${i.id} has no source`).toBeGreaterThan(0);
+  });
+});
+
+test.describe("honesty audit: configurator", () => {
+  test("the stage is labelled Illustrative 3D model, in both layouts", async ({ page }, info) => {
+    await openConfigurator(page);
+    await expect(page.getByText("Illustrative 3D model")).toBeVisible();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Detailed view" }).click();
+    await expect(page.getByText("Illustrative 3D model").first()).toBeVisible();
+    void info;
+  });
+
+  test("every price in a drawer is labelled MSRP or sample, and the total says estimate unless every price is sourced", async ({ page }) => {
+    await openConfigurator(page);
+    const pill = page.getByRole("button", { name: /^Your build:/ });
+    const label = (await pill.getAttribute("aria-label"))!;
+    expect(label).toMatch(/estimate|MSRP/i);
+    let rowsChecked = 0;
+    for (const cat of ["Optics", "Barrel", "Stock"]) {
+      const drawer = await openCategory(page, cat);
+      const slots = drawer.locator("button[aria-expanded]:not([data-product] *)");
+      const n = await slots.count();
+      for (let i = 0; i < n; i++) {
+        await slots.nth(i).click();
+        const rows = drawer.locator("[data-product]");
+        const count = await rows.count();
+        for (let r = 0; r < count; r++) {
+          const text = await rows.nth(r).locator("button").first().innerText();
+          if (/\$\s?\d/.test(text)) {
+            expect(text, `price without a label in: ${text}`).toMatch(/\b(MSRP|sample)\b/i);
+            rowsChecked++;
+          }
+        }
+        await slots.nth(i).click();
+      }
+      await drawer.getByRole("button", { name: "Close" }).click();
+    }
+    expect(rowsChecked).toBeGreaterThan(5);
+  });
+
+  test("a documented fit shows its source; an unverified fit says the retailer must confirm", async ({ page }) => {
+    await openConfigurator(page);
+    const drawer = await openCategory(page, "Optics");
+    await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
+    const rows = drawer.locator("[data-product]");
+    const n = await rows.count();
+    let documented = 0;
+    let unverified = 0;
+    for (let i = 0; i < n && (documented < 1 || unverified < 1); i++) {
+      const row = rows.nth(i);
+      const text = await row.innerText();
+      const isDoc = /Documented/.test(text);
+      const isUnv = /Check fit/.test(text);
+      if (!isDoc && !isUnv) continue;
+      if ((isDoc && documented) || (isUnv && unverified)) continue;
+      await row.getByRole("button", { name: "Details" }).click();
+      const fit = row.getByText("Fitment verification").locator("..");
+      if (isDoc) {
+        await expect(fit.locator('a[href^="http"]').first(), "a CONFIRMED verdict carries a source link").toBeVisible();
+        documented++;
+      } else {
+        await expect(fit).toContainText(/retailer or the manufacturer must confirm physical fit/i);
+        unverified++;
+      }
+    }
+    expect(documented + unverified, "saw at least one verdict").toBeGreaterThan(0);
+  });
+
+  test("no page text claims a purchase, a shipment or a guaranteed fit", async ({ page }) => {
+    await openConfigurator(page);
+    const texts: string[] = [await visibleText(page)];
+    for (const cat of ["Optics", "Barrel", "Stock", "Accessories", "Magazine", "Internals"]) {
+      if (!(await CATEGORY_NAV(page).getByRole("button", { name: cat, exact: true }).count())) continue;
+      const d = await openCategory(page, cat);
+      texts.push(await d.innerText());
+    }
+    await page.getByRole("button", { name: /^Your build:/ }).click();
+    texts.push(await page.getByRole("complementary", { name: "Your build" }).innerText());
+    for (const t of texts) expect(t).not.toMatch(OVERCLAIMS);
+    expect(texts.join("\n")).not.toMatch(/\bNaN\b|\bundefined\b|\[object Object\]/);
+  });
+
+  test("the summary offers 'where to buy' as a hand-off, not a purchase", async ({ page }) => {
+    await openConfigurator(page);
+    await page.getByRole("button", { name: /^Your build:/ }).click();
+    const d = page.getByRole("complementary", { name: "Your build" });
+    await expect(d.getByText(/Find where to buy this firearm/)).toBeVisible();
+    expect(await d.innerText()).not.toMatch(OVERCLAIMS);
+    expect((await snap(page)).status).toBe("ready");
+  });
+
+  test("a listed firearm shows no caliber, capacity or price in the search row, summary or browser", async ({ page }, info) => {
+    const all = await catalog(page);
+    const listed = all.find((f) => f.id === "benelli-m4-tactical-pistol-grip") ?? all.find((f) => f.status === "listed")!;
+    await page.goto(`/configurator?q=lite&build=${encodeURIComponent(`${listed.platform};fa=${listed.id}`)}`);
+    await page.waitForFunction(() => (window as unknown as { __gunsemble: { getState(): { status: string } } }).__gunsemble?.getState().status === "ready", null, { timeout: 150_000 });
+    await page.getByRole("button", { name: /^Your build:/ }).click();
+    const d = page.getByRole("complementary", { name: "Your build" });
+    await expect(d.getByText(/on file by name only/i)).toBeVisible();
+    const t = await d.innerText();
+    // a listed firearm's own line must not show a caliber or capacity
+    expect(t).not.toMatch(new RegExp(`${listed.brand} ${listed.model}[^\\n]*\\n[^\\n]*(\\d+\\.?\\d*\\s?(mm|gauge|ga\\b|ACP|Win|Rem|Luger|Special|Magnum)|\\d+ rounds)`, "i"));
+    void info;
+  });
+});
+
+test.describe("honesty audit: site pages", () => {
+  test("landing page: demo is labelled, the form says nothing is sent, no purchase claims", async ({ page }) => {
+    await page.goto("/?q=lite");
+    const t = await visibleText(page);
+    expect(t).toMatch(/does not sell firearms/i);
+    expect(t).toMatch(/illustrative/i);
+    expect(t).toMatch(/fit must be confirmed by the retailer or manufacturer/i);
+    expect(t).toMatch(/DEMONSTRATION/i);
+    expect(t).toMatch(/does not send it anywhere/i);
+    expect(t).not.toMatch(OVERCLAIMS);
+    expect(t).not.toMatch(/\bNaN\b|\bundefined\b|\[object Object\]/);
+  });
+
+  test("landing page figures match the catalog data", async ({ page }) => {
+    await page.goto("/?q=lite");
+    const all = await catalog(page);
+    const researched = all.filter((f) => f.status === "researched").length;
+    const t = await visibleText(page);
+    expect(t).toContain(`${all.length} firearms on file`);
+    expect(t).toContain(`${researched} researched, with sources`);
+    expect(t).toContain(`${new Set(all.map((f) => f.brand)).size} makers`);
+    // the per-maker counts add up to the makers strip
+    const arms = (await (await page.request.get("/api/catalog/firearms")).json()).firearms as { brand: string }[];
+    const smith = arms.filter((f) => f.brand === "Smith & Wesson").length;
+    expect(t).toContain(`Smith & Wesson\n${smith}`);
+  });
+
+  test("dashboard: demo banner, sample analytics label, integrations marked not built", async ({ page }) => {
+    await page.goto("/dashboard");
+    const t = await visibleText(page);
+    expect(t).toMatch(/Demo dashboard: settings are saved in this browser only/);
+    expect(t).toMatch(/Sample data, not real customer activity/);
+    expect(t).toMatch(/Not built yet/);
+    expect(t).toMatch(/None of these work today/);
+    await page.getByRole("button", { name: "Show the sample analytics" }).click();
+    const after = await visibleText(page);
+    expect(after).toMatch(/sample/i);
+    expect(after).not.toMatch(OVERCLAIMS);
+    await page.getByRole("button", { name: "Show the planned integrations" }).click();
+    expect(await visibleText(page)).toMatch(/planned|not built|would/i);
+  });
+});

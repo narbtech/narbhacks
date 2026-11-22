@@ -186,7 +186,11 @@ export function slide(style: SlideStyle): PartGeo {
   // one cavity: barrel and spring ahead of the breech face, and the channel
   // under the breech block the hammer and magazine lips ride in
   // (the nose tapers and the port's lip do not touch it, so they share the pass)
-  const taper = rotY(box(L - 7, L + 14, -20, 20, 12.2, 24), 16, [L - 7, 0, 12.2]);
+  const taper = rotY(box(L - 7, L + 14, -20, 20, 12.2, 24), 16, [
+    L - 7,
+    0,
+    12.2,
+  ]);
   body = cut(
     body,
     merge([
@@ -1313,16 +1317,11 @@ export function hammer(style: HammerStyle): PartGeo {
   geos.push(extrudeXY(padShape, -4.3, 4.3, 1.1, 3));
   if (style !== "bobbed") {
     // checkering across the spur, following its curve so a thumb can ride it
-    for (let a = 30; a <= 165; a += 15) {
-      const r = 5.9;
-      const g = rbox(-0.42, 0.42, -0.5, 0.75, -3.6, 3.6, 0.3, 1);
+    for (let a = 45; a <= 150; a += 15) {
+      const r = 5.75;
+      const g = rbox(-0.38, 0.38, -0.5, 0.42, -3.5, 3.5, 0.25, 1);
       rotZ(g, a - 90);
-      tr(
-        g,
-        -11.4 + Math.cos(deg(a)) * r,
-        28.6 + Math.sin(deg(a)) * r,
-        0
-      );
+      tr(g, -11.4 + Math.cos(deg(a)) * r, 28.6 + Math.sin(deg(a)) * r, 0);
       geos.push(g);
     }
   } else {
@@ -1610,8 +1609,7 @@ function rightPanel(style: Exclude<GripStyle, "wrap">, end: number): Kit {
       let run: number | null = null;
       for (let u = -34; u <= 34.01; u += 0.5) {
         const p: Pt = [ox + dir[0] * u, oy + dir[1] * u];
-        const ok =
-          inside(p, inner) && Math.hypot(p[0] - sx, p[1] - sy) > 6.4;
+        const ok = inside(p, inner) && Math.hypot(p[0] - sx, p[1] - sy) > 6.4;
         if (ok && run === null) run = u;
         if ((!ok || u > 34) && run !== null) {
           const len = u - run;

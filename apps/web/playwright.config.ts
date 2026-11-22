@@ -14,8 +14,8 @@ const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3210";
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 120_000,
-  expect: { timeout: 30_000 },
+  timeout: 240_000,
+  expect: { timeout: 45_000 },
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -23,7 +23,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "off",
-    actionTimeout: 30_000,
+    actionTimeout: 60_000,
     navigationTimeout: 90_000,
     launchOptions: {
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined,

@@ -97,16 +97,19 @@ const gripS = (y: number, d: number) => (G0[1] + SIN * d - y) / COS;
  * Slide cross-section, drawn as [z, y]: flat flanks, a broad chamfer to the
  * top, and small radii on every long edge so the light catches them.
  */
-const slideSection = (
-  bottom = PISTOL.SLIDE_BOTTOM
-): [number, number, number][] => [
-  [-12.75, bottom, 0.6],
-  [12.75, bottom, 0.6],
-  [12.75, 8.3, 1.2],
-  [10.6, 10.5, 1.2],
-  [-10.6, 10.5, 1.2],
-  [-12.75, 8.3, 1.2],
-];
+const slideSection = (bottom = PISTOL.SLIDE_BOTTOM): Pt[] => {
+  // small flats instead of round fillets: they catch the light just the same
+  // and keep every boolean on the slide cheap
+  const half: Pt[] = [
+    [12.25, bottom],
+    [12.75, bottom + 0.5],
+    [12.75, 7.7],
+    [12.33, 8.73],
+    [11.02, 10.07],
+    [10.0, 10.5],
+  ];
+  return [...half.map(([z, y]): Pt => [-z, y]).reverse(), ...half];
+};
 
 /* ------------------------------------------------------------------ */
 /* slide assembly                                                      */
@@ -171,7 +174,21 @@ export function slide(style: SlideStyle, o: SlideOpts = {}): PartGeo {
   );
 
   const cutters: THREE.BufferGeometry[] = [
-    box(73, 105, -1.5, 20, -2.5, 20), // ejection port
+    // ejection port, with its long top and lower edges chamfered in the same cutter
+    extrudeZY(
+      poly([
+        [-4.3, 20],
+        [-4.3, 11.2],
+        [-2.5, 9.4],
+        [-2.5, -1.5],
+        [11.85, -1.5],
+        [13.7, -3.35],
+        [20, -3.35],
+        [20, 20],
+      ]),
+      73,
+      105
+    ),
     cylX(7.5, 160 + dL, 180 + dL, 0, 0, 28), // barrel
     cylX(2.9, 160 + dL, 180 + dL, PISTOL.SPRING_Y, 0, 16), // guide rod
     box(4, 11, 8.6, 12, -14, 14), // rear sight dovetail
@@ -315,18 +332,19 @@ export function slide(style: SlideStyle, o: SlideOpts = {}): PartGeo {
       break;
   }
   if (style !== "hypercomp") {
-    // the top front edge of the nose is broken at a shallow angle
-    later.push([
+    // top front edge of the nose broken at a shallow angle; kept inside the
+    // side tapers so the two cutters never overlap
+    cutters.push(
       extrudeXY(
         poly([
           [L - 5, 10.8],
           [L + 1, 10.8],
           [L + 1, 7.9],
         ]),
-        -14,
-        14
-      ),
-    ]);
+        -9.4,
+        9.4
+      )
+    );
   }
   body = cut(body, merge(cutters));
   for (const pass of later) body = cut(body, merge(pass));
@@ -1278,15 +1296,19 @@ export function frame(o: FrameOpts = {}): PartGeo {
         0.4
       )
     );
-  const backLine = (off: number): Pt[] =>
-    [
-      gripPt(bandS0, 49.5 + off),
-      gripPt(38, 51 + off),
-      ...(E - 20 > 40 ? [gripPt(E - 20, 51 + off)] : []),
-      gripPt(bandS1, 49.9 + off),
-    ];
+  const backLine = (off: number): Pt[] => [
+    gripPt(bandS0, 49.5 + off),
+    gripPt(38, 51 + off),
+    ...(E - 20 > 40 ? [gripPt(E - 20, 51 + off)] : []),
+    gripPt(bandS1, 49.9 + off),
+  ];
   grooves.push(
-    extrudeXY(poly([...backLine(0.35), ...backLine(-1.8).reverse()], 0.6), -9.8, 9.8, 0.4)
+    extrudeXY(
+      poly([...backLine(0.35), ...backLine(-1.8).reverse()], 0.6),
+      -9.8,
+      9.8,
+      0.4
+    )
   );
   if (fingers) {
     // humps between the fingers on the front strap
@@ -1643,7 +1665,15 @@ export function magazine(o: MagOpts): PartGeo {
     const xr = gripPt(gripS(TOP_Y, D1), D1)[0];
     const xf = gripPt(gripS(TOP_Y, D0), D0)[0];
     const xl = xf - (xf - xr) * 0.35;
-    const lip = rbox(xr + 0.4, xl, TOP_Y - 0.6, TOP_Y + 1.5, half - 2.6, half, 0.5);
+    const lip = rbox(
+      xr + 0.4,
+      xl,
+      TOP_Y - 0.6,
+      TOP_Y + 1.5,
+      half - 2.6,
+      half,
+      0.5
+    );
     k.add("polymer", lip, mirrorZ(lip));
   }
   if (end > E && style !== "magpul") {
@@ -1651,21 +1681,23 @@ export function magazine(o: MagOpts): PartGeo {
     const sleeveEnd = end - E <= 20 ? end - 0.6 : E + 16;
     k.add(
       "frame",
-      swollen(extrudeXY(
-        poly(
-          [
-            gripPt(E + 0.6, 0.6),
-            gripPt(sleeveEnd, 0.6),
-            gripPt(sleeveEnd, 49),
-            gripPt(E + 0.6, 49),
-          ],
+      swollen(
+        extrudeXY(
+          poly(
+            [
+              gripPt(E + 0.6, 0.6),
+              gripPt(sleeveEnd, 0.6),
+              gripPt(sleeveEnd, 49),
+              gripPt(E + 0.6, 49),
+            ],
+            3
+          ),
+          -14.6 * w,
+          14.6 * w,
+          4.5,
           3
-        ),
-        -14.6 * w,
-        14.6 * w,
-        4.5,
-        3
-      ))
+        )
+      )
     );
   }
   const plate = o.plate ?? "std";
