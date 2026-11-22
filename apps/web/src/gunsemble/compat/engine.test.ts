@@ -43,6 +43,7 @@ const rail = (over: Partial<CompatTarget> = {}): CompatTarget => ({
 const firearm: Firearm = {
   id: "glock-19-gen5-mos",
   status: "researched",
+  origin: "catalog",
   brand: "Glock",
   model: "G19 Gen5 MOS",
   type: "handgun.striker",

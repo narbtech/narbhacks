@@ -34,7 +34,7 @@ const barrels: Product[] = tag(
       blurb:
         "Full rifle-length barrel, so no paperwork, threaded 1/2x28 for a muzzle device.",
       tags: ["threaded"],
-      p: { len: 16, shroud: false },
+      p: { len: 16, lengthIn: 16, size: "long", shroud: false },
     },
     {
       id: "pc-bbl-16s",
@@ -44,7 +44,45 @@ const barrels: Product[] = tag(
       blurb:
         "The same 16 inch barrel under a fixed cosmetic shroud that looks like a suppressor but does nothing to the sound.",
       tags: ["threaded", "shroud"],
-      p: { len: 16, shroud: true },
+      p: { len: 16, lengthIn: 16, size: "long", shroud: true },
+    },
+    {
+      id: "pc-bbl-105",
+      brand: "Factory",
+      name: '10.5" 9mm barrel',
+      price: 170,
+      blurb:
+        "The usual length on a large-format pistol: handy, and still long enough to burn most of the powder.",
+      tags: ["threaded"],
+      p: { lengthIn: 10.5, size: "full", shroud: false },
+    },
+    {
+      id: "pc-bbl-8",
+      brand: "Factory",
+      name: '8" 9mm barrel',
+      price: 160,
+      blurb: "Short pistol barrel that keeps the whole gun about a forearm long.",
+      tags: ["threaded"],
+      p: { lengthIn: 8, size: "compact", shroud: false },
+    },
+    {
+      id: "pc-bbl-55",
+      brand: "Factory",
+      name: '5.5" 9mm barrel',
+      price: 150,
+      blurb: "Very short barrel for the most compact pistol builds.",
+      tags: ["threaded"],
+      p: { lengthIn: 5.5, size: "compact", shroud: false },
+    },
+    {
+      id: "pc-bbl-45",
+      brand: "Factory",
+      name: '4.5" 9mm barrel',
+      price: 150,
+      blurb:
+        "The shortest option: the muzzle barely clears the front of the receiver.",
+      tags: ["threaded"],
+      p: { lengthIn: 4.5, size: "subcompact", shroud: false },
     },
   ],
   { category: "barrel", regulatory: ["barrel.threaded"] }
@@ -58,7 +96,7 @@ const handguards: Product[] = tag(
       name: 'Slim M-LOK handguard 8"',
       price: 140,
       blurb: "Short, light rail that leaves the front of the barrel bare.",
-      p: { len: 200 },
+      p: { len: 200, style: "mlok", mlok: true },
     },
     {
       id: "pc-hg-long",
@@ -67,7 +105,71 @@ const handguards: Product[] = tag(
       price: 165,
       blurb:
         "Runs almost to the muzzle: more room for a light and a long support-hand reach.",
-      p: { len: 320 },
+      p: { len: 320, style: "mlok", mlok: true },
+    },
+    {
+      id: "cx-hg-hb-mlok",
+      brand: "HB Industries",
+      name: "M-LOK Handguard for CZ Scorpion EVO 3",
+      price: 150,
+      blurb:
+        "Aluminium M-LOK tube sized for the 10.5 inch class of barrel, with a full top rail.",
+      p: { len: 185, style: "mlok", mlok: true },
+    },
+    {
+      id: "cx-hg-strike-s1",
+      brand: "Strike Industries",
+      name: "CZ EVO S1-3 Polymer Handguard",
+      price: 60,
+      blurb:
+        "Light polymer handguard with vent windows down the sides and a rail on top.",
+      requires: [],
+      p: { len: 176, style: "polymer", mlok: true },
+    },
+    {
+      id: "cx-hg-strike-6",
+      brand: "Strike Industries",
+      name: "Strike Polymer Handguard, 6 in, for CZ Scorpion EVO",
+      price: 55,
+      blurb: "Six-inch version of the vented polymer handguard.",
+      requires: [],
+      p: { len: 152, style: "polymer", mlok: true },
+    },
+    {
+      id: "pc-hg-sp5",
+      brand: "Factory",
+      name: "Slim round handguard with cocking tube",
+      price: 120,
+      blurb:
+        "Round, grooved lower tube with the cocking-tube housing running above the barrel, in the roller-delayed style.",
+      requires: [],
+      p: { len: 120, style: "slim", mlok: true },
+    },
+    {
+      id: "pc-hg-45",
+      brand: "Factory",
+      name: 'Slim M-LOK handguard 4.5"',
+      price: 110,
+      blurb: "Short M-LOK tube for 8 inch barrels.",
+      p: { len: 114, style: "mlok", mlok: true },
+    },
+    {
+      id: "pc-hg-24",
+      brand: "Factory",
+      name: 'Slim M-LOK handguard 2.4"',
+      price: 95,
+      blurb: "Stub handguard for 5.5 inch barrels; just enough to hold.",
+      p: { len: 60, style: "mlok", mlok: true },
+    },
+    {
+      id: "pc-hg-cap",
+      brand: "Factory",
+      name: "Nose cap with rail stub",
+      price: 60,
+      blurb:
+        "Covers the barrel nut on the shortest barrels and carries a short length of rail.",
+      requires: [],
+      p: { len: 34, style: "cap", mlok: false },
     },
   ],
   { category: "handguard", requires: ["mlok"] }
@@ -83,6 +185,7 @@ const stocks: Product[] = tag(
       price: 120,
       blurb:
         "Open-frame stock that swings flat along the right side of the receiver for storage.",
+      tags: ["shoulder"],
       p: { style: "folder" },
     },
     {
@@ -93,6 +196,7 @@ const stocks: Product[] = tag(
       price: 290,
       blurb:
         "Two steel rods and a slim butt plate; slides in to shorten the gun or out to fit the shooter.",
+      tags: ["shoulder"],
       p: { style: "twinrod" },
     },
     {
@@ -102,7 +206,35 @@ const stocks: Product[] = tag(
       price: 90,
       blurb:
         "Solid polymer stock with a raised cheek comb. No moving parts, and legal where folders are not.",
+      tags: ["shoulder"],
       p: { style: "fixed" },
+    },
+    {
+      id: "pc-st-none",
+      brand: "Factory",
+      name: "Rear end cap with sling loop",
+      price: 25,
+      blurb:
+        "No stock at all: a plate closes the back of the receiver and carries a sling loop, as on pistols.",
+      p: { style: "none" },
+    },
+    {
+      id: "pc-st-brace-fold",
+      brand: "Factory",
+      name: "Pistol stabilizing brace, folding",
+      price: 150,
+      blurb:
+        "Two soft flaps and a strap that hold the gun against the forearm for one-handed firing; folds to the side.",
+      p: { style: "braceFold" },
+    },
+    {
+      id: "pc-st-brace-tele",
+      brand: "Factory",
+      name: "Pistol stabilizing brace, telescoping",
+      price: 170,
+      blurb:
+        "Single-fin forearm brace on short adjustable rods, with a strap that wraps the arm.",
+      p: { style: "braceTele" },
     },
   ],
   { category: "stock" }
@@ -117,7 +249,7 @@ const magazines: Product[] = tag(
       price: 30,
       blurb: "Short ten-round magazine for restricted states and the bench.",
       specs: [["Capacity", "10"]],
-      p: { rounds: 10, clear: false },
+      p: { rounds: 10, clear: false, style: "glock" },
     },
     {
       id: "pc-mag-21",
@@ -128,7 +260,7 @@ const magazines: Product[] = tag(
       blurb: "Polymer 21-rounder that sits only a hand's width below the well.",
       specs: [["Capacity", "21"]],
       tags: ["hicap"],
-      p: { rounds: 21, clear: false },
+      p: { rounds: 21, clear: false, style: "glock" },
     },
     {
       id: "pc-mag-33",
@@ -139,7 +271,7 @@ const magazines: Product[] = tag(
       blurb: "The long factory stick magazine; the usual choice in a carbine.",
       specs: [["Capacity", "33"]],
       tags: ["hicap"],
-      p: { rounds: 33, clear: false },
+      p: { rounds: 33, clear: false, style: "glock" },
     },
     {
       id: "pc-mag-31c",
@@ -151,7 +283,51 @@ const magazines: Product[] = tag(
         "Clear polymer body: you can see exactly how many rounds are left at a glance.",
       specs: [["Capacity", "31"]],
       tags: ["hicap"],
-      p: { rounds: 31, clear: true },
+      p: { rounds: 31, clear: true, style: "glock" },
+    },
+    {
+      id: "cx-mag-pmag27-gl9",
+      regulatory: ["magazine.over-10", "magazine.over-15"],
+      brand: "Magpul",
+      name: "PMAG 27 GL9",
+      price: 25,
+      blurb: "All-polymer 27-rounder, a little shorter than the factory stick.",
+      tags: ["hicap"],
+      p: { rounds: 27, clear: false, style: "glock" },
+    },
+    {
+      id: "cx-mag-d50-gl9",
+      regulatory: ["magazine.over-10", "magazine.over-15"],
+      brand: "Magpul",
+      name: "PMAG D-50 GL9 PCC drum",
+      price: 130,
+      blurb:
+        "Fifty rounds in a drum under a short neck that seats in the magazine well like any other magazine.",
+      tags: ["hicap"],
+      p: { rounds: 50, clear: false, style: "drum" },
+    },
+    {
+      id: "pc-mag-st30",
+      regulatory: ["magazine.over-10", "magazine.over-15"],
+      brand: "Factory",
+      name: "30-round stick magazine (non-Glock pattern)",
+      price: 30,
+      blurb:
+        "Ribbed polymer stick for the carbines that use their own magazine pattern instead of Glock's.",
+      requires: [],
+      tags: ["hicap"],
+      p: { rounds: 30, clear: false, style: "stick" },
+    },
+    {
+      id: "pc-mag-st20",
+      regulatory: ["magazine.over-10", "magazine.over-15"],
+      brand: "Factory",
+      name: "20-round stick magazine (non-Glock pattern)",
+      price: 28,
+      blurb: "Shorter version of the ribbed stick magazine.",
+      requires: [],
+      tags: ["hicap"],
+      p: { rounds: 20, clear: false, style: "stick" },
     },
   ],
   { category: "magazine", requires: ["glock.mag.9mm"] }
@@ -189,6 +365,49 @@ const muzzles: Product[] = tag(
       tags: ["nfa"],
       p: { style: "suppressor" },
     },
+    {
+      id: "pc-mz-lug",
+      brand: "Factory",
+      name: "Three-lug adapter, 1/2x28",
+      price: 70,
+      blurb:
+        "Short collar with three bayonet lugs, so lug-mount suppressors and accessories twist on and off.",
+      p: { style: "lug" },
+    },
+    {
+      id: "cx-mz-omega9k",
+      category: "muzzle.suppressor",
+      regulatory: ["nfa.suppressor"],
+      brand: "SilencerCo",
+      name: "Omega 9K suppressor",
+      price: 700,
+      blurb: "Very short 9 mm can that adds little length to a compact build.",
+      tags: ["nfa"],
+      p: { style: "can9k" },
+    },
+    {
+      id: "pc-mz-obsidian9",
+      category: "muzzle.suppressor",
+      regulatory: ["nfa.suppressor"],
+      brand: "Rugged Suppressors",
+      name: "Obsidian 9",
+      price: 750,
+      blurb: "Long, modular 9 mm suppressor with a hex-flatted front cap.",
+      tags: ["nfa"],
+      p: { style: "canObs" },
+    },
+    {
+      id: "pc-mz-omega36m",
+      category: "muzzle.suppressor",
+      regulatory: ["nfa.suppressor"],
+      brand: "SilencerCo",
+      name: "Omega 36M",
+      price: 900,
+      blurb:
+        "Multi-calibre can with a slim mount section at the back; 9 mm is one of its many calibres.",
+      tags: ["nfa"],
+      p: { style: "can36" },
+    },
   ],
   { category: "muzzle.device", requires: ["thread.1/2x28"] }
 );
@@ -201,7 +420,7 @@ const chargingHandles: Product[] = tag(
       name: "Standard side charging handle",
       price: 25,
       blurb: "Plain knob on the left. It stays still while the gun fires.",
-      p: { extended: false },
+      p: { extended: false, style: "std" },
     },
     {
       id: "pc-ch-ext",
@@ -209,10 +428,91 @@ const chargingHandles: Product[] = tag(
       name: "Extended ambidextrous charging handle",
       price: 45,
       blurb: "Bigger paddles on both sides, easy to grab with either hand.",
-      p: { extended: true },
+      p: { extended: true, style: "ext" },
+    },
+    {
+      id: "pc-ch-fold",
+      brand: "Factory",
+      name: "Folding charging handle",
+      price: 35,
+      blurb:
+        "Lever that lies flat along the receiver until you flick it out, so nothing snags.",
+      p: { extended: false, style: "fold" },
+    },
+    {
+      id: "pc-ch-ball",
+      brand: "Factory",
+      name: "Round-knob charging handle",
+      price: 30,
+      blurb: "Big round knob that is easy to find and hit with gloves on.",
+      p: { extended: false, style: "ball" },
     },
   ],
   { category: "action.part" }
+);
+
+const triggers: Product[] = tag(
+  [
+    {
+      id: "pc-tr-std",
+      brand: "Factory",
+      name: "Curved trigger",
+      price: 30,
+      blurb: "The standard curved blade with a long, smooth pull.",
+      p: { flat: false, mat: "steel" },
+    },
+    {
+      id: "pc-tr-flat",
+      brand: "Factory",
+      name: "Flat-face trigger",
+      price: 90,
+      blurb:
+        "Straight blade that breaks at the same point wherever your finger lands.",
+      p: { flat: true, mat: "steelBright" },
+    },
+    {
+      id: "pc-tr-red",
+      brand: "Factory",
+      name: "Flat-face trigger, red",
+      price: 95,
+      blurb: "The flat blade in red anodised aluminium.",
+      p: { flat: true, mat: "redAnodized" },
+    },
+  ],
+  { category: "trigger" }
+);
+
+const slings: Product[] = tag(
+  [
+    {
+      id: "pc-sl-ms4",
+      brand: "Magpul",
+      name: "MS4 Dual QD Sling GEN2",
+      price: 70,
+      blurb:
+        "Two-point sling with push-button swivels at both ends that converts to single-point.",
+      p: { style: "thin" },
+    },
+    {
+      id: "pc-sl-vcas",
+      brand: "Blue Force Gear",
+      name: "Vickers Combat Applications Sling, padded",
+      price: 60,
+      blurb:
+        "Two-point sling with a pull tab for fast length changes and a pad where it crosses the shoulder.",
+      p: { style: "padded" },
+    },
+    {
+      id: "pc-sl-single",
+      brand: "Factory",
+      name: "Single-point bungee sling",
+      price: 30,
+      blurb:
+        "One attachment point behind the grip; the gun hangs in front of the chest and swaps shoulders easily.",
+      p: { style: "single" },
+    },
+  ],
+  { category: "sling", requires: ["sling.qd"] }
 );
 
 const CORE = "Core parts";
@@ -255,7 +555,7 @@ const slots: SlotDef[] = [
     options: magazines,
     defaultId: "pc-mag-33",
     optional: true,
-    hint: "Takes Glock-pattern 9 mm double-stack magazines.",
+    hint: "Takes Glock-pattern 9 mm magazines; the stick magazines suit carbines built on the other common pattern.",
   },
   {
     id: "muzzle",
@@ -273,6 +573,14 @@ const slots: SlotDef[] = [
     section: CORE,
     options: chargingHandles,
     defaultId: "pc-ch-std",
+    optional: false,
+  },
+  {
+    id: "trigger",
+    label: "Trigger",
+    section: CORE,
+    options: triggers,
+    defaultId: "pc-tr-std",
     optional: false,
   },
   {
@@ -329,6 +637,16 @@ const slots: SlotDef[] = [
     options: FOREGRIPS,
     defaultId: null,
     optional: true,
+  },
+  {
+    id: "sling",
+    offers: ["sling.qd"],
+    label: "Sling",
+    section: SUPPORT,
+    options: slings,
+    defaultId: null,
+    optional: true,
+    hint: "Clips into the push-button socket on the left of the receiver.",
   },
 ];
 

@@ -7,7 +7,7 @@ import {
   TriangleAlert,
   Undo2,
 } from "lucide-react";
-import { useRef } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 import { getFirearm } from "../../catalog";
 import Viewer from "../../scene/Viewer";
 import { selectShown, useStore } from "../../state/store";
@@ -144,15 +144,36 @@ function StatusLayer() {
 const HINT =
   "Drag to rotate · Right-drag or two fingers to pan · Scroll or pinch to zoom";
 
-/** The 3D viewport with everything that floats over it. */
+/** A small name tag for what is under the pointer or selected (simple view). */
+function PartTag() {
+  const parts = useStore((s) => selectShown(s).assembly.parts);
+  const key = useStore((s) => s.hovered ?? s.selected);
+  const part = key ? parts.find((p) => p.key === key) : undefined;
+  if (!part) return null;
+  return (
+    <p className="pointer-events-none rounded-md bg-ink-900/80 px-2.5 py-1 text-sm text-fog-100" aria-live="polite">
+      {part.product ? `${part.product.brand} ${part.product.name}` : part.name}
+    </p>
+  );
+}
+
+/**
+ * The 3D viewport with everything that floats over it. The detailed view
+ * brings its own toolbar; the simple view passes its controls in `overlay`.
+ */
 export function Stage({
   layout,
+  variant = "detailed",
+  overlay,
   className,
 }: {
   layout: "desktop" | "phone";
+  variant?: "detailed" | "simple";
+  overlay?: (stage: RefObject<HTMLDivElement | null>) => ReactNode;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const simple = variant === "simple";
   return (
     <div
       ref={ref}
@@ -166,17 +187,22 @@ export function Stage({
           <Viewer />
         </div>
         <SceneOverlay />
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-3 sm:p-4">
-          <Caption />
-          <p className="flex shrink-0 items-center gap-1.5 rounded border border-ink-500/80 bg-ink-900/70 px-2 py-1 font-display text-[11px] font-medium uppercase tracking-[0.12em] text-fog-300">
-            <Box size={12} aria-hidden="true" /> Illustrative 3D model
-          </p>
-        </div>
+        {simple ? (
+          <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-3">
+            <PartTag />
+          </div>
+        ) : (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-3 sm:p-4">
+            <Caption />
+            <IllustrativeNote />
+          </div>
+        )}
         <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-3 sm:top-20">
           <PreviewBanner />
         </div>
+        {overlay?.(ref)}
         <StatusLayer />
-        {layout === "desktop" ? (
+        {simple ? null : layout === "desktop" ? (
           <div className="absolute inset-x-0 bottom-3 z-10 flex flex-col items-center gap-1.5 px-3">
             <Toolbar stage={ref} variant="float" />
             <p className="text-center text-[11px] text-fog-500">{HINT}</p>
@@ -187,7 +213,22 @@ export function Stage({
           </p>
         )}
       </div>
-      {layout === "phone" ? <Toolbar stage={ref} variant="row" /> : null}
+      {!simple && layout === "phone" ? <Toolbar stage={ref} variant="row" /> : null}
     </div>
   );
 }
+
+export function IllustrativeNote({ className }: { className?: string }) {
+  return (
+    <p
+      className={cn(
+        "flex shrink-0 items-center gap-1.5 rounded border border-ink-500/80 bg-ink-900/70 px-2 py-1 font-display text-[11px] font-medium uppercase tracking-[0.12em] text-fog-300",
+        className
+      )}
+    >
+      <Box size={12} aria-hidden="true" /> Illustrative 3D model
+    </p>
+  );
+}
+
+export { HINT };

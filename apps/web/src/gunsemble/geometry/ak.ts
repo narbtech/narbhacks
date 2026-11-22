@@ -1662,19 +1662,21 @@ export function stock(style: StockStyle): PartGeo {
 /* magazines                                                           */
 /* ------------------------------------------------------------------ */
 
-export type MagStyle = "steel" | "pmag";
-const MAG_LEN: Record<number, number> = { 10: 104, 30: 222 };
+export type MagStyle = "steel" | "pmag" | "pmagm3" | "ak74" | "drum";
+const MAG_LEN: Record<number, number> = { 10: 104, 20: 160, 30: 222, 40: 285 };
 
 export function magazine(
   style: MagStyle,
   rounds: number,
   mat: MatKey
 ): PartGeo {
-  const L = MAG_LEN[rounds] ?? MAG_LEN[30];
+  const drum = style === "drum";
+  // a drum is fed by a short curved tower; the 5.45 body curves far less
+  const L = drum ? 60 : style === "ak74" ? 216 : (MAG_LEN[rounds] ?? MAG_LEN[30]);
   const XC = (AK.MAG_FRONT + AK.MAG_REAR) / 2;
   const Y0 = -8;
   const S0 = 26;
-  const R = 235;
+  const R = style === "ak74" ? 430 : 235;
   const TOP = (AK.MAG_FRONT - AK.MAG_REAR) / 2 - 0.4;
   /** Point `off` mm in front of the centreline, `s` mm down it. */
   const at = (s: number, off: number): Pt => {
@@ -1706,7 +1708,8 @@ export function magazine(
     return pts;
   };
   const k = new Kit();
-  const half = style === "pmag" ? 13 : 12.5;
+  const polymer = style === "pmag" || style === "pmagm3";
+  const half = polymer ? 13 : 12.5;
   k.add(mat, extrudeXY(poly(band(0, L, front, rear, 24)), -half, half, 1.2, 2));
   // locking lug at the front, catch lug at the rear
   k.add(
@@ -1730,9 +1733,36 @@ export function magazine(
       0.4
     )
   );
+  if (drum) {
+    // the drum hangs from the tower, its winding key on the left
+    const [tx, ty] = at(L, 0);
+    const cx = tx + 18;
+    const cy = ty - 66;
+    const D = 30;
+    k.add(
+      mat,
+      cylZ(80, -D + 3, D - 3, cx, cy, 48),
+      cylZ(81.5, D - 3, D, cx, cy, 48),
+      cylZ(81.5, -D, -D + 3, cx, cy, 48),
+      cylZ(22, D - 1, D + 4, cx, cy, 24),
+      cylZ(30, -D - 3, -D + 1, cx, cy, 24),
+      // feed tower fairing into the drum
+      extrudeXY(
+        poly(band(L - 18, L + 4, front, rear, 4), 2),
+        -half - 1,
+        half + 1,
+        1
+      )
+    );
+    k.add("steel", box(cx - 4, cx + 4, cy - 22, cy + 22, -D - 6, -D - 2.5));
+    for (let a = 0; a < 360; a += 30) {
+      const r = rotZ(box(cx + 70, cx + 81.8, cy - 1.2, cy + 1.2, -D + 6, D - 6), a, [cx, cy, 0]);
+      k.add(mat, r);
+    }
+  }
   // floorplate
-  const fp = style === "pmag" ? 4 : 2.4;
-  k.add(
+  const fp = polymer ? 4 : 2.4;
+  if (!drum) k.add(
     mat,
     extrudeXY(
       poly(
@@ -1750,7 +1780,9 @@ export function magazine(
       1.2
     )
   );
-  if (style === "steel") {
+  if (drum) {
+    // no body ribs: the drum carries the detail
+  } else if (style === "steel" || style === "ak74") {
     // the pressed reinforcing ribs down each side and the spine at the back
     for (const [a, b] of [
       [12, 16],
@@ -1791,7 +1823,26 @@ export function magazine(
     );
   } else {
     // PMAG texture bands over the lower body
-    const t0 = rounds > 10 ? 110 : 60;
+    const t0 = Math.min(110, L * 0.5);
+    if (style === "pmagm3") {
+      // the Gen M3's raised grip panel high on each side
+      const panel = extrudeXY(
+        poly(
+          band(
+            34,
+            t0 - 10,
+            (q) => front(q) - 7,
+            (q) => rear(q) + 7,
+            6
+          ),
+          3
+        ),
+        half - 0.3,
+        half + 0.7,
+        0.3
+      );
+      k.add(mat, panel, mirrorZ(panel));
+    }
     for (let s = t0; s < L - 14; s += 9) {
       k.add(
         mat,

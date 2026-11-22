@@ -785,43 +785,177 @@ export function recoilSpring(dL = 0, rod: GuideRod = "steel"): PartGeo {
   return k.build();
 }
 
-export type PistolMuzzle = "comp" | "suppressor";
+export type PistolMuzzle =
+  | "comp"
+  | "comp5"
+  | "velocity"
+  | "velocity5"
+  | "ramjet"
+  | "massdriver"
+  | "massdriver5"
+  | "tcomp"
+  | "tyrant5"
+  | "suppressor";
 
-/** Front of a muzzle device, for placing whatever hangs under the frame. */
+/** Front of a muzzle device on a 4.0" barrel, for placing whatever hangs under the frame. */
 export const PISTOL_MUZZLE_END: Record<PistolMuzzle, number> = {
   comp: 203,
+  comp5: 203,
+  velocity: 206,
+  velocity5: 206,
+  ramjet: 196,
+  massdriver: 212,
+  massdriver5: 212,
+  tcomp: 204,
+  tyrant5: 205,
   suppressor: 296,
+};
+
+interface CompSpec {
+  /** Lowest point of the body; below the recoil spring it needs a rod hole. */
+  bottom: number;
+  ports: [number, number, number][];
+  /** Gen 5 style: rounder nose to match the Gen 5 slide. */
+  round?: boolean;
+  /** Windows in the flanks that show an inner core. */
+  side?: [number, number];
+  core?: MatKey;
+  /** Raised weight pads on the flanks. */
+  pads?: boolean;
+}
+
+const COMPS: Partial<Record<PistolMuzzle, CompSpec>> = {
+  comp: {
+    bottom: -9.5,
+    ports: [
+      [181, 187, 6.2],
+      [192, 198, 6.2],
+    ],
+  },
+  comp5: {
+    bottom: -9.5,
+    round: true,
+    ports: [
+      [180, 184.5, 5.4],
+      [188, 192.5, 5.4],
+      [196, 200, 4.6],
+    ],
+  },
+  velocity: {
+    bottom: -11,
+    ports: [[182, 199, 4.2]],
+    side: [184, 197],
+  },
+  velocity5: {
+    bottom: -11,
+    round: true,
+    ports: [[182, 199, 4.2]],
+    side: [184, 197],
+  },
+  massdriver: {
+    bottom: -24,
+    ports: [
+      [180, 185, 6],
+      [189, 194, 6],
+      [198, 203, 6],
+    ],
+    pads: true,
+  },
+  massdriver5: {
+    bottom: -24,
+    round: true,
+    ports: [
+      [180, 185, 6],
+      [189, 194, 6],
+      [198, 203, 6],
+    ],
+    pads: true,
+  },
+  tcomp: {
+    bottom: -10,
+    ports: [[183, 195, 5.6]],
+    side: [182, 196],
+    core: "steel",
+  },
+  tyrant5: {
+    bottom: -10,
+    round: true,
+    ports: [
+      [181, 187, 5.2],
+      [191, 197, 5.2],
+    ],
+    side: [183, 199],
+    core: "gold",
+  },
 };
 
 export function muzzleDevice(style: PistolMuzzle): PartGeo {
   const k = new Kit();
-  if (style === "comp") {
+  const spec = COMPS[style];
+  if (spec) {
+    const x0 = 174.9;
+    const x1 = PISTOL_MUZZLE_END[style];
+    const b = spec.bottom;
+    const r = spec.round ? 6 : 3;
+    const holes = [circle(0, 0, 5.2)];
+    if (b < PISTOL.SPRING_Y - 3) holes.push(circle(0, PISTOL.SPRING_Y, 3));
     let body = extrudeZY(
       withHoles(
         poly([
-          [-12.75, -9.5, 3],
-          [12.75, -9.5, 3],
-          [12.75, 8.3],
-          [10.6, 10.5],
-          [-10.6, 10.5],
-          [-12.75, 8.3],
+          [-12.75, b, r],
+          [12.75, b, r],
+          [12.75, spec.round ? 7 : 8.3, spec.round ? 3 : 0],
+          [10.6, 10.5, spec.round ? 2 : 0],
+          [-10.6, 10.5, spec.round ? 2 : 0],
+          [-12.75, spec.round ? 7 : 8.3, spec.round ? 3 : 0],
         ]),
-        circle(0, 0, 5.2)
+        ...holes
       ),
-      174.9,
-      PISTOL_MUZZLE_END.comp,
-      0.8
+      x0,
+      x1,
+      spec.round ? 1.6 : 0.8,
+      spec.round ? 2 : 1
+    );
+    const cutters = spec.ports.map(([a, c, w]) => box(a, c, 2, 20, -w, w));
+    if (spec.side) {
+      const [a, c] = spec.side;
+      cutters.push(...bothSides(box(a, c, -5, 1.6, 5, 20)));
+    }
+    body = cut(body, merge(cutters));
+    k.add("black", body);
+    if (spec.core) k.add(spec.core, tubeX(7.9, 5.4, x0 + 3, x1 - 2, 0, 0, 28));
+    if (spec.pads) {
+      for (const z of [12.6, -14.2])
+        k.add("black", rbox(x0 + 6, x1 - 4, b + 3, -13, z, z + 1.6, 0.6));
+    }
+    // set screws that clamp it to the barrel
+    k.add(
+      "steel",
+      cylY(1.6, b - 0.7, b + 0.9, x0 + 9.1, 0, 8),
+      cylY(1.6, b - 0.7, b + 0.9, x1 - 8, 0, 8)
+    );
+  } else if (style === "ramjet") {
+    // micro compensator the size of the barrel, two ports on top
+    const x0 = PISTOL.THREAD_X0 + 0.4;
+    const x1 = PISTOL_MUZZLE_END.ramjet;
+    let body = latheX(
+      [
+        [x0, 5],
+        [x0, 9],
+        [x1 - 1.2, 9],
+        [x1, 7.8],
+        [x1, 5.2],
+        [x0, 5],
+      ],
+      0,
+      0,
+      36
     );
     body = cut(
       body,
-      merge([box(181, 187, 2, 20, -6.2, 6.2), box(192, 198, 2, 20, -6.2, 6.2)])
+      merge([box(x0 + 6, x0 + 9.5, 2, 12, -3.4, 3.4), box(x0 + 12, x0 + 15.5, 2, 12, -3.4, 3.4)])
     );
     k.add("black", body);
-    k.add(
-      "steel",
-      cylY(1.6, -10.2, -8.6, 184, 0, 8),
-      cylY(1.6, -10.2, -8.6, 195, 0, 8)
-    );
   } else {
     const x0 = PISTOL.THREAD_X0 + 0.4;
     const x1 = PISTOL_MUZZLE_END.suppressor;

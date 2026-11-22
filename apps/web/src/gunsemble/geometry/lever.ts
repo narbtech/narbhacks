@@ -1045,7 +1045,12 @@ export function forendCap(style: ForendStyle = "classic"): PartGeo {
 export type HandguardShape = "oct" | "round";
 
 /** M-LOK handguard that replaces the forend and wraps barrel and tube. */
-export function handguardMlok(shape: HandguardShape, len: number): PartGeo {
+/** `ext`: full-length top rail running on past the handguard as a front sight base. */
+export function handguardMlok(
+  shape: HandguardShape,
+  len: number,
+  ext = false
+): PartGeo {
   const x0 = 2;
   const x1 = x0 + len;
   const yc = LV.HG_Y;
@@ -1127,7 +1132,28 @@ export function handguardMlok(shape: HandguardShape, len: number): PartGeo {
     cylZ(2.4, -S - 2.4, S + 2.4, x0 + 7, yc - 15, 12)
   );
   // short top rail on the octagonal guard
-  if (shape === "oct") {
+  if (ext) {
+    const top = 25 + yc + 6;
+    k.add(
+      "black",
+      picatinny(x0 + 18, x1 + 46, top, { phase: LV.RAIL_PHASE, neck: 6.5 }),
+      // the rail's forward reach rests on a saddle over the barrel
+      cut(
+        rbox(x1 - 4, x1 + 46, barrelR(x1 + 46) - 2, top - 6, -7.8, 7.8, 1.5),
+        latheX(
+          [
+            [x1 - 8, 0],
+            [x1 - 8, barrelR(x1 - 8) + 0.1],
+            [x1 + 50, barrelR(x1 + 50) + 0.1],
+            [x1 + 50, 0],
+          ],
+          0,
+          0,
+          36
+        )
+      )
+    );
+  } else if (shape === "oct") {
     k.add(
       "black",
       picatinny(x1 - 72, x1 - 4, 25 + yc + 6, {

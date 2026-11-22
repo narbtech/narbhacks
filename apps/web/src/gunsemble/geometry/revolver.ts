@@ -64,8 +64,8 @@ export const REV = {
 /** Muzzle position for a barrel of `inches`. */
 export const muzzleX = (inches: number) => REV.CYL_X1 + 0.2 + inches * 25.4;
 /** Front of the ejector rod (it is shorter under a 3 inch barrel). */
-const rodEnd = (inches: number) =>
-  REV.CYL_X1 + Math.min(48, inches * 25.4 - 32);
+export const rodEnd = (inches: number) =>
+  REV.CYL_X1 + Math.max(20, Math.min(48, inches * 25.4 - 32));
 
 const RAKE = (REV.RAKE * Math.PI) / 180;
 const SIN = Math.sin(RAKE);
@@ -97,10 +97,12 @@ const disc = (cz: number, cy: number, r: number, n = 48) =>
 /* cylinder geometry shared by the cylinder, star and cartridges       */
 /* ------------------------------------------------------------------ */
 
-const CHAMBER_R = 4.95;
+/** Chamber radius: the eight-shot cylinder needs slimmer chambers to fit. */
+const chamberR = (shots: number) => (shots === 8 ? 4.6 : 4.95);
 const STAR_R = 16;
 /** Bolt circle: how far the chambers sit from the cylinder axis. */
-export const boltCircle = (shots: number) => (shots === 7 ? 14 : 13);
+export const boltCircle = (shots: number) =>
+  shots === 8 ? 14.2 : shots === 7 ? 14 : 13;
 /** Angle of chamber k in the [z, y] plane, degrees; chamber 0 is under the top strap. */
 export const chamberAngle = (shots: number, k: number) =>
   90 + (k * 360) / shots;
@@ -120,8 +122,9 @@ function chamberHits(shots: number, phi: number) {
     const d = phi - (chamberAngle(shots, k) * Math.PI) / 180;
     const off = R * Math.sin(d);
     const along = R * Math.cos(d);
-    if (along <= 0 || Math.abs(off) >= CHAMBER_R) continue;
-    const h = Math.sqrt(CHAMBER_R * CHAMBER_R - off * off);
+    const cr = chamberR(shots);
+    if (along <= 0 || Math.abs(off) >= cr) continue;
+    const h = Math.sqrt(cr * cr - off * off);
     near = Math.min(near, along - h);
     far = Math.max(far, along + h);
   }
@@ -166,23 +169,42 @@ function capsuleX(r: number, x0: number, x1: number, y: number, z: number) {
   return latheX(pts, y, z, 18);
 }
 
-export function cylinder(shots: number, fluted: boolean): PartGeo {
+/**
+ * `rear`: "star" for a swing-out cylinder with an extractor star, "moon" for
+ * one cut for a full moon clip, "sa" for a single-action cylinder, which has
+ * no star and turns on a base pin.
+ */
+export type CylRear = "star" | "moon" | "sa";
+
+export function cylinder(
+  shots: number,
+  fluted: boolean,
+  rearKind: CylRear = "star"
+): PartGeo {
   const R = REV.CYL_R;
   const cy = REV.CYL_Y;
   const holes = [];
   for (let k = 0; k < shots; k++) {
     const [y, z] = chamberYZ(shots, k);
-    holes.push(disc(z, y, CHAMBER_R, 28));
+    holes.push(disc(z, y, chamberR(shots), 28));
   }
+  const sa = rearKind === "sa";
   let body = extrudeZY(
-    withHoles(disc(0, cy, R, 96), ...holes, disc(0, cy, 4.6, 24)),
+    withHoles(disc(0, cy, R, 96), ...holes, disc(0, cy, sa ? 3.2 : 4.6, 24)),
     3,
     REV.CYL_X1,
     0.9,
     2
   );
+  const rearHoles = [];
+  for (let k = 0; k < shots; k++) {
+    const [y, z] = chamberYZ(shots, k);
+    rearHoles.push(disc(z, y, chamberR(shots), 28));
+  }
   const rear = extrudeZY(
-    withHoles(disc(0, cy, R, 96), poly(starRecess(shots))),
+    sa
+      ? withHoles(disc(0, cy, R, 96), ...rearHoles, disc(0, cy, 3.2, 20))
+      : withHoles(disc(0, cy, R, 96), poly(starRecess(shots))),
     REV.CYL_X0,
     3,
     0.5,
@@ -202,8 +224,8 @@ export function cylinder(shots: number, fluted: boolean): PartGeo {
     );
   }
   if (fluted) {
-    const rf = shots === 7 ? 4.4 : 5;
-    const rc = shots === 7 ? 22.2 : 22.5;
+    const rf = shots === 8 ? 3.8 : shots === 7 ? 4.4 : shots === 5 ? 5.5 : 5;
+    const rc = shots === 8 ? 22 : shots === 7 ? 22.2 : 22.5;
     for (let k = 0; k < shots; k++) {
       const a = ((chamberAngle(shots, k) + 180 / shots) * Math.PI) / 180;
       cutters.push(
@@ -218,6 +240,12 @@ export function cylinder(shots: number, fluted: boolean): PartGeo {
 /** One .357 Magnum round seated in chamber k. */
 export function cartridge(shots: number, k: number): PartGeo {
   const [y, z] = chamberYZ(shots, k);
+  return round(y, z, chamberR(shots) / 4.95).build();
+}
+
+/** A round on the axis (y, z); `f` slims it to fit narrower chambers. */
+function round(y: number, z: number, f = 1): Kit {
+  const sc = (pts: Pt[]): Pt[] => pts.map(([x, r]) => [x, r * f]);
   return new Kit()
     .add(
       "brass",
@@ -232,17 +260,17 @@ export function cartridge(shots: number, k: number): PartGeo {
           [31.2, 4.78],
           [31.6, 4.55],
           [31.6, 0],
-        ],
+        ].map(([x, r]) => [x, r * f] as Pt),
         y,
         z,
         28
       )
     )
-    .add("nickel", cylX(2.2, -1.6, -1.3, y, z, 16))
+    .add("nickel", cylX(2.2 * f, -1.6, -1.3, y, z, 16))
     .add(
       "copper",
       latheX(
-        [
+        sc([
           [31.4, 0],
           [31.4, 4.55],
           [34, 4.5],
@@ -250,14 +278,97 @@ export function cartridge(shots: number, k: number): PartGeo {
           [38.2, 2.6],
           [38.8, 1.6],
           [38.8, 0],
-        ],
+        ]),
         y,
         z,
         22
       )
     )
-    .add("rubber", cylX(1.15, 38.7, 38.85, y, z, 12))
+    .add("rubber", cylX(1.15 * f, 38.7, 38.85, y, z, 12));
+}
+
+/** Full moon clip: a spring-steel plate that holds every case by its head. */
+export function moonClip(shots: number): PartGeo {
+  const cy = REV.CYL_Y;
+  const R = boltCircle(shots);
+  const holes = [];
+  for (let k = 0; k < shots; k++) {
+    const [y, z] = chamberYZ(shots, k);
+    holes.push(disc(z, y, chamberR(shots) - 0.4, 24));
+  }
+  return new Kit()
+    .add(
+      "steel",
+      extrudeZY(
+        withHoles(disc(0, cy, R + 5.6, 72), ...holes, disc(0, cy, 5.5, 20)),
+        -2.1,
+        -1.55,
+        0.1,
+        1
+      )
+    )
     .build();
+}
+
+/**
+ * Speedloader holding a full load, drawn in the cylinder's frame so the
+ * rounds line up with the chambers: the platform parks it next to the gun.
+ */
+export type LoaderStyle = "comp2" | "comp3" | "hks";
+export function speedloader(style: LoaderStyle, shots: number): PartGeo {
+  const cy = REV.CYL_Y;
+  const R = boltCircle(shots);
+  const k = new Kit();
+  for (let i = 0; i < shots; i++) {
+    const [y, z] = chamberYZ(shots, i);
+    k.absorb(round(y, z, chamberR(shots) / 4.95));
+  }
+  const bodyR = R + (style === "hks" ? 4.2 : 5);
+  if (style === "hks") {
+    // tapered body and a big knurled knob you twist to drop the rounds
+    k.add(
+      "polymer",
+      latheX(
+        [
+          [-12, 0],
+          [-12, bodyR - 1.5],
+          [-3, bodyR],
+          [-1.7, bodyR],
+          [-1.7, 0],
+        ],
+        cy,
+        0,
+        48
+      )
+    );
+    const knob: Pt[] = [[-26, 0]];
+    for (let x = -26; x < -13; x += 1.3) knob.push([x, 7.4], [x + 0.65, 8.2]);
+    knob.push([-12.5, 7.4], [-12.5, 0]);
+    k.add("black", latheX(knob, cy, 0, 28));
+  } else {
+    k.add(
+      "polymer",
+      latheX(
+        [
+          [-11, 0],
+          [-11, bodyR - 1],
+          [-10, bodyR],
+          [-1.7, bodyR],
+          [-1.7, 0],
+        ],
+        cy,
+        0,
+        48
+      )
+    );
+    if (style === "comp2") {
+      // round knob: push it into the cylinder and the rounds let go
+      k.add("black", latheX([[-21, 0], [-21, 6.5], [-16, 7.2], [-11, 6], [-11, 0]], cy, 0, 28));
+    } else {
+      k.add("black", cylX(9.5, -17, -11, cy, 0, 32), cylX(5, -20, -17, cy, 0, 24));
+    }
+  }
+  return k.build();
 }
 
 /** Extractor star, its ratchet, and the ejector rod that pushes it. */

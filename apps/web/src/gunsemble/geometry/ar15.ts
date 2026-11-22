@@ -1606,11 +1606,376 @@ export function bufferSpring(): PartGeo {
   return new Kit().add("steelBright", helixX(10.7, 1, -386, -209, 32)).build();
 }
 
+/** Rifle-length receiver extension used under the fixed A2 stock. */
+export function rifleBufferTube(): PartGeo {
+  return new Kit()
+    .add("black", tubeX(14.9, 12.6, -440, -199.5), cylX(14.9, -443, -440))
+    .build();
+}
+
+export function rifleBuffer(): PartGeo {
+  return new Kit()
+    .add(
+      "aluminum",
+      latheX([
+        [-330, 0],
+        [-330, 9.4],
+        [-208, 9.4],
+        [-208, 11.5],
+        [-193, 11.5],
+        [-191.5, 10],
+        [-191.5, 0],
+      ])
+    )
+    .add("rubber", cylX(7.2, -339, -330))
+    .build();
+}
+
+export function rifleBufferSpring(): PartGeo {
+  return new Kit().add("steelBright", helixX(10.7, 1, -437, -209, 40)).build();
+}
+
 /* stocks ------------------------------------------------------------- */
 
-export type StockStyle = "m4" | "ctr" | "sopmod" | "prs";
+export type StockStyle =
+  | "m4"
+  | "ctr"
+  | "sopmod"
+  | "prs"
+  | "moesl"
+  | "moeslk"
+  | "acs"
+  | "acsl"
+  | "str"
+  | "ubr"
+  | "mod0"
+  | "mod0sopmod"
+  | "a2";
+
+type NewStock = Exclude<StockStyle, "m4" | "ctr" | "sopmod" | "prs" | "a2">;
+
+interface StockCfg {
+  outline: (Pt | [number, number, number])[];
+  windows: Pt[][];
+  half: number;
+  /** x of the butt face and the bottom of the toe */
+  butt: number;
+  toe: number;
+  /** storage tubes along each side: [x0, x1, y, r] */
+  tubes?: [number, number, number, number];
+  latch: [number, number, number, number];
+  riser?: boolean;
+}
+
+const STOCKS: Record<NewStock, StockCfg> = {
+  moesl: {
+    outline: [
+      [-252, 19.5],
+      [-396, 19.5],
+      [-402, 12],
+      [-402, -92],
+      [-394, -100],
+      [-376, -99],
+      [-330, -60],
+      [-292, -33],
+      [-252, -27],
+    ],
+    windows: [
+      [
+        [-338, -32],
+        [-386, -32],
+        [-386, -82],
+        [-368, -80],
+      ],
+    ],
+    half: 17,
+    butt: -402,
+    toe: -100,
+    latch: [-300, -258, -40, -26],
+  },
+  moeslk: {
+    outline: [
+      [-298, 19.5],
+      [-396, 19.5],
+      [-402, 12],
+      [-402, -86],
+      [-394, -94],
+      [-378, -93],
+      [-326, -50],
+      [-298, -30],
+    ],
+    windows: [
+      [
+        [-382, -42],
+        [-391, -42],
+        [-391, -76],
+        [-382, -76],
+      ],
+    ],
+    half: 17,
+    butt: -402,
+    toe: -94,
+    latch: [-318, -290, -42, -27],
+  },
+  acs: {
+    outline: [
+      [-240, 22],
+      [-394, 22],
+      [-402, 14],
+      [-402, -94],
+      [-394, -102],
+      [-372, -100],
+      [-300, -44],
+      [-240, -30],
+    ],
+    windows: [
+      [
+        [-322, -42],
+        [-380, -42],
+        [-380, -84],
+        [-366, -84],
+      ],
+    ],
+    half: 21,
+    butt: -402,
+    toe: -102,
+    tubes: [-380, -262, -8, 7.5],
+    latch: [-296, -252, -42, -27],
+  },
+  acsl: {
+    outline: [
+      [-250, 20.5],
+      [-394, 20.5],
+      [-401, 13],
+      [-401, -92],
+      [-393, -100],
+      [-374, -99],
+      [-306, -44],
+      [-250, -29],
+    ],
+    windows: [
+      [
+        [-324, -36],
+        [-384, -36],
+        [-384, -84],
+        [-370, -84],
+      ],
+    ],
+    half: 18.5,
+    butt: -401,
+    toe: -100,
+    latch: [-298, -258, -40, -26],
+  },
+  str: {
+    outline: [
+      [-246, 20],
+      [-392, 20],
+      [-400, 12],
+      [-400, -88],
+      [-394, -98],
+      [-380, -98],
+      [-300, -37],
+      [-270, -42],
+      [-258, -52],
+      [-246, -40],
+    ],
+    windows: [
+      [
+        [-318, -30],
+        [-388, -30],
+        [-388, -84],
+        [-376, -82],
+      ],
+    ],
+    half: 20,
+    butt: -400,
+    toe: -98,
+    tubes: [-382, -272, -6, 7],
+    latch: [-292, -262, -58, -44],
+  },
+  ubr: {
+    outline: [
+      [-232, 21],
+      [-396, 21],
+      [-404, 13],
+      [-404, -96],
+      [-396, -104],
+      [-352, -104],
+      [-300, -50],
+      [-262, -36],
+      [-232, -32],
+    ],
+    windows: [
+      [
+        [-318, -42],
+        [-354, -42],
+        [-354, -88],
+        [-342, -88],
+      ],
+    ],
+    half: 19,
+    butt: -404,
+    toe: -104,
+    latch: [-300, -262, -44, -30],
+    riser: true,
+  },
+  mod0: {
+    outline: [
+      [-252, 19],
+      [-392, 19],
+      [-398, 12],
+      [-398, -88],
+      [-392, -96],
+      [-378, -96],
+      [-296, -34],
+      [-252, -27],
+    ],
+    windows: [
+      [
+        [-306, -30],
+        [-338, -30],
+        [-338, -52],
+      ],
+      [
+        [-346, -30],
+        [-386, -30],
+        [-386, -84],
+        [-376, -84],
+        [-346, -60],
+      ],
+    ],
+    half: 16,
+    butt: -398,
+    toe: -96,
+    latch: [-296, -258, -38, -25],
+  },
+  mod0sopmod: {
+    outline: [
+      [-262, 20.5],
+      [-394, 20.5],
+      [-401, 12],
+      [-401, -90],
+      [-394, -99],
+      [-372, -99],
+      [-320, -48],
+      [-262, -30],
+    ],
+    windows: [
+      [
+        [-380, -42],
+        [-389, -42],
+        [-389, -80],
+        [-380, -80],
+      ],
+    ],
+    half: 20.5,
+    butt: -401,
+    toe: -99,
+    tubes: [-384, -300, -5, 7.2],
+    latch: [-310, -266, -44, -30],
+  },
+};
+
+/** Half-width of each stock, so a sling can run just outside it. */
+export function stockHalf(style: StockStyle): number {
+  if (style === "a2") return 19;
+  if (style === "prs") return 18.5;
+  if (style === "sopmod") return 20.5;
+  if (style === "m4" || style === "ctr") return 17.5;
+  return STOCKS[style].half;
+}
+
+/** Fixed A2 rifle stock; it hides a full-length rifle receiver extension. */
+function stockA2(): PartGeo {
+  const outline = poly(
+    [
+      [-217, 17],
+      [-446, 17],
+      [-452, 11],
+      [-452, -104],
+      [-444, -110],
+      [-428, -108],
+      [-330, -58],
+      [-217, -30],
+    ],
+    5
+  );
+  return new Kit()
+    .add("furniture", extrudeXY(outline, -19, 19, 7, 3))
+    .add(
+      "furniture",
+      // checkered butt plate with its storage trap door
+      rbox(-460, -451, -108, 16, -17.5, 17.5, 3.5, 3),
+      rbox(-461.5, -459, -82, -12, -10, 10, 1.5)
+    )
+    .add(
+      "steel",
+      cylX(4, -462, -458, -30, 0, 12),
+      tubeX(5.4, 3.8, -424, -416, -104, 0, 16)
+    )
+    .build();
+}
+
+function stockNew(style: NewStock): PartGeo {
+  const c = STOCKS[style];
+  const k = new Kit();
+  k.add(
+    "furniture",
+    extrudeXY(
+      withHoles(poly(c.outline, 5), ...c.windows.map((w) => poly(w, 4))),
+      -c.half,
+      c.half,
+      c.half > 19 ? 8 : 5,
+      3
+    )
+  );
+  k.add(
+    "rubber",
+    rbox(c.butt - 9, c.butt + 1, c.toe + 1, 15, -c.half + 1.5, c.half - 1.5, 3.5, 3)
+  );
+  const [lx0, lx1, ly0, ly1] = c.latch;
+  k.add("furniture", rbox(lx0, lx1, ly0, ly1, -7.5, 7.5, 2.5));
+  if (c.tubes) {
+    const [x0, x1, y, r] = c.tubes;
+    const z = c.half - r * 0.55;
+    k.add("furniture", cylX(r, x0, x1, y, z, 24), cylX(r, x0, x1, y, -z, 24));
+    k.add("rubber", cylX(r - 1, x1, x1 + 3, y, z, 24), cylX(r - 1, x1, x1 + 3, y, -z, 24));
+  }
+  if (c.riser) {
+    k.add(
+      "furniture",
+      extrudeXY(
+        poly(
+          [
+            [-282, 20],
+            [-282, 28],
+            [-290, 32],
+            [-372, 32],
+            [-380, 28],
+            [-380, 20],
+          ],
+          4
+        ),
+        -15,
+        15,
+        5,
+        3
+      )
+    );
+  }
+  // QD sling sockets either side of the latch
+  k.add(
+    "steel",
+    cylZ(5, c.half - 1, c.half + 0.4, -312, -18, 16),
+    cylZ(5, -c.half - 0.4, -c.half + 1, -312, -18, 16)
+  );
+  return k.build();
+}
 
 export function stock(style: StockStyle): PartGeo {
+  if (style === "a2") return stockA2();
+  if (style !== "m4" && style !== "ctr" && style !== "sopmod" && style !== "prs")
+    return stockNew(style);
   const k = new Kit();
   if (style === "prs") {
     // fixed precision stock: swallows the whole buffer tube
