@@ -109,38 +109,55 @@ function ring(r: number, tube: number, x: number, y: number, z: number) {
 
 export function body(): PartGeo {
   const { BODY_TOP: TOP, BODY_REAR: R, HALF_REAR: HR, HALF_FRONT: HF } = BP;
-  // the wide rear section holds the action, magazine well and hammer pack;
-  // the sling slot through the toe of the butt is part of the profile
-  const rearOutline = withHoles(
-    poly(
-      [
-        [R, TOP, 0],
-        [44, TOP, 6],
-        [14, -40, 4],
-        [10, -66, 3],
-        [-70, -68, 3],
-        [-82, -72, 8],
-        [-150, -84, 14],
-        [R, -92, 0],
-      ],
-      4
+  // Each section is two bevelled side walls plus a square-edged core that
+  // reaches into the walls past their inner bevels. Ports, slots and the
+  // magazine well are holes and notches in those profiles, so the shell
+  // needs no booleans and still gets rounded edges round every opening.
+  const port = () => rect(-82, -6, -7, 16, 2);
+  const sling = () => slot(-166, -73, 24, 7);
+  const rearPts: (Pt | [number, number, number])[] = [
+    [R, TOP, 0],
+    [44, TOP, 6],
+    [14, -40, 4],
+    [10, -66, 3],
+    [-70, -68, 3],
+    [-82, -72, 8],
+    [-150, -84, 14],
+    [R, -92, 0],
+  ];
+  const WALL = 12.8; // inner face of the walls = half width of the magazine well
+  const rear = [
+    extrudeXY(withHoles(poly(rearPts, 4), port(), sling()), WALL, HR, 7, 3),
+    extrudeXY(withHoles(poly(rearPts, 4), sling()), -HR, -WALL, 7, 3),
+    extrudeXY(
+      withHoles(
+        poly(
+          [
+            [R, TOP, 0],
+            [44, TOP, 6],
+            [14, -40, 4],
+            [10, -66, 3],
+            [4, -66.2, 0],
+            [4, -16, 0],
+            [-64, -16, 0],
+            [-64, -67.6, 0],
+            [-70, -68, 3],
+            [-82, -72, 8],
+            [-150, -84, 14],
+            [R, -92, 0],
+          ],
+          4
+        ),
+        port(),
+        sling()
+      ),
+      -HR + 7.2,
+      HR - 7.2
     ),
-    slot(-166, -73, 24, 7)
-  );
-  let rear = extrudeXY(rearOutline, -HR, HR, 7, 3);
-  rear = cut(
-    rear,
-    merge([
-      box(-64, 4, -130, -16, -12.8, 12.8), // magazine well
-    ]),
-    merge([
-      // the ports are cut to the bore line, so the carrier shows through them
-      box(-82, -6, -7, 16, 0, 40), // ejection port, right
-      box(-82, -6, -7, 16, -40, 0), // spare port, left, under its cover
-    ])
-  );
-  // narrower grip section ahead of the magazine
-  let front = extrudeXY(
+  ];
+  // narrower grip section ahead of the magazine, with the charging handle
+  // slot through both walls so the handle can be swapped or doubled up
+  const frontOutline = () =>
     poly(
       [
         [-10, TOP, 0],
@@ -152,20 +169,13 @@ export function body(): PartGeo {
         [-10, -40, 0],
       ],
       3
-    ),
-    -HF,
-    HF,
-    6,
-    3
-  );
-  front = cut(
-    front,
-    merge([
-      // charging handle slots on both sides, so it can be swapped or doubled up
-      box(52, 168, 8, 19, -30, -16.5),
-      box(52, 168, 8, 19, 16.5, 30),
-    ])
-  );
+    );
+  const chSlot = () => rect(52, 166, 8, 19, 1.5);
+  const front = [
+    extrudeXY(withHoles(frontOutline(), chSlot()), 12, HF, 6, 3),
+    extrudeXY(withHoles(frontOutline(), chSlot()), -HF, -12, 6, 3),
+    extrudeXY(withHoles(frontOutline(), chSlot()), -HF + 6.2, HF - 6.2),
+  ];
 
   const k = new Kit().add("furniture", rear, front);
   for (const s of [1, -1]) {

@@ -185,20 +185,38 @@ export function slide(style: SlideStyle): PartGeo {
   let body = extrudeZY(poly(SECTION), 0, L, 0.8, 2);
   // one cavity: barrel and spring ahead of the breech face, and the channel
   // under the breech block the hammer and magazine lips ride in
+  // (the nose tapers and the port's lip do not touch it, so they share the pass)
+  const taper = rotY(box(L - 7, L + 14, -20, 20, 12.2, 24), 16, [L - 7, 0, 12.2]);
   body = cut(
     body,
-    extrudeXY(
-      poly([
-        [3, -17],
-        [L - 8, -17],
-        [L - 8, 9.4],
-        [B, 9.4],
-        [B, -5.5],
-        [3, -5.5],
-      ]),
-      -9.4,
-      9.4
-    )
+    merge([
+      extrudeXY(
+        poly([
+          [3, -17],
+          [L - 8, -17],
+          [L - 8, 9.4],
+          [B, 9.4],
+          [B, -5.5],
+          [3, -5.5],
+        ]),
+        -9.4,
+        9.4
+      ),
+      // tapered nose sides, so the muzzle finds its way into a holster
+      taper,
+      mirrorZ(taper),
+      // chamfered lip round the ejection port where the brass leaves
+      extrudeXZ(
+        poly([
+          [B + 2, 11.2],
+          [B + 38, 11.2],
+          [B + 39.2, 12.6],
+          [B + 0.8, 12.6],
+        ]),
+        -1.8,
+        10
+      ),
+    ])
   );
 
   const cs: Geo[] = [];
@@ -262,35 +280,19 @@ export function slide(style: SlideStyle): PartGeo {
       both(extrudeXY(slot(cx, 2.2, 24, 6), 7, 14));
     }
   }
-  // tapered nose sides, so the muzzle finds its way into a holster
-  both(rotY(box(L - 7, L + 14, -20, 20, 12.2, 24), 16, [L - 7, 0, 12.2]));
-  body = cut(body, merge(cs));
-  // sloped top of the nose (overlaps the side tapers, so its own pass), and a
-  // chamfered lip round the ejection port where the brass leaves
-  body = cut(
-    body,
-    merge([
-      extrudeXY(
-        poly([
-          [L - 14, 13.5],
-          [L + 1, 13.5],
-          [L + 1, 7.9],
-        ]),
-        -20,
-        20
-      ),
-      extrudeXZ(
-        poly([
-          [B + 2, 11.2],
-          [B + 38, 11.2],
-          [B + 39.2, 12.6],
-          [B + 0.8, 12.6],
-        ]),
-        -1.8,
-        10
-      ),
-    ])
+  // sloped top of the nose
+  cs.push(
+    extrudeXY(
+      poly([
+        [L - 13.6, 13.5],
+        [L + 1, 13.5],
+        [L + 1, 7.9],
+      ]),
+      -20,
+      20
+    )
   );
+  body = cut(body, merge(cs));
   return new Kit().add("slide", body).build();
 }
 
