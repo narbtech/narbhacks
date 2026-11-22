@@ -1328,22 +1328,37 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
     return k.build();
   }
   if (style === "a2") {
-    let body = latheX([
-      [0, 3.4],
-      [0, 10.4],
-      [1.5, 11],
-      [40, 11],
-      [44, 9.4],
-      [44, 6.6],
-      [13, 6.6],
-      [13, 3.4],
-      [0, 3.4],
-    ]);
-    const slots = [-60, -30, 0, 30, 60].map((a) =>
-      rotX(box(17, 39, 6.3, 14, -1.4, 1.4), a)
+    // closed-bottom birdcage: solid ends, and between them the tines left by
+    // five slots across the top half, built as ring segments
+    k.add(
+      "steel",
+      latheX([
+        [0, 3.4],
+        [0, 10.4],
+        [1.5, 11],
+        [17, 11],
+        [17, 6.6],
+        [13, 6.6],
+        [13, 3.4],
+        [0, 3.4],
+      ]),
+      latheX([
+        [39, 6.6],
+        [39, 11],
+        [40, 11],
+        [44, 9.4],
+        [44, 6.6],
+        [39, 6.6],
+      ]),
+      notchedRing(
+        6.6,
+        11,
+        [-60, -30, 0, 30, 60].map((a) => [a, 1.4] as const),
+        16.8,
+        39.2,
+        0.3
+      )
     );
-    body = cut(body, merge(slots));
-    k.add("steel", body);
   } else if (style === "prong") {
     let body = latheX([
       [0, 3.4],

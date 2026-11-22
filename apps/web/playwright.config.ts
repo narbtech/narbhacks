@@ -18,7 +18,8 @@ export default defineConfig({
   expect: { timeout: 45_000 },
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  // the shared dev server is edited while the suite runs (Fast Refresh reloads pages): one retry absorbs that
+  retries: process.env.E2E_BASE_URL ? 1 : 0,
   reporter: [["list"]],
   use: {
     baseURL,
