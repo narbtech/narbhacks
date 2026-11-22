@@ -42,10 +42,16 @@ import {
   MAX_QUERY_LENGTH,
   normaliseQuery,
 } from "./lookup-shared";
-import { type CapturedEvidence, captureEvidence, verifyFindings } from "./lookup-verify";
+import {
+  type CapturedEvidence,
+  captureEvidence,
+  verifyFindings,
+} from "./lookup-verify";
 
 if (typeof window !== "undefined") {
-  throw new Error("lookup.server is server-only; import it from route handlers.");
+  throw new Error(
+    "lookup.server is server-only; import it from route handlers."
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -57,7 +63,8 @@ export const MAX_RESEARCH_ATTEMPTS = 2;
 /** Continuations through pause_turn per research pass. */
 export const MAX_CONTINUATIONS = 2;
 /** Hard ceiling on model API calls in one lookup: identify + research passes. */
-export const MAX_MODEL_CALLS = 1 + MAX_RESEARCH_ATTEMPTS * (1 + MAX_CONTINUATIONS);
+export const MAX_MODEL_CALLS =
+  1 + MAX_RESEARCH_ATTEMPTS * (1 + MAX_CONTINUATIONS);
 /** Web searches allowed per research pass. */
 export const MAX_SEARCHES_PER_ATTEMPT = 4;
 /** Page fetches allowed per research pass (only pages the search returned are evidence). */
@@ -97,25 +104,46 @@ export interface RunLookupOptions {
 const HOSTNAME = /^(?=.{4,80}$)([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
 
 /** The maker's own domain, from the manufacturers on file, else the model's suggestion if well formed. */
-function manufacturerDomain(brand: string, suggested?: string): string | undefined {
+function manufacturerDomain(
+  brand: string,
+  suggested?: string
+): string | undefined {
   const b = normaliseQuery(brand);
   const known = retailers.find(
     (r) =>
       r.type === "manufacturer" &&
       r.domain &&
-      (normaliseQuery(r.name) === b || normaliseQuery(r.name).startsWith(`${b} `))
+      (normaliseQuery(r.name) === b ||
+        normaliseQuery(r.name).startsWith(`${b} `))
   );
   if (known?.domain) return known.domain.replace(/^www\./, "").toLowerCase();
-  const s = suggested?.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
+  const s = suggested
+    ?.trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .replace(/^www\./, "");
   return s && HOSTNAME.test(s) ? s : undefined;
 }
 
 export function createFirearmLookup(opts: FirearmLookupOptions = {}) {
   const now = opts.now ?? Date.now;
   const windowMs = opts.rate?.windowMs ?? 60_000;
-  const perCaller = new RateLimiter(opts.rate?.perCaller ?? RATE_PER_CALLER, windowMs, now);
-  const global = new RateLimiter(opts.rate?.global ?? RATE_GLOBAL, windowMs, now);
-  const cache = new TtlCache<LookupResult>(opts.cacheTtlMs ?? CACHE_TTL_MS, 300, now);
+  const perCaller = new RateLimiter(
+    opts.rate?.perCaller ?? RATE_PER_CALLER,
+    windowMs,
+    now
+  );
+  const global = new RateLimiter(
+    opts.rate?.global ?? RATE_GLOBAL,
+    windowMs,
+    now
+  );
+  const cache = new TtlCache<LookupResult>(
+    opts.cacheTtlMs ?? CACHE_TTL_MS,
+    300,
+    now
+  );
   let client = opts.client;
   const getClient = () => {
     client ??= sdkClient();
@@ -168,26 +196,50 @@ export function createFirearmLookup(opts: FirearmLookupOptions = {}) {
     const stamp = () => new Date(now()).toISOString();
     const today = stamp().slice(0, 10);
     const steps: AgentStep[] = [
-      { agentId: "firearm-identify", title: "Identify the firearm", status: "queued" },
-      { agentId: "firearms", title: "Find the manufacturer's page", status: "queued" },
-      { agentId: "source-verify", title: "Check every source and specification", status: "queued" },
+      {
+        agentId: "firearm-identify",
+        title: "Identify the firearm",
+        status: "queued",
+      },
+      {
+        agentId: "firearms",
+        title: "Find the manufacturer's page",
+        status: "queued",
+      },
+      {
+        agentId: "source-verify",
+        title: "Check every source and specification",
+        status: "queued",
+      },
     ];
     const emit = () => o.onStep?.(structuredClone(steps));
     const setStep = (i: number, patch: Partial<AgentStep>) => {
       const s = steps[i];
       if (!s) return;
       if (patch.status === "running") patch.startedAt = stamp();
-      if (patch.status && patch.status !== "running" && patch.status !== "queued")
+      if (
+        patch.status &&
+        patch.status !== "running" &&
+        patch.status !== "queued"
+      )
         patch.finishedAt = stamp();
       Object.assign(s, patch);
       emit();
     };
     const skipRest = (from: number, why: string) => {
       for (let i = from; i < steps.length; i++)
-        if (steps[i]?.status === "queued") setStep(i, { status: "skipped", summary: why });
+        if (steps[i]?.status === "queued")
+          setStep(i, { status: "skipped", summary: why });
     };
-    const finish = (r: Omit<LookupResult, "steps" | "mode" | "query" | "alternatives">, cacheIt: boolean) => {
-      const result: LookupResult = { ...base, ...r, steps: structuredClone(steps) };
+    const finish = (
+      r: Omit<LookupResult, "steps" | "mode" | "query" | "alternatives">,
+      cacheIt: boolean
+    ) => {
+      const result: LookupResult = {
+        ...base,
+        ...r,
+        steps: structuredClone(steps),
+      };
       if (cacheIt) cache.set(key, structuredClone(result));
       return result;
     };
@@ -207,9 +259,15 @@ export function createFirearmLookup(opts: FirearmLookupOptions = {}) {
         system: AGENTS["firearm-identify"].instructions,
         prompt: [
           `Customer's search: ${JSON.stringify(q)}`,
-          candidates ? `Stored firearms that partly match:\n${candidates}` : "No stored firearm matches.",
-          o.forceLive ? "The customer asked for live research: do not answer catalog-match." : "",
-        ].filter(Boolean).join("\n\n"),
+          candidates
+            ? `Stored firearms that partly match:\n${candidates}`
+            : "No stored firearm matches.",
+          o.forceLive
+            ? "The customer asked for live research: do not answer catalog-match."
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
         maxOutputTokens: IDENTIFY_MAX_TOKENS,
         maxContinuations: 0,
         signal: o.signal,
@@ -219,21 +277,51 @@ export function createFirearmLookup(opts: FirearmLookupOptions = {}) {
       const ident =
         idOut.last.stop_reason === "refusal"
           ? undefined
-          : FirearmIdentification.safeParse(extractJson(textOf(idOut.last.content))).data;
+          : FirearmIdentification.safeParse(
+              extractJson(textOf(idOut.last.content))
+            ).data;
       if (!ident) {
-        setStep(0, { status: "failed", summary: "Could not tell which firearm was meant." });
+        setStep(0, {
+          status: "failed",
+          summary: "Could not tell which firearm was meant.",
+        });
         skipRest(1, "Not run: no firearm was identified.");
-        return finish({ status: "not-found", message: "That search could not be matched to one firearm model. Try the maker and the model name." }, true);
+        return finish(
+          {
+            status: "not-found",
+            message:
+              "That search could not be matched to one firearm model. Try the maker and the model name.",
+          },
+          true
+        );
       }
       if (ident.verdict === "catalog-match" && !o.forceLive) {
-        const pick = alternatives.find((h) => h.firearm && h.id === ident.catalogId)?.firearm;
+        const pick = alternatives.find(
+          (h) => h.firearm && h.id === ident.catalogId
+        )?.firearm;
         if (pick) {
-          setStep(0, { status: "done", summary: `Matched ${pick.brand} ${pick.model} in the stored catalog.` });
+          setStep(0, {
+            status: "done",
+            summary: `Matched ${pick.brand} ${pick.model} in the stored catalog.`,
+          });
           skipRest(1, "Not needed: the firearm is in the stored catalog.");
-          return finish({ status: "found-local", firearm: pick, message: `${pick.brand} ${pick.model} is in the catalog.` }, true);
+          return finish(
+            {
+              status: "found-local",
+              firearm: pick,
+              message: `${pick.brand} ${pick.model} is in the catalog.`,
+            },
+            true
+          );
         }
       }
-      if (ident.verdict === "excluded" || ident.verdict === "not-a-firearm" || ident.verdict === "unclear" || !ident.brand || !ident.model) {
+      if (
+        ident.verdict === "excluded" ||
+        ident.verdict === "not-a-firearm" ||
+        ident.verdict === "unclear" ||
+        !ident.brand ||
+        !ident.model
+      ) {
         const message =
           ident.verdict === "excluded"
             ? "Gunsemble only catalogs firearms in ordinary retail sale, so it does not look that up."
@@ -246,27 +334,54 @@ export function createFirearmLookup(opts: FirearmLookupOptions = {}) {
       }
       const type = ident.type ?? "";
       if (!(FIREARM_TYPE_IDS as readonly string[]).includes(type)) {
-        setStep(0, { status: "failed", summary: "The firearm could not be filed under a catalog type." });
+        setStep(0, {
+          status: "failed",
+          summary: "The firearm could not be filed under a catalog type.",
+        });
         skipRest(1, "Not run: no catalog type.");
-        return finish({ status: "not-found", message: "That firearm does not fit any type the configurator can show." }, true);
+        return finish(
+          {
+            status: "not-found",
+            message:
+              "That firearm does not fit any type the configurator can show.",
+          },
+          true
+        );
       }
       const name = `${ident.brand} ${ident.model}`;
       if (isExcludedText(`${name} ${ident.variant ?? ""}`)) {
         setStep(0, { status: "done", summary: "Excluded class." });
         skipRest(1, "Not run: excluded class.");
-        return finish({ status: "not-found", message: "Gunsemble only catalogs firearms in ordinary retail sale, so it does not look that up." }, true);
+        return finish(
+          {
+            status: "not-found",
+            message:
+              "Gunsemble only catalogs firearms in ordinary retail sale, so it does not look that up.",
+          },
+          true
+        );
       }
       const domain = manufacturerDomain(ident.brand, ident.manufacturerDomain);
-      setStep(0, { status: "done", summary: `Looking for the ${name}${domain ? ` on ${domain}` : ""}.` });
+      setStep(0, {
+        status: "done",
+        summary: `Looking for the ${name}${domain ? ` on ${domain}` : ""}.`,
+      });
 
       /* research + verify -------------------------------------------- */
       const evidence: CapturedEvidence = { urls: new Set(), text: new Map() };
       const passes = domain ? [domain, undefined] : [undefined];
       let lastReason = "nothing was found";
       let searches = 0;
-      for (const [i, onlyDomain] of passes.slice(0, MAX_RESEARCH_ATTEMPTS).entries()) {
+      for (const [i, onlyDomain] of passes
+        .slice(0, MAX_RESEARCH_ATTEMPTS)
+        .entries()) {
         if (calls >= MAX_MODEL_CALLS) break;
-        setStep(1, { status: "running", summary: onlyDomain ? `Searching ${onlyDomain}.` : "Searching the web." });
+        setStep(1, {
+          status: "running",
+          summary: onlyDomain
+            ? `Searching ${onlyDomain}.`
+            : "Searching the web.",
+        });
         const allowed = onlyDomain ? { allowed_domains: [onlyDomain] } : {};
         const out = await callModel(getClient(), budget, {
           tier: FIREARM_LOOKUP_RESEARCHER.tier,
@@ -275,13 +390,29 @@ export function createFirearmLookup(opts: FirearmLookupOptions = {}) {
             `Today is ${today}.`,
             `Firearm: ${name}${ident.generation ? `, ${ident.generation}` : ""}${ident.variant ? `, ${ident.variant}` : ""}.`,
             `Catalog type suggested: ${type}.`,
-            onlyDomain ? `Search only the manufacturer's site, ${onlyDomain}.` : "Search the manufacturer's site first, then established retailers.",
+            onlyDomain
+              ? `Search only the manufacturer's site, ${onlyDomain}.`
+              : "Search the manufacturer's site first, then established retailers.",
           ].join("\n"),
           maxOutputTokens: RESEARCH_MAX_TOKENS,
-          maxContinuations: Math.min(MAX_CONTINUATIONS, MAX_MODEL_CALLS - calls - 1),
+          maxContinuations: Math.min(
+            MAX_CONTINUATIONS,
+            MAX_MODEL_CALLS - calls - 1
+          ),
           tools: [
-            { type: "web_search_20260209", name: "web_search", max_uses: MAX_SEARCHES_PER_ATTEMPT, ...allowed },
-            { type: "web_fetch_20260209", name: "web_fetch", max_uses: MAX_FETCHES_PER_ATTEMPT, max_content_tokens: 8_000, ...allowed },
+            {
+              type: "web_search_20260209",
+              name: "web_search",
+              max_uses: MAX_SEARCHES_PER_ATTEMPT,
+              ...allowed,
+            },
+            {
+              type: "web_fetch_20260209",
+              name: "web_fetch",
+              max_uses: MAX_FETCHES_PER_ATTEMPT,
+              max_content_tokens: 8_000,
+              ...allowed,
+            },
           ],
           signal: o.signal,
         });
@@ -296,49 +427,88 @@ export function createFirearmLookup(opts: FirearmLookupOptions = {}) {
           lastReason = "the model declined this request";
           continue;
         }
-        setStep(1, { status: "done", summary: `Searched ${searches} time${searches === 1 ? "" : "s"}; ${evidence.urls.size} page${evidence.urls.size === 1 ? "" : "s"} returned.` });
+        setStep(1, {
+          status: "done",
+          summary: `Searched ${searches} time${searches === 1 ? "" : "s"}; ${evidence.urls.size} page${evidence.urls.size === 1 ? "" : "s"} returned.`,
+        });
         setStep(2, { status: "running" });
-        const gate = verifyFindings(textOf(out.last.content), evidence, { today, manufacturerDomain: domain, query: q });
+        const gate = verifyFindings(textOf(out.last.content), evidence, {
+          today,
+          manufacturerDomain: domain,
+          query: q,
+        });
         const notes = [
-          gate.report.droppedSources ? `${gate.report.droppedSources} cited page${gate.report.droppedSources === 1 ? "" : "s"} dropped: the search never returned ${gate.report.droppedSources === 1 ? "it" : "them"}.` : "",
-          gate.report.strippedSpecs.length ? `Removed as not stated by a source: ${gate.report.strippedSpecs.join(", ")}.` : "",
-        ].filter(Boolean).join(" ");
+          gate.report.droppedSources
+            ? `${gate.report.droppedSources} cited page${gate.report.droppedSources === 1 ? "" : "s"} dropped: the search never returned ${gate.report.droppedSources === 1 ? "it" : "them"}.`
+            : "",
+          gate.report.strippedSpecs.length
+            ? `Removed as not stated by a source: ${gate.report.strippedSpecs.join(", ")}.`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
         if (gate.ok) {
           const f = gate.firearm;
-          setStep(2, { status: "done", summary: `Accepted with ${f.sources.length} source${f.sources.length === 1 ? "" : "s"}. ${notes}`.trim() });
+          setStep(2, {
+            status: "done",
+            summary:
+              `Accepted with ${f.sources.length} source${f.sources.length === 1 ? "" : "s"}. ${notes}`.trim(),
+          });
           const supersedes = listedRecordFor(f.brand, f.model)?.id;
           const publisher = f.sources[0]?.publisher ?? "the source";
-          return finish({
-            status: "found-live",
-            firearm: f,
-            ...(supersedes ? { supersedes } : {}),
-            message: `Researched just now from ${publisher}. Only specifications the source states are shown.`,
-          }, true);
+          return finish(
+            {
+              status: "found-live",
+              firearm: f,
+              ...(supersedes ? { supersedes } : {}),
+              message: `Researched just now from ${publisher}. Only specifications the source states are shown.`,
+            },
+            true
+          );
         }
         lastReason = gate.reason;
-        setStep(2, { status: i + 1 < passes.length ? "queued" : "done", summary: `Rejected: ${gate.reason}. ${notes}`.trim() });
+        setStep(2, {
+          status: i + 1 < passes.length ? "queued" : "done",
+          summary: `Rejected: ${gate.reason}. ${notes}`.trim(),
+        });
       }
-      if (steps[1]?.status === "running") setStep(1, { status: "done", summary: `Stopped: ${lastReason}.` });
+      if (steps[1]?.status === "running")
+        setStep(1, { status: "done", summary: `Stopped: ${lastReason}.` });
       if (steps[2]?.status === "queued" || steps[2]?.status === "running")
         setStep(2, { status: "done", summary: `Rejected: ${lastReason}.` });
-      return finish({
-        status: "not-found",
-        message: `No record for the ${name} could be confirmed from a source, so nothing was added.`,
-      }, true);
+      return finish(
+        {
+          status: "not-found",
+          message: `No record for the ${name} could be confirmed from a source, so nothing was added.`,
+        },
+        true
+      );
     } catch (e) {
       if (o.signal?.aborted) throw e;
       if (e instanceof LiveRateLimitError) throw e;
       // never pass the upstream error text to the customer
       for (let i = 0; i < steps.length; i++) {
         const s = steps[i];
-        if (s?.status === "running") setStep(i, { status: "failed", summary: "Live research could not finish." });
-        else if (s?.status === "queued") setStep(i, { status: "skipped", summary: "Not run." });
+        if (s?.status === "running")
+          setStep(i, {
+            status: "failed",
+            summary: "Live research could not finish.",
+          });
+        else if (s?.status === "queued")
+          setStep(i, { status: "skipped", summary: "Not run." });
       }
-      console.error("firearm lookup failed:", e instanceof Error ? e.message : "unknown error");
-      return finish({
-        status: "unavailable",
-        message: "Live research could not finish just now. Try again in a minute.",
-      }, false);
+      console.error(
+        "firearm lookup failed:",
+        e instanceof Error ? e.message : "unknown error"
+      );
+      return finish(
+        {
+          status: "unavailable",
+          message:
+            "Live research could not finish just now. Try again in a minute.",
+        },
+        false
+      );
     }
   };
 }

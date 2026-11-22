@@ -2,6 +2,7 @@
 
 import { Crosshair, Layers } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { PlatformId } from "../contracts";
 import { useStore } from "../state/store";
 import { AssistantPanel } from "../ui/configurator/AssistantPanel";
 import { BuildPanel } from "../ui/configurator/BuildPanel";
@@ -210,9 +211,25 @@ export default function ConfiguratorPage() {
   useSelectionFollowsDetails();
 
   useEffect(() => {
+    // start from the configurator's own view, not whatever the landing page left
+    useStore.setState({ spin: false, markers: true, explode: 0 });
     void useStore
       .getState()
       .boot({ firearmId: "bcm-recce-16-mcmr", platform: "ar15" });
+  }, []);
+
+  // remember the firearm last opened on each platform, for parts found by search
+  useEffect(() => {
+    const note = (b: { platform: PlatformId; firearmId: string | null } | null) => {
+      if (!b?.firearmId) return;
+      const ui = usePageUi.getState();
+      if (ui.lastFirearm[b.platform] === b.firearmId) return;
+      usePageUi.setState({ lastFirearm: { ...ui.lastFirearm, [b.platform]: b.firearmId } });
+    };
+    note(useStore.getState().build);
+    return useStore.subscribe((s, prev) => {
+      if (s.build !== prev.build) note(s.build);
+    });
   }, []);
 
   return (

@@ -93,7 +93,10 @@ export async function lookupFirearm(
     const match = confidentMatch(q);
     if (match)
       return {
-        ...local("found-local", `${match.brand} ${match.model} is in the catalog.`),
+        ...local(
+          "found-local",
+          `${match.brand} ${match.model} is in the catalog.`
+        ),
         firearm: match,
       };
   }

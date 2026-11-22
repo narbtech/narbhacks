@@ -152,25 +152,37 @@ const lbToOz = (n: number, after: string) =>
   /^\d+(?:\.\d+)?\s*(lb|lbs|pound)/.test(after) ? n * 16 : Number.NaN;
 
 const SPEC_CHECKS = {
-  caliber: (v: string): Check => (t) => statesString(t, v),
-  action: (v: string): Check => (t) => statesString(t, v),
+  caliber:
+    (v: string): Check =>
+    (t) =>
+      statesString(t, v),
+  action:
+    (v: string): Check =>
+    (t) =>
+      statesString(t, v),
   capacity: (v: string): Check => {
     const first = Number(v.match(/\d+/)?.[0] ?? Number.NaN);
     if (!Number.isFinite(first)) return (t) => statesString(t, v);
     return (t) =>
       statesNumber(t, first, /capacity|round|rds?\b|magazine|mag\b|shell|shot/);
   },
-  barrelLengthIn: (v: number): Check => (t) =>
-    statesNumber(t, v, /barrel/),
-  weightOz: (v: number): Check => (t) =>
-    statesNumber(
-      t,
-      v,
-      /weight|weighs|\boz\b|ounce|\blbs?\b|pound/,
-      (n, after) => Math.abs(lbToOz(n, after) - v) <= 0.6
-    ),
-  msrpUsd: (v: number): Check => (t) =>
-    statesNumber(t, v, /\$|msrp|price|usd|retail/),
+  barrelLengthIn:
+    (v: number): Check =>
+    (t) =>
+      statesNumber(t, v, /barrel/),
+  weightOz:
+    (v: number): Check =>
+    (t) =>
+      statesNumber(
+        t,
+        v,
+        /weight|weighs|\boz\b|ounce|\blbs?\b|pound/,
+        (n, after) => Math.abs(lbToOz(n, after) - v) <= 0.6
+      ),
+  msrpUsd:
+    (v: number): Check =>
+    (t) =>
+      statesNumber(t, v, /\$|msrp|price|usd|retail/),
 } as const;
 
 const SPEC_LABEL = {
@@ -368,15 +380,18 @@ export function verifyFindings(
 
   const summary = f.summary.trim();
   if (INSTRUCTIONAL.test(summary))
-    return fail("the summary read as instructions, which the catalog never carries");
+    return fail(
+      "the summary read as instructions, which the catalog never carries"
+    );
 
   const listings = sources
     .filter((s) => s.kind === "manufacturer")
     .slice(0, 1)
     .map((s) => ({
       retailerId:
-        hostOf(s.url).replace(/[^a-z0-9.-]/g, "-").replace(/^[-.]+/, "") ||
-        "manufacturer",
+        hostOf(s.url)
+          .replace(/[^a-z0-9.-]/g, "-")
+          .replace(/^[-.]+/, "") || "manufacturer",
       kind: "manufacturer-page" as const,
       url: s.url,
       ...(s.title ? { title: s.title } : {}),

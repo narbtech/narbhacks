@@ -91,8 +91,8 @@ export function Hero() {
 
   return (
     <section aria-labelledby="hero-title" className="relative">
-      <Wrap className="grid gap-8 pb-12 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-10 lg:pb-16">
-        <div className="min-w-0 lg:self-center">
+      <Wrap className="grid gap-8 pb-12 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto] lg:gap-x-10 lg:gap-y-7 lg:pb-16">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
           <div
             className="gs-rise hidden sm:block"
             style={{ ["--d" as string]: "0ms" }}
@@ -147,17 +147,19 @@ export function Hero() {
               </AppLink>
             </Button>
           </div>
+        </div>
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+          <HeroStage />
+        </div>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
           <dl
-            className="gs-rise mt-7 grid max-w-md grid-cols-3 gap-4 border-t border-ink-600 pt-5"
+            className="gs-rise grid max-w-md grid-cols-3 gap-4 border-t border-ink-600 pt-5"
             style={{ ["--d" as string]: "380ms" }}
           >
             <Fact value={total} label="Firearms on file" />
             <Fact value={researched} label="Researched, with sources" />
             <Fact value={makerCount} label="Makers" />
           </dl>
-        </div>
-        <div className="min-w-0 lg:self-center">
-          <HeroStage />
         </div>
       </Wrap>
     </section>

@@ -19,13 +19,12 @@ export function ShareDialog({ open, onOpenChange }: DialogProps) {
     () => (open ? useStore.getState().code() : null),
     [open, build]
   );
+  // null where the app has no addressable pages (the single-file preview)
   const link = useMemo(() => {
-    if (!code || typeof window === "undefined") return "";
-    return new URL(
-      nav.href("configurator", code),
-      window.location.href
-    ).toString();
+    if (!code || typeof window === "undefined") return null;
+    return nav.shareUrl(code);
   }, [code, nav]);
+  const copyText = link ?? code ?? "";
 
   useEffect(() => {
     if (!open) setCopied("idle");
@@ -42,7 +41,7 @@ export function ShareDialog({ open, onOpenChange }: DialogProps) {
       document.getElementById("gs-share-link") as HTMLInputElement | null
     )?.select();
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(copyText);
       setCopied("yes");
     } catch {
       setCopied("refused");
@@ -59,7 +58,7 @@ export function ShareDialog({ open, onOpenChange }: DialogProps) {
       title="Share this build"
       description="Anyone with the link sees the build you have on screen."
     >
-      {!link ? (
+      {!code ? (
         <p className="text-sm text-fog-400">
           There is no build to share yet. Open a firearm first.
         </p>
@@ -67,32 +66,34 @@ export function ShareDialog({ open, onOpenChange }: DialogProps) {
         <div className="flex flex-col gap-4">
           <div>
             <label htmlFor="gs-share-link" className="gs-eyebrow">
-              Link
+              {link ? "Link" : "Build code"}
             </label>
             <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
               <Input
                 id="gs-share-link"
                 readOnly
-                value={link}
+                value={copyText}
                 onFocus={(e) => e.currentTarget.select()}
                 className="font-mono text-xs"
               />
-              <Button variant="primary" onClick={copy} className="sm:w-32">
+              <Button variant="primary" onClick={copy} className="sm:w-36">
                 {copied === "yes" ? (
                   <Check size={16} aria-hidden="true" />
                 ) : (
                   <Copy size={16} aria-hidden="true" />
                 )}
-                {copied === "yes" ? "Copied" : "Copy link"}
+                {copied === "yes" ? "Copied" : link ? "Copy link" : "Copy code"}
               </Button>
             </div>
-            <output aria-live="polite" className="mt-2 min-h-5 text-xs">
+            <output aria-live="polite" className="mt-2 block min-h-5 text-xs">
               {copied === "yes" ? (
-                <span className="text-ok">Link copied to your clipboard.</span>
+                <span className="text-ok">
+                  {link ? "Link" : "Code"} copied to your clipboard.
+                </span>
               ) : null}
               {copied === "refused" ? (
                 <span className="text-warn">
-                  Your browser did not allow copying. The link is selected
+                  Your browser did not allow copying. The text is selected
                   above: press Ctrl+C (Cmd+C on a Mac) to copy it by hand.
                 </span>
               ) : null}
@@ -105,16 +106,19 @@ export function ShareDialog({ open, onOpenChange }: DialogProps) {
               className="mt-0.5 shrink-0 text-fog-400"
               aria-hidden="true"
             />
-            The link reopens this exact build. Nothing is stored on a server:
-            the build is written into the link itself.
+            {link
+              ? "The link reopens this exact build. Nothing is stored on a server: the build is written into the link itself."
+              : "Links to a build work on the hosted site; here, keep the build code and paste it there to reopen this build."}
           </p>
 
-          <div>
-            <p className="gs-eyebrow">Build code</p>
-            <code className="mt-1.5 block break-all rounded-md border border-ink-600 bg-ink-900 px-3 py-2 font-mono text-xs text-fog-300">
-              {code}
-            </code>
-          </div>
+          {link ? (
+            <div>
+              <p className="gs-eyebrow">Build code</p>
+              <code className="mt-1.5 block break-all rounded-md border border-ink-600 bg-ink-900 px-3 py-2 font-mono text-xs text-fog-300">
+                {code}
+              </code>
+            </div>
+          ) : null}
         </div>
       )}
     </Dialog>

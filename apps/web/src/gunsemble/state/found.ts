@@ -80,7 +80,8 @@ export const useFound = create<FoundState>((set, get) => {
       if (!registered || registered.origin !== "agent") return;
       const rest = get().firearms.filter((x) => x.id !== registered.id);
       const next = [registered, ...rest];
-      for (const dropped of next.slice(MAX_FOUND)) unregisterFirearm(dropped.id);
+      for (const dropped of next.slice(MAX_FOUND))
+        unregisterFirearm(dropped.id);
       update(next.slice(0, MAX_FOUND));
     },
     remove(id) {
@@ -110,7 +111,9 @@ export function hydrateFound(): void {
   const ids = new Set(current.map((f) => f.id));
   const room = Math.max(0, MAX_FOUND - current.length);
   const stored = registerAll(
-    readStored().filter((row) => !ids.has(String((row as { id?: unknown })?.id)))
+    readStored().filter(
+      (row) => !ids.has(String((row as { id?: unknown })?.id))
+    )
   );
   for (const f of stored.slice(room))
     if (getFirearm(f.id) === f) unregisterFirearm(f.id);
