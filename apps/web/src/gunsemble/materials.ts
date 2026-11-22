@@ -284,7 +284,7 @@ const L = {
     specularIntensity: 0.85,
   }),
   /** Salt-bath nitride: satin black steel with an oily sheen. */
-  nitride: (color = "#1c1d20"): Look => ({
+  nitride: (color = "#4a4c50"): Look => ({
     color,
     metalness: 0.85,
     roughness: 0.34,
@@ -304,7 +304,7 @@ const L = {
   }),
   /** Hot salt bluing on polished steel: deep blue-black under an oil film. */
   blued: (): Look => ({
-    color: "#323a4c",
+    color: "#4a5468",
     metalness: 1,
     roughness: 0.13,
     normal: "brushed",
@@ -319,7 +319,7 @@ const L = {
   }),
   /** Bluing over bead blast: no polish, no gloss. */
   matteBlued: (): Look => ({
-    color: "#2f3440",
+    color: "#41464f",
     metalness: 0.95,
     roughness: 0.42,
     normal: "grain",
@@ -438,9 +438,9 @@ const L = {
 
 /** Fixed materials, by key. */
 const FIXED: Record<string, Look> = {
-  black: L.anodized("#1b1c1f"),
+  black: L.anodized("#2b2c2f"),
   // small steel parts: manganese phosphate
-  steel: L.phosphate("#2b2d2e"),
+  steel: L.phosphate("#3a3c3c"),
   steelBright: {
     color: "#a9adb2",
     metalness: 1,
@@ -480,8 +480,8 @@ const FIXED: Record<string, Look> = {
     normal: "peel",
     normalScale: 0.12,
   },
-  polymer: L.polymer("#151617"),
-  rubber: L.rubber("#121213"),
+  polymer: L.polymer("#2c2d2f"),
+  rubber: L.rubber("#262628"),
   // cartridge brass: drawn, warm, a little handled
   brass: {
     color: "#e3bd6e",
@@ -524,7 +524,7 @@ const FIXED: Record<string, Look> = {
     roughness: 0.4,
     rough: null,
     emissive: "#ff1408",
-    emissiveIntensity: 9,
+    emissiveIntensity: 60,
   },
   green: {
     color: "#4dff7a",
@@ -532,7 +532,7 @@ const FIXED: Record<string, Look> = {
     roughness: 0.4,
     rough: null,
     emissive: "#2dff5a",
-    emissiveIntensity: 3.2,
+    emissiveIntensity: 20,
   },
   amber: {
     color: "#ffb347",
@@ -540,7 +540,7 @@ const FIXED: Record<string, Look> = {
     roughness: 0.4,
     rough: null,
     emissive: "#ff9a1f",
-    emissiveIntensity: 4.5,
+    emissiveIntensity: 30,
   },
   // an LED face or light lens with the light off: a faint white
   white: {
@@ -557,7 +557,7 @@ const FIXED: Record<string, Look> = {
     roughness: 0.4,
     rough: null,
     emissive: "#7dff6a",
-    emissiveIntensity: 2.6,
+    emissiveIntensity: 16,
   },
   leather: {
     color: "#5b3922",
@@ -618,8 +618,8 @@ function zoneLook(zone: MatKey, finish: Finish): Look {
     case "black":
       // anodised on the alloy parts; a black ceramic coat on steel
       return ALLOY_ZONES.has(zone)
-        ? L.anodized("#1b1c1f")
-        : { ...L.ceramic("#1e1f21"), roughness: 0.44 };
+        ? L.anodized("#2b2c2f")
+        : { ...L.ceramic("#303134"), roughness: 0.44 };
     case "nitride":
       return L.nitride();
     case "stainless":
@@ -704,7 +704,8 @@ function make(look: Look): THREE.MeshPhysicalMaterial {
   if (look.iridescence) {
     m.iridescenceIOR = look.iridescenceIOR ?? 1.5;
     const t = look.iridescenceThickness ?? 400;
-    m.iridescenceThicknessRange = [t, t];
+    m.iridescenceThicknessMinimum = t;
+    m.iridescenceThicknessMaximum = t;
   }
   m.userData.lobes = {
     clearcoat: look.clearcoat ?? 0,

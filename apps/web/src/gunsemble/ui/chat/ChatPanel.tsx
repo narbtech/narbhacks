@@ -63,7 +63,7 @@ export function ChatPanel({
       role="dialog"
       aria-label="Find a firearm or part"
       className={cn(
-        "gs-glass fixed z-[700] flex flex-col overflow-hidden shadow-panel",
+        "gs-glass fixed z-[700] flex flex-col overflow-hidden bg-ink-900/[0.97] shadow-panel",
         "transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",
         shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
         // phone: a bottom sheet

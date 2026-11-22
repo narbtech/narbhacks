@@ -272,7 +272,7 @@ function TopLeft() {
         type="button"
         {...tour("summary")}
         onClick={() => ui.setDrawer({ kind: "summary" })}
-        className="rounded-lg bg-ink-900/85 px-3 py-1.5 text-left text-xs text-fog-300 active:bg-ink-700"
+        className="max-w-full truncate whitespace-nowrap rounded-lg bg-ink-900/85 px-3 py-1.5 text-left text-xs text-fog-300 active:bg-ink-700"
         aria-label={`Your build: ${lines.length} parts, ${money(total)}, ${check} to check`}
       >
         {lines.length} parts ·{" "}

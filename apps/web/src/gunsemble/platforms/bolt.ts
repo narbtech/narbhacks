@@ -1487,7 +1487,8 @@ function assemble(build: Build): Assembly {
     BOLT_GROUP,
     "The grip at the end of the handle. A bigger knob is easier to find and run quickly.",
     memo(`bolt/knob/${knobStyle}`, () => ba.boltKnob(knobStyle)),
-    [-290 + kd[0] * 45, 40 + kd[1] * 45, 40 + kd[2] * 45],
+    // off the end of the handle, clear of the bolt line and the trigger
+    [-150, 0, 110],
     fromSlot("boltKnob", knob)
   );
   add(
@@ -1564,7 +1565,7 @@ function assemble(build: Build): Assembly {
       ? "Sheet-steel box, follower and spring that hold the rounds inside the stock."
       : "Detachable box that holds the rounds and pushes them up into the bolt's path.",
     memo(`bolt/mag/${magBody}/${rounds}`, () => ba.magazine(magBody, rounds)),
-    [0, -350, 0],
+    [0, -430, 0],
     fromSlot("magazine", mag)
   );
   add(
@@ -1740,7 +1741,7 @@ function assemble(build: Build): Assembly {
       ACC,
       slingPick.blurb,
       memo(`bolt/sling/${s}/${style}`, () => ba.sling(s, front, rear)),
-      [-60, -480, 0],
+      [-60, -560, 0],
       fromSlot("sling", slingPick)
     );
   }

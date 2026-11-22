@@ -332,6 +332,7 @@ export function Discovery() {
                   <Button
                     asChild
                     variant="primary"
+                    size="lg"
                     className={cn(!finished && "pointer-events-none")}
                   >
                     <a

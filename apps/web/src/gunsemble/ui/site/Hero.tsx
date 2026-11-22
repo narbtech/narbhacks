@@ -335,11 +335,15 @@ function HeroStage({ phone }: { phone?: boolean }) {
       {phone ? (
         <button
           type="button"
-          onClick={() =>
-            document
-              .getElementById("after-hero")
-              ?.scrollIntoView({ behavior: "smooth", block: "start" })
-          }
+          onClick={() => {
+            const el = document.getElementById("after-hero");
+            if (!el) return;
+            const top = el.getBoundingClientRect().top + window.scrollY - 64;
+            const reduce = window.matchMedia(
+              "(prefers-reduced-motion: reduce)"
+            ).matches;
+            window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+          }}
           className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-md text-sm text-fog-400 active:bg-ink-800"
         >
           <ArrowDown size={16} aria-hidden="true" />

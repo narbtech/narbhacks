@@ -125,6 +125,10 @@ interface Section {
   nb: number;
   /** how much narrower the bottom is than the widest point (0..1) */
   taper: number;
+  /** how much narrower the top is (a comb that tapers to the cheek) */
+  tt?: number;
+  /** extra width on the right side only (a palm swell for the firing hand) */
+  swell?: number;
 }
 
 const sp = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** e;
@@ -148,8 +152,9 @@ function loftX(
       const c = Math.cos(t);
       const si = Math.sin(t);
       const e = si >= 0 ? s.n : s.nb;
-      const w = si < 0 ? 1 - s.taper * -si : 1;
-      ring.push([x, cy + sp(si, 2 / e) * hh, sp(c, 2 / e) * s.hw * w]);
+      const w = si < 0 ? 1 - s.taper * -si : 1 - (s.tt ?? 0) * si;
+      const swell = c > 0 ? 1 + (s.swell ?? 0) * (1 - Math.abs(si)) : 1;
+      ring.push([x, cy + sp(si, 2 / e) * hh, sp(c, 2 / e) * s.hw * w * swell]);
     }
     return ring;
   });
@@ -343,9 +348,24 @@ function muzzleEnd(
     for (let x = end + 1.5; x < mx - 2; x += 2) {
       pts.push([x, 7.94], [x + 0.6, 7.3], [x + 1.2, 7.94]);
     }
-    pts.push([mx - 0.6, 7.94], [mx, 7.3], [mx, bore + 1], [mx - 1.4, bore]);
+    pts.push(
+      [mx - 0.6, 7.94],
+      [mx, 7.3],
+      [mx, bore + 2.2],
+      [mx - 1.2, bore + 1],
+      [mx - 2, bore]
+    );
   } else {
-    pts.push([mx - 1.3, re], [mx, re - 1], [mx, bore + 1.3], [mx - 1.6, bore]);
+    // radiused outer edge and a recessed target crown round the bore
+    pts.push(
+      [mx - 1.6, re],
+      [mx - 0.5, re - 0.4],
+      [mx, re - 1.4],
+      [mx, bore + 2.8],
+      [mx - 1.2, bore + 1.6],
+      [mx - 1.2, bore + 0.5],
+      [mx - 2.2, bore]
+    );
   }
 }
 
@@ -839,7 +859,23 @@ export function trigger(kind: TriggerKind): PartGeo {
   k.add(
     "steel",
     rbox(-224, -203, -21, -9, 6.3, 9, 1),
-    rbox(-237, -222, -9, -2.5, 8.5, 13, 1.5),
+    extrudeXY(
+      poly(
+        [
+          [-238, -9],
+          [-223, -9],
+          [-221.5, -4.5],
+          [-225, -1.8],
+          [-236, -2.6],
+        ],
+        1.2
+      ),
+      8.6,
+      12.8,
+      0.8,
+      2
+    ),
+    ...[-234, -231, -228].map((x) => rbox(x - 0.6, x + 0.6, -3, -1.5, 8.8, 12.6, 0.3)),
     // bolt release, inside the front of the trigger guard
     rbox(-149, -144, -61, -46, -2, 2, 0.8)
   );
@@ -892,8 +928,8 @@ export function bottomMetal(style: BottomMetal, floor = -52.5): PartGeo {
         : withHoles(poly(GUARD_OUTER, 4), poly(GUARD_HOLE, 3)),
       -4.6,
       4.6,
-      1.2,
-      2
+      2,
+      3
     )
   );
   if (style === "bdl") {
@@ -902,7 +938,10 @@ export function bottomMetal(style: BottomMetal, floor = -52.5): PartGeo {
     k.add(
       "steel",
       cylZ(1.6, -9, 9, -37, -49.5, 10),
-      rbox(-128, -123.5, -57, -49, -3, 3, 1)
+      rbox(-128, -123.5, -57, -49, -3, 3, 1),
+      ...[-55.5, -53.5, -51.5].map((y) =>
+        rbox(-128.6, -127.6, y - 0.4, y + 0.4, -2.6, 2.6, 0.2)
+      )
     );
   } else if (style === "dbm") {
     // flared magazine well and paddle release for AICS-pattern magazines
@@ -1323,6 +1362,8 @@ interface LoftStock {
   n: Pt[];
   nb: Pt[];
   taper: number;
+  tt?: Pt[];
+  swell?: Pt[];
 }
 
 const BASE_LOFTS: Record<"hogue" | "classic" | "hunter", LoftStock> = {
@@ -1579,9 +1620,31 @@ const LOFTS: Record<LoftStyle, LoftStock> = {
   // tactical: vertical grip, high comb, wide flat forend
   renegade: {
     ...hunter,
-    top: mapPts(hunter.top, (x, y) => (x < -300 ? y + 6 : y)),
-    hw: mapPts(hunter.hw, (x, y) => (x >= 0 ? y + 3 : y)),
-    bot: mapPts(hunter.bot, (x, y) => (x >= 40 && x < 380 ? -50 : y)),
+    top: mapPts(hunter.top, (x, y) => (x < -300 ? y + 8 : y)),
+    hw: mapPts(hunter.hw, (x, y) => (x >= 0 ? y + 4 : y)),
+    // straight bag-rider line under the butt, flat beavertail forend
+    bot: [
+      [-480, -118],
+      [-410, -118],
+      ...mapPts(
+        hunter.bot.filter(([x]) => x > -340),
+        (x, y) => (x >= 40 && x < 380 ? -52 : y)
+      ),
+    ],
+    n: [
+      [-480, 5.5],
+      [384, 5.5],
+    ],
+    nb: [
+      [-480, 5],
+      [-300, 3.4],
+      [-212, 5],
+      [384, 5.5],
+    ],
+    tt: [
+      [-480, 0.06],
+      [384, 0.04],
+    ],
   },
   // sporter forend with a near-vertical grip and raised comb
   eaglepro: {
@@ -1595,9 +1658,37 @@ const LOFTS: Record<LoftStyle, LoftStock> = {
   // M24-style tactical hunter with a beavertail forend
   mcst: {
     ...hunter,
-    top: mapPts(hunter.top, (x, y) => (x < -300 ? y + 5 : y)),
-    hw: mapPts(hunter.hw, (x, y) => (x >= 0 ? y + 2 : y)),
-    bot: mapPts(hunter.bot, (x, y) => (x >= 40 && x < 380 ? -48 : y)),
+    top: mapPts(hunter.top, (x, y) => (x < -300 ? y + 4 : y)),
+    // beavertail that flares under the hand, then narrows to the tip
+    hw: [
+      ...hunter.hw.filter(([x]) => x < 0),
+      [0, 23.5],
+      [140, 26],
+      [300, 23.5],
+      [372, 21],
+      [384, 17],
+    ],
+    bot: [
+      ...hunter.bot.filter(([x]) => x < 40),
+      [40, -47],
+      [200, -47],
+      [372, -42],
+      [384, -35],
+    ],
+    n: [
+      [-480, 2.8],
+      [-212, 3.8],
+      [0, 3.8],
+      [40, 3],
+      [384, 3],
+    ],
+    nb: [
+      [-480, 2.6],
+      [-300, 2.4],
+      [-212, 3.4],
+      [40, 2.8],
+      [384, 2.8],
+    ],
   },
   // walnut with a raised Monte Carlo comb that drops away to the heel
   montecarlo: {
@@ -1678,6 +1769,26 @@ function loftSection(s: LoftStock) {
   const hw = curve(s.hw);
   const n = curve(s.n);
   const nb = curve(s.nb);
+  // combs taper towards the cheek, the wrist carries a palm swell on the right
+  const tt = curve(
+    s.tt ?? [
+      [s.x0, 0.2],
+      [-320, 0.17],
+      [-250, 0.06],
+      [-212, 0],
+      [0, 0],
+      [60, 0.07],
+      [s.x1, 0.07],
+    ]
+  );
+  const swell = curve(
+    s.swell ?? [
+      [-320, 0],
+      [-282, 0.11],
+      [-248, 0.1],
+      [-214, 0],
+    ]
+  );
   return (x: number): Section => ({
     top: top(x),
     bot: bot(x),
@@ -1685,7 +1796,64 @@ function loftSection(s: LoftStock) {
     n: n(x),
     nb: nb(x),
     taper: s.taper,
+    tt: tt(x),
+    swell: swell(x),
   });
+}
+
+/** z of a lofted surface at (x, y) on one side, matching loftX's sections. */
+function surfaceZ(sec: (x: number) => Section, x: number, y: number, side: 1 | -1) {
+  const s = sec(x);
+  const cy = (s.top + s.bot) / 2;
+  const hh = (s.top - s.bot) / 2;
+  const v = Math.max(-0.999, Math.min(0.999, (y - cy) / hh));
+  const e = v >= 0 ? s.n : s.nb;
+  const si = sp(v, e / 2);
+  const c = Math.sqrt(Math.max(0, 1 - si * si));
+  const w = si < 0 ? 1 - s.taper * -si : 1 - (s.tt ?? 0) * si;
+  const swell = side > 0 ? 1 + (s.swell ?? 0) * (1 - Math.abs(si)) : 1;
+  return side * c ** (2 / e) * s.hw * w * swell;
+}
+
+/**
+ * Hand-cut checkering: a field of low diamond points laid on the stock's
+ * surface inside an elliptical panel centred on (cx, cy).
+ */
+function checkering(
+  sec: (x: number) => Section,
+  cx: number,
+  cy: number,
+  a: number,
+  b: number,
+  side: 1 | -1,
+  pitch = 2.8
+): BufferGeometry {
+  const pos: number[] = [];
+  const P = (x: number, y: number, lift: number): Vec3 => [
+    x,
+    y,
+    surfaceZ(sec, x, y, side) + side * lift,
+  ];
+  const h = pitch / 2;
+  for (let j = -Math.ceil(b / h); j <= Math.ceil(b / h); j++) {
+    for (let i = -Math.ceil(a / pitch); i <= Math.ceil(a / pitch); i++) {
+      const x = cx + (i + (j % 2 ? 0.5 : 0)) * pitch;
+      const y = cy + j * h;
+      if (((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 > 1) continue;
+      const apex = P(x, y, 0.55);
+      const ring = [P(x - h, y, 0.05), P(x, y + h, 0.05), P(x + h, y, 0.05), P(x, y - h, 0.05)];
+      for (let k = 0; k < 4; k++) {
+        const p0 = ring[k];
+        const p1 = ring[(k + 1) % 4];
+        if (side > 0) pos.push(...apex, ...p1, ...p0);
+        else pos.push(...apex, ...p0, ...p1);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return norm(g);
 }
 
 /** Cross-section of a lofted stock at x, or null for a chassis. */
@@ -1751,21 +1919,32 @@ export const STOCK_POINTS: Record<StockStyle, StockPoints> = {
 
 /** Cut the barreled action's footprint out of a stock. */
 function inlet(g: BufferGeometry, x1: number): BufferGeometry {
+  // shroud channel, receiver and free-float barrel channel as one turned cutter,
+  // so the stock costs two boolean passes instead of four
+  const bore = latheX(
+    [
+      [-256, 0],
+      [-256, 13.6],
+      [BA.RX0 - 0.5, 13.6],
+      [BA.RX0 - 0.5, 17.9],
+      [9, 17.9],
+      [9, 16.6],
+      [x1 + 5, 16.6],
+      [x1 + 5, 0],
+    ],
+    0,
+    0,
+    40
+  );
   return cut(
     g,
-    // receiver, with the shroud channel and tang behind it
+    bore,
     merge([
-      cylX(17.9, BA.RX0 - 0.5, 9, 0, 0, 40),
+      // recoil lug, tang and bolt-handle relief
       box(-1, 8.5, -35, 0, -11.2, 11.2),
-    ]),
-    merge([
-      cylX(13.6, -256, BA.RX0, 0, 0, 32),
       box(-246, BA.RX0, -19.5, -8, -8.2, 8.2),
-    ]),
-    // free-float barrel channel
-    cylX(16.6, 8, x1 + 5, 0, 0, 40),
-    // bolt handle relief
-    rbox(-230, -194, -24, 14, 12, 40, 6)
+      rbox(-230, -194, -24, 14, 12, 40, 6),
+    ])
   );
 }
 
@@ -1838,6 +2017,25 @@ function loftStock(style: LoftStyle): PartGeo {
         3
       )
     );
+  }
+  if (style === "mcst") {
+    k.add(
+      "furniture",
+      extrudeXY(poly(CHEEKPIECE.map(([x, y]) => [x, y + 8] as Pt), 14), -20.5, -9, 5, 3)
+    );
+  }
+  if (style === "classic") {
+    k.add("polymer", cylY(12.5, -108.5, -104.5, -279, 0, 24));
+  }
+  if (style === "classic" || style === "montecarlo") {
+    // checkering panels on both sides of the wrist and the forend
+    for (const side of [1, -1] as const) {
+      k.add(
+        "furniture",
+        checkering(sec, -262, -42, 22, 17, side),
+        checkering(sec, 140, -22, 62, 9, side)
+      );
+    }
   }
   if (style === "montecarlo") {
     // black forend tip and grip cap
@@ -2006,12 +2204,12 @@ function chassisStock(style: ChassisStyle): PartGeo {
   for (let x = 42; x < c.forend - 16; x += 46) {
     if (c.sideSlots) {
       slots.push(
-        box(x - 16, x + 16, -21.7, -14.3, 18, 27),
-        box(x - 16, x + 16, -21.7, -14.3, -27, -18)
+        rbox(x - 16, x + 16, -21.7, -14.3, 18, 27, 1.6),
+        rbox(x - 16, x + 16, -21.7, -14.3, -27, -18, 1.6)
       );
     }
     if (x > 60 && !(c.arca && x + 16 > arca0)) {
-      slots.push(box(x - 16, x + 16, -50, -26, -3.7, 3.7));
+      slots.push(rbox(x - 16, x + 16, -50, -26, -3.7, 3.7, 1.6));
     }
   }
   if (slots.length) forend = cut(forend, merge(slots));
@@ -2191,34 +2389,55 @@ function chassisStock(style: ChassisStyle): PartGeo {
     k.add(
       "black",
       rbox(-276, -262, -54, -14, -17.5, 17.5, 3),
-      cylY(6, -52, -18, -269, 18.5, 18)
+      cylY(6, -52, -42.5, -269, 18.5, 18),
+      cylY(6, -41.5, -29.5, -269, 18.5, 18),
+      cylY(6, -28.5, -18, -269, 18.5, 18)
     );
+    k.add("steelBright", cylY(2.2, -53.5, -16.5, -269, 18.5, 12));
     k.add("steel", cylZ(3.5, 17, 21, -284, -30, 14));
   }
   if (c.cheek) {
     // adjustable cheek riser on two posts, with its lock knob on the left
+    const top = curve([
+      [-462, 17],
+      [-448, 22],
+      [-360, 23],
+      [-322, 20],
+      [-304, 13],
+      [-298, 9],
+    ]);
+    const hwr = curve([
+      [-462, 13],
+      [-450, 15.5],
+      [-330, 15.5],
+      [-298, 12],
+    ]);
     k.add(
       "furniture",
-      extrudeXY(
-        poly(
-          [
-            [-302, 6],
-            [-292, 18],
-            [-456, 22],
-            [-460, 6],
-          ],
-          5
-        ),
-        -16,
-        16,
-        5,
-        3
+      loftX(
+        range(-462, -298, 6),
+        (x): Section => ({
+          top: top(x),
+          bot: 6,
+          hw: hwr(x),
+          n: 2.8,
+          nb: 6,
+          taper: 0,
+          tt: 0.22,
+        }),
+        28
       )
     );
+    // posts with their clamp collars
     k.add(
       "steel",
       cylY(3.6, -3, 8, -332, 0, 14),
       cylY(3.6, -3, 8, -428, 0, 14)
+    );
+    k.add(
+      "black",
+      cylY(6, -1.5, 1.5, -332, 0, 18),
+      cylY(6, -1.5, 1.5, -428, 0, 18)
     );
     k.add("black", knobZ(7, -24, -13, -380, 12).translate(0, -8, 0));
   }
@@ -2227,8 +2446,12 @@ function chassisStock(style: ChassisStyle): PartGeo {
     "black",
     rbox(-488, -478, -122, 6, -17.5, 17.5, 3),
     rbox(-484, -482, -123, 7, -18, 18, 1),
-    cylZ(2.2, -15, 15, -470, -60, 12)
+    cylZ(2.2, -15, 15, -470, -60, 12),
+    // butt-plate height wheel and its lock screw
+    knobZ(8, 15, 19.5, -472, 18).translate(0, -40, 0),
+    knobZ(8, -19.5, -15, -472, 18).translate(0, -40, 0)
   );
+  k.add("steel", cylZ(3, 17.5, 19.5, -472, -86, 12));
   // QD cups on both sides of the stock adaptor
   k.add(
     "steel",
@@ -2559,23 +2782,35 @@ export function scope(kind: ScopeKind): PartGeo {
 export function scopeRing(tubeR: number, h: number): PartGeo {
   const R = tubeR + 3.6;
   const outline: Pt[] = [[13.2, 4], ...arc(0, h, R, -35, 215, 28), [-13.2, 4]];
-  const body = extrudeZY(
-    withHoles(poly(outline), circle(0, h, tubeR)),
-    -10,
-    10,
-    0.8
+  // the cap is a separate half: a hairline split runs round at the tube centre
+  const body = cut(
+    extrudeZY(withHoles(poly(outline), circle(0, h, tubeR)), -10, 10, 0.8),
+    merge([
+      box(-11, 11, h - 0.3, h + 0.3, tubeR - 0.5, R + 1),
+      box(-11, 11, h - 0.3, h + 0.3, -R - 1, -tubeR + 0.5),
+    ])
   );
   const k = new Kit().add("black", railClamp(20, 4.6), body);
   for (const side of [1, -1]) {
     const z0 = side > 0 ? R - 1.5 : -R - 4.5;
-    k.add("black", rbox(-8, 8, h - 2.6, h + 2.6, z0, z0 + 6, 1));
     k.add(
-      "steel",
-      cylY(2.3, h + 2.6, h + 4, -4.4, side * (R + 1.5), 12),
-      cylY(2.3, h + 2.6, h + 4, 4.4, side * (R + 1.5), 12)
+      "black",
+      rbox(-8, 8, h - 2.6, h - 0.3, z0, z0 + 6, 0.8),
+      rbox(-8, 8, h + 0.3, h + 2.6, z0, z0 + 6, 0.8)
     );
+    for (const x of [-4.4, 4.4]) {
+      k.add("steel", cylY(2.3, h + 2.6, h + 3.8, x, side * (R + 1.5), 14));
+      k.add("lensDark", prismAt(1, h + 3.75, h + 3.9, x, side * (R + 1.5)));
+    }
   }
   return k.build();
+}
+
+/** Hex socket in a cap screw head. */
+function prismAt(r: number, y0: number, y1: number, x: number, z: number) {
+  const g = new THREE.CylinderGeometry(r, r, y1 - y0, 6);
+  g.translate(x, (y0 + y1) / 2, z);
+  return norm(g);
 }
 
 /** The later scopes: compact 2-7x, 4-16x tactical and a 56 mm long-range scope. */
@@ -2827,7 +3062,7 @@ export function sling(style: SlingStyle, front: Vec3, rear: Vec3): PartGeo {
     ];
   });
   const mat: MatKey =
-    style === "comfort" ? "rubber" : style === "leather" ? "wood" : "polymer";
+    style === "comfort" ? "rubber" : style === "leather" ? "leather" : "polymer";
   k.add(mat, ringsToSolid(rings));
   // swivel loops on the studs, with the strap passing through them
   for (const p of [front, rear]) {
@@ -2896,7 +3131,7 @@ export function cheekPiece(style: CheekStyle, stockStyle: StockStyle): PartGeo {
     32
   );
   k.add(
-    style === "beartooth" ? "rubber" : style === "leather" ? "wood" : "polymer",
+    style === "beartooth" ? "rubber" : style === "leather" ? "leather" : "polymer",
     sleeve
   );
   if (style === "carrier") {

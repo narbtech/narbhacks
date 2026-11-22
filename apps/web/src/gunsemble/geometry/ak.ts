@@ -28,8 +28,8 @@ import {
   type MatKey,
   merge,
   mirrorZ,
-  norm,
   movedPart,
+  norm,
   type PartGeo,
   type Pt,
   picatinny,
@@ -130,7 +130,9 @@ function uBand(
 /** Domed rivet heads on both sides of the receiver. */
 function rivet(x: number, y: number, z0: number): Geo[] {
   // a low domed head peened over the receiver wall
-  const g = sphere(2.4, 0, 0, 0, 12).scale(1, 1, 0.42).translate(x, y, z0 + 0.25);
+  const g = sphere(2.4, 0, 0, 0, 12)
+    .scale(1, 1, 0.42)
+    .translate(x, y, z0 + 0.25);
   return [g, mirrorZ(g)];
 }
 
@@ -155,7 +157,9 @@ function loft(rings: THREE.Vector3[][]): Geo {
     }
   }
   const centre = (r: THREE.Vector3[]) =>
-    r.reduce((c, v) => c.add(v), new THREE.Vector3()).multiplyScalar(1 / r.length);
+    r
+      .reduce((c, v) => c.add(v), new THREE.Vector3())
+      .multiplyScalar(1 / r.length);
   const first = rings[0];
   const last = rings[rings.length - 1];
   const c0 = centre(first);
@@ -250,8 +254,12 @@ export function receiver(): PartGeo {
       box(-152, -128, B - 3, B + 3, -4.5, 4.5), // trigger slot
       box(-118, -48, -4, T + 1, H - 3, H + 3), // ejection port
       // magazine guide dimples pressed into both walls above the well
-      sphere(4, 0, 0, 0, 14).scale(1.7, 1, 1).translate(-46, -24, H + 3.2),
-      sphere(4, 0, 0, 0, 14).scale(1.7, 1, 1).translate(-46, -24, -H - 3.2),
+      sphere(4, 0, 0, 0, 14)
+        .scale(1.7, 1, 1)
+        .translate(-46, -24, H + 3.2),
+      sphere(4, 0, 0, 0, 14)
+        .scale(1.7, 1, 1)
+        .translate(-46, -24, -H - 3.2),
     ])
   );
   // charging handle slot along the top of the right wall
@@ -273,7 +281,7 @@ export function receiver(): PartGeo {
     [-243, -216, -35, 3],
     [-176, -156, -35, -24],
   ]) {
-    const pad = rbox(x0, x1, y0, y1, H - 0.3, H + 0.4, 1.2, 2);
+    const pad = rbox(x0, x1, y0, y1, H - 0.3, H + 0.25, 1.2, 2);
     k.add("metal", pad, mirrorZ(pad));
   }
   // trunnion and centre support rivets, both sides, in the AKM pattern
@@ -367,7 +375,12 @@ export function topCover(style: CoverStyle = "std"): PartGeo {
   // rear lug that seats in the rear trunnion, behind the end plate
   k.add(
     "metal",
-    extrudeZY(withHoles(rect(-7.5, 7.5, 6.5, 17, 2.5), circle(0, 12, 4)), -243.5, -238.5, 0.5)
+    extrudeZY(
+      withHoles(rect(-7.5, 7.5, 6.5, 17, 2.5), circle(0, 12, 4)),
+      -243.5,
+      -238.5,
+      0.5
+    )
   );
   // the lower edges flare outwards slightly over the receiver rails
   const flare = box(-236, -4, 5.2, 7, 16.3, 17.1);
@@ -701,7 +714,12 @@ export function gasBlock(): PartGeo {
       lug,
       cylZ(1.6, -13.4, 13.4, 270, -4.5, 10),
       // front sling loop riveted to the left of the block
-      extrudeXY(withHoles(circle(272, 4, 5.4), circle(272, 4, 3.4)), -10.6, -8.8, 0.3)
+      extrudeXY(
+        withHoles(circle(272, 4, 5.4), circle(272, 4, 3.4)),
+        -10.6,
+        -8.8,
+        0.3
+      )
     )
     .build();
 }
@@ -984,7 +1002,9 @@ function woodLower(x0: number, x1: number): Geo {
       const e = sn > 0 ? 9 : 2.5;
       const u = Math.sign(cs) * Math.abs(cs) ** (2 / e);
       const v = Math.sign(sn) * Math.abs(sn) ** (2 / e);
-      ring.push(new THREE.Vector3(x, c + a * v, w * u * (1 - 0.06 * Math.max(0, -v))));
+      ring.push(
+        new THREE.Vector3(x, c + a * v, w * u * (1 - 0.06 * Math.max(0, -v)))
+      );
     }
     rings.push(ring);
   }
@@ -1687,14 +1707,17 @@ export function pistolGrip(style: GripStyle, matOverride?: MatKey): PartGeo {
   };
   const ringAt = (y: number, scale: number) => {
     const { c, a, w } = section(y);
-    return superRing(36, 2.3, (u, v) =>
-      new THREE.Vector3(c + a * scale * u, y, w * scale * v * (1 - 0.16 * u))
+    return superRing(
+      36,
+      2.3,
+      (u, v) =>
+        new THREE.Vector3(c + a * scale * u, y, w * scale * v * (1 - 0.16 * u))
     );
   };
   const rings: THREE.Vector3[][] = [];
   const steps = 22;
   for (let i = 0; i <= steps; i++) {
-    const y = 2 + ((yBot + 2.5 - 2) * i) / steps;
+    const y = 6 + ((yBot + 2.5 - 6) * i) / steps;
     rings.push(ringAt(y, 1));
   }
   // round the heel of the grip over its last few millimetres
@@ -1705,7 +1728,13 @@ export function pistolGrip(style: GripStyle, matOverride?: MatKey): PartGeo {
     return w * (1 - Math.abs(u) ** 2.3) ** (1 / 2.3) * (1 - 0.16 * u);
   };
   /** Raised pad that follows the grip's surface, in segments. */
-  const onSurface = (x0: number, x1: number, y0: number, y1: number, proud = 0.4) => {
+  const onSurface = (
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+    proud = 0.4
+  ) => {
     const out: Geo[] = [];
     const ny = Math.max(1, Math.round((y1 - y0) / 8));
     const nx = Math.max(1, Math.round((x1 - x0) / 9));
@@ -1725,9 +1754,11 @@ export function pistolGrip(style: GripStyle, matOverride?: MatKey): PartGeo {
   const geos: Geo[] = [loft(rings)];
   if (style === "bakelite") {
     // the moulded ribs of a bakelite grip
-    for (const x of [-10, -4, 2, 8]) geos.push(...onSurface(x - 1.2, x + 1.2, -90, -16, 0.6));
+    for (const x of [-10, -4, 2, 8])
+      geos.push(...onSurface(x - 1.2, x + 1.2, -90, -16, 0.6));
   } else if (style === "moe") {
-    for (let y = -84; y <= -36; y += 8) geos.push(...onSurface(-14, 10, y, y + 3, 0.5));
+    for (let y = -84; y <= -36; y += 8)
+      geos.push(...onSurface(-14, 10, y, y + 3, 0.5));
   } else if (style === "uspalm") {
     // textured side panels
     geos.push(...onSurface(-13, 11, -88, -20, 0.7));
@@ -1753,7 +1784,8 @@ export type StockStyle =
 const WOOD_STOCK = {
   front: AK.REAR - 0.6,
   butt: -474,
-  top: (x: number) => 6 + ((x - (AK.REAR - 0.6)) * 35) / (-474 - (AK.REAR - 0.6)),
+  top: (x: number) =>
+    6 - ((x - (AK.REAR - 0.6)) * 35) / (-474 - (AK.REAR - 0.6)),
   bottom: [
     [-474, -148],
     [-300, -63.5],
@@ -1776,8 +1808,11 @@ function stockRing(x: number, scale = 1, at = x): THREE.Vector3[] {
   const c = (top + bot) / 2;
   const a = ((top - bot) / 2) * scale;
   // an upright oval, a little squarer than an ellipse, narrowing to the toe
-  return superRing(40, 2.6, (u, v) =>
-    new THREE.Vector3(at, c + a * v, w * u * (1 - 0.2 * Math.max(0, -v)))
+  return superRing(
+    40,
+    2.6,
+    (u, v) =>
+      new THREE.Vector3(at, c + a * v, w * u * (1 - 0.2 * Math.max(0, -v)))
   );
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
+import { useEffect, useState } from "react";
 import { getFirearm } from "../../catalog";
 import { selectMemory, useProfile } from "../../state/profile";
 import { cn } from "../kit/cn";
@@ -24,11 +25,13 @@ export function FavouriteButton({
   size?: number;
 }) {
   const memory = useProfile(selectMemory);
-  const hydrated = useProfile((s) => s.hydrated);
+  // stored favourites are read in the browser; show an empty star until mounted
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const target = firearmId ?? maker;
   if (!target) return null;
   const on =
-    hydrated &&
+    mounted &&
     (firearmId
       ? memory.favouriteFirearms.includes(firearmId)
       : memory.favouriteMakers.includes(target));

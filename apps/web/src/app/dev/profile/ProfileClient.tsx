@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import "@/gunsemble/styles/gunsemble.css";
 import { useLibrary } from "@/gunsemble/state/library";
 import { useStore } from "@/gunsemble/state/store";
@@ -9,7 +9,10 @@ import { ProfileButton } from "@/gunsemble/ui/profile/ProfileButton";
 import { ProfileHost } from "@/gunsemble/ui/profile/ProfileHost";
 
 export default function ProfileClient() {
-  const builds = useLibrary((s) => s.builds);
+  const stored = useLibrary((s) => s.builds);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const builds = mounted ? stored : [];
   useEffect(() => {
     void useStore
       .getState()

@@ -594,11 +594,20 @@ export function frame(enclosed = false): PartGeo {
   // one piece per material; at a 20 degree crease the machined faces keep
   // crisp double-chamfered edges while the finely divided crown, guard
   // and shield still shade smoothly
-  return new Kit()
-    .add("metal", main, peg, guard, topStrap(-2.5, 55), recoilShield(-6.4, 17.4))
-    // frame-mounted firing pin bushing in the breech face
-    .add("steelBright", cylX(2.2, -1.75, -1.55, 0, 0, 16))
-    .build(20);
+  return (
+    new Kit()
+      .add(
+        "metal",
+        main,
+        peg,
+        guard,
+        topStrap(-2.5, 55),
+        recoilShield(-6.4, 17.4)
+      )
+      // frame-mounted firing pin bushing in the breech face
+      .add("steelBright", cylX(2.2, -1.75, -1.55, 0, 0, 16))
+      .build(20)
+  );
 }
 
 export function sidePlate(): PartGeo {
@@ -2048,12 +2057,14 @@ export function saFrame(): PartGeo {
     1.8,
     5
   );
-  return new Kit()
-    .add("metal", main, shield, guard, topStrap(-2.5, 60))
-    // base pin latch, proud on both sides of the frame
-    .add("steel", cylZ(1.6, -10.4, 10.4, 60, -20.5, 12))
-    .add("steelBright", cylX(2.2, -7.15, -6.95, 0, 0, 16))
-    .build(20);
+  return (
+    new Kit()
+      .add("metal", main, shield, guard, topStrap(-2.5, 60))
+      // base pin latch, proud on both sides of the frame
+      .add("steel", cylZ(1.6, -10.4, 10.4, 60, -20.5, 12))
+      .add("steelBright", cylX(2.2, -7.15, -6.95, 0, 0, 16))
+      .build(20)
+  );
 }
 
 /** Base pin: the cylinder turns on it; it slides out forward to free the cylinder. */
@@ -2230,6 +2241,6 @@ function saGrip(style: "plow" | "birdshead"): PartGeo {
   const rake = (geo: THREE.BufferGeometry) => rotZ(geo, -12, [-10, -40, 0]);
   return new Kit()
     .add("metal", rake(gripFrame))
-    .add("grips", rake(panel), rake(mirrorZ(panel)))
+    .add("grips", rake(mirrorZ(panel)), rake(panel))
     .build();
 }

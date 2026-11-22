@@ -55,32 +55,32 @@ interface Source {
 
 const SOURCES: Source[] = [
   // overhead softbox, long along the gun, nudged towards the camera
-  { at: [0, 9, 1], size: [13, 6.5], rgb: [1.05, 1.0, 0.93] },
+  { at: [0, 9, 1], size: [13, 6.5], rgb: [3.3, 3.15, 2.95] },
   // upper strip behind the camera: the main streak along barrels and slides
-  { at: [0, 5.2, 9.5], size: [22, 1.5], rgb: [1.35, 1.33, 1.3] },
+  { at: [0, 5.2, 9.5], size: [22, 1.5], rgb: [11, 10.8, 10.5] },
   // low strip behind the camera, cooler: a second, thinner streak below it
-  { at: [0, -1.4, 10], size: [22, 0.7], rgb: [0.62, 0.7, 0.82] },
+  { at: [0, -1.4, 10], size: [22, 0.7], rgb: [4.2, 4.7, 5.6] },
   // rim strip behind the gun at low elevation: draws the top line of the model
-  { at: [0, 2.8, -10], size: [24, 1.7], rgb: [1.15, 1.22, 1.35] },
+  { at: [0, 2.8, -10], size: [24, 1.7], rgb: [7.5, 8, 8.8] },
   // large graduated fill card behind the camera: keeps flats from going dead
   {
     at: [0, 1.5, 12],
     size: [28, 10],
-    rgb: [0.2, 0.2, 0.21],
+    rgb: [0.9, 0.9, 0.95],
     gradient: true,
   },
   // end cards for muzzles and butt plates, one warm, one cool
-  { at: [12, 2.5, 1.5], size: [6, 7], rgb: [0.5, 0.46, 0.4] },
-  { at: [-12, 2.5, 1.5], size: [6, 7], rgb: [0.36, 0.4, 0.46] },
+  { at: [12, 2.5, 1.5], size: [6, 7], rgb: [1.6, 1.45, 1.25] },
+  { at: [-12, 2.5, 1.5], size: [6, 7], rgb: [1.1, 1.25, 1.45] },
   // faint bounce from the studio floor
-  { at: [0, -8, 0], size: [30, 30], rgb: [0.035, 0.035, 0.037] },
+  { at: [0, -8, 0], size: [30, 30], rgb: [0.12, 0.12, 0.125] },
   // flags: negative fill low in front and behind, so dark sides keep their edges
   { at: [0, -3.2, 8.5], size: [26, 3.4], rgb: [0, 0, 0], flag: true },
   { at: [0, -3.2, -8.5], size: [26, 3.4], rgb: [0, 0, 0], flag: true },
 ];
 
 /** Dim grey of the room around the sources; the flags cut it away. */
-const ROOM = 0.022;
+const ROOM = 0.05;
 
 /**
  * Render the studio into a prefiltered environment map of `size` pixels per

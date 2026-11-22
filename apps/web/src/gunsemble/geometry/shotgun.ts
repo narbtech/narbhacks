@@ -13,8 +13,6 @@
  */
 import {
   arc,
-  flipWinding,
-  THREE,
   bothSides,
   box,
   circle,
@@ -25,11 +23,13 @@ import {
   extrudeXY,
   extrudeXZ,
   extrudeZY,
+  flipWinding,
   helixX,
   Kit,
   latheX,
   type MatKey,
   merge,
+  mirrorZ,
   type PartGeo,
   type Pt,
   picatinny,
@@ -41,6 +41,7 @@ import {
   rotZ,
   slot,
   sphere,
+  THREE,
   tr,
   tubeX,
   withHoles,
@@ -199,7 +200,10 @@ function loft(st: Station[], N = 28): THREE.BufferGeometry {
   const n = new THREE.Vector3()
     .subVectors(rings[1][0], rings[0][0])
     .cross(new THREE.Vector3().subVectors(rings[1][1], rings[0][0]));
-  const out = new THREE.Vector3().subVectors(rings[0][0], c0.clone().lerp(c1, 0.5));
+  const out = new THREE.Vector3().subVectors(
+    rings[0][0],
+    c0.clone().lerp(c1, 0.5)
+  );
   const flip = n.dot(out) < 0;
   const cap = (r: THREE.Vector3[], c: THREE.Vector3, away: THREE.Vector3) => {
     const m = new THREE.Vector3()
@@ -308,7 +312,10 @@ function gripLoft(
     // round the bottom off over the last few stations
     const end = t > 0.85 ? Math.sqrt(1 - ((t - 0.85) / 0.15) ** 2 * 0.75) : 1;
     const swell = 1 + 0.08 * Math.sin(Math.PI * t);
-    const c: Pt = [top[0] + Math.cos(d) * len * t, top[1] + Math.sin(d) * len * t];
+    const c: Pt = [
+      top[0] + Math.cos(d) * len * t,
+      top[1] + Math.sin(d) * len * t,
+    ];
     const a = (fore[0] + (fore[1] - fore[0]) * t) * swell * end;
     st.push({
       c,
@@ -350,7 +357,8 @@ function recSection(hollow: boolean): Pt[] {
   if (hollow) {
     // open underneath: the loading port and the trigger housing pocket
     pts.push([I, B], [I, 10]);
-    for (const [z, y] of arc(0, 0, 1, 0, 180, 10)) pts.push([z * I, 10 + y * 6.5]);
+    for (const [z, y] of arc(0, 0, 1, 0, 180, 10))
+      pts.push([z * I, 10 + y * 6.5]);
     pts.push([-I, B]);
   }
   return pts;
@@ -427,11 +435,16 @@ export function receiver(): PartGeo {
     0.8,
     2
   );
-  return new Kit()
-    .add("metal", body, relief, rear, front)
-    // pin heads for the receiver's front cross pin, proud of the slab sides
-    .add("steel", cylZ(2.2, -SG.REC_HALF - 0.4, SG.REC_HALF + 0.4, -16, -38, 14))
-    .build();
+  return (
+    new Kit()
+      .add("metal", body, relief, rear, front)
+      // pin heads for the receiver's front cross pin, proud of the slab sides
+      .add(
+        "steel",
+        cylZ(2.2, -SG.REC_HALF - 0.4, SG.REC_HALF + 0.4, -16, -38, 14)
+      )
+      .build()
+  );
 }
 
 export function safetyButton(kind: "std" | "big" | "red" = "std"): PartGeo {
@@ -891,7 +904,6 @@ const grooveTop = (y: number): [number, number, number][] => {
   return arc(0, 0, 12.9, a, -180 - a, 8).map(([z, yy]) => [z, yy, 0]);
 };
 
-
 export function forend(style: ForendStyle, mat: MatKey): PartGeo {
   const [x0, x1] = forendX(style);
   const k = new Kit();
@@ -917,7 +929,7 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
       );
     }
     pts.push([x1 - 5, 24.6], [x1 - 1, 23], [x1, 21], [x1, 16.2], [x0, 16.2]);
-    const cob = latheX(pts, Y, 0, 36);
+    const cob = latheX(pts, Y, 0, 28);
     // a touch oval, as the moulding is
     taperZ(cob, () => 0.95);
     k.add(mat, groove(cob));
@@ -1069,7 +1081,8 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     k.add(
       mat,
       extrudeZY(sec, x0, x1 - 56, 1.6, 3),
-      groove(latheX(
+      groove(
+        latheX(
           [
             [x1 - 60, 16.2],
             [x1 - 60, 25],
@@ -1081,7 +1094,8 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
           Y,
           0,
           40
-        ))
+        )
+      )
     );
     // pressure switch pads on both sides
     for (const s of [1, -1]) {
@@ -1099,39 +1113,60 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
   if (style === "m4") {
     // Benelli M4-style forend: an open-topped trough round the magazine tube and
     // the lower half of the barrel, with a row of long vents along each side
-    const sec = poly(
+    // The vents sit in the nearly flat band of the side walls, so the walls
+    // there are flat plates with the vents as holes (no boolean cut needed);
+    // the rounded lips above and the belly below are swept sections.
+    const xa = x0 + 6;
+    const xb = x1 - 8;
+    const arm = poly(
       [
-        [-13.6, 4, 0.8],
-        [-21.5, -5, 8],
-        [-23, -33, 10],
-        [-15, -45.5, 9],
-        [15, -45.5, 9],
-        [23, -33, 10],
-        [21.5, -5, 8],
         [13.6, 4, 0.8],
+        [21.5, -5, 8],
+        [22.4, -12.6, 0],
+        [20.2, -12.6, 0],
+        [19.2, -6, 5],
         [11.8, 4, 0.8],
-        [19.2, -6, 6],
-        [20.4, -32.5, 8],
-        [13.4, -42.5, 7],
-        [-13.4, -42.5, 7],
-        [-20.4, -32.5, 8],
-        [-19.2, -6, 6],
-        [-11.8, 4, 0.8],
       ],
       0
     );
-    const vents: THREE.BufferGeometry[] = [];
+    const belly = poly(
+      [
+        [22.4, -25.4, 0],
+        [23, -33, 10],
+        [15, -45.5, 9],
+        [-15, -45.5, 9],
+        [-23, -33, 10],
+        [-22.4, -25.4, 0],
+        [-20.2, -25.4, 0],
+        [-20.4, -32.5, 8],
+        [-13.4, -42.5, 7],
+        [13.4, -42.5, 7],
+        [20.4, -32.5, 8],
+        [20.2, -25.4, 0],
+      ],
+      0
+    );
+    const plate = rect(xa, xb, -26, -12, 0);
     for (let x = x0 + 46; x + 30 < x1 - 30; x += 46) {
-      vents.push(extrudeXY(slot(x + 18, -19, 36, 8.5), -30, 30));
+      plate.holes.push(slot(x + 18, -19, 36, 8.5));
     }
-    let body = cut(extrudeZY(sec, x0 + 6, x1 - 8, 1.6, 3), merge(vents));
+    const walls = [
+      extrudeZY(arm, xa, xb, 1.2, 2),
+      mirrorZ(extrudeZY(arm, xa, xb, 1.2, 2)),
+      extrudeZY(belly, xa, xb, 1.6, 3),
+      extrudeXY(plate, 20.2, 22.5, 0.4, 2),
+      extrudeXY(plate, -22.5, -20.2, 0.4, 2),
+    ];
     // tapers slightly towards the muzzle
-    body = taperZ(body, (x) => 1 - 0.05 * Math.max(0, (x - x0) / (x1 - x0)));
-    k.add(mat, body);
+    for (const w of walls) {
+      taperZ(w, (x) => 1 - 0.05 * Math.max(0, (x - x0) / (x1 - x0)));
+    }
+    k.add(mat, walls);
     // moulded front cap round the tube, and the rear lip that meets the receiver
     k.add(
       mat,
-      groove(latheX(
+      groove(
+        latheX(
           [
             [x1 - 9, 16.2],
             [x1 - 9, 21.5],
@@ -1143,7 +1178,8 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
           Y,
           0,
           36
-        )),
+        )
+      ),
       extrudeZY(
         poly(
           [
@@ -1568,8 +1604,8 @@ const SPORT_TOP: Pt[] = [
   [X0, 9],
   [X0 - 16, 2],
   [-290, -15],
-  [-300, -24],
-  [-456, -43],
+  [-302, -30],
+  [-454, -49],
   [-466, -36],
   [BX, -38],
 ];
@@ -1766,14 +1802,27 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
   }
 
   if (style === "sga" || style === "urbino" || style === "m4fixed") {
-    k.add(mat, gripLoft([-252, -58], 84, style === "sga" ? 8 : 12, [18, 15], [14, 14.6]));
+    k.add(
+      mat,
+      gripLoft([-252, -58], 84, style === "sga" ? 8 : 12, [18, 15], [14, 14.6])
+    );
   }
 
-  if (style === "field" || style === "youth" || style === "hogue" || style === "sporting" || style === "thumbhole") {
+  if (
+    style === "field" ||
+    style === "youth" ||
+    style === "hogue" ||
+    style === "sporting" ||
+    style === "thumbhole"
+  ) {
     const bx = BUTT[style];
     const studX = -300 + (-440 + 300) * ((bx + 300) / (BX + 300));
     const yb = interp(smooth(spec?.bot ?? FIELD_BOT), studX);
-    k.add("steel", cylY(2.8, yb - 9, yb + 3, studX, 0, 10), cylY(4.5, yb - 1, yb + 0.6, studX, 0, 14));
+    k.add(
+      "steel",
+      cylY(2.8, yb - 9, yb + 3, studX, 0, 10),
+      cylY(4.5, yb - 1, yb + 0.6, studX, 0, 14)
+    );
   }
   if (style === "walnut") {
     // pistol grip cap
@@ -1783,11 +1832,11 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
   if (style === "sporting") {
     // adjustable comb raised on two posts above its pocket in the stock
     const lo: Pt[] = [
-      [-302, -24 + 5],
-      [-456, -43 + 5],
+      [-302, -27],
+      [-456, -46],
     ];
     const hi: Pt[] = [
-      [-298, -10],
+      [-298, -9],
       [-460, -29],
     ];
     const st: Station[] = [];
@@ -1962,7 +2011,10 @@ export function recoilPad(style: StockStyle): PartGeo {
     const d = ((-90 - 24) * Math.PI) / 180;
     const bx = -244 + Math.cos(d) * 92;
     const by = -30 + Math.sin(d) * 92;
-    k.add("rubber", tr(rotZ(rbox(-16, 16, -2.5, 1.5, -13, 13, 1.5), -24), bx, by, 0));
+    k.add(
+      "rubber",
+      tr(rotZ(rbox(-16, 16, -2.5, 1.5, -13, 13, 1.5), -24), bx, by, 0)
+    );
     k.add("steel", tr(rotZ(cylZ(1.8, -6, 6, 0, -4.5, 10), -24), bx, by, 0));
     return k.build();
   }
@@ -2019,7 +2071,10 @@ export function recoilPad(style: StockStyle): PartGeo {
     const hw = spec.wBot[1] * 1.03;
     for (let y = yb + 22; y < (yt + yb) / 2 + 14; y += 18) {
       for (const s of [1, -1]) {
-        k.add("polymer", box(x - T + 7, x - 6, y, y + 5, s * hw - 0.8, s * hw + 0.2));
+        k.add(
+          "polymer",
+          box(x - T + 7, x - 6, y, y + 5, s * hw - 0.8, s * hw + 0.2)
+        );
       }
     }
   }

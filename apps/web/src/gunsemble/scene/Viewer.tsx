@@ -435,8 +435,8 @@ function Effects({ quality }: { quality: Quality }) {
       <EdgeBreaks strength={1} />
       <Bloom
         mipmapBlur
-        luminanceThreshold={1.6}
-        luminanceSmoothing={0.35}
+        luminanceThreshold={11}
+        luminanceSmoothing={2}
         intensity={0.6}
         levels={high ? 7 : 5}
       />

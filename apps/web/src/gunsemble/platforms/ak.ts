@@ -1175,7 +1175,7 @@ function assemble(build: Build): Assembly {
     BCG,
     "Spring and guide that return the carrier forward. Its rear block also latches the top cover.",
     memo("ak/spring", ak.recoilSpring),
-    [-175, 88, 0]
+    [-182, 84, 0]
   );
 
   /* barrel & gas system */
@@ -1188,7 +1188,7 @@ function assemble(build: Build): Assembly {
       len === 16.3 && !heavy ? "ak/barrel" : `ak/barrel/${len}/${heavy}`,
       () => ak.barrel(len, heavy)
     ),
-    [24, -70, 0],
+    [24, -78, 0],
     fromSlot("barrel", bbl)
   );
   add(
@@ -1197,7 +1197,7 @@ function assemble(build: Build): Assembly {
     BARREL,
     "Holds the tangent rear sight leaf and its range slider, the gas tube latch and the ferrule for the lower handguard.",
     memo("ak/rsb", ak.rearSightBlock),
-    [0, 0, 0]
+    [16, -6, 0]
   );
   if (combo) {
     const x1 = ak.comboFront(len);
@@ -1207,7 +1207,7 @@ function assemble(build: Build): Assembly {
       BARREL,
       "Combined block on a short barrel: it turns the gas back into the piston's cylinder and carries the front sight post.",
       memo(`ak/combo/${x1.toFixed(1)}`, () => ak.comboBlock(x1)),
-      [24, 0, 0]
+      [60, -6, 0]
     );
   } else {
     add(
@@ -1216,7 +1216,7 @@ function assemble(build: Build): Assembly {
       BARREL,
       "Pinned over the gas port. Turns the gas up and back into the piston's cylinder.",
       memo("ak/gasblock", ak.gasBlock),
-      [12, 0, 0]
+      [44, -6, 0]
     );
     add(
       "front-sight",
@@ -1229,7 +1229,7 @@ function assemble(build: Build): Assembly {
           : `ak/fsb/${devX.toFixed(1)}/${heavy}`,
         () => ak.frontSightBlock(devX, heavy)
       ),
-      [24, 0, 0]
+      [72, -6, 0]
     );
     add(
       "cleaning-rod",
@@ -1239,7 +1239,7 @@ function assemble(build: Build): Assembly {
       memo(len === 16.3 ? "ak/rod" : `ak/rod/${devX.toFixed(1)}`, () =>
         ak.cleaningRod(devX - 5)
       ),
-      [80, -30, 0]
+      [100, -40, 0]
     );
   }
   const mzStyle = muzzle.p?.style as ak.MuzzleStyle;
@@ -1249,7 +1249,7 @@ function assemble(build: Build): Assembly {
     BARREL,
     "Spins onto the left-hand threads and is held by the spring detent in the front sight block.",
     memo(`ak/mz/${mzStyle}`, () => ak.muzzleDevice(mzStyle)),
-    [80, 0, 0],
+    [120, -78, 0],
     { ...fromSlot("muzzle", muzzle), at: [devX, 0, 0] }
   );
 

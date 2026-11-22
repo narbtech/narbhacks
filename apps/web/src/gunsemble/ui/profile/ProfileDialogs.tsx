@@ -83,7 +83,7 @@ function SwitchBody() {
         >
           <Avatar profile={p} size={36} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-display text-base font-semibold">
+            <span className="block break-words font-display text-base font-semibold">
               {p.name}
             </span>
             <span className="block text-xs text-fog-400">
@@ -153,13 +153,17 @@ function BuildRow({ build, onOpen }: { build: SavedBuild; onOpen(): void }) {
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-display text-base font-semibold">
+        <span className="block break-words font-display text-base font-semibold">
           {build.name}
         </span>
-        <span className="block truncate text-xs text-fog-400">
+        <span className="block break-words text-xs text-fog-400">
           {gun ?? "Custom platform"}
-          {shortDate(build.updatedAt) ? ` · ${shortDate(build.updatedAt)}` : ""}
         </span>
+        {shortDate(build.updatedAt) ? (
+          <span className="block text-xs text-fog-500">
+            Saved {shortDate(build.updatedAt)}
+          </span>
+        ) : null}
       </span>
       <Button variant="outline" size="md" onClick={onOpen} className="shrink-0">
         Open in 3D
@@ -235,14 +239,12 @@ function FavouritesBody() {
     return (
       <li key={id} className={row}>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-display text-base font-semibold">
+          <span className="block break-words font-display text-base font-semibold">
             {f ? `${f.brand} ${f.model}` : id}
           </span>
-          <span className="block truncate text-xs text-fog-400">
+          <span className="block break-words text-xs text-fog-400">
             {f
-              ? [f.caliber, f.type.replace(".", " ")]
-                  .filter(Boolean)
-                  .join(" · ")
+              ? f.caliber || "Caliber not listed"
               : "Not in the catalog on this device"}
           </span>
         </span>
@@ -277,7 +279,7 @@ function FavouritesBody() {
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {memory.favouriteMakers.map((m) => (
             <li key={m} className={row}>
-              <span className="min-w-0 flex-1 truncate font-display text-base font-semibold">
+              <span className="min-w-0 flex-1 break-words font-display text-base font-semibold">
                 {m}
               </span>
               <FavouriteButton maker={m} />

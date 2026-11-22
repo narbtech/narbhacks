@@ -30,11 +30,11 @@ test.describe("configurator, simple view", () => {
     await expect(page.getByText("Illustrative 3D model")).toBeVisible();
   });
 
-  test("every category button opens the drawer with its slots", async ({ page }) => {
-    await openConfigurator(page);
-    for (const c of CATS) {
+  for (const c of CATS) {
+    test(`the ${c} button opens the drawer with its slots, and again closes it`, async ({ page }) => {
+      await openConfigurator(page);
       const btn = CATEGORY_NAV(page).getByRole("button", { name: c, exact: true });
-      if (!(await btn.count())) continue;
+      test.skip((await btn.count()) === 0, `${c} is not offered on this firearm`);
       const drawer = await openCategory(page, c);
       await expect(btn).toHaveAttribute("aria-pressed", "true");
       if (c === "Finish") {
@@ -48,11 +48,10 @@ test.describe("configurator, simple view", () => {
           await expect(drawer.locator("[data-product]").first()).toBeVisible();
         }
       }
-      // pressing the same category again closes it
       await btn.click();
       await expect(page.getByRole("complementary")).toHaveCount(0);
-    }
-  });
+    });
+  }
 
   test("the Firearm button opens the firearm browser", async ({ page }) => {
     await openConfigurator(page);

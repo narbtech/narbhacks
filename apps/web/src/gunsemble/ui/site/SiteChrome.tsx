@@ -18,7 +18,11 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink-700/80 bg-ink-950">
       <Wrap className="flex h-16 items-center justify-between gap-4">
-        <AppLink to="home" aria-label="Home" className="shrink-0 rounded">
+        <AppLink
+          to="home"
+          aria-label="Home"
+          className="inline-flex min-h-11 shrink-0 items-center rounded"
+        >
           <Wordmark />
         </AppLink>
         <nav aria-label="On this page" className="hidden lg:block">
