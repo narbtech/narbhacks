@@ -663,7 +663,7 @@ function assemble(build: Build): Assembly {
     LOCK,
     "Steel plate closing the bottom of the receiver; the trigger, sears and hammers are built up on it.",
     memo(`${K}/plate`, () => ba.triggerPlate(layout)),
-    [0, -58, 0]
+    [0, -30, 0]
   );
   const tStyle = trg.p?.style as ba.TriggerStyle;
   const blade = trg.p?.blade as "gold" | "steel";
@@ -677,7 +677,7 @@ function assemble(build: Build): Assembly {
         ? "Adjustable blade on a slotted carrier; the mechanism shifts to the second barrel after the first shot."
         : "Single selective trigger: fires one barrel, then the recoil sets it up for the other.",
     memo(`${K}/trigger/${tStyle}/${blade}`, () => ba.trigger(layout, tStyle, blade)),
-    [0, -88, 0],
+    [38, -62, 0],
     fromSlot("trigger", trg)
   );
   add(
@@ -686,17 +686,16 @@ function assemble(build: Build): Assembly {
     LOCK,
     "Bow around the trigger, screwed to the trigger plate; its tang runs back under the grip.",
     memo(`${K}/guard/${stockStyle}`, () => ba.triggerGuard(layout, stockStyle)),
-    [0, -128, 0]
+    [0, -172, 0]
   );
   for (const i of [0, 1]) {
-    const s = i === 0 ? 1 : -1;
     add(
       `hammer-${names[i]}`,
       `Hammer (${names[i]})`,
       LOCK,
       `Spring-driven hammer inside the receiver that strikes the ${names[i]} firing pin when the sear lets it go.`,
       memo(`${K}/hammer/${i}`, () => ba.hammer(layout, i)),
-      [-60 + i * 50, -70, s * 30]
+      [-76 + i * 50, -96, 0]
     );
     add(
       `cocking-rod-${names[i]}`,
@@ -704,7 +703,7 @@ function assemble(build: Build): Assembly {
       LOCK,
       "Pushed back by the forend iron as the barrels open, it rocks the hammer back to cocked.",
       memo(`${K}/cockrod/${i}`, () => ba.cockingRod(layout, i)),
-      [36, -62 - i * 20, s * 34]
+      [0, -128 - i * 14, 0]
     );
   }
   add(
@@ -713,7 +712,7 @@ function assemble(build: Build): Assembly {
     LOCK,
     "Coil springs on guide rods that power the hammers.",
     memo(`${K}/hsprings`, () => ba.hammerSprings(layout)),
-    [-60, -108, 0]
+    [-64, -150, 0]
   );
 
   /* barrels (all of these ride the hinge) ---------------------------- */

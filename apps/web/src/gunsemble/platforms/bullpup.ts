@@ -594,7 +594,7 @@ const P = bp.BP;
 /** Where the forend goes in the exploded view; things mounted on it follow. */
 const FE_EXPLODE: Vec3 = [60, -110, 0];
 /** Barrel assembly slides out forward. */
-const BBL_EXPLODE: Vec3 = [180, 0, 0];
+const BBL_EXPLODE: Vec3 = [200, 0, 0];
 /** Bolt carrier group slides out the back, above the butt pad. */
 const BCG_EXPLODE: Vec3 = [-330, 60, 0];
 /** Receiver x the shared catalog's optic `seat` values are measured from. */
@@ -1096,9 +1096,9 @@ function assemble(build: Build): Assembly {
         "Weapon light",
         90,
         mlok ? snap(feEnd + (light.p?.seat as number)) : 265,
-        [FE_EXPLODE[0], 0, 130],
+        [130, -55, 140],
         5,
-        [FE_EXPLODE[0], 0, 65]
+        [130, -55, 75]
       )
     : lightSeat;
 

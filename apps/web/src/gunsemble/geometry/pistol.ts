@@ -226,9 +226,7 @@ export function slide(style: SlideStyle, o: SlideOpts = {}): PartGeo {
       // lightening windows: three angled slots through each side, one on top
       for (let i = 0; i < 3; i++) {
         const x = 124 + dL + i * 11.5;
-        both(
-          rotZ(box(x, x + 4.6, -9, 6.6, 8.4, 14), lean, [x + 2.3, -1.2, 0])
-        );
+        both(rotZ(box(x, x + 4.6, -9, 6.6, 8.4, 14), lean, [x + 2.3, -1.2, 0]));
       }
       cutters.push(extrudeXZ(slot(136 + dL, 0, 34, 7.4), 5, 12));
       for (let i = 0; i < 2; i++) both(serration(110.5 + dL + i * 4.3));
@@ -283,7 +281,13 @@ export function slide(style: SlideStyle, o: SlideOpts = {}): PartGeo {
           for (let c = 0; c < 6; c++) {
             const x = x0 + c * 5.6 + (r % 2) * 2.8;
             const y = -9 + r * 5.6;
-            both(rotZ(box(x - 1.7, x + 1.7, y - 1.7, y + 1.7, 12, 14), 45, [x, y, 0]));
+            both(
+              rotZ(box(x - 1.7, x + 1.7, y - 1.7, y + 1.7, 12, 14), 45, [
+                x,
+                y,
+                0,
+              ])
+            );
           }
         }
       }
@@ -466,7 +470,21 @@ function sightDot(k: Kit, dot: SightDot, x: number, y: number, z: number) {
       k.add("tritium", cylX(0.8, x - 0.45, x + 0.25, y, z, 12));
       return;
     case "dome":
-      k.add("white", latheX([[x - 0.9, 0], [x - 0.9, 0.9], [x - 0.3, 1.7], [x + 0.2, 1.75], [x + 0.2, 0]], y, z, 18));
+      k.add(
+        "white",
+        latheX(
+          [
+            [x - 0.9, 0],
+            [x - 0.9, 0.9],
+            [x - 0.3, 1.7],
+            [x + 0.2, 1.75],
+            [x + 0.2, 0],
+          ],
+          y,
+          z,
+          18
+        )
+      );
       k.add("tritium", cylX(0.7, x - 1.0, x - 0.2, y, z, 12));
       return;
     default:
@@ -675,13 +693,7 @@ export function barrel(
     [74, 7.2],
   ];
   if (threaded) {
-    pts.push(
-      [T0, 7.2],
-      [T0, 6.35],
-      [T1 - 0.6, 6.35],
-      [T1, 5.8],
-      [T1, 4.55]
-    );
+    pts.push([T0, 7.2], [T0, 6.35], [T1 - 0.6, 6.35], [T1, 5.8], [T1, 4.55]);
   } else {
     pts.push([174.5 + dL, 7.2], [175.3 + dL, 6.4], [175.3 + dL, 4.55]);
   }
@@ -954,7 +966,10 @@ export function muzzleDevice(style: PistolMuzzle): PartGeo {
     );
     body = cut(
       body,
-      merge([box(x0 + 6, x0 + 9.5, 2, 12, -3.4, 3.4), box(x0 + 12, x0 + 15.5, 2, 12, -3.4, 3.4)])
+      merge([
+        box(x0 + 6, x0 + 9.5, 2, 12, -3.4, 3.4),
+        box(x0 + 12, x0 + 15.5, 2, 12, -3.4, 3.4),
+      ])
     );
     k.add("black", body);
   } else {
@@ -1383,11 +1398,12 @@ export function triggerBar(): PartGeo {
 export type ControlSize = "std" | "ext" | "large";
 
 /** Thumb pad of the slide stop or magazine catch: [x0, x1, y0, y1, outer z]. */
-const STOP_PAD: Record<ControlSize, [number, number, number, number, number]> = {
-  std: [58, 68, -19.2, -15.1, -15.7],
-  ext: [57, 69.5, -19.9, -15.1, -17.1],
-  large: [56, 71.5, -20.6, -15.1, -17.8],
-};
+const STOP_PAD: Record<ControlSize, [number, number, number, number, number]> =
+  {
+    std: [58, 68, -19.2, -15.1, -15.7],
+    ext: [57, 69.5, -19.9, -15.1, -17.1],
+    large: [56, 71.5, -20.6, -15.1, -17.8],
+  };
 
 export function slideStop(size: ControlSize = "std"): PartGeo {
   const [x0, x1, y0, y1, zo] = STOP_PAD[size];
@@ -1429,11 +1445,12 @@ export function slideLock(): PartGeo {
   return k.build();
 }
 
-const CATCH_PAD: Record<ControlSize, [number, number, number, number, number]> = {
-  std: [53, 62.5, -46.6, -39, -17],
-  ext: [53, 62.5, -46.9, -38.7, -18.7],
-  large: [52.4, 63.2, -47.6, -38.2, -19.4],
-};
+const CATCH_PAD: Record<ControlSize, [number, number, number, number, number]> =
+  {
+    std: [53, 62.5, -46.6, -39, -17],
+    ext: [53, 62.5, -46.9, -38.7, -18.7],
+    large: [52.4, 63.2, -47.6, -38.2, -19.4],
+  };
 
 export function magCatch(size: ControlSize = "std"): PartGeo {
   const [x0, x1, y0, y1, zo] = CATCH_PAD[size];
@@ -1678,7 +1695,12 @@ export function basePad(end: number, style: BasePadStyle): PartGeo {
   if (sp.ribs) {
     for (let sv = e1 + 4; sv < e2 - 3; sv += 4.5) {
       const rib = extrudeXY(
-        poly([gripPt(sv, 6), gripPt(sv + 1.4, 6), gripPt(sv + 1.4, 42), gripPt(sv, 42)]),
+        poly([
+          gripPt(sv, 6),
+          gripPt(sv + 1.4, 6),
+          gripPt(sv + 1.4, 42),
+          gripPt(sv, 42),
+        ]),
         13.9,
         14.6,
         0.2
@@ -1724,9 +1746,25 @@ interface WellSpec {
 const WELLS: Record<MagwellStyle, WellSpec> = {
   pro: { a: -9, b: 9, front: 7.5, back: 57, z: 18, mat: "black" },
   pro5: { a: -9, b: 7, front: 6, back: 56, z: 17.6, mat: "black", strap: true },
-  duty: { a: -7, b: 6, front: 4.5, back: 54.5, z: 16.9, mat: "black", plug: true },
+  duty: {
+    a: -7,
+    b: 6,
+    front: 4.5,
+    back: 54.5,
+    z: 16.9,
+    mat: "black",
+    plug: true,
+  },
   edc: { a: -6, b: 5, front: 3.5, back: 53.5, z: 16.5, mat: "black" },
-  strike5: { a: -8, b: 8, front: 5.5, back: 55.5, z: 17.2, mat: "black", ribs: true },
+  strike5: {
+    a: -8,
+    b: 8,
+    front: 5.5,
+    back: 55.5,
+    z: 17.2,
+    mat: "black",
+    ribs: true,
+  },
   strike3: { a: -8, b: 8, front: 6.5, back: 55, z: 17.2, mat: "black" },
   slr: { a: -10, b: 11, front: 9, back: 59, z: 19, mat: "black", pocket: true },
   taran: { a: -6, b: 4, front: 3, back: 52.5, z: 16.2, mat: "aluminum" },
@@ -1758,7 +1796,15 @@ export function magwell(style: MagwellStyle = "pro", E = GRIP_END): PartGeo {
   const cutters = [wellPrism(12.4, E - 22, E + 22, 6.4, 43.6)];
   if (sp.pocket) {
     const pocket = extrudeXY(
-      poly([gripPt(s0 + 5, 10), gripPt(s1 - 4, 8), gripPt(s1 - 4, 40), gripPt(s0 + 5, 40)], 2),
+      poly(
+        [
+          gripPt(s0 + 5, 10),
+          gripPt(s1 - 4, 8),
+          gripPt(s1 - 4, 40),
+          gripPt(s0 + 5, 40),
+        ],
+        2
+      ),
       sp.z - 1.2,
       sp.z + 2
     );
@@ -1766,12 +1812,22 @@ export function magwell(style: MagwellStyle = "pro", E = GRIP_END): PartGeo {
   }
   body = cut(body, merge(cutters));
   const [sx, sy] = gripPt(E, 53.4);
-  const k = new Kit().add(sp.mat, body).add("steel", cylZ(2, -3, 3, sx, sy, 10));
+  const k = new Kit()
+    .add(sp.mat, body)
+    .add("steel", cylZ(2, -3, 3, sx, sy, 10));
   if (sp.strap) {
     k.add(
       sp.mat,
       extrudeXY(
-        poly([gripPt(E - 34, 50.6), gripPt(s0 + 1, 50.6), gripPt(s0 + 1, 53.2), gripPt(E - 34, 52.4)], 0.8),
+        poly(
+          [
+            gripPt(E - 34, 50.6),
+            gripPt(s0 + 1, 50.6),
+            gripPt(s0 + 1, 53.2),
+            gripPt(E - 34, 52.4),
+          ],
+          0.8
+        ),
         -9.5,
         9.5,
         0.8,
@@ -1783,7 +1839,15 @@ export function magwell(style: MagwellStyle = "pro", E = GRIP_END): PartGeo {
     k.add(
       sp.mat,
       extrudeXY(
-        poly([gripPt(E - 8, 42.4), gripPt(E + 1, 42.4), gripPt(E + 1, 47.6), gripPt(E - 8, 47.6)], 0.6),
+        poly(
+          [
+            gripPt(E - 8, 42.4),
+            gripPt(E + 1, 42.4),
+            gripPt(E + 1, 47.6),
+            gripPt(E - 8, 47.6),
+          ],
+          0.6
+        ),
         -8,
         8
       )
@@ -1793,7 +1857,12 @@ export function magwell(style: MagwellStyle = "pro", E = GRIP_END): PartGeo {
     for (let i = 0; i < 3; i++) {
       const sv = s0 + 4 + i * 3.6;
       const rib = extrudeXY(
-        poly([gripPt(sv, 9), gripPt(sv + 1.4, 9), gripPt(sv + 1.4, 41), gripPt(sv, 41)]),
+        poly([
+          gripPt(sv, 9),
+          gripPt(sv + 1.4, 9),
+          gripPt(sv + 1.4, 41),
+          gripPt(sv, 41),
+        ]),
         sp.z - 0.4,
         sp.z + 0.7,
         0.3

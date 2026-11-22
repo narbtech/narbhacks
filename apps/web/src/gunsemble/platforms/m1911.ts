@@ -1293,7 +1293,10 @@ function blocked(
     case "opticPlate":
       return opticReady(build) ? null : "Needs an optic-cut slide";
     case "light":
-      return railed(build) ? null : "Needs a rail frame";
+      if (!railed(build)) return "Needs a rail frame";
+      return lightX(product, g.slideLen(slideIn(build))) === null
+        ? "Too little rail on this short dust cover"
+        : null;
     case "muzzle":
       return threaded(build) ? null : "Needs a threaded barrel";
     case "guideRod":
@@ -1395,10 +1398,10 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
     }
   }
   const light = pick(next, "light");
-  if (light && !railed(next)) {
+  if (light && blocked(next, "light", light)) {
     picks.light = null;
     changes.push(
-      `${light.name} removed: this frame has no rail to mount it on.`
+      `${light.name} removed: this frame has no rail long enough to mount it on.`
     );
   }
   const muzzle = pick(next, "muzzle");
@@ -1468,6 +1471,21 @@ function extentX(geo: PartGeo): [number, number] {
     hi = Math.max(hi, b.max.x);
   }
   return [lo, hi];
+}
+
+/**
+ * Where a light's mount centre goes on the rail: switches tucked against the
+ * trigger guard, clamp on the rail. Null when the clamp cannot sit on the
+ * rail without the light running into the guard.
+ */
+function lightX(light: Product, L: number): number | null {
+  const m = accessory(light.p?.model as string);
+  const [rear] = extentX(m.geo);
+  const want = G.GUARD_FRONT + 1.5 - rear;
+  const lo = G.RAIL_X0 - m.span[0];
+  const x = Math.max(lo, want);
+  // the clamp may overhang the end of the rail a little, not more
+  return x + m.span[1] <= g.frameFront(L) - 2 + 8 ? x : null;
 }
 
 /** Offset along the grip axis (the way a magazine drops out), plus extra. */
@@ -1918,12 +1936,7 @@ function assemble(build: Build): Assembly {
   /* weapon light */
   if (light) {
     const m = accessory(light.p?.model as string);
-    const [rear] = extentX(m.geo);
-    // tuck the switches against the trigger guard, as far as the rail allows
-    const want = G.GUARD_FRONT + 1.5 - rear;
-    const lo = G.RAIL_X0 - m.span[0];
-    const hi = front - 2 - m.span[1];
-    const x = lo > hi ? lo : Math.max(lo, Math.min(hi, want));
+    const x = lightX(light, L) ?? G.RAIL_X0 - m.span[0];
     add("light", "Weapon light", ACC, light.blurb, m.geo, [40, -70, 0], {
       ...fromSlot("light", light),
       at: [x, G.RAIL_Y, 0],

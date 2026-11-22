@@ -969,9 +969,7 @@ const basePads: Product[] = tag(
       name,
       price,
       blurb,
-      regulatory: add
-        ? ["magazine.over-10", "magazine.over-15"]
-        : undefined,
+      regulatory: add ? ["magazine.over-10", "magazine.over-15"] : undefined,
       p: { style, add },
     })
   ),
@@ -1111,8 +1109,7 @@ const triggers: Product[] = tag(
       brand: "Overwatch Precision",
       name: "TAC trigger for Glock Gen 1-4, black and gold",
       price: 170,
-      blurb:
-        "Flat black shoe with a hooked toe and a gold safety blade.",
+      blurb: "Flat black shoe with a hooked toe and a gold safety blade.",
       p: { flat: true, tab: "gold", shape: "hook", shoe: "black" },
     },
     {
@@ -1128,7 +1125,8 @@ const triggers: Product[] = tag(
       brand: "Factory",
       name: "Curved aluminium trigger, red safety",
       price: 90,
-      blurb: "Curved machined shoe for those who prefer the factory feel, with a red safety tab.",
+      blurb:
+        "Curved machined shoe for those who prefer the factory feel, with a red safety tab.",
       p: { flat: false, tab: "redAnodized", shape: "curved", shoe: "aluminum" },
     },
     {
@@ -1557,7 +1555,11 @@ function padProblem(build: Build): string | null {
   return null;
 }
 
-function blocked(build: Build, slotId: string, product: Product): string | null {
+function blocked(
+  build: Build,
+  slotId: string,
+  product: Product
+): string | null {
   const slide = slideOf(build);
   const slim = isSlim(build);
   switch (slotId) {
@@ -1938,9 +1940,8 @@ function assemble(build: Build): Assembly {
     "Barrel",
     BARREL,
     `${threaded ? "Extended and threaded for a muzzle device. " : ""}The squared chamber hood locks up into the ejection port; on firing the barrel tilts down to unlock from the slide.`,
-    memo(
-      `pistol/barrel/${threaded}/${!muzzle}/${dL}/${flute}/${bmat}`,
-      () => ps.barrel(threaded, !muzzle, { dL, flute, mat: bmat })
+    memo(`pistol/barrel/${threaded}/${!muzzle}/${dL}/${flute}/${bmat}`, () =>
+      ps.barrel(threaded, !muzzle, { dL, flute, mat: bmat })
     ),
     [62, 38, 0],
     fromSlot("barrel", barrel)
@@ -1951,9 +1952,7 @@ function assemble(build: Build): Assembly {
     "Recoil spring assembly",
     BARREL,
     `${rodKind === "steel" || rodKind === "polymer" ? "Captive spring" : "Spring"} on a ${rodKind} guide rod under the barrel. It slows the slide on the way back and drives it forward again.`,
-    memo(`pistol/recoil/${dL}/${rodKind}`, () =>
-      ps.recoilSpring(dL, rodKind)
-    ),
+    memo(`pistol/recoil/${dL}/${rodKind}`, () => ps.recoilSpring(dL, rodKind)),
     [78, 8, 0],
     fromSlot("guideRod", rod)
   );

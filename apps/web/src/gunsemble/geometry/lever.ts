@@ -2174,9 +2174,9 @@ export type SlingStyle = "leather" | "nylon" | "padded";
 /** Strap hanging between the two stud eyes, with swivels at both ends. */
 export function sling(front: Pt, rear: Pt, style: SlingStyle): PartGeo {
   const mat: MatKey = style === "leather" ? "bakelite" : "polymer";
-  const half = style === "padded" ? 17 : style === "leather" ? 12 : 13;
+  const half = style === "padded" ? 15 : style === "leather" ? 10 : 11;
   const thick = style === "padded" ? 4.4 : 2.4;
-  const sag = 70;
+  const sag = 60;
   const k = new Kit();
   const at = (t: number): Pt => [
     front[0] + (rear[0] - front[0]) * t,

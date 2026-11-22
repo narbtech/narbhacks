@@ -863,7 +863,8 @@ function roundProfileBarrel(inches: number, prof: "half" | "taper" | "sa") {
   const end = rodEnd(inches);
   if (prof === "half") {
     // shroud over the ejector rod only, swept up into the barrel at its nose
-    const xs = Math.min(end + 4, x1 - 1);
+    // on a snub the shroud runs right out to the muzzle
+    const xs = inches <= 3.2 ? x1 - 0.6 : Math.min(end + 4, x1 - 1);
     let shroud = extrudeZY(
       poly(
         [
@@ -1205,13 +1206,13 @@ const HAMMERS: Record<HammerStyle, FPt[]> = {
     [-21, -25, 3],
     [-24, -12, 2],
     [-28, 0, 4],
-    [-34, 12, 5],
-    [-42, 22, 4],
-    [-48, 27, 2],
-    [-46, 31, 2],
-    [-38, 29, 6],
-    [-26, 22, 8],
-    [-15, 15, 6],
+    [-32, 8, 5],
+    [-37, 14.5, 4],
+    [-42.5, 18.5, 2],
+    [-41.5, 22.5, 2],
+    [-34, 21, 6],
+    [-24, 17, 8],
+    [-14, 14, 6],
     [-7, 13, 2],
   ],
 };
@@ -1244,9 +1245,9 @@ export function hammer(style: HammerStyle): PartGeo {
     );
   }
   if (style === "sa") {
-    for (let i = 0; i < 6; i++) {
-      const x = -45 + i * 2.2;
-      const y = 30.5 - i * 1.4;
+    for (let i = 0; i < 5; i++) {
+      const x = -41 + i * 2.2;
+      const y = 22.2 - i * 0.6;
       k.add(
         "steel",
         rotZ(box(x, x + 0.8, y - 0.8, y + 0.7, -3.5, 3.5), 25, [x, y, 0])
@@ -1955,7 +1956,7 @@ const SA_GRIPS: Record<"plow" | "birdshead", { frame: FPt[]; panel: FPt[] }> = {
 };
 
 /** Grip screw position on single-action panels. */
-const SA_SCREW: Pt = [-27, -68];
+const SA_SCREW: Pt = [-32.4, -64.4];
 
 function saGrip(style: "plow" | "birdshead"): PartGeo {
   const g = SA_GRIPS[style];
@@ -1964,8 +1965,10 @@ function saGrip(style: "plow" | "birdshead"): PartGeo {
     box(-34, -10, -32, 4, -3.6, 3.6)
   );
   const panel = extrudeXY(poly(g.panel, 2), 6.8, 12.5, 2.4, 3);
+  // the single-action grip rakes back further than it is drawn
+  const rake = (geo: THREE.BufferGeometry) => rotZ(geo, -12, [-10, -40, 0]);
   return new Kit()
-    .add("metal", gripFrame)
-    .add("grips", panel, mirrorZ(panel))
+    .add("metal", rake(gripFrame))
+    .add("grips", rake(panel), rake(mirrorZ(panel)))
     .build();
 }

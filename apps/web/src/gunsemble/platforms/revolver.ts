@@ -1050,9 +1050,9 @@ const R = rv.REV;
 /** Where the cylinder assembly lands when it swings out in the exploded view. */
 const SWING: Vec3 = [40, -95, -55];
 /** Single-action cylinder: it comes out of the frame to the right. */
-const SA_OUT: Vec3 = [40, -95, 55];
+const SA_OUT: Vec3 = [70, -95, 60];
 /** Where a speedloader is parked beside the assembled gun, in the cylinder's frame. */
-const PARK: Vec3 = [-62, -42, -48];
+const PARK: Vec3 = [-8, -78, -42];
 
 function assemble(build: Build): Assembly {
   const parts: PartInstance[] = [];
@@ -1462,9 +1462,9 @@ function assemble(build: Build): Assembly {
   const gs = g.p?.style as rv.GripStyle;
   const off = 62;
   const gripOut: Vec3 = sa
-    ? [-6, -70, 0]
+    ? [-24, -64, 0]
     : loader
-      ? [-20, -112, 0]
+      ? [-20, -126, 0]
       : [rv.GRIP_AXIS[0] * off, rv.GRIP_AXIS[1] * off, 0];
   const laser = gs === "laserSq" || gs === "laserRb";
   add(

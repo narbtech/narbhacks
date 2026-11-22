@@ -43,6 +43,7 @@ import {
   rotZ,
   slot,
   sphere,
+  rect,
   tr,
   tubeX,
   type Vec3,
@@ -332,13 +333,16 @@ export function receiver(layout: Layout): PartGeo {
     const a0 = asinD((d.recBot - py) / d.noseR);
     side = poly(
       [
-        [REAR_X, d.recBot, 2],
-        ...arc(px, py, d.noseR, a0, 90, 16).map(
+        [-76, d.recBot, 3],
+        ...arc(px, py, d.noseR, a0, 68, 14).map(
           ([x, y]) => [x, y, 0] as [number, number, number]
         ),
-        [px, d.recTop, 2.5],
-        [-62, d.recTop, 7],
-        [REAR_X, d.rearTop, 3],
+        [63, 31, 8],
+        [52, d.recTop, 6],
+        [-62, d.recTop, 8],
+        [-78, 31, 6],
+        [-84, 8, 16],
+        [-80, -16, 8],
       ],
       2
     );
@@ -356,18 +360,21 @@ export function receiver(layout: Layout): PartGeo {
         [-8, 18, 4],
         [-16, 12.5, 4],
         [-62, d.recTop, 7],
-        [REAR_X, d.rearTop, 3],
+        [-78, 4, 5],
+        [-82, -10, 10],
+        [-78, -24, 6],
       ],
       2
     );
   }
-  let body = extrudeXY(side, -d.half, d.half, 3.6, 3);
-  taperZ(body, (x) => {
+  const taper = (x: number) => {
     const x0 = d.sxs ? -14 : -30;
     if (x >= x0) return 1;
     const t = Math.min(1, (x0 - x) / (x0 - REAR_X));
     return 1 + (d.rearHalf / d.half - 1) * t;
-  });
+  };
+  let body = extrudeXY(side, -d.half, d.half, 3.6, 3);
+  taperZ(body, taper);
   if (!d.sxs) {
     // Open top between the walls for the monobloc; ahead of the pin the floor
     // drops away except for the knuckle the barrels' hook wraps round.
@@ -416,30 +423,27 @@ export function receiver(layout: Layout): PartGeo {
   screw.applyMatrix4(tangFrame(d));
   k.add("steel", screw);
 
-  // decorative border line engraved along the side, both sides
-  const sideLine = (z: number) => {
-    const g = extrudeXY(
-      poly(
-        d.sxs
-          ? [
-              [-64, d.recBot + 5],
-              [-6, d.recBot + 5],
-              [-6, d.recBot + 6],
-              [-64, d.recBot + 6],
-            ]
-          : [
-              [-64, d.recBot + 5],
-              [40, d.recBot + 5],
-              [40, d.recBot + 6],
-              [-64, d.recBot + 6],
-            ]
-      ),
-      z - 0.2,
-      z + 0.2
-    );
-    return g;
-  };
-  k.add("steelBright", sideLine(d.half - 0.05), sideLine(-d.half + 0.05));
+  // engraved border and medallion on both sides, following the side's taper
+  const bx0 = -66;
+  const bx1 = d.sxs ? -10 : 44;
+  const by0 = d.recBot + 6;
+  const by1 = d.sxs ? d.recTop - 5 : d.recTop - 7;
+  const band = withHoles(
+    rect(bx0, bx1, by0, by1, 7),
+    rect(bx0 + 0.9, bx1 - 0.9, by0 + 0.9, by1 - 0.9, 6.2)
+  );
+  const mx = (bx0 + bx1) / 2 + (d.sxs ? 0 : 8);
+  const my = (by0 + by1) / 2;
+  const ring = withHoles(circle(0, 0, 12), circle(0, 0, 11.1));
+  for (const s of [1, -1]) {
+    const z0 = s * (d.half - 0.15);
+    const z1 = s * (d.half + 0.12);
+    const b = extrudeXY(band, Math.min(z0, z1), Math.max(z0, z1));
+    const r = extrudeXY(ring, Math.min(z0, z1), Math.max(z0, z1));
+    r.scale(1.5, d.sxs ? 0.8 : 1, 1);
+    r.translate(mx, my, 0);
+    k.add("steel", taperZ(b, taper), taperZ(r, taper));
+  }
   return k.build();
 }
 
@@ -943,11 +947,6 @@ export function rib(layout: Layout, len: number, sport: boolean): PartGeo {
   k.add("metal", shearY(rbox(2, MONO_X1, 36, 41, -hw, hw, 0.6), (x) => top(x) - 41));
   // the sighting plane on its posts
   k.add("metal", shearY(rbox(MONO_X1 - 1, M - 1, -2.2, 0, -hw, hw, 0.7), top));
-  // matted top: fine cross grooves read as an anti-glare finish
-  const groove = sport ? 5 : 6;
-  for (let x = 8; x < M - 8; x += groove) {
-    k.add("steel", box(x, x + 0.8, top(x) - 0.25, top(x) + 0.08, -hw + 0.8, hw - 0.8));
-  }
   const pitch = sport ? 30 : 40;
   const pw = sport ? 4 : 2.8;
   for (let x = MONO_X1 + 20; x < M - 15; x += pitch) {
@@ -1193,8 +1192,8 @@ const FOREND_TABLE: Record<Layout, Partial<Record<ForendStyle, FeStation[]>>> = 
   ou: {
     schnabel: [
       { x: 92, w: 19, yb: -29 },
-      { x: 130, w: 20, yb: -30.5 },
-      { x: 220, w: 19.6, yb: -30 },
+      { x: 130, w: 20.4, yb: -32.5 },
+      { x: 220, w: 20, yb: -32 },
       { x: 282, w: 18.2, yb: -28 },
       { x: 294, w: 18, yb: -30.5 },
       { x: 300, w: 17.6, yb: -33.5 },
@@ -1203,8 +1202,8 @@ const FOREND_TABLE: Record<Layout, Partial<Record<ForendStyle, FeStation[]>>> = 
     ],
     round: [
       { x: 92, w: 19, yb: -29 },
-      { x: 130, w: 20, yb: -30.5 },
-      { x: 220, w: 19.6, yb: -30 },
+      { x: 130, w: 20.4, yb: -32.5 },
+      { x: 220, w: 20, yb: -32 },
       { x: 272, w: 18.8, yb: -28.6 },
       { x: 290, w: 17.6, yb: -25 },
       { x: 300, w: 16.2, yb: -19 },
@@ -1383,8 +1382,8 @@ function baseTop(d: Dims): Pt[] {
   return [
     [REAR_X, hT],
     [-122, hT - 11],
-    [-152, C + 7],
-    [-195, C],
+    [-150, C + 5],
+    [-192, C],
     [BUTT_X, H],
   ];
 }
@@ -1399,7 +1398,7 @@ export function stockProf(layout: Layout, style: StockStyle): Prof {
   const H = -10 + dy;
   const T = -152 + dy;
   const B = BUTT_X;
-  const belly = (x: number) => pB - 38 + ((T - (pB - 38)) * (x + 200)) / (B + 200);
+  const belly = (x: number) => pB - 40 + ((T - (pB - 40)) * (x + 212)) / (B + 212);
 
   let topPts = baseTop(d);
   if (style === "monte") {
@@ -1434,22 +1433,24 @@ export function stockProf(layout: Layout, style: StockStyle): Prof {
       [-166, pB - 57],
       [-180, pB - 50],
       [-196, pB - 42],
-      [-240, belly(-240) - 1],
+      [-214, pB - 40],
+      [-250, belly(-250)],
       [B, T],
     ];
   } else {
     const g = style === "monte" ? 4 : 0;
     botPts = [
       [REAR_X, pB],
-      [-100, pB - 2],
-      [-122, pB - 9],
-      [-140, pB - 24 - g / 2],
-      [-153, pB - 38 - g],
-      [-164, pB - 46 - g],
-      [-176, pB - 47 - g],
-      [-188, pB - 43 - g],
-      [-200, pB - 38 - g / 2],
-      [-240, belly(-240) - 1],
+      [-98, pB - 3],
+      [-114, pB - 12],
+      [-130, pB - 28 - g / 2],
+      [-145, pB - 43 - g],
+      [-158, pB - 52 - g],
+      [-170, pB - 55 - g],
+      [-182, pB - 52 - g],
+      [-194, pB - 44 - g / 2],
+      [-212, pB - 40],
+      [-250, belly(-250)],
       [B, T],
     ];
   }

@@ -1440,23 +1440,30 @@ export function handguardSlim(lengthMm: number): PartGeo {
 
 export type SlingStyle = "padded" | "thin" | "single";
 
+/** How far a two-point sling bows out from the gun mid-length. */
+const BOW = 18;
+
 /** QD socket on the left of the receiver that every sling clips into. */
 export const SLING_REAR: [number, number, number] = [-200, 8, -18.2];
 
-/** Flat strap following points in the XY plane at depth z. */
-function strap(pts: Pt[], width: number, z: number, thick = 2) {
+/**
+ * Flat strap following points in the XY plane. Its depth bows out from `z` by
+ * up to `bow` mm mid-length, so the sling clears whatever hangs below the gun.
+ */
+function strap(pts: Pt[], width: number, z: number, thick = 2, bow = 0) {
   const geos: THREE.BufferGeometry[] = [];
   for (let i = 0; i + 1 < pts.length; i++) {
     const [ax, ay] = pts[i];
     const [bx, by] = pts[i + 1];
     const l = Math.hypot(bx - ax, by - ay);
+    const zz = z - bow * Math.sin((Math.PI * (i + 0.5)) / (pts.length - 1));
     const g = box(
       -l / 2 - 0.6,
       l / 2 + 0.6,
       -width / 2,
       width / 2,
-      z - thick / 2,
-      z + thick / 2
+      zz - thick / 2,
+      zz + thick / 2
     );
     rotZ(g, (Math.atan2(by - ay, bx - ax) * 180) / Math.PI);
     geos.push(tr(g, (ax + bx) / 2, (ay + by) / 2, 0));
@@ -1516,13 +1523,16 @@ export function sling(style: SlingStyle, frontX: number): PartGeo {
       ry - 12 + (fy - 12 - ry + 12) * t - 4 * sag * t * (1 - t),
     ]);
   }
-  const width = style === "padded" ? 32 : 25;
-  k.add("polymer", strap(pts, width, z));
+  const width = style === "padded" ? 28 : 25;
+  k.add("polymer", strap(pts, width, z, 2, BOW));
   if (style === "padded") {
-    k.add("furniture", strap(pts.slice(10, 27), 40, z - 1.5, 5));
+    k.add(
+      "furniture",
+      strap(pts.slice(10, 27), 34, z - 1.5 - BOW * 0.85, 5, BOW * 0.15)
+    );
   }
   // quick-adjust pull tab near the rear
-  k.add("steel", strap(pts.slice(4, 6), width + 3, z - 1.4, 3));
+  k.add("steel", strap(pts.slice(4, 6), width + 3, z - 1.4 - BOW * 0.42, 3));
   k.add("steel", swivel(rx, ry - 2, z), swivel(fx, fy - 4, z));
   return k.build();
 }
