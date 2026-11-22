@@ -135,11 +135,11 @@ export function backdrop(): THREE.Texture {
   c.height = n;
   const ctx = c.getContext("2d");
   if (ctx) {
-    const g = ctx.createRadialGradient(256, 300, 0, 256, 300, 400);
-    g.addColorStop(0, "#2b3038");
-    g.addColorStop(0.35, "#1b1f25");
-    g.addColorStop(0.7, "#0e1014");
-    g.addColorStop(1, "#060709");
+    const g = ctx.createRadialGradient(256, 318, 0, 256, 318, 420);
+    g.addColorStop(0, "#43464b");
+    g.addColorStop(0.3, "#2c2e32");
+    g.addColorStop(0.65, "#15161a");
+    g.addColorStop(1, "#08090b");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, n, n);
     // a little more light falls on the lower sweep than on the wall above it

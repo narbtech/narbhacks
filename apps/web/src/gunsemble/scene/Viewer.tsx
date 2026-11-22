@@ -8,7 +8,6 @@ import {
   useThree,
 } from "@react-three/fiber";
 import {
-  Bloom,
   EffectComposer,
   N8AO,
   ToneMapping,
@@ -276,6 +275,8 @@ function PartView({ part }: { part: PartInstance }) {
 const TONE = THREE.NeutralToneMapping;
 const TONE_MODE = ToneMappingMode.NEUTRAL;
 const EXPOSURE = 1;
+/** Overall light level of the studio (environment and overhead light). */
+const STUDIO_LEVEL = 1.7;
 
 /** Prefiltered environment size per tier: 512 keeps streaks on polished steel crisp. */
 const ENV_SIZE: Record<Quality, number> = {
@@ -312,7 +313,9 @@ export function Studio() {
   useEffect(() => {
     const target = buildStudioEnvironment(gl, size);
     scene.environment = target.texture;
-    scene.environmentIntensity = 1;
+    // the studio's overall level; exposure stays at 1 so the backdrop (which
+    // is not tone mapped on the plain path) matches on every tier
+    scene.environmentIntensity = STUDIO_LEVEL;
     return () => {
       if (scene.environment === target.texture) scene.environment = null;
       target.dispose();
@@ -329,7 +332,7 @@ export function Studio() {
     <directionalLight
       key={`${shadowRes}${shadows}`}
       position={[0.8, 10, 1.6]}
-      intensity={1.1}
+      intensity={1.1 * STUDIO_LEVEL}
       color="#fff4e8"
       castShadow={shadows}
       shadow-mapSize={[shadowRes, shadowRes]}
@@ -414,11 +417,16 @@ function CaptureTap() {
 const EdgeBreaks = wrapEffect(EdgeBreakEffect);
 
 /**
- * The image pipeline, in scene-linear light until the tone curve:
- * ambient occlusion for recesses, edge breaks on convex corners, bloom that
- * only real emitters reach (the brightest studio reflection stays under the
- * threshold), tone mapping, and a light vignette. `balanced` keeps every pass
- * and halves the occlusion's resolution, which is where the cost is.
+ * The image pipeline, in scene-linear light until the tone curve: ambient
+ * occlusion for recesses, edge breaks on convex corners, tone mapping and a
+ * light vignette. `balanced` keeps every pass and halves the occlusion's
+ * resolution, which is where the cost is.
+ *
+ * There is no bloom. A luminance threshold cannot single out the emitters
+ * here: a red dot that still reads red after tone mapping is dimmer, in
+ * luminance, than the studio's strips reflected in polished steel, so any
+ * threshold that caught the dot also haloed the chrome. Emitters instead
+ * stay saturated and simply read as lit.
  */
 function Effects({ quality }: { quality: Quality }) {
   const high = quality === "high";
@@ -432,14 +440,7 @@ function Effects({ quality }: { quality: Quality }) {
         halfRes={!high}
         depthAwareUpsampling
       />
-      <EdgeBreaks strength={1} />
-      <Bloom
-        mipmapBlur
-        luminanceThreshold={11}
-        luminanceSmoothing={2}
-        intensity={0.6}
-        levels={high ? 7 : 5}
-      />
+      <EdgeBreaks strength={1.2} />
       <ToneMapping mode={TONE_MODE} />
       <Vignette offset={0.3} darkness={0.3} />
     </EffectComposer>

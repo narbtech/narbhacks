@@ -12,179 +12,253 @@
 # Error details
 
 ```
-Error: Channel closed
-```
+TimeoutError: locator.click: Timeout 60000ms exceeded.
+Call log:
+  - waiting for getByRole('navigation', { name: 'Parts by category' }).getByRole('button', { name: 'Barrel', exact: true })
+    - locator resolved to <button type="button" aria-pressed="false" title="Barrel and muzzle" class="flex shrink-0 items-center justify-center rounded-md font-display font-medium tracking-wide transition-colors min-h-[68px] w-[112px] flex-col gap-0.5 px-2 text-sm text-fog-300 hover:bg-ink-700 hover:text-fog-50 active:bg-ink-600">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+  - element was detached from the DOM, retrying
 
 ```
-Error: page.waitForFunction: Test ended.
+
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - banner [ref=e4]:
+        - button "Back" [ref=e5]
+        - link "Home" [ref=e8] [cursor=pointer]:
+          - /url: /
+          - img "Gunsemble" [ref=e10]
+        - generic [ref=e25]:
+          - combobox "Search firearms, parts, makers" [ref=e26]
+          - generic: /
+        - generic [ref=e27]:
+          - button "Save" [disabled]
+          - button "Share" [disabled]
+          - 'button "Profile: guest. Open menu" [ref=e28]':
+            - generic [ref=e33]: Guest
+          - button "More" [ref=e36]
+      - main [ref=e41]:
+        - heading "Configurator" [level=1] [ref=e42]
+        - application "3D view of the firearm. Arrow keys turn it, plus and minus zoom, F fits it to the screen." [ref=e43]:
+          - generic [ref=e44]:
+            - generic:
+              - generic:
+                - paragraph: Illustrative 3D model
+                - generic [ref=e49]:
+                  - generic [ref=e50]:
+                    - button "Zoom in (hold to keep zooming)" [ref=e51]
+                    - button "Zoom out (hold to keep zooming)" [ref=e53]
+                    - button "Fit the whole firearm" [ref=e55]
+                    - button "Reset view" [ref=e61]
+                  - generic [ref=e65]:
+                    - generic [ref=e66]: Explode
+                    - slider "Explode" [ref=e67] [cursor=pointer]: "0"
+                    - generic [ref=e68]: 0%
+                  - button "View options" [ref=e69]
+              - group "Camera views" [ref=e71]:
+                - button "Front three-quarter" [pressed] [ref=e72]
+                - button "Right" [ref=e73]
+                - button "Left" [ref=e74]
+                - button "Top" [ref=e75]
+                - button "Muzzle" [ref=e76]
+                - button "Sights" [ref=e77]
+            - navigation "Parts by category" [ref=e79]:
+              - button "Firearm" [ref=e80]
+            - status [ref=e84]:
+              - generic [ref=e87]: Loading the 3D model
+    - button "Looking for something?" [ref=e88]
+  - generic:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - button "Open Next.js Dev Tools"
+  - alert [ref=e92]
 ```
 
 # Test source
 
 ```ts
-  1   | import { expect, type Locator, type Page, test as base, type TestInfo } from "@playwright/test";
-  2   | 
-  3   | /** Console noise that is not the application's: ignored by the error collector. */
-  4   | const IGNORED = [
-  5   |   /GPU stall/i,
-  6   |   /React DevTools/i,
-  7   |   /THREE\./,
-  8   |   /deprecated/i,
-  9   |   /Download the React DevTools/i,
-  10  |   /\[HMR\]|webpack-hmr|hot-update|_next\/webpack/i,
-  11  | ];
-  12  | 
-  13  | /**
-  14  |  * `test` with an automatic console watcher: any pageerror or console error from
-  15  |  * the application fails the test when it ends.
-  16  |  */
-  17  | /** Collect application console errors and page errors from a page. */
-  18  | export function trackErrors(page: Page): string[] {
-  19  |   const issues: string[] = [];
-  20  |   page.on("pageerror", (e) => {
-  21  |     const m = `pageerror: ${e.message}`;
-  22  |     if (!IGNORED.some((r) => r.test(m))) issues.push(m);
-  23  |   });
-  24  |   page.on("console", (msg) => {
-  25  |     if (msg.type() !== "error") return;
-  26  |     const m = `console.error: ${msg.text()} @ ${msg.location().url}`;
-  27  |     if (!IGNORED.some((r) => r.test(m))) issues.push(m);
-  28  |   });
-  29  |   return issues;
-  30  | }
-  31  | 
-  32  | export const test = base.extend<{ issues: string[]; showTour: boolean }>({
-  33  |   /** Set true with test.use({ showTour: true }) to see the first-visit tutorial; otherwise it is marked as seen. */
-  34  |   showTour: [false, { option: true }],
-  35  |   issues: [
-  36  |     async ({ page, showTour }, use) => {
-  37  |       const issues = trackErrors(page);
-  38  |       // the Next.js dev indicator floats over the page and eats taps; it is not part of the application
-  39  |       await page.addInitScript(() => {
-  40  |         const css = "nextjs-portal{pointer-events:none!important}";
-  41  |         const add = () => {
-  42  |           const el = document.createElement("style");
-  43  |           el.textContent = css;
-  44  |           document.documentElement.appendChild(el);
-  45  |         };
-  46  |         if (document.documentElement) add();
-  47  |         else document.addEventListener("DOMContentLoaded", add);
-  48  |       });
-  49  |       if (!showTour) {
-  50  |         await page.addInitScript(() => {
-  51  |           try {
-  52  |             window.localStorage.setItem("gunsemble.tutorial.v1", JSON.stringify({ home: true, configurator: true }));
-  53  |           } catch {
-  54  |             /* storage blocked */
-  55  |           }
-  56  |         });
-  57  |       }
-  58  |       await use(issues);
-  59  |       expect(issues, "console errors / page errors from the application").toEqual([]);
-  60  |     },
-  61  |     { auto: true },
-  62  |   ],
-  63  | });
-> 64  | 
-      |              ^ Error: page.waitForFunction: Test ended.
-  65  | export { expect };
-  66  | 
-  67  | export const READY_TIMEOUT = 150_000;
-  68  | 
-  69  | export function isPhone(info: TestInfo): boolean {
-  70  |   return info.project.name === "phone";
-  71  | }
-  72  | 
-  73  | /** Wait for the 3D page to be ready: store status, then a canvas. */
-  74  | export async function waitReady(page: Page, firearmId?: string): Promise<void> {
-  75  |   await page.waitForFunction(
-  76  |     (id) => {
-  77  |       const s = (window as unknown as G).__gunsemble?.getState();
-  78  |       return !!s && s.status === "ready" && !!s.build && (!id || s.build.firearmId === id);
-  79  |     },
-  80  |     firearmId,
-  81  |     { timeout: READY_TIMEOUT },
-  82  |   );
-  83  |   await expect(page.locator("canvas").first()).toBeVisible({ timeout: 90_000 });
-  84  | }
-  85  | 
-  86  | type G = {
-  87  |   __gunsemble?: {
-  88  |     getState(): {
-  89  |       status: string;
-  90  |       build: { firearmId: string | null; platform: string; picks: Record<string, string | null> } | null;
-  91  |       assembly: { parts: unknown[] };
-  92  |       explode: number;
-  93  |       def: { id: string; slots: { id: string; label: string; optional?: boolean }[] } | null;
-  94  |       code(): string;
-  95  |       openFirearm(id: string): unknown;
-  96  |       setPick(slot: string, id: string | null): void;
-  97  |     };
-  98  |   };
-  99  | };
-  100 | 
-  101 | export interface Snap {
-  102 |   status: string;
-  103 |   firearmId: string | null;
-  104 |   platform: string | null;
-  105 |   picks: Record<string, string | null>;
-  106 |   parts: number;
-  107 |   explode: number;
-  108 |   code: string;
-  109 | }
-  110 | 
-  111 | export async function snap(page: Page): Promise<Snap> {
-  112 |   return page.evaluate(() => {
-  113 |     const s = (window as unknown as G).__gunsemble!.getState();
-  114 |     return {
-  115 |       status: s.status,
-  116 |       firearmId: s.build?.firearmId ?? null,
-  117 |       platform: s.build?.platform ?? null,
-  118 |       picks: { ...(s.build?.picks ?? {}) },
-  119 |       parts: s.assembly?.parts?.length ?? 0,
-  120 |       explode: s.explode,
-  121 |       code: s.build ? s.code() : "",
-  122 |     };
-  123 |   });
-  124 | }
-  125 | 
-  126 | /** Open the configurator (lite renderer) and wait until it is ready. */
-  127 | export async function openConfigurator(page: Page, query = ""): Promise<void> {
-  128 |   const sep = query ? `&${query}` : "";
-  129 |   await page.goto(`/configurator?q=lite${sep}`);
-  130 |   await waitReady(page);
-  131 | }
-  132 | 
-  133 | /** The search combobox, opening the phone's search sheet first when needed. */
-  134 | export async function openSearch(page: Page, info: TestInfo): Promise<Locator> {
-  135 |   if (isPhone(info)) {
-  136 |     await page.getByRole("button", { name: "Search firearms, parts, makers" }).click();
-  137 |   }
-  138 |   const box = page.getByRole("combobox", { name: "Search firearms, parts, makers" });
-  139 |   await expect(box).toBeVisible();
-  140 |   return box;
-  141 | }
-  142 | 
-  143 | /** Search for text and return the listbox. */
-  144 | export async function search(page: Page, info: TestInfo, text: string): Promise<Locator> {
-  145 |   const box = await openSearch(page, info);
-  146 |   await box.fill(text);
-  147 |   return page.getByRole("listbox", { name: "Search results" });
-  148 | }
-  149 | 
-  150 | /** Wait for the parts search to finish (it indexes every platform on first use). */
-  151 | export async function partsSettled(page: Page): Promise<void> {
-  152 |   await expect(page.getByText("Searching parts and accessories")).toBeHidden({ timeout: 120_000 });
-  153 | }
-  154 | 
-  155 | /** Press a header action (Save, Share, Saved builds, Reset, Detailed/Simple view), in the More menu on a phone. */
-  156 | export async function headerAction(
-  157 |   page: Page,
-  158 |   info: TestInfo,
-  159 |   action: "save" | "share" | "saved" | "reset" | "detailed" | "simple" | "dashboard" | "home" | "ask",
-  160 | ): Promise<void> {
-  161 |   const menuLabel = {
-  162 |     save: "Save build",
-  163 |     share: "Share build",
-  164 |     saved: "Saved builds and compare",
+  101 |       build: { firearmId: string | null; platform: string; picks: Record<string, string | null> } | null;
+  102 |       assembly: { parts: unknown[] };
+  103 |       explode: number;
+  104 |       def: { id: string; slots: { id: string; label: string; optional?: boolean }[] } | null;
+  105 |       code(): string;
+  106 |       openFirearm(id: string): unknown;
+  107 |       setPick(slot: string, id: string | null): void;
+  108 |     };
+  109 |   };
+  110 | };
+  111 | 
+  112 | export interface Snap {
+  113 |   status: string;
+  114 |   firearmId: string | null;
+  115 |   platform: string | null;
+  116 |   picks: Record<string, string | null>;
+  117 |   parts: number;
+  118 |   explode: number;
+  119 |   code: string;
+  120 | }
+  121 | 
+  122 | export async function snap(page: Page): Promise<Snap> {
+  123 |   return page.evaluate(() => {
+  124 |     const s = (window as unknown as G).__gunsemble!.getState();
+  125 |     return {
+  126 |       status: s.status,
+  127 |       firearmId: s.build?.firearmId ?? null,
+  128 |       platform: s.build?.platform ?? null,
+  129 |       picks: { ...(s.build?.picks ?? {}) },
+  130 |       parts: s.assembly?.parts?.length ?? 0,
+  131 |       explode: s.explode,
+  132 |       code: s.build ? s.code() : "",
+  133 |     };
+  134 |   });
+  135 | }
+  136 | 
+  137 | /** Open the configurator (lite renderer) and wait until it is ready. */
+  138 | export async function openConfigurator(page: Page, query = ""): Promise<void> {
+  139 |   const sep = query ? `&${query}` : "";
+  140 |   await page.goto(`/configurator?q=lite${sep}`);
+  141 |   await waitReady(page);
+  142 | }
+  143 | 
+  144 | /** The search combobox, opening the phone's search sheet first when needed. */
+  145 | export async function openSearch(page: Page, info: TestInfo): Promise<Locator> {
+  146 |   if (isPhone(info)) {
+  147 |     await page.getByRole("button", { name: "Search firearms, parts, makers" }).click();
+  148 |   }
+  149 |   const box = page.getByRole("combobox", { name: "Search firearms, parts, makers" });
+  150 |   await expect(box).toBeVisible();
+  151 |   return box;
+  152 | }
+  153 | 
+  154 | /** Search for text and return the listbox. */
+  155 | export async function search(page: Page, info: TestInfo, text: string): Promise<Locator> {
+  156 |   const box = await openSearch(page, info);
+  157 |   await box.fill(text);
+  158 |   return page.getByRole("listbox", { name: "Search results" });
+  159 | }
+  160 | 
+  161 | /** Wait for the parts search to finish (it indexes every platform on first use). */
+  162 | export async function partsSettled(page: Page): Promise<void> {
+  163 |   await expect(page.getByText("Searching parts and accessories")).toBeHidden({ timeout: 120_000 });
+  164 | }
+  165 | 
+  166 | /** Press a header action (Save, Share, Saved builds, Reset, Detailed/Simple view), in the More menu on a phone. */
+  167 | export async function headerAction(
+  168 |   page: Page,
+  169 |   info: TestInfo,
+  170 |   action: "save" | "share" | "saved" | "reset" | "detailed" | "simple" | "dashboard" | "home" | "ask",
+  171 | ): Promise<void> {
+  172 |   const menuLabel = {
+  173 |     save: "Save build",
+  174 |     share: "Share build",
+  175 |     saved: "Saved builds and compare",
+  176 |     reset: "Reset to stock",
+  177 |     detailed: "Detailed view",
+  178 |     simple: "Simple view",
+  179 |     dashboard: "Retailer dashboard",
+  180 |     home: "Home",
+  181 |     ask: "Ask the assistant",
+  182 |   }[action];
+  183 |   const direct = isPhone(info)
+  184 |     ? null
+  185 |     : action === "save"
+  186 |       ? page.getByRole("button", { name: "Save", exact: true })
+  187 |       : action === "share"
+  188 |         ? page.getByRole("button", { name: "Share", exact: true })
+  189 |         : null;
+  190 |   if (direct) {
+  191 |     await direct.click();
+  192 |     return;
+  193 |   }
+  194 |   await page.getByRole("button", { name: "More", exact: true }).click();
+  195 |   await page.getByRole("menuitem", { name: menuLabel }).click();
+  196 | }
+  197 | 
+  198 | export const CATEGORY_NAV = (page: Page) => page.getByRole("navigation", { name: "Parts by category" });
+  199 | 
+  200 | export async function openCategory(page: Page, short: string): Promise<Locator> {
+> 201 |   await CATEGORY_NAV(page).getByRole("button", { name: short, exact: true }).click();
+      |                                                                              ^ TimeoutError: locator.click: Timeout 60000ms exceeded.
+  202 |   const titles: Record<string, string> = {
+  203 |     Optics: "Optics and sights",
+  204 |     Barrel: "Barrel and muzzle",
+  205 |     Stock: "Stock and grip",
+  206 |     Accessories: "Handguard and accessories",
+  207 |     Magazine: "Magazine",
+  208 |     Internals: "Action and internals",
+  209 |     Finish: "Finish",
+  210 |   };
+  211 |   const drawer = page.getByRole("complementary", { name: titles[short] ?? short });
+  212 |   await expect(drawer).toBeVisible();
+  213 |   return drawer;
+  214 | }
+  215 | 
+  216 | /** True when a screenshot of the canvas has real content (several distinct colours, not one flat fill). */
+  217 | export async function canvasHasContent(page: Page): Promise<{ distinct: number; dominant: number }> {
+  218 |   const buf = await page.locator("canvas").first().screenshot();
+  219 |   const b64 = buf.toString("base64");
+  220 |   return page.evaluate(async (data) => {
+  221 |     const img = new Image();
+  222 |     img.src = `data:image/png;base64,${data}`;
+  223 |     await img.decode();
+  224 |     const c = document.createElement("canvas");
+  225 |     c.width = Math.min(img.width, 400);
+  226 |     c.height = Math.min(img.height, 300);
+  227 |     const g = c.getContext("2d")!;
+  228 |     g.drawImage(img, 0, 0, c.width, c.height);
+  229 |     const px = g.getImageData(0, 0, c.width, c.height).data;
+  230 |     const counts = new Map<number, number>();
+  231 |     for (let i = 0; i < px.length; i += 4) {
+  232 |       const k = ((px[i] >> 4) << 8) | ((px[i + 1] >> 4) << 4) | (px[i + 2] >> 4);
+  233 |       counts.set(k, (counts.get(k) ?? 0) + 1);
+  234 |     }
+  235 |     const total = px.length / 4;
+  236 |     return { distinct: counts.size, dominant: Math.max(...counts.values()) / total };
+  237 |   }, b64);
+  238 | }
+  239 | 
+  240 | export interface CatalogFirearm {
+  241 |   id: string;
+  242 |   brand: string;
+  243 |   model: string;
+  244 |   family: string;
+  245 |   type: string;
+  246 |   platform: string;
+  247 |   status: "researched" | "listed";
+  248 |   caliber: string;
+  249 |   capacity?: string;
+  250 |   summary: string;
+  251 |   specs: { label: string; value: string }[];
+  252 |   sources: unknown[];
+  253 |   msrp?: unknown;
+  254 |   [k: string]: unknown;
+  255 | }
+  256 | 
+  257 | export async function catalog(page: Page): Promise<CatalogFirearm[]> {
+  258 |   const r = await page.request.get("/api/catalog/firearms");
+  259 |   expect(r.ok()).toBeTruthy();
+  260 |   return (await r.json()).firearms as CatalogFirearm[];
+  261 | }
+  262 | 
+  263 | /** No horizontal scroll at the current width. */
+  264 | export async function expectNoHScroll(page: Page): Promise<void> {
+  265 |   const o = await page.evaluate(() => ({
+  266 |     sw: document.documentElement.scrollWidth,
+  267 |     iw: window.innerWidth,
+  268 |     bw: document.body.scrollWidth,
+  269 |   }));
+  270 |   expect(o.sw, `scrollWidth ${o.sw} > innerWidth ${o.iw}`).toBeLessThanOrEqual(o.iw);
+  271 | }
+  272 | 
 ```

@@ -30,14 +30,17 @@ import {
   helixX,
   Kit,
   latheX,
+  loft,
   type MatKey,
   merge,
   mirrorZ,
   type PartGeo,
   type Pt,
+  type Vec3,
   picatinny,
   poly,
   rbox,
+  ring,
   rotX,
   rotY,
   rotZ,
@@ -1100,6 +1103,8 @@ export interface FrameOpts {
   fingers?: boolean;
   /** Competition frame: flared integral magwell and a longer beavertail. */
   comp?: boolean;
+  /** Single-stack slimline: its own narrower, flatter-sided sections. */
+  slim?: boolean;
 }
 
 /** Accessory rail extent under the dust cover for a frame. */
@@ -1112,258 +1117,361 @@ export function railSpan(
   return [rail === "short" ? x1 - 14 : PISTOL.RAIL_X0, x1];
 }
 
+/** Top of the frame: half a millimetre under the slide, so a shadow line runs between them. */
+const FRAME_TOP = PISTOL.SLIDE_BOTTOM - 0.5;
+/** Magazine release centre, in grip coordinates (down the axis, back from the front strap). */
+const CATCH_S = 7.35;
+const CATCH_D = 6.2;
+const CATCH_R = 9;
+const CATCH_DIP = 1.5;
+
+/**
+ * The grip as a family of cross-sections down the grip axis. Each section is
+ * a flat-sided oval in (d, z): `d` runs back from the front strap, `z` across.
+ * The oval is narrowed towards the front strap (a tight front radius) and a
+ * little towards the backstrap, swells in the palm, flares at the base.
+ */
+interface GripSpec {
+  E: number;
+  slim: boolean;
+  fingers: boolean;
+  comp: boolean;
+}
+
+const smooth = (t: number) => {
+  const c = Math.min(1, Math.max(0, t));
+  return c * c * (3 - 2 * c);
+};
+
+function gripFront(g: GripSpec, s: number) {
+  // high undercut behind the guard for the middle finger
+  let d = s > 1 && s < 14 ? 1.7 * Math.sin((Math.PI * (s - 1)) / 13) : 0;
+  if (g.fingers) {
+    for (const h of [25, 46, 67]) {
+      if (h > g.E - 10) break;
+      d -= 3.4 * Math.exp(-(((s - h) / 4.2) ** 2));
+    }
+  }
+  if (g.comp && s > g.E) d -= 6.5 * smooth((s - g.E) / 6);
+  else if (s > g.E - 6) d -= 0.6 * smooth((s - g.E + 6) / 6);
+  return d;
+}
+
+function gripBack(g: GripSpec, s: number) {
+  let d = 49.5;
+  if (s > 18) d += 1.5 * Math.sin(Math.PI * Math.min(1, (s - 18) / (g.E - 10)));
+  if (g.comp && s > g.E) d += 6.5 * smooth((s - g.E) / 6);
+  else if (s > g.E - 6) d += 0.6 * smooth((s - g.E + 6) / 6);
+  // never let the backstrap rise above the frame top
+  const dmax = (FRAME_TOP - 1.5 - G0[1] + COS * s) / SIN;
+  return Math.min(d, dmax);
+}
+
+function gripHalf(g: GripSpec, s: number) {
+  let z = 14.2 + 0.9 * Math.sin(Math.PI * smooth((s - 6) / (g.E - 6)));
+  if (g.comp && s > g.E) z += 3.4 * smooth((s - g.E) / 6);
+  else if (s > g.E - 6) z += 0.5 * smooth((s - g.E + 6) / 6);
+  return g.slim ? z * 0.84 : z;
+}
+
+const GRIP_POW = (g: GripSpec) => (g.slim ? 4.2 : 3.4);
+
+/** Width factor across the section: tight at the front strap, full mid-palm, eased at the back. */
+function gripTaper(g: GripSpec, t: number) {
+  const f = g.slim ? 0.9 : 0.8;
+  return t < 0.45
+    ? f + (1 - f) * Math.sin((t / 0.45) * (Math.PI / 2))
+    : 0.9 + 0.1 * Math.cos(((t - 0.45) / 0.55) * (Math.PI / 2));
+}
+
+/** Point of a grip section at angle `th` (0 = backstrap, pi/2 = right side), as [d, z]. */
+function gripUV(g: GripSpec, s: number, th: number): Pt {
+  const df = gripFront(g, s);
+  const db = gripBack(g, s);
+  const dc = (df + db) / 2;
+  const dh = (db - df) / 2;
+  const e = 2 / GRIP_POW(g);
+  const c = Math.cos(th);
+  const sn = Math.sin(th);
+  const u = dc + dh * Math.sign(c) * Math.abs(c) ** e;
+  let v = gripHalf(g, s) * Math.sign(sn) * Math.abs(sn) ** e;
+  v *= gripTaper(g, (u - df) / (db - df));
+  if (v < 0) {
+    // the magazine release sits in a shallow scallop on the left
+    const r = Math.hypot(s - CATCH_S, u - CATCH_D);
+    if (r < CATCH_R)
+      v += CATCH_DIP * (0.5 + 0.5 * Math.cos((Math.PI * r) / CATCH_R));
+  }
+  return [u, v];
+}
+
+const gripXYZ = (s: number, [u, v]: Pt): Vec3 => {
+  const [x, y] = gripPt(s, u);
+  return [x, y, v];
+};
+
+/** Down-axis stations from inside the frame to the bottom of the grip (or the flare). */
+function gripStations(g: GripSpec): number[] {
+  const out: number[] = [];
+  const bottom = g.comp ? g.E + 6 : g.E;
+  for (let s = -9; s < bottom - 1.6; s += 3) out.push(s);
+  out.push(bottom - 1.2);
+  return out;
+}
+
+const GRIP_N = 40;
+
+function gripSolid(g: GripSpec): THREE.BufferGeometry {
+  const rings: Vec3[][] = [];
+  for (const s of gripStations(g)) {
+    const r: Vec3[] = [];
+    for (let i = 0; i < GRIP_N; i++)
+      r.push(gripXYZ(s, gripUV(g, s, (i / GRIP_N) * Math.PI * 2)));
+    rings.push(r);
+  }
+  // a small chamfer round the bottom edge
+  const bottom = g.comp ? g.E + 6 : g.E;
+  const last: Vec3[] = [];
+  for (let i = 0; i < GRIP_N; i++) {
+    const [u, v] = gripUV(g, bottom - 1.2, (i / GRIP_N) * Math.PI * 2);
+    const dc = (gripFront(g, bottom) + gripBack(g, bottom)) / 2;
+    last.push(gripXYZ(bottom, [dc + (u - dc) * 0.95, v * 0.93]));
+  }
+  rings.push(last);
+  return loft(rings);
+}
+
+/**
+ * Stippled pad lying on the grip surface between angles th0..th1 and down-axis
+ * s0..s1: proud in the middle, feathered to the surface at its border.
+ */
+function gripPad(
+  g: GripSpec,
+  s0: number,
+  s1: number,
+  th0: number,
+  th1: number
+): THREE.BufferGeometry {
+  const K = 9;
+  const rings: Vec3[][] = [];
+  const n = Math.max(3, Math.round((s1 - s0) / 3));
+  for (let k = 0; k <= n; k++) {
+    const s = s0 + ((s1 - s0) * k) / n;
+    const edgeS = Math.min(k, n - k);
+    // round the pad's corners by pulling the end stations in
+    const inset = edgeS === 0 ? 0.22 : edgeS === 1 ? 0.06 : 0;
+    const a = th0 + (th1 - th0) * inset;
+    const b = th1 - (th1 - th0) * inset;
+    const outer: Vec3[] = [];
+    const inner: Vec3[] = [];
+    for (let i = 0; i < K; i++) {
+      const th = a + ((b - a) * i) / (K - 1);
+      const p = gripUV(g, s, th);
+      const q = gripUV(g, s, th + 0.01);
+      let nu = q[1] - p[1];
+      let nv = -(q[0] - p[0]);
+      const len = Math.hypot(nu, nv) || 1;
+      nu /= len;
+      nv /= len;
+      const dc = (gripFront(g, s) + gripBack(g, s)) / 2;
+      if (nu * (p[0] - dc) + nv * p[1] < 0) {
+        nu = -nu;
+        nv = -nv;
+      }
+      const edge = Math.min(i, K - 1 - i, edgeS);
+      const off = edge === 0 ? 0.06 : edge === 1 ? 0.26 : 0.36;
+      outer.push(gripXYZ(s, [p[0] + nu * off, p[1] + nv * off]));
+      inner.push(gripXYZ(s, [p[0] - nu * 0.5, p[1] - nv * 0.5]));
+    }
+    rings.push([...outer, ...inner.reverse()]);
+  }
+  return loft(rings);
+}
+
+/** How far the left grip surface sits from the bore plane at the magazine release. */
+export function catchFace(slim: boolean): number {
+  const g: GripSpec = { E: GRIP_END, slim, fingers: false, comp: false };
+  // find the left-side section point at the release's depth
+  let lo = Math.PI;
+  let hi = 1.5 * Math.PI;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (gripUV(g, CATCH_S, mid)[0] < CATCH_D) lo = mid;
+    else hi = mid;
+  }
+  return -gripUV(g, CATCH_S, lo)[1];
+}
+
+/** Rounded-rectangle ring across the bore axis at x. */
+const xRing = (
+  x: number,
+  top: number,
+  bot: number,
+  half: number,
+  n: number,
+  p: number
+) =>
+  ring((top + bot) / 2, 0, (top - bot) / 2, half, (u, v) => [x, u, v], n, p);
+
+/** Loop of the trigger guard: a rounded section swept round its centre line. */
+function triggerGuard(w: number): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(
+    (
+      [
+        [107.6, -26],
+        [107.9, -40],
+        [107.6, -50.5],
+        [105.6, -56.6],
+        [100.5, -58.6],
+        [88, -58.8],
+        [76, -58.6],
+        [68, -57.4],
+        [62.8, -53.6],
+        [60.6, -48.5],
+        [60.2, -44],
+      ] as Pt[]
+    ).map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    false,
+    "centripetal"
+  );
+  const N = 44;
+  const rings: Vec3[][] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const p = curve.getPoint(t);
+    const tg = curve.getTangent(t);
+    const nx = -tg.y;
+    const ny = tg.x;
+    // a touch thicker at the bottom, where the hand bears on it
+    const th = 2.7 + 0.5 * Math.sin(Math.PI * t);
+    rings.push(
+      ring(0, 0, th, w, (u, v) => [p.x + nx * u, p.y + ny * u, v], 18, 2.6)
+    );
+  }
+  return loft(rings);
+}
+
+/** Accessory rail under the dust cover: a neck, a lip, and chamfered cross teeth. */
+function railGeo(x0: number, x1: number, phase: number) {
+  const geos: THREE.BufferGeometry[] = [
+    extrudeZY(
+      poly([
+        [-6.4, -22],
+        [6.4, -22],
+        [6.4, -27.4],
+        [-6.4, -27.4],
+      ]),
+      x0,
+      x1,
+      0.4
+    ),
+    extrudeZY(
+      poly([
+        [-7.8, -27.1],
+        [7.8, -27.1],
+        [10.5, -28.6],
+        [-10.5, -28.6],
+      ]),
+      x0,
+      x1,
+      0.4
+    ),
+  ];
+  const tooth = poly([
+    [-10.5, -28.5],
+    [10.5, -28.5],
+    [10.6, -29.6],
+    [9.2, -31],
+    [-9.2, -31],
+    [-10.6, -29.6],
+  ]);
+  const slot = 5.2;
+  const first = Math.floor((x0 - phase) / 10) - 1;
+  for (let k = first; ; k++) {
+    const c = phase + k * 10;
+    if (c + slot / 2 >= x1) break;
+    const a = Math.max(c + slot / 2, x0);
+    const b = Math.min(c + 10 - slot / 2, x1);
+    if (b - a > 1.2) geos.push(extrudeZY(tooth, a, b, 0.45, 1));
+  }
+  return geos;
+}
+
 export function frame(o: FrameOpts = {}): PartGeo {
   const E = o.end ?? GRIP_END;
   const dL = o.dL ?? 0;
   const rail = o.rail ?? "full";
-  const fingers = o.fingers ?? false;
-  const comp = o.comp ?? false;
-  // upper frame: dust cover, rails, the block the fire control parts sit in
-  let upper = extrudeXY(
-    poly(
-      [
-        [168 + dL, -14.8, 0],
-        [168 + dL, -22.5, 1.5],
-        [120, -22.5, 0],
-        [116, -30.5, 2.5],
-        [12, -30.5, 0],
-        [6, -22, 0],
-        [6, -14.8, 0],
-      ],
-      1
-    ),
-    -13.25,
-    13.25,
-    1.1
-  );
-  upper = cut(upper, box(2, 164 + dL, -24, -5, -9, 9)); // slide channel
-  upper = cut(upper, wellPrism(11.6, -24, 30));
+  const slim = o.slim ?? false;
+  const g: GripSpec = {
+    E,
+    slim,
+    fingers: o.fingers ?? false,
+    comp: o.comp ?? false,
+  };
+  const W = slim ? 13.25 * SLIM : 13.25;
+  const k = new Kit();
 
-  // grip: wide and well rounded, so it only runs where the frame is thick
-  const back: (Pt | [number, number, number])[] =
-    E - 20 > 40
-      ? [gripPt(E - 20, 51), gripPt(38, 51), gripPt(20, 49.5)]
-      : [gripPt(38, 51), gripPt(20, 49.5)];
-  let grip = extrudeXY(
-    poly(
-      [
-        [3, -15.4, 2],
-        [56, -15.4, 3],
-        [70.5, -25.5, 4],
-        gripPt(-6, 0),
-        [...gripPt(E, 0), 4] as [number, number, number],
-        [...gripPt(E, 49.5), 5] as [number, number, number],
-        ...back,
-        [9, -33.5, 8],
-        [3, -27.5, 5],
-      ],
-      6
-    ),
-    -15,
-    15,
-    5,
-    3
-  );
-  grip = cut(grip, wellPrism(11.6, -24, E + 18));
-  // pocket at the back for the trigger housing
-  grip = cut(grip, box(0, 28, -24.8, -10, -9, 9));
-
-  // tang: carries the backstrap up into the beavertail over the web of the hand
-  const tail = comp ? 7 : 0;
-  let tang = extrudeXY(
-    poly(
-      [
-        [16, -15.4, 0],
-        [-11.2 - tail, -15.4, 1.2],
-        [-13.6 - tail, -18.4, 2.2],
-        [-6 - tail * 0.6, -22.2, 7],
-        [2.5, -28, 7],
-        [8, -33.6, 0],
-        [16, -33.6, 0],
-      ],
-      3
-    ),
-    -12.9,
-    12.9,
-    2.4,
-    2
-  );
-  tang = cut(tang, box(-2, 17, -24.8, -10, -9, 9));
-
-  // trigger guard, undercut where it meets the front strap
-  const guard = extrudeXY(
-    withHoles(
-      poly(
-        [
-          [110, -26, 0],
-          [110.5, -53, 5],
-          [105, -61.5, 6],
-          [76, -61.5, 10],
-          [65, -60, 4],
-          [56, -60.5, 0],
-          [56, -40, 0],
-          [62, -26, 0],
-        ],
-        3
-      ),
-      poly(
-        [
-          [70.5, -31.5, 3],
-          [103, -31.5, 3],
-          [105.5, -35, 2],
-          [105, -51, 4],
-          [101, -55, 4],
-          [66, -55, 3],
-          [60.2, -52.5, 0],
-          [66.5, -36, 0],
-        ],
-        3
-      )
-    ),
-    -8,
-    8,
-    2.4,
-    2
-  );
-
-  // side panels, a hair proud of the grip, where the texture goes
-  const panel = extrudeXY(
-    poly(
-      [
-        gripPt(10, 8.5),
-        gripPt(E - 7, 8.5),
-        gripPt(E - 7, 42.5),
-        gripPt(28, 43),
-        gripPt(10, 35),
-      ],
-      5
-    ),
-    -15.3,
-    15.3,
-    0.35
-  );
-
-  // grooves across the front strap and backstrap for purchase
-  const grooves: THREE.BufferGeometry[] = [];
-  for (let sv = 24; sv < E - 6; sv += 4.2) {
-    if (!fingers)
-      grooves.push(
-        extrudeXY(
-          poly([
-            gripPt(sv, -0.55),
-            gripPt(sv + 1.7, -0.55),
-            gripPt(sv + 2.3, 1.5),
-            gripPt(sv - 0.6, 1.5),
-          ]),
-          -9.4,
-          9.4,
-          0.4
-        )
-      );
-    if (sv > 37 && sv < E - 18) {
-      grooves.push(
-        extrudeXY(
-          poly([
-            gripPt(sv - 0.6, 49),
-            gripPt(sv + 2.3, 49),
-            gripPt(sv + 1.7, 51.55),
-            gripPt(sv, 51.55),
-          ]),
-          -9.4,
-          9.4,
-          0.4
-        )
-      );
-    }
-  }
-  // stippled bands on the front strap and backstrap, so all four faces of the grip carry texture
-  const bandS0 = 22;
-  const bandS1 = E - 4;
-  if (!fingers)
-    grooves.push(
-      extrudeXY(
-        poly(
-          [
-            gripPt(bandS0, -0.35),
-            gripPt(bandS1, -0.35),
-            gripPt(bandS1, 1.6),
-            gripPt(bandS0, 1.6),
-          ],
-          0.6
-        ),
-        -10.2,
-        10.2,
-        0.4
-      )
-    );
-  const backLine = (off: number): Pt[] => [
-    gripPt(bandS0, 49.5 + off),
-    gripPt(38, 51 + off),
-    ...(E - 20 > 40 ? [gripPt(E - 20, 51 + off)] : []),
-    gripPt(bandS1, 49.9 + off),
+  // receiver body and dust cover, with radiused lower corners and a rounded nose
+  const F = 168 + dL;
+  const T = FRAME_TOP;
+  const body: [number, number, number, number][] = [
+    [5, T - 0.6, -21, W - 1.3],
+    [6.5, T, -22.6, W],
+    [12, T, -30.5, W],
+    [113, T, -30.5, W],
+    [118.5, T, -22.6, W],
+    [F - 2.2, T, -22.6, W],
+    [F - 0.6, T - 0.3, -22.2, W - 0.5],
+    [F, T - 0.8, -21.6, W - 1.4],
   ];
-  grooves.push(
-    extrudeXY(
-      poly([...backLine(0.35), ...backLine(-1.8).reverse()], 0.6),
-      -9.8,
-      9.8,
-      0.4
+  k.add(
+    "frame",
+    loft(body.map(([x, t, b, h]) => xRing(x, t, b, h, 36, 5)))
+  );
+
+  // beavertail: the backstrap carried up and back over the web of the hand
+  const tail = g.comp ? 7 : 0;
+  const tang: [number, number, number, number][] = [
+    [20, T - 0.4, -31.5, W * 0.97],
+    [12, T - 0.4, -28.6, W * 0.97],
+    [4, T - 0.5, -25, W * 0.96],
+    [-3 - tail * 0.5, T - 0.6, -21.6, W * 0.93],
+    [-8.5 - tail, T - 0.8, -19.6, W * 0.86],
+    [-11.6 - tail, T - 1.1, -18.7, W * 0.74],
+    [-13 - tail, T - 1.6, -18.0, W * 0.5],
+  ];
+  k.add(
+    "frame",
+    loft(tang.map(([x, t, b, h]) => xRing(x, t, b, h, 32, 3.4)))
+  );
+
+  // the grip, its stipple pads, and the dark mouth of the magazine well
+  k.add("frame", gripSolid(g));
+  const bottom = g.comp ? E + 6 : E;
+  const pads = [
+    gripPad(g, 9, E - 8, Math.PI / 2 - 0.62, Math.PI / 2 + 0.5),
+    gripPad(g, 9, E - 8, -Math.PI / 2 - 0.5, -Math.PI / 2 + 0.62),
+    gripPad(g, 22, E - 5, -0.42, 0.42),
+  ];
+  if (!g.fingers) pads.push(gripPad(g, 15, E - 5, Math.PI - 0.5, Math.PI + 0.5));
+  k.add("frame", pads);
+  const wellHalf = slim ? 8.4 : 11.4;
+  k.add(
+    "rubber",
+    loft(
+      [bottom + 0.02, bottom + 0.3].map((s) =>
+        ring(25, 0, 16.4, wellHalf, (u, v) => gripXYZ(s, [u, v]), 20, 4)
+      )
     )
   );
-  if (fingers) {
-    // humps between the fingers on the front strap
-    for (const sv of [25, 46, 67]) {
-      if (sv > E - 10) break;
-      const [x, y] = gripPt(sv, 1.6);
-      grooves.push(extrudeXY(circle(x, y, 6), -11.6, 11.6, 3.4, 3));
-    }
-  }
 
-  // a real grip is not a slab: narrower at the front strap and backstrap, full in the palm
-  for (const g of [grip, panel, ...grooves]) palmSwell(g);
+  k.add("frame", triggerGuard(slim ? 6.4 : 7.4));
 
-  const k = new Kit().add(
-    "frame",
-    upper,
-    grip,
-    tang,
-    guard,
-    panel,
-    grooves,
-    // index pads for the support-hand thumb
-    bothSides(rbox(121, 143, -21.4, -16.8, 12.9, 13.8, 0.5))
-  );
+  // index pads for the support-hand thumb
+  k.add("frame", bothSides(rbox(121, 143, -21.4, -16.8, W - 0.35, W + 0.55, 0.5)));
+
   const span = railSpan(dL, rail);
-  if (span) {
-    k.add(
-      "frame",
-      picatinny(span[0], span[1], -PISTOL.RAIL_Y, {
-        roll: 180,
-        phase: rail === "short" ? 2 : 5,
-        neck: 9,
-      })
-    );
-  }
-  if (comp) {
-    // flared funnel moulded into the bottom of the grip
-    let flare = extrudeXY(
-      poly(
-        [
-          [...gripPt(E - 10, -1.5), 2] as [number, number, number],
-          [...gripPt(E + 6, -7), 4] as [number, number, number],
-          [...gripPt(E + 6, 56.5), 4] as [number, number, number],
-          [...gripPt(E - 10, 51.2), 2] as [number, number, number],
-        ],
-        3
-      ),
-      -17.6,
-      17.6,
-      4,
-      2
-    );
-    flare = cut(flare, wellPrism(12.2, E - 22, E + 20, 6.6, 43.4));
-    k.add("frame", flare);
-  }
+  if (span) k.add("frame", railGeo(span[0], span[1], rail === "short" ? 2 : 5));
   return k.build();
 }
 

@@ -830,7 +830,7 @@ function helpAnswer(norm: string): BotTurn | undefined {
 /* -------------------------------------------------------------------------- */
 
 function starterLabels(): string[] {
-  return ["A pistol", "A rifle", "A shotgun", "A part for my firearm"];
+  return ["A pistol", "A rifle", "A shotgun", "An optic for my firearm"];
 }
 
 export function openingTurn(ctx?: FinderContext): BotTurn {

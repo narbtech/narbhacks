@@ -68,7 +68,7 @@ export function ProfileButton({ compact }: { compact?: boolean }) {
           : "Profile: guest. Open menu"
       }
       className={cn(
-        "inline-flex h-10 items-center gap-2 rounded-md text-fog-100 hover:bg-ink-700 data-[state=open]:bg-ink-700",
+        "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md text-fog-100 hover:bg-ink-700 data-[state=open]:bg-ink-700",
         compact ? "w-10 justify-center" : "px-1.5 pr-2"
       )}
     >

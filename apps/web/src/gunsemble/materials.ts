@@ -524,7 +524,7 @@ const FIXED: Record<string, Look> = {
     roughness: 0.4,
     rough: null,
     emissive: "#ff1408",
-    emissiveIntensity: 60,
+    emissiveIntensity: 3.2,
   },
   green: {
     color: "#4dff7a",
@@ -532,7 +532,7 @@ const FIXED: Record<string, Look> = {
     roughness: 0.4,
     rough: null,
     emissive: "#2dff5a",
-    emissiveIntensity: 20,
+    emissiveIntensity: 1.8,
   },
   amber: {
     color: "#ffb347",
@@ -540,7 +540,7 @@ const FIXED: Record<string, Look> = {
     roughness: 0.4,
     rough: null,
     emissive: "#ff9a1f",
-    emissiveIntensity: 30,
+    emissiveIntensity: 2.2,
   },
   // an LED face or light lens with the light off: a faint white
   white: {
@@ -557,7 +557,7 @@ const FIXED: Record<string, Look> = {
     roughness: 0.4,
     rough: null,
     emissive: "#7dff6a",
-    emissiveIntensity: 16,
+    emissiveIntensity: 1.6,
   },
   leather: {
     color: "#5b3922",
@@ -788,7 +788,7 @@ export function emphasise(
       m.emissiveIntensity = base.emissiveIntensity * 1.2;
     } else {
       m.emissive = glow;
-      m.emissiveIntensity = how === "selected" ? 0.32 : 0.12;
+      m.emissiveIntensity = how === "selected" ? 0.09 : 0.035;
     }
     emphasised.set(id, m);
   }

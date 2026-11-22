@@ -66,6 +66,50 @@ function slotLow(cx: number, cy: number, len: number, w: number) {
   ]);
 }
 
+/** Circle as a polygon with a chosen segment count (hole outlines stay cheap). */
+function circleLow(cx: number, cy: number, r: number, n = 14) {
+  return poly(arc(cx, cy, r, 0, 360 - 360 / n, n - 1));
+}
+
+/**
+ * A ring along X with radial notches, built as the separate segments between
+ * the notches. Notch angles are measured from +Y towards +Z (as rotX rolls),
+ * each with its half-width in mm.
+ */
+function notchedRing(
+  rIn: number,
+  rOut: number,
+  notches: readonly (readonly [number, number])[],
+  x0: number,
+  x1: number,
+  bevel = 0.4
+): THREE.BufferGeometry[] {
+  const sorted = [...notches].sort((a, b) => a[0] - b[0]);
+  const pt = (r: number, th: number): Pt => [
+    r * Math.sin(deg2(th)),
+    r * Math.cos(deg2(th)),
+  ];
+  const half = (w: number, r: number) =>
+    (Math.asin(Math.min(1, w / r)) * 180) / Math.PI;
+  const out: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const [a, wa] = sorted[i];
+    const [b0, wb] = sorted[(i + 1) % sorted.length];
+    const b = i + 1 < sorted.length ? b0 : b0 + 360;
+    const o0 = a + half(wa, rOut);
+    const o1 = b - half(wb, rOut);
+    const i0 = a + half(wa, rIn);
+    const i1 = b - half(wb, rIn);
+    if (o1 <= o0 || i1 <= i0) continue;
+    const steps = Math.max(2, Math.round((o1 - o0) / 10));
+    const pts: Pt[] = [];
+    for (let k = 0; k <= steps; k++) pts.push(pt(rOut, o0 + ((o1 - o0) * k) / steps));
+    for (let k = steps; k >= 0; k--) pts.push(pt(rIn, i0 + ((i1 - i0) * k) / steps));
+    out.push(extrudeZY(poly(pts), x0, x1, bevel));
+  }
+  return out;
+}
+
 /** Move every vertex of g through f (used to give flat extrusions real cross-sections). */
 function warp(
   g: THREE.BufferGeometry,
@@ -587,9 +631,12 @@ export function gasBlock(gasX: number): PartGeo {
   return new Kit()
     .add(
       "steel",
-      cut(
-        prismX(14.4, gasX - 13, gasX + 13, 8),
-        cylX(9.5, gasX - 20, gasX + 20)
+      // octagonal block bored for the barrel journal, drawn as a profile with a hole
+      extrudeZY(
+        withHoles(poly(ngon(14.4 * Math.cos(Math.PI / 8), 8)), circleLow(0, 0, 9.5, 24)),
+        gasX - 13,
+        gasX + 13,
+        0.5
       ),
       rbox(gasX - 13, gasX + 13, 8, 19, -6.2, 6.2, 1.6),
       cylY(2.2, -14.6, -12.6, gasX - 6, 0, 8),
@@ -693,35 +740,26 @@ export function handguardQuad(lengthIn: number): PartGeo {
   const x1 = x0 + lengthIn * 25.4;
   const H = 18.6;
   const C = 8.5;
-  const outline: Pt[] = [
-    [H - C, -H],
-    [H, -H + C],
-    [H, H - C],
-    [H - C, H],
-    [-H + C, H],
-    [-H, H - C],
-    [-H, -H + C],
-    [-H + C, -H],
-  ];
-  let tube = extrudeZY(
-    withHoles(poly(outline), circle(0, 0, 15.6)),
-    x0,
-    x1,
-    0.7
+  // a square tube with chamfered corners, built from plates so the corner
+  // flats can carry their lightening holes without boolean cuts
+  const corner = (2 * H - C) / Math.SQRT2;
+  const faces = facesOf(
+    [0, 45, 90, 135, 180, 225, 270, 315],
+    [H, corner, H, corner, H, corner, H, corner],
+    (a) => a % 90 !== 0
   );
-  // lightening holes through the four corner flats
-  for (const a of [45, 135]) {
-    const holes: THREE.BufferGeometry[] = [];
-    for (let cx = x0 + 52; cx + 14 < x1; cx += 22) {
-      holes.push(rotX(cylY(4.3, -34, 34, cx, 0, 14), a));
-    }
-    if (holes.length) tube = cut(tube, merge(holes));
-  }
+  const k = new Kit();
+  plateTube(k, "handguard", faces, x0, x1, 3, (f) => {
+    const out: THREE.Path[] = [];
+    if (!f.slots) return out;
+    for (let cx = x0 + 52; cx + 14 < x1; cx += 22)
+      out.push(circleLow(cx, (f.t0 + f.t1) / 2, 4.3));
+    return out;
+  });
   const side = { phase: AR.RAIL_PHASE, neck: 9 };
-  return new Kit()
+  return k
     .add(
       "handguard",
-      tube,
       box(x0, x1, 18.2, 21.2, -7.8, 7.8),
       picatinny(x0, x1, AR.RAIL_TOP, { phase: AR.RAIL_PHASE, neck: 9.2 }),
       picatinny(x0 + 36, x1, QUAD_SIDE_TOP, { ...side, roll: 90 }),
@@ -1394,65 +1432,102 @@ function magwellFlare(): THREE.BufferGeometry {
 }
 
 export function lowerReceiver(): PartGeo {
-  const body = extrudeXY(
-    poly(
-      [
-        [-55, -19.5, 0],
-        [-55, -46, 0],
-        [-124, -46],
-        [-131, -62, 1.5],
-        [-152, -55, 1.5],
-        [-160, -40],
-        [-196, -36, 8],
-        [-214, -22, 4],
-        [-214, -8, 0],
-        [-198.2, -8, 0],
-        [-198.2, -19.5, 0],
-      ],
-      3
-    ),
-    -11.5,
-    11.5,
-    1.2
+  // Built from slabs laid side by side rather than a block with boolean cuts:
+  // side walls carrying the pin holes, a floor slab that leaves the fire
+  // control pocket open, a core with the trigger slot through it, and the
+  // magazine well's walls around an open well. Joints between slabs are
+  // coplanar or overlapped so no seam shows.
+  type P3 = Pt | [number, number, number];
+  const rear: P3[] = [
+    [-124, -46],
+    [-131, -62, 1.5],
+    [-152, -55, 1.5],
+    [-160, -40],
+    [-196, -36, 8],
+    [-214, -22, 4],
+    [-214, -14.8, 0],
+    [-198.2, -14.8, 0],
+    [-198.2, -19.5, 0],
+  ];
+  const sideProfile = withHoles(
+    poly([[-58.5, -19.5, 0], [-58.5, -46, 0], ...rear], 3),
+    circle(-181, -26, 3.3), // takedown pin
+    circle(-141, -32, 4.9), // selector
+    circle(-100, -36, 2), // trigger pin
+    circle(-79, -31, 2) // hammer pin
   );
-  const well = extrudeXY(
-    poly(
-      [
-        [-62, -19.5, 0],
-        [2, -19.5, 0],
-        [6, -23],
-        [6, -32],
-        [4.5, -84],
-        [-62, -73.5],
-      ],
-      2
-    ),
-    -14,
-    14,
-    1.6
+  const floor = poly(
+    [
+      [-58.5, -19.5, 0],
+      [-58.5, -46, 0],
+      ...rear,
+      [-152, -19.5, 0],
+      [-152, -41, 0],
+      [-66, -41, 0],
+      [-66, -19.5, 0],
+    ],
+    3
   );
-  let solid = fuse(body, well);
-  solid = cut(
-    solid,
-    merge([
-      box(-58.5, 2.5, -110, -5, -11.3, 11.3), // magazine well
-      box(-152, -66, -41, -5, -8.8, 8.8), // fire control pocket
-      cylX(14.6, -230, -190), // buffer tube threads
-    ]),
-    merge([
-      box(-108, -92, -52, -40, -3.6, 3.6), // trigger slot
-      cylZ(3.3, -20, 20, -14, -26), // pivot pin
-      cylZ(3.3, -20, 20, -181, -26), // takedown pin
-      cylZ(4.9, -20, 20, -141, -32), // selector
-      cylZ(2, -20, 20, -100, -36), // trigger pin
-      cylZ(2, -20, 20, -79, -31), // hammer pin
-    ])
+  const coreFront = poly([
+    [-58.5, -19.5],
+    [-58.5, -46],
+    [-92, -46],
+    [-92, -41],
+    [-66, -41],
+    [-66, -19.5],
+  ]);
+  const coreRear = poly(
+    [
+      [-108, -41, 0],
+      [-108, -46, 0],
+      ...rear,
+      [-152, -19.5, 0],
+      [-152, -41, 0],
+    ],
+    3
   );
+  const wellProfile: P3[] = [
+    [-62, -19.5, 0],
+    [2, -19.5, 0],
+    [6, -23],
+    [6, -32],
+    [4.5, -84],
+    [-62, -73.5],
+  ];
+  const wellSide = withHoles(poly(wellProfile, 2), circle(-14, -26, 3.3));
+  const wellFront = poly(
+    [
+      [2.5, -19.94, 0],
+      [6, -23],
+      [6, -32],
+      [4.5, -84],
+      [2.5, -83.68, 0],
+    ],
+    2
+  );
+  const wellRear = poly([
+    [-62, -19.5],
+    [-58.5, -19.5],
+    [-58.5, -74.05],
+    [-62, -73.5],
+  ]);
+  const solid = [
+    extrudeXY(sideProfile, 8.8, 11.5, 1.2),
+    extrudeXY(sideProfile, -11.5, -8.8, 1.2),
+    extrudeXY(floor, 3.4, 10),
+    extrudeXY(floor, -10, -3.4),
+    extrudeXY(coreFront, -3.6, 3.6),
+    extrudeXY(coreRear, -3.6, 3.6),
+    extrudeXY(wellSide, 11.3, 14, 1.6),
+    extrudeXY(wellSide, -14, -11.3, 1.6),
+    extrudeXY(wellFront, -11.8, 11.8),
+    extrudeXY(wellRear, -11.8, 11.8),
+  ];
   return (
     new Kit()
       .add(
         "receiver",
-        solid,
+        ...solid,
         tubeX(17.2, 14.6, -214, -198.2), // buffer tower
         // raised fence round the magazine release button
         extrudeXY(
@@ -2014,11 +2089,10 @@ export function receiverPin(x: number, halfWidth: number): PartGeo {
 export const TUBE_REAR = -392;
 
 export function bufferTube(): PartGeo {
-  let keel = box(-384, -232, -21.5, -12, -4.6, 4.6);
-  const holes: THREE.BufferGeometry[] = [];
-  for (let x = -372; x <= -250; x += 24.4)
-    holes.push(cylY(3.1, -30, -15.5, x, 0, 12));
-  keel = cut(keel, merge(holes));
+  // the keel's position holes are holes in its plan outline
+  const plan = rect(-384, -232, -4.6, 4.6);
+  for (let x = -372; x <= -250; x += 24.4) plan.holes.push(circleLow(x, 0, 3.1, 12));
+  const keel = extrudeXZ(plan, -21.5, -12, 0.4);
   return new Kit()
     .add(
       "black",
@@ -2052,12 +2126,20 @@ export function endPlate(): PartGeo {
 }
 
 export function castleNut(): PartGeo {
-  let nut = tubeX(18.6, 14.9, -227.5, -217.2);
-  const notches = [0, 90, 180, 270].map((a) =>
-    rotX(box(-230, -223.5, 14, 22, -3, 3), a)
-  );
-  nut = cut(nut, merge(notches));
-  return new Kit().add("steel", nut).build();
+  return new Kit()
+    .add(
+      "steel",
+      tubeX(18.6, 14.9, -223.5, -217.2),
+      // the four spanner notches are gaps between ring segments
+      notchedRing(
+        14.9,
+        18.6,
+        [0, 90, 180, 270].map((a) => [a, 3] as const),
+        -227.5,
+        -223.4
+      )
+    )
+    .build();
 }
 
 export function buffer(): PartGeo {
