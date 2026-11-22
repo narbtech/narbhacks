@@ -18,7 +18,7 @@ import { cn } from "../kit/cn";
 import type { FindTarget } from "./contracts";
 import { usePageUi } from "./uiState";
 
-const usePageUiBack = () => usePageUi.getState().back();
+const goBack = () => usePageUi.getState().back();
 
 /** Catalog entries the retailer switched off in the dashboard. */
 export function useHiddenIds() {
@@ -318,7 +318,7 @@ export function BackButton({
   return (
     <button
       type="button"
-      onClick={onClick ?? (() => usePageUiBack())}
+      onClick={onClick ?? goBack}
       className={cn(
         "-ml-1 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md pl-1 pr-2.5 text-sm font-medium text-fog-300 hover:bg-ink-700 hover:text-fog-50 active:bg-ink-600",
         className

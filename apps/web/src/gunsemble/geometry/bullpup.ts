@@ -130,10 +130,7 @@ export function body(): PartGeo {
   const openings = (...shapes: THREE.Shape[]) =>
     merge(shapes.map((sh) => extrudeXY(sh, -HR - 10, HR + 10)));
   const rear = [
-    cut(
-      extrudeXY(poly(rearPts, 4), WALL, HR, 7, 3),
-      openings(port(), sling())
-    ),
+    cut(extrudeXY(poly(rearPts, 4), WALL, HR, 7, 3), openings(port(), sling())),
     cut(
       extrudeXY(poly(rearPts, 4), -HR, -WALL, 7, 3),
       openings(port(), sling())
@@ -206,7 +203,10 @@ export function body(): PartGeo {
       k.add(
         "furniture",
         extrudeXY(
-          withHoles(rect(-194, -114, -70, -24, 6), rect(-190, -118, -66, -28, 4)),
+          withHoles(
+            rect(-194, -114, -70, -24, 6),
+            rect(-190, -118, -66, -28, 4)
+          ),
           z0,
           z1,
           0.5,
@@ -332,21 +332,23 @@ export function buttPad(style: PadStyle): PartGeo {
     ],
     0
   );
-  const shape =
-    style === "thick"
-      ? withHoles(
-          outline,
-          // honeycomb-like vents through the soft layer
+  let pad = extrudeXY(outline, -BP.HALF_REAR - 0.8, BP.HALF_REAR + 0.8, 7, 3);
+  if (style === "thick") {
+    // vents through the soft layer; cut rather than drawn as profile holes,
+    // which the deep edge bevel would close up
+    pad = cut(
+      pad,
+      merge(
+        [
           slot(H - 14, 8, 22, 6, 90),
           slot(H - 14, -22, 22, 6, 90),
           slot(H - 14, -52, 22, 6, 90),
-          slot(H - 14, -78, 14, 6, 90)
-        )
-      : outline;
-  const k = new Kit().add(
-    "rubber",
-    extrudeXY(shape, -BP.HALF_REAR - 0.8, BP.HALF_REAR + 0.8, 7, 3)
-  );
+          slot(H - 14, -78, 14, 6, 90),
+        ].map((sh) => extrudeXY(sh, -40, 40))
+      )
+    );
+  }
+  const k = new Kit().add("rubber", pad);
   if (style === "slim") {
     // shallow horizontal grooves on the face so the pad grips a shoulder
     for (let y = -78; y <= 10; y += 11)

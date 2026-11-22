@@ -260,7 +260,10 @@ function grooves(n: number, seed: number) {
   const c = lattice(2, 48, seed + 2);
   const h = field(
     n,
-    (u, v) => 0.55 * a(u * 3, v * 256) + 0.3 * b(u * 6, v * 128) + 0.15 * c(u * 2, v * 48)
+    (u, v) =>
+      0.55 * a(u * 3, v * 256) +
+      0.3 * b(u * 6, v * 128) +
+      0.15 * c(u * 2, v * 48)
   );
   // sparse longer scratches, as a polisher leaves
   const rand = rng(seed + 9);
@@ -280,7 +283,8 @@ function grooves(n: number, seed: number) {
 
 function transpose(n: number, h: Float32Array) {
   const o = new Float32Array(n * n);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) o[x * n + y] = h[y * n + x];
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) o[x * n + y] = h[y * n + x];
   return o;
 }
 
@@ -290,7 +294,10 @@ function bumps(n: number, period: number, seed: number, round: number) {
   const fine = lattice(128, 128, seed + 3);
   return field(n, (u, v) => {
     w(u, v, cell);
-    return (1 - smooth(0, round, cell[0])) * (0.7 + 0.3 * cell[2]) + 0.12 * fine(u * 128, v * 128);
+    return (
+      (1 - smooth(0, round, cell[0])) * (0.7 + 0.3 * cell[2]) +
+      0.12 * fine(u * 128, v * 128)
+    );
   });
 }
 
@@ -325,9 +332,17 @@ function woodFigure(kind: WoodKind) {
       const ringAmp = kind === "birch" ? 0.12 : 0.3;
       const streaks =
         kind === "walnut" ? smooth(0.58, 0.85, streak(u * 2, v * 9)) * 0.35 : 0;
-      const pores = smooth(0.62, 0.85, fleck(u * 24, v * 256)) * (kind === "walnut" ? 0.22 : 0.08);
+      const pores =
+        smooth(0.62, 0.85, fleck(u * 24, v * 256)) *
+        (kind === "walnut" ? 0.22 : 0.08);
       const fib = fibre(u * 6, v * 256) * 0.1;
-      lum = 0.92 - ringAmp * late - streaks - pores - fib + 0.12 * (tone(u * 3, v * 3) - 0.5);
+      lum =
+        0.92 -
+        ringAmp * late -
+        streaks -
+        pores -
+        fib +
+        0.12 * (tone(u * 3, v * 3) - 0.5);
     }
     lum = Math.max(0.2, Math.min(1, lum));
     const dark = 1 - lum;
@@ -343,7 +358,9 @@ function woodPoresH(n: number) {
   const pore2 = lattice(40, 384, 47);
   const fibre = lattice(6, 256, 46);
   return field(n, (u, v) => {
-    const p = smooth(0.6, 0.86, fleck(u * 24, v * 256)) + 0.6 * smooth(0.66, 0.9, pore2(u * 40, v * 384));
+    const p =
+      smooth(0.6, 0.86, fleck(u * 24, v * 256)) +
+      0.6 * smooth(0.66, 0.9, pore2(u * 40, v * 384));
     return 0.35 * fibre(u * 6, v * 256) - p;
   });
 }
@@ -369,7 +386,11 @@ const builders = {
     const f = lattice(192, 192, 62);
     const h = field(512, (u, v) => {
       w(u, v, cell);
-      return 0.6 * smooth(0, 0.35, cell[1] - cell[0]) + 0.25 * cell[2] + 0.3 * f(u * 192, v * 192);
+      return (
+        0.6 * smooth(0, 0.35, cell[1] - cell[0]) +
+        0.25 * cell[2] +
+        0.3 * f(u * 192, v * 192)
+      );
     });
     return tile(normalMap(512, h, 2.6), 8);
   },
@@ -393,7 +414,9 @@ const builders = {
     const f = lattice(128, 128, 72);
     const h = field(512, (u, v) => {
       w(u, v, cell);
-      return smooth(0, 0.22, cell[1] - cell[0]) * 0.8 + 0.2 * f(u * 128, v * 128);
+      return (
+        smooth(0, 0.22, cell[1] - cell[0]) * 0.8 + 0.2 * f(u * 128, v * 128)
+      );
     });
     return tile(normalMap(512, h, 3), 34);
   },
@@ -472,7 +495,10 @@ const builders = {
         const qx = u + 0.35 * (wx(u, v) - 0.5);
         const qy = v + 0.35 * (wy(u, v) - 0.5);
         let t = base(((qx % 1) + 1) % 1, ((qy % 1) + 1) % 1);
-        t = Math.min(1, Math.max(0, (t - 0.25) * 2 + 0.25 * (fine(u, v) - 0.5)));
+        t = Math.min(
+          1,
+          Math.max(0, (t - 0.25) * 2 + 0.25 * (fine(u, v) - 0.5))
+        );
         let k = 1;
         while (k < stops.length - 1 && stops[k][0] < t) k++;
         const [t0, r0, g0, b0] = stops[k - 1];

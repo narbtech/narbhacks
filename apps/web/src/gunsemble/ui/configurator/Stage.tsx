@@ -7,14 +7,20 @@ import {
   TriangleAlert,
   Undo2,
 } from "lucide-react";
-import { type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject, useRef } from "react";
-import { bridge } from "../../scene/bridge";
-import { tour } from "../tour";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  useRef,
+} from "react";
 import { getFirearm } from "../../catalog";
+import { bridge } from "../../scene/bridge";
 import Viewer from "../../scene/Viewer";
 import { selectShown, useStore } from "../../state/store";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
+import { tour } from "../tour";
 import { SceneOverlay } from "./SceneOverlay";
 import { Toolbar } from "./Toolbar";
 import { usePageUi } from "./uiState";
@@ -164,7 +170,8 @@ function PartTag() {
 
 /** Keyboard control of the camera while the stage itself has focus. */
 function stageKeys(e: KeyboardEvent<HTMLDivElement>) {
-  if (e.target !== e.currentTarget || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.target !== e.currentTarget || e.altKey || e.metaKey || e.ctrlKey)
+    return;
   const step: Record<string, () => void> = {
     ArrowLeft: () => bridge.orbit(-12, 0),
     ArrowRight: () => bridge.orbit(12, 0),
@@ -204,11 +211,11 @@ export function Stage({
   const ref = useRef<HTMLDivElement>(null);
   const simple = variant === "simple";
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: the 3D view takes arrow keys and + / − when focused
     <div
       ref={ref}
       {...tour("stage")}
       style={style}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the 3D view takes arrow keys and + / − when focused
       tabIndex={0}
       role="application"
       aria-label="3D view of the firearm. Arrow keys turn it, plus and minus zoom, F fits it to the screen."

@@ -1,6 +1,7 @@
 "use client";
 
 import { type PointerEvent, useEffect, useRef } from "react";
+import { bridge } from "../../scene/bridge";
 import { useStore } from "../../state/store";
 import { cn } from "../kit/cn";
 import { groupOfSlot } from "./categories";
@@ -11,15 +12,17 @@ import {
   SummaryPill,
   ViewCluster,
 } from "./SimpleControls";
-import { HINT, IllustrativeNote, Stage } from "./Stage";
+import { IllustrativeNote, Stage } from "./Stage";
 import { usePageUi } from "./uiState";
+import { GestureHint, ViewChips } from "./ViewControls";
 
 /** Tapping a part opens its category with that slot expanded. */
-function usePartTapOpensDrawer() {
+export function usePartTapOpensDrawer() {
   useEffect(
     () =>
       useStore.subscribe((s, prev) => {
         if (!s.selected || s.selected === prev.selected || s.preview) return;
+        if (usePageUi.getState().layout !== "simple") return;
         const part = s.assembly.parts.find((p) => p.key === s.selected);
         const slot = part?.slot
           ? s.def?.slots.find((x) => x.id === part.slot)
@@ -66,9 +69,24 @@ function useTapAwayCloses() {
 
 /** The default view: the model, a category bar, one drawer, one summary pill. */
 export function SimpleView({ desktop }: { desktop: boolean }) {
-  usePartTapOpensDrawer();
   const tap = useTapAwayCloses();
   const drawerOpen = usePageUi((s) => !!s.drawer);
+
+  // frame the model in the part of the stage the drawer leaves free
+  useEffect(() => {
+    if (!desktop) return;
+    const t = window.setTimeout(
+      () =>
+        bridge.setInsets({
+          top: 84,
+          bottom: 132,
+          left: 0,
+          right: drawerOpen ? 404 : 0,
+        }),
+      drawerOpen ? 0 : 120
+    );
+    return () => window.clearTimeout(t);
+  }, [desktop, drawerOpen]);
 
   if (desktop) {
     return (
@@ -85,12 +103,15 @@ export function SimpleView({ desktop }: { desktop: boolean }) {
               </div>
               <div
                 className={cn(
-                  "pointer-events-none absolute top-4 z-20 flex items-center gap-2 transition-[right]",
+                  "pointer-events-none absolute top-4 z-20 flex flex-col items-end gap-2",
                   drawerOpen ? "right-[404px]" : "right-4"
                 )}
               >
-                <IllustrativeNote />
-                <ViewCluster stage={ref} />
+                <div className="flex items-center gap-2">
+                  <IllustrativeNote />
+                  <ViewCluster stage={ref} />
+                </div>
+                <ViewChips className="pointer-events-auto max-w-[min(560px,60vw)]" />
               </div>
               <div
                 className={cn(
@@ -101,7 +122,7 @@ export function SimpleView({ desktop }: { desktop: boolean }) {
                 <div className="pointer-events-auto max-w-full">
                   <CategoryBar variant="bar" />
                 </div>
-                <p className="text-center text-[11px] text-fog-500">{HINT}</p>
+                <GestureHint phone={false} />
               </div>
               <Drawer variant="side" />
               <FirearmOverlay variant="panel" />
@@ -112,37 +133,5 @@ export function SimpleView({ desktop }: { desktop: boolean }) {
     );
   }
 
-  return (
-    <main className="flex min-h-0 flex-1 flex-col">
-      <h1 className="sr-only">Configurator</h1>
-      <div className="relative min-h-0 flex-1" {...tap}>
-        <Stage
-          layout="phone"
-          variant="simple"
-          className="absolute inset-0"
-          overlay={(ref) => (
-            <>
-              <div className="pointer-events-none absolute left-3 top-3 z-20">
-                <IllustrativeNote className="text-[10px]" />
-              </div>
-              <div className="pointer-events-none absolute right-3 top-3 z-20">
-                <ViewCluster stage={ref} compact />
-              </div>
-              <p className="pointer-events-none absolute inset-x-0 bottom-1.5 z-10 text-center text-[10px] text-fog-500">
-                {HINT}
-              </p>
-            </>
-          )}
-        />
-      </div>
-      <div className="border-t border-ink-600/70 bg-ink-900">
-        <div className="px-3 pt-2">
-          <SummaryPill className="w-full justify-center" />
-        </div>
-        <CategoryBar variant="chips" />
-      </div>
-      <Drawer variant="sheet" />
-      <FirearmOverlay variant="sheet" />
-    </main>
-  );
+  return null;
 }

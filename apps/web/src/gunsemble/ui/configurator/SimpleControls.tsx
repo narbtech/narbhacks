@@ -1,20 +1,9 @@
 "use client";
 
-import {
-  Cog,
-  Crosshair,
-  Flashlight,
-  Hand,
-  Layers,
-  MoveRight,
-  Palette,
-  RotateCcw,
-  SlidersHorizontal,
-  Telescope,
-  X,
-} from "lucide-react";
-import { type RefObject, useEffect } from "react";
+import { SlidersHorizontal, X } from "lucide-react";
+import type { RefObject } from "react";
 import { type Quality, selectShown, useStore } from "../../state/store";
+import type { SlotDef } from "../../types";
 import { money } from "../format";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -29,11 +18,13 @@ import {
   MenuTrigger,
 } from "../kit/menu";
 import { Tooltip } from "../kit/tooltip";
+import { tour } from "../tour";
 import { summarize } from "./BuildPanel";
 import { groupsFor } from "./categories";
 import { GROUP_ICONS } from "./categoryIcons";
 import { ExplodeSlider } from "./ExplodeSlider";
 import { FirearmBrowser } from "./FirearmBrowser";
+import { BackButton } from "./shared";
 import {
   compareWithStock,
   QUALITY,
@@ -41,20 +32,30 @@ import {
   useFullscreen,
   VIEWS,
 } from "./Toolbar";
-import { BackButton } from "./shared";
 import { usePageUi } from "./uiState";
-
+import { ZoomButtons } from "./ViewControls";
 
 /** At most eight labelled buttons, the same set for every platform. */
 export function CategoryBar({ variant }: { variant: "bar" | "chips" }) {
   const def = useStore((s) => s.def);
   const drawer = usePageUi((s) => s.drawer);
   const browserOpen = usePageUi((s) => s.browserOpen);
+  const build = useStore((s) => s.build);
   const groups = groupsFor(def);
   const chips = variant === "chips";
+  /** What is fitted, in a few words, under the category name. */
+  const pickOf = (slots: SlotDef[]) => {
+    const fitted = slots.flatMap((sl) => {
+      const p = sl.options.find((o) => o.id === build?.picks[sl.id]);
+      return p ? [p] : [];
+    });
+    if (slots.length === 1) return fitted[0]?.name ?? "None";
+    return `${fitted.length} of ${slots.length} fitted`;
+  };
   return (
     <nav
       aria-label="Parts by category"
+      {...tour("categories")}
       className={cn(
         "flex gap-1",
         chips
@@ -86,7 +87,7 @@ export function CategoryBar({ variant }: { variant: "bar" | "chips" }) {
               "flex shrink-0 items-center justify-center rounded-md font-display font-medium tracking-wide transition-colors",
               chips
                 ? "min-h-10 gap-1.5 rounded-full border border-ink-500 px-3.5 text-sm text-fog-300"
-                : "min-h-14 min-w-[84px] flex-col gap-1 px-3 text-[13px] text-fog-300 hover:bg-ink-700 hover:text-fog-50",
+                : "min-h-[68px] w-[112px] flex-col gap-0.5 px-2 text-sm text-fog-300 hover:bg-ink-700 hover:text-fog-50 active:bg-ink-600",
               active &&
                 (chips
                   ? "border-accent bg-accent/15 text-fog-50"
@@ -94,11 +95,16 @@ export function CategoryBar({ variant }: { variant: "bar" | "chips" }) {
             )}
           >
             <Icon
-              size={chips ? 15 : 18}
+              size={chips ? 15 : 20}
               className={active ? "text-accent" : undefined}
               aria-hidden="true"
             />
             {g.short}
+            {chips || g.id === "firearm" || g.id === "finish" ? null : (
+              <span className="hidden w-full truncate text-center font-sans text-[11px] font-normal tracking-normal text-fog-500 2xl:block">
+                {pickOf(g.slots)}
+              </span>
+            )}
           </button>
         );
       })}
@@ -122,6 +128,7 @@ export function SummaryPill({ className }: { className?: string }) {
     <button
       type="button"
       aria-expanded={open}
+      {...tour("summary")}
       aria-label={`Your build: ${lines.length} parts, ${totalLabel} ${money(total)}, ${check} to check. Open the summary.`}
       onClick={() => setDrawer(open ? null : { kind: "summary" })}
       className={cn(
@@ -177,17 +184,11 @@ export function ViewCluster({
   const fs = useFullscreen(stage);
   const st = useStore.getState();
   return (
-    <div className="gs-glass pointer-events-auto flex items-center gap-1 px-1.5 py-1 shadow-panel">
-      <Tooltip label="Reset view">
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-label="Reset view"
-          onClick={() => st.setView("hero")}
-        >
-          <RotateCcw size={17} />
-        </Button>
-      </Tooltip>
+    <div
+      {...tour("view-controls")}
+      className="gs-glass pointer-events-auto flex items-center gap-1 px-1.5 py-1 shadow-panel"
+    >
+      <ZoomButtons />
       {compact ? null : <ExplodeSlider compact className="px-1" />}
       <Menu modal={false}>
         <Tooltip label="View options">
@@ -265,7 +266,11 @@ export function ViewCluster({
 }
 
 /** The firearm browser as a large panel over the stage; it closes when a firearm is picked. */
-export function FirearmOverlay({ variant }: { variant: "panel" | "sheet" | "full" }) {
+export function FirearmOverlay({
+  variant,
+}: {
+  variant: "panel" | "sheet" | "full";
+}) {
   const open = usePageUi((s) => s.browserOpen);
   const setOpen = usePageUi((s) => s.setBrowserOpen);
   if (!open) return null;

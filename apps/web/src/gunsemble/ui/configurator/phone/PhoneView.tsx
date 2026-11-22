@@ -1,12 +1,19 @@
 "use client";
 
-import { Crosshair, Ellipsis, LayoutGrid, Receipt, Search, Video } from "lucide-react";
+import {
+  Crosshair,
+  Ellipsis,
+  LayoutGrid,
+  Receipt,
+  Search,
+  Video,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { getFirearm } from "../../../catalog";
 import { bridge } from "../../../scene/bridge";
 import { useStore } from "../../../state/store";
-import { cn } from "../../kit/cn";
 import { money } from "../../format";
+import { cn } from "../../kit/cn";
 import { tour } from "../../tour";
 import { summarize } from "../BuildPanel";
 import { groupLabel } from "../categories";
@@ -25,7 +32,15 @@ import { CategoryTiles, PartsSheetBody } from "./PartsSheet";
 /** Bottom bar height without the safe-area inset (px); mirrored in the page's CSS variables. */
 export const BAR_PX = 64;
 
-function SheetHeader({ title, back = true, right }: { title: string; back?: boolean; right?: React.ReactNode }) {
+function SheetHeader({
+  title,
+  back = true,
+  right,
+}: {
+  title: string;
+  back?: boolean;
+  right?: React.ReactNode;
+}) {
   return (
     <div className="flex min-h-12 items-center gap-1 px-2 pb-1">
       {back ? <BackButton /> : null}
@@ -43,7 +58,13 @@ function Sheets({ landscape }: { landscape: boolean }) {
   const phoneSheet = usePageUi((s) => s.phoneSheet);
   const snap = usePageUi((s) => s.snap);
   const setSnap = usePageUi((s) => s.setSnap);
-  const close = () => usePageUi.setState({ drawer: null, phoneSheet: null, optionDetails: null, cameFromChooser: false });
+  const close = () =>
+    usePageUi.setState({
+      drawer: null,
+      phoneSheet: null,
+      optionDetails: null,
+      cameFromChooser: false,
+    });
 
   if (phoneSheet === "categories")
     return (
@@ -100,7 +121,11 @@ function Sheets({ landscape }: { landscape: boolean }) {
           />
         }
       >
-        <PartsSheetBody group={drawer.group} slotId={drawer.slot} snap={landscape ? "full" : snap} />
+        <PartsSheetBody
+          group={drawer.group}
+          slotId={drawer.slot}
+          snap={landscape ? "full" : snap}
+        />
       </BottomSheet>
     );
   return (
@@ -112,7 +137,11 @@ function Sheets({ landscape }: { landscape: boolean }) {
       onSnap={setSnap}
       onDismiss={close}
       landscape={landscape}
-      header={<SheetHeader title={drawer.kind === "summary" ? "Your build" : "Details"} />}
+      header={
+        <SheetHeader
+          title={drawer.kind === "summary" ? "Your build" : "Details"}
+        />
+      }
     >
       {drawer.kind === "summary" ? <SummaryContent /> : <DetailsPanel />}
     </BottomSheet>
@@ -155,14 +184,24 @@ function BottomBar() {
   const phoneSheet = usePageUi((s) => s.phoneSheet);
   const browserOpen = usePageUi((s) => s.browserOpen);
   const ui = usePageUi.getState();
-  const partsOpen = phoneSheet === "categories" || drawer?.kind === "group" || drawer?.kind === "details";
+  const partsOpen =
+    phoneSheet === "categories" ||
+    drawer?.kind === "group" ||
+    drawer?.kind === "details";
   return (
     <nav
       aria-label="Configurator"
       className="absolute inset-x-0 bottom-0 z-50 flex items-start gap-1 border-t border-ink-600 bg-ink-900 px-2 pt-1"
-      style={{ height: "var(--gs-bottom-bar)", paddingBottom: "env(safe-area-inset-bottom)" }}
+      style={{
+        height: "var(--gs-bottom-bar)",
+        paddingBottom: "env(safe-area-inset-bottom)",
+      }}
     >
-      <BarButton label="Firearm" active={browserOpen} onClick={() => ui.setBrowserOpen(!browserOpen)}>
+      <BarButton
+        label="Firearm"
+        active={browserOpen}
+        onClick={() => ui.setBrowserOpen(!browserOpen)}
+      >
         <Crosshair size={22} aria-hidden="true" />
       </BarButton>
       <BarButton
@@ -171,7 +210,12 @@ function BottomBar() {
         active={partsOpen}
         onClick={() =>
           partsOpen
-            ? usePageUi.setState({ drawer: null, phoneSheet: null, optionDetails: null, cameFromChooser: false })
+            ? usePageUi.setState({
+                drawer: null,
+                phoneSheet: null,
+                optionDetails: null,
+                cameFromChooser: false,
+              })
             : ui.setPhoneSheet("categories")
         }
       >
@@ -180,11 +224,17 @@ function BottomBar() {
       <BarButton
         label="Build"
         active={drawer?.kind === "summary"}
-        onClick={() => ui.setDrawer(drawer?.kind === "summary" ? null : { kind: "summary" })}
+        onClick={() =>
+          ui.setDrawer(drawer?.kind === "summary" ? null : { kind: "summary" })
+        }
       >
         <Receipt size={22} aria-hidden="true" />
       </BarButton>
-      <BarButton label="Search" anchor="search" onClick={() => ui.setSearchOpen(true)}>
+      <BarButton
+        label="Search"
+        anchor="search"
+        onClick={() => ui.setSearchOpen(true)}
+      >
         <Search size={22} aria-hidden="true" />
       </BarButton>
       <BarButton
@@ -225,7 +275,8 @@ function TopLeft() {
         className="rounded-lg bg-ink-900/85 px-3 py-1.5 text-left text-xs text-fog-300 active:bg-ink-700"
         aria-label={`Your build: ${lines.length} parts, ${money(total)}, ${check} to check`}
       >
-        {lines.length} parts · <span className="gs-num text-fog-50">{money(total)}</span>{" "}
+        {lines.length} parts ·{" "}
+        <span className="gs-num text-fog-50">{money(total)}</span>{" "}
         {allSourced ? "MSRP" : "est."}
         {base ? "" : " parts only"}
         {check ? <span className="text-warn"> · {check} to check</span> : null}

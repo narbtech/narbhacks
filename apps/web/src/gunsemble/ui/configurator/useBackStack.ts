@@ -6,7 +6,9 @@ import { usePageUi, viewDepth } from "./uiState";
 
 /** Some Radix layer (dialog, menu, tooltip) is open and handles Escape itself. */
 const radixLayerOpen = () =>
-  !!document.querySelector('[role="dialog"][data-state="open"], [role="menu"][data-state="open"]');
+  !!document.querySelector(
+    '[role="dialog"][data-state="open"], [role="menu"][data-state="open"]'
+  );
 
 /**
  * Mirrors the configurator's open views into browser history, so the
@@ -30,7 +32,12 @@ export function useBackStack() {
       const d = viewDepth(s);
       try {
         if (d > pushed) {
-          for (let i = pushed; i < d; i++) window.history.pushState({ gsView: i + 1 }, "", window.location.href);
+          for (let i = pushed; i < d; i++)
+            window.history.pushState(
+              { gsView: i + 1 },
+              "",
+              window.location.href
+            );
           pushed = d;
         } else if (d < pushed) {
           ignore += 1;
@@ -57,7 +64,12 @@ export function useBackStack() {
       const d = viewDepth(usePageUi.getState());
       if (d > pushed) {
         try {
-          for (let i = pushed; i < d; i++) window.history.pushState({ gsView: i + 1 }, "", window.location.href);
+          for (let i = pushed; i < d; i++)
+            window.history.pushState(
+              { gsView: i + 1 },
+              "",
+              window.location.href
+            );
           pushed = d;
         } catch {
           enabled = false;
@@ -66,7 +78,13 @@ export function useBackStack() {
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || typingIn(e.target) || radixLayerOpen()) return;
+      if (
+        e.key !== "Escape" ||
+        e.defaultPrevented ||
+        typingIn(e.target) ||
+        radixLayerOpen()
+      )
+        return;
       if (usePageUi.getState().back()) e.preventDefault();
     };
 

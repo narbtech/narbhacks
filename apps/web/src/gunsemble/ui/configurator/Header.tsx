@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { getFirearm } from "../../catalog";
 import { useStore } from "../../state/store";
-import { Wordmark } from "../kit/brand";
+import { Mark, Wordmark } from "../kit/brand";
 import { Button } from "../kit/button";
 import {
   Menu,
@@ -26,9 +26,11 @@ import {
 } from "../kit/menu";
 import { Tooltip } from "../kit/tooltip";
 import { AppLink, useNav } from "../nav";
+import { ProfileButton } from "../profile/ProfileButton";
+import { tour } from "../tour";
 import { SearchBox } from "./SearchBox";
 import { SearchSheet } from "./SearchSheet";
-import { typeLabel } from "./shared";
+import { BackButton, typeLabel } from "./shared";
 import { usePageUi } from "./uiState";
 import { VariantPicker } from "./VariantPicker";
 
@@ -113,7 +115,12 @@ function MoreMenu({ items, ready }: { items: Action[]; ready: boolean }) {
     <Menu modal={false}>
       <Tooltip label="More">
         <MenuTrigger asChild>
-          <Button size="icon" variant="ghost" aria-label="More">
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="More"
+            {...tour("more")}
+          >
             <Ellipsis size={18} />
           </Button>
         </MenuTrigger>
@@ -145,6 +152,19 @@ function MoreMenu({ items, ready }: { items: Action[]; ready: boolean }) {
 
 const SEP: Action = { id: "-", label: "", Icon: Ellipsis, run: () => {} };
 
+/** Header Back: closes the top open view; with none open, returns to the home page. */
+function PageBack({ compact }: { compact?: boolean }) {
+  const nav = useNav();
+  return (
+    <BackButton
+      label={compact ? "Back" : "Back"}
+      onClick={() => {
+        if (!usePageUi.getState().back()) nav.go("home");
+      }}
+    />
+  );
+}
+
 /** The firearm on screen: its name opens the firearm browser; the variant picker sits beside it. */
 function FirearmName() {
   const build = useStore((s) => s.build);
@@ -159,6 +179,7 @@ function FirearmName() {
       <button
         type="button"
         onClick={() => usePageUi.getState().browse()}
+        {...tour("firearm-name")}
         aria-label={`${name}. Choose another firearm`}
         className="flex min-h-10 min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-ink-700"
       >
@@ -212,13 +233,14 @@ export function Header({
           ]
         : [a.saved, a.reset, SEP, a.ask, a.dashboard, a.home, SEP, a.simple];
     return (
-      <header className="flex min-h-14 items-center gap-1 border-b border-ink-600/80 bg-ink-900/90 px-3">
+      <header className="flex min-h-14 items-center gap-1 border-b border-ink-600/80 bg-ink-900/90 px-2">
+        <PageBack compact />
         <AppLink
           to="home"
           aria-label="Home"
           className="mr-auto shrink-0 rounded-md"
         >
-          <Wordmark />
+          <Mark />
         </AppLink>
         <SearchSheet />
         {layout === "detailed"
@@ -227,6 +249,7 @@ export function Header({
                 <Button
                   size="icon"
                   variant="ghost"
+                  {...tour(x.id === "save" ? "save" : "share")}
                   aria-label={x.label}
                   disabled={!ready}
                   onClick={x.run}
@@ -243,11 +266,12 @@ export function Header({
 
   if (layout === "simple") {
     return (
-      <header className="relative z-30 flex min-h-14 items-center gap-4 border-b border-ink-600/80 bg-ink-900/90 px-4">
+      <header className="relative z-30 flex min-h-14 items-center gap-3 border-b border-ink-600/80 bg-ink-900/90 px-3">
+        <PageBack />
         <AppLink to="home" aria-label="Home" className="shrink-0 rounded-md">
           <Wordmark />
         </AppLink>
-        <div className="w-[min(420px,32vw)] shrink-0">
+        <div className="w-[min(420px,30vw)] shrink-0" {...tour("search")}>
           <SearchBox layout="dropdown" />
         </div>
         <div className="flex min-w-0 flex-1 justify-center">
@@ -259,6 +283,7 @@ export function Header({
             variant="ghost"
             disabled={!ready}
             onClick={a.save.run}
+            {...tour("save")}
           >
             <Bookmark size={15} aria-hidden="true" /> Save
           </Button>
@@ -267,9 +292,11 @@ export function Header({
             variant="ghost"
             disabled={!ready}
             onClick={a.share.run}
+            {...tour("share")}
           >
             <Share2 size={15} aria-hidden="true" /> Share
           </Button>
+          <ProfileButton />
           <MoreMenu
             items={[
               a.saved,
@@ -291,7 +318,8 @@ export function Header({
   const type = typeLabel(firearm?.type);
   const bar: Action[] = [a.save, a.saved, a.share, a.reset];
   return (
-    <header className="relative z-30 flex min-h-14 items-center gap-4 border-b border-ink-600/80 bg-ink-900/90 px-4">
+    <header className="relative z-30 flex min-h-14 items-center gap-3 border-b border-ink-600/80 bg-ink-900/90 px-3">
+      <PageBack />
       <AppLink to="home" aria-label="Home" className="shrink-0 rounded-md">
         <Wordmark />
       </AppLink>
@@ -308,7 +336,10 @@ export function Header({
           </>
         ) : null}
       </div>
-      <div className="mx-auto min-w-[220px] max-w-[460px] flex-1">
+      <div
+        className="mx-auto min-w-[220px] max-w-[460px] flex-1"
+        {...tour("search")}
+      >
         <SearchBox layout="dropdown" />
       </div>
       <nav className="flex shrink-0 items-center text-sm" aria-label="Pages">
@@ -335,6 +366,11 @@ export function Header({
               onClick={x.run}
               aria-label={x.label}
               className="px-2.5"
+              {...(x.id === "save"
+                ? tour("save")
+                : x.id === "share"
+                  ? tour("share")
+                  : {})}
             >
               <x.Icon size={15} aria-hidden="true" />
             </Button>
@@ -351,6 +387,7 @@ export function Header({
             <Sparkle size={15} aria-hidden="true" />
           </Button>
         </Tooltip>
+        <ProfileButton />
         <Button
           size="sm"
           variant="primary"

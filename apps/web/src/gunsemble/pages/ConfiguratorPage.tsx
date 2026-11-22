@@ -1,8 +1,9 @@
 "use client";
 
 import { Crosshair, Layers } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import type { PlatformId } from "../contracts";
+import { bridge } from "../scene/bridge";
 import { useStore } from "../state/store";
 import { AssistantPanel } from "../ui/configurator/AssistantPanel";
 import { BuildPanel } from "../ui/configurator/BuildPanel";
@@ -11,10 +12,14 @@ import { FirearmBrowser } from "../ui/configurator/FirearmBrowser";
 import { Header } from "../ui/configurator/Header";
 import { LoadoutPanel } from "../ui/configurator/LoadoutPanel";
 import { PartsPanel } from "../ui/configurator/PartsPanel";
+import { BAR_PX, PhoneView } from "../ui/configurator/phone/PhoneView";
 import { SavedBuildsDialog } from "../ui/configurator/SavedBuildsDialog";
 import { ScreenshotDialog } from "../ui/configurator/ScreenshotDialog";
 import { ShareDialog } from "../ui/configurator/ShareDialog";
-import { SimpleView } from "../ui/configurator/SimpleView";
+import {
+  SimpleView,
+  usePartTapOpensDrawer,
+} from "../ui/configurator/SimpleView";
 import { Stage } from "../ui/configurator/Stage";
 import { Toasts } from "../ui/configurator/Toasts";
 import {
@@ -22,26 +27,42 @@ import {
   type RightTab,
   usePageUi,
 } from "../ui/configurator/uiState";
+import { useBackStack } from "../ui/configurator/useBackStack";
 import { useBrandStyle } from "../ui/kit/brand";
 import { cn } from "../ui/kit/cn";
 import { Dialog } from "../ui/kit/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/kit/tabs";
 import { TooltipProvider } from "../ui/kit/tooltip";
 
-const DESKTOP = "(min-width: 1024px)";
+/**
+ * Which version to show. Phones and small tablets get the phone version:
+ * anything under 1024 px wide, or a touch-first device whose short side is
+ * small. Landscape on a phone puts the sheet beside the model.
+ */
+function readScreen() {
+  if (typeof window === "undefined") return { phone: false, landscape: false };
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const phone = w < 1024 || (coarse && Math.min(w, h) < 600);
+  return { phone, landscape: phone && w > h && h < 600 };
+}
 
-function useIsDesktop() {
-  const [desktop, setDesktop] = useState(() =>
-    typeof window === "undefined" ? true : window.matchMedia(DESKTOP).matches
-  );
+function useScreen() {
+  const [screen, setScreen] = useState(readScreen);
   useEffect(() => {
-    const mq = window.matchMedia(DESKTOP);
-    const sync = () => setDesktop(mq.matches);
+    const sync = () =>
+      setScreen((prev) => {
+        const next = readScreen();
+        return next.phone === prev.phone && next.landscape === prev.landscape
+          ? prev
+          : next;
+      });
     sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
   }, []);
-  return desktop;
+  return screen;
 }
 
 /** Selecting a part brings its details forward, unless the customer is working in a list. */
@@ -208,9 +229,19 @@ function Dialogs() {
 /** The 3D configurator: browse firearms, fit parts, read the facts, find where to buy. */
 export default function ConfiguratorPage() {
   const brand = useBrandStyle();
-  const desktop = useIsDesktop();
+  const { phone, landscape } = useScreen();
+  const desktop = !phone;
   const layout = usePageUi((s) => s.layout);
+  const phoneShell = phone && layout === "simple";
   useSelectionFollowsDetails();
+  usePartTapOpensDrawer();
+  useBackStack();
+
+  // the detailed view frames the model with its own caption and toolbar room
+  useEffect(() => {
+    if (layout === "detailed")
+      bridge.setInsets({ top: 84, right: 0, bottom: 108, left: 0 });
+  }, [layout]);
 
   useEffect(() => {
     // start from the configurator's own view, not whatever the landing page left
@@ -243,35 +274,55 @@ export default function ConfiguratorPage() {
     });
   }, []);
 
+  const rootStyle = {
+    ...brand,
+    // what a bottom-fixed element (the chat tab) has to clear
+    "--gs-bottom-bar": phoneShell
+      ? `calc(${BAR_PX}px + env(safe-area-inset-bottom))`
+      : "0px",
+    "--gs-bottom-bar-px": phoneShell ? String(BAR_PX) : "0",
+  } as CSSProperties;
+
   return (
     <TooltipProvider delayDuration={250}>
-      <div
-        style={brand}
-        className="gs-root flex h-dvh flex-col overflow-hidden"
-      >
-        <Header compact={!desktop} layout={layout} />
-        {layout === "simple" ? (
-          <SimpleView desktop={desktop} />
-        ) : desktop ? (
-          <main className="flex min-h-0 flex-1 gap-3 p-3">
-            <h1 className="sr-only">Configurator</h1>
-            <LeftPanel />
-            <Stage
-              layout="desktop"
-              className="min-w-0 flex-1 rounded-[var(--radius-panel)] border border-ink-600/80"
-            />
-            <RightPanel />
-          </main>
-        ) : (
-          <main className="flex min-h-0 flex-1 flex-col">
-            <h1 className="sr-only">Configurator</h1>
-            <Stage layout="phone" className="h-[48dvh] shrink-0" />
-            <PhonePanels />
-          </main>
-        )}
-        <Dialogs />
-        <Toasts />
-      </div>
+      {phoneShell ? (
+        <div
+          style={rootStyle}
+          className="gs-root fixed inset-0 touch-manipulation overflow-hidden overscroll-none"
+        >
+          <PhoneView landscape={landscape} />
+          <Dialogs />
+          <Toasts />
+        </div>
+      ) : (
+        <div
+          style={rootStyle}
+          className="gs-root flex h-dvh flex-col overflow-hidden overscroll-none"
+        >
+          <Header compact={!desktop} layout={layout} />
+          {layout === "simple" ? (
+            <SimpleView desktop={desktop} />
+          ) : desktop ? (
+            <main className="flex min-h-0 flex-1 gap-3 p-3">
+              <h1 className="sr-only">Configurator</h1>
+              <LeftPanel />
+              <Stage
+                layout="desktop"
+                className="min-w-0 flex-1 rounded-[var(--radius-panel)] border border-ink-600/80"
+              />
+              <RightPanel />
+            </main>
+          ) : (
+            <main className="flex min-h-0 flex-1 flex-col">
+              <h1 className="sr-only">Configurator</h1>
+              <Stage layout="phone" className="h-[48dvh] shrink-0" />
+              <PhonePanels />
+            </main>
+          )}
+          <Dialogs />
+          <Toasts />
+        </div>
+      )}
     </TooltipProvider>
   );
 }

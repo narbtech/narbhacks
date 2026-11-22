@@ -18,6 +18,7 @@ function useHold(fn: () => void) {
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = null;
   };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: stop only touches a ref
   useEffect(() => stop, []);
   const loop = () => {
     fn();
@@ -48,7 +49,11 @@ function RoundButton({
   children,
   big,
   ...rest
-}: { label: string; children: ReactNode; big?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: {
+  label: string;
+  children: ReactNode;
+  big?: boolean;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
@@ -67,7 +72,13 @@ function RoundButton({
 }
 
 /** Zoom in, zoom out (hold to keep going), fit the whole firearm, reset the view. */
-export function ZoomButtons({ big, vertical }: { big?: boolean; vertical?: boolean }) {
+export function ZoomButtons({
+  big,
+  vertical,
+}: {
+  big?: boolean;
+  vertical?: boolean;
+}) {
   const zin = useHold(() => bridge.zoomBy(0.9));
   const zout = useHold(() => bridge.zoomBy(1.11));
   const size = big ? 20 : 17;
@@ -79,10 +90,18 @@ export function ZoomButtons({ big, vertical }: { big?: boolean; vertical?: boole
       <RoundButton label="Zoom out (hold to keep zooming)" big={big} {...zout}>
         <Minus size={size} />
       </RoundButton>
-      <RoundButton label="Fit the whole firearm" big={big} onClick={() => bridge.fit()}>
+      <RoundButton
+        label="Fit the whole firearm"
+        big={big}
+        onClick={() => bridge.fit()}
+      >
         <Maximize size={size - 1} />
       </RoundButton>
-      <RoundButton label="Reset view" big={big} onClick={() => useStore.getState().setView("hero")}>
+      <RoundButton
+        label="Reset view"
+        big={big}
+        onClick={() => useStore.getState().setView("hero")}
+      >
         <RotateCcw size={size - 1} />
       </RoundButton>
     </div>
@@ -99,10 +118,22 @@ const CHIP_LABEL: Record<string, string> = {
 };
 
 /** Camera presets as labelled chips, not a buried menu. */
-export function ViewChips({ className, big }: { className?: string; big?: boolean }) {
+export function ViewChips({
+  className,
+  big,
+}: {
+  className?: string;
+  big?: boolean;
+}) {
   const view = useStore((s) => s.view.name);
   return (
-    <div className={cn("flex gap-1.5 overflow-x-auto [scrollbar-width:none]", className)} aria-label="Camera views">
+    <fieldset
+      className={cn(
+        "flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none]",
+        className
+      )}
+      aria-label="Camera views"
+    >
       {VIEWS.map((v) => (
         <button
           key={v.id}
@@ -120,14 +151,20 @@ export function ViewChips({ className, big }: { className?: string; big?: boolea
           {CHIP_LABEL[v.id] ?? v.label}
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }
 
 const HINT_KEY = "gunsemble:gesture-hint";
 
 /** One line on how to move the model, shown on a first visit until the model is touched. */
-export function GestureHint({ phone, className }: { phone: boolean; className?: string }) {
+export function GestureHint({
+  phone,
+  className,
+}: {
+  phone: boolean;
+  className?: string;
+}) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     let seen = true;
@@ -158,16 +195,15 @@ export function GestureHint({ phone, className }: { phone: boolean; className?: 
   }, []);
   if (!show) return null;
   return (
-    <p
+    <output
       className={cn(
-        "pointer-events-none rounded-full bg-ink-900/90 px-3.5 py-2 text-center text-xs text-fog-100 shadow-panel",
+        "pointer-events-none block rounded-full bg-ink-900/90 px-3.5 py-2 text-center text-xs text-fog-100 shadow-panel",
         className
       )}
-      role="status"
     >
       {phone
         ? "One finger turns the model · pinch to zoom · two fingers move it · double tap a part to look closer"
         : "Drag to turn · right-drag to move · scroll or + and − to zoom · double-click a part to look closer"}
-    </p>
+    </output>
   );
 }

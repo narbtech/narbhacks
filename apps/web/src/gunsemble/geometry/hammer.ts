@@ -137,12 +137,6 @@ function inside(p: Pt, pts: Pt[]): boolean {
 }
 const xy = (pts: P3[]): Pt[] => pts.map(([x, y]) => [x, y]);
 
-/** Lay geometry built along +X from the origin onto the segment a -> b. */
-function along(g: Geo, a: Pt, b: Pt): Geo {
-  rotZ(g, (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI);
-  return tr(g, a[0], a[1], 0);
-}
-
 /* ------------------------------------------------------------------ */
 /* frame variants                                                      */
 /* ------------------------------------------------------------------ */
@@ -1503,24 +1497,25 @@ export function triggerBar(): PartGeo {
       extrudeXY(
         poly(
           [
-            [91, -29.5],
-            [91, -32.5],
-            [60, -32.3],
-            [20, -31.8],
-            [13, -29.5],
-            [12, -25],
-            [15, -24.5],
-            [17, -28.3],
-            [22, -29.2],
-            [60, -29.6],
+            [91, -27.6],
+            [91, -30.4],
+            [60, -30.2],
+            [20, -30],
+            [13, -28.4],
+            [12, -24.6],
+            [15, -24.2],
+            [17, -27.2],
+            [22, -27.6],
+            [60, -27.8],
           ],
           0.7
         ),
-        10.5,
-        11.15,
+        // tucked inside the frame wall, clear of its rounded lower edge
+        9.6,
+        10.3,
         0.2
       ),
-      cylZ(1.2, 9, 11.15, 89, -31, 10)
+      cylZ(1.2, 8.4, 10.3, 89, -29, 10)
     )
     .build();
 }

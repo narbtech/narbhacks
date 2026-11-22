@@ -134,7 +134,10 @@ export function Rig({
   };
 
   /** Fit every visible part, set the zoom limits from that fit, and bound panning to the model. */
-  const fitAll = (smooth: boolean, angles?: { azimuth: number; polar: number }) => {
+  const fitAll = (
+    smooth: boolean,
+    angles?: { azimuth: number; polar: number }
+  ) => {
     const c = controls.current;
     if (!c) return;
     const t = useStore.getState().explode;
@@ -168,7 +171,9 @@ export function Rig({
     first.current = false;
     if (view.name === "shooter") {
       // sight picture: get in close behind whatever the shooter aims through
-      const aiming = parts.filter((p) => !hidden[p.key] && /optic|sight|magnifier/.test(p.key));
+      const aiming = parts.filter(
+        (p) => !hidden[p.key] && /optic|sight|magnifier/.test(p.key)
+      );
       if (aiming.length) {
         const c = controls.current;
         if (c) c.minDistance = 0.05;
@@ -205,7 +210,8 @@ export function Rig({
     const was = framed.current;
     framed.current = { w, h };
     if (!was || first.current) return;
-    const grewOrShrank = Math.abs(w - was.w) / was.w > 0.05 || Math.abs(h - was.h) / was.h > 0.22;
+    const grewOrShrank =
+      Math.abs(w - was.w) / was.w > 0.05 || Math.abs(h - was.h) / was.h > 0.22;
     if (grewOrShrank) fitAll(true);
   }, [parts]);
 
@@ -228,11 +234,22 @@ export function Rig({
     bridge.zoomBy = (factor) => {
       const c = controls.current;
       if (!c) return;
-      c.dollyTo(THREE.MathUtils.clamp(c.distance * factor, c.minDistance, c.maxDistance), true);
+      c.dollyTo(
+        THREE.MathUtils.clamp(
+          c.distance * factor,
+          c.minDistance,
+          c.maxDistance
+        ),
+        true
+      );
     };
     bridge.fit = () => fitAll(true);
     bridge.orbit = (az, polar) =>
-      controls.current?.rotate(THREE.MathUtils.degToRad(az), THREE.MathUtils.degToRad(polar), true);
+      controls.current?.rotate(
+        THREE.MathUtils.degToRad(az),
+        THREE.MathUtils.degToRad(polar),
+        true
+      );
     bridge.distance = () => controls.current?.distance ?? null;
     bridge.onInsets = () => {
       if (!first.current) fitAll(true);
@@ -275,7 +292,11 @@ export function Rig({
       down = null;
       if (moved > 10) return;
       const now = performance.now();
-      if (last && now - last.t < DOUBLE_MS && Math.hypot(e.clientX - last.x, e.clientY - last.y) < DOUBLE_PX) {
+      if (
+        last &&
+        now - last.t < DOUBLE_MS &&
+        Math.hypot(e.clientX - last.x, e.clientY - last.y) < DOUBLE_PX
+      ) {
         last = null;
         toggle();
       } else last = { t: now, x: e.clientX, y: e.clientY };

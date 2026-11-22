@@ -211,6 +211,7 @@ export function TutorialHost() {
   const queued = useRef<TourId | null>(null);
   const dirRef = useRef<1 | -1>(1);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const scrollAtStart = useRef<number | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
   const bodyId = useId();
@@ -219,6 +220,9 @@ export function TutorialHost() {
     setSession(null);
     setBox(null);
     setAnim(false);
+    const y = scrollAtStart.current;
+    scrollAtStart.current = null;
+    if (y !== null && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
     const back = returnFocus.current;
     returnFocus.current = null;
     if (back?.isConnected) back.focus({ preventScroll: true });
@@ -250,6 +254,7 @@ export function TutorialHost() {
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    scrollAtStart.current = window.scrollY;
     dirRef.current = 1;
     setAnim(false);
     setBox(null);
@@ -561,8 +566,7 @@ export function TutorialHost() {
           aria-describedby={bodyId}
           tabIndex={-1}
           className={cn(
-            "pointer-events-auto absolute max-h-[calc(100dvh-24px)] overflow-y-auto rounded-panel border border-ink-500 bg-ink-850 p-4 shadow-panel outline-none",
-            "focus-visible:ring-2 focus-visible:ring-accent/60"
+            "pointer-events-auto absolute max-h-[calc(100dvh-24px)] overflow-y-auto rounded-panel border border-ink-500 bg-ink-850 p-4 shadow-panel outline-none"
           )}
           style={cardStyle}
         >

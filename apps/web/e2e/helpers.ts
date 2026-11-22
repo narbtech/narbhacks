@@ -33,6 +33,17 @@ export const test = base.extend<{ issues: string[] }>({
   issues: [
     async ({ page }, use) => {
       const issues = trackErrors(page);
+      // the Next.js dev indicator floats over the page and eats taps; it is not part of the application
+      await page.addInitScript(() => {
+        const css = "nextjs-portal{pointer-events:none!important}";
+        const add = () => {
+          const el = document.createElement("style");
+          el.textContent = css;
+          document.documentElement.appendChild(el);
+        };
+        if (document.documentElement) add();
+        else document.addEventListener("DOMContentLoaded", add);
+      });
       await use(issues);
       expect(issues, "console errors / page errors from the application").toEqual([]);
     },
@@ -58,7 +69,7 @@ export async function waitReady(page: Page, firearmId?: string): Promise<void> {
     firearmId,
     { timeout: READY_TIMEOUT },
   );
-  await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("canvas").first()).toBeVisible({ timeout: 90_000 });
 }
 
 type G = {

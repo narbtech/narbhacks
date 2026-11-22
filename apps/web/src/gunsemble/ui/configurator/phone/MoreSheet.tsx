@@ -12,7 +12,7 @@ import {
   SplitSquareHorizontal,
 } from "lucide-react";
 import { useId } from "react";
-import { selectShown, type Quality, useStore } from "../../../state/store";
+import { type Quality, selectShown, useStore } from "../../../state/store";
 import { cn } from "../../kit/cn";
 import { Switch } from "../../kit/switch";
 import { useNav } from "../../nav";
@@ -49,7 +49,15 @@ function Row({
   );
 }
 
-function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange(): void }) {
+function Toggle({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange(): void;
+}) {
   const id = useId();
   return (
     <div className="flex min-h-12 items-center justify-between gap-3 px-3">
@@ -70,7 +78,9 @@ export function MoreSheetBody() {
   const spin = useStore((s) => s.spin);
   const quality = useStore((s) => s.quality);
   const previewing = useStore((s) => !!s.preview);
-  const hasEmitters = useStore((s) => selectShown(s).assembly.parts.some((p) => p.emitters?.length));
+  const hasEmitters = useStore((s) =>
+    selectShown(s).assembly.parts.some((p) => p.emitters?.length)
+  );
   const nav = useNav();
   const st = useStore.getState();
   const ui = usePageUi.getState();
@@ -82,9 +92,26 @@ export function MoreSheetBody() {
     <div className="space-y-4 px-2 pb-8">
       <ProfileButton compact />
       <section>
-        <Row label="Save build" Icon={Bookmark} anchor="save" disabled={!ready} onClick={() => dialog("saved")} />
-        <Row label="Share build" Icon={Share2} anchor="share" disabled={!ready} onClick={() => dialog("share")} />
-        <Row label="Saved builds and compare" Icon={SplitSquareHorizontal} disabled={!ready} onClick={() => dialog("saved")} />
+        <Row
+          label="Save build"
+          Icon={Bookmark}
+          anchor="save"
+          disabled={!ready}
+          onClick={() => dialog("saved")}
+        />
+        <Row
+          label="Share build"
+          Icon={Share2}
+          anchor="share"
+          disabled={!ready}
+          onClick={() => dialog("share")}
+        />
+        <Row
+          label="Saved builds and compare"
+          Icon={SplitSquareHorizontal}
+          disabled={!ready}
+          onClick={() => dialog("saved")}
+        />
         <Row
           label="Reset to stock"
           Icon={RotateCcw}
@@ -95,19 +122,48 @@ export function MoreSheetBody() {
             usePageUi.setState({ phoneSheet: null });
           }}
         />
-        <Row label="Ask the assistant" Icon={MessageSquareText} onClick={() => dialog("assistant")} />
+        <Row
+          label="Ask the assistant"
+          Icon={MessageSquareText}
+          onClick={() => dialog("assistant")}
+        />
       </section>
       <section className="rounded-xl bg-ink-800 py-2">
         <h3 className="gs-eyebrow px-3 pb-1">View</h3>
         <div className="px-3">
           <ExplodeSlider />
         </div>
-        <Toggle label="Turntable spin" checked={spin} onChange={() => st.toggle("spin")} />
-        <Toggle label="Part labels" checked={labels} onChange={() => st.toggle("labels")} />
-        <Toggle label="Slot markers" checked={markers} onChange={() => st.toggle("markers")} />
-        {hasEmitters ? <Toggle label="Lights and lasers on" checked={beams} onChange={() => st.toggle("beams")} /> : null}
-        <Toggle label="Compare with stock" checked={previewing} onChange={compareWithStock} />
-        <fieldset className="flex min-w-0 items-center gap-1 px-3 pt-1" aria-label="Render quality">
+        <Toggle
+          label="Turntable spin"
+          checked={spin}
+          onChange={() => st.toggle("spin")}
+        />
+        <Toggle
+          label="Part labels"
+          checked={labels}
+          onChange={() => st.toggle("labels")}
+        />
+        <Toggle
+          label="Slot markers"
+          checked={markers}
+          onChange={() => st.toggle("markers")}
+        />
+        {hasEmitters ? (
+          <Toggle
+            label="Lights and lasers on"
+            checked={beams}
+            onChange={() => st.toggle("beams")}
+          />
+        ) : null}
+        <Toggle
+          label="Compare with stock"
+          checked={previewing}
+          onChange={compareWithStock}
+        />
+        <fieldset
+          className="flex min-w-0 items-center gap-1 px-3 pt-1"
+          aria-label="Render quality"
+        >
           <span className="mr-auto text-[15px] text-fog-100">Quality</span>
           {QUALITY.map((q) => (
             <button
@@ -117,7 +173,9 @@ export function MoreSheetBody() {
               onClick={() => st.setQuality(q.value as Quality)}
               className={cn(
                 "min-h-10 rounded-full border px-3 text-sm",
-                quality === q.value ? "border-accent bg-accent/15 text-fog-50" : "border-ink-500 text-fog-300"
+                quality === q.value
+                  ? "border-accent bg-accent/15 text-fog-50"
+                  : "border-ink-500 text-fog-300"
               )}
             >
               {q.label}
@@ -134,8 +192,16 @@ export function MoreSheetBody() {
         />
       </section>
       <section>
-        <Row label="Detailed view" Icon={LayoutPanelLeft} onClick={() => ui.setLayout("detailed")} />
-        <Row label="Retailer dashboard" Icon={LayoutDashboard} onClick={() => nav.go("dashboard")} />
+        <Row
+          label="Detailed view"
+          Icon={LayoutPanelLeft}
+          onClick={() => ui.setLayout("detailed")}
+        />
+        <Row
+          label="Retailer dashboard"
+          Icon={LayoutDashboard}
+          onClick={() => nav.go("dashboard")}
+        />
         <Row label="Home" Icon={Home} onClick={() => nav.go("home")} />
       </section>
     </div>

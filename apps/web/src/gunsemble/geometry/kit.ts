@@ -53,7 +53,9 @@ export type MatKey =
   | "green"
   | "amber"
   | "white"
-  | "tritium";
+  | "tritium"
+  | "leather" // slings, holster panels, grip wraps
+  | "smokePolymer"; // translucent smoked polymer (see-through magazines)
 
 export interface Piece {
   geo: THREE.BufferGeometry;

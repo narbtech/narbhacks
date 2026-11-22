@@ -115,13 +115,21 @@ export const usePageUi = create<PageUi>((set) => ({
       set({ drawer: { ...s.drawer, slot: null } });
     else if (s.drawer)
       // a category opened from the phone's chooser goes back to the chooser
-      set({ drawer: null, phoneSheet: s.cameFromChooser ? "categories" : null, cameFromChooser: false });
+      set({
+        drawer: null,
+        phoneSheet: s.cameFromChooser ? "categories" : null,
+        cameFromChooser: false,
+      });
     else if (s.phoneSheet) set({ phoneSheet: null });
     else return false;
     return true;
   },
   setPhoneSheet: (phoneSheet) =>
-    set(phoneSheet ? { phoneSheet, drawer: null, browserOpen: false, snap: "half" } : { phoneSheet }),
+    set(
+      phoneSheet
+        ? { phoneSheet, drawer: null, browserOpen: false, snap: "half" }
+        : { phoneSheet }
+    ),
   setSnap: (snap) => set({ snap }),
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   setLayout(layout) {
@@ -140,9 +148,16 @@ export const usePageUi = create<PageUi>((set) => ({
       browserOpen: false,
       phoneSheet: null,
       optionDetails: null,
-      cameFromChooser: !!drawer && drawer.kind === "group" && s.phoneSheet === "categories",
+      cameFromChooser:
+        !!drawer && drawer.kind === "group" && s.phoneSheet === "categories",
       // a part opens at peek so the model stays in view; the build summary opens half way
-      snap: !drawer ? s.snap : drawer.kind === "group" ? (s.drawer?.kind === "group" ? s.snap : "peek") : "half",
+      snap: !drawer
+        ? s.snap
+        : drawer.kind === "group"
+          ? s.drawer?.kind === "group"
+            ? s.snap
+            : "peek"
+          : "half",
     })),
   setBrowserOpen: (browserOpen) =>
     set(browserOpen ? { browserOpen, drawer: null } : { browserOpen }),
@@ -200,7 +215,9 @@ export function viewDepth(s: PageUi): number {
   return (
     (s.dialog ? 1 : 0) +
     (s.searchOpen ? 1 : 0) +
-    (s.browserOpen ? 1 + (s.focus.maker ? 1 : 0) + (s.focus.family ? 1 : 0) : 0) +
+    (s.browserOpen
+      ? 1 + (s.focus.maker ? 1 : 0) + (s.focus.family ? 1 : 0)
+      : 0) +
     (s.optionDetails ? 1 : 0) +
     (s.drawer ? (s.drawer.kind === "group" && s.drawer.slot ? 2 : 1) : 0) +
     (s.cameFromChooser ? 1 : 0) +

@@ -199,7 +199,9 @@ function OptionRow({
         <button
           type="button"
           aria-expanded={details}
-          onClick={() => usePageUi.getState().setOptionDetails(details ? null : product.id)}
+          onClick={() =>
+            usePageUi.getState().setOptionDetails(details ? null : product.id)
+          }
           className="shrink-0 rounded-md px-2.5 text-xs text-fog-400 hover:bg-ink-700/60 hover:text-fog-100"
         >
           Details

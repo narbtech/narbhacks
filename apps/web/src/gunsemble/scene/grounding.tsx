@@ -124,8 +124,10 @@ uniform float contact;
 uniform float ambient;
 varying vec2 vUv;
 void main() {
-  float c = texture2D(tight, vUv).r;
-  float a = texture2D(wide, vUv).g;
+  // the plane's v runs towards -z, the target's towards +z
+  vec2 st = vec2(vUv.x, 1.0 - vUv.y);
+  float c = texture2D(tight, st).r;
+  float a = texture2D(wide, st).g;
   // fade to nothing before the edge of the plane, so it never shows as a rectangle
   vec2 e = min(vUv, 1.0 - vUv);
   float fade = smoothstep(0.0, 0.18, e.x) * smoothstep(0.0, 0.3, e.y);
@@ -137,6 +139,9 @@ void main() {
 interface ContactShadowProps {
   /** World height of the floor. */
   y: number;
+  /** World x and z of the footprint's centre. */
+  cx: number;
+  cz: number;
   /** World-space footprint (x along the gun, z across) to cover. */
   width: number;
   depth: number;
@@ -150,6 +155,8 @@ interface ContactShadowProps {
 
 export function ContactShadow({
   y,
+  cx,
+  cz,
   width,
   depth,
   resolution,
@@ -184,9 +191,9 @@ export function ContactShadow({
       height
     );
     // looking straight up from the floor; image x follows world x, image y follows world -z
-    cam.position.set(0, y, 0);
+    cam.position.set(cx, y, cz);
     cam.up.set(0, 0, 1);
-    cam.lookAt(0, y + 1, 0);
+    cam.lookAt(cx, y + 1, cz);
     cam.updateMatrixWorld();
 
     const depthMat = new THREE.ShaderMaterial({
@@ -241,7 +248,7 @@ export function ContactShadow({
       quadCam,
       floorMat,
     };
-  }, [y, width, depth, resolution, height]);
+  }, [y, cx, cz, width, depth, resolution, height]);
 
   useEffect(() => {
     markModelDirty();
@@ -340,7 +347,7 @@ export function ContactShadow({
     <mesh
       ref={mesh}
       rotation-x={-Math.PI / 2}
-      position-y={y + 0.002}
+      position={[cx, y + 0.002, cz]}
       material={kit.floorMat}
       renderOrder={1}
       raycast={() => null}

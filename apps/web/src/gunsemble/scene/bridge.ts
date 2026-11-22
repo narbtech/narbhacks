@@ -34,7 +34,14 @@ export const bridge: {
    * framing centres the model in what is left. Changing them re-frames.
    */
   insets: { top: number; right: number; bottom: number; left: number };
-  setInsets(insets: Partial<{ top: number; right: number; bottom: number; left: number }>): void;
+  setInsets(
+    insets: Partial<{
+      top: number;
+      right: number;
+      bottom: number;
+      left: number;
+    }>
+  ): void;
   /**
    * Gun-space point (mm) to viewport pixels, for overlays that follow the
    * model. Returns null when the point is behind the camera.
@@ -63,3 +70,8 @@ export const bridge: {
   onInsets: null,
   project: () => null,
 };
+
+if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+  // handle for test scripts: camera distance, fit, insets
+  (window as unknown as { __gunsembleBridge?: typeof bridge }).__gunsembleBridge = bridge;
+}

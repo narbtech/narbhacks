@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  Environment,
-  Lightformer,
-  PerformanceMonitor,
-} from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei";
 import {
   Canvas,
   type ThreeEvent,
@@ -17,18 +13,27 @@ import {
   N8AO,
   ToneMapping,
   Vignette,
+  wrapEffect,
 } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { GlbPart, useAssetFor } from "../assets/GlbPart";
-import { emphasise, ghostMaterial, materialFor } from "../materials";
+import {
+  emphasise,
+  ghostMaterial,
+  materialFor,
+  setMaterialDetail,
+} from "../materials";
 import { defaultBuild } from "../platforms";
-import { selectShown, useStore } from "../state/store";
+import { type Quality, selectShown, useStore } from "../state/store";
 import type { Emitter, PartInstance, PlatformDef, PlatformId } from "../types";
 import { partBox, S } from "./boxes";
 import { bridge } from "./bridge";
+import { EdgeBreakEffect } from "./edges";
+import { CachedShadowMaps, ContactShadow, markModelDirty } from "./grounding";
 import { Rig } from "./Rig";
+import { backdrop, buildStudioEnvironment } from "./studio";
 
 function buildBox(
   parts: PartInstance[],
@@ -225,7 +230,11 @@ function PartView({ part }: { part: PartInstance }) {
       {asset && !ghost ? (
         <GlbPart
           record={asset}
-          onStatus={(status) => setAssetReady(status === "ready")}
+          onStatus={(status) => {
+            setAssetReady(status === "ready");
+            // the licensed model has a different footprint: redraw the shadows
+            markModelDirty();
+          }}
         />
       ) : null}
       {part.geo.map((piece) => (
@@ -253,37 +262,45 @@ function PartView({ part }: { part: PartInstance }) {
   );
 }
 /* ------------------------------------------------------------------ */
-/* scene                                                               */
+/* studio                                                              */
 /* ------------------------------------------------------------------ */
 
-/** Graphite backdrop behind the model: lighter behind its centre, falling off to the edges. */
-let backdropTexture: THREE.Texture | null = null;
-function backdrop(): THREE.Texture {
-  if (!backdropTexture) {
-    const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 512;
-    const ctx = c.getContext("2d");
-    if (ctx) {
-      const g = ctx.createRadialGradient(256, 290, 0, 256, 290, 380);
-      g.addColorStop(0, "#273140");
-      g.addColorStop(0.45, "#121821");
-      g.addColorStop(1, "#06080b");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 512, 512);
-    }
-    backdropTexture = new THREE.CanvasTexture(c);
-    backdropTexture.colorSpace = THREE.SRGBColorSpace;
-  }
-  return backdropTexture;
-}
+/**
+ * Tone mapping: Khronos PBR Neutral. It was made for product rendering: base
+ * colours below the shoulder come through unchanged, so a Flat Dark Earth or
+ * OD Green swatch reads as the chip it was picked from, and dark parts keep
+ * their separation. ACES lifted contrast but crushed black-on-black detail and
+ * pushed the coloured coatings towards orange; AgX kept the shadows but greyed
+ * the blacks and desaturated the coatings.
+ */
+const TONE = THREE.NeutralToneMapping;
+const TONE_MODE = ToneMappingMode.NEUTRAL;
+const EXPOSURE = 1;
 
+/** Prefiltered environment size per tier: 512 keeps streaks on polished steel crisp. */
+const ENV_SIZE: Record<Quality, number> = {
+  high: 512,
+  balanced: 512,
+  lite: 256,
+};
+
+/**
+ * The studio. Reflections come from a generated environment (see studio.ts)
+ * that turns with the camera's heading, so every view of the gun is lit as a
+ * turntable product shot is: the strips stay behind the camera and the rim
+ * strip behind the gun whichever side the customer looks at. One overhead
+ * light stays fixed to the room and casts the self-shadows; being straight
+ * overhead it agrees with the overhead softbox from every heading, and being
+ * fixed its shadows never swim. Mounted by the configurator, the landing
+ * hero and the accessory gallery.
+ */
 export function Studio() {
-  const rig = useRef<THREE.Group>(null);
-  const dir = useMemo(() => new THREE.Vector3(), []);
   const scene = useThree((s) => s.scene);
-  const shadows = useStore((s) => s.quality !== "lite");
-  const shadowRes = useStore((s) => (s.quality === "high" ? 2048 : 1024));
+  const gl = useThree((s) => s.gl);
+  const quality = useStore((s) => s.quality);
+  const size = ENV_SIZE[quality];
+  const shadows = quality !== "lite";
+  const shadowRes = quality === "high" ? 2048 : 1024;
 
   useEffect(() => {
     scene.background = backdrop();
@@ -292,110 +309,42 @@ export function Studio() {
     };
   }, [scene]);
 
+  useEffect(() => {
+    const target = buildStudioEnvironment(gl, size);
+    scene.environment = target.texture;
+    scene.environmentIntensity = 1;
+    return () => {
+      if (scene.environment === target.texture) scene.environment = null;
+      target.dispose();
+    };
+  }, [gl, scene, size]);
+
   useFrame(({ camera }) => {
-    // the key, rim and fill lights orbit with the camera so every side of the
-    // gun is lit the same way; the shadow light and the reflections stay
-    // fixed to the room, so shadows do not swim as the view turns
-    if (!rig.current) return;
-    camera.getWorldDirection(dir);
-    rig.current.rotation.y = Math.atan2(-dir.x, -dir.z);
+    // heading from the camera's right vector: stable even looking straight down
+    const e = camera.matrixWorld.elements;
+    scene.environmentRotation.y = Math.atan2(-e[2], e[0]);
   });
 
   return (
-    <>
-      <ambientLight intensity={0.12} />
-      <group ref={rig}>
-        <directionalLight position={[4, 9, 7]} intensity={1.15} />
-        <directionalLight
-          position={[-7, 3, -6]}
-          intensity={1.1}
-          color="#a9cdff"
-        />
-        <directionalLight
-          position={[2, -5, 4]}
-          intensity={0.34}
-          color="#dfe9ff"
-        />
-      </group>
-      <directionalLight
-        key={shadowRes}
-        position={[2.5, 9, 3.5]}
-        intensity={1}
-        castShadow={shadows}
-        shadow-mapSize={[shadowRes, shadowRes]}
-        shadow-camera-left={-9}
-        shadow-camera-right={9}
-        shadow-camera-top={7}
-        shadow-camera-bottom={-7}
-        shadow-camera-near={0.5}
-        shadow-camera-far={30}
-        shadow-bias={-0.0006}
-        shadow-normalBias={0.02}
-        shadow-radius={5}
-      />
-      <Environment resolution={256} frames={1} environmentIntensity={2}>
-        <color attach="background" args={["#05070a"]} />
-        {/* overhead softbox */}
-        <Lightformer
-          form="rect"
-          intensity={3.4}
-          position={[0, 7, 0]}
-          rotation-x={Math.PI / 2}
-          scale={[18, 7, 1]}
-        />
-        {/* long strips either side that draw highlights down barrels and rails */}
-        <Lightformer
-          form="rect"
-          intensity={4}
-          position={[0, 2.5, 9]}
-          scale={[24, 2, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={4}
-          position={[0, 2.5, -9]}
-          rotation-y={Math.PI}
-          scale={[24, 2, 1]}
-        />
-        {/* thin cool strips low down: the blue edge light of the brand */}
-        <Lightformer
-          form="rect"
-          intensity={1.8}
-          position={[0, -1.5, 8]}
-          scale={[20, 0.6, 1]}
-          color="#8fc4ff"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.8}
-          position={[0, -1.5, -8]}
-          rotation-y={Math.PI}
-          scale={[20, 0.6, 1]}
-          color="#8fc4ff"
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.6}
-          position={[11, 2, 0]}
-          rotation-y={-Math.PI / 2}
-          scale={[8, 5, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.6}
-          position={[-11, 2, 0]}
-          rotation-y={Math.PI / 2}
-          scale={[8, 5, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={0.8}
-          position={[0, -7, 0]}
-          rotation-x={-Math.PI / 2}
-          scale={[20, 8, 1]}
-        />
-      </Environment>
-    </>
+    <directionalLight
+      key={`${shadowRes}${shadows}`}
+      position={[0.8, 10, 1.6]}
+      intensity={1.1}
+      color="#fff4e8"
+      castShadow={shadows}
+      shadow-mapSize={[shadowRes, shadowRes]}
+      shadow-camera-left={-8}
+      shadow-camera-right={8}
+      shadow-camera-top={5}
+      shadow-camera-bottom={-5}
+      shadow-camera-near={2}
+      shadow-camera-far={20}
+      shadow-bias={-0.0004}
+      shadow-normalBias={0.02}
+      shadow-radius={6}
+      // an overhead softbox only half-darkens what is under a rail or optic
+      shadow-intensity={0.6}
+    />
   );
 }
 
@@ -408,29 +357,6 @@ function BridgeSync() {
     bridge.onFrame?.();
   });
   return null;
-}
-
-/**
- * Ground that shows only the model's shadow. It is there while the gun is in
- * one piece; exploded parts drop below it, so it steps aside.
- */
-function ShadowFloor({ y }: { y: number }) {
-  const ref = useRef<THREE.Mesh>(null);
-  useFrame(() => {
-    if (ref.current) ref.current.visible = useStore.getState().explode < 0.02;
-  });
-  return (
-    <mesh
-      ref={ref}
-      rotation-x={-Math.PI / 2}
-      position-y={y}
-      receiveShadow
-      raycast={() => null}
-    >
-      <planeGeometry args={[80, 80]} />
-      <shadowMaterial transparent opacity={0.42} />
-    </mesh>
-  );
 }
 
 /** Draws the frame when no effect composer is doing it (see CaptureTap). */
@@ -485,36 +411,48 @@ function CaptureTap() {
   return null;
 }
 
-/** Ambient occlusion, glow on lit emitters, filmic tone mapping and a soft vignette. */
-function Effects() {
-  const gl = useThree((st) => st.gl);
-  useEffect(() => {
-    // Through the composer the whole frame, backdrop included, passes the
-    // filmic curve, which reads darker than the direct path. Lift exposure so
-    // both quality tiers land at the same brightness.
-    gl.toneMappingExposure = 1.32;
-    return () => {
-      gl.toneMappingExposure = 1;
-    };
-  }, [gl]);
+const EdgeBreaks = wrapEffect(EdgeBreakEffect);
+
+/**
+ * The image pipeline, in scene-linear light until the tone curve:
+ * ambient occlusion for recesses, edge breaks on convex corners, bloom that
+ * only real emitters reach (the brightest studio reflection stays under the
+ * threshold), tone mapping, and a light vignette. `balanced` keeps every pass
+ * and halves the occlusion's resolution, which is where the cost is.
+ */
+function Effects({ quality }: { quality: Quality }) {
+  const high = quality === "high";
   return (
     <EffectComposer multisampling={4} enableNormalPass={false}>
       <N8AO
-        aoRadius={0.34}
-        distanceFalloff={1}
-        intensity={2.2}
-        quality="medium"
-        halfRes
+        aoRadius={0.16}
+        distanceFalloff={0.6}
+        intensity={2.6}
+        quality={high ? "high" : "low"}
+        halfRes={!high}
+        depthAwareUpsampling
       />
+      <EdgeBreaks strength={1} />
       <Bloom
         mipmapBlur
-        luminanceThreshold={1.3}
-        luminanceSmoothing={0.2}
-        intensity={0.4}
+        luminanceThreshold={1.6}
+        luminanceSmoothing={0.35}
+        intensity={0.6}
+        levels={high ? 7 : 5}
       />
-      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      <Vignette offset={0.32} darkness={0.36} />
+      <ToneMapping mode={TONE_MODE} />
+      <Vignette offset={0.3} darkness={0.3} />
     </EffectComposer>
+  );
+}
+
+/** The composer needs float colour buffers; without them the plain path is used. */
+function useCanCompose(): boolean {
+  const gl = useThree((s) => s.gl);
+  return useMemo(
+    () =>
+      gl.capabilities.isWebGL2 && gl.extensions.has("EXT_color_buffer_float"),
+    [gl]
   );
 }
 
@@ -522,12 +460,55 @@ function Scene() {
   const def = useStore((s) => s.def);
   const parts = useStore((s) => selectShown(s).assembly.parts);
   const quality = useStore((s) => s.quality);
-  const { origin, floorY } = useMemo(() => {
-    if (!def) return { origin: new THREE.Vector3(), floorY: -2 };
-    const o = platformOrigin(def);
+  const gl = useThree((s) => s.gl);
+  const canCompose = useCanCompose();
+  const composed = quality !== "lite" && canCompose;
+
+  const origin = useMemo(
+    () => (def ? platformOrigin(def) : new THREE.Vector3()),
+    [def]
+  );
+  // the floor sits just under whatever is fitted now (a longer magazine lowers it)
+  const ground = useMemo(() => {
+    if (!def) return null;
     const box = buildBox(def.assemble(defaultBuild(def)).parts, 0);
-    return { origin: o, floorY: (box.min.y - o.y) * S - 0.3 };
-  }, [def]);
+    box.union(buildBox(parts, 0));
+    const c = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    return {
+      y: (box.min.y - origin.y) * S - 0.1,
+      cx: (c.x - origin.x) * S,
+      cz: c.z * S,
+      width: size.x * S + 2.6,
+      depth: Math.max(size.z * S + 2.6, 3.4),
+    };
+  }, [def, parts, origin]);
+
+  useEffect(() => {
+    gl.toneMapping = TONE;
+    gl.toneMappingExposure = EXPOSURE;
+  }, [gl]);
+
+  useEffect(() => {
+    setMaterialDetail(quality !== "lite");
+  }, [quality]);
+
+  // cached shadows are redrawn only while the model itself changes
+  useEffect(
+    () =>
+      useStore.subscribe((s, p) => {
+        if (
+          s.assembly !== p.assembly ||
+          s.preview !== p.preview ||
+          s.explode !== p.explode ||
+          s.hidden !== p.hidden ||
+          s.isolate !== p.isolate ||
+          (s.isolate && s.selected !== p.selected)
+        )
+          markModelDirty();
+      }),
+    []
+  );
 
   // overlays ask where a gun-space point lands on screen
   useEffect(() => {
@@ -553,6 +534,7 @@ function Scene() {
   return (
     <>
       <Studio />
+      <CachedShadowMaps />
       {def ? (
         <>
           <group scale={S} position={[-origin.x * S, -origin.y * S, 0]}>
@@ -560,24 +542,136 @@ function Scene() {
               <PartView key={`${def.id}/${p.key}`} part={p} />
             ))}
           </group>
-          {quality !== "lite" ? <ShadowFloor y={floorY} /> : null}
+          {ground ? (
+            <ContactShadow
+              {...ground}
+              resolution={quality === "lite" ? 256 : 512}
+              hidden={exploded}
+            />
+          ) : null}
           <Rig parts={parts} origin={origin} />
         </>
       ) : null}
       <BridgeSync />
-      {quality === "high" ? <Effects /> : <PlainRender />}
+      {composed ? <Effects quality={quality} /> : <PlainRender />}
       <CaptureTap />
     </>
   );
 }
 
+/** Exploded parts drop below the floor, so the floor steps aside. */
+const exploded = () => useStore.getState().explode >= 0.02;
+
+/* ------------------------------------------------------------------ */
+/* adapting to the device                                              */
+/* ------------------------------------------------------------------ */
+
+/** Highest device pixel ratio each tier renders at. */
+const DPR_MAX: Record<Quality, number> = { high: 2, balanced: 2, lite: 1.5 };
+const DPR_FLOOR = 1.25;
+
+/** An explicit `?q=` (tests, support) or an automated browser fixes the tier. */
+function autoAllowed(): boolean {
+  if (typeof window === "undefined") return false;
+  if (new URLSearchParams(window.location.search).has("q")) return false;
+  return !navigator.webdriver;
+}
+
+interface AdaptState {
+  enabled: boolean;
+  /** Tier the adapter itself asked for, so it can tell its own change from a person's. */
+  expect: Quality | null;
+  /** Declines seen at `balanced` with the resolution already at its floor. */
+  strikes: number;
+}
+
+/**
+ * Watches the frame rate once the model has settled and steps down gently:
+ * first the resolution (2 -> 1.625 -> 1.25 device pixels), then `high` to
+ * `balanced`, and only after two more sustained declines `balanced` to
+ * `lite`. Each decision needs four seconds of mostly slow frames, so loading,
+ * shader compiles and a one-off hitch never count. It never raises the tier
+ * itself (only the resolution, within the tier), gives up after a few
+ * flip-flops, and stops for good once a person picks a tier.
+ */
+function Adapt({
+  state,
+  dpr,
+  setDpr,
+}: {
+  state: AdaptState;
+  dpr: number;
+  setDpr: (v: number) => void;
+}) {
+  const def = useStore((s) => s.def?.id);
+  const [armed, setArmed] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-arm after each platform load
+  useEffect(() => {
+    setArmed(false);
+    const t = window.setTimeout(() => setArmed(true), 6000);
+    return () => window.clearTimeout(t);
+  }, [def]);
+  if (!armed || !state.enabled) return null;
+  return (
+    <PerformanceMonitor
+      key={def}
+      ms={400}
+      iterations={10}
+      threshold={0.75}
+      bounds={(hz) => [24, hz > 90 ? 70 : 55]}
+      flipflops={4}
+      onFallback={() => {
+        state.enabled = false;
+      }}
+      onIncline={() => {
+        if (!state.enabled) return;
+        const q = useStore.getState().quality;
+        if (dpr < DPR_MAX[q]) setDpr(Math.min(DPR_MAX[q], dpr + 0.25));
+      }}
+      onDecline={() => {
+        if (!state.enabled) return;
+        const { quality, setQuality } = useStore.getState();
+        if (dpr > DPR_FLOOR) {
+          setDpr(Math.max(DPR_FLOOR, dpr - 0.375));
+        } else if (quality === "high") {
+          state.expect = "balanced";
+          setDpr(1.5);
+          setQuality("balanced");
+        } else if (quality === "balanced" && ++state.strikes >= 2) {
+          state.expect = "lite";
+          setQuality("lite");
+        }
+      }}
+    />
+  );
+}
+
 export default function Viewer() {
-  // a slow device steps down one tier, once; the customer can raise it again
-  const lowered = useRef(false);
+  const quality = useStore((s) => s.quality);
+  const [dpr, setDpr] = useState(() => DPR_MAX[quality]);
+  const adapt = useRef<AdaptState>({
+    enabled: autoAllowed(),
+    expect: null,
+    strikes: 0,
+  });
+  const prev = useRef(quality);
+  useEffect(() => {
+    if (prev.current === quality) return;
+    prev.current = quality;
+    const a = adapt.current;
+    if (a.expect === quality) {
+      a.expect = null;
+      return;
+    }
+    // a person chose this tier: honour it and stop adapting
+    a.enabled = false;
+    setDpr(DPR_MAX[quality]);
+  }, [quality]);
+
   return (
     <Canvas
-      shadows
-      dpr={[1, 2]}
+      shadows="percentage"
+      dpr={[1, Math.min(dpr, DPR_MAX[quality])]}
       camera={{ fov: 26, near: 0.05, far: 400, position: [6, 3, 14] }}
       gl={{
         antialias: true,
@@ -588,8 +682,8 @@ export default function Viewer() {
         if (e.type === "click") useStore.getState().select(null);
       }}
       onCreated={({ gl }) => {
-        gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1;
+        gl.toneMapping = TONE;
+        gl.toneMappingExposure = EXPOSURE;
       }}
       style={{ touchAction: "none" }}
       fallback={
@@ -599,15 +693,7 @@ export default function Viewer() {
         </p>
       }
     >
-      <PerformanceMonitor
-        onDecline={() => {
-          if (lowered.current) return;
-          lowered.current = true;
-          const { quality, setQuality } = useStore.getState();
-          if (quality === "high") setQuality("balanced");
-          else if (quality === "balanced") setQuality("lite");
-        }}
-      />
+      <Adapt state={adapt.current} dpr={dpr} setDpr={setDpr} />
       <Scene />
     </Canvas>
   );

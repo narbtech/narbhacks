@@ -1,6 +1,12 @@
 "use client";
 
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { bridge } from "../../../scene/bridge";
 import { cn } from "../../kit/cn";
 import type { Snap } from "../uiState";
@@ -13,7 +19,9 @@ export const STAGE_INSETS = { top: 76, right: 64, bottom: 28, left: 0 };
 
 function useViewport() {
   const [vp, setVp] = useState(() =>
-    typeof window === "undefined" ? { w: 390, h: 844 } : { w: window.innerWidth, h: window.innerHeight }
+    typeof window === "undefined"
+      ? { w: 390, h: 844 }
+      : { w: window.innerWidth, h: window.innerHeight }
   );
   useEffect(() => {
     const on = () => setVp({ w: window.innerWidth, h: window.innerHeight });
@@ -60,6 +68,7 @@ export function BottomSheet({
   const vp = useViewport();
   const sheet = useRef<HTMLDivElement>(null);
   const [bar, setBar] = useState(64);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read when the viewport height changes
   useLayoutEffect(() => setBar(barHeight(sheet.current)), [vp.h]);
   const full = Math.max(PEEK + 40, vp.h - bar - TOP_GAP);
   const heights: Record<Snap, number> = {
@@ -79,17 +88,24 @@ export function BottomSheet({
   }, []);
 
   // tell the camera what the sheet covers, once it has settled
+  // biome-ignore lint/correctness/useExhaustiveDependencies: heights follow the viewport and the snap
   useEffect(() => {
     const t = window.setTimeout(() => {
       if (landscape) bridge.setInsets({ ...STAGE_INSETS, right: panelW + 8 });
       else bridge.setInsets({ ...STAGE_INSETS, bottom: heights[current] + 8 });
     }, 300);
     return () => window.clearTimeout(t);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: heights follow vp and current
   }, [current, landscape, panelW, vp.h]);
   useEffect(() => () => bridge.setInsets(STAGE_INSETS), []);
 
-  const drag = useRef<{ y0: number; t0: number; base: number; last: number; lastT: number; v: number } | null>(null);
+  const drag = useRef<{
+    y0: number;
+    t0: number;
+    base: number;
+    last: number;
+    lastT: number;
+    v: number;
+  } | null>(null);
   const raf = useRef(0);
   const setY = (y: number, animate: boolean) => {
     const el = sheet.current;
@@ -100,9 +116,17 @@ export function BottomSheet({
 
   const onDown = (e: React.PointerEvent) => {
     if (landscape || e.button !== 0) return;
-    if ((e.target as HTMLElement).closest("button, a, input, select, textarea")) return;
+    if ((e.target as HTMLElement).closest("button, a, input, select, textarea"))
+      return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    drag.current = { y0: e.clientY, t0: e.timeStamp, base: offset(current), last: e.clientY, lastT: e.timeStamp, v: 0 };
+    drag.current = {
+      y0: e.clientY,
+      t0: e.timeStamp,
+      base: offset(current),
+      last: e.clientY,
+      lastT: e.timeStamp,
+      v: 0,
+    };
     setY(offset(current), false);
   };
   const onMove = (e: React.PointerEvent) => {
@@ -126,7 +150,10 @@ export function BottomSheet({
     // a flick decides by direction; a slow drag by the nearest snap
     const flick = Math.abs(d.v) > 0.6 ? Math.sign(d.v) : 0;
     const order = snaps.slice().sort((a, b) => heights[a] - heights[b]);
-    if (visible < heights[order[0] as Snap] * 0.6 || (flick > 0 && visible < heights[order[0] as Snap] + 24)) {
+    if (
+      visible < heights[order[0] as Snap] * 0.6 ||
+      (flick > 0 && visible < heights[order[0] as Snap] + 24)
+    ) {
       setY(full + 40, true);
       window.setTimeout(onDismiss, 200);
       return;
@@ -136,18 +163,22 @@ export function BottomSheet({
       const i = order.indexOf(current);
       const bigger = order.filter((s) => heights[s] > visible + 8);
       const smaller = order.filter((s) => heights[s] < visible - 8);
-      next = (flick < 0 ? bigger[0] : smaller[smaller.length - 1]) ?? (order[i] as Snap);
+      next =
+        (flick < 0 ? bigger[0] : smaller[smaller.length - 1]) ??
+        (order[i] as Snap);
     } else
-      next = order.reduce((a, b) => (Math.abs(heights[b] - visible) < Math.abs(heights[a] - visible) ? b : a));
+      next = order.reduce((a, b) =>
+        Math.abs(heights[b] - visible) < Math.abs(heights[a] - visible) ? b : a
+      );
     setY(offset(next), true);
     if (next !== current) onSnap(next);
   };
 
   // settle to the snap whenever it changes from outside a drag
+  // biome-ignore lint/correctness/useExhaustiveDependencies: offset follows the heights
   useLayoutEffect(() => {
     if (landscape || drag.current) return;
     setY(entered ? offset(current) : full, entered);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: offset follows heights
   }, [current, entered, full, landscape]);
 
   return (
@@ -163,11 +194,18 @@ export function BottomSheet({
       style={
         landscape
           ? { width: panelW, bottom: "var(--gs-bottom-bar)" }
-          : { height: full, bottom: "var(--gs-bottom-bar)", transform: `translate3d(0, ${full}px, 0)` }
+          : {
+              height: full,
+              bottom: "var(--gs-bottom-bar)",
+              transform: `translate3d(0, ${full}px, 0)`,
+            }
       }
     >
       <div
-        className={cn("shrink-0 touch-none select-none", !landscape && "cursor-grab active:cursor-grabbing")}
+        className={cn(
+          "shrink-0 touch-none select-none",
+          !landscape && "cursor-grab active:cursor-grabbing"
+        )}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}

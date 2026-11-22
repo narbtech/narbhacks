@@ -834,13 +834,12 @@ function starterLabels(): string[] {
 }
 
 export function openingTurn(ctx?: FinderContext): BotTurn {
-  const open = !!ctx?.firearm;
   return turn(OPENING, {
     replies: [
       reply("A pistol"),
       reply("A rifle"),
       reply("A shotgun"),
-      reply(open ? "An optic for this" : "An optic for my pistol"),
+      reply(ctx?.firearm ? "An optic for this" : "A red dot for my Glock"),
     ],
   });
 }
@@ -1763,3 +1762,8 @@ export function lookupTurn(result: LookupResult): BotTurn {
 
 /** For tests: a context with nothing open. */
 export const EMPTY_CONTEXT: FinderContext = { screen: "home" };
+
+/** A plain bot message with optional quick replies, for the interface's own notes. */
+export function noteTurn(text: string, replies: string[] = []): BotTurn {
+  return turn(text, { replies: replies.map((l) => reply(l)) });
+}
