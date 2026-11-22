@@ -21,7 +21,6 @@ import {
   extrudeXY,
   extrudeXZ,
   extrudeZY,
-  flipWinding,
   helixX,
   Kit,
   latheX,
@@ -145,6 +144,22 @@ function rivet(x: number, y: number, z0: number): Geo[] {
 function loft(rings: THREE.Vector3[][]): Geo {
   const n = rings[0].length;
   const pos: number[] = [];
+  const centre = (r: THREE.Vector3[]) =>
+    r
+      .reduce((c, v) => c.add(v), new THREE.Vector3())
+      .multiplyScalar(1 / r.length);
+  const first = rings[0];
+  const last = rings[rings.length - 1];
+  const d = centre(last).sub(centre(first)).normalize();
+  // a plane basis with p x q = d, to read each ring's turning direction
+  const pAxis =
+    new THREE.Vector3(1, 0, 0).cross(d).lengthSq() > 0.1
+      ? new THREE.Vector3(1, 0, 0).cross(d).normalize()
+      : new THREE.Vector3(0, 1, 0).cross(d).normalize();
+  const qAxis = d.clone().cross(pAxis);
+  const flat = (r: THREE.Vector3[]) =>
+    r.map((v) => new THREE.Vector2(v.dot(pAxis), v.dot(qAxis)));
+  const ccw = !THREE.ShapeUtils.isClockWise(flat(first));
   const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) =>
     pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
   for (let i = 0; i + 1 < rings.length; i++) {
@@ -152,34 +167,27 @@ function loft(rings: THREE.Vector3[][]): Geo {
     const r1 = rings[i + 1];
     for (let j = 0; j < n; j++) {
       const k = (j + 1) % n;
-      tri(r0[j], r0[k], r1[k]);
-      tri(r0[j], r1[k], r1[j]);
+      if (ccw) {
+        tri(r0[j], r0[k], r1[k]);
+        tri(r0[j], r1[k], r1[j]);
+      } else {
+        tri(r0[j], r1[k], r0[k]);
+        tri(r0[j], r1[j], r1[k]);
+      }
     }
   }
-  const centre = (r: THREE.Vector3[]) =>
-    r
-      .reduce((c, v) => c.add(v), new THREE.Vector3())
-      .multiplyScalar(1 / r.length);
-  const first = rings[0];
-  const last = rings[rings.length - 1];
-  const c0 = centre(first);
-  const c1 = centre(last);
-  for (let j = 0; j < n; j++) {
-    const k = (j + 1) % n;
-    tri(c0, first[k], first[j]);
-    tri(c1, last[j], last[k]);
-  }
+  // ear-clipped end caps, so rings need not be convex
+  const cap = (r: THREE.Vector3[], outward: number) => {
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(flat(r), [])) {
+      const nrm = r[b].clone().sub(r[a]).cross(r[c].clone().sub(r[a]));
+      if (nrm.dot(d) * outward >= 0) tri(r[a], r[b], r[c]);
+      else tri(r[a], r[c], r[b]);
+    }
+  };
+  cap(first, -1);
+  cap(last, 1);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  // the ring order decides the winding: make sure the faces point outwards
-  let vol = 0;
-  for (let i = 0; i < pos.length; i += 9) {
-    const a = new THREE.Vector3(pos[i], pos[i + 1], pos[i + 2]);
-    const b = new THREE.Vector3(pos[i + 3], pos[i + 4], pos[i + 5]);
-    const c = new THREE.Vector3(pos[i + 6], pos[i + 7], pos[i + 8]);
-    vol += a.dot(b.cross(c));
-  }
-  if (vol < 0) flipWinding(g);
   g.computeVertexNormals();
   return norm(g);
 }
@@ -981,7 +989,7 @@ function woodLower(x0: number, x1: number): Geo {
     [x1, -18.5],
   ];
   const rings: THREE.Vector3[][] = [];
-  const N = 44;
+  const N = 32;
   const stations: number[] = [x0, x0 + 1.2];
   for (let x = x0 + 6; x < x1 - 5; x += 7) stations.push(x);
   stations.push(x1 - 1.2, x1);
@@ -991,21 +999,29 @@ function woodLower(x0: number, x1: number): Geo {
     const bot = lerpTable(bottom, x);
     const swell = 2.6 * Math.exp(-(((x - 196) / 24) ** 2));
     const w = (15.6 + swell + (0.4 * (x - x0)) / (x1 - x0)) * ease;
-    const c = (TOP + bot) / 2;
-    const a = ((TOP - bot) / 2) * (ease === 1 ? 1 : 0.985);
+    const a2 = ease === 1 ? 1 : 0.985;
     const ring: THREE.Vector3[] = [];
-    for (let q = 0; q < N; q++) {
-      const t = (Math.PI * 2 * q) / N;
+    // outer skin from the right top edge, under the belly, to the left top edge
+    for (let q = 0; q <= N; q++) {
+      const t = -(Math.PI * q) / N;
       const cs = Math.cos(t);
-      const sn = Math.sin(t);
-      // nearly flat on top, round underneath
-      const e = sn > 0 ? 9 : 2.5;
-      const u = Math.sign(cs) * Math.abs(cs) ** (2 / e);
-      const v = Math.sign(sn) * Math.abs(sn) ** (2 / e);
-      ring.push(
-        new THREE.Vector3(x, c + a * v, w * u * (1 - 0.06 * Math.max(0, -v)))
-      );
+      const sn = Math.abs(Math.sin(t));
+      const u = Math.sign(cs) * Math.abs(cs) ** (2 / 2.5);
+      const v = sn ** (2 / 2.5);
+      ring.push(new THREE.Vector3(x, TOP - (TOP - bot) * a2 * v, w * u));
     }
+    // then back along the barrel channel: walls and a round bottom
+    const R = 12.4;
+    const H = 11.6;
+    const yw = -Math.sqrt(R * R - H * H);
+    ring.push(new THREE.Vector3(x, TOP, -H), new THREE.Vector3(x, yw, -H));
+    const a0 = Math.atan2(yw, -H);
+    const a1 = Math.atan2(yw, H) + Math.PI * 2;
+    for (let q = 1; q < 12; q++) {
+      const t = a0 + ((a1 - a0) * q) / 12;
+      ring.push(new THREE.Vector3(x, R * Math.sin(t), R * Math.cos(t)));
+    }
+    ring.push(new THREE.Vector3(x, yw, H), new THREE.Vector3(x, TOP, H));
     rings.push(ring);
   }
   return loft(rings);
@@ -1026,7 +1042,7 @@ export function lowerHandguard(
   const x1 = AK.HG_FRONT;
   const k = new Kit();
   if (style === "wood") {
-    k.add(mat, barrelChannel(woodLower(x0, x1), x0, x1));
+    k.add(mat, woodLower(x0, x1));
     return k.build();
   }
   if (style === "moe") {

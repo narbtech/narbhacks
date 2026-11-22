@@ -69,7 +69,7 @@ test.describe("configurator, simple view", () => {
     const drawer = await openCategory(page, "Optics");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
     expect(before.picks.optic ?? null).toBeNull();
-    const option = drawer.getByRole("button", { pressed: false }).and(page.locator(":enabled")).first();
+    const option = drawer.locator('button[aria-pressed="false"]:enabled').first();
     const productId = await option.locator("xpath=ancestor::*[@data-product][1]").getAttribute("data-product");
     await option.click();
     await expect.poll(async () => (await snap(page)).picks.optic).toBe(productId);
@@ -92,9 +92,9 @@ test.describe("configurator, simple view", () => {
     const before = await snap(page);
     const drawer = await openCategory(page, "Barrel");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
-    const current = drawer.getByRole("button", { pressed: true });
+    const current = drawer.locator('button[aria-pressed="true"]');
     await expect(current.first()).toBeVisible();
-    const other = drawer.getByRole("button", { pressed: false }).and(page.locator(":enabled")).first();
+    const other = drawer.locator('button[aria-pressed="false"]:enabled').first();
     const id = await other.locator("xpath=ancestor::*[@data-product][1]").getAttribute("data-product");
     await other.click();
     await expect.poll(async () => (await snap(page)).picks.barrel).toBe(id);

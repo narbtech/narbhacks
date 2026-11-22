@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
 async function fitFirst(page: Page, cat: string, slotIndex = 0): Promise<string> {
   const drawer = await openCategory(page, cat);
   await drawer.locator("button[aria-expanded]:not([data-product] *)").nth(slotIndex).click();
-  const option = drawer.getByRole("button", { pressed: false }).and(page.locator(":enabled")).first();
+  const option = drawer.locator('button[aria-pressed="false"]:enabled').first();
   const id = (await option.locator("xpath=ancestor::*[@data-product][1]").getAttribute("data-product"))!;
   await option.click();
   await page.keyboard.press("Escape").catch(() => undefined);

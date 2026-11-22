@@ -76,7 +76,7 @@ test.describe("view controls", () => {
     await openConfigurator(page);
     const drawer = await openCategory(page, "Optics");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
-    await drawer.getByRole("button", { pressed: false }).and(page.locator(":enabled")).first().click();
+    await drawer.locator('button[aria-pressed="false"]:enabled').first().click();
     const mine = await snap(page);
     await drawer.getByRole("button", { name: "Close" }).click();
     const menu = await viewMenu(page);
@@ -91,7 +91,7 @@ test.describe("view controls", () => {
     await openConfigurator(page);
     const drawer = await openCategory(page, "Barrel");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
-    await drawer.getByRole("button", { pressed: false }).and(page.locator(":enabled")).first().click();
+    await drawer.locator('button[aria-pressed="false"]:enabled').first().click();
     const mine = await snap(page);
     await drawer.getByRole("button", { name: "Close" }).click();
 
@@ -117,7 +117,7 @@ test.describe("view controls", () => {
     const stock = await snap(page);
     const drawer = await openCategory(page, "Barrel");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
-    await drawer.getByRole("button", { pressed: false }).and(page.locator(":enabled")).first().click();
+    await drawer.locator('button[aria-pressed="false"]:enabled').first().click();
     expect((await snap(page)).code).not.toBe(stock.code);
     await drawer.getByRole("button", { name: "Close" }).click();
     await headerAction(page, info, "reset");

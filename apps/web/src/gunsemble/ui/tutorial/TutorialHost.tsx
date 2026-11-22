@@ -139,12 +139,13 @@ function placeFloat(
     },
   };
   for (const side of order) if (cand[side].fits) return cand[side];
+  // nothing fits cleanly (a very large target): take the corner it covers least
   const options = [
-    ...order.map((s) => ({ left: cx(cand[s].left), top: cy(cand[s].top) })),
-    { left: MARGIN, top: MARGIN },
-    { left: cx(vw), top: MARGIN },
-    { left: MARGIN, top: cy(vh) },
     { left: cx(vw), top: cy(vh) },
+    { left: MARGIN, top: cy(vh) },
+    { left: cx(vw), top: MARGIN },
+    { left: MARGIN, top: MARGIN },
+    ...order.map((s) => ({ left: cx(cand[s].left), top: cy(cand[s].top) })),
   ];
   let best = options[0];
   let bestArea = Number.POSITIVE_INFINITY;

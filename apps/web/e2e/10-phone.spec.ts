@@ -89,7 +89,7 @@ test.describe("phone width (390x844)", () => {
     expect(box.width).toBeLessThanOrEqual(391);
     expect(box.y, "sheet leaves part of the model visible").toBeGreaterThan(150);
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
-    const option = drawer.getByRole("button", { pressed: false }).and(page.locator(":enabled")).first();
+    const option = drawer.locator('button[aria-pressed="false"]:enabled').first();
     const id = await option.locator("xpath=ancestor::*[@data-product][1]").getAttribute("data-product");
     await option.tap();
     await expect.poll(async () => (await snap(page)).picks.optic).toBe(id);

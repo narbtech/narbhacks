@@ -1487,8 +1487,8 @@ function assemble(build: Build): Assembly {
     BOLT_GROUP,
     "The grip at the end of the handle. A bigger knob is easier to find and run quickly.",
     memo(`bolt/knob/${knobStyle}`, () => ba.boltKnob(knobStyle)),
-    // off the end of the handle, clear of the bolt line and the trigger
-    [-150, 0, 110],
+    // out along the handle into the gap between the receiver and the bolt
+    [-40, 30, 120],
     fromSlot("boltKnob", knob)
   );
   add(

@@ -30,7 +30,7 @@ function panelTexture(gradient: boolean): THREE.DataTexture {
       };
       let v = edge(ex, 0.55) * edge(ey, 0.45);
       // a fill card that is brightest at the top and falls to nothing at the bottom
-      if (gradient) v *= ((y + 0.5) / n) ** 1.6;
+      if (gradient) v *= 0.15 + 0.85 * ((y + 0.5) / n) ** 1.2;
       const i = (y * n + x) * 4;
       data[i] = data[i + 1] = data[i + 2] = Math.round(v * 255);
       data[i + 3] = 255;
@@ -64,9 +64,9 @@ const SOURCES: Source[] = [
   { at: [0, 2.8, -10], size: [24, 1.7], rgb: [7.5, 8, 8.8] },
   // large graduated fill card behind the camera: keeps flats from going dead
   {
-    at: [0, 1.5, 12],
-    size: [28, 10],
-    rgb: [0.9, 0.9, 0.95],
+    at: [0, 0.6, 12],
+    size: [28, 9],
+    rgb: [2.6, 2.6, 2.7],
     gradient: true,
   },
   // end cards for muzzles and butt plates, one warm, one cool
@@ -75,7 +75,7 @@ const SOURCES: Source[] = [
   // faint bounce from the studio floor
   { at: [0, -8, 0], size: [30, 30], rgb: [0.12, 0.12, 0.125] },
   // flags: negative fill low in front and behind, so dark sides keep their edges
-  { at: [0, -3.2, 8.5], size: [26, 3.4], rgb: [0, 0, 0], flag: true },
+  { at: [0, -4.6, 8.5], size: [26, 3], rgb: [0, 0, 0], flag: true },
   { at: [0, -3.2, -8.5], size: [26, 3.4], rgb: [0, 0, 0], flag: true },
 ];
 

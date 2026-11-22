@@ -875,7 +875,9 @@ export function trigger(kind: TriggerKind): PartGeo {
       0.8,
       2
     ),
-    ...[-234, -231, -228].map((x) => rbox(x - 0.6, x + 0.6, -3, -1.5, 8.8, 12.6, 0.3)),
+    ...[-234, -231, -228].map((x) =>
+      rbox(x - 0.6, x + 0.6, -3, -1.5, 8.8, 12.6, 0.3)
+    ),
     // bolt release, inside the front of the trigger guard
     rbox(-149, -144, -61, -46, -2, 2, 0.8)
   );
@@ -1802,7 +1804,12 @@ function loftSection(s: LoftStock) {
 }
 
 /** z of a lofted surface at (x, y) on one side, matching loftX's sections. */
-function surfaceZ(sec: (x: number) => Section, x: number, y: number, side: 1 | -1) {
+function surfaceZ(
+  sec: (x: number) => Section,
+  x: number,
+  y: number,
+  side: 1 | -1
+) {
   const s = sec(x);
   const cy = (s.top + s.bot) / 2;
   const hh = (s.top - s.bot) / 2;
@@ -1841,7 +1848,12 @@ function checkering(
       const y = cy + j * h;
       if (((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 > 1) continue;
       const apex = P(x, y, 0.55);
-      const ring = [P(x - h, y, 0.05), P(x, y + h, 0.05), P(x + h, y, 0.05), P(x, y - h, 0.05)];
+      const ring = [
+        P(x - h, y, 0.05),
+        P(x, y + h, 0.05),
+        P(x + h, y, 0.05),
+        P(x, y - h, 0.05),
+      ];
       for (let k = 0; k < 4; k++) {
         const p0 = ring[k];
         const p1 = ring[(k + 1) % 4];
@@ -1934,7 +1946,7 @@ function inlet(g: BufferGeometry, x1: number): BufferGeometry {
     ],
     0,
     0,
-    40
+    30
   );
   return cut(
     g,
@@ -1962,12 +1974,12 @@ function loftStock(style: LoftStyle): PartGeo {
   const sec = loftSection(s);
   // denser rings through the grip, where the profile turns fastest
   const xs = [
-    ...range(s.x0, -330, 10),
-    ...range(-326, -200, 5),
-    ...range(-194, s.x1 - 14, 12),
+    ...range(s.x0, -330, 12),
+    ...range(-325, -200, 6),
+    ...range(-192, s.x1 - 14, 16),
     ...range(s.x1 - 10, s.x1, 2.5),
   ];
-  let body = inlet(loftX(xs, sec, 32), s.x1);
+  let body = inlet(loftX(xs, sec, 30), s.x1);
   if (style === "thumbhole") {
     // the thumbhole, and vents along the forend
     const cutters: BufferGeometry[] = [
@@ -2021,7 +2033,16 @@ function loftStock(style: LoftStyle): PartGeo {
   if (style === "mcst") {
     k.add(
       "furniture",
-      extrudeXY(poly(CHEEKPIECE.map(([x, y]) => [x, y + 8] as Pt), 14), -20.5, -9, 5, 3)
+      extrudeXY(
+        poly(
+          CHEEKPIECE.map(([x, y]) => [x, y + 8] as Pt),
+          14
+        ),
+        -20.5,
+        -9,
+        5,
+        3
+      )
     );
   }
   if (style === "classic") {
@@ -3062,7 +3083,11 @@ export function sling(style: SlingStyle, front: Vec3, rear: Vec3): PartGeo {
     ];
   });
   const mat: MatKey =
-    style === "comfort" ? "rubber" : style === "leather" ? "leather" : "polymer";
+    style === "comfort"
+      ? "rubber"
+      : style === "leather"
+        ? "leather"
+        : "polymer";
   k.add(mat, ringsToSolid(rings));
   // swivel loops on the studs, with the strap passing through them
   for (const p of [front, rear]) {
@@ -3131,7 +3156,11 @@ export function cheekPiece(style: CheekStyle, stockStyle: StockStyle): PartGeo {
     32
   );
   k.add(
-    style === "beartooth" ? "rubber" : style === "leather" ? "leather" : "polymer",
+    style === "beartooth"
+      ? "rubber"
+      : style === "leather"
+        ? "leather"
+        : "polymer",
     sleeve
   );
   if (style === "carrier") {

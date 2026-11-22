@@ -86,7 +86,7 @@ uniform float ambientRange;
 void main() {
   float c = clamp(1.0 - vHeight / contactRange, 0.0, 1.0);
   float a = clamp(1.0 - vHeight / ambientRange, 0.0, 1.0);
-  gl_FragColor = vec4(c * c, a * a, 0.0, 1.0);
+  gl_FragColor = vec4(c * c, a, 0.0, 1.0);
 }
 `;
 
@@ -160,7 +160,7 @@ export function ContactShadow({
   width,
   depth,
   resolution,
-  height = 2.6,
+  height = 3.4,
   hidden,
 }: ContactShadowProps) {
   const gl = useThree((s) => s.gl);

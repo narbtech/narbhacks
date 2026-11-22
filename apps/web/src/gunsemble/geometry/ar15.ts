@@ -796,7 +796,9 @@ export function handguardShaped(
   const k = new Kit();
   plateTube(k, "handguard", faces, x0, x1, 2.7, (f) =>
     f.slots
-      ? hgSlotCentres(f, x0, x1).map((cx) => slotLow(cx, (f.t0 + f.t1) / 2, 32, 7))
+      ? hgSlotCentres(f, x0, x1).map((cx) =>
+          slotLow(cx, (f.t0 + f.t1) / 2, 32, 7)
+        )
       : []
   );
   k.add(
@@ -1369,61 +1371,63 @@ export function lowerReceiver(): PartGeo {
       cylZ(2, -20, 20, -79, -31), // hammer pin
     ])
   );
-  return new Kit()
-    .add(
-      "receiver",
-      solid,
-      tubeX(17.2, 14.6, -214, -198.2), // buffer tower
-      // raised fence round the magazine release button
-      extrudeXY(
-        withHoles(
-          poly(
-            [
-              [-84, -52],
-              [-54, -52],
-              [-54, -28],
-              [-84, -28],
-            ],
-            4
+  return (
+    new Kit()
+      .add(
+        "receiver",
+        solid,
+        tubeX(17.2, 14.6, -214, -198.2), // buffer tower
+        // raised fence round the magazine release button
+        extrudeXY(
+          withHoles(
+            poly(
+              [
+                [-84, -52],
+                [-54, -52],
+                [-54, -28],
+                [-84, -28],
+              ],
+              4
+            ),
+            poly(
+              [
+                [-78.6, -47.2],
+                [-59.4, -47.2],
+                [-59.4, -33.4],
+                [-78.6, -33.4],
+              ],
+              2.5
+            )
           ),
-          poly(
-            [
-              [-78.6, -47.2],
-              [-59.4, -47.2],
-              [-59.4, -33.4],
-              [-78.6, -33.4],
-            ],
-            2.5
-          )
+          10.6,
+          15.2,
+          0.9,
+          2
         ),
-        10.6,
-        15.2,
-        0.9,
-        2
-      ),
-      rbox(-75, -56, -40, -20.5, -14.7, -10.6, 1.2), // bolt catch boss
-      magwellFlare(),
-      // trigger guard ears either side of the guard's pins
-      rbox(-67, -57, -77.5, -69, 5.7, 9.6, 1.4),
-      rbox(-67, -57, -77.5, -69, -9.6, -5.7, 1.4),
-      rbox(-130, -120, -71, -60, 5.7, 9.6, 1.4),
-      rbox(-130, -120, -71, -60, -9.6, -5.7, 1.4)
-    )
-    // selector markings: a dot ahead of the lever for safe, an arrow above the pivot for fire
-    .add(
-      "steelBright",
-      cylZ(1.4, -11.85, -11.2, -113, -32, 12),
-      extrudeXY(
-        poly([
-          [-143.6, -21.6],
-          [-138.4, -21.6],
-          [-141, -25.6],
-        ]),
-        -11.85,
-        -11.2
+        rbox(-75, -56, -40, -20.5, -14.7, -10.6, 1.2), // bolt catch boss
+        magwellFlare(),
+        // trigger guard ears either side of the guard's pins
+        rbox(-67, -57, -77.5, -69, 5.7, 9.6, 1.4),
+        rbox(-67, -57, -77.5, -69, -9.6, -5.7, 1.4),
+        rbox(-130, -120, -71, -60, 5.7, 9.6, 1.4),
+        rbox(-130, -120, -71, -60, -9.6, -5.7, 1.4)
       )
-    )
-    .build();
+      // selector markings: a dot ahead of the lever for safe, an arrow above the pivot for fire
+      .add(
+        "steelBright",
+        cylZ(1.4, -11.85, -11.2, -113, -32, 12),
+        extrudeXY(
+          poly([
+            [-143.6, -21.6],
+            [-138.4, -21.6],
+            [-141, -25.6],
+          ]),
+          -11.85,
+          -11.2
+        )
+      )
+      .build()
+  );
 }
 
 export function triggerGuard(): PartGeo {
@@ -1605,12 +1609,12 @@ function shapeGrip(
   const taper = (x: number, y: number, z: number): [number, number, number] => [
     x,
     y,
-    z * (0.7 + 0.3 * ease((front - x) / (front - back))) *
+    z *
+      (0.7 + 0.3 * ease((front - x) / (front - back))) *
       // and a little narrower towards the base
       (1 - 0.06 * ease((-40 - y) / Math.max(1, -40 - bottom))),
   ];
-  const place = (g: THREE.BufferGeometry) =>
-    tr(rotZ(g, -rake), -140, -58.5, 0);
+  const place = (g: THREE.BufferGeometry) => tr(rotZ(g, -rake), -140, -58.5, 0);
   const k = new Kit().add(
     mat,
     place(warp(extrudeXY(poly(pts, r), -half, half, 5, 3), taper))
@@ -1636,7 +1640,9 @@ function shapeGrip(
       const z1 = sgn * (half + 0.55);
       k.add(
         panel,
-        place(warp(extrudeXY(P, Math.min(z0, z1), Math.max(z0, z1), 0.35, 2), taper))
+        place(
+          warp(extrudeXY(P, Math.min(z0, z1), Math.max(z0, z1), 0.35, 2), taper)
+        )
       );
     }
   }
@@ -1650,7 +1656,14 @@ export function pistolGrip(style: GripStyle): PartGeo {
     const c = GRIPS[style];
     const panel: MatKey | null =
       style === "hogue" ? null : style === "k2plus" ? "rubber" : c.mat;
-    return shapeGrip([...c.front, ...c.back, [-6, 13]], c.r, c.half, c.rake, c.mat, panel);
+    return shapeGrip(
+      [...c.front, ...c.back, [-6, 13]],
+      c.r,
+      c.half,
+      c.rake,
+      c.mat,
+      panel
+    );
   }
   const rake = style === "vertical" ? 13 : style === "moe" ? 22 : 26;
   const front: Pt[] =
@@ -1684,7 +1697,14 @@ export function pistolGrip(style: GripStyle): PartGeo {
           [-29, 21],
           [-18, 18],
         ];
-  return shapeGrip([...front, ...back, [-6, 13]], 5, 14, rake, "furniture", "furniture");
+  return shapeGrip(
+    [...front, ...back, [-6, 13]],
+    5,
+    14,
+    rake,
+    "furniture",
+    "furniture"
+  );
 }
 
 export function trigger(flat: boolean, mat: MatKey): PartGeo {
@@ -2269,11 +2289,11 @@ export function stockHalf(style: StockStyle): number {
  * Stocks are moulded with a full cheek at the tube and a narrower toe, so the
  * flat extrusion is pinched towards the bottom to give it a real cross-section.
  */
-const stockTaper = (x: number, y: number, z: number): [number, number, number] => [
-  x,
-  y,
-  z * (1 - 0.24 * ease((-22 - y) / 72)),
-];
+const stockTaper = (
+  x: number,
+  y: number,
+  z: number
+): [number, number, number] => [x, y, z * (1 - 0.24 * ease((-22 - y) / 72))];
 
 function stockA2(): PartGeo {
   const outline = poly(
@@ -2321,16 +2341,22 @@ function stockNew(style: NewStock): PartGeo {
       stockTaper
     )
   );
-  k.add("rubber", warp(rbox(
-      c.butt - 9,
-      c.butt + 1,
-      c.toe + 1,
-      15,
-      -c.half + 1.5,
-      c.half - 1.5,
-      3.5,
-      3
-    ), stockTaper));
+  k.add(
+    "rubber",
+    warp(
+      rbox(
+        c.butt - 9,
+        c.butt + 1,
+        c.toe + 1,
+        15,
+        -c.half + 1.5,
+        c.half - 1.5,
+        3.5,
+        3
+      ),
+      stockTaper
+    )
+  );
   const [lx0, lx1, ly0, ly1] = c.latch;
   k.add("furniture", rbox(lx0, lx1, ly0, ly1, -7.5, 7.5, 2.5));
   if (c.tubes) {

@@ -59,6 +59,7 @@ const CSS = `
   display:flex;align-items:center;justify-content:center;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   color:var(--color-fog-50,#f4f7fb);overflow:hidden;touch-action:manipulation}
+.gsi-skip{display:none}
 .gsi-pending{animation:gsi-failsafe .3s 4s both}
 .gsi-play{animation:gsi-out .45s ${(SHOW_MS - 450) / 1000}s cubic-bezier(.4,0,.2,1) both}
 .gsi-leaving{animation:gsi-out .18s linear both}
@@ -66,7 +67,7 @@ const CSS = `
 .gsi-svg{display:block;width:min(92vw,1180px);height:auto;overflow:visible}
 .gsi-tag{margin:clamp(20px,4.5vw,44px) 0 0;font-family:var(--font-display,sans-serif);font-weight:500;
   text-transform:uppercase;letter-spacing:.34em;padding-left:.34em;text-align:center;
-  font-size:clamp(10px,1.6vw,14px);color:var(--color-fog-400,#8a97a8);
+  font-size:clamp(10px,1.7vw,15px);color:var(--color-fog-300,#b4bfcd);
   animation:gsi-fade .5s 2s cubic-bezier(.3,0,.2,1) both}
 .gsi-cam{transform-origin:${DOT_X}px ${DOT_X}px;animation:gsi-cam 1.9s cubic-bezier(.62,0,.22,1) both}
 .gsi-bloom{transform-box:fill-box;transform-origin:center;animation:gsi-bloom 1.4s .2s linear both}
@@ -186,6 +187,16 @@ export function SplashIntro() {
     <div className={`gsi-root ${cls}`} key={run} suppressHydrationWarning>
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static keyframes, no user input */}
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      {phase === "pending" ? (
+        // Runs while the page is parsed, before hydration: a returning visitor
+        // never sees the cover. The class mismatch is intended (suppressed above).
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static script, no user input
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem(${JSON.stringify(FLAG)})==="1")document.currentScript.parentNode.classList.add("gsi-skip")}catch(e){}`,
+          }}
+        />
+      ) : null}
       <span className="sr-only">Gunsemble</span>
       {playing ? (
         <div className="gsi-stage" aria-hidden="true">

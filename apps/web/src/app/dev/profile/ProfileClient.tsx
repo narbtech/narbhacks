@@ -8,7 +8,7 @@ import { FavouriteButton } from "@/gunsemble/ui/profile/FavouriteButton";
 import { ProfileButton } from "@/gunsemble/ui/profile/ProfileButton";
 import { ProfileHost } from "@/gunsemble/ui/profile/ProfileHost";
 
-export default function ProfileClient() {
+export default function ProfileClient({ variant }: { variant: string }) {
   const stored = useLibrary((s) => s.builds);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -20,11 +20,11 @@ export default function ProfileClient() {
   }, []);
   return (
     <div className="gs-root min-h-dvh p-4">
-      <ProfileHost />
+      {variant.includes('nohost') ? null : <ProfileHost />}
       <header className="flex items-center justify-between gap-3 border-b border-ink-600 pb-3">
         <span className="font-display text-lg">Profile scratch page</span>
         <div className="flex items-center gap-2">
-          <ProfileButton />
+          {variant.includes('nobtn') ? null : <ProfileButton />}
           <span className="sm:hidden">
             <ProfileButton compact />
           </span>
@@ -43,7 +43,7 @@ export default function ProfileClient() {
         >
           Save current build
         </button>
-        <FavouriteButton firearmId="bcm-recce-16-mcmr" />
+        {variant.includes('nofav') ? null : <FavouriteButton firearmId="bcm-recce-16-mcmr" />}
         <FavouriteButton maker="BCM" />
         <span className="text-sm text-fog-400">
           {builds.length} saved: {builds.map((b) => b.name).join(", ")}

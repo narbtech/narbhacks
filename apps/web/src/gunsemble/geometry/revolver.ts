@@ -217,16 +217,19 @@ export function cylinder(
   );
 
   const cutters: THREE.BufferGeometry[] = [];
-  // bolt notches the cylinder stop drops into, centred on 6 o'clock
+  // bolt notches the cylinder stop drops into, centred on 6 o'clock, each
+  // with the shallow lead ramp (the turn line) the stop rides in ahead of it
+  const notch = poly([
+    [-1.7, cy + R - 1.4],
+    [1.7, cy + R - 1.4],
+    [1.7, cy + R - 0.45],
+    [7.5, cy + R - 0.45],
+    [7.5, cy + R + 2],
+    [-1.7, cy + R + 2],
+  ]);
   for (let k = 0; k < shots; k++) {
     const a = 270 + (k * 360) / shots;
-    cutters.push(
-      rotX(box(6, 11.5, cy + R - 1.4, cy + R + 2, -1.7, 1.7), 90 - a, [
-        0,
-        cy,
-        0,
-      ])
-    );
+    cutters.push(rotX(extrudeZY(notch, 6.5, 11), 90 - a, [0, cy, 0]));
   }
   if (fluted) {
     const rf = shots === 8 ? 3.8 : shots === 7 ? 4.4 : shots === 5 ? 5.5 : 5;
@@ -239,19 +242,6 @@ export function cylinder(
     }
   }
   body = cut(body, merge(cutters));
-  // the turn line: a shallow lead ramp ahead of each notch, worn by the stop
-  const leads: THREE.BufferGeometry[] = [];
-  for (let k = 0; k < shots; k++) {
-    const a = 270 + (k * 360) / shots;
-    leads.push(
-      rotX(box(7.2, 10.3, cy + R - 0.45, cy + R + 2, 1.7, 7.5), 90 - a, [
-        0,
-        cy,
-        0,
-      ])
-    );
-  }
-  body = cut(body, merge(leads));
   return new Kit().add("metal", body, rear).build();
 }
 
@@ -527,22 +517,20 @@ function topStrap(x0: number, x1: number): THREE.BufferGeometry {
 }
 
 /** Round recoil shield behind the cylinder, as wide as the cylinder itself. */
-function recoilShield(x0: number, r: number): THREE.BufferGeometry {
-  return cut(
-    latheX(
-      [
-        [x0, 0],
-        [x0, r - 0.9],
-        [x0 + 0.9, r],
-        [-2.4, r],
-        [-1.6, r - 0.8],
-        [-1.6, 0],
-      ],
-      REV.CYL_Y,
-      0,
-      64
-    ),
-    box(x0 - 1, -1, -40, 20, -3.4, 3.4)
+function recoilShield(r: number): THREE.BufferGeometry {
+  // only as deep as the breech face ahead of the hammer, so it needs no slot
+  return latheX(
+    [
+      [-3.8, 0],
+      [-3.8, r - 0.6],
+      [-3.2, r],
+      [-2.2, r],
+      [-1.6, r - 0.6],
+      [-1.6, 0],
+    ],
+    REV.CYL_Y,
+    0,
+    64
   );
 }
 
@@ -553,7 +541,7 @@ export function frame(enclosed = false): PartGeo {
     -REV.HALF_W,
     REV.HALF_W,
     1.6,
-    2
+    1
   );
   main = cut(
     main,
@@ -596,14 +584,7 @@ export function frame(enclosed = false): PartGeo {
   // and shield still shade smoothly
   return (
     new Kit()
-      .add(
-        "metal",
-        main,
-        peg,
-        guard,
-        topStrap(-2.5, 55),
-        recoilShield(-6.4, 17.4)
-      )
+      .add("metal", main, peg, guard, topStrap(-2.5, 55), recoilShield(17.4))
       // frame-mounted firing pin bushing in the breech face
       .add("steelBright", cylX(2.2, -1.75, -1.55, 0, 0, 16))
       .build(20)
@@ -615,7 +596,7 @@ export function sidePlate(): PartGeo {
   const plate = extrudeXY(
     poly(
       [
-        [-7, -36, 2],
+        [-4.4, -36, 2],
         [36, -36, 2],
         [36, -40.4, 1.5],
         [-5, -40.4, 1],
@@ -624,7 +605,7 @@ export function sidePlate(): PartGeo {
         [-35, -12, 8],
         [-28, -4, 6],
         [-13, 3.5, 4],
-        [-7, 3.5, 2],
+        [-4.4, 3.5, 2],
       ],
       1
     ),
@@ -1836,16 +1817,9 @@ function solidFor(style: Exclude<GripStyle, "plow" | "birdshead">): GripSolid {
 export function grip(style: GripStyle): PartGeo {
   if (style === "plow" || style === "birdshead") return saGrip(style);
   const solid = solidFor(style);
-  let body = solid.geo.clone();
-  // channel for the frame's grip peg
-  body = cut(
-    body,
-    extrudeXY(
-      poly([gp(-8, 3.6), gp(58.4, 4.6), gp(58.4, 28.4), gp(-8, 30.4)], 2.5),
-      -5.8,
-      5.8
-    )
-  );
+  const body = solid.geo.clone();
+  // the peg channel is never seen, so it is not cut: booleans on a lofted
+  // handle cost more than they show
   const k = new Kit().add("grips", body);
   if (style === "g10") {
     // raised pyramid texture machined into each face
@@ -2028,7 +2002,7 @@ export function saFrame(): PartGeo {
     -REV.HALF_W,
     REV.HALF_W,
     1.6,
-    2
+    1
   );
   main = cut(
     main,
@@ -2041,7 +2015,7 @@ export function saFrame(): PartGeo {
     ])
   );
   // round recoil shield, notched on the right where the loading gate sits
-  const shield = cut(recoilShield(-7, 19.5), box(-8, -1, -28.5, -10, 6.3, 22));
+  const shield = cut(recoilShield(19.5), box(-8, -1, -28.5, -10, 6.3, 22));
   const C: Pt = [14, -40];
   const outer: Pt[] = [];
   const inner: Pt[] = [];
