@@ -68,21 +68,21 @@ export const HF = {
   DUST_Y: -29.5,
   /** Accessory rail: y of its mounting face, and where it starts. */
   RAIL_Y: -36,
-  RAIL_X0: 128,
+  RAIL_X0: 122,
   /** Front of the trigger guard: lights tuck up against it. */
-  GUARD_FRONT: 121,
+  GUARD_FRONT: 116,
   /** Grip angle from vertical, degrees. */
   RAKE: 16,
   HAMMER_PIVOT: [6, -21] as Pt,
   CTRL_PIVOT: [17, -21.5] as Pt,
   STOP_PIN: [101, -22] as Pt,
   TAKEDOWN_PIN: [115, -22] as Pt,
-  TRIGGER_PIN: [96, -27.5] as Pt,
+  TRIGGER_PIN: [92, -27.5] as Pt,
   SEAR_PIN: [10, -31] as Pt,
   /** Thread length on a threaded barrel. */
   THREAD_LEN: 13,
   /** Hammer rotation from rest, degrees: cocked. */
-  COCK: 45,
+  COCK: 35,
 };
 
 export const slideLen = (long: boolean) => (long ? 206 : 190);
@@ -211,17 +211,29 @@ export function slide(style: SlideStyle): PartGeo {
   cs.push(box(fx, fx + 10, T - 3, 20, -20, 20)); // front sight dovetail
   cs.push(box(80, 93, -16, -12.5, -13, -9.6)); // slide stop notch, left
   // rear cocking serrations
-  for (let i = 0; i < 10; i++) {
-    const x = 6 + i * 2.8;
-    both(box(x, x + 1.4, -12.5, 5, 11, 13));
+  for (let i = 0; i < 9; i++) {
+    const x = 6.4 + i * 3.4;
+    both(box(x, x + 1.8, -12.5, 5.5, 11, 13));
   }
+  // the rear of the slide is cut back at the top, over the hammer
+  cs.push(
+    extrudeXY(
+      poly([
+        [-1, 14],
+        [3.6, 14],
+        [-1, 4],
+      ]),
+      -20,
+      20
+    )
+  );
   if (style === "optic") {
     cs.push(box(HF.DECK_X0, HF.DECK_X1, HF.DECK_Y, 20, -20, 20));
   }
   if (style === "long") {
-    for (let i = 0; i < 7; i++) {
-      const x = L - 38 + i * 2.8;
-      both(box(x, x + 1.4, -12.5, 5, 11, 13));
+    for (let i = 0; i < 6; i++) {
+      const x = L - 38 + i * 3.4;
+      both(box(x, x + 1.8, -12.5, 5.5, 11, 13));
     }
     // lightening windows: they take weight off the front so the long slide still cycles
     for (const cx of [128, 154]) {
@@ -766,6 +778,10 @@ export function frame(style: FrameStyle): PartGeo {
     gp(0, 0, 0),
     gp(end, 0, 3),
     gp(end, BACK, 3),
+    // a gentle palm swell down the backstrap
+    gp(end - 14, BACK + 0.6, 12),
+    gp(48, BACK + 1.6, 14),
+    gp(26, BACK + 0.6, 10),
     gp(18, BACK, 4),
     ...tang,
   ];
@@ -775,13 +791,21 @@ export function frame(style: FrameStyle): PartGeo {
     merge([
       wellPrism(10.4, -30, end + 5, WELL_D0, WELL_D1),
       box(-26, 14, -33, -15, -4.2, 4.2), // hammer slot
-      box(86, 104, -36, -26, -4.6, 4.6), // trigger slot
+      box(82, 100, -36, -26, -4.6, 4.6), // trigger slot
       // undercut where the guard meets the front strap: the hand rides higher
       steel ? cylZ(4.2, -12, 12, 59.6, -38.8, 20) : null,
     ].filter((g): g is Geo => !!g))
   );
   // open channel under the slide for the barrel lug, locking insert and spring
-  body = cut(body, box(18, F.front - 6, -23.5, -15, -8.6, 8.6));
+  // and a step just under the slide, so slide and frame read as two parts
+  body = cut(
+    body,
+    merge([
+      box(18, F.front - 6, -23.5, -15, -8.6, 8.6),
+      box(-30, 200, -18.6, -15, 10.5, 14),
+      box(-30, 200, -18.6, -15, -14, -10.5),
+    ])
+  );
 
   const guardOuter: P3[] = steel
     ? [
@@ -790,17 +814,17 @@ export function frame(style: FrameStyle): PartGeo {
         [GF + 2, -55, 3],
         [GF + 5.5, -61.5, 1.5],
         [GF + 1.5, -66, 2],
-        [70, -66, 10],
-        gp(30, 4, 0),
+        [64, -66, 8],
+        gp(34, 3, 0),
         gp(0, 4, 0),
       ]
     : [
         [54, -30, 0],
         [GF, -30, 0],
-        [GF + 1.5, -53, 7],
-        [GF - 6, -65, 8],
-        [70, -65, 10],
-        gp(30, 4, 0),
+        [GF + 1, -47, 9],
+        [GF - 8, -62, 10],
+        [64, -64.5, 8],
+        gp(34, 3, 0),
         gp(0, 4, 0),
       ];
   const guardInner: P3[] = steel
@@ -814,8 +838,8 @@ export function frame(style: FrameStyle): PartGeo {
     : [
         [58.5, -35.5, 0],
         [GF - 5, -35.5, 3],
-        [GF - 4, -51, 6],
-        [GF - 10, -59.5, 6],
+        [GF - 4, -48, 7],
+        [GF - 11, -58.5, 8],
         [51.5, -59.5, 0],
       ];
   const guard = extrudeXY(
@@ -1138,33 +1162,33 @@ export function hammer(style: HammerStyle): PartGeo {
   const [px, py] = HF.HAMMER_PIVOT;
   // drawn at rest (decocked), pivot at the origin, striking face towards +X
   const lower: Pt[] = [
-    [-8, 8],
+    [-7.5, 9],
     [-6, 0],
     [-5, -5],
     [-1, -9.4],
     [4, -9],
     [6.4, -5],
     [7, 0],
-    [4, 6],
-    [-3, 14],
-    [-5.5, 17],
+    [4, 7],
+    [-2.6, 16],
+    [-5.4, 20],
   ];
   const top: (Pt | P3)[] =
     style === "bobbed"
       ? [
-          [-6, 21.5],
-          [-8, 23.2, 1.6],
-          [-12.4, 22.6, 2],
-          [-12.8, 18, 2],
-          [-10.4, 12.6, 3],
+          [-6, 25.5],
+          [-8.4, 27.4, 1.8],
+          [-13, 26.8, 2],
+          [-13.6, 22, 2],
+          [-11, 15, 3],
         ]
       : [
-          [-5.8, 23],
-          [-7, 26.5, 2],
-          [-11, 28.2, 2.4],
-          [-15.4, 26.4, 2.4],
-          [-16, 22, 2],
-          [-12.4, 17, 2],
+          [-5.8, 28],
+          [-7.2, 32.4, 2],
+          [-11.4, 34.4, 2.6],
+          [-16.4, 32.4, 2.6],
+          [-17, 27.4, 2],
+          [-13, 20, 3],
         ];
   const outline = poly([...lower, ...top] as P3[], 1.3);
   const geos: Geo[] = [];
@@ -1172,7 +1196,7 @@ export function hammer(style: HammerStyle): PartGeo {
     // lightened: it falls faster, so lock time is shorter
     geos.push(
       extrudeXY(
-        withHoles(outline, circle(-10.6, 22.8, 2.6), slot(-2.6, 8.6, 9, 3.6, 62)),
+        withHoles(outline, circle(-11.4, 28.6, 3), slot(-3.4, 11, 11, 4, 62)),
         -3.8,
         3.8,
         0.5,
@@ -1185,10 +1209,10 @@ export function hammer(style: HammerStyle): PartGeo {
   if (style !== "bobbed") {
     // serrations across the spur so a thumb can ride it
     for (const [x, y, a] of [
-      [-8.6, 28, 22],
-      [-11, 28.6, 0],
-      [-13.4, 28, -22],
-      [-15.4, 26.6, -50],
+      [-8.8, 34, 22],
+      [-11.4, 34.8, 0],
+      [-14, 34, -22],
+      [-16.2, 32.4, -50],
     ] as P3[]) {
       const g = box(-0.45, 0.45, -0.7, 0.7, -3.4, 3.4);
       rotZ(g, a);
@@ -1328,6 +1352,8 @@ export function trigger(style: TriggerStyle): PartGeo {
       }
     }
   }
+  // blades are drawn for a pivot at x = 96; carry them to the real pivot
+  k.transform(new THREE.Matrix4().makeTranslation(px - 96, 0, 0));
   k.add("steel", cylZ(1.6, -FRAME_HALF - 0.15, FRAME_HALF + 0.15, px, py, 12));
   return k.build();
 }
@@ -1339,8 +1365,8 @@ export function triggerBar(): PartGeo {
       extrudeXY(
         poly(
           [
-            [95, -29.5],
-            [95, -32.5],
+            [91, -29.5],
+            [91, -32.5],
             [60, -32.3],
             [20, -31.8],
             [13, -29.5],
@@ -1356,7 +1382,7 @@ export function triggerBar(): PartGeo {
         11.15,
         0.2
       ),
-      cylZ(1.2, 9, 11.15, 93, -31, 10)
+      cylZ(1.2, 9, 11.15, 89, -31, 10)
     )
     .build();
 }
@@ -1369,11 +1395,11 @@ export type GripStyle = "polymer" | "g10" | "walnut" | "alu" | "wrap";
 
 /** Right-hand panel outline; the top is cut level under the controls and clears the catch. */
 const panelOutline = (end: number): P3[] => [
-  atY(-31, 45, 3),
-  atY(-34, 16, 3),
-  atY(-46, 3, 2),
-  gp(end - 2, 3, 4),
-  gp(end - 2, 45, 4),
+  atY(-28.5, 45, 4),
+  atY(-31.5, 17, 7),
+  atY(-45, 3, 6),
+  gp(end - 2, 3, 6),
+  gp(end - 2, 45, 7),
 ];
 
 /** The one grip screw per side, as (s, d). */
@@ -1427,9 +1453,9 @@ function rightPanel(style: Exclude<GripStyle, "wrap">, end: number): Kit {
   const face = PANEL_FACE[style];
   const [ss, sd] = gripScrew(end);
   const inner = xy([
-    atY(-33, 43, 0),
-    atY(-35.6, 17.4, 0),
-    atY(-47, 5, 0),
+    atY(-30.5, 43, 0),
+    atY(-33.2, 18.4, 0),
+    atY(-46, 5, 0),
     gp(end - 4, 5, 0),
     gp(end - 4, 43, 0),
   ]);
@@ -1521,9 +1547,9 @@ function wrapGrip(end: number): Kit {
   const front: P3[] = [];
   for (let s = sTop; s <= end - 1.6; s += 2) front.push(gp(s, wrapFront(s, end)));
   const side: P3[] = [
-    atY(-31, 45, 3),
-    atY(-34, 16, 3),
-    atY(-46, 2, 2),
+    atY(-28.5, 45, 3),
+    atY(-31.5, 17, 3),
+    atY(-45, 2, 2),
     gp(sTop - 4, 2, 4),
     ...front,
     gp(end - 1.6, 50, 4),

@@ -141,8 +141,7 @@ export function AgentLookup({
     const c = new AbortController();
     ctrl.current = c;
     setRun({ state: "running", steps: [] });
-    // forceLive is part of the lookup contract; passed as a variable so older typings still accept it
-    const options: LookupOptions & { forceLive?: boolean } = {
+    const options: LookupOptions = {
       signal: c.signal,
       forceLive,
       onUpdate: (steps) => {

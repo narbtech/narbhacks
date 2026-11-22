@@ -76,7 +76,8 @@ export const SG = {
 
 export const muzzleX = (lenIn: number) => SG.BREECH + lenIn * 25.4;
 /** Front end of the magazine tube; each extra 2¾-inch shell adds about 40 mm. */
-export const tubeEnd = (rounds: number) => Math.round(345 + (rounds - 5) * 40.33);
+export const tubeEnd = (rounds: number) =>
+  Math.round(345 + (rounds - 5) * 40.33);
 /** Where the factory 5-shot tube ends and a screw-on extension takes over. */
 export const STD_TUBE_END = 345;
 
@@ -325,8 +326,14 @@ export function barrel(
     k.add("metal", box(x0, x0 + 10, 12, 15.4, -4, 4));
     if (style === "turkey") {
       // fibre-optic mid sight on a turkey barrel
-      k.add("green", cylX(1.3, (x0 + x1) / 2 - 4, (x0 + x1) / 2 + 4, 19, 0, 10));
-      k.add("metal", box((x0 + x1) / 2 - 5, (x0 + x1) / 2 + 5, 17.4, 18, -2.5, 2.5));
+      k.add(
+        "green",
+        cylX(1.3, (x0 + x1) / 2 - 4, (x0 + x1) / 2 + 4, 19, 0, 10)
+      );
+      k.add(
+        "metal",
+        box((x0 + x1) / 2 - 5, (x0 + x1) / 2 + 5, 17.4, 18, -2.5, 2.5)
+      );
     } else {
       k.add("brass", sphere(1.4, (x0 + x1) / 2, 18.4, 0, 10));
     }
@@ -343,7 +350,11 @@ export function barrel(
       rbox(-4, 62, 9, CANT.top - 8.5, -8.5, 8.5, 2),
       picatinny(CANT.x0, CANT.x1, CANT.top, { phase: SG.RAIL_PHASE, neck: 9 })
     );
-    k.add("steel", cylZ(2.2, -9, 9, 14, CANT.top - 14, 10), cylZ(2.2, -9, 9, 48, CANT.top - 14, 10));
+    k.add(
+      "steel",
+      cylZ(2.2, -9, 9, 14, CANT.top - 14, 10),
+      cylZ(2.2, -9, 9, 48, CANT.top - 14, 10)
+    );
   }
 
   if (style === "shield") {
@@ -548,10 +559,7 @@ export const isSemiForend = (style: ForendStyle) =>
 
 export function forendX(style: ForendStyle): [number, number] {
   if (isSemiForend(style)) return [SG.SEMI_X0, SG.SEMI_X1];
-  return [
-    SG.PUMP_X0,
-    SG.PUMP_X0 + PUMP_LEN[style as keyof typeof PUMP_LEN],
-  ];
+  return [SG.PUMP_X0, SG.PUMP_X0 + PUMP_LEN[style as keyof typeof PUMP_LEN]];
 }
 
 /** Where a light's rail section sits on an M-LOK forend: [y, z] of the 3 o'clock face. */
@@ -762,7 +770,10 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     );
     // pressure switch pads on both sides
     for (const s of [1, -1]) {
-      k.add("rubber", rbox(x0 + 60, x0 + 150, Y - 8, Y + 6, s * 23, s * 25.4, 1.5));
+      k.add(
+        "rubber",
+        rbox(x0 + 60, x0 + 150, Y - 8, Y + 6, s * 23, s * 25.4, 1.5)
+      );
     }
     // lamp: bezel ring and lens under the tube
     k.add("black", tubeX(7.6, 5.4, x1 - 2, x1 + 0.8, Y - 19, 0, 24));
@@ -806,7 +817,15 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
       }
     }
     k.add(mat, cut(extrudeZY(sec, x0 + 6, x1, 1.2, 2), merge(vents)));
-    k.add(mat, extrudeZY(withHoles(poly(ngon(26, 8, CY)), poly(ngon(22, 8, CY))), x0, x0 + 8, 1));
+    k.add(
+      mat,
+      extrudeZY(
+        withHoles(poly(ngon(26, 8, CY)), poly(ngon(22, 8, CY))),
+        x0,
+        x0 + 8,
+        1
+      )
+    );
   }
 
   if (style === "alu") {
@@ -932,7 +951,11 @@ export function bolt(action: Action, handle: HandleKind = "std"): PartGeo {
     const r = handle === "std" ? 6 : 8.5;
     const reach = handle === "std" ? 34 : 38;
     const knobMat: MatKey =
-      handle === "std" ? "steelBright" : handle === "big" ? "black" : "redAnodized";
+      handle === "std"
+        ? "steelBright"
+        : handle === "big"
+          ? "black"
+          : "redAnodized";
     k.add("steelBright", cylZ(3.2, 8, reach - 4, F - 34, 2, 16));
     k.add(
       knobMat,
@@ -1299,14 +1322,7 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
           [X0, -44, 0],
         ]
       : FIELD_PTS(X0, BX);
-    fieldLike(
-      pts,
-      BX,
-      wood ? 15.5 : 17,
-      wood ? 19.5 : 21,
-      wood ? 7 : 5.5,
-      mat
-    );
+    fieldLike(pts, BX, wood ? 15.5 : 17, wood ? 19.5 : 21, wood ? 7 : 5.5, mat);
     if (wood) {
       // pistol grip cap
       k.add("polymer", rbox(-301, -279, -107, -102.5, -14, 14, 2));
@@ -1341,8 +1357,8 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
         extrudeXY(
           P(
             [
-              [c[0][0] - 4, c[0][1] + 3, 3],
-              [c[1][0] + 8, c[1][1] + 3, 3],
+              [c[0][0] - 4, c[0][1] + 2, 3],
+              [c[1][0] + 8, c[1][1] + 2, 3],
               [c[1][0] + 8, c[1][1] + 15, 6],
               [c[0][0] - 24, c[0][1] + 14, 14],
             ],
@@ -1355,8 +1371,8 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
         )
       );
       for (const x of [-330, -430]) {
-        const y = -15 + ((x + 300) / -162) * 18;
-        k.add("steelBright", cylY(3.2, y - 4, y + 4, x, 0, 12));
+        const y = -15 + ((x + 300) / 162) * 18;
+        k.add("steelBright", cylY(3.6, y - 4, y + 3.5, x, 0, 12));
       }
     }
     return k.build();
@@ -1455,10 +1471,10 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
         extrudeXY(
           P(
             [
-              [-300, 0],
-              [bx + 20, -8],
-              [bx + 20, 6, 6],
-              [-312, 12, 10],
+              [-292, -1],
+              [bx + 20, -11],
+              [bx + 20, 3, 6],
+              [-306, 8, 10],
             ],
             3
           ),
@@ -1735,13 +1751,14 @@ export function slingRear(style: StockStyle): [number, number] {
   }
 }
 
-export function stockBolt(): PartGeo {
+/** Through-bolt into the receiver; `x0` is where its head sits. */
+export function stockBolt(x0 = -330): PartGeo {
   return new Kit()
     .add(
       "steel",
-      cylX(4, -330, SG.REC_X0 + 6, -30, 0, 16),
-      cylX(9, -338, -330, -30, 0, 20),
-      cylX(7.4, -346, -338, -30, 0, 6)
+      cylX(4, x0, SG.REC_X0 + 6, -30, 0, 16),
+      cylX(9, x0 - 8, x0, -30, 0, 20),
+      cylX(7.4, x0 - 16, x0 - 8, -30, 0, 6)
     )
     .build();
 }
@@ -1751,11 +1768,17 @@ export function stockBolt(): PartGeo {
 /* ------------------------------------------------------------------ */
 
 /** Front sights: local x = 0 at the sight, y in gun space over a plain barrel. */
-export function frontSight(kind: "bead" | "ghost" | "rifle" | "bigdot"): PartGeo {
+export function frontSight(
+  kind: "bead" | "ghost" | "rifle" | "bigdot"
+): PartGeo {
   const k = new Kit();
   if (kind === "bigdot") {
     // oversized white dot with a tritium centre on a steel post
-    k.add("steel", cylY(1.6, 10.2, 13.6, 0, 0, 10), rbox(-3, 3, 10.2, 12.4, -3, 3, 1));
+    k.add(
+      "steel",
+      cylY(1.6, 10.2, 13.6, 0, 0, 10),
+      rbox(-3, 3, 10.2, 12.4, -3, 3, 1)
+    );
     k.add("white", sphere(3.6, 0, 17, 0, 16));
     k.add("tritium", cylX(1.5, -3.9, -3.2, 17, 0, 12));
     return k.build();
@@ -1915,7 +1938,8 @@ export function opticRail(): PartGeo {
 /** XS ShotRail: receiver rail carrying a ghost ring at its rear (gun space). */
 export function shotRail(): PartGeo {
   const k = new Kit();
-  for (const piece of [...ghostRear(), ...opticRail()]) k.add(piece.mat, piece.geo.clone());
+  for (const piece of [...ghostRear(), ...opticRail()])
+    k.add(piece.mat, piece.geo.clone());
   return k.build();
 }
 
@@ -1949,7 +1973,10 @@ export function microPlate(): PartGeo {
     k.add("steel", cylY(2.8, PLATE.top - 0.4, PLATE.top + 0.3, x, 0, 12));
   }
   // recoil lug the dot's base keys into
-  k.add("black", box(PLATE.x - 3, PLATE.x + 3, PLATE.top, PLATE.top + 1.6, -8, 8));
+  k.add(
+    "black",
+    box(PLATE.x - 3, PLATE.x + 3, PLATE.top, PLATE.top + 1.6, -8, 8)
+  );
   return k.build();
 }
 
@@ -2063,7 +2090,8 @@ export function sling(kind: SlingKind, f: Pt, r: Pt): PartGeo {
   const k = new Kit();
   const strap: MatKey = kind === "leather" ? "bakelite" : "polymer";
   const w = kind === "leather" ? 17 : 15.5;
-  const sag = 150;
+  // a longer sling hangs lower
+  const sag = Math.min(150, Math.hypot(r[0] - f[0], r[1] - f[1]) * 0.17);
   const N = 28;
   const at = (t: number): Pt => {
     const x = f[0] + (r[0] - f[0]) * t;
@@ -2076,7 +2104,8 @@ export function sling(kind: SlingKind, f: Pt, r: Pt): PartGeo {
     const b = at((i + 1) / N);
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
-    const g = box(-len / 2 - 0.6, len / 2 + 0.6, -1.3, 1.3, -w, w);
+    // the strap hangs edge-down, its flat face turned to the side
+    const g = box(-len / 2 - 0.6, len / 2 + 0.6, -w, w, -1.3, 1.3);
     rotZ(g, ang);
     tr(g, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0);
     pieces.push(g);
@@ -2084,18 +2113,32 @@ export function sling(kind: SlingKind, f: Pt, r: Pt): PartGeo {
   k.add(strap, pieces);
   // swivels at both ends
   for (const p of [f, r]) {
-    k.add("steel", tubeX(5, 3.6, p[0] - 1.5, p[0] + 1.5, p[1], 0, 16).rotateZ(0));
-    k.add("steel", box(p[0] - 1.2, p[0] + 1.2, p[1] - 3, p[1] + 3, -w - 1, w + 1));
+    k.add(
+      "steel",
+      rbox(p[0] - 3, p[0] + 3, p[1] - 5, p[1] + 5, -4.5, 4.5, 1.5)
+    );
   }
   // adjuster: slider on the MS1, pull tab on the Vickers, buckle on leather
   const m = at(0.62);
-  if (kind === "ms1") {
-    k.add("black", rbox(m[0] - 14, m[0] + 14, m[1] - 3, m[1] + 3, -w - 2, w + 2, 1.5));
-  } else if (kind === "vickers") {
-    k.add("black", rbox(m[0] - 10, m[0] + 10, m[1] - 3, m[1] + 3, -w - 2, w + 2, 1.5));
-    k.add("redAnodized", rbox(m[0] + 10, m[0] + 34, m[1] - 2, m[1] + 2, -10, 10, 1.5));
-  } else {
-    k.add("brass", rbox(m[0] - 9, m[0] + 9, m[1] - 3, m[1] + 3, -w - 2, w + 2, 1));
-  }
+  const n = at(0.66);
+  const ang = (Math.atan2(n[1] - m[1], n[0] - m[0]) * 180) / Math.PI;
+  const band = (x0: number, x1: number, mat: MatKey, grow = 2) =>
+    k.add(
+      mat,
+      tr(
+        rotZ(rbox(x0, x1, -w - grow, w + grow, -3, 3, 1.2), ang),
+        m[0],
+        m[1],
+        0
+      )
+    );
+  if (kind === "ms1") band(-14, 14, "black");
+  else if (kind === "vickers") {
+    band(-10, 10, "black");
+    k.add(
+      "redAnodized",
+      tr(rotZ(rbox(10, 34, -8, 8, -1.8, 1.8, 1), ang), m[0], m[1], 0)
+    );
+  } else band(-9, 9, "brass", 1.5);
   return k.build();
 }

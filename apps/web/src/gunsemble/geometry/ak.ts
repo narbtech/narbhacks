@@ -23,11 +23,11 @@ import {
   extrudeZY,
   helixX,
   Kit,
-  movedPart,
   latheX,
   type MatKey,
   merge,
   mirrorZ,
+  movedPart,
   type PartGeo,
   type Pt,
   picatinny,
@@ -243,11 +243,27 @@ function coverBand(o: number, inner: number): THREE.Shape {
   return poly([[h, 5.5], ...outer, [-h, 5.5], [-hi, 5.5], ...inn, [hi, 5.5]]);
 }
 
-export function topCover(): PartGeo {
+export type CoverStyle = "std" | "rail" | "tws";
+
+/** Top of the Picatinny rail on a railed top cover. */
+export const COVER_RAIL_TOP: Record<CoverStyle, number> = {
+  std: AK.COVER_TOP,
+  rail: 35,
+  tws: 37,
+};
+
+export function topCover(style: CoverStyle = "std"): PartGeo {
+  if (style === "tws") return hingedRailCover();
   const k = new Kit().add("metal", extrudeZY(coverBand(0, 1), -237.5, -2, 0.3));
   // the three stamped stiffening ribs of the AKM cover
   for (const x of [-196, -146, -96]) {
     k.add("metal", extrudeZY(coverBand(0.7, 0.7), x, x + 7, 0.3));
+  }
+  if (style === "rail") {
+    k.add(
+      "black",
+      picatinny(-222, -14, COVER_RAIL_TOP.rail, { phase: 0, neck: 9 })
+    );
   }
   // closed rear end with the hole the recoil spring button pokes through
   const end = poly([
@@ -436,13 +452,7 @@ export function barrel(lengthIn = 16.3, heavy = false): PartGeo {
   ];
   if (combo) pts.push([D, 8.6]);
   else pts.push([D - 38, 8.4 + h], [D, 8.4 + h]);
-  pts.push(
-    [D, 7],
-    [M - 0.6, 7],
-    [M, 6.3],
-    [M, 3.95],
-    [AK.BOLT_FACE, 3.95]
-  );
+  pts.push([D, 7], [M - 0.6, 7], [M, 6.3], [M, 3.95], [AK.BOLT_FACE, 3.95]);
   const k = new Kit().add("metal", latheX(pts, 0, 0, 40));
   // M14x1 left-hand threads showing ahead of the front sight block
   for (let x = D + 1; x < M - 1; x += 1.6) {
@@ -1065,7 +1075,10 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
         box(46, 57, -6.5, 6.5, -18, 18),
       ])
     );
-    body = cut(body, merge([20, 36, 51].map((x) => box(x - 2, x + 2, 4, 16, -5, 5))));
+    body = cut(
+      body,
+      merge([20, 36, 51].map((x) => box(x - 2, x + 2, 4, 16, -5, 5)))
+    );
     k.add("steel", body);
   } else if (style === "dualport") {
     let body = brakeBlank(50, 11);
@@ -1164,7 +1177,7 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
 const TRIGGER_PIN: Pt = [-140, -27];
 const HAMMER_PIN: Pt = [-112, -26];
 
-export function trigger(enhanced: boolean, mat: MatKey): PartGeo {
+export function trigger(enhanced: boolean, mat: MatKey, flat = false): PartGeo {
   const body: Corner[] = [
     [-119, -28],
     [-123, -22],
@@ -1173,23 +1186,30 @@ export function trigger(enhanced: boolean, mat: MatKey): PartGeo {
     [-162, -31],
     [-143.5, -34],
   ];
-  const blade: Corner[] = enhanced
+  const blade: Corner[] = flat
     ? [
-        [-144, -38],
-        [-144.6, -62, 2.5],
-        [-137.2, -62.4, 2.5],
-        [-137, -38],
+        [-145, -38],
+        [-146.5, -63, 1],
+        [-140.5, -64, 1],
+        [-139.5, -38],
       ]
-    : [
-        [-143.5, -38],
-        [-145.6, -47],
-        [-145.2, -56],
-        [-139.6, -63.6, 1.5],
-        [-135.2, -62, 1.5],
-        [-139, -56],
-        [-139.2, -48],
-        [-136.4, -38],
-      ];
+    : enhanced
+      ? [
+          [-144, -38],
+          [-144.6, -62, 2.5],
+          [-137.2, -62.4, 2.5],
+          [-137, -38],
+        ]
+      : [
+          [-143.5, -38],
+          [-145.6, -47],
+          [-145.2, -56],
+          [-139.6, -63.6, 1.5],
+          [-135.2, -62, 1.5],
+          [-139, -56],
+          [-139.2, -48],
+          [-136.4, -38],
+        ];
   const front: Corner[] = [
     [-133, -33],
     [-121, -31],
@@ -1404,9 +1424,15 @@ export function magCatch(): PartGeo {
 /* grips and stocks                                                    */
 /* ------------------------------------------------------------------ */
 
-export type GripStyle = "wood" | "bakelite" | "moe" | "uspalm";
+export type GripStyle =
+  | "wood"
+  | "bakelite"
+  | "moe"
+  | "uspalm"
+  | "k2"
+  | "finger";
 
-export function pistolGrip(style: GripStyle): PartGeo {
+export function pistolGrip(style: GripStyle, matOverride?: MatKey): PartGeo {
   // drawn upright with the top centre at the origin, then leaned back
   const outlines: Record<GripStyle, Corner[]> = {
     wood: [
@@ -1444,6 +1470,33 @@ export function pistolGrip(style: GripStyle): PartGeo {
       [-24, -6],
       [-19, 0, 0],
     ],
+    k2: [
+      [18, 0, 0],
+      [19.5, -24],
+      [18, -50],
+      [17, -92],
+      [11, -98],
+      [-19, -98],
+      [-22.5, -60],
+      [-21, -18],
+      [-26, -2],
+      [-20, 0, 0],
+    ],
+    finger: [
+      [16, 0, 0],
+      [17.5, -22],
+      [14.5, -32],
+      [18, -44],
+      [15, -55],
+      [18, -67],
+      [14.5, -79],
+      [15.5, -100],
+      [8, -105],
+      [-17, -103],
+      [-20, -60],
+      [-18.5, -24],
+      [-15, 0, 0],
+    ],
     uspalm: [
       [17, 0, 0],
       [19.2, -20],
@@ -1458,7 +1511,13 @@ export function pistolGrip(style: GripStyle): PartGeo {
     ],
   };
   const half = style === "wood" || style === "bakelite" ? 13 : 14.5;
-  const mat: MatKey = style === "bakelite" ? "bakelite" : "furniture";
+  const mat: MatKey =
+    matOverride ??
+    (style === "bakelite"
+      ? "bakelite"
+      : style === "finger"
+        ? "rubber"
+        : "furniture");
   const geos: Geo[] = [extrudeXY(poly(outlines[style], 5), -half, half, 5, 3)];
   if (style === "bakelite") {
     // the moulded grooves of a bakelite grip
@@ -1490,7 +1549,7 @@ export function pistolGrip(style: GripStyle): PartGeo {
     );
     geos.push(p, mirrorZ(p));
   }
-  const rake = style === "moe" ? 16 : 18;
+  const rake = style === "k2" ? 8 : style === "moe" ? 16 : 18;
   const place = (g: Geo) => tr(rotZ(g, -rake), -203, AK.BOTTOM, 0);
   return new Kit()
     .add(mat, geos.map(place))
@@ -1498,7 +1557,13 @@ export function pistolGrip(style: GripStyle): PartGeo {
     .build();
 }
 
-export type StockStyle = "wood" | "moe" | "zhukov" | "triangle";
+export type StockStyle =
+  | "wood"
+  | "moe"
+  | "zhukov"
+  | "triangle"
+  | "under"
+  | "leftfold";
 
 export function stock(style: StockStyle): PartGeo {
   const k = new Kit();
@@ -1627,6 +1692,75 @@ export function stock(style: StockStyle): PartGeo {
     );
     return k.build();
   }
+  if (style === "under") {
+    // AKMS-pattern: two stamped struts that swing down under the receiver
+    k.add("metal", rbox(-262, R, -38, -22, -14, 14, 2));
+    const strut = withHoles(
+      poly(
+        [
+          [-250, 2],
+          [-470, -22],
+          [-470, -112],
+          [-258, -34],
+        ],
+        5
+      ),
+      poly(
+        [
+          [-272, -6],
+          [-456, -32],
+          [-456, -100],
+          [-272, -26],
+        ],
+        4
+      )
+    );
+    const side = extrudeXY(strut, 11.5, 14.5, 1, 2);
+    k.add("metal", side, mirrorZ(side));
+    k.add(
+      "metal",
+      extrudeXY(
+        poly(
+          [
+            [-466, -18],
+            [-478, -20],
+            [-480, -60],
+            [-476, -116],
+            [-466, -114],
+          ],
+          4
+        ),
+        -15,
+        15,
+        2,
+        2
+      ),
+      cylZ(4, -16, 16, -255, -30, 16)
+    );
+    return k.build();
+  }
+  if (style === "leftfold") {
+    // AK-74M pattern polymer stock that folds to the left
+    k.add(
+      "black",
+      rbox(-262, R, -36, 8, -15, 15, 3),
+      cylY(4.6, -36, 8, -258, 0, 18).translate(0, 0, -16.5)
+    );
+    const body = withHoles(
+      poly([
+        [-262, 8, 0],
+        [-452, -14, 4],
+        [-452, -136, 4],
+        [-436, -138, 8],
+        [-300, -60, 20],
+        [-262, -36, 0],
+      ]),
+      slot(-372, -40, 120, 14, -7)
+    );
+    k.add("furniture", extrudeXY(body, -15, 15, 4, 2));
+    k.add("rubber", rbox(-462, -451, -138, -13, -15, 15, 3, 3));
+    return k.build();
+  }
   // triangle side folder: welded steel frame on a hinge block
   k.add(
     "metal",
@@ -1672,7 +1806,11 @@ export function magazine(
 ): PartGeo {
   const drum = style === "drum";
   // a drum is fed by a short curved tower; the 5.45 body curves far less
-  const L = drum ? 60 : style === "ak74" ? 216 : (MAG_LEN[rounds] ?? MAG_LEN[30]);
+  const L = drum
+    ? 60
+    : style === "ak74"
+      ? 216
+      : (MAG_LEN[rounds] ?? MAG_LEN[30]);
   const XC = (AK.MAG_FRONT + AK.MAG_REAR) / 2;
   const Y0 = -8;
   const S0 = 26;
@@ -1756,30 +1894,35 @@ export function magazine(
     );
     k.add("steel", box(cx - 4, cx + 4, cy - 22, cy + 22, -D - 6, -D - 2.5));
     for (let a = 0; a < 360; a += 30) {
-      const r = rotZ(box(cx + 70, cx + 81.8, cy - 1.2, cy + 1.2, -D + 6, D - 6), a, [cx, cy, 0]);
+      const r = rotZ(
+        box(cx + 70, cx + 81.8, cy - 1.2, cy + 1.2, -D + 6, D - 6),
+        a,
+        [cx, cy, 0]
+      );
       k.add(mat, r);
     }
   }
   // floorplate
   const fp = polymer ? 4 : 2.4;
-  if (!drum) k.add(
-    mat,
-    extrudeXY(
-      poly(
-        band(
-          L - 1,
-          L + 5.5,
-          (s) => front(s) + 2,
-          (s) => rear(s) - fp,
-          2
+  if (!drum)
+    k.add(
+      mat,
+      extrudeXY(
+        poly(
+          band(
+            L - 1,
+            L + 5.5,
+            (s) => front(s) + 2,
+            (s) => rear(s) - fp,
+            2
+          ),
+          1.4
         ),
-        1.4
-      ),
-      -half - 1.2,
-      half + 1.2,
-      1.2
-    )
-  );
+        -half - 1.2,
+        half + 1.2,
+        1.2
+      )
+    );
   if (drum) {
     // no body ribs: the drum carries the detail
   } else if (style === "steel" || style === "ak74") {
@@ -1980,4 +2123,218 @@ export function mlokRail(slots: number): PartGeo {
       cylY(2.4, MLOK_RAIL_H - 0.6, MLOK_RAIL_H + 0.1, len / 2 - 6, 0, 8)
     )
     .build();
+}
+
+/** Hinged railed top cover: pivots on the rear sight block, rigid enough to hold zero. */
+function hingedRailCover(): PartGeo {
+  const top = COVER_RAIL_TOP.tws;
+  const k = new Kit().add(
+    "black",
+    extrudeZY(coverBand(0.6, 1.8), -236, -4, 0.5),
+    extrudeZY(
+      withHoles(
+        poly([[17, 5.5], ...arch(17, 15, AK.COVER_TOP + 0.6), [-17, 5.5]]),
+        circle(0, 12, 4.2)
+      ),
+      -238.5,
+      -236,
+      0.3
+    ),
+    // flat machined spine the rail sits on
+    box(-234, -6, 24, top - 8, -8, 8),
+    picatinny(-230, -8, top, { phase: 0, neck: 10 }),
+    // hinge arms reaching forward over the rear sight block
+    rbox(-8, 10, 22, 31, -9.5, -6.5, 1.2),
+    rbox(-8, 10, 22, 31, 6.5, 9.5, 1.2)
+  );
+  k.add("steel", cylZ(2.4, -10.5, 10.5, 4, 26.5, 14));
+  return k.build();
+}
+
+/* ------------------------------------------------------------------ */
+/* stock adapters and AR-pattern stocks                                */
+/* ------------------------------------------------------------------ */
+
+export type AdapterStyle =
+  | "tube45"
+  | "rsa"
+  | "sam"
+  | "samson"
+  | "dma"
+  | "hogue"
+  | "utg";
+
+/** Length of each adapter behind the receiver; the buffer tube starts there. */
+export const ADAPTER_LEN: Record<AdapterStyle, number> = {
+  tube45: 18,
+  rsa: 34,
+  sam: 30,
+  samson: 32,
+  dma: 36,
+  hogue: 30,
+  utg: 28,
+};
+
+/** x of the adapter's rear face for a given style. */
+export const adapterRear = (style: AdapterStyle) =>
+  AK.REAR - ADAPTER_LEN[style];
+
+export function stockAdapter(style: AdapterStyle): PartGeo {
+  const x1 = AK.REAR;
+  const x0 = adapterRear(style);
+  const mat: MatKey = style === "dma" ? "polymer" : "black";
+  const k = new Kit();
+  // the tang that slides into the rear trunnion
+  k.add(mat, rbox(x1 - 2, x1 + 14, -30, 2, -9, 9, 1.5));
+  if (style === "tube45") {
+    // compact machined block threaded for the buffer tube
+    k.add(
+      mat,
+      rbox(x0, x1, -34, 10, -15, 15, 3),
+      latheX(
+        [
+          [x0 - 2, 0],
+          [x0 - 2, 17.5],
+          [x0 + 4, 17.5],
+          [x0 + 4, 0],
+        ],
+        0,
+        0,
+        32
+      )
+    );
+    return k.build();
+  }
+  // folding adapters: a body on the receiver and a hinged rear plate
+  const hingeZ = style === "dma" || style === "utg" ? -17 : 17;
+  const mid = x0 + 12;
+  k.add(
+    mat,
+    rbox(mid, x1, -34, 10, -15, 15, 3),
+    rbox(x0, mid - 1, -30, 14, -15, 15, 2.5),
+    cylY(5.2, -34, 12, mid - 0.5, 0, 18).translate(0, 0, hingeZ)
+  );
+  if (style === "rsa" || style === "sam" || style === "samson") {
+    // 1913 face at the back that the stock mount clamps to
+    k.add(
+      "black",
+      rotZ(picatinny(-24, 10, 0, { phase: 0, neck: 6 }), 90).translate(
+        x0 - 1,
+        -8,
+        0
+      )
+    );
+  }
+  if (style === "hogue") {
+    // big release button on the left
+    k.add("steel", cylZ(5.5, -18.5, -15, x1 - 10, -12, 18));
+  } else if (style === "utg" || style === "dma") {
+    k.add("steel", cylZ(4.5, 15, 18, x1 - 10, -12, 16));
+  } else {
+    k.add("steel", cylZ(4.5, -18, -15, x1 - 10, -12, 16));
+  }
+  return k.build();
+}
+
+/** AR-pattern buffer tube and castle nut behind an adapter whose rear face is at x0. */
+export function bufferTube(x0: number): PartGeo {
+  const dx = x0 - 6 - -199.5;
+  const m = new THREE.Matrix4().makeTranslation(dx, 0, 0);
+  return [
+    ...movedPart(ar.bufferTube(), m),
+    ...movedPart(
+      ar.castleNut(),
+      new THREE.Matrix4().makeTranslation(dx + 23, 0, 0)
+    ),
+  ];
+}
+
+export type ArStockStyle = ar.StockStyle;
+
+/** An AR-15 stock on the buffer tube, pushed to its third position. */
+export function arStock(style: ArStockStyle, x0: number): PartGeo {
+  const dx = x0 - 6 - -199.5;
+  return movedPart(
+    ar.stock(style),
+    new THREE.Matrix4().makeTranslation(dx, 0, 0)
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* sling                                                               */
+/* ------------------------------------------------------------------ */
+
+export type SlingStyle = "canvas" | "ms1" | "vcas";
+
+/**
+ * Sling hanging along the left side between the front swivel (fx, fy) and
+ * the rear one (rx, ry).
+ */
+export function sling(
+  style: SlingStyle,
+  fx: number,
+  fy: number,
+  rx: number,
+  ry: number
+): PartGeo {
+  const mat: MatKey = style === "canvas" ? "furniture" : "polymer";
+  const W = style === "vcas" ? 13 : 12;
+  const z1 = -AK.HALF - 9;
+  const z0 = z1 - 2;
+  const sag = Math.max(fy, ry) - 210;
+  const mx = (fx + rx) / 2 - 40;
+  const pt = (t: number): Pt => {
+    const u = 1 - t;
+    return [
+      u * u * fx + 2 * u * t * mx + t * t * rx,
+      u * u * fy + 2 * u * t * sag + t * t * ry,
+    ];
+  };
+  const N = 28;
+  const left: Pt[] = [];
+  const right: Pt[] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const [x, y] = pt(t);
+    const [xa, ya] = pt(Math.max(0, t - 0.01));
+    const [xb, yb] = pt(Math.min(1, t + 0.01));
+    const dx = xb - xa;
+    const dy = yb - ya;
+    const l = Math.hypot(dx, dy) || 1;
+    left.push([x - (dy / l) * W, y + (dx / l) * W]);
+    right.push([x + (dy / l) * W, y - (dx / l) * W]);
+  }
+  const k = new Kit().add(
+    mat,
+    extrudeXY(poly([...left, ...right.reverse()]), z0, z1, 0.6)
+  );
+  // swivels, and the buckle or slider each pattern is known by
+  for (const [x, y] of [
+    [fx, fy],
+    [rx, ry],
+  ] as Pt[]) {
+    k.add("steel", tubeX(5, 3.6, x - 2, x + 2, y, z1 + 2.5, 14));
+  }
+  const [bx, by] = pt(0.3);
+  if (style === "canvas") {
+    k.add(
+      "steelBright",
+      rbox(bx - 8, bx + 8, by - 14, by + 14, z0 - 1.2, z1 + 0.4, 1.5)
+    );
+  } else if (style === "ms1") {
+    k.add(
+      "polymer",
+      rbox(bx - 10, bx + 10, by - 15, by + 15, z0 - 2.5, z1 + 0.4, 3)
+    );
+  } else {
+    // padded section and pull tab of the two-point quick-adjust sling
+    const [px, py] = pt(0.62);
+    k.add(
+      "polymer",
+      rbox(bx - 9, bx + 9, by - 15, by + 15, z0 - 2, z1 + 0.4, 2.5),
+      rbox(px - 45, px + 45, py - 16, py + 16, z0 - 3, z1 + 0.5, 4)
+    );
+    k.add("red", rbox(bx + 9, bx + 22, by - 3, by + 3, z0 - 1, z0 + 0.5, 1));
+  }
+  return k.build();
 }

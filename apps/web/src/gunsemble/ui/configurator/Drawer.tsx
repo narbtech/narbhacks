@@ -11,10 +11,11 @@ import { type GroupId, groupLabel, groupsFor } from "./categories";
 import { DetailsPanel } from "./DetailsPanel";
 import { FindPanel } from "./FindPanel";
 import { FinishSwatches } from "./FinishSwatches";
+import { ListedNotice } from "./ListedNotice";
 import { Supplies } from "./LoadoutPanel";
+import { typingIn } from "./SearchBox";
 import { SlotOptions } from "./SlotOptions";
 import { firearmTarget } from "./shared";
-import { typingIn } from "./SearchBox";
 import { usePageUi } from "./uiState";
 import { VariantPicker } from "./VariantPicker";
 
@@ -30,7 +31,8 @@ export function Drawer({ variant }: { variant: "side" | "sheet" }) {
   useEffect(() => {
     if (!drawer) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || typingIn(e.target)) return;
+      if (e.key !== "Escape" || e.defaultPrevented || typingIn(e.target))
+        return;
       if (usePageUi.getState().dialog) return;
       setDrawer(null);
     };
@@ -40,7 +42,11 @@ export function Drawer({ variant }: { variant: "side" | "sheet" }) {
 
   if (!drawer) return null;
   const title =
-    drawer.kind === "group" ? groupLabel(drawer.group) : drawer.kind === "summary" ? "Your build" : "Details";
+    drawer.kind === "group"
+      ? groupLabel(drawer.group)
+      : drawer.kind === "summary"
+        ? "Your build"
+        : "Details";
 
   return (
     <aside
@@ -54,10 +60,20 @@ export function Drawer({ variant }: { variant: "side" | "sheet" }) {
     >
       <header className="flex items-center gap-3 border-b border-ink-600/70 py-2 pl-4 pr-2">
         {variant === "sheet" ? (
-          <span className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-ink-500" aria-hidden="true" />
+          <span
+            className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-ink-500"
+            aria-hidden="true"
+          />
         ) : null}
-        <h2 className="flex-1 font-display text-lg font-semibold tracking-wide text-fog-50">{title}</h2>
-        <Button size="icon" variant="ghost" aria-label="Close" onClick={() => setDrawer(null)}>
+        <h2 className="flex-1 font-display text-lg font-semibold tracking-wide text-fog-50">
+          {title}
+        </h2>
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label="Close"
+          onClick={() => setDrawer(null)}
+        >
           <X size={18} />
         </Button>
       </header>
@@ -74,7 +90,13 @@ export function Drawer({ variant }: { variant: "side" | "sheet" }) {
   );
 }
 
-function GroupContent({ group, openSlot }: { group: GroupId; openSlot: string | null }) {
+function GroupContent({
+  group,
+  openSlot,
+}: {
+  group: GroupId;
+  openSlot: string | null;
+}) {
   const def = useStore((s) => s.def);
   const setDrawer = usePageUi((s) => s.setDrawer);
   if (group === "finish") {
@@ -85,7 +107,12 @@ function GroupContent({ group, openSlot }: { group: GroupId; openSlot: string | 
     );
   }
   const slots = groupsFor(def).find((g) => g.id === group)?.slots ?? [];
-  if (!slots.length) return <p className="p-4 text-sm text-fog-400">Nothing to change here on this firearm.</p>;
+  if (!slots.length)
+    return (
+      <p className="p-4 text-sm text-fog-400">
+        Nothing to change here on this firearm.
+      </p>
+    );
   return (
     <div className="space-y-1 p-2">
       {slots.map((slot) => (
@@ -94,7 +121,11 @@ function GroupContent({ group, openSlot }: { group: GroupId; openSlot: string | 
           slot={slot}
           open={openSlot === slot.id}
           onToggle={() =>
-            setDrawer({ kind: "group", group, slot: openSlot === slot.id ? null : slot.id })
+            setDrawer({
+              kind: "group",
+              group,
+              slot: openSlot === slot.id ? null : slot.id,
+            })
           }
         />
       ))}
@@ -113,6 +144,7 @@ function SummaryContent() {
             {firearm.brand} {firearm.model}
           </p>
           <VariantPicker firearm={firearm} />
+          {firearm.status === "listed" ? <ListedNotice firearm={firearm} /> : null}
         </div>
       ) : null}
       <BuildPanel quiet />

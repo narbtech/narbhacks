@@ -14,6 +14,7 @@ import { PartsPanel } from "../ui/configurator/PartsPanel";
 import { SavedBuildsDialog } from "../ui/configurator/SavedBuildsDialog";
 import { ScreenshotDialog } from "../ui/configurator/ScreenshotDialog";
 import { ShareDialog } from "../ui/configurator/ShareDialog";
+import { SimpleView } from "../ui/configurator/SimpleView";
 import { Stage } from "../ui/configurator/Stage";
 import { Toasts } from "../ui/configurator/Toasts";
 import {
@@ -208,11 +209,17 @@ function Dialogs() {
 export default function ConfiguratorPage() {
   const brand = useBrandStyle();
   const desktop = useIsDesktop();
+  const layout = usePageUi((s) => s.layout);
   useSelectionFollowsDetails();
 
   useEffect(() => {
     // start from the configurator's own view, not whatever the landing page left
-    useStore.setState({ spin: false, markers: true, explode: 0 });
+    // slot markers belong to the detailed view; the simple view keeps them in its view options
+    useStore.setState({
+      spin: false,
+      markers: usePageUi.getState().layout === "detailed",
+      explode: 0,
+    });
     void useStore
       .getState()
       .boot({ firearmId: "bcm-recce-16-mcmr", platform: "ar15" });
@@ -242,8 +249,10 @@ export default function ConfiguratorPage() {
         style={brand}
         className="gs-root flex h-dvh flex-col overflow-hidden"
       >
-        <Header compact={!desktop} />
-        {desktop ? (
+        <Header compact={!desktop} layout={layout} />
+        {layout === "simple" ? (
+          <SimpleView desktop={desktop} />
+        ) : desktop ? (
           <main className="flex min-h-0 flex-1 gap-3 p-3">
             <h1 className="sr-only">Configurator</h1>
             <LeftPanel />

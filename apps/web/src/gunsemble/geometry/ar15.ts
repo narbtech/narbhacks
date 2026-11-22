@@ -27,6 +27,7 @@ import {
   type PartGeo,
   type Pt,
   picatinny,
+  type Vec3,
   poly,
   prismX,
   rbox,
@@ -1318,9 +1319,173 @@ export function triggerGuard(): PartGeo {
     .build();
 }
 
-export type GripStyle = "a2" | "moe" | "vertical";
+export type GripStyle =
+  | "a2"
+  | "moe"
+  | "vertical"
+  | "k2"
+  | "k2plus"
+  | "k"
+  | "miad"
+  | "hogue";
+
+type NewGrip = Exclude<GripStyle, "a2" | "moe" | "vertical">;
+const GRIPS: Record<
+  NewGrip,
+  { rake: number; front: Pt[]; back: Pt[]; half: number; mat: MatKey; r: number }
+> = {
+  k2: {
+    rake: 17,
+    front: [
+      [19.5, 9],
+      [20.5, -30],
+      [19, -60],
+      [17, -92],
+    ],
+    back: [
+      [-23, -96],
+      [-25.5, -52],
+      [-24.5, -14],
+      [-33, 10],
+      [-31, 23],
+      [-18, 19],
+    ],
+    half: 14,
+    mat: "furniture",
+    r: 5,
+  },
+  k2plus: {
+    rake: 17,
+    front: [
+      [19.5, 9],
+      [20.5, -30],
+      [19, -60],
+      [17, -92],
+    ],
+    back: [
+      [-23, -96],
+      [-25.5, -52],
+      [-24.5, -14],
+      [-33, 10],
+      [-31, 23],
+      [-18, 19],
+    ],
+    half: 14,
+    mat: "furniture",
+    r: 5,
+  },
+  k: {
+    rake: 20,
+    front: [
+      [19.5, 9],
+      [20, -28],
+      [18.5, -52],
+      [17, -76],
+    ],
+    back: [
+      [-21, -80],
+      [-24, -46],
+      [-23.5, -14],
+      [-30, 9],
+      [-28, 20],
+      [-18, 18],
+    ],
+    half: 13.5,
+    mat: "furniture",
+    r: 5,
+  },
+  miad: {
+    rake: 22,
+    front: [
+      [19.5, 9],
+      [21, -20],
+      [24, -30],
+      [20.5, -40],
+      [23.5, -52],
+      [19.5, -62],
+      [22, -74],
+      [18, -98],
+    ],
+    back: [
+      [-24.5, -102],
+      [-26.5, -54],
+      [-25, -14],
+      [-31, 9],
+      [-29, 21],
+      [-18, 18],
+    ],
+    half: 14.5,
+    mat: "furniture",
+    r: 3,
+  },
+  hogue: {
+    rake: 24,
+    front: [
+      [19.5, 9],
+      [21, -18],
+      [25, -27],
+      [21.5, -37],
+      [25.5, -47],
+      [21.5, -58],
+      [24.5, -68],
+      [19, -96],
+    ],
+    back: [
+      [-22.5, -98],
+      [-25, -52],
+      [-24, -16],
+      [-22, 12],
+    ],
+    half: 15,
+    mat: "rubber",
+    r: 3,
+  },
+};
+
+function pistolGripNew(style: NewGrip): PartGeo {
+  const c = GRIPS[style];
+  const g = extrudeXY(
+    poly([...c.front, ...c.back, [-6, 13]], c.r),
+    -c.half,
+    c.half,
+    5,
+    3
+  );
+  tr(rotZ(g, -c.rake), -140, -58.5, 0);
+  const k = new Kit().add(c.mat, g);
+  if (style === "k2plus") {
+    // rubber overmoulded side panels
+    const panel = poly(
+      [
+        [14, -12],
+        [15, -40],
+        [13.5, -80],
+        [-17, -84],
+        [-19.5, -48],
+        [-18.5, -14],
+      ],
+      4
+    );
+    for (const [z0, z1] of [
+      [c.half - 0.6, c.half + 0.9],
+      [-c.half - 0.9, -c.half + 0.6],
+    ] as Pt[]) {
+      const p = extrudeXY(panel, z0, z1, 0.5, 2);
+      tr(rotZ(p, -c.rake), -140, -58.5, 0);
+      k.add("rubber", p);
+    }
+  }
+  const bottom = Math.min(...c.front.map((p) => p[1]), ...c.back.map((p) => p[1]));
+  k.add(
+    "steel",
+    tr(rotZ(cylY(4, bottom - 1, bottom + 3, -2, 0, 10), -c.rake), -140, -58.5, 0)
+  );
+  return k.build();
+}
 
 export function pistolGrip(style: GripStyle): PartGeo {
+  if (style !== "a2" && style !== "moe" && style !== "vertical")
+    return pistolGripNew(style);
   const rake = style === "vertical" ? 13 : style === "moe" ? 22 : 26;
   // drawn upright with the top centre at the origin, then leaned back
   const front: Pt[] =
@@ -1383,6 +1548,61 @@ export function trigger(flat: boolean, mat: MatKey): PartGeo {
       ];
   return new Kit()
     .add(mat, extrudeXY(poly(blade, flat ? 0.6 : 1.4), -3.2, 3.2, 1))
+    .add(
+      "steel",
+      extrudeXY(
+        poly(
+          [
+            [-119, -39.5],
+            [-88, -39.5],
+            [-86, -33.5],
+            [-96, -32],
+            [-119, -35],
+          ],
+          1
+        ),
+        -4.4,
+        4.4,
+        0.6
+      )
+    )
+    .build();
+}
+
+export type TriggerStyle = "sd3g" | "straight" | "g2s";
+
+/** Newer trigger blades on the same sear and housing as trigger() above. */
+export function triggerStyled(style: TriggerStyle, mat: MatKey): PartGeo {
+  const blades: Record<TriggerStyle, Pt[]> = {
+    // flat face with a small forward toe at the bottom
+    sd3g: [
+      [-96.5, -41],
+      [-97, -63],
+      [-95.2, -66.4],
+      [-97.4, -68],
+      [-101.6, -67.2],
+      [-102.5, -41],
+    ],
+    straight: [
+      [-95.8, -41],
+      [-99.4, -67.2],
+      [-103.6, -66.8],
+      [-101.8, -41],
+    ],
+    // deeper curve, as on Geissele's two-stage bows
+    g2s: [
+      [-95, -41],
+      [-99, -49],
+      [-100.2, -58],
+      [-97.6, -67.2],
+      [-102, -68.4],
+      [-105, -58],
+      [-104, -49],
+      [-101.6, -41],
+    ],
+  };
+  return new Kit()
+    .add(mat, extrudeXY(poly(blades[style], 1), -3.4, 3.4, 1))
     .add(
       "steel",
       extrudeXY(
@@ -1966,8 +2186,8 @@ function stockNew(style: NewStock): PartGeo {
   // QD sling sockets either side of the latch
   k.add(
     "steel",
-    cylZ(5, c.half - 1, c.half + 0.4, -312, -18, 16),
-    cylZ(5, -c.half - 0.4, -c.half + 1, -312, -18, 16)
+    cylZ(4.5, c.half - 1, c.half + 0.4, -312, -24, 16),
+    cylZ(4.5, -c.half - 0.4, -c.half + 1, -312, -24, 16)
   );
   return k.build();
 }
@@ -2049,7 +2269,7 @@ export function stock(style: StockStyle): PartGeo {
   const wide = style === "sopmod";
   const half = wide ? 20.5 : 17.5;
   const outline: Record<
-    Exclude<StockStyle, "prs">,
+    "m4" | "ctr" | "sopmod",
     (Pt | [number, number, number])[]
   > = {
     m4: [
@@ -2085,7 +2305,7 @@ export function stock(style: StockStyle): PartGeo {
       [-250, -30],
     ],
   };
-  const windows: Record<Exclude<StockStyle, "prs">, Pt[]> = {
+  const windows: Record<"m4" | "ctr" | "sopmod", Pt[]> = {
     m4: [
       [-312, -30],
       [-388, -30],
@@ -2141,10 +2361,16 @@ export function stock(style: StockStyle): PartGeo {
 
 /* magazines ---------------------------------------------------------- */
 
-export type MagStyle = "pmag" | "usgi";
+export type MagStyle = "pmag" | "usgi" | "lancer" | "window" | "hex" | "drum";
+/** Body colour of the translucent Lancer magazines; "gen2" adds the Gen 2 grip ribs. */
+export type MagTint = "clear" | "smoke" | "smoke-gen2";
 const MAG_LEN: Record<number, number> = { 10: 88, 20: 126, 30: 182, 40: 224 };
 
-export function magazine(style: MagStyle, rounds: number): PartGeo {
+export function magazine(
+  style: MagStyle,
+  rounds: number,
+  tint: MagTint = "clear"
+): PartGeo {
   const L = MAG_LEN[rounds] ?? MAG_LEN[30];
   const XC = -28;
   const Y0 = -22;
@@ -2175,18 +2401,79 @@ export function magazine(style: MagStyle, rounds: number): PartGeo {
   };
 
   const k = new Kit();
-  const mat: MatKey = style === "pmag" ? "furniture" : "aluminum";
-  k.add(mat, extrudeXY(poly(band(0, L, HALF, -HALF, 22)), -11, 11, 1.4, 2));
-  k.add(
-    style === "pmag" ? "furniture" : "steel",
-    extrudeXY(
-      poly(band(L - 1, L + 5.5, HALF + 2.4, -HALF - 2.4, 2), 1.2),
-      -12.6,
-      12.6,
-      1.2
-    )
-  );
-  if (style === "pmag") {
+  const mat: MatKey = style === "usgi" ? "aluminum" : "furniture";
+  if (style === "drum") {
+    drumBody(k, band);
+  } else if (style === "lancer") {
+    const body: MatKey = tint === "clear" ? "glass" : "lensDark";
+    // steel feed lips over a translucent polymer body
+    k.add("steel", extrudeXY(poly(band(0, 9, HALF, -HALF, 2)), -11, 11, 1, 2));
+    k.add(body, extrudeXY(poly(band(9, L, HALF, -HALF, 22)), -11, 11, 1.4, 2));
+    k.add(
+      "polymer",
+      extrudeXY(
+        poly(band(L - 1, L + 5.5, HALF + 2.4, -HALF - 2.4, 2), 1.2),
+        -12.6,
+        12.6,
+        1.2
+      )
+    );
+    if (tint === "clear") {
+      // the column of cartridges shows through the clear body
+      for (let s = 14, i = 0; s < L - 10 && i < rounds; s += 5.6, i++) {
+        const c = at(s + 3, -2);
+        const th = s > S0 ? ((s - S0) / R) * (180 / Math.PI) : 0;
+        const z = i % 2 ? 4.2 : -4.2;
+        k.add("brass", rotZ(cylX(4.6, c[0] - 27, c[0] + 19, c[1], z, 10), th, [c[0], c[1], 0]));
+      }
+    }
+    if (tint === "smoke-gen2") {
+      for (let s = 96; s < L - 14; s += 11) {
+        k.add(
+          "lensDark",
+          extrudeXY(poly(band(s, s + 4.5, HALF + 0.45, -HALF - 0.45, 1)), -11.45, 11.45, 0.4)
+        );
+      }
+    }
+  } else {
+    k.add(mat, extrudeXY(poly(band(0, L, HALF, -HALF, 22)), -11, 11, 1.4, 2));
+    k.add(
+      style === "usgi" ? "steel" : "furniture",
+      extrudeXY(
+        poly(band(L - 1, L + 5.5, HALF + 2.4, -HALF - 2.4, 2), 1.2),
+        -12.6,
+        12.6,
+        1.2
+      )
+    );
+  }
+  if (style === "window") {
+    // round-count window down each side, showing the brass behind it
+    for (const [z0, z1] of [
+      [10.8, 11.3],
+      [-11.3, -10.8],
+    ] as Pt[]) {
+      k.add("brass", extrudeXY(poly(band(26, L - 26, 4, -4, 12), 1.5), z0, z1));
+      k.add("glass", extrudeXY(poly(band(25, L - 25, 5, -5, 12), 2), z0 + (z0 > 0 ? 0.4 : -0.3), z1 + (z0 > 0 ? 0.3 : -0.4)));
+    }
+  }
+  if (style === "hex") {
+    const hex = (cx: number, cy: number): Pt[] =>
+      Array.from({ length: 6 }, (_, i) => {
+        const a = (Math.PI / 3) * i + Math.PI / 6;
+        return [cx + Math.cos(a) * 4.2, cy + Math.sin(a) * 4.2] as Pt;
+      });
+    const geos: THREE.BufferGeometry[] = [];
+    for (let s = 26, row = 0; s < L - 16; s += 7.6, row++) {
+      for (const off of row % 2 ? [-18, -4, 10] : [-11, 3, 17]) {
+        const [cx, cy] = at(s, off);
+        const shape = poly(hex(cx, cy));
+        geos.push(extrudeXY(shape, 10.8, 11.6), extrudeXY(shape, -11.6, -10.8));
+      }
+    }
+    k.add("furniture", merge(geos));
+  }
+  if (style === "pmag" || style === "window") {
     for (let s = 96; s < L - 14; s += 11) {
       k.add(
         mat,
@@ -2198,7 +2485,7 @@ export function magazine(style: MagStyle, rounds: number): PartGeo {
         )
       );
     }
-  } else {
+  } else if (style === "usgi") {
     for (const [a, b] of [
       [9, 13],
       [-13, -9],
@@ -2242,6 +2529,28 @@ export function magazine(style: MagStyle, rounds: number): PartGeo {
   return k.build();
 }
 
+/** Magpul D-60: a short magazine tower feeding from a wide drum below it. */
+function drumBody(
+  k: Kit,
+  band: (s0: number, s1: number, a: number, b: number, steps: number) => Pt[]
+) {
+  k.add("furniture", extrudeXY(poly(band(0, 74, 30.2, -30.2, 6)), -11, 11, 1.4, 2));
+  const cx = -24;
+  const cy = -150;
+  k.add(
+    "furniture",
+    cylZ(64, -36, 36, cx, cy, 56),
+    cylZ(66, -30, 30, cx, cy, 56),
+    // a collar where the tower meets the drum
+    rbox(-62, 8, -102, -84, -14, 14, 3)
+  );
+  // moulded grip ribs round the rim, and the loading-lever hub on each face
+  for (let i = 0; i < 24; i++) {
+    k.add("furniture", rotZ(box(cx - 3, cx + 3, cy + 64, cy + 67.5, -24, 24), i * 15, [cx, cy, 0]));
+  }
+  k.add("polymer", cylZ(20, 36, 40, cx, cy, 32), cylZ(20, -40, -36, cx, cy, 32));
+}
+
 /** Short Picatinny section that bolts into M-LOK slots. Local frame: mounting face at y = 0. */
 export function mlokRail(slots: number): PartGeo {
   const len = slots * 10 + 2;
@@ -2256,3 +2565,288 @@ export function mlokRail(slots: number): PartGeo {
 }
 /** Height of the M-LOK rail section's top surface above its mounting face. */
 export const MLOK_RAIL_H = 7.2;
+
+/* small-parts variants ---------------------------------------------- */
+
+export type SafetyStyle = "talonAmbi" | "talonGi" | "badAmbi";
+
+/** Aftermarket selectors on the same detent drum as safetySelector(). */
+export function safetyStyled(style: SafetyStyle): PartGeo {
+  const k = new Kit().add("steel", cylZ(4.7, -13.4, 12.6, -141, -32, 16));
+  const left: Pt[] =
+    style === "badAmbi"
+      ? [
+          [-148, -27],
+          [-114, -28.4],
+          [-110.5, -32],
+          [-114, -35.6],
+          [-148, -37],
+        ]
+      : [
+          // the Talon's short-throw shark-fin lever
+          [-148, -27.6],
+          [-127, -25.2],
+          [-121.5, -30.5],
+          [-126, -36],
+          [-148, -36.8],
+        ];
+  k.add("steel", extrudeXY(poly(left, 1.6), -16.4, -12.8, 0.9));
+  if (style !== "talonGi") {
+    const right: Pt[] =
+      style === "badAmbi"
+        ? [
+            [-146, -28.4],
+            [-122, -29.4],
+            [-119.5, -32],
+            [-122, -34.6],
+            [-146, -35.6],
+          ]
+        : [
+            [-146, -29],
+            [-131, -27.4],
+            [-127.5, -31.5],
+            [-131, -35],
+            [-146, -35.4],
+          ];
+    k.add("steel", extrudeXY(poly(right, 1.4), 12.4, 15.6, 0.8));
+  } else {
+    k.add("steel", box(-144.5, -137.5, -32.6, -31.4, 12.2, 12.9));
+  }
+  return k.build();
+}
+
+export type GuardStyle = "moe" | "alu";
+
+/** Enlarged trigger guards that bow down for a gloved finger. */
+export function triggerGuardStyled(style: GuardStyle): PartGeo {
+  const bow = style === "moe" ? 7.5 : 5.5;
+  const thick = style === "moe" ? 4.2 : 3.4;
+  const half = style === "moe" ? 5.8 : 5;
+  const n = 12;
+  const lower: Pt[] = [];
+  const upper: Pt[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const x = -59 + (-128.5 + 59) * t;
+    const y = -75.4 + (-68.6 + 75.4) * t - bow * Math.sin(Math.PI * t);
+    lower.push([x, y]);
+    upper.unshift([x + 0.4, y + thick]);
+  }
+  const k = new Kit().add(
+    style === "moe" ? "polymer" : "black",
+    extrudeXY(poly([...lower, ...upper], 0.6), -half, half, 0.8)
+  );
+  k.add(
+    "steel",
+    cylZ(1.5, -half - 0.8, half + 0.8, -62, -73.2, 8),
+    cylZ(1.5, -half - 0.8, half + 0.8, -125, -67, 8)
+  );
+  return k.build();
+}
+
+export type ChStyle = "mod4" | "ach" | "breach" | "raptorlt";
+
+/** Aftermarket charging handles on the mil-spec shaft. */
+export function chargingHandleStyled(style: ChStyle): PartGeo {
+  const k = new Kit();
+  const wing = style === "mod4" ? 20 : style === "breach" ? 27 : 24;
+  const sweep = style === "breach" ? 7 : style === "ach" ? 3 : 0;
+  const handle = poly(
+    [
+      [-197.7, -8.3],
+      [-197.7, -wing + 3],
+      [-201 - sweep, -wing],
+      [-209 - sweep, -wing],
+      [-210, -8],
+      [-210, 8],
+      [-209 - sweep, wing],
+      [-201 - sweep, wing],
+      [-197.7, wing - 3],
+      [-197.7, 8.3],
+    ],
+    1.6
+  );
+  if (style === "raptorlt") {
+    handle.holes.push(slot(-204, -16, 10, 4.6), slot(-204, 16, 10, 4.6));
+  }
+  k.add(
+    "black",
+    box(-190, -30, 14.3, 17.6, -8.3, 8.3),
+    box(-199, -188, 14.3, 21, -8.3, 8.3),
+    extrudeXZ(handle, 16.4, 22.8, 1.2, 2)
+  );
+  if (style === "mod4") {
+    // one big gunfighter latch on the left
+    k.add(
+      "steel",
+      extrudeXZ(
+        poly(
+          [
+            [-207, -18],
+            [-197, -18],
+            [-196, -24],
+            [-203, -33],
+            [-209, -31],
+          ],
+          1.6
+        ),
+        15.6,
+        21.6,
+        0.8,
+        2
+      )
+    );
+  } else {
+    const latch = (sgn: number) =>
+      extrudeXZ(
+        poly(
+          [
+            [-208 - sweep, sgn * (wing - 2)],
+            [-196.5, sgn * (wing - 2)],
+            [-196.5 - sweep * 0.6, sgn * (wing + 4.4)],
+            [-208 - sweep, sgn * (wing + 4)],
+          ],
+          1
+        ),
+        15.6,
+        21.6,
+        0.8,
+        2
+      );
+    k.add("steel", latch(-1), latch(1));
+  }
+  return k.build();
+}
+
+export type DustStyle = "plain" | "ribbed";
+
+/** Ejection port covers: a smooth one, and a ribbed aftermarket one in a colour. */
+export function dustCoverStyled(style: DustStyle, mat: MatKey): PartGeo {
+  const k = new Kit().add(mat, rbox(-125, -55, -26.5, -10.5, 16.4, 18.4, 0.8));
+  if (style === "ribbed") {
+    for (let x = -120; x < -60; x += 7)
+      k.add(mat, rbox(x, x + 3, -24.5, -12.5, 18, 19.6, 0.6));
+  }
+  return k
+    .add("steel", cylX(1.4, -128, -52, -10.4, 17))
+    .build();
+}
+
+export type EndPlateStyle = "asap" | "asapqd" | "qd";
+
+/** End plates with sling attachment points, on the standard plate outline. */
+export function endPlateStyled(style: EndPlateStyle): PartGeo {
+  const base = endPlate()[0].geo.clone();
+  const k = new Kit().add("steel", base);
+  if (style === "asap") {
+    k.add(
+      "black",
+      rbox(-217, -214.2, -14, 6, -27, -12, 0.8),
+      extrudeXY(
+        withHoles(
+          poly(
+            [
+              [-214.5, -14],
+              [-233, -12],
+              [-238, -4],
+              [-233, 4],
+              [-214.5, 6],
+            ],
+            2.5
+          ),
+          poly(
+            [
+              [-221, -9],
+              [-230, -8],
+              [-233, -4],
+              [-230, 1],
+              [-221, 2],
+            ],
+            1.5
+          )
+        ),
+        -26.5,
+        -21.5,
+        0.6
+      )
+    );
+  } else if (style === "asapqd") {
+    k.add(
+      "black",
+      rbox(-217, -214.2, -12, 4, -27, -12, 0.8),
+      rbox(-232, -215, -10, 2, -27, -21.5, 1.2),
+      cylZ(6.5, -31, -21, -226, -4, 20)
+    );
+    k.add("lensDark", cylZ(3.6, -31.3, -30, -226, -4, 16));
+  } else {
+    for (const s of [-1, 1]) {
+      k.add(
+        "steel",
+        rbox(-217, -214.2, -12, 4, s > 0 ? 12 : -27, s > 0 ? 27 : -12, 0.8),
+        cylZ(6.5, s > 0 ? 19.5 : -27.5, s > 0 ? 27.5 : -19.5, -222, -4, 20)
+      );
+      k.add("lensDark", cylZ(3.6, s > 0 ? 27.3 : -27.8, s > 0 ? 27.8 : -27.3, -222, -4, 16));
+    }
+  }
+  return k.build();
+}
+
+export type SlingStyle = "vickers" | "ms1";
+
+/**
+ * Two-point sling hanging between two swivels in a shallow curve below the
+ * rifle. The strap's broad face looks sideways, as a slung strap does.
+ */
+export function sling(front: Vec3, rear: Vec3, style: SlingStyle): PartGeo {
+  const sag = 0.17 * Math.abs(front[0] - rear[0]);
+  const N = 30;
+  const at = (t: number): Vec3 => [
+    front[0] + (rear[0] - front[0]) * t,
+    front[1] + (rear[1] - front[1]) * t - sag * 4 * t * (1 - t),
+    front[2] + (rear[2] - front[2]) * t,
+  ];
+  const strap: THREE.BufferGeometry[] = [];
+  const pad: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N;
+    const t1 = (i + 1) / N;
+    const a = at(t0);
+    const b = at(t1);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+    const tm = (t0 + t1) / 2;
+    const padded = style === "ms1" && tm > 0.32 && tm < 0.68;
+    const w = padded ? 36 : 25;
+    const th = padded ? 6 : 2.4;
+    const seg = box(-len / 2 - 0.4, len / 2 + 0.4, -w / 2, w / 2, -th / 2, th / 2);
+    rotZ(seg, ang);
+    tr(seg, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    (padded ? pad : strap).push(seg);
+  }
+  const k = new Kit().add("polymer", merge(strap));
+  if (pad.length) k.add("rubber", merge(pad));
+  // QD swivels at both ends, and the length adjuster
+  const hw = style === "ms1" ? "aluminum" : "steel";
+  for (const p of [front, rear]) {
+    k.add(
+      "steel",
+      cylZ(5.2, p[2] - 4, p[2] + 4, p[0], p[1], 16),
+      rbox(p[0] - 7, p[0] + 7, p[1] - 13, p[1] - 4, p[2] - 1.6, p[2] + 1.6, 1)
+    );
+  }
+  const q = at(0.18);
+  const q2 = at(0.19);
+  const qa = (Math.atan2(q2[1] - q[1], q2[0] - q[0]) * 180) / Math.PI;
+  const buckle = rbox(-9, 9, -15, 15, -2.6, 2.6, 1.2);
+  rotZ(buckle, qa);
+  tr(buckle, q[0], q[1], q[2]);
+  k.add(hw, buckle);
+  if (style === "vickers") {
+    // the quick-adjust pull tab
+    const tab = rbox(-4, 4, -34, -14, -1.6, 1.6, 1);
+    rotZ(tab, qa);
+    tr(tab, q[0], q[1], q[2]);
+    k.add("polymer", tab);
+  }
+  return k.build();
+}

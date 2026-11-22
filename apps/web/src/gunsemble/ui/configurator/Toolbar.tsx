@@ -121,7 +121,9 @@ export function compareWithStock() {
   if (!st.def || !st.build) return;
   const stock = encodeBuild(baseBuild(st.def, st.build.firearmId), st.def);
   if (stock === st.code()) {
-    st.notify("This build is still the stock configuration, so there is nothing to compare yet.");
+    st.notify(
+      "This build is still the stock configuration, so there is nothing to compare yet."
+    );
     return;
   }
   st.showPreview("Stock", stock);

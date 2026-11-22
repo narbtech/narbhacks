@@ -28,7 +28,7 @@ import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { AgentLookup } from "./AgentLookup";
 import { chooseFirearm, showPart } from "./actions";
-import { popularSearches, useSearchResults } from "./searchModel";
+import { completions, popularSearches, useSearchResults } from "./searchModel";
 import { Highlight, ListedTag, platformKind } from "./shared";
 import { usePageUi } from "./uiState";
 
@@ -77,6 +77,13 @@ export function SearchBox({
   const { groups, partsPending } = useSearchResults(query);
   const q = query.trim();
   const popular = useMemo(() => popularSearches(), []);
+  const suggestions = useMemo(
+    () =>
+      q
+        ? completions(q).filter((x) => x.toLowerCase() !== q.toLowerCase())
+        : [],
+    [q]
+  );
 
   const rows: Row[] = useMemo(() => {
     const out: Row[] = [];
@@ -221,6 +228,25 @@ export function SearchBox({
           : "flex-1 px-3 pb-6"
       )}
     >
+      {view.k === "results" && suggestions.length ? (
+        <div className="flex flex-wrap items-center gap-1.5 px-2 pb-1 pt-1">
+          <span className="text-xs text-fog-500">Try</span>
+          {suggestions.map((x) => (
+            <button
+              key={x}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setQuery(x);
+                input.current?.focus();
+              }}
+              className="min-h-8 rounded-full border border-ink-500 px-2.5 text-xs text-fog-300 hover:border-accent hover:text-accent"
+            >
+              {x}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {view.k === "agent" ? (
         <div className="p-2">
           <BackButton onClick={() => setView({ k: "results" })} />

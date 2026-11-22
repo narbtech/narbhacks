@@ -157,10 +157,7 @@ export function body(): PartGeo {
   // charging handle slots on both sides, so it can be swapped or doubled up
   front = cut(
     front,
-    merge([
-      box(52, 168, 8, 19, -30, -16.5),
-      box(52, 168, 8, 19, 16.5, 30),
-    ])
+    merge([box(52, 168, 8, 19, -30, -16.5), box(52, 168, 8, 19, 16.5, 30)])
   );
 
   const k = new Kit().add("furniture", rear, front);
@@ -189,10 +186,7 @@ export function body(): PartGeo {
   k.add(
     "furniture",
     extrudeXY(
-      withHoles(
-        rect(-70, 10, -74, -64, 3),
-        rect(-64.5, 4.5, -80, -58, 0)
-      ),
+      withHoles(rect(-70, 10, -74, -64, 3), rect(-64.5, 4.5, -80, -58, 0)),
       -HR + 3,
       HR - 3,
       2,
@@ -302,7 +296,10 @@ export function ejectionPortCover(): PartGeo {
     rbox(-81, -7, -6, 15, -BP.HALF_REAR - 0.6, -BP.HALF_REAR + 6, 2)
   );
   for (let x = -72; x <= -18; x += 9)
-    k.add("furniture", box(x, x + 3, -2, 11, -BP.HALF_REAR - 1.4, -BP.HALF_REAR));
+    k.add(
+      "furniture",
+      box(x, x + 3, -2, 11, -BP.HALF_REAR - 1.4, -BP.HALF_REAR)
+    );
   return k.build();
 }
 
@@ -372,7 +369,7 @@ export function slingSwivels(): PartGeo {
   const k = new Kit();
   // rear: QD socket under the butt
   k.add("steel", cylY(7, -96, -88, -196, 0, 18));
-  k.add("steel", rotX(ring(9, 1.6, -196, -106, 0), 90));
+  k.add("steel", ring(9, 1.6, -196, -106, 0));
   k.add("steel", cylY(2.2, -98, -96, -196, 0, 8));
   // front: QD socket on the left above the grip
   const z = -BP.HALF_FRONT;
@@ -796,11 +793,21 @@ export function chargingHandle(style: ChStyle): PartGeo {
     // it stays still while the rifle fires
     k.add(
       "steel",
-      rbox(x - 14, x + 10, 9, 18, Math.min(zIn, s * 22), Math.max(zIn, s * 22), 1)
+      rbox(
+        x - 14,
+        x + 10,
+        9,
+        18,
+        Math.min(zIn, s * 22),
+        Math.max(zIn, s * 22),
+        1
+      )
     );
     k.add(
       "black",
-      s < 0 ? cylZ(3, zOut - 8, zIn, x, y, 14) : cylZ(3, zIn, zOut + 8, x, y, 14)
+      s < 0
+        ? cylZ(3, zOut - 8, zIn, x, y, 14)
+        : cylZ(3, zIn, zOut + 8, x, y, 14)
     );
     if (big) {
       // oversized paddle that a gloved hand can sweep
@@ -1277,7 +1284,10 @@ export function magazine(style: MagStyle, rounds: number): PartGeo {
   );
   if (style === "clear") {
     // steel feed lips on the translucent body
-    k.add("steel", extrudeXY(poly(band(0, 9, HALF - 1, -HALF + 2, 2)), -11.4, 11.4, 0.4));
+    k.add(
+      "steel",
+      extrudeXY(poly(band(0, 9, HALF - 1, -HALF + 2, 2)), -11.4, 11.4, 0.4)
+    );
   } else {
     // grip ribs low on the body
     for (let s = 96; s < L - 14; s += 11) {
@@ -1305,7 +1315,11 @@ export function magazine(style: MagStyle, rounds: number): PartGeo {
       }
       k.add(
         "glass",
-        extrudeXY(poly(band(16, Math.min(L - 24, 94), -12.5, -25.5, 6), 2), zg, zg + 0.6)
+        extrudeXY(
+          poly(band(16, Math.min(L - 24, 94), -12.5, -25.5, 6), 2),
+          zg,
+          zg + 0.6
+        )
       );
     }
   }

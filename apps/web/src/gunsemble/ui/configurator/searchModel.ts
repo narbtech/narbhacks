@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import * as Search from "../../catalog/search";
 import {
+  popularSearches as catalogPopular,
   type SearchHit,
   type SearchKind,
   searchCatalog,
   searchParts,
+  suggest,
 } from "../../catalog/search";
+import { useFound } from "../../state/found";
 import { useHiddenIds } from "./shared";
 
 export interface ResultGroup {
@@ -32,7 +34,10 @@ const GROUPS: { kind: SearchKind; label: string; show: number }[] = [
  */
 export function useSearchResults(query: string) {
   const hidden = useHiddenIds();
+  // firearms the agent finds join the catalog at run time
+  const found = useFound((s) => s.firearms.length);
   const q = query.trim();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: found tracks catalog growth
   const local = useMemo(() => {
     if (!q) return [] as ResultGroup[];
     const opts = {
@@ -51,7 +56,7 @@ export function useSearchResults(query: string) {
         total: all.length,
       };
     });
-  }, [q, hidden]);
+  }, [q, hidden, found]);
 
   const [parts, setParts] = useState<{ q: string; hits: SearchHit[] } | null>(
     null
@@ -94,26 +99,19 @@ export function useSearchResults(query: string) {
   return { groups, partsPending: !!q && !partsReady };
 }
 
-/** Suggested searches for an empty box, when the catalog offers them. */
+/** Suggested searches for an empty box. */
 export function popularSearches(): string[] {
-  const fn = (Search as unknown as { popularSearches?: () => unknown })
-    .popularSearches;
-  if (typeof fn !== "function") return [];
   try {
-    const out = fn();
-    if (!Array.isArray(out)) return [];
-    return out
-      .map((x: unknown) => {
-        if (typeof x === "string") return x;
-        if (x && typeof x === "object") {
-          const o = x as { query?: unknown; label?: unknown; text?: unknown };
-          for (const v of [o.query, o.label, o.text])
-            if (typeof v === "string") return v;
-        }
-        return "";
-      })
-      .filter(Boolean)
-      .slice(0, 10);
+    return catalogPopular();
+  } catch {
+    return [];
+  }
+}
+
+/** As-you-type completions (the catalog search skips very short prefixes). */
+export function completions(query: string): string[] {
+  try {
+    return suggest(query, 5);
   } catch {
     return [];
   }

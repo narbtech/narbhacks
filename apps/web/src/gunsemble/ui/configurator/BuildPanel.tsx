@@ -18,7 +18,13 @@ export function summarize(def: PlatformDef, build: Build) {
   const lines = def.slots.flatMap((slot) => {
     const product = slot.options.find((o) => o.id === build.picks[slot.id]);
     return product
-      ? [{ slot, product, verdict: verdictForProduct(def, build, slot, product) }]
+      ? [
+          {
+            slot,
+            product,
+            verdict: verdictForProduct(def, build, slot, product),
+          },
+        ]
       : [];
   });
   // a real firearm without an MSRP on file gets no stand-in price

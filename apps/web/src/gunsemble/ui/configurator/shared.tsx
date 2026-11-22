@@ -286,8 +286,17 @@ export function FitDot({
 }) {
   const f = FIT_WORD[state];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs", f.text, className)}>
-      <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", f.dot)} aria-hidden="true" />
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs",
+        f.text,
+        className
+      )}
+    >
+      <span
+        className={cn("h-1.5 w-1.5 shrink-0 rounded-full", f.dot)}
+        aria-hidden="true"
+      />
       {f.word}
     </span>
   );

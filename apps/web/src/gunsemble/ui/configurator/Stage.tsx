@@ -151,7 +151,10 @@ function PartTag() {
   const part = key ? parts.find((p) => p.key === key) : undefined;
   if (!part) return null;
   return (
-    <p className="pointer-events-none rounded-md bg-ink-900/80 px-2.5 py-1 text-sm text-fog-100" aria-live="polite">
+    <p
+      className="pointer-events-none rounded-md bg-ink-900/80 px-2.5 py-1 text-sm text-fog-100"
+      aria-live="polite"
+    >
       {part.product ? `${part.product.brand} ${part.product.name}` : part.name}
     </p>
   );
@@ -213,7 +216,9 @@ export function Stage({
           </p>
         )}
       </div>
-      {!simple && layout === "phone" ? <Toolbar stage={ref} variant="row" /> : null}
+      {!simple && layout === "phone" ? (
+        <Toolbar stage={ref} variant="row" />
+      ) : null}
     </div>
   );
 }

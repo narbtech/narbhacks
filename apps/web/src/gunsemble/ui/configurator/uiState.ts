@@ -22,7 +22,9 @@ const LAYOUT_KEY = "gunsemble:view";
 function loadLayout(): Layout {
   if (typeof window === "undefined") return "simple";
   try {
-    return window.localStorage.getItem(LAYOUT_KEY) === "detailed" ? "detailed" : "simple";
+    return window.localStorage.getItem(LAYOUT_KEY) === "detailed"
+      ? "detailed"
+      : "simple";
   } catch {
     return "simple";
   }
@@ -89,7 +91,8 @@ export const usePageUi = create<PageUi>((set) => ({
     set({ layout, drawer: null, browserOpen: false });
   },
   setDrawer: (drawer) => set({ drawer, browserOpen: false }),
-  setBrowserOpen: (browserOpen) => set(browserOpen ? { browserOpen, drawer: null } : { browserOpen }),
+  setBrowserOpen: (browserOpen) =>
+    set(browserOpen ? { browserOpen, drawer: null } : { browserOpen }),
   leftMode: "loadout",
   rightTab: "build",
   phoneTab: "loadout",
@@ -121,12 +124,20 @@ export const usePageUi = create<PageUi>((set) => ({
       phoneTab: "loadout",
       highlight,
       browserOpen: false,
-      drawer: slot ? { kind: "group", group: groupOfSlot(slot), slot: slotId } : null,
+      drawer: slot
+        ? { kind: "group", group: groupOfSlot(slot), slot: slotId }
+        : null,
     });
   },
   showItem(itemId) {
     useStore.getState().select(null);
-    set({ itemId, rightTab: "details", phoneTab: "details", drawer: { kind: "details" }, browserOpen: false });
+    set({
+      itemId,
+      rightTab: "details",
+      phoneTab: "details",
+      drawer: { kind: "details" },
+      browserOpen: false,
+    });
   },
   showDetails: () => set({ rightTab: "details", phoneTab: "details" }),
 }));

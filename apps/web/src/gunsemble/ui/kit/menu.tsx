@@ -108,5 +108,9 @@ export function MenuSeparator() {
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <RadixMenu.Label className="gs-eyebrow px-2.5 pb-1 pt-1.5">{children}</RadixMenu.Label>;
+  return (
+    <RadixMenu.Label className="gs-eyebrow px-2.5 pb-1 pt-1.5">
+      {children}
+    </RadixMenu.Label>
+  );
 }

@@ -38,6 +38,7 @@ import {
   picatinny,
   poly,
   rbox,
+  rotX,
   rotY,
   rotZ,
   slot,
@@ -993,13 +994,44 @@ function wellPrism(
   );
 }
 
-export function frame(): PartGeo {
+/** Bottom of the compact grip, measured down the grip axis. */
+export const GRIP_END = 78;
+
+export interface FrameOpts {
+  /** Bottom of the grip down the grip axis: 58 subcompact, 78 compact, 94 full. */
+  end?: number;
+  /** Dust cover follows the slide's barrel class. */
+  dL?: number;
+  /** Accessory rail: full Glock-length, a single slot, or none. */
+  rail?: "full" | "short" | "none";
+  /** Finger-groove front strap of the older generations. */
+  fingers?: boolean;
+  /** Competition frame: flared integral magwell and a longer beavertail. */
+  comp?: boolean;
+}
+
+/** Accessory rail extent under the dust cover for a frame. */
+export function railSpan(
+  dL: number,
+  rail: "full" | "short" | "none"
+): [number, number] | null {
+  if (rail === "none") return null;
+  const x1 = PISTOL.RAIL_X1 + dL;
+  return [rail === "short" ? x1 - 14 : PISTOL.RAIL_X0, x1];
+}
+
+export function frame(o: FrameOpts = {}): PartGeo {
+  const E = o.end ?? GRIP_END;
+  const dL = o.dL ?? 0;
+  const rail = o.rail ?? "full";
+  const fingers = o.fingers ?? false;
+  const comp = o.comp ?? false;
   // upper frame: dust cover, rails, the block the fire control parts sit in
   let upper = extrudeXY(
     poly(
       [
-        [168, -14.8, 0],
-        [168, -22.5, 1.5],
+        [168 + dL, -14.8, 0],
+        [168 + dL, -22.5, 1.5],
         [120, -22.5, 0],
         [116, -30.5, 2.5],
         [12, -30.5, 0],
@@ -1012,10 +1044,14 @@ export function frame(): PartGeo {
     13.25,
     1.1
   );
-  upper = cut(upper, box(2, 164, -24, -5, -9, 9)); // slide channel
+  upper = cut(upper, box(2, 164 + dL, -24, -5, -9, 9)); // slide channel
   upper = cut(upper, wellPrism(11.6, -24, 30));
 
   // grip: wide and well rounded, so it only runs where the frame is thick
+  const back: (Pt | [number, number, number])[] =
+    E - 20 > 40
+      ? [gripPt(E - 20, 51), gripPt(38, 51), gripPt(20, 49.5)]
+      : [gripPt(38, 51), gripPt(20, 49.5)];
   let grip = extrudeXY(
     poly(
       [
@@ -1023,11 +1059,9 @@ export function frame(): PartGeo {
         [56, -15.4, 3],
         [70.5, -25.5, 4],
         gripPt(-6, 0),
-        [...gripPt(78, 0), 4] as [number, number, number],
-        [...gripPt(78, 49.5), 5] as [number, number, number],
-        gripPt(58, 51),
-        gripPt(38, 51),
-        gripPt(20, 49.5),
+        [...gripPt(E, 0), 4] as [number, number, number],
+        [...gripPt(E, 49.5), 5] as [number, number, number],
+        ...back,
         [9, -33.5, 8],
         [3, -27.5, 5],
       ],
@@ -1038,18 +1072,19 @@ export function frame(): PartGeo {
     5,
     3
   );
-  grip = cut(grip, wellPrism(11.6, -24, 96));
+  grip = cut(grip, wellPrism(11.6, -24, E + 18));
   // pocket at the back for the trigger housing
   grip = cut(grip, box(0, 28, -24.8, -10, -9, 9));
 
   // tang: carries the backstrap up into the beavertail over the web of the hand
+  const tail = comp ? 7 : 0;
   let tang = extrudeXY(
     poly(
       [
         [16, -15.4, 0],
-        [-11.2, -15.4, 1.2],
-        [-13.6, -18.4, 2.2],
-        [-6, -22.2, 7],
+        [-11.2 - tail, -15.4, 1.2],
+        [-13.6 - tail, -18.4, 2.2],
+        [-6 - tail * 0.6, -22.2, 7],
         [2.5, -28, 7],
         [8, -33.6, 0],
         [16, -33.6, 0],
@@ -1104,8 +1139,8 @@ export function frame(): PartGeo {
     poly(
       [
         gripPt(10, 8.5),
-        gripPt(71, 8.5),
-        gripPt(71, 42.5),
+        gripPt(E - 7, 8.5),
+        gripPt(E - 7, 42.5),
         gripPt(28, 43),
         gripPt(10, 35),
       ],
@@ -1118,21 +1153,22 @@ export function frame(): PartGeo {
 
   // grooves across the front strap and backstrap for purchase
   const grooves: THREE.BufferGeometry[] = [];
-  for (let sv = 24; sv < 72; sv += 4.2) {
-    grooves.push(
-      extrudeXY(
-        poly([
-          gripPt(sv, -0.55),
-          gripPt(sv + 1.7, -0.55),
-          gripPt(sv + 2.3, 1.5),
-          gripPt(sv - 0.6, 1.5),
-        ]),
-        -9.4,
-        9.4,
-        0.4
-      )
-    );
-    if (sv > 37 && sv < 60) {
+  for (let sv = 24; sv < E - 6; sv += 4.2) {
+    if (!fingers)
+      grooves.push(
+        extrudeXY(
+          poly([
+            gripPt(sv, -0.55),
+            gripPt(sv + 1.7, -0.55),
+            gripPt(sv + 2.3, 1.5),
+            gripPt(sv - 0.6, 1.5),
+          ]),
+          -9.4,
+          9.4,
+          0.4
+        )
+      );
+    if (sv > 37 && sv < E - 18) {
       grooves.push(
         extrudeXY(
           poly([
@@ -1148,25 +1184,58 @@ export function frame(): PartGeo {
       );
     }
   }
+  if (fingers) {
+    // humps between the fingers on the front strap
+    for (const sv of [25, 46, 67]) {
+      if (sv > E - 10) break;
+      const [x, y] = gripPt(sv, 1.2);
+      grooves.push(extrudeXY(circle(x, y, 4.4), -11.2, 11.2, 3, 3));
+    }
+  }
 
-  return new Kit()
-    .add(
+  const k = new Kit().add(
+    "frame",
+    upper,
+    grip,
+    tang,
+    guard,
+    panel,
+    grooves,
+    // index pads for the support-hand thumb
+    bothSides(rbox(121, 143, -21.4, -16.8, 12.9, 13.8, 0.5))
+  );
+  const span = railSpan(dL, rail);
+  if (span) {
+    k.add(
       "frame",
-      upper,
-      grip,
-      tang,
-      guard,
-      panel,
-      grooves,
-      // index pads for the support-hand thumb
-      bothSides(rbox(121, 143, -21.4, -16.8, 12.9, 13.8, 0.5)),
-      picatinny(PISTOL.RAIL_X0, PISTOL.RAIL_X1, -PISTOL.RAIL_Y, {
+      picatinny(span[0], span[1], -PISTOL.RAIL_Y, {
         roll: 180,
-        phase: 5,
+        phase: rail === "short" ? 2 : 5,
         neck: 9,
       })
-    )
-    .build();
+    );
+  }
+  if (comp) {
+    // flared funnel moulded into the bottom of the grip
+    let flare = extrudeXY(
+      poly(
+        [
+          [...gripPt(E - 10, -1.5), 2] as [number, number, number],
+          [...gripPt(E + 6, -7), 4] as [number, number, number],
+          [...gripPt(E + 6, 56.5), 4] as [number, number, number],
+          [...gripPt(E - 10, 51.2), 2] as [number, number, number],
+        ],
+        3
+      ),
+      -17.6,
+      17.6,
+      4,
+      2
+    );
+    flare = cut(flare, wellPrism(12.2, E - 22, E + 20, 6.6, 43.4));
+    k.add("frame", flare);
+  }
+  return k.build();
 }
 
 export function lockingBlock(): PartGeo {
@@ -1213,46 +1282,71 @@ export function triggerHousing(): PartGeo {
     .build();
 }
 
-export function trigger(flat: boolean, tab: MatKey): PartGeo {
-  const blade: Pt[] = flat
+/** Shoe shape: Glock-style flat or curved, flat with a hooked toe, or a straight competition shoe. */
+export type TriggerShape = "flat" | "curved" | "hook" | "straight";
+
+const TRIGGER_BLADE: Record<TriggerShape, Pt[]> = {
+  flat: [
+    [86.4, -29],
+    [84.9, -50.4],
+    [86.6, -52.4],
+    [81.2, -52],
+    [80.6, -44],
+    [81.4, -29],
+  ],
+  curved: [
+    [86.6, -29],
+    [85, -37],
+    [84.2, -44],
+    [86.4, -51],
+    [82.2, -51.6],
+    [79.6, -44],
+    [80.2, -37],
+    [81.6, -29],
+  ],
+  hook: [
+    [86.4, -29],
+    [85.2, -48.6],
+    [85.6, -52.6],
+    [79.2, -54.4],
+    [78.6, -52.6],
+    [80.6, -49.6],
+    [80.6, -44],
+    [81.4, -29],
+  ],
+  straight: [
+    [86.8, -29],
+    [86.4, -52.6],
+    [80.2, -52.6],
+    [80.2, -29.4],
+  ],
+};
+
+export function trigger(
+  shape: TriggerShape,
+  tab: MatKey,
+  shoe: MatKey = shape === "curved" ? "polymer" : "steel"
+): PartGeo {
+  const curved = shape === "curved";
+  const blade = TRIGGER_BLADE[shape];
+  const safety: Pt[] = curved
     ? [
-        [86.4, -29],
-        [84.9, -50.4],
-        [86.6, -52.4],
-        [81.2, -52],
-        [80.6, -44],
-        [81.4, -29],
-      ]
-    : [
-        [86.6, -29],
-        [85, -37],
-        [84.2, -44],
-        [86.4, -51],
-        [82.2, -51.6],
-        [79.6, -44],
-        [80.2, -37],
-        [81.6, -29],
-      ];
-  const safety: Pt[] = flat
-    ? [
-        [86.6, -33],
-        [85.4, -49.4],
-        [87.2, -50.4],
-        [88.2, -33.6],
-      ]
-    : [
         [86, -33.5],
         [84.6, -43],
         [86, -50],
         [87.6, -49.4],
         [86.4, -43],
         [87.6, -34],
+      ]
+    : [
+        [86.6, -33],
+        [85.4, -49.4],
+        [87.2, -50.4],
+        [88.2, -33.6],
       ];
+  const w = shape === "straight" ? 4.3 : 3.7;
   return new Kit()
-    .add(
-      flat ? "steel" : "polymer",
-      extrudeXY(poly(blade, flat ? 0.8 : 1.6), -3.7, 3.7, 1.1, 2)
-    )
+    .add(shoe, extrudeXY(poly(blade, curved ? 1.6 : 0.8), -w, w, 1.1, 2))
     .add(tab, extrudeXY(poly(safety, 0.5), -0.85, 0.85, 0.25))
     .build();
 }
@@ -1285,7 +1379,18 @@ export function triggerBar(): PartGeo {
     .build();
 }
 
-export function slideStop(): PartGeo {
+/** Factory lever, the factory extended lever, or a large aftermarket paddle. */
+export type ControlSize = "std" | "ext" | "large";
+
+/** Thumb pad of the slide stop or magazine catch: [x0, x1, y0, y1, outer z]. */
+const STOP_PAD: Record<ControlSize, [number, number, number, number, number]> = {
+  std: [58, 68, -19.2, -15.1, -15.7],
+  ext: [57, 69.5, -19.9, -15.1, -17.1],
+  large: [56, 71.5, -20.6, -15.1, -17.8],
+};
+
+export function slideStop(size: ControlSize = "std"): PartGeo {
+  const [x0, x1, y0, y1, zo] = STOP_PAD[size];
   const k = new Kit().add(
     "steel",
     extrudeXY(
@@ -1305,11 +1410,11 @@ export function slideStop(): PartGeo {
       -13.3,
       0.35
     ),
-    rbox(58, 68, -19.2, -15.1, -15.7, -13.3, 0.7),
+    rbox(x0, x1, y0, y1, zo, -13.3, 0.7),
     cylZ(1.9, -13.4, 6, 104, -18.6, 10)
   );
-  for (let x = 59.4; x < 67; x += 2.1)
-    k.add("steel", box(x, x + 0.9, -18.6, -15.6, -16.1, -15.5));
+  for (let x = x0 + 1.4; x < x1 - 1; x += 2.1)
+    k.add("steel", box(x, x + 0.9, y0 + 0.6, y1 - 0.5, zo - 0.4, zo + 0.2));
   return k.build();
 }
 
@@ -1324,14 +1429,22 @@ export function slideLock(): PartGeo {
   return k.build();
 }
 
-export function magCatch(): PartGeo {
+const CATCH_PAD: Record<ControlSize, [number, number, number, number, number]> = {
+  std: [53, 62.5, -46.6, -39, -17],
+  ext: [53, 62.5, -46.9, -38.7, -18.7],
+  large: [52.4, 63.2, -47.6, -38.2, -19.4],
+};
+
+export function magCatch(size: ControlSize = "std"): PartGeo {
+  const [x0, x1, y0, y1, zo] = CATCH_PAD[size];
+  const mat: MatKey = size === "large" ? "steel" : "polymer";
   const k = new Kit().add(
-    "polymer",
-    rbox(53, 62.5, -46.6, -39, -17, -13.6, 1),
+    mat,
+    rbox(x0, x1, y0, y1, zo, -13.6, 1),
     box(54, 61.5, -45.6, -40, -13.8, 14.2)
   );
-  for (let y = -45.4; y < -40; y += 1.9)
-    k.add("polymer", box(54, 61.5, y, y + 0.8, -17.5, -16.9));
+  for (let y = y0 + 1.2; y < y1 - 1; y += 1.9)
+    k.add(mat, box(x0 + 1, x1 - 1, y, y + 0.8, zo - 0.5, zo + 0.1));
   return k.build();
 }
 
@@ -1348,21 +1461,29 @@ export function framePins(): PartGeo {
 
 /* magazines ---------------------------------------------------------- */
 
-/** How far down the grip the magazine body reaches for each capacity. */
-const MAG_END: Record<number, number> = { 10: 78, 15: 78, 17: 94, 33: 176 };
-/** Bottom of the grip, measured down the grip axis. */
-const GRIP_END = 78;
+export type MagStyle = "glock" | "magpul" | "slim";
 
-/**
- * `pad` fits an extended base pad, which is what lets a flush magazine seat
- * through a flared magwell.
- */
-export function magazine(rounds: number, pad: boolean): PartGeo {
-  const end = MAG_END[rounds] ?? MAG_END[15];
+export interface MagOpts {
+  /** Where the body ends, down the grip axis (78 is flush in the compact grip). */
+  end: number;
+  /** Bottom of the grip it sits in. */
+  grip?: number;
+  style?: MagStyle;
+  /** Floor plate: factory, the deeper pad that seats through a magwell, or none under a base pad extension. */
+  plate?: "std" | "ext" | "none";
+}
+
+export function magazine(o: MagOpts): PartGeo {
+  const end = o.end;
+  const E = o.grip ?? GRIP_END;
+  const style = o.style ?? "glock";
+  const slim = style === "slim";
+  const w = slim ? SLIM : 1;
   const TOP_Y = -18.5;
   const D0 = 9.4;
   const D1 = 40.6;
   const k = new Kit();
+  const half = slim ? 7.2 : 10.7;
   k.add(
     "polymer",
     extrudeXY(
@@ -1375,60 +1496,92 @@ export function magazine(rounds: number, pad: boolean): PartGeo {
         ],
         1
       ),
-      -10.7,
-      10.7,
+      -half,
+      half,
       1.6,
       2
     )
   );
-  // witness holes up the spine
-  for (let s = 20; s < Math.min(end, 76) - 8; s += 9) {
-    const [x, y] = gripPt(s, D1 + 0.05);
-    k.add("steel", cylZ(1.3, -1.2, 1.2, x, y, 8));
+  if (style !== "magpul") {
+    // witness holes up the spine
+    for (let s = 20; s < Math.min(end, E - 2) - 8; s += 9) {
+      const [x, y] = gripPt(s, D1 + 0.05);
+      k.add("steel", cylZ(1.3, -1.2, 1.2, x, y, 8));
+    }
   }
-  if (end > GRIP_END) {
+  if (end > E && style !== "magpul") {
     // sleeve that carries the grip's lines down a longer magazine
-    const sleeveEnd = rounds === 17 ? end - 0.6 : GRIP_END + 16;
+    const sleeveEnd = end - E <= 20 ? end - 0.6 : E + 16;
     k.add(
       "frame",
       extrudeXY(
         poly(
           [
-            gripPt(GRIP_END + 0.6, 0.6),
+            gripPt(E + 0.6, 0.6),
             gripPt(sleeveEnd, 0.6),
             gripPt(sleeveEnd, 49),
-            gripPt(GRIP_END + 0.6, 49),
+            gripPt(E + 0.6, 49),
           ],
           3
         ),
-        -14.6,
-        14.6,
+        -14.6 * w,
+        14.6 * w,
         4.5,
         3
       )
     );
   }
-  const plateEnd = end + (pad && end === GRIP_END ? 11.5 : 6.5);
-  k.add(
-    "polymer",
-    extrudeXY(
-      poly(
-        [
-          gripPt(end + 0.5, 4.5),
-          gripPt(plateEnd, 3.5),
-          gripPt(plateEnd, 47),
-          gripPt(end + 0.5, 46),
-        ],
-        2.2
-      ),
-      -13.2,
-      13.2,
-      2,
-      2
-    )
-  );
+  const plate = o.plate ?? "std";
+  if (plate !== "none" && style === "magpul") {
+    // Magpul floor plate: a flared toe at the front to pull on
+    const e2 = end + (plate === "ext" ? 11.5 : 7.5);
+    k.add(
+      "polymer",
+      extrudeXY(
+        poly(
+          [
+            gripPt(end + 0.5, 4.5),
+            gripPt(e2 - 3, 0.5),
+            [...gripPt(e2, -1.6), 1] as [number, number, number],
+            gripPt(e2, 47.5),
+            gripPt(end + 0.5, 46),
+          ],
+          2
+        ),
+        -13.4,
+        13.4,
+        2,
+        2
+      )
+    );
+    for (const z of [-13.9, 12.9]) {
+      const [x, y] = gripPt((end + e2) / 2, 22);
+      k.add("polymer", rbox(x - 9, x + 9, y - 1.2, y + 1.2, z, z + 1, 0.4));
+    }
+  } else if (plate !== "none") {
+    const plateEnd = end + (plate === "ext" ? 11.5 : 6.5);
+    k.add(
+      "polymer",
+      extrudeXY(
+        poly(
+          [
+            gripPt(end + 0.5, 4.5),
+            gripPt(plateEnd, 3.5),
+            gripPt(plateEnd, 47),
+            gripPt(end + 0.5, 46),
+          ],
+          2.2
+        ),
+        -13.2 * w,
+        13.2 * w,
+        2,
+        2
+      )
+    );
+  }
   // the top round, held under the feed lips
   const x0 = gripPt(gripS(TOP_Y, D1), D1)[0] + 2.2;
+  const rz = slim ? 0 : 2.4;
   k.add(
     "brass",
     latheX(
@@ -1440,7 +1593,7 @@ export function magazine(rounds: number, pad: boolean): PartGeo {
         [x0 + 19.1, 0],
       ],
       TOP_Y + 1.2,
-      2.4,
+      rz,
       18
     )
   );
@@ -1456,34 +1609,197 @@ export function magazine(rounds: number, pad: boolean): PartGeo {
         [x0 + 29.6, 0],
       ],
       TOP_Y + 1.2,
-      2.4,
+      rz,
       18
     )
   );
   return k.build();
 }
 
+export type BasePadStyle =
+  | "taran"
+  | "warne5"
+  | "warne3"
+  | "springer"
+  | "tyrant"
+  | "hogue";
+
+interface PadSpec {
+  len: number;
+  mat: MatKey;
+  /** Front of the pad kicks forward into a toe. */
+  toe?: boolean;
+  /** Bottom slopes up towards the front. */
+  slant?: boolean;
+  ribs?: boolean;
+  pocket?: boolean;
+  bump?: boolean;
+}
+
+/** Length below the magazine body, in mm down the grip axis. */
+export const BASE_PADS: Record<BasePadStyle, PadSpec> = {
+  taran: { len: 15, mat: "black", toe: true },
+  warne5: { len: 25, mat: "black", ribs: true },
+  warne3: { len: 15, mat: "black", ribs: true },
+  springer: { len: 16, mat: "black", slant: true },
+  tyrant: { len: 22, mat: "redAnodized", pocket: true },
+  hogue: { len: 11, mat: "rubber", bump: true },
+};
+
+/** Extended base pad that replaces a magazine's floor plate, drawn in gun space. */
+export function basePad(end: number, style: BasePadStyle): PartGeo {
+  const sp = BASE_PADS[style];
+  const e1 = end + 0.5;
+  const e2 = end + sp.len;
+  const outline: (Pt | [number, number, number])[] = [
+    gripPt(e1, 0.8),
+    sp.slant ? gripPt(e2 - 5, 0.8) : gripPt(e2, sp.toe ? -2.6 : 0.8),
+    [...gripPt(e2, 48.5), 5] as [number, number, number],
+    gripPt(e1, 48.5),
+  ];
+  let body = extrudeXY(poly(outline, 3), -14.2, 14.2, 3.5, 3);
+  if (sp.pocket) {
+    const pocket = extrudeXY(
+      poly(
+        [
+          gripPt(e1 + 5, 12),
+          gripPt(e2 - 5, 12),
+          gripPt(e2 - 5, 37),
+          gripPt(e1 + 5, 37),
+        ],
+        2.5
+      ),
+      12.8,
+      16
+    );
+    body = cut(body, merge([pocket, mirrorZ(pocket)]));
+  }
+  const k = new Kit().add(sp.mat, body);
+  if (sp.ribs) {
+    for (let sv = e1 + 4; sv < e2 - 3; sv += 4.5) {
+      const rib = extrudeXY(
+        poly([gripPt(sv, 6), gripPt(sv + 1.4, 6), gripPt(sv + 1.4, 42), gripPt(sv, 42)]),
+        13.9,
+        14.6,
+        0.2
+      );
+      k.add(sp.mat, rib, mirrorZ(rib));
+    }
+  }
+  if (sp.bump) {
+    const [x, y] = gripPt(e1 + 5, 0.4);
+    k.add(sp.mat, extrudeXY(circle(x, y, 3.8), -11, 11, 2.5, 3));
+  }
+  return k.build();
+}
+
+export type MagwellStyle =
+  | "pro"
+  | "pro5"
+  | "duty"
+  | "edc"
+  | "strike5"
+  | "strike3"
+  | "slr"
+  | "taran";
+
+interface WellSpec {
+  /** Top and bottom of the funnel relative to the grip end, down the grip axis. */
+  a: number;
+  b: number;
+  /** How far the mouth flares ahead of the front strap and behind the backstrap. */
+  front: number;
+  back: number;
+  /** Half width at the mouth. */
+  z: number;
+  mat: MatKey;
+  /** Plate that runs up the backstrap (one-piece Gen 5 style). */
+  strap?: boolean;
+  /** Plug that fills the hollow backstrap cavity. */
+  plug?: boolean;
+  ribs?: boolean;
+  pocket?: boolean;
+}
+
+const WELLS: Record<MagwellStyle, WellSpec> = {
+  pro: { a: -9, b: 9, front: 7.5, back: 57, z: 18, mat: "black" },
+  pro5: { a: -9, b: 7, front: 6, back: 56, z: 17.6, mat: "black", strap: true },
+  duty: { a: -7, b: 6, front: 4.5, back: 54.5, z: 16.9, mat: "black", plug: true },
+  edc: { a: -6, b: 5, front: 3.5, back: 53.5, z: 16.5, mat: "black" },
+  strike5: { a: -8, b: 8, front: 5.5, back: 55.5, z: 17.2, mat: "black", ribs: true },
+  strike3: { a: -8, b: 8, front: 6.5, back: 55, z: 17.2, mat: "black" },
+  slr: { a: -10, b: 11, front: 9, back: 59, z: 19, mat: "black", pocket: true },
+  taran: { a: -6, b: 4, front: 3, back: 52.5, z: 16.2, mat: "aluminum" },
+};
+
+/** Bottom of a magwell's funnel below the grip end. */
+export const magwellDepth = (style: MagwellStyle) => WELLS[style].b;
+
 /** Flared funnel that bolts to the bottom of the grip. */
-export function magwell(): PartGeo {
+export function magwell(style: MagwellStyle = "pro", E = GRIP_END): PartGeo {
+  const sp = WELLS[style];
+  const s0 = E + sp.a;
+  const s1 = E + sp.b;
   let body = extrudeXY(
     poly(
       [
-        [...gripPt(69, -2), 2] as [number, number, number],
-        [...gripPt(87, -7.5), 4] as [number, number, number],
-        [...gripPt(87, 57), 4] as [number, number, number],
-        [...gripPt(69, 51.6), 2] as [number, number, number],
+        [...gripPt(s0, -2), 2] as [number, number, number],
+        [...gripPt(s1, -sp.front), 4] as [number, number, number],
+        [...gripPt(s1, sp.back), 4] as [number, number, number],
+        [...gripPt(s0, 51.6), 2] as [number, number, number],
       ],
       3
     ),
-    -18,
-    18,
+    -sp.z,
+    sp.z,
     4,
     2
   );
-  body = cut(body, wellPrism(12.4, 56, 100, 6.4, 43.6));
-  const [sx, sy] = gripPt(78, 53.4);
-  return new Kit()
-    .add("black", body)
-    .add("steel", cylZ(2, -3, 3, sx, sy, 10))
-    .build();
+  const cutters = [wellPrism(12.4, E - 22, E + 22, 6.4, 43.6)];
+  if (sp.pocket) {
+    const pocket = extrudeXY(
+      poly([gripPt(s0 + 5, 10), gripPt(s1 - 4, 8), gripPt(s1 - 4, 40), gripPt(s0 + 5, 40)], 2),
+      sp.z - 1.2,
+      sp.z + 2
+    );
+    cutters.push(pocket, mirrorZ(pocket));
+  }
+  body = cut(body, merge(cutters));
+  const [sx, sy] = gripPt(E, 53.4);
+  const k = new Kit().add(sp.mat, body).add("steel", cylZ(2, -3, 3, sx, sy, 10));
+  if (sp.strap) {
+    k.add(
+      sp.mat,
+      extrudeXY(
+        poly([gripPt(E - 34, 50.6), gripPt(s0 + 1, 50.6), gripPt(s0 + 1, 53.2), gripPt(E - 34, 52.4)], 0.8),
+        -9.5,
+        9.5,
+        0.8,
+        2
+      )
+    );
+  }
+  if (sp.plug) {
+    k.add(
+      sp.mat,
+      extrudeXY(
+        poly([gripPt(E - 8, 42.4), gripPt(E + 1, 42.4), gripPt(E + 1, 47.6), gripPt(E - 8, 47.6)], 0.6),
+        -8,
+        8
+      )
+    );
+  }
+  if (sp.ribs) {
+    for (let i = 0; i < 3; i++) {
+      const sv = s0 + 4 + i * 3.6;
+      const rib = extrudeXY(
+        poly([gripPt(sv, 9), gripPt(sv + 1.4, 9), gripPt(sv + 1.4, 41), gripPt(sv, 41)]),
+        sp.z - 0.4,
+        sp.z + 0.7,
+        0.3
+      );
+      k.add(sp.mat, rib, mirrorZ(rib));
+    }
+  }
+  return k.build();
 }

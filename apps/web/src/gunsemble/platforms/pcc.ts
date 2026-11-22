@@ -1,5 +1,5 @@
 import { accessory } from "../geometry/accessories";
-import { memo, type PartGeo, type Vec3 } from "../geometry/kit";
+import { type MatKey, memo, type PartGeo, type Vec3 } from "../geometry/kit";
 import * as pc from "../geometry/pcc";
 import type {
   Assembly,
@@ -61,7 +61,8 @@ const barrels: Product[] = tag(
       brand: "Factory",
       name: '8" 9mm barrel',
       price: 160,
-      blurb: "Short pistol barrel that keeps the whole gun about a forearm long.",
+      blurb:
+        "Short pistol barrel that keeps the whole gun about a forearm long.",
       tags: ["threaded"],
       p: { lengthIn: 8, size: "compact", shroud: false },
     },
@@ -663,24 +664,47 @@ function pick(build: Build, slotId: string): Product | undefined {
 /* fit rules                                                           */
 /* ------------------------------------------------------------------ */
 
-const shrouded = (build: Build) => !!pick(build, "barrel")?.p?.shroud;
+const lengthIn = (barrel: Product | undefined) =>
+  (barrel?.p?.lengthIn as number | undefined) ?? 16;
 const hgEndX = (hg: Product) => pc.PCC.REC_FRONT + (hg.p?.len as number);
 /** Where the shroud's rear collar sits on the barrel. */
 const shroudRear = (len: number) => pc.muzzleX(len) + 12 - pc.SHROUD_LEN;
+
+/** Why a handguard cannot go over this barrel, or null. */
+function handguardFit(barrel: Product | undefined, hg: Product): string | null {
+  const len = lengthIn(barrel);
+  if (barrel?.p?.shroud) {
+    return hgEndX(hg) > shroudRear(len)
+      ? "Runs into the barrel shroud; use a shorter handguard"
+      : null;
+  }
+  if (hgEndX(hg) > pc.muzzleShoulderX(len) - 2) {
+    return `Too long for a ${len}" barrel`;
+  }
+  return null;
+}
+
+/** Shortest handguard each M-LOK accessory needs room on. */
+const MLOK_ROOM: Record<string, number> = { light: 100, foregrip: 110 };
 
 function blocked(
   build: Build,
   slotId: string,
   product: Product
 ): string | null {
-  if (slotId === "muzzle" && shrouded(build)) {
+  const barrel = pick(build, "barrel");
+  if (slotId === "muzzle" && barrel?.p?.shroud) {
     return "The barrel shroud covers the muzzle threads";
   }
-  if (slotId === "handguard" && shrouded(build)) {
-    const len = pick(build, "barrel")?.p?.len as number;
-    if (hgEndX(product) > shroudRear(len)) {
-      return "Runs into the barrel shroud; use the short handguard";
-    }
+  if (slotId === "handguard") return handguardFit(barrel, product);
+  const hg = pick(build, "handguard");
+  if (hg && slotId in MLOK_ROOM) {
+    if (!hg.p?.mlok) return "The nose cap has no M-LOK slots";
+    if ((hg.p?.len as number) < MLOK_ROOM[slotId])
+      return "Needs a longer handguard";
+  }
+  if (slotId === "laser" && hg && (hg.p?.len as number) < 100) {
+    return "The handguard rail is too short for a laser";
   }
   if (slotId === "magnifier") {
     const optic = pick(build, "optic");
@@ -695,12 +719,22 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const picks = { ...build.picks };
   const next = { ...build, picks };
 
+  const barrel = pick(next, "barrel");
   const hg = pick(next, "handguard");
-  if (hg && blocked(next, "handguard", hg)) {
-    const fit = handguards.find((h) => !blocked(next, "handguard", h));
-    if (fit) {
-      picks.handguard = fit.id;
-      changes.push(`Handguard changed to the ${fit.name} to clear the shroud.`);
+  if (hg && handguardFit(barrel, hg)) {
+    const fits = handguards
+      .filter((h) => !handguardFit(barrel, h))
+      .sort((a, b) => hgEndX(b) - hgEndX(a));
+    // the longest of the same style first, then the longest of any style
+    const best =
+      fits.find((h) => h.p?.style === hg.p?.style) ?? fits[0] ?? undefined;
+    if (best) {
+      picks.handguard = best.id;
+      changes.push(
+        barrel?.p?.shroud
+          ? `Handguard changed to the ${best.name} to clear the shroud.`
+          : `Handguard changed to the ${best.name} to fit the ${lengthIn(barrel)}" barrel.`
+      );
     }
   }
   const muzzle = pick(next, "muzzle");
@@ -709,6 +743,14 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
     changes.push(
       `${muzzle.name} removed: the shroud covers the muzzle threads.`
     );
+  }
+  for (const slot of ["light", "foregrip", "laser"]) {
+    const item = pick(next, slot);
+    const why = item && blocked(next, slot, item);
+    if (item && why) {
+      picks[slot] = null;
+      changes.push(`${item.name} removed: ${why.toLowerCase()}.`);
+    }
   }
   const mag = pick(next, "magnifier");
   if (mag && blocked(next, "magnifier", mag)) {
@@ -776,8 +818,9 @@ function assemble(build: Build): Assembly {
   const shroud = !!barrel.p?.shroud;
   const muzzle = shroud ? undefined : pick(build, "muzzle");
 
-  const len = barrel.p?.len as number;
+  const len = lengthIn(barrel);
   const hgLen = hg.p?.len as number;
+  const hgStyle = (hg.p?.style as string) ?? "mlok";
   const hgEnd = hgEndX(hg);
   const shoulder = pc.muzzleShoulderX(len);
 
@@ -790,22 +833,30 @@ function assemble(build: Build): Assembly {
     memo("pcc/upper", pc.upperReceiver),
     [0, 75, 0]
   );
-  const extended = !!ch.p?.extended;
+  const chStyle = (ch.p?.style as pc.ChStyle) ?? "std";
+  const extended = chStyle === "ext";
   add(
     "charging-handle",
     "Charging handle",
     UPPER,
     "Pull it back to cock the bolt. It is not attached to the bolt, so it sits still while the gun fires.",
-    memo(`pcc/ch/${extended}`, () => pc.chargingHandle(extended)),
+    memo(`pcc/ch/${chStyle}`, () => pc.chargingHandle(chStyle)),
     [0, 75, -70],
     fromSlot("chargingHandle", ch)
   );
-  anchors.chargingHandle = [P.CH_X, P.CH_Y, extended ? -40 : -32];
+  anchors.chargingHandle = [
+    P.CH_X,
+    P.CH_Y,
+    extended ? -40 : chStyle === "ball" ? -42 : -32,
+  ];
   add(
     "stock-hinge",
     "Stock hinge",
     UPPER,
-    "Hinge block on the back of the receiver. Press the latch and the stock swings forward along the right side.",
+    stock.tags?.includes("shoulder") ||
+      String(stock.p?.style).startsWith("brace")
+      ? "Hinge block on the back of the receiver. Press the latch and the stock swings forward along the right side."
+      : "Hinge block on the back of the receiver, closed off here by the end cap.",
     memo("pcc/hinge", pc.stockHinge),
     [-45, 75, 0]
   );
@@ -841,7 +892,7 @@ function assemble(build: Build): Assembly {
     "barrel",
     "Barrel",
     BARREL,
-    `${len}-inch 9 mm barrel, threaded 1/2x28 at the muzzle. At 16 inches the carbine is an ordinary rifle in law.`,
+    `${len}-inch 9 mm barrel, threaded 1/2x28 at the muzzle. ${len >= 16 ? "At 16 inches the carbine is an ordinary rifle in law." : "Under 16 inches it is built as a pistol: no stock, or a brace."}`,
     memo(`pcc/barrel/${len}`, () => pc.barrel(len)),
     [150, 0, 0],
     fromSlot("barrel", barrel)
@@ -869,8 +920,22 @@ function assemble(build: Build): Assembly {
     "handguard",
     "Handguard",
     BARREL,
-    "Slim free-float tube with M-LOK slots on seven sides and the top rail carried on from the receiver.",
-    memo(`pcc/hg/${hgLen}`, () => pc.handguard(hgLen)),
+    hgStyle === "cap"
+      ? "Short collar over the barrel nut with a stub of top rail."
+      : hgStyle === "slim"
+        ? "Slim round handguard with the cocking-tube housing above the barrel and the top rail carried on from the receiver."
+        : hgStyle === "polymer"
+          ? "Polymer handguard with vent windows; the top rail carries on from the receiver."
+          : "Slim free-float tube with M-LOK slots on seven sides and the top rail carried on from the receiver.",
+    memo(`pcc/hg/${hgStyle}/${hgLen}`, () =>
+      hgStyle === "cap"
+        ? pc.handguardCap(hgLen)
+        : hgStyle === "slim"
+          ? pc.handguardSlim(hgLen)
+          : hgStyle === "polymer"
+            ? pc.handguardPolymer(hgLen)
+            : pc.handguard(hgLen)
+    ),
     HG_EXPLODE,
     fromSlot("handguard", hg)
   );
@@ -886,7 +951,7 @@ function assemble(build: Build): Assembly {
       BARREL,
       muzzle.blurb,
       memo(`pcc/mz/${style}`, () => pc.muzzleDevice(style)),
-      [style === "suppressor" ? 230 : 210, 0, 0],
+      [pc.MUZZLE_LEN[style] > 100 ? 230 : 210, 0, 0],
       { ...fromSlot("muzzle", muzzle), at: [shoulder, 0, 0] }
     );
   }
@@ -895,7 +960,7 @@ function assemble(build: Build): Assembly {
     : [
         shoulder +
           (muzzle ? pc.MUZZLE_LEN[muzzle.p?.style as pc.MuzzleStyle] * 0.5 : 8),
-        muzzle?.p?.style === "suppressor" ? 23 : 14,
+        muzzle ? pc.MUZZLE_R[muzzle.p?.style as pc.MuzzleStyle] + 5 : 14,
         0,
       ];
 
@@ -932,6 +997,7 @@ function assemble(build: Build): Assembly {
     memo("pcc/boltrel", pc.boltRelease),
     [0, 6, 0]
   );
+  const magStyle = (mag?.p?.style as pc.MagStyle) ?? "glock";
   if (mag) {
     const rounds = mag.p?.rounds as number;
     const clear = !!mag.p?.clear;
@@ -939,24 +1005,34 @@ function assemble(build: Build): Assembly {
       "magazine",
       "Magazine",
       LOWER,
-      `Straight double-stack magazine that feeds up into the bolt.${clear ? " The clear body shows every round." : ""}`,
-      memo(`pcc/mag/${rounds}/${clear}`, () => pc.magazine(rounds, clear)),
+      magStyle === "drum"
+        ? "Drum magazine: a short neck seats in the well and a wound spring in the drum pushes the rounds up into it."
+        : `Straight double-stack magazine that feeds up into the bolt.${clear ? " The clear body shows every round." : ""}`,
+      memo(`pcc/mag/${magStyle}/${rounds}/${clear}`, () =>
+        pc.magazine(rounds, clear, magStyle)
+      ),
       low(0, -110, 0),
       fromSlot("magazine", mag)
     );
   }
-  const magLen = pc.MAG_LEN[(mag?.p?.rounds as number) ?? 0];
-  anchors.magazine = mag ? [-34, P.MAG_TOP - magLen - 4, 0] : [-34, -100, 0];
+  anchors.magazine = mag
+    ? [-34, P.MAG_TOP - pc.magLength(magStyle, mag.p?.rounds as number) - 4, 0]
+    : [-34, -100, 0];
 
   /* fire control */
+  const trig = pick(build, "trigger") ?? triggers[0];
+  const flat = !!trig.p?.flat;
+  const trigMat = (trig.p?.mat as MatKey) ?? "steel";
   add(
     "trigger",
     "Trigger",
     FCG,
     "Pressing it trips the sear and lets the hammer fall.",
-    memo("pcc/trigger", pc.trigger),
-    [0, -12, 0]
+    memo(`pcc/trigger/${flat}/${trigMat}`, () => pc.trigger(flat, trigMat)),
+    [0, -12, 0],
+    fromSlot("trigger", trig)
   );
+  anchors.trigger = [-92, -60, 12];
   add(
     "hammer",
     "Hammer",
@@ -980,16 +1056,24 @@ function assemble(build: Build): Assembly {
     "stock",
     "Stock",
     STOCK,
-    stockStyle === "fixed"
-      ? "Fixed stock on the hinge mount. It does not fold."
-      : stockStyle === "twinrod"
-        ? "Telescoping stock; the rods slide into the hinge block to shorten the carbine."
-        : "Skeleton stock, shown deployed. It folds to the right without blocking the action, so the carbine still fires folded.",
+    {
+      fixed: "Fixed stock on the hinge mount. It does not fold.",
+      twinrod:
+        "Telescoping stock; the rods slide into the hinge block to shorten the carbine.",
+      folder:
+        "Skeleton stock, shown deployed. It folds to the right without blocking the action, so the carbine still fires folded.",
+      none: "End plate with a sling loop where a stock would go: the pistol configuration.",
+      braceFold:
+        "Forearm brace on a folding arm. Its flaps and strap hold the gun to the arm for one-handed shooting.",
+      braceTele:
+        "Single-fin forearm brace on short telescoping rods, strapped to the arm.",
+    }[stockStyle],
     memo(`pcc/stock/${stockStyle}`, () => pc.stock(stockStyle)),
     [-110, 75, 0],
     fromSlot("stock", stock)
   );
-  anchors.stock = [-330, 34, 0];
+  anchors.stock =
+    stockStyle === "none" ? [P.HINGE_REAR - 14, 24, 0] : [-340, 36, 0];
 
   /* accessories ------------------------------------------------------ */
   const snapDown = (x: number) => Math.floor((x - 5) / 10) * 10 + 5;
@@ -997,7 +1081,8 @@ function assemble(build: Build): Assembly {
   const snap = (x: number) => Math.round((x - 5) / 10) * 10 + 5;
   /** Receiver x the shared catalog's optic `seat` values are measured from. */
   const SEAT_ORIGIN = -15;
-  const REC_RAIL_END = P.REC_FRONT - 2;
+  // the top rail is continuous, so optics may sit forward on the handguard
+  const REC_RAIL_END = Math.max(P.REC_FRONT - 2, hgEnd - 2);
 
   const seatOn = (
     slot: string,
@@ -1192,7 +1277,36 @@ function assemble(build: Build): Assembly {
     : fgSeat;
   anchors.foregrip = place(fx, P.MLOK_FACE + (foregrip ? 50 : 4), 180);
 
+  /* sling ------------------------------------------------------------ */
+  const sl = pick(build, "sling");
+  const slingFront = Math.max(hgEnd - 14, P.REC_FRONT + 10);
+  if (sl) {
+    const style = sl.p?.style as pc.SlingStyle;
+    const frontX = Math.round(slingFront);
+    add(
+      "sling",
+      "Sling",
+      ACC,
+      sl.blurb,
+      memo(`pcc/sling/${style}/${frontX}`, () => pc.sling(style, frontX)),
+      [250, -300, 0],
+      fromSlot("sling", sl)
+    );
+    anchors.sling =
+      style === "single"
+        ? [pc.SLING_REAR[0], -150, -32]
+        : [(pc.SLING_REAR[0] + slingFront) / 2, -120, -32];
+  } else {
+    anchors.sling = [pc.SLING_REAR[0], pc.SLING_REAR[1], -26];
+  }
+
   /* notes ------------------------------------------------------------ */
+  if (len < 16 && stock.tags?.includes("shoulder")) {
+    notes.push({
+      level: "info",
+      text: `A ${len}" barrel with a shoulder stock makes a short-barreled rifle, an NFA item that needs an approved ATF registration before it is assembled. With no stock or a brace it is built as a pistol.`,
+    });
+  }
   if (muzzle?.tags?.includes("nfa")) {
     notes.push({
       level: "warn",

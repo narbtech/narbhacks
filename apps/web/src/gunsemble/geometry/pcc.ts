@@ -35,9 +35,9 @@ import {
   rect,
   rotX,
   rotZ,
-  tr,
   slot,
   THREE as T3,
+  tr,
   tubeX,
   withHoles,
 } from "./kit";
@@ -364,11 +364,7 @@ export function chargingHandle(style: ChStyle): PartGeo {
       )
     );
   } else if (style === "ball") {
-    k.add(
-      "black",
-      cylZ(2.6, -24, -10, x, y, 16),
-      sphereZ(8.2, x, y, -29)
-    );
+    k.add("black", cylZ(2.6, -24, -10, x, y, 16), sphereZ(8.2, x, y, -29));
   } else {
     knob(-1, 28, 6.4);
   }
@@ -809,13 +805,13 @@ export function trigger(flat = false, mat: MatKey = "steel"): PartGeo {
         [-95, -38],
       ]
     : [
-    [-88, -38],
-    [-91, -48],
-    [-91.6, -56],
-    [-88.8, -64.5],
-    [-93, -65.4],
-    [-96.4, -56],
-    [-96, -48],
+        [-88, -38],
+        [-91, -48],
+        [-91.6, -56],
+        [-88.8, -64.5],
+        [-93, -65.4],
+        [-96.4, -56],
+        [-96, -48],
         [-94.5, -38],
       ];
   return new Kit()
@@ -1148,7 +1144,10 @@ function stickMagazine(rounds: number): PartGeo {
   // three raised ribs down each side for grip and stiffness
   for (const z of [10.6, -11.6]) {
     for (const x of [-44, -34, -24]) {
-      k.add("furniture", rbox(x - 1.6, x + 1.6, bottom + 8, T - 30, z, z + 1, 0.4));
+      k.add(
+        "furniture",
+        rbox(x - 1.6, x + 1.6, bottom + 8, T - 30, z, z + 1, 0.4)
+      );
     }
   }
   // spine along the front edge
@@ -1349,7 +1348,6 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
   return k.build();
 }
 
-
 /** Top rail on its riser, level with the receiver rail, for any handguard. */
 function topRail(x0: number, x1: number, mat: MatKey = "handguard") {
   return new Kit().add(
@@ -1452,7 +1450,14 @@ function strap(pts: Pt[], width: number, z: number, thick = 2) {
     const [ax, ay] = pts[i];
     const [bx, by] = pts[i + 1];
     const l = Math.hypot(bx - ax, by - ay);
-    const g = box(-l / 2 - 0.6, l / 2 + 0.6, -width / 2, width / 2, z - thick / 2, z + thick / 2);
+    const g = box(
+      -l / 2 - 0.6,
+      l / 2 + 0.6,
+      -width / 2,
+      width / 2,
+      z - thick / 2,
+      z + thick / 2
+    );
     rotZ(g, (Math.atan2(by - ay, bx - ax) * 180) / Math.PI);
     geos.push(tr(g, (ax + bx) / 2, (ay + by) / 2, 0));
   }
@@ -1478,10 +1483,24 @@ export function sling(style: SlingStyle, frontX: number): PartGeo {
     const cy = ry - 118;
     for (let i = 0; i <= 40; i++) {
       const a = Math.PI / 2 + (i / 40) * Math.PI * 2;
-      pts.push([cx + Math.cos(a) * 48 + 8 * Math.sin(a / 2), cy + Math.sin(a) * 112]);
+      pts.push([
+        cx + Math.cos(a) * 48 + 8 * Math.sin(a / 2),
+        cy + Math.sin(a) * 112,
+      ]);
     }
     k.add("polymer", strap(pts, 25, z));
-    k.add("rubber", strap([[rx, ry - 14], [rx - 2, ry - 46]], 14, z, 5));
+    k.add(
+      "rubber",
+      strap(
+        [
+          [rx, ry - 14],
+          [rx - 2, ry - 46],
+        ],
+        14,
+        z,
+        5
+      )
+    );
     k.add("steel", swivel(rx, ry - 6, z));
     return k.build();
   }
@@ -1492,7 +1511,10 @@ export function sling(style: SlingStyle, frontX: number): PartGeo {
   const n = 36;
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    pts.push([rx + (fx - rx) * t, ry - 12 + (fy - 12 - ry + 12) * t - 4 * sag * t * (1 - t)]);
+    pts.push([
+      rx + (fx - rx) * t,
+      ry - 12 + (fy - 12 - ry + 12) * t - 4 * sag * t * (1 - t),
+    ]);
   }
   const width = style === "padded" ? 32 : 25;
   k.add("polymer", strap(pts, width, z));

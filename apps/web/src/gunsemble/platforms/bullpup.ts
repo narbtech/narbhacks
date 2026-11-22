@@ -551,8 +551,9 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const fe = pick(next, "forend");
   if (fe && blocked(next, "forend", fe)) {
     const fit =
-      forends.find((f) => f.tags?.includes("mlok") && !blocked(next, "forend", f)) ??
-      forends[0];
+      forends.find(
+        (f) => f.tags?.includes("mlok") && !blocked(next, "forend", f)
+      ) ?? forends[0];
     picks.forend = fit.id;
     changes.push(
       `Forend changed to the ${fit.name}: the ${fe.name} is too long for a ${barrelLen(next)}" barrel.`
@@ -597,7 +598,7 @@ const BBL_EXPLODE: Vec3 = [180, 0, 0];
 /** Bolt carrier group slides out the back, above the butt pad. */
 const BCG_EXPLODE: Vec3 = [-330, 60, 0];
 /** Receiver x the shared catalog's optic `seat` values are measured from. */
-const SEAT_ORIGIN = 80;
+const SEAT_ORIGIN = 130;
 
 function assemble(build: Build): Assembly {
   const parts: PartInstance[] = [];

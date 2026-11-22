@@ -10,6 +10,7 @@ import {
   searchCatalog,
 } from "../../catalog/search";
 import type { Firearm } from "../../contracts";
+import { useFound } from "../../state/found";
 import { useStore } from "../../state/store";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -46,7 +47,9 @@ export function FirearmBrowser() {
   const setFocus = usePageUi((s) => s.setFocus);
   const [q, setQ] = useState("");
   const hiddenList = useMemo(() => [...hidden.firearms], [hidden]);
-  const size = allFirearms.length; // the catalog grows when the agent finds a firearm
+  // the catalog grows when the agent finds a firearm; re-render when it does
+  useFound((s) => s.firearms.length);
+  const size = allFirearms.length;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

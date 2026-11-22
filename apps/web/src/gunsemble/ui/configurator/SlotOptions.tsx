@@ -8,9 +8,9 @@ import { useStore } from "../../state/store";
 import type { Product, SlotDef } from "../../types";
 import { cn } from "../kit/cn";
 import { Input } from "../kit/input";
+import { pick } from "./actions";
 import { FindPanel } from "./FindPanel";
 import { FitmentBlock } from "./FitmentBlock";
-import { pick } from "./actions";
 import { FitDot, nounFor, Price, productTarget, useHiddenIds } from "./shared";
 import { usePageUi } from "./uiState";
 
@@ -40,13 +40,17 @@ export function SlotOptions({
 
   const current = build.picks[slot.id] ?? null;
   const fitted = slot.options.find((o) => o.id === current);
-  const options = slot.options.filter((p) => p.id === current || !hidden.products.has(p.id));
+  const options = slot.options.filter(
+    (p) => p.id === current || !hidden.products.has(p.id)
+  );
   const needle = q.trim().toLowerCase();
   const ordered = [
     ...options.filter((p) => p.id === current),
     ...options.filter((p) => p.id === highlight && p.id !== current),
     ...options.filter((p) => p.id !== current && p.id !== highlight),
-  ].filter((p) => !needle || `${p.brand} ${p.name}`.toLowerCase().includes(needle));
+  ].filter(
+    (p) => !needle || `${p.brand} ${p.name}`.toLowerCase().includes(needle)
+  );
   const shown = all || needle ? ordered : ordered.slice(0, FIRST + 1);
   const bodyId = `slot-${slot.id}-options`;
 
@@ -61,19 +65,31 @@ export function SlotOptions({
       >
         <span className="min-w-0 flex-1">
           <span className="block text-xs text-fog-400">{slot.label}</span>
-          <span className={cn("block text-[15px] leading-snug", fitted ? "text-fog-50" : "text-fog-500")}>
+          <span
+            className={cn(
+              "block text-[15px] leading-snug",
+              fitted ? "text-fog-50" : "text-fog-500"
+            )}
+          >
             {fitted ? `${fitted.brand} ${fitted.name}` : "None"}
           </span>
         </span>
         <ChevronDown
           size={16}
-          className={cn("shrink-0 text-fog-500 transition-transform", open && "rotate-180")}
+          className={cn(
+            "shrink-0 text-fog-500 transition-transform",
+            open && "rotate-180"
+          )}
           aria-hidden="true"
         />
       </button>
       {open ? (
         <div id={bodyId} className="space-y-1.5 px-2 pb-3">
-          {slot.hint ? <p className="px-1 pb-1 text-xs leading-relaxed text-fog-500">{slot.hint}</p> : null}
+          {slot.hint ? (
+            <p className="px-1 pb-1 text-xs leading-relaxed text-fog-500">
+              {slot.hint}
+            </p>
+          ) : null}
           {options.length > FILTER_OVER ? (
             <div className="relative px-1 pb-1">
               <Search
@@ -165,7 +181,9 @@ function OptionRow({
           )}
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-sm leading-snug text-fog-50">{product.name}</span>
+            <span className="block text-sm leading-snug text-fog-50">
+              {product.name}
+            </span>
             <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
               <span className="text-xs text-fog-400">{product.brand}</span>
               <FitDot state={verdict.state} />
@@ -173,7 +191,9 @@ function OptionRow({
           </span>
           <span className="flex flex-col items-end gap-1">
             <Price product={product} />
-            {on ? <Check size={15} className="text-accent" aria-label="Fitted" /> : null}
+            {on ? (
+              <Check size={15} className="text-accent" aria-label="Fitted" />
+            ) : null}
           </span>
         </button>
         <button
@@ -187,11 +207,20 @@ function OptionRow({
       </div>
       {details ? (
         <div className="space-y-4 border-t border-ink-600/70 px-3 py-3">
-          {product.blurb ? <p className="text-sm leading-relaxed text-fog-300">{product.blurb}</p> : null}
+          {product.blurb ? (
+            <p className="text-sm leading-relaxed text-fog-300">
+              {product.blurb}
+            </p>
+          ) : null}
           <FitmentBlock verdict={verdict} />
           <section>
-            <h4 className="gs-eyebrow mb-2">Take me to this {nounFor(product.category ?? slot.category)}</h4>
-            <FindPanel target={productTarget(product, slot.category)} firearmId={build?.firearmId ?? null} />
+            <h4 className="gs-eyebrow mb-2">
+              Take me to this {nounFor(product.category ?? slot.category)}
+            </h4>
+            <FindPanel
+              target={productTarget(product, slot.category)}
+              firearmId={build?.firearmId ?? null}
+            />
           </section>
         </div>
       ) : null}
