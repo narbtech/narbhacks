@@ -1203,8 +1203,8 @@ export function frame(o: FrameOpts = {}): PartGeo {
     // humps between the fingers on the front strap
     for (const sv of [25, 46, 67]) {
       if (sv > E - 10) break;
-      const [x, y] = gripPt(sv, 1.2);
-      grooves.push(extrudeXY(circle(x, y, 4.4), -11.2, 11.2, 3, 3));
+      const [x, y] = gripPt(sv, 1.6);
+      grooves.push(extrudeXY(circle(x, y, 6), -11.6, 11.6, 3.4, 3));
     }
   }
 

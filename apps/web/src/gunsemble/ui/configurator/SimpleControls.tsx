@@ -198,7 +198,7 @@ export function ViewCluster({
         </Button>
       </Tooltip>
       {compact ? null : <ExplodeSlider compact className="px-1" />}
-      <Menu>
+      <Menu modal={false}>
         <Tooltip label="View options">
           <MenuTrigger asChild>
             <Button size="icon" variant="ghost" aria-label="View options">

@@ -79,7 +79,7 @@ export const FIREARM_TAXONOMY = [
       {
         id: "handgun.hammer",
         label: "Hammer-fired pistols",
-        platform: "pistol",
+        platform: "hammer",
       },
       { id: "handgun.1911", label: "1911 pistols", platform: "m1911" },
       { id: "handgun.revolver", label: "Revolvers", platform: "revolver" },
@@ -136,7 +136,7 @@ export const FIREARM_TAXONOMY = [
       {
         id: "shotgun.break",
         label: "Over/under and side-by-side shotguns",
-        platform: "shotgun",
+        platform: "breakaction",
       },
     ],
   },

@@ -1395,7 +1395,7 @@ function assemble(build: Build): Assembly {
       STOCK,
       "AR-pattern receiver extension behind the adapter; the collapsible stock slides along it.",
       memo(`ak/tube/${aStyle}`, () => ak.bufferTube(x0)),
-      [-110, -60, 0]
+      [-90, -125, 0]
     );
     const arStyle = stock.p?.ar as ak.ArStockStyle;
     add(
@@ -1569,7 +1569,7 @@ function assemble(build: Build): Assembly {
       memo(`ak/sling/${style}/${front[0]}/${rear[0].toFixed(0)}`, () =>
         ak.sling(style, front[0], front[1], rear[0], rear[1])
       ),
-      [0, -60, -110],
+      [0, -330, -60],
       fromSlot("sling", slingP)
     );
   }

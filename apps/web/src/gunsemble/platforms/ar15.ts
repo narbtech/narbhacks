@@ -774,7 +774,8 @@ const stocks: Product[] = tag(
       brand: "Magpul",
       name: "Magpul ACS carbine stock",
       price: 90,
-      blurb: "Collapsible stock with sealed battery tubes moulded into each side.",
+      blurb:
+        "Collapsible stock with sealed battery tubes moulded into each side.",
       p: { style: "acs" },
     },
     {
@@ -1366,7 +1367,8 @@ const dustCovers: Product[] = tag(
       brand: "Factory",
       name: "Smooth ejection port cover",
       price: 15,
-      blurb: "Plain cover without the raised detent bump, in the receiver colour.",
+      blurb:
+        "Plain cover without the raised detent bump, in the receiver colour.",
       p: { style: "plain", mat: "receiver" },
     },
     {
@@ -1374,7 +1376,8 @@ const dustCovers: Product[] = tag(
       brand: "Strike Industries",
       name: "Ultimate Dust Cover, red",
       price: 25,
-      blurb: "Ribbed aluminium cover in red: a splash of colour on the right side.",
+      blurb:
+        "Ribbed aluminium cover in red: a splash of colour on the right side.",
       p: { style: "ribbed", mat: "redAnodized" },
     },
     {
@@ -1404,7 +1407,8 @@ const railCoverList: Product[] = tag(
       brand: "Magpul",
       name: "M-LOK Rail Cover, Type 2",
       price: 15,
-      blurb: "Longer ridged panels that each span two slots, for a firmer grip.",
+      blurb:
+        "Longer ridged panels that each span two slots, for a firmer grip.",
       p: { kind: "type2" },
     },
     {
@@ -1652,7 +1656,6 @@ function pick(build: Build, slotId: string): Product | undefined {
   const id = build.picks[slotId];
   return id ? bySlot.get(slotId)?.get(id) : undefined;
 }
-
 
 /* ------------------------------------------------------------------ */
 /* fit rules                                                           */
@@ -2504,7 +2507,9 @@ function assemble(build: Build): Assembly {
       : [rifleStock ? -420 : -330, rifleStock ? -40 : -34, -(stockHalf + 5)];
   if (slingPick) {
     const style = slingPick.p?.style as ar.SlingStyle;
-    const key = [...slingFront, ...slingRear].map((v) => v.toFixed(1)).join(",");
+    const key = [...slingFront, ...slingRear]
+      .map((v) => v.toFixed(1))
+      .join(",");
     add(
       "sling",
       "Sling",
@@ -2552,7 +2557,8 @@ function assemble(build: Build): Assembly {
   }
 
   /* anchors: every empty slot's marker sits on the face its part would mount to */
-  const out = faceR + 10;
+  // side and bottom accessories sit on the quad rail tops, or on the M-LOK face
+  const out = (hgStyle === "quad" ? ar.QUAD_SIDE_TOP : faceR) + 10;
   const exposed = shoulder - hgEnd;
   const anchors = slotAnchors(slots, parts, {
     sides: {
@@ -2560,7 +2566,6 @@ function assemble(build: Build): Assembly {
       grip: "bottom",
       magazine: "bottom",
       muzzle: "top",
-      chargingHandle: "top",
       foregrip: "top",
       bipod: "top",
       light: "top",
@@ -2572,11 +2577,11 @@ function assemble(build: Build): Assembly {
     // the barrel, bolt carrier and small parts are mostly hidden, so their markers sit where they show
     fixed: {
       barrel:
-        exposed > 40
-          ? [(hgEnd + shoulder) / 2, 18, 0]
-          : [hgEnd - 25, 0, -out],
+        exposed > 40 ? [(hgEnd + shoulder) / 2, 18, 0] : [hgEnd - 25, 0, -out],
       handguard: [hgEnd * 0.42, 4, faceR + 11],
       bcg: [-80, -2, 24],
+      // on the T-handle, clear of the rear sight and magnifier markers on the rail
+      chargingHandle: [-205, 20, 30],
       trigger: [-100, -55, 14],
       dustCover: [-118, -24, 27],
       railCovers: [hgEnd * 0.3, -out * 0.72, out * 0.72],

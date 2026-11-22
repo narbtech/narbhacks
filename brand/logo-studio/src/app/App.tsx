@@ -7,7 +7,10 @@ import { Icon } from "./icons";
 import { load, type Saved, type Settings, save, settingsFor } from "./store";
 import { Workspace } from "./Workspace";
 
-type Route = { view: "gallery" } | { view: "compare" } | { view: "logo"; id: string };
+type Route =
+  | { view: "gallery" }
+  | { view: "compare" }
+  | { view: "logo"; id: string };
 
 function parseHash(h: string): Route | null {
   const name = h.replace(/^#/, "").toLowerCase();
@@ -21,7 +24,8 @@ function parseHash(h: string): Route | null {
   return null;
 }
 
-const hashOf = (r: Route) => (r.view === "logo" ? `#logo-${r.id.toLowerCase()}` : `#${r.view}`);
+const hashOf = (r: Route) =>
+  r.view === "logo" ? `#logo-${r.id.toLowerCase()}` : `#${r.view}`;
 
 const MAX_COMPARE = 4;
 
@@ -32,7 +36,9 @@ export function App() {
     return { ...s, compare: s.compare.filter((id) => known.has(id)) };
   });
   const [route, setRoute] = useState<Route>(
-    () => parseHash(window.location.hash) ?? parseHash(`#${saved.view}`) ?? { view: "gallery" }
+    () =>
+      parseHash(window.location.hash) ??
+      parseHash(`#${saved.view}`) ?? { view: "gallery" }
   );
   const [category, setCategory] = useState<CategoryId | "all">("all");
   const [favOnly, setFavOnly] = useState(false);
@@ -74,12 +80,17 @@ export function App() {
     toastTimer.current = window.setTimeout(() => setToast(null), 4200);
   }, []);
 
-  const settingsOf = useCallback((c: LogoConcept) => settingsFor(saved.settings, c), [saved.settings]);
+  const settingsOf = useCallback(
+    (c: LogoConcept) => settingsFor(saved.settings, c),
+    [saved.settings]
+  );
 
   const toggleFav = (id: string) =>
     setSaved((s) => ({
       ...s,
-      favourites: s.favourites.includes(id) ? s.favourites.filter((x) => x !== id) : [...s.favourites, id],
+      favourites: s.favourites.includes(id)
+        ? s.favourites.filter((x) => x !== id)
+        : [...s.favourites, id],
     }));
 
   const toggleCompare = (id: string) => {
@@ -88,19 +99,31 @@ export function App() {
       return;
     }
     if (saved.compare.length >= MAX_COMPARE) {
-      notify("The comparison holds four designs. Remove one before adding another.");
+      notify(
+        "The comparison holds four designs. Remove one before adding another."
+      );
       return;
     }
     const c = CONCEPTS.find((x) => x.id === id);
     setSaved((s) => ({ ...s, compare: [...s.compare, id] }));
-    if (c) notify(`${c.name} added to the comparison (${saved.compare.length + 1} of 4).`);
+    if (c)
+      notify(
+        `${c.name} added to the comparison (${saved.compare.length + 1} of 4).`
+      );
   };
 
-  const open = route.view === "logo" ? CONCEPTS.find((c) => c.id === route.id) : undefined;
+  const open =
+    route.view === "logo" ? CONCEPTS.find((c) => c.id === route.id) : undefined;
 
   const update = (patch: Partial<Settings>) => {
     if (!open) return;
-    setSaved((s) => ({ ...s, settings: { ...s.settings, [open.id]: { ...settingsFor(s.settings, open), ...patch } } }));
+    setSaved((s) => ({
+      ...s,
+      settings: {
+        ...s.settings,
+        [open.id]: { ...settingsFor(s.settings, open), ...patch },
+      },
+    }));
   };
 
   const view = open ? "logo" : route.view === "compare" ? "compare" : "gallery";
@@ -114,10 +137,28 @@ export function App() {
       </a>
       <header className="topbar">
         <div className="topbar-in">
-          <a href="#gallery" className="brand" id="brand-home" aria-label="Gunsemble Logo Studio, gallery">
+          <a
+            href="#gallery"
+            className="brand"
+            id="brand-home"
+            aria-label="Gunsemble Logo Studio, gallery"
+          >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <rect x="1" y="1" width="22" height="22" rx="6" fill="var(--accent)" />
-              <path d="M16.5 8.2A6 6 0 1 0 18 12h-5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="square" />
+              <rect
+                x="1"
+                y="1"
+                width="22"
+                height="22"
+                rx="6"
+                fill="var(--accent)"
+              />
+              <path
+                d="M16.5 8.2A6 6 0 1 0 18 12h-5"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="2.4"
+                strokeLinecap="square"
+              />
             </svg>
             <span className="brand-name">
               Gunsemble <span>Logo Studio</span>
@@ -128,13 +169,25 @@ export function App() {
               href="#gallery"
               id="nav-gallery"
               className="switch-btn"
-              aria-current={view === "gallery" || view === "logo" ? "page" : undefined}
+              aria-current={
+                view === "gallery" || view === "logo" ? "page" : undefined
+              }
             >
-              <Icon name="grid" /> Gallery <span className="badge num">{total}</span>
+              <Icon name="grid" /> Gallery{" "}
+              <span className="badge num">{total}</span>
             </a>
-            <a href="#compare" id="nav-compare" className="switch-btn" aria-current={view === "compare" ? "page" : undefined}>
+            <a
+              href="#compare"
+              id="nav-compare"
+              className="switch-btn"
+              aria-current={view === "compare" ? "page" : undefined}
+            >
               <Icon name="columns" /> Compare{" "}
-              <span className={`badge num ${saved.compare.length ? "is-on" : ""}`}>{saved.compare.length}/4</span>
+              <span
+                className={`badge num ${saved.compare.length ? "is-on" : ""}`}
+              >
+                {saved.compare.length}/4
+              </span>
             </a>
           </nav>
           <button
@@ -180,7 +233,11 @@ export function App() {
                 for (const c of CONCEPTS) next[c.id] = { ...cur };
                 return { ...s, settings: next };
               });
-              notify(`Settings applied to all ${CONCEPTS.length} concepts.`);
+              notify(
+                CONCEPTS.length === 1
+                  ? "Settings saved."
+                  : `Settings applied to all ${CONCEPTS.length} concepts.`
+              );
             }}
             fav={saved.favourites.includes(open.id)}
             inCompare={saved.compare.includes(open.id)}
@@ -211,6 +268,7 @@ export function App() {
         )}
       </div>
 
+      {/* biome-ignore lint/a11y/useSemanticElements: a live region that holds a toast */}
       <div className="toast-zone" role="status" aria-live="polite">
         {toast ? (
           <div className="toast" key={toast.n} id="toast">

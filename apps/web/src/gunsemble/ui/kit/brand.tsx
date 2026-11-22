@@ -83,7 +83,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 1033 120"
-      className={cn("h-[22px] w-auto", className)}
+      className={cn("h-[17px] w-auto sm:h-[22px]", className)}
       role="img"
       aria-label="Gunsemble"
     >

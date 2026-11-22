@@ -144,7 +144,9 @@ function SummaryContent() {
             {firearm.brand} {firearm.model}
           </p>
           <VariantPicker firearm={firearm} />
-          {firearm.status === "listed" ? <ListedNotice firearm={firearm} /> : null}
+          {firearm.status === "listed" ? (
+            <ListedNotice firearm={firearm} />
+          ) : null}
         </div>
       ) : null}
       <BuildPanel quiet />

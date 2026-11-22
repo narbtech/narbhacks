@@ -1349,7 +1349,10 @@ export function trigger(style: TriggerStyle): PartGeo {
     if (style === "srt") {
       for (let y = -54; y < -33; y += 2.2) {
         const g = box(-0.35, 0.35, -0.4, 0.4, -2.8, 2.8);
-        tr(g, 99.2 + dx + (y < -44 ? (y + 44) * -0.12 : 0), y, 0);
+        // ride the curved front face: 99 at y -36, 97.6 at -44, 98.6 at -52
+        const face =
+          y > -44 ? 97.6 + ((y + 44) / 8) * 1.4 : 97.6 + ((-44 - y) / 8) * 1;
+        tr(g, face + dx + 0.05, y, 0);
         k.add("steelBright", g);
       }
     }
@@ -1466,8 +1469,8 @@ function rightPanel(style: Exclude<GripStyle, "wrap">, end: number): Kit {
     k.add(mat, extrudeXY(shape, FRAME_HALF, face - 0.5, 0.4, 1));
     for (let s = 2; s < end; s += 3.2) {
       for (const [d0, d1] of [
-        [4, 21],
-        [29, 44],
+        [6.5, 21],
+        [29, 41.5],
       ]) {
         const a = gripPt(s, d0);
         const b = gripPt(s, d1);

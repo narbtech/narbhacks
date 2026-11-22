@@ -2,7 +2,10 @@ import type { LogoConcept, LogoParams } from "../logos";
 import { type LogoKind, logoSvgString } from "../logos/LogoSvg";
 
 type Downloads = {
-  save(req: { filename: string; data: string | Blob }): Promise<{ status: "saved" | "delivered" }>;
+  save(req: {
+    filename: string;
+    data: string | Blob;
+  }): Promise<{ status: "saved" | "delivered" }>;
 };
 type ClaudeHost = { use(name: string): Promise<unknown> };
 
@@ -57,7 +60,10 @@ export interface ExportJob {
   format: "svg" | "png" | "png-transparent";
 }
 
-export function svgFor(job: Pick<ExportJob, "concept" | "params" | "kind" | "width">, background?: string) {
+export function svgFor(
+  job: Pick<ExportJob, "concept" | "params" | "kind" | "width">,
+  background?: string
+) {
   return logoSvgString(job.concept, job.params, {
     kind: job.kind,
     width: job.width,
@@ -66,7 +72,12 @@ export function svgFor(job: Pick<ExportJob, "concept" | "params" | "kind" | "wid
   });
 }
 
-export function pngBlob(svg: string, width: number, height: number): Promise<Blob> {
+export function pngBlob(
+  svg: string,
+  width: number,
+  height: number,
+  background?: string
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -77,8 +88,16 @@ export function pngBlob(svg: string, width: number, height: number): Promise<Blo
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("no canvas");
         ctx.clearRect(0, 0, width, height);
+        if (background) {
+          // solid under the artwork so anti-aliased edges of the background rect stay opaque
+          ctx.fillStyle = background;
+          ctx.fillRect(0, 0, width, height);
+        }
         ctx.drawImage(img, 0, 0, width, height);
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG encoding failed"))), "image/png");
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error("PNG encoding failed"))),
+          "image/png"
+        );
       } catch (e) {
         reject(e);
       }
@@ -88,12 +107,20 @@ export function pngBlob(svg: string, width: number, height: number): Promise<Blo
   });
 }
 
-export type SaveResult = { ok: true; text: string } | { ok: false; text: string; quiet?: boolean };
+export type SaveResult =
+  | { ok: true; text: string }
+  | { ok: false; text: string; quiet?: boolean };
 
 /** Run from a click handler only. */
-export async function saveFile(filename: string, data: string | Blob): Promise<SaveResult> {
+export async function saveFile(
+  filename: string,
+  data: string | Blob
+): Promise<SaveResult> {
   if (mode === "anchor") {
-    const blob = typeof data === "string" ? new Blob([data], { type: "image/svg+xml" }) : data;
+    const blob =
+      typeof data === "string"
+        ? new Blob([data], { type: "image/svg+xml" })
+        : data;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -104,18 +131,39 @@ export async function saveFile(filename: string, data: string | Blob): Promise<S
     window.setTimeout(() => URL.revokeObjectURL(url), 4000);
     return { ok: true, text: `Saved ${filename}` };
   }
-  if (mode === "pending") return { ok: false, text: "Export is still getting ready. Try again in a moment." };
-  if (!downloads) return { ok: false, text: "Export is not available in this view. Copy the SVG code instead." };
+  if (mode === "pending")
+    return {
+      ok: false,
+      text: "Export is still getting ready. Try again in a moment.",
+    };
+  if (!downloads)
+    return {
+      ok: false,
+      text: "Export is not available in this view. Copy the SVG code instead.",
+    };
   try {
     const r = await downloads.save({ filename, data });
-    return { ok: true, text: r.status === "delivered" ? `Sent ${filename}` : `Saved ${filename}` };
+    return {
+      ok: true,
+      text: r.status === "delivered" ? `Sent ${filename}` : `Saved ${filename}`,
+    };
   } catch (e) {
     const code = (e as { code?: string } | null)?.code;
-    if (code === "declined") return { ok: false, text: "Export cancelled.", quiet: true };
+    if (code === "declined")
+      return { ok: false, text: "Export cancelled.", quiet: true };
     if (code === "rate_limited")
-      return { ok: false, text: "A save prompt is already open. Try again in a moment." };
+      return {
+        ok: false,
+        text: "A save prompt is already open. Try again in a moment.",
+      };
     if (code === "extension_not_enabled" || code === "rejected_extension")
-      return { ok: false, text: "That file format is not available in this view." };
-    return { ok: false, text: "Export is not available in this view. Copy the SVG code instead." };
+      return {
+        ok: false,
+        text: "That file format is not available in this view.",
+      };
+    return {
+      ok: false,
+      text: "Export is not available in this view. Copy the SVG code instead.",
+    };
   }
 }

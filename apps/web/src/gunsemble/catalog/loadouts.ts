@@ -3,123 +3,255 @@ import type { PlatformDef, Product } from "../types";
 
 /**
  * Starting configuration for a catalog firearm on its illustrative platform,
- * derived only from facts the record carries (type, barrel length, capacity,
- * documented rails and threads). It makes the preview resemble the model's
- * general layout; it does not make the 3D model a model of that product.
+ * derived only from facts the record carries (type, action, caliber, barrel
+ * length, capacity, documented rails and threads, and its own name). It makes
+ * the preview take the general shape of the model; it does not make the 3D
+ * model a model of that product.
  *
  * Anything set in the record's own `loadout` wins over these. Slot or product
- * ids that a platform does not have are ignored when the build is made.
+ * ids that a platform does not have are ignored when the build is made, and
+ * the platform's own fit rules repair whatever does not go together.
  */
 export function derivedLoadout(
   f: Firearm,
   def?: PlatformDef
 ): Record<string, string | null> {
   const out = byType(f);
-  if (def) Object.assign(out, sized(f, def, out));
+  if (def) {
+    const sized = bySize(f, def, out);
+    for (const [slot, id] of Object.entries(sized))
+      if (out[slot] === undefined) out[slot] = id;
+  }
   return out;
 }
 
-const num = (product: Product, key: string): number | undefined => {
-  const v = product.p?.[key];
+/* ------------------------------------------------------------------ */
+/* reading a platform's options                                        */
+/* ------------------------------------------------------------------ */
+
+/** Platforms mark sized options with `p.lengthIn` (older ones `p.len`), `p.rounds` and `p.size`. */
+function num(product: Product, key: "lengthIn" | "rounds"): number | undefined {
+  const p = product.p ?? {};
+  const v = key === "lengthIn" ? (p.lengthIn ?? p.len) : p.rounds;
   return typeof v === "number" ? v : undefined;
-};
-
-/** Factory parts first: a catalog firearm starts as it leaves the maker. */
-function pool(options: Product[], key: string): Product[] {
-  const sized = options.filter((o) => num(o, key) !== undefined);
-  const factory = sized.filter((o) => o.brand === "Factory");
-  return factory.length > 0 ? factory : sized;
 }
 
-function nearest(
-  options: Product[],
-  key: string,
-  target: number,
-  prefer: (o: Product) => boolean = () => false
-): Product | undefined {
-  let best: Product | undefined;
-  let bestGap = Number.POSITIVE_INFINITY;
-  for (const o of pool(options, key)) {
-    // a preferred option wins ties and near-ties
-    const gap = Math.abs((num(o, key) ?? 0) - target) - (prefer(o) ? 0.05 : 0);
-    if (gap < bestGap) {
-      best = o;
-      bestGap = gap;
-    }
-  }
-  return best;
-}
+const has = (o: Product, tag: string) => (o.tags ?? []).includes(tag);
+const opticReady = (o: Product) => has(o, "optic-ready") || o.p?.optic === true;
 
 /**
- * Size the platform to the record: the option whose stated length or
- * capacity is closest to what the maker documents. Platforms mark their
- * options with `p.lengthIn` (inches), `p.rounds` and `p.size`; a platform
- * that has not is left at its default.
+ * The option whose stated value is closest to the target. Ties go to the
+ * platform's own default, then to an option the caller prefers, then to a
+ * factory part over an aftermarket one: a catalog firearm starts as it
+ * leaves the maker.
  */
-function sized(
+function nearest(
+  def: PlatformDef,
+  slotId: string,
+  key: "lengthIn" | "rounds",
+  target: number,
+  opts: {
+    prefer?: (o: Product) => boolean;
+    only?: (o: Product) => boolean;
+  } = {}
+): string | undefined {
+  const slot = def.slots.find((s) => s.id === slotId);
+  if (!slot) return undefined;
+  const fallback = slot.defaultId;
+  let best: Product | undefined;
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (const o of slot.options) {
+    const v = num(o, key);
+    if (v === undefined || (opts.only && !opts.only(o))) continue;
+    const score =
+      Math.abs(v - target) -
+      (o.id === fallback ? 0.03 : 0) -
+      (opts.prefer?.(o) ? 0.02 : 0) -
+      (o.brand === "Factory" ? 0.01 : 0);
+    if (score < bestScore) {
+      best = o;
+      bestScore = score;
+    }
+  }
+  return best?.id;
+}
+
+/** First option of a slot that passes the test, factory parts first. */
+function pick(
+  def: PlatformDef,
+  slotId: string,
+  test: (o: Product) => boolean
+): string | undefined {
+  const options = def.slots.find((s) => s.id === slotId)?.options ?? [];
+  return (
+    options.find((o) => o.brand === "Factory" && test(o)) ?? options.find(test)
+  )?.id;
+}
+
+/* ------------------------------------------------------------------ */
+/* sizing: lengths, capacities, frames                                 */
+/* ------------------------------------------------------------------ */
+
+const PISTOL_CARTRIDGES = new Set([
+  ".357 Magnum",
+  ".38 Special",
+  ".44 Magnum",
+  ".44 Special",
+  ".45 Colt",
+  ".44-40 Winchester",
+  ".22 LR",
+  ".22 WMR",
+  ".327 Federal Magnum",
+]);
+const BIG_BORE_REVOLVER = new Set([
+  ".44 Magnum",
+  ".454 Casull",
+  ".460 S&W Magnum",
+  ".500 S&W Magnum",
+  ".45 Colt",
+  ".41 Magnum",
+]);
+
+function bySize(
   f: Firearm,
   def: PlatformDef,
   already: Record<string, string | null>
 ): Record<string, string | null> {
   const out: Record<string, string | null> = {};
+  const set = (slot: string, id: string | undefined) => {
+    if (id && already[slot] === undefined) out[slot] = id;
+  };
+  const len = f.barrelLengthIn;
   const threaded = f.regulatory.includes("barrel.threaded");
   const opticCut = (f.interfaces.optic ?? []).length > 0;
-  const has = (o: Product, tag: string) => (o.tags ?? []).includes(tag);
-
-  if (f.barrelLengthIn !== undefined) {
-    for (const slotId of ["barrel", "barrels"]) {
-      const slot = def.slots.find((s) => s.id === slotId);
-      if (!slot || already[slotId]) continue;
-      const pick = nearest(
-        slot.options,
-        "lengthIn",
-        f.barrelLengthIn,
-        (o) => has(o, "threaded") === threaded
-      );
-      if (pick) out[slotId] = pick.id;
-    }
-    const slide = def.slots.find((s) => s.id === "slide");
-    if (slide && !already.slide) {
-      const pick = nearest(
-        slide.options,
-        "lengthIn",
-        f.barrelLengthIn,
-        (o) => has(o, "optic-ready") === opticCut
-      );
-      if (pick) out.slide = pick.id;
-    }
-  }
-
   const rounds = f.capacity ? Number.parseInt(f.capacity, 10) : Number.NaN;
-  if (Number.isFinite(rounds)) {
-    const slot = def.slots.find((s) => s.id === "magazine");
-    if (slot && !already.magazine) {
-      const pick = nearest(slot.options, "rounds", rounds);
-      if (pick) out.magazine = pick.id;
+  const name = `${f.model} ${f.variant ?? ""}`.toLowerCase();
+  const singleAction = f.type === "handgun.sa-revolver";
+
+  if (len !== undefined) {
+    for (const slot of ["barrel", "barrels"]) {
+      set(
+        slot,
+        nearest(def, slot, "lengthIn", len, {
+          prefer: (o) => has(o, "threaded") === threaded,
+          // single-action barrels carry their own ejector housing
+          only:
+            def.id === "revolver"
+              ? (o) => o.id.includes("-sa-") === singleAction
+              : def.id === "breakaction"
+                ? (o) => has(o, "sxs") === /side.by.side|sxs|coach/.test(name)
+                : undefined,
+        })
+      );
     }
+    set(
+      "slide",
+      nearest(def, "slide", "lengthIn", len, {
+        prefer: (o) => opticReady(o) === opticCut,
+      })
+    );
   }
 
-  const frame = def.slots.find((s) => s.id === "frame");
-  if (frame && !already.frame && f.barrelLengthIn !== undefined) {
-    const size =
-      f.barrelLengthIn <= 3.5
-        ? "subcompact"
-        : f.barrelLengthIn <= 4.2
-          ? "compact"
-          : "full";
-    const pick = frame.options.find(
-      (o) => o.brand === "Factory" && o.p?.size === size
-    );
-    if (pick) out.frame = pick.id;
+  if (Number.isFinite(rounds)) {
+    for (const slot of ["magazine", "tube", "cylinder"])
+      set(slot, nearest(def, slot, "rounds", rounds));
+  }
+
+  // frame or receiver size
+  const size = (s: string) => (o: Product) => o.p?.size === s;
+  switch (f.type) {
+    case "handgun.striker":
+      if (len !== undefined)
+        set(
+          "frame",
+          pick(
+            def,
+            "frame",
+            size(len <= 3.5 ? "subcompact" : len <= 4.2 ? "compact" : "full")
+          )
+        );
+      break;
+    case "handgun.1911":
+      if (Number.isFinite(rounds) && rounds > 10)
+        set(
+          "frame",
+          pick(def, "frame", (o) => has(o, "double-stack"))
+        );
+      else if (len !== undefined && len <= 3.6)
+        set("frame", pick(def, "frame", size("compact")));
+      else if ((f.interfaces.light ?? []).length > 0)
+        set(
+          "frame",
+          pick(def, "frame", (o) => has(o, "railed") && !has(o, "double-stack"))
+        );
+      break;
+    case "handgun.sa-revolver":
+      set(
+        "frame",
+        pick(def, "frame", (o) => o.id.endsWith("-sa"))
+      );
+      break;
+    case "handgun.revolver":
+      if (rounds === 5 || (len !== undefined && len <= 2.2))
+        set("frame", pick(def, "frame", size("subcompact")));
+      else if (rounds >= 8 || BIG_BORE_REVOLVER.has(f.caliber))
+        set(
+          "frame",
+          pick(
+            def,
+            "frame",
+            (o) => o.p?.size === "full" && !o.id.endsWith("-sa")
+          )
+        );
+      break;
+    case "handgun.hammer":
+      if (len !== undefined && len <= 3.95)
+        set(
+          "frame",
+          pick(def, "frame", (o) => o.p?.style === "compact")
+        );
+      if (len !== undefined && len >= 4.85)
+        set(
+          "slide",
+          pick(def, "slide", (o) => has(o, "long"))
+        );
+      else if (opticCut) set("slide", pick(def, "slide", opticReady));
+      if (threaded)
+        set(
+          "barrel",
+          pick(def, "barrel", (o) => has(o, "threaded"))
+        );
+      break;
+    case "rifle.lever":
+      if (PISTOL_CARTRIDGES.has(f.caliber))
+        set("receiver", pick(def, "receiver", size("compact")));
+      break;
+    case "rifle.rimfire":
+      if (/bolt/i.test(f.action))
+        set(
+          "action",
+          pick(def, "action", (o) => o.id.endsWith("-bolt"))
+        );
+      else if (/takedown/.test(name))
+        set(
+          "action",
+          pick(def, "action", (o) => o.id.endsWith("-takedown"))
+        );
+      break;
+    default:
+      break;
   }
   return out;
 }
 
+/* ------------------------------------------------------------------ */
+/* by type: what a factory gun of this kind does not come with         */
+/* ------------------------------------------------------------------ */
+
 function byType(f: Firearm): Record<string, string | null> {
-  const len = f.barrelLengthIn;
-  const threaded = f.regulatory.includes("barrel.threaded");
-  const has = (slot: string, standard: string) =>
-    (f.interfaces[slot] ?? []).some((c) => c.standard === standard);
+  const mlok = (f.interfaces.handguard ?? []).some(
+    (c) => c.standard === "mlok"
+  );
   // factory firearms ship without these; the customer adds them
   const bare = {
     optic: null,
@@ -128,6 +260,7 @@ function byType(f: Firearm): Record<string, string | null> {
     laser: null,
     foregrip: null,
     bipod: null,
+    sling: null,
   };
 
   switch (f.type) {
@@ -137,67 +270,54 @@ function byType(f: Firearm): Record<string, string | null> {
         ...bare,
         shellCarrier: null,
       };
-      if (f.type === "shotgun.semi") {
-        out.forend = has("handguard", "mlok") ? "sg-fe-940mlok" : "sg-fe-930";
-      } else if (has("handguard", "mlok")) {
-        out.forend = "sg-fe-moe";
-      }
-      if (len !== undefined) {
-        out.barrel =
-          len >= 24
-            ? "sg-bbl-28vr"
-            : len >= 19.5
-              ? "sg-bbl-20hs"
-              : "sg-bbl-185";
-      }
+      if (f.type === "shotgun.semi")
+        out.forend = mlok ? "sg-fe-940mlok" : "sg-fe-930";
+      else if (mlok) out.forend = "sg-fe-moe";
       return out;
     }
+    case "shotgun.break":
+      return { optic: null, shellCarrier: null, sling: null };
     case "rifle.bolt":
+      return { ...bare, muzzle: null, cheek: null, sights: null };
+    case "rifle.lever":
       return {
-        ...bare,
-        muzzle: null,
-        ...(threaded ? { barrel: "ba-bbl-20t" } : {}),
-      };
-    case "rifle.lever": {
-      const out: Record<string, string | null> = {
         ...bare,
         muzzle: null,
         cuff: null,
+        rail: null,
+        saddleRing: null,
       };
-      if (len !== undefined)
-        out.barrel =
-          len <= 17 ? "lv-bbl-165" : len >= 21 ? "lv-bbl-22" : "lv-bbl-185";
-      return out;
-    }
     case "rifle.rimfire":
-      return {
-        ...bare,
-        muzzle: null,
-        ...(threaded ? { barrel: "rf-bbl-16t" } : {}),
-      };
+      return { ...bare, muzzle: null };
+    case "rifle.classic":
+      return { ...bare, opticMount: null, cheekPad: null };
     case "rifle.pcc":
       return { ...bare, sights: null };
+    case "handgun.large":
+      // sold as pistols: no shoulder stock
+      return { ...bare, sights: null, stock: "pc-st-none" };
     case "rifle.ak":
+    case "rifle.bullpup":
       return { ...bare };
-    case "handgun.revolver": {
-      const out: Record<string, string | null> = { optic: null };
-      if (len !== undefined)
-        out.barrel =
-          len <= 3.3 ? "rv-bbl-3" : len >= 5 ? "rv-bbl-6" : "rv-bbl-4";
-      if (f.capacity && /^7\b/.test(f.capacity.trim()))
-        out.cylinder = "rv-cyl-7f";
-      return out;
-    }
+    case "handgun.revolver":
+    case "handgun.sa-revolver":
+      return { optic: null, opticMount: null, speedloader: null };
     case "handgun.1911":
       return {
         optic: null,
+        opticPlate: null,
         light: null,
         muzzle: null,
         magwell: null,
-        ...(has("light", "picatinny") ? { frame: "m19-fr-rail" } : {}),
       };
     case "handgun.striker":
-      return { light: null, muzzle: null, magwell: null };
+    case "handgun.hammer":
+      return {
+        light: null,
+        muzzle: null,
+        magwell: null,
+        ...((f.interfaces.optic ?? []).length === 0 ? { optic: null } : {}),
+      };
     default:
       return {};
   }

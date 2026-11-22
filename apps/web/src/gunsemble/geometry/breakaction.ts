@@ -850,18 +850,24 @@ function tube(d: Dims, by: number, bz: number, x0: number, x1: number) {
   return latheX(pts, by, bz, 44);
 }
 
-/** Port cutters around a tube near the muzzle, at the given clock angles. */
-function portCutters(
-  M: number,
+/**
+ * Port openings as dark inlays set into the surface at the given clock angles.
+ * Boolean-cut ports cost several times the triangles of the whole barrel for
+ * a feature a few millimetres long, and read no differently at this scale.
+ */
+function ports(
+  xs: number[],
+  r: number,
   by: number,
   bz: number,
-  angles: number[]
+  angles: number[],
+  len: number,
+  w: number
 ): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   for (const a of angles) {
-    for (let i = 0; i < 4; i++) {
-      const cx = M - 104 + i * 15;
-      const g = extrudeXZ(slot(cx, 0, 11, 3.4), 7, 13);
+    for (const cx of xs) {
+      const g = extrudeXZ(slot(cx, 0, len, w), r - 0.6, r + 0.12);
       rotX(g, a);
       tr(g, 0, by, bz);
       out.push(g);
@@ -896,12 +902,10 @@ export function barrels(
       k.add("metal", tube(d, by, bz, TUBE_X0, M));
       return;
     }
-    k.add("metal", tube(d, by, bz, TUBE_X0, M - 120));
+    k.add("metal", tube(d, by, bz, TUBE_X0, M));
     const angles = d.sxs ? [-30, 30] : i === 1 ? [-40, 40] : [-104, 104];
-    k.add(
-      "metal",
-      cut(tube(d, by, bz, M - 120, M), merge(portCutters(M, by, bz, angles)))
-    );
+    const xs = [0, 1, 2, 3].map((n) => M - 104 + n * 15);
+    k.add("black", ports(xs, tubeR(M - 80, d.sxs), by, bz, angles, 11, 3.4));
   });
 
   if (!d.sxs) {
@@ -1034,9 +1038,10 @@ export function ejector(layout: Layout, i: number, raised: boolean): PartGeo {
       (s > 0 ? [a, b] : [-b, -a]) as [number, number];
     const [za, zb] = lo(23.95, 25.1);
     const [ta, tb] = lo(23.25, 24.2);
+    // only the short head shows on a side-by-side: the rod runs on inside the lumps
     k.add(
       "steelBright",
-      box(0.3, 52, by - 3.2, by + 3.2, za, zb),
+      box(0.3, 14, by - 3.2, by + 3.2, za, zb),
       box(0.05, 2.8, by - 3.2, by + 3.2, ta, tb)
     );
   }
@@ -1088,7 +1093,7 @@ export function choke(
         : i === 0
           ? "redAnodized"
           : "gold";
-  let ext = latheX(
+  const ext = latheX(
     [
       [M, rIn],
       [M, R - 0.3],
@@ -1102,20 +1107,13 @@ export function choke(
     bz,
     40
   );
-  if (style === "ported") {
-    const ports: THREE.BufferGeometry[] = [];
-    for (let j = 0; j < 6; j++) {
-      const a = j * 60 + 30;
-      for (let n = 0; n < 2; n++) {
-        const g = extrudeXZ(slot(M + 7 + n * 9, 0, 6.5, 2.6), rIn - 1, R + 2);
-        rotX(g, a);
-        tr(g, 0, by, bz);
-        ports.push(g);
-      }
-    }
-    ext = cut(ext, merge(ports));
-  }
   k.add(body, ext);
+  if (style === "ported") {
+    k.add(
+      "black",
+      ports([M + 7, M + 16], R, by, bz, [30, 90, 150, 210, 270, 330], 6.5, 2.6)
+    );
+  }
   // knurled grip band: a ring of ridges
   const b0 = style === "ported" ? M + E - 14 : M + E - 12;
   const ridges: Pt[] = [[b0, R - 0.2]];

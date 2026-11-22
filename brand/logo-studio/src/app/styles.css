@@ -137,6 +137,9 @@ textarea {
   min-width: 0;
   border-radius: 6px;
 }
+.brand svg {
+  flex: none;
+}
 .brand-name {
   font-weight: 600;
   font-size: 15px;
@@ -1823,6 +1826,23 @@ input[type="range"]:focus-visible {
   .ws-title h1 {
     font-size: 20px;
   }
+  .ws-title {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .ws-head {
+    gap: 12px;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -4px;
+    padding: 4px;
+  }
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
   .ws-head-actions {
     width: 100%;
   }
@@ -1831,6 +1851,12 @@ input[type="range"]:focus-visible {
   }
   .mock-body {
     min-height: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-name {
+    display: none;
   }
 }
 

@@ -49,7 +49,9 @@ export function isLight(c: string) {
 /** The ink to print on a surface: the owner's colour when it reads, else a neutral that does. */
 export function inkOn(surface: string, wanted: string, min = 2.6): string {
   if (contrast(wanted, surface) >= min) return wanted;
-  return contrast(INK_DARK, surface) >= contrast(INK_LIGHT, surface) ? INK_DARK : INK_LIGHT;
+  return contrast(INK_DARK, surface) >= contrast(INK_LIGHT, surface)
+    ? INK_DARK
+    : INK_LIGHT;
 }
 
 /** The accent on a surface: kept when visible, otherwise falls back to the ink. */

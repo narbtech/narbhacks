@@ -39,6 +39,10 @@ import { RESEARCH_FURNITURE } from "./research/furniture";
 import { RESEARCH_LIGHTS } from "./research/lights-lasers";
 import { RESEARCH_OPTICS } from "./research/optics";
 import { RESEARCH_PARTS } from "./research/parts";
+import { RESEARCH_PARTS_AR } from "./research/parts-ar";
+import { RESEARCH_PARTS_LONGGUN } from "./research/parts-longgun";
+import { RESEARCH_PARTS_OTHER } from "./research/parts-other";
+import { RESEARCH_PARTS_PISTOL } from "./research/parts-pistol";
 import { RESEARCH_PLATFORMS } from "./research/platforms";
 
 export interface DataIssue {
@@ -127,16 +131,48 @@ export const shipRules: ShipRule[] = load(
   SHIP_RULES,
   (r) => r.id
 );
+/**
+ * A researcher sometimes sourced a part the platforms already offered under
+ * another id. Its research is attached to the existing product instead.
+ */
+const SAME_PRODUCT: Record<string, string> = {
+  "ax-gr-bcm-gunfighter-mod3": "gr-mod3",
+  "sx-mesa-leo-gen2-moss": "sg-st-leo",
+  "kx-hg-mi-gen2": "ak-hg-mlok",
+  "px-bbl-zev-pro-g19-threaded": "bb-threaded",
+  "px-mw-zev-pro-gen14-compact": "mw-zev",
+  "px-mz-zev-v2-pro-gen14": "pm-comp",
+};
+
+function partsResearch(first: { productId: string }[]) {
+  const taken = new Set(first.map((r) => r.productId));
+  const out: z.input<typeof ProductResearch>[] = [];
+  for (const row of [
+    ...RESEARCH_PARTS_PISTOL,
+    ...RESEARCH_PARTS_AR,
+    ...RESEARCH_PARTS_LONGGUN,
+    ...RESEARCH_PARTS_OTHER,
+  ]) {
+    const productId = SAME_PRODUCT[row.productId] ?? row.productId;
+    // research already on file for that product stays
+    if (taken.has(productId)) continue;
+    taken.add(productId);
+    out.push({ ...row, productId });
+  }
+  return out;
+}
+
+const RESEARCH_FIRST = [
+  ...RESEARCH_OPTICS,
+  ...RESEARCH_LIGHTS,
+  ...RESEARCH_FURNITURE,
+  ...RESEARCH_PARTS,
+  ...RESEARCH_PLATFORMS,
+];
 const research: ProductResearch[] = load(
   "research",
   ProductResearch,
-  [
-    ...RESEARCH_OPTICS,
-    ...RESEARCH_LIGHTS,
-    ...RESEARCH_FURNITURE,
-    ...RESEARCH_PARTS,
-    ...RESEARCH_PLATFORMS,
-  ],
+  [...RESEARCH_FIRST, ...partsResearch(RESEARCH_FIRST)],
   (r) => r.productId
 );
 
@@ -198,6 +234,17 @@ for (const i of catalogItems)
     i.brand,
     i.category === "ammunition" ? "ammunition" : "accessories"
   );
+for (const r of research)
+  for (const l of r.listings)
+    fileMakers(
+      [l],
+      // research records carry no brand of their own: name the maker from its id
+      l.retailerId
+        .split("-")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" "),
+      "accessories"
+    );
 
 export const getFirearm = (id: string | null | undefined) =>
   (id && firearmById.get(id)) || undefined;

@@ -1,12 +1,33 @@
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES, type LogoConcept } from "../logos";
 import type { LogoKind } from "../logos/LogoSvg";
-import { contrast, INK_DARK, INK_LIGHT, isHex, isLight, normHex } from "./color";
-import { onSaveMode, pngBlob, type SaveMode, saveFile, saveMode, svgFor } from "./exporter";
+import {
+  contrast,
+  INK_DARK,
+  INK_LIGHT,
+  isHex,
+  isLight,
+  normHex,
+} from "./color";
+import {
+  onSaveMode,
+  pngBlob,
+  type SaveMode,
+  saveFile,
+  saveMode,
+  svgFor,
+} from "./exporter";
 import { Icon } from "./icons";
 import { LogoFit } from "./Logo";
 import { Mockups } from "./Mockups";
-import { PRESETS, STAGE_DARK, STAGE_LIGHT, type Settings, slug, toParams } from "./store";
+import {
+  PRESETS,
+  type Settings,
+  STAGE_DARK,
+  STAGE_LIGHT,
+  slug,
+  toParams,
+} from "./store";
 
 interface Props {
   concept: LogoConcept;
@@ -55,7 +76,13 @@ function ColorField({
           onChange={(e) => {
             const v = e.target.value.trim();
             setText(v);
-            if (isHex(v) && (v.length === 7 || v.length === 4 || v.length === 6 || v.length === 3))
+            if (
+              isHex(v) &&
+              (v.length === 7 ||
+                v.length === 4 ||
+                v.length === 6 ||
+                v.length === 3)
+            )
               onChange(normHex(v.startsWith("#") ? v : `#${v}`));
           }}
           onBlur={() => setText(value)}
@@ -104,7 +131,11 @@ function Range({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties}
+        style={
+          {
+            "--fill": `${((value - min) / (max - min)) * 100}%`,
+          } as React.CSSProperties
+        }
       />
       <div className="range-ends" aria-hidden="true">
         <span>{left}</span>
@@ -132,6 +163,7 @@ function Segmented<T extends string>({
       <span className="field-label" id={`${id}-label`}>
         {label}
       </span>
+      {/* biome-ignore lint/a11y/useSemanticElements: a button group, not a form fieldset */}
       <div className="seg" role="group" aria-labelledby={`${id}-label`}>
         {options.map((o) => (
           <button
@@ -157,7 +189,9 @@ export function Workspace(p: Props) {
   const [width, setWidth] = useState(2048);
   const [svgBg, setSvgBg] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(null);
+  const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(
+    null
+  );
   const [code, setCode] = useState<string | null>(null);
   const [mode, setMode] = useState<SaveMode>(saveMode());
   const codeRef = useRef<HTMLTextAreaElement>(null);
@@ -190,13 +224,19 @@ export function Workspace(p: Props) {
   const setTheme = (t: "dark" | "light") => {
     const bg = t === "light" ? STAGE_LIGHT : STAGE_DARK;
     const patch: Partial<Settings> = { background: bg };
-    if (contrast(s.primary, bg) < 2.2) patch.primary = t === "light" ? INK_DARK : INK_LIGHT;
+    if (contrast(s.primary, bg) < 2.2)
+      patch.primary = t === "light" ? INK_DARK : INK_LIGHT;
     update(patch);
   };
 
   const safeWidth = Math.min(8192, Math.max(16, Math.round(width) || 1024));
   const base = `gunsemble-${c.id.toLowerCase()}-${slug(c.name)}${exportKind === "mark" ? "-mark" : ""}`;
-  const job = { concept: c, params: toParams(s, `x-${c.id}`), kind: exportKind, width: safeWidth };
+  const job = {
+    concept: c,
+    params: toParams(s, `x-${c.id}`),
+    kind: exportKind,
+    width: safeWidth,
+  };
   const exportReady = mode === "host" || mode === "anchor";
 
   const report = (text: string, ok: boolean) => {
@@ -208,20 +248,33 @@ export function Workspace(p: Props) {
     try {
       if (format === "svg") {
         const out = svgFor(job, svgBg ? s.background : undefined);
-        if (!out) return report("This concept could not be drawn for export.", false);
+        if (!out)
+          return report("This concept could not be drawn for export.", false);
         const r = await saveFile(`${base}.svg`, out.svg);
         report(r.text, r.ok);
       } else {
         const transparent = format === "png-transparent";
         const out = svgFor(job, transparent ? undefined : s.background);
-        if (!out) return report("This concept could not be drawn for export.", false);
+        if (!out)
+          return report("This concept could not be drawn for export.", false);
         // rendering takes a few milliseconds, well inside the click's activation window
-        const blob = await pngBlob(out.svg, out.width, out.height);
-        const r = await saveFile(`${base}${transparent ? "-transparent" : ""}-${out.width}.png`, blob);
+        const blob = await pngBlob(
+          out.svg,
+          out.width,
+          out.height,
+          transparent ? undefined : s.background
+        );
+        const r = await saveFile(
+          `${base}${transparent ? "-transparent" : ""}-${out.width}.png`,
+          blob
+        );
         report(r.text, r.ok);
       }
     } catch {
-      report("Export is not available in this view. Copy the SVG code instead.", false);
+      report(
+        "Export is not available in this view. Copy the SVG code instead.",
+        false
+      );
     } finally {
       setBusy(null);
     }
@@ -229,10 +282,14 @@ export function Workspace(p: Props) {
 
   function copySvg() {
     const out = svgFor(job, svgBg ? s.background : undefined);
-    if (!out) return report("This concept could not be drawn for export.", false);
+    if (!out)
+      return report("This concept could not be drawn for export.", false);
     const fallback = () => {
       setCode(out.svg);
-      report("Copying is blocked here. The SVG code is selected below: copy it with your keyboard.", false);
+      report(
+        "Copying is blocked here. The SVG code is selected below: copy it with your keyboard.",
+        false
+      );
     };
     try {
       if (!navigator.clipboard?.writeText) return fallback();
@@ -252,7 +309,9 @@ export function Workspace(p: Props) {
           <Icon name="left" /> Gallery
         </a>
         <div className="ws-title">
-          <span className="tile-num num">{String(c.number).padStart(2, "0")}</span>
+          <span className="tile-num num">
+            {String(c.number).padStart(2, "0")}
+          </span>
           <span className="tile-code">{c.id}</span>
           <h1>{c.name}</h1>
           <span className="tile-cat">{CATEGORIES[c.category].name}</span>
@@ -270,18 +329,35 @@ export function Workspace(p: Props) {
           >
             <Icon name={p.fav ? "star-fill" : "star"} />
           </button>
-          <button type="button" id="ws-compare" className="btn btn-sm" aria-pressed={p.inCompare} onClick={p.toggleCompare}>
-            <Icon name={p.inCompare ? "check" : "plus"} /> {p.inCompare ? "In comparison" : "Compare"}
+          <button
+            type="button"
+            id="ws-compare"
+            className="btn btn-sm"
+            aria-pressed={p.inCompare}
+            onClick={p.toggleCompare}
+          >
+            <Icon name={p.inCompare ? "check" : "plus"} />{" "}
+            {p.inCompare ? "In comparison" : "Compare"}
           </button>
           {p.concepts.length > 1 ? (
             <span className="pager">
-              <a className="icon-btn" id="ws-prev" href={`#logo-${prev.id.toLowerCase()}`} aria-label={`Previous: ${prev.name}`}>
+              <a
+                className="icon-btn"
+                id="ws-prev"
+                href={`#logo-${prev.id.toLowerCase()}`}
+                aria-label={`Previous: ${prev.name}`}
+              >
                 <Icon name="left" />
               </a>
               <span className="num pager-n">
                 {idx + 1}/{p.concepts.length}
               </span>
-              <a className="icon-btn" id="ws-next" href={`#logo-${next.id.toLowerCase()}`} aria-label={`Next: ${next.name}`}>
+              <a
+                className="icon-btn"
+                id="ws-next"
+                href={`#logo-${next.id.toLowerCase()}`}
+                aria-label={`Next: ${next.name}`}
+              >
                 <Icon name="right" />
               </a>
             </span>
@@ -291,7 +367,11 @@ export function Workspace(p: Props) {
 
       <div className="ws-body">
         <div className="ws-stage-col">
-          <div className={`stage ${lightStage ? "is-light" : ""}`} style={{ background: s.background }} id="stage">
+          <div
+            className={`stage ${lightStage ? "is-light" : ""}`}
+            style={{ background: s.background }}
+            id="stage"
+          >
             <div
               className="stage-art"
               style={
@@ -300,14 +380,33 @@ export function Workspace(p: Props) {
                   : { width: `${s.scale * 100}%`, height: `${s.scale * 86}%` }
               }
             >
-              <LogoFit concept={c} params={toParams(s, `stage-${c.id}`)} kind={stageKind} />
+              <LogoFit
+                concept={c}
+                params={toParams(s, `stage-${c.id}`)}
+                kind={stageKind}
+              />
             </div>
             <div className="stage-bar">
-              <div className="seg seg-sm" role="group" aria-label="Show on stage">
-                <button type="button" id="stage-full" aria-pressed={stageKind === "full"} onClick={() => setStageKind("full")}>
+              {/* biome-ignore lint/a11y/useSemanticElements: a button group, not a form fieldset */}
+              <div
+                className="seg seg-sm"
+                role="group"
+                aria-label="Show on stage"
+              >
+                <button
+                  type="button"
+                  id="stage-full"
+                  aria-pressed={stageKind === "full"}
+                  onClick={() => setStageKind("full")}
+                >
                   Full logo
                 </button>
-                <button type="button" id="stage-mark" aria-pressed={stageKind === "mark"} onClick={() => setStageKind("mark")}>
+                <button
+                  type="button"
+                  id="stage-mark"
+                  aria-pressed={stageKind === "mark"}
+                  onClick={() => setStageKind("mark")}
+                >
                   Mark
                 </button>
               </div>
@@ -319,6 +418,7 @@ export function Workspace(p: Props) {
         <aside className="panel" aria-label="Customise">
           <section className="panel-sec">
             <h2 className="panel-h">Colourways</h2>
+            {/* biome-ignore lint/a11y/useSemanticElements: a button group, not a form fieldset */}
             <div className="presets" role="group" aria-label="Colour presets">
               {PRESETS.map((x) => (
                 <button
@@ -327,9 +427,19 @@ export function Workspace(p: Props) {
                   id={`preset-${x.id}`}
                   className="preset"
                   aria-pressed={preset?.id === x.id}
-                  onClick={() => update({ primary: x.primary, secondary: x.secondary, background: x.background })}
+                  onClick={() =>
+                    update({
+                      primary: x.primary,
+                      secondary: x.secondary,
+                      background: x.background,
+                    })
+                  }
                 >
-                  <span className="preset-sw" style={{ background: x.background }} aria-hidden="true">
+                  <span
+                    className="preset-sw"
+                    style={{ background: x.background }}
+                    aria-hidden="true"
+                  >
                     <i style={{ background: x.primary }} />
                     <i style={{ background: x.secondary }} />
                   </span>
@@ -342,9 +452,24 @@ export function Workspace(p: Props) {
           <section className="panel-sec">
             <h2 className="panel-h">Colour</h2>
             <div className="color-grid">
-              <ColorField id="ctl-primary" label="Main colour" value={s.primary} onChange={(v) => update({ primary: v })} />
-              <ColorField id="ctl-secondary" label="Accent colour" value={s.secondary} onChange={(v) => update({ secondary: v })} />
-              <ColorField id="ctl-background" label="Background" value={s.background} onChange={(v) => update({ background: v })} />
+              <ColorField
+                id="ctl-primary"
+                label="Main colour"
+                value={s.primary}
+                onChange={(v) => update({ primary: v })}
+              />
+              <ColorField
+                id="ctl-secondary"
+                label="Accent colour"
+                value={s.secondary}
+                onChange={(v) => update({ secondary: v })}
+              />
+              <ColorField
+                id="ctl-background"
+                label="Background"
+                value={s.background}
+                onChange={(v) => update({ background: v })}
+              />
             </div>
             <Segmented
               id="ctl-theme"
@@ -370,7 +495,9 @@ export function Workspace(p: Props) {
               onChange={(v) => update({ weight: v })}
               left="Light"
               right="Heavy"
-              shown={s.weight === 0.5 ? "Designed" : `${Math.round(s.weight * 100)}`}
+              shown={
+                s.weight === 0.5 ? "Designed" : `${Math.round(s.weight * 100)}`
+              }
             />
             <Range
               id="ctl-spacing"
@@ -382,7 +509,11 @@ export function Workspace(p: Props) {
               onChange={(v) => update({ spacing: v })}
               left="Tight"
               right="Wide"
-              shown={s.spacing === 0 ? "Designed" : `${s.spacing > 0 ? "+" : ""}${Math.round(s.spacing * 100)}`}
+              shown={
+                s.spacing === 0
+                  ? "Designed"
+                  : `${s.spacing > 0 ? "+" : ""}${Math.round(s.spacing * 100)}`
+              }
             />
             <Range
               id="ctl-scale"
@@ -418,16 +549,29 @@ export function Workspace(p: Props) {
                 onChange={(v) => update({ showIcon: v === "on" })}
               />
             ) : (
-              <p className="field-note">This concept is pure lettering: there is no separate symbol to hide.</p>
+              <p className="field-note">
+                This concept is pure lettering: there is no separate symbol to
+                hide.
+              </p>
             )}
           </section>
 
           <section className="panel-sec panel-actions">
-            <button type="button" className="btn" id="ctl-reset" onClick={p.reset}>
+            <button
+              type="button"
+              className="btn"
+              id="ctl-reset"
+              onClick={p.reset}
+            >
               <Icon name="reset" /> Reset
             </button>
             {confirmAll ? (
-              <span className="confirm" role="group" aria-label="Confirm applying settings to every concept">
+              // biome-ignore lint/a11y/useSemanticElements: a button group, not a form fieldset
+              <span
+                className="confirm"
+                role="group"
+                aria-label="Confirm applying settings to every concept"
+              >
                 <span>Apply to all {p.concepts.length}?</span>
                 <button
                   type="button"
@@ -440,12 +584,22 @@ export function Workspace(p: Props) {
                 >
                   Apply
                 </button>
-                <button type="button" className="btn btn-sm" id="ctl-apply-all-no" onClick={() => setConfirmAll(false)}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  id="ctl-apply-all-no"
+                  onClick={() => setConfirmAll(false)}
+                >
                   Cancel
                 </button>
               </span>
             ) : (
-              <button type="button" className="btn" id="ctl-apply-all" onClick={() => setConfirmAll(true)}>
+              <button
+                type="button"
+                className="btn"
+                id="ctl-apply-all"
+                onClick={() => setConfirmAll(true)}
+              >
                 <Icon name="layers" /> Apply to every concept
               </button>
             )}
@@ -503,7 +657,12 @@ export function Workspace(p: Props) {
             </div>
           </div>
           <label className="check" htmlFor="exp-svg-bg">
-            <input type="checkbox" id="exp-svg-bg" checked={svgBg} onChange={(e) => setSvgBg(e.target.checked)} />
+            <input
+              type="checkbox"
+              id="exp-svg-bg"
+              checked={svgBg}
+              onChange={(e) => setSvgBg(e.target.checked)}
+            />
             Background in SVG
           </label>
         </div>
@@ -525,7 +684,11 @@ export function Workspace(p: Props) {
             onClick={() => doExport("png")}
           >
             <Icon name="download" /> PNG
-            <span className="sw" style={{ background: s.background }} aria-hidden="true" />
+            <span
+              className="sw"
+              style={{ background: s.background }}
+              aria-hidden="true"
+            />
           </button>
           <button
             type="button"
@@ -537,12 +700,20 @@ export function Workspace(p: Props) {
             <Icon name="download" /> Transparent PNG
             <span className="sw sw-check" aria-hidden="true" />
           </button>
-          <button type="button" className="btn btn-ghost" id="exp-copy" onClick={copySvg}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            id="exp-copy"
+            onClick={copySvg}
+          >
             <Icon name="copy" /> Copy SVG code
           </button>
-          <span className={`export-status ${status && !status.ok ? "is-warn" : ""}`} role="status" aria-live="polite">
+          <output
+            className={`export-status ${status && !status.ok ? "is-warn" : ""}`}
+            aria-live="polite"
+          >
             {busy ? "Preparing file…" : (status?.text ?? "")}
-          </span>
+          </output>
         </div>
         {code ? (
           <textarea
@@ -560,7 +731,10 @@ export function Workspace(p: Props) {
       <section className="ws-mocks" aria-labelledby="mocks-title">
         <div className="section-head">
           <h2 id="mocks-title">In use</h2>
-          <span>Live with {c.name} and your settings. Ink switches to a readable colour where a surface needs it.</span>
+          <span>
+            Live with {c.name} and your settings. Ink switches to a readable
+            colour where a surface needs it.
+          </span>
         </div>
         <Mockups concept={c} settings={s} />
       </section>

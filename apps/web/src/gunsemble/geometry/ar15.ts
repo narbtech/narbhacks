@@ -27,7 +27,6 @@ import {
   type PartGeo,
   type Pt,
   picatinny,
-  type Vec3,
   poly,
   prismX,
   rbox,
@@ -38,6 +37,7 @@ import {
   slot,
   tr,
   tubeX,
+  type Vec3,
   withHoles,
 } from "./kit";
 
@@ -740,9 +740,7 @@ export function handguardShaped(
   const k = new Kit();
   plateTube(k, "handguard", faces, x0, x1, 2.7, (f) =>
     f.slots
-      ? hgSlotCentres(f, x0, x1).map((cx) =>
-          slot(cx, (f.t0 + f.t1) / 2, 32, 7)
-        )
+      ? hgSlotCentres(f, x0, x1).map((cx) => slot(cx, (f.t0 + f.t1) / 2, 32, 7))
       : []
   );
   k.add(
@@ -813,7 +811,11 @@ export function handguardA2(kind: A2Handguard, x1: number): PartGeo {
     });
     k.add("aluminum", tubeX(17.8, 17, xs + 4, x1 - 4, 0, 0, 32));
     // the moulded rib where the two halves meet
-    k.add("furniture", box(xs, x1, -1.4, 1.4, 20.4, 22), box(xs, x1, -1.4, 1.4, -22, -20.4));
+    k.add(
+      "furniture",
+      box(xs, x1, -1.4, 1.4, 20.4, 22),
+      box(xs, x1, -1.4, 1.4, -22, -20.4)
+    );
   } else {
     const faces = hgFaces("round12", 21.5);
     plateTube(k, "furniture", faces, xs, x1, 2.6, (f) => {
@@ -893,7 +895,9 @@ export function railCovers(
     const geos: THREE.BufferGeometry[] = [];
     if (kind === "type1") {
       for (const cx of xs)
-        geos.push(rbox(cx - 18, cx + 18, f.d - 0.4, f.d + 2, tc - hw, tc + hw, 0.9));
+        geos.push(
+          rbox(cx - 18, cx + 18, f.d - 0.4, f.d + 2, tc - hw, tc + hw, 0.9)
+        );
     } else if (kind === "type2") {
       // panels that span two slots each, with grip ridges
       for (let i = 0; i < xs.length; i += 2) {
@@ -901,14 +905,20 @@ export function railCovers(
         const a1 = (xs[i + 1] ?? xs[i]) + 19;
         geos.push(rbox(a0, a1, f.d - 0.4, f.d + 2.4, tc - hw, tc + hw, 1));
         for (let x = a0 + 5; x < a1 - 4; x += 6)
-          geos.push(box(x, x + 2, f.d + 2.2, f.d + 3.4, tc - hw + 1.2, tc + hw - 1.2));
+          geos.push(
+            box(x, x + 2, f.d + 2.2, f.d + 3.4, tc - hw + 1.2, tc + hw - 1.2)
+          );
       }
     } else {
       const a0 = xs[0] - 20;
       const a1 = xs[xs.length - 1] + 20;
-      geos.push(rbox(a0, a1, f.d - 0.4, f.d + 3, tc - hw - 0.3, tc + hw + 0.3, 1.4, 3));
+      geos.push(
+        rbox(a0, a1, f.d - 0.4, f.d + 3, tc - hw - 0.3, tc + hw + 0.3, 1.4, 3)
+      );
       for (let x = a0 + 8; x < a1 - 6; x += 10)
-        geos.push(box(x, x + 4, f.d + 2.6, f.d + 3.6, tc - hw + 1, tc + hw - 1));
+        geos.push(
+          box(x, x + 4, f.d + 2.6, f.d + 3.6, tc - hw + 1, tc + hw - 1)
+        );
     }
     k.add(kind === "panel" ? "rubber" : "polymer", rotX(merge(geos), f.angle));
   }
@@ -1075,7 +1085,10 @@ function muzzleDevice2(style: MuzzleStyle, k: Kit): void {
     // flow-through vents around the front cap and a steel band at the mount
     for (let i = 0; i < 10; i++) {
       const a = (i * Math.PI) / 5;
-      k.add("lensDark", cylX(2.3, 139.4, 140.4, Math.cos(a) * 11.5, Math.sin(a) * 11.5, 10));
+      k.add(
+        "lensDark",
+        cylX(2.3, 139.4, 140.4, Math.cos(a) * 11.5, Math.sin(a) * 11.5, 10)
+      );
     }
     k.add("steel", tubeX(19.3, 18.5, 18, 24, 0, 0, 44));
   } else if (style === "saker") {
@@ -1332,7 +1345,14 @@ export type GripStyle =
 type NewGrip = Exclude<GripStyle, "a2" | "moe" | "vertical">;
 const GRIPS: Record<
   NewGrip,
-  { rake: number; front: Pt[]; back: Pt[]; half: number; mat: MatKey; r: number }
+  {
+    rake: number;
+    front: Pt[];
+    back: Pt[];
+    half: number;
+    mat: MatKey;
+    r: number;
+  }
 > = {
   k2: {
     rake: 17,
@@ -1475,10 +1495,18 @@ function pistolGripNew(style: NewGrip): PartGeo {
       k.add("rubber", p);
     }
   }
-  const bottom = Math.min(...c.front.map((p) => p[1]), ...c.back.map((p) => p[1]));
+  const bottom = Math.min(
+    ...c.front.map((p) => p[1]),
+    ...c.back.map((p) => p[1])
+  );
   k.add(
     "steel",
-    tr(rotZ(cylY(4, bottom - 1, bottom + 3, -2, 0, 10), -c.rake), -140, -58.5, 0)
+    tr(
+      rotZ(cylY(4, bottom - 1, bottom + 3, -2, 0, 10), -c.rake),
+      -140,
+      -58.5,
+      0
+    )
   );
   return k.build();
 }
@@ -2151,7 +2179,16 @@ function stockNew(style: NewStock): PartGeo {
   );
   k.add(
     "rubber",
-    rbox(c.butt - 9, c.butt + 1, c.toe + 1, 15, -c.half + 1.5, c.half - 1.5, 3.5, 3)
+    rbox(
+      c.butt - 9,
+      c.butt + 1,
+      c.toe + 1,
+      15,
+      -c.half + 1.5,
+      c.half - 1.5,
+      3.5,
+      3
+    )
   );
   const [lx0, lx1, ly0, ly1] = c.latch;
   k.add("furniture", rbox(lx0, lx1, ly0, ly1, -7.5, 7.5, 2.5));
@@ -2159,7 +2196,11 @@ function stockNew(style: NewStock): PartGeo {
     const [x0, x1, y, r] = c.tubes;
     const z = c.half - r * 0.55;
     k.add("furniture", cylX(r, x0, x1, y, z, 24), cylX(r, x0, x1, y, -z, 24));
-    k.add("rubber", cylX(r - 1, x1, x1 + 3, y, z, 24), cylX(r - 1, x1, x1 + 3, y, -z, 24));
+    k.add(
+      "rubber",
+      cylX(r - 1, x1, x1 + 3, y, z, 24),
+      cylX(r - 1, x1, x1 + 3, y, -z, 24)
+    );
   }
   if (c.riser) {
     k.add(
@@ -2194,7 +2235,12 @@ function stockNew(style: NewStock): PartGeo {
 
 export function stock(style: StockStyle): PartGeo {
   if (style === "a2") return stockA2();
-  if (style !== "m4" && style !== "ctr" && style !== "sopmod" && style !== "prs")
+  if (
+    style !== "m4" &&
+    style !== "ctr" &&
+    style !== "sopmod" &&
+    style !== "prs"
+  )
     return stockNew(style);
   const k = new Kit();
   if (style === "prs") {
@@ -2425,14 +2471,26 @@ export function magazine(
         const c = at(s + 3, -2);
         const th = s > S0 ? ((s - S0) / R) * (180 / Math.PI) : 0;
         const z = i % 2 ? 4.2 : -4.2;
-        k.add("brass", rotZ(cylX(4.6, c[0] - 27, c[0] + 19, c[1], z, 10), th, [c[0], c[1], 0]));
+        k.add(
+          "brass",
+          rotZ(cylX(4.6, c[0] - 27, c[0] + 19, c[1], z, 10), th, [
+            c[0],
+            c[1],
+            0,
+          ])
+        );
       }
     }
     if (tint === "smoke-gen2") {
       for (let s = 96; s < L - 14; s += 11) {
         k.add(
           "blued",
-          extrudeXY(poly(band(s, s + 4.5, HALF + 0.45, -HALF - 0.45, 1)), -11.45, 11.45, 0.4)
+          extrudeXY(
+            poly(band(s, s + 4.5, HALF + 0.45, -HALF - 0.45, 1)),
+            -11.45,
+            11.45,
+            0.4
+          )
         );
       }
     }
@@ -2455,7 +2513,14 @@ export function magazine(
       [-11.3, -10.8],
     ] as Pt[]) {
       k.add("brass", extrudeXY(poly(band(26, L - 26, 4, -4, 12), 1.5), z0, z1));
-      k.add("glass", extrudeXY(poly(band(25, L - 25, 5, -5, 12), 2), z0 + (z0 > 0 ? 0.4 : -0.3), z1 + (z0 > 0 ? 0.3 : -0.4)));
+      k.add(
+        "glass",
+        extrudeXY(
+          poly(band(25, L - 25, 5, -5, 12), 2),
+          z0 + (z0 > 0 ? 0.4 : -0.3),
+          z1 + (z0 > 0 ? 0.3 : -0.4)
+        )
+      );
     }
   }
   if (style === "hex") {
@@ -2535,7 +2600,10 @@ function drumBody(
   k: Kit,
   band: (s0: number, s1: number, a: number, b: number, steps: number) => Pt[]
 ) {
-  k.add("furniture", extrudeXY(poly(band(0, 74, 30.2, -30.2, 6)), -11, 11, 1.4, 2));
+  k.add(
+    "furniture",
+    extrudeXY(poly(band(0, 74, 30.2, -30.2, 6)), -11, 11, 1.4, 2)
+  );
   const cx = -24;
   const cy = -150;
   k.add(
@@ -2547,9 +2615,20 @@ function drumBody(
   );
   // moulded grip ribs round the rim, and the loading-lever hub on each face
   for (let i = 0; i < 24; i++) {
-    k.add("furniture", rotZ(box(cx - 3, cx + 3, cy + 64, cy + 67.5, -24, 24), i * 15, [cx, cy, 0]));
+    k.add(
+      "furniture",
+      rotZ(box(cx - 3, cx + 3, cy + 64, cy + 67.5, -24, 24), i * 15, [
+        cx,
+        cy,
+        0,
+      ])
+    );
   }
-  k.add("polymer", cylZ(20, 36, 40, cx, cy, 32), cylZ(20, -40, -36, cx, cy, 32));
+  k.add(
+    "polymer",
+    cylZ(20, 36, 40, cx, cy, 32),
+    cylZ(20, -40, -36, cx, cy, 32)
+  );
 }
 
 /** Short Picatinny section that bolts into M-LOK slots. Local frame: mounting face at y = 0. */
@@ -2728,9 +2807,7 @@ export function dustCoverStyled(style: DustStyle, mat: MatKey): PartGeo {
     for (let x = -120; x < -60; x += 7)
       k.add(mat, rbox(x, x + 3, -24.5, -12.5, 18, 19.6, 0.6));
   }
-  return k
-    .add("steel", cylX(1.4, -128, -52, -10.4, 17))
-    .build();
+  return k.add("steel", cylX(1.4, -128, -52, -10.4, 17)).build();
 }
 
 export type EndPlateStyle = "asap" | "asapqd" | "qd";
@@ -2786,7 +2863,10 @@ export function endPlateStyled(style: EndPlateStyle): PartGeo {
         rbox(-217, -214.2, -12, 4, s > 0 ? 12 : -27, s > 0 ? 27 : -12, 0.8),
         cylZ(6.5, s > 0 ? 19.5 : -27.5, s > 0 ? 27.5 : -19.5, -222, -4, 20)
       );
-      k.add("lensDark", cylZ(3.6, s > 0 ? 27.3 : -27.8, s > 0 ? 27.8 : -27.3, -222, -4, 16));
+      k.add(
+        "lensDark",
+        cylZ(3.6, s > 0 ? 27.3 : -27.8, s > 0 ? 27.8 : -27.3, -222, -4, 16)
+      );
     }
   }
   return k.build();
@@ -2819,7 +2899,14 @@ export function sling(front: Vec3, rear: Vec3, style: SlingStyle): PartGeo {
     const padded = style === "ms1" && tm > 0.32 && tm < 0.68;
     const w = padded ? 36 : 25;
     const th = padded ? 6 : 2.4;
-    const seg = box(-len / 2 - 0.4, len / 2 + 0.4, -w / 2, w / 2, -th / 2, th / 2);
+    const seg = box(
+      -len / 2 - 0.4,
+      len / 2 + 0.4,
+      -w / 2,
+      w / 2,
+      -th / 2,
+      th / 2
+    );
     rotZ(seg, ang);
     tr(seg, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
     (padded ? pad : strap).push(seg);

@@ -36,12 +36,48 @@ export interface Preset {
 }
 
 export const PRESETS: Preset[] = [
-  { id: "studio", name: "Studio", primary: "#f2f5f9", secondary: "#2e9bff", background: "#0d1117" },
-  { id: "paper", name: "Paper", primary: "#11151b", secondary: "#1f6fe5", background: "#f3f4f6" },
-  { id: "red-dot", name: "Red dot", primary: "#f2f5f9", secondary: "#ff3b30", background: "#16181c" },
-  { id: "gunmetal", name: "Gunmetal", primary: "#c9d1db", secondary: "#ff8a1f", background: "#232830" },
-  { id: "field", name: "Field", primary: "#ece6d3", secondary: "#c9a227", background: "#2b3122" },
-  { id: "signal", name: "Signal", primary: "#ffffff", secondary: "#0b1020", background: "#1f5bff" },
+  {
+    id: "studio",
+    name: "Studio",
+    primary: "#f2f5f9",
+    secondary: "#2e9bff",
+    background: "#0d1117",
+  },
+  {
+    id: "paper",
+    name: "Paper",
+    primary: "#11151b",
+    secondary: "#1f6fe5",
+    background: "#f3f4f6",
+  },
+  {
+    id: "red-dot",
+    name: "Red dot",
+    primary: "#f2f5f9",
+    secondary: "#ff3b30",
+    background: "#16181c",
+  },
+  {
+    id: "gunmetal",
+    name: "Gunmetal",
+    primary: "#c9d1db",
+    secondary: "#ff8a1f",
+    background: "#232830",
+  },
+  {
+    id: "field",
+    name: "Field",
+    primary: "#ece6d3",
+    secondary: "#c9a227",
+    background: "#2b3122",
+  },
+  {
+    id: "signal",
+    name: "Signal",
+    primary: "#ffffff",
+    secondary: "#0b1020",
+    background: "#1f5bff",
+  },
 ];
 
 export function toParams(s: Settings, uid: string): LogoParams {
@@ -74,8 +110,12 @@ export function load(): Saved {
     if (!raw) return empty;
     const v = JSON.parse(raw) as Partial<Saved>;
     return {
-      favourites: Array.isArray(v.favourites) ? v.favourites.filter((x) => typeof x === "string") : [],
-      compare: Array.isArray(v.compare) ? v.compare.filter((x) => typeof x === "string").slice(0, 4) : [],
+      favourites: Array.isArray(v.favourites)
+        ? v.favourites.filter((x) => typeof x === "string")
+        : [],
+      compare: Array.isArray(v.compare)
+        ? v.compare.filter((x) => typeof x === "string").slice(0, 4)
+        : [],
       settings: v.settings && typeof v.settings === "object" ? v.settings : {},
       view: typeof v.view === "string" ? v.view : "",
     };
@@ -92,8 +132,15 @@ export function save(s: Saved) {
   }
 }
 
-export function settingsFor(all: Record<string, Partial<Settings>>, c: LogoConcept): Settings {
-  const s = { ...DEFAULT_SETTINGS, ...(c.defaults ?? {}), ...(all[c.id] ?? {}) };
+export function settingsFor(
+  all: Record<string, Partial<Settings>>,
+  c: LogoConcept
+): Settings {
+  const s = {
+    ...DEFAULT_SETTINGS,
+    ...(c.defaults ?? {}),
+    ...(all[c.id] ?? {}),
+  };
   if (!c.hasIcon) s.showIcon = true;
   return s;
 }

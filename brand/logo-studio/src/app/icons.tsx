@@ -1,6 +1,7 @@
 const PATHS: Record<string, string> = {
   star: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z",
-  "star-fill": "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z",
+  "star-fill":
+    "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z",
   plus: "M12 5v14M5 12h14",
   check: "M5 12.5l4.5 4.5L19 7.5",
   x: "M6 6l12 12M18 6L6 18",
@@ -15,7 +16,13 @@ const PATHS: Record<string, string> = {
   layers: "M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4",
 };
 
-export function Icon({ name, size = 16 }: { name: keyof typeof PATHS | string; size?: number }) {
+export function Icon({
+  name,
+  size = 16,
+}: {
+  name: keyof typeof PATHS | string;
+  size?: number;
+}) {
   const fill = name === "star-fill";
   return (
     <svg

@@ -34,7 +34,12 @@ export function LogoFit({
   align = "xMidYMid",
 }: FitProps) {
   const r = draw(concept, params, kind);
-  if (!r) return <div className={`logo-missing ${className ?? ""}`}>Artwork unavailable</div>;
+  if (!r)
+    return (
+      <div className={`logo-missing ${className ?? ""}`}>
+        Artwork unavailable
+      </div>
+    );
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -44,7 +49,9 @@ export function LogoFit({
       preserveAspectRatio={`${align} meet`}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative ? true : undefined}
-      aria-label={decorative ? undefined : (label ?? `Gunsemble logo, ${concept.name}`)}
+      aria-label={
+        decorative ? undefined : (label ?? `Gunsemble logo, ${concept.name}`)
+      }
     >
       {r.node}
     </svg>
@@ -63,12 +70,23 @@ interface InProps {
   opacity?: number;
 }
 
-/** The artwork as a nested <svg> placed inside a larger SVG drawing (shirts, mugs, caps). */
-export function LogoIn({ concept, params, kind = "full", x, y, width, height, align = "xMidYMid", opacity }: InProps) {
+/** The artwork as a nested svg placed inside a larger SVG drawing (shirts, mugs, caps). */
+export function LogoIn({
+  concept,
+  params,
+  kind = "full",
+  x,
+  y,
+  width,
+  height,
+  align = "xMidYMid",
+  opacity,
+}: InProps) {
   const r = draw(concept, params, kind);
   if (!r) return null;
   return (
     <svg
+      aria-hidden="true"
       x={x}
       y={y}
       width={width}

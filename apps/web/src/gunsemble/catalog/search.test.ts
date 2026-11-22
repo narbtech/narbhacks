@@ -444,10 +444,17 @@ describe("searchParts", () => {
     expect(hits.length).toBeGreaterThan(2);
     for (const h of hits) {
       expect(h.kind).toBe("part");
-      expect(h.product?.brand).toBe("Holosun");
       expect(h.platform).toBeDefined();
       expect(h.slot).toBeDefined();
     }
+    // Holosun's own products come first; parts that only mention the name
+    // (a mount cut for a Holosun footprint, say) may follow
+    const brands = hits.map((h) => h.product?.brand === "Holosun");
+    expect(brands.filter(Boolean).length).toBeGreaterThan(2);
+    expect(brands[0]).toBe(true);
+    expect(brands.lastIndexOf(true)).toBeLessThan(
+      brands.indexOf(false) === -1 ? brands.length : brands.indexOf(false)
+    );
   });
   it("finds a model number inside a product name", async () => {
     const hits = await searchParts("holosun 507");

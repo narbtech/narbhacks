@@ -19,7 +19,9 @@ interface Props {
 export function Gallery(p: Props) {
   const cats = Object.keys(CATEGORIES) as CategoryId[];
   const shown = p.concepts.filter(
-    (c) => (p.category === "all" || c.category === p.category) && (!p.favOnly || p.favourites.includes(c.id))
+    (c) =>
+      (p.category === "all" || c.category === p.category) &&
+      (!p.favOnly || p.favourites.includes(c.id))
   );
   return (
     <main className="gallery" id="gallery-view">
@@ -27,10 +29,12 @@ export function Gallery(p: Props) {
         <div className="g-title">
           <h1>Logo concepts</h1>
           <p>
-            <span className="num">{p.concepts.length}</span> original directions for Gunsemble. Open one to customise
-            it, see it in use and export it.
+            <span className="num">{p.concepts.length}</span> original{" "}
+            {p.concepts.length === 1 ? "direction" : "directions"} for
+            Gunsemble. Open one to customise it, see it in use and export it.
           </p>
         </div>
+        {/* biome-ignore lint/a11y/useSemanticElements: a button group, not a form fieldset */}
         <div className="chips" role="group" aria-label="Filter by category">
           <button
             type="button"
@@ -53,7 +57,8 @@ export function Gallery(p: Props) {
                 onClick={() => p.setCategory(k)}
                 title={CATEGORIES[k].blurb}
               >
-                <span className="chip-k">{k}</span> {CATEGORIES[k].name} <span className="num">{n}</span>
+                <span className="chip-k">{k}</span> {CATEGORIES[k].name}{" "}
+                <span className="num">{n}</span>
               </button>
             );
           })}
@@ -65,10 +70,13 @@ export function Gallery(p: Props) {
             aria-pressed={p.favOnly}
             onClick={() => p.setFavOnly(!p.favOnly)}
           >
-            <Icon name={p.favOnly ? "star-fill" : "star"} /> Favourites <span className="num">{p.favourites.length}</span>
+            <Icon name={p.favOnly ? "star-fill" : "star"} /> Favourites{" "}
+            <span className="num">{p.favourites.length}</span>
           </button>
         </div>
-        {p.category !== "all" ? <p className="g-blurb">{CATEGORIES[p.category].blurb}</p> : null}
+        {p.category !== "all" ? (
+          <p className="g-blurb">{CATEGORIES[p.category].blurb}</p>
+        ) : null}
       </div>
 
       {shown.length === 0 ? (
@@ -79,7 +87,11 @@ export function Gallery(p: Props) {
               : "The designers are still drawing this category. Concepts appear here as soon as they land."}
           </p>
           {p.favOnly ? (
-            <button type="button" className="btn" onClick={() => p.setFavOnly(false)}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => p.setFavOnly(false)}
+            >
               Show all concepts
             </button>
           ) : null}
@@ -101,7 +113,11 @@ export function Gallery(p: Props) {
                   aria-label={`Open ${c.id} ${c.name}`}
                 >
                   <span className="tile-art">
-                    <LogoFit concept={c} params={toParams(s, `g-${c.id}`)} decorative />
+                    <LogoFit
+                      concept={c}
+                      params={toParams(s, `g-${c.id}`)}
+                      decorative
+                    />
                   </span>
                   <span className="tile-open" aria-hidden="true">
                     <Icon name="expand" /> Open
@@ -109,10 +125,16 @@ export function Gallery(p: Props) {
                 </a>
                 <div className="tile-meta">
                   <div className="tile-id">
-                    <span className="tile-num num">{String(c.number).padStart(2, "0")}</span>
+                    <span className="tile-num num">
+                      {String(c.number).padStart(2, "0")}
+                    </span>
                     <span className="tile-code">{c.id}</span>
-                    <span className="tile-cat">{CATEGORIES[c.category].name}</span>
-                    {c.chosen ? <span className="chosen">Current site logo</span> : null}
+                    <span className="tile-cat">
+                      {CATEGORIES[c.category].name}
+                    </span>
+                    {c.chosen ? (
+                      <span className="chosen">Current site logo</span>
+                    ) : null}
                   </div>
                   <h2 className="tile-name">{c.name}</h2>
                   <p className="tile-phil">{c.philosophy}</p>
@@ -122,8 +144,14 @@ export function Gallery(p: Props) {
                       id={`fav-${id}`}
                       className="icon-btn"
                       aria-pressed={fav}
-                      aria-label={fav ? `Remove ${c.name} from favourites` : `Add ${c.name} to favourites`}
-                      title={fav ? "Remove from favourites" : "Add to favourites"}
+                      aria-label={
+                        fav
+                          ? `Remove ${c.name} from favourites`
+                          : `Add ${c.name} to favourites`
+                      }
+                      title={
+                        fav ? "Remove from favourites" : "Add to favourites"
+                      }
                       onClick={() => p.toggleFav(c.id)}
                     >
                       <Icon name={fav ? "star-fill" : "star"} />
@@ -135,10 +163,21 @@ export function Gallery(p: Props) {
                       aria-pressed={cmp}
                       onClick={() => p.toggleCompare(c.id)}
                     >
-                      <Icon name={cmp ? "check" : "plus"} /> {cmp ? "In comparison" : "Compare"}
+                      <Icon name={cmp ? "check" : "plus"} />{" "}
+                      {cmp ? "In comparison" : "Compare"}
                     </button>
-                    <span className="tile-mark" aria-hidden="true" style={{ background: s.background }}>
-                      <LogoFit concept={c} params={toParams(s, `gm-${c.id}`)} kind="mark" pad={0.12} decorative />
+                    <span
+                      className="tile-mark"
+                      aria-hidden="true"
+                      style={{ background: s.background }}
+                    >
+                      <LogoFit
+                        concept={c}
+                        params={toParams(s, `gm-${c.id}`)}
+                        kind="mark"
+                        pad={0.12}
+                        decorative
+                      />
                     </span>
                   </div>
                 </div>

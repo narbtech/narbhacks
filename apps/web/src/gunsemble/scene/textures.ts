@@ -206,11 +206,12 @@ export function surfaceTextures(): SurfaceTextures | null {
         const u = x / W;
         const v = y / W;
         // growth rings run along U and wander slowly in V
-        const wander = ring(u * 4, v * 3) * 2.2;
-        const rings = 0.5 + 0.5 * Math.sin((v * 22 + wander) * Math.PI * 2);
+        const wander = ring(u * 4, v * 3) * 3.4;
+        const rings = 0.5 + 0.5 * Math.sin((v * 9 + wander) * Math.PI * 2);
         const fibres =
           0.6 * fibre(u * 6, v * 256) + 0.4 * fibre2(u * 3, v * 128);
-        h[y * W + x] = 0.55 * rings + 0.45 * fibres;
+        // mostly fibre, with the growth rings as a quiet undertone
+        h[y * W + x] = 0.3 * rings + 0.7 * fibres;
       }
     }
     return h;
@@ -223,7 +224,7 @@ export function surfaceTextures(): SurfaceTextures | null {
     (u, v) => 0.65 * blotch(u * 8, v * 8) + 0.35 * blotch2(u * 24, v * 24)
   );
 
-  const woodFigure = greyMap(W, woodH, 0.5, 1, true);
+  const woodFigure = greyMap(W, woodH, 0.7, 1, true);
   woodFigure.repeat.set(UV_MM / 300, UV_MM / 150);
   const woodGrain = (() => {
     const t = toTexture(
