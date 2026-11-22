@@ -1,0 +1,232 @@
+import { expect, type Locator, type Page, test as base, type TestInfo } from "@playwright/test";
+
+/** Console noise that is not the application's: ignored by the error collector. */
+const IGNORED = [
+  /GPU stall/i,
+  /React DevTools/i,
+  /THREE\./,
+  /deprecated/i,
+  /Download the React DevTools/i,
+  /\[HMR\]|webpack-hmr|hot-update|_next\/webpack/i,
+];
+
+/**
+ * `test` with an automatic console watcher: any pageerror or console error from
+ * the application fails the test when it ends.
+ */
+export const test = base.extend<{ issues: string[] }>({
+  issues: [
+    async ({ page }, use) => {
+      const issues: string[] = [];
+      page.on("pageerror", (e) => {
+        const m = `pageerror: ${e.message}`;
+        if (!IGNORED.some((r) => r.test(m))) issues.push(m);
+      });
+      page.on("console", (msg) => {
+        if (msg.type() !== "error") return;
+        const m = `console.error: ${msg.text()} @ ${msg.location().url}`;
+        if (!IGNORED.some((r) => r.test(m))) issues.push(m);
+      });
+      await use(issues);
+      expect(issues, "console errors / page errors from the application").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+export const READY_TIMEOUT = 150_000;
+
+export function isPhone(info: TestInfo): boolean {
+  return info.project.name === "phone";
+}
+
+/** Wait for the 3D page to be ready: store status, then a canvas. */
+export async function waitReady(page: Page, firearmId?: string): Promise<void> {
+  await page.waitForFunction(
+    (id) => {
+      const s = (window as unknown as G).__gunsemble?.getState();
+      return !!s && s.status === "ready" && !!s.build && (!id || s.build.firearmId === id);
+    },
+    firearmId,
+    { timeout: READY_TIMEOUT },
+  );
+  await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
+}
+
+type G = {
+  __gunsemble?: {
+    getState(): {
+      status: string;
+      build: { firearmId: string | null; platform: string; picks: Record<string, string | null> } | null;
+      assembly: { parts: unknown[] };
+      explode: number;
+      def: { id: string; slots: { id: string; label: string; optional?: boolean }[] } | null;
+      code(): string;
+      openFirearm(id: string): unknown;
+      setPick(slot: string, id: string | null): void;
+    };
+  };
+};
+
+export interface Snap {
+  status: string;
+  firearmId: string | null;
+  platform: string | null;
+  picks: Record<string, string | null>;
+  parts: number;
+  explode: number;
+  code: string;
+}
+
+export async function snap(page: Page): Promise<Snap> {
+  return page.evaluate(() => {
+    const s = (window as unknown as G).__gunsemble!.getState();
+    return {
+      status: s.status,
+      firearmId: s.build?.firearmId ?? null,
+      platform: s.build?.platform ?? null,
+      picks: { ...(s.build?.picks ?? {}) },
+      parts: s.assembly?.parts?.length ?? 0,
+      explode: s.explode,
+      code: s.build ? s.code() : "",
+    };
+  });
+}
+
+/** Open the configurator (lite renderer) and wait until it is ready. */
+export async function openConfigurator(page: Page, query = ""): Promise<void> {
+  const sep = query ? `&${query}` : "";
+  await page.goto(`/configurator?q=lite${sep}`);
+  await waitReady(page);
+}
+
+/** The search combobox, opening the phone's search sheet first when needed. */
+export async function openSearch(page: Page, info: TestInfo): Promise<Locator> {
+  if (isPhone(info)) {
+    await page.getByRole("button", { name: "Search firearms, parts, makers" }).click();
+  }
+  const box = page.getByRole("combobox", { name: "Search firearms, parts, makers" });
+  await expect(box).toBeVisible();
+  return box;
+}
+
+/** Search for text and return the listbox. */
+export async function search(page: Page, info: TestInfo, text: string): Promise<Locator> {
+  const box = await openSearch(page, info);
+  await box.fill(text);
+  return page.getByRole("listbox", { name: "Search results" });
+}
+
+/** Wait for the parts search to finish (it indexes every platform on first use). */
+export async function partsSettled(page: Page): Promise<void> {
+  await expect(page.getByText("Searching parts and accessories")).toBeHidden({ timeout: 120_000 });
+}
+
+/** Press a header action (Save, Share, Saved builds, Reset, Detailed/Simple view), in the More menu on a phone. */
+export async function headerAction(
+  page: Page,
+  info: TestInfo,
+  action: "save" | "share" | "saved" | "reset" | "detailed" | "simple" | "dashboard" | "home" | "ask",
+): Promise<void> {
+  const menuLabel = {
+    save: "Save build",
+    share: "Share build",
+    saved: "Saved builds and compare",
+    reset: "Reset to stock",
+    detailed: "Detailed view",
+    simple: "Simple view",
+    dashboard: "Retailer dashboard",
+    home: "Home",
+    ask: "Ask the assistant",
+  }[action];
+  const direct = isPhone(info)
+    ? null
+    : action === "save"
+      ? page.getByRole("button", { name: "Save", exact: true })
+      : action === "share"
+        ? page.getByRole("button", { name: "Share", exact: true })
+        : null;
+  if (direct) {
+    await direct.click();
+    return;
+  }
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: menuLabel }).click();
+}
+
+export const CATEGORY_NAV = (page: Page) => page.getByRole("navigation", { name: "Parts by category" });
+
+export async function openCategory(page: Page, short: string): Promise<Locator> {
+  await CATEGORY_NAV(page).getByRole("button", { name: short, exact: true }).click();
+  const titles: Record<string, string> = {
+    Optics: "Optics and sights",
+    Barrel: "Barrel and muzzle",
+    Stock: "Stock and grip",
+    Accessories: "Handguard and accessories",
+    Magazine: "Magazine",
+    Internals: "Action and internals",
+    Finish: "Finish",
+  };
+  const drawer = page.getByRole("complementary", { name: titles[short] ?? short });
+  await expect(drawer).toBeVisible();
+  return drawer;
+}
+
+/** True when a screenshot of the canvas has real content (several distinct colours, not one flat fill). */
+export async function canvasHasContent(page: Page): Promise<{ distinct: number; dominant: number }> {
+  const buf = await page.locator("canvas").first().screenshot();
+  const b64 = buf.toString("base64");
+  return page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = Math.min(img.width, 400);
+    c.height = Math.min(img.height, 300);
+    const g = c.getContext("2d")!;
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const px = g.getImageData(0, 0, c.width, c.height).data;
+    const counts = new Map<number, number>();
+    for (let i = 0; i < px.length; i += 4) {
+      const k = ((px[i] >> 4) << 8) | ((px[i + 1] >> 4) << 4) | (px[i + 2] >> 4);
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+    const total = px.length / 4;
+    return { distinct: counts.size, dominant: Math.max(...counts.values()) / total };
+  }, b64);
+}
+
+export interface CatalogFirearm {
+  id: string;
+  brand: string;
+  model: string;
+  family: string;
+  type: string;
+  platform: string;
+  status: "researched" | "listed";
+  caliber: string;
+  capacity?: string;
+  summary: string;
+  specs: { label: string; value: string }[];
+  sources: unknown[];
+  msrp?: unknown;
+  [k: string]: unknown;
+}
+
+export async function catalog(page: Page): Promise<CatalogFirearm[]> {
+  const r = await page.request.get("/api/catalog/firearms");
+  expect(r.ok()).toBeTruthy();
+  return (await r.json()).firearms as CatalogFirearm[];
+}
+
+/** No horizontal scroll at the current width. */
+export async function expectNoHScroll(page: Page): Promise<void> {
+  const o = await page.evaluate(() => ({
+    sw: document.documentElement.scrollWidth,
+    iw: window.innerWidth,
+    bw: document.body.scrollWidth,
+  }));
+  expect(o.sw, `scrollWidth ${o.sw} > innerWidth ${o.iw}`).toBeLessThanOrEqual(o.iw);
+}

@@ -35,31 +35,49 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
 
 ### What is in it
 
-- **Ten firearm platforms in 3D**, each split into its real parts with an
-  exploded view: AR-pattern rifle, striker-fired pistol, AK-pattern rifle,
-  bolt-action rifle, pump and semi-automatic shotgun, 1911, double-action
-  revolver, lever-action rifle, rimfire rifle, pistol-caliber carbine.
-- **A researched catalog**: real firearms filed by class and type, real
-  accessories and parts, ammunition and other supplies, each record carrying
-  the manufacturer page it came from.
+- **Fourteen firearm platforms in 3D**, each split into its real parts with an
+  exploded view: AR-pattern rifle, striker-fired pistol, hammer-fired pistol,
+  1911, double- and single-action revolver, AK-pattern rifle, bullpup rifle,
+  classic semi-automatic rifle, bolt-action rifle, lever-action rifle, rimfire
+  rifle, pistol-caliber carbine, pump and semi-automatic shotgun, and
+  over/under shotgun. Between them they offer about 1,000 parts and
+  accessories across about 200 slots, and each can be set to the barrel
+  length, frame size, action type and capacity of the firearm it stands for.
+- **A catalog of about 900 firearms from about 90 makers**, filed by class,
+  type, maker and model line (generations, sizes and barrel lengths are
+  variants of one line). About 370 are *researched*: they carry the page they
+  came from and only the specifications that page states. The rest are
+  *listed*: on file by maker and model name so they can be found and
+  previewed, with no specifications at all, and labelled "not yet researched".
+- **Search** across firearms, model lines, makers, parts and supplies, tolerant
+  of how people type ("p 320", "g19", "hk", "12ga").
 - **A deterministic compatibility engine** with three states: documented fit,
   does not fit, fit not verified. Nothing is marked compatible without a
   source on both sides.
-- **Discovery agents**: specialist agents (optics, mounting, lighting,
-  furniture, firearms, ammunition, retailer vetting, ship-to checks and more)
-  behind an orchestrator. With no API key they replay the research stored in
-  the catalog; with `ANTHROPIC_API_KEY` set, `/api/discovery` runs them live
-  with web search.
-- **"Take me to this"**: for any firearm or accessory, the manufacturer's
-  page plus search links at vetted retailers, and a ship-to check for the
-  customer's state.
+- **Discovery agents**: specialist agents behind an orchestrator. With no API
+  key they replay the research stored in the catalog; with
+  `ANTHROPIC_API_KEY` set, `/api/discovery` runs them live with web search.
+- **A firearm lookup agent**: for a model that is not in the stored catalog,
+  `/api/discovery/firearm` researches it live and returns a record. A code
+  check, not the model, keeps only source links the search returned and
+  specifications found in the returned text. With no key the app says lookup
+  is unavailable and shows the closest stored matches.
+- **"Take me to this"**: for any firearm or accessory, the maker's page plus
+  search links at vetted retailers, and a ship-to check for the customer's
+  state.
 - **A catalog assistant** that answers plain-language questions from the
   catalog (no language model involved, so every answer is auditable).
+- **A simple view and a detailed view**: by default the configurator shows the
+  firearm, a search box and at most eight category buttons, with one drawer of
+  options. The detailed three-panel view is one tap away in the More menu.
 - **Save, compare, share**: builds are saved in the browser, compared side by
   side, and shared as a link that reproduces the exact build.
-- **Retailer dashboard**: store name and accent colour, per-item catalog
-  visibility, catalog health figures, and a clearly labelled sample of what
-  engagement analytics would look like.
+- **Retailer dashboard**: store name and accent colour, catalog visibility
+  with bulk actions, catalog health figures, and a clearly labelled sample of
+  what engagement analytics would look like.
+
+The logo studio that produced the brand mark is a separate small project in
+`brand/logo-studio` (`node build.mjs`).
 
 ### How it is put together
 
@@ -107,11 +125,12 @@ pipeline).
 
 ### Sharing a preview without a domain
 
-**Single-file preview.** `pnpm preview:bundle` writes
-`apps/web/dist-preview/gunsemble.html` and `app.js`: the whole application
-(all three screens, navigated by `#home`, `#configurator`, `#dashboard`) with
-no server. Put the two files on any static host, or publish them as a private
-page, and send the link.
+**Serverless build.** `pnpm preview:bundle` writes two things under
+`apps/web/dist-preview/`: `site/` (`index.html` and `app.js`), a folder that
+opens straight from disk or drops onto any static host, and `gunsemble.html`
+with `app.js`, the same application as a page fragment for a hosted private
+page. Both hold all three screens (navigated by `#home`, `#configurator`,
+`#dashboard`) and need no server.
 
 **Vercel preview deployment** (an automatically generated `.vercel.app`
 address; no domain needed):
@@ -159,16 +178,17 @@ This is a demo, not a production service. Known gaps:
   checks run. No retailer's stock, price or shipping policy is read live.
 - **"Take me to this" opens a search at the retailer**, not a product page:
   no retailer product URLs were verified, so none are invented.
-- **Live discovery is written but has never been run.** `/api/discovery` with
-  `ANTHROPIC_API_KEY` set calls Claude with web search; it has not been
-  exercised against the real API here. Rate limits and a cost cap are in the
-  code and equally untested.
+- **Live discovery and live firearm lookup are written but have never been
+  run.** `/api/discovery` and `/api/discovery/firearm` call Claude with web
+  search when `ANTHROPIC_API_KEY` is set; neither has been exercised against
+  the real API. Rate limits, cost caps and the source-verification gate are
+  covered by unit tests with a simulated service only.
 - **Most compatibility verdicts are "not verified".** Only combinations with a
   source on both sides are marked documented. Many products still have no
   interface on file.
 - **The 3D models are illustrative.** No manufacturer or licensed model is
   loaded; the GLB pipeline ships with one generated sample file to prove the
-  path. Every firearm of a type shares that type's model.
+  path.
 - **Prices are mostly sample figures**, labelled as such. Only MSRPs seen on a
   maker's page are shown as prices.
 - **No accounts, database or payments.** Saved builds and retailer settings
@@ -176,14 +196,24 @@ This is a demo, not a production service. Known gaps:
   and real analytics are production work.
 - **The demo-request form does not send anything.** It prepares the message
   for the visitor to copy.
-- **Not deployed.** No Vercel credentials were available, so there is no
-  staging address; the steps above are untested here.
+- **Not deployed as a Next.js site.** No Vercel credentials were available, so
+  the steps above are untested here. The serverless build (`pnpm
+  preview:bundle`) is what has been shared as a private page; it has no API
+  routes, so live lookup is always unavailable in it.
 - **Tested in headless Chromium only**, with software rendering. Not yet tried
   on a physical phone, Safari or Firefox.
-- **The catalog is a sample**, not every firearm sold in the United States:
-  about eighty firearms across eleven types. NFA items, state-restricted
-  features and anything needing a licence beyond a standard FFL transfer are
-  tagged, not handled.
+- **The catalog is large but not complete**, and most of it is unresearched:
+  about 530 of the 900 firearms are listed by name only. Those names were
+  written from general knowledge, not checked against a source, so some may
+  be discontinued or misnamed. NFA items, state-restricted features and
+  anything needing a licence beyond a standard FFL transfer are tagged, not
+  handled.
+- **Most parts have no source yet.** About 280 of the 1,000 parts carry a
+  source page; the rest were named from general knowledge, use the brand
+  "Factory" where no product name was certain, and show sample prices.
+- **One model per firearm type.** A Glock 19 and a SIG P320 are drawn by the
+  same striker-pistol model at different sizes. Parts made for one maker's
+  gun are shown on that shared model.
 
 ## Notes example (template)
 
