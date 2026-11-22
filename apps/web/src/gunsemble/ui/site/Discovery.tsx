@@ -191,6 +191,15 @@ export function Discovery() {
               catalog: no model is called and nothing is fetched from the web.
               Live research turns on when a model API key is configured.
             </p>
+            <p className="mt-3 border-t border-ink-600 pt-3 text-sm leading-relaxed text-fog-300">
+              <span className="font-semibold text-fog-100">
+                Firearm lookup.
+              </span>{" "}
+              When a customer searches for a model that is not in the stored
+              catalog, the firearms specialist researches it live once a model
+              API key is configured; this demo build says plainly that the model
+              is not on file instead of guessing.
+            </p>
           </div>
           <details className="group mt-4 rounded-panel border border-ink-600 bg-ink-900">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-display text-sm font-semibold text-fog-100 [&::-webkit-details-marker]:hidden">

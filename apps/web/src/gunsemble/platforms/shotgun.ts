@@ -392,7 +392,9 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const s = pick(next, "sights");
   if (s && sightFit(barrel, s)) {
     picks.sights = sights[0].id;
-    changes.push(`Sights changed to the ${sights[0].name}: ${sightFit(barrel, s)}.`);
+    changes.push(
+      `Sights changed to the ${sights[0].name}: ${sightFit(barrel, s)}.`
+    );
   }
   const light = pick(next, "light");
   if (light && !pick(next, "forend")?.tags?.includes("mlok")) {
@@ -405,10 +407,14 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const woodFinish = WOOD_FINISHES.has(finishes.furniture ?? "black");
   if (anyWood && !woodFinish) {
     finishes.furniture = "walnut";
-    changes.push("Furniture finish set to walnut to match the wood stock or forend.");
+    changes.push(
+      "Furniture finish set to walnut to match the wood stock or forend."
+    );
   } else if (!anyWood && woodFinish) {
     finishes.furniture = "black";
-    changes.push("Furniture finish set to black: walnut finishes are for wood furniture.");
+    changes.push(
+      "Furniture finish set to black: walnut finishes are for wood furniture."
+    );
   }
   return { build: next, changes };
 }
@@ -439,7 +445,16 @@ function assemble(build: Build): Assembly {
     explode: Vec3,
     extra: Partial<PartInstance> = {}
   ) => {
-    parts.push({ key, name, group, blurb, geo, explode, at: [0, 0, 0], ...extra });
+    parts.push({
+      key,
+      name,
+      group,
+      blurb,
+      geo,
+      explode,
+      at: [0, 0, 0],
+      ...extra,
+    });
   };
   const fromSlot = (slot: string, product: Product) => ({ slot, product });
 
@@ -812,7 +827,14 @@ export const SHOTGUN: PlatformDef = {
     {
       id: "metal",
       label: "Metalwork",
-      options: ["matteblue", "blued", "parkerized", "marine", "nickel", "black"],
+      options: [
+        "matteblue",
+        "blued",
+        "parkerized",
+        "marine",
+        "nickel",
+        "black",
+      ],
       defaultId: "matteblue",
     },
     {

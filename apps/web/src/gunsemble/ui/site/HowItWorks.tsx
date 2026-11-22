@@ -1,11 +1,14 @@
 "use client";
 
 import { browseTree, firearms, retailers } from "../../catalog";
+import { makers } from "../../catalog/search";
 import { CompatBadge } from "../kit/badge";
 import { SectionHead, Wrap } from "./parts";
 
 export function HowItWorks() {
   const tree = browseTree();
+  const makerCount = makers().length;
+  const researched = firearms.filter((f) => f.status === "researched").length;
   const types = tree.flatMap((c) => c.types);
   const classes = tree.map((c) => c.label.toLowerCase());
   const vettedSellers = retailers.filter(
@@ -18,8 +21,8 @@ export function HowItWorks() {
 
   const steps = [
     {
-      title: "Choose a firearm by category",
-      body: `Customers browse ${firearms.length} firearm models across ${types.length} types of ${classList}, each with its manufacturer's own specifications.`,
+      title: "Find a firearm by name or category",
+      body: `Customers search or browse ${firearms.length} firearms on file from ${makerCount} makers, across ${types.length} types of ${classList}. ${researched} are researched with manufacturer sources; the rest are listed by maker and model only, and are marked that way.`,
       detail: (
         <ul className="mt-4 flex flex-wrap gap-1.5">
           {types.slice(0, 6).map((t) => (

@@ -9,7 +9,12 @@ import {
   ScanSearch,
   X,
 } from "lucide-react";
-import { catalogItems, getFirearm, getResearch } from "../../catalog";
+import {
+  catalogItems,
+  getFirearm,
+  getResearch,
+  isFoundFirearm,
+} from "../../catalog";
 import { verdictForItem, verdictForProduct } from "../../compat/verdicts";
 import { PRODUCT_CATEGORIES } from "../../contracts";
 import { selectShown, useStore } from "../../state/store";
@@ -18,6 +23,8 @@ import { money } from "../format";
 import { Button } from "../kit/button";
 import { FindPanel } from "./FindPanel";
 import { FitmentBlock } from "./FitmentBlock";
+import { ListedNotice } from "./ListedNotice";
+import { VariantPicker } from "./VariantPicker";
 import {
   firearmTarget,
   itemTarget,
@@ -306,9 +313,10 @@ function FirearmDetails() {
     );
   }
   const type = typeLabel(firearm.type);
+  const listed = firearm.status === "listed";
   const facts = [
-    { label: "Caliber", value: firearm.caliber },
-    { label: "Action", value: firearm.action },
+    ...(firearm.caliber ? [{ label: "Caliber", value: firearm.caliber }] : []),
+    ...(firearm.action ? [{ label: "Action", value: firearm.action }] : []),
     ...(firearm.capacity
       ? [{ label: "Capacity", value: `${firearm.capacity} rounds` }]
       : []),
@@ -330,21 +338,38 @@ function FirearmDetails() {
         brand={firearm.brand}
         name={firearm.model}
       />
-      <p className="text-sm leading-relaxed text-fog-300">{firearm.summary}</p>
-      <p className="text-xs leading-relaxed text-fog-500">
-        Select a part on the model or in the loadout to see its details here.
-      </p>
-      <section>
-        <SectionTitle>Catalog facts</SectionTitle>
-        <SpecList rows={facts} />
-        <ul className="mt-2 space-y-1">
-          {firearm.sources.map((s) => (
-            <li key={s.url}>
-              <SourceLink source={s} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      <VariantPicker firearm={firearm} />
+      {isFoundFirearm(firearm.id) ? (
+        <p className="font-display text-xs font-semibold uppercase tracking-[0.12em] text-accent">
+          Found by the firearm agent
+        </p>
+      ) : null}
+      {listed ? (
+        <ListedNotice firearm={firearm} />
+      ) : (
+        <>
+          {firearm.summary ? (
+            <p className="text-sm leading-relaxed text-fog-300">
+              {firearm.summary}
+            </p>
+          ) : null}
+          <p className="text-xs leading-relaxed text-fog-500">
+            Select a part on the model or in the loadout to see its details
+            here.
+          </p>
+          <section>
+            <SectionTitle>Catalog facts</SectionTitle>
+            <SpecList rows={facts} />
+            <ul className="mt-2 space-y-1">
+              {firearm.sources.map((s) => (
+                <li key={s.url}>
+                  <SourceLink source={s} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
       <section>
         <SectionTitle>Take me to this weapon</SectionTitle>
         <FindPanel target={firearmTarget(firearm)} firearmId={firearm.id} />

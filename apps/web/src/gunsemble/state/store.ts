@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { getFirearm } from "../catalog";
 import { loadPlatform } from "../platforms";
 import type { Assembly, Build, PlatformDef, PlatformId } from "../types";
+import { hydrateFound } from "./found";
 import { baseBuild, decodeBuild, encodeBuild, parseHeader } from "./share";
 
 export type ViewName = "hero" | "right" | "left" | "top" | "front" | "shooter";
@@ -208,6 +209,8 @@ export const useStore = create<ConfiguratorState>((set, get) => {
 
     boot(fallback) {
       if (booting) return booting;
+      // firearms found by the lookup agent must resolve before any id or code is read
+      hydrateFound();
       const run = async () => {
         const candidates: string[] = [];
         if (typeof window !== "undefined") {
@@ -246,6 +249,7 @@ export const useStore = create<ConfiguratorState>((set, get) => {
     },
 
     async openFirearm(firearmId) {
+      hydrateFound();
       const firearm = getFirearm(firearmId);
       if (!firearm) return;
       await open(firearm.platform, (def) => baseBuild(def, firearm.id));
@@ -254,6 +258,7 @@ export const useStore = create<ConfiguratorState>((set, get) => {
       await open(id, (def) => baseBuild(def, null));
     },
     async openCode(code) {
+      hydrateFound();
       const header = parseHeader(code);
       if (!header) return false;
       return (

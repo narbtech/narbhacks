@@ -194,3 +194,78 @@ export function SectionTitle({
 }) {
   return <h3 className={cn("gs-eyebrow mb-2", className)}>{children}</h3>;
 }
+
+const PLATFORM_KIND = new Map<string, string>();
+for (const c of FIREARM_TAXONOMY)
+  for (const t of c.types)
+    if (!PLATFORM_KIND.has(t.platform)) PLATFORM_KIND.set(t.platform, t.label);
+
+/** Plain name for the kind of firearm a 3D platform draws, e.g. "AR-pattern rifles". */
+export const platformKind = (platform: string) =>
+  PLATFORM_KIND.get(platform) ?? "firearms";
+
+/** What is on file about a variant, in one short line; empty parts are left out. */
+export function firearmLine(f: Firearm): string {
+  return [
+    f.generation,
+    f.variant,
+    f.barrelLengthIn ? `${f.barrelLengthIn}" barrel` : "",
+    f.caliber,
+    f.capacity ? `${f.capacity} rd` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Quiet marker for a model that is on file by name only. */
+export function ListedTag({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center rounded border border-dashed border-ink-500 px-1.5 py-px font-display text-[10px] font-medium uppercase tracking-[0.1em] text-fog-500",
+        className
+      )}
+    >
+      Not yet researched
+    </span>
+  );
+}
+
+/** Text with every typed word picked out. */
+export function Highlight({ text, query }: { text: string; query: string }) {
+  const words = query
+    .toLowerCase()
+    .split(/[^a-z0-9.]+/)
+    .filter((w) => w.length > 0);
+  if (!words.length) return <>{text}</>;
+  const lower = text.toLowerCase();
+  const marks = new Array<boolean>(text.length).fill(false);
+  for (const w of words) {
+    let at = lower.indexOf(w);
+    while (at >= 0) {
+      for (let i = at; i < at + w.length; i++) marks[i] = true;
+      at = lower.indexOf(w, at + w.length);
+    }
+  }
+  const out: { t: string; on: boolean }[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const last = out[out.length - 1];
+    if (last && last.on === marks[i]) last.t += text[i];
+    else out.push({ t: text[i] as string, on: !!marks[i] });
+  }
+  return (
+    <>
+      {out.map((p, i) =>
+        p.on ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: segments of one fixed string
+          <mark key={i} className="rounded-sm bg-accent/20 text-fog-50">
+            {p.t}
+          </mark>
+        ) : (
+          // biome-ignore lint/suspicious/noArrayIndexKey: segments of one fixed string
+          <span key={i}>{p.t}</span>
+        )
+      )}
+    </>
+  );
+}

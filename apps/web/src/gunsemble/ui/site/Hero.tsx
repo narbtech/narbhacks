@@ -1,13 +1,10 @@
 "use client";
 
 import { ArrowRight, Hand, LayoutDashboard, LoaderCircle } from "lucide-react";
-import { lazy, Suspense, useEffect, useId, useState } from "react";
-import { browseTree, firearms, getFirearm } from "../../catalog";
-import {
-  FIREARM_TAXONOMY,
-  type Firearm,
-  type PlatformId,
-} from "../../contracts";
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react";
+import { firearms, getFirearm } from "../../catalog";
+import { makers, typeLabel } from "../../catalog/search";
+import type { Firearm, FirearmTypeId, PlatformId } from "../../contracts";
 import { loadPlatform } from "../../platforms";
 import { useStore } from "../../state/store";
 import { Badge } from "../kit/badge";
@@ -15,36 +12,87 @@ import { Wordmark } from "../kit/brand";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { AppLink } from "../nav";
+import { HeroSearch } from "./HeroSearch";
 import { CropMarks, Wrap } from "./parts";
 
 const Viewer = lazy(() => import("../../scene/Viewer"));
 
-/** Hero firearms, one per platform. Platforms still being modelled are greyed out. */
-const HERO_IDS: Record<string, string> = {
-  "bcm-recce-16-mcmr": "AR-15",
-  "glock-19-gen5-mos": "Pistol",
-  "psa-psak-47-gf3-classic": "AK",
-  "mossberg-590a1-9-shot": "Shotgun",
-};
+/**
+ * Hero firearms, one per platform. The first four are always offered (greyed
+ * out if their platform will not load); the rest appear once their platform
+ * loads. Each is a researched catalog firearm picked at run time.
+ */
+const HERO_SLOTS: {
+  label: string;
+  type: FirearmTypeId;
+  prefer?: string;
+  always?: boolean;
+}[] = [
+  {
+    label: "AR-15",
+    type: "rifle.ar",
+    prefer: "bcm-recce-16-mcmr",
+    always: true,
+  },
+  {
+    label: "Pistol",
+    type: "handgun.striker",
+    prefer: "glock-19-gen5-mos",
+    always: true,
+  },
+  {
+    label: "AK",
+    type: "rifle.ak",
+    prefer: "psa-psak-47-gf3-classic",
+    always: true,
+  },
+  {
+    label: "Shotgun",
+    type: "shotgun.pump",
+    prefer: "mossberg-590a1-9-shot",
+    always: true,
+  },
+  { label: "1911", type: "handgun.1911" },
+  { label: "Revolver", type: "handgun.revolver" },
+  { label: "Bolt action", type: "rifle.bolt" },
+  { label: "Lever action", type: "rifle.lever" },
+  { label: "Rimfire", type: "rifle.rimfire" },
+  { label: "PCC", type: "rifle.pcc" },
+];
 
-const TYPE_LABEL = new Map<string, string>(
-  FIREARM_TAXONOMY.flatMap((c) => c.types.map((t) => [t.id, t.label] as const))
-);
+interface HeroPick {
+  label: string;
+  always: boolean;
+  firearm: Firearm;
+}
 
-const HERO_FIREARMS: Firearm[] = Object.keys(HERO_IDS)
-  .map((id) => getFirearm(id))
-  .filter((f): f is Firearm => !!f);
+function resolveSlots(): HeroPick[] {
+  const out: HeroPick[] = [];
+  for (const slot of HERO_SLOTS) {
+    const preferred = getFirearm(slot.prefer);
+    const firearm =
+      preferred && preferred.status === "researched"
+        ? preferred
+        : firearms.find(
+            (f) => f.type === slot.type && f.status === "researched"
+          );
+    if (firearm)
+      out.push({ label: slot.label, always: !!slot.always, firearm });
+  }
+  return out;
+}
 
 type Availability = "checking" | "ready" | "missing";
 
 export function Hero() {
-  const tree = browseTree();
-  const typeCount = tree.reduce((n, c) => n + c.types.length, 0);
+  const total = firearms.length;
+  const researched = firearms.filter((f) => f.status === "researched").length;
+  const makerCount = makers().length;
 
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
-      <Wrap className="grid gap-8 pb-12 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto] lg:gap-x-10 lg:gap-y-8 lg:pb-16">
-        <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
+    <section aria-labelledby="hero-title" className="relative">
+      <Wrap className="grid gap-8 pb-12 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-10 lg:pb-16">
+        <div className="min-w-0 lg:self-center">
           <div
             className="gs-rise hidden sm:block"
             style={{ ["--d" as string]: "0ms" }}
@@ -59,7 +107,7 @@ export function Hero() {
           </p>
           <h1
             id="hero-title"
-            className="gs-rise mt-3 font-display text-[2.9rem] font-semibold leading-[0.95] tracking-tight text-fog-50 sm:text-6xl xl:text-[4.6rem]"
+            className="gs-rise mt-3 font-display text-[2.9rem] font-semibold leading-[0.95] tracking-tight text-fog-50 sm:text-6xl xl:text-[4.4rem]"
             style={{ ["--d" as string]: "140ms" }}
           >
             Build It.
@@ -69,15 +117,21 @@ export function Hero() {
             <span className="text-accent">Own It.</span>
           </h1>
           <p
-            className="gs-rise mt-5 max-w-[34rem] text-pretty text-base sm:text-[17px] leading-relaxed text-fog-300"
+            className="gs-rise mt-5 max-w-[34rem] text-pretty text-base leading-relaxed text-fog-300 sm:text-[17px]"
             style={{ ["--d" as string]: "220ms" }}
           >
-            Your customers turn a firearm in 3D, fit real accessories to it, see
-            what the manufacturer documents as a fit, and get taken to where the
-            exact item is sold.
+            Your customers find a firearm, turn it in 3D, fit real accessories
+            to it, see what the manufacturer documents as a fit, and get taken
+            to where the exact item is sold.
           </p>
           <div
-            className="gs-rise mt-7 flex flex-wrap items-center gap-x-3 gap-y-1"
+            className="gs-rise relative z-20 mt-6"
+            style={{ ["--d" as string]: "260ms" }}
+          >
+            <HeroSearch />
+          </div>
+          <div
+            className="gs-rise mt-5 flex flex-wrap items-center gap-x-3 gap-y-1"
             style={{ ["--d" as string]: "300ms" }}
           >
             <Button asChild variant="primary" size="lg">
@@ -93,22 +147,17 @@ export function Hero() {
               </AppLink>
             </Button>
           </div>
-        </div>
-        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-          <HeroStage />
-        </div>
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
           <dl
-            className="gs-rise grid max-w-md grid-cols-3 gap-4 border-t border-ink-600 pt-5"
+            className="gs-rise mt-7 grid max-w-md grid-cols-3 gap-4 border-t border-ink-600 pt-5"
             style={{ ["--d" as string]: "380ms" }}
           >
-            <Fact
-              value={firearms.length}
-              label="Firearm models in the catalog"
-            />
-            <Fact value={typeCount} label="Firearm types to browse" />
-            <Fact value={3} label="Fit states, never blurred" />
+            <Fact value={total} label="Firearms on file" />
+            <Fact value={researched} label="Researched, with sources" />
+            <Fact value={makerCount} label="Makers" />
           </dl>
+        </div>
+        <div className="min-w-0 lg:self-center">
+          <HeroStage />
         </div>
       </Wrap>
     </section>
@@ -120,7 +169,9 @@ function Fact({ value, label }: { value: number; label: string }) {
     <div className="min-w-0">
       <dt className="sr-only">{label}</dt>
       <dd className="gs-num text-3xl font-semibold text-fog-50">{value}</dd>
-      <dd className="mt-1 text-xs leading-snug text-fog-400">{label}</dd>
+      <dd aria-hidden="true" className="mt-1 text-xs leading-snug text-fog-400">
+        {label}
+      </dd>
     </div>
   );
 }
@@ -135,6 +186,7 @@ function HeroStage() {
   const [avail, setAvail] = useState<Partial<Record<PlatformId, Availability>>>(
     {}
   );
+  const picks = useMemo(resolveSlots, []);
 
   useEffect(() => {
     setMounted(true);
@@ -146,13 +198,12 @@ function HeroStage() {
         if (!alive) return;
         useStore.setState({ spin: true, markers: false });
         // find out which hero platforms have a model yet, after the first one is up
-        for (const f of HERO_FIREARMS) {
-          setAvail((a) =>
-            a[f.platform] ? a : { ...a, [f.platform]: "checking" }
-          );
-          loadPlatform(f.platform).then(
-            () => alive && setAvail((a) => ({ ...a, [f.platform]: "ready" })),
-            () => alive && setAvail((a) => ({ ...a, [f.platform]: "missing" }))
+        const platforms = [...new Set(picks.map((p) => p.firearm.platform))];
+        for (const platform of platforms) {
+          setAvail((a) => (a[platform] ? a : { ...a, [platform]: "checking" }));
+          loadPlatform(platform).then(
+            () => alive && setAvail((a) => ({ ...a, [platform]: "ready" })),
+            () => alive && setAvail((a) => ({ ...a, [platform]: "missing" }))
           );
         }
       });
@@ -162,7 +213,7 @@ function HeroStage() {
       // leave the configurator as it expects to start
       useStore.setState({ spin: false, markers: true, explode: 0 });
     };
-  }, []);
+  }, [picks]);
 
   const pick = async (f: Firearm) => {
     if (pending || f.id === firearmId) return;
@@ -187,7 +238,7 @@ function HeroStage() {
       style={{ ["--d" as string]: "120ms" }}
       aria-label="Interactive 3D model"
     >
-      <div className="gs-grid relative h-[360px] overflow-hidden rounded-panel border border-ink-600 sm:h-[460px] lg:h-[560px] xl:h-[600px]">
+      <div className="gs-grid relative h-[360px] overflow-hidden rounded-panel border border-ink-600 sm:h-[440px] lg:h-[460px] xl:h-[480px]">
         {/* centre lines, drawn in on load */}
         <span
           aria-hidden="true"
@@ -202,7 +253,7 @@ function HeroStage() {
         <CropMarks />
 
         {/* Canvas sits inside a margin so a finger on the stage edge still scrolls the page */}
-        <div className="absolute inset-x-7 bottom-11 top-11 overflow-hidden rounded-[6px] border border-ink-600 lg:inset-x-8 lg:bottom-[164px] lg:top-12 xl:bottom-[120px]">
+        <div className="absolute inset-x-7 bottom-11 top-11 overflow-hidden rounded-[6px] border border-ink-600 sm:inset-x-8 sm:bottom-12 sm:top-12">
           {mounted ? (
             <Suspense fallback={<StageLoading text="Loading the 3D viewer" />}>
               <Viewer />
@@ -234,30 +285,18 @@ function HeroStage() {
           </p>
           <Badge className="shrink-0 bg-ink-900/70">Illustrative model</Badge>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 lg:hidden">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
           <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-fog-500">
             <Hand size={12} aria-hidden="true" />
             Drag the model to turn it
           </p>
           <p className="gs-num text-[11px] text-fog-500">EXPLODE {pct}%</p>
         </div>
-
-        {/* desktop: controls float over the stage */}
-        <div className="absolute inset-x-4 bottom-4 hidden lg:block">
-          <StageControls
-            pick={pick}
-            pending={pending}
-            current={firearmId}
-            shownPlatform={shownPlatform}
-            avail={avail}
-            pct={pct}
-            glass
-          />
-        </div>
       </div>
-      {/* phone and tablet: controls sit under the stage so the stage stays free to drag */}
-      <div className="mt-3 lg:hidden">
+      {/* controls sit under the stage so the stage stays free to drag */}
+      <div className="mt-3">
         <StageControls
+          picks={picks}
           pick={pick}
           pending={pending}
           current={firearmId}
@@ -273,7 +312,7 @@ function HeroStage() {
 function StageLoading({ text }: { text: string }) {
   return (
     <output
-      className="absolute inset-0 grid place-items-center"
+      className="pointer-events-none absolute inset-0 grid place-items-center"
       aria-live="polite"
     >
       <span className="flex w-56 flex-col items-center gap-3">
@@ -292,40 +331,34 @@ function StageLoading({ text }: { text: string }) {
 }
 
 function StageControls({
+  picks,
   pick,
   pending,
   current,
   shownPlatform,
   avail,
   pct,
-  glass,
 }: {
+  picks: HeroPick[];
   pick: (f: Firearm) => void;
   pending: string | null;
   current: string | null;
   shownPlatform: PlatformId | null;
   avail: Partial<Record<PlatformId, Availability>>;
   pct: number;
-  glass?: boolean;
 }) {
   const explode = useStore((s) => s.explode);
   const setExplode = useStore((s) => s.setExplode);
   const sliderId = useId();
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-3 p-3 xl:flex-row xl:items-center",
-        glass
-          ? "gs-glass shadow-panel"
-          : "rounded-panel border border-ink-600 bg-ink-900"
-      )}
-    >
+    <div className="flex flex-col gap-3 rounded-panel border border-ink-600 bg-ink-900 p-3">
       <fieldset className="min-w-0 flex-1">
         <legend className="gs-eyebrow mb-2 px-1">Show another firearm</legend>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-          {HERO_FIREARMS.map((f) => {
+        <div className="gs-scroll flex snap-x gap-1.5 overflow-x-auto overscroll-x-contain pb-1.5">
+          {picks.map(({ label, always, firearm: f }) => {
             const a = avail[f.platform];
             const missing = a === "missing";
+            if (!always && a !== "ready") return null;
             const active =
               current === f.id || (!current && shownPlatform === f.platform);
             const loading = pending === f.id;
@@ -339,10 +372,10 @@ function StageControls({
                 title={
                   missing
                     ? "This platform's 3D model is still being built"
-                    : `${f.brand} ${f.model} (${TYPE_LABEL.get(f.type) ?? f.type})`
+                    : `${f.brand} ${f.model} (${typeLabel(f)})`
                 }
                 className={cn(
-                  "flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-0.5 rounded-md border px-2.5 py-1.5 text-left transition-colors",
+                  "flex min-h-[58px] w-[156px] min-w-0 shrink-0 snap-start flex-col items-start justify-center gap-0.5 rounded-md border px-2.5 py-1.5 text-left transition-colors",
                   active
                     ? "border-accent bg-accent/10"
                     : "border-ink-600 bg-ink-850/60 hover:border-fog-500",
@@ -356,7 +389,7 @@ function StageControls({
                     active ? "text-accent" : "text-fog-400"
                   )}
                 >
-                  {HERO_IDS[f.id] ?? TYPE_LABEL.get(f.type) ?? f.type}
+                  {label}
                 </span>
                 <span className="line-clamp-2 w-full text-[12.5px] leading-tight text-fog-100">
                   {missing
@@ -370,7 +403,7 @@ function StageControls({
           })}
         </div>
       </fieldset>
-      <div className="flex min-w-0 flex-col gap-1.5 px-1 xl:w-48">
+      <div className="flex min-w-0 flex-col gap-1 px-1">
         <div className="flex items-center justify-between">
           <label htmlFor={sliderId} className="gs-eyebrow">
             Break it down

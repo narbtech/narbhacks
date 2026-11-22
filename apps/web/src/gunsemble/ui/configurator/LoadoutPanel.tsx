@@ -13,6 +13,7 @@ import { focusSlot } from "./actions";
 import { FinishSwatches } from "./FinishSwatches";
 import { SlotChooser } from "./SlotChooser";
 import { useHiddenIds } from "./shared";
+import { VariantPicker } from "./VariantPicker";
 import { usePageUi } from "./uiState";
 
 /** The current platform's slots as a loadout, plus supplies and finishes. */
@@ -26,28 +27,34 @@ export function LoadoutPanel() {
     return (
       <div className="p-4 text-sm text-fog-400">
         <p>No firearm is open yet.</p>
-        <Button className="mt-3" variant="outline" onClick={browse}>
+        <Button className="mt-3" variant="outline" onClick={() => browse()}>
           Choose a firearm
         </Button>
       </div>
     );
   }
   const slot = openSlot ? def.slots.find((s) => s.id === openSlot) : undefined;
-  if (slot) return <SlotChooser slot={slot} />;
+  if (slot) return <SlotChooser key={slot.id} slot={slot} />;
 
   const firearm = getFirearm(build.firearmId);
   const sections = [...new Set(def.slots.map((s) => s.section))];
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-3 border-b border-ink-600 px-3 py-2.5">
+      <div className="flex items-start gap-3 border-b border-ink-600 px-3 py-2.5">
         <div className="min-w-0 flex-1">
           <p className="gs-eyebrow">Loadout</p>
           <p className="truncate font-display text-[15px] font-medium text-fog-50">
             {firearm ? `${firearm.brand} ${firearm.model}` : def.name}
           </p>
+          {firearm ? <VariantPicker firearm={firearm} className="mt-1.5" /> : null}
+          {firearm?.status === "listed" ? (
+            <p className="mt-1.5 text-xs leading-relaxed text-fog-500">
+              On file by name only. Fit results are unverified; see Details.
+            </p>
+          ) : null}
         </div>
-        <Button size="sm" variant="outline" onClick={browse}>
+        <Button size="sm" variant="outline" onClick={() => browse()}>
           <Repeat2 size={14} aria-hidden="true" />
           Change firearm
         </Button>

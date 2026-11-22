@@ -524,7 +524,16 @@ function assemble(build: Build): Assembly {
     explode: Vec3,
     extra: Partial<PartInstance> = {}
   ) => {
-    parts.push({ key, name, group, blurb, geo, explode, at: [0, 0, 0], ...extra });
+    parts.push({
+      key,
+      name,
+      group,
+      blurb,
+      geo,
+      explode,
+      at: [0, 0, 0],
+      ...extra,
+    });
   };
   const fromSlot = (slot: string, product: Product) => ({ slot, product });
 
@@ -675,7 +684,8 @@ function assemble(build: Build): Assembly {
   const sightBlurbFront: Record<rf.SightStyle, string> = {
     bead: "Gold-bead front sight in a dovetail near the muzzle. Put the bead in the bottom of the rear notch.",
     tsr: "Protected front post, tall enough to line up with the rear aperture on the receiver.",
-    williams: "Fibre-optic front: the red tube glows in daylight for a fast sight picture.",
+    williams:
+      "Fibre-optic front: the red tube glows in daylight for a fast sight picture.",
   };
   if (irons) {
     const style = irons.p?.style as rf.SightStyle;
@@ -718,7 +728,11 @@ function assemble(build: Build): Assembly {
       anchors.sights = [APERTURE_X, R.RAIL_TOP + R.APERTURE_Y + 12, 0];
     }
   } else {
-    anchors.sights = [R.REAR_SIGHT_X, rf.barrelRadius(bStyle, R.REAR_SIGHT_X) + 8, 0];
+    anchors.sights = [
+      R.REAR_SIGHT_X,
+      rf.barrelRadius(bStyle, R.REAR_SIGHT_X) + 8,
+      0,
+    ];
   }
 
   /* trigger group ---------------------------------------------------- */
@@ -792,10 +806,14 @@ function assemble(build: Build): Assembly {
 
   /* stock ---------------------------------------------------------------- */
   const stockBlurb: Record<rf.StockStyle, string> = {
-    carbine: "One-piece hardwood stock. The action drops into it and is held by one screw.",
-    synthetic: "One-piece polymer stock in the carbine shape; shrugs off rain and knocks.",
-    hunter: "Polymer stock with a removable cheek riser; spacers in the butt set the length of pull.",
-    thumbhole: "Laminated target stock: the thumb goes through the hole for a straight wrist behind a scope.",
+    carbine:
+      "One-piece hardwood stock. The action drops into it and is held by one screw.",
+    synthetic:
+      "One-piece polymer stock in the carbine shape; shrugs off rain and knocks.",
+    hunter:
+      "Polymer stock with a removable cheek riser; spacers in the butt set the length of pull.",
+    thumbhole:
+      "Laminated target stock: the thumb goes through the hole for a straight wrist behind a scope.",
   };
   add(
     "stock",
@@ -808,7 +826,9 @@ function assemble(build: Build): Assembly {
   );
   add(
     "butt-plate",
-    sStyle === "carbine" || sStyle === "synthetic" ? "Butt plate" : "Recoil pad",
+    sStyle === "carbine" || sStyle === "synthetic"
+      ? "Butt plate"
+      : "Recoil pad",
     STOCK,
     sStyle === "carbine" || sStyle === "synthetic"
       ? "Curved plate screwed to the end of the butt."
@@ -862,12 +882,20 @@ function assemble(build: Build): Assembly {
     const max = Math.max(hi, 0);
     const steps = Math.max(min, Math.min(max, build.offsets.optic ?? 0));
     const x = seat + steps * 10;
-    add("optic", isScope ? "Scope" : "Optic", ACC, optic.blurb, m.geo, [0, UP + 165, 0], {
-      ...fromSlot("optic", optic),
-      at: [x, R.RAIL_TOP, 0],
-      travel: { min, max },
-      emitters: m.emitters,
-    });
+    add(
+      "optic",
+      isScope ? "Scope" : "Optic",
+      ACC,
+      optic.blurb,
+      m.geo,
+      [0, UP + 165, 0],
+      {
+        ...fromSlot("optic", optic),
+        at: [x, R.RAIL_TOP, 0],
+        travel: { min, max },
+        emitters: m.emitters,
+      }
+    );
     anchors.optic = [x, R.RAIL_TOP + (isScope ? 46 : 64), 0];
   } else {
     anchors.optic = [-95, R.RAIL_TOP + 6, 0];
@@ -901,7 +929,10 @@ function assemble(build: Build): Assembly {
 const APERTURE_X = -165;
 
 function memoAperture(style: Exclude<rf.SightStyle, "bead">) {
-  const geo = memo(`rimfire/aperture/${style}`, () => rf.rearAperture(style).geo);
+  const geo = memo(
+    `rimfire/aperture/${style}`,
+    () => rf.rearAperture(style).geo
+  );
   return { geo };
 }
 
@@ -922,7 +953,15 @@ export const RIMFIRE: PlatformDef = {
     {
       id: "furniture",
       label: "Stock",
-      options: ["birch", "walnut", "greylam", "laminate", "black", "fde", "odg"],
+      options: [
+        "birch",
+        "walnut",
+        "greylam",
+        "laminate",
+        "black",
+        "fde",
+        "odg",
+      ],
       defaultId: "birch",
     },
   ],

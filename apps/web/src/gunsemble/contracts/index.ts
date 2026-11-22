@@ -57,6 +57,10 @@ export const PLATFORM_IDS = [
   "lever",
   "rimfire",
   "pcc",
+  "hammer",
+  "breakaction",
+  "bullpup",
+  "classic",
 ] as const;
 export const PlatformIdSchema = z.enum(PLATFORM_IDS);
 export type PlatformId = z.infer<typeof PlatformIdSchema>;
@@ -72,8 +76,23 @@ export const FIREARM_TAXONOMY = [
         label: "Striker-fired pistols",
         platform: "pistol",
       },
+      {
+        id: "handgun.hammer",
+        label: "Hammer-fired pistols",
+        platform: "pistol",
+      },
       { id: "handgun.1911", label: "1911 pistols", platform: "m1911" },
       { id: "handgun.revolver", label: "Revolvers", platform: "revolver" },
+      {
+        id: "handgun.sa-revolver",
+        label: "Single-action revolvers",
+        platform: "revolver",
+      },
+      {
+        id: "handgun.large",
+        label: "Large-format pistols",
+        platform: "pcc",
+      },
     ],
   },
   {
@@ -81,7 +100,19 @@ export const FIREARM_TAXONOMY = [
     label: "Rifles",
     types: [
       { id: "rifle.ar", label: "AR-pattern rifles", platform: "ar15" },
+      { id: "rifle.ar10", label: "Large-frame AR rifles", platform: "ar15" },
+      {
+        id: "rifle.modern",
+        label: "Modern semi-auto rifles",
+        platform: "ar15",
+      },
       { id: "rifle.ak", label: "AK-pattern rifles", platform: "ak" },
+      { id: "rifle.bullpup", label: "Bullpup rifles", platform: "ar15" },
+      {
+        id: "rifle.classic",
+        label: "Classic semi-auto rifles",
+        platform: "rimfire",
+      },
       { id: "rifle.bolt", label: "Bolt-action rifles", platform: "bolt" },
       { id: "rifle.lever", label: "Lever-action rifles", platform: "lever" },
       { id: "rifle.rimfire", label: "Rimfire rifles", platform: "rimfire" },
@@ -102,6 +133,11 @@ export const FIREARM_TAXONOMY = [
         label: "Semi-automatic shotguns",
         platform: "shotgun",
       },
+      {
+        id: "shotgun.break",
+        label: "Over/under and side-by-side shotguns",
+        platform: "shotgun",
+      },
     ],
   },
 ] as const satisfies readonly {
@@ -112,19 +148,34 @@ export const FIREARM_TAXONOMY = [
 
 export const FIREARM_TYPE_IDS = [
   "handgun.striker",
+  "handgun.hammer",
   "handgun.1911",
   "handgun.revolver",
+  "handgun.sa-revolver",
+  "handgun.large",
   "rifle.ar",
+  "rifle.ar10",
+  "rifle.modern",
   "rifle.ak",
+  "rifle.bullpup",
+  "rifle.classic",
   "rifle.bolt",
   "rifle.lever",
   "rifle.rimfire",
   "rifle.pcc",
   "shotgun.pump",
   "shotgun.semi",
+  "shotgun.break",
 ] as const;
 export const FirearmTypeId = z.enum(FIREARM_TYPE_IDS);
 export type FirearmTypeId = z.infer<typeof FirearmTypeId>;
+
+/** The illustrative platform that draws firearms of a type. */
+export function platformOfType(type: FirearmTypeId): PlatformId {
+  for (const cls of FIREARM_TAXONOMY)
+    for (const t of cls.types) if (t.id === type) return t.platform;
+  return "ar15";
+}
 
 /**
  * Accessory and part categories. Platform slots map onto these, and
@@ -188,6 +239,7 @@ export const INTERFACE_STANDARDS = {
   "thread.m24x1.5": "M24x1.5 RH muzzle thread",
   "thread.9/16x24": "9/16x24 muzzle thread",
   "thread.m13.5x1lh": "M13.5x1 LH muzzle thread",
+  "thread.11/16x24": "11/16x24 muzzle thread",
   "ar15.receiver-extension.milspec":
     "AR-15 mil-spec carbine receiver extension",
   "ar15.grip": "AR-15 pistol grip mount",
@@ -327,21 +379,37 @@ const specRow = z.object({
   source: SourceRef.optional(),
 });
 
-/** A real firearm model, drawn by one of the illustrative platforms. */
-export const Firearm = z.object({
+/**
+ * A real firearm model, drawn by one of the illustrative platforms.
+ *
+ * Two levels of record:
+ *  - "researched": a source was seen for it; specifications come from that source.
+ *  - "listed": the model is known to exist and is filed by maker and type so it
+ *    can be found and previewed, but nothing about it has been researched yet.
+ *    A listed record carries no specifications at all.
+ */
+const FirearmRecord = z.object({
   id: slug,
   brand: z.string(),
   model: z.string(),
+  /** Model line that variants share, e.g. "Glock 19" or "Remington 700". */
+  family: z.string().optional(),
+  /** Generation or series within the line, e.g. "Gen5", "M2.0", "Mark IV". */
+  generation: z.string().optional(),
+  /** What sets this variant apart within the line, e.g. "MOS", "Compact", "20-inch barrel". */
+  variant: z.string().optional(),
   type: FirearmTypeId,
-  platform: PlatformIdSchema,
-  caliber: z.string(),
-  action: z.string(),
+  /** Leave out: it follows from the type. */
+  platform: PlatformIdSchema.optional(),
+  status: z.enum(["researched", "listed"]).default("researched"),
+  caliber: z.string().default(""),
+  action: z.string().default(""),
   capacity: z.string().optional(),
   barrelLengthIn: z.number().positive().optional(),
   weightOz: z.number().positive().optional(),
   msrpUsd: z.number().positive().optional(),
   /** One or two sentences in our own words. */
-  summary: z.string(),
+  summary: z.string().default(""),
   /** Slot id -> product id (or null to leave empty) applied over the platform's default build. */
   loadout: z.record(z.string().nullable()).default({}),
   /** Finish zone -> finish id. */
@@ -350,10 +418,38 @@ export const Firearm = z.object({
   interfaces: z.record(z.array(InterfaceClaim)).default({}),
   regulatory: z.array(RegulatoryTag).default([]),
   specs: z.array(specRow).default([]),
-  sources: z.array(SourceRef).min(1),
+  sources: z.array(SourceRef).default([]),
   listings: z.array(Listing).default([]),
   lastVerified: isoDate,
+  /** "agent": researched at runtime by the firearm lookup agent, not part of the seeded catalog. */
+  origin: z.enum(["catalog", "agent"]).default("catalog"),
 });
+
+export const Firearm = FirearmRecord.superRefine((f, ctx) => {
+  const issue = (path: string, message: string) =>
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+  if (f.status === "researched") {
+    if (f.sources.length === 0)
+      issue("sources", "a researched firearm needs at least one source");
+    if (!f.caliber) issue("caliber", "a researched firearm needs a caliber");
+    if (!f.action) issue("action", "a researched firearm needs an action");
+    if (!f.summary) issue("summary", "a researched firearm needs a summary");
+    return;
+  }
+  // listed: nothing has been read about it, so it may not state anything
+  const stated: [string, boolean][] = [
+    ["caliber", f.caliber !== ""],
+    ["capacity", f.capacity !== undefined],
+    ["barrelLengthIn", f.barrelLengthIn !== undefined],
+    ["weightOz", f.weightOz !== undefined],
+    ["msrpUsd", f.msrpUsd !== undefined],
+    ["specs", f.specs.length > 0],
+    ["interfaces", Object.keys(f.interfaces).length > 0],
+    ["listings", f.listings.length > 0],
+  ];
+  for (const [field, has] of stated)
+    if (has) issue(field, "a listed firearm carries no specifications");
+}).transform((f) => ({ ...f, platform: f.platform ?? platformOfType(f.type) }));
 export type Firearm = z.infer<typeof Firearm>;
 
 /** Explicit statement about a product and a target, taken from a source. */
@@ -411,6 +507,34 @@ export const CatalogItem = z.object({
 });
 export type CatalogItem = z.infer<typeof CatalogItem>;
 
+/**
+ * A real part a researcher found that a platform should offer in 3D. The
+ * platform file adds a product with this id and draws it; the research
+ * record with the same productId carries its sources.
+ */
+export const PartProposal = z.object({
+  /** Product id to use on the platform. Lowercase, unique across all platforms. */
+  id: slug,
+  platform: PlatformIdSchema,
+  /** Slot id on that platform. A new slot id is allowed where the platform has none for this kind of part. */
+  slot: z.string(),
+  brand: z.string(),
+  name: z.string(),
+  category: ProductCategoryIdSchema,
+  /** What the 3D model needs to show, taken from the source: lengths in inches, round counts, colours, shape notes. */
+  visual: z
+    .object({
+      lengthIn: z.number().positive().optional(),
+      capacity: z.number().int().positive().optional(),
+      color: z.string().optional(),
+      note: z.string().optional(),
+    })
+    .default({}),
+  /** Firearm families the source says it is made for, e.g. "glock.g19", "ar15". */
+  madeFor: z.array(z.string()).default([]),
+});
+export type PartProposal = z.infer<typeof PartProposal>;
+
 /* ------------------------------------------------------------------ */
 /* compatibility                                                       */
 /* ------------------------------------------------------------------ */
@@ -461,6 +585,8 @@ export const AGENT_IDS = [
   "catalog-quality",
   "retailer-vetting",
   "ffl-shipping",
+  "firearm-identify",
+  "source-verify",
 ] as const;
 export const AgentId = z.enum(AGENT_IDS);
 export type AgentId = z.infer<typeof AgentId>;

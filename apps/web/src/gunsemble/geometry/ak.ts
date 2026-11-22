@@ -272,13 +272,18 @@ export function recoilSpring(): PartGeo {
       "steel",
       // guide block that locks the top cover, button out through its rear
       rbox(-232, -222, 7.6, 16.4, -6, 6, 1.5),
-      latheX([
-        [-241.5, 0],
-        [-241.5, 3],
-        [-240.5, 3.7],
-        [-232, 3.7],
-        [-232, 0],
-      ], Y, 0, 20),
+      latheX(
+        [
+          [-241.5, 0],
+          [-241.5, 3],
+          [-240.5, 3.7],
+          [-232, 3.7],
+          [-232, 0],
+        ],
+        Y,
+        0,
+        20
+      ),
       tubeX(3.2, 1.7, -96, -64, Y, 0, 16)
     )
     .build();
@@ -633,7 +638,11 @@ export function gasTubeUpper(style: HandguardStyle): PartGeo {
   );
   // vent holes on each side of the exposed front of the tube
   for (const x of [242, 248]) {
-    k.add("steel", cylZ(1.6, 8.3, 8.75, x, G, 10), cylZ(1.6, -8.75, -8.3, x, G, 10));
+    k.add(
+      "steel",
+      cylZ(1.6, 8.3, 8.75, x, G, 10),
+      cylZ(1.6, -8.75, -8.3, x, G, 10)
+    );
   }
   const hole = () => circle(0, G, 7.9);
   if (style === "wood") {
@@ -775,7 +784,15 @@ export function lowerHandguard(style: HandguardStyle): PartGeo {
     ]) {
       k.add(
         "black",
-        rotX(extrudeXZ(rect(b0, b1, -half - 0.5, half + 0.5), R - WALL, R + 0.8, 0.4), angle)
+        rotX(
+          extrudeXZ(
+            rect(b0, b1, -half - 0.5, half + 0.5),
+            R - WALL,
+            R + 0.8,
+            0.4
+          ),
+          angle
+        )
       );
     }
   }
@@ -866,7 +883,15 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
     for (let x = 24; x < 40; x += 3.4) {
       pts.push([x, 22], [x + 0.7, 21.2], [x + 1.7, 21.2], [x + 2.4, 22]);
     }
-    pts.push([L - 6, 22], [L - 2, 20], [L, 20], [L, 5], [L - 6, 5], [L - 6, 4.4], [16, 4.4]);
+    pts.push(
+      [L - 6, 22],
+      [L - 2, 20],
+      [L, 20],
+      [L, 5],
+      [L - 6, 5],
+      [L - 6, 4.4],
+      [16, 4.4]
+    );
     k.add("black", latheX(pts, 0, 0, 44));
     // 14x1 LH adapter the suppressor mount threads onto
     k.add(
@@ -1104,9 +1129,7 @@ export function pistolGrip(style: GripStyle): PartGeo {
   };
   const half = style === "wood" || style === "bakelite" ? 13 : 14.5;
   const mat: MatKey = style === "bakelite" ? "bakelite" : "furniture";
-  const geos: Geo[] = [
-    extrudeXY(poly(outlines[style], 5), -half, half, 5, 3),
-  ];
+  const geos: Geo[] = [extrudeXY(poly(outlines[style], 5), -half, half, 5, 3)];
   if (style === "bakelite") {
     // the moulded grooves of a bakelite grip
     for (const x of [-10, -4, 2, 8]) {
@@ -1192,18 +1215,16 @@ export function stock(style: StockStyle): PartGeo {
   }
   if (style === "moe") {
     const body = withHoles(
-      poly(
-        [
-          [R, 8.2, 0],
-          [-280, 8.2, 8],
-          [-462, -15, 4],
-          [-462, -142, 4],
-          [-444, -142, 6],
-          [-300, -64, 20],
-          [-262, -46, 10],
-          [R, AK.BOTTOM, 0],
-        ]
-      ),
+      poly([
+        [R, 8.2, 0],
+        [-280, 8.2, 8],
+        [-462, -15, 4],
+        [-462, -142, 4],
+        [-444, -142, 6],
+        [-300, -64, 20],
+        [-262, -46, 10],
+        [R, AK.BOTTOM, 0],
+      ]),
       slot(-447, -112, 22, 6, 90)
     );
     k.add("furniture", extrudeXY(body, -16, 16, 4, 2));
@@ -1314,7 +1335,11 @@ export function stock(style: StockStyle): PartGeo {
 export type MagStyle = "steel" | "pmag";
 const MAG_LEN: Record<number, number> = { 10: 104, 30: 222 };
 
-export function magazine(style: MagStyle, rounds: number, mat: MatKey): PartGeo {
+export function magazine(
+  style: MagStyle,
+  rounds: number,
+  mat: MatKey
+): PartGeo {
   const L = MAG_LEN[rounds] ?? MAG_LEN[30];
   const XC = (AK.MAG_FRONT + AK.MAG_REAR) / 2;
   const Y0 = -8;
@@ -1330,8 +1355,8 @@ export function magazine(style: MagStyle, rounds: number, mat: MatKey): PartGeo 
     return [px + off * Math.cos(th), py + off * Math.sin(th)];
   };
   // the body flares slightly towards the floorplate
-  const front = (s: number) => TOP + 4 * Math.max(0, s - S0) / 200;
-  const rear = (s: number) => -TOP - 1.5 * Math.max(0, s - S0) / 200;
+  const front = (s: number) => TOP + (4 * Math.max(0, s - S0)) / 200;
+  const rear = (s: number) => -TOP - (1.5 * Math.max(0, s - S0)) / 200;
   const band = (
     s0: number,
     s1: number,
@@ -1356,8 +1381,24 @@ export function magazine(style: MagStyle, rounds: number, mat: MatKey): PartGeo 
   // locking lug at the front, catch lug at the rear
   k.add(
     mat,
-    extrudeXY(poly(band(4, 12, (s) => front(s) + 3, front, 1), 0.6), -6, 6, 0.4),
-    extrudeXY(poly(band(16, 24, rear, (s) => rear(s) - 3, 1), 0.6), -8, 8, 0.4)
+    extrudeXY(
+      poly(
+        band(4, 12, (s) => front(s) + 3, front, 1),
+        0.6
+      ),
+      -6,
+      6,
+      0.4
+    ),
+    extrudeXY(
+      poly(
+        band(16, 24, rear, (s) => rear(s) - 3, 1),
+        0.6
+      ),
+      -8,
+      8,
+      0.4
+    )
   );
   // floorplate
   const fp = style === "pmag" ? 4 : 2.4;
@@ -1386,7 +1427,15 @@ export function magazine(style: MagStyle, rounds: number, mat: MatKey): PartGeo 
       [-16, -12],
     ] as Pt[]) {
       const r = extrudeXY(
-        poly(band(36, L - 10, () => b, () => a, 16)),
+        poly(
+          band(
+            36,
+            L - 10,
+            () => b,
+            () => a,
+            16
+          )
+        ),
         half - 0.4,
         half + 0.45,
         0.3
@@ -1396,7 +1445,15 @@ export function magazine(style: MagStyle, rounds: number, mat: MatKey): PartGeo 
     k.add(
       mat,
       extrudeXY(
-        poly(band(30, L - 4, (s) => rear(s) + 0.5, (s) => rear(s) - 1.4, 16)),
+        poly(
+          band(
+            30,
+            L - 4,
+            (s) => rear(s) + 0.5,
+            (s) => rear(s) - 1.4,
+            16
+          )
+        ),
         -3,
         3,
         0.6
@@ -1409,7 +1466,15 @@ export function magazine(style: MagStyle, rounds: number, mat: MatKey): PartGeo 
       k.add(
         mat,
         extrudeXY(
-          poly(band(s, s + 4, (q) => front(q) + 0.5, (q) => rear(q) - 0.5, 1)),
+          poly(
+            band(
+              s,
+              s + 4,
+              (q) => front(q) + 0.5,
+              (q) => rear(q) - 0.5,
+              1
+            )
+          ),
           -half - 0.5,
           half + 0.5,
           0.4
@@ -1524,7 +1589,10 @@ export const MLOK_RAIL_H = 7.2;
 export function mlokRail(slots: number): PartGeo {
   const len = slots * 10 + 2;
   return new Kit()
-    .add("black", picatinny(-len / 2, len / 2, MLOK_RAIL_H, { phase: 0, neck: MLOK_RAIL_H }))
+    .add(
+      "black",
+      picatinny(-len / 2, len / 2, MLOK_RAIL_H, { phase: 0, neck: MLOK_RAIL_H })
+    )
     .add(
       "steel",
       cylY(2.4, MLOK_RAIL_H - 0.6, MLOK_RAIL_H + 0.1, -len / 2 + 6, 0, 8),

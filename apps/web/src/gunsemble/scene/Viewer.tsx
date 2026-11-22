@@ -438,6 +438,26 @@ function Rig({
     frame(partBoxes(parts, explode, hidden), true);
   }, [explode, size.width, size.height]);
 
+  // a part swap that changes the gun's overall size (a longer barrel, an optic
+  // on a small pistol) pulls the camera back out; small changes leave a
+  // zoomed-in view alone
+  const framed = useRef<{ w: number; h: number } | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tracks the assembled parts only
+  useEffect(() => {
+    const all = new THREE.Box3();
+    for (const b of partBoxes(parts, 0, hidden)) all.union(b);
+    if (all.isEmpty()) return;
+    const w = all.max.x - all.min.x;
+    const h = all.max.y - all.min.y;
+    const was = framed.current;
+    framed.current = { w, h };
+    if (!was || first.current) return;
+    const grewOrShrank =
+      Math.abs(w - was.w) / was.w > 0.05 || Math.abs(h - was.h) / was.h > 0.22;
+    if (grewOrShrank)
+      frame(partBoxes(parts, useStore.getState().explode, hidden), true);
+  }, [parts]);
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: fires on request
   useEffect(() => {
     if (!focus) return;

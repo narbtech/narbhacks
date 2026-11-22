@@ -1,11 +1,13 @@
-// Builds the single-file preview: dist-preview/gunsemble.html + app.js.
+// Builds the serverless preview:
+//   dist-preview/gunsemble.html + app.js   page fragment for a hosted private page
+//   dist-preview/site/index.html + app.js  the same as a folder that opens from disk
 //
 //   pnpm --filter web-app preview:bundle
 //
 // The HTML holds the compiled stylesheet; app.js holds the whole application.
 // Open the HTML from any static host (or publish the pair as a private page)
 // to demo Gunsemble without a domain, a server or any API key.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwind from "@tailwindcss/postcss";
@@ -78,6 +80,27 @@ ${css.css}
 <script src="app.js"></script>
 `;
 await writeFile(path.join(out, "gunsemble.html"), html);
+
+// The same page as a complete document: a folder that opens straight from
+// disk (double-click index.html) or drops onto any static host.
+const [head, body] = html.split('<div id="gunsemble"');
+const site = path.join(out, "site");
+await mkdir(site, { recursive: true });
+await writeFile(
+  path.join(site, "index.html"),
+  `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+${head}</head>
+<body>
+<div id="gunsemble"${body}</body>
+</html>
+`
+);
+await copyFile(path.join(out, "app.js"), path.join(site, "app.js"));
 
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
 const appBytes = Object.values(js.metafile.outputs)[0].bytes;

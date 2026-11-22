@@ -16,6 +16,10 @@ const LOADERS: Record<PlatformId, () => Promise<PlatformDef>> = {
   lever: () => import("./lever").then((m) => m.LEVER),
   rimfire: () => import("./rimfire").then((m) => m.RIMFIRE),
   pcc: () => import("./pcc").then((m) => m.PCC),
+  hammer: () => import("./hammer").then((m) => m.HAMMER),
+  breakaction: () => import("./breakaction").then((m) => m.BREAKACTION),
+  bullpup: () => import("./bullpup").then((m) => m.BULLPUP),
+  classic: () => import("./classic").then((m) => m.CLASSIC),
 };
 
 const loaded = new Map<PlatformId, PlatformDef>();

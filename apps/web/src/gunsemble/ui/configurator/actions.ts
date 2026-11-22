@@ -1,3 +1,5 @@
+import { getFirearm } from "../../catalog";
+import type { PlatformId } from "../../contracts";
 import { useStore } from "../../state/store";
 import { usePageUi } from "./uiState";
 
@@ -10,8 +12,8 @@ export function partForSlot(slotId: string): string | null {
 }
 
 /** Open a slot's choices and point at its part on the model. */
-export function focusSlot(slotId: string) {
-  usePageUi.getState().openSlot(slotId);
+export function focusSlot(slotId: string, highlight: string | null = null) {
+  usePageUi.getState().openSlot(slotId, highlight);
   const key = partForSlot(slotId);
   if (key) useStore.getState().select(key);
 }
@@ -29,4 +31,26 @@ export async function chooseFirearm(id: string) {
   if (s.status === "ready" && s.build?.firearmId === id) {
     usePageUi.setState({ leftMode: "loadout", phoneTab: "loadout" });
   }
+}
+
+/**
+ * Show a part from search in its slot. When it belongs to another kind of
+ * firearm, open the one the customer last had of that kind (or the generic
+ * model) first. Resolves false if that firearm could not be opened.
+ */
+export async function showPart(
+  platform: PlatformId,
+  slotId: string,
+  productId: string
+): Promise<boolean> {
+  const st = useStore.getState();
+  if (st.def?.id !== platform || st.status !== "ready") {
+    const last = usePageUi.getState().lastFirearm[platform];
+    if (last && getFirearm(last)) await st.openFirearm(last);
+    else await st.openPlatform(platform);
+    const after = useStore.getState();
+    if (after.status !== "ready" || after.def?.id !== platform) return false;
+  }
+  focusSlot(slotId, productId);
+  return true;
 }

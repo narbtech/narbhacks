@@ -18,7 +18,7 @@ export function baseBuild(def: PlatformDef, firearmId: string | null): Build {
   const firearm = getFirearm(firearmId);
   if (!firearm || firearm.platform !== def.id) return build;
   build.firearmId = firearm.id;
-  const loadout = { ...derivedLoadout(firearm), ...firearm.loadout };
+  const loadout = { ...derivedLoadout(firearm, def), ...firearm.loadout };
   for (const [slotId, productId] of Object.entries(loadout)) {
     const slot = def.slots.find((s) => s.id === slotId);
     if (!slot) continue;

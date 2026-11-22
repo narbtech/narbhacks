@@ -420,7 +420,8 @@ const MOE_W = 23;
 const ALU_CY = -12;
 const ALU_R = 31;
 /** Barrel channel along the top of a forend that wraps the magazine tube. */
-const channel = (x0: number, x1: number) => cylX(12.8, x0 - 2, x1 + 2, 0, 0, 36);
+const channel = (x0: number, x1: number) =>
+  cylX(12.8, x0 - 2, x1 + 2, 0, 0, 36);
 
 export function forend(style: ForendStyle, mat: MatKey): PartGeo {
   const [x0, x1] = forendX(style);
@@ -502,7 +503,10 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     }
     k.add(
       mat,
-      cut(cut(extrudeZY(section(0), x0 + 8, x1 - 10, 0.8), channel(x0, x1)), merge(slots)),
+      cut(
+        cut(extrudeZY(section(0), x0 + 8, x1 - 10, 0.8), channel(x0, x1)),
+        merge(slots)
+      ),
       // flared rear and the hand stop lip at the front
       cut(extrudeZY(section(2.2), x0, x0 + 10, 1.4, 2), channel(x0, x1)),
       cut(extrudeZY(section(4.2), x1 - 12, x1, 1.8, 2), channel(x0, x1))
@@ -574,7 +578,11 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
     k.add(
       "black",
       extrudeZY(
-        withHoles(poly(ngon(R - W, 8, ALU_CY)), circle(0, 0, 12), circle(0, Y, 13.2)),
+        withHoles(
+          poly(ngon(R - W, 8, ALU_CY)),
+          circle(0, 0, 12),
+          circle(0, Y, 13.2)
+        ),
         x1 - 4,
         x1 - 1
       )
@@ -588,7 +596,11 @@ export function forend(style: ForendStyle, mat: MatKey): PartGeo {
 /* ------------------------------------------------------------------ */
 
 /** Twin action bars; pump bars carry the slide tube the forend rides on. */
-export function actionBars(action: Action, x1: number, sleeve?: [number, number]): PartGeo {
+export function actionBars(
+  action: Action,
+  x1: number,
+  sleeve?: [number, number]
+): PartGeo {
   const k = new Kit();
   const Y = SG.TUBE_Y;
   for (const s of [1, -1]) {
@@ -600,7 +612,10 @@ export function actionBars(action: Action, x1: number, sleeve?: [number, number]
     );
   }
   if (action === "pump" && sleeve) {
-    k.add("steel", tubeX(15.4, SG.TUBE_R + 0.2, sleeve[0], sleeve[1], Y, 0, 32));
+    k.add(
+      "steel",
+      tubeX(15.4, SG.TUBE_R + 0.2, sleeve[0], sleeve[1], Y, 0, 32)
+    );
   }
   if (action === "semi") {
     // the bars meet in a collar behind the piston
@@ -657,7 +672,9 @@ export function bolt(action: Action): PartGeo {
         0,
         0,
         20
-      ).rotateY(-Math.PI / 2).translate(F - 34, 2, 34)
+      )
+        .rotateY(-Math.PI / 2)
+        .translate(F - 34, 2, 34)
     );
   }
   return k.build();
@@ -692,17 +709,17 @@ export function elevator(): PartGeo {
   ]);
   const k = new Kit().add("steel", extrudeZY(u, -138, -44));
   for (const s of [1, -1]) {
-    k.add(
-      "steel",
-      box(-152, -136, Y - 8, Y + 2, s * 10, s * 11.4)
-    );
+    k.add("steel", box(-152, -136, Y - 8, Y + 2, s * 10, s * 11.4));
   }
   k.add("steelBright", cylZ(3, -12, 12, -147, Y - 2, 14));
   return k.build();
 }
 
 /** One 12 gauge shell, head at x = 0 and the crimp towards +X. */
-export function shellPieces(): { hull: THREE.BufferGeometry; brass: THREE.BufferGeometry[] } {
+export function shellPieces(): {
+  hull: THREE.BufferGeometry;
+  brass: THREE.BufferGeometry[];
+} {
   const L = SG.SHELL_LEN;
   return {
     hull: latheX(
@@ -935,12 +952,18 @@ export function stock(style: StockStyle, mat: MatKey): PartGeo {
       // sling loop through the toe
       slot(-470, -118, 18, 8, 25)
     );
-    const body = extrudeXY(outline, -18.5, 18.5, 5, 3);
-    taperZ(body, (x) => (x < -290 ? 1.05 : x > -250 ? 0.92 : 1));
-    k.add(mat, body);
+    k.add(mat, extrudeXY(outline, -18.5, 18.5, 5, 3));
     // grip texture bands
     for (let i = 0; i < 5; i++) {
-      k.add(mat, tr(rotZ(rbox(-1.2, 1.2, -6, 6, -16.6, 16.6, 0.8), -78), -246 - i * 0.5, -98 - i * 8, 0));
+      k.add(
+        mat,
+        tr(
+          rotZ(rbox(-1.2, 1.2, -6, 6, -16.6, 16.6, 0.8), -78),
+          -246 - i * 0.5,
+          -98 - i * 8,
+          0
+        )
+      );
     }
     return k.build();
   }
@@ -1015,7 +1038,26 @@ export function recoilPad(style: StockStyle): PartGeo {
   const BX = SG.BUTT_X;
   const k = new Kit();
   if (style === "leo") {
-    k.add("rubber", extrudeXY(P([[BX + 1, 15], [BX - 20, 15], [BX - 22, 10], [BX - 22, -110], [BX - 18, -114], [BX + 1, -113]], 3), -18, 18, 3, 3));
+    k.add(
+      "rubber",
+      extrudeXY(
+        P(
+          [
+            [BX + 1, 15],
+            [BX - 20, 15],
+            [BX - 22, 10],
+            [BX - 22, -110],
+            [BX - 18, -114],
+            [BX + 1, -113],
+          ],
+          3
+        ),
+        -18,
+        18,
+        3,
+        3
+      )
+    );
     return k.build();
   }
   const ys: Record<Exclude<StockStyle, "leo">, [number, number, number]> = {
@@ -1046,17 +1088,51 @@ export function recoilPad(style: StockStyle): PartGeo {
   );
   if (style === "walnut") {
     // white line spacer between pad and wood
-    k.add("white", extrudeXY(P([[x1 + 1, top], [x1 - 0.8, top], [x1 - 0.8, bot], [x1 + 1, bot]], 0), -hw + 1, hw - 1));
+    k.add(
+      "white",
+      extrudeXY(
+        P(
+          [
+            [x1 + 1, top],
+            [x1 - 0.8, top],
+            [x1 - 0.8, bot],
+            [x1 + 1, bot],
+          ],
+          0
+        ),
+        -hw + 1,
+        hw - 1
+      )
+    );
   }
   if (style === "sga") {
     // length-of-pull spacer
-    k.add("polymer", extrudeXY(P([[x1 + 1, top], [x1 - 6, top], [x1 - 6, bot], [x1 + 1, bot]], 1), -hw + 0.6, hw - 0.6, 1.5));
+    k.add(
+      "polymer",
+      extrudeXY(
+        P(
+          [
+            [x1 + 1, top],
+            [x1 - 6, top],
+            [x1 - 6, bot],
+            [x1 + 1, bot],
+          ],
+          1
+        ),
+        -hw + 0.6,
+        hw - 0.6,
+        1.5
+      )
+    );
   }
   if (style === "field") {
     // vented pad: horizontal slots on the sides
     for (let y = bot + 22; y < top - 14; y += 18) {
       for (const s of [1, -1]) {
-        k.add("polymer", box(x0 + 6, x1 - 6, y, y + 5, s * hw - 0.6, s * hw + 0.3));
+        k.add(
+          "polymer",
+          box(x0 + 6, x1 - 6, y, y + 5, s * hw - 0.6, s * hw + 0.3)
+        );
       }
     }
   }
@@ -1092,20 +1168,36 @@ export function frontSight(kind: "bead" | "ghost" | "rifle"): PartGeo {
       cut(rbox(-20, 16, 8, 15.5, -7.5, 7.5, 1.8), cylX(11, -30, 30, 0, 0, 28)),
       bothSides(
         extrudeXY(
-          P([
-            [-18, 14],
-            [12, 14],
-            [12, 29, 2],
-            [6, 32, 2],
-            [-6, 24, 6],
-            [-18, 17],
-          ], 2),
+          P(
+            [
+              [-18, 14],
+              [12, 14],
+              [12, 29, 2],
+              [6, 32, 2],
+              [-6, 24, 6],
+              [-18, 17],
+            ],
+            2
+          ),
           5,
           7.2,
           0.4
         )
       ),
-      extrudeXY(P([[-7, 14], [5, 14], [3, 29.5, 1], [-1.5, 29.5, 1]], 0), -1.5, 1.5, 0.3)
+      extrudeXY(
+        P(
+          [
+            [-7, 14],
+            [5, 14],
+            [3, 29.5, 1],
+            [-1.5, 29.5, 1],
+          ],
+          0
+        ),
+        -1.5,
+        1.5,
+        0.3
+      )
     );
     k.add("tritium", cylX(1.3, 1.6, 3.4, 27.5, 0, 10));
     return k.build();
@@ -1113,7 +1205,21 @@ export function frontSight(kind: "bead" | "ghost" | "rifle"): PartGeo {
   k.add(
     "steel",
     cut(rbox(-26, 8, 8, 15, -6, 6, 1.6), cylX(11, -30, 30, 0, 0, 28)),
-    extrudeXY(P([[-24, 13], [7, 13], [7, 22, 1], [2, 25.6, 2], [-4, 25.6, 2]], 2), -3.2, 3.2, 0.8)
+    extrudeXY(
+      P(
+        [
+          [-24, 13],
+          [7, 13],
+          [7, 22, 1],
+          [2, 25.6, 2],
+          [-4, 25.6, 2],
+        ],
+        2
+      ),
+      -3.2,
+      3.2,
+      0.8
+    )
   );
   k.add("brass", sphere(1.5, 2, 26.6, 0, 12));
   return k.build();
@@ -1128,14 +1234,17 @@ export function ghostRear(): PartGeo {
     rbox(-196, -164, T - 0.5, T + 5, -11, 11, 1.8),
     bothSides(
       extrudeXY(
-        P([
-          [-194, T + 4],
-          [-168, T + 4],
-          [-166, T + 18, 3],
-          [-173, T + 24, 3],
-          [-183, T + 24, 3],
-          [-192, T + 14, 6],
-        ], 2),
+        P(
+          [
+            [-194, T + 4],
+            [-168, T + 4],
+            [-166, T + 18, 3],
+            [-173, T + 24, 3],
+            [-183, T + 24, 3],
+            [-192, T + 14, 6],
+          ],
+          2
+        ),
         8,
         10.6,
         0.5
@@ -1157,34 +1266,43 @@ export function rifleRear(): PartGeo {
     "steel",
     cut(rbox(-14, 14, 9, 15, -7, 7, 1.6), cylX(12.4, -30, 30, 0, 0, 28)),
     extrudeZY(
-      P([
-        [-10, 14],
-        [10, 14],
-        [10, 25, 1],
-        [2.4, 25],
-        [0, 22],
-        [-2.4, 25],
-        [-10, 25, 1],
-      ], 0),
+      P(
+        [
+          [-10, 14],
+          [10, 14],
+          [10, 25, 1],
+          [2.4, 25],
+          [0, 22],
+          [-2.4, 25],
+          [-10, 25, 1],
+        ],
+        0
+      ),
       -1.6,
       1.6,
       0.3
     ),
     cylY(1.8, 14, 21, -6, 0, 10)
   );
-  k.add("white", box(1.62, 1.8, 22.8, 23.6, -5, -3), box(1.62, 1.8, 22.8, 23.6, 3, 5));
+  k.add(
+    "white",
+    box(1.62, 1.8, 22.8, 23.6, -5, -3),
+    box(1.62, 1.8, 22.8, 23.6, 3, 5)
+  );
   return k.build();
 }
 
 /** Receiver-top Picatinny rail (gun space). */
 export function opticRail(): PartGeo {
   const { RAIL_X0: x0, RAIL_X1: x1, RAIL_TOP, REC_TOP } = SG;
-  const k = new Kit()
-    .add(
-      "black",
-      picatinny(x0, x1, RAIL_TOP, { phase: SG.RAIL_PHASE, neck: RAIL_TOP - REC_TOP + 0.5 }),
-      rbox(x0 - 2, x1 + 2, REC_TOP - 0.5, REC_TOP + 2, -9.5, 9.5, 1)
-    );
+  const k = new Kit().add(
+    "black",
+    picatinny(x0, x1, RAIL_TOP, {
+      phase: SG.RAIL_PHASE,
+      neck: RAIL_TOP - REC_TOP + 0.5,
+    }),
+    rbox(x0 - 2, x1 + 2, REC_TOP - 0.5, REC_TOP + 2, -9.5, 9.5, 1)
+  );
   for (const x of [x0 + 10, (x0 + x1) / 2, x1 - 10]) {
     k.add("steel", cylY(2.6, RAIL_TOP - 5.2, RAIL_TOP - 4.6, x, 0, 10));
   }
@@ -1195,7 +1313,10 @@ export function opticRail(): PartGeo {
 export const MLOK_RAIL_H = 7.2;
 export function mlokRail(): PartGeo {
   return new Kit()
-    .add("black", picatinny(-26, 26, MLOK_RAIL_H, { phase: 0, neck: MLOK_RAIL_H }))
+    .add(
+      "black",
+      picatinny(-26, 26, MLOK_RAIL_H, { phase: 0, neck: MLOK_RAIL_H })
+    )
     .add("steel", cylY(2.4, 3.6, 4.2, -16, 0, 8), cylY(2.4, 3.6, 4.2, 16, 0, 8))
     .build();
 }
@@ -1206,7 +1327,7 @@ export function mlokRail(): PartGeo {
 
 const CARRIER_X = [-172, -150, -128, -106, -84, -62];
 const CARRIER_Z = -SG.REC_HALF - 15.5;
-const CARRIER_HEAD_Y = -47;
+const CARRIER_HEAD_Y = -46;
 
 export function shellCarrier(kind: "sureshell" | "card"): PartGeo {
   const k = new Kit();
@@ -1241,7 +1362,10 @@ export function shellCarrier(kind: "sureshell" | "card"): PartGeo {
       const cx = CARRIER_X[i];
       for (let a = 180; a >= 0; a -= 30) {
         const r = 10.9;
-        pts.push([cx + Math.cos((a * Math.PI) / 180) * r, CARRIER_Z - Math.sin((a * Math.PI) / 180) * r]);
+        pts.push([
+          cx + Math.cos((a * Math.PI) / 180) * r,
+          CARRIER_Z - Math.sin((a * Math.PI) / 180) * r,
+        ]);
       }
     }
     pts.push([-48, Z0 - 4.6], [-186, Z0 - 4.6]);

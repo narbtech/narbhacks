@@ -32,13 +32,28 @@ export function BuildPanel() {
         ]
       : [];
   });
-  const baseKind: "msrp" | "sample" = firearm?.msrpUsd ? "msrp" : "sample";
-  const baseAmount = firearm?.msrpUsd ?? def.base.price;
-  const total =
-    baseAmount + lines.reduce((n, l) => n + priceOf(l.product).amount, 0);
+  // a real firearm without an MSRP on file gets no stand-in price
+  const base: { amount: number; kind: "msrp" | "sample" } | null = firearm
+    ? firearm.msrpUsd
+      ? { amount: firearm.msrpUsd, kind: "msrp" }
+      : null
+    : { amount: def.base.price, kind: "sample" };
+  const partsTotal = lines.reduce((n, l) => n + priceOf(l.product).amount, 0);
+  const total = (base?.amount ?? 0) + partsTotal;
   const allSourced =
-    baseKind === "msrp" &&
+    (base === null || base.kind === "msrp") &&
     lines.every((l) => priceOf(l.product).kind === "msrp");
+  const totalLabel = !base
+    ? allSourced
+      ? "Parts total at MSRP"
+      : "Estimated parts total"
+    : firearm
+      ? allSourced
+        ? "Firearm and parts at MSRP"
+        : "Estimated total, firearm and parts"
+      : allSourced
+        ? "Total at MSRP"
+        : "Estimated total";
   const counts: Record<CompatState, number> = {
     CONFIRMED: 0,
     UNVERIFIED: 0,
@@ -105,14 +120,20 @@ export function BuildPanel() {
                   : def.base.detail}
               </p>
             </div>
-            <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="gs-num text-sm font-semibold text-fog-50">
-                {money(baseAmount)}
+            {base ? (
+              <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+                <span className="gs-num text-sm font-semibold text-fog-50">
+                  {money(base.amount)}
+                </span>
+                <span className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-fog-500">
+                  {base.kind === "msrp" ? "MSRP" : "sample"}
+                </span>
               </span>
-              <span className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-fog-500">
-                {baseKind === "msrp" ? "MSRP" : "sample"}
+            ) : (
+              <span className="whitespace-nowrap font-display text-xs font-medium text-fog-400">
+                See retailer
               </span>
-            </span>
+            )}
           </li>
           {lines.map(({ slot, product, verdict }) => (
             <li key={slot.id}>
@@ -137,14 +158,18 @@ export function BuildPanel() {
         </ul>
         <div className="mt-3 flex items-end justify-between gap-3 rounded-md bg-ink-900/70 px-3 py-3">
           <div>
-            <p className="gs-eyebrow">
-              {allSourced ? "Total at MSRP" : "Estimated total"}
-            </p>
+            <p className="gs-eyebrow">{totalLabel}</p>
             <p className="mt-0.5 text-xs text-fog-500">
               {allSourced
                 ? "Every line is a manufacturer's suggested price."
                 : "Built from sample prices; your retailer sets the real ones."}
             </p>
+            {firearm && !base ? (
+              <p className="mt-1 text-xs text-fog-400">
+                The firearm&rsquo;s price is not on file, so it is not
+                included.
+              </p>
+            ) : null}
           </div>
           <p className="gs-num text-3xl font-semibold text-accent">
             {money(total)}

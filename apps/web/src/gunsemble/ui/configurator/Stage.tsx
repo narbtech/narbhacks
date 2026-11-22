@@ -120,7 +120,7 @@ function StatusLayer() {
           catalog and choose another firearm.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button variant="primary" onClick={browse}>
+          <Button variant="primary" onClick={() => browse()}>
             <ArrowLeft size={16} aria-hidden="true" /> Choose another firearm
           </Button>
           {def && build ? (

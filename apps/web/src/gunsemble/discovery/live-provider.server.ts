@@ -15,6 +15,7 @@ import type { AgentStep, DiscoveryRun, Listing } from "../contracts";
 import { RegulatoryTag } from "../contracts";
 import {
   type AgentDefinition,
+  type AgentTier,
   CompatibilityEvidence,
   ProductFindings,
   ShippingFindings,
@@ -97,7 +98,8 @@ export interface LiveProviderOptions {
   now?: () => number;
 }
 
-function sdkClient(): ModelClient {
+/** The SDK client; reads ANTHROPIC_API_KEY from the environment. */
+export function sdkClient(): ModelClient {
   const anthropic = new Anthropic();
   return {
     create: (params, options) =>
@@ -116,6 +118,111 @@ function apiErrorText(e: unknown): string {
 }
 
 const MAX_CONTINUATIONS = 3;
+
+export interface ModelCallSpec {
+  tier: AgentTier;
+  system: string;
+  prompt: string;
+  /** Ceiling for each call's output; the run budget may lower it. */
+  maxOutputTokens: number;
+  /** Server tools (web search, web fetch). Omit for a plain call. */
+  tools?: CreateParams["tools"];
+  signal?: AbortSignal;
+  /** Continuations through pause_turn. Default 3. */
+  maxContinuations?: number;
+}
+
+export type ModelCallOutcome =
+  | { kind: "budget"; reason: string }
+  | {
+      kind: "reply";
+      /** The final reply (check its stop_reason). */
+      last: ModelReply;
+      /** Every content block seen across continuations. */
+      content: ContentBlock[];
+      usage: CallUsage;
+      runUsage: RunUsage;
+      /** Model API calls made. */
+      calls: number;
+    };
+
+/**
+ * One model turn on the tier's model, continued through pause_turn, charged
+ * to the run budget. The one way this codebase calls the Messages API.
+ * Throws a plain-language Error on an API failure (never the raw upstream
+ * error), or the abort error when `signal` aborted.
+ */
+export async function callModel(
+  client: ModelClient,
+  budget: RunBudget,
+  spec: ModelCallSpec
+): Promise<ModelCallOutcome> {
+  const stop = budget.blocked();
+  if (stop) return { kind: "budget", reason: stop };
+  const model = MODEL_FOR_TIER[spec.tier];
+  // refusals on Sonnet/Opus are retried server-side on a routed fallback model
+  const fallback = spec.tier !== "fast";
+  const messages: CreateParams["messages"] = [
+    { role: "user", content: spec.prompt },
+  ];
+  const seen: ContentBlock[] = [];
+  const usage: CallUsage = { inputTokens: 0, outputTokens: 0, webSearches: 0 };
+  let last: ModelReply | undefined;
+  let calls = 0;
+  const maxTurns = spec.maxContinuations ?? MAX_CONTINUATIONS;
+  for (let turn = 0; turn <= maxTurns; turn++) {
+    const maxTokens = budget.outputAllowance(spec.maxOutputTokens);
+    if (maxTokens < 512) break;
+    const params: CreateParams = {
+      model,
+      max_tokens: maxTokens,
+      system: spec.system,
+      messages,
+      ...(spec.tools?.length ? { tools: spec.tools } : {}),
+      output_config: { effort: EFFORT_FOR_TIER[spec.tier] },
+      ...(fallback
+        ? {
+            betas: ["server-side-fallback-2026-07-01"],
+            fallbacks: "default" as const,
+          }
+        : {}),
+    };
+    let reply: ModelReply;
+    try {
+      calls++;
+      reply = await client.create(params, { signal: spec.signal });
+    } catch (e) {
+      if (spec.signal?.aborted) throw e;
+      throw new Error(apiErrorText(e));
+    }
+    const callUsage: CallUsage = {
+      inputTokens: reply.usage.input_tokens,
+      outputTokens: reply.usage.output_tokens,
+      webSearches: reply.usage.server_tool_use?.web_search_requests ?? 0,
+    };
+    budget.charge(model, callUsage);
+    usage.inputTokens += callUsage.inputTokens;
+    usage.outputTokens += callUsage.outputTokens;
+    usage.webSearches += callUsage.webSearches;
+    seen.push(...reply.content);
+    last = reply;
+    if (reply.stop_reason !== "pause_turn") break;
+    messages.push({ role: "assistant", content: reply.content });
+  }
+  if (!last) return { kind: "budget", reason: "output-token ceiling reached" };
+  return {
+    kind: "reply",
+    last,
+    content: seen,
+    usage,
+    calls,
+    runUsage: {
+      inputTokens: usage.inputTokens,
+      outputTokens: usage.outputTokens,
+      estCostUsd: costOf(model, usage),
+    },
+  };
+}
 
 export function createLiveProvider(
   opts: LiveProviderOptions = {}
@@ -162,77 +269,22 @@ export function createLiveProvider(
         prompt: string,
         ctx: StepContext
       ) {
-        const stop = budget.blocked();
-        if (stop) return { kind: "budget" as const, reason: stop };
-        const model = MODEL_FOR_TIER[agent.tier];
-        const fallback = agent.tier !== "fast";
-        const messages: CreateParams["messages"] = [
-          { role: "user", content: prompt },
-        ];
-        const seen: ContentBlock[] = [];
-        const usage: CallUsage = {
-          inputTokens: 0,
-          outputTokens: 0,
-          webSearches: 0,
-        };
-        let last: ModelReply | undefined;
-        for (let turn = 0; turn <= MAX_CONTINUATIONS; turn++) {
-          const maxTokens = budget.outputAllowance(
-            opts.maxOutputTokensPerCall ?? 8_000
-          );
-          if (maxTokens < 512) break;
-          const params: CreateParams = {
-            model,
-            max_tokens: maxTokens,
-            system: agent.instructions,
-            messages,
-            tools: [
-              {
-                type: "web_search_20260209",
-                name: "web_search",
-                max_uses: opts.maxSearchesPerStep ?? 5,
-              },
-            ],
-            output_config: { effort: EFFORT_FOR_TIER[agent.tier] },
-            // refusals on Sonnet/Opus are retried server-side on a routed fallback model
-            ...(fallback
-              ? {
-                  betas: ["server-side-fallback-2026-07-01"],
-                  fallbacks: "default" as const,
-                }
-              : {}),
-          };
-          let reply: ModelReply;
-          try {
-            reply = await getClient().create(params, { signal: ctx.signal });
-          } catch (e) {
-            if (ctx.signal?.aborted) throw e;
-            throw new Error(apiErrorText(e));
-          }
-          const callUsage: CallUsage = {
-            inputTokens: reply.usage.input_tokens,
-            outputTokens: reply.usage.output_tokens,
-            webSearches: reply.usage.server_tool_use?.web_search_requests ?? 0,
-          };
-          budget.charge(model, callUsage);
-          usage.inputTokens += callUsage.inputTokens;
-          usage.outputTokens += callUsage.outputTokens;
-          usage.webSearches += callUsage.webSearches;
-          seen.push(...reply.content);
-          last = reply;
-          if (reply.stop_reason !== "pause_turn") break;
-          messages.push({ role: "assistant", content: reply.content });
-        }
-        const runUsage: RunUsage = {
-          inputTokens: usage.inputTokens,
-          outputTokens: usage.outputTokens,
-          estCostUsd: costOf(model, usage),
-        };
-        if (!last)
-          return {
-            kind: "budget" as const,
-            reason: "output-token ceiling reached",
-          };
+        const out = await callModel(getClient(), budget, {
+          tier: agent.tier,
+          system: agent.instructions,
+          prompt,
+          maxOutputTokens: opts.maxOutputTokensPerCall ?? 8_000,
+          tools: [
+            {
+              type: "web_search_20260209",
+              name: "web_search",
+              max_uses: opts.maxSearchesPerStep ?? 5,
+            },
+          ],
+          signal: ctx.signal,
+        });
+        if (out.kind === "budget") return out;
+        const { last, content: seen, usage, runUsage } = out;
         if (last.stop_reason === "refusal") {
           return {
             kind: "invalid" as const,

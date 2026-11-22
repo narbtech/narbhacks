@@ -68,7 +68,8 @@ const barrels: Product[] = tag(
       brand: "Criterion",
       name: '22" sporter-contour prefit',
       price: 330,
-      blurb: "Light hunting contour that tapers to a slim muzzle. The everyday carry barrel.",
+      blurb:
+        "Light hunting contour that tapers to a slim muzzle. The everyday carry barrel.",
       p: { contour: "sporter", len: 22 },
     },
     {
@@ -104,7 +105,8 @@ const muzzles: Product[] = tag(
       brand: "Area 419",
       name: "Hellfire Match muzzle brake",
       price: 200,
-      blurb: "Rows of radial ports cut felt recoil and keep the muzzle flat so you can watch your hits.",
+      blurb:
+        "Rows of radial ports cut felt recoil and keep the muzzle flat so you can watch your hits.",
       p: { style: "hellfire" },
     },
     {
@@ -112,7 +114,8 @@ const muzzles: Product[] = tag(
       brand: "Precision Armament",
       name: "M11 Severe-Duty muzzle brake",
       price: 110,
-      blurb: "Big side baffles for the strongest recoil reduction; loud for anyone beside you.",
+      blurb:
+        "Big side baffles for the strongest recoil reduction; loud for anyone beside you.",
       p: { style: "m11" },
     },
     {
@@ -122,7 +125,8 @@ const muzzles: Product[] = tag(
       brand: "SilencerCo",
       name: "Omega 300 suppressor",
       price: 1000,
-      blurb: "Rifle suppressor rated for magnum calibres, shown threaded straight onto the barrel.",
+      blurb:
+        "Rifle suppressor rated for magnum calibres, shown threaded straight onto the barrel.",
       tags: ["nfa"],
       p: { style: "omega" },
     },
@@ -137,7 +141,8 @@ const optics: Product[] = tag(
       brand: "Leupold",
       name: "VX-Freedom 3-9x40",
       price: 300,
-      blurb: "Classic one-inch hunting scope with capped turrets, shown in medium Picatinny rings.",
+      blurb:
+        "Classic one-inch hunting scope with capped turrets, shown in medium Picatinny rings.",
       tags: ["magnified"],
       p: { kind: "vxf" },
     },
@@ -174,7 +179,8 @@ const magazines: Product[] = [
     brand: "Remington",
     name: "BDL internal magazine, hinged floorplate",
     price: 90,
-    blurb: "Four rounds held inside the stock; the floorplate swings open to unload.",
+    blurb:
+      "Four rounds held inside the stock; the floorplate swings open to unload.",
     p: { kind: "flush" },
   },
   {
@@ -184,7 +190,8 @@ const magazines: Product[] = [
     brand: "Magpul",
     name: "PMAG 5 AC",
     price: 25,
-    blurb: "Five-round detachable polymer magazine that sits almost flush with the stock.",
+    blurb:
+      "Five-round detachable polymer magazine that sits almost flush with the stock.",
     tags: ["aics"],
     p: { kind: "aics5" },
   },
@@ -195,7 +202,8 @@ const magazines: Product[] = [
     brand: "Magpul",
     name: "PMAG 10 AC",
     price: 30,
-    blurb: "Ten-round detachable magazine for long strings from the bench or prone.",
+    blurb:
+      "Ten-round detachable magazine for long strings from the bench or prone.",
     tags: ["aics"],
     p: { kind: "aics10" },
   },
@@ -216,7 +224,8 @@ const triggers: Product[] = tag(
       brand: "TriggerTech",
       name: "Primary, flat blade",
       price: 190,
-      blurb: "Drop-in replacement with a crisp, zero-creep break and a flat blade.",
+      blurb:
+        "Drop-in replacement with a crisp, zero-creep break and a flat blade.",
       p: { kind: "triggertech" },
     },
     {
@@ -246,7 +255,8 @@ const knobs: Product[] = tag(
       brand: "Badger Ordnance",
       name: "Oversized tactical bolt knob",
       price: 55,
-      blurb: "Bigger, ribbed knob that is easier to run fast, with gloves or from prone.",
+      blurb:
+        "Bigger, ribbed knob that is easier to run fast, with gloves or from prone.",
       tags: ["aftermarket"],
       p: { style: "tactical" },
     },
@@ -336,7 +346,9 @@ const slots: SlotDef[] = [
   },
 ];
 
-const bySlot = new Map(slots.map((s) => [s.id, new Map(s.options.map((o) => [o.id, o]))]));
+const bySlot = new Map(
+  slots.map((s) => [s.id, new Map(s.options.map((o) => [o.id, o]))])
+);
 
 function pick(build: Build, slotId: string): Product | undefined {
   const id = build.picks[slotId];
@@ -349,10 +361,15 @@ function pick(build: Build, slotId: string): Product | undefined {
 
 const WOOD = new Set(["walnut", "darkwalnut", "greylam"]);
 
-function blocked(build: Build, slotId: string, product: Product): string | null {
+function blocked(
+  build: Build,
+  slotId: string,
+  product: Product
+): string | null {
   if (slotId === "muzzle") {
     const barrel = pick(build, "barrel");
-    if (barrel && !barrel.tags?.includes("threaded")) return "Needs a threaded barrel";
+    if (barrel && !barrel.tags?.includes("threaded"))
+      return "Needs a threaded barrel";
   }
   if (slotId === "magazine") {
     const stock = pick(build, "stock");
@@ -387,7 +404,9 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
     const fit = magazines.find((m) => !blocked(next, "magazine", m));
     if (fit) {
       picks.magazine = fit.id;
-      changes.push(`Magazine changed to the ${fit.brand} ${fit.name} to suit the ${stock.name}.`);
+      changes.push(
+        `Magazine changed to the ${fit.brand} ${fit.name} to suit the ${stock.name}.`
+      );
     }
   }
 
@@ -400,7 +419,9 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
       changes.push("The walnut stock is shown in its walnut finish.");
     } else if (!wood && WOOD.has(fin)) {
       finishes.furniture = "black";
-      changes.push(`Wood finishes are for the walnut stock; the ${stock.name} is shown in black.`);
+      changes.push(
+        `Wood finishes are for the walnut stock; the ${stock.name} is shown in black.`
+      );
     }
   }
   return { build: next, changes };
@@ -429,7 +450,16 @@ function assemble(build: Build): Assembly {
     explode: Vec3,
     extra: Partial<PartInstance> = {}
   ) => {
-    parts.push({ key, name, group, blurb, geo, explode, at: [0, 0, 0], ...extra });
+    parts.push({
+      key,
+      name,
+      group,
+      blurb,
+      geo,
+      explode,
+      at: [0, 0, 0],
+      ...extra,
+    });
   };
   const fromSlot = (slot: string, product: Product) => ({ slot, product });
 
@@ -578,7 +608,9 @@ function assemble(build: Build): Assembly {
   const bm: ba.BottomMetal = magKind === "flush" ? "bdl" : "dbm";
   add(
     "bottom-metal",
-    bm === "bdl" ? "Trigger guard and floorplate" : "Detachable-magazine bottom metal",
+    bm === "bdl"
+      ? "Trigger guard and floorplate"
+      : "Detachable-magazine bottom metal",
     FCG,
     bm === "bdl"
       ? "Steel trigger guard with a hinged floorplate under the internal magazine. The action screws pass through it."
@@ -676,7 +708,9 @@ function assemble(build: Build): Assembly {
       [0, 260, 0],
       { ...fromSlot("optic", optic), at: [xo, cy, 0], travel: { min, max } }
     );
-    const ring = memo(`bolt/ring/${spec.tubeR}/${spec.h}`, () => ba.scopeRing(spec.tubeR, spec.h));
+    const ring = memo(`bolt/ring/${spec.tubeR}/${spec.h}`, () =>
+      ba.scopeRing(spec.tubeR, spec.h)
+    );
     const ringBlurb = `Clamps the ${spec.tubeR > 13 ? "30 mm" : "one-inch"} scope tube to the base; the cross bolt sits in a rail slot so the scope cannot shift under recoil.`;
     add("rear-ring", "Rear scope ring", OPTIC, ringBlurb, ring, [0, 180, 0], {
       at: [rear, ba.BA.RAIL_TOP, 0],
@@ -715,13 +749,22 @@ function assemble(build: Build): Assembly {
 
   /* slot markers */
   const mzEnd =
-    mzX + (muzzle ? ba.MUZZLE_LEN[muzzle.p?.style as ba.MuzzleStyle] : threaded ? 18 : 0);
+    mzX +
+    (muzzle
+      ? ba.MUZZLE_LEN[muzzle.p?.style as ba.MuzzleStyle]
+      : threaded
+        ? 18
+        : 0);
   anchors.stock = [-390, -45, 24];
   anchors.barrel = [260, 0, 18];
   anchors.muzzle = [mzEnd + 10, 0, 0];
   anchors.magazine = [-76, magKind === "aics10" ? -95 : -58, 16];
   anchors.trigger = [-170, -80, 8];
-  anchors.boltKnob = [ba.KNOB_AT[0] + kd[0] * 30, ba.KNOB_AT[1] + kd[1] * 30, ba.KNOB_AT[2] + kd[2] * 30];
+  anchors.boltKnob = [
+    ba.KNOB_AT[0] + kd[0] * 30,
+    ba.KNOB_AT[1] + kd[1] * 30,
+    ba.KNOB_AT[2] + kd[2] * 30,
+  ];
   anchors.bipod = [bx, by - (bipod ? 60 : 14), 0];
 
   /* notes */
@@ -758,20 +801,36 @@ export const BOLT: PlatformDef = {
     {
       id: "metal",
       label: "Barreled action",
-      options: ["matteblue", "blued", "stainless", "black", "bronze", "tungsten"],
+      options: [
+        "matteblue",
+        "blued",
+        "stainless",
+        "black",
+        "bronze",
+        "tungsten",
+      ],
       defaultId: "matteblue",
     },
     {
       id: "furniture",
       label: "Stock",
-      options: ["black", "fde", "odg", "wolf", "walnut", "darkwalnut", "greylam"],
+      options: [
+        "black",
+        "fde",
+        "odg",
+        "wolf",
+        "walnut",
+        "darkwalnut",
+        "greylam",
+      ],
       defaultId: "black",
     },
   ],
   groups: [BARRELED, BOLT_GROUP, FCG, STOCK, OPTIC, ACC],
   base: {
     label: "Barreled action and small parts",
-    detail: "Short-action receiver, recoil lug, bolt and shroud, scope base, action screws, sling studs",
+    detail:
+      "Short-action receiver, recoil lug, bolt and shroud, scope base, action screws, sling studs",
     price: 650,
   },
   blocked,

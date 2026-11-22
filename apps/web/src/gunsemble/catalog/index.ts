@@ -19,10 +19,16 @@ import {
   Retailer,
   ShipRule,
 } from "../contracts";
+import { FIREARMS_CZ_BERETTA_FN } from "./data/firearms-cz-beretta-fn";
+import { FIREARMS_GLOCK_SW } from "./data/firearms-glock-sw";
 import { FIREARMS_HANDGUNS } from "./data/firearms-handguns";
+import { FIREARMS_RIFLE_MAKERS } from "./data/firearms-rifle-makers";
 import { FIREARMS_RIFLES } from "./data/firearms-rifles";
 import { FIREARMS_RIFLES_SEMI } from "./data/firearms-rifles-semi";
+import { FIREARMS_SHOTGUN_AK_MAKERS } from "./data/firearms-shotgun-ak-makers";
 import { FIREARMS_SHOTGUNS } from "./data/firearms-shotguns";
+import { FIREARMS_SIG_HK_WALTHER } from "./data/firearms-sig-hk-walther";
+import { FIREARMS_US_MAKERS } from "./data/firearms-us-makers";
 import { CATALOG_ITEMS } from "./data/items";
 import { MANUFACTURERS } from "./data/manufacturers";
 import { RETAILERS } from "./data/retailers";
@@ -84,6 +90,12 @@ export const firearms: Firearm[] = load(
     ...FIREARMS_RIFLES_SEMI,
     ...FIREARMS_RIFLES,
     ...FIREARMS_SHOTGUNS,
+    ...FIREARMS_GLOCK_SW,
+    ...FIREARMS_SIG_HK_WALTHER,
+    ...FIREARMS_CZ_BERETTA_FN,
+    ...FIREARMS_US_MAKERS,
+    ...FIREARMS_RIFLE_MAKERS,
+    ...FIREARMS_SHOTGUN_AK_MAKERS,
   ],
   (f) => f.id
 );
@@ -124,6 +136,49 @@ const retailerById = new Map(retailers.map((r) => [r.id, r]));
 
 export const getFirearm = (id: string | null | undefined) =>
   (id && firearmById.get(id)) || undefined;
+
+/* ------------------------------------------------------------------ */
+/* runtime registry: firearms the lookup agent found                   */
+/* ------------------------------------------------------------------ */
+
+const seededFirearmIds = new Set(firearms.map((f) => f.id));
+
+/**
+ * Add a firearm found at runtime (by the lookup agent) so the configurator
+ * can open it like a seeded one. The record is validated like seeded data and
+ * marked `origin: "agent"`. A seeded id is never replaced: the seeded record
+ * comes back instead. Returns null when the record does not validate.
+ *
+ * `firearms` is updated in place, so every reader of it (search, browse,
+ * firearmsOfType, firearmsOnPlatform) sees the change.
+ */
+export function registerFirearm(record: unknown): Firearm | null {
+  if (typeof record !== "object" || record === null || Array.isArray(record))
+    return null;
+  const parsed = Firearm.safeParse({ ...record, origin: "agent" });
+  if (!parsed.success) return null;
+  const f = parsed.data;
+  if (seededFirearmIds.has(f.id)) return firearmById.get(f.id) ?? null;
+  const at = firearms.findIndex((x) => x.id === f.id);
+  if (at >= 0) firearms[at] = f;
+  else firearms.push(f);
+  firearmById.set(f.id, f);
+  return f;
+}
+
+/** Remove a firearm registered at runtime. Seeded firearms are never removed. */
+export function unregisterFirearm(id: string): boolean {
+  if (seededFirearmIds.has(id) || !firearmById.has(id)) return false;
+  const at = firearms.findIndex((x) => x.id === id);
+  if (at >= 0) firearms.splice(at, 1);
+  firearmById.delete(id);
+  return true;
+}
+
+/** True for a firearm the lookup agent found at runtime (not in the seeded catalog). */
+export function isFoundFirearm(id: string): boolean {
+  return !seededFirearmIds.has(id) && firearmById.has(id);
+}
 export const getResearch = (productId: string | null | undefined) =>
   (productId && researchById.get(productId)) || undefined;
 export const getRetailer = (id: string) => retailerById.get(id);

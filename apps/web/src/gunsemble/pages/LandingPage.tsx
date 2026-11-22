@@ -7,6 +7,7 @@ import { Discovery } from "../ui/site/Discovery";
 import { ForRetailers } from "../ui/site/ForRetailers";
 import { Hero } from "../ui/site/Hero";
 import { HowItWorks } from "../ui/site/HowItWorks";
+import { MakersStrip } from "../ui/site/MakersStrip";
 import { SiteFooter, SiteHeader } from "../ui/site/SiteChrome";
 import { SiteStyles } from "../ui/site/SiteStyles";
 
@@ -19,6 +20,7 @@ export default function LandingPage() {
       <SiteHeader />
       <main>
         <Hero />
+        <MakersStrip />
         <HowItWorks />
         <Compatibility />
         <Discovery />

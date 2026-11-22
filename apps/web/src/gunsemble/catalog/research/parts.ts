@@ -48,7 +48,13 @@ const FN20 = src(
 export const RESEARCH_PARTS: z.input<typeof ProductResearch>[] = [
   {
     productId: "bbl-105",
-    requires: [{ standard: "ar15.upper", source: BA105, note: "AR-15 barrel, .750 gas block journal." }],
+    requires: [
+      {
+        standard: "ar15.upper",
+        source: BA105,
+        note: "AR-15 barrel, .750 gas block journal.",
+      },
+    ],
     specs: [
       { label: "Length", value: '10.5"', source: BA105 },
       { label: "Twist", value: "1:7", source: BA105 },
@@ -65,7 +71,13 @@ export const RESEARCH_PARTS: z.input<typeof ProductResearch>[] = [
     productId: "bbl-145",
     msrpUsd: 463.5,
     msrpSource: BCM145,
-    requires: [{ standard: "ar15.upper", source: BCM145, note: "Stripped AR-15 mid-length barrel, .750 gas block location." }],
+    requires: [
+      {
+        standard: "ar15.upper",
+        source: BCM145,
+        note: "Stripped AR-15 mid-length barrel, .750 gas block location.",
+      },
+    ],
     specs: [
       { label: "Length", value: '14.5"', source: BCM145 },
       { label: "Gas system", value: "Mid-length", source: BCM145 },
@@ -86,7 +98,13 @@ export const RESEARCH_PARTS: z.input<typeof ProductResearch>[] = [
   },
   {
     productId: "bbl-18",
-    requires: [{ standard: "ar15.upper", source: CRIT, note: "AR-15 Hybrid barrel, .750 gas block journal." }],
+    requires: [
+      {
+        standard: "ar15.upper",
+        source: CRIT,
+        note: "AR-15 Hybrid barrel, .750 gas block journal.",
+      },
+    ],
     specs: [
       { label: "Length", value: '18"', source: CRIT },
       { label: "Chamber", value: ".223 Wylde", source: CRIT },

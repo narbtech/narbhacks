@@ -28,19 +28,29 @@ const BER = "Beretta USA";
 const STO = "Stoeger Industries";
 
 const u590 = "https://mossberg.com/product/590a1-9-shot-51663";
-const u500 = "https://www.mossberg.com/500-hunting-all-purpose-field-50120.html";
+const u500 =
+  "https://www.mossberg.com/500-hunting-all-purpose-field-50120.html";
 const uMav = "https://www.mossberg.com/maverick-88-security-31023.html";
-const u870t = "https://www.remarms.com/shotguns/tactical/model-870-synthetic-tactical-7-round";
-const u870f = "https://www.remarms.com/shotguns/pump-action/model-870/model-870-fieldmaster-synthetic";
-const uNova = "https://www.benelliusa.com/shotguns/nova-tactical-pump-action-shotguns";
-const uSxp = "https://www.winchesterguns.com/products/shotguns/sxp/sxp-defender.html";
-const uM4 = "https://www.benelliusa.com/shotguns/m4-tactical-semi-auto-shotguns";
-const u1301 = "https://www.beretta.com/en-us/product/1301-tactical-mod--2-black-syn-pistol-grip-FA0119";
-const uA300 = "https://dam.beretta.com/content/dam/beretta-usa/user-manuals/Beretta%20USA%20A300%20User%20Manual_UQAN3953_rev%200%20(Web).pdf";
-const uA300fam = "https://www.beretta.com/en-us/firearms/by-gun-family/a300-family";
+const u870t =
+  "https://www.remarms.com/shotguns/tactical/model-870-synthetic-tactical-7-round";
+const u870f =
+  "https://www.remarms.com/shotguns/pump-action/model-870/model-870-fieldmaster-synthetic";
+const uNova =
+  "https://www.benelliusa.com/shotguns/nova-tactical-pump-action-shotguns";
+const uSxp =
+  "https://www.winchesterguns.com/products/shotguns/sxp/sxp-defender.html";
+const uM4 =
+  "https://www.benelliusa.com/shotguns/m4-tactical-semi-auto-shotguns";
+const u1301 =
+  "https://www.beretta.com/en-us/product/1301-tactical-mod--2-black-syn-pistol-grip-FA0119";
+const uA300 =
+  "https://dam.beretta.com/content/dam/beretta-usa/user-manuals/Beretta%20USA%20A300%20User%20Manual_UQAN3953_rev%200%20(Web).pdf";
+const uA300fam =
+  "https://www.beretta.com/en-us/firearms/by-gun-family/a300-family";
 const u940 = "https://www.mossberg.com/940-pro-tactical-spx-85162.html";
 const uM3000 = "https://stoegerindustries.com/shotguns/m3000-tactical-shotgun";
-const uSx4 = "https://www.winchesterguns.com/products/shotguns/super-x4/sx4.html";
+const uSx4 =
+  "https://www.winchesterguns.com/products/shotguns/super-x4/sx4.html";
 const uM2 = "https://www.benelliusa.com/shotguns/m2-tactical-shotguns?eid=136";
 
 /** Pump-action and semi-automatic shotguns. */
@@ -50,6 +60,8 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "mossberg-590a1-9-shot",
     brand: "Mossberg",
     model: "590A1 9-Shot",
+    family: "Mossberg 590",
+    variant: "590A1, 9-shot",
     type: "shotgun.pump",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -67,6 +79,8 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "mossberg-500-all-purpose-field",
     brand: "Mossberg",
     model: "500 Hunting All Purpose Field",
+    family: "Mossberg 500",
+    variant: "Hunting All Purpose Field",
     type: "shotgun.pump",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -78,13 +92,17 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
       "A traditional vent-rib field pump with a fixed wood stock and dual bead sights, aimed at bird hunting and clay games.",
     regulatory: ["firearm.shotgun"],
     sources: [src(u500, MOSS, "500 Hunting All Purpose Field")],
-    listings: [mfrListing("mossberg", u500, "Mossberg 500 Hunting All Purpose Field")],
+    listings: [
+      mfrListing("mossberg", u500, "Mossberg 500 Hunting All Purpose Field"),
+    ],
     lastVerified: TODAY,
   },
   {
     id: "maverick-88-security-18-5",
     brand: "Maverick",
     model: "88 Security",
+    family: "Maverick 88",
+    variant: "Security",
     type: "shotgun.pump",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -104,6 +122,8 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "remington-870-synthetic-tactical",
     brand: "Remington",
     model: "870 Synthetic Tactical",
+    family: "Remington 870",
+    variant: "Synthetic Tactical",
     type: "shotgun.pump",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -114,13 +134,17 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
       "A defensive-configuration 870 with an 18.5-inch cylinder-choke barrel and synthetic furniture. Remington's page is inconsistent on magazine capacity, so none is recorded here.",
     regulatory: ["firearm.shotgun"],
     sources: [src(u870t, REM, "Model 870 Synthetic Tactical 7-Round")],
-    listings: [mfrListing("remington", u870t, "Remington 870 Synthetic Tactical")],
+    listings: [
+      mfrListing("remington", u870t, "Remington 870 Synthetic Tactical"),
+    ],
     lastVerified: TODAY,
   },
   {
     id: "remington-870-fieldmaster-synthetic",
     brand: "Remington",
     model: "870 Fieldmaster Synthetic",
+    family: "Remington 870",
+    variant: "Fieldmaster Synthetic",
     type: "shotgun.pump",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -129,13 +153,17 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
       "A value-oriented 870 field gun with a vent-rib barrel, Rem Choke tubes and synthetic stock. It is sold in several barrel lengths and chamberings, so only shared facts are recorded.",
     regulatory: ["firearm.shotgun"],
     sources: [src(u870f, REM, "Model 870 Fieldmaster Synthetic")],
-    listings: [mfrListing("remington", u870f, "Remington 870 Fieldmaster Synthetic")],
+    listings: [
+      mfrListing("remington", u870f, "Remington 870 Fieldmaster Synthetic"),
+    ],
     lastVerified: TODAY,
   },
   {
     id: "benelli-nova-tactical",
     brand: "Benelli",
     model: "Nova Tactical",
+    family: "Benelli Nova",
+    variant: "Tactical",
     type: "shotgun.pump",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -153,6 +181,8 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "winchester-sxp-defender",
     brand: "Winchester",
     model: "SXP Defender",
+    family: "Winchester SXP",
+    variant: "Defender",
     type: "shotgun.pump",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -173,6 +203,8 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "benelli-m4-tactical",
     brand: "Benelli",
     model: "M4 Tactical",
+    family: "Benelli M4",
+    variant: "Tactical",
     type: "shotgun.semi",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -191,6 +223,9 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "beretta-1301-tactical-mod-2",
     brand: "Beretta",
     model: "1301 Tactical Mod. 2",
+    family: "Beretta 1301",
+    generation: "Mod. 2",
+    variant: "Tactical",
     type: "shotgun.semi",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -203,13 +238,19 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
       handguard: [
         {
           standard: "mlok",
-          source: src(u1301, BER, "1301 Tactical Mod. 2 Black Synthetic Pistol Grip"),
+          source: src(
+            u1301,
+            BER,
+            "1301 Tactical Mod. 2 Black Synthetic Pistol Grip"
+          ),
           note: "Forend has three sections of M-LOK.",
         },
       ],
     },
     regulatory: ["firearm.shotgun"],
-    sources: [src(u1301, BER, "1301 Tactical Mod. 2 Black Synthetic Pistol Grip")],
+    sources: [
+      src(u1301, BER, "1301 Tactical Mod. 2 Black Synthetic Pistol Grip"),
+    ],
     listings: [mfrListing("beretta", u1301, "Beretta 1301 Tactical Mod. 2")],
     lastVerified: TODAY,
   },
@@ -217,6 +258,8 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "beretta-a300-ultima-patrol",
     brand: "Beretta",
     model: "A300 Ultima Patrol",
+    family: "Beretta A300 Ultima",
+    variant: "Patrol",
     type: "shotgun.semi",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -241,7 +284,10 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
       ],
     },
     regulatory: ["firearm.shotgun"],
-    sources: [src(uA300, BER, "A300 User Manual"), src(uA300fam, BER, "A300 family")],
+    sources: [
+      src(uA300, BER, "A300 User Manual"),
+      src(uA300fam, BER, "A300 family"),
+    ],
     listings: [mfrListing("beretta", uA300fam, "Beretta A300 family")],
     lastVerified: TODAY,
   },
@@ -249,6 +295,8 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "mossberg-940-pro-tactical-spx",
     brand: "Mossberg",
     model: "940 Pro Tactical SPX",
+    family: "Mossberg 940",
+    variant: "Pro Tactical SPX",
     type: "shotgun.semi",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -294,6 +342,8 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "stoeger-m3000-tactical",
     brand: "Stoeger",
     model: "M3000 Tactical",
+    family: "Stoeger M3000",
+    variant: "Tactical",
     type: "shotgun.semi",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -320,6 +370,7 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "winchester-sx4",
     brand: "Winchester",
     model: "SX4",
+    family: "Winchester SX4",
     type: "shotgun.semi",
     platform: "shotgun",
     caliber: "12 Gauge",
@@ -338,6 +389,8 @@ export const FIREARMS_SHOTGUNS: z.input<typeof Firearm>[] = [
     id: "benelli-m2-tactical",
     brand: "Benelli",
     model: "M2 Tactical",
+    family: "Benelli M2",
+    variant: "Tactical",
     type: "shotgun.semi",
     platform: "shotgun",
     caliber: "12 Gauge",

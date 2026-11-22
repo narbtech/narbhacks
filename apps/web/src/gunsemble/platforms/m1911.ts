@@ -249,7 +249,8 @@ const magazines: Product[] = tag(
       brand: "Colt",
       name: "7-round .45 ACP magazine",
       price: 35,
-      blurb: "Blued factory magazine with a flat floorplate, flush with the grip.",
+      blurb:
+        "Blued factory magazine with a flat floorplate, flush with the grip.",
       p: { rounds: 7 },
     },
     {
@@ -335,7 +336,8 @@ const magwells: Product[] = tag(
       brand: "Dawson Precision",
       name: "Ice magwell",
       price: 120,
-      blurb: "Big competition funnel for the fastest reloads; a range gun, not a carry part.",
+      blurb:
+        "Big competition funnel for the fastest reloads; a range gun, not a carry part.",
       p: { style: "ice" },
     },
   ],
@@ -478,14 +480,21 @@ function pick(build: Build, slotId: string): Product | undefined {
 /* fit rules                                                           */
 /* ------------------------------------------------------------------ */
 
-const opticReady = (b: Build) => !!pick(b, "slide")?.tags?.includes("optic-ready");
+const opticReady = (b: Build) =>
+  !!pick(b, "slide")?.tags?.includes("optic-ready");
 const railed = (b: Build) => !!pick(b, "frame")?.p?.railed;
 const threaded = (b: Build) => !!pick(b, "barrel")?.p?.threaded;
 
-function blocked(build: Build, slotId: string, _product: Product): string | null {
-  if (slotId === "optic" && !opticReady(build)) return "Needs the optics-ready slide";
+function blocked(
+  build: Build,
+  slotId: string,
+  _product: Product
+): string | null {
+  if (slotId === "optic" && !opticReady(build))
+    return "Needs the optics-ready slide";
   if (slotId === "light" && !railed(build)) return "Needs the rail frame";
-  if (slotId === "muzzle" && !threaded(build)) return "Needs the threaded barrel";
+  if (slotId === "muzzle" && !threaded(build))
+    return "Needs the threaded barrel";
   return null;
 }
 
@@ -501,7 +510,9 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const light = pick(next, "light");
   if (light && !railed(next)) {
     picks.light = null;
-    changes.push(`${light.name} removed: the standard frame has no rail to mount it on.`);
+    changes.push(
+      `${light.name} removed: the standard frame has no rail to mount it on.`
+    );
   }
   const muzzle = pick(next, "muzzle");
   if (muzzle && !threaded(next)) {
@@ -557,7 +568,16 @@ function assemble(build: Build): Assembly {
     explode: Vec3,
     extra: Partial<PartInstance> = {}
   ) => {
-    parts.push({ key, name, group, blurb, geo, explode, at: [0, 0, 0], ...extra });
+    parts.push({
+      key,
+      name,
+      group,
+      blurb,
+      geo,
+      explode,
+      at: [0, 0, 0],
+      ...extra,
+    });
   };
   const fromSlot = (slot: string, product: Product) => ({ slot, product });
 
@@ -579,7 +599,11 @@ function assemble(build: Build): Assembly {
 
   /* slide assembly */
   const S: Vec3 = [40, 70, 0];
-  const up = (dx: number, dy: number, dz = 0): Vec3 => [S[0] + dx, S[1] + dy, S[2] + dz];
+  const up = (dx: number, dy: number, dz = 0): Vec3 => [
+    S[0] + dx,
+    S[1] + dy,
+    S[2] + dz,
+  ];
   add(
     "slide",
     "Slide",
@@ -896,7 +920,11 @@ function assemble(build: Build): Assembly {
     slide: [140, G.SLIDE_TOP + 2, 0],
     frame: [150, -33, 12],
     barrel: [98, 10.5, 8],
-    muzzle: [muzzle ? g.MUZZLE_END[muzzle.p?.style as g.M1911Muzzle] + 3 : muzzleX + 3, 0, 0],
+    muzzle: [
+      muzzle ? g.MUZZLE_END[muzzle.p?.style as g.M1911Muzzle] + 3 : muzzleX + 3,
+      0,
+      0,
+    ],
     hammer: [-12, -8, 0],
     trigger: [82, -46, 5],
     grips: at(48, 22, 17),
@@ -947,7 +975,16 @@ export const M1911: PlatformDef = {
     {
       id: "slide",
       label: "Slide",
-      options: ["blued", "matteblue", "parkerized", "stainless", "nickel", "nitride", "bronze", "tungsten"],
+      options: [
+        "blued",
+        "matteblue",
+        "parkerized",
+        "stainless",
+        "nickel",
+        "nitride",
+        "bronze",
+        "tungsten",
+      ],
       defaultId: "blued",
     },
     {
@@ -955,7 +992,16 @@ export const M1911: PlatformDef = {
       // and this frame is steel
       id: "metal",
       label: "Frame",
-      options: ["blued", "matteblue", "parkerized", "stainless", "nickel", "nitride", "bronze", "tungsten"],
+      options: [
+        "blued",
+        "matteblue",
+        "parkerized",
+        "stainless",
+        "nickel",
+        "nitride",
+        "bronze",
+        "tungsten",
+      ],
       defaultId: "blued",
     },
     {

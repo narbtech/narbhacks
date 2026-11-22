@@ -63,6 +63,7 @@ const EXCLUSIVE_GROUPS: InterfaceStandard[][] = [
     "thread.m24x1.5",
     "thread.9/16x24",
     "thread.m13.5x1lh",
+    "thread.11/16x24",
   ],
   ["ar15.magwell", "glock.mag.9mm", "ak.mag.762", "aics.sa", "1911.mag.45"],
   ["scope.ring.30mm", "scope.ring.1in", "scope.ring.34mm"],
@@ -156,7 +157,9 @@ export function evaluate(
       return verdict("UNVERIFIED", [
         {
           code: "no-evidence",
-          text: "No firearm selected to match this cartridge against.",
+          text: target.firearm
+            ? "No chambering is on file for this firearm yet."
+            : "No firearm selected to match this cartridge against.",
         },
       ]);
     }

@@ -102,7 +102,8 @@ const STAR_R = 16;
 /** Bolt circle: how far the chambers sit from the cylinder axis. */
 export const boltCircle = (shots: number) => (shots === 7 ? 14 : 13);
 /** Angle of chamber k in the [z, y] plane, degrees; chamber 0 is under the top strap. */
-export const chamberAngle = (shots: number, k: number) => 90 + (k * 360) / shots;
+export const chamberAngle = (shots: number, k: number) =>
+  90 + (k * 360) / shots;
 /** Centre of chamber k as [y, z]. */
 export function chamberYZ(shots: number, k: number): [number, number] {
   const a = (chamberAngle(shots, k) * Math.PI) / 180;
@@ -193,7 +194,11 @@ export function cylinder(shots: number, fluted: boolean): PartGeo {
   for (let k = 0; k < shots; k++) {
     const a = 270 + (k * 360) / shots;
     cutters.push(
-      rotX(box(6, 11.5, cy + R - 1.4, cy + R + 2, -1.7, 1.7), 90 - a, [0, cy, 0])
+      rotX(box(6, 11.5, cy + R - 1.4, cy + R + 2, -1.7, 1.7), 90 - a, [
+        0,
+        cy,
+        0,
+      ])
     );
   }
   if (fluted) {
@@ -345,13 +350,7 @@ const FRAME_OUTLINE: FPt[] = [
 ];
 
 export function frame(): PartGeo {
-  let main = extrudeXY(
-    poly(FRAME_OUTLINE, 1),
-    -REV.HALF_W,
-    REV.HALF_W,
-    1.4,
-    1
-  );
+  let main = extrudeXY(poly(FRAME_OUTLINE, 1), -REV.HALF_W, REV.HALF_W, 1.4, 1);
   main = cut(
     main,
     merge([
@@ -385,11 +384,13 @@ export function frame(): PartGeo {
     1.2,
     1
   );
-  return new Kit()
-    .add("metal", main, guard, peg)
-    // frame-mounted firing pin bushing in the breech face
-    .add("steelBright", cylX(2.2, -1.75, -1.55, 0, 0, 16))
-    .build();
+  return (
+    new Kit()
+      .add("metal", main, guard, peg)
+      // frame-mounted firing pin bushing in the breech face
+      .add("steelBright", cylX(2.2, -1.75, -1.55, 0, 0, 16))
+      .build()
+  );
 }
 
 export function sidePlate(): PartGeo {
@@ -422,7 +423,10 @@ export function sidePlate(): PartGeo {
     [-25, -19],
   ] as Pt[]) {
     k.add("steel", cylZ(1.9, z0 + 0.6, z0 + 1.2, x, y, 14));
-    k.add("rubber", box(x - 1.5, x + 1.5, y - 0.25, y + 0.25, z0 + 1, z0 + 1.25));
+    k.add(
+      "rubber",
+      box(x - 1.5, x + 1.5, y - 0.25, y + 0.25, z0 + 1, z0 + 1.25)
+    );
   }
   return k.build();
 }
@@ -554,7 +558,10 @@ export function barrel(inches: number, rib: boolean): PartGeo {
     28,
     [x1 - 2, LUG_C - 2, 0]
   );
-  lug = cut(lug, merge([cylX(3.2, x0 - 1, rodEnd(inches) + 1, REV.CYL_Y, 0, 20), sweep]));
+  lug = cut(
+    lug,
+    merge([cylX(3.2, x0 - 1, rodEnd(inches) + 1, REV.CYL_Y, 0, 20), sweep])
+  );
   const k = new Kit().add(
     "metal",
     lug,
@@ -640,7 +647,11 @@ export function frontSight(
       const y = top + (base + 1.4 - top) * t;
       k.add(
         mat,
-        rotZ(box(x - 0.35, x + 0.35, y - 0.2, y + 0.45, -half - 0.05, half + 0.05), 40, [x, y, 0])
+        rotZ(
+          box(x - 0.35, x + 0.35, y - 0.2, y + 0.45, -half - 0.05, half + 0.05),
+          40,
+          [x, y, 0]
+        )
       );
     }
   } else if (style === "redramp") {
@@ -761,14 +772,15 @@ export function opticRail(): PartGeo {
   const mid = (x0 + x1) / 2;
   const k = new Kit().add(
     "black",
-    picatinny(x0, x1, REV.RAIL_TOP, { neck: REV.RAIL_TOP - REV.TOP + 0.4, phase: 1 })
+    picatinny(x0, x1, REV.RAIL_TOP, {
+      neck: REV.RAIL_TOP - REV.TOP + 0.4,
+      phase: 1,
+    })
   );
   const plate = new Kit()
     .add("black", railClamp(x1 - x0 - 8, REV.PLATE_H))
     .add("black", rbox(-21, 21, REV.PLATE_H - 2, REV.PLATE_H, -13.5, 13.5, 0.8))
-    .transform(
-      new THREE.Matrix4().makeTranslation(mid, REV.RAIL_TOP, 0)
-    );
+    .transform(new THREE.Matrix4().makeTranslation(mid, REV.RAIL_TOP, 0));
   k.absorb(plate);
   for (const x of [x0 + 5, x1 - 5]) {
     k.add("steel", cylY(2, REV.RAIL_TOP - 0.2, REV.RAIL_TOP + 0.3, x, 0, 12));
@@ -980,7 +992,11 @@ export function grip(style: GripStyle): PartGeo {
   // channel for the frame's grip peg
   body = cut(
     body,
-    extrudeXY(poly([gp(-8, 3.6), gp(58.4, 4.6), gp(58.4, 28.4), gp(-8, 30.4)], 2.5), -5.8, 5.8)
+    extrudeXY(
+      poly([gp(-8, 3.6), gp(58.4, 4.6), gp(58.4, 28.4), gp(-8, 30.4)], 2.5),
+      -5.8,
+      5.8
+    )
   );
   const k = new Kit().add("grips", body);
   if (style === "g10") {

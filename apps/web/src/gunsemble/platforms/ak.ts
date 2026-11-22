@@ -158,7 +158,8 @@ const muzzles: Product[] = tag(
       brand: "Mil-spec",
       name: "AK-104 style flash hider",
       price: 35,
-      blurb: "Slotted flash hider that keeps the shooter's view clear at night.",
+      blurb:
+        "Slotted flash hider that keeps the shooter's view clear at night.",
       p: { style: "flash" },
     },
     {
@@ -187,8 +188,7 @@ const magazines: Product[] = tag(
       brand: "Mil-spec",
       name: "Steel 30-round magazine",
       price: 30,
-      blurb:
-        "Ribbed stamped-steel magazine with the unmistakable AK curve.",
+      blurb: "Ribbed stamped-steel magazine with the unmistakable AK curve.",
       specs: [["Capacity", "30"]],
       tags: ["hicap"],
       p: { style: "steel", rounds: 30, mat: "metal" },
@@ -221,7 +221,8 @@ const magazines: Product[] = tag(
       brand: "Mil-spec",
       name: "Steel 10-round magazine",
       price: 25,
-      blurb: "Short steel magazine for restricted states, hunting and the bench.",
+      blurb:
+        "Short steel magazine for restricted states, hunting and the bench.",
       specs: [["Capacity", "10"]],
       p: { style: "steel", rounds: 10, mat: "metal" },
     },
@@ -721,13 +722,7 @@ function assemble(build: Build): Assembly {
     explode: Vec3
   ) => {
     const m = accessory(product.p?.model as string);
-    const s = seatOn(
-      slot,
-      seat,
-      m.span,
-      ak.AK.MLOK_X0 + 24,
-      ak.AK.MLOK_X1 - 4
-    );
+    const s = seatOn(slot, seat, m.span, ak.AK.MLOK_X0 + 24, ak.AK.MLOK_X1 - 4);
     const rad = (roll * Math.PI) / 180;
     const place = (r: number): Vec3 => [
       s.x,
@@ -765,7 +760,7 @@ function assemble(build: Build): Assembly {
         "Weapon light",
         90,
         snap(ak.AK.MLOK_X1 + (light.p?.seat as number) + 8),
-        [70, -95, 110]
+        [140, -165, 90]
       );
     }
     const foregrip = pick(build, "foregrip");

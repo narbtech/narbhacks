@@ -23,39 +23,147 @@ const mfr = (retailerId: string, url: string, title: string) => ({
 const HOLOSUN = "Holosun";
 const TRIJ = "Trijicon";
 
-const hs510c = ref("https://www.holosun.com/products/hs510c", HOLOSUN, "Holosun HS510C Open Reflex MRS Solar QD Mount");
-const hs403b = ref("https://www.holosun.com/products/rifle-sights/403/hs403b.html", HOLOSUN, "Holosun HS403B (rifle sights page)");
-const hs403bSheet = ref("https://www.us.holosun.com/uploads/20210604/32b808d527d075b70403296bb36bb9de.pdf", HOLOSUN, "Holosun Classic series spec sheet");
-const exps3 = ref("https://www.eotechinc.com/products/eotech-hws-exps3", "EOTECH", "Model EXPS3 HWS");
-const t2Std = ref("https://www.aimpoint.com/products/micro-t-2-2-moa-red-dot-reflex-sight-with-standard-mount-for-weaver-picatinny/", "Aimpoint", "Micro T-2 2 MOA with standard mount for Weaver / Picatinny");
-const t2Bare = ref("https://www.aimpoint.com/products/micro-t-2-2-moa-red-dot-reflex-sight-without-mount/", "Aimpoint", "Micro T-2 2 MOA without mount");
-const mro = ref("https://www.trijicon.com/products/subcategory/trijicon-mro", TRIJ, "Trijicon MRO Reflex Sight");
-const ta31 = ref("https://www.trijicon.com/products/details/ta31", TRIJ, "Trijicon ACOG 4x32 BAC Riflescope 5.56 / .223 BDC (TA31)");
-const razor = ref("https://vortexoptics.com/razor-hd-gen-2-e-1-6x24-riflescope.html", "Vortex Optics", "Vortex Razor HD Gen II-E 1-6x24 Riflescope");
-const hm3x = ref("https://www.holosun.com/products/hm3x", HOLOSUN, "Holosun HM3X 3X Magnifier QD Flip Mount");
-const g33 = ref("https://www.eotechinc.com/products/eotech-magnifier-g33", "EOTECH", "Model G33 Magnifier No-Mount");
-const mbusFront = ref("https://magpul.com/mbus-sight-front.html", "Magpul", "MBUS Sight (front)");
-const mbusProFront = ref("https://magpul.com/mbus-pro-sight-front.html", "Magpul", "MBUS Pro Sight (front)");
-const mbusProRear = ref("https://magpul.com/mbus-pro-sight-rear.html", "Magpul", "MBUS Pro Sight (rear)");
-const ddSights = ref("https://danieldefense.com/accessories/sights.html", "Daniel Defense", "Daniel Defense AR15 Iron Sights and Optics");
-const hs507c = ref("https://www.holosun.com/products/hs507c-x2", HOLOSUN, "Holosun HS507C-X2 Red Dot MRS Solar RMR Footprint");
-const rmr = ref("https://www.trijicon.com/products/details/rm06-c-700672", TRIJ, "Trijicon RMR Type 2 Red Dot Sight");
-const rcrSheet = ref("https://www.trijicon.com/uploads/product-uploads/product-downloads/PML4096_Rev(1)_RCR_Spec_Sheet_web.pdf", TRIJ, "Trijicon RCR spec sheet");
-const rcrPage = ref("https://www.trijicon.com/products/subcategory/trijicon-rcr-reflex-sight", TRIJ, "Trijicon RCR Reflex Sight");
-const epsPage = ref("https://www.holosun.com/products/eps-carry-rd-mrs", HOLOSUN, "Holosun EPS-CARRY-RD-MRS Enclosed Red Dot with MRS");
-const acro = ref("https://www.aimpoint.com/products/acro-p-2-35-moa-red-dot-reflex-sight-with-integrated-acro-interface/", "Aimpoint", "Acro P-2 3.5 MOA with integrated Acro interface");
-const gl429 = ref("https://www.ameriglo.com/products/details/gl-429", "Ameriglo", "GL-429");
-const gl329 = ref("https://www.ameriglo.com/products/details/gl-329", "Ameriglo", "GL-329");
-const glockSights = ref("https://eu.glock.com/en/products/glock-options/glock-sights", "Glock", "GLOCK Sights");
-const hdxr = ref("https://www.trijicon.com/products/product-family/trijicon-hd-xr-night-sights-for-glock-pistols", TRIJ, "Trijicon HD XR Night Sights for Glock Pistols");
+const hs510c = ref(
+  "https://www.holosun.com/products/hs510c",
+  HOLOSUN,
+  "Holosun HS510C Open Reflex MRS Solar QD Mount"
+);
+const hs403b = ref(
+  "https://www.holosun.com/products/rifle-sights/403/hs403b.html",
+  HOLOSUN,
+  "Holosun HS403B (rifle sights page)"
+);
+const hs403bSheet = ref(
+  "https://www.us.holosun.com/uploads/20210604/32b808d527d075b70403296bb36bb9de.pdf",
+  HOLOSUN,
+  "Holosun Classic series spec sheet"
+);
+const exps3 = ref(
+  "https://www.eotechinc.com/products/eotech-hws-exps3",
+  "EOTECH",
+  "Model EXPS3 HWS"
+);
+const t2Std = ref(
+  "https://www.aimpoint.com/products/micro-t-2-2-moa-red-dot-reflex-sight-with-standard-mount-for-weaver-picatinny/",
+  "Aimpoint",
+  "Micro T-2 2 MOA with standard mount for Weaver / Picatinny"
+);
+const t2Bare = ref(
+  "https://www.aimpoint.com/products/micro-t-2-2-moa-red-dot-reflex-sight-without-mount/",
+  "Aimpoint",
+  "Micro T-2 2 MOA without mount"
+);
+const mro = ref(
+  "https://www.trijicon.com/products/subcategory/trijicon-mro",
+  TRIJ,
+  "Trijicon MRO Reflex Sight"
+);
+const ta31 = ref(
+  "https://www.trijicon.com/products/details/ta31",
+  TRIJ,
+  "Trijicon ACOG 4x32 BAC Riflescope 5.56 / .223 BDC (TA31)"
+);
+const razor = ref(
+  "https://vortexoptics.com/razor-hd-gen-2-e-1-6x24-riflescope.html",
+  "Vortex Optics",
+  "Vortex Razor HD Gen II-E 1-6x24 Riflescope"
+);
+const hm3x = ref(
+  "https://www.holosun.com/products/hm3x",
+  HOLOSUN,
+  "Holosun HM3X 3X Magnifier QD Flip Mount"
+);
+const g33 = ref(
+  "https://www.eotechinc.com/products/eotech-magnifier-g33",
+  "EOTECH",
+  "Model G33 Magnifier No-Mount"
+);
+const mbusFront = ref(
+  "https://magpul.com/mbus-sight-front.html",
+  "Magpul",
+  "MBUS Sight (front)"
+);
+const mbusProFront = ref(
+  "https://magpul.com/mbus-pro-sight-front.html",
+  "Magpul",
+  "MBUS Pro Sight (front)"
+);
+const mbusProRear = ref(
+  "https://magpul.com/mbus-pro-sight-rear.html",
+  "Magpul",
+  "MBUS Pro Sight (rear)"
+);
+const ddSights = ref(
+  "https://danieldefense.com/accessories/sights.html",
+  "Daniel Defense",
+  "Daniel Defense AR15 Iron Sights and Optics"
+);
+const hs507c = ref(
+  "https://www.holosun.com/products/hs507c-x2",
+  HOLOSUN,
+  "Holosun HS507C-X2 Red Dot MRS Solar RMR Footprint"
+);
+const rmr = ref(
+  "https://www.trijicon.com/products/details/rm06-c-700672",
+  TRIJ,
+  "Trijicon RMR Type 2 Red Dot Sight"
+);
+const rcrSheet = ref(
+  "https://www.trijicon.com/uploads/product-uploads/product-downloads/PML4096_Rev(1)_RCR_Spec_Sheet_web.pdf",
+  TRIJ,
+  "Trijicon RCR spec sheet"
+);
+const rcrPage = ref(
+  "https://www.trijicon.com/products/subcategory/trijicon-rcr-reflex-sight",
+  TRIJ,
+  "Trijicon RCR Reflex Sight"
+);
+const epsPage = ref(
+  "https://www.holosun.com/products/eps-carry-rd-mrs",
+  HOLOSUN,
+  "Holosun EPS-CARRY-RD-MRS Enclosed Red Dot with MRS"
+);
+const acro = ref(
+  "https://www.aimpoint.com/products/acro-p-2-35-moa-red-dot-reflex-sight-with-integrated-acro-interface/",
+  "Aimpoint",
+  "Acro P-2 3.5 MOA with integrated Acro interface"
+);
+const gl429 = ref(
+  "https://www.ameriglo.com/products/details/gl-429",
+  "Ameriglo",
+  "GL-429"
+);
+const gl329 = ref(
+  "https://www.ameriglo.com/products/details/gl-329",
+  "Ameriglo",
+  "GL-329"
+);
+const glockSights = ref(
+  "https://eu.glock.com/en/products/glock-options/glock-sights",
+  "Glock",
+  "GLOCK Sights"
+);
+const hdxr = ref(
+  "https://www.trijicon.com/products/product-family/trijicon-hd-xr-night-sights-for-glock-pistols",
+  TRIJ,
+  "Trijicon HD XR Night Sights for Glock Pistols"
+);
 
 export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
   {
     productId: "op-510c",
     requires: [],
     specs: [
-      { label: "Reticle", value: "Multi-Reticle System: 2 MOA dot, 65 MOA circle, or circle-dot", source: hs510c },
-      { label: "Battery", value: "CR2032 with solar backup; up to 50,000 hours", source: hs510c },
+      {
+        label: "Reticle",
+        value: "Multi-Reticle System: 2 MOA dot, 65 MOA circle, or circle-dot",
+        source: hs510c,
+      },
+      {
+        label: "Battery",
+        value: "CR2032 with solar backup; up to 50,000 hours",
+        source: hs510c,
+      },
       { label: "Weight", value: "4.94 oz", source: hs510c },
     ],
     sources: [hs510c],
@@ -69,7 +177,11 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
     requires: [],
     specs: [
       { label: "Reticle", value: "2 MOA dot", source: hs403bSheet },
-      { label: "Battery life", value: "Up to 50,000 hours (HS403B/C)", source: hs403bSheet },
+      {
+        label: "Battery life",
+        value: "Up to 50,000 hours (HS403B/C)",
+        source: hs403bSheet,
+      },
     ],
     sources: [hs403b, hs403bSheet],
     listings: [mfr("holosun", hs403b.url, "Holosun HS403B")],
@@ -82,7 +194,11 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
     sku: "EXPS3-0",
     requires: [],
     specs: [
-      { label: "Reticle", value: "1 MOA dot with 68 MOA ring (EXPS3-0, 1-dot speed ring)", source: exps3 },
+      {
+        label: "Reticle",
+        value: "1 MOA dot with 68 MOA ring (EXPS3-0, 1-dot speed ring)",
+        source: exps3,
+      },
       { label: "Battery", value: "1x CR123", source: exps3 },
       { label: "Weight", value: "11.2 oz", source: exps3 },
     ],
@@ -103,11 +219,17 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
     ],
     specs: [
       { label: "Reticle", value: "2 MOA red dot, 650 nm", source: t2Bare },
-      { label: "Battery", value: "CR2032; 50,000 hours at daylight setting 8", source: t2Bare },
+      {
+        label: "Battery",
+        value: "CR2032; 50,000 hours at daylight setting 8",
+        source: t2Bare,
+      },
       { label: "Weight", value: "94 g (optic alone)", source: t2Bare },
     ],
     sources: [t2Std, t2Bare],
-    listings: [mfr("aimpoint", t2Std.url, "Aimpoint Micro T-2 with standard mount")],
+    listings: [
+      mfr("aimpoint", t2Std.url, "Aimpoint Micro T-2 with standard mount"),
+    ],
     lastVerified: D,
     inferred:
       "No part number was visible in the search text; SKU left out. Aimpoint sells several T-2 mount variants, so the 3D model is only one of them.",
@@ -117,7 +239,11 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
     requires: [],
     specs: [
       { label: "Battery", value: "CR2032", source: mro },
-      { label: "Adjustment travel", value: "70 MOA total, 1/2 MOA clicks", source: mro },
+      {
+        label: "Adjustment travel",
+        value: "70 MOA total, 1/2 MOA clicks",
+        source: mro,
+      },
     ],
     sources: [mro],
     listings: [mfr("trijicon", mro.url, "Trijicon MRO Reflex Sight")],
@@ -130,8 +256,16 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
     requires: [],
     specs: [
       { label: "Magnification", value: "4x32", source: ta31 },
-      { label: "Illumination", value: "Fiber optic plus tritium, no battery", source: ta31 },
-      { label: "Calibration", value: "5.56 / .223 BDC, ranging out to 800 m", source: ta31 },
+      {
+        label: "Illumination",
+        value: "Fiber optic plus tritium, no battery",
+        source: ta31,
+      },
+      {
+        label: "Calibration",
+        value: "5.56 / .223 BDC, ranging out to 800 m",
+        source: ta31,
+      },
     ],
     sources: [ta31],
     listings: [mfr("trijicon", ta31.url, "Trijicon ACOG 4x32 TA31")],
@@ -174,7 +308,11 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
     specs: [
       { label: "Magnification", value: "3x, switch-to-side", source: g33 },
       { label: "Eye relief", value: "2.2 in", source: g33 },
-      { label: "Weight", value: "7.8 oz without mount; 10.6 oz with STS mount", source: g33 },
+      {
+        label: "Weight",
+        value: "7.8 oz without mount; 10.6 oz with STS mount",
+        source: g33,
+      },
     ],
     sources: [g33],
     listings: [mfr("eotech", g33.url, "EOTECH G33 Magnifier")],
@@ -204,12 +342,17 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
       },
     ],
     specs: [
-      { label: "Construction", value: "All steel with QPQ nitride finish", source: mbusProFront },
+      {
+        label: "Construction",
+        value: "All steel with QPQ nitride finish",
+        source: mbusProFront,
+      },
     ],
     sources: [mbusProFront, mbusProRear],
     listings: [mfr("magpul", mbusProFront.url, "Magpul MBUS Pro Sight")],
     lastVerified: D,
-    inferred: "Prices differ between pages ($94.95 vs $104.95 front), so none recorded.",
+    inferred:
+      "Prices differ between pages ($94.95 vs $104.95 front), so none recorded.",
   },
   {
     productId: "si-fixed",
@@ -222,10 +365,20 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
       },
     ],
     specs: [
-      { label: "Set contents", value: "A1.5 fixed rear sight and rail-mounted fixed front sight", source: ddSights },
+      {
+        label: "Set contents",
+        value: "A1.5 fixed rear sight and rail-mounted fixed front sight",
+        source: ddSights,
+      },
     ],
     sources: [ddSights],
-    listings: [mfr("daniel-defense", ddSights.url, "Daniel Defense Iron Sight Set (Rock & Lock)")],
+    listings: [
+      mfr(
+        "daniel-defense",
+        ddSights.url,
+        "Daniel Defense Iron Sight Set (Rock & Lock)"
+      ),
+    ],
     lastVerified: D,
     inferred:
       "SKU comes from Daniel Defense manual text describing the Fixed Front/Rear Sight combo, matched to the $170 set on the sights page; confirm they are the same item. Real name: AR-15 Iron Sight Set (Rock & Lock).",
@@ -233,11 +386,23 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
   {
     productId: "po-507c",
     requires: [
-      { standard: "footprint.rmr", source: hs507c, note: "Page title states RMR footprint." },
+      {
+        standard: "footprint.rmr",
+        source: hs507c,
+        note: "Page title states RMR footprint.",
+      },
     ],
     specs: [
-      { label: "Reticle", value: "MRS: 2 MOA dot, 32 MOA circle, or circle-dot", source: hs507c },
-      { label: "Battery", value: "CR1632 side tray, solar failsafe", source: hs507c },
+      {
+        label: "Reticle",
+        value: "MRS: 2 MOA dot, 32 MOA circle, or circle-dot",
+        source: hs507c,
+      },
+      {
+        label: "Battery",
+        value: "CR1632 side tray, solar failsafe",
+        source: hs507c,
+      },
       { label: "Weight", value: "1.5 oz", source: hs507c },
     ],
     sources: [hs507c],
@@ -258,7 +423,11 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
     ],
     fitments: [],
     specs: [
-      { label: "Reticle (RM06)", value: "3.25 MOA dot, adjustable LED", source: rmr },
+      {
+        label: "Reticle (RM06)",
+        value: "3.25 MOA dot, adjustable LED",
+        source: rmr,
+      },
       { label: "Weight", value: "1.2 oz", source: rmr },
     ],
     sources: [rmr],
@@ -283,7 +452,8 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
     sources: [rcrPage, rcrSheet],
     listings: [mfr("trijicon", rcrPage.url, "Trijicon RCR Reflex Sight")],
     lastVerified: D,
-    inferred: "Travel figure differs between catalog and manual, so it is left out. No part number seen.",
+    inferred:
+      "Travel figure differs between catalog and manual, so it is left out. No part number seen.",
   },
   {
     productId: "po-eps",
@@ -295,7 +465,11 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
       },
     ],
     specs: [
-      { label: "Reticle (MRS models)", value: "2 MOA dot, 32 MOA circle, or circle-dot", source: epsPage },
+      {
+        label: "Reticle (MRS models)",
+        value: "2 MOA dot, 32 MOA circle, or circle-dot",
+        source: epsPage,
+      },
       { label: "Battery", value: "CR1620, side tray", source: epsPage },
     ],
     sources: [epsPage],
@@ -314,14 +488,23 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
       },
     ],
     specs: [
-      { label: "Dot sizes", value: "2.5 or 3.5 MOA (9 MOA announced Nov 2025)", source: acro },
-      { label: "Battery life", value: "50,000 hours at daylight setting 6", source: acro },
+      {
+        label: "Dot sizes",
+        value: "2.5 or 3.5 MOA (9 MOA announced Nov 2025)",
+        source: acro,
+      },
+      {
+        label: "Battery life",
+        value: "50,000 hours at daylight setting 6",
+        source: acro,
+      },
       { label: "Weight", value: "61 g (2.2 oz) without mount", source: acro },
     ],
     sources: [acro],
     listings: [mfr("aimpoint", acro.url, "Aimpoint Acro P-2 3.5 MOA")],
     lastVerified: D,
-    inferred: "Dot size of the modelled unit unknown; 3.5 MOA page used as the representative listing.",
+    inferred:
+      "Dot size of the modelled unit unknown; 3.5 MOA page used as the representative listing.",
   },
   {
     productId: "ps-supp",
@@ -331,7 +514,8 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
       {
         target: "glock.g19",
         state: "confirmed",
-        statement: "Ameriglo's page says the GL-429 set fits all Glock models; its listing filter excludes some small models for certain variants.",
+        statement:
+          "Ameriglo's page says the GL-429 set fits all Glock models; its listing filter excludes some small models for certain variants.",
         source: gl429,
       },
     ],
@@ -353,25 +537,35 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
       {
         target: "glock.g19",
         state: "confirmed",
-        statement: "Ameriglo's page says the GL-329 fits all Glock models except the 42, 43 and 48.",
+        statement:
+          "Ameriglo's page says the GL-329 fits all Glock models except the 42, 43 and 48.",
         source: gl329,
       },
     ],
     specs: [
       { label: "Front height", value: "0.315 in", source: gl329 },
       { label: "Rear overall height", value: "0.394 in", source: gl329 },
-      { label: "Night element", value: "Green tritium front and rear", source: gl329 },
+      {
+        label: "Night element",
+        value: "Green tritium front and rear",
+        source: gl329,
+      },
     ],
     sources: [gl329],
     listings: [mfr("ameriglo", gl329.url, "Ameriglo GL-329")],
     lastVerified: D,
-    inferred: "Dovetail not read, not claimed. Ameriglo's own pages disagree on whether the rear has 2 or 3 dots.",
+    inferred:
+      "Dovetail not read, not claimed. Ameriglo's own pages disagree on whether the rear has 2 or 3 dots.",
   },
   {
     productId: "ps-oem",
     requires: [],
     specs: [
-      { label: "Steel sight types", value: "Luminescent, self-luminescent (tritium), white insert", source: glockSights },
+      {
+        label: "Steel sight types",
+        value: "Luminescent, self-luminescent (tritium), white insert",
+        source: glockSights,
+      },
     ],
     sources: [glockSights],
     listings: [mfr("glock", glockSights.url, "GLOCK Sights")],
@@ -386,15 +580,22 @@ export const RESEARCH_OPTICS: z.input<typeof ProductResearch>[] = [
       {
         target: "glock.g19",
         state: "confirmed",
-        statement: "Trijicon lists a standard-frame HD XR set for Glock 17, 19, 26 and related models (non-MOS).",
+        statement:
+          "Trijicon lists a standard-frame HD XR set for Glock 17, 19, 26 and related models (non-MOS).",
         source: hdxr,
       },
     ],
     specs: [
-      { label: "Front sight", value: "Thinner post than earlier HD, domed sapphire cap over tritium", source: hdxr },
+      {
+        label: "Front sight",
+        value: "Thinner post than earlier HD, domed sapphire cap over tritium",
+        source: hdxr,
+      },
     ],
     sources: [hdxr],
-    listings: [mfr("trijicon", hdxr.url, "Trijicon HD XR Night Sights for Glock")],
+    listings: [
+      mfr("trijicon", hdxr.url, "Trijicon HD XR Night Sights for Glock"),
+    ],
     lastVerified: D,
     inferred:
       "Several part numbers exist (GL601 standard frame, GL614 standard MOS, etc.) with differing colours; none recorded as the single SKU. Page says MOS-fit sights are not tall enough to use with a red dot.",

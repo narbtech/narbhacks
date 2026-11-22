@@ -23,8 +23,16 @@ const RUGER_AM = src(
   "https://ruger.com/products/americanRifleGenII/specSheets/46902.html",
   "Ruger American Rifle Generation II Standard, Model 46902"
 );
-const BERGARA_HMR = src("Bergara USA", "https://www.bergara.online/us/rifles/b14/hmr-rifle/", "B-14 HMR");
-const REM_SPS = src("Remington", "https://www.remarms.com/rifles/bolt-action/model-700/model-700-sps", "Model 700 SPS");
+const BERGARA_HMR = src(
+  "Bergara USA",
+  "https://www.bergara.online/us/rifles/b14/hmr-rifle/",
+  "B-14 HMR"
+);
+const REM_SPS = src(
+  "Remington",
+  "https://www.remarms.com/rifles/bolt-action/model-700/model-700-sps",
+  "Model 700 SPS"
+);
 const WIN_70 = src(
   "Winchester Repeating Arms",
   "https://www.winchesterguns.com/products/rifles/model-70/model-70-featherweight.html",
@@ -35,11 +43,31 @@ const MOSS_PAT = src(
   "https://www.mossberg.com/mossberg-patriot-synthetic-27864.html",
   "Mossberg Patriot Synthetic"
 );
-const CHRIS_MESA = src("Christensen Arms", "https://christensenarms.com/product/mesa/", "Mesa");
-const SAV_110 = src("Savage Arms", "https://savagearms.com/firearms/model/110-hunter", "110 Hunter");
-const MAR_SBL = src("Marlin", "https://www.marlinfirearms.com/s/model_70478/", "SBL Series Model 1895");
-const MAR_TRAP = src("Marlin", "https://www.marlinfirearms.com/s/model_70450/", "Trapper Series Model 1895");
-const HENRY_BB = src("Henry Repeating Arms", "https://www.henryusa.com/rifles/big-boy-x-model/", "H12 X Model");
+const CHRIS_MESA = src(
+  "Christensen Arms",
+  "https://christensenarms.com/product/mesa/",
+  "Mesa"
+);
+const SAV_110 = src(
+  "Savage Arms",
+  "https://savagearms.com/firearms/model/110-hunter",
+  "110 Hunter"
+);
+const MAR_SBL = src(
+  "Marlin",
+  "https://www.marlinfirearms.com/s/model_70478/",
+  "SBL Series Model 1895"
+);
+const MAR_TRAP = src(
+  "Marlin",
+  "https://www.marlinfirearms.com/s/model_70450/",
+  "Trapper Series Model 1895"
+);
+const HENRY_BB = src(
+  "Henry Repeating Arms",
+  "https://www.henryusa.com/rifles/big-boy-x-model/",
+  "H12 X Model"
+);
 const WIN_94 = src(
   "Winchester Repeating Arms",
   "https://www.winchesterguns.com/products/rifles/model-94/model-94-sporter.html",
@@ -48,20 +76,28 @@ const WIN_94 = src(
 const ROSSI_R92 = src(
   "Rossi USA",
   "https://rossiusa.com/product/rifles/lever-action/372-r92-hardwood-357-mag-38-special-p-polished-black-oxide-16-in/",
-  "Rossi R92 Lever Action 357Mag / 38Spl 16\""
+  'Rossi R92 Lever Action 357Mag / 38Spl 16"'
 );
 const R1022_CARB = src(
   "Ruger",
   "https://www.ruger.com/products/1022Carbine/specSheets/31210.html",
   "Ruger 10/22 Carbine, Model 31210"
 );
-const R1022_TD = src("Ruger", "https://ruger.com/products/1022Takedown/specSheets/21133.html", "Ruger 10/22 Takedown, Model 21133");
+const R1022_TD = src(
+  "Ruger",
+  "https://ruger.com/products/1022Takedown/specSheets/21133.html",
+  "Ruger 10/22 Takedown, Model 21133"
+);
 const R1022_TGT = src(
   "Ruger",
   "https://ruger.com/products/1022Target/specSheets/21186.html?buy=1",
   "Ruger 10/22 Target, Model 21186"
 );
-const CZ_457 = src("CZ-USA", "https://cz-usa.com/product/cz-457-american/", "CZ 457 American");
+const CZ_457 = src(
+  "CZ-USA",
+  "https://cz-usa.com/product/cz-457-american/",
+  "CZ 457 American"
+);
 
 export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
   /* ---------------------------- bolt-action ---------------------------- */
@@ -69,6 +105,9 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "ruger-american-gen2-308",
     brand: "Ruger",
     model: "American Rifle Generation II Standard",
+    family: "Ruger American Rifle",
+    generation: "Gen II",
+    variant: "Standard",
     type: "rifle.bolt",
     platform: "bolt",
     caliber: ".308 Winchester",
@@ -80,7 +119,13 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     summary:
       "An affordable synthetic-stocked hunting rifle with a spiral-fluted, threaded barrel and an adjustable-length stock. It ships with a scope base already installed.",
     interfaces: {
-      optic: [{ standard: "picatinny", source: RUGER_AM, note: "Ruger lists a factory-installed one-piece Picatinny scope base" }],
+      optic: [
+        {
+          standard: "picatinny",
+          source: RUGER_AM,
+          note: "Ruger lists a factory-installed one-piece Picatinny scope base",
+        },
+      ],
       muzzle: [{ standard: "thread.5/8x24", source: RUGER_AM }],
     },
     regulatory: ["firearm.rifle", "barrel.threaded"],
@@ -92,6 +137,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "bergara-b14-hmr-65cm",
     brand: "Bergara",
     model: "B-14 HMR",
+    family: "Bergara B-14",
+    variant: "HMR",
     type: "rifle.bolt",
     platform: "bolt",
     caliber: "6.5 Creedmoor",
@@ -103,7 +150,13 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     summary:
       "A hunting-and-match rifle in a molded mini-chassis style stock with a threaded, Cerakote-finished barrel and a detachable box magazine.",
     interfaces: {
-      magazine: [{ standard: "aics.sa", source: BERGARA_HMR, note: "Bergara lists an AICS detachable magazine" }],
+      magazine: [
+        {
+          standard: "aics.sa",
+          source: BERGARA_HMR,
+          note: "Bergara lists an AICS detachable magazine",
+        },
+      ],
     },
     regulatory: ["firearm.rifle", "barrel.threaded"],
     sources: [BERGARA_HMR],
@@ -114,6 +167,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "remington-700-sps-308",
     brand: "Remington",
     model: "Model 700 SPS",
+    family: "Remington 700",
+    variant: "SPS",
     type: "rifle.bolt",
     platform: "bolt",
     caliber: ".308 Winchester",
@@ -132,6 +187,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "winchester-model-70-featherweight-308",
     brand: "Winchester",
     model: "Model 70 Featherweight",
+    family: "Winchester Model 70",
+    variant: "Featherweight",
     type: "rifle.bolt",
     platform: "bolt",
     caliber: ".308 Winchester",
@@ -148,6 +205,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "mossberg-patriot-synthetic-308",
     brand: "Mossberg",
     model: "Patriot Synthetic",
+    family: "Mossberg Patriot",
+    variant: "Synthetic",
     type: "rifle.bolt",
     platform: "bolt",
     caliber: ".308 Winchester",
@@ -166,6 +225,7 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "christensen-arms-mesa-65cm",
     brand: "Christensen Arms",
     model: "Mesa",
+    family: "Christensen Arms Mesa",
     type: "rifle.bolt",
     platform: "bolt",
     caliber: "6.5 Creedmoor",
@@ -175,7 +235,13 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     summary:
       "A lightweight hunting rifle with a button-rifled stainless barrel that comes with a removable radial muzzle brake in a standard thread.",
     interfaces: {
-      muzzle: [{ standard: "thread.1/2x28", source: CHRIS_MESA, note: "Removable radial brake threaded 1/2x28" }],
+      muzzle: [
+        {
+          standard: "thread.1/2x28",
+          source: CHRIS_MESA,
+          note: "Removable radial brake threaded 1/2x28",
+        },
+      ],
     },
     regulatory: ["firearm.rifle", "barrel.threaded"],
     sources: [CHRIS_MESA],
@@ -186,6 +252,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "savage-110-hunter-65cm",
     brand: "Savage Arms",
     model: "110 Hunter",
+    family: "Savage 110",
+    variant: "Hunter",
     type: "rifle.bolt",
     platform: "bolt",
     caliber: "6.5 Creedmoor",
@@ -203,6 +271,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "marlin-1895-sbl-4570",
     brand: "Marlin",
     model: "1895 SBL",
+    family: "Marlin 1895",
+    variant: "SBL",
     type: "rifle.lever",
     platform: "lever",
     caliber: ".45-70 Government",
@@ -222,6 +292,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "marlin-1895-trapper-4570",
     brand: "Marlin",
     model: "1895 Trapper",
+    family: "Marlin 1895",
+    variant: "Trapper",
     type: "rifle.lever",
     platform: "lever",
     caliber: ".45-70 Government",
@@ -241,6 +313,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "henry-big-boy-x-model-45colt",
     brand: "Henry",
     model: "Big Boy X Model",
+    family: "Henry Big Boy",
+    variant: "X Model",
     type: "rifle.lever",
     platform: "lever",
     caliber: ".45 Colt",
@@ -258,6 +332,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "winchester-model-94-sporter-3030",
     brand: "Winchester",
     model: "Model 94 Sporter",
+    family: "Winchester Model 94",
+    variant: "Sporter",
     type: "rifle.lever",
     platform: "lever",
     caliber: ".30-30 Winchester",
@@ -274,7 +350,9 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
   {
     id: "rossi-r92-16-357",
     brand: "Rossi",
-    model: "R92 16\" Polished Black",
+    model: 'R92 16" Polished Black',
+    family: "Rossi R92",
+    variant: "16-inch, polished black",
     type: "rifle.lever",
     platform: "lever",
     caliber: ".357 Magnum",
@@ -295,6 +373,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "ruger-1022-carbine-31210",
     brand: "Ruger",
     model: "10/22 Carbine (Black Synthetic)",
+    family: "Ruger 10/22",
+    variant: "Carbine, black synthetic",
     type: "rifle.rimfire",
     platform: "rimfire",
     caliber: ".22 LR",
@@ -313,6 +393,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "ruger-1022-takedown-21133",
     brand: "Ruger",
     model: "10/22 Takedown (Fluted, Threaded)",
+    family: "Ruger 10/22",
+    variant: "Takedown, fluted, threaded",
     type: "rifle.rimfire",
     platform: "rimfire",
     caliber: ".22 LR",
@@ -332,6 +414,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "ruger-1022-target-21186",
     brand: "Ruger",
     model: "10/22 Target (Laminate Thumbhole)",
+    family: "Ruger 10/22",
+    variant: "Target, laminate thumbhole",
     type: "rifle.rimfire",
     platform: "rimfire",
     caliber: ".22 LR",
@@ -354,6 +438,8 @@ export const FIREARMS_RIFLES: z.input<typeof Firearm>[] = [
     id: "cz-457-american-22lr",
     brand: "CZ",
     model: "457 American",
+    family: "CZ 457",
+    variant: "American",
     type: "rifle.rimfire",
     platform: "rimfire",
     caliber: ".22 LR",

@@ -23,7 +23,7 @@ const ids = (steps: AgentStep[]) => steps.map((s) => s.agentId);
 
 describe("agents", () => {
   it("defines every specialist with the research rules in its prompt", () => {
-    expect(Object.keys(AGENTS)).toHaveLength(13);
+    expect(Object.keys(AGENTS)).toHaveLength(15);
     for (const a of Object.values(AGENTS)) {
       expect(a.instructions).toMatch(/Manufacturer documentation first/);
       expect(a.instructions).toMatch(/Never invent specifications, prices/);

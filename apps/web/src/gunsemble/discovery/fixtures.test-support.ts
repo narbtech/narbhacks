@@ -98,6 +98,7 @@ export const RESEARCH: ProductResearch[] = [
 
 export const FIREARM: Firearm = {
   id: "example-rifle",
+  status: "researched",
   brand: "Example",
   model: "Rifle 16",
   type: "rifle.ar",
@@ -115,6 +116,7 @@ export const FIREARM: Firearm = {
     listing({ retailerId: "alpha", url: "https://alpha.example.com/rifle" }),
   ],
   lastVerified: "2026-11-02",
+  origin: "catalog",
 };
 
 export const ITEM: CatalogItem = {

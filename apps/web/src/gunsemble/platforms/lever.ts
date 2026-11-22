@@ -224,7 +224,8 @@ const cuffs: Product[] = tag(
       brand: "Tourbon",
       name: "Black leather buttstock shell holder",
       price: 35,
-      blurb: "Black leather version with an elastic loop strip for six rifle cartridges.",
+      blurb:
+        "Black leather version with an elastic loop strip for six rifle cartridges.",
       p: { mat: "polymer" },
     },
   ],
@@ -371,7 +372,9 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
   const fe = pick(next, "forend");
   if (fe && blocked(next, "forend", fe)) {
     picks.forend = "lv-fe-wood";
-    changes.push(`${fe.name} swapped for the wood forend: it is too long for this barrel.`);
+    changes.push(
+      `${fe.name} swapped for the wood forend: it is too long for this barrel.`
+    );
   }
   const muzzle = pick(next, "muzzle");
   if (muzzle && !pick(next, "barrel")?.p?.threaded) {
@@ -417,7 +420,16 @@ function assemble(build: Build): Assembly {
     explode: Vec3,
     extra: Partial<PartInstance> = {}
   ) => {
-    parts.push({ key, name, group, blurb, geo, explode, at: [0, 0, 0], ...extra });
+    parts.push({
+      key,
+      name,
+      group,
+      blurb,
+      geo,
+      explode,
+      at: [0, 0, 0],
+      ...extra,
+    });
   };
   const fromSlot = (slot: string, product: Product) => ({ slot, product });
 
@@ -437,7 +449,6 @@ function assemble(build: Build): Assembly {
 
   const len = barrel.p?.len as number;
   const mx = lv.muzzleX(len);
-  const tubeEnd = lv.tubeEndX(len);
   const band = lv.bandX(len);
 
   /* receiver and action ---------------------------------------------- */
@@ -648,7 +659,11 @@ function assemble(build: Build): Assembly {
     STOCK,
     "Front stud on the barrel band, rear stud in the buttstock: attachment points for a sling.",
     memo(`lever/studs/${len}/${stockStyle}`, () =>
-      lv.slingStuds([band, lv.LV.TUBE_Y - lv.LV.TUBE_R - 1.2], rearStud, wood ? 18 : 6)
+      lv.slingStuds(
+        [band, lv.LV.TUBE_Y - lv.LV.TUBE_R - 1.2],
+        rearStud,
+        wood ? 18 : 6
+      )
     ),
     [0, -48, 0]
   );
@@ -733,13 +748,21 @@ function assemble(build: Build): Assembly {
       [FE_EX[0], FE_EX[1], 45],
       { at: [x, lv.LV.HG_Y, S], roll: 90 }
     );
-    add("light", "Weapon light", ACC, light.blurb, m.geo, [FE_EX[0], FE_EX[1], 100], {
-      ...fromSlot("light", light),
-      at: [x, lv.LV.HG_Y, S + lv.MLOK_RAIL_H],
-      roll: 90,
-      travel: { min, max },
-      emitters: m.emitters,
-    });
+    add(
+      "light",
+      "Weapon light",
+      ACC,
+      light.blurb,
+      m.geo,
+      [FE_EX[0], FE_EX[1], 100],
+      {
+        ...fromSlot("light", light),
+        at: [x, lv.LV.HG_Y, S + lv.MLOK_RAIL_H],
+        roll: 90,
+        travel: { min, max },
+        emitters: m.emitters,
+      }
+    );
   }
 
   /* cartridge cuff --------------------------------------------------- */
@@ -768,7 +791,7 @@ function assemble(build: Build): Assembly {
   /* anchors ---------------------------------------------------------- */
   const anchors: Record<string, Vec3> = {
     barrel: [mx - 120, 16, 0],
-    lever: [-225, mlok ? -110 : -110, 10],
+    lever: [-225, -110, 10],
     muzzle: [mx + 10, 0, 16],
     forend: [130, -38, 12],
     stock: [-390, 0, 22],

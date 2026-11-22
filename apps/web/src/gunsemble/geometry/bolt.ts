@@ -207,7 +207,10 @@ function knobX(r: number, x0: number, x1: number, ribs: number, rib = 0.8) {
   const out: BufferGeometry[] = [cylX(r, x0, x1, 0, 0, 32)];
   for (let i = 0; i < ribs; i++) {
     out.push(
-      rotX(box(x0 + 0.6, x1 - 0.6, r - 0.4, r + rib, -0.7, 0.7), (360 / ribs) * i)
+      rotX(
+        box(x0 + 0.6, x1 - 0.6, r - 0.4, r + rib, -0.7, 0.7),
+        (360 / ribs) * i
+      )
     );
   }
   return merge(out);
@@ -271,9 +274,7 @@ export function recoilLug(): PartGeo {
     [10, -33, 2.5],
   ];
   const shape = withHoles(poly(outline), circle(0, 0, 12.6));
-  return new Kit()
-    .add("metal", extrudeZY(shape, 0, BA.SHOULDER, 0.4))
-    .build();
+  return new Kit().add("metal", extrudeZY(shape, 0, BA.SHOULDER, 0.4)).build();
 }
 
 export type Contour = "sporter" | "heavy" | "medium";
@@ -305,7 +306,11 @@ const CONTOURS: Record<Contour, (mx: number) => Pt[]> = {
   ],
 };
 
-export function barrel(contour: Contour, lengthIn: number, threaded: boolean): PartGeo {
+export function barrel(
+  contour: Contour,
+  lengthIn: number,
+  threaded: boolean
+): PartGeo {
   const mx = muzzleX(lengthIn);
   const end = threaded ? threadShoulderX(lengthIn) : mx;
   const r = curve(CONTOURS[contour](mx));
@@ -336,7 +341,14 @@ export function scopeBase(): PartGeo {
   const sect = poly([
     [8, RAIL_TOP - 9],
     [-8, RAIL_TOP - 9],
-    ...arc(0, 0, 17.45, 180 - Math.atan2(ry, 8) / (Math.PI / 180), Math.atan2(ry, 8) / (Math.PI / 180), 8),
+    ...arc(
+      0,
+      0,
+      17.45,
+      180 - Math.atan2(ry, 8) / (Math.PI / 180),
+      Math.atan2(ry, 8) / (Math.PI / 180),
+      8
+    ),
   ]);
   return new Kit()
     .add(
@@ -346,7 +358,9 @@ export function scopeBase(): PartGeo {
     )
     .add(
       "steel",
-      [-190, -160, -40, -20].map((x) => cylY(2.6, RAIL_TOP - 3.4, RAIL_TOP - 2.9, x, 0, 12))
+      [-190, -160, -40, -20].map((x) =>
+        cylY(2.6, RAIL_TOP - 3.4, RAIL_TOP - 2.9, x, 0, 12)
+      )
     )
     .build();
 }
@@ -399,7 +413,9 @@ const stemDir = new THREE.Vector3(...STEM[3])
 export const KNOB_DIR: Vec3 = [stemDir.x, stemDir.y, stemDir.z];
 
 export function boltHandle(): PartGeo {
-  const path = new THREE.CatmullRomCurve3(STEM.map((p) => new THREE.Vector3(...p)));
+  const path = new THREE.CatmullRomCurve3(
+    STEM.map((p) => new THREE.Vector3(...p))
+  );
   const stem = norm(new THREE.TubeGeometry(path, 24, 4.4, 14, false));
   return new Kit()
     .add(
@@ -450,7 +466,8 @@ export function boltKnob(style: KnobStyle): PartGeo {
       [7, 11],
       [9, 12.4],
     ];
-    for (let x = 11; x < 28; x += 3) pts.push([x, 12.8], [x + 1, 12.1], [x + 2, 12.8]);
+    for (let x = 11; x < 28; x += 3)
+      pts.push([x, 12.8], [x + 1, 12.1], [x + 2, 12.8]);
     pts.push([30, 12.8], [32, 11.6], [33, 0]);
     k.add("black", latheX(pts, 0, 0, 36));
   }
@@ -516,7 +533,11 @@ export type TriggerKind = "factory" | "triggertech" | "timney";
 export function trigger(kind: TriggerKind): PartGeo {
   const k = new Kit();
   const housing: MatKey =
-    kind === "factory" ? "steel" : kind === "triggertech" ? "black" : "aluminum";
+    kind === "factory"
+      ? "steel"
+      : kind === "triggertech"
+        ? "black"
+        : "aluminum";
   k.add(housing, rbox(-205, -150, -47, -17.5, -6.5, 6.5, 1.5));
   if (kind === "factory") {
     k.add(
@@ -588,7 +609,11 @@ export function trigger(kind: TriggerKind): PartGeo {
         2
       )
     );
-    k.add("steel", cylZ(1.6, -7, 7, -190, -40, 10), cylZ(1.6, -7, 7, -158, -24, 10));
+    k.add(
+      "steel",
+      cylZ(1.6, -7, 7, -190, -40, 10),
+      cylZ(1.6, -7, 7, -158, -24, 10)
+    );
   }
   // two-position safety on the right, next to the shroud
   k.add(
@@ -626,7 +651,13 @@ export function bottomMetal(style: BottomMetal): PartGeo {
   k.add(
     mat,
     rbox(-236, -8, -50.8, -46, -9.5, 9.5, 1.5),
-    extrudeXY(withHoles(poly(GUARD_OUTER, 4), poly(GUARD_HOLE, 3)), -4.6, 4.6, 1.2, 2)
+    extrudeXY(
+      withHoles(poly(GUARD_OUTER, 4), poly(GUARD_HOLE, 3)),
+      -4.6,
+      4.6,
+      1.2,
+      2
+    )
   );
   if (style === "bdl") {
     // hinged floorplate under the internal magazine, release latch in the guard
@@ -641,7 +672,10 @@ export function bottomMetal(style: BottomMetal): PartGeo {
     k.add(
       mat,
       extrudeXZ(
-        withHoles(rect(-121, -31, -15.8, 15.8, 4), rect(-114.5, -36.5, -13.2, 13.2, 2)),
+        withHoles(
+          rect(-121, -31, -15.8, 15.8, 4),
+          rect(-114.5, -36.5, -13.2, 13.2, 2)
+        ),
         -61,
         -46,
         1.2,
@@ -665,7 +699,11 @@ export function bottomMetal(style: BottomMetal): PartGeo {
     );
   }
   // screw holes
-  k.add("lensDark", cylY(5.8, -51, -50.7, -22, 0, 16), cylY(5.8, -51, -50.7, -226, 0, 16));
+  k.add(
+    "lensDark",
+    cylY(5.8, -51, -50.7, -22, 0, 16),
+    cylY(5.8, -51, -50.7, -226, 0, 16)
+  );
   return k.build();
 }
 
@@ -696,7 +734,11 @@ export function magazine(kind: MagKind): PartGeo {
       const y = -29 - i * 5;
       k.add(
         "steel",
-        rotZ(box(-104, -50, y - 0.5, y + 0.5, -6, 6), i % 2 ? 4 : -4, [-77, y, 0])
+        rotZ(box(-104, -50, y - 0.5, y + 0.5, -6, 6), i % 2 ? 4 : -4, [
+          -77,
+          y,
+          0,
+        ])
       );
     }
   } else {
@@ -717,7 +759,11 @@ export function magazine(kind: MagKind): PartGeo {
       );
     }
     // top round
-    k.add("brass", cylX(6, -108, -64, -21, -3, 18), cylX(4.6, -64, -58, -21, -3, 16));
+    k.add(
+      "brass",
+      cylX(6, -108, -64, -21, -3, 18),
+      cylX(4.6, -64, -58, -21, -3, 16)
+    );
     k.add(
       "copper",
       latheX(
@@ -769,8 +815,12 @@ export const MUZZLE_LEN: Record<MuzzleStyle | "protector", number> = {
 };
 
 export function threadProtector(): PartGeo {
-  const pts: Pt[] = [[0, 0], [0, 10.2]];
-  for (let x = 2; x < 15; x += 2) pts.push([x, 10.2], [x + 0.6, 9.7], [x + 1.2, 10.2]);
+  const pts: Pt[] = [
+    [0, 0],
+    [0, 10.2],
+  ];
+  for (let x = 2; x < 15; x += 2)
+    pts.push([x, 10.2], [x + 0.6, 9.7], [x + 1.2, 10.2]);
   pts.push([16.6, 10.2], [18, 9.2], [18, 0]);
   return new Kit().add("metal", latheX(pts, 0, 0, 32)).build();
 }
@@ -799,7 +849,9 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
     const ports: BufferGeometry[] = [];
     [24, 33, 42, 51].forEach((x, i) => {
       for (let a = 0; a < 8; a++) {
-        ports.push(rotX(cylY(2.2, 6.5, 14, x, 0, 10), a * 45 + (i % 2 ? 22.5 : 0)));
+        ports.push(
+          rotX(cylY(2.2, 6.5, 14, x, 0, 10), a * 45 + (i % 2 ? 22.5 : 0))
+        );
       }
     });
     body = cut(body, merge(ports));
@@ -831,7 +883,10 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
         box(50, 59, -7.5, 7.5, -20, 20),
       ])
     );
-    body = cut(body, merge([cylY(1.7, 0, 18, 31, 0, 10), cylY(1.7, 0, 18, 47, 0, 10)]));
+    body = cut(
+      body,
+      merge([cylY(1.7, 0, 18, 31, 0, 10), cylY(1.7, 0, 18, 47, 0, 10)])
+    );
     k.add("steel", body);
   } else {
     const pts: Pt[] = [
@@ -839,9 +894,25 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
       [0, 13],
       [2, 15.4],
     ];
-    for (let x = 3; x < 10; x += 2) pts.push([x, 15.4], [x + 0.6, 14.8], [x + 1.2, 15.4]);
-    pts.push([10.5, 15.4], [13, 19.6], [164, 19.6], [164, 19], [166, 19], [166, 19.6]);
-    pts.push([178, 19.6], [180, 18], [180, 5.2], [176, 4.9], [16, 4.9], [16, 7.9], [0, 7.9]);
+    for (let x = 3; x < 10; x += 2)
+      pts.push([x, 15.4], [x + 0.6, 14.8], [x + 1.2, 15.4]);
+    pts.push(
+      [10.5, 15.4],
+      [13, 19.6],
+      [164, 19.6],
+      [164, 19],
+      [166, 19],
+      [166, 19.6]
+    );
+    pts.push(
+      [178, 19.6],
+      [180, 18],
+      [180, 5.2],
+      [176, 4.9],
+      [16, 4.9],
+      [16, 7.9],
+      [0, 7.9]
+    );
     k.add("black", latheX(pts, 0, 0, 48));
   }
   return k.build();
@@ -1118,8 +1189,14 @@ function inlet(g: BufferGeometry, x1: number): BufferGeometry {
   return cut(
     g,
     // receiver, with the shroud channel and tang behind it
-    merge([cylX(17.9, BA.RX0 - 0.5, 9, 0, 0, 40), box(-1, 8.5, -35, 0, -11.2, 11.2)]),
-    merge([cylX(13.6, -256, BA.RX0, 0, 0, 32), box(-246, BA.RX0, -19.5, -8, -8.2, 8.2)]),
+    merge([
+      cylX(17.9, BA.RX0 - 0.5, 9, 0, 0, 40),
+      box(-1, 8.5, -35, 0, -11.2, 11.2),
+    ]),
+    merge([
+      cylX(13.6, -256, BA.RX0, 0, 0, 32),
+      box(-246, BA.RX0, -19.5, -8, -8.2, 8.2),
+    ]),
     // free-float barrel channel
     cylX(16.6, 8, x1 + 5, 0, 0, 40),
     // bolt handle relief
@@ -1310,11 +1387,7 @@ function chassisStock(): PartGeo {
       3
     )
   );
-  k.add(
-    "steel",
-    cylY(3.6, -3, 8, -332, 0, 14),
-    cylY(3.6, -3, 8, -428, 0, 14)
-  );
+  k.add("steel", cylY(3.6, -3, 8, -332, 0, 14), cylY(3.6, -3, 8, -428, 0, 14));
   k.add("black", knobZ(7, -24, -13, -380, 12).translate(0, -8, 0));
   // butt plate with LOP spacers and height adjustment
   k.add(
@@ -1324,7 +1397,11 @@ function chassisStock(): PartGeo {
     cylZ(2.2, -15, 15, -470, -60, 12)
   );
   // QD cups on both sides of the stock adaptor
-  k.add("steel", cylZ(5.5, 16, 18.2, -252, -38, 18), cylZ(5.5, -18.2, -16, -252, -38, 18));
+  k.add(
+    "steel",
+    cylZ(5.5, 16, 18.2, -252, -38, 18),
+    cylZ(5.5, -18.2, -16, -252, -38, 18)
+  );
   return k.build();
 }
 
@@ -1336,7 +1413,10 @@ export function recoilPad(style: StockStyle): PartGeo {
   if (style === "chassis") {
     const sec = (x: number): Section => {
       const t = (-488 - x) / 20;
-      const r = t > 0.5 ? 6 * (1 - Math.sqrt(Math.max(0, 1 - ((t - 0.5) / 0.5) ** 2))) : 0;
+      const r =
+        t > 0.5
+          ? 6 * (1 - Math.sqrt(Math.max(0, 1 - ((t - 0.5) / 0.5) ** 2)))
+          : 0;
       return { top: 5 - r, bot: -121 + r, hw: 17 - r, n: 4, nb: 4, taper: 0 };
     };
     return new Kit()
@@ -1346,7 +1426,10 @@ export function recoilPad(style: StockStyle): PartGeo {
   const base = loftSection(LOFTS[style])(-480);
   const sec = (x: number): Section => {
     const t = (-480 - x) / 25;
-    const r = t > 0.45 ? 6 * (1 - Math.sqrt(Math.max(0, 1 - ((t - 0.45) / 0.55) ** 2))) : 0;
+    const r =
+      t > 0.45
+        ? 6 * (1 - Math.sqrt(Math.max(0, 1 - ((t - 0.45) / 0.55) ** 2)))
+        : 0;
     return {
       ...base,
       top: base.top - r - 0.4,
@@ -1354,10 +1437,25 @@ export function recoilPad(style: StockStyle): PartGeo {
       hw: base.hw - r * 0.8,
     };
   };
-  const k = new Kit().add("rubber", loftX(range(-505, -480, 2.5).reverse(), sec, 32));
+  const k = new Kit().add(
+    "rubber",
+    loftX(range(-505, -480, 2.5).reverse(), sec, 32)
+  );
   // the white line spacer of a classic pad
   if (style === "classic") {
-    k.add("white", loftX([-481.6, -480], (x) => ({ ...sec(x), top: base.top - 0.2, bot: base.bot + 0.2, hw: base.hw - 0.2 }), 32));
+    k.add(
+      "white",
+      loftX(
+        [-481.6, -480],
+        (x) => ({
+          ...sec(x),
+          top: base.top - 0.2,
+          bot: base.bot + 0.2,
+          hw: base.hw - 0.2,
+        }),
+        32
+      )
+    );
   }
   return k.build();
 }
@@ -1368,7 +1466,13 @@ export function slingStud(): PartGeo {
       "steel",
       cylY(5.4, -1.2, 0.8, 0, 0, 16),
       cylY(2.8, -9, -1, 0, 0, 10),
-      extrudeXY(withHoles(circle(0, -10, 4.4), circle(0, -10, 2)), -2.3, 2.3, 0.5, 1)
+      extrudeXY(
+        withHoles(circle(0, -10, 4.4), circle(0, -10, 2)),
+        -2.3,
+        2.3,
+        0.5,
+        1
+      )
     )
     .build();
 }
@@ -1383,7 +1487,8 @@ export function bipodRail(mlok: boolean): PartGeo {
     picatinny(-20, 20, depth + 9, { roll: 180, phase: 0, neck: 9 })
   );
   if (!mlok) k.add("steel", cylZ(2.6, -12.4, 12.4, 0, -5.5, 12));
-  else k.add("steel", cylY(3, -1, 0.6, -13, 0, 10), cylY(3, -1, 0.6, 13, 0, 10));
+  else
+    k.add("steel", cylY(3, -1, 0.6, -13, 0, 10), cylY(3, -1, 0.6, 13, 0, 10));
   return k.build();
 }
 /** Depth from the stock bottom to the face the bipod clamps to. */
@@ -1415,7 +1520,8 @@ export const SCOPES: Record<ScopeKind, ScopeSpec> = {
 /** Scope in its own frame: the eyepiece face is x = 0, the tube axis is y = z = 0. */
 export function scope(kind: ScopeKind): PartGeo {
   const k = new Kit();
-  const lensAt = (r: number, x: number) => cylX(r, x - 0.35, x + 0.35, 0, 0, 32);
+  const lensAt = (r: number, x: number) =>
+    cylX(r, x - 0.35, x + 0.35, 0, 0, 32);
   if (kind === "vxf") {
     k.add(
       "black",
@@ -1451,7 +1557,11 @@ export function scope(kind: ScopeKind): PartGeo {
     );
     k.add("gold", tubeX(23.8, 23.3, 295, 298.5, 0, 0, 48));
     k.add("white", box(69, 70.4, 17.8, 18.5, -0.8, 0.8));
-    k.add("lensDark", cylX(16, 11.2, 11.8, 0, 0, 32), cylX(20.4, 301.2, 301.8, 0, 0, 32));
+    k.add(
+      "lensDark",
+      cylX(16, 11.2, 11.8, 0, 0, 32),
+      cylX(20.4, 301.2, 301.8, 0, 0, 32)
+    );
     k.add("glass", lensAt(16.2, 4), lensAt(20.6, 310));
   } else if (kind === "pst") {
     k.add(
@@ -1503,7 +1613,11 @@ export function scope(kind: ScopeKind): PartGeo {
       box(189.4, 190.6, -0.6, 0.6, 43, 43.3),
       box(189.4, 190.6, 30, 32, 16.6, 17.2)
     );
-    k.add("lensDark", cylX(18.5, 13.2, 13.8, 0, 0, 32), cylX(26, 381.2, 381.8, 0, 0, 32));
+    k.add(
+      "lensDark",
+      cylX(18.5, 13.2, 13.8, 0, 0, 32),
+      cylX(26, 381.2, 381.8, 0, 0, 32)
+    );
     k.add("glass", lensAt(18.6, 5), lensAt(26.1, 391));
   } else {
     k.add(
@@ -1540,7 +1654,11 @@ export function scope(kind: ScopeKind): PartGeo {
       knobZ(11.5, -28, -17, 152, 24)
     );
     k.add("white", box(74, 75.4, 20.6, 21.3, -0.8, 0.8));
-    k.add("lensDark", cylX(18.5, 11.2, 11.8, 0, 0, 32), cylX(15.5, 254.2, 254.8, 0, 0, 32));
+    k.add(
+      "lensDark",
+      cylX(18.5, 11.2, 11.8, 0, 0, 32),
+      cylX(15.5, 254.2, 254.8, 0, 0, 32)
+    );
     k.add("glass", lensAt(18.6, 4), lensAt(15.6, 263));
   }
   return k.build();
@@ -1550,7 +1668,12 @@ export function scope(kind: ScopeKind): PartGeo {
 export function scopeRing(tubeR: number, h: number): PartGeo {
   const R = tubeR + 3.6;
   const outline: Pt[] = [[13.2, 4], ...arc(0, h, R, -35, 215, 28), [-13.2, 4]];
-  const body = extrudeZY(withHoles(poly(outline), circle(0, h, tubeR)), -10, 10, 0.8);
+  const body = extrudeZY(
+    withHoles(poly(outline), circle(0, h, tubeR)),
+    -10,
+    10,
+    0.8
+  );
   const k = new Kit().add("black", railClamp(20, 4.6), body);
   for (const side of [1, -1]) {
     const z0 = side > 0 ? R - 1.5 : -R - 4.5;
@@ -1563,4 +1686,3 @@ export function scopeRing(tubeR: number, h: number): PartGeo {
   }
   return k.build();
 }
-

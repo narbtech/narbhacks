@@ -182,7 +182,13 @@ interface Profile {
 }
 
 function stationAt(p: Profile, x: number): Station {
-  return { x, top: at(p.top, x), bot: at(p.bot, x), w: at(p.w, x), n: at(p.n, x) };
+  return {
+    x,
+    top: at(p.top, x),
+    bot: at(p.bot, x),
+    w: at(p.w, x),
+    n: at(p.n, x),
+  };
 }
 
 /** Stations every `step` mm from x1 down to x0 (sorted ascending). */
@@ -438,7 +444,10 @@ export function hammer(): PartGeo {
   for (let i = 0; i < 5; i++) {
     const x = -207 - i * 3;
     const y = 27 + i * 1.05;
-    k.add("steel", rotZ(box(x - 0.6, x + 0.6, y - 0.4, y + 0.9, -4.4, 4.4), -18, [x, y, 0]));
+    k.add(
+      "steel",
+      rotZ(box(x - 0.6, x + 0.6, y - 0.4, y + 0.9, -4.4, 4.4), -18, [x, y, 0])
+    );
   }
   return k.build();
 }
@@ -457,9 +466,7 @@ export function trigger(): PartGeo {
     ],
     1.2
   );
-  return new Kit()
-    .add("metal", extrudeXY(blade, -3.2, 3.2, 0.8, 2))
-    .build();
+  return new Kit().add("metal", extrudeXY(blade, -3.2, 3.2, 0.8, 2)).build();
 }
 
 export type LoopStyle = "standard" | "large";
@@ -796,13 +803,28 @@ export function handguardMlok(shape: HandguardShape, len: number): PartGeo {
   for (let i = 0; i < n; i++) {
     const cx = first + i * 40;
     const sideSlot = extrudeXY(slot(cx, yc, 32, 7.4), S - T - 2, S + 2);
-    cutters.push(sideSlot, extrudeXY(slot(cx, yc, 32, 7.4), -S - 2, -S + T + 2));
-    cutters.push(extrudeXZ(slot(cx, 0, 32, 7.4), -25 + yc - 2, -25 + yc + T + 2));
+    cutters.push(
+      sideSlot,
+      extrudeXY(slot(cx, yc, 32, 7.4), -S - 2, -S + T + 2)
+    );
+    cutters.push(
+      extrudeXZ(slot(cx, 0, 32, 7.4), -25 + yc - 2, -25 + yc + T + 2)
+    );
     if (shape === "oct" && i % 2 === 0 && i + 1 < n) {
       // lightening slots in the upper chamfers
       cutters.push(
-        tr(rotXg(extrudeXZ(slot(cx + 20, 0, 22, 6), -3, 3), 50), 0, yc + 19.5, 13.5),
-        tr(rotXg(extrudeXZ(slot(cx + 20, 0, 22, 6), -3, 3), -50), 0, yc + 19.5, -13.5)
+        tr(
+          rotXg(extrudeXZ(slot(cx + 20, 0, 22, 6), -3, 3), 50),
+          0,
+          yc + 19.5,
+          13.5
+        ),
+        tr(
+          rotXg(extrudeXZ(slot(cx + 20, 0, 22, 6), -3, 3), -50),
+          0,
+          yc + 19.5,
+          -13.5
+        )
       );
     }
   }
@@ -823,7 +845,10 @@ export function handguardMlok(shape: HandguardShape, len: number): PartGeo {
   if (shape === "oct") {
     k.add(
       "black",
-      picatinny(x1 - 72, x1 - 4, 25 + yc + 6, { phase: LV.RAIL_PHASE, neck: 6.5 })
+      picatinny(x1 - 72, x1 - 4, 25 + yc + 6, {
+        phase: LV.RAIL_PHASE,
+        neck: 6.5,
+      })
     );
   }
   return k.build();
@@ -986,7 +1011,13 @@ export function recoilPad(style: StockStyle): PartGeo {
       ].sort((a, b) => a.x - b.x),
       40
     ),
-    loft([{ ...grow(s, -2.4), x: P }, { ...grow(s, 0.1), x: P + 2.5 }], 40)
+    loft(
+      [
+        { ...grow(s, -2.4), x: P },
+        { ...grow(s, 0.1), x: P + 2.5 },
+      ],
+      40
+    )
   );
   return k.build();
 }
@@ -1076,7 +1107,11 @@ export function adjustableStock(): PartGeo {
   const k = new Kit().add("polymer", body);
   // cheek riser on top
   k.add("polymer", rbox(-455, -350, 12, 22, -13, 13, 4, 3));
-  k.add("steel", cylY(2.2, 21, 22.6, -372, 0, 10), cylY(2.2, 21, 22.6, -432, 0, 10));
+  k.add(
+    "steel",
+    cylY(2.2, 21, 22.6, -372, 0, 10),
+    cylY(2.2, 21, 22.6, -432, 0, 10)
+  );
   // adjustment latch under the tube and a QD socket
   k.add(
     "black",
@@ -1095,7 +1130,9 @@ export const CUFF_X1 = -362;
 const CUFF_ROUNDS = 6;
 const CART_R = 6.4;
 
-export function cuffSlots(style: "pistol" | "straight"): { x: number; z: number; yc: number }[] {
+export function cuffSlots(
+  style: "pistol" | "straight"
+): { x: number; z: number; yc: number }[] {
   const p = stockProfile(style);
   const out: { x: number; z: number; yc: number }[] = [];
   for (let i = 0; i < CUFF_ROUNDS; i++) {
@@ -1121,19 +1158,45 @@ export function cuff(
   const zIn = Math.min(...slots.map((s) => s.z)) - CART_R - 0.6;
   k.add(
     leather,
-    rbox(CUFF_X0 + 1, CUFF_X1 - 1, yc - 9, yc + 9, zIn, zIn + 2 * CART_R + 3.2, 1.6, 2)
+    rbox(
+      CUFF_X0 + 1,
+      CUFF_X1 - 1,
+      yc - 9,
+      yc + 9,
+      zIn,
+      zIn + 2 * CART_R + 3.2,
+      1.6,
+      2
+    )
   );
   // stitching lines
   k.add(
     "brass",
-    box(CUFF_X0 + 2, CUFF_X1 - 2, yc + 7.6, yc + 8.1, zIn + 2 * CART_R + 3.1, zIn + 2 * CART_R + 3.3),
-    box(CUFF_X0 + 2, CUFF_X1 - 2, yc - 8.1, yc - 7.6, zIn + 2 * CART_R + 3.1, zIn + 2 * CART_R + 3.3)
+    box(
+      CUFF_X0 + 2,
+      CUFF_X1 - 2,
+      yc + 7.6,
+      yc + 8.1,
+      zIn + 2 * CART_R + 3.1,
+      zIn + 2 * CART_R + 3.3
+    ),
+    box(
+      CUFF_X0 + 2,
+      CUFF_X1 - 2,
+      yc - 8.1,
+      yc - 7.6,
+      zIn + 2 * CART_R + 3.1,
+      zIn + 2 * CART_R + 3.3
+    )
   );
   return k.build();
 }
 
 /** .45-70 Government round along +X, rim at x = 0. */
-function cartridge(): { brass: THREE.BufferGeometry; lead: THREE.BufferGeometry } {
+function cartridge(): {
+  brass: THREE.BufferGeometry;
+  lead: THREE.BufferGeometry;
+} {
   const brass = latheX(
     [
       [0, 0],
@@ -1418,7 +1481,11 @@ export function topRail(): PartGeo {
 /* sling studs                                                         */
 /* ------------------------------------------------------------------ */
 
-export function slingStuds(front: [number, number], rear: [number, number], rearDown: number): PartGeo {
+export function slingStuds(
+  front: [number, number],
+  rear: [number, number],
+  rearDown: number
+): PartGeo {
   const stud = (x: number, y: number, ang: number) => {
     const g = merge([
       cylY(2.8, -9, 0.5, 0, 0, 12),

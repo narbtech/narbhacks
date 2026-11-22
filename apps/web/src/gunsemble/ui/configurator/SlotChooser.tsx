@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Ban, Check, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { priceOf } from "../../catalog";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { CompatState } from "../../contracts";
@@ -13,6 +13,7 @@ import { cn } from "../kit/cn";
 import { Input, Select } from "../kit/input";
 import { pick } from "./actions";
 import { Price, useHiddenIds } from "./shared";
+import { usePageUi } from "./uiState";
 
 type Sort = "default" | "price-asc" | "price-desc";
 
@@ -26,6 +27,21 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
   const [brand, setBrand] = useState("");
   const [fit, setFit] = useState<"" | CompatState>("");
   const [sort, setSort] = useState<Sort>("default");
+  const highlight = usePageUi((s) => s.highlight);
+
+  // a product picked from search: clear the filters and bring it into view
+  useEffect(() => {
+    if (!highlight) return;
+    setQ("");
+    setBrand("");
+    setFit("");
+    const t = window.setTimeout(() => {
+      document
+        .querySelector(`[data-product="${CSS.escape(highlight)}"]`)
+        ?.scrollIntoView({ block: "center" });
+    }, 50);
+    return () => window.clearTimeout(t);
+  }, [highlight]);
   if (!def || !build) return null;
 
   const current = build.picks[slot.id];
@@ -162,7 +178,7 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
           const on = p.id === current;
           const blocked = v.state === "INCOMPATIBLE" && !on;
           return (
-            <li key={p.id}>
+            <li key={p.id} data-product={p.id}>
               <button
                 type="button"
                 aria-pressed={on}
@@ -170,6 +186,8 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
                 onClick={() => pick(slot.id, p.id)}
                 className={cn(
                   "w-full rounded-md border px-3 py-2.5 text-left transition-colors",
+                  highlight === p.id &&
+                    "ring-2 ring-accent ring-offset-2 ring-offset-ink-850",
                   on
                     ? "border-accent/60 bg-accent/10"
                     : "border-ink-600/70 hover:border-ink-500 hover:bg-ink-700/60",

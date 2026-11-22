@@ -4,18 +4,39 @@ import type { Firearm } from "../../contracts";
 const TODAY = "2026-11-22";
 
 /** Manufacturer product page as both a source and a "take me there" listing. */
-function mfr(publisher: string, retailerId: string, url: string, title: string) {
+function mfr(
+  publisher: string,
+  retailerId: string,
+  url: string,
+  title: string
+) {
   return {
-    sources: [{ url, publisher, kind: "manufacturer" as const, title, retrievedAt: TODAY }],
+    sources: [
+      {
+        url,
+        publisher,
+        kind: "manufacturer" as const,
+        title,
+        retrievedAt: TODAY,
+      },
+    ],
     listings: [
-      { retailerId, kind: "manufacturer-page" as const, url, title, foundBy: "firearms", checkedAt: TODAY },
+      {
+        retailerId,
+        kind: "manufacturer-page" as const,
+        url,
+        title,
+        foundBy: "firearms",
+        checkedAt: TODAY,
+      },
     ],
   };
 }
 
 const HG = "firearm.handgun" as const;
 
-const GLOCK_G19_URL = "https://us.glock.com/en/products/law-enforcement/pistols/g19-gen5-mos";
+const GLOCK_G19_URL =
+  "https://us.glock.com/en/products/law-enforcement/pistols/g19-gen5-mos";
 
 /** Striker-fired pistols, 1911s and revolvers. */
 export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
@@ -24,6 +45,9 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     id: "glock-19-gen5-mos",
     brand: "Glock",
     model: "G19 Gen5 MOS",
+    family: "Glock 19",
+    generation: "Gen5",
+    variant: "MOS",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -58,6 +82,8 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     id: "glock-17-gen5",
     brand: "Glock",
     model: "G17 Gen5",
+    family: "Glock 17",
+    generation: "Gen5",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -71,13 +97,20 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, "magazine.over-10", "magazine.over-15"],
-    ...mfr("Glock", "glock", "https://us.glock.com/en/products/law-enforcement/pistols/g17-gen5", "G17 Gen5"),
+    ...mfr(
+      "Glock",
+      "glock",
+      "https://us.glock.com/en/products/law-enforcement/pistols/g17-gen5",
+      "G17 Gen5"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "glock-43x-mos",
     brand: "Glock",
     model: "G43X MOS",
+    family: "Glock 43X",
+    variant: "MOS",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -85,18 +118,26 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     capacity: "10",
     barrelLengthIn: 3.41,
     weightOz: 16.26,
-    summary: "Slim single-stack Glock with a full-length grip, in the optic-ready MOS version.",
+    summary:
+      "Slim single-stack Glock with a full-length grip, in the optic-ready MOS version.",
     loadout: {},
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Glock", "glock", "https://us.glock.com/en/products/commercial-firearms/pistols/g43x-mos", "G43X MOS"),
+    ...mfr(
+      "Glock",
+      "glock",
+      "https://us.glock.com/en/products/commercial-firearms/pistols/g43x-mos",
+      "G43X MOS"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "sig-sauer-p320-xcompact",
     brand: "SIG Sauer",
     model: "P320 XCompact",
+    family: "SIG P320",
+    variant: "XCompact",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -109,13 +150,20 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, "magazine.over-10"],
-    ...mfr("SIG Sauer", "sig-sauer", "https://www.sigsauer.com/p320-xcompact.html", "P320-XCOMPACT 9mm Luger Pistol"),
+    ...mfr(
+      "SIG Sauer",
+      "sig-sauer",
+      "https://www.sigsauer.com/p320-xcompact.html",
+      "P320-XCOMPACT 9mm Luger Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "sig-sauer-p365-xl",
     brand: "SIG Sauer",
     model: "P365-XL",
+    family: "SIG P365",
+    variant: "XL",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -129,13 +177,21 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, "magazine.over-10"],
-    ...mfr("SIG Sauer", "sig-sauer", "https://www.sigsauer.com/p365-xl.html", "P365-XL 9mm Luger Pistol"),
+    ...mfr(
+      "SIG Sauer",
+      "sig-sauer",
+      "https://www.sigsauer.com/p365-xl.html",
+      "P365-XL 9mm Luger Pistol"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "smith-wesson-mp9-m2-compact-optics-ready",
     brand: "Smith & Wesson",
-    model: "M&P9 M2.0 Compact 3.6\" Optics Ready",
+    model: 'M&P9 M2.0 Compact 3.6" Optics Ready',
+    family: "S&W M&P9",
+    generation: "M2.0",
+    variant: "Compact, 3.6-inch barrel, optics ready",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -162,6 +218,8 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     id: "springfield-hellcat-pro",
     brand: "Springfield Armory",
     model: "Hellcat Pro",
+    family: "Springfield Hellcat",
+    variant: "Pro",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -185,7 +243,9 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
   {
     id: "walther-pdp-compact-4",
     brand: "Walther",
-    model: "PDP Compact 4\"",
+    model: 'PDP Compact 4"',
+    family: "Walther PDP",
+    variant: "Compact, 4-inch barrel",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -200,13 +260,20 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, "magazine.over-10"],
-    ...mfr("Walther", "walther", "https://waltherarms.com/defense/pdp/pdp-standard-compact-4-in", "PDP Standard Compact 4\""),
+    ...mfr(
+      "Walther",
+      "walther",
+      "https://waltherarms.com/defense/pdp/pdp-standard-compact-4-in",
+      'PDP Standard Compact 4"'
+    ),
     lastVerified: TODAY,
   },
   {
     id: "cz-p-10-c",
     brand: "CZ",
     model: "P-10 C",
+    family: "CZ P-10",
+    variant: "C",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -220,13 +287,20 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, "magazine.over-10"],
-    ...mfr("CZ-USA", "cz-usa", "https://le.cz-usa.com/product/cz-p-10-c/", "CZ P-10 C"),
+    ...mfr(
+      "CZ-USA",
+      "cz-usa",
+      "https://le.cz-usa.com/product/cz-p-10-c/",
+      "CZ P-10 C"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "canik-mete-sft",
     brand: "Canik",
     model: "METE SFT",
+    family: "Canik METE",
+    variant: "SFT",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -262,6 +336,9 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     id: "hk-vp9a1-f",
     brand: "Heckler & Koch",
     model: "VP9A1 F",
+    family: "HK VP9",
+    generation: "A1",
+    variant: "F",
     type: "handgun.striker",
     platform: "pistol",
     caliber: "9mm Luger",
@@ -274,7 +351,12 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG, "magazine.over-10", "magazine.over-15"],
-    ...mfr("Heckler & Koch", "heckler-koch", "https://hk-usa.com/product/vp9a1-f/", "VP9A1 F"),
+    ...mfr(
+      "Heckler & Koch",
+      "heckler-koch",
+      "https://hk-usa.com/product/vp9a1-f/",
+      "VP9A1 F"
+    ),
     lastVerified: TODAY,
   },
 
@@ -283,6 +365,8 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     id: "springfield-1911-mil-spec-defend-your-legacy",
     brand: "Springfield Armory",
     model: "1911 Mil-Spec Defend Your Legacy Series",
+    family: "Springfield 1911 Mil-Spec",
+    variant: "Defend Your Legacy Series",
     type: "handgun.1911",
     platform: "m1911",
     caliber: ".45 ACP",
@@ -308,6 +392,8 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     id: "colt-1911-classic-royal-blue",
     brand: "Colt",
     model: "1911 Classic Royal Blue",
+    family: "Colt 1911",
+    variant: "Classic Royal Blue",
     type: "handgun.1911",
     platform: "m1911",
     caliber: ".45 ACP",
@@ -320,13 +406,19 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Colt", "colt", "https://www.colt.com/detail-page/1911-classic-royal-blue/", "1911 Classic Royal Blue"),
+    ...mfr(
+      "Colt",
+      "colt",
+      "https://www.colt.com/detail-page/1911-classic-royal-blue/",
+      "1911 Classic Royal Blue"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "kimber-custom-ii",
     brand: "Kimber",
     model: "Custom II",
+    family: "Kimber Custom II",
     type: "handgun.1911",
     platform: "m1911",
     caliber: ".45 ACP",
@@ -351,23 +443,33 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     id: "ruger-sr1911-target",
     brand: "Ruger",
     model: "SR1911 Target",
+    family: "Ruger SR1911",
+    variant: "Target",
     type: "handgun.1911",
     platform: "m1911",
     caliber: ".45 ACP",
     action: "Single-action semi-automatic",
     msrpUsd: 1329,
-    summary: "Target version of Ruger's 1911 with adjustable sights and checkered G10 grips.",
+    summary:
+      "Target version of Ruger's 1911 with adjustable sights and checkered G10 grips.",
     loadout: {},
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Ruger", "ruger", "https://ruger.com/products/sr1911Target/models.html", "SR1911 Target Centerfire Pistol Models"),
+    ...mfr(
+      "Ruger",
+      "ruger",
+      "https://ruger.com/products/sr1911Target/models.html",
+      "SR1911 Target Centerfire Pistol Models"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "rock-island-armory-gi-standard-fs",
     brand: "Rock Island Armory",
     model: "GI Standard FS",
+    family: "Rock Island GI Standard",
+    variant: "FS",
     type: "handgun.1911",
     platform: "m1911",
     caliber: ".45 ACP",
@@ -387,6 +489,8 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     id: "dan-wesson-specialist",
     brand: "Dan Wesson",
     model: "Specialist",
+    family: "Dan Wesson 1911",
+    variant: "Specialist",
     type: "handgun.1911",
     platform: "m1911",
     caliber: ".45 ACP",
@@ -414,7 +518,12 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
       ],
     },
     regulatory: [HG],
-    ...mfr("Dan Wesson", "dan-wesson", "https://danwessonfirearms.com/product/specialist-stainless-steel/", "Specialist"),
+    ...mfr(
+      "Dan Wesson",
+      "dan-wesson",
+      "https://danwessonfirearms.com/product/specialist-stainless-steel/",
+      "Specialist"
+    ),
     lastVerified: TODAY,
   },
 
@@ -422,7 +531,9 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
   {
     id: "smith-wesson-686-plus-4",
     brand: "Smith & Wesson",
-    model: "Model 686 Plus 4\"",
+    model: 'Model 686 Plus 4"',
+    family: "S&W 686",
+    variant: "Plus, 4-inch barrel",
     type: "handgun.revolver",
     platform: "revolver",
     caliber: ".357 Magnum",
@@ -431,18 +542,26 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     barrelLengthIn: 4.13,
     weightOz: 39.2,
     msrpUsd: 1039,
-    summary: "Seven-shot stainless L-frame with synthetic grips and a red ramp front sight.",
+    summary:
+      "Seven-shot stainless L-frame with synthetic grips and a red ramp front sight.",
     loadout: {},
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Smith & Wesson", "smith-wesson", "https://www.smith-wesson.com/product/l-frame-164194", "Model 686 Plus 4\" Barrel"),
+    ...mfr(
+      "Smith & Wesson",
+      "smith-wesson",
+      "https://www.smith-wesson.com/product/l-frame-164194",
+      'Model 686 Plus 4" Barrel'
+    ),
     lastVerified: TODAY,
   },
   {
     id: "smith-wesson-642-no-lock",
     brand: "Smith & Wesson",
     model: "Model 642 No Internal Lock",
+    family: "S&W 642",
+    variant: "No internal lock",
     type: "handgun.revolver",
     platform: "revolver",
     caliber: ".38 Special",
@@ -450,18 +569,26 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     capacity: "5",
     barrelLengthIn: 1.88,
     weightOz: 14.4,
-    summary: "Lightweight five-shot J-frame Centennial Airweight rated for continuous +P use, without the internal lock.",
+    summary:
+      "Lightweight five-shot J-frame Centennial Airweight rated for continuous +P use, without the internal lock.",
     loadout: {},
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Smith & Wesson", "smith-wesson", "https://www.smith-wesson.com/product/j-frame-103810", "Model 642 No Internal Lock"),
+    ...mfr(
+      "Smith & Wesson",
+      "smith-wesson",
+      "https://www.smith-wesson.com/product/j-frame-103810",
+      "Model 642 No Internal Lock"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "ruger-gp100-1705",
     brand: "Ruger",
-    model: "GP100 Standard 4.2\" (Model 1705)",
+    model: 'GP100 Standard 4.2" (Model 1705)',
+    family: "Ruger GP100",
+    variant: "Standard, 4.2-inch barrel",
     type: "handgun.revolver",
     platform: "revolver",
     caliber: ".357 Magnum",
@@ -475,13 +602,20 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Ruger", "ruger", "https://ruger.com/products/gp100/specSheets/1705.html", "GP100 Standard Double-Action Revolver Model 1705"),
+    ...mfr(
+      "Ruger",
+      "ruger",
+      "https://ruger.com/products/gp100/specSheets/1705.html",
+      "GP100 Standard Double-Action Revolver Model 1705"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "ruger-sp101-5771",
     brand: "Ruger",
-    model: "SP101 Standard 4.2\" (Model 5771)",
+    model: 'SP101 Standard 4.2" (Model 5771)',
+    family: "Ruger SP101",
+    variant: "Standard, 4.2-inch barrel",
     type: "handgun.revolver",
     platform: "revolver",
     caliber: ".357 Magnum",
@@ -490,18 +624,25 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     barrelLengthIn: 4.2,
     weightOz: 29.5,
     msrpUsd: 999,
-    summary: "Five-shot stainless compact-frame revolver with a fiber optic front sight and adjustable rear sight.",
+    summary:
+      "Five-shot stainless compact-frame revolver with a fiber optic front sight and adjustable rear sight.",
     loadout: {},
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Ruger", "ruger", "https://ruger.com/products/sp101/specSheets/5771.html", "SP101 Standard Double-Action Revolver Model 5771"),
+    ...mfr(
+      "Ruger",
+      "ruger",
+      "https://ruger.com/products/sp101/specSheets/5771.html",
+      "SP101 Standard Double-Action Revolver Model 5771"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "ruger-lcr-5401",
     brand: "Ruger",
     model: "LCR (Model 5401)",
+    family: "Ruger LCR",
     type: "handgun.revolver",
     platform: "revolver",
     caliber: ".38 Special",
@@ -509,18 +650,26 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     capacity: "5",
     barrelLengthIn: 1.87,
     weightOz: 13.5,
-    summary: "Five-shot lightweight concealed-carry revolver; Ruger designed the cylinder for +P loads.",
+    summary:
+      "Five-shot lightweight concealed-carry revolver; Ruger designed the cylinder for +P loads.",
     loadout: {},
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Ruger", "ruger", "https://ruger.com/products/lcr/specSheets/5401.html", "LCR Double-Action Revolver Model 5401"),
+    ...mfr(
+      "Ruger",
+      "ruger",
+      "https://ruger.com/products/lcr/specSheets/5401.html",
+      "LCR Double-Action Revolver Model 5401"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "colt-python-4-25",
     brand: "Colt",
-    model: "Python 4.25\"",
+    model: 'Python 4.25"',
+    family: "Colt Python",
+    variant: "4.25-inch barrel",
     type: "handgun.revolver",
     platform: "revolver",
     caliber: ".357 Magnum",
@@ -528,18 +677,26 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     barrelLengthIn: 4.25,
     weightOz: 42,
     msrpUsd: 1699,
-    summary: "Modern Colt Python with a vented barrel, polished stainless frame and checkered walnut grips.",
+    summary:
+      "Modern Colt Python with a vented barrel, polished stainless frame and checkered walnut grips.",
     loadout: {},
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Colt", "colt", "https://www.colt.com/detail-page/colt-python-425", "Python"),
+    ...mfr(
+      "Colt",
+      "colt",
+      "https://www.colt.com/detail-page/colt-python-425",
+      "Python"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "colt-king-cobra-3",
     brand: "Colt",
-    model: "King Cobra 3\"",
+    model: 'King Cobra 3"',
+    family: "Colt King Cobra",
+    variant: "3-inch barrel",
     type: "handgun.revolver",
     platform: "revolver",
     caliber: ".357 Magnum",
@@ -547,18 +704,25 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     capacity: "6",
     barrelLengthIn: 3,
     weightOz: 28,
-    summary: "Six-shot stainless King Cobra with a full-lug 3-inch barrel, fiber optic front sight and overmolded grips.",
+    summary:
+      "Six-shot stainless King Cobra with a full-lug 3-inch barrel, fiber optic front sight and overmolded grips.",
     loadout: {},
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Colt", "colt", "https://www.colt.com/detail-page/king-cobra/", "King Cobra Carry"),
+    ...mfr(
+      "Colt",
+      "colt",
+      "https://www.colt.com/detail-page/king-cobra/",
+      "King Cobra Carry"
+    ),
     lastVerified: TODAY,
   },
   {
     id: "taurus-856",
     brand: "Taurus",
     model: "856",
+    family: "Taurus 856",
     type: "handgun.revolver",
     platform: "revolver",
     caliber: ".38 Special",
@@ -566,7 +730,8 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     capacity: "6",
     barrelLengthIn: 2,
     weightOz: 22,
-    summary: "Six-shot small-frame revolver rated for +P, listed here in the 2-inch standard configuration.",
+    summary:
+      "Six-shot small-frame revolver rated for +P, listed here in the 2-inch standard configuration.",
     loadout: {},
     finishes: {},
     interfaces: {},
@@ -583,6 +748,8 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     id: "kimber-k6s-stainless",
     brand: "Kimber",
     model: "K6s Stainless",
+    family: "Kimber K6s",
+    variant: "Stainless",
     type: "handgun.revolver",
     platform: "revolver",
     caliber: ".357 Magnum",
@@ -591,12 +758,18 @@ export const FIREARMS_HANDGUNS: z.input<typeof Firearm>[] = [
     barrelLengthIn: 2,
     weightOz: 23,
     msrpUsd: 1061,
-    summary: "Six-shot stainless snub-nose with an internal hammer and white dot sights. Kimber's manual also covers .38 Special loads.",
+    summary:
+      "Six-shot stainless snub-nose with an internal hammer and white dot sights. Kimber's manual also covers .38 Special loads.",
     loadout: {},
     finishes: {},
     interfaces: {},
     regulatory: [HG],
-    ...mfr("Kimber", "kimber", "https://www.kimberamerica.com/k6s-stainless-revolver", "K6s Stainless .357 Magnum Revolver"),
+    ...mfr(
+      "Kimber",
+      "kimber",
+      "https://www.kimberamerica.com/k6s-stainless-revolver",
+      "K6s Stainless .357 Magnum Revolver"
+    ),
     lastVerified: TODAY,
   },
 ];

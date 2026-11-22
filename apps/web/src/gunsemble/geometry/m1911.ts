@@ -288,11 +288,30 @@ const SIGHT_TOP: Record<SightStyle, number> = {
   supp: 21.2,
 };
 
-function dots(k: Kit, kind: "white" | "tritium", x: number, y: number, zs: number[]) {
+function dots(
+  k: Kit,
+  kind: "white" | "tritium",
+  x: number,
+  y: number,
+  zs: number[]
+) {
   for (const z of zs) {
     if (kind === "white") k.add("white", cylX(1, x - 0.3, x + 0.3, y, z, 14));
     else {
-      k.add("white", latheX([[x - 0.35, 0.75], [x - 0.35, 1.3], [x + 0.3, 1.3], [x + 0.3, 0.75]], y, z, 16));
+      k.add(
+        "white",
+        latheX(
+          [
+            [x - 0.35, 0.75],
+            [x - 0.35, 1.3],
+            [x + 0.3, 1.3],
+            [x + 0.3, 0.75],
+          ],
+          y,
+          z,
+          16
+        )
+      );
       k.add("tritium", cylX(0.78, x - 0.4, x + 0.3, y, z, 12));
     }
   }
@@ -337,7 +356,12 @@ export function frontSight(style: SightStyle): PartGeo {
         z1,
         0.15
       );
-    k.add("steel", blade(-1.6, 1.6, H - 2.1), blade(-1.6, -0.95, H), blade(0.95, 1.6, H));
+    k.add(
+      "steel",
+      blade(-1.6, 1.6, H - 2.1),
+      blade(-1.6, -0.95, H),
+      blade(0.95, 1.6, H)
+    );
     k.add("red", cylX(0.92, 187.4, 195.2, H - 1.15, 0, 12));
   } else {
     k.add(
@@ -389,7 +413,11 @@ function notched(
       z1,
       0.4
     );
-  return [side(notch, half, top), side(-half, -notch, top), side(-notch, notch, top - depth)];
+  return [
+    side(notch, half, top),
+    side(-half, -notch, top),
+    side(-notch, notch, top - depth),
+  ];
 }
 
 export function rearSight(style: SightStyle): PartGeo {
@@ -439,7 +467,11 @@ export function rearSight(style: SightStyle): PartGeo {
 /* barrel and recoil system                                            */
 /* ------------------------------------------------------------------ */
 
-export function barrel(threaded: boolean, protector: boolean, mat: MatKey): PartGeo {
+export function barrel(
+  threaded: boolean,
+  protector: boolean,
+  mat: MatKey
+): PartGeo {
   const G = GOVT;
   const end = threaded ? G.THREAD_X1 : G.MUZZLE_X;
   const pts: Pt[] = [
@@ -452,7 +484,12 @@ export function barrel(threaded: boolean, protector: boolean, mat: MatKey): Part
     [G.MUZZLE_X + (threaded ? 1 : 0), 7.35],
   ];
   if (threaded) {
-    pts.push([208.4, 7.0], [G.THREAD_X1 - 0.6, 7.0], [G.THREAD_X1, 6.4], [G.THREAD_X1, 5.75]);
+    pts.push(
+      [208.4, 7.0],
+      [G.THREAD_X1 - 0.6, 7.0],
+      [G.THREAD_X1, 6.4],
+      [G.THREAD_X1, 5.75]
+    );
   } else {
     pts.push([G.MUZZLE_X, 6.4], [G.MUZZLE_X - 0.5, 5.75]);
   }
@@ -691,7 +728,13 @@ export const MUZZLE_END: Record<M1911Muzzle, number> = {
 /* ------------------------------------------------------------------ */
 
 /** Magazine tunnel through the grip, used as a cutter. */
-function wellPrism(half: number, s0: number, s1: number, d0: number, d1: number) {
+function wellPrism(
+  half: number,
+  s0: number,
+  s1: number,
+  d0: number,
+  d1: number
+) {
   return extrudeXY(
     poly([gripPt(s0, d0), gripPt(s1, d0), gripPt(s1, d1), gripPt(s0, d1)]),
     -half,
@@ -764,7 +807,11 @@ export function frame(railed: boolean): PartGeo {
   if (railed) {
     k.add(
       "metal",
-      picatinny(G.RAIL_X0, G.RAIL_X1, -G.RAIL_Y, { roll: 180, phase: 3, neck: 6.6 })
+      picatinny(G.RAIL_X0, G.RAIL_X1, -G.RAIL_Y, {
+        roll: 180,
+        phase: 3,
+        neck: 6.6,
+      })
     );
   }
   return k.build();
@@ -901,7 +948,10 @@ export function magCatch(): PartGeo {
   // checkering on the button face
   for (let i = -3; i <= 3; i++) {
     const w = Math.sqrt(Math.max(16 - (i * 1.2) ** 2, 0)) * 0.95;
-    k.add("metal", box(cx - w, cx + w, cy + i * 1.2 - 0.3, cy + i * 1.2 + 0.3, -13.65, -13.2));
+    k.add(
+      "metal",
+      box(cx - w, cx + w, cy + i * 1.2 - 0.3, cy + i * 1.2 + 0.3, -13.65, -13.2)
+    );
   }
   return k.build();
 }
@@ -1200,14 +1250,23 @@ function rightPanel(style: Exclude<GripStyle, "wrap">): Kit {
     k.add("grips", extrudeXY(shape, 11, 14.3, 0.7, 2));
     const near = (s: number, d: number, grow: number) =>
       GRIP_SCREWS.some(
-        ([ss, sd]) => Math.abs(s - ss) / (9 + grow) + Math.abs(d - sd) / (6.6 + grow) < 1
+        ([ss, sd]) =>
+          Math.abs(s - ss) / (9 + grow) + Math.abs(d - sd) / (6.6 + grow) < 1
       );
     // the two diamonds: smooth lozenges around the screws
     for (const [ss, sd] of GRIP_SCREWS) {
       k.add(
         "grips",
         extrudeXY(
-          poly([gripPt(ss - 9, sd), gripPt(ss, sd + 6.6), gripPt(ss + 9, sd), gripPt(ss, sd - 6.6)], 0.8),
+          poly(
+            [
+              gripPt(ss - 9, sd),
+              gripPt(ss, sd + 6.6),
+              gripPt(ss + 9, sd),
+              gripPt(ss, sd - 6.6),
+            ],
+            0.8
+          ),
           13.6,
           15.05,
           0.35,
@@ -1241,7 +1300,8 @@ function rightPanel(style: Exclude<GripStyle, "wrap">): Kit {
     for (let s = -6; s < 84; s += 3.1) {
       const p = gripPt(s, d);
       if (!inside(p, inner)) continue;
-      if (GRIP_SCREWS.some(([ss, sd]) => Math.hypot(s - ss, d - sd) < 7.4)) continue;
+      if (GRIP_SCREWS.some(([ss, sd]) => Math.hypot(s - ss, d - sd) < 7.4))
+        continue;
       const g = box(-2.2, 2.2, -0.62, 0.62, 14.2, PANEL_FACE.g10);
       rotZ(g, (c % 2 ? 38 : -38) - GOVT.RAKE);
       tr(g, p[0], p[1], 0);
@@ -1282,7 +1342,8 @@ function wrapGrip(): Kit {
   const bumps: Pt[] = [];
   for (let s = 24; s < 80; s += 3.2)
     for (let d = 10 + ((s / 3.2) % 2) * 1.6; d < 37; d += 3.2) {
-      if (GRIP_SCREWS.some(([ss, sd]) => Math.hypot(s - ss, d - sd) < 6)) continue;
+      if (GRIP_SCREWS.some(([ss, sd]) => Math.hypot(s - ss, d - sd) < 6))
+        continue;
       bumps.push(gripPt(s, d));
     }
   const pebbles = pyramids(bumps, 1.1, 0.45, PANEL_FACE.wrap - 0.05);
@@ -1305,7 +1366,11 @@ export function gripScrews(style: GripStyle, side: "left" | "right"): PartGeo {
   const k = new Kit();
   for (const [s, d] of GRIP_SCREWS) {
     const [x, y] = gripPt(s, d);
-    k.add("steel", cylZ(3.5, z, z + 0.95, x, y, 22, 2.8), cylZ(1.6, 9, z, x, y, 10));
+    k.add(
+      "steel",
+      cylZ(3.5, z, z + 0.95, x, y, 22, 2.8),
+      cylZ(1.6, 9, z, x, y, 10)
+    );
     const slotCut = box(-2.9, 2.9, -0.36, 0.36, z + 0.62, z + 1);
     rotZ(slotCut, 30);
     tr(slotCut, x, y, 0);
@@ -1352,7 +1417,15 @@ export function magazine(rounds: number): PartGeo {
     k.add(
       "blued",
       extrudeXY(
-        poly([gripPt(end, 3.4), gripPt(end + 1.9, 3.4), gripPt(end + 1.9, 41.4), gripPt(end, 41.4)], 0.6),
+        poly(
+          [
+            gripPt(end, 3.4),
+            gripPt(end + 1.9, 3.4),
+            gripPt(end + 1.9, 41.4),
+            gripPt(end, 41.4),
+          ],
+          0.6
+        ),
         -7.9,
         7.9,
         0.4
@@ -1419,7 +1492,14 @@ export function magazine(rounds: number): PartGeo {
 }
 
 /** Rounded rectangle in the grip's (d, z) plane at depth s, as local points. */
-function ring(s: number, d0: number, d1: number, hz: number, r: number, n = 5): THREE.Vector3[] {
+function ring(
+  s: number,
+  d0: number,
+  d1: number,
+  hz: number,
+  r: number,
+  n = 5
+): THREE.Vector3[] {
   const out: THREE.Vector3[] = [];
   const corners: [number, number, number][] = [
     [d1 - r, hz - r, 0],
@@ -1430,7 +1510,9 @@ function ring(s: number, d0: number, d1: number, hz: number, r: number, n = 5): 
   for (const [cd, cz, a0] of corners) {
     for (let i = 0; i <= n; i++) {
       const a = deg(a0 + (90 * i) / n);
-      out.push(new THREE.Vector3(-(cd + Math.cos(a) * r), -s, cz + Math.sin(a) * r));
+      out.push(
+        new THREE.Vector3(-(cd + Math.cos(a) * r), -s, cz + Math.sin(a) * r)
+      );
     }
   }
   return out;

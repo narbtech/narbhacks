@@ -26,9 +26,9 @@ import {
   Kit,
   latheX,
   type MatKey,
+  memo,
   merge,
   mirrorZ,
-  memo,
   type PartGeo,
   type Pt,
   picatinny,
@@ -72,7 +72,7 @@ export const RF = {
   REAR_SIGHT_X: 95,
   BAND_X: 258,
   /** x of the bipod mount on the Hunter X-22's forend */
-  BIPOD_X: 195,
+  BIPOD_X: 190,
   /** optical axis of the rimfire scope above the rail top */
   SCOPE_CY: 17,
   /** centre of the rear aperture above the rail top (and front post tip above the bore) */
@@ -221,7 +221,7 @@ function flutedSection(r: number, depth: number, flutes: number): THREE.Shape {
     const a = (i / n) * Math.PI * 2;
     // distance to the nearest flute centre (flutes start half a pitch off top dead centre)
     const pitch = (Math.PI * 2) / flutes;
-    const rel = ((a - pitch / 2) % pitch + pitch) % pitch;
+    const rel = (((a - pitch / 2) % pitch) + pitch) % pitch;
     const d = Math.min(rel, pitch - rel);
     const f = d < half ? 1 - (d / half) ** 2 : 0;
     const rr = r - depth * f;
@@ -275,7 +275,8 @@ export function barrel(
   }
   const end = style === "threaded" ? threadShoulderX(lengthIn) : mx;
   const outside: Pt[] = [[40, 11.7]];
-  for (const x of [120, 200, 300, 400]) if (x < end - 2) outside.push([x, taperR(x)]);
+  for (const x of [120, 200, 300, 400])
+    if (x < end - 2) outside.push([x, taperR(x)]);
   const rEnd = taperR(end);
   const tail: Pt[] =
     style === "threaded"
@@ -346,15 +347,14 @@ export function receiver(): PartGeo {
     0
   );
   let body = extrudeZY(section, RF.REC_X0, 0, 1.6, 2);
-  // ejection port with the bolt-handle slot running back beneath it
+  // ejection port, and the bolt-handle slot beneath it cut only through the
+  // wall so the guide rods behind it stay hidden
   const port = extrudeXY(
     poly(
       [
         [-62, 13],
         [-24, 13],
-        [-24, -7],
-        [-112, -7],
-        [-112, -1],
+        [-24, -1],
         [-62, -1],
       ],
       1.2
@@ -362,19 +362,24 @@ export function receiver(): PartGeo {
     4.5,
     22
   );
+  const handleSlot = box(-112, -28, -7, -0.4, 9.6, 22);
   body = cut(
     body,
     merge([
       port,
       // open underside for the trigger group and magazine
       box(RF.REC_X0 + 2, -12, RF.REC_BOTTOM - 1, -9.5, -10.6, 10.6),
-    ])
+    ]),
+    handleSlot
   );
   const k = new Kit().add("metal", body);
   // pin bosses where the cross pins pass, flush rings that read as holes
   for (const x of [RF.HAMMER_X, RF.TRIGGER_X, RF.BOLT_STOP[0]]) {
     const y = x === RF.BOLT_STOP[0] ? RF.BOLT_STOP[1] : RF.PIN_Y;
-    k.add("metal", cylZ(3.6, -RF.REC_HALF - 0.25, RF.REC_HALF + 0.25, x, y, 20));
+    k.add(
+      "metal",
+      cylZ(3.6, -RF.REC_HALF - 0.25, RF.REC_HALF + 0.25, x, y, 20)
+    );
   }
   return k.build();
 }
@@ -452,7 +457,7 @@ export function boltHandle(extended: boolean): PartGeo {
   const k = new Kit().add(
     "steel",
     // slide plate inside the receiver that carries the guide rods
-    rbox(x - 8, x + 7, -6.6, -1.4, 9.2, 12.4, 0.6)
+    rbox(x - 8, x + 7, -6.6, -1.4, 5, 12.4, 0.6)
   );
   if (extended) {
     k.add(
@@ -487,8 +492,8 @@ export function boltHandle(extended: boolean): PartGeo {
           [
             [x - 5.5, 14, 0],
             [x + 5.5, 14, 0],
-            [x + 7, 25.5, 3.5],
-            [x - 7, 25.5, 3.5],
+            [x + 7.5, 28, 4],
+            [x - 7.5, 28, 4],
           ],
           0
         ),
@@ -514,11 +519,11 @@ export function recoilSprings(): PartGeo {
   const x0 = RF.BOLT_HANDLE_X - 4;
   const x1 = RF.BOLT_STOP[0] + 4;
   for (const y of [-1.8, -6.2]) {
-    k.add("steelBright", cylX(1.05, x1, x0, y, 10.8, 10));
-    k.add("steel", helixX(2.1, 0.42, x1 + 4, x0 - 4, 20, y, 10.8));
+    k.add("steelBright", cylX(1.05, x1, x0, y, 6.8, 10));
+    k.add("steel", helixX(2.1, 0.42, x1 + 4, x0 - 4, 20, y, 6.8));
   }
   // rear plate that bears against the bolt stop pin
-  k.add("steel", rbox(x1 - 2, x1 + 1, -8.8, 0.8, 8.8, 12.8, 0.5));
+  k.add("steel", rbox(x1 - 2, x1 + 1, -8.8, 0.8, 4.8, 8.8, 0.5));
   return k.build();
 }
 
@@ -533,8 +538,22 @@ export function crossPins(): PartGeo {
   return new Kit()
     .add(
       "steel",
-      cylZ(2.4, -RF.REC_HALF - 0.4, RF.REC_HALF + 0.4, RF.HAMMER_X, RF.PIN_Y, 16),
-      cylZ(2.4, -RF.REC_HALF - 0.4, RF.REC_HALF + 0.4, RF.TRIGGER_X, RF.PIN_Y, 16)
+      cylZ(
+        2.4,
+        -RF.REC_HALF - 0.4,
+        RF.REC_HALF + 0.4,
+        RF.HAMMER_X,
+        RF.PIN_Y,
+        16
+      ),
+      cylZ(
+        2.4,
+        -RF.REC_HALF - 0.4,
+        RF.REC_HALF + 0.4,
+        RF.TRIGGER_X,
+        RF.PIN_Y,
+        16
+      )
     )
     .build();
 }
@@ -699,10 +718,7 @@ export function hammer(): PartGeo {
           ],
           2
         ),
-        poly(
-          arc(px, py, 2.5, 0, 360, 14).slice(0, -1) as Pt[],
-          0
-        )
+        poly(arc(px, py, 2.5, 0, 360, 14).slice(0, -1) as Pt[], 0)
       ),
       -3.6,
       3.6,
@@ -710,7 +726,10 @@ export function hammer(): PartGeo {
     )
   );
   // hammer spring strut
-  k.add("steelBright", rotZ(cylX(1.2, px - 26, px - 4, py - 4, 0, 8), -12, [px, py - 4, 0]));
+  k.add(
+    "steelBright",
+    rotZ(cylX(1.2, px - 26, px - 4, py - 4, 0, 8), -12, [px, py - 4, 0])
+  );
   k.add("steel", helixX(2.4, 0.5, px - 24, px - 8, 7, py - 4, 0));
   return k.build();
 }
@@ -763,9 +782,30 @@ const CARBINE_TOE = -128;
 
 /** Bottom line of each forend, for the band, bipod and takedown screw. */
 export function forendBottom(style: StockStyle, x: number): number {
-  if (style === "hunter") return lerpTable([[-30, -46], [230, -40]], x);
-  if (style === "thumbhole") return lerpTable([[-30, -48], [270, -42]], x);
-  return lerpTable([[-30, -43], [270, -27]], x);
+  if (style === "hunter")
+    return lerpTable(
+      [
+        [-30, -46],
+        [200, -40],
+        [240, -35],
+      ],
+      x
+    );
+  if (style === "thumbhole")
+    return lerpTable(
+      [
+        [-30, -48],
+        [270, -42],
+      ],
+      x
+    );
+  return lerpTable(
+    [
+      [-30, -43],
+      [270, -27],
+    ],
+    x
+  );
 }
 
 const WIDTH: Record<StockStyle, Pt[]> = {
@@ -797,7 +837,7 @@ const WIDTH: Record<StockStyle, Pt[]> = {
     [-186, 17.6],
     [0, 17.6],
     [60, 17.2],
-    [254, 15.6],
+    [240, 15],
   ],
   thumbhole: [
     [-470, 20.5],
@@ -848,7 +888,7 @@ function carbineOutline(): P3[] {
 
 function hunterOutline(): P3[] {
   return [
-    [254, -1, 4],
+    [240, -1, 4],
     [2, 0, 0],
     [0.5, RF.STOCK_LINE, 0],
     [-187, RF.STOCK_LINE, 0],
@@ -856,18 +896,16 @@ function hunterOutline(): P3[] {
     [-204, 7, 4],
     [-472, -5, 2],
     [-472, -122, 2],
-    [-318, -100, 4],
-    [-300, -104, 6],
-    [-262, -104, 6],
-    [-240, -100, 8],
-    [-226, -86, 10],
-    [-196, -54, 10],
-    [-174, -34, 3],
+    [-272, -94, 14],
+    [-240, -106, 6],
+    [-214, -102, 8],
+    [-198, -60, 14],
+    [-176, -34, 3],
     [-90, -34, 3],
     [-86, -46, 2],
     [-30, -46, 6],
-    [232, -40, 6],
-    [254, -36, 4],
+    [200, -40, 8],
+    [240, -35, 5],
   ];
 }
 
@@ -927,7 +965,7 @@ export function stock(style: StockStyle): PartGeo {
   let bevel = 9;
   if (style === "hunter") {
     outline = hunterOutline();
-    bevel = 4.5;
+    bevel = 6;
   } else if (style === "thumbhole") outline = thumbholeOutline();
   else outline = carbineOutline();
 
@@ -950,7 +988,7 @@ export function stock(style: StockStyle): PartGeo {
     );
   }
   let g = taperZ(
-    extrudeXY(shape, -w0, w0, bevel, style === "hunter" ? 2 : 4),
+    extrudeXY(shape, -w0, w0, bevel, style === "hunter" ? 3 : 4),
     WIDTH[style],
     w0
   );
@@ -974,16 +1012,16 @@ export function stock(style: StockStyle): PartGeo {
   const extra: Geo[] = [guardSlot(), channel];
   if (style === "hunter") {
     // M-LOK slots: three along each side, three underneath
-    for (const x of [80, 125, 170]) {
+    for (const x of [70, 115, 160]) {
       const w = stockWidth("hunter", x);
       extra.push(
-        box(x - 16, x + 16, -26, -18.4, w - 2.6, w + 6),
-        box(x - 16, x + 16, -26, -18.4, -w - 6, -w + 2.6)
+        box(x - 16, x + 16, -26, -18.4, w - 4.5, w + 6),
+        box(x - 16, x + 16, -26, -18.4, -w - 6, -w + 4.5)
       );
     }
-    for (const x of [115, 155, RF.BIPOD_X]) {
+    for (const x of [110, 150, RF.BIPOD_X]) {
       const yb = forendBottom("hunter", x);
-      extra.push(box(x - 16, x + 16, yb - 6, yb + 2.6, -3.8, 3.8));
+      extra.push(box(x - 16, x + 16, yb - 6, yb + 4.5, -3.8, 3.8));
     }
   }
 
@@ -1004,23 +1042,19 @@ export function stock(style: StockStyle): PartGeo {
       );
       panels.push(p, mirrorZ(p));
     };
-    panel(
-      [
-        [-232, -40],
-        [-206, -36],
-        [-190, -48],
-        [-208, -68],
-        [-232, -70],
-      ],
-    );
-    panel(
-      [
-        [40, -10],
-        [210, -8],
-        [210, -24],
-        [40, -32],
-      ],
-    );
+    panel([
+      [-232, -40],
+      [-206, -36],
+      [-190, -48],
+      [-208, -68],
+      [-232, -70],
+    ]);
+    panel([
+      [40, -10],
+      [210, -8],
+      [210, -24],
+      [40, -32],
+    ]);
     k.add("rubber", panels);
     // sling swivel studs
     k.add(
@@ -1148,10 +1182,7 @@ export function buttPlate(style: StockStyle): PartGeo {
   }
   rear.reverse();
   const w = stockWidth(style, -478) - 0.4;
-  k.add(
-    "polymer",
-    extrudeXY(poly([...front, ...rear], 1.5), -w, w, 2.2, 2)
-  );
+  k.add("polymer", extrudeXY(poly([...front, ...rear], 1.5), -w, w, 2.2, 2));
   for (const t of [0.18, 0.82]) {
     const x = carbineButt(t) - 6;
     const y = CARBINE_HEEL + (CARBINE_TOE - CARBINE_HEEL) * t;
@@ -1162,7 +1193,10 @@ export function buttPlate(style: StockStyle): PartGeo {
     for (let t = 0.3; t < 0.72; t += 0.06) {
       const x = carbineButt(t) - 6;
       const y = CARBINE_HEEL + (CARBINE_TOE - CARBINE_HEEL) * t;
-      k.add("polymer", rbox(x - 0.9, x + 0.3, y - 1, y + 1, -w + 4, w - 4, 0.4));
+      k.add(
+        "polymer",
+        rbox(x - 0.9, x + 0.3, y - 1, y + 1, -w + 4, w - 4, 0.4)
+      );
     }
   }
   return k.build();
@@ -1198,7 +1232,8 @@ export function mlokRail(): PartGeo {
     "black",
     picatinny(-25, 25, MLOK_RAIL_H, { neck: MLOK_RAIL_H, phase: 0 })
   );
-  for (const x of [-12, 12]) k.add("steel", cylY(2.6, MLOK_RAIL_H - 3.4, MLOK_RAIL_H - 2.8, x, 0, 12));
+  for (const x of [-12, 12])
+    k.add("steel", cylY(2.6, MLOK_RAIL_H - 3.4, MLOK_RAIL_H - 2.8, x, 0, 12));
   return k.build();
 }
 
@@ -1261,7 +1296,8 @@ export function magazine(style: MagStyle): PartGeo {
       rbox(-83, -42, -114, -104, -11, 11, 2.5, 2)
     );
     // witness ribs
-    for (const y of [-50, -70, -90]) k.add("polymer", box(-81, -44, y - 0.6, y + 0.6, -10, 10));
+    for (const y of [-50, -70, -90])
+      k.add("polymer", box(-81, -44, y - 0.6, y + 0.6, -10, 10));
     return k.build();
   }
   k.add(
@@ -1373,7 +1409,11 @@ export function frontSight(style: SightStyle, r: number): PartGeo {
         0.6
       )
     );
-    k.add("steel", cylY(1.1, r + 9, tip, 0, 0, 10), box(-1.6, 1.6, r + 9, r + 12, -1.6, 1.6));
+    k.add(
+      "steel",
+      cylY(1.1, r + 9, tip, 0, 0, 10),
+      box(-1.6, 1.6, r + 9, r + 12, -1.6, 1.6)
+    );
     return k.build();
   }
   // fibre-optic ramp
@@ -1463,7 +1503,9 @@ export function rearLeaf(r: number): PartGeo {
 }
 
 /** Receiver-mounted rear aperture in its rail frame (rail top y = 0, centred on x = 0). */
-export function rearAperture(style: Exclude<SightStyle, "bead">): AccessoryModel {
+export function rearAperture(
+  style: Exclude<SightStyle, "bead">
+): AccessoryModel {
   const cy = RF.APERTURE_Y;
   const k = new Kit();
   if (style === "tsr") {
@@ -1489,14 +1531,14 @@ export function rearAperture(style: Exclude<SightStyle, "bead">): AccessoryModel
       ),
       rbox(-1, 7, 3, cy - 2, -4.6, 4.6, 1)
     );
-    k.add("steel", tubeX(3.8, 0.8, -1.8, 1.2, cy, 0, 24), cylZ(2, 8.4, 11, 3, 7, 12));
+    k.add(
+      "steel",
+      tubeX(3.8, 0.8, -1.8, 1.2, cy, 0, 24),
+      cylZ(2, 8.4, 11, 3, 7, 12)
+    );
     return { geo: k.build(), span: [-13, 13] };
   }
-  k.add(
-    "aluminum",
-    railClamp(24, 3),
-    rbox(-10, 10, 3, 6.4, -10, 10, 1.2)
-  );
+  k.add("aluminum", railClamp(24, 3), rbox(-10, 10, 3, 6.4, -10, 10, 1.2));
   k.add(
     "black",
     rbox(-3.6, 3.6, 6, cy, -3, 3, 1),
@@ -1546,7 +1588,8 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
       ])
     );
     k.add("black", body);
-    for (const x of [3, 5.4, 7.8]) k.add("black", cylX(11.25, x, x + 1, 0, 0, 40));
+    for (const x of [3, 5.4, 7.8])
+      k.add("black", cylX(11.25, x, x + 1, 0, 0, 40));
     return k.build();
   }
   const L = MUZZLE_LEN.suppressor;
@@ -1570,7 +1613,8 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
     )
   );
   // knurled rear cap and front cap seam
-  for (let x = 3; x < 15; x += 1.8) k.add("steel", cylX(12.95, x, x + 0.9, 0, 0, 48));
+  for (let x = 3; x < 15; x += 1.8)
+    k.add("steel", cylX(12.95, x, x + 0.9, 0, 0, 48));
   k.add("steel", cylX(12.9, L - 14, L - 13, 0, 0, 48));
   return k.build();
 }
@@ -1615,7 +1659,8 @@ export function rimfireScope(): AccessoryModel {
       cylZ(11, 18, 25, 0, cy, 28)
     );
     // power ring ribs
-    for (let x = -111; x < -101; x += 2.2) k.add("black", cylX(17, x, x + 1.1, cy, 0, 36));
+    for (let x = -111; x < -101; x += 2.2)
+      k.add("black", cylX(17, x, x + 1.1, cy, 0, 36));
     // the gold ring at the objective bell
     k.add("gold", cylX(23.6, 104, 107, cy, 0, 48));
     k.add(
@@ -1642,7 +1687,10 @@ export function rimfireScope(): AccessoryModel {
         rbox(x - 9, x + 9, 0, cy - 10, -10, 10, 2)
       );
       for (const z of [-14.6, 14.6]) {
-        k.add("black", rbox(x - 7, x + 7, cy - 2, cy + 2, z - 2.4, z + 2.4, 0.8));
+        k.add(
+          "black",
+          rbox(x - 7, x + 7, cy - 2, cy + 2, z - 2.4, z + 2.4, 0.8)
+        );
         k.add("steel", cylY(1.9, cy + 1.8, cy + 3, x, z, 10));
       }
     }

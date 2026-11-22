@@ -27,7 +27,7 @@ export function ScreenshotDialog() {
           <img
             src={shot}
             alt={`Screenshot of ${firearm ? `${firearm.brand} ${firearm.model}` : "the build"} in the 3D viewer`}
-            className="w-full rounded-md border border-ink-600"
+            className="max-h-[56dvh] w-full rounded-md border border-ink-600 object-contain"
           />
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild variant="primary">

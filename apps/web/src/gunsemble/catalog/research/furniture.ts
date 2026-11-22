@@ -159,12 +159,22 @@ const SCO = src(
 export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
   {
     productId: "hg-mlok-9",
-    requires: [{ standard: "ar15.upper", source: MI, note: "Includes a 4140 barrel nut; fits standard forged uppers." }],
+    requires: [
+      {
+        standard: "ar15.upper",
+        source: MI,
+        note: "Includes a 4140 barrel nut; fits standard forged uppers.",
+      },
+    ],
     fitments: [MI_FIT],
     specs: [
       { label: "Length", value: '9.25"', source: MI },
       { label: "Installed weight", value: "8.0 oz", source: MI },
-      { label: "Material", value: "6061 aluminum, hard-coat anodized", source: MI },
+      {
+        label: "Material",
+        value: "6061 aluminum, hard-coat anodized",
+        source: MI,
+      },
     ],
     sources: [MI],
     lastVerified: D,
@@ -172,12 +182,22 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
   },
   {
     productId: "hg-mlok-13",
-    requires: [{ standard: "ar15.upper", source: MI, note: "Includes a 4140 barrel nut; fits standard forged uppers." }],
+    requires: [
+      {
+        standard: "ar15.upper",
+        source: MI,
+        note: "Includes a 4140 barrel nut; fits standard forged uppers.",
+      },
+    ],
     fitments: [MI_FIT],
     specs: [
       { label: "Length", value: '13.375"', source: MI },
       { label: "Installed weight", value: "10.5 oz", source: MI },
-      { label: "Material", value: "6061 aluminum, hard-coat anodized", source: MI },
+      {
+        label: "Material",
+        value: "6061 aluminum, hard-coat anodized",
+        source: MI,
+      },
     ],
     sources: [MI],
     lastVerified: D,
@@ -185,12 +205,22 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
   },
   {
     productId: "hg-mlok-15",
-    requires: [{ standard: "ar15.upper", source: MI, note: "Includes a 4140 barrel nut; fits standard forged uppers." }],
+    requires: [
+      {
+        standard: "ar15.upper",
+        source: MI,
+        note: "Includes a 4140 barrel nut; fits standard forged uppers.",
+      },
+    ],
     fitments: [MI_FIT],
     specs: [
       { label: "Length", value: '15"', source: MI },
       { label: "Installed weight", value: "11.4 oz", source: MI },
-      { label: "Material", value: "6061 aluminum, hard-coat anodized", source: MI },
+      {
+        label: "Material",
+        value: "6061 aluminum, hard-coat anodized",
+        source: MI,
+      },
     ],
     sources: [MI],
     lastVerified: D,
@@ -199,7 +229,11 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
   {
     productId: "hg-quad-9",
     requires: [
-      { standard: "ar15.upper", source: DD_MK18, note: "Free-float, 6-bolt bolt-up design with a steel barrel nut." },
+      {
+        standard: "ar15.upper",
+        source: DD_MK18,
+        note: "Free-float, 6-bolt bolt-up design with a steel barrel nut.",
+      },
     ],
     specs: [
       { label: "Rail length", value: '9.55"', source: DD_MK18 },
@@ -215,7 +249,11 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
   {
     productId: "hg-quad-12",
     requires: [
-      { standard: "ar15.upper", source: DD_M4A1, note: "Free-float, 6-bolt bolt-up design; works with a carbine gas system." },
+      {
+        standard: "ar15.upper",
+        source: DD_M4A1,
+        note: "Free-float, 6-bolt bolt-up design; works with a carbine gas system.",
+      },
     ],
     specs: [
       { label: "Rail length", value: '12.25"', source: DD_M4A1 },
@@ -232,10 +270,18 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
     productId: "mz-prong",
     sku: "SF3P-556-1/2-28",
     requires: [
-      { standard: "thread.1/2x28", source: SF_3P, note: "The 5.56 part number SF3P-556-1/2-28 is the 1/2-28 variant." },
+      {
+        standard: "thread.1/2x28",
+        source: SF_3P,
+        note: "The 5.56 part number SF3P-556-1/2-28 is the 1/2-28 variant.",
+      },
     ],
     specs: [
-      { label: "Material", value: "Stainless steel, DLC coated", source: SF_3P },
+      {
+        label: "Material",
+        value: "Stainless steel, DLC coated",
+        source: SF_3P,
+      },
     ],
     sources: [SF_3P],
     listings: [mfr("surefire", SF_3P.url, SF_3P.title)],
@@ -292,7 +338,13 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
         source: CTR,
       },
     ],
-    specs: [{ label: "Weight", value: "8.9 oz (12.7 oz with receiver extension)", source: CTR }],
+    specs: [
+      {
+        label: "Weight",
+        value: "8.9 oz (12.7 oz with receiver extension)",
+        source: CTR,
+      },
+    ],
     regulatory: ["stock.folding-or-telescoping"],
     sources: [CTR],
     listings: [mfr("magpul", CTR.url, CTR.title)],
@@ -302,7 +354,11 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
     productId: "st-sopmod",
     sources: [B5],
     specs: [
-      { label: "Storage", value: "Dual water-resistant storage compartments", source: B5 },
+      {
+        label: "Storage",
+        value: "Dual water-resistant storage compartments",
+        source: B5,
+      },
     ],
     regulatory: ["stock.folding-or-telescoping"],
     lastVerified: D,
@@ -313,7 +369,11 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
     productId: "st-prs",
     sku: "MAG672",
     specs: [
-      { label: "Adjustments", value: "Tool-less length of pull and cheek height", source: PRS },
+      {
+        label: "Adjustments",
+        value: "Tool-less length of pull and cheek height",
+        source: PRS,
+      },
     ],
     regulatory: ["stock.folding-or-telescoping"],
     sources: [PRS],
@@ -325,10 +385,20 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
   {
     productId: "gr-moe",
     sku: "MAG415",
-    requires: [{ standard: "ar15.grip", source: MOE, note: "Listed for AR15/M4 pattern rifles." }],
+    requires: [
+      {
+        standard: "ar15.grip",
+        source: MOE,
+        note: "Listed for AR15/M4 pattern rifles.",
+      },
+    ],
     specs: [
       { label: "Grip angle", value: "25 degrees", source: MOE },
-      { label: "Material", value: "Polymer, with internal storage", source: MOE },
+      {
+        label: "Material",
+        value: "Polymer, with internal storage",
+        source: MOE,
+      },
     ],
     sources: [MOE],
     listings: [mfr("magpul", MOE.url, MOE.title)],
@@ -338,16 +408,35 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
     productId: "gr-mod3",
     msrpUsd: 22,
     msrpSource: MOD3,
-    requires: [{ standard: "ar15.grip", source: MOD3, note: "Sold as an AR15 pistol grip." }],
-    specs: [{ label: "Material", value: "Polymer, water-resistant storage compartment", source: MOD3 }],
+    requires: [
+      {
+        standard: "ar15.grip",
+        source: MOD3,
+        note: "Sold as an AR15 pistol grip.",
+      },
+    ],
+    specs: [
+      {
+        label: "Material",
+        value: "Polymer, water-resistant storage compartment",
+        source: MOD3,
+      },
+    ],
     sources: [MOD3],
     lastVerified: D,
-    inferred: "Configurator name 'Gunfighter Mod 3'; BCM's page is titled 'Pistol Grip Mod 3'.",
+    inferred:
+      "Configurator name 'Gunfighter Mod 3'; BCM's page is titled 'Pistol Grip Mod 3'.",
   },
   {
     productId: "fg-afg",
     sku: "MAG414",
-    requires: [{ standard: "picatinny", source: AFG, note: "Fits MIL-STD-1913 Picatinny and NATO STANAG 4694 rails." }],
+    requires: [
+      {
+        standard: "picatinny",
+        source: AFG,
+        note: "Fits MIL-STD-1913 Picatinny and NATO STANAG 4694 rails.",
+      },
+    ],
     fitments: [
       {
         target: "ar15",
@@ -368,8 +457,16 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
   {
     productId: "fg-vert",
     requires: [
-      { standard: "mlok", source: VG_MLOK, note: "M-LOK version of the Mod 3 vertical grip." },
-      { standard: "picatinny", source: VG_PIC, note: "Separate Picatinny version of the same grip." },
+      {
+        standard: "mlok",
+        source: VG_MLOK,
+        note: "M-LOK version of the Mod 3 vertical grip.",
+      },
+      {
+        standard: "picatinny",
+        source: VG_PIC,
+        note: "Separate Picatinny version of the same grip.",
+      },
     ],
     specs: [
       { label: "Weight", value: "About 1.9 oz", source: VG_MLOK },
@@ -383,8 +480,20 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
   {
     productId: "fg-stop",
     sku: "MAG608",
-    requires: [{ standard: "mlok", source: STOP, note: "Installs on aluminum or polymer M-LOK handguards." }],
-    specs: [{ label: "Contents", value: "Hand stop, rail cover and reversible index panel", source: STOP }],
+    requires: [
+      {
+        standard: "mlok",
+        source: STOP,
+        note: "Installs on aluminum or polymer M-LOK handguards.",
+      },
+    ],
+    specs: [
+      {
+        label: "Contents",
+        value: "Hand stop, rail cover and reversible index panel",
+        source: STOP,
+      },
+    ],
     sources: [STOP],
     listings: [mfr("magpul", STOP.url, STOP.title)],
     lastVerified: D,
@@ -392,8 +501,16 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
   {
     productId: "bp-magpul",
     requires: [
-      { standard: "mlok", source: MP_BIPOD, note: "Magpul Bipod for M-LOK (MAG933)." },
-      { standard: "picatinny", source: MP_BIPOD, note: "Magpul Bipod for 1913 Picatinny (MAG941)." },
+      {
+        standard: "mlok",
+        source: MP_BIPOD,
+        note: "Magpul Bipod for M-LOK (MAG933).",
+      },
+      {
+        standard: "picatinny",
+        source: MP_BIPOD,
+        note: "Magpul Bipod for 1913 Picatinny (MAG941).",
+      },
     ],
     sources: [MP_BIPOD],
     listings: [mfr("magpul", MP_BIPOD.url, MP_BIPOD.title)],
@@ -427,7 +544,8 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
       {
         target: "glock.g19",
         state: "confirmed",
-        statement: "The V2 is designed specifically for the Glock 19 and fits 9 mm Glock models with a 1/2x28 threaded barrel.",
+        statement:
+          "The V2 is designed specifically for the Glock 19 and fits 9 mm Glock models with a 1/2x28 threaded barrel.",
         source: ZEV_ART,
       },
     ],
@@ -459,7 +577,11 @@ export const RESEARCH_FURNITURE: z.input<typeof ProductResearch>[] = [
     specs: [
       { label: "Length", value: '4.54"', source: SCO },
       { label: "Weight", value: "7.3 oz", source: SCO },
-      { label: "Calibers", value: "9mm; .300 BLK (7 in minimum barrel)", source: SCO },
+      {
+        label: "Calibers",
+        value: "9mm; .300 BLK (7 in minimum barrel)",
+        source: SCO,
+      },
     ],
     regulatory: ["nfa.suppressor"],
     sources: [SCO],
