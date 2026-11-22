@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import {
   type Block,
   column,
-  gapOf,
   type Glyph,
+  gapOf,
   type Letter,
   render,
   round,
@@ -56,7 +56,8 @@ function setLine(
         {g.node}
       </g>
     );
-    for (const c of g.cuts ?? []) cuts.push(c.map(([px, py]) => [px + x, py] as Pt));
+    for (const c of g.cuts ?? [])
+      cuts.push(c.map(([px, py]) => [px + x, py] as Pt));
     x += g.w;
   });
   return { node: <>{parts}</>, width: x, height: CAP, cuts };
@@ -114,7 +115,10 @@ function nOutline(w: number, Ws: number, Wd: number, tl: Pt, br: Pt): Pt[] {
     ux = (Wd * Math.sqrt(1 + m * m)) / m;
   }
   m = CAP / (w - ux);
-  const cl = (c: Pt): Pt => [Math.min(c[0], ux * 0.8), Math.min(c[1], ux * 0.8 * (c[1] / Math.max(c[0], 1e-6)))];
+  const cl = (c: Pt): Pt => [
+    Math.min(c[0], ux * 0.8),
+    Math.min(c[1], ux * 0.8 * (c[1] / Math.max(c[0], 1e-6))),
+  ];
   const [th, tv] = cl(tl);
   const [bh, bv] = cl(br);
   return [
@@ -137,7 +141,14 @@ function nOutline(w: number, Ws: number, Wd: number, tl: Pt, br: Pt): Pt[] {
  * The outline of an M: two stems and a V whose point reaches `yb`. The V's
  * outer edges start at the top corners. `tl` / `tr` are optional corner cuts.
  */
-function mOutline(w: number, Ws: number, Wd: number, yb: number, tl: Pt, tr: Pt): Pt[] {
+function mOutline(
+  w: number,
+  Ws: number,
+  Wd: number,
+  yb: number,
+  tl: Pt,
+  tr: Pt
+): Pt[] {
   const m = yb / (w / 2);
   const ux = (Wd * Math.sqrt(1 + m * m)) / m;
   const yt = m * (w / 2 - ux);
@@ -179,7 +190,8 @@ function chamferAlphabet(W: number, ink: string): Record<Letter, Piece> {
   // kept small enough to fit the half-height bowls of S and B twice over
   const k = Math.min(18 + 0.4 * W - W * (1 - Math.SQRT1_2), (48 - a) * 0.36);
   const c = k + W * (1 - Math.SQRT1_2);
-  const s = (key: string, w: number, path: string) => stroked(key, w, path, ink, W);
+  const s = (key: string, w: number, path: string) =>
+    stroked(key, w, path, ink, W);
 
   const G = (() => {
     const w = 150;
@@ -195,7 +207,11 @@ function chamferAlphabet(W: number, ink: string): Record<Letter, Piece> {
   const U = (() => {
     const w = 138;
     const r = w - a;
-    return s("U", w, d`M${l} 0L${l} ${b - k}L${l + k} ${b}L${r - k} ${b}L${r} ${b - k}L${r} 0`);
+    return s(
+      "U",
+      w,
+      d`M${l} 0L${l} ${b - k}L${l + k} ${b}L${r - k} ${b}L${r} ${b - k}L${r} 0`
+    );
   })();
   const cut: Pt = [c, c];
   const N = poly("N", 140, nOutline(140, W, W * 1.06, cut, cut), ink);
@@ -243,7 +259,16 @@ function chamferWord(p: LogoParams): Block {
   const g = chamferAlphabet(W, p.primary);
   // the open top of the L leaves a hole before the E
   const kern = (x: string, y: string) => (x === "L" && y === "E" ? -8 : 0);
-  return wordmark(p, (ls) => setLine(ls.map((l) => g[l]), gap, kern), 30);
+  return wordmark(
+    p,
+    (ls) =>
+      setLine(
+        ls.map((l) => g[l]),
+        gap,
+        kern
+      ),
+    30
+  );
 }
 
 const CHAMFER: LogoConcept = {
@@ -296,7 +321,10 @@ function slipAlphabet(W: number, ink: string): Record<Letter, Piece> {
   // the slice through every letter, as wide as a hairline of the stroke
   const sw = Math.max(2.6, W * 0.26);
 
-  const onLine = (x0: number, y0: number, u: number): Pt => [x0 + u * SLIP_COS, y0 - u * SLIP_SIN];
+  const onLine = (x0: number, y0: number, u: number): Pt => [
+    x0 + u * SLIP_COS,
+    y0 - u * SLIP_SIN,
+  ];
   /** Cut the right end of a horizontal bar on the line through (x0, y0); the bar is drawn to x0 + a·cot + 1. */
   const endR = (x0: number, y0: number): Pt[] => {
     const xe = x0 + a * SLIP_COT + 2;
@@ -347,7 +375,12 @@ function slipAlphabet(W: number, ink: string): Record<Letter, Piece> {
   const U = (() => {
     const w = 86;
     const r = w - a;
-    return s("U", w, d`M${l} 0L${l} ${b}L${r - kh} ${b}L${r} ${b - kv}L${r} 0`, [slice(w * 0.5)]);
+    return s(
+      "U",
+      w,
+      d`M${l} 0L${l} ${b}L${r - kh} ${b}L${r} ${b - kv}L${r} 0`,
+      [slice(w * 0.5)]
+    );
   })();
   const N: Piece = {
     ...poly("N", 90, nOutline(90, W, W * 1.04, outer, outer), ink),
@@ -392,14 +425,19 @@ function slipAlphabet(W: number, ink: string): Record<Letter, Piece> {
   })();
   const L = (() => {
     const w = 70;
-    return s("L", w, d`M${l} 0L${l} ${b}L${w} ${b}`, [endR(tipR(w), b), slice(58)]);
+    return s("L", w, d`M${l} 0L${l} ${b}L${w} ${b}`, [
+      endR(tipR(w), b),
+      slice(58),
+    ]);
   })();
   return { G, U, N, S, E, M, B, L };
 }
 
 /** A line of B2: masked for the cuts, then sheared into italic. */
 function slipLine(pieces: Piece[], gap: number, id: string): Block {
-  const line = setLine(pieces, gap, (x, y) => (x === "L" && y === "E" ? -6 : 0));
+  const line = setLine(pieces, gap, (x, y) =>
+    x === "L" && y === "E" ? -6 : 0
+  );
   const lean = CAP * SLANT;
   return {
     width: line.width + lean,
@@ -415,7 +453,13 @@ function slipLine(pieces: Piece[], gap: number, id: string): Block {
             width={round(line.width + 40)}
             height={CAP + 40}
           >
-            <rect x={-20} y={-20} width={round(line.width + 40)} height={CAP + 40} fill="white" />
+            <rect
+              x={-20}
+              y={-20}
+              width={round(line.width + 40)}
+              height={CAP + 40}
+              fill="white"
+            />
             {line.cuts.map((c, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cut order is the identity
               <polygon key={i} points={pts(c)} fill="black" />
@@ -483,7 +527,8 @@ function linkedPieces(W: number, gap: number, ink: string) {
   const a = W / 2;
   const t = a;
   const b = CAP - a;
-  const s = (key: string, w: number, path: string) => stroked(key, w, path, ink, W, true);
+  const s = (key: string, w: number, path: string) =>
+    stroked(key, w, path, ink, W, true);
   // one corner radius for every bowl
   const R = Math.min(17, (50 - a - t) / 2 - 0.5);
 
@@ -568,7 +613,11 @@ function linkedWord(p: LogoParams): Block {
   const g = linkedPieces(W, gap, p.primary);
   // the ligatures never cross the line break, so the stacked layout keeps them all
   if (p.layout === "stacked")
-    return column([setLine([g.G, g.UN], gap), setLine([g.S, g.EMB, g.LE], gap)], 22, "center");
+    return column(
+      [setLine([g.G, g.UN], gap), setLine([g.S, g.EMB, g.LE], gap)],
+      22,
+      "center"
+    );
   return setLine([g.G, g.UN, g.S, g.EMB, g.LE], gap);
 }
 
@@ -603,7 +652,8 @@ const LINKED: LogoConcept = {
 function apertureAlphabet(W: number, ink: string): Record<Letter, Piece> {
   const a = W / 2;
   const b = CAP - a;
-  const s = (key: string, w: number, path: string) => stroked(key, w, path, ink, W);
+  const s = (key: string, w: number, path: string) =>
+    stroked(key, w, path, ink, W);
   // S and B share two stacked circles: the lower one a little larger
   const r1 = (CAP - W) * 0.235;
   const r2 = (CAP - W) * 0.265;
@@ -618,14 +668,28 @@ function apertureAlphabet(W: number, ink: string): Record<Letter, Piece> {
   })();
   const arch = 86;
   const ra = (arch - W) / 2;
-  const U = s("U", arch, d`M${a} 0L${a} ${b - ra}A${ra} ${ra} 0 0 0 ${arch - a} ${b - ra}L${arch - a} 0`);
-  const N = s("N", arch, d`M${a} ${CAP}L${a} ${a + ra}A${ra} ${ra} 0 0 1 ${arch - a} ${a + ra}L${arch - a} ${CAP}`);
+  const U = s(
+    "U",
+    arch,
+    d`M${a} 0L${a} ${b - ra}A${ra} ${ra} 0 0 0 ${arch - a} ${b - ra}L${arch - a} 0`
+  );
+  const N = s(
+    "N",
+    arch,
+    d`M${a} ${CAP}L${a} ${a + ra}A${ra} ${ra} 0 0 1 ${arch - a} ${a + ra}L${arch - a} ${CAP}`
+  );
   const S = (() => {
     const cx = a + r2;
     const c1y = a + r1;
     const c2y = spine + r2;
-    const p1: Pt = [cx + r1 * Math.cos(-Math.PI / 5), c1y + r1 * Math.sin(-Math.PI / 5)];
-    const p2: Pt = [cx + r2 * Math.cos((4 * Math.PI) / 5), c2y + r2 * Math.sin((4 * Math.PI) / 5)];
+    const p1: Pt = [
+      cx + r1 * Math.cos(-Math.PI / 5),
+      c1y + r1 * Math.sin(-Math.PI / 5),
+    ];
+    const p2: Pt = [
+      cx + r2 * Math.cos((4 * Math.PI) / 5),
+      c2y + r2 * Math.sin((4 * Math.PI) / 5),
+    ];
     return s(
       "S",
       2 * r2 + W,
@@ -663,8 +727,19 @@ function apertureWord(p: LogoParams, W: number): Block {
   // round sides sit closer than straight ones; the open L wants the E nearer
   const round_ = new Set(["G", "S"]);
   const kern = (x: string, y: string) =>
-    (round_.has(x) ? -5 : 0) + (round_.has(y) ? -5 : 0) + (x === "L" && y === "E" ? -8 : 0);
-  return wordmark(p, (ls) => setLine(ls.map((l) => g[l]), gap, kern), 34);
+    (round_.has(x) ? -5 : 0) +
+    (round_.has(y) ? -5 : 0) +
+    (x === "L" && y === "E" ? -8 : 0);
+  return wordmark(
+    p,
+    (ls) =>
+      setLine(
+        ls.map((l) => g[l]),
+        gap,
+        kern
+      ),
+    34
+  );
 }
 
 const APERTURE: LogoConcept = {
@@ -714,7 +789,8 @@ function beamAlphabet(W: number, ink: string): Record<Letter, Piece> {
   const t = a;
   const b = CAP - a;
   const l = a;
-  const s = (key: string, w: number, path: string) => stroked(key, w, path, ink, W);
+  const s = (key: string, w: number, path: string) =>
+    stroked(key, w, path, ink, W);
   const R = 24;
   // the S and B bowls are half the height, so their radius is smaller
   const Rs = Math.min(18, (50 - a - t) / 2 - 0.5);
@@ -731,7 +807,11 @@ function beamAlphabet(W: number, ink: string): Record<Letter, Piece> {
   const U = (() => {
     const w = 88;
     const r = w - a;
-    return s("U", w, d`M${l} 0L${l} ${b - R}A${R} ${R} 0 0 0 ${l + R} ${b}L${r - R} ${b}A${R} ${R} 0 0 0 ${r} ${b - R}L${r} 0`);
+    return s(
+      "U",
+      w,
+      d`M${l} 0L${l} ${b - R}A${R} ${R} 0 0 0 ${l + R} ${b}L${r - R} ${b}A${R} ${R} 0 0 0 ${r} ${b - R}L${r} 0`
+    );
   })();
   const N = poly("N", 90, nOutline(90, W, W * 1.02, [0, 0], [0, 0]), ink);
   const S = (() => {
@@ -781,7 +861,12 @@ function beamLine(
         <defs>
           <clipPath id={id}>
             <rect x={-10} y={-10} width={wide} height={round(top + 10)} />
-            <rect x={-10} y={round(top + spec.gh)} width={wide} height={round(CAP - top - spec.gh + 10)} />
+            <rect
+              x={-10}
+              y={round(top + spec.gh)}
+              width={wide}
+              height={round(CAP - top - spec.gh + 10)}
+            />
           </clipPath>
         </defs>
         <g clipPath={`url(#${id})`}>{line.node}</g>
@@ -807,11 +892,23 @@ function beamWord(p: LogoParams): Block {
   return wordmark(
     p,
     (ls, i) => {
-      const line = setLine(ls.map((l) => g[l]), gap, kern);
+      const line = setLine(
+        ls.map((l) => g[l]),
+        gap,
+        kern
+      );
       // the beam starts in the G's counter, runs along the split G bar and on across the U
       const span: [number, number] | null =
-        p.showIcon && i === 0 ? [g.G.w * 0.26, g.G.w + gap + g.U.w + gap * 0.5] : null;
-      return beamLine(line, spec, `${p.uid}-b5-${i}-${Math.round(gap * 10)}`, span, p.secondary);
+        p.showIcon && i === 0
+          ? [g.G.w * 0.26, g.G.w + gap + g.U.w + gap * 0.5]
+          : null;
+      return beamLine(
+        line,
+        spec,
+        `${p.uid}-b5-${i}-${Math.round(gap * 10)}`,
+        span,
+        p.secondary
+      );
     },
     26
   );
@@ -849,4 +946,10 @@ const BEAM: LogoConcept = {
 };
 
 /** Category B, futuristic wordmarks: five alphabets, no symbols beside the word. */
-export const CATEGORY_B: LogoConcept[] = [CHAMFER, SLIPSTREAM, LINKED, APERTURE, BEAM];
+export const CATEGORY_B: LogoConcept[] = [
+  CHAMFER,
+  SLIPSTREAM,
+  LINKED,
+  APERTURE,
+  BEAM,
+];

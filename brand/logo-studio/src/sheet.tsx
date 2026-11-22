@@ -29,7 +29,7 @@ function Cell({
   width?: number;
   kind?: "full" | "mark";
 }) {
-  const params = { ...DEFAULT_PARAMS, ...p, uid: `${c.id}-${label.replace(/\W+/g, "")}` };
+  const params = { ...DEFAULT_PARAMS, ...p, uid: `${c.id}-${label.replace(/\+/g, "p").replace(/-/g, "m").replace(/\W+/g, "")}` };
   return (
     <figure style={{ margin: 0, display: "grid", gap: 6 }}>
       <div
