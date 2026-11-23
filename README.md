@@ -83,6 +83,22 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
   full-screen model with zoom buttons, a bottom bar of large category tiles, a
   sheet of options that snaps to three heights, and a Back button that steps
   out one level at a time. The desktop keeps panels beside the model.
+- **Shop this build**: one button on the build lists the firearm and every
+  fitted part with its price and a "Where to buy" button that shows the
+  sellers for that item. Every seller link says which site it opens. Four
+  stores carry their own search address, read from their home pages, so the
+  link opens that store's results for the item; the other sixteen open a web
+  search limited to the store's domain (see
+  `apps/web/src/gunsemble/catalog/research/retailer-search.md`). Nothing is
+  sold or paid for in the app.
+- **Results for the customer's state**: with a ship-to state chosen (or a
+  profile's home state), a part that a seller on file says it does not ship
+  there is flagged, and that seller's link carries its own policy with the
+  page and the date, and is listed last. Thirteen rules are on file, read
+  from two sellers' published shipping policies (see
+  `apps/web/src/gunsemble/catalog/research/ship-rules.md`). They are
+  sellers' policies, not statements of law; where nothing is on file the
+  app says so.
 - **Dream builds and owned builds**: every saved build can say whether it is
   a dream build (put together here, not bought) or one you own. You choose
   when saving (dream build is the default) and can change it later; the
