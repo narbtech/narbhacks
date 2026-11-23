@@ -98,11 +98,7 @@ test.describe("shop this build", () => {
       second.getByRole("region", { name: "Find where to buy" })
     ).toBeVisible();
 
-    await press(
-      second.getByRole("button", {
-        name: /^(Take me to this|Find where to buy this)/,
-      })
-    );
+    // the list looks for sellers as soon as a row is opened: no second button to press
     const link = second
       .getByRole("link", { name: /^Take me to this at / })
       .first();
@@ -119,7 +115,6 @@ test.describe("shop this build", () => {
     const dlg = await openShop(page, isPhone(info));
     const row = dlg.locator('[data-row="firearm"]');
     await press(row.getByRole("button", { name: /^Find this firearm/ }));
-    await press(row.getByRole("button", { name: /^Take me to this firearm/ }));
     await expect(
       row.getByText(/transferred through a licensed dealer \(FFL\)/)
     ).toBeVisible({ timeout: 30_000 });

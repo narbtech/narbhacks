@@ -10,7 +10,7 @@ import { money } from "../format";
 import { CompatBadge } from "../kit/badge";
 import { cn } from "../kit/cn";
 import { focusSlot } from "./actions";
-import { ShopButton, ShopDialog } from "./ShopDialog";
+import { ShopButton } from "./ShopDialog";
 import { FitDot, Price, SectionTitle } from "./shared";
 import { usePageUi } from "./uiState";
 
@@ -72,16 +72,13 @@ export function BuildPanel({ quiet }: { quiet?: boolean }) {
 
   return (
     <div className="space-y-5 p-4">
-      {quiet ? (
-        <ShopDialog />
-      ) : (
+      {quiet ? null : (
         <section aria-label="Shop this build">
           <ShopButton />
           <p className="mt-1.5 text-xs text-fog-500">
             Opens the seller&rsquo;s own site in a new tab. Nothing is bought
             here.
           </p>
-          <ShopDialog />
         </section>
       )}
 

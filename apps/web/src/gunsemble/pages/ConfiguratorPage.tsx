@@ -16,6 +16,7 @@ import { BAR_PX, PhoneView } from "../ui/configurator/phone/PhoneView";
 import { SavedBuildsDialog } from "../ui/configurator/SavedBuildsDialog";
 import { ScreenshotDialog } from "../ui/configurator/ScreenshotDialog";
 import { ShareDialog } from "../ui/configurator/ShareDialog";
+import { ShopDialog } from "../ui/configurator/ShopDialog";
 import {
   SimpleView,
   usePartTapOpensDrawer,
@@ -222,6 +223,7 @@ function Dialogs() {
         <AssistantPanel />
       </Dialog>
       <ScreenshotDialog />
+      <ShopDialog />
     </>
   );
 }

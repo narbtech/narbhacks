@@ -109,12 +109,16 @@ const fmtDate = (iso: string) => {
 const money = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
-export function FindPanel({ target, firearmId }: FindPanelProps) {
+export function FindPanel({
+  target,
+  firearmId,
+  autoStart = false,
+}: FindPanelProps) {
   const shipTo = useSession((s) => s.shipToState);
   const setShipTo = useSession((s) => s.setShipToState);
   const category = useCategory(target);
 
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(autoStart);
   const [run, setRun] = useState<DiscoveryRun | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -127,7 +131,7 @@ export function FindPanel({ target, firearmId }: FindPanelProps) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: key is the trigger
   useEffect(() => {
     abortRef.current?.abort();
-    setStarted(false);
+    setStarted(autoStart);
     setRun(null);
     setBusy(false);
     setError(null);
@@ -417,7 +421,10 @@ function ShipTo({
             {check.status === "unknown" ? (
               <ShieldAlert size={12} aria-hidden="true" />
             ) : null}
-            {SHIP_LABEL[check.status]}
+            {check.status === "restricted" &&
+            check.rules.every((r) => r.retailerId)
+              ? "Sellers on file do not ship this to your state"
+              : SHIP_LABEL[check.status]}
           </Badge>
           <p className="mt-2 text-fog-300">{check.summary}</p>
           {check.status === "unknown" &&
@@ -540,6 +547,33 @@ function ListingCard({ listing: l }: { listing: VettedListing }) {
       {!l.vetted ? (
         <p className="mt-1 text-xs text-warn">
           We have not checked this seller. Not a recommendation.
+        </p>
+      ) : null}
+      {l.shipNote ? (
+        <p
+          data-testid="listing-ship-note"
+          className={cn(
+            "mt-2 rounded border px-2 py-1.5 text-xs",
+            l.shipNote.blocked
+              ? "border-warn/50 text-warn"
+              : "border-ink-600 text-fog-300"
+          )}
+        >
+          {l.shipNote.blocked ? (
+            <span className="font-semibold">
+              Does not ship this to {l.shipNote.state}.{" "}
+            </span>
+          ) : null}
+          {l.shipNote.summary}{" "}
+          <a
+            href={l.shipNote.source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2"
+          >
+            Its policy page
+          </a>
+          , checked {fmtDate(l.shipNote.lastVerified)}.
         </p>
       ) : null}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">

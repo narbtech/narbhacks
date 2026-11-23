@@ -8,6 +8,7 @@ import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { Dialog } from "../kit/dialog";
 import { usePartSort } from "../partSort";
+import { ShipStateSelect, StateFlagChip } from "../ShipState";
 import { SortControl } from "../SortControl";
 import { summarize } from "./BuildPanel";
 import { FindPanel } from "./FindPanel";
@@ -140,6 +141,15 @@ export function ShopDialog() {
             opens the seller&rsquo;s own site in a new tab.
           </p>
 
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <ShipStateSelect />
+            <p className="min-w-[12rem] flex-1 text-xs text-fog-500">
+              Choose your state and each part shows what sellers on file say
+              about shipping it there. Sellers that say they do not ship it are
+              listed last.
+            </p>
+          </div>
+
           <ul className="flex flex-col gap-2">
             {sum.firearm ? (
               <Row
@@ -153,6 +163,7 @@ export function ShopDialog() {
                 <FindPanel
                   target={firearmTarget(sum.firearm)}
                   firearmId={sum.firearm.id}
+                  autoStart
                 />
               </Row>
             ) : null}
@@ -183,12 +194,14 @@ export function ShopDialog() {
                       <>
                         <Price product={product} />
                         <FitDot state={verdict.state} />
+                        <StateFlagChip product={product} />
                       </>
                     }
                   >
                     <FindPanel
                       target={productTarget(product, slot.category)}
                       firearmId={sum.firearm?.id ?? null}
+                      autoStart
                     />
                   </Row>
                 ))}

@@ -28,6 +28,8 @@ export interface FindPanelProps {
   target: FindTarget;
   /** Firearm the item would go on, for the compatibility step. */
   firearmId?: string | null;
+  /** Look straight away instead of waiting for the button: for a panel the customer just asked to open. */
+  autoStart?: boolean;
 }
 
 export interface DialogProps {
