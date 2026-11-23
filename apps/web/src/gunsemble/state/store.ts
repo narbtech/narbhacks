@@ -3,6 +3,7 @@ import { getFirearm } from "../catalog";
 import { loadPlatform } from "../platforms";
 import type { Assembly, Build, PlatformDef, PlatformId } from "../types";
 import { hydrateFound } from "./found";
+import { useProfile } from "./profile";
 import { baseBuild, decodeBuild, encodeBuild, parseHeader } from "./share";
 
 export type ViewName = "hero" | "right" | "left" | "top" | "front" | "shooter";
@@ -92,10 +93,19 @@ function detectQuality(): Quality {
   return window.matchMedia?.("(pointer: coarse)").matches ? "balanced" : "high";
 }
 
+/**
+ * Each profile on this device keeps its own last-open build; a guest uses the
+ * plain key, which is also what a new profile starts from.
+ */
+function buildKey(): string {
+  const id = useProfile.getState().activeId;
+  return id ? `${STORAGE_KEY}:${id}` : STORAGE_KEY;
+}
+
 function persist(code: string) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, code);
+    window.localStorage.setItem(buildKey(), code);
   } catch {
     // storage unavailable (private mode, sandboxed frame)
   }
@@ -221,7 +231,9 @@ export const useStore = create<ConfiguratorState>((set, get) => {
           const hash = window.location.hash.replace(/^#/, "");
           if (hash.includes(";") || parseHeader(hash)) candidates.push(hash);
           try {
-            const saved = window.localStorage.getItem(STORAGE_KEY);
+            const saved =
+              window.localStorage.getItem(buildKey()) ??
+              window.localStorage.getItem(STORAGE_KEY);
             if (saved) candidates.push(saved);
           } catch {
             // storage unavailable

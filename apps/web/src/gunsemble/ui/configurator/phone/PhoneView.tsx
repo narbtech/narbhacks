@@ -293,6 +293,17 @@ export function PhoneView({ landscape }: { landscape: boolean }) {
   const [views, setViews] = useState(false);
   const portraitSheet = sheetUp && !landscape && !peek;
 
+  // the chat tab hides while a sheet covers its corner (half, full, or the landscape side panel)
+  const sheetHeight = usePageUi((s) =>
+    s.drawer || s.phoneSheet ? (landscape ? "full" : s.drawer?.kind === "group" && s.snap === "peek" ? null : s.snap === "full" ? "full" : "half") : null
+  );
+  useEffect(() => {
+    const html = document.documentElement;
+    if (sheetHeight) html.setAttribute("data-gs-sheet", sheetHeight);
+    else html.removeAttribute("data-gs-sheet");
+    return () => html.removeAttribute("data-gs-sheet");
+  }, [sheetHeight]);
+
   useEffect(() => {
     bridge.setInsets(STAGE_INSETS);
     return () => bridge.setInsets({ top: 84, right: 0, bottom: 108, left: 0 });
@@ -346,7 +357,7 @@ export function PhoneView({ landscape }: { landscape: boolean }) {
               </div>
             )}
             {portraitSheet ? null : (
-              <div className="pointer-events-none absolute bottom-3 left-3 right-[72px] z-20 flex justify-center">
+              <div className="pointer-events-none absolute bottom-3 left-3 right-[100px] z-20 flex justify-center">
                 <GestureHint phone />
               </div>
             )}

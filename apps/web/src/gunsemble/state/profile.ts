@@ -378,6 +378,8 @@ export const useProfile = create<ProfileState>((set, get) => {
       const { profiles, activeId } = current();
       if (!profiles.some((p) => p.id === id)) return;
       removeBuilds(id);
+      // and the build it last had open (kept by the configurator store)
+      storage().remove(`gunsemble:build:${id}`);
       save({
         ...current(),
         profiles: profiles.filter((p) => p.id !== id),

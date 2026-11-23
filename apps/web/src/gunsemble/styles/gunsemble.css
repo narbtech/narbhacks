@@ -130,3 +130,9 @@
     background: var(--color-accent);
   }
 }
+
+/* The chat tab steps aside while a phone sheet is open over it (the sheet sets
+   `data-gs-sheet` on the root element). Unlayered so it wins over utilities. */
+html[data-gs-sheet] .gs-chat-tab[aria-expanded="false"] {
+  display: none;
+}

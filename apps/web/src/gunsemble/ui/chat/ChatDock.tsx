@@ -187,7 +187,8 @@ export function ChatDock() {
         aria-controls={open ? panelId : undefined}
         onClick={() => (open ? close() : useChat.getState().setOpen(true))}
         className={cn(
-          "gs-glass fixed right-4 z-[700] inline-flex min-h-11 items-center gap-2 px-3 py-2 text-fog-100 shadow-panel sm:right-6",
+          // `gs-chat-tab`: hidden by the stylesheet while a phone sheet is open over it
+          "gs-chat-tab gs-glass fixed right-4 z-[700] inline-flex min-h-11 items-center gap-2 px-3 py-2 text-fog-100 shadow-panel sm:right-6",
           "bottom-[calc(var(--gs-bottom-bar,0px)+env(safe-area-inset-bottom,0px)+12px)]",
           "transition-colors hover:border-accent hover:text-accent motion-reduce:transition-none",
           open && "!border-accent text-accent"
