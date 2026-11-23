@@ -362,6 +362,20 @@ export const Retailer = z.object({
 });
 export type Retailer = z.infer<typeof Retailer>;
 
+/** The maker's own listed price for one part, with the page it was read on. */
+export const MakerPrice = z.object({
+  /** The product's id in the platforms. */
+  id: slug,
+  msrpUsd: z.number().positive().max(20000),
+  /** The price as the page prints it. */
+  asStated: z.string().min(1).max(120),
+  /** What on the page identifies this exact item. */
+  variant: z.string().min(1).max(300),
+  note: z.string().max(400).optional(),
+  source: SourceRef,
+});
+export type MakerPrice = z.infer<typeof MakerPrice>;
+
 /** A sourced shipping or possession restriction for a regulatory tag in some states. */
 export const ShipRule = z.object({
   id: slug,

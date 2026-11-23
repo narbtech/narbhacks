@@ -3,6 +3,7 @@ import {
   CatalogItem,
   FIREARM_TAXONOMY,
   Firearm,
+  MakerPrice,
   ProductResearch,
   Retailer,
   ShipRule,
@@ -20,6 +21,7 @@ import { RESEARCH_LIGHTS } from "./research/lights-lasers";
 import { RESEARCH_OPTICS } from "./research/optics";
 import { RESEARCH_PARTS } from "./research/parts";
 import { RESEARCH_PLATFORMS } from "./research/platforms";
+import { MAKER_PRICES } from "./research/prices";
 
 /** Every seeded record must satisfy its contract, with a readable message when it does not. */
 function check(
@@ -69,6 +71,7 @@ check("firearms", Firearm, firearms, "id");
 check("catalog items", CatalogItem, CATALOG_ITEMS, "id");
 check("retailers", Retailer, [...RETAILERS, ...MANUFACTURERS], "id");
 check("ship rules", ShipRule, SHIP_RULES, "id");
+check("maker prices", MakerPrice, MAKER_PRICES, "id");
 check(
   "product research",
   ProductResearch,

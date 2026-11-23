@@ -15,6 +15,7 @@ import {
   Firearm,
   type FirearmTypeId,
   type Listing,
+  MakerPrice,
   type PlatformId,
   ProductResearch,
   Retailer,
@@ -44,6 +45,7 @@ import { RESEARCH_PARTS_LONGGUN } from "./research/parts-longgun";
 import { RESEARCH_PARTS_OTHER } from "./research/parts-other";
 import { RESEARCH_PARTS_PISTOL } from "./research/parts-pistol";
 import { RESEARCH_PLATFORMS } from "./research/platforms";
+import { MAKER_PRICES } from "./research/prices";
 
 export interface DataIssue {
   set: string;
@@ -131,6 +133,13 @@ export const shipRules: ShipRule[] = load(
   SHIP_RULES,
   (r) => r.id
 );
+export const makerPrices: MakerPrice[] = load(
+  "maker-prices",
+  MakerPrice,
+  MAKER_PRICES,
+  (r) => r.id
+);
+const makerPriceById = new Map(makerPrices.map((r) => [r.id, r]));
 /**
  * A researcher sometimes sourced a part the platforms already offered under
  * another id. Its research is attached to the existing product instead.
@@ -355,5 +364,8 @@ export function priceOf(product: { id: string; price: number }): {
       kind: "msrp",
       source: r.msrpSource ?? r.sources[0],
     };
+  // the maker's own listed price, read from its product page
+  const m = makerPriceById.get(product.id);
+  if (m) return { amount: m.msrpUsd, kind: "msrp", source: m.source };
   return { amount: product.price, kind: "sample" };
 }
