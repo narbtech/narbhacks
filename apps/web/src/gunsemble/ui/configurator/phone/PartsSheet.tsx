@@ -9,6 +9,7 @@ import { useStore } from "../../../state/store";
 import type { SlotDef } from "../../../types";
 import { cn } from "../../kit/cn";
 import { sortParts, usePartSort } from "../../partSort";
+import { StateFlagChip } from "../../ShipState";
 import { SortControl } from "../../SortControl";
 import { pick } from "../actions";
 import { type GroupId, groupLabel, groupsFor } from "../categories";
@@ -205,6 +206,7 @@ function OptionCarousel({ slot }: { slot: SlotDef }) {
                 </span>
               ) : null}
             </span>
+            <StateFlagChip product={p} compact className="mt-0.5 max-w-full" />
             <span className="mt-auto flex items-end justify-between gap-2">
               <FitDot state={v.state} />
               <Price product={p} />

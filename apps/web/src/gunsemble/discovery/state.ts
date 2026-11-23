@@ -139,3 +139,12 @@ export function stateFlagLabel(flag: StateFlag, stateCode: string): string {
     ? `1 seller does not ship this to ${stateCode}`
     : `${flag.sellers} sellers do not ship this to ${stateCode}`;
 }
+
+/** The same, short enough for a card. */
+export function stateFlagShort(flag: StateFlag, stateCode: string): string {
+  if (flag.general)
+    return flag.effect === "prohibited"
+      ? `Not allowed in ${stateCode}`
+      : `Restricted in ${stateCode}`;
+  return `${flag.sellers} seller${flag.sellers === 1 ? "" : "s"} won\u2019t ship to ${stateCode}`;
+}

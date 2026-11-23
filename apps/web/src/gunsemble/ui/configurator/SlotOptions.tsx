@@ -10,6 +10,7 @@ import type { Product, SlotDef } from "../../types";
 import { cn } from "../kit/cn";
 import { Input } from "../kit/input";
 import { sortParts, usePartSort } from "../partSort";
+import { ShipStateSelect, StateFlagChip, tagsOf } from "../ShipState";
 import { SortControl } from "../SortControl";
 import { pick } from "./actions";
 import { FindPanel } from "./FindPanel";
@@ -47,6 +48,7 @@ export function SlotOptions({
   const options = slot.options.filter(
     (p) => p.id === current || !hidden.products.has(p.id)
   );
+  const regulated = options.some((p) => tagsOf(p).length > 0);
   const needle = q.trim().toLowerCase();
   // in the default order the fitted option leads; a chosen order is kept strictly
   const ordered = (
@@ -125,6 +127,15 @@ export function SlotOptions({
                 </div>
               ) : null}
               <SortControl />
+            </div>
+          ) : null}
+          {regulated ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1">
+              <ShipStateSelect />
+              <p className="basis-full text-[11px] leading-snug text-fog-500">
+                Some of these are restricted in some states. Choose yours to see
+                what sellers on file say.
+              </p>
             </div>
           ) : null}
           {shown.map((p) => (
@@ -209,6 +220,7 @@ function OptionRow({
               <span className="text-xs text-fog-400">{product.brand}</span>
               <FitDot state={verdict.state} />
             </span>
+            <StateFlagChip product={product} className="mt-0.5" />
           </span>
           <span className="flex flex-col items-end gap-1">
             <Price product={product} />
