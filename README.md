@@ -83,6 +83,13 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
   full-screen model with zoom buttons, a bottom bar of large category tiles, a
   sheet of options that snaps to three heights, and a Back button that steps
   out one level at a time. The desktop keeps panels beside the model.
+- **Makers' own prices**: 134 parts show the maker's listed price (MSRP)
+  with the page it was read from: 22 from the catalog research and 112 read
+  from makers' product pages on 2026-11-23
+  (`apps/web/src/gunsemble/catalog/research/prices.ts`). About 420 branded
+  parts and all factory parts still carry a placeholder, labelled SAMPLE:
+  four makers refuse automated reading, and entries whose variants differ in
+  price were left out rather than guessed.
 - **Shop this build**: one button on the build lists the firearm and every
   fitted part with its price and a "Where to buy" button that shows the
   sellers for that item. Every seller link says which site it opens. Four
@@ -94,7 +101,7 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
 - **Results for the customer's state**: with a ship-to state chosen (or a
   profile's home state), a part that a seller on file says it does not ship
   there is flagged, and that seller's link carries its own policy with the
-  page and the date, and is listed last. Thirteen rules are on file, read
+  page and the date, and is listed last. Twelve rules are on file, read
   from two sellers' published shipping policies (see
   `apps/web/src/gunsemble/catalog/research/ship-rules.md`). They are
   sellers' policies, not statements of law; where nothing is on file the
