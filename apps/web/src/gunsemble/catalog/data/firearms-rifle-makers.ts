@@ -796,57 +796,6 @@ const RESEARCHED: z.input<typeof Firearm>[] = [
   },
 
   {
-    id: "colt-m4-carbine-cr6920",
-    brand: "Colt",
-    model: "M4 Carbine CR6920",
-    family: "Colt M4 Carbine",
-    variant: "CR6920",
-    type: "rifle.ar",
-    caliber: "5.56x45mm NATO",
-    action: "Gas-operated semi-automatic",
-    capacity: "30+1",
-    barrelLengthIn: 16.1,
-    summary:
-      "Colt's civilian M4-pattern carbine with a 16.1-inch chrome-lined barrel and 30-round magazine.",
-    regulatory: [...SEMI],
-    sources: [
-      {
-        url: "https://www.sportsmans.com/shooting-gear-gun-supplies/modern-sporting-rifles/colt-6920-m4-carbine-556mm-nato-161in-matte-black-semi-automatic-modern-sporting-rifle-301-rounds/p/1663887",
-        publisher: "Sportsman's Warehouse",
-        kind: "retailer",
-        title: "Colt 6920 M4 Carbine 5.56mm 16.1in",
-        retrievedAt: TODAY,
-      },
-    ],
-    listings: [],
-    lastVerified: TODAY,
-  },
-  {
-    id: "daniel-defense-ddm4-v7",
-    brand: "Daniel Defense",
-    model: "DDM4 V7",
-    family: "Daniel Defense DDM4",
-    variant: "V7",
-    type: "rifle.ar",
-    caliber: "5.56x45mm NATO",
-    action: "Gas-operated semi-automatic",
-    barrelLengthIn: 16,
-    summary:
-      "The core DDM4 V7 carbine with a 16-inch barrel and mid-length gas system; also sold in .300 Blackout and with longer or shorter barrels.",
-    regulatory: [...SEMI],
-    sources: [
-      {
-        url: "https://www.sportsmans.com/daniel-defense-ddm4-v7-semi-automatic-rifle",
-        publisher: "Sportsman's Warehouse",
-        kind: "retailer",
-        title: "Daniel Defense DDM4 V7",
-        retrievedAt: TODAY,
-      },
-    ],
-    listings: [],
-    lastVerified: TODAY,
-  },
-  {
     id: "springfield-armory-m1a-socom-16",
     brand: "Springfield Armory",
     model: "M1A SOCOM 16",

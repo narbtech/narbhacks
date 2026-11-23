@@ -49,7 +49,6 @@ test.describe("landing page", () => {
   });
 
   test("hero search: Enter on a query opens the first match", async ({ page }) => {
-    test.fail(true, "DEFECT: Enter with results listed but none arrowed to opens the default firearm, not the top match (HeroSearch.tsx onSubmit -> open(null))");
     await page.goto("/?q=lite");
     const box = await heroBox(page);
     await box.fill("benelli m4");

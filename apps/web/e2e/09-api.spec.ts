@@ -143,7 +143,6 @@ test.describe("api", () => {
   });
 
   test("an unknown /api path answers in JSON like the other endpoints", async ({ request }) => {
-    test.fail(true, "DEFECT (minor): GET /api/nope returns the HTML 404 page, not a JSON { error } body like every other endpoint");
     const nf = await request.get("/api/nope");
     expect(nf.headers()["content-type"]).toContain("application/json");
   });

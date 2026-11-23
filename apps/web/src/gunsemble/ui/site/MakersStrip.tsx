@@ -48,7 +48,7 @@ export function MakersStrip() {
         type="button"
         disabled={!!opening}
         onClick={() => m.target && open(m.target.id)}
-        aria-label={`${m.brand}, ${m.count} firearms on file. Open the ${m.target.brand} ${m.target.model} in the configurator`}
+        aria-label={`${m.brand}, ${m.count} ${m.count === 1 ? "firearm" : "firearms"} on file. Open the ${m.target.brand} ${m.target.model} in the configurator`}
         className={cn(
           base,
           "text-fog-100 transition-colors hover:border-accent hover:text-fog-50",

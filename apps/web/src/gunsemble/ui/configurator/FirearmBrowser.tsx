@@ -49,7 +49,8 @@ export function FirearmBrowser() {
   const hiddenList = useMemo(() => [...hidden.firearms], [hidden]);
   // the catalog grows when the agent finds a firearm; re-render when it does
   useFound((s) => s.firearms.length);
-  const size = allFirearms.length;
+  // what this store offers: firearms it has hidden are not counted
+  const size = allFirearms.length - hiddenList.length;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -88,7 +89,7 @@ export function FirearmBrowser() {
             aria-label="Filter firearms"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={`Filter ${size} firearms`}
+            placeholder={`Filter ${size} ${size === 1 ? "firearm" : "firearms"}`}
             className="pl-9 pr-9"
           />
           {q ? (

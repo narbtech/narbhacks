@@ -102,6 +102,7 @@ export function DimensionLines() {
       if (insets.bottom > height * 0.55 || insets.right > width * 0.6)
         return hideAll();
       const view = useStore.getState().view.name;
+      // a line that lies along the view direction reads as a stub, so leave it out
       const lines = buildDimLines({
         box: model.box,
         fit: model.fit,
@@ -109,7 +110,11 @@ export function DimensionLines() {
         units,
         project: (p) => bridge.project(p),
         showWidth: view === "top" || view === "front",
-      });
+      }).filter(
+        (l) =>
+          !(l.kind === "height" && view === "top") &&
+          !(l.kind === "length" && view === "front")
+      );
       const phone = width < 640;
       const area: Area = {
         left: insets.left + 8,

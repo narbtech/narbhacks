@@ -345,7 +345,7 @@ export const FIREARMS_RIFLES_SEMI: z.input<typeof Firearm>[] = [
     return {
       id: "fn-15-tac3",
       brand: "FN",
-      model: "FN 15 TAC3",
+      model: "15 TAC3",
       family: "FN 15",
       variant: "TAC3",
       type: "rifle.ar",

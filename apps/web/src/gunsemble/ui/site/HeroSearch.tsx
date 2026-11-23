@@ -216,7 +216,10 @@ function SearchCore({ layout }: { layout: "dropdown" | "sheet" }) {
         className={cn(sheet && "px-3 pt-3")}
         onSubmit={(e) => {
           e.preventDefault();
+          // Enter with nothing highlighted opens the best match for what was
+          // typed; only an empty box goes to the configurator as it stands
           if (active >= 0 && hits[active]) choose(hits[active]);
+          else if (hits[0]) choose(hits[0]);
           else void open(null);
         }}
       >
