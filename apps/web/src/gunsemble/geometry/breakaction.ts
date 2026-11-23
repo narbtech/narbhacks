@@ -826,7 +826,7 @@ export function triggerGuard(layout: Layout, stockStyle: StockStyle): PartGeo {
     )
   );
   return new Kit()
-    .add("receiver", extrudeXY(shape, -3.4, 3.4, 1.4, 3))
+    .add("receiver", extrudeXY(shape, -3.6, 3.6, 2.4, 3))
     .add("steel", cylY(2, sb(-120) - 3, sb(-120) - 2, -120, 0, 12))
     .build();
 }
@@ -891,8 +891,18 @@ function tube(d: Dims, by: number, bz: number, x0: number, x1: number) {
     (x, i, a) => x >= x0 && x <= x1 && (i === 0 || x > a[i - 1])
   );
   const pts: Pt[] = [[x0, BORE_R]];
-  for (const x of xs) pts.push([x, tubeR(x, d.sxs)]);
-  pts.push([x1, BORE_R], [x0, BORE_R]);
+  for (const x of xs.slice(0, -1)) pts.push([x, tubeR(x, d.sxs)]);
+  // crowned muzzle: a small outside chamfer and a radiused lip into the bore
+  const rm = tubeR(x1, d.sxs);
+  pts.push(
+    [x1 - 1.4, rm],
+    [x1 - 0.3, rm - 0.45],
+    [x1, rm - 1.1],
+    [x1, BORE_R + 0.9],
+    [x1 - 0.5, BORE_R + 0.25],
+    [x1 - 1.4, BORE_R],
+    [x0, BORE_R]
+  );
   return latheX(pts, by, bz, 44);
 }
 
@@ -942,8 +952,10 @@ export function barrels(
   const [m0, m1, m2] = monobloc(d);
   k.add("metal", m0, m1, cut(m2, hook), lump);
 
-  // tubes
+  // tubes, with the hairline where each is brazed into the monobloc
   d.bores.forEach(([by, bz], i) => {
+    const rj = tubeR(MONO_X1, d.sxs);
+    k.add("black", tubeX(rj + 0.07, rj - 0.6, MONO_X1 + 0.6, MONO_X1 + 1.1, by, bz, 44));
     if (!ported) {
       k.add("metal", tube(d, by, bz, TUBE_X0, M));
       return;
@@ -964,8 +976,8 @@ export function barrels(
     for (const [a, b] of segs) {
       k.add(
         "metal",
-        box(a, b, 7.6, 16.4, 5, 6.2),
-        box(a, b, 7.6, 16.4, -6.2, -5)
+        rbox(a, b, 7.6, 16.4, 5, 6.2, 0.5),
+        rbox(a, b, 7.6, 16.4, -6.2, -5, 0.5)
       );
     }
   } else {
@@ -1051,7 +1063,7 @@ export function rib(layout: Layout, len: number, sport: boolean): PartGeo {
   const pw = sport ? 4 : 2.8;
   for (let x = MONO_X1 + 20; x < M - 15; x += pitch) {
     const tt = 24 + tubeR(x, false) - 0.8;
-    k.add("metal", box(x - 3, x + 3, tt, top(x) - 2, -pw, pw));
+    k.add("metal", rbox(x - 3, x + 3, tt, top(x) - 1.6, -pw, pw, 1, 2));
   }
   k.add(
     "metal",

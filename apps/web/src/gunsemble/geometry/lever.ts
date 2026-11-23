@@ -179,7 +179,10 @@ function ringPoints(s: Station, seg: number): THREE.Vector2[] {
       )
     );
   }
-  out.push(new THREE.Vector2(zl - 0.3, s.top), new THREE.Vector2(ch + 0.4, s.top - 0.7));
+  out.push(
+    new THREE.Vector2(zl - 0.3, s.top),
+    new THREE.Vector2(ch + 0.4, s.top - 0.7)
+  );
   const yIn = s.top - 1.4;
   const th0 = Math.asin(Math.max(-1, Math.min(1, yIn / ch)));
   const span = Math.PI + 2 * th0;
@@ -317,7 +320,11 @@ function checkering(
       centre.push(
         Array.from({ length: na }, (_, j) =>
           rc
-            ? surfacePoint(sc, rc[0] + ((rc[1] - rc[0]) * (j + 0.5)) / na, depth)
+            ? surfacePoint(
+                sc,
+                rc[0] + ((rc[1] - rc[0]) * (j + 0.5)) / na,
+                depth
+              )
             : null
         )
       );
@@ -468,16 +475,48 @@ export function receiver(
   if (frame === "small") {
     // top ejection: the receiver is open over the bolt
     cutters.push(
-      extrudeXZ(poly([[-118, -7.2], [-36, -7.2], [-36, 7.2], [-118, 7.2]], 3), 3, T + 6)
+      extrudeXZ(
+        poly(
+          [
+            [-118, -7.2],
+            [-36, -7.2],
+            [-36, 7.2],
+            [-118, 7.2],
+          ],
+          3
+        ),
+        3,
+        T + 6
+      )
     );
   } else {
     // ejection port, deep enough to show the bolt's flank...
     cutters.push(
-      extrudeXY(poly([[-136, -4], [-40, -4], [-40, 12], [-136, 12]], 3), 2, H + 6)
+      extrudeXY(
+        poly(
+          [
+            [-136, -4],
+            [-40, -4],
+            [-40, 12],
+            [-136, 12],
+          ],
+          3
+        ),
+        2,
+        H + 6
+      )
     );
     // ...and a chamfer round its mouth
     mouth = extrudeXY(
-      poly([[-137.2, -5.2], [-38.8, -5.2], [-38.8, 13.2], [-137.2, 13.2]], 4),
+      poly(
+        [
+          [-137.2, -5.2],
+          [-38.8, -5.2],
+          [-38.8, 13.2],
+          [-137.2, 13.2],
+        ],
+        4
+      ),
       H - 1.2,
       H + 6,
       1.2,
@@ -487,7 +526,19 @@ export function receiver(
   // pocket the loading gate sits down in, with a hairline all round it
   if (gate)
     cutters.push(
-      extrudeXY(poly([[-95, -32.2], [-49, -32.2], [-49, -12.8], [-95, -12.8]], 5.5), H - 1.6, H + 6)
+      extrudeXY(
+        poly(
+          [
+            [-95, -32.2],
+            [-49, -32.2],
+            [-49, -12.8],
+            [-95, -12.8],
+          ],
+          5.5
+        ),
+        H - 1.6,
+        H + 6
+      )
     );
   body = cut(body, merge(cutters));
   if (mouth) body = cut(body, mouth);
@@ -947,7 +998,13 @@ export function barrel(
     k.add(
       "metal",
       extrudeZY(withHoles(poly(oct, 0.4), circle(0, 0, 5.9)), 0, mx - 1.5, 0),
-      extrudeZY(withHoles(poly(oct, 0.4), circle(0, 0, 8.2)), mx - 1.5, mx, 0.4, 1)
+      extrudeZY(
+        withHoles(poly(oct, 0.4), circle(0, 0, 8.2)),
+        mx - 1.5,
+        mx,
+        0.4,
+        1
+      )
     );
   } else {
     const pts: Pt[] = [

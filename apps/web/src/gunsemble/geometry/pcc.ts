@@ -208,14 +208,21 @@ export function barrel(lengthIn: number): PartGeo {
     [55, 12.6],
     [55, 10],
     [92, 9.6],
+    [sh - 16, 8.45],
+    // relieved band carrying the wrench flats just behind the thread shoulder
+    [sh - 15, 7],
+    [sh - 3, 7],
+    [sh - 2, 8.4],
     [sh, 8.4],
     [sh, 6.3],
-    [mx - 0.6, 6.3],
-    [mx, 5.6],
-    [mx, 4.6],
+    [mx - 0.8, 6.3],
+    [mx, 5.5],
+    // recessed target crown
+    [mx - 1, 4.6],
     [0, 4.6],
   ];
   const k = new Kit().add("steel", latheX(pts, 0, 0, 40));
+  k.add("steel", prismX(8.4, sh - 15, sh - 3, 6));
   // extractor cut on the right of the breech
   k.add("steelBright", box(-0.2, 4, -2, 2, 9.4, 10.2));
   return k.build();
@@ -257,7 +264,7 @@ export function barrelNut(): PartGeo {
 
 /** Slim octagonal M-LOK handguard from the receiver face forward. */
 export function handguard(lengthMm: number): PartGeo {
-  const x0 = PCC.REC_FRONT;
+  const x0 = PCC.REC_FRONT + 0.5; // hairline gap at the receiver face
   const x1 = x0 + lengthMm;
   const R = PCC.MLOK_FACE;
   const WALL = 2.4;
@@ -988,7 +995,7 @@ export function magRelease(): PartGeo {
       0.8
     ),
     // cross button through the receiver, proud on the left
-    cylZ(4.4, -15.4, 13.6, -64, -38, 18)
+    cylZ(4.4, -17.4, 13.6, -64, -38, 18)
   );
   for (let y = -64; y <= -59; y += 2.4)
     k.add("steel", box(-76, -74.6, y, y + 1.2, -4.4, 4.4));
@@ -1429,7 +1436,7 @@ function topRail(x0: number, x1: number, mat: MatKey = "handguard") {
 
 /** Polymer handguard: rounded square tube with vent windows, rail on top. */
 export function handguardPolymer(lengthMm: number): PartGeo {
-  const x0 = PCC.REC_FRONT;
+  const x0 = PCC.REC_FRONT + 0.5; // hairline gap at the receiver face
   const x1 = x0 + lengthMm;
   const R = PCC.MLOK_FACE;
   const outer = rect(-R, R, -R, R + 1, 6);
@@ -1462,7 +1469,7 @@ export function handguardPolymer(lengthMm: number): PartGeo {
 
 /** Nose cap for the shortest barrels: a clamp collar carrying a rail stub. */
 export function handguardCap(lengthMm: number): PartGeo {
-  const x0 = PCC.REC_FRONT;
+  const x0 = PCC.REC_FRONT + 0.5; // hairline gap at the receiver face
   const x1 = x0 + lengthMm;
   const R = PCC.MLOK_FACE;
   const ring = withHoles(poly(ngon(R + 1.2, 8)), poly(ngon(R - 2.6, 8)));
@@ -1481,7 +1488,7 @@ export function handguardCap(lengthMm: number): PartGeo {
  * cocking-tube housing running above the barrel, and the rail on top of that.
  */
 export function handguardSlim(lengthMm: number): PartGeo {
-  const x0 = PCC.REC_FRONT;
+  const x0 = PCC.REC_FRONT + 0.5; // hairline gap at the receiver face
   const x1 = x0 + lengthMm;
   const R = PCC.MLOK_FACE;
   const k = new Kit().add(

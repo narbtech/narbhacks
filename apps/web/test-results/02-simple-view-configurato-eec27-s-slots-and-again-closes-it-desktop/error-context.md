@@ -105,20 +105,6 @@ Call log:
                     - generic [ref=f1e175]: Mil-spec A2 flash hider
     - button "What are you looking for? Open the chat" [ref=f1e178]:
       - generic [ref=f1e181]: Looking for something?
-  - generic:
-    - generic:
-      - generic:
-        - generic:
-          - generic:
-            - generic:
-              - button "Open Next.js Dev Tools":
-                - generic:
-                  - generic:
-                    - text: Compiling
-                    - generic:
-                      - generic: .
-                      - generic: .
-                      - generic: .
   - alert [ref=f1e182]
 ```
 

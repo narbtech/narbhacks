@@ -82,7 +82,7 @@ const barrels: Product[] = tag(
       price: 350,
       blurb:
         "The full-length rifle barrel: the longest sight radius and the most velocity from the cartridge.",
-      p: { len: 22, contour: "standard", threaded: false },
+      p: { len: 22, lengthIn: 22, contour: "standard", threaded: false },
     },
     {
       id: "cl-bbl-18",
@@ -91,7 +91,7 @@ const barrels: Product[] = tag(
       price: 380,
       blurb:
         "Four inches shorter for a handier rifle in the woods; the stock, handguard and gas system move back with it.",
-      p: { len: 18, contour: "standard", threaded: false },
+      p: { len: 18, lengthIn: 18, contour: "standard", threaded: false },
     },
     {
       id: "cl-bbl-16",
@@ -102,7 +102,7 @@ const barrels: Product[] = tag(
       blurb:
         "The shortest barrel that keeps the rifle a rifle, threaded at the muzzle for a modern brake or a suppressor.",
       tags: ["threaded"],
-      p: { len: 16.25, contour: "standard", threaded: true },
+      p: { len: 16.25, lengthIn: 16.25, contour: "standard", threaded: true },
     },
     {
       id: "cl-bbl-22hv",
@@ -112,7 +112,7 @@ const barrels: Product[] = tag(
       blurb:
         "A thicker stainless barrel that stays put as it heats up through a long string; turned down at the muzzle to take the factory devices.",
       tags: ["heavy"],
-      p: { len: 22, contour: "heavy", threaded: false },
+      p: { len: 22, lengthIn: 22, contour: "heavy", threaded: false },
     },
   ],
   { category: "barrel" }

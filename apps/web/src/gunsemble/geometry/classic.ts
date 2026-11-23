@@ -33,6 +33,7 @@ import {
   helixX,
   Kit,
   latheX,
+  loft,
   type MatKey,
   merge,
   norm,
@@ -457,7 +458,7 @@ export function receiver(): PartGeo {
     [-9.09, 10, 0],
     [-H, 10, 1.5],
   ]);
-  let body = extrudeZY(u, CL.BRIDGE_X1 - 1, -1, 0.6);
+  let body = extrudeZY(u, CL.BRIDGE_X1 - 1, -1, 0.8, 2);
   body = cut(
     body,
     // magazine well through the floor of the channel
@@ -466,16 +467,16 @@ export function receiver(): PartGeo {
   const k = new Kit().add("metal", body);
 
   // heel (rear sight seat) and bridge, both closed over the bolt's path
-  const heel = withHoles(
-    poly([
-      [-H, B, 2],
-      [H, B, 2],
-      [H, CL.HEEL_TOP, 2],
-      [-H, CL.HEEL_TOP, 2],
-    ]),
-    circle(0, 0, 10.5)
-  );
-  k.add("metal", extrudeZY(heel, CL.RX0, CL.BRIDGE_X0, 1.2, 2));
+  // the heel is closed at the back, so draw it in side view: that gives the
+  // big radius over its rear top corner the real receiver has
+  const heel = poly([
+    [CL.RX0, B, 3],
+    [CL.BRIDGE_X0 + 0.6, B, 0],
+    [CL.BRIDGE_X0 + 0.6, CL.HEEL_TOP, 0],
+    [CL.RX0 + 4, CL.HEEL_TOP, 9],
+    [CL.RX0, CL.HEEL_TOP - 10, 4],
+  ]);
+  k.add("metal", extrudeXY(heel, -H, H, 1.6, 3));
   const bridge = withHoles(
     poly([
       [-H, B, 2],
@@ -488,7 +489,7 @@ export function receiver(): PartGeo {
     ]),
     circle(0, 0, 10.5)
   );
-  k.add("metal", extrudeZY(bridge, CL.BRIDGE_X0, CL.BRIDGE_X1, 1, 2));
+  k.add("metal", extrudeZY(bridge, CL.BRIDGE_X0, CL.BRIDGE_X1, 1.2, 3));
 
   // receiver ring around the barrel shank, with a flat underside
   k.add(
@@ -513,6 +514,7 @@ export function receiver(): PartGeo {
   k.add(
     "metal",
     rbox(-150, -16, -6.5, -3, H - 0.5, 20.5, 0.8),
+    rbox(-150, -16, -3.4, -2.6, H - 0.5, 16.6, 0.3),
     cylZ(5, -H - 2.6, -H + 0.5, MOUNT_BOSS_X, 4, 24),
     // recoil lug tang under the heel that bears on the stock
     rbox(-232, -214, B - 6, B + 1, -8, 8, 1.2)
@@ -700,6 +702,24 @@ export function opRodGuide(): PartGeo {
 
 const GAS_Y = -22;
 
+/** A ring round the barrel with its outer edges chamfered, as cast and machined. */
+function collar(r: number, R: number, a: number, b: number, c = 0.9): Geo {
+  return latheX(
+    [
+      [a, r],
+      [a, R - c],
+      [a + c, R],
+      [b - c, R],
+      [b, R - c],
+      [b, r],
+      [a, r],
+    ],
+    0,
+    0,
+    40
+  );
+}
+
 export function gasCylinder(contour: Contour, lengthIn: number): PartGeo {
   const [g0, g1] = gasX(lengthIn);
   const r0 = barrelR(contour, g0) + 0.15;
@@ -707,10 +727,27 @@ export function gasCylinder(contour: Contour, lengthIn: number): PartGeo {
   const k = new Kit().add(
     "metal",
     // rear ring (front band) and front ring clamp the barrel
-    tubeX(r0 + 3.6, r0, g0, g0 + 14, 0, 0, 36),
-    tubeX(r1 + 3.6, r1, g1 - 18, g1, 0, 0, 36),
-    // the cylinder itself with a bore for the piston
-    tubeX(10, 5.8, g0, g1, GAS_Y, 0, 32),
+    collar(r0, r0 + 3.6, g0, g0 + 14),
+    collar(r1, r1 + 3.6, g1 - 18, g1),
+    // the cylinder itself: bosses at each end, a waist between
+    latheX(
+      [
+        [g0, 5.8],
+        [g0, 9],
+        [g0 + 1.2, 10.2],
+        [g0 + 15, 10.2],
+        [g0 + 19, 9.3],
+        [g1 - 23, 9.3],
+        [g1 - 19, 10.2],
+        [g1 - 1.2, 10.2],
+        [g1, 9],
+        [g1, 5.8],
+        [g0, 5.8],
+      ],
+      GAS_Y,
+      0,
+      32
+    ),
     // webs that join the rings to the cylinder
     rbox(g0, g0 + 14, GAS_Y + 4, -r0 + 1.5, -7, 7, 1),
     rbox(g1 - 18, g1, GAS_Y + 4, -r1 + 1.5, -7, 7, 1),
@@ -750,7 +787,7 @@ export function gasLock(r: number, g1: number, pad: boolean): PartGeo {
   const R = r + 3.6;
   const k = new Kit().add(
     "metal",
-    tubeX(R, r + 0.15, g1, g1 + 10, 0, 0, 36),
+    collar(r + 0.15, R, g1, g1 + 10),
     rbox(g1, g1 + 10, GAS_Y - 9, -r + 1, -9, 9, 2)
   );
   // spanner flats on the ring
@@ -767,9 +804,21 @@ export function gasPlug(g1: number): PartGeo {
     .add(
       "steel",
       cylX(5.2, g1 - 6, g1 + 10, GAS_Y, 0, 20),
-      prismX(7.2, g1 + 10, g1 + 17, 6, GAS_Y, 0)
+      prismX(7.2, g1 + 10, g1 + 16, 6, GAS_Y, 0),
+      // chamfered face with a screwdriver slot
+      latheX(
+        [
+          [g1 + 16, 0],
+          [g1 + 16, 6.2],
+          [g1 + 17.2, 5],
+          [g1 + 17.2, 0],
+        ],
+        GAS_Y,
+        0,
+        24
+      )
     )
-    .add("steelBright", cylX(2, g1 + 16.9, g1 + 17.3, GAS_Y, 0, 12))
+    .add("black", box(g1 + 16.9, g1 + 17.4, GAS_Y - 0.7, GAS_Y + 0.7, -4.4, 4.4))
     .build();
 }
 
@@ -955,7 +1004,20 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
         36
       ),
       // crown ring that closes the front of the prongs
-      tubeX(10.4, 7.5, 77, 84, 0, 0, 36),
+      latheX(
+        [
+          [77, 7.5],
+          [77, 10.4],
+          [83, 10.4],
+          [84, 9.4],
+          [84, 7.9],
+          [83.4, 7.5],
+          [77, 7.5],
+        ],
+        0,
+        0,
+        36
+      ),
       // front-sight dovetail seat and the bayonet lug underneath
       rbox(5, 23, 8, FS_SIGHT_TOP, -6.5, 6.5, 1),
       rbox(4, 30, -15.5, -8, -4, 4, 1.4)
@@ -1317,8 +1379,8 @@ export function triggerHousing(style: TriggerStyle): PartGeo {
   );
   const k = new Kit().add(
     mat,
-    extrudeXY(body, -11, 11, 1.2, 2),
-    extrudeXY(guard, -5.5, 5.5, 1.2, 2),
+    extrudeXY(body, -11, 11, 1.4, 2),
+    extrudeXY(guard, -4.4, 4.4, 1.9, 3),
     // latch tab at the rear of the guard
     rbox(-226, -210, -52, -46, -6, 6, 2)
   );
@@ -1484,28 +1546,66 @@ export function magazine(rounds: number): PartGeo {
     0
   );
   const W = 10.5;
+  const lip = poly(
+    [
+      [x0 + 8, top - 1],
+      [x1 - 22, top - 1],
+      [x1 - 26, top + 4, 2],
+      [x0 + 12, top + 4, 2],
+    ],
+    0
+  );
   const k = new Kit().add(
     "parkerized",
     extrudeXY(side, -W, W, 1, 2),
-    // feed lips
-    extrudeXY(
-      poly(
-        [
-          [x0 + 8, top - 1],
-          [x1 - 22, top - 1],
-          [x1 - 26, top + 4, 2],
-          [x0 + 12, top + 4, 2],
-        ],
-        0
-      ),
-      -7.4,
-      7.4,
-      0.6
-    ),
+    // feed lips, curled in over the top round
+    extrudeXY(lip, 3.4, 7.6, 0.8, 2),
+    extrudeXY(lip, -7.6, -3.4, 0.8, 2),
     // front lug that hooks into the receiver, rear notch for the catch
     rbox(x1 - 1, x1 + 3.5, top - 12, top - 1, -5, 5, 1),
     rbox(x0 - 2.5, x0 + 1, top - 30, top - 24, -5, 5, 1)
   );
+  // the top round, staggered to the right, showing between the lips
+  const cx = x0 + 9;
+  k.add(
+    "brass",
+    latheX(
+      [
+        [cx, 0],
+        [cx, 5.6],
+        [cx + 0.8, 5.9],
+        [cx + 39, 5.6],
+        [cx + 43, 4.4],
+        [cx + 51, 4.4],
+        [cx + 51, 0],
+      ],
+      top - 1.8,
+      1.6,
+      20
+    )
+  );
+  k.add(
+    "copper",
+    latheX(
+      [
+        [cx + 51, 0],
+        [cx + 51, 3.9],
+        [cx + 58, 3.8],
+        [cx + 68, 1.6],
+        [cx + 70, 0],
+      ],
+      top - 1.8,
+      1.6,
+      16
+    )
+  );
+  // witness holes on the left show how many rounds are left
+  for (const y of [top - 26, top - 50, top - 74, top - 98, top - 122, top - 146]) {
+    if (y > bot + 14) {
+      const xh = x0 + 12 + (top - y) * RAKE;
+      k.add("black", cylZ(2.2, -W - 0.35, -W + 0.6, xh, y, 14));
+    }
+  }
   // floorplate
   k.add(
     "steel",
@@ -1535,7 +1635,7 @@ export function magazine(rounds: number): PartGeo {
 export function follower(): PartGeo {
   const x0 = CL.MAG_X0;
   const x1 = CL.MAG_X1;
-  const y = CL.MAG_TOP - 4;
+  const y = CL.MAG_TOP - 15;
   return new Kit()
     .add(
       "steel",
@@ -2233,10 +2333,67 @@ export const bipodRailDepth = (mlok: boolean) => (mlok ? 12 : 20);
 export type SlingStyle = "leather" | "nylon";
 
 /** A strap hanging between two swivel bars (gun space). */
+/**
+ * Rings for a strap following a curve in the side plane. Near the swivels the
+ * strap's width runs across the gun (round the swivel bar); away from them it
+ * turns a quarter twist and hangs face-on, as a real sling does.
+ */
+function strapRings(
+  pts: Pt[],
+  halfW: number,
+  halfT: number,
+  i0: number,
+  i1: number,
+  off = 0
+): Vec3[][] {
+  const n = pts.length - 1;
+  const smooth = (e0: number, e1: number, t: number) => {
+    const u = Math.min(1, Math.max(0, (t - e0) / (e1 - e0)));
+    return u * u * (3 - 2 * u);
+  };
+  const rings: Vec3[][] = [];
+  for (let i = i0; i <= i1; i++) {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(n, i + 1)];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const l = Math.hypot(dx, dy);
+    const nx = -dy / l;
+    const ny = dx / l;
+    const t = i / n;
+    const th = (Math.PI / 2) * smooth(0, 0.14, t) * smooth(1, 0.86, t);
+    const c = Math.cos(th);
+    const sn = Math.sin(th);
+    // width direction and thickness direction, both across the curve
+    const W: Vec3 = [sn * nx, sn * ny, c];
+    const T: Vec3 = [c * nx, c * ny, -sn];
+    const o: Vec3 = [pts[i][0] + T[0] * off, pts[i][1] + T[1] * off, T[2] * off];
+    const prof: Pt[] = [
+      [halfW, halfT * 0.5],
+      [halfW - halfT * 0.5, halfT],
+      [-halfW + halfT * 0.5, halfT],
+      [-halfW, halfT * 0.5],
+      [-halfW, -halfT * 0.5],
+      [-halfW + halfT * 0.5, -halfT],
+      [halfW - halfT * 0.5, -halfT],
+      [halfW, -halfT * 0.5],
+    ];
+    rings.push(
+      prof.map(([u, v]): Vec3 => [
+        o[0] + W[0] * u + T[0] * v,
+        o[1] + W[1] * u + T[1] * v,
+        o[2] + W[2] * u + T[2] * v,
+      ])
+    );
+  }
+  return rings;
+}
+
 export function sling(style: SlingStyle, rear: Pt, front: Pt): PartGeo {
   const sag = style === "leather" ? 46 : 34;
-  const n = 40;
-  const t2 = style === "leather" ? 1.8 : 1.3;
+  const n = 48;
+  const halfT = style === "leather" ? 1.6 : 1.1;
+  const halfW = 15.5;
   const pts: Pt[] = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;
@@ -2245,80 +2402,33 @@ export function sling(style: SlingStyle, rear: Pt, front: Pt): PartGeo {
       rear[1] + (front[1] - rear[1]) * t - sag * Math.sin(Math.PI * t),
     ]);
   }
-  // offset the centre line both ways for a strap of even thickness
-  const outer: Pt[] = [];
-  const inner: Pt[] = [];
-  for (let i = 0; i <= n; i++) {
-    const a = pts[Math.max(0, i - 1)];
-    const b = pts[Math.min(n, i + 1)];
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const l = Math.hypot(dx, dy);
-    const nx = -dy / l;
-    const ny = dx / l;
-    outer.push([pts[i][0] + nx * t2, pts[i][1] + ny * t2]);
-    inner.push([pts[i][0] - nx * t2, pts[i][1] - ny * t2]);
-  }
-  const strap = poly([...outer, ...inner.reverse()]);
-  const W = 15.5;
   const mat: MatKey = style === "leather" ? "bakelite" : "polymer";
-  const k = new Kit().add(mat, extrudeXY(strap, -W, W, 0.4));
+  const k = new Kit().add(mat, loft(strapRings(pts, halfW, halfT, 0, n)));
   // loops round the swivel bars
   for (const p of [rear, front]) {
     k.add(
       mat,
       extrudeXY(
         withHoles(circle(p[0], p[1], 4.4), circle(p[0], p[1], 2.2)),
-        -W,
-        W,
-        0.3
+        -halfW,
+        halfW,
+        0.6,
+        2
       )
     );
   }
-  const at = (t: number): Pt => pts[Math.round(t * n)];
+  const idx = (t: number) => Math.round(t * n);
+  const band = (t: number, w: number, th: number, off = 0) =>
+    loft(strapRings(pts, w, th, idx(t) - 1, idx(t) + 1, off));
   if (style === "leather") {
-    // brass hook and keepers of an M1907-pattern sling, and the doubled tail
-    for (const t of [0.22, 0.3]) {
-      const [x, y] = at(t);
-      k.add("brass", rbox(x - 3, x + 3, y - 3.6, y + 3.6, -W - 1, W + 1, 1));
-    }
-    const [hx, hy] = at(0.75);
-    k.add(
-      mat,
-      rbox(hx - 6, hx + 6, hy - 3.6, hy + 3.6, -W - 1.4, W + 1.4, 1.6)
-    );
-    const tail: Pt[] = pts.slice(Math.round(0.3 * n), Math.round(0.72 * n));
-    for (let i = 0; i < tail.length - 1; i++) {
-      const a: Vec3 = [tail[i][0], tail[i][1] - 3.6, 0];
-      const b: Vec3 = [tail[i + 1][0], tail[i + 1][1] - 3.6, 0];
-      k.add(
-        mat,
-        tr(
-          rotZ(
-            box(
-              -0.1,
-              Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.1,
-              -1.6,
-              1.6,
-              -W + 1,
-              W - 1
-            ),
-            (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
-          ),
-          a[0],
-          a[1],
-          0
-        )
-      );
-    }
+    // brass keepers and hook of an M1907-pattern sling, and the doubled tail
+    k.add("brass", band(0.22, halfW + 1, halfT + 1.6), band(0.3, halfW + 1, halfT + 1.6));
+    k.add(mat, band(0.75, halfW + 1.4, halfT + 2.6));
+    k.add(mat, loft(strapRings(pts, halfW - 1, halfT, idx(0.3), idx(0.72), -2 * halfT - 0.4)));
   } else {
     // ladder-lock adjuster
-    const [x, y] = at(0.4);
-    k.add("polymer", rbox(x - 9, x + 9, y - 4, y + 4, -W - 2, W + 2, 1.5));
-    k.add(
-      "steel",
-      rbox(x - 1, x + 1, y - 4.4, y + 4.4, -W - 2.4, W + 2.4, 0.4)
-    );
+    k.add("polymer", band(0.4, halfW + 2, halfT + 3));
+    k.add("steel", band(0.4, halfW + 2.6, halfT + 0.8));
   }
   return k.build();
 }
