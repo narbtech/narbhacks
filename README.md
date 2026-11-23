@@ -89,7 +89,9 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
   (`apps/web/src/gunsemble/catalog/research/prices.ts`). About 420 branded
   parts and all factory parts still carry a placeholder, labelled SAMPLE:
   four makers refuse automated reading, and entries whose variants differ in
-  price were left out rather than guessed.
+  price were left out rather than guessed. One figure is used for a part
+  everywhere it appears: its card, the build total, the compare table, the
+  price sort and the chat's answers (`catalog/buildPrice.ts`).
 - **Shop this build**: one button on the build lists the firearm and every
   fitted part with its price and a "Where to buy" button that shows the
   sellers for that item. Every seller link says which site it opens. Four
