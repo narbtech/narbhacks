@@ -5,6 +5,7 @@
  * It is staged with short delays so the UI can show the specialists working,
  * and its summaries say plainly that stored research was replayed.
  */
+
 import {
   allResearch,
   catalogItems,
@@ -14,6 +15,7 @@ import {
   retailers,
   shipRules,
 } from "../catalog";
+import { partTitle } from "../catalog/title";
 import { evaluate, familiesOf, subjectFor, targetFor } from "../compat/engine";
 import {
   type AgentStep,
@@ -128,7 +130,7 @@ export function catalogView(cat: DiscoveryCatalog) {
     const i = item(r.productId);
     if (i) {
       return {
-        name: `${i.brand} ${i.name}`,
+        name: partTitle(i),
         sources: i.sources,
         listings: i.listings,
         regulatory: i.regulatory,
@@ -250,7 +252,7 @@ export function deterministicSteps(
       verdict = evaluate(
         {
           id: item.id,
-          name: `${item.brand} ${item.name}`,
+          name: partTitle(item),
           requires: item.requires,
           fitments: item.fitments,
           caliber: item.caliber,

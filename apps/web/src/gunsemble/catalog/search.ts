@@ -15,11 +15,13 @@
  *     contiguous, then all words in the name, then anywhere), then by which
  *     fields matched, then researched over listed, then shorter titles.
  */
+
 import type { CatalogItem, Firearm, PlatformId } from "../contracts";
 import { FIREARM_TAXONOMY, PRODUCT_CATEGORIES } from "../contracts";
 import { loadAllPlatforms } from "../platforms";
 import type { Product } from "../types";
 import { catalogItems, firearms } from "./index";
+import { partTitle } from "./title";
 
 export type SearchKind = "firearm" | "family" | "maker" | "part" | "supply";
 
@@ -964,7 +966,7 @@ export function searchCatalog(
       hits.push({
         kind: "supply",
         id: s.item.id,
-        title: `${s.item.brand} ${s.item.name}`,
+        title: partTitle(s.item),
         subtitle: s.item.caliber ?? s.item.category,
         score: finish(r.score, s),
         brand: s.item.brand,
@@ -1009,7 +1011,7 @@ function buildPartIndex(): Promise<PartIndex> {
           const categoryLabel = category ? PRODUCT_CATEGORIES[category] : "";
           const B = searchTokens(product.brand);
           const N = searchTokens(product.name);
-          const title = `${product.brand} ${product.name}`;
+          const title = partTitle(product);
           byId.set(product.id, {
             product,
             title,

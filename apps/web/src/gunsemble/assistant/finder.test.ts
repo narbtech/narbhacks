@@ -16,6 +16,7 @@ import {
   nextTurn,
   openingTurn,
   SHOW_AT_MOST,
+  withoutPrice,
 } from "./finder";
 
 const home: FinderContext = { screen: "home" };
@@ -329,6 +330,26 @@ describe("parts", () => {
   });
 });
 
+describe("a price in a request", () => {
+  it("is not taken for a model number when no firearm is open", async () => {
+    const { last } = await chat(["a red dot under $400"]);
+    expect(titles(last).join(" ")).not.toMatch(/M400/);
+    expect(last.text).not.toMatch(/M400/);
+  });
+
+  it("is taken out of the request, and a size is left in", () => {
+    expect(withoutPrice("a red dot under $400")).toBe("a red dot");
+    expect(withoutPrice("lights below 1,000 for my glock")).toBe(
+      "lights for my glock"
+    );
+    expect(withoutPrice("glock 19 $600 or less")).toBe("glock 19");
+    expect(withoutPrice("my budget is 400 for an optic")).toBe("for an optic");
+    expect(withoutPrice("a pistol with a barrel under 4 in")).toBe(
+      "a pistol with a barrel under 4 in"
+    );
+  });
+});
+
 describe("with a firearm open", () => {
   let ctx: FinderContext;
   let g19: Firearm;
@@ -387,6 +408,16 @@ describe("with a firearm open", () => {
     );
     expect(parts.length).toBeGreaterThan(0);
     for (const p of parts) expect(p.price.amount).toBeLessThanOrEqual(300);
+  });
+
+  it("reads a dollar ceiling as a budget, not as a model number", async () => {
+    const { last } = await chat(["a red dot under $400"], ctx);
+    expect(titles(last).join(" ")).not.toMatch(/M400/);
+    const parts = last.cards.filter(
+      (c): c is Extract<Card, { kind: "part" }> => c.kind === "part"
+    );
+    expect(parts.length).toBeGreaterThan(0);
+    for (const p of parts) expect(p.price.amount).toBeLessThanOrEqual(400);
   });
 
   it("does not read a size as a price ceiling", () => {

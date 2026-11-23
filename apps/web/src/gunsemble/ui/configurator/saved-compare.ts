@@ -1,5 +1,6 @@
 import { getFirearm, priceOf } from "../../catalog";
 import { buildPrice } from "../../catalog/buildPrice";
+import { partTitle } from "../../catalog/title";
 import { FINISHES } from "../../materials";
 import { loadPlatform } from "../../platforms";
 import { decodeBuild, parseHeader } from "../../state/share";
@@ -58,7 +59,7 @@ function cell(r: Resolved, slotId: string): SlotRow["a"] {
   const product = slot?.options.find((o) => o.id === id);
   return product
     ? {
-        name: `${product.brand} ${product.name}`,
+        name: partTitle(product),
         price: priceOf(product).amount,
       }
     : null;

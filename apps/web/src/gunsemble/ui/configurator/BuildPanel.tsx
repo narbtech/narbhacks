@@ -3,6 +3,7 @@
 import { CircleAlert, Info, Store } from "lucide-react";
 import { getFirearm } from "../../catalog";
 import { buildPrice } from "../../catalog/buildPrice";
+import { partTitle } from "../../catalog/title";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { CompatState } from "../../contracts";
 import { useStore } from "../../state/store";
@@ -157,7 +158,7 @@ export function BuildPanel({ quiet }: { quiet?: boolean }) {
                     {slot.label}
                   </span>
                   <span className="block text-sm leading-snug text-fog-50">
-                    {product.brand} {product.name}
+                    {partTitle(product)}
                   </span>
                   {quiet ? (
                     <FitDot state={verdict.state} className="mt-1" />
@@ -175,9 +176,7 @@ export function BuildPanel({ quiet }: { quiet?: boolean }) {
                 >
                   <Store size={16} aria-hidden="true" />
                   Where to buy
-                  <span className="sr-only">
-                    : {product.brand} {product.name}
-                  </span>
+                  <span className="sr-only">: {partTitle(product)}</span>
                 </button>
               ) : null}
             </li>

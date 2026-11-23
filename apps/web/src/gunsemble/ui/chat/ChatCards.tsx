@@ -10,7 +10,7 @@ import {
 import { useState } from "react";
 import type { Card } from "../../assistant/finder";
 import { catalogItems } from "../../catalog";
-import { money } from "../format";
+import { money, noPrice } from "../format";
 import { Badge, CompatBadge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -121,12 +121,16 @@ function Part({
         <span className="font-display text-sm font-semibold text-fog-50">
           {card.title}
         </span>
-        <span className="gs-num text-sm text-fog-100">
-          {money(card.price.amount)}
-          <span className="ml-1 text-[11px] font-normal text-fog-500">
-            {card.price.kind === "msrp" ? "MSRP" : "sample price"}
+        {noPrice(card.price) ? (
+          <span className="text-[11px] text-fog-400">No price on file</span>
+        ) : (
+          <span className="gs-num text-sm text-fog-100">
+            {money(card.price.amount)}
+            <span className="ml-1 text-[11px] font-normal text-fog-500">
+              {card.price.kind === "msrp" ? "MSRP" : "sample price"}
+            </span>
           </span>
-        </span>
+        )}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {card.fit ? (

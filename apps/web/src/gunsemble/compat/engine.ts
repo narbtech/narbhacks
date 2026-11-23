@@ -15,6 +15,7 @@
  * The verdict is about documentation, not safety. Physical fit is for the
  * retailer or manufacturer to confirm.
  */
+import { partTitle } from "../catalog/title";
 import {
   type Firearm,
   type Fitment,
@@ -292,7 +293,7 @@ export function subjectFor(
 ): CompatSubject {
   return {
     id: product.id,
-    name: `${product.brand} ${product.name}`,
+    name: partTitle(product),
     requires: mergeClaims(research?.requires ?? [], product.requires),
     fitments: research?.fitments ?? [],
   };

@@ -11,6 +11,7 @@ import {
 } from "../../catalog";
 import { dimensionCoverage, dimensionRows } from "../../catalog/dimensions";
 import { catalogQuality } from "../../catalog/quality";
+import { partTitle } from "../../catalog/title";
 import { FIREARM_TAXONOMY, type Retailer } from "../../contracts";
 import { Badge } from "../kit/badge";
 import { Button } from "../kit/button";
@@ -62,7 +63,7 @@ export function HealthPanel({
     ...allResearch().map((r) => ({ d: r.lastVerified, what: r.productId })),
     ...catalogItems.map((i) => ({
       d: i.lastVerified,
-      what: `${i.brand} ${i.name}`,
+      what: partTitle(i),
     })),
   ].sort((a, b) => a.d.localeCompare(b.d));
   const oldest = dated[0];

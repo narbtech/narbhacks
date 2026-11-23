@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { partTitle } from "../../catalog/title";
 import { bridge } from "../../scene/bridge";
 import { selectShown, useStore } from "../../state/store";
 import type { SlotDef } from "../../types";
@@ -255,7 +256,7 @@ export function SceneOverlay() {
               else markers.current.delete(slot.id);
             }}
             data-slot={slot.id}
-            aria-label={`${slot.label}: ${product ? `${product.brand} ${product.name}` : "empty"}. Open this slot.`}
+            aria-label={`${slot.label}: ${product ? partTitle(product) : "empty"}. Open this slot.`}
             onClick={() => focusSlot(slot.id)}
             className="group pointer-events-auto absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full transition-opacity duration-150 focus-visible:outline-none"
             style={{ opacity: 0, visibility: "hidden" }}

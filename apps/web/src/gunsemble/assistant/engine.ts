@@ -6,8 +6,10 @@
  * comes from `verdictFor`, which wraps the compatibility engine. It describes
  * and lists only; applying a product is the UI's job when the customer taps it.
  */
+
 import { getResearch, itemsFor, priceOf } from "../catalog";
 import { buildPrice } from "../catalog/buildPrice";
+import { partTitle } from "../catalog/title";
 import {
   type CatalogItem,
   type Firearm,
@@ -493,7 +495,7 @@ function explain(
       : "";
   return reply(
     "explain",
-    `${product.brand} ${product.name} (${target.slotLabel}): ${verdict.headline}. ${reasons}${tail}`
+    `${partTitle(product)} (${target.slotLabel}): ${verdict.headline}. ${reasons}${tail}`
       .replace(/\s+/g, " ")
       .trim(),
     {
@@ -618,7 +620,7 @@ function compare(
     const diff = Math.abs(pa - pb);
     const cheaper = pa <= pb ? a : b;
     const line = (h: ProductHit) =>
-      `${h.product.brand} ${h.product.name}: about ${usd(priceOf(h.product).amount)},${h.verdict.headline.toLowerCase()}. ${h.product.blurb}`;
+      `${partTitle(h.product)}: about ${usd(priceOf(h.product).amount)},${h.verdict.headline.toLowerCase()}. ${h.product.blurb}`;
     return reply(
       "compare",
       `${line(a)} ${line(b)} The ${cheaper.product.name} is about ${usd(diff)} less. ${PRICE_NOTE}`,

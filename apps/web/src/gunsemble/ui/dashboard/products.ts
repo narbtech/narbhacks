@@ -1,4 +1,5 @@
 import { getResearch, priceOf } from "../../catalog";
+import { partTitle } from "../../catalog/title";
 import {
   type PlatformId,
   PRODUCT_CATEGORIES,
@@ -51,7 +52,7 @@ export function mergeProducts(defs: PlatformDef[]): MergedProduct[] {
     }
   }
   return [...map.values()].sort((a, b) =>
-    `${a.brand} ${a.name}`.localeCompare(`${b.brand} ${b.name}`)
+    partTitle(a).localeCompare(partTitle(b))
   );
 }
 
@@ -82,9 +83,7 @@ export function groupProducts(
         products: slot.options
           .map((o) => byId.get(o.id))
           .filter((m): m is MergedProduct => m !== undefined)
-          .sort((a, b) =>
-            `${a.brand} ${a.name}`.localeCompare(`${b.brand} ${b.name}`)
-          ),
+          .sort((a, b) => partTitle(a).localeCompare(partTitle(b))),
       }))
       .filter((s) => s.products.length > 0),
   }));

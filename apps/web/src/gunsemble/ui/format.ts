@@ -17,6 +17,10 @@ const cents = new Intl.NumberFormat("en-US", {
 export const money = (n: number) =>
   Math.abs(n - Math.round(n)) < 0.005 ? whole.format(n) : cents.format(n);
 
+/** A stand-in of zero is no price at all, not a free part. */
+export const noPrice = (p: { amount: number; kind: "msrp" | "sample" }) =>
+  p.kind === "sample" && p.amount === 0;
+
 /** Product name and tagline used across the UI. */
 export const SITE_NAME = "Gunsemble";
 export const TAGLINE = "Build It. See It. Own It.";

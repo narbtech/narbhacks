@@ -2,6 +2,7 @@
 
 import { ChevronDown, ShoppingBag, Store } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { partTitle } from "../../catalog/title";
 import { useStore } from "../../state/store";
 import { money } from "../format";
 import { Button } from "../kit/button";
@@ -186,7 +187,7 @@ export function ShopDialog() {
                     key={slot.id}
                     id={slot.id}
                     eyebrow={slot.label}
-                    title={`${product.brand} ${product.name}`}
+                    title={partTitle(product)}
                     action="Where to buy"
                     open={row === slot.id}
                     onToggle={() => toggle(slot.id)}

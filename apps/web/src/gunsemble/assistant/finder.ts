@@ -21,6 +21,7 @@
  * (`compat/verdicts.ts`). A firearm that is only listed (name on file, no
  * research) is never shown with specifications.
  */
+
 import { catalogItems, firearms, getFirearm, priceOf } from "../catalog";
 import {
   CARTRIDGE_ALIASES,
@@ -37,6 +38,7 @@ import {
   typeLabel,
   variantsOf,
 } from "../catalog/search";
+import { partTitle } from "../catalog/title";
 import { verdictForProduct } from "../compat/verdicts";
 import {
   type CompatState,
@@ -1215,7 +1217,7 @@ function supplyCard(
   return {
     kind: "supply",
     itemId,
-    title: `${item.brand} ${item.name}`,
+    title: partTitle(item),
     subtitle: item.caliber ?? item.category,
     msrpUsd: item.msrpUsd,
     fit,
@@ -1479,7 +1481,7 @@ function fromAssistant(r: AssistantReply, ctx: FinderContext): BotTurn {
       platform: platformId,
       slotId: h.slotId,
       slotLabel: h.slotLabel,
-      title: `${h.product.brand} ${h.product.name}`,
+      title: partTitle(h.product),
       price: { amount: price.amount, kind: price.kind },
       fit: {
         state: h.verdict.state,
@@ -1533,6 +1535,20 @@ export function asksBudget(raw: string): boolean {
     /\b(?:under|below|less than|at most|up to)\s+[\d,]+(?:\.\d+)?\s*(\S*)/
   );
   return m ? !SIZE_UNIT.test(m[1] ?? "") : false;
+}
+
+/** The request with its price ceiling taken out: "$400" is not a model number. */
+export function withoutPrice(text: string): string {
+  return text
+    .replace(
+      /\b(?:under|below|less than|cheaper than|at most|up to|within)\s+(\$?)\s*[\d,]+(?:\.\d+)?\s*(\S*)/gi,
+      (all, dollar: string, next: string) =>
+        !dollar && SIZE_UNIT.test(next.toLowerCase()) ? all : ` ${next}`
+    )
+    .replace(/\b(?:my |a )?budget(?: is| of)?\s+\$?\s*[\d,]+(?:\.\d+)?/gi, " ")
+    .replace(/\$\s*[\d,]+(?:\.\d+)?(?:\s+or (?:less|under))?/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 const RESTART =
@@ -1593,7 +1609,9 @@ export async function nextTurn(
   const help = helpAnswer(raw.replace(/[?!.]+$/, "").replace(/\s+/g, " "));
   if (help) return help;
 
-  const facets = readFacets(text, {
+  // what was asked for, apart from what it may cost
+  const plain = asksBudget(raw) ? withoutPrice(text) : text;
+  const facets = readFacets(plain, {
     allowBare: prev.asking === "caliber",
     hidden: [...hidden],
   });
@@ -1635,7 +1653,7 @@ export async function nextTurn(
     if (facets.skip && !facets.remainder.length && !facets.maker)
       return partsTurn(carriedPart, undefined, ctx);
     const query =
-      [...facets.makerTokens, ...facets.remainder].join(" ") || text;
+      [...facets.makerTokens, ...facets.remainder].join(" ") || plain;
     const f = pickFirearm(query, hidden);
     if (f) return partsTurn(carriedPart, f, ctx);
     return askForFirearm(carriedPart);
@@ -1714,7 +1732,7 @@ export async function nextTurn(
 
   // names a model: "glock 19 gen 5 mos"
   if (facets.remainder.length > 0 && (!firearmFacets || facets.maker)) {
-    const found = nameSearch(text, hidden);
+    const found = nameSearch(plain, hidden);
     if (found) return found;
     if (!firearmFacets) return notFound(text, hidden);
   }

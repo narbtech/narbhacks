@@ -1,3 +1,4 @@
+import { partTitle } from "../catalog/title";
 import { accessory } from "../geometry/accessories";
 import * as ba from "../geometry/bolt";
 import { type MatKey, memo, type PartGeo, type Vec3 } from "../geometry/kit";
@@ -1245,7 +1246,7 @@ function reconcile(build: Build): { build: Build; changes: string[] } {
     if (fit) {
       picks.magazine = fit.id;
       changes.push(
-        `Magazine changed to the ${fit.brand} ${fit.name} to suit the ${stock.name}.`
+        `Magazine changed to the ${partTitle(fit)} to suit the ${stock.name}.`
       );
     }
   }

@@ -3,6 +3,7 @@
 import { ArrowLeft, Ban, Check, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { priceOf } from "../../catalog";
+import { partTitle } from "../../catalog/title";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { CompatState } from "../../contracts";
 import { useStore } from "../../state/store";
@@ -54,7 +55,7 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
     ({ p, v }) =>
       (!brand || p.brand === brand) &&
       (!fit || v.state === fit) &&
-      (!needle || `${p.brand} ${p.name}`.toLowerCase().includes(needle))
+      (!needle || partTitle(p).toLowerCase().includes(needle))
   );
   const sorted = sortParts(rows, sort, ({ p }) => ({
     name: p.name,

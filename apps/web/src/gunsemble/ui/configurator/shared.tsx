@@ -3,6 +3,7 @@
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { useMemo } from "react";
 import { getResearch, priceOf } from "../../catalog";
+import { partTitle } from "../../catalog/title";
 import {
   type CatalogItem,
   FIREARM_TAXONOMY,
@@ -13,7 +14,7 @@ import {
 } from "../../contracts";
 import { useTenant } from "../../state/tenant";
 import type { Product } from "../../types";
-import { money } from "../format";
+import { money, noPrice } from "../format";
 import { cn } from "../kit/cn";
 import type { FindTarget } from "./contracts";
 import { usePageUi } from "./uiState";
@@ -52,6 +53,18 @@ export function Price({
   className?: string;
 }) {
   const p = priceOf(product);
+  if (noPrice(p))
+    return (
+      <span
+        className={cn(
+          "whitespace-nowrap font-display text-[11px] font-medium text-fog-400",
+          className
+        )}
+        title="No price is on file for this part, so it adds nothing to the total"
+      >
+        {stacked ? "No price" : "No price on file"}
+      </span>
+    );
   return (
     <span
       className={cn(
@@ -134,7 +147,7 @@ export function productTarget(
   return {
     kind: "product",
     productId: product.id,
-    query: `${product.brand} ${product.name}`,
+    query: partTitle(product),
     regulatory: uniq([
       ...(product.regulatory ?? []),
       ...(getResearch(product.id)?.regulatory ?? []),
@@ -147,7 +160,7 @@ export function itemTarget(item: CatalogItem): FindTarget {
   return {
     kind: "product",
     productId: item.id,
-    query: `${item.brand} ${item.name}`,
+    query: partTitle(item),
     regulatory: item.regulatory,
     sells: item.category === "ammunition" ? "ammunition" : "accessories",
   };

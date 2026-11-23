@@ -9,6 +9,7 @@ import {
 } from "../../assistant";
 import { getFirearm, priceOf } from "../../catalog";
 import { buildPrice } from "../../catalog/buildPrice";
+import { partTitle } from "../../catalog/title";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { Firearm } from "../../contracts";
 import { isLoaded, platform } from "../../platforms";
@@ -16,7 +17,7 @@ import { useLibrary } from "../../state/library";
 import { decodeBuild, parseHeader } from "../../state/share";
 import { useStore } from "../../state/store";
 import { useTenant } from "../../state/tenant";
-import { money } from "../format";
+import { money, noPrice } from "../format";
 import { Badge, CompatBadge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -284,7 +285,7 @@ function Reply({
       {reply.products.length > 0 ? (
         <ul className="mt-3 flex flex-col gap-2">
           {sortParts(reply.products, sort, (h) => ({
-            name: `${h.product.brand} ${h.product.name}`,
+            name: partTitle(h.product),
             price: priceOf(h.product).amount,
           })).map((h) => {
             const price = priceOf(h.product);
@@ -297,14 +298,20 @@ function Reply({
                 <p className="gs-eyebrow !text-[0.65rem]">{h.slotLabel}</p>
                 <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="font-display text-sm font-semibold text-fog-50">
-                    {h.product.brand} {h.product.name}
+                    {partTitle(h.product)}
                   </span>
-                  <span className="gs-num text-sm text-fog-100">
-                    {money(price.amount)}
-                    <span className="ml-1 text-[11px] font-normal text-fog-500">
-                      {price.kind === "msrp" ? "MSRP" : "sample price"}
+                  {noPrice(price) ? (
+                    <span className="text-[11px] text-fog-400">
+                      No price on file
                     </span>
-                  </span>
+                  ) : (
+                    <span className="gs-num text-sm text-fog-100">
+                      {money(price.amount)}
+                      <span className="ml-1 text-[11px] font-normal text-fog-500">
+                        {price.kind === "msrp" ? "MSRP" : "sample price"}
+                      </span>
+                    </span>
+                  )}
                 </div>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <CompatBadge state={h.verdict.state} />
@@ -349,7 +356,7 @@ function Reply({
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="font-display text-sm font-semibold text-fog-50">
-                  {i.brand} {i.name}
+                  {partTitle(i)}
                 </span>
                 {i.msrpUsd ? (
                   <span className="gs-num text-sm text-fog-100">

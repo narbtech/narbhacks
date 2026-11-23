@@ -16,6 +16,7 @@ import {
   useRef,
 } from "react";
 import { getFirearm } from "../../catalog";
+import { partTitle } from "../../catalog/title";
 import { bridge } from "../../scene/bridge";
 import Viewer from "../../scene/Viewer";
 import { selectShown, useStore } from "../../state/store";
@@ -43,7 +44,7 @@ function Caption() {
     : "On the bench";
   const title = part
     ? part.product
-      ? `${part.product.brand} ${part.product.name}`
+      ? partTitle(part.product)
       : part.name
     : firearm
       ? `${firearm.brand} ${firearm.model}`
@@ -196,7 +197,7 @@ function PartTag() {
       className="pointer-events-none rounded-md bg-ink-900/80 px-2.5 py-1 text-sm text-fog-100"
       aria-live="polite"
     >
-      {part.product ? `${part.product.brand} ${part.product.name}` : part.name}
+      {part.product ? partTitle(part.product) : part.name}
     </p>
   );
 }

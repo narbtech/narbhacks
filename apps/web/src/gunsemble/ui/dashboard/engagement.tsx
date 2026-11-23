@@ -1,4 +1,5 @@
 "use client";
+import { partTitle } from "../../catalog/title";
 
 import { PRODUCT_CATEGORIES } from "../../contracts";
 import { Badge } from "../kit/badge";
@@ -120,7 +121,7 @@ export function EngagementPanel({
               ) : (
                 <BarList
                   rows={picked.map((p, i) => ({
-                    label: `${p.brand} ${p.name}`,
+                    label: partTitle(p),
                     value: SAMPLE_PREVIEW_COUNTS[i] ?? 100,
                   }))}
                 />

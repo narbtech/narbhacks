@@ -2,6 +2,7 @@
 
 import { ChevronRight, Package, Repeat2 } from "lucide-react";
 import { getFirearm, itemsFor } from "../../catalog";
+import { partTitle } from "../../catalog/title";
 import { verdictForItem, verdictForProduct } from "../../compat/verdicts";
 import { PRODUCT_CATEGORIES } from "../../contracts";
 import { useStore } from "../../state/store";
@@ -119,7 +120,7 @@ function SlotRow({ slot }: { slot: SlotDef }) {
               product ? "text-fog-50" : "text-fog-500"
             )}
           >
-            {product ? `${product.brand} ${product.name}` : "Empty"}
+            {product ? partTitle(product) : "Empty"}
           </span>
           {verdict ? (
             <CompatBadge state={verdict.state} short className="mt-1" />
@@ -177,7 +178,7 @@ export function Supplies() {
                     {PRODUCT_CATEGORIES[item.category]}
                   </span>
                   <span className="block text-sm leading-snug text-fog-50">
-                    {item.brand} {item.name}
+                    {partTitle(item)}
                   </span>
                 </span>
                 <CompatBadge state={v.state} short />

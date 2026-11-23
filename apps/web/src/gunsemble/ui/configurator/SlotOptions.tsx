@@ -3,6 +3,7 @@
 import { Check, ChevronDown, Search } from "lucide-react";
 import { useState } from "react";
 import { priceOf } from "../../catalog";
+import { partTitle } from "../../catalog/title";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { Verdict } from "../../contracts";
 import { useStore } from "../../state/store";
@@ -63,9 +64,7 @@ export function SlotOptions({
           brand: p.brand,
           price: priceOf(p).amount,
         }))
-  ).filter(
-    (p) => !needle || `${p.brand} ${p.name}`.toLowerCase().includes(needle)
-  );
+  ).filter((p) => !needle || partTitle(p).toLowerCase().includes(needle));
   // a product pointed out from search must not sit under "Show all"
   const buried =
     !!highlight && ordered.findIndex((p) => p.id === highlight) > FIRST;
@@ -89,7 +88,7 @@ export function SlotOptions({
               fitted ? "text-fog-50" : "text-fog-500"
             )}
           >
-            {fitted ? `${fitted.brand} ${fitted.name}` : "None"}
+            {fitted ? partTitle(fitted) : "None"}
           </span>
         </span>
         <ChevronDown

@@ -1,8 +1,9 @@
 "use client";
 
 import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
+import { partTitle } from "../../catalog/title";
 import { useTenant } from "../../state/tenant";
-import { money } from "../format";
+import { money, noPrice } from "../format";
 import { Badge } from "../kit/badge";
 import { Switch } from "../kit/switch";
 import { sortParts, usePartSort } from "../partSort";
@@ -22,7 +23,7 @@ import {
 } from "./shared";
 
 const matches = (p: MergedProduct, needle: string) =>
-  `${p.brand} ${p.name} ${p.slotLabels.join(" ")} ${p.categoryLabel}`
+  `${partTitle(p)} ${p.slotLabels.join(" ")} ${p.categoryLabel}`
     .toLowerCase()
     .includes(needle);
 
@@ -82,7 +83,7 @@ export function ProductsTab({
               sort,
               // the row reads maker first, then the product
               (p) => ({
-                name: `${p.brand} ${p.name}`,
+                name: partTitle(p),
                 price: p.price.amount,
               })
             ),
@@ -351,12 +352,19 @@ function ProductRow({
         <p
           className={`font-display font-semibold ${shown ? "text-fog-50" : "text-fog-400 line-through decoration-fog-500/50"}`}
         >
-          <span className="text-fog-400">{p.brand}</span> {p.name}
+          {partTitle(p) === p.name ? (
+            p.name
+          ) : (
+            <>
+              <span className="text-fog-400">{p.brand}</span> {p.name}
+            </>
+          )}
         </p>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fog-400">
           <span className="gs-num">
-            {money(p.price.amount)}{" "}
-            {p.price.kind === "msrp" ? "MSRP" : "sample price"}
+            {noPrice(p.price)
+              ? "No price on file"
+              : `${money(p.price.amount)} ${p.price.kind === "msrp" ? "MSRP" : "sample price"}`}
           </span>
           {p.research ? (
             <Badge tone="ok" title={p.research.sources[0]?.publisher}>
@@ -374,7 +382,7 @@ function ProductRow({
         className={`relative ${HIT_AREA}`}
         checked={shown}
         onCheckedChange={(v) => setMany([p.id], v)}
-        aria-label={`Show ${p.brand} ${p.name} to customers`}
+        aria-label={`Show ${partTitle(p)} to customers`}
       />
     </li>
   );
