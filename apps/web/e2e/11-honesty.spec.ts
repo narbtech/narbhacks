@@ -1,4 +1,4 @@
-import { catalog, CATEGORY_NAV, expect, openCategory, settle, snap, test, useSharedPage } from "./helpers";
+import { catalog, CATEGORY_NAV, headerAction, expect, openCategory, settle, snap, test, useSharedPage } from "./helpers";
 import type { Page } from "@playwright/test";
 
 /** Claims the product must never make: a purchase, a shipment, a guaranteed physical fit. */
@@ -69,11 +69,9 @@ test.describe("honesty audit: configurator", () => {
   test("the stage is labelled Illustrative 3D model, in both layouts", async ({}, info) => {
     const page = shared.page;
     await expect(page.getByText("Illustrative 3D model")).toBeVisible();
-    await page.getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Detailed view" }).click();
+    await headerAction(page, info, "detailed");
     await expect(page.getByText("Illustrative 3D model").first()).toBeVisible();
-    await page.getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Simple view" }).click();
+    await headerAction(page, info, "simple");
     await expect(CATEGORY_NAV(page)).toBeVisible();
     void info;
   });

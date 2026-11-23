@@ -188,9 +188,9 @@ export function ChatDock() {
         onClick={() => (open ? close() : useChat.getState().setOpen(true))}
         className={cn(
           // `gs-chat-tab`: hidden by the stylesheet while a phone sheet is open over it
-          "gs-chat-tab gs-glass fixed right-4 z-[700] inline-flex min-h-11 items-center gap-2 px-3 py-2 text-fog-100 shadow-panel sm:right-6",
+          "gs-chat-tab gs-glass fixed right-4 z-[700] inline-flex min-h-11 items-center gap-2 px-3 py-2 text-fog-100 shadow-panel sm:right-[calc(var(--gs-right-panel,0px)+1.5rem)]",
           // the bar's height already includes the safe area; without a bar, keep clear of it
-          "bottom-[calc(var(--gs-bottom-bar,env(safe-area-inset-bottom,0px))+12px)]",
+          "bottom-[calc(var(--gs-bottom-bar,env(safe-area-inset-bottom,0px))+var(--gs-chat-lift,0px)+12px)]",
           "transition-colors hover:border-accent hover:text-accent motion-reduce:transition-none",
           open && "!border-accent text-accent"
         )}

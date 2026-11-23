@@ -19,8 +19,8 @@ test.describe("first-visit tutorial", () => {
     await page.waitForTimeout(3000);
     await expect(page.locator('[data-tutorial="host"]')).toHaveCount(0);
     // it can be replayed from the More menu
-    await page.getByRole("button", { name: "More", exact: true }).click();
-    const replay = page.getByRole("menuitem", { name: /tour|tutorial|replay/i });
+    await page.getByRole("button", { name: /^Profile: .*Open menu/ }).click();
+    const replay = page.getByRole("menuitem", { name: /show the tutorial/i });
     await expect(replay.first()).toBeVisible();
     await replay.first().click();
     await expect(page.locator('[data-tutorial="host"]').getByRole("dialog")).toBeVisible({ timeout: 60_000 });

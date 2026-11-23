@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useEffect } from "react";
 import { getFirearm } from "../../catalog";
 import { useStore } from "../../state/store";
 import { Button } from "../kit/button";
@@ -25,6 +26,21 @@ import { VariantPicker } from "./VariantPicker";
 export function Drawer({ variant }: { variant: "side" | "sheet" }) {
   const drawer = usePageUi((s) => s.drawer);
   const setDrawer = usePageUi((s) => s.setDrawer);
+
+  // tell fixed corner controls (the chat tab) how much of the right edge the
+  // side drawer covers, so they move clear of it instead of sitting on it
+  const sideOpen = variant === "side" && drawer !== null;
+  useEffect(() => {
+    if (!sideOpen) return;
+    const root = document.documentElement;
+    root.style.setProperty("--gs-right-panel", "392px");
+    // moved left it would land on the category bar, so it also rises above it
+    root.style.setProperty("--gs-chat-lift", "84px");
+    return () => {
+      root.style.removeProperty("--gs-right-panel");
+      root.style.removeProperty("--gs-chat-lift");
+    };
+  }, [sideOpen]);
 
   if (!drawer) return null;
   const title =

@@ -187,6 +187,10 @@ export async function headerAction(
       : action === "share"
         ? page.getByRole("button", { name: "Share", exact: true })
         : null;
+  if (!direct && !isPhone(info) && action === "simple") {
+    await page.getByRole("button", { name: "Simple view" }).click();
+    return;
+  }
   if (direct) {
     await direct.click();
     return;

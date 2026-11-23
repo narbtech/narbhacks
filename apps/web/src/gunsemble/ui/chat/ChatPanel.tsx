@@ -69,7 +69,7 @@ export function ChatPanel({
         // phone: a bottom sheet
         "inset-x-0 bottom-0 h-[min(540px,66dvh)] rounded-b-none rounded-t-xl pb-[env(safe-area-inset-bottom,0px)]",
         // desktop: a floating panel above the tab
-        "sm:inset-x-auto sm:right-6 sm:bottom-[calc(var(--gs-bottom-bar,env(safe-area-inset-bottom,0px))+68px)] sm:h-[min(560px,70vh)] sm:w-[380px] sm:rounded-[var(--radius-panel)] sm:pb-0"
+        "sm:inset-x-auto sm:right-[calc(var(--gs-right-panel,0px)+1.5rem)] sm:bottom-[calc(var(--gs-bottom-bar,env(safe-area-inset-bottom,0px))+var(--gs-chat-lift,0px)+68px)] sm:h-[min(560px,70vh)] sm:w-[380px] sm:rounded-[var(--radius-panel)] sm:pb-0"
       )}
     >
       <header className="flex items-start justify-between gap-3 border-b border-ink-600 px-4 py-3">

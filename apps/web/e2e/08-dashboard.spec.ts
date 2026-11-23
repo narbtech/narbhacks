@@ -81,7 +81,7 @@ test.describe("retailer dashboard", () => {
     await page.goto("/dashboard");
     const all = await catalog(page);
     const target = all.find((f) => f.id === "glock-19-gen5-mos")!;
-    await page.getByRole("textbox", { name: /Filter firearms by maker, model/ }).fill(`${target.model}`);
+    await page.getByRole("searchbox", { name: /Filter firearms by maker, model/ }).fill(`${target.model}`);
     const toggle = page.getByRole("switch", { name: `Show ${target.brand} ${target.model} to customers` });
     await expect(toggle).toBeVisible();
     await expect(toggle).toBeChecked();
@@ -95,7 +95,7 @@ test.describe("retailer dashboard", () => {
     await expect(list.getByRole("group", { name: /firearms/i }).getByRole("option", { name: /G19 Gen5 MOS/ })).toHaveCount(0);
     await partsSettled(page);
     // the rest of the Glock 19 line is still there
-    await expect(list.getByRole("option", { name: /G19 Gen5$/ }).first()).toBeVisible();
+    await expect(list.getByRole("option", { name: /^Glock G19 Gen5 Striker/ }).first()).toBeVisible();
     // and out of the browser
     await page.getByRole("textbox", { name: "Search firearms, parts, makers" }).fill("");
     if (info.project.name === "phone") await page.getByRole("button", { name: "Close search" }).click();
