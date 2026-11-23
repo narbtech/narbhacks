@@ -1,7 +1,8 @@
-import { catalog, CATEGORY_NAV, expect, isPhone, settle, snap, test, useSharedPage, waitReady } from "./helpers";
+import { catalog, CATEGORY_NAV, PHONE_BAR, expect, isPhone, settle, snap, test, useSharedPage, waitReady } from "./helpers";
 
 async function openBrowser(page: import("@playwright/test").Page) {
-  await CATEGORY_NAV(page).getByRole("button", { name: "Firearm", exact: true }).click();
+  if (page.viewportSize()!.width < 500) await PHONE_BAR(page).getByRole("button", { name: "Firearm", exact: true }).tap();
+  else await CATEGORY_NAV(page).getByRole("button", { name: "Firearm", exact: true }).click();
   const panel = page.getByRole("region", { name: "Choose a firearm" });
   await expect(panel).toBeVisible();
   return panel;
@@ -100,10 +101,10 @@ test.describe("browsing firearms", () => {
     expect(all.find((f) => f.id === now)?.family).toBe(family);
   });
 
-  test("the header's variant picker shows on a wide desktop", async ({}, info) => {
-    test.skip(isPhone(info), "the header picker is desktop-only");
+  test("the variant picker is offered (desktop header; phone Build sheet)", async ({}, info) => {
     const page = shared.page;
     await openById(page, "glock-19-gen5-mos");
+    if (isPhone(info)) await PHONE_BAR(page).getByRole("button", { name: "Build", exact: true }).tap();
     await expect(page.getByRole("button", { name: /Choose another of \d+ variants/ })).toBeVisible();
   });
 });

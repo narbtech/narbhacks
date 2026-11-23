@@ -1,15 +1,15 @@
-import { expect, headerAction, markTourSeen, isPhone, openCategory, openConfigurator, snap, test, trackErrors, waitReady } from "./helpers";
+import { closeDrawer, expect, FREE_OPTION, headerAction, markTourSeen, isPhone, openCategory, press, showSlot, openConfigurator, snap, test, trackErrors, waitReady } from "./helpers";
 import type { Page } from "@playwright/test";
 
-/** Fit the first enabled option of the first slot of a category. */
-async function fitFirst(page: Page, cat: string, slotIndex = 0): Promise<string> {
+/** Fit the first enabled option of the first slot of a category; returns the product now fitted in that slot. */
+async function fitFirst(page: Page, cat: string, slot: string): Promise<string> {
   const drawer = await openCategory(page, cat);
-  await drawer.locator("button[aria-expanded]:not([data-product] *)").nth(slotIndex).click();
-  const option = drawer.locator('button[aria-pressed="false"]:enabled').first();
-  const id = (await option.locator("xpath=ancestor::*[@data-product][1]").getAttribute("data-product"))!;
-  await option.click();
-  await page.keyboard.press("Escape").catch(() => undefined);
-  await drawer.getByRole("button", { name: "Close" }).click().catch(() => undefined);
+  await showSlot(drawer);
+  const before = (await snap(page)).picks[slot] ?? null;
+  await press(FREE_OPTION(drawer).first());
+  await expect.poll(async () => (await snap(page)).picks[slot] ?? null).not.toBe(before);
+  const id = (await snap(page)).picks[slot]!;
+  await closeDrawer(page);
   return id;
 }
 
@@ -19,7 +19,7 @@ test.describe("saved builds and sharing", () => {
   test("save, rename, reload, restore, and compare two builds", async ({ page }, info) => {
     await openConfigurator(page);
     const stock = await snap(page);
-    const optic = await fitFirst(page, "Optics");
+    const optic = await fitFirst(page, "Optics", "optic");
     await expect.poll(async () => (await snap(page)).picks.optic).toBe(optic);
     const withOptic = await snap(page);
 
@@ -41,7 +41,7 @@ test.describe("saved builds and sharing", () => {
     // a second, different build
     await dialog(page).getByRole("button", { name: "Close" }).click();
     await expect(dialog(page)).toHaveCount(0);
-    const barrel = await fitFirst(page, "Barrel");
+    const barrel = await fitFirst(page, "Barrel", "barrel");
     expect((await snap(page)).picks.barrel).toBe(barrel);
     await headerAction(page, info, "save");
     await dialog(page).getByRole("textbox", { name: "Save current build" }).fill("Second build");
@@ -82,8 +82,8 @@ test.describe("saved builds and sharing", () => {
 
   test("the share link reproduces the build in a fresh browser context", async ({ page, browser }, info) => {
     await openConfigurator(page);
-    const optic = await fitFirst(page, "Optics");
-    const barrel = await fitFirst(page, "Barrel");
+    const optic = await fitFirst(page, "Optics", "optic");
+    const barrel = await fitFirst(page, "Barrel", "barrel");
     const mine = await snap(page);
     expect(mine.picks.optic).toBe(optic);
 

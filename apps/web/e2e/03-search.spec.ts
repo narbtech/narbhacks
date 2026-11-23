@@ -1,4 +1,4 @@
-import { catalog, expect, openSearch, partsSettled, search, settle, snap, test, useSharedPage, waitReady } from "./helpers";
+import { isPhone, catalog, expect, openSearch, partsSettled, search, settle, snap, test, useSharedPage, waitReady } from "./helpers";
 
 test.describe("configurator search", () => {
   const shared = useSharedPage();
@@ -27,8 +27,9 @@ test.describe("configurator search", () => {
     const arPart = parts.getByRole("option", { name: /HS510C/ });
     await expect(arPart).toBeVisible();
     await arPart.click();
-    await expect(page.getByRole("complementary", { name: "Optics and sights" })).toBeVisible();
-    await expect(page.locator('[data-product]', { hasText: "HS510C" }).first()).toBeVisible();
+    const drawer = isPhone(info) ? page.getByRole("region", { name: "Optics and sights", exact: true }) : page.getByRole("complementary", { name: "Optics and sights" });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByText("HS510C").first()).toBeVisible();
     expect((await snap(page)).platform).toBe("ar15");
 
   });
@@ -82,8 +83,9 @@ test.describe("configurator search", () => {
     await expect(row).toContainText(/not yet researched/i);
     await row.click();
     await waitReady(page, listed!.id);
-    await page.getByRole("button", { name: /^Your build:/ }).click();
-    const drawer = page.getByRole("complementary", { name: "Your build" });
+    if (isPhone(info)) await page.getByRole("button", { name: /^Your build:/ }).tap();
+    else await page.getByRole("button", { name: /^Your build:/ }).click();
+    const drawer = isPhone(info) ? page.getByRole("region", { name: "Your build", exact: true }) : page.getByRole("complementary", { name: "Your build" });
     await expect(drawer.getByText(/on file by name only/i)).toBeVisible();
     await expect(drawer.getByText(/no specifications or sources/i)).toBeVisible();
     // no caliber / capacity / spec rows
@@ -135,7 +137,8 @@ test.describe("configurator search", () => {
     await page.getByRole("button", { name: /^Open (the |an illustrative )/ }).click();
     await expect.poll(async () => (await snap(page)).platform, { timeout: 150_000 }).toBe("ar15");
     await waitReady(page);
-    await expect(page.getByRole("complementary").first()).toBeVisible();
+    if (isPhone(info)) await expect(page.locator("section[aria-label]").first()).toBeVisible();
+    else await expect(page.getByRole("complementary").first()).toBeVisible();
   });
 
 });

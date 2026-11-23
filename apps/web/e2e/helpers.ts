@@ -141,12 +141,17 @@ export async function openConfigurator(page: Page, query = ""): Promise<void> {
   await waitReady(page);
 }
 
-/** The search combobox, opening the phone's search sheet first when needed. */
+export const PHONE_BAR = (page: Page) => page.getByRole("navigation", { name: "Configurator" });
+
+/** Open the phone's Parts / Build / More / Firearm / Search sheet from the bottom bar. */
+export async function phoneBar(page: Page, name: "Firearm" | "Parts" | "Build" | "Search" | "More"): Promise<void> {
+  await PHONE_BAR(page).getByRole("button", { name, exact: true }).tap();
+}
+
+/** The search combobox, opening the phone's search from the bottom bar first when needed. */
 export async function openSearch(page: Page, info: TestInfo): Promise<Locator> {
   const box = page.getByRole("combobox", { name: "Search firearms, parts, makers" });
-  if (isPhone(info) && !(await box.isVisible())) {
-    await page.getByRole("button", { name: "Search firearms, parts, makers" }).click();
-  }
+  if (isPhone(info) && !(await box.isVisible())) await phoneBar(page, "Search");
   await expect(box).toBeVisible();
   return box;
 }
@@ -163,13 +168,13 @@ export async function partsSettled(page: Page): Promise<void> {
   await expect(page.getByText("Searching parts and accessories")).toBeHidden({ timeout: 120_000 });
 }
 
-/** Press a header action (Save, Share, Saved builds, Reset, Detailed/Simple view), in the More menu on a phone. */
+/** Press a header action (Save, Share, Saved builds, Reset, Detailed/Simple view); on a phone it is a row in the More sheet. */
 export async function headerAction(
   page: Page,
   info: TestInfo,
   action: "save" | "share" | "saved" | "reset" | "detailed" | "simple" | "dashboard" | "home" | "ask",
 ): Promise<void> {
-  const menuLabel = {
+  const label = {
     save: "Save build",
     share: "Share build",
     saved: "Saved builds and compare",
@@ -180,41 +185,93 @@ export async function headerAction(
     home: "Home",
     ask: "Ask the assistant",
   }[action];
-  const direct = isPhone(info)
-    ? null
-    : action === "save"
-      ? page.getByRole("button", { name: "Save", exact: true })
-      : action === "share"
-        ? page.getByRole("button", { name: "Share", exact: true })
-        : null;
-  if (!direct && !isPhone(info) && action === "simple") {
-    await page.getByRole("button", { name: "Simple view" }).click();
+  if (isPhone(info)) {
+    if (await PHONE_BAR(page).isVisible()) await phoneBar(page, "More");
+    else await page.getByRole("button", { name: "More", exact: true }).tap(); // detailed layout's compact header
+    await page.getByRole("button", { name: label, exact: true }).or(page.getByRole("menuitem", { name: label, exact: true })).tap();
     return;
   }
-  if (direct) {
-    await direct.click();
-    return;
-  }
+  if (action === "save") return void (await page.getByRole("button", { name: "Save", exact: true }).click());
+  if (action === "share") return void (await page.getByRole("button", { name: "Share", exact: true }).click());
+  if (action === "simple") return void (await page.getByRole("button", { name: "Simple view" }).click());
   await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("menuitem", { name: menuLabel }).click();
+  await page.getByRole("menuitem", { name: label }).click();
 }
 
 export const CATEGORY_NAV = (page: Page) => page.getByRole("navigation", { name: "Parts by category" });
 
+const CATEGORY_TITLES: Record<string, string> = {
+  Optics: "Optics and sights",
+  Barrel: "Barrel and muzzle",
+  Stock: "Stock and grip",
+  Accessories: "Handguard and accessories",
+  Magazine: "Magazine",
+  Internals: "Action and internals",
+  Finish: "Finish",
+};
+
+/** Open a category's drawer (desktop) or its tile then sheet (phone). Returns the drawer. */
+export async function dismissOffers(page: Page): Promise<void> {
+  const offer = page.getByRole("region", { name: "Keep your builds under a name" });
+  if (await offer.isVisible()) await offer.getByRole("button", { name: "Not now" }).click();
+}
+
 export async function openCategory(page: Page, short: string): Promise<Locator> {
+  await dismissOffers(page);
+  const title = CATEGORY_TITLES[short] ?? short;
+  if (page.viewportSize() && page.viewportSize()!.width < 500) {
+    if (!(await page.getByRole("region", { name: "Parts", exact: true }).isVisible())) {
+      if (!(await page.getByRole("region", { name: title, exact: true }).isVisible())) await phoneBar(page, "Parts");
+    }
+    const tile = page.getByRole("region", { name: "Parts", exact: true }).getByRole("button", { name: new RegExp(`^${title}`) });
+    if (await tile.isVisible()) await tile.tap();
+    const sheet = page.getByRole("region", { name: title, exact: true });
+    await expect(sheet).toBeVisible();
+    return sheet;
+  }
   await CATEGORY_NAV(page).getByRole("button", { name: short, exact: true }).click();
-  const titles: Record<string, string> = {
-    Optics: "Optics and sights",
-    Barrel: "Barrel and muzzle",
-    Stock: "Stock and grip",
-    Accessories: "Handguard and accessories",
-    Magazine: "Magazine",
-    Internals: "Action and internals",
-    Finish: "Finish",
-  };
-  const drawer = page.getByRole("complementary", { name: titles[short] ?? short });
+  const drawer = page.getByRole("complementary", { name: title });
   await expect(drawer).toBeVisible();
   return drawer;
+}
+
+const isPhoneViewport = (page: Page) => (page.viewportSize()?.width ?? 1000) < 500;
+
+/** Make a slot's options visible: expand its row on desktop; on a phone the active slot's options already show. */
+export async function showSlot(drawer: Locator, index = 0): Promise<void> {
+  const page = drawer.page();
+  if (isPhoneViewport(page)) {
+    if (index > 0) await drawer.locator("button[aria-pressed]:not(fieldset *)").nth(index).tap();
+    return;
+  }
+  await drawer.locator("button[aria-expanded]:not([data-product] *)").nth(index).click();
+}
+
+/** Option buttons in the open slot, on either layout. */
+export const OPTIONS = (drawer: Locator) =>
+  drawer.locator('[data-product] > div > button[aria-pressed], fieldset[aria-label$=" options"] button[aria-pressed]');
+export const FREE_OPTION = (drawer: Locator) =>
+  drawer.locator('[data-product] button[aria-pressed="false"]:enabled, fieldset[aria-label$=" options"] button[aria-pressed="false"]:enabled');
+
+/** Tap or click, whichever the layout uses. */
+export async function press(loc: Locator): Promise<void> {
+  if (isPhoneViewport(loc.page())) await loc.tap();
+  else await loc.click();
+}
+
+/** Close the open drawer or sheet (Close on desktop; Back on a phone, repeated until nothing is open). */
+export async function closeDrawer(page: Page): Promise<void> {
+  if (isPhoneViewport(page)) {
+    for (let i = 0; i < 4; i++) {
+      const sheet = page.locator("section[aria-label]").filter({ has: page.getByRole("button", { name: "Back", exact: true }) });
+      if (!(await sheet.count()) || !(await sheet.first().isVisible())) return;
+      await sheet.first().getByRole("button", { name: "Back", exact: true }).tap();
+      await page.waitForTimeout(400);
+    }
+    return;
+  }
+  const close = page.getByRole("complementary").getByRole("button", { name: "Close", exact: true });
+  if (await close.count()) await close.first().click();
 }
 
 /** True when a screenshot of the canvas has real content (several distinct colours, not one flat fill). */
@@ -325,6 +382,7 @@ export function useSharedPage(opts: { path: string; ready: boolean } = { path: "
 export async function settle(page: Page): Promise<void> {
   await page.evaluate(() => (window as unknown as { __gunsemble?: { getState(): { resetBuild?(): void } } }).__gunsemble?.getState().resetBuild?.());
   await page.waitForFunction(() => (window as unknown as { __gunsemble?: { getState(): { status: string } } }).__gunsemble?.getState().status === "ready", null, { timeout: READY_TIMEOUT });
+  if (isPhoneViewport(page)) await closeDrawer(page).catch(() => undefined);
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press("Escape").catch(() => undefined);
     const close = page.getByRole("complementary").getByRole("button", { name: "Close", exact: true });

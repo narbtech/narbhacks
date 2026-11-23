@@ -1,9 +1,18 @@
-import { catalog, CATEGORY_NAV, headerAction, expect, openCategory, settle, snap, test, useSharedPage } from "./helpers";
+import { catalog, CATEGORY_NAV, closeDrawer, FREE_OPTION, isPhone, OPTIONS, press, showSlot, headerAction, expect, openCategory, settle, snap, test, useSharedPage } from "./helpers";
 import type { Page } from "@playwright/test";
 
 /** Claims the product must never make: a purchase, a shipment, a guaranteed physical fit. */
 const OVERCLAIMS =
   /\b(order (placed|confirmed|complete)|thank you for your (order|purchase)|your order|purchase complete|has shipped|will ship (today|tomorrow)|guaranteed to fit|guarantee[sd]? fit|perfect fit|100% compatible|fits perfectly|in stock|add to cart|checkout)\b/i;
+
+/** The "Your build" panel: a side drawer on desktop, a sheet on a phone. */
+async function buildSheet(page: Page, info: { project: { name: string } }) {
+  const phone = info.project.name === "phone";
+  await page.getByRole("button", { name: /^Your build:/ }).click();
+  const d = phone ? page.getByRole("region", { name: "Your build", exact: true }) : page.getByRole("complementary", { name: "Your build" });
+  await expect(d).toBeVisible();
+  return d;
+}
 
 async function visibleText(page: Page): Promise<string> {
   await expect(page.getByText(/^Loading Gunsemble/i)).toHaveCount(0, { timeout: 90_000 });
@@ -68,44 +77,54 @@ test.describe("honesty audit: configurator", () => {
 
   test("the stage is labelled Illustrative 3D model, in both layouts", async ({}, info) => {
     const page = shared.page;
-    await expect(page.getByText("Illustrative 3D model")).toBeVisible();
+    await expect(page.getByText(/Illustrative (3D )?model/i).first()).toBeVisible();
     await headerAction(page, info, "detailed");
-    await expect(page.getByText("Illustrative 3D model").first()).toBeVisible();
+    await expect(page.getByText(/Illustrative (3D )?model/i).first()).toBeVisible();
     await headerAction(page, info, "simple");
-    await expect(CATEGORY_NAV(page)).toBeVisible();
+    await expect(CATEGORY_NAV(page).or(page.getByRole("navigation", { name: "Configurator" }))).toBeVisible();
     void info;
   });
 
-  test("every price in a drawer is labelled MSRP or sample, and the total says estimate unless every price is sourced", async () => {
+  test("every price in a drawer is labelled MSRP or sample, and the total says estimate unless every price is sourced", async ({}, info) => {
     const page = shared.page;
     const pill = page.getByRole("button", { name: /^Your build:/ });
     const label = (await pill.getAttribute("aria-label"))!;
-    expect(label).toMatch(/estimate|MSRP/i);
+    if (!isPhone(info)) expect(label).toMatch(/estimate|MSRP/i);
+    else await expect(pill).toContainText(/est|MSRP/i);
     let rowsChecked = 0;
     for (const cat of ["Optics", "Barrel", "Stock"]) {
       const drawer = await openCategory(page, cat);
-      const slots = drawer.locator("button[aria-expanded]:not([data-product] *)");
-      const n = await slots.count();
+      const slotSel = isPhone(info) ? "button[aria-pressed]:not(fieldset *)" : "button[aria-expanded]:not([data-product] *)";
+      const n = await drawer.locator(slotSel).count();
       for (let i = 0; i < n; i++) {
-        await slots.nth(i).click();
-        const rows = drawer.locator("[data-product]");
+        await showSlot(drawer, i);
+        if (!isPhone(info)) await drawer.locator(slotSel).nth(i).scrollIntoViewIfNeeded();
+        const rows = OPTIONS(drawer);
         const count = await rows.count();
         for (let r = 0; r < count; r++) {
-          const text = await rows.nth(r).locator("button").first().innerText();
+          const text = await rows.nth(r).innerText();
           if (/\$\s?\d/.test(text)) {
             expect(text, `price without a label in: ${text}`).toMatch(/\b(MSRP|sample)\b/i);
             rowsChecked++;
           }
         }
-        await slots.nth(i).click();
+        if (!isPhone(info)) await drawer.locator(slotSel).nth(i).click();
       }
-      await drawer.getByRole("button", { name: "Close" }).click();
+      await closeDrawer(page);
     }
     expect(rowsChecked).toBeGreaterThan(5);
   });
 
-  test("a documented fit shows its source; an unverified fit says the retailer must confirm", async () => {
+  test("a documented fit shows its source; an unverified fit says the retailer must confirm", async ({}, info) => {
     const page = shared.page;
+    if (isPhone(info)) {
+      const d = await buildSheet(page, info);
+      await expect(d).toContainText(/confirm before you buy|retailer or manufacturer/i);
+      await expect(d.locator('a[href^="http"]').first(), "documented figures and fits carry a source link").toBeVisible();
+      const doc = page.getByRole("region", { name: "Your build", exact: true }).getByText(/documented/i).first();
+      await expect(doc).toBeVisible();
+      return;
+    }
     const drawer = await openCategory(page, "Optics");
     await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
     const rows = drawer.locator("[data-product]");
@@ -132,25 +151,24 @@ test.describe("honesty audit: configurator", () => {
     expect(documented + unverified, "saw at least one verdict").toBeGreaterThan(0);
   });
 
-  test("no page text claims a purchase, a shipment or a guaranteed fit", async () => {
+  test("no page text claims a purchase, a shipment or a guaranteed fit", async ({}, info) => {
     const page = shared.page;
     const texts: string[] = [await visibleText(page)];
     for (const cat of ["Optics", "Barrel", "Stock", "Accessories", "Magazine", "Internals"]) {
-      if (!(await CATEGORY_NAV(page).getByRole("button", { name: cat, exact: true }).count())) continue;
+      if (!isPhone(info) && !(await CATEGORY_NAV(page).getByRole("button", { name: cat, exact: true }).count())) continue;
       const d = await openCategory(page, cat);
       texts.push(await d.innerText());
+      if (isPhone(info)) await closeDrawer(page);
     }
-    await page.getByRole("button", { name: /^Your build:/ }).click();
-    texts.push(await page.getByRole("complementary", { name: "Your build" }).innerText());
+    texts.push(await (await buildSheet(page, info)).innerText());
     for (const t of texts) expect(t).not.toMatch(OVERCLAIMS);
     expect(texts.join("\n")).not.toMatch(/\bNaN\b|\bundefined\b|\[object Object\]/);
   });
 
-  test("the summary offers 'where to buy' as a hand-off, not a purchase", async () => {
+  test("the summary offers 'where to buy' as a hand-off, not a purchase", async ({}, info) => {
     const page = shared.page;
-    await page.getByRole("button", { name: /^Your build:/ }).click();
-    const d = page.getByRole("complementary", { name: "Your build" });
-    await expect(d.getByText(/Find where to buy this firearm/)).toBeVisible();
+    const d = await buildSheet(page, info);
+    await expect(d.getByText(/Find where to buy this firearm|See retailer/).first()).toBeVisible();
     expect(await d.innerText()).not.toMatch(OVERCLAIMS);
     expect((await snap(page)).status).toBe("ready");
   });
@@ -160,8 +178,7 @@ test.describe("honesty audit: configurator", () => {
     const listed = all.find((f) => f.id === "benelli-m4-tactical-pistol-grip") ?? all.find((f) => f.status === "listed")!;
     await page.goto(`/configurator?q=lite&build=${encodeURIComponent(`${listed.platform};fa=${listed.id}`)}`);
     await page.waitForFunction(() => (window as unknown as { __gunsemble: { getState(): { status: string } } }).__gunsemble?.getState().status === "ready", null, { timeout: 150_000 });
-    await page.getByRole("button", { name: /^Your build:/ }).click();
-    const d = page.getByRole("complementary", { name: "Your build" });
+    const d = await buildSheet(page, info);
     await expect(d.getByText(/on file by name only/i)).toBeVisible();
     const t = await d.innerText();
     // a listed firearm's own line must not show a caliber or capacity

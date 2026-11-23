@@ -1,17 +1,23 @@
-import { expect, headerAction, isPhone, openCategory, settle, snap, test, useSharedPage, waitReady } from "./helpers";
 import type { Page } from "@playwright/test";
+import { expect, FREE_OPTION, headerAction, isPhone, openCategory, PHONE_BAR, phoneBar, press, closeDrawer, settle, showSlot, snap, test, useSharedPage, waitReady } from "./helpers";
 
-const viewState = (page: Page) =>
-  page
-    .evaluate(() => JSON.stringify((window as unknown as { __gunsemble: { getState(): { view: unknown } } }).__gunsemble.getState().view))
-    .catch(() => "null");
+const st = <T,>(page: Page, key: string) =>
+  page.evaluate((k) => JSON.stringify((window as unknown as { __gunsemble: { getState(): Record<string, unknown> } }).__gunsemble.getState()[k]), key).then((v) => JSON.parse(v ?? "null") as T).catch(() => null as T);
 
-async function viewMenu(page: Page) {
+/** Open the view settings: the View options menu on desktop, the More sheet on a phone. */
+async function viewSettings(page: Page, info: Parameters<typeof isPhone>[0]) {
+  if (isPhone(info)) {
+    await phoneBar(page, "More");
+    const sheet = page.getByRole("region", { name: "More", exact: true });
+    await expect(sheet).toBeVisible();
+    return sheet;
+  }
   await page.getByRole("button", { name: "View options" }).click();
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
   return menu;
 }
+const toggle = (scope: Page | import("@playwright/test").Locator, name: string) => scope.getByRole("menuitemcheckbox", { name }).or(scope.getByRole("switch", { name }));
 
 test.describe("view controls", () => {
   const shared = useSharedPage();
@@ -21,47 +27,52 @@ test.describe("view controls", () => {
     const page = shared.page;
     expect((await snap(page)).explode).toBe(0);
     if (isPhone(info)) {
-      const menu = await viewMenu(page);
-      await menu.getByRole("slider", { name: "Explode" }).fill("70");
-      await page.keyboard.press("Escape");
+      const sheet = await viewSettings(page, info);
+      await sheet.getByRole("slider", { name: "Explode" }).fill("70");
     } else {
       await page.getByRole("slider", { name: "Explode" }).fill("70");
     }
     await expect.poll(async () => (await snap(page)).explode).toBeCloseTo(0.7, 1);
-    if (!isPhone(info)) {
-      await expect(page.getByText("70%")).toBeVisible();
-      await page.getByRole("slider", { name: "Explode" }).fill("0");
-      await expect.poll(async () => (await snap(page)).explode).toBe(0);
+    if (isPhone(info)) await page.getByRole("region", { name: "More", exact: true }).getByRole("slider", { name: "Explode" }).fill("0");
+    else await page.getByRole("slider", { name: "Explode" }).fill("0");
+    await expect.poll(async () => (await snap(page)).explode).toBe(0);
+  });
+
+  test("a camera view changes the view and Reset view returns to the hero view", async ({}, info) => {
+    const page = shared.page;
+    const hero = await st<{ name: string }>(page, "view");
+    if (isPhone(info)) {
+      await page.getByRole("button", { name: "Camera views" }).tap();
+      await page.getByRole("button", { name: "Top", exact: true }).tap();
+    } else {
+      await (await viewSettings(page, info)).getByRole("menuitem", { name: "Top" }).click();
     }
+    await expect.poll(async () => (await st<{ name: string }>(page, "view"))?.name).toBe("top");
+    if (isPhone(info)) {
+      if (!(await page.getByRole("button", { name: "Right", exact: true }).isVisible())) await page.getByRole("button", { name: "Camera views" }).tap();
+      await page.getByRole("button", { name: "Right", exact: true }).tap();
+    } else {
+      await page.getByRole("button", { name: "View options" }).click();
+      await page.getByRole("menuitem", { name: "Right side" }).click();
+    }
+    await expect.poll(async () => (await st<{ name: string }>(page, "view"))?.name).not.toBe("top");
+    await press(page.getByRole("button", { name: "Reset view" }));
+    await expect.poll(async () => (await st<{ name: string }>(page, "view"))?.name).toBe(hero?.name);
   });
 
-  test("a camera view changes the view and Reset view returns to the hero view", async () => {
+  test("view options toggle labels", async ({}, info) => {
     const page = shared.page;
-    const hero = await viewState(page);
-    const menu = await viewMenu(page);
-    await menu.getByRole("menuitem", { name: "Top" }).click();
-    await expect.poll(() => viewState(page)).not.toBe(hero);
-    const top = await viewState(page);
-    await page.getByRole("button", { name: "View options" }).click();
-    await page.getByRole("menuitem", { name: "Right side" }).click();
-    await expect.poll(() => viewState(page)).not.toBe(top);
-    await page.getByRole("button", { name: "Reset view" }).click();
-    await expect.poll(async () => JSON.parse(await viewState(page))?.name).toBe(JSON.parse(hero)?.name);
+    const scope = await viewSettings(page, info);
+    const labels = toggle(scope, "Part labels");
+    await press(labels);
+    await expect.poll(() => st<boolean>(page, "labels")).toBe(true);
   });
 
-  test("view options toggle labels, spin and markers", async () => {
+  test("the screenshot dialog shows an image", async ({}, info) => {
+    test.fail(isPhone(info), "DEFECT (phone): More > Screenshot, then Close on the dialog, history-navigates away from /configurator to the previous document (about:blank)");
     const page = shared.page;
-    const menu = await viewMenu(page);
-    const labels = menu.getByRole("menuitemcheckbox", { name: "Part labels" });
-    await expect(labels).toHaveAttribute("aria-checked", "false");
-    await labels.click();
-    expect(await page.evaluate(() => (window as unknown as { __gunsemble: { getState(): { labels: boolean } } }).__gunsemble.getState().labels)).toBe(true);
-  });
-
-  test("the screenshot dialog shows an image", async () => {
-    const page = shared.page;
-    const menu = await viewMenu(page);
-    await menu.getByRole("menuitem", { name: "Screenshot" }).click();
+    const scope = await viewSettings(page, info);
+    await press(scope.getByRole("menuitem", { name: "Screenshot" }).or(scope.getByRole("button", { name: "Screenshot", exact: true })));
     const dlg = page.getByRole("dialog", { name: "Screenshot" });
     await expect(dlg).toBeVisible({ timeout: 60_000 });
     const img = dlg.getByRole("img", { name: /^Screenshot of/ });
@@ -71,60 +82,69 @@ test.describe("view controls", () => {
     expect(size.h).toBeGreaterThan(50);
     expect(size.src).toMatch(/^data:image\//);
     await expect(dlg.getByRole("button", { name: "Save image" })).toBeVisible();
-    await dlg.getByRole("button", { name: "Close" }).click();
+    await dlg.getByRole("button", { name: "Close", exact: true }).click();
     await expect(dlg).toHaveCount(0);
+    // closing a dialog must leave the page where it was
+    const left = !page.url().includes("/configurator");
+    if (left) {
+      await page.goto("/configurator?q=lite");
+      await waitReady(page);
+    }
+    expect(left, "closing the screenshot dialog navigated away from the configurator").toBe(false);
   });
 
-  test("Compare with stock previews the stock build and returns to the customer's build", async () => {
+  test("Compare with stock previews the stock build and returns to the customer's build", async ({}, info) => {
     const page = shared.page;
     const drawer = await openCategory(page, "Optics");
-    await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
-    await drawer.locator('button[aria-pressed="false"]:enabled').first().click();
+    await showSlot(drawer);
+    await press(FREE_OPTION(drawer).first());
     const mine = await snap(page);
-    await drawer.getByRole("button", { name: "Close" }).click();
-    const menu = await viewMenu(page);
-    const previewing = () => page.evaluate(() => !!(window as unknown as { __gunsemble: { getState(): { preview: unknown } } }).__gunsemble.getState().preview);
-    await menu.getByRole("menuitemcheckbox", { name: "Compare with stock" }).click();
-    await expect.poll(previewing).toBe(true);
-    if (!(await page.getByRole("menu").isVisible())) await page.getByRole("button", { name: "View options" }).click();
-    await page.getByRole("menuitemcheckbox", { name: "Compare with stock" }).click();
-    await expect.poll(previewing).toBe(false);
+    expect(mine.picks.optic ?? null).not.toBeNull();
+    await closeDrawer(page);
+    const scope = await viewSettings(page, info);
+    await press(toggle(scope, "Compare with stock"));
+    await expect.poll(() => st<unknown>(page, "preview").then((v) => !!v)).toBe(true);
+    if (!isPhone(info) && !(await page.getByRole("menu").isVisible())) await page.getByRole("button", { name: "View options" }).click();
+    await press(toggle(isPhone(info) ? page.getByRole("region", { name: "More", exact: true }) : page, "Compare with stock"));
+    await expect.poll(() => st<unknown>(page, "preview").then((v) => !!v)).toBe(false);
     expect((await snap(page)).picks.optic, "the customer's build is untouched by the preview").toBe(mine.picks.optic);
   });
 
   test("Detailed view and back keeps the build, and the choice is remembered", async ({}, info) => {
     const page = shared.page;
     const drawer = await openCategory(page, "Barrel");
-    await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
-    await drawer.locator('button[aria-pressed="false"]:enabled').first().click();
+    await showSlot(drawer);
+    await press(FREE_OPTION(drawer).first());
     const mine = await snap(page);
-    await drawer.getByRole("button", { name: "Close" }).click();
+    await closeDrawer(page);
 
     await headerAction(page, info, "detailed");
-    await expect(page.getByRole("navigation", { name: "Parts by category" })).toHaveCount(0);
+    if (isPhone(info)) await expect(PHONE_BAR(page)).toHaveCount(0);
+    else await expect(page.getByRole("navigation", { name: "Parts by category" })).toHaveCount(0);
     await expect.poll(async () => (await snap(page)).code).toBe(mine.code);
 
-    // remembered across a reload
     await page.reload();
     await waitReady(page);
-    await expect(page.getByRole("navigation", { name: "Parts by category" })).toHaveCount(0);
+    if (isPhone(info)) await expect(PHONE_BAR(page)).toHaveCount(0);
+    else await expect(page.getByRole("navigation", { name: "Parts by category" })).toHaveCount(0);
 
     await headerAction(page, info, "simple");
-    await expect(page.getByRole("navigation", { name: "Parts by category" })).toBeVisible();
+    if (isPhone(info)) await expect(PHONE_BAR(page)).toBeVisible();
+    else await expect(page.getByRole("navigation", { name: "Parts by category" })).toBeVisible();
     const back = await snap(page);
     expect(back.firearmId).toBe(mine.firearmId);
-    // the reload restarts from the stock build; the in-session switch must not
     expect(back.status).toBe("ready");
   });
 
   test("Reset to stock restores the stock build", async ({}, info) => {
     const page = shared.page;
+    await settle(page);
     const stock = await snap(page);
     const drawer = await openCategory(page, "Barrel");
-    await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
-    await drawer.locator('button[aria-pressed="false"]:enabled').first().click();
+    await showSlot(drawer);
+    await press(FREE_OPTION(drawer).first());
     expect((await snap(page)).code).not.toBe(stock.code);
-    await drawer.getByRole("button", { name: "Close" }).click();
+    await closeDrawer(page);
     await headerAction(page, info, "reset");
     await expect.poll(async () => (await snap(page)).code).toBe(stock.code);
   });

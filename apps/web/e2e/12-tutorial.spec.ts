@@ -1,4 +1,4 @@
-import { expect, headerAction, test, waitReady } from "./helpers";
+import { expect, headerAction, isPhone, phoneBar, test, waitReady } from "./helpers";
 
 test.describe("first-visit tutorial", () => {
   test.use({ showTour: true });
@@ -19,6 +19,7 @@ test.describe("first-visit tutorial", () => {
     await page.waitForTimeout(3000);
     await expect(page.locator('[data-tutorial="host"]')).toHaveCount(0);
     // it can be replayed from the More menu
+    if (isPhone(info)) await phoneBar(page, "More");
     await page.getByRole("button", { name: /^Profile: .*Open menu/ }).click();
     const replay = page.getByRole("menuitem", { name: /show the tutorial/i });
     await expect(replay.first()).toBeVisible();

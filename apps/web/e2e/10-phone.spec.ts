@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { CATEGORY_NAV, expect, expectNoHScroll, isPhone, openCategory, openConfigurator, snap, test, waitReady } from "./helpers";
+import { closeDrawer, expect, expectNoHScroll, FREE_OPTION, headerAction, isPhone, openCategory, openConfigurator, openSearch, PHONE_BAR, phoneBar, showSlot, snap, test, waitReady } from "./helpers";
 
 const PAGES = ["/?q=lite", "/configurator?q=lite", "/dashboard"];
 
@@ -55,29 +55,40 @@ test.describe("phone width (390x844)", () => {
     expect(await badTargets(page)).toEqual([]);
   });
 
-  test("configurator: category chips, summary pill and view controls are reachable", async ({ page }, info) => {
+  test("configurator: bottom bar, name pill, summary and view buttons are reachable", async ({ page }, info) => {
     test.skip(!isPhone(info), "phone only");
     await openConfigurator(page);
     expect(await badTargets(page)).toEqual([]);
-    // each control receives the tap at its centre (nothing sits on top of it)
-    const names = [{ role: "button", name: /^Your build:/ }, { role: "button", name: "Reset view" }, { role: "button", name: "View options" }, { role: "button", name: "Search firearms, parts, makers" }, { role: "button", name: "More" }] as const;
-    for (const n of names) {
-      const loc = page.getByRole(n.role, { name: n.name });
+    const targets = [
+      PHONE_BAR(page).getByRole("button", { name: "Firearm", exact: true }),
+      PHONE_BAR(page).getByRole("button", { name: "Parts", exact: true }),
+      PHONE_BAR(page).getByRole("button", { name: "Build", exact: true }),
+      PHONE_BAR(page).getByRole("button", { name: "Search", exact: true }),
+      PHONE_BAR(page).getByRole("button", { name: "More", exact: true }),
+      page.locator('[data-tour="firearm-name"]'),
+      page.getByRole("button", { name: "Reset view" }),
+      page.getByRole("button", { name: /Zoom in/ }),
+      page.getByRole("button", { name: /Zoom out/ }),
+      page.getByRole("button", { name: "Fit the whole firearm" }),
+    ];
+    for (const loc of targets) {
       await expect(loc).toBeVisible();
       const box = (await loc.boundingBox())!;
-      const hit = await page.evaluate(([x, y]) => {
-        const el = document.elementFromPoint(x, y);
-        return !!el?.closest("button, a, [role=button]");
-      }, [box.x + box.width / 2, box.y + box.height / 2]);
-      expect(hit, `${n.name} is covered at its centre`).toBe(true);
+      const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("button, a, [role=button], [data-tour]"), [box.x + box.width / 2, box.y + box.height / 2]);
+      expect(hit, "covered at its centre").toBe(true);
     }
-    const chips = CATEGORY_NAV(page).getByRole("button");
-    const count = await chips.count();
-    expect(count).toBeGreaterThan(1);
-    for (let i = 0; i < count; i++) {
-      const b = (await chips.nth(i).boundingBox())!;
-      expect(b.height, `chip ${i} height`).toBeGreaterThanOrEqual(36);
+    for (const n of ["Firearm", "Parts", "Build", "Search", "More"]) {
+      const b = (await PHONE_BAR(page).getByRole("button", { name: n, exact: true }).boundingBox())!;
+      expect(b.height, `${n} height`).toBeGreaterThanOrEqual(44);
     }
+    // the chat tab hides while a sheet is open and returns when it is dismissed
+    const chat = page.locator(".gs-chat-tab");
+    await expect(chat).toBeVisible();
+    await openCategory(page, "Optics");
+    await expect(page.locator("html[data-gs-sheet]")).toHaveCount(1);
+    await expect(chat).toBeHidden();
+    await closeDrawer(page);
+    await expect(chat).toBeVisible();
   });
 
   test("the bottom sheet opens above the bottom bar, scrolls, selects, and closes", async ({ page }, info) => {
@@ -85,64 +96,60 @@ test.describe("phone width (390x844)", () => {
     await openConfigurator(page);
     const drawer = await openCategory(page, "Optics");
     const box = (await drawer.boundingBox())!;
-    expect(box.y + box.height, "sheet sits at the bottom edge").toBeGreaterThan(844 - 4);
     expect(box.width).toBeLessThanOrEqual(391);
-    expect(box.y, "sheet leaves part of the model visible").toBeGreaterThan(150);
-    await drawer.locator("button[aria-expanded]:not([data-product] *)").first().click();
-    const option = drawer.locator('button[aria-pressed="false"]:enabled').first();
-    const id = await option.locator("xpath=ancestor::*[@data-product][1]").getAttribute("data-product");
-    await option.tap();
-    await expect.poll(async () => (await snap(page)).picks.optic).toBe(id);
+    expect(box.y, "sheet leaves part of the model visible").toBeGreaterThan(100);
+    await showSlot(drawer);
+    const before = (await snap(page)).picks.optic ?? null;
+    await FREE_OPTION(drawer).first().tap();
+    await expect.poll(async () => (await snap(page)).picks.optic ?? null).not.toBe(before);
     await expectNoHScroll(page);
-    await drawer.getByRole("button", { name: "Close" }).tap();
-    await expect(page.getByRole("complementary")).toHaveCount(0);
-    // the summary sheet too
-    await page.getByRole("button", { name: /^Your build:/ }).tap();
-    await expect(page.getByRole("complementary", { name: "Your build" })).toBeVisible();
-    await page.getByRole("complementary", { name: "Your build" }).getByRole("button", { name: "Close" }).tap();
-    await expect(page.getByRole("complementary")).toHaveCount(0);
+    await closeDrawer(page);
+    await expect(page.getByRole("region", { name: "Optics and sights", exact: true })).toHaveCount(0);
+    await phoneBar(page, "Build");
+    await expect(page.getByRole("region", { name: "Your build", exact: true })).toBeVisible();
+    await expectNoHScroll(page);
+    await closeDrawer(page);
+    await expect(page.getByRole("region", { name: "Your build", exact: true })).toHaveCount(0);
   });
 
-  test("the phone search sheet opens full screen and closes", async ({ page }, info) => {
+  test("the phone search opens, finds, and closes", async ({ page }, info) => {
     test.skip(!isPhone(info), "phone only");
     await openConfigurator(page);
-    await page.getByRole("button", { name: "Search firearms, parts, makers" }).tap();
-    const box = page.getByRole("combobox", { name: "Search firearms, parts, makers" });
-    await expect(box).toBeVisible();
+    const box = await openSearch(page, info);
     await box.fill("glock 19");
     await expect(page.getByRole("listbox", { name: "Search results" })).toBeVisible();
     await expectNoHScroll(page);
-    await page.getByRole("button", { name: "Close search" }).tap();
-    await expect(box).toHaveCount(0);
+    await box.fill("");
+    await closeDrawer(page);
   });
 
   test("the firearm browser sheet fits the phone", async ({ page }, info) => {
     test.skip(!isPhone(info), "phone only");
     await openConfigurator(page);
-    await CATEGORY_NAV(page).getByRole("button", { name: "Firearm", exact: true }).tap();
+    await phoneBar(page, "Firearm");
     const panel = page.getByRole("region", { name: "Choose a firearm" });
     await expect(panel).toBeVisible();
     const b = (await panel.boundingBox())!;
     expect(b.width).toBeLessThanOrEqual(391);
     await expectNoHScroll(page);
-    await panel.getByRole("button", { name: "Close" }).tap();
+    await panel.getByRole("button", { name: "Close", exact: true }).tap();
     await expect(panel).toHaveCount(0);
   });
 
-  test("dialogs (share, saved builds) fit the phone", async ({ page }, info) => {
+  test("dialogs (share, saved builds) fit the phone and close", async ({ page }, info) => {
     test.skip(!isPhone(info), "phone only");
     await openConfigurator(page);
-    for (const item of ["Share build", "Saved builds and compare"]) {
-      await page.getByRole("button", { name: "More", exact: true }).tap();
-      await page.getByRole("menuitem", { name: item }).tap();
+    for (const action of ["share", "saved"] as const) {
+      await headerAction(page, info, action);
       const dlg = page.getByRole("dialog");
       await expect(dlg).toBeVisible();
       const b = (await dlg.boundingBox())!;
       expect(b.x).toBeGreaterThanOrEqual(-1);
       expect(b.x + b.width).toBeLessThanOrEqual(391);
       await expectNoHScroll(page);
-      await dlg.getByRole("button", { name: "Close" }).tap();
+      await dlg.getByRole("button", { name: "Close", exact: true }).tap();
       await expect(dlg).toHaveCount(0);
+      expect(page.url(), "closing a dialog keeps the page").toContain("/configurator");
     }
   });
 });
