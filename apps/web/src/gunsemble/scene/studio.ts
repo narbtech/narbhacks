@@ -55,7 +55,7 @@ interface Source {
 
 const SOURCES: Source[] = [
   // overhead softbox, long along the gun, nudged towards the camera
-  { at: [0, 9, 1], size: [16, 9], rgb: [4.4, 4.2, 3.95] },
+  { at: [0, 9, 1], size: [16, 9], rgb: [3.9, 3.75, 3.5] },
   // upper strip behind the camera: the main streak along barrels and slides
   { at: [0, 5.2, 9.5], size: [22, 1.5], rgb: [6.2, 6.1, 5.9] },
   // low strip behind the camera, cooler: a second, thinner streak below it

@@ -334,7 +334,7 @@ function woodFigure(kind: WoodKind) {
       const rings =
         (((v * (walnut ? 6 : 7) * (0.8 + 0.4 * jitter) + w) % 1) + 1) % 1;
       const late = smooth(0.55, 0.97, rings) * (1 - smooth(0.97, 1, rings));
-      const ringAmp = walnut ? 0.09 : 0.05;
+      const ringAmp = walnut ? 0.13 : 0.07;
       const streaks = walnut ? smooth(0.6, 0.9, streak(u * 2, v * 9)) * 0.1 : 0;
       const pores =
         smooth(0.68, 0.9, fleck(u * 24, v * 256)) * (walnut ? 0.07 : 0.03);

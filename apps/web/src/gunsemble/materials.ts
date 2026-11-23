@@ -329,7 +329,9 @@ const L = {
   }),
   /** Brushed or turned stainless. */
   stainless: (turned: boolean): Look => ({
-    color: "#bdc0c3",
+    // reflectance ~0.3: a big overhead softbox at full strength still lands
+    // below the shoulder of the tone curve, so the flats keep a gradient
+    color: "#999c9f",
     metalness: 1,
     roughness: 0.4,
     normal: turned ? "turned" : "brushed",
@@ -339,7 +341,7 @@ const L = {
   }),
   /** Bright plated nickel, warm and close to a mirror. */
   nickel: (): Look => ({
-    color: "#c9c4b6",
+    color: "#b3aea1",
     metalness: 1,
     roughness: 0.16,
     normal: "brushed",
