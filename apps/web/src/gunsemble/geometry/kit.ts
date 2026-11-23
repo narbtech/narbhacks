@@ -664,14 +664,16 @@ export function picatinny(
     [-T, top - neck],
     [-T, top - 5.8],
   ]);
-  const geos: THREE.BufferGeometry[] = [extrudeZY(base, x0, x1)];
+  // machined rails carry a small edge break on the base ends and on the front
+  // and back of every tooth; those chamfers are what catch the light
+  const geos: THREE.BufferGeometry[] = [extrudeZY(base, x0, x1, 0.3)];
   const first = Math.floor((x0 - phase) / PIC_PITCH) - 1;
   for (let n = first; ; n++) {
     const c = phase + n * PIC_PITCH; // slot centre
     const a = Math.max(c + PIC_SLOT / 2, x0);
     const b = Math.min(c + PIC_PITCH - PIC_SLOT / 2, x1);
     if (c + PIC_SLOT / 2 >= x1) break;
-    if (b - a > 0.6) geos.push(extrudeZY(tooth, a, b));
+    if (b - a > 0.6) geos.push(extrudeZY(tooth, a, b, b - a > 1.2 ? 0.45 : 0));
   }
   const g = merge(geos);
   // rotateX(+90deg) carries +Y to +Z, i.e. the top rail to the right side

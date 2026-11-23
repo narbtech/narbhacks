@@ -320,6 +320,7 @@ export function useSharedPage(opts: { path: string; ready: boolean } = { path: "
 /** Close any open drawer, dialog, menu or panel so the next test starts from the plain simple view. */
 export async function settle(page: Page): Promise<void> {
   await page.evaluate(() => (window as unknown as { __gunsemble?: { getState(): { resetBuild?(): void } } }).__gunsemble?.getState().resetBuild?.());
+  await page.waitForFunction(() => (window as unknown as { __gunsemble?: { getState(): { status: string } } }).__gunsemble?.getState().status === "ready", null, { timeout: READY_TIMEOUT });
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press("Escape").catch(() => undefined);
     const close = page.getByRole("complementary").getByRole("button", { name: "Close", exact: true });
