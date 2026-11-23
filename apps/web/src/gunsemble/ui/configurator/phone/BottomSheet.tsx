@@ -11,7 +11,7 @@ import { bridge } from "../../../scene/bridge";
 import { cn } from "../../kit/cn";
 import type { Snap } from "../uiState";
 
-const PEEK = 248;
+const PEEK = 256;
 const TOP_GAP = 12;
 const SETTLE = "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)";
 /** Room the phone's floating controls keep on the stage when no sheet is up. */

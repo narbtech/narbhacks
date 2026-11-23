@@ -43,16 +43,20 @@ export const typeLabel = (typeId: string | undefined) =>
 /** Price with its provenance: "MSRP" only when research found it on a source. */
 export function Price({
   product,
+  stacked,
   className,
 }: {
   product: { id: string; price: number };
+  /** The label under the figure instead of beside it: for a narrow card. */
+  stacked?: boolean;
   className?: string;
 }) {
   const p = priceOf(product);
   return (
     <span
       className={cn(
-        "inline-flex items-baseline gap-1.5 whitespace-nowrap",
+        "inline-flex whitespace-nowrap",
+        stacked ? "flex-col items-end leading-none" : "items-baseline gap-1.5",
         className
       )}
     >

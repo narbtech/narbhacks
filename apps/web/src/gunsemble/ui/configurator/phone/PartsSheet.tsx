@@ -162,7 +162,7 @@ function OptionCarousel({ slot }: { slot: SlotDef }) {
           aria-pressed={current === null}
           onClick={() => pick(slot.id, null)}
           className={cn(
-            "flex h-[112px] w-[116px] shrink-0 snap-start flex-col justify-center rounded-xl border px-3 text-left transition-transform active:scale-[0.97]",
+            "flex h-[120px] w-[116px] shrink-0 snap-start flex-col justify-center rounded-xl border px-3 text-left transition-transform active:scale-[0.97]",
             current === null
               ? "border-accent bg-accent/15"
               : "border-ink-600 bg-ink-800"
@@ -190,7 +190,7 @@ function OptionCarousel({ slot }: { slot: SlotDef }) {
             }
             onClick={() => (blocked ? explain(p.id) : pick(slot.id, p.id))}
             className={cn(
-              "relative flex h-[112px] w-[176px] shrink-0 snap-start flex-col rounded-xl border px-3 py-2.5 text-left transition-transform active:scale-[0.97]",
+              "relative flex h-[120px] w-[188px] shrink-0 snap-start flex-col rounded-xl border px-3 py-2.5 text-left transition-transform active:scale-[0.97]",
               on ? "border-accent bg-accent/15" : "border-ink-600 bg-ink-800",
               blocked && "opacity-60"
             )}
@@ -209,7 +209,7 @@ function OptionCarousel({ slot }: { slot: SlotDef }) {
             <StateFlagChip product={p} compact className="mt-0.5 max-w-full" />
             <span className="mt-auto flex items-end justify-between gap-2">
               <FitDot state={v.state} />
-              <Price product={p} />
+              <Price product={p} stacked />
             </span>
             {on ? (
               <Check
