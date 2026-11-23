@@ -47,7 +47,7 @@ export function SuppliesTab() {
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={SOURCE_LINK + " mr-3"}
+                  className={`${SOURCE_LINK} mr-3`}
                 >
                   <span className="truncate">{s.publisher}</span>
                   <ExternalLink

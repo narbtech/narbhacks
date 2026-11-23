@@ -70,7 +70,8 @@ function researched(r: Researched): FirearmIn {
   const src = maker
     ? mfr(maker.publisher, maker.retailerId, maker.url, maker.title)
     : {
-        sources: [{ ...other!, retrievedAt: TODAY }],
+        // a record gives a maker's page or another source; with neither it has no sources and fails validation at load
+        sources: other ? [{ ...other, retrievedAt: TODAY }] : [],
         listings: [],
       };
   return {

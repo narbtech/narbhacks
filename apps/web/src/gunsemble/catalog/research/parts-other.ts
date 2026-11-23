@@ -24,7 +24,7 @@ interface Part {
   regulatory?: Research["regulatory"];
 }
 
-const fit = (target: string, statement: string, source: Src) => ({
+const fitment = (target: string, statement: string, source: Src) => ({
   target,
   state: "confirmed" as const,
   statement,
@@ -202,7 +202,7 @@ const AK: Part[] = [
       },
       madeFor: ["ak.akm"],
       fitments: [
-        fit(
+        fitment(
           "ak",
           "The retailer lists it as fitting most stamped and milled AK-47 and AK-74 variants.",
           sMiGen2
@@ -232,7 +232,7 @@ const AK: Part[] = [
       },
       madeFor: ["ak.milled-folding"],
       fitments: [
-        fit(
+        fitment(
           "ak",
           "Listed for attaching M16/M4 style braces or stocks to Type 3 milled receiver AK clones.",
           sJmac45
@@ -287,7 +287,7 @@ const AK: Part[] = [
       },
       madeFor: ["ak.akm"],
       fitments: [
-        fit(
+        fitment(
           "ak",
           "Listed for most stamped AKM rifles that have a rear trunnion tang.",
           sSamson
@@ -591,7 +591,7 @@ const M1911: Part[] = [
       madeFor: ["m1911"],
       msrpUsd: 195.95,
       fitments: [
-        fit(
+        fitment(
           "m1911",
           "Wilson says its lock-up areas are cut to fit most Colt and Springfield pistols, and that small parts may need minor fitting.",
           sWcBarrel
@@ -930,7 +930,7 @@ const REVOLVER: Part[] = [
       },
       madeFor: ["sw.k-frame", "sw.l-frame"],
       fitments: [
-        fit(
+        fitment(
           "revolver",
           "Hogue lists it for S&W K, L, N, X and Z frame round-butt revolvers.",
           sHogueTamer
@@ -953,7 +953,7 @@ const REVOLVER: Part[] = [
       },
       madeFor: ["sw.k-frame", "sw.l-frame"],
       fitments: [
-        fit(
+        fitment(
           "revolver",
           "Listed for Smith & Wesson K and L frame square-butt revolvers.",
           sHogueSq
@@ -976,7 +976,7 @@ const REVOLVER: Part[] = [
       },
       madeFor: ["sw.k-frame", "sw.l-frame"],
       fitments: [
-        fit(
+        fitment(
           "revolver",
           "Listed for Smith & Wesson K and L frame round-butt revolvers.",
           sHogueBantam
@@ -996,7 +996,7 @@ const REVOLVER: Part[] = [
       visual: { note: "Grip with a built-in red laser." },
       madeFor: ["sw.k-frame", "sw.l-frame"],
       fitments: [
-        fit(
+        fitment(
           "revolver",
           "Listed for Smith & Wesson K and L frame square-butt revolvers.",
           sCt307
@@ -1016,7 +1016,7 @@ const REVOLVER: Part[] = [
       visual: { note: "Grip with a built-in red laser." },
       madeFor: ["sw.k-frame", "sw.l-frame"],
       fitments: [
-        fit(
+        fitment(
           "revolver",
           "Listed for Smith & Wesson K and L frame round-butt revolvers.",
           sCt308
@@ -1039,7 +1039,7 @@ const REVOLVER: Part[] = [
       },
       madeFor: ["sw.k-frame", "sw.l-frame"],
       fitments: [
-        fit(
+        fitment(
           "revolver",
           "Safariland offers it in medium (K) and medium-large (L) frame sizes and warns that some grips may need clearance.",
           sComp2
@@ -1072,7 +1072,7 @@ const REVOLVER: Part[] = [
       visual: { capacity: 6, note: "Six-shot twist-release speedloader." },
       madeFor: ["sw.l-frame", "ruger.gp100"],
       fitments: [
-        fit(
+        fitment(
           "revolver",
           "Listed for S&W 586, 686, 581, 681 and Ruger GP100 revolvers in .357 Magnum and .38 Special.",
           sHks586
@@ -1105,7 +1105,7 @@ const REVOLVER: Part[] = [
       visual: { note: "Tritium front sight for S&W K and L frame revolvers." },
       madeFor: ["sw.k-frame", "sw.l-frame"],
       fitments: [
-        fit(
+        fitment(
           "revolver",
           "The retailer lists it for Smith & Wesson K-frame and L-frame revolvers.",
           sXsMin

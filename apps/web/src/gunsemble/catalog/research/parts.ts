@@ -9,14 +9,6 @@ const src = (url: string, publisher: string, title: string) => ({
   title,
   retrievedAt: D,
 });
-const mfr = (id: string, url: string, title?: string) => ({
-  retailerId: id,
-  kind: "manufacturer-page" as const,
-  url,
-  title,
-  foundBy: "general",
-  checkedAt: D,
-});
 
 const BA105 = src(
   "https://www.ballisticadvantage.com/10-5-5-56-government-profile-carbine-length-ar-15-barrel-modern-series.html",

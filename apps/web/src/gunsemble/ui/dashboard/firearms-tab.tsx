@@ -103,6 +103,7 @@ export function FirearmsTab() {
     return c ? c.types.filter((t) => typeCounts.has(t.id)) : [];
   }, [cls, typeCounts]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `total` re-runs this when the lookup agent adds a record
   const rows = useMemo(() => {
     const needle = dq.trim();
     let list: readonly Firearm[] = firearms;

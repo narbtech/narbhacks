@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noNonNullAssertion: a test that asserts a search hit exists should fail loudly when it does not
 import { afterEach, describe, expect, it } from "vitest";
 import { Firearm } from "../contracts";
 import { firearms } from "./index";
