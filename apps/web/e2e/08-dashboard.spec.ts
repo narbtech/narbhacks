@@ -95,9 +95,11 @@ test.describe("retailer dashboard", () => {
     await expect(list.getByRole("group", { name: /firearms/i }).getByRole("option", { name: /G19 Gen5 MOS/ })).toHaveCount(0);
     await partsSettled(page);
     // the rest of the Glock 19 line is still there
-    await expect(list.getByRole("option", { name: /^Glock G19 Gen5 Striker/ }).first()).toBeVisible();
+    const list2 = await search(page, info, "glock 19 gen5");
+    await expect(list2.getByRole("option", { name: /^Glock G19 Gen5 Striker/ }).first()).toBeVisible();
+    await expect(list2.getByRole("option", { name: /G19 Gen5 MOS Striker/ })).toHaveCount(0);
     // and out of the browser
-    await page.getByRole("textbox", { name: "Search firearms, parts, makers" }).fill("");
+    await (await openSearch(page, info)).fill("");
     if (info.project.name === "phone") await page.getByRole("button", { name: "Close search" }).click();
     await CATEGORY_NAV(page).getByRole("button", { name: "Firearm", exact: true }).click();
     const panel = page.getByRole("region", { name: "Choose a firearm" });

@@ -452,6 +452,45 @@ export const Firearm = FirearmRecord.superRefine((f, ctx) => {
 }).transform((f) => ({ ...f, platform: f.platform ?? platformOfType(f.type) }));
 export type Firearm = z.infer<typeof Firearm>;
 
+/**
+ * Outside dimensions of one firearm exactly as a source states them. Kept
+ * apart from the firearm record, so a model that is otherwise only listed by
+ * name can still show the figures its maker publishes, each with its source.
+ * Nothing here is measured from the 3D model or estimated.
+ */
+export const FirearmDimensions = z
+  .object({
+    /** Firearm id in the catalog. */
+    id: slug,
+    overallLengthIn: z.number().positive().max(80).optional(),
+    /** Longest setting when a stock adjusts or folds; `overallLengthIn` is then the shortest. */
+    overallLengthMaxIn: z.number().positive().max(80).optional(),
+    barrelLengthIn: z.number().positive().max(40).optional(),
+    heightIn: z.number().positive().max(20).optional(),
+    widthIn: z.number().positive().max(10).optional(),
+    /** Unloaded weight, unless `conditions` says otherwise. */
+    weightOz: z.number().positive().max(600).optional(),
+    /** Butt to trigger, on long guns. */
+    lengthOfPullIn: z.number().positive().max(20).optional(),
+    /** What the source attaches to its figures: "weight with empty magazine", "stock collapsed". */
+    conditions: z.string().max(240).optional(),
+    /** The figures as the page prints them, units included, so each number can be audited. */
+    asStated: z.string().min(3).max(500),
+    source: SourceRef,
+  })
+  .refine(
+    (d) =>
+      d.overallLengthIn !== undefined ||
+      d.barrelLengthIn !== undefined ||
+      d.heightIn !== undefined ||
+      d.widthIn !== undefined ||
+      d.weightOz !== undefined,
+    { message: "a dimensions record needs at least one figure" }
+  );
+export type FirearmDimensions = z.infer<typeof FirearmDimensions>;
+/** What a research file holds before validation. */
+export type FirearmDimensionsInput = z.input<typeof FirearmDimensions>;
+
 /** Explicit statement about a product and a target, taken from a source. */
 export const Fitment = z.object({
   /** What it was documented against: a firearm id, a platform id, or a family such as "glock.g19". */

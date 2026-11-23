@@ -86,7 +86,8 @@ test.describe("view controls", () => {
     const previewing = () => page.evaluate(() => !!(window as unknown as { __gunsemble: { getState(): { preview: unknown } } }).__gunsemble.getState().preview);
     await menu.getByRole("menuitemcheckbox", { name: "Compare with stock" }).click();
     await expect.poll(previewing).toBe(true);
-    await viewMenu(page).then((m) => m.getByRole("menuitemcheckbox", { name: "Compare with stock" }).click());
+    if (!(await page.getByRole("menu").isVisible())) await page.getByRole("button", { name: "View options" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Compare with stock" }).click();
     await expect.poll(previewing).toBe(false);
     expect((await snap(page)).picks.optic, "the customer's build is untouched by the preview").toBe(mine.picks.optic);
   });

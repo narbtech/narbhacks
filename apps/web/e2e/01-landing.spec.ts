@@ -1,10 +1,20 @@
+import type { Page } from "@playwright/test";
 import { expect, isPhone, snap, test, waitReady } from "./helpers";
+
+/** The hero search box; on a phone it opens from a button into a sheet. */
+async function heroBox(page: Page) {
+  const box = page.getByRole("combobox");
+  if (isPhone(test.info()) && !(await box.isVisible())) await page.getByRole("button", { name: /^Search any firearm/ }).click();
+  await expect(box).toBeVisible();
+  return box;
+}
 
 test.describe("landing page", () => {
   test("loads with a header, hero, catalog figures and no console errors", async ({ page }) => {
     await page.goto("/?q=lite");
     await expect(page.getByRole("link", { name: "Launch Configurator" }).first()).toBeVisible();
-    await expect(page.getByRole("combobox")).toBeVisible();
+    if (isPhone(test.info())) await expect(page.getByRole("button", { name: /^Search any firearm/ })).toBeVisible();
+    else await expect(page.getByRole("combobox")).toBeVisible();
     await expect(page.getByText("Build It.").first()).toBeVisible();
     // catalog figures come from the data, and must match the API
     const list = (await (await page.request.get("/api/catalog/firearms")).json()).firearms as { status: string; brand: string }[];
@@ -24,7 +34,7 @@ test.describe("landing page", () => {
 
   test("hero search finds glock 19 and opens it in the configurator", async ({ page }) => {
     await page.goto("/?q=lite");
-    const box = page.getByRole("combobox");
+    const box = await heroBox(page);
     await box.fill("glock 19");
     const list = page.getByRole("listbox", { name: "Matching firearms" });
     await expect(list).toBeVisible();
@@ -41,7 +51,7 @@ test.describe("landing page", () => {
   test("hero search: Enter on a query opens the first match", async ({ page }) => {
     test.fail(true, "DEFECT: Enter with results listed but none arrowed to opens the default firearm, not the top match (HeroSearch.tsx onSubmit -> open(null))");
     await page.goto("/?q=lite");
-    const box = page.getByRole("combobox");
+    const box = await heroBox(page);
     await box.fill("benelli m4");
     await expect(page.getByRole("listbox", { name: "Matching firearms" }).getByRole("option").first()).toBeVisible();
     await box.press("Enter");
@@ -52,7 +62,7 @@ test.describe("landing page", () => {
 
   test("hero search with nothing found says so", async ({ page }) => {
     await page.goto("/?q=lite");
-    await page.getByRole("combobox").fill("zzqqxx");
+    await (await heroBox(page)).fill("zzqqxx");
     await expect(page.getByText(/no (firearm|match)|nothing|not found|couldn.t find/i).first()).toBeVisible();
   });
 
