@@ -291,7 +291,7 @@ export function FitDot({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-xs",
+        "inline-flex items-center gap-1.5 whitespace-nowrap text-xs",
         f.text,
         className
       )}

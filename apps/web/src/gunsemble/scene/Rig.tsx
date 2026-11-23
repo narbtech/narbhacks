@@ -57,6 +57,8 @@ export function Rig({
   const fitDistance = useRef(0);
   /** True after a double tap zoomed in on a part; the next one fits all. */
   const zoomedIn = useRef(false);
+  /** The part last zoomed to, so a re-frame (a sheet opening) keeps looking at it. */
+  const focusedKey = useRef<string | null>(null);
   const latest = useRef({ parts, hidden, origin });
   latest.current = { parts, hidden, origin };
 
@@ -157,6 +159,7 @@ export function Rig({
       c.setBoundary(all.clone().expandByVector(pad));
     }
     zoomedIn.current = false;
+    focusedKey.current = null;
   };
 
   const heroFor = (): { azimuth: number; polar: number } =>
@@ -193,6 +196,7 @@ export function Rig({
   // biome-ignore lint/correctness/useExhaustiveDependencies: tracks explode and size only
   useEffect(() => {
     if (first.current) return;
+    if (zoomedIn.current && focusedKey.current && framePart(focusedKey.current)) return;
     fitAll(true);
   }, [explode, size.width, size.height]);
 
@@ -215,17 +219,23 @@ export function Rig({
     if (grewOrShrank) fitAll(true);
   }, [parts]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fires on request
-  useEffect(() => {
-    if (!focus) return;
-    const part = parts.find((p) => p.key === focus.key);
-    if (!part) return;
+  /** Frame one part closely. */
+  const framePart = (key: string): boolean => {
+    const part = latest.current.parts.find((p) => p.key === key);
+    if (!part) return false;
     const box = partBox(part, useStore.getState().explode);
     // do not dive inside tiny parts
     const pad = Math.max(0, 55 - box.getSize(new THREE.Vector3()).length() / 2);
     box.expandByScalar(pad);
     frame([box], true, undefined, 0.24);
     zoomedIn.current = true;
+    focusedKey.current = key;
+    return true;
+  };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fires on request
+  useEffect(() => {
+    if (focus) framePart(focus.key);
   }, [focus]);
 
   // on-screen controls and the interface's covered area
@@ -252,7 +262,10 @@ export function Rig({
       );
     bridge.distance = () => controls.current?.distance ?? null;
     bridge.onInsets = () => {
-      if (!first.current) fitAll(true);
+      if (first.current) return;
+      // keep a close look at a part when a sheet opens; otherwise fit the firearm
+      if (zoomedIn.current && focusedKey.current && framePart(focusedKey.current)) return;
+      fitAll(true);
     };
     return () => {
       bridge.zoomBy = () => {};

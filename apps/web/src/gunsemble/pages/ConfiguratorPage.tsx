@@ -241,7 +241,9 @@ export default function ConfiguratorPage() {
   useEffect(() => {
     const root = document.documentElement.style;
     root.setProperty("--gs-bottom-bar", phoneShell ? `calc(${BAR_PX}px + env(safe-area-inset-bottom))` : "0px");
-    return () => root.removeProperty("--gs-bottom-bar");
+    return () => {
+      root.removeProperty("--gs-bottom-bar");
+    };
   }, [phoneShell]);
 
   // the detailed view frames the model with its own caption and toolbar room

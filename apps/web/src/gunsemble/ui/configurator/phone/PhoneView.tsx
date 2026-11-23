@@ -288,8 +288,10 @@ function TopLeft() {
 /** The phone version: the model full screen, floating controls, a bottom bar and one sheet. */
 export function PhoneView({ landscape }: { landscape: boolean }) {
   const sheetUp = usePageUi((s) => !!s.drawer || !!s.phoneSheet);
+  // at peek the model stays in view above the sheet, and so do the zoom controls
+  const peek = usePageUi((s) => s.drawer?.kind === "group" && s.snap === "peek");
   const [views, setViews] = useState(false);
-  const portraitSheet = sheetUp && !landscape;
+  const portraitSheet = sheetUp && !landscape && !peek;
 
   useEffect(() => {
     bridge.setInsets(STAGE_INSETS);
@@ -323,7 +325,7 @@ export function PhoneView({ landscape }: { landscape: boolean }) {
             {portraitSheet ? null : (
               <div
                 className="absolute right-2 z-20 flex flex-col items-center gap-1 rounded-full bg-ink-900/85 p-1"
-                style={{ bottom: 72 }}
+                style={{ bottom: sheetUp && !landscape ? 260 : 72 }}
                 {...tour("zoom")}
               >
                 <button

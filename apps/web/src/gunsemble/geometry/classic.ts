@@ -2377,10 +2377,12 @@ function strapRings(
     // width direction and thickness direction, both across the curve
     const W: Vec3 = [sn * nx, sn * ny, c];
     const T: Vec3 = [c * nx, c * ny, -sn];
+    // the slack middle hangs off to the left of the magazine
+    const side = -14 * smooth(0.08, 0.3, t) * smooth(0.92, 0.7, t);
     const o: Vec3 = [
       pts[i][0] + T[0] * off,
       pts[i][1] + T[1] * off,
-      T[2] * off,
+      T[2] * off + side,
     ];
     const prof: Pt[] = [
       [halfW, halfT * 0.5],
