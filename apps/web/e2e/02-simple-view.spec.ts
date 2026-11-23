@@ -110,10 +110,14 @@ test.describe("configurator, simple view", () => {
     const drawer = await openCategory(page, "Accessories");
     await showSlot(drawer);
     if (isPhone(info)) {
-      const blocked = drawer.locator('fieldset[aria-label$=" options"] button[disabled]').first();
+      const blocked = drawer.locator('fieldset[aria-label$=" options"] button[data-blocked]').first();
       await expect(blocked, "default handguard slot has at least one option that cannot fit").toBeVisible();
+      await expect(blocked).toHaveAttribute("aria-pressed", "false");
       await expect(blocked).toContainText("Does not fit");
-      await blocked.tap({ force: true, timeout: 3_000 }).catch(() => undefined);
+      // a tap does not fit it; it opens the reason in the full list below
+      await blocked.tap();
+      await expect(drawer.getByText("Fitment verification").first()).toBeVisible();
+      await expect(drawer.locator("[data-product] li").first(), "a reason is given").toBeVisible();
     } else {
       const blocked = drawer.locator("[data-product]").filter({ has: page.locator("button[disabled]") }).first();
       await expect(blocked).toBeVisible();

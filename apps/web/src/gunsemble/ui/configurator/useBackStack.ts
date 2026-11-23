@@ -10,71 +10,80 @@ const radixLayerOpen = () =>
     '[role="dialog"][data-state="open"], [role="menu"][data-state="open"]'
   );
 
+/** How many of this hook's entries are behind the current history entry. */
+const position = () =>
+  ((window.history.state as { gsView?: number } | null)?.gsView ?? 0) | 0;
+
 /**
  * Mirrors the configurator's open views into browser history, so the
  * browser's Back button and the phone's back gesture close the top view
  * instead of leaving the page; Escape does the same on a keyboard.
  *
- * Each open view pushes one entry at the same address. Closing a view from
- * the interface takes its entries back off. Where history cannot be written
- * (some embedded or sandboxed hosts) this switches itself off and the
- * on-screen Back controls carry on working on their own.
+ * Each open view pushes one entry at the same address, numbered in its
+ * state. Closing a view from the interface takes its entries back off. The
+ * position is always read from the current entry rather than counted: a
+ * traversal lands some time after it is asked for, and a view opened in
+ * between would otherwise leave the count one out, so that closing it
+ * walked off the page.
+ *
+ * Where history cannot be written (some embedded or sandboxed hosts) this
+ * switches itself off and the on-screen Back controls carry on working on
+ * their own.
  */
 export function useBackStack() {
   useEffect(() => {
-    let pushed = 0;
-    let ignore = 0;
+    /** A traversal this hook asked for has not landed yet. */
+    let travelling = false;
     let inPop = false;
     let enabled = typeof window !== "undefined" && !!window.history?.pushState;
 
-    const unsub = usePageUi.subscribe((s) => {
+    const sync = () => {
       if (!enabled || inPop) return;
-      const d = viewDepth(s);
+      const d = viewDepth(usePageUi.getState());
       try {
-        if (d > pushed) {
-          for (let i = pushed; i < d; i++)
+        const at = position();
+        if (d > at) {
+          for (let i = at; i < d; i++)
             window.history.pushState(
               { gsView: i + 1 },
               "",
               window.location.href
             );
-          pushed = d;
-        } else if (d < pushed) {
-          ignore += 1;
-          window.history.go(d - pushed);
-          pushed = d;
+        } else if (d < at && !travelling) {
+          // one traversal at a time; whatever changes meanwhile is settled when it lands
+          travelling = true;
+          window.history.go(d - at);
         }
       } catch {
         enabled = false;
       }
-    });
+    };
+
+    const unsub = usePageUi.subscribe(sync);
 
     const onPop = () => {
       if (!enabled) return;
-      if (ignore > 0) {
-        ignore -= 1;
+      if (travelling) {
+        // our own traversal landed: bring history in line with what is open now
+        travelling = false;
+        sync();
         return;
       }
-      if (pushed === 0) return; // a page-level Back: let the browser leave
-      pushed -= 1;
+      // the customer's Back: close views until no more are open than history holds
+      let at = 0;
+      try {
+        at = position();
+      } catch {
+        enabled = false;
+        return;
+      }
       inPop = true;
-      usePageUi.getState().back();
+      for (let guard = 0; guard < 12; guard++) {
+        if (viewDepth(usePageUi.getState()) <= at) break;
+        if (!usePageUi.getState().back()) break;
+      }
       inPop = false;
-      // a back that closed more than one level (or none) re-syncs on the next change
-      const d = viewDepth(usePageUi.getState());
-      if (d > pushed) {
-        try {
-          for (let i = pushed; i < d; i++)
-            window.history.pushState(
-              { gsView: i + 1 },
-              "",
-              window.location.href
-            );
-          pushed = d;
-        } catch {
-          enabled = false;
-        }
-      } else pushed = d;
+      sync();
     };
 
     const onKey = (e: KeyboardEvent) => {

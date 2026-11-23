@@ -99,10 +99,10 @@ export function SearchBox({
     return out;
   }, [groups, q]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new query starts at the top
   useEffect(() => {
     setActive(-1);
-    setView({ k: "results" });
+    // the agent sent after the text just typed stays up while the results catch up
+    setView((v) => (v.k === "agent" && v.q === q ? v : { k: "results" }));
   }, [q]);
 
   const close = () => {
@@ -150,7 +150,11 @@ export function SearchBox({
     if (!row) return;
     const hit = row.hit;
     if (!hit) {
-      setView({ k: "agent", q });
+      // send the agent after what is in the box now, not the text the list last caught up with
+      const text = query.trim();
+      if (!text) return;
+      setSettled(query);
+      setView({ k: "agent", q: text });
       return;
     }
     const ui = usePageUi.getState();
@@ -404,7 +408,7 @@ export function SearchBox({
                 />
                 <span className="min-w-0 flex-1 text-sm text-fog-100">
                   Can&rsquo;t find it? Send the firearm agent to look for
-                  &ldquo;{q}&rdquo;
+                  &ldquo;{query.trim() || q}&rdquo;
                 </span>
               </div>
             );

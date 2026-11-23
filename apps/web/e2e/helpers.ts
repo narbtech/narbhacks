@@ -262,7 +262,7 @@ export async function press(loc: Locator): Promise<void> {
 /** Close the open drawer or sheet (Close on desktop; Back on a phone, repeated until nothing is open). */
 export async function closeDrawer(page: Page): Promise<void> {
   if (isPhoneViewport(page)) {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 6; i++) {
       const sheet = page.locator("section[aria-label]").filter({ has: page.getByRole("button", { name: "Back", exact: true }) });
       if (!(await sheet.count()) || !(await sheet.first().isVisible())) return;
       await sheet.first().getByRole("button", { name: "Back", exact: true }).tap();

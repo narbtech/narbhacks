@@ -45,7 +45,6 @@ test.describe("retailer dashboard", () => {
   });
 
   test("store name and accent colour show in the configurator header", async ({ page }, info) => {
-    test.fail(info.project.name === "phone", "DEFECT (phone): the phone configurator applies the accent colour but never shows the store name (no header)");
     await page.goto("/dashboard");
     const name = page.getByRole("textbox", { name: "Store name" });
     await name.fill("Main Street Arms");

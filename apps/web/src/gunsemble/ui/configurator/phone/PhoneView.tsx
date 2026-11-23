@@ -13,6 +13,7 @@ import { getFirearm } from "../../../catalog";
 import { bridge } from "../../../scene/bridge";
 import { useStore } from "../../../state/store";
 import { money } from "../../format";
+import { useStoreName } from "../../kit/brand";
 import { cn } from "../../kit/cn";
 import { tour } from "../../tour";
 import { summarize } from "../BuildPanel";
@@ -301,6 +302,8 @@ export function PhoneView({ landscape }: { landscape: boolean }) {
   );
   const [views, setViews] = useState(false);
   const portraitSheet = sheetUp && !landscape && !peek;
+  // a retailer's own name shows over the model; the phone version has no header for it
+  const storeName = useStoreName();
 
   // the chat tab hides while any sheet is up: even at peek it sat on the last option card
   const sheetHeight = usePageUi((s) =>
@@ -341,9 +344,20 @@ export function PhoneView({ landscape }: { landscape: boolean }) {
               style={{ paddingTop: "max(12px, env(safe-area-inset-top))" }}
             >
               <TopLeft />
-              <span className="shrink-0 rounded bg-ink-900/85 px-2 py-1 font-display text-[10px] font-medium uppercase tracking-[0.1em] text-fog-400">
-                Illustrative model
-              </span>
+              <div className="flex max-w-[44%] shrink-0 flex-col items-end gap-1">
+                {storeName ? (
+                  <span className="flex max-w-full items-center gap-1.5 rounded bg-ink-900/85 px-2 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-fog-50">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                    />
+                    <span className="truncate">{storeName}</span>
+                  </span>
+                ) : null}
+                <span className="rounded bg-ink-900/85 px-2 py-1 font-display text-[10px] font-medium uppercase tracking-[0.1em] text-fog-400">
+                  Illustrative model
+                </span>
+              </div>
             </div>
             {views && !portraitSheet ? (
               <div className="absolute inset-x-0 top-[104px] z-20 px-3">

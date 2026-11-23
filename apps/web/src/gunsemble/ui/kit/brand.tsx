@@ -120,6 +120,14 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
+/** The retailer's store name, or null while the site carries its own brand. */
+export function useStoreName(): string | null {
+  const storeName = useTenant((s) => s.tenant.storeName);
+  return storeName.trim().toLowerCase() === DEFAULT_STORE.toLowerCase()
+    ? null
+    : storeName;
+}
+
 /**
  * The logo, or the retailer's own store name when the dashboard has set one
  * (shown with the mark, its dot in the store's accent colour).
@@ -131,10 +139,8 @@ export function Wordmark({
   className?: string;
   size?: "md" | "lg";
 }) {
-  const storeName = useTenant((s) => s.tenant.storeName);
-  const ownBrand =
-    storeName.trim().toLowerCase() === DEFAULT_STORE.toLowerCase();
-  if (ownBrand)
+  const storeName = useStoreName();
+  if (!storeName)
     return (
       <span className={cn("inline-flex items-center text-fog-50", className)}>
         <Logo className={size === "lg" ? "h-9" : undefined} />

@@ -91,6 +91,23 @@ export function PartsSheetBody({
   );
 }
 
+/**
+ * Show why an option does not fit: lift the sheet off peek so the full list
+ * is on screen, unfold that option's details there and bring them into view.
+ */
+function explain(productId: string) {
+  const ui = usePageUi.getState();
+  usePageUi.setState({
+    snap: ui.snap === "peek" ? "half" : ui.snap,
+    optionDetails: productId,
+  });
+  window.setTimeout(() => {
+    document
+      .querySelector<HTMLElement>(`[data-product="${CSS.escape(productId)}"]`)
+      ?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, 120);
+}
+
 /** One slot's options as large cards in a row; swipe sideways, tap to fit. */
 function OptionCarousel({ slot }: { slot: SlotDef }) {
   const def = useStore((s) => s.def);
@@ -142,19 +159,30 @@ function OptionCarousel({ slot }: { slot: SlotDef }) {
             key={p.id}
             type="button"
             aria-pressed={on}
-            disabled={blocked}
-            onClick={() => pick(slot.id, p.id)}
+            // a blocked option cannot be fitted; its card says so and a tap shows why
+            data-blocked={blocked || undefined}
+            aria-label={
+              blocked
+                ? `${p.name}, ${p.brand}. Does not fit. Show why.`
+                : undefined
+            }
+            onClick={() => (blocked ? explain(p.id) : pick(slot.id, p.id))}
             className={cn(
               "relative flex h-[112px] w-[176px] shrink-0 snap-start flex-col rounded-xl border px-3 py-2.5 text-left transition-transform active:scale-[0.97]",
               on ? "border-accent bg-accent/15" : "border-ink-600 bg-ink-800",
-              blocked && "opacity-50"
+              blocked && "opacity-60"
             )}
           >
             <span className="line-clamp-2 text-sm leading-snug text-fog-50">
               {p.name}
             </span>
-            <span className="mt-0.5 truncate text-xs text-fog-400">
-              {p.brand}
+            <span className="mt-0.5 flex items-center justify-between gap-2">
+              <span className="truncate text-xs text-fog-400">{p.brand}</span>
+              {blocked ? (
+                <span className="shrink-0 text-xs text-fog-100 underline underline-offset-2">
+                  Why?
+                </span>
+              ) : null}
             </span>
             <span className="mt-auto flex items-end justify-between gap-2">
               <FitDot state={v.state} />

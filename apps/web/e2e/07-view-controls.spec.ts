@@ -69,7 +69,6 @@ test.describe("view controls", () => {
   });
 
   test("the screenshot dialog shows an image", async ({}, info) => {
-    test.fail(isPhone(info), "DEFECT (phone): More > Screenshot, then Close on the dialog, history-navigates away from /configurator to the previous document (about:blank)");
     const page = shared.page;
     const scope = await viewSettings(page, info);
     await press(scope.getByRole("menuitem", { name: "Screenshot" }).or(scope.getByRole("button", { name: "Screenshot", exact: true })));

@@ -111,6 +111,11 @@ test.describe("configurator search", () => {
     const first = list.getByRole("option", { name: /P320/i }).first();
     await expect(first).toBeVisible();
     await first.click();
+    // the top hit is the model line: it opens the firearm browser on the P320s, and one of them opens in 3D
+    const variant = page.getByRole("button", { name: /^SIG Sauer P320 / }).first();
+    await expect(variant).toBeVisible({ timeout: 30_000 });
+    if (isPhone(info)) await variant.tap();
+    else await variant.click();
     await expect.poll(async () => (await snap(page)).firearmId ?? "", { timeout: 90_000 }).toMatch(/p320/);
     await waitReady(page);
   });
