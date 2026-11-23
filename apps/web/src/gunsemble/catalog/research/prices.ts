@@ -1630,4 +1630,364 @@ export const MAKER_PRICES: z.input<typeof MakerPrice>[] = [
       retrievedAt: "2026-11-23",
     },
   },
+  // Ameriglo (second pass)
+  {
+    id: "ps-supp",
+    msrpUsd: 62.0,
+    asStated: "$62.00",
+    variant:
+      "SKU GL-429, XL Tall Black serrated .315 front, Flat Black .394 rear",
+    note: "Page does not use the words 'suppressor-height'; match rests on the catalog's own cited page and the XL Tall heights.",
+    source: {
+      url: "https://www.ameriglo.com/products/details/gl-429",
+      publisher: "Ameriglo",
+      kind: "manufacturer",
+      title: "GL-429 | AMERIGLO.com",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ps-supp-trit",
+    msrpUsd: 102.0,
+    asStated: "$102.00",
+    variant:
+      "SKU GL-329, XL Tall set Green Tritium 3 dot, white outlines, .315 front .394 rear",
+    note: "Page does not use the words 'suppressor-height'; match rests on the catalog's own cited page and the XL Tall heights.",
+    source: {
+      url: "https://www.ameriglo.com/products/details/gl-329",
+      publisher: "Ameriglo",
+      kind: "manufacturer",
+      title: "GL-329 | AMERIGLO.com",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  // BCM (second pass)
+  {
+    id: "af-mz-bcm-comp",
+    msrpUsd: 100.0,
+    asStated: "$100.00",
+    variant: "BCM Compensator Mod 0, 5.56 NATO (SKU BCM-GFC-MOD-0-556)",
+    note: "Regular price $100.00; page currently shows a sale price of $89.95. Catalog name says Gunfighter; page title says BCM Compensator Mod 0 (SKU prefix GFC).",
+    source: {
+      url: "https://bravocompanyusa.com/bcm-compensator-mod-0-5-56/",
+      publisher: "BCM",
+      kind: "manufacturer",
+      title: "BCM® AR15 Compensator, MOD 0, 5.56 NATO",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-st-bcm-gunfighter-mod0",
+    msrpUsd: 60.0,
+    asStated: "$60.00",
+    variant: "AR-15 Stock Mod 0, Black (SKU BCM-GFS-MOD-0-BLK)",
+    note: "Regular price $60.00; page currently shows sale price $55.95. Only the black page was found for this stock.",
+    source: {
+      url: "https://bravocompanyusa.com/bcm-stock-mod-0-black/",
+      publisher: "BCM",
+      kind: "manufacturer",
+      title: "AR-15 Stock Mod 0, Black | Bravo Company USA",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-st-bcm-gunfighter-mod0-sopmod",
+    msrpUsd: 64.0,
+    asStated: "$64.00",
+    variant: "AR15 SOPMOD Stock Mod 0, Black (SKU BCM-GFS-MOD0-SPMD-BLK)",
+    note: "Regular price $64.00; page currently shows sale price $57.95. The FDE page lists the same prices. Stock only; the separate stock kit with tube is $128.",
+    source: {
+      url: "https://bravocompanyusa.com/bcm-stock-assembly-mod-0-sopmod-black/",
+      publisher: "BCM",
+      kind: "manufacturer",
+      title: "AR-15 SOPMOD Stock Mod 0, Black | Bravo Company USA",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  // Ballistic Advantage (second pass)
+  {
+    id: "bbl-105",
+    msrpUsd: 105.0,
+    asStated: "105 (page metadata)",
+    variant:
+      '10.5" 5.56 Government Profile Carbine Length AR 15 Barrel, Modern Series (item_sale_product: No)',
+    note: "Price read from page metadata (product:price:amount 105), not visible text.",
+    source: {
+      url: "https://www.ballisticadvantage.com/10-5-5-56-government-profile-carbine-length-ar-15-barrel-modern-series.html",
+      publisher: "Ballistic Advantage",
+      kind: "manufacturer",
+      title: '5.56 10.5" Barrel | Carbine Length AR 15 Barrels',
+      retrievedAt: "2026-11-23",
+    },
+  },
+  // Cryptic Coatings (second pass)
+  {
+    id: "ax-bcg-cryptic-mystic-black",
+    msrpUsd: 291.0,
+    asStated: "$291.00",
+    variant:
+      "Mystic Black Steel BCG, .223/5.56/.300 BLK, New, right hand (SKU CC-0100)",
+    note: "Right-hand, New condition (SKU shown); page lists price range $262-300 because left-hand and Blemished variants cost differently; blemished right-hand is lower.",
+    source: {
+      url: "https://www.crypticcoatings.com/product/cc-0100/",
+      publisher: "Cryptic Coatings",
+      kind: "manufacturer",
+      title:
+        "Mystic Black Steel BCG – .223 / 5.56 / .300 AAC Blackout – Cryptic Coatings",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-bcg-cryptic-mystic-silver",
+    msrpUsd: 265.0,
+    asStated: "$265.00",
+    variant: "Mystic Silver Steel BCG, New, right hand (SKU CC-0103)",
+    note: "Right-hand, New condition (SKU shown); page lists price range $238.50-275 because left-hand and Blemished variants cost differently; blemished right-hand is lower.",
+    source: {
+      url: "https://www.crypticcoatings.com/product/cc-0103/",
+      publisher: "Cryptic Coatings",
+      kind: "manufacturer",
+      title:
+        "Mystic Silver Steel BCG – .223 / 5.56 / .300 AAC Blackout – Cryptic Coatings",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-bcg-cryptic-mystic-gold",
+    msrpUsd: 265.0,
+    asStated: "$265.00",
+    variant: "Mystic Gold Steel BCG, New, right hand (SKU CC-0101)",
+    note: "Right-hand, New condition (SKU shown); page lists price range $238.50-275 because left-hand and Blemished variants cost differently; blemished right-hand is lower.",
+    source: {
+      url: "https://www.crypticcoatings.com/product/cc-0101/",
+      publisher: "Cryptic Coatings",
+      kind: "manufacturer",
+      title:
+        "Mystic Gold Steel BCG – .223 / 5.56 / .300 AAC Blackout – Cryptic Coatings",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-bcg-cryptic-mystic-bronze",
+    msrpUsd: 265.0,
+    asStated: "$265.00",
+    variant: "Mystic Bronze Steel BCG, New, right hand (SKU CC-0102)",
+    note: "Right-hand, New condition (SKU shown); page lists price range $238.50-275 because left-hand and Blemished variants cost differently; blemished right-hand is lower.",
+    source: {
+      url: "https://www.crypticcoatings.com/product/cc-0102/",
+      publisher: "Cryptic Coatings",
+      kind: "manufacturer",
+      title:
+        "Mystic Bronze Steel BCG – .223 / 5.56 / .300 AAC Blackout – Cryptic Coatings",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-bcg-cryptic-dragons-breath",
+    msrpUsd: 265.0,
+    asStated: "$265.00",
+    variant: "Dragon's Breath Steel BCG, New, right hand (SKU CC-0110)",
+    note: "Right-hand, New condition (SKU shown); page lists price range $238.50-275 because left-hand and Blemished variants cost differently; blemished right-hand is lower.",
+    source: {
+      url: "https://www.crypticcoatings.com/product/cc-0110/",
+      publisher: "Cryptic Coatings",
+      kind: "manufacturer",
+      title:
+        "Dragon’s Breath Steel BCG – .223 / 5.56 / .300 AAC Blackout – Cryptic Coatings",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  // EOTECH (second pass)
+  {
+    id: "op-exps3",
+    msrpUsd: 859.0,
+    asStated: "$859.00",
+    variant: "EXPS3-0 (Black, 1-Dot Speed Ring)",
+    note: "All EXPS3 variants (reticle, black or tan) list $859 in the page data; the visible price block is a script template, so the figure comes from the page's embedded product data.",
+    source: {
+      url: "https://www.eotechinc.com/products/eotech-hws-exps3",
+      publisher: "EOTECH",
+      kind: "manufacturer",
+      title: "Model EXPS3™ HWS | EOTECH",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  // Lancer Systems (second pass)
+  {
+    id: "ax-mag-lancer-l5awm-gen2-30-smoke",
+    msrpUsd: 25.99,
+    asStated: "$25.99",
+    variant: "Translucent Smoke, SKU L5-G2-30-SMK",
+    note: "All nine colour variants are $25.99.",
+    source: {
+      url: "https://lancer-systems.com/product/l5awm-gen-2-223-5-56-30-round-magazine/",
+      publisher: "Lancer Systems",
+      kind: "manufacturer",
+      title: "L5AWM® GEN 2 223/5.56 30-Round Magazine - Lancer Systems",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  // Leupold (second pass)
+  {
+    id: "rf-op-vxf39",
+    msrpUsd: 399.99,
+    asStated: "$399.99",
+    variant: "VX-Freedom 3-9x40 Rimfire MOA Riflescope (page title)",
+    note: "Price from the page's product:price:amount meta tag; the series page lists the same $399.99.",
+    source: {
+      url: "https://www.leupold.com/vx-freedom-3-9x40-rimfire-moa-riflescope",
+      publisher: "Leupold",
+      kind: "manufacturer",
+      title: "VX-Freedom 3-9x40 Rimfire MOA Riflescope | Leupold",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  // PROOF Research (second pass)
+  {
+    id: "ax-bbl-proof-14-5-223w-cf",
+    msrpUsd: 999.0,
+    asStated: "$999",
+    variant:
+      'Carbon Fiber table, 223 Wylde tab: 14.5" Mid gas, part 143223 (twist 7) and 143230 (twist 8)',
+    note: "Family page (AR-Type Barrels, Carbon Fiber section), not a single-product page. Both 14.5\" rows are $999; page does not say mid-length vs 'mid-length' naming beyond gas length 'Mid'.",
+    source: {
+      url: "https://proofresearch.com/barrels/ar-type/",
+      publisher: "PROOF Research",
+      kind: "manufacturer",
+      title: "Proof Research |   AR-Type Barrels",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-bbl-proof-16-223w-cf",
+    msrpUsd: 999.0,
+    asStated: "$999",
+    variant:
+      'Carbon Fiber table, 223 Wylde tab: 16" Intermediate gas, part 143261',
+    note: "Family page (AR-Type Barrels, Carbon Fiber section), not a single-product page. ",
+    source: {
+      url: "https://proofresearch.com/barrels/ar-type/",
+      publisher: "PROOF Research",
+      kind: "manufacturer",
+      title: "Proof Research |   AR-Type Barrels",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-bbl-proof-20-223w-cf",
+    msrpUsd: 999.0,
+    asStated: "$999",
+    variant:
+      'Carbon Fiber table, 223 Wylde tab: 20" Rifle gas, parts 143292 (twist 7) and 143308 (twist 8)',
+    note: "Family page (AR-Type Barrels, Carbon Fiber section), not a single-product page. Both 20\" rows are $999; the name 'PR15' does not appear on the page.",
+    source: {
+      url: "https://proofresearch.com/barrels/ar-type/",
+      publisher: "PROOF Research",
+      kind: "manufacturer",
+      title: "Proof Research |   AR-Type Barrels",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-bbl-proof-16-300blk-cf",
+    msrpUsd: 999.0,
+    asStated: "$999",
+    variant: 'Carbon Fiber table, 300 BLK tab: 16" Carbine gas, part 100561',
+    note: "Family page (AR-Type Barrels, Carbon Fiber section), not a single-product page. ",
+    source: {
+      url: "https://proofresearch.com/barrels/ar-type/",
+      publisher: "PROOF Research",
+      kind: "manufacturer",
+      title: "Proof Research |   AR-Type Barrels",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "ax-bbl-proof-12-5-300blk-cf",
+    msrpUsd: 999.0,
+    asStated: "$999",
+    variant: 'Carbon Fiber table, 300 BLK tab: 12.5" Pistol gas, part 100523',
+    note: "Family page (AR-Type Barrels, Carbon Fiber section), not a single-product page. ",
+    source: {
+      url: "https://proofresearch.com/barrels/ar-type/",
+      publisher: "PROOF Research",
+      kind: "manufacturer",
+      title: "Proof Research |   AR-Type Barrels",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  // Rugged Suppressors (second pass)
+  {
+    id: "m19-mz-obsidian",
+    msrpUsd: 930.0,
+    asStated: "$930.00",
+    variant: "Obsidian45 Modular .45 ACP Suppressor (Black or Tan, same price)",
+    note: "Black and Tan options carry the same price. Suppressor: NFA item.",
+    source: {
+      url: "https://www.ruggedsuppressors.com/obsidian45",
+      publisher: "Rugged Suppressors",
+      kind: "manufacturer",
+      title: "Obsidian45 Modular .45 ACP Suppressor | Rugged Suppressors",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "rf-mz-mustang",
+    msrpUsd: 502.0,
+    asStated: "$502.00",
+    variant:
+      "Mustang22 Lightweight Modular .22 LR Suppressor (Black or Tan, same price)",
+    note: "Black and Tan options carry the same price. Suppressor: NFA item.",
+    source: {
+      url: "https://www.ruggedsuppressors.com/mustang22",
+      publisher: "Rugged Suppressors",
+      kind: "manufacturer",
+      title:
+        "Mustang22 Lightweight Modular .22 LR Suppressor | Rugged Suppressors",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "pc-mz-obsidian9",
+    msrpUsd: 842.0,
+    asStated: "$842.00",
+    variant: "Obsidian9 Modular 9mm Suppressor (Black or Tan, same price)",
+    note: "Black and Tan options carry the same price. Same page and price as hf-mz-obsidian.",
+    source: {
+      url: "https://www.ruggedsuppressors.com/obsidian9",
+      publisher: "Rugged Suppressors",
+      kind: "manufacturer",
+      title: "Obsidian9 Modular 9mm Suppressor | Rugged Suppressors",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  {
+    id: "hf-mz-obsidian",
+    msrpUsd: 842.0,
+    asStated: "$842.00",
+    variant: "Obsidian9 Modular 9mm Suppressor (Black or Tan, same price)",
+    note: "Black and Tan options carry the same price. Same page and price as pc-mz-obsidian.",
+    source: {
+      url: "https://www.ruggedsuppressors.com/obsidian9",
+      publisher: "Rugged Suppressors",
+      kind: "manufacturer",
+      title: "Obsidian9 Modular 9mm Suppressor | Rugged Suppressors",
+      retrievedAt: "2026-11-23",
+    },
+  },
+  // Volquartsen (second pass)
+  {
+    id: "rf-tr-tg2000",
+    msrpUsd: 310.0,
+    asStated: "$310",
+    variant: "TG2000 Trigger Group, Black, 10/22 [VCTP-1-B-10]",
+    note: "Family page; all 8 variants (colour, 10/22 or Magnum) are $310. Catalog name names no colour. The Rapid Release version is a separate page.",
+    source: {
+      url: "https://volquartsen.com/departments/1022_parts/families/tg2000",
+      publisher: "Volquartsen",
+      kind: "manufacturer",
+      title: "TG2000 Trigger Group | Volquartsen Firearms",
+      retrievedAt: "2026-11-23",
+    },
+  },
 ];
