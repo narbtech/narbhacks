@@ -99,7 +99,9 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
   link opens that store's results for the item; the other sixteen open a web
   search limited to the store's domain (see
   `apps/web/src/gunsemble/catalog/research/retailer-search.md`). Nothing is
-  sold or paid for in the app.
+  sold or paid for in the app. A fitted option with no price on file (a
+  factory frame, or a view setting such as "Action open") is named under the
+  list rather than offered for sale.
 - **Results for the customer's state**: with a ship-to state chosen (or a
   profile's home state), a part that a seller on file says it does not ship
   there is flagged, and that seller's link carries its own policy with the
