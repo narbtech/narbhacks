@@ -3,6 +3,8 @@
 import { ExternalLink } from "lucide-react";
 import type { Firearm, SourceRef } from "../../contracts";
 import { selectActive, useProfile } from "../../state/profile";
+import { sizeReport } from "../../state/sizing";
+import { useStore } from "../../state/store";
 import { cn } from "../kit/cn";
 import {
   dimensionSummary,
@@ -34,8 +36,38 @@ export function readDate(iso: string): string {
   return month ? `${Number(m[3])} ${month} ${m[1]}` : iso;
 }
 
-const SMALL_PRINT =
-  "Figures are the maker's published ones. The 3D model is illustrative and is not drawn to these dimensions.";
+const list = (words: string[]) =>
+  words.length <= 1
+    ? (words[0] ?? "")
+    : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+
+/** What the model on screen has to do with the figures above it. */
+function useSizeNote(firearm: Firearm): string {
+  const def = useStore((s) => s.def);
+  const figures = "Figures are the maker's published ones.";
+  if (!def || def.id !== firearm.platform)
+    return `${figures} The 3D model is illustrative.`;
+  const report = sizeReport(def, firearm.id);
+  if (!report.fit) {
+    return report.reason
+      ? `${figures} The 3D model is not sized to them (${report.reason}); it is illustrative.`
+      : `${figures} The 3D model is illustrative and is not drawn to a published size for this model.`;
+  }
+  const fit = report.fit;
+  const matched: string[] = [];
+  if (fit.length === "overall") matched.push("overall length");
+  if (fit.length === "barrel") matched.push("barrel length");
+  if (fit.height) matched.push("height");
+  if (fit.width) matched.push("width");
+  return (
+    `${figures} The 3D model is sized to the stated ${list(matched)} of the firearm as it ships; ` +
+    "anything you add keeps its own size. " +
+    (fit.widthSkipped
+      ? "The stated width is not matched, because the shared model's controls and grips differ. "
+      : "") +
+    "Its details are illustrative."
+  );
+}
 
 function SourceLine({ source }: { source: SourceRef }) {
   return (
@@ -81,6 +113,7 @@ export function Dimensions({
   const units = useUnits();
   const view = dimensionsView(firearm, units);
   const retailer = view.sources.filter(isRetailer);
+  const sizeNote = useSizeNote(firearm);
   return (
     <section aria-label="Dimensions" className={cn("space-y-2", className)}>
       <h3 className="gs-eyebrow">Dimensions</h3>
@@ -136,7 +169,7 @@ export function Dimensions({
           No dimensions on file yet for this model
         </p>
       )}
-      <p className="text-xs leading-relaxed text-fog-500">{SMALL_PRINT}</p>
+      <p className="text-xs leading-relaxed text-fog-500">{sizeNote}</p>
     </section>
   );
 }

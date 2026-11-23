@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { firearms } from "../../catalog";
+import { dimensionsOf } from "../../catalog/dimensions";
 import { dimensionSummary, dimensionsView } from "./dimensionsFormat";
 
 describe("dimensions view", () => {
   const withBoth = firearms.find(
     (f) => f.barrelLengthIn !== undefined && f.weightOz !== undefined
   );
-  const listed = firearms.find((f) => f.status === "listed");
+  // a firearm filed by name only, for which no dimensions were found either
+  const listed = firearms.find(
+    (f) => f.status === "listed" && !dimensionsOf(f.id)
+  );
 
   it("always lists the five standard figures in order", () => {
     for (const f of [withBoth, listed]) {

@@ -128,7 +128,7 @@ test.describe("saved builds and sharing", () => {
       expect(s.status).toBe("ready");
       expect(s.parts).toBeGreaterThan(0);
       // the page is usable afterwards
-      await expect(page.getByRole("navigation", { name: "Parts by category" })).toBeVisible();
+      await expect(page.getByText(/illustrative/i).first()).toBeVisible();
       expect(dialogs, "no script ran").toEqual([]);
       await expect(page.getByRole("alert").filter({ hasText: /error|went wrong|crash/i })).toHaveCount(0);
     });

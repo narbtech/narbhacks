@@ -5,6 +5,7 @@ import type { Assembly, Build, PlatformDef, PlatformId } from "../types";
 import { hydrateFound } from "./found";
 import { useProfile } from "./profile";
 import { baseBuild, decodeBuild, encodeBuild, parseHeader } from "./share";
+import { assembleSized } from "./sizing";
 
 export type ViewName = "hero" | "right" | "left" | "top" | "front" | "shooter";
 export type Quality = "high" | "balanced" | "lite";
@@ -123,7 +124,8 @@ export const useStore = create<ConfiguratorState>((set, get) => {
     extraToasts: string[] = []
   ) => {
     const fixed = def.reconcile(next);
-    const assembly = def.assemble(fixed.build);
+    // sized to the maker's published dimensions when the catalog holds them
+    const assembly = assembleSized(def, fixed.build);
     const keys = new Set(assembly.parts.map((p) => p.key));
     const { selected, toasts } = get();
     persist(encodeBuild(fixed.build, def));
@@ -333,7 +335,7 @@ export const useStore = create<ConfiguratorState>((set, get) => {
         return;
       }
       set({
-        preview: { label, build, assembly: def.assemble(build) },
+        preview: { label, build, assembly: assembleSized(def, build) },
         selected: null,
       });
     },
