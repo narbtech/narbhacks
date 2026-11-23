@@ -1,10 +1,10 @@
 "use client";
 
-import { Box, Check, FileDown, FileUp, Plus } from "lucide-react";
+import { Box, Check, FileDown, FileUp, Plus, Sparkles } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { getFirearm } from "../../catalog";
 import type { SavedBuild } from "../../contracts";
-import { useLibrary } from "../../state/library";
+import { dreamFirst, useLibrary } from "../../state/library";
 import {
   type Profile,
   selectActive,
@@ -156,6 +156,11 @@ function BuildRow({ build, onOpen }: { build: SavedBuild; onOpen(): void }) {
         <span className="block break-words font-display text-base font-semibold">
           {build.name}
         </span>
+        {build.dream ? (
+          <span className="flex items-center gap-1 font-display text-[11px] font-semibold uppercase tracking-[0.1em] text-accent">
+            <Sparkles size={11} aria-hidden="true" /> Dream build
+          </span>
+        ) : null}
         <span className="block break-words text-xs text-fog-400">
           {gun ?? "Custom platform"}
         </span>
@@ -188,7 +193,7 @@ function BuildsBody() {
         </p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {builds.map((b) => (
+          {dreamFirst(builds).map((b) => (
             <BuildRow
               key={b.id}
               build={b}

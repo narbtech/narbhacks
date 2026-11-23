@@ -10,7 +10,7 @@ vi.mock("./store", () => ({
   },
 }));
 
-import { useLibrary } from "./library";
+import { dreamBuild, dreamFirst, useLibrary } from "./library";
 import { selectActive, selectMemory, useProfile } from "./profile";
 import {
   buildsKey,
@@ -345,5 +345,56 @@ describe("bad or missing storage", () => {
     vi.unstubAllGlobals();
     fresh();
     expect(useProfile.getState().storageOk).toBe(false);
+  });
+});
+
+describe("dream build", () => {
+  const lib = () => useLibrary.getState();
+  const dreamName = () => dreamBuild(lib().builds)?.name ?? null;
+
+  it("marks one build, replaces it, clears it, and lists it first", () => {
+    const first = lib().save("Range day");
+    const second = lib().save("Home defence");
+    lib().save("Truck gun");
+    expect(dreamName()).toBeNull();
+
+    lib().setDream(first?.id ?? "");
+    expect(dreamName()).toBe("Range day");
+    // saved order is newest first; the dream build is shown ahead of it
+    expect(savedNames()).toEqual(["Truck gun", "Home defence", "Range day"]);
+    expect(dreamFirst(lib().builds).map((b) => b.name)).toEqual([
+      "Range day",
+      "Truck gun",
+      "Home defence",
+    ]);
+
+    lib().setDream(second?.id ?? "");
+    expect(lib().builds.filter((b) => b.dream).length).toBe(1);
+    expect(dreamName()).toBe("Home defence");
+
+    lib().setDream(null);
+    expect(dreamName()).toBeNull();
+  });
+
+  it("is kept in storage, and a copy of it is an ordinary build", () => {
+    const b = lib().save("Dream");
+    lib().setDream(b?.id ?? "");
+    const stored = JSON.parse(mem.data.get(buildsKey(null)) ?? "[]");
+    expect(stored[0].dream).toBe(true);
+    fresh();
+    expect(dreamName()).toBe("Dream");
+
+    lib().duplicate(b?.id ?? "");
+    expect(lib().builds.filter((x) => x.dream).length).toBe(1);
+    expect(dreamName()).toBe("Dream");
+  });
+
+  it("belongs to the profile it was set in", () => {
+    const b = lib().save("Guest dream");
+    lib().setDream(b?.id ?? "");
+    useProfile.getState().create({ name: "Sam" });
+    expect(dreamName()).toBeNull();
+    useProfile.getState().signOut();
+    expect(dreamName()).toBe("Guest dream");
   });
 });

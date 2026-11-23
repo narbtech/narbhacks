@@ -9,13 +9,14 @@ import {
   GitCompareArrows,
   Pencil,
   RefreshCw,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getFirearm } from "../../catalog";
 import type { SavedBuild } from "../../contracts";
 import { bridge } from "../../scene/bridge";
-import { useLibrary } from "../../state/library";
+import { dreamFirst, useLibrary } from "../../state/library";
 import { useStore } from "../../state/store";
 import { Badge } from "../kit/badge";
 import { Button } from "../kit/button";
@@ -122,7 +123,7 @@ export function SavedBuildsDialog({ open, onOpenChange }: DialogProps) {
             </div>
           ) : (
             <ul className="flex flex-col gap-3">
-              {builds.map((b) => (
+              {dreamFirst(builds).map((b) => (
                 <BuildRow
                   key={b.id}
                   build={b}
@@ -319,6 +320,12 @@ function BuildRow({
               </button>
             </div>
           )}
+          {b.dream ? (
+            <Badge tone="accent" className="mb-1">
+              <Sparkles size={11} aria-hidden="true" />
+              Dream build
+            </Badge>
+          ) : null}
           <p className="text-xs text-fog-400">
             {fa ? `${fa.brand} ${fa.model}` : "Platform build"}
           </p>
@@ -362,6 +369,22 @@ function BuildRow({
           <Button size="sm" variant="primary" onClick={open}>
             <FolderOpen size={14} aria-hidden="true" />
             Open
+          </Button>
+          <Button
+            size="sm"
+            variant={b.dream ? "outline" : "secondary"}
+            aria-pressed={!!b.dream}
+            onClick={() => {
+              lib.setDream(b.dream ? null : b.id);
+              setMsg(
+                b.dream
+                  ? "No longer your dream build."
+                  : "This is now your dream build. It stays at the top."
+              );
+            }}
+          >
+            <Sparkles size={14} aria-hidden="true" />
+            {b.dream ? "Dream build" : "Make dream build"}
           </Button>
           <Button
             size="sm"

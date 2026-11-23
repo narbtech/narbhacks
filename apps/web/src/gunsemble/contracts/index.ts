@@ -731,5 +731,7 @@ export const SavedBuild = z.object({
   updatedAt: z.string(),
   /** Small JPEG data URL captured when the build was saved. */
   thumbnail: z.string().optional(),
+  /** The owner marked this as their dream build. At most one per set of builds. */
+  dream: z.boolean().optional(),
 });
 export type SavedBuild = z.infer<typeof SavedBuild>;

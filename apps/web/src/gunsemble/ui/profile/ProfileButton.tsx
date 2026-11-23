@@ -8,11 +8,13 @@ import {
   GraduationCap,
   LogOut,
   Pencil,
+  Sparkles,
   Star,
   UserPlus,
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { dreamBuild, useLibrary } from "../../state/library";
 import { selectActive, useProfile } from "../../state/profile";
 import { usePageUi } from "../configurator/uiState";
 import { replayIntro } from "../intro/SplashIntro";
@@ -57,6 +59,7 @@ export function ProfileButton({ compact }: { compact?: boolean }) {
   useEffect(() => setMounted(true), []);
   const active = mounted ? stored : null;
 
+  const dream = useLibrary((s) => dreamBuild(s.builds));
   const myBuilds = () => {
     if (nav.current === "configurator") usePageUi.getState().setDialog("saved");
     else open("builds");
@@ -127,6 +130,11 @@ export function ProfileButton({ compact }: { compact?: boolean }) {
           <MenuItem onSelect={myBuilds}>
             <Boxes size={16} className="text-fog-400" /> My builds
           </MenuItem>
+          {dream ? (
+            <MenuItem onSelect={() => nav.go("configurator", dream.code)}>
+              <Sparkles size={16} className="text-accent" /> Open my dream build
+            </MenuItem>
+          ) : null}
           <MenuItem onSelect={() => open("favourites")}>
             <Star size={16} className="text-fog-400" /> Favourites and recent
           </MenuItem>
