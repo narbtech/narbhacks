@@ -9,6 +9,7 @@ import { cn } from "../kit/cn";
 import { BuildPanel } from "./BuildPanel";
 import { type GroupId, groupLabel, groupsFor } from "./categories";
 import { DetailsPanel } from "./DetailsPanel";
+import { Dimensions } from "./Dimensions";
 import { FindPanel } from "./FindPanel";
 import { FinishSwatches } from "./FinishSwatches";
 import { ListedNotice } from "./ListedNotice";
@@ -150,6 +151,7 @@ export function SummaryContent() {
           {firearm.status === "listed" ? (
             <ListedNotice firearm={firearm} />
           ) : null}
+          <Dimensions firearm={firearm} className="pt-2" />
         </div>
       ) : null}
       <BuildPanel quiet />

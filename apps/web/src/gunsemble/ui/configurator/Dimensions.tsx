@@ -1,0 +1,142 @@
+"use client";
+
+import { ExternalLink } from "lucide-react";
+import type { Firearm, SourceRef } from "../../contracts";
+import { selectActive, useProfile } from "../../state/profile";
+import { cn } from "../kit/cn";
+import {
+  dimensionSummary,
+  dimensionsView,
+  isRetailer,
+  type Units,
+} from "./dimensionsFormat";
+
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/** "2026-11-23" as "23 Nov 2026"; anything else is shown as it is. */
+export function readDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const month = MONTHS[Number(m[2]) - 1];
+  return month ? `${Number(m[3])} ${month} ${m[1]}` : iso;
+}
+
+const SMALL_PRINT =
+  "Figures are the maker's published ones. The 3D model is illustrative and is not drawn to these dimensions.";
+
+function SourceLine({ source }: { source: SourceRef }) {
+  return (
+    <a
+      href={source.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-6 items-center gap-1 rounded-sm text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      {source.publisher}, read {readDate(source.retrievedAt)}
+      <ExternalLink size={11} aria-hidden="true" />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+function useUnits(): Units {
+  return useProfile((s) => selectActive(s)?.prefs.units) ?? "imperial";
+}
+
+/** One line of the most useful figures on file, e.g. "7.28 in long · 4.02 in barrel · 21.5 oz"; nothing when none. */
+export function DimensionsSummary({
+  firearm,
+  className,
+}: {
+  firearm: Firearm;
+  className?: string;
+}) {
+  const units = useUnits();
+  const text = dimensionSummary(firearm, units);
+  if (!text) return null;
+  return <span className={cn("gs-num", className)}>{text}</span>;
+}
+
+/** A firearm's outside dimensions, each with the page it was read from. */
+export function Dimensions({
+  firearm,
+  className,
+}: {
+  firearm: Firearm;
+  className?: string;
+}) {
+  const units = useUnits();
+  const view = dimensionsView(firearm, units);
+  const retailer = view.sources.filter(isRetailer);
+  return (
+    <section aria-label="Dimensions" className={cn("space-y-2", className)}>
+      <h3 className="gs-eyebrow">Dimensions</h3>
+      {view.any ? (
+        <>
+          <dl className="divide-y divide-ink-600/70 rounded-md border border-ink-600">
+            {view.lines.map((l) => (
+              <div
+                key={l.key}
+                className="grid min-h-10 grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-baseline gap-3 px-3 py-2"
+              >
+                <dt className="text-xs text-fog-400">{l.label}</dt>
+                <dd className="min-w-0 text-sm">
+                  {l.primary ? (
+                    <>
+                      <span className="gs-num font-display font-medium text-fog-50">
+                        {l.primary}
+                      </span>{" "}
+                      <span className="gs-num whitespace-nowrap text-xs text-fog-400">
+                        {l.secondary}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-fog-500">Not on file</span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {view.conditions ? (
+            <p className="text-xs leading-relaxed text-fog-400">
+              {view.conditions}
+            </p>
+          ) : null}
+          <p className="text-xs leading-relaxed text-fog-400">
+            Source{view.sources.length > 1 ? "s" : ""}:{" "}
+            {view.sources.map((s, i) => (
+              <span key={s.url}>
+                {i > 0 ? "; " : ""}
+                <SourceLine source={s} />
+              </span>
+            ))}
+          </p>
+          {retailer.length > 0 ? (
+            <p className="text-xs leading-relaxed text-warn">
+              From a retailer's listing, not the maker
+              {view.sources.length > 1 ? ` (${retailer[0]?.publisher})` : ""}.
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <p className="text-sm text-fog-300">
+          No dimensions on file yet for this model
+        </p>
+      )}
+      <p className="text-xs leading-relaxed text-fog-500">{SMALL_PRINT}</p>
+    </section>
+  );
+}

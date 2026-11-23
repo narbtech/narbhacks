@@ -21,6 +21,7 @@ import { selectShown, useStore } from "../../state/store";
 import type { PartInstance } from "../../types";
 import { money } from "../format";
 import { Button } from "../kit/button";
+import { Dimensions } from "./Dimensions";
 import { FindPanel } from "./FindPanel";
 import { FitmentBlock } from "./FitmentBlock";
 import { ListedNotice } from "./ListedNotice";
@@ -370,6 +371,7 @@ function FirearmDetails() {
           </section>
         </>
       )}
+      <Dimensions firearm={firearm} />
       <section>
         <SectionTitle>Take me to this weapon</SectionTitle>
         <FindPanel target={firearmTarget(firearm)} firearmId={firearm.id} />

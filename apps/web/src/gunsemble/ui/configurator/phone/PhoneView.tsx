@@ -18,6 +18,7 @@ import { tour } from "../../tour";
 import { summarize } from "../BuildPanel";
 import { groupLabel } from "../categories";
 import { DetailsPanel } from "../DetailsPanel";
+import { DimensionsSummary } from "../Dimensions";
 import { SummaryContent } from "../Drawer";
 import { SearchSheet } from "../SearchSheet";
 import { FirearmOverlay } from "../SimpleControls";
@@ -268,6 +269,12 @@ function TopLeft() {
       >
         {firearm ? `${firearm.brand} ${firearm.model}` : def.name}
       </button>
+      {firearm ? (
+        <DimensionsSummary
+          firearm={firearm}
+          className="max-w-full truncate rounded-lg bg-ink-900/85 px-3 py-1 text-[11px] text-fog-400 empty:hidden"
+        />
+      ) : null}
       <button
         type="button"
         {...tour("summary")}

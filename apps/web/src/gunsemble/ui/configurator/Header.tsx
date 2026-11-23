@@ -28,6 +28,7 @@ import { Tooltip } from "../kit/tooltip";
 import { AppLink, useNav } from "../nav";
 import { ProfileButton } from "../profile/ProfileButton";
 import { tour } from "../tour";
+import { DimensionsSummary } from "./Dimensions";
 import { SearchBox } from "./SearchBox";
 import { SearchSheet } from "./SearchSheet";
 import { BackButton, typeLabel } from "./shared";
@@ -196,6 +197,12 @@ function FirearmName() {
         <VariantPicker
           firearm={firearm}
           className="hidden shrink xl:inline-flex"
+        />
+      ) : null}
+      {firearm ? (
+        <DimensionsSummary
+          firearm={firearm}
+          className="hidden min-w-0 truncate text-xs text-fog-400 2xl:inline"
         />
       ) : null}
     </div>

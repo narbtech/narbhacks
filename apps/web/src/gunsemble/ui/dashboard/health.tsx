@@ -9,6 +9,7 @@ import {
   firearms,
   retailers,
 } from "../../catalog";
+import { dimensionCoverage, dimensionRows } from "../../catalog/dimensions";
 import { catalogQuality } from "../../catalog/quality";
 import { FIREARM_TAXONOMY, type Retailer } from "../../contracts";
 import { Badge } from "../kit/badge";
@@ -39,6 +40,8 @@ export function HealthPanel({
   const [registry, setRegistry] = useState(false);
   const [rejected, setRejected] = useState(false);
   const q = catalogQuality();
+  const dims = dimensionCoverage();
+  const anyDims = firearms.filter((f) => dimensionRows(f).length > 0).length;
   const withSource = products.filter((p) => p.research).length;
   const withMsrp = firearms.filter((f) => f.msrpUsd !== undefined).length;
   const vetted = retailers.filter((r) => r.vetting.status === "vetted");
@@ -94,6 +97,11 @@ export function HealthPanel({
           label="Firearms with an MSRP on file"
           value={withMsrp}
           detail={`${q.firearms - withMsrp} without one.`}
+        />
+        <Stat
+          label="Firearms with an overall length on file"
+          value={`${dims.overall} of ${q.firearms}`}
+          detail={`Catalog data, not analytics. ${anyDims} of ${q.firearms} have at least one dimension on file (barrel length, weight or more).`}
         />
         <Stat
           label="Vetted retailers"
