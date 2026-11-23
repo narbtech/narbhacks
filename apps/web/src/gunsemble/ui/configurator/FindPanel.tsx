@@ -28,6 +28,7 @@ import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { Select } from "../kit/input";
 import type { FindPanelProps, FindTarget } from "./contracts";
+import { listingDestination } from "./listingHost";
 
 const FFL_LINE =
   "Firearms bought online are transferred through a licensed dealer (FFL) you choose at checkout.";
@@ -508,6 +509,7 @@ function Listings({ run, busy }: { run: DiscoveryRun; busy: boolean }) {
 
 function ListingCard({ listing: l }: { listing: VettedListing }) {
   const known = getRetailer(l.retailerId);
+  const destination = listingDestination(l.url, known?.domain);
   return (
     <li
       className={cn(
@@ -551,13 +553,27 @@ function ListingCard({ listing: l }: { listing: VettedListing }) {
           {fmtDate(l.checkedAt)}
           {known?.domain ? ` on ${known.domain}` : ""}
         </p>
-        <Button asChild size="sm" variant={l.vetted ? "outline" : "secondary"}>
-          <a href={l.url} target="_blank" rel="noopener noreferrer">
-            Take me to this at {l.retailerName}
-            <ArrowUpRight size={14} aria-hidden="true" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </Button>
+        <div className="flex flex-col items-start gap-1 sm:items-end">
+          <Button
+            asChild
+            size="sm"
+            variant={l.vetted ? "outline" : "secondary"}
+          >
+            <a href={l.url} target="_blank" rel="noopener noreferrer">
+              Take me to this at {l.retailerName}
+              <ArrowUpRight size={14} aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </Button>
+          {destination ? (
+            <span
+              data-testid="listing-host"
+              className="font-mono text-[11px] text-fog-400"
+            >
+              Opens {destination}
+            </span>
+          ) : null}
+        </div>
       </div>
     </li>
   );

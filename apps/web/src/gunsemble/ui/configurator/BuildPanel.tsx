@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, Info } from "lucide-react";
+import { CircleAlert, Info, Store } from "lucide-react";
 import { getFirearm, priceOf } from "../../catalog";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { CompatState } from "../../contracts";
@@ -10,7 +10,9 @@ import { money } from "../format";
 import { CompatBadge } from "../kit/badge";
 import { cn } from "../kit/cn";
 import { focusSlot } from "./actions";
+import { ShopButton, ShopDialog } from "./ShopDialog";
 import { FitDot, Price, SectionTitle } from "./shared";
+import { usePageUi } from "./uiState";
 
 /** What the build adds up to; shared by the build sheet and the simple view's summary pill. */
 export function summarize(def: PlatformDef, build: Build) {
@@ -70,6 +72,19 @@ export function BuildPanel({ quiet }: { quiet?: boolean }) {
 
   return (
     <div className="space-y-5 p-4">
+      {quiet ? (
+        <ShopDialog />
+      ) : (
+        <section aria-label="Shop this build">
+          <ShopButton />
+          <p className="mt-1.5 text-xs text-fog-500">
+            Opens the seller&rsquo;s own site in a new tab. Nothing is bought
+            here.
+          </p>
+          <ShopDialog />
+        </section>
+      )}
+
       <section>
         <SectionTitle>Fit across this build</SectionTitle>
         <div className="grid grid-cols-3 gap-2">
@@ -143,11 +158,11 @@ export function BuildPanel({ quiet }: { quiet?: boolean }) {
             )}
           </li>
           {lines.map(({ slot, product, verdict }) => (
-            <li key={slot.id}>
+            <li key={slot.id} className="flex items-stretch">
               <button
                 type="button"
                 onClick={() => focusSlot(slot.id)}
-                className="flex min-h-12 w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-ink-700/50"
+                className="flex min-h-12 min-w-0 flex-1 items-start gap-3 px-3 py-2.5 text-left hover:bg-ink-700/50"
               >
                 <span className="min-w-0 flex-1">
                   <span className="gs-eyebrow block text-[10px]">
@@ -164,6 +179,19 @@ export function BuildPanel({ quiet }: { quiet?: boolean }) {
                 </span>
                 <Price product={product} />
               </button>
+              {quiet ? (
+                <button
+                  type="button"
+                  onClick={() => usePageUi.getState().openShop(slot.id)}
+                  className="flex min-h-11 w-[4.5rem] shrink-0 flex-col items-center justify-center gap-0.5 border-l border-ink-600/70 px-1 text-center text-[11px] font-medium leading-tight text-accent hover:bg-ink-700/50 active:bg-ink-600"
+                >
+                  <Store size={16} aria-hidden="true" />
+                  Where to buy
+                  <span className="sr-only">
+                    : {product.brand} {product.name}
+                  </span>
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>

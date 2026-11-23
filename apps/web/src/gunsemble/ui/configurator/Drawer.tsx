@@ -14,6 +14,7 @@ import { FindPanel } from "./FindPanel";
 import { FinishSwatches } from "./FinishSwatches";
 import { ListedNotice } from "./ListedNotice";
 import { Supplies } from "./LoadoutPanel";
+import { ShopButton } from "./ShopDialog";
 import { SlotOptions } from "./SlotOptions";
 import { BackButton, firearmTarget } from "./shared";
 import { usePageUi } from "./uiState";
@@ -142,6 +143,13 @@ export function SummaryContent() {
   const firearm = getFirearm(firearmId);
   return (
     <div>
+      <div className="border-b border-ink-600/70 px-4 py-3">
+        <ShopButton />
+        <p className="mt-1.5 text-xs text-fog-500">
+          Opens the seller&rsquo;s own site in a new tab. Nothing is bought
+          here.
+        </p>
+      </div>
       {firearm ? (
         <div className="space-y-2 border-b border-ink-600/70 px-4 py-3">
           <p className="font-display text-base font-medium text-fog-50">
@@ -163,7 +171,7 @@ export function SummaryContent() {
           <h3 className="gs-eyebrow mb-2">Find where to buy this firearm</h3>
           <FindPanel target={firearmTarget(firearm)} firearmId={firearm.id} />
           <p className="mt-3 text-xs text-fog-500">
-            For a part, open it in its category and choose Details.
+            For a part, use Where to buy on its line above, or Shop this build.
           </p>
         </section>
       ) : null}

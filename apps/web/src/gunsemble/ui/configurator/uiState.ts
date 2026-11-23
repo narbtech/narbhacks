@@ -7,7 +7,13 @@ import { type GroupId, groupOfSlot } from "./categories";
 export type LeftMode = "firearms" | "loadout";
 export type RightTab = "build" | "details" | "parts";
 export type PhoneTab = "firearms" | "loadout" | "build" | "details" | "parts";
-export type DialogName = "saved" | "share" | "assistant" | "screenshot" | null;
+export type DialogName =
+  | "saved"
+  | "share"
+  | "assistant"
+  | "screenshot"
+  | "shop"
+  | null;
 
 export type Layout = "simple" | "detailed";
 export type Snap = "peek" | "half" | "full";
@@ -83,6 +89,11 @@ interface PageUi {
   setRightTab(tab: RightTab): void;
   setPhoneTab(tab: PhoneTab): void;
   setDialog(dialog: DialogName): void;
+  /** The shop list: the row open in it ("firearm" or a slot id), if any. */
+  shopOpen: string | null;
+  setShopOpen(row: string | null): void;
+  /** Open the shop list, with one row already expanded. */
+  openShop(row?: string | null): void;
   setShot(shot: string | null): void;
   setFocus(focus: Partial<BrowseFocus>): void;
   /** Show the firearm browser (left panel on desktop, Firearms tab on phones). */
@@ -183,6 +194,9 @@ export const usePageUi = create<PageUi>((set) => ({
   setRightTab: (rightTab) => set({ rightTab }),
   setPhoneTab: (phoneTab) => set({ phoneTab }),
   setDialog: (dialog) => set({ dialog }),
+  shopOpen: null,
+  setShopOpen: (shopOpen) => set({ shopOpen }),
+  openShop: (row = null) => set({ dialog: "shop", shopOpen: row }),
   setShot: (shot) => set({ shot }),
   setFocus: (focus) => set((s) => ({ focus: { ...s.focus, ...focus } })),
   browse: (focus) =>
