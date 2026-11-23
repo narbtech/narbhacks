@@ -123,7 +123,26 @@ export function listingsFor({
     seenUrl.add(link.url);
     searches.push(vetListing(link, retailers));
   }
+  // a link into the store's own site before a web search limited to its domain
+  searches.sort(
+    (a, b) => Number(onOwnSite(b, retailers)) - Number(onOwnSite(a, retailers))
+  );
   return [...stored, ...searches];
+}
+
+/** The link opens on the seller's own site, not on a search engine. */
+export function onOwnSite(
+  l: Pick<VettedListing, "url" | "retailerId">,
+  retailers: readonly Retailer[] = catalogRetailers
+): boolean {
+  const domain = retailers.find((r) => r.id === l.retailerId)?.domain;
+  if (!domain) return false;
+  try {
+    const host = new URL(l.url).hostname.toLowerCase();
+    return host === domain || host.endsWith(`.${domain}`);
+  } catch {
+    return false;
+  }
 }
 
 /** Merge listing sets, keeping the first of each URL and dropping a search link when a stored listing for that retailer exists. */

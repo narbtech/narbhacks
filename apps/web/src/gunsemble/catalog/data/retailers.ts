@@ -36,7 +36,12 @@ const fail = (id: Check["id"], note: string): Check => ({
  *
  * Only the approved retailers are researched here so far. Manufacturer records
  * are not present yet (research budget was exhausted before they could be sourced).
- * Retailer `searchUrl` is omitted everywhere: no search URL pattern was seen.
+ * Retailer `searchUrl` is set only where the store's own page published one, read on
+ * 2026-11-23: a site-search form on its home page, or a SearchAction in its JSON-LD (see
+ * research/retailer-search.md for the evidence per store). No store published an OpenSearch
+ * description. Stores without a template (page refused automated reading, no search form
+ * or SearchAction in the page source, or a redirect to a host that is not allowed) fall back
+ * to a web search limited to the store's domain.
  */
 export const RETAILERS: R[] = [
   {
@@ -129,6 +134,7 @@ export const RETAILERS: R[] = [
   },
   {
     id: "primary-arms",
+    searchUrl: "https://www.primaryarms.com/search?keywords={q}",
     name: "Primary Arms",
     domain: "primaryarms.com",
     type: "retailer",
@@ -234,6 +240,7 @@ export const RETAILERS: R[] = [
   },
   {
     id: "sportsmans-warehouse",
+    searchUrl: "https://www.sportsmans.com/search/?text={q}",
     name: "Sportsman's Warehouse",
     domain: "sportsmans.com",
     type: "retailer",
@@ -385,6 +392,7 @@ export const RETAILERS: R[] = [
   },
   {
     id: "buds-gun-shop",
+    searchUrl: "https://www.budsgunshop.com/products?q={q}",
     name: "Bud's Gun Shop",
     domain: "budsgunshop.com",
     type: "retailer",
@@ -718,6 +726,8 @@ export const RETAILERS: R[] = [
   },
   {
     id: "target-sports-usa",
+    searchUrl:
+      "https://www.targetsportsusa.com/search?q={q}&options%5Bprefix%5D=last",
     name: "Target Sports USA",
     domain: "targetsportsusa.com",
     type: "retailer",

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { RETAILERS as REAL_RETAILERS } from "../catalog/data/retailers";
+import { Retailer } from "../contracts";
 import { mapLimit, sleep } from "./concurrency";
 import { listing, RETAILERS, rule } from "./fixtures.test-support";
 import { FINAL_CALL, shipCheck, US_STATES } from "./shipping";
@@ -246,5 +248,41 @@ describe("vetting", () => {
       RETAILERS
     );
     expect(mergeListings([search], [stored])).toEqual([stored]);
+  });
+});
+
+describe("retailer search templates", () => {
+  const real = REAL_RETAILERS.map((r) => Retailer.parse(r));
+
+  it("every searchUrl is https, has exactly one {q} and stays on the store's domain", () => {
+    for (const r of real) {
+      if (!r.searchUrl) continue;
+      expect(r.searchUrl.startsWith("https://"), r.id).toBe(true);
+      expect(r.searchUrl.split("{q}").length - 1, r.id).toBe(1);
+      const host = new URL(r.searchUrl.replace("{q}", "x")).hostname;
+      expect(host === r.domain || host.endsWith(`.${r.domain}`), r.id).toBe(
+        true
+      );
+    }
+  });
+
+  it("a retailer with a template links to its own host with the query encoded", () => {
+    const r = real.find((x) => x.searchUrl);
+    expect(r).toBeDefined();
+    if (!r) return;
+    const link = searchListingFor(r, "holosun 510c & more", "2026-11-23");
+    const u = new URL(link?.url ?? "");
+    expect(u.hostname.endsWith(r.domain)).toBe(true);
+    expect(link?.url).toContain(encodeURIComponent("holosun 510c & more"));
+    expect(link?.url).not.toContain("{q}");
+  });
+
+  it("a retailer without a template falls back to a web search on its domain", () => {
+    const r = real.find((x) => !x.searchUrl && x.vetting.status === "vetted");
+    expect(r).toBeDefined();
+    if (!r) return;
+    const link = searchListingFor(r, "holosun 510c", "2026-11-23");
+    expect(link?.url.startsWith("https://www.google.com/search?q=")).toBe(true);
+    expect(link?.url).toContain(encodeURIComponent(`site:${r.domain}`));
   });
 });

@@ -347,7 +347,13 @@ export const Retailer = z.object({
   fflPolicy: z.string().optional(),
   fflPolicySource: SourceRef.optional(),
   /** URL template for a site search, with {q} for the encoded query. */
-  searchUrl: z.string().optional(),
+  searchUrl: z
+    .string()
+    .refine(
+      (u) => u.startsWith("https://") && u.split("{q}").length === 2,
+      "searchUrl must be https and contain exactly one {q}"
+    )
+    .optional(),
   vetting: z.object({
     status: z.enum(["vetted", "unvetted"]),
     checks: z.array(VettingCheck),
@@ -359,6 +365,12 @@ export type Retailer = z.infer<typeof Retailer>;
 /** A sourced shipping or possession restriction for a regulatory tag in some states. */
 export const ShipRule = z.object({
   id: slug,
+  /**
+   * Set when the rule is one seller's own published shipping policy rather
+   * than a statement of law: it then speaks for that seller's listings, and
+   * its summary must say whose policy it is.
+   */
+  retailerId: slug.optional(),
   tag: RegulatoryTag,
   /** Two-letter codes, or ["*"] for every state. */
   states: z.array(z.string().regex(/^([A-Z]{2}|\*)$/)).min(1),
@@ -678,6 +690,26 @@ export const VettedListing = Listing.extend({
   retailerName: z.string(),
   vetted: z.boolean(),
   vettingNote: z.string(),
+  /**
+   * What this seller's own published policy says about shipping the item to
+   * the customer's state, when it has published one that is on file.
+   */
+  shipNote: z
+    .object({
+      effect: z.enum([
+        "ships-to-ffl",
+        "ships-direct",
+        "restricted",
+        "prohibited",
+      ]),
+      /** The seller says it does not ship the item to that state. */
+      blocked: z.boolean(),
+      state: z.string(),
+      summary: z.string(),
+      source: SourceRef,
+      lastVerified: isoDate,
+    })
+    .optional(),
 });
 export type VettedListing = z.infer<typeof VettedListing>;
 

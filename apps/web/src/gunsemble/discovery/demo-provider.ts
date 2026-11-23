@@ -40,6 +40,7 @@ import {
 } from "./execute";
 import type { DiscoveryProvider } from "./orchestrator";
 import { shipCheck } from "./shipping";
+import { orderForState } from "./state";
 import { listingsFor, type Sells } from "./vetting";
 
 /** Everything the deterministic steps read. Tests pass fixtures. */
@@ -183,9 +184,41 @@ export function deterministicSteps(
     const vetted = listings.filter((l) => l.vetted).length;
     const searches = listings.filter((l) => l.kind === "search").length;
     const asOf = latest(cat.retailers.map((r) => r.vetting.vettedAt));
+    // for the customer's state: each seller's own shipping policy on file is
+    // attached to its link, and sellers that say they do not ship the item
+    // there are listed last
+    const state = ctx.request.shipToState?.trim().toUpperCase() ?? "";
+    const tags = view.stored(ctx.request)?.regulatory ?? [];
+    const ordered = orderForState(listings, tags, state, cat.shipRules).map(
+      ({ listing, note }) => {
+        const rule = note?.rules[0];
+        return note && rule
+          ? {
+              ...listing,
+              shipNote: {
+                effect: note.effect,
+                blocked: note.blocked,
+                state,
+                summary: rule.summary,
+                source: rule.source,
+                lastVerified: rule.lastVerified,
+              },
+            }
+          : listing;
+      }
+    );
+    const blocked = ordered.filter((l) => l.shipNote?.blocked).length;
+    const forState = !state
+      ? " No ship-to state was given, so sellers were not ordered for one."
+      : blocked > 0
+        ? ` For ${state}: ${blocked} seller${blocked === 1 ? "" : "s"} on file ${blocked === 1 ? "says it does" : "say they do"} not ship this there, listed last.`
+        : ` For ${state}: no seller on file has published a restriction on shipping this there.`;
     return {
-      summary: `Checked ${listings.length} link${listings.length === 1 ? "" : "s"} against the retailer registry${asOf ? ` (vetted as of ${asOf})` : ""}: ${vetted} from vetted sellers, ${searches} site search${searches === 1 ? "" : "es"}. No link is built for an unvetted seller.`,
-      listings,
+      summary: `Checked ${listings.length} link${listings.length === 1 ? "" : "s"} against the retailer registry${asOf ? ` (vetted as of ${asOf})` : ""}: ${vetted} from vetted sellers, ${searches} site search${searches === 1 ? "" : "es"}. No link is built for an unvetted seller.${forState}`,
+      listings: ordered,
+      provenance: ordered.flatMap((l) =>
+        l.shipNote ? [l.shipNote.source] : []
+      ),
     };
   }
 

@@ -140,20 +140,49 @@ export function shipCheck(
     );
   }
 
-  const top = matched.reduce((a, b) =>
-    RANK[b.effect] > RANK[a.effect] ? b : a
+  const cite = (r: ShipRule) =>
+    `${r.summary} (source: ${r.source.publisher}, checked ${r.lastVerified})`;
+  const byRank = (a: ShipRule, b: ShipRule) => RANK[b.effect] - RANK[a.effect];
+  // a seller's own shipping policy is evidence about that seller, not a
+  // ruling on the item: a rule that is not one seller's policy decides the
+  // status when there is one
+  const general = matched.filter((r) => !r.retailerId).sort(byRank);
+  const sellers = matched.filter((r) => r.retailerId).sort(byRank);
+  const blocking = sellers.filter(
+    (r) => r.effect === "restricted" || r.effect === "prohibited"
   );
-  const ordered = [...matched].sort((a, b) => RANK[b.effect] - RANK[a.effect]);
-  const detail = ordered
-    .map(
-      (r) =>
-        `${r.summary} (source: ${r.source.publisher}, checked ${r.lastVerified})`
-    )
-    .join(" ");
+  const sellerCount = new Set(blocking.map((r) => r.retailerId)).size;
+  const sellerLine =
+    sellerCount > 0
+      ? `${sellerCount} seller${sellerCount === 1 ? "" : "s"} on file ${sellerCount === 1 ? "says it does" : "say they do"} not ship this kind of item to ${name}.`
+      : "";
+
+  const top = general[0];
+  if (top) {
+    return {
+      state: code,
+      status: top.effect,
+      summary: `${LEAD[top.effect]} ${general.map(cite).join(" ")}${sellerLine ? ` ${sellerLine}` : ""} ${FINAL_CALL}`,
+      rules: [...general, ...sellers],
+    };
+  }
+  if (sellerCount > 0) {
+    const shown = blocking.slice(0, 3).map(cite).join(" ");
+    const more =
+      blocking.length > 3 ? ` And ${blocking.length - 3} more on file.` : "";
+    return {
+      state: code,
+      // their policies restrict it for them; whether it is lawful is not decided here
+      status: "restricted",
+      summary: `${sellerLine} ${shown}${more} Another seller may ship it, and this is not a statement of the law. ${FINAL_CALL}`,
+      rules: sellers,
+    };
+  }
+  const first = sellers[0] as ShipRule;
   return {
     state: code,
-    status: top.effect,
-    summary: `${LEAD[top.effect]} ${detail} ${FINAL_CALL}`,
-    rules: ordered,
+    status: first.effect,
+    summary: `${LEAD[first.effect]} ${sellers.slice(0, 3).map(cite).join(" ")} ${FINAL_CALL}`,
+    rules: sellers,
   };
 }
