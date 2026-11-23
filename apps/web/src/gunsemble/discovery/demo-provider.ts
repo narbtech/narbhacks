@@ -12,6 +12,8 @@ import {
   type DataIssue,
   dataIssues,
   firearms,
+  type MakerPage,
+  makerPages,
   retailers,
   shipRules,
 } from "../catalog";
@@ -53,6 +55,8 @@ export interface DiscoveryCatalog {
   retailers: readonly Retailer[];
   shipRules: readonly ShipRule[];
   dataIssues: readonly DataIssue[];
+  /** The maker's own product page for a part, by product id, where one was read. */
+  makerPages?: ReadonlyMap<string, MakerPage>;
 }
 
 export function seededCatalog(): DiscoveryCatalog {
@@ -63,6 +67,7 @@ export function seededCatalog(): DiscoveryCatalog {
     retailers,
     shipRules,
     dataIssues,
+    makerPages,
   };
 }
 
@@ -139,17 +144,33 @@ export function catalogView(cat: DiscoveryCatalog) {
       };
     }
     const res = research(r.productId);
-    return (
-      res && {
-        name: r.query?.trim() || res.productId,
-        sources: res.sources,
-        listings: res.listings,
-        regulatory: res.regulatory,
-        lastVerified: res.lastVerified,
-        inferred: res.inferred,
-        sells: r.category === "ammunition" ? "ammunition" : "accessories",
-      }
-    );
+    // the maker's own page for this exact part comes first: it is the one
+    // address on file that is the item itself, with the price listed there
+    const maker = r.productId ? cat.makerPages?.get(r.productId) : undefined;
+    if (!res && !maker) return undefined;
+    const listings = maker
+      ? [
+          maker.listing,
+          ...(res?.listings ?? []).filter((l) => l.url !== maker.listing.url),
+        ]
+      : (res?.listings ?? []);
+    const sources =
+      maker && !res?.sources.some((s) => s.url === maker.source.url)
+        ? [maker.source, ...(res?.sources ?? [])]
+        : (res?.sources ?? []);
+    return {
+      name: r.query?.trim() || res?.productId || r.productId || "",
+      sources,
+      listings,
+      regulatory: res?.regulatory ?? [],
+      lastVerified: latest(
+        [res?.lastVerified, maker?.listing.checkedAt].filter(
+          (d): d is string => !!d
+        )
+      ),
+      inferred: res?.inferred,
+      sells: r.category === "ammunition" ? "ammunition" : "accessories",
+    };
   }
 
   function sellsFor(r: DiscoveryRequest): Sells {

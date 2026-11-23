@@ -255,6 +255,43 @@ for (const r of research)
       "accessories"
     );
 
+/**
+ * The maker's own product page for a part: the exact page its price was
+ * read from, as a link a customer can follow. The maker is found in the
+ * registry by id or name, and filed as an unvetted manufacturer if it is
+ * not there.
+ */
+export interface MakerPage {
+  listing: Listing;
+  source: MakerPrice["source"];
+}
+const slugOf = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+export const makerPages: ReadonlyMap<string, MakerPage> = new Map(
+  makerPrices.map((m) => {
+    const slugged = slugOf(m.source.publisher);
+    const named = retailers.find(
+      (r) =>
+        r.type === "manufacturer" &&
+        r.name.toLowerCase() === m.source.publisher.toLowerCase()
+    );
+    const listing: Listing = {
+      retailerId: retailerById.has(slugged) ? slugged : (named?.id ?? slugged),
+      kind: "manufacturer-page",
+      url: m.source.url,
+      title: m.source.title ?? m.variant,
+      priceUsd: m.msrpUsd,
+      foundBy: "maker-price-pass",
+      checkedAt: m.source.retrievedAt,
+    };
+    fileMakers([listing], m.source.publisher, "accessories");
+    return [m.id, { listing, source: m.source }];
+  })
+);
+
 export const getFirearm = (id: string | null | undefined) =>
   (id && firearmById.get(id)) || undefined;
 

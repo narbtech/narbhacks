@@ -515,11 +515,15 @@ function Listings({ run, busy }: { run: DiscoveryRun; busy: boolean }) {
 function ListingCard({ listing: l }: { listing: VettedListing }) {
   const known = getRetailer(l.retailerId);
   const destination = listingDestination(l.url, known?.domain);
+  // the maker of the item selling it on its own site is not an unknown
+  // third party: it is named for what it is, and the note still says that
+  // the seller checks have not been run on it
+  const makersOwn = !l.vetted && l.kind === "manufacturer-page";
   return (
     <li
       className={cn(
         "rounded-md border p-3",
-        l.vetted
+        l.vetted || makersOwn
           ? "border-ink-600 bg-ink-900/60"
           : "border-warn/40 bg-ink-900/40"
       )}
@@ -533,6 +537,8 @@ function ListingCard({ listing: l }: { listing: VettedListing }) {
             <CircleCheck size={12} aria-hidden="true" />
             Vetted
           </Badge>
+        ) : makersOwn ? (
+          <Badge tone="neutral">Maker&rsquo;s own site</Badge>
         ) : (
           <Badge tone="warn">
             <CircleAlert size={12} aria-hidden="true" />
@@ -542,7 +548,7 @@ function ListingCard({ listing: l }: { listing: VettedListing }) {
       </div>
       {l.title ? <p className="mt-1 text-fog-300">{l.title}</p> : null}
       <p className="mt-1 text-xs text-fog-400">{l.vettingNote}</p>
-      {!l.vetted ? (
+      {!l.vetted && !makersOwn ? (
         <p className="mt-1 text-xs text-warn">
           We have not checked this seller. Not a recommendation.
         </p>
@@ -581,9 +587,9 @@ function ListingCard({ listing: l }: { listing: VettedListing }) {
               {money(l.priceUsd)}
             </span>
           ) : null}
-          {l.priceUsd ? "seen " : "Checked "}
+          {l.priceUsd ? "listed there on " : "Checked "}
           {fmtDate(l.checkedAt)}
-          {known?.domain ? ` on ${known.domain}` : ""}
+          {!l.priceUsd && known?.domain ? ` on ${known.domain}` : ""}
         </p>
         <div className="flex flex-col items-start gap-1 sm:items-end">
           <Button
