@@ -87,8 +87,9 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
   high, price high to low, or name A to Z. It applies to each slot's options
   (desktop drawer, phone cards, detailed view), to parts and supplies in
   search and chat results, and to the retailer's product list, and it is
-  remembered on the device. Most part prices are sample prices, labelled as
-  such, so a price order ranks sample figures unless the row says MSRP.
+  remembered on the device. A price marked SAMPLE is a sample figure for
+  the demo, not a quote, so a price order ranks those sample figures; only
+  rows marked MSRP carry a price found on a source.
 - **A chat tab at the bottom of every screen** that asks "What are you looking
   for?" and narrows it down to a firearm, a model line, a part or a supply,
   then opens it in 3D. It is a guided finder over the catalog, not a language
