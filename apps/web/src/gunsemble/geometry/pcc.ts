@@ -29,7 +29,6 @@ import {
   norm,
   type PartGeo,
   type Pt,
-  type Vec3,
   picatinny,
   poly,
   prismX,
@@ -42,6 +41,7 @@ import {
   THREE as T3,
   tr,
   tubeX,
+  type Vec3,
   withHoles,
 } from "./kit";
 
@@ -234,7 +234,8 @@ export function barrelShroud(): PartGeo {
   const L = SHROUD_LEN;
   const pts: Pt[] = [
     [0, 9],
-    [0, 15],
+    [0, 13.4],
+    [6, 13.4],
     [6, 15],
     [9, 19.5],
   ];
@@ -244,6 +245,8 @@ export function barrelShroud(): PartGeo {
   }
   pts.push([L - 4, 19.5], [L, 17], [L, 7.5], [L - 3, 7.5], [L - 3, 9], [0, 9]);
   const k = new Kit().add("black", latheX(pts, 0, 0, 44));
+  // wrench flats on the rear collar
+  k.add("black", prismX(15.4, 0.4, 5.6, 6));
   // clamp screws on the rear collar
   k.add(
     "steel",
@@ -494,6 +497,52 @@ const BRACE_PROFILE: (Pt | [number, number, number])[] = [
   [-312, -8, 4],
 ];
 
+/** Piecewise-linear lookup in a table of [x, value] pairs sorted by falling x. */
+function lookup(table: Pt[], x: number): number {
+  if (x >= table[0][0]) return table[0][1];
+  for (let i = 1; i < table.length; i++) {
+    const [x1, v1] = table[i];
+    const [x0, v0] = table[i - 1];
+    if (x >= x1) return v0 + ((v1 - v0) * (x - x0)) / (x1 - x0);
+  }
+  return table[table.length - 1][1];
+}
+
+/** Rounded U section of a brace, open underneath for the forearm ([z, y] points). */
+function braceSection(x: number, top: number, bot: number): Vec3[] {
+  const t = Math.min(1, Math.max(0, (top - bot - 30) / 60));
+  const wt = 18;
+  const wb = 19 + 3 * t; // the flaps flare out towards the bottom
+  const it = 12.5;
+  const ib = 14 + 3 * t;
+  const pts: Pt[] = [];
+  const arcPts = (
+    cz: number,
+    cy: number,
+    r: number,
+    a0: number,
+    a1: number
+  ) => {
+    for (let i = 0; i <= 4; i++) {
+      const a = ((a0 + ((a1 - a0) * i) / 4) * Math.PI) / 180;
+      pts.push([cz + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+  };
+  pts.push([wb, bot + 2]);
+  arcPts(wt - 7, top - 7, 7, 0, 90);
+  arcPts(-wt + 7, top - 7, 7, 90, 180);
+  pts.push(
+    [-wb, bot + 2],
+    [-wb + 1.5, bot],
+    [-ib - 0.5, bot + 0.6],
+    [-ib, bot + 3]
+  );
+  arcPts(-it + 4, top - 12, 4, 180, 90);
+  arcPts(it - 4, top - 12, 4, 90, 0);
+  pts.push([ib, bot + 3], [ib + 0.5, bot + 0.6], [wb - 1.5, bot]);
+  return pts.map(([z, y]) => [x, y, z] as Vec3);
+}
+
 export function stock(style: StockStyle): PartGeo {
   const H = PCC.HINGE_REAR;
   const k = new Kit();
@@ -520,7 +569,8 @@ export function stock(style: StockStyle): PartGeo {
       ],
       7
     );
-    k.add("furniture", extrudeXY(withHoles(outline, window), -8, 8, 2, 2));
+    // struts rounded almost to a round section, as moulded
+    k.add("furniture", extrudeXY(withHoles(outline, window), -8, 8, 3.6, 3));
     // hinge leaf and receiver of the latch
     k.add(
       "black",
@@ -560,8 +610,8 @@ export function stock(style: StockStyle): PartGeo {
         ),
         -17,
         17,
-        3,
-        2
+        5,
+        3
       )
     );
     // release lever under the front block
@@ -583,31 +633,27 @@ export function stock(style: StockStyle): PartGeo {
       cylY(5.2, -2, 10, H + 6, 12.5, 18),
       rbox(-318, H - 8, 2, 18, -7, 7, 3)
     );
-    const flap = poly(BRACE_PROFILE, 3);
-    k.add(
-      "furniture",
-      extrudeXY(flap, 11, 18, 1.5, 2),
-      extrudeXY(flap, -18, -11, 1.5, 2),
-      // spine joining the flaps along the top
-      extrudeXY(
-        poly(
-          [
-            [-312, 24],
-            [-398, 28],
-            [-404, 20],
-            [-404, 10],
-            [-312, 8],
-          ],
-          3
-        ),
-        -18,
-        18,
-        2,
-        2
-      )
-    );
+    // two flaps joined by a rounded spine, lofted so they flare round the arm
+    const top: Pt[] = [
+      [-312, 22],
+      [-330, 25],
+      [-398, 28],
+      [-406, 22],
+    ];
+    const bot: Pt[] = [
+      [-312, -4],
+      [-352, -38],
+      [-392, -54],
+      [-406, -44],
+    ];
+    const rings: Vec3[][] = [];
+    for (let x = -312; x >= -406; x -= 7.25) {
+      rings.push(braceSection(x, lookup(top, x), lookup(bot, x)));
+    }
+    k.add("furniture", loft(rings));
     // hook-and-loop strap closing the brace under the forearm
-    k.add("rubber", rbox(-378, -356, -50, -40, -19.5, 19.5, 2));
+    k.add("rubber", rbox(-376, -358, -52, -44, -24, 24, 2.5));
+    k.add("steel", rbox(-370, -364, -53, -43, 23.5, 25.5, 0.6));
   } else if (style === "braceTele") {
     // short twin rods carrying a single-fin brace
     k.add(
@@ -634,8 +680,8 @@ export function stock(style: StockStyle): PartGeo {
         ),
         3.5,
         14,
-        2,
-        2
+        3.5,
+        3
       ),
       extrudeXY(
         poly(
@@ -649,67 +695,63 @@ export function stock(style: StockStyle): PartGeo {
         ),
         -14,
         -3.5,
-        2,
-        2
+        3.5,
+        3
       )
     );
     k.add("rubber", rbox(-372, -352, -40, -30, -15, 15, 2));
   } else {
-    const body = poly(
-      [
-        [H + 6, 26, 0],
-        [-412, 22, 5],
-        [-420, 15, 3],
-        [-420, -86, 4],
-        [-410, -96, 4],
-        [-380, -96, 6],
-        [-310, -46, 12],
-        [-258, -24, 10],
-        [H + 6, -14, 0],
-      ],
-      4
-    );
-    k.add(
-      "furniture",
-      extrudeXY(
-        withHoles(
-          body,
-          poly(
-            [
-              [-352, -38],
-              [-396, -38],
-              [-396, -78],
-              [-372, -78],
-            ],
-            5
-          )
-        ),
-        -17,
-        17,
-        5,
-        3
-      ),
-      // raised cheek comb
-      extrudeXY(
-        poly(
-          [
-            [-262, 22],
-            [-272, 31],
-            [-396, 30],
-            [-404, 22],
-          ],
-          4
-        ),
-        -14,
-        14,
-        4,
-        3
-      )
-    );
+    // lofted through vertical sections: a comb that rises behind the hinge,
+    // a sides that widen towards the butt and a sloping toe line
+    const top: Pt[] = [
+      [H + 6, 25.5],
+      [-262, 25.5],
+      [-282, 31],
+      [-396, 30.5],
+      [-410, 27],
+      [-419, 22],
+    ];
+    const bot: Pt[] = [
+      [H + 6, -13.5],
+      [-258, -24],
+      [-310, -48],
+      [-372, -91],
+      [-386, -96],
+      [-419, -96],
+    ];
+    const half: Pt[] = [
+      [H + 6, 12],
+      [-262, 13.5],
+      [-330, 16.5],
+      [-419, 17],
+    ];
+    const rings: Vec3[][] = [];
+    const xs: number[] = [];
+    for (let x = H + 6; x > -419; x -= 11) xs.push(x);
+    xs.push(-419);
+    for (const x of xs) {
+      const tp = lookup(top, x);
+      const bt = lookup(bot, x);
+      rings.push(
+        ring(
+          0,
+          (tp + bt) / 2,
+          lookup(half, x),
+          (tp - bt) / 2,
+          (u, v) => [x, v, u],
+          28,
+          3.2
+        )
+      );
+    }
+    k.add("furniture", loft(rings));
+    // sling socket through the toe
     k.add("black", rbox(H - 8, H + 6, -14, 26, -12, 12, 2));
     k.add("rubber", rbox(-430, -419, -96, 24, -17, 17, 4, 3));
-    k.add("steel", cylZ(5.2, -17.5, 17.5, -404, -66, 16));
+    k.add("steel", cylZ(5.2, -17.6, 17.6, -404, -82, 16));
   }
+  // hairline gap between the stock and the hinge block
+  k.transform(new T3.Matrix4().makeTranslation(-0.5, 0, 0));
   return k.build();
 }
 
@@ -752,7 +794,8 @@ function gripLoft(): THREE.BufferGeometry[] {
       2.5
     );
   };
-  for (let i = 0; i <= steps; i++) rings.push(sect(Y0 + ((Y1 + 4 - Y0) * i) / steps, 1));
+  for (let i = 0; i <= steps; i++)
+    rings.push(sect(Y0 + ((Y1 + 4 - Y0) * i) / steps, 1));
   // rounded heel
   rings.push(sect(Y1 + 1.5, 0.93), sect(Y1, 0.78), sect(Y1 - 0.8, 0.5));
   const out = [loft(rings)];
@@ -786,8 +829,7 @@ function gripLoft(): THREE.BufferGeometry[] {
     }
     return loft(pr);
   };
-  out.push(panel(1), panel(-1));
-  return out;
+  return [out[0], panel(1), panel(-1)];
 }
 
 export function lowerReceiver(): PartGeo {
@@ -862,15 +904,23 @@ export function lowerReceiver(): PartGeo {
   );
   // thin funnel lip inside the flare
   const lip = extrudeXZ(
-    withHoles(rect(-53.6, -14.4, -13.5, 13.5, 3), rect(-51, -17, -11.6, 11.6, 1)),
+    withHoles(
+      rect(-53.6, -14.4, -13.5, 13.5, 3),
+      rect(-51, -17, -11.6, 11.6, 1)
+    ),
     -93,
     -89.5,
     0.6,
     1
   );
-  return new Kit()
-    .add("furniture", solid, sleeve, flare, lip, gripLoft())
-    .build();
+  const [grip, ...panels] = gripLoft();
+  return (
+    new Kit()
+      .add("furniture", solid, sleeve, flare, lip, grip)
+      // over-moulded texture panels on the grip sides
+      .add("rubber", panels)
+      .build()
+  );
 }
 
 export function trigger(flat = false, mat: MatKey = "steel"): PartGeo {

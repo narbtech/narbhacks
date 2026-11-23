@@ -269,7 +269,10 @@ function oiled(hex: string): string {
   const c = new THREE.Color(hex);
   const l = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   grey.setRGB(l, l, l);
-  return `#${c.lerp(grey, 0.22).multiplyScalar(0.92 * DIELECTRIC_GAIN).getHexString()}`;
+  return `#${c
+    .lerp(grey, 0.22)
+    .multiplyScalar(0.92 * DIELECTRIC_GAIN)
+    .getHexString()}`;
 }
 
 const L = {

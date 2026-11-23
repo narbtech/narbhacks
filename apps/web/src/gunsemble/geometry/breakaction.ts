@@ -327,7 +327,7 @@ const asinD = (v: number) =>
 
 /** The receiver's top tang slope, shared by the tang, safety and stock. */
 function tangFrame(d: Dims): THREE.Matrix4 {
-  const s = Math.atan(11 / 48);
+  const s = Math.atan(14 / 48);
   return new THREE.Matrix4()
     .makeTranslation(REAR_X, d.rearTop - 0.8, 0)
     .multiply(new THREE.Matrix4().makeRotationZ(s))
@@ -444,7 +444,7 @@ export function receiver(layout: Layout): PartGeo {
     const f = (x: number, g: number): Station => ({
       x,
       top: d.recTop + g,
-      bot: 2,
+      bot: d.recTop - 9,
       w: d.half + g,
       n: 5,
     });
@@ -476,11 +476,11 @@ export function receiver(layout: Layout): PartGeo {
   const bx0 = -66;
   const bx1 = d.sxs ? -20 : 44;
   const by0 = d.recBot + 6;
-  const by1 = d.sxs ? 6 : d.recTop - 7;
+  const by1 = d.sxs ? 6 : d.recTop - 10;
   const mx = (bx0 + bx1) / 2 + (d.sxs ? 0 : 8);
   const my = (by0 + by1) / 2;
   const rx = d.sxs ? 11 : 17;
-  const ry = d.sxs ? 7 : 11;
+  const ry = d.sxs ? 7 : 10;
   const frame = withHoles(
     rect(bx0, bx1, by0, by1, 7),
     rect(bx0 + 0.8, bx1 - 0.8, by0 + 0.8, by1 - 0.8, 6.2)
@@ -1419,13 +1419,8 @@ function channelY(d: Dims, x: number, z: number): number {
   return y;
 }
 
-function forendRing(
-  d: Dims,
-  s: FeStation,
-  style: ForendStyle,
-  rear: boolean
-): Ring {
-  const NO = 28;
+/** Cross-section of a forend station: its channel and its outer superellipse. */
+function forendShape(d: Dims, s: FeStation, style: ForendStyle) {
   const NI = 20;
   const r = tubeR(s.x, d.sxs) + 0.35;
   const n = style === "beaver" ? 3.2 : style === "splinter" ? 2.6 : 2.3;
@@ -1456,6 +1451,26 @@ function forendRing(
   const sa = Math.sin(al) ** e;
   const h = (yt - s.yb) / (1 + sa);
   const yc = yt - h * sa;
+  const at = (a: number) => {
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    return new THREE.Vector3(
+      s.x,
+      yc + h * Math.sign(sn) * Math.abs(sn) ** e,
+      s.w * Math.sign(c) * Math.abs(c) ** e
+    );
+  };
+  return { inner, al, e, h, yc, at };
+}
+
+function forendRing(
+  d: Dims,
+  s: FeStation,
+  style: ForendStyle,
+  rear: boolean
+): Ring {
+  const NO = 28;
+  const { inner, al, e, h, yc } = forendShape(d, s, style);
   const outer: Pt[] = [];
   for (let i = 0; i < NO; i++) {
     const a = Math.PI - al + ((Math.PI + 2 * al) * i) / (NO - 1);
@@ -1508,7 +1523,27 @@ export function forend(
   for (const x of xs.filter((x, i, a) => i === 0 || x > a[i - 1] + 0.3)) {
     rings.push(forendRing(d, { x, w: wAt(x), yb: ybAt(x) }, style, false));
   }
-  return new Kit().add(mat, skin(ccw(rings))).build();
+  const k = new Kit().add(mat, skin(ccw(rings)));
+  // checkering on both flanks
+  const c0 = x0 + 34;
+  const c1 = x1 - (style === "schnabel" ? 40 : 46);
+  const shape = (t: number) => {
+    const x = c0 + (c1 - c0) * t;
+    return forendShape(d, { x, w: wAt(x), yb: ybAt(x) }, style);
+  };
+  for (const mid of [Math.PI + 0.62, 2 * Math.PI - 0.62]) {
+    k.absorb(
+      checkerPanel(
+        (t, v) => shape(t).at(mid + v * 0.42 * taperEnds(t)),
+        (t) => {
+          const sh = shape(t);
+          return new THREE.Vector3(c0 + (c1 - c0) * t, sh.yc, 0);
+        },
+        mat
+      )
+    );
+  }
+  return k.build();
 }
 
 export function forendIron(layout: Layout): PartGeo {
@@ -1565,8 +1600,8 @@ function baseTop(d: Dims): Pt[] {
   const H = -10 + dy;
   return [
     [REAR_X, hT],
-    [-122, hT - 11],
-    [-150, C + 5],
+    [-122, hT - 14],
+    [-150, C + 3],
     [-192, C],
     [BUTT_X, H],
   ];
@@ -1589,8 +1624,8 @@ export function stockProf(layout: Layout, style: StockStyle): Prof {
   if (style === "monte") {
     topPts = [
       [REAR_X, hT],
-      [-122, hT - 11],
-      [-150, C + 10],
+      [-122, hT - 14],
+      [-150, C + 8],
       [-185, C + 8],
       [-322, C + 7],
       [-338, C + 1],
@@ -1694,6 +1729,78 @@ function stockStations(
   return out;
 }
 
+/** Point on a station's superellipse at angle a (0 = right side, CCW in z, y). */
+function sePoint(s: Station, a: number): THREE.Vector3 {
+  const e = 2 / s.n;
+  const c = Math.cos(a);
+  const sn = Math.sin(a);
+  return new THREE.Vector3(
+    s.x,
+    (s.top + s.bot) / 2 + ((s.top - s.bot) / 2) * Math.sign(sn) * Math.abs(sn) ** e,
+    (s.zc ?? 0) + s.w * Math.sign(c) * Math.abs(c) ** e
+  );
+}
+/** Pointed ends for a checkering panel, as real ones are laid out. */
+const taperEnds = (t: number) => 0.25 + 0.75 * Math.sin(Math.PI * t) ** 0.6;
+
+/**
+ * Checkering panel on a surface given as f(t, v) with t, v in [0, 1] x [-1, 1]:
+ * a field barely proud of the wood, framed by a rolled border bead, so the
+ * field reads as cut into the surface.
+ */
+function checkerPanel(
+  f: (t: number, v: number) => THREE.Vector3,
+  centre: (t: number) => THREE.Vector3,
+  mat: MatKey
+): Kit {
+  const NU = 14;
+  const NV = 8;
+  const lift = (t: number, v: number, d: number) => {
+    const p = f(t, v);
+    const c = centre(t);
+    const n = new THREE.Vector3(0, p.y - c.y, p.z - c.z).normalize();
+    return p.addScaledVector(n, d);
+  };
+  const pos: number[] = [];
+  const quadPts: THREE.Vector3[][] = [];
+  for (let i = 0; i <= NU; i++) {
+    const row: THREE.Vector3[] = [];
+    for (let j = 0; j <= NV; j++) row.push(lift(i / NU, -1 + (2 * j) / NV, 0.18));
+    quadPts.push(row);
+  }
+  const mid = lift(0.5, 0, 1);
+  const ref = lift(0.5, 0, 0);
+  const outward = mid.sub(ref);
+  const push = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
+    const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
+    if (n.dot(outward) < 0) pos.push(a.x, a.y, a.z, c.x, c.y, c.z, b.x, b.y, b.z);
+    else pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  };
+  for (let i = 0; i < NU; i++) {
+    for (let j = 0; j < NV; j++) {
+      push(quadPts[i][j], quadPts[i + 1][j], quadPts[i + 1][j + 1]);
+      push(quadPts[i][j], quadPts[i + 1][j + 1], quadPts[i][j + 1]);
+    }
+  }
+  const field = new THREE.BufferGeometry();
+  field.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  field.computeVertexNormals();
+  // border bead round the edge
+  const edge: THREE.Vector3[] = [];
+  for (let i = 0; i <= NU; i++) edge.push(lift(i / NU, 1, 0.3));
+  for (let j = NV - 1; j >= -NV + 1; j--) edge.push(lift(1, j / NV, 0.3));
+  for (let i = NU; i >= 0; i--) edge.push(lift(i / NU, -1, 0.3));
+  for (let j = -NV + 1; j <= NV - 1; j++) edge.push(lift(0, j / NV, 0.3));
+  const bead = new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(edge, true, "centripetal"),
+    72,
+    0.6,
+    5,
+    true
+  );
+  return new Kit().add(mat, norm(field), norm(bead));
+}
+
 export function stock(layout: Layout, style: StockStyle, mat: MatKey): PartGeo {
   const d = DIMS[layout];
   const p = stockProf(layout, style);
@@ -1706,9 +1813,32 @@ export function stock(layout: Layout, style: StockStyle, mat: MatKey): PartGeo {
     let gx = -170;
     for (let x = -200; x <= -130; x += 1) if (p.bot(x) < p.bot(gx)) gx = x;
     const gy = p.bot(gx);
-    const cap = cylY(10.5, gy - 1.6, gy + 1.2, gx, 0, 28);
-    cap.scale(1, 1, (p.w(gx) * 0.8) / 10.5);
+    const sz = (p.w(gx) * 0.82) / 10.5;
+    const cap = cylY(9.4, gy - 2.6, gy - 0.2, gx, 0, 32, 10.5);
+    const spacer = cylY(10.5, gy - 0.25, gy + 1.4, gx, 0, 32);
+    cap.scale(1, 1, sz);
+    spacer.scale(1, 1, sz);
     k.add(style === "synthetic" ? "rubber" : "polymer", cap);
+    if (style !== "synthetic") k.add("white", spacer);
+  }
+  if (style !== "synthetic") {
+    // checkering on both sides of the wrist and grip
+    const x0 = style === "english" ? -170 : -166;
+    const x1 = style === "english" ? -106 : -110;
+    const at = (x: number) => stockStation(layout, style, x);
+    for (const side of [1, -1]) {
+      const c = side > 0 ? 0 : Math.PI;
+      k.absorb(
+        checkerPanel(
+          (t, v) => sePoint(at(x0 + (x1 - x0) * t), c + v * 0.95 * taperEnds(t)),
+          (t) => {
+            const st = at(x0 + (x1 - x0) * t);
+            return new THREE.Vector3(st.x, (st.top + st.bot) / 2, 0);
+          },
+          mat
+        )
+      );
+    }
   }
   if (style === "synthetic") {
     // moulded-in rubber grip panels
@@ -1729,21 +1859,20 @@ export function stock(layout: Layout, style: StockStyle, mat: MatKey): PartGeo {
   }
   if (style === "adjcomb") {
     const t0 = curve(baseTop(d));
+    // the comb section sits in its inlet a few millimetres proud, on two posts
     const st: Station[] = [];
-    for (let x = COMB_X0 + 2; x <= COMB_X1 - 2; x += 6) {
-      const w = p.w(x) - 0.4;
-      st.push({ x, top: t0(x) + 5, bot: t0(x) - 7, w, n: 2.8 });
+    for (let x = COMB_X0 + 1.5; x <= COMB_X1 - 1.5; x += 6) {
+      st.push({ x, top: t0(x) + 3, bot: t0(x) - 9.4, w: p.w(x) - 0.35, n: p.n(x) });
     }
     const first = st[0];
     const last = st[st.length - 1];
-    st.unshift({ ...grow(first, -2), x: first.x - 1.8 });
-    st.push({ ...grow(last, -2), x: last.x + 1.8 });
+    st.unshift({ ...grow(first, -1.2), x: first.x - 1.2 });
+    st.push({ ...grow(last, -1.2), x: last.x + 1.2 });
     k.add(mat, loft(st, 40));
-    // comb posts and their clamp collars
     for (const x of [-236, -352]) {
       const y0 = t0(x) - 12;
-      k.add("steelBright", cylY(3, y0 - 6, t0(x) - 6, x, 0, 16));
-      k.add("aluminum", cylY(5.2, y0 - 0.6, y0 + 1.2, x, 0, 20));
+      k.add("steelBright", cylY(3, y0 - 4, t0(x) - 8, x, 0, 18));
+      k.add("aluminum", cylY(4.6, y0 - 0.3, y0 + 0.5, x, 0, 20));
     }
   }
   return k.build();
@@ -1799,11 +1928,20 @@ export function recoilPad(
       [at(-26, -2.8), at(-23, -0.5), at(-5, 0.45), at(-2.4, 0.25)],
       44
     );
-    const slots: THREE.BufferGeometry[] = [];
+    k.add("rubber", pad);
+    // vent windows as dark insets on each flank: a through-cut doubles the
+    // pad's cost for the same look
+    const g = grow(s, 0.45);
+    const yc = (g.top + g.bot) / 2;
+    const hh = (g.top - g.bot) / 2;
     for (let y = s.bot + 22; y < s.top - 20; y += 15) {
-      slots.push(extrudeXY(slot(B - 13.5, y, 13, 5.6), -40, 40));
+      const z = g.w * Math.max(0, 1 - Math.abs((y - yc) / hh) ** g.n) ** (1 / g.n);
+      for (const sg of [1, -1]) {
+        const z0 = sg > 0 ? z - 0.7 : -z - 0.08;
+        const z1 = sg > 0 ? z + 0.08 : -z + 0.7;
+        k.add("black", extrudeXY(slot(B - 13.5, y, 13, 5.6), z0, z1));
+      }
     }
-    k.add("rubber", cut(pad, merge(slots)));
   } else if (style === "decel") {
     k.add("polymer", loft([at(-2.4, 0.1), at(0, 0.1)], 44));
     k.add("white", loft([at(-3.4, 0.2), at(-2.4, 0.2)], 44));
@@ -1847,8 +1985,8 @@ export function recoilPad(
 const SHELL_R = 11.1;
 function cuffSlots(layout: Layout, style: StockStyle, count: number) {
   const out: { x: number; z: number; yc: number }[] = [];
-  const pitch = 22.8;
-  const x0 = count === 6 ? -276 : -288;
+  const pitch = 22.4;
+  const x0 = count === 6 ? -270 : -282;
   for (let i = 0; i < count; i++) {
     const x = x0 - i * pitch;
     const s = stockStation(layout, style, x);
@@ -1857,7 +1995,7 @@ function cuffSlots(layout: Layout, style: StockStyle, count: number) {
   return out;
 }
 export function cuffSpan(count: number): [number, number] {
-  return count === 6 ? [-399, -263] : [-391, -275];
+  return count === 6 ? [-389, -258] : [-378, -271];
 }
 
 export function cuff(
@@ -1868,7 +2006,7 @@ export function cuff(
 ): PartGeo {
   const [x0, x1] = cuffSpan(count);
   const st = stockStations(layout, style, x0, x1, 6).map((s, i, all) =>
-    grow(s, i === 0 || i === all.length - 1 ? 1.4 : 2.8)
+    grow(s, i === 0 || i === all.length - 1 ? 1.2 : 2.2)
   );
   const k = new Kit().add(leather, loft(st, 44));
   const slots = cuffSlots(layout, style, count);

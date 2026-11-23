@@ -818,7 +818,10 @@ export function gasPlug(g1: number): PartGeo {
         24
       )
     )
-    .add("black", box(g1 + 16.9, g1 + 17.4, GAS_Y - 0.7, GAS_Y + 0.7, -4.4, 4.4))
+    .add(
+      "black",
+      box(g1 + 16.9, g1 + 17.4, GAS_Y - 0.7, GAS_Y + 0.7, -4.4, 4.4)
+    )
     .build();
 }
 
@@ -1600,7 +1603,14 @@ export function magazine(rounds: number): PartGeo {
     )
   );
   // witness holes on the left show how many rounds are left
-  for (const y of [top - 26, top - 50, top - 74, top - 98, top - 122, top - 146]) {
+  for (const y of [
+    top - 26,
+    top - 50,
+    top - 74,
+    top - 98,
+    top - 122,
+    top - 146,
+  ]) {
     if (y > bot + 14) {
       const xh = x0 + 12 + (top - y) * RAKE;
       k.add("black", cylZ(2.2, -W - 0.35, -W + 0.6, xh, y, 14));
@@ -2367,7 +2377,11 @@ function strapRings(
     // width direction and thickness direction, both across the curve
     const W: Vec3 = [sn * nx, sn * ny, c];
     const T: Vec3 = [c * nx, c * ny, -sn];
-    const o: Vec3 = [pts[i][0] + T[0] * off, pts[i][1] + T[1] * off, T[2] * off];
+    const o: Vec3 = [
+      pts[i][0] + T[0] * off,
+      pts[i][1] + T[1] * off,
+      T[2] * off,
+    ];
     const prof: Pt[] = [
       [halfW, halfT * 0.5],
       [halfW - halfT * 0.5, halfT],
@@ -2379,11 +2393,13 @@ function strapRings(
       [halfW, -halfT * 0.5],
     ];
     rings.push(
-      prof.map(([u, v]): Vec3 => [
-        o[0] + W[0] * u + T[0] * v,
-        o[1] + W[1] * u + T[1] * v,
-        o[2] + W[2] * u + T[2] * v,
-      ])
+      prof.map(
+        ([u, v]): Vec3 => [
+          o[0] + W[0] * u + T[0] * v,
+          o[1] + W[1] * u + T[1] * v,
+          o[2] + W[2] * u + T[2] * v,
+        ]
+      )
     );
   }
   return rings;
@@ -2422,9 +2438,18 @@ export function sling(style: SlingStyle, rear: Pt, front: Pt): PartGeo {
     loft(strapRings(pts, w, th, idx(t) - 1, idx(t) + 1, off));
   if (style === "leather") {
     // brass keepers and hook of an M1907-pattern sling, and the doubled tail
-    k.add("brass", band(0.22, halfW + 1, halfT + 1.6), band(0.3, halfW + 1, halfT + 1.6));
+    k.add(
+      "brass",
+      band(0.22, halfW + 1, halfT + 1.6),
+      band(0.3, halfW + 1, halfT + 1.6)
+    );
     k.add(mat, band(0.75, halfW + 1.4, halfT + 2.6));
-    k.add(mat, loft(strapRings(pts, halfW - 1, halfT, idx(0.3), idx(0.72), -2 * halfT - 0.4)));
+    k.add(
+      mat,
+      loft(
+        strapRings(pts, halfW - 1, halfT, idx(0.3), idx(0.72), -2 * halfT - 0.4)
+      )
+    );
   } else {
     // ladder-lock adjuster
     k.add("polymer", band(0.4, halfW + 2, halfT + 3));

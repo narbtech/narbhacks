@@ -56,7 +56,7 @@ const barrelSets: Product[] = tag(
       price: 1100,
       blurb:
         "The short, lively over/under set for upland birds in thick cover.",
-      p: { len: 26, layout: "ou", sport: false },
+      p: { len: 26, lengthIn: 26, layout: "ou", sport: false },
     },
     {
       id: "ou-bbl-28",
@@ -65,7 +65,7 @@ const barrelSets: Product[] = tag(
       price: 1100,
       blurb:
         "The all-round length: steady enough for clays, light enough to carry all day.",
-      p: { len: 28, layout: "ou", sport: false },
+      p: { len: 28, lengthIn: 28, layout: "ou", sport: false },
     },
     {
       id: "ou-bbl-30",
@@ -75,7 +75,7 @@ const barrelSets: Product[] = tag(
       blurb:
         "Longer sporting set with muzzle ports, ventilated side ribs and a wide, raised rib with a mid bead.",
       tags: ["sporting", "ported"],
-      p: { len: 30, layout: "ou", sport: true },
+      p: { len: 30, lengthIn: 30, layout: "ou", sport: true },
     },
     {
       id: "ou-bbl-32",
@@ -85,7 +85,7 @@ const barrelSets: Product[] = tag(
       blurb:
         "The longest sporting set: a smooth, deliberate swing for long crossing targets, ported and with a mid bead.",
       tags: ["sporting", "ported"],
-      p: { len: 32, layout: "ou", sport: true },
+      p: { len: 32, lengthIn: 32, layout: "ou", sport: true },
     },
     {
       id: "ou-bbl-sxs28",
@@ -95,7 +95,7 @@ const barrelSets: Product[] = tag(
       blurb:
         "Barrels laid side by side under a narrow concave rib, on the wider, shallower side-by-side receiver.",
       tags: ["sxs"],
-      p: { len: 28, layout: "sxs", sport: false },
+      p: { len: 28, lengthIn: 28, layout: "sxs", sport: false },
     },
     {
       id: "ou-bbl-sxs20",
@@ -105,7 +105,7 @@ const barrelSets: Product[] = tag(
       blurb:
         "Short side-by-side set in the old stagecoach style: quick and handy at close range.",
       tags: ["sxs"],
-      p: { len: 20, layout: "sxs", sport: false },
+      p: { len: 20, lengthIn: 20, layout: "sxs", sport: false },
     },
   ],
   { category: "barrel", requires: [] }
