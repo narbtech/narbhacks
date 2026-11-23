@@ -1916,7 +1916,14 @@ export function magazine(style: MagStyle): PartGeo {
     [-58, -88, 9, 41],
     [-50, -124, 17, 40],
   ] as [number, number, number, number][]) {
-    k.add("polymer", rotZ(rbox(x - w / 2, x + w / 2, y - 0.8, y + 0.8, -10, 10, 0.5), a, [x, y, 0]));
+    k.add(
+      "polymer",
+      rotZ(rbox(x - w / 2, x + w / 2, y - 0.8, y + 0.8, -10, 10, 0.5), a, [
+        x,
+        y,
+        0,
+      ])
+    );
   }
   for (const [x, y] of [
     [-74, -64],

@@ -3,7 +3,9 @@
 import {
   Boxes,
   ChevronDown,
+  Crosshair,
   Download,
+  GraduationCap,
   LogOut,
   Pencil,
   Star,
@@ -13,6 +15,7 @@ import {
 import { useEffect, useState } from "react";
 import { selectActive, useProfile } from "../../state/profile";
 import { usePageUi } from "../configurator/uiState";
+import { replayIntro } from "../intro/SplashIntro";
 import { cn } from "../kit/cn";
 import {
   Menu,
@@ -24,6 +27,7 @@ import {
 import { Tooltip, TooltipProvider } from "../kit/tooltip";
 import { useNav } from "../nav";
 import { tour } from "../tour";
+import { startTutorial } from "../tutorial/control";
 import { Avatar } from "./Avatar";
 import { useProfileUi } from "./profileUi";
 
@@ -143,6 +147,17 @@ export function ProfileButton({ compact }: { compact?: boolean }) {
           ) : null}
           <MenuItem onSelect={() => open("data")}>
             <Download size={16} className="text-fog-400" /> Export and import
+          </MenuItem>
+          <MenuSeparator />
+          {nav.current === "dashboard" ? null : (
+            // let the menu close and hand focus back before the tour takes over
+            <MenuItem onSelect={() => window.setTimeout(startTutorial, 150)}>
+              <GraduationCap size={16} className="text-fog-400" /> Show the
+              tutorial
+            </MenuItem>
+          )}
+          <MenuItem onSelect={() => window.setTimeout(replayIntro, 150)}>
+            <Crosshair size={16} className="text-fog-400" /> Replay the intro
           </MenuItem>
           {active ? (
             <>

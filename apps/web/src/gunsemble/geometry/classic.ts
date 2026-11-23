@@ -352,8 +352,12 @@ const CONTOURS: Record<Contour, Pt[]> = {
   heavy: [
     [0, 15.2],
     [40, 15.2],
-    [200, 13.6],
-    [700, 12.0],
+    [90, 14.7],
+    [160, 14.1],
+    [250, 13.5],
+    [350, 12.95],
+    [450, 12.5],
+    [700, 11.9],
   ],
 };
 
@@ -377,7 +381,7 @@ export function barrel(
     [-1.2, barrelR(contour, 0)],
   ];
   const end = threaded ? threadShoulderX(lengthIn) : mx - 40;
-  for (const x of [24, 40, 120, 200, 300, 400, 500])
+  for (const x of [24, 40, 90, 120, 160, 200, 250, 300, 350, 400, 450, 500])
     if (x < end - 4) pts.push([x, barrelR(contour, x)]);
   const k = new Kit();
   if (threaded) {
@@ -398,7 +402,7 @@ export function barrel(
     const r = barrelR(contour, end);
     pts.push(
       [end, r],
-      [end + (r > 9 ? 3 : 0.01), 8.4],
+      [end + (r > 9 ? Math.min(6, (r - 8.4) * 1.4) : 0.01), 8.4],
       [mx - 24, 8.4],
       [mx - 24, 7.6],
       [mx - 0.6, 7.6],
@@ -458,13 +462,7 @@ export function receiver(): PartGeo {
     [-9.09, 10, 0],
     [-H, 10, 1.5],
   ]);
-  let body = extrudeZY(u, CL.BRIDGE_X1 - 1, -1, 0.8, 2);
-  body = cut(
-    body,
-    // magazine well through the floor of the channel
-    box(CL.MAG_X0, CL.MAG_X1, B - 1, -7.5, -10.9, 10.9)
-  );
-  const k = new Kit().add("metal", body);
+  const k = new Kit().add("metal", extrudeZY(u, CL.BRIDGE_X1 - 1, -1, 0.8, 2));
 
   // heel (rear sight seat) and bridge, both closed over the bolt's path
   // the heel is closed at the back, so draw it in side view: that gives the
@@ -881,28 +879,39 @@ export function handguard(
   const [R0, R1] = handguardR(contour, lengthIn);
   const wall = style === "solid" ? 0.2 : 0.15;
   // unit shell: drawn at radius 1, then scaled to the barrel taper
-  const shell = sector(1, 1 - wall, -106, 106, 24);
-  let g = extrudeZY(shell, x0, x1, 0.02, 1);
-  g = taperYZ(g, x0, x1, R0, R1);
-  // round the rear edge into the receiver ring and the front under the band
+  const R = (x: number) => R0 + ((R1 - R0) * (x - x0)) / (x1 - x0);
+  /** A long piece drawn at unit radius and scaled to the taper. */
+  const run = (a0: number, a1: number, steps: number, w = wall) =>
+    taperYZ(
+      extrudeZY(sector(1, 1 - w, a0, a1, steps), x0, x1, 0.012, 1),
+      x0,
+      x1,
+      R0,
+      R1
+    );
+  /** A short piece at its own radius, with properly rounded edges. */
+  const piece = (a0: number, a1: number, xa: number, xb: number) => {
+    const r = R((xa + xb) / 2);
+    return extrudeZY(sector(r, r * (1 - wall), a0, a1, 6), xa, xb, 0.7, 2);
+  };
   const k = new Kit();
   if (style === "vent") {
-    const cutters: Geo[] = [];
-    for (let x = x0 + 22; x < x1 - 26; x += 24) {
-      for (const a of [-52, 52]) {
-        cutters.push(rotX(rbox(x - 7, x + 7, 0, 30, -2.6, 2.6, 2.5), a));
+    k.add(mat, run(-35, 35, 10), run(69, 106, 6), run(-106, -69, 6));
+    // the vent bands: solid ends, ribs between the slots
+    const vents: number[] = [];
+    for (let x = x0 + 22; x < x1 - 26; x += 24) vents.push(x);
+    const edges = [x0, ...vents.flatMap((x) => [x - 7, x + 7]), x1];
+    for (let i = 0; i < edges.length; i += 2) {
+      for (const [a0, a1] of [
+        [33, 71],
+        [-71, -33],
+      ]) {
+        k.add(mat, piece(a0, a1, edges[i], edges[i + 1]));
       }
     }
-    g = cut(g, merge(cutters));
-    k.add(mat, g);
-    // steel clip that hooks the rear of the handguard to the receiver ring
-    k.add(
-      "steel",
-      extrudeZY(sector(R0 + 0.5, R0 - 0.2, -60, 60, 10), x0, x0 + 9, 0.2)
-    );
   } else {
-    k.add(mat, g);
-    // the solid guard has a raised spine and finger grooves along its flanks
+    k.add(mat, run(-106, 106, 24));
+    // the solid guard has a raised spine along its top
     const spine = extrudeZY(
       sector(1.04, 0.9, -12, 12, 6),
       x0 + 6,
@@ -910,9 +919,25 @@ export function handguard(
       0.01
     );
     k.add(mat, taperYZ(spine, x0, x1, R0, R1));
+  }
+  // spring-steel clip that hooks the rear of the handguard to the receiver
+  // ring: a rolled band with a tab and two rivets
+  k.add(
+    "steel",
+    extrudeZY(sector(R0 + 0.7, R0 - 0.1, -64, 64, 14), x0, x0 + 9, 0.4, 2),
+    rbox(x0 - 4, x0 + 3, R0 - 1, R0 + 0.9, -4, 4, 0.8)
+  );
+  for (const a of [-42, 42]) {
+    const rad = (a * Math.PI) / 180;
     k.add(
-      "steel",
-      extrudeZY(sector(R0 + 0.5, R0 - 0.2, -60, 60, 10), x0, x0 + 9, 0.2)
+      "steelBright",
+      sphere(
+        1.3,
+        x0 + 4.5,
+        (R0 + 0.6) * Math.cos(rad),
+        (R0 + 0.6) * Math.sin(rad),
+        10
+      )
     );
   }
   return k.build();
@@ -1186,7 +1211,7 @@ export function frontSight(style: SightStyle, baseY: number): PartGeo {
   const earW = style === "ghost" ? 8.4 : 7.4;
   k.add(
     "steel",
-    rbox(-8, 8, baseY - 0.6, baseY + 4.5, -6.4, 6.4, 1),
+    rbox(-8, 8, baseY - 0.6, baseY + 4.5, -6.4, 6.4, 1.4, 3),
     // protective wings either side of the post
     extrudeXY(
       poly(
@@ -1200,7 +1225,8 @@ export function frontSight(style: SightStyle, baseY: number): PartGeo {
       ),
       earW - 1.8,
       earW,
-      0.4
+      0.6,
+      2
     ),
     extrudeXY(
       poly(
@@ -1214,7 +1240,8 @@ export function frontSight(style: SightStyle, baseY: number): PartGeo {
       ),
       -earW,
       -earW + 1.8,
-      0.4
+      0.6,
+      2
     ),
     rbox(-7, 7, baseY + 2, baseY + 5.5, -earW, earW, 1),
     // the screw that clamps it in the dovetail
@@ -1941,21 +1968,58 @@ export const REAR_SWIVEL_X: Record<StockStyle, number> = {
 export const COMB_X = -420;
 
 /** Cut the action's footprint out of a stock. */
-function inlet(g: Geo, tip: number): Geo {
-  return cut(
-    g,
-    merge([
-      // receiver
-      box(CL.RX0 - 1, 1, CL.REC_BOTTOM - 7.5, 14, -15.6, 15.6),
-    ]),
-    merge([
-      // magazine well and trigger housing pockets
-      box(CL.MAG_X0 - 1, CL.MAG_X1 + 4, -70, -10, -11.3, 11.3),
-      box(CL.TH_X0 - 1, CL.TH_X1 - 2, -90, -12, -11.8, 11.8),
-    ]),
-    // barrel and op rod channel
-    merge([cylX(16.2, -2, tip + 2, 0, 0, 36)])
-  );
+/** The inlet at x: half-width of the opening at the top and the floor height. */
+function inletAt(
+  x: number,
+  tip: number,
+  top: number
+): { cw: number; floor: number; p: number } {
+  if (x < CL.RX0 - 0.3 || x > tip + 1) return { cw: 0, floor: 1e9, p: 2 };
+  // flat-floored pocket the receiver body drops into
+  if (x < CL.RING_X0) return { cw: 15.6, floor: CL.REC_BOTTOM - 1.5, p: 7 };
+  // round channels for the receiver ring and then the barrel and op rod
+  const r = x < 0 ? CL.RING_R + 0.5 : 16.2;
+  return { cw: Math.sqrt(Math.max(0, r * r - top * top)), floor: -r, p: 2 };
+}
+
+/**
+ * One cross-section of a stock: the superelliptic outside, with the inlet
+ * opening in the top running down to its floor and back up. Every ring has
+ * the same point count, so the loft skins straight through the changes.
+ */
+function stockRing(x: number, s: Section, tip: number): Vec3[] {
+  const N1 = 16;
+  const M = 14;
+  const cy = (s.top + s.bot) / 2;
+  const hh = (s.top - s.bot) / 2;
+  const P = (t: number): Vec3 => {
+    const c = Math.cos(t);
+    const si = Math.sin(t);
+    const e = si >= 0 ? s.n : s.nb;
+    const w = si < 0 ? 1 - s.taper * -si : 1;
+    return [x, cy + sp(si, 2 / e) * hh, sp(c, 2 / e) * s.hw * w];
+  };
+  const inl = inletAt(x, tip, s.top);
+  const cw = Math.min(inl.cw, s.hw * 0.96);
+  const tc =
+    cw > 0.01 ? Math.acos(Math.min(1, (cw / s.hw) ** (s.n / 2))) : Math.PI / 2;
+  const out: Vec3[] = [];
+  for (let i = 0; i <= N1; i++)
+    out.push(P(-Math.PI / 2 + ((tc + Math.PI / 2) * i) / N1));
+  const yEdge = out[N1][1];
+  const floor = Math.min(inl.floor, yEdge - 0.01);
+  for (let a = 1; a < M; a++) {
+    const ang = (-Math.PI * a) / M;
+    out.push([
+      x,
+      yEdge - (yEdge - floor) * Math.abs(Math.sin(ang)) ** (2 / inl.p),
+      cw * sp(Math.cos(ang), 2 / inl.p),
+    ]);
+  }
+  const t0 = Math.PI - tc;
+  for (let i = 0; i < N1; i++)
+    out.push(P(t0 + ((1.5 * Math.PI - t0) * i) / N1));
+  return out;
 }
 
 function loftStock(
@@ -1966,13 +2030,32 @@ function loftStock(
   const sec = loftSection(s);
   const xs = [
     ...range(s.x0, -330, 12),
-    ...range(-325, -210, 5),
-    ...range(-203, s.x1 - 12, 14),
+    ...range(-325, -246, 5),
+    ...range(-240, s.x1 - 12, 12),
     ...range(s.x1 - 9, s.x1, 3),
-  ];
+    // paired rings make the steps where the inlet changes shape
+    CL.RX0 - 0.6,
+    CL.RX0,
+    CL.RING_X0 - 0.4,
+    CL.RING_X0 + 0.4,
+    -0.4,
+    0.4,
+  ]
+    .filter((x) => x >= s.x0 && x <= s.x1)
+    .sort((a, b) => a - b)
+    .filter((x, i, a) => i === 0 || x - a[i - 1] > 0.2);
   const mat: MatKey = "furniture";
-  const body = inlet(loftX(xs, sec, 34), tip);
-  const k = new Kit().add(mat, body);
+  const k = new Kit().add(mat, loft(xs.map((x) => stockRing(x, sec(x), tip))));
+  // dark surrounds where the magazine and trigger guard pass through the
+  // stock: the shadow of the well opening, without cutting the wood
+  const bot = curve(s.bot);
+  const ym = bot((CL.MAG_X0 + CL.MAG_X1) / 2);
+  const yg = bot(CL.TRIGGER_X);
+  k.add(
+    "black",
+    rbox(CL.MAG_X0 - 1.6, CL.MAG_X1 + 1.6, ym - 0.4, ym + 3, -12.4, 12.4, 1),
+    rbox(-213, -127, yg - 0.4, yg + 2.5, -6.2, 6.2, 1)
+  );
   if (style === "precision") {
     // adjustable cheek riser on two posts, its lock knob on the left
     k.add(
@@ -2593,9 +2676,22 @@ export function mount(style: MountStyle): PartGeo {
     ],
     0
   );
-  k.add(m.mat, extrudeXY(plate, zL - plateZ, zL, 1, 2));
+  k.add(m.mat, extrudeXY(plate, zL - plateZ, zL, 1.2, 3));
+  // cap screws along the plate that clamp the deck to it
+  for (const x of [m.x0 + 22, (m.x0 + m.x1) / 2, m.x1 - 22]) {
+    if (x > -186) {
+      k.add(
+        "steel",
+        cylZ(2.8, zL - plateZ - 1.2, zL - plateZ, x, deckB - 3, 16)
+      );
+      k.add(
+        "black",
+        cylZ(1.2, zL - plateZ - 1.3, zL - plateZ - 1.1, x, deckB - 3, 6)
+      );
+    }
+  }
   // deck that bridges across to the rail
-  k.add(m.mat, rbox(m.x0, m.x1, deckB, m.top - 8.6, zL - plateZ, 11, 2));
+  k.add(m.mat, rbox(m.x0, m.x1, deckB, m.top - 8.6, zL - plateZ, 11, 2, 3));
   k.add(
     m.mat,
     picatinny(m.x0 + 2, m.x1 - 2, m.top, { neck: 9.2, phase: CL.RAIL_PHASE })
@@ -2815,6 +2911,11 @@ export function scopeRing(tubeR: number, h: number): PartGeo {
       "steel",
       cylY(2.3, h + 2.6, h + 4, -4.4, side * (R + 1.5), 12),
       cylY(2.3, h + 2.6, h + 4, 4.4, side * (R + 1.5), 12)
+    );
+    k.add(
+      "black",
+      cylY(1.1, h + 3.9, h + 4.1, -4.4, side * (R + 1.5), 6),
+      cylY(1.1, h + 3.9, h + 4.1, 4.4, side * (R + 1.5), 6)
     );
   }
   return k.build();

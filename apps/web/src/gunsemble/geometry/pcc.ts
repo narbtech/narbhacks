@@ -516,7 +516,11 @@ export function stockHinge(): PartGeo {
   // push-button latch on the left
   k.add("steel", cylZ(4.2, -16, -14, H + 10, 6, 16, 3.6));
   // pivot pin head and its retaining screw
-  k.add("steel", cylY(3.6, 24, 25.6, H + 6, 12.5, 16), cylY(3.6, -15.6, -14, H + 6, 12.5, 16));
+  k.add(
+    "steel",
+    cylY(3.6, 24, 25.6, H + 6, 12.5, 16),
+    cylY(3.6, -15.6, -14, H + 6, 12.5, 16)
+  );
   return k.build();
 }
 
@@ -825,9 +829,10 @@ function gripLoft(): THREE.BufferGeometry[] {
     const c = (back + front) / 2;
     const ru = ((front - back) / 2) * shrink;
     // palm swell, widest just below the middle
-    const rv = (12 + 2.6 * Math.sin(Math.PI * t ** 0.85)) * shrink;
+    // starts flush with the receiver sides so the two blend without a ridge
+    const rv = (12.5 + 2.1 * Math.sin(Math.PI * t ** 0.85)) * shrink;
     // beavertail: the rear of the top sections reaches back over the hand
-    const tail = Math.max(0, 1 - t / 0.18) * 0.35;
+    const tail = Math.max(0, 1 - t / 0.2) ** 2 * 0.22;
     return ring(
       c,
       0,
@@ -852,7 +857,7 @@ function gripLoft(): THREE.BufferGeometry[] {
       const [back, front] = gripEdges(y);
       const c = (back + front) / 2;
       const ru = (front - back) / 2;
-      const rv = 12 + 2.6 * Math.sin(Math.PI * t ** 0.85);
+      const rv = 12.5 + 2.1 * Math.sin(Math.PI * t ** 0.85);
       const pts: Vec3[] = [];
       const arc = (off: number, rev: boolean) => {
         const a: Vec3[] = [];
@@ -883,9 +888,9 @@ export function lowerReceiver(): PartGeo {
       [8, T, 0],
       [-206, T, 0],
       [-208, -34, 5],
-      [-180, -42, 6],
-      [-172, -50, 4],
-      [-136, -54, 4],
+      [-190, -45, 10],
+      [-176, -56, 6],
+      [-136, -56, 4],
       [-128, -64, 6],
       [-124, -76, 5],
       [-70, -76, 5],
@@ -1435,7 +1440,12 @@ function can(style: "can9k" | "canObs" | "can36"): PartGeo {
     pts.push([L - 4, r], [L, r - 2]);
   } else {
     // parting line where the front cap screws on
-    pts.push([L - 26, r], [L - 25.4, r - 0.7], [L - 24.6, r - 0.7], [L - 24, r]);
+    pts.push(
+      [L - 26, r],
+      [L - 25.4, r - 0.7],
+      [L - 24.6, r - 0.7],
+      [L - 24, r]
+    );
     pts.push([L - 6, r], [L, r - 3]);
   }
   // front face dished in to a small exit bore
@@ -1445,7 +1455,10 @@ function can(style: "can9k" | "canObs" | "can36"): PartGeo {
     // hex flats on the front cap and shallow flutes along the tube
     k.add("black", prismX(r + 0.6, L - 22, L - 6, 6));
     for (let i = 0; i < 12; i++) {
-      k.add("black", rotX(rbox(40, L - 34, r - 1, r + 0.6, -1.6, 1.6, 0.6), i * 30 + 15));
+      k.add(
+        "black",
+        rotX(rbox(40, L - 34, r - 1, r + 0.6, -1.6, 1.6, 0.6), i * 30 + 15)
+      );
     }
   }
   return k.build();
@@ -1510,9 +1523,9 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
       body,
       merge([
         // three top ports, widening towards the front
-        rbox(14, 20, 2, 16, -3.5, 3.5, 1.4),
-        rbox(24, 30, 2, 16, -4.5, 4.5, 1.4),
-        rbox(34, 40, 2, 16, -5.5, 5.5, 1.4),
+        rbox(14, 20, 3, 16, -3.5, 3.5, 1.4),
+        rbox(24, 30, 3, 16, -4.5, 4.5, 1.4),
+        rbox(34, 40, 3, 16, -5.5, 5.5, 1.4),
         // side vents
         rbox(26, 38, -2.5, 2.5, -14, 14, 1.2),
       ])
@@ -1567,8 +1580,8 @@ export function handguardPolymer(lengthMm: number): PartGeo {
   let tube = extrudeZY(withHoles(outer, inner), x0 + 12, x1 - 8, 0.8, 2);
   const vents: THREE.BufferGeometry[] = [];
   for (let cx = x0 + 34; cx + 12 < x1 - 10; cx += 26) {
-    vents.push(rbox(cx - 8, cx + 8, 3, 11, -R - 2, R + 2, 3.2, 3));
-    vents.push(rbox(cx - 8, cx + 8, -R - 3, -R + 4, -4.5, 4.5, 3.2, 3));
+    vents.push(rbox(cx - 8, cx + 8, 3, 11, -R - 2, R + 2, 3.2, 2));
+    vents.push(rbox(cx - 8, cx + 8, -R - 3, -R + 4, -4.5, 4.5, 3.2, 2));
   }
   if (vents.length) tube = cut(tube, merge(vents));
   const band = withHoles(
@@ -1769,10 +1782,7 @@ export const MLOK_RAIL_H = 7.2;
 export function mlokRail(slots: number): PartGeo {
   const len = slots * 10 + 2;
   return new Kit()
-    .add(
-      "black",
-      rail(-len / 2, len / 2, MLOK_RAIL_H, 0, MLOK_RAIL_H)
-    )
+    .add("black", rail(-len / 2, len / 2, MLOK_RAIL_H, 0, MLOK_RAIL_H))
     .add(
       "steel",
       cylY(2.4, 3.6, 4.2, -len / 2 + 6, 0, 8),

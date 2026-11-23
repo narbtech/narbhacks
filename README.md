@@ -70,6 +70,22 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
 - **A simple view and a detailed view**: by default the configurator shows the
   firearm, a search box and at most eight category buttons, with one drawer of
   options. The detailed three-panel view is one tap away in the More menu.
+- **A phone version and a desktop version**: on a phone the configurator is a
+  full-screen model with zoom buttons, a bottom bar of large category tiles, a
+  sheet of options that snaps to three heights, and a Back button that steps
+  out one level at a time. The desktop keeps panels beside the model.
+- **A chat tab at the bottom of every screen** that asks "What are you looking
+  for?" and narrows it down to a firearm, a model line, a part or a supply,
+  then opens it in 3D. It is a guided finder over the catalog, not a language
+  model, so it can only show what is on file.
+- **A first-visit tutorial** that points at the real controls of the screen
+  you are on, and can be replayed from the profile menu.
+- **A startup animation**: the red dot comes into focus like a sight picture
+  and the wordmark spells itself out. It plays once per visit, can be replayed
+  from the profile menu, and is cut to a short fade for people who ask their
+  device for reduced motion.
+- **Profiles on this device**: a name and avatar, with that profile's saved
+  builds and favourites kept apart from other profiles on the same browser.
 - **Save, compare, share**: builds are saved in the browser, compared side by
   side, and shared as a link that reproduces the exact build.
 - **Retailer dashboard**: store name and accent colour, catalog visibility
@@ -186,14 +202,22 @@ This is a demo, not a production service. Known gaps:
 - **Most compatibility verdicts are "not verified".** Only combinations with a
   source on both sides are marked documented. Many products still have no
   interface on file.
-- **The 3D models are illustrative.** No manufacturer or licensed model is
-  loaded; the GLB pipeline ships with one generated sample file to prove the
-  path.
+- **The 3D models are illustrative, and that caps how real they look.** Every
+  part is built in code. Lighting, materials and edge detail have had a full
+  pass, but a model written as code will not match a scan or a manufacturer's
+  CAD file. No manufacturer or licensed model is loaded; the GLB pipeline
+  ships with one generated sample file to prove the path, and that pipeline is
+  where photo-real models would come in.
 - **Prices are mostly sample figures**, labelled as such. Only MSRPs seen on a
   maker's page are shown as prices.
-- **No accounts, database or payments.** Saved builds and retailer settings
-  live in the browser. Multi-store hosting, sign-in, roles, an inventory feed
-  and real analytics are production work.
+- **No accounts, database or payments.** Profiles, saved builds and retailer
+  settings live in the browser that made them: there is no password, nothing
+  follows a person to another device, and clearing site data removes them.
+  Multi-store hosting, sign-in, roles, an inventory feed and real analytics
+  are production work.
+- **The chat is not an AI model.** It is a scripted finder over the stored
+  catalog. It offers the live lookup agent for a firearm that is not on file,
+  which needs a server and an API key.
 - **The demo-request form does not send anything.** It prepares the message
   for the visitor to copy.
 - **Not deployed as a Next.js site.** No Vercel credentials were available, so
