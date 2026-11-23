@@ -2,12 +2,14 @@
 
 import { Check } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { getFirearm } from "../../../catalog";
+import { getFirearm, priceOf } from "../../../catalog";
 import { verdictForProduct } from "../../../compat/verdicts";
 import { FINISHES } from "../../../materials";
 import { useStore } from "../../../state/store";
 import type { SlotDef } from "../../../types";
 import { cn } from "../../kit/cn";
+import { sortParts, usePartSort } from "../../partSort";
+import { SortControl } from "../../SortControl";
 import { pick } from "../actions";
 import { type GroupId, groupLabel, groupsFor } from "../categories";
 import { GROUP_ICONS } from "../categoryIcons";
@@ -45,26 +47,34 @@ export function PartsSheetBody({
     );
   return (
     <div className="pb-6">
-      {slots.length > 1 ? (
-        <div className="flex gap-1.5 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none]">
-          {slots.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={s.id === active.id}
-              onClick={() => setDrawer({ kind: "group", group, slot: s.id })}
-              className={cn(
-                "min-h-10 shrink-0 rounded-full border px-3.5 text-sm transition-colors active:bg-accent/30",
-                s.id === active.id
-                  ? "border-accent bg-accent/15 text-fog-50"
-                  : "border-ink-500 text-fog-300"
-              )}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      {/* the slots of this category on the left, the order of the cards on the right */}
+      <div className="flex items-center gap-2 pb-2 pl-4 pr-3 pt-1">
+        {slots.length > 1 ? (
+          <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none]">
+            {slots.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={s.id === active.id}
+                onClick={() => setDrawer({ kind: "group", group, slot: s.id })}
+                className={cn(
+                  "min-h-10 shrink-0 rounded-full border px-3.5 text-sm transition-colors active:bg-accent/30",
+                  s.id === active.id
+                    ? "border-accent bg-accent/15 text-fog-50"
+                    : "border-ink-500 text-fog-300"
+                )}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="min-w-0 flex-1 truncate text-sm text-fog-400">
+            {active.label}
+          </p>
+        )}
+        <SortControl variant="pill" />
+      </div>
       <OptionCarousel slot={active} />
       {snap !== "peek" ? (
         <div className="mt-3 space-y-1 border-t border-ink-600/70 px-2 pt-2">
@@ -115,6 +125,7 @@ function OptionCarousel({ slot }: { slot: SlotDef }) {
   const hidden = useHiddenIds();
   const row = useRef<HTMLFieldSetElement>(null);
   const current = build?.picks[slot.id] ?? null;
+  const sort = usePartSort((s) => s.sort);
 
   // bring the fitted option into view when the slot changes
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the slot changes
@@ -124,9 +135,19 @@ function OptionCarousel({ slot }: { slot: SlotDef }) {
       ?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [slot.id]);
 
+  // a new order starts from its first card
+  const firstSort = useRef(sort);
+  useEffect(() => {
+    if (firstSort.current === sort) return;
+    firstSort.current = sort;
+    row.current?.scrollTo({ left: 0 });
+  }, [sort]);
+
   if (!def || !build) return null;
-  const options = slot.options.filter(
-    (p) => p.id === current || !hidden.products.has(p.id)
+  const options = sortParts(
+    slot.options.filter((p) => p.id === current || !hidden.products.has(p.id)),
+    sort,
+    (p) => ({ name: p.name, brand: p.brand, price: priceOf(p).amount })
   );
   return (
     <fieldset

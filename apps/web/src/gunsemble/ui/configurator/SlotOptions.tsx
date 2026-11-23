@@ -2,12 +2,15 @@
 
 import { Check, ChevronDown, Search } from "lucide-react";
 import { useState } from "react";
+import { priceOf } from "../../catalog";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { Verdict } from "../../contracts";
 import { useStore } from "../../state/store";
 import type { Product, SlotDef } from "../../types";
 import { cn } from "../kit/cn";
 import { Input } from "../kit/input";
+import { sortParts, usePartSort } from "../partSort";
+import { SortControl } from "../SortControl";
 import { pick } from "./actions";
 import { FindPanel } from "./FindPanel";
 import { FitmentBlock } from "./FitmentBlock";
@@ -36,6 +39,7 @@ export function SlotOptions({
   const hidden = useHiddenIds();
   const [all, setAll] = useState(false);
   const [q, setQ] = useState("");
+  const sort = usePartSort((s) => s.sort);
   if (!def || !build) return null;
 
   const current = build.picks[slot.id] ?? null;
@@ -44,14 +48,26 @@ export function SlotOptions({
     (p) => p.id === current || !hidden.products.has(p.id)
   );
   const needle = q.trim().toLowerCase();
-  const ordered = [
-    ...options.filter((p) => p.id === current),
-    ...options.filter((p) => p.id === highlight && p.id !== current),
-    ...options.filter((p) => p.id !== current && p.id !== highlight),
-  ].filter(
+  // in the default order the fitted option leads; a chosen order is kept strictly
+  const ordered = (
+    sort === "default"
+      ? [
+          ...options.filter((p) => p.id === current),
+          ...options.filter((p) => p.id === highlight && p.id !== current),
+          ...options.filter((p) => p.id !== current && p.id !== highlight),
+        ]
+      : sortParts(options, sort, (p) => ({
+          name: p.name,
+          brand: p.brand,
+          price: priceOf(p).amount,
+        }))
+  ).filter(
     (p) => !needle || `${p.brand} ${p.name}`.toLowerCase().includes(needle)
   );
-  const shown = all || needle ? ordered : ordered.slice(0, FIRST + 1);
+  // a product pointed out from search must not sit under "Show all"
+  const buried =
+    !!highlight && ordered.findIndex((p) => p.id === highlight) > FIRST;
+  const shown = all || needle || buried ? ordered : ordered.slice(0, FIRST + 1);
   const bodyId = `slot-${slot.id}-options`;
 
   return (
@@ -90,20 +106,25 @@ export function SlotOptions({
               {slot.hint}
             </p>
           ) : null}
-          {options.length > FILTER_OVER ? (
-            <div className="relative px-1 pb-1">
-              <Search
-                size={14}
-                className="pointer-events-none absolute left-4 top-[18px] -translate-y-1/2 text-fog-500"
-                aria-hidden="true"
-              />
-              <Input
-                aria-label={`Filter ${slot.label.toLowerCase()} options`}
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={`Filter ${options.length} options`}
-                className="h-9 pl-8"
-              />
+          {options.length > 1 ? (
+            <div className="flex flex-wrap items-center justify-end gap-2 px-1 pb-1">
+              {options.length > FILTER_OVER ? (
+                <div className="relative min-w-[9rem] flex-1">
+                  <Search
+                    size={14}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fog-500"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    aria-label={`Filter ${slot.label.toLowerCase()} options`}
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder={`Filter ${options.length} options`}
+                    className="h-9 pl-8"
+                  />
+                </div>
+              ) : null}
+              <SortControl />
             </div>
           ) : null}
           {shown.map((p) => (
@@ -116,7 +137,7 @@ export function SlotOptions({
               verdict={verdictForProduct(def, build, slot, p)}
             />
           ))}
-          {!needle && ordered.length > FIRST + 1 ? (
+          {!needle && !buried && ordered.length > FIRST + 1 ? (
             <button
               type="button"
               onClick={() => setAll((a) => !a)}

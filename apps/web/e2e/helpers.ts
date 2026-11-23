@@ -251,7 +251,7 @@ export async function showSlot(drawer: Locator, index = 0): Promise<void> {
 export const OPTIONS = (drawer: Locator) =>
   drawer.locator('[data-product] > div > button[aria-pressed], fieldset[aria-label$=" options"] button[aria-pressed]');
 export const FREE_OPTION = (drawer: Locator) =>
-  drawer.locator('[data-product] button[aria-pressed="false"]:enabled, fieldset[aria-label$=" options"] button[aria-pressed="false"]:enabled');
+  drawer.locator('[data-product] button[aria-pressed="false"]:enabled, fieldset[aria-label$=" options"] button[aria-pressed="false"]:enabled:not([data-blocked])');
 
 /** Tap or click, whichever the layout uses. */
 export async function press(loc: Locator): Promise<void> {

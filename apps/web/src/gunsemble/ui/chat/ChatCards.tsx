@@ -13,6 +13,8 @@ import { catalogItems } from "../../catalog";
 import { Badge, CompatBadge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
+import { sortParts, usePartSort } from "../partSort";
+import { SortControl } from "../SortControl";
 
 export interface CardHandlers {
   openFirearm(id: string): void;
@@ -239,6 +241,11 @@ function Supply({ card }: { card: Extract<Card, { kind: "supply" }> }) {
   );
 }
 
+const isAttachment = (
+  c: Card
+): c is Extract<Card, { kind: "part" | "supply" }> =>
+  c.kind === "part" || c.kind === "supply";
+
 export function ResultCards({
   cards,
   handlers,
@@ -246,27 +253,44 @@ export function ResultCards({
   cards: Card[];
   handlers: CardHandlers;
 }) {
+  const sort = usePartSort((s) => s.sort);
   if (cards.length === 0) return null;
+  // parts and supplies take the chosen order among themselves; firearms stay where they are
+  const sortable = cards.filter(isAttachment);
+  const inOrder = sortParts(sortable, sort, (c) => ({
+    name: c.title,
+    price: c.kind === "part" ? c.price.amount : (c.msrpUsd ?? null),
+  }));
+  let next = 0;
+  const shown = cards.map((c) => (isAttachment(c) ? inOrder[next++] : c));
   return (
-    <ul className="mt-2.5 flex flex-col gap-2">
-      {cards.map((c) => {
-        switch (c.kind) {
-          case "firearm":
-            return <Firearm key={`f:${c.id}`} card={c} h={handlers} />;
-          case "family":
-            return <Family key={`l:${c.firearmId}`} card={c} h={handlers} />;
-          case "part":
-            return (
-              <Part
-                key={`p:${c.productId}:${c.platform}:${c.firearmId ?? ""}`}
-                card={c}
-                h={handlers}
-              />
-            );
-          case "supply":
-            return <Supply key={`s:${c.itemId}`} card={c} />;
-        }
-      })}
-    </ul>
+    <>
+      {sortable.length > 1 ? (
+        <div className="mt-2.5 flex justify-end">
+          <SortControl />
+        </div>
+      ) : null}
+      <ul className="mt-2.5 flex flex-col gap-2">
+        {shown.map((c) => {
+          if (!c) return null;
+          switch (c.kind) {
+            case "firearm":
+              return <Firearm key={`f:${c.id}`} card={c} h={handlers} />;
+            case "family":
+              return <Family key={`l:${c.firearmId}`} card={c} h={handlers} />;
+            case "part":
+              return (
+                <Part
+                  key={`p:${c.productId}:${c.platform}:${c.firearmId ?? ""}`}
+                  card={c}
+                  h={handlers}
+                />
+              );
+            case "supply":
+              return <Supply key={`s:${c.itemId}`} card={c} />;
+          }
+        })}
+      </ul>
+    </>
   );
 }

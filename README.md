@@ -83,6 +83,12 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
   full-screen model with zoom buttons, a bottom bar of large category tiles, a
   sheet of options that snaps to three heights, and a Back button that steps
   out one level at a time. The desktop keeps panels beside the model.
+- **One sort choice for every attachment list**: default order, price low to
+  high, price high to low, or name A to Z. It applies to each slot's options
+  (desktop drawer, phone cards, detailed view), to parts and supplies in
+  search and chat results, and to the retailer's product list, and it is
+  remembered on the device. Most part prices are sample prices, labelled as
+  such, so a price order ranks sample figures unless the row says MSRP.
 - **A chat tab at the bottom of every screen** that asks "What are you looking
   for?" and narrows it down to a firearm, a model line, a part or a supply,
   then opens it in 3D. It is a guided finder over the catalog, not a language

@@ -11,11 +11,10 @@ import { CompatBadge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { Input, Select } from "../kit/input";
+import { PART_SORTS, type PartSort, sortParts, usePartSort } from "../partSort";
 import { pick } from "./actions";
 import { Price, useHiddenIds } from "./shared";
 import { usePageUi } from "./uiState";
-
-type Sort = "default" | "price-asc" | "price-desc";
 
 /** One slot's products: search, filter by brand and fit, sort by price, fit one. */
 export function SlotChooser({ slot }: { slot: SlotDef }) {
@@ -26,7 +25,8 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
   const [q, setQ] = useState("");
   const [brand, setBrand] = useState("");
   const [fit, setFit] = useState<"" | CompatState>("");
-  const [sort, setSort] = useState<Sort>("default");
+  const sort = usePartSort((s) => s.sort);
+  const setSort = usePartSort((s) => s.setSort);
   const highlight = usePageUi((s) => s.highlight);
 
   // a product picked from search: clear the filters and bring it into view
@@ -56,10 +56,11 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
       (!fit || v.state === fit) &&
       (!needle || `${p.brand} ${p.name}`.toLowerCase().includes(needle))
   );
-  if (sort !== "default") {
-    const dir = sort === "price-asc" ? 1 : -1;
-    rows.sort((a, b) => dir * (priceOf(a.p).amount - priceOf(b.p).amount));
-  }
+  const sorted = sortParts(rows, sort, ({ p }) => ({
+    name: p.name,
+    brand: p.brand,
+    price: priceOf(p).amount,
+  }));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -132,14 +133,16 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
           </div>
           <div>
             <Select
-              aria-label="Sort"
+              aria-label="Sort attachments"
               value={sort}
-              onChange={(e) => setSort(e.target.value as Sort)}
+              onChange={(e) => setSort(e.target.value as PartSort)}
               className="h-9 px-2 text-xs"
             >
-              <option value="default">Featured</option>
-              <option value="price-asc">Price: low first</option>
-              <option value="price-desc">Price: high first</option>
+              {PART_SORTS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
             </Select>
           </div>
         </div>
@@ -174,7 +177,7 @@ export function SlotChooser({ slot }: { slot: SlotDef }) {
             Nothing matches these filters.
           </li>
         ) : null}
-        {rows.map(({ p, v }) => {
+        {sorted.map(({ p, v }) => {
           const on = p.id === current;
           const blocked = v.state === "INCOMPATIBLE" && !on;
           return (

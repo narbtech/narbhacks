@@ -21,11 +21,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { getFirearm } from "../../catalog";
+import { getFirearm, priceOf } from "../../catalog";
 import type { SearchHit, SearchKind } from "../../catalog/search";
 import { useStore } from "../../state/store";
+import { money } from "../format";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
+import { SortControl } from "../SortControl";
 import { AgentLookup } from "./AgentLookup";
 import { chooseFirearm, showPart } from "./actions";
 import { completions, popularSearches, useSearchResults } from "./searchModel";
@@ -301,119 +303,137 @@ export function SearchBox({
           )}
         </div>
       ) : (
-        // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
-        <div role="listbox" id={listId} aria-label="Search results">
-          {groups.map((g) => (
-            // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
-            <div
-              key={g.kind}
-              role="group"
-              aria-label={g.label}
-              className="mb-1"
-            >
-              <p className="gs-eyebrow flex items-center justify-between px-2 pb-1 pt-2">
-                {g.label}
-                <span className="gs-num text-fog-500">
-                  {g.total > g.hits.length
-                    ? `${g.hits.length} of ${g.total}`
-                    : g.total}
-                </span>
-              </p>
-              {g.hits.map((hit) => {
-                index += 1;
-                const i = index;
-                const Icon = ICON[hit.kind];
-                const listed =
-                  hit.firearm?.status === "listed" && hit.kind === "firearm";
-                return (
-                  // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
-                  <div
-                    key={`${hit.kind}:${hit.id}`}
-                    id={`${listId}-${i}`}
-                    role="option"
-                    tabIndex={-1}
-                    aria-selected={active === i}
-                    onMouseMove={() => setActive(i)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => activate(rows[i])}
-                    onKeyDown={() => {}}
-                    className={cn(
-                      "flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5",
-                      active === i && "bg-ink-700"
-                    )}
-                  >
-                    <Icon
-                      size={16}
-                      className="shrink-0 text-fog-500"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          "block truncate text-sm",
-                          listed ? "text-fog-300" : "text-fog-50"
-                        )}
-                      >
-                        <Highlight text={hit.title} query={q} />
-                      </span>
-                      <span className="block truncate text-xs text-fog-500">
-                        {hit.subtitle.replace(/ · not yet researched$/, "")}
-                      </span>
-                    </span>
-                    {listed ? (
-                      <ListedTag className="hidden sm:inline-flex" />
-                    ) : null}
-                  </div>
-                );
-              })}
+        <>
+          {partsPending ||
+          groups.some((g) => g.kind === "part" || g.kind === "supply") ? (
+            <div className="flex items-center justify-end gap-2 px-2 pb-1 pt-1">
+              <span className="text-xs text-fog-500">Parts and supplies</span>
+              <SortControl />
             </div>
-          ))}
-          {partsPending ? (
-            <p className="flex items-center gap-2 px-2 py-2 text-xs text-fog-500">
-              <LoaderCircle
-                size={13}
-                className="animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              Searching parts and accessories…
-            </p>
           ) : null}
-          {!groups.length && !partsPending ? (
-            <p className="px-2 py-3 text-sm text-fog-400">
-              Nothing in the catalog matches &ldquo;{q}&rdquo;.
-            </p>
-          ) : null}
-          {(() => {
-            const i = rows.length - 1;
-            return (
+          {/* biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant */}
+          <div role="listbox" id={listId} aria-label="Search results">
+            {groups.map((g) => (
               // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
               <div
-                id={`${listId}-${i}`}
-                role="option"
-                tabIndex={-1}
-                aria-selected={active === i}
-                onMouseMove={() => setActive(i)}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => activate(rows[i])}
-                onKeyDown={() => {}}
-                className={cn(
-                  "mt-1 flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-dashed border-ink-500 px-2 py-2",
-                  active === i && "border-accent/60 bg-ink-700"
-                )}
+                key={g.kind}
+                role="group"
+                aria-label={g.label}
+                className="mb-1"
               >
-                <Sparkles
-                  size={16}
-                  className="shrink-0 text-accent"
+                <p className="gs-eyebrow flex items-center justify-between px-2 pb-1 pt-2">
+                  {g.label}
+                  <span className="gs-num text-fog-500">
+                    {g.total > g.hits.length
+                      ? `${g.hits.length} of ${g.total}`
+                      : g.total}
+                  </span>
+                </p>
+                {g.hits.map((hit) => {
+                  index += 1;
+                  const i = index;
+                  const Icon = ICON[hit.kind];
+                  const listed =
+                    hit.firearm?.status === "listed" && hit.kind === "firearm";
+                  return (
+                    // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
+                    <div
+                      key={`${hit.kind}:${hit.id}`}
+                      id={`${listId}-${i}`}
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={active === i}
+                      onMouseMove={() => setActive(i)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => activate(rows[i])}
+                      onKeyDown={() => {}}
+                      className={cn(
+                        "flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5",
+                        active === i && "bg-ink-700"
+                      )}
+                    >
+                      <Icon
+                        size={16}
+                        className="shrink-0 text-fog-500"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={cn(
+                            "block truncate text-sm",
+                            listed ? "text-fog-300" : "text-fog-50"
+                          )}
+                        >
+                          <Highlight text={hit.title} query={q} />
+                        </span>
+                        <span className="block truncate text-xs text-fog-500">
+                          {hit.subtitle.replace(/ · not yet researched$/, "")}
+                        </span>
+                      </span>
+                      {listed ? (
+                        <ListedTag className="hidden sm:inline-flex" />
+                      ) : null}
+                      {hit.kind === "part" && hit.product ? (
+                        <span className="gs-num shrink-0 text-xs text-fog-300">
+                          {money(priceOf(hit.product).amount)}
+                        </span>
+                      ) : hit.kind === "supply" && hit.item?.msrpUsd ? (
+                        <span className="gs-num shrink-0 text-xs text-fog-300">
+                          {money(hit.item.msrpUsd)}
+                        </span>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+            {partsPending ? (
+              <p className="flex items-center gap-2 px-2 py-2 text-xs text-fog-500">
+                <LoaderCircle
+                  size={13}
+                  className="animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />
-                <span className="min-w-0 flex-1 text-sm text-fog-100">
-                  Can&rsquo;t find it? Send the firearm agent to look for
-                  &ldquo;{query.trim() || q}&rdquo;
-                </span>
-              </div>
-            );
-          })()}
-        </div>
+                Searching parts and accessories…
+              </p>
+            ) : null}
+            {!groups.length && !partsPending ? (
+              <p className="px-2 py-3 text-sm text-fog-400">
+                Nothing in the catalog matches &ldquo;{q}&rdquo;.
+              </p>
+            ) : null}
+            {(() => {
+              const i = rows.length - 1;
+              return (
+                // biome-ignore lint/a11y/useSemanticElements: results follow the ARIA listbox pattern driven by aria-activedescendant
+                <div
+                  id={`${listId}-${i}`}
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={active === i}
+                  onMouseMove={() => setActive(i)}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => activate(rows[i])}
+                  onKeyDown={() => {}}
+                  className={cn(
+                    "mt-1 flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-dashed border-ink-500 px-2 py-2",
+                    active === i && "border-accent/60 bg-ink-700"
+                  )}
+                >
+                  <Sparkles
+                    size={16}
+                    className="shrink-0 text-accent"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1 text-sm text-fog-100">
+                    Can&rsquo;t find it? Send the firearm agent to look for
+                    &ldquo;{query.trim() || q}&rdquo;
+                  </span>
+                </div>
+              );
+            })()}
+          </div>
+        </>
       )}
     </div>
   );

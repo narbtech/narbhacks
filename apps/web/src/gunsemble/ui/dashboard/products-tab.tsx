@@ -5,6 +5,8 @@ import { useTenant } from "../../state/tenant";
 import { money } from "../format";
 import { Badge } from "../kit/badge";
 import { Switch } from "../kit/switch";
+import { sortParts, usePartSort } from "../partSort";
+import { SortControl } from "../SortControl";
 import type { MergedProduct, PlatformGroup } from "./products";
 import {
   BackButton,
@@ -45,6 +47,7 @@ export function ProductsTab({
   const [screen, setScreen] = useState<"summary" | "manage">("summary");
   const [bulkOpen, setBulkOpen] = useState(false);
   const needle = dq.trim().toLowerCase();
+  const sort = usePartSort((s) => s.sort);
   const listOpen = screen === "manage";
   const goBack = useCallback(() => {
     setScreen("summary");
@@ -72,9 +75,17 @@ export function ProductsTab({
         slots: g.slots
           .map((s) => ({
             ...s,
-            products: needle
-              ? s.products.filter((p) => matches(p, needle))
-              : s.products,
+            products: sortParts(
+              needle
+                ? s.products.filter((p) => matches(p, needle))
+                : s.products,
+              sort,
+              // the row reads maker first, then the product
+              (p) => ({
+                name: `${p.brand} ${p.name}`,
+                price: p.price.amount,
+              })
+            ),
           }))
           .filter((s) => s.products.length > 0),
       }))
@@ -83,7 +94,7 @@ export function ProductsTab({
     for (const g of out)
       for (const s of g.slots) for (const p of s.products) n.add(p.id);
     return { groups: out, matching: n.size };
-  }, [groups, needle]);
+  }, [groups, needle, sort]);
 
   const shownAll = products.filter((p) => !hidden.has(p.id)).length;
   const hiddenNow = products.filter((p) => hidden.has(p.id));
@@ -169,7 +180,10 @@ export function ProductsTab({
       )}
 
       {listOpen ? (
-        <BackButton onClick={goBack}>Back to summary</BackButton>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <BackButton onClick={goBack}>Back to summary</BackButton>
+          <SortControl />
+        </div>
       ) : (
         <ManageRow
           title="Manage products by platform and slot"

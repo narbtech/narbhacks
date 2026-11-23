@@ -19,6 +19,8 @@ import { Badge, CompatBadge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { Input } from "../kit/input";
+import { sortParts, usePartSort } from "../partSort";
+import { SortControl } from "../SortControl";
 
 const STARTERS = [
   "Show me compact red-dot optics",
@@ -269,14 +271,23 @@ function Reply({
   const setFinish = useStore((s) => s.setFinish);
   const build = useStore((s) => s.build);
   const [previewed, setPreviewed] = useState<string | null>(null);
+  const sort = usePartSort((s) => s.sort);
 
   return (
     <div className="max-w-full rounded-lg rounded-bl-sm border border-ink-600 bg-ink-900/60 p-3">
       <p className="whitespace-pre-line text-fog-100">{reply.text}</p>
 
+      {reply.products.length > 1 ? (
+        <div className="mt-3 flex justify-end">
+          <SortControl />
+        </div>
+      ) : null}
       {reply.products.length > 0 ? (
         <ul className="mt-3 flex flex-col gap-2">
-          {reply.products.map((h) => {
+          {sortParts(reply.products, sort, (h) => ({
+            name: `${h.product.brand} ${h.product.name}`,
+            price: priceOf(h.product).amount,
+          })).map((h) => {
             const price = priceOf(h.product);
             const fitted = build?.picks[h.slotId] === h.product.id;
             return (
