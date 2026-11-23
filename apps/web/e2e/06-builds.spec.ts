@@ -49,9 +49,8 @@ test.describe("saved builds and sharing", () => {
     await expect(dialog(page).getByText("Your builds (2)")).toBeVisible();
 
     // compare the two
-    const rows = dialog(page).getByRole("listitem");
-    await rows.filter({ hasText: "Range day optic" }).getByRole("button", { name: "Compare" }).click();
-    await rows.filter({ hasText: "Second build" }).getByRole("button", { name: "Compare" }).click();
+    await dialog(page).getByLabel("First build").selectOption({ label: "Range day optic" });
+    await dialog(page).getByLabel("Second build").selectOption({ label: "Second build" });
     await expect(dialog(page).getByText(/\d+ differences?\./)).toBeVisible();
     await expect(dialog(page).getByText(/sample prices/i)).toBeVisible();
     await dialog(page).getByRole("button", { name: "Close" }).click();

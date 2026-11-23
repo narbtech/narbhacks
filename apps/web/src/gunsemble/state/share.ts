@@ -28,10 +28,13 @@ export function baseBuild(def: PlatformDef, firearmId: string | null): Build {
       build.picks[slotId] = productId;
     }
   }
-  // a catalog pistol starts in plain black, not the demo build's colours
+  // a catalog pistol starts in plain factory black (black polymer, nitrided
+  // steel), not the demo build's colours
   if (firearm.type === "handgun.striker" || firearm.type === "handgun.hammer")
-    for (const zone of def.finishZones)
-      if (zone.options.includes("black")) build.finishes[zone.id] = "black";
+    for (const zone of def.finishZones) {
+      const plain = ["black", "nitride"].find((f) => zone.options.includes(f));
+      if (plain) build.finishes[zone.id] = plain;
+    }
   for (const [zoneId, finishId] of Object.entries(firearm.finishes)) {
     const zone = def.finishZones.find((z) => z.id === zoneId);
     if (zone?.options.includes(finishId)) build.finishes[zoneId] = finishId;

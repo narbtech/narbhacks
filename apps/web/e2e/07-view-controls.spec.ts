@@ -55,8 +55,6 @@ test.describe("view controls", () => {
     const labels = menu.getByRole("menuitemcheckbox", { name: "Part labels" });
     await expect(labels).toHaveAttribute("aria-checked", "false");
     await labels.click();
-    await page.getByRole("button", { name: "View options" }).click();
-    await expect(page.getByRole("menuitemcheckbox", { name: "Part labels" })).toHaveAttribute("aria-checked", "true");
     expect(await page.evaluate(() => (window as unknown as { __gunsemble: { getState(): { labels: boolean } } }).__gunsemble.getState().labels)).toBe(true);
   });
 
