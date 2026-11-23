@@ -21,7 +21,7 @@ export function MenuContent({
         sideOffset={8}
         collisionPadding={8}
         className={cn(
-          "gs-root gs-glass z-[60] min-w-44 bg-ink-850/95 p-1 shadow-panel",
+          "gs-root gs-glass z-[60] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-44 overflow-y-auto overscroll-contain bg-ink-850/95 p-1 shadow-panel",
           className
         )}
         {...props}

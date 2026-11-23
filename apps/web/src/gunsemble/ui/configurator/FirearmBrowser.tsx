@@ -15,6 +15,7 @@ import { useStore } from "../../state/store";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { Input } from "../kit/input";
+import { FavouriteButton } from "../profile/FavouriteButton";
 import { Capped, FamilyRow, FirearmRow, Group } from "./FirearmRows";
 import { useHiddenIds } from "./shared";
 import { usePageUi } from "./uiState";
@@ -267,9 +268,12 @@ function ByMaker({ hidden, size }: { hidden: string[]; size: number }) {
         >
           <ArrowLeft size={14} aria-hidden="true" /> All makers
         </Button>
-        <h2 className="px-1 font-display text-lg font-semibold text-fog-50">
-          {focus.maker}
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="px-1 font-display text-lg font-semibold text-fog-50">
+            {focus.maker}
+          </h2>
+          <FavouriteButton maker={focus.maker} />
+        </div>
         <p className="px-1 pb-1 text-xs text-fog-500">
           {maker
             ? `${maker.count} firearms, ${maker.researched} researched`

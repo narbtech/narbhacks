@@ -38,7 +38,10 @@ function Toast() {
 /** One quiet question after a guest saves a first build. */
 function Offer() {
   const open = useProfileUi((s) => s.offer);
-  if (!open) return null;
+  // a dialog that is open keeps everything behind it from being pressed, so the
+  // question waits until the dialog (usually Saved builds) is closed
+  const dialogOpen = usePageUi((s) => s.dialog !== null);
+  if (!open || dialogOpen) return null;
   const notNow = () => {
     useProfile.getState().dismissOffer();
     useProfileUi.getState().setOffer(false);
