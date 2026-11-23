@@ -50,7 +50,12 @@ test.describe("shop this build", () => {
       return Object.values(s.build.picks).filter(Boolean).length;
     });
     expect(fitted, "the default build has fitted parts").toBeGreaterThan(1);
-    await expect(rows).toHaveCount(fitted + 1);
+    // a fitted option with no price on file is named under the list, not offered
+    const note = dlg.getByTestId("shop-not-listed");
+    const notListed = (await note.count())
+      ? Number(await note.getAttribute("data-count"))
+      : 0;
+    await expect(rows).toHaveCount(fitted + 1 - notListed);
     await expect(
       rows.nth(1).getByRole("button", { name: /^Where to buy/ })
     ).toHaveAttribute("aria-expanded", "false");

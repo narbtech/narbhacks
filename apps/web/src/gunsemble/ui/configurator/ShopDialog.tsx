@@ -14,7 +14,7 @@ import { SortControl } from "../SortControl";
 import { summarize } from "./BuildPanel";
 import { FindPanel } from "./FindPanel";
 import { FitDot, firearmTarget, Price, productTarget } from "./shared";
-import { orderShopLines } from "./shopList";
+import { orderShopLines, shoppable } from "./shopList";
 import { usePageUi } from "./uiState";
 
 /** The primary button at the top of every build summary. */
@@ -115,7 +115,8 @@ export function ShopDialog() {
   const def = useStore((s) => s.def);
   const build = useStore((s) => s.build);
   const sum = def && build ? summarize(def, build) : null;
-  const lines = sum ? orderShopLines(sum.lines, sort) : [];
+  const { toBuy, notListed } = shoppable(sum?.lines ?? []);
+  const lines = orderShopLines(toBuy, sort);
   const toggle = (id: string) => setRow(row === id ? null : id);
 
   // the chat tab would sit over the list on a wide screen; phones already hide it behind any sheet
@@ -172,13 +173,14 @@ export function ShopDialog() {
 
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="gs-eyebrow">Fitted parts ({lines.length})</h3>
+              <h3 className="gs-eyebrow">Parts to shop for ({lines.length})</h3>
               {lines.length > 1 ? <SortControl /> : null}
             </div>
             {lines.length === 0 ? (
               <p className="rounded-md border border-ink-600 p-3 text-fog-400">
-                No parts are fitted yet. Add one from a category and it will be
-                listed here.
+                {notListed.length
+                  ? "Nothing fitted here has a price on file to shop for. Add a part from a category and it will be listed here."
+                  : "No parts are fitted yet. Add one from a category and it will be listed here."}
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
@@ -208,6 +210,16 @@ export function ShopDialog() {
                 ))}
               </ul>
             )}
+            {notListed.length ? (
+              <p
+                data-testid="shop-not-listed"
+                data-count={notListed.length}
+                className="mt-2 text-xs text-fog-500"
+              >
+                Not listed, no price on file:{" "}
+                {notListed.map((l) => partTitle(l.product)).join(", ")}.
+              </p>
+            ) : null}
           </div>
 
           <div className="flex items-end justify-between gap-3 rounded-md bg-ink-900/70 px-3 py-3">

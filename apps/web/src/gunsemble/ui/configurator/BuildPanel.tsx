@@ -1,14 +1,14 @@
 "use client";
 
 import { CircleAlert, Info, Store } from "lucide-react";
-import { getFirearm } from "../../catalog";
+import { getFirearm, priceOf } from "../../catalog";
 import { buildPrice } from "../../catalog/buildPrice";
 import { partTitle } from "../../catalog/title";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { CompatState } from "../../contracts";
 import { useStore } from "../../state/store";
 import type { Build, PlatformDef } from "../../types";
-import { money } from "../format";
+import { money, noPrice } from "../format";
 import { CompatBadge } from "../kit/badge";
 import { cn } from "../kit/cn";
 import { focusSlot } from "./actions";
@@ -168,7 +168,7 @@ export function BuildPanel({ quiet }: { quiet?: boolean }) {
                 </span>
                 <Price product={product} />
               </button>
-              {quiet ? (
+              {quiet && !noPrice(priceOf(product)) ? (
                 <button
                   type="button"
                   onClick={() => usePageUi.getState().openShop(slot.id)}
