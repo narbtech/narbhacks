@@ -316,34 +316,36 @@ function woodFigure(kind: WoodKind) {
   const fleck = lattice(24, 256, 45);
   const fibre = lattice(6, 256, 46);
   return colourMap(512, (u, v, out) => {
-    const w = 2.4 * warp(u * 3, v * 2) + 0.5 * warp2(u * 8, v * 6);
+    const w = 1.1 * warp(u * 3, v * 2) + 0.35 * warp2(u * 8, v * 6);
     let lum: number;
     if (kind === "laminate") {
-      // dyed veneers glued in layers; the surface cuts across them in bands
+      // dyed veneers glued in layers; the surface cuts across them in soft bands
       const layer = (((v * 22 + 0.9 * w) % 1) + 1) % 1;
       const pick = Math.floor(v * 22 + 0.9 * w) & 1;
-      const glue = smooth(0.0, 0.06, layer) * smooth(1.0, 0.94, layer);
-      lum = (pick ? 0.62 : 0.92) * (0.75 + 0.25 * glue);
-      lum *= 0.94 + 0.06 * fibre(u * 6, v * 256);
+      const glue = smooth(0.0, 0.05, layer) * smooth(1.0, 0.95, layer);
+      lum = (pick ? 0.84 : 0.93) * (0.9 + 0.1 * glue);
+      lum *= 0.97 + 0.03 * fibre(u * 6, v * 256);
     } else {
+      // Real oiled timber is mostly one tone: the figure is a quiet variation,
+      // and the rings wander in spacing (a second, finer warp) so they never
+      // read as regular stripes. Roughness and the coat carry the grain.
       const walnut = kind === "walnut";
-      const rings = (((v * (walnut ? 8 : 9) + w) % 1) + 1) % 1;
-      // earlywood rises slowly, latewood falls off sharply at the ring boundary
-      const late = smooth(0.5, 0.96, rings) * (1 - smooth(0.96, 1, rings));
-      const ringAmp = walnut ? 0.34 : 0.12;
-      const streaks = walnut
-        ? smooth(0.5, 0.85, streak(u * 2, v * 9)) * 0.38
-        : 0;
+      const jitter = 0.35 * warp2(u * 8, v * 6) + 0.25 * streak(u * 2, v * 9);
+      const rings =
+        (((v * (walnut ? 6 : 7) * (0.8 + 0.4 * jitter) + w) % 1) + 1) % 1;
+      const late = smooth(0.55, 0.97, rings) * (1 - smooth(0.97, 1, rings));
+      const ringAmp = walnut ? 0.09 : 0.05;
+      const streaks = walnut ? smooth(0.6, 0.9, streak(u * 2, v * 9)) * 0.1 : 0;
       const pores =
-        smooth(0.66, 0.88, fleck(u * 24, v * 256)) * (walnut ? 0.14 : 0.05);
-      const fib = fibre(u * 6, v * 256) * 0.04;
+        smooth(0.68, 0.9, fleck(u * 24, v * 256)) * (walnut ? 0.07 : 0.03);
+      const fib = fibre(u * 6, v * 256) * 0.025;
       lum =
-        0.9 -
+        0.86 -
         ringAmp * late -
         streaks -
         pores -
         fib +
-        0.16 * (tone(u * 3, v * 3) - 0.5);
+        0.12 * (tone(u * 3, v * 3) - 0.5);
     }
     lum = Math.max(0.2, Math.min(1, lum));
     const dark = 1 - lum;

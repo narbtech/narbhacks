@@ -276,7 +276,7 @@ const TONE = THREE.NeutralToneMapping;
 const TONE_MODE = ToneMappingMode.NEUTRAL;
 const EXPOSURE = 1;
 /** Overall light level of the studio (environment and overhead light). */
-const STUDIO_LEVEL = 1.7;
+const STUDIO_LEVEL = 1.9;
 
 /** Prefiltered environment size per tier: 512 keeps streaks on polished steel crisp. */
 const ENV_SIZE: Record<Quality, number> = {

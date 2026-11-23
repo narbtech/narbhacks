@@ -143,8 +143,8 @@ export const FINISHES: Record<string, Finish> = {
   },
   birch: {
     id: "birch",
-    label: "Blonde Birch",
-    color: "#b0834f",
+    label: "Stained Birch",
+    color: "#8c623d",
     metalness: 0,
     roughness: 0.52,
     surface: "wood",
@@ -309,7 +309,7 @@ const L = {
   blued: (): Look => ({
     // Thin-film iridescence was tried for the oxide and read as an oil
     // slick; the depth comes from a dark blue base under a clear oil coat.
-    color: "#343b48",
+    color: "#3f4757",
     metalness: 1,
     roughness: 0.13,
     normal: "brushed",
@@ -321,7 +321,7 @@ const L = {
   }),
   /** Bluing over bead blast: no polish, no gloss. */
   matteBlued: (): Look => ({
-    color: "#41464f",
+    color: "#4c525c",
     metalness: 0.95,
     roughness: 0.42,
     normal: "grain",
@@ -329,9 +329,9 @@ const L = {
   }),
   /** Brushed or turned stainless. */
   stainless: (turned: boolean): Look => ({
-    color: "#bcbfc2",
+    color: "#bdc0c3",
     metalness: 1,
-    roughness: 0.27,
+    roughness: 0.4,
     normal: turned ? "turned" : "brushed",
     normalScale: 0.1,
     anisotropy: turned ? 0.55 : 0.7,
@@ -339,9 +339,9 @@ const L = {
   }),
   /** Bright plated nickel, warm and close to a mirror. */
   nickel: (): Look => ({
-    color: "#d8d2c3",
+    color: "#c9c4b6",
     metalness: 1,
-    roughness: 0.1,
+    roughness: 0.16,
     normal: "brushed",
     normalScale: 0.015,
   }),
@@ -429,13 +429,13 @@ const L = {
 
 /** Fixed materials, by key. */
 const FIXED: Record<string, Look> = {
-  black: L.anodized("#2b2c2f"),
+  black: L.anodized("#3a3b3e"),
   // small steel parts: manganese phosphate
-  steel: L.phosphate("#3a3c3c"),
+  steel: L.phosphate("#484a4a"),
   steelBright: {
-    color: "#a9adb2",
+    color: "#a3a7ac",
     metalness: 1,
-    roughness: 0.17,
+    roughness: 0.24,
     normal: "brushed",
     normalScale: 0.05,
     anisotropy: 0.35,
@@ -451,7 +451,7 @@ const FIXED: Record<string, Look> = {
     normal: "grain",
     normalScale: 0.3,
   },
-  wood: L.wood("#5e3d27", "walnut", 0.18),
+  wood: L.wood("#5e3d27", "walnut", 0.28),
   blued: L.blued(),
   parkerized: L.phosphate("#4b4e4b"),
   // phenolic resin: hard and glossy
@@ -471,8 +471,8 @@ const FIXED: Record<string, Look> = {
     normal: "peel",
     normalScale: 0.12,
   },
-  polymer: L.polymer("#2c2d2f"),
-  rubber: L.rubber("#262628"),
+  polymer: L.polymer("#3b3c3f"),
+  rubber: L.rubber("#333336"),
   // cartridge brass: drawn, warm, a little handled
   brass: {
     color: "#e3bd6e",
@@ -595,8 +595,8 @@ const CERAMIC = new Set(["fde", "odg", "bronze", "tungsten", "wolf"]);
 function zoneLook(zone: MatKey, finish: Finish): Look {
   const id = finish.id;
   if (id === "walnut" || id === "darkwalnut" || id === "rosewood")
-    return L.wood(finish.color, "walnut", 0.18);
-  if (id === "birch") return L.wood(finish.color, "birch", 0.22);
+    return L.wood(finish.color, "walnut", 0.28);
+  if (id === "birch") return L.wood(finish.color, "birch", 0.28);
   if (id === "laminate" || id === "greylam")
     return L.wood(finish.color, "laminate", 0.32);
   if (id === "g10") return L.g10(finish.color);
@@ -609,8 +609,8 @@ function zoneLook(zone: MatKey, finish: Finish): Look {
     case "black":
       // anodised on the alloy parts; a black ceramic coat on steel
       return ALLOY_ZONES.has(zone)
-        ? L.anodized("#2b2c2f")
-        : { ...L.ceramic("#303134"), roughness: 0.44 };
+        ? L.anodized("#3a3b3e")
+        : { ...L.ceramic("#3e3f42"), roughness: 0.44 };
     case "nitride":
       return L.nitride();
     case "stainless":

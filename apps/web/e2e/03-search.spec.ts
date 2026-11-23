@@ -94,7 +94,7 @@ test.describe("configurator search", () => {
   test("benelli m4 finds the shotgun and opens it", async ({}, info) => {
     const page = shared.page;
     const list = await search(page, info, "benelli m4");
-    const hit = list.getByRole("option", { name: /Benelli M4 Tactical$|Benelli M4 Tactical\b/ }).first();
+    const hit = list.getByRole("option", { name: /^Benelli M4 Tactical\s+Semi-automatic shotguns/ }).first();
     await expect(hit).toBeVisible();
     await hit.click();
     await waitReady(page, "benelli-m4-tactical");

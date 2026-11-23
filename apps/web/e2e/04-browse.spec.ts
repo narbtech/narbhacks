@@ -28,7 +28,11 @@ test.describe("browsing firearms", () => {
     const type = panel.getByRole("button", { name: /^Striker-fired pistols/ });
     await expect(type).toBeVisible();
     if ((await type.getAttribute("aria-expanded")) !== "true") await type.click();
-    const line = panel.getByRole("button", { name: /^Glock\s*Glock 19\s*\d+ variants/ }).first();
+    await expect(type).toHaveAttribute("aria-expanded", "true");
+    // a long list opens in steps, never all at once
+    const strikerLines = new Set(all.filter((f) => f.type === "handgun.striker").map((f) => `${f.brand}|${f.family}`)).size;
+    await panel.getByRole("button", { name: new RegExp(`^Show all ${strikerLines} model lines`) }).click();
+    const line = panel.getByRole("button", { name: /Glock\s*Glock 19\s*\d+ variants/ }).first();
     await line.scrollIntoViewIfNeeded();
     await expect(line).toBeVisible();
     await line.click();

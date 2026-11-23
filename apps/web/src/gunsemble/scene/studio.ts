@@ -55,9 +55,9 @@ interface Source {
 
 const SOURCES: Source[] = [
   // overhead softbox, long along the gun, nudged towards the camera
-  { at: [0, 9, 1], size: [13, 6.5], rgb: [3.3, 3.15, 2.95] },
+  { at: [0, 9, 1], size: [16, 9], rgb: [4.4, 4.2, 3.95] },
   // upper strip behind the camera: the main streak along barrels and slides
-  { at: [0, 5.2, 9.5], size: [22, 1.5], rgb: [11, 10.8, 10.5] },
+  { at: [0, 5.2, 9.5], size: [22, 1.5], rgb: [6.2, 6.1, 5.9] },
   // low strip behind the camera, cooler: a second, thinner streak below it
   { at: [0, -1.4, 10], size: [22, 0.7], rgb: [4.2, 4.7, 5.6] },
   // rim strip behind the gun at low elevation: draws the top line of the model
@@ -66,7 +66,7 @@ const SOURCES: Source[] = [
   {
     at: [0, 0.6, 12],
     size: [28, 9],
-    rgb: [3.2, 3.2, 3.3],
+    rgb: [2.4, 2.4, 2.5],
     gradient: true,
   },
   // end cards for muzzles and butt plates, one warm, one cool
@@ -80,7 +80,7 @@ const SOURCES: Source[] = [
 ];
 
 /** Dim grey of the room around the sources; the flags cut it away. */
-const ROOM = 0.05;
+const ROOM = 0.08;
 
 /**
  * Render the studio into a prefiltered environment map of `size` pixels per
@@ -136,9 +136,9 @@ export function backdrop(): THREE.Texture {
   const ctx = c.getContext("2d");
   if (ctx) {
     const g = ctx.createRadialGradient(256, 318, 0, 256, 318, 420);
-    g.addColorStop(0, "#43464b");
-    g.addColorStop(0.3, "#2c2e32");
-    g.addColorStop(0.65, "#15161a");
+    g.addColorStop(0, "#5a5e65");
+    g.addColorStop(0.3, "#3d4046");
+    g.addColorStop(0.65, "#1c1e22");
     g.addColorStop(1, "#08090b");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, n, n);

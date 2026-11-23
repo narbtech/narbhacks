@@ -20,6 +20,7 @@ import { firearms, getFirearm } from "../../catalog";
 import { typeLabel } from "../../catalog/search";
 import type { Firearm, FirearmTypeId, PlatformId } from "../../contracts";
 import { loadPlatform } from "../../platforms";
+import { bridge } from "../../scene/bridge";
 import { useStore } from "../../state/store";
 import { Badge } from "../kit/badge";
 import { Button } from "../kit/button";
@@ -213,6 +214,15 @@ function HeroStage({ phone }: { phone?: boolean }) {
   const picks = useMemo(resolveSlots, []);
   const stageRef = useRef<HTMLDivElement>(null);
   const near = useNearViewport(stageRef);
+
+  // Nothing overlays this stage, so the model may use the whole canvas. (The
+  // viewer's default insets leave room for the configurator's toolbars, which
+  // on a stage this small squeezed the model into a third of its height.)
+  useEffect(() => {
+    const before = bridge.insets;
+    bridge.setInsets({ top: 0, right: 0, bottom: 0, left: 0 });
+    return () => bridge.setInsets(before);
+  }, []);
 
   useEffect(() => {
     setMounted(true);
