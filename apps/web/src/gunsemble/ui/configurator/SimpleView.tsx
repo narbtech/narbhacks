@@ -98,17 +98,23 @@ export function SimpleView({ desktop }: { desktop: boolean }) {
           className="absolute inset-0"
           overlay={(ref) => (
             <>
-              <div className="pointer-events-none absolute left-4 top-4 z-20">
+              <div
+                data-keep-clear=""
+                className="pointer-events-none absolute left-4 top-4 z-20 flex flex-col items-start gap-2"
+              >
                 <SummaryPill className="pointer-events-auto" />
+                {/* with the drawer open the buttons on the right reach this far: the label moves under the summary */}
+                {drawerOpen ? <IllustrativeNote /> : null}
               </div>
               <div
+                data-keep-clear=""
                 className={cn(
                   "pointer-events-none absolute top-4 z-20 flex flex-col items-end gap-2",
                   drawerOpen ? "right-[404px]" : "right-4"
                 )}
               >
                 <div className="flex items-center gap-2">
-                  <IllustrativeNote />
+                  {drawerOpen ? null : <IllustrativeNote />}
                   <ViewCluster stage={ref} />
                 </div>
                 <ViewChips className="pointer-events-auto max-w-[min(560px,60vw)]" />

@@ -261,7 +261,10 @@ function TopLeft() {
   const check = counts.UNVERIFIED + counts.INCOMPATIBLE;
   const ui = usePageUi.getState();
   return (
-    <div className="pointer-events-auto flex min-w-0 flex-col items-start gap-1">
+    <div
+      data-keep-clear=""
+      className="pointer-events-auto flex min-w-0 flex-col items-start gap-1"
+    >
       <button
         type="button"
         {...tour("firearm-name")}
@@ -307,15 +310,17 @@ export function PhoneView({ landscape }: { landscape: boolean }) {
 
   // the chat tab hides while any sheet is up: even at peek it sat on the last option card
   const sheetHeight = usePageUi((s) =>
-    s.drawer || s.phoneSheet
-      ? landscape
-        ? "full"
-        : s.drawer?.kind === "group" && s.snap === "peek"
-          ? "peek"
-          : s.snap === "full"
-            ? "full"
-            : "half"
-      : null
+    s.searchOpen || s.browserOpen || s.dialog
+      ? "full"
+      : s.drawer || s.phoneSheet
+        ? landscape
+          ? "full"
+          : s.drawer?.kind === "group" && s.snap === "peek"
+            ? "peek"
+            : s.snap === "full"
+              ? "full"
+              : "half"
+        : null
   );
   useEffect(() => {
     const html = document.documentElement;
@@ -344,7 +349,10 @@ export function PhoneView({ landscape }: { landscape: boolean }) {
               style={{ paddingTop: "max(12px, env(safe-area-inset-top))" }}
             >
               <TopLeft />
-              <div className="flex max-w-[44%] shrink-0 flex-col items-end gap-1">
+              <div
+                data-keep-clear=""
+                className="flex max-w-[44%] shrink-0 flex-col items-end gap-1"
+              >
                 {storeName ? (
                   <span className="flex max-w-full items-center gap-1.5 rounded bg-ink-900/85 px-2 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-fog-50">
                     <span

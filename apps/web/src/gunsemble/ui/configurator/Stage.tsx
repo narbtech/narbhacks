@@ -12,6 +12,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
+  useEffect,
   useRef,
 } from "react";
 import { getFirearm } from "../../catalog";
@@ -61,6 +62,38 @@ function Caption() {
       ) : null}
     </div>
   );
+}
+
+/**
+ * Measures how far down the stage its top labels and buttons reach and keeps
+ * it on the stage as `--gs-top-clear`, so what is centred under them (the
+ * selected part's name, the compare banner) never lands on them. The phone
+ * shows two or three rows there depending on the firearm.
+ */
+function useTopClear(stage: RefObject<HTMLDivElement | null>) {
+  const firearmId = useStore((s) => s.build?.firearmId);
+  const status = useStore((s) => s.status);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the rows change with the firearm and when the model is ready
+  useEffect(() => {
+    const root = stage.current;
+    if (!root || typeof ResizeObserver === "undefined") return;
+    const marked = () =>
+      root.querySelectorAll<HTMLElement>("[data-keep-clear]");
+    const measure = () => {
+      const top = root.getBoundingClientRect().top;
+      let bottom = 0;
+      for (const el of marked()) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0) bottom = Math.max(bottom, r.bottom - top);
+      }
+      root.style.setProperty("--gs-top-clear", `${Math.round(bottom)}px`);
+    };
+    const ro = new ResizeObserver(measure);
+    for (const el of marked()) ro.observe(el);
+    ro.observe(root);
+    measure();
+    return () => ro.disconnect();
+  }, [stage, firearmId, status]);
 }
 
 function PreviewBanner() {
@@ -209,6 +242,7 @@ export function Stage({
   style?: CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  useTopClear(ref);
   const simple = variant === "simple";
   return (
     <div
@@ -231,8 +265,14 @@ export function Stage({
         </div>
         <SceneOverlay />
         {simple ? (
-          <div className="pointer-events-none absolute inset-x-0 top-20 z-10 flex justify-center px-3">
-            <PartTag />
+          // just under whatever the layout puts along the top, however many rows that is
+          <div
+            className="pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3"
+            style={{ top: "calc(var(--gs-top-clear, 72px) + 8px)" }}
+          >
+            <div data-keep-tags-clear="">
+              <PartTag />
+            </div>
           </div>
         ) : (
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-3 sm:p-4">
@@ -240,7 +280,18 @@ export function Stage({
             <IllustrativeNote />
           </div>
         )}
-        <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-3 sm:top-20">
+        {/* below the top labels and buttons, and below the part's name when one is selected */}
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3",
+            simple ? null : "top-16 sm:top-20"
+          )}
+          style={
+            simple
+              ? { top: "calc(var(--gs-top-clear, 72px) + 52px)" }
+              : undefined
+          }
+        >
           <PreviewBanner />
         </div>
         {overlay?.(ref)}

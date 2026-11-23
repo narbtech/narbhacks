@@ -29,6 +29,7 @@ export function SceneOverlay() {
   const picks = useStore((s) => s.build?.picks);
   const tags = useRef(new Map<string, HTMLDivElement>());
   const markers = useRef(new Map<string, HTMLButtonElement>());
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const v = new THREE.Vector3();
@@ -40,6 +41,35 @@ export function SceneOverlay() {
       el.style.opacity = "1";
       el.style.visibility = "visible";
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    };
+    // where the stage's own controls are, measured a few times a second rather than every frame
+    let clearAt = 0;
+    let clearRects: number[][] = [];
+    const keepClear = () => {
+      const now = performance.now();
+      if (now - clearAt < 400) return clearRects;
+      clearAt = now;
+      const host = root.current?.getBoundingClientRect();
+      clearRects = host
+        ? [
+            ...document.querySelectorAll<HTMLElement>(
+              "[data-keep-clear], [data-keep-tags-clear]"
+            ),
+          ]
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              return [
+                r.left - host.left,
+                r.top - host.top,
+                r.right - host.left,
+                r.bottom - host.top,
+              ];
+            })
+            .filter((r) => r[2] > r[0] && r[3] > r[1])
+            // top to bottom, so a tag pushed below one is then tested against the next
+            .sort((a, b) => a[3] - b[3])
+        : [];
+      return clearRects;
     };
 
     const place = () => {
@@ -82,6 +112,20 @@ export function SceneOverlay() {
           x + w / 2,
           y - LABEL_LIFT,
         ];
+        // a tag that would sit under the labels and buttons laid over the
+        // stage is moved to just below them, where it can be read
+        for (const r of keepClear()) {
+          if (
+            box[0] < r[2] &&
+            box[2] > r[0] &&
+            box[1] < r[3] &&
+            box[3] > r[1]
+          ) {
+            const down = r[3] + 4 - box[1];
+            box[1] += down;
+            box[3] += down;
+          }
+        }
         const offscreen =
           v.z > 1 ||
           box[2] < 0 ||
@@ -178,6 +222,7 @@ export function SceneOverlay() {
 
   return (
     <div
+      ref={root}
       className="pointer-events-none absolute inset-0 overflow-hidden"
       data-testid="scene-overlay"
     >
