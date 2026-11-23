@@ -7,6 +7,7 @@
 // The HTML holds the compiled stylesheet; app.js holds the whole application.
 // Open the HTML from any static host (or publish the pair as a private page)
 // to demo Gunsemble without a domain, a server or any API key.
+import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -86,6 +87,142 @@ await writeFile(path.join(out, "gunsemble.html"), html);
 const [head, body] = html.split('<div id="gunsemble"');
 const site = path.join(out, "site");
 await mkdir(site, { recursive: true });
+
+// Installable as an app (https hosts only; a file:// open ignores all of this).
+// Colours are the app's darkest surface (--page-bg above).
+const SURFACE = "#06080b";
+const ICONS = [
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "apple-touch-icon.png",
+];
+for (const name of ICONS)
+  await copyFile(path.join(root, "scripts/pwa", name), path.join(site, name));
+await writeFile(
+  path.join(site, "manifest.webmanifest"),
+  `${JSON.stringify(
+    {
+      name: "Gunsemble",
+      short_name: "Gunsemble",
+      description:
+        "Build a firearm part by part in 3D and see what fits before you buy.",
+      start_url: "./",
+      scope: "./",
+      display: "standalone",
+      orientation: "any",
+      background_color: SURFACE,
+      theme_color: SURFACE,
+      icons: [
+        {
+          src: "icon-192.png",
+          sizes: "192x192",
+          type: "image/png",
+          purpose: "any",
+        },
+        {
+          src: "icon-512.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "any",
+        },
+        {
+          src: "icon-maskable-512.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "maskable",
+        },
+      ],
+    },
+    null,
+    2
+  )}\n`
+);
+
+// Cache name follows the bundle, so a new build replaces the old cache.
+const version = createHash("sha256")
+  .update(await readFile(path.join(out, "app.js")))
+  .digest("hex")
+  .slice(0, 12);
+const precache = [
+  "./",
+  "index.html",
+  "app.js",
+  "manifest.webmanifest",
+  ...ICONS,
+];
+await writeFile(
+  path.join(site, "sw.js"),
+  `// Gunsemble offline shell. Cache-first, refreshed in the background.
+const CACHE = "gunsemble-${version}";
+const FILES = ${JSON.stringify(precache)};
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(FILES))
+      .then(() => self.skipWaiting())
+  );
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      )
+      .then(() => self.clients.claim())
+  );
+});
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
+  event.respondWith(
+    caches.open(CACHE).then(async (cache) => {
+      const hit = await cache.match(req, { ignoreSearch: true });
+      const refresh = fetch(req)
+        .then((res) => {
+          if (res.ok) cache.put(req, res.clone());
+          return res;
+        })
+        .catch(() => null);
+      if (hit) {
+        event.waitUntil(refresh);
+        return hit;
+      }
+      const res = await refresh;
+      if (res) return res;
+      if (req.mode === "navigate") {
+        const shell = await cache.match("index.html");
+        if (shell) return shell;
+      }
+      return Response.error();
+    })
+  );
+});
+`
+);
+
+const installHead = `<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="${SURFACE}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gunsemble">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+`;
+const registerSw = `<script>
+try {
+  var h = location.hostname;
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || h === "localhost" || h === "127.0.0.1")) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+} catch (e) {}
+</script>
+`;
 await writeFile(
   path.join(site, "index.html"),
   `<!doctype html>
@@ -93,10 +230,10 @@ await writeFile(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+${installHead}<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 ${head}</head>
 <body>
-<div id="gunsemble"${body}</body>
+<div id="gunsemble"${body}${registerSw}</body>
 </html>
 `
 );

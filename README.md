@@ -183,6 +183,27 @@ address; no domain needed):
 
 Do not run `vercel --prod` or attach a domain until you are ready to launch.
 
+### Put it on your phone
+
+The folder `apps/web/dist-preview/site/` (made by `pnpm preview:bundle`) is a
+complete static site. It also carries an app manifest, home-screen icons and a
+small service worker, so a phone can install it and open it full screen with
+its own icon. Phones only offer this when the site is served over https, so
+upload the whole folder to a static host that gives you an https address, then
+open that address on the phone. Opening `index.html` from disk still works as a
+normal page, but it cannot be installed.
+
+On iPhone: open the address in Safari, tap Share, then Add to Home Screen, then
+Add.
+
+On Android: open the address in Chrome, tap the menu, then Add to Home screen
+or Install app.
+
+After the first visit the app shell is kept on the phone, so the page opens
+without a connection. Sample prices and illustrative 3D models are labelled in
+the app as they are in the browser. When you publish a new build, the installed
+app picks it up on the next launch after one reload.
+
 ### Bringing in manufacturer data and licensed 3D models
 
 - **Catalog data**: add or replace records in `catalog/data/` and
