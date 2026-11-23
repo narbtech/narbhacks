@@ -376,6 +376,51 @@ export const MakerPrice = z.object({
 });
 export type MakerPrice = z.infer<typeof MakerPrice>;
 
+/**
+ * How a maker's own online shop takes an order, as its product pages show
+ * it. Recorded so a Buy button says only what is true of that shop.
+ */
+export const MakerShop = z.object({
+  /** The shop's host, as its product pages are served. */
+  host: z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/),
+  /** The maker's name, as its price records give it. */
+  publisher: z.string().min(1),
+  platform: z.enum([
+    "shopify",
+    "bigcommerce",
+    "woocommerce",
+    "magento",
+    "salesforce",
+    "other",
+  ]),
+  /** The product page itself offers the item for sale (an add-to-cart control). */
+  sellsDirect: z.boolean(),
+  /** What on the page showed the platform and the sale. */
+  evidence: z.string().min(1).max(600),
+  checkedAt: isoDate,
+});
+export type MakerShop = z.infer<typeof MakerShop>;
+
+/**
+ * What a shop's platform calls one exact item, read from its product page:
+ * enough to build the platform's own documented add-to-cart link.
+ */
+export const CartRef = z.object({
+  /** The product's id in the platforms. */
+  id: slug,
+  host: z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/),
+  /** Shopify: the variant. WooCommerce: the product or variation. */
+  variantId: z.string().regex(/^\d+$/).optional(),
+  /** BigCommerce: the product. */
+  productId: z.string().regex(/^\d+$/).optional(),
+  sku: z
+    .string()
+    .regex(/^[A-Za-z0-9._\-/ ]+$/)
+    .optional(),
+  source: SourceRef,
+});
+export type CartRef = z.infer<typeof CartRef>;
+
 /** A sourced shipping or possession restriction for a regulatory tag in some states. */
 export const ShipRule = z.object({
   id: slug,
