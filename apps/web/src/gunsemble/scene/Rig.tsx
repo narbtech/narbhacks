@@ -196,7 +196,8 @@ export function Rig({
   // biome-ignore lint/correctness/useExhaustiveDependencies: tracks explode and size only
   useEffect(() => {
     if (first.current) return;
-    if (zoomedIn.current && focusedKey.current && framePart(focusedKey.current)) return;
+    if (zoomedIn.current && focusedKey.current && framePart(focusedKey.current))
+      return;
     fitAll(true);
   }, [explode, size.width, size.height]);
 
@@ -264,7 +265,12 @@ export function Rig({
     bridge.onInsets = () => {
       if (first.current) return;
       // keep a close look at a part when a sheet opens; otherwise fit the firearm
-      if (zoomedIn.current && focusedKey.current && framePart(focusedKey.current)) return;
+      if (
+        zoomedIn.current &&
+        focusedKey.current &&
+        framePart(focusedKey.current)
+      )
+        return;
       fitAll(true);
     };
     return () => {

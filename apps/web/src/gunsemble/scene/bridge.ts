@@ -73,5 +73,7 @@ export const bridge: {
 
 if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
   // handle for test scripts: camera distance, fit, insets
-  (window as unknown as { __gunsembleBridge?: typeof bridge }).__gunsembleBridge = bridge;
+  (
+    window as unknown as { __gunsembleBridge?: typeof bridge }
+  ).__gunsembleBridge = bridge;
 }

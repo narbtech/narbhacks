@@ -1,7 +1,7 @@
 "use client";
 
 import * as RadixDialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
@@ -39,8 +39,13 @@ export function Dialog({
             className
           )}
         >
-          <header className="flex items-start justify-between gap-4 border-b border-ink-600 px-5 py-4">
-            <div className="min-w-0">
+          <header className="flex items-start gap-3 border-b border-ink-600 px-5 py-4">
+            {/* every view has a way back: this returns to what was behind the dialog */}
+            <RadixDialog.Close className="-ml-2 inline-flex h-9 shrink-0 items-center gap-1 rounded-md pl-1 pr-2.5 text-sm text-fog-300 hover:bg-ink-700 hover:text-fog-100">
+              <ChevronLeft size={18} aria-hidden="true" />
+              Back
+            </RadixDialog.Close>
+            <div className="min-w-0 flex-1">
               <RadixDialog.Title className="font-display text-xl font-semibold tracking-wide">
                 {title}
               </RadixDialog.Title>

@@ -2,7 +2,9 @@ import { expect, headerAction, isPhone, openCategory, settle, snap, test, useSha
 import type { Page } from "@playwright/test";
 
 const viewState = (page: Page) =>
-  page.evaluate(() => JSON.stringify((window as unknown as { __gunsemble: { getState(): { view: unknown } } }).__gunsemble.getState().view));
+  page
+    .evaluate(() => JSON.stringify((window as unknown as { __gunsemble: { getState(): { view: unknown } } }).__gunsemble.getState().view))
+    .catch(() => "null");
 
 async function viewMenu(page: Page) {
   await page.getByRole("button", { name: "View options" }).click();

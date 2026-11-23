@@ -240,7 +240,10 @@ export default function ConfiguratorPage() {
   // bottom-fixed elements outside this page (the chat tab) read the bar height from the document root too
   useEffect(() => {
     const root = document.documentElement.style;
-    root.setProperty("--gs-bottom-bar", phoneShell ? `calc(${BAR_PX}px + env(safe-area-inset-bottom))` : "0px");
+    root.setProperty(
+      "--gs-bottom-bar",
+      phoneShell ? `calc(${BAR_PX}px + env(safe-area-inset-bottom))` : "0px"
+    );
     return () => {
       root.removeProperty("--gs-bottom-bar");
     };

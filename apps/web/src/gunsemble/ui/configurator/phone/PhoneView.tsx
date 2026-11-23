@@ -289,13 +289,23 @@ function TopLeft() {
 export function PhoneView({ landscape }: { landscape: boolean }) {
   const sheetUp = usePageUi((s) => !!s.drawer || !!s.phoneSheet);
   // at peek the model stays in view above the sheet, and so do the zoom controls
-  const peek = usePageUi((s) => s.drawer?.kind === "group" && s.snap === "peek");
+  const peek = usePageUi(
+    (s) => s.drawer?.kind === "group" && s.snap === "peek"
+  );
   const [views, setViews] = useState(false);
   const portraitSheet = sheetUp && !landscape && !peek;
 
-  // the chat tab hides while a sheet covers its corner (half, full, or the landscape side panel)
+  // the chat tab hides while any sheet is up: even at peek it sat on the last option card
   const sheetHeight = usePageUi((s) =>
-    s.drawer || s.phoneSheet ? (landscape ? "full" : s.drawer?.kind === "group" && s.snap === "peek" ? null : s.snap === "full" ? "full" : "half") : null
+    s.drawer || s.phoneSheet
+      ? landscape
+        ? "full"
+        : s.drawer?.kind === "group" && s.snap === "peek"
+          ? "peek"
+          : s.snap === "full"
+            ? "full"
+            : "half"
+      : null
   );
   useEffect(() => {
     const html = document.documentElement;
@@ -335,8 +345,12 @@ export function PhoneView({ landscape }: { landscape: boolean }) {
             ) : null}
             {portraitSheet ? null : (
               <div
-                className="absolute right-2 z-20 flex flex-col items-center gap-1 rounded-full bg-ink-900/85 p-1"
-                style={{ bottom: sheetUp && !landscape ? 260 : 72 }}
+                className={cn(
+                  "absolute z-20 flex items-center gap-1 rounded-full bg-ink-900/85 p-1",
+                  // landscape is short: a row along the bottom left, clear of the chat tab on the right
+                  landscape ? "bottom-3 left-3" : "right-2 flex-col"
+                )}
+                style={landscape ? undefined : { bottom: sheetUp ? 260 : 72 }}
                 {...tour("zoom")}
               >
                 <button
@@ -353,10 +367,10 @@ export function PhoneView({ landscape }: { landscape: boolean }) {
                 >
                   <Video size={20} />
                 </button>
-                <ZoomButtons big vertical />
+                <ZoomButtons big vertical={!landscape} />
               </div>
             )}
-            {portraitSheet ? null : (
+            {portraitSheet || landscape ? null : (
               <div className="pointer-events-none absolute bottom-3 left-3 right-[100px] z-20 flex justify-center">
                 <GestureHint phone />
               </div>

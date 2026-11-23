@@ -41,7 +41,7 @@ test.describe("browsing firearms", () => {
     expect(variants.length).toBeGreaterThan(2);
     await expect(line).toContainText(`${variants.length} variants`);
     // open the Gen5 one
-    const gen5 = panel.getByRole("button", { name: /G19 Gen5$/ }).first();
+    const gen5 = panel.getByRole("button", { name: /^G19 Gen5(?!\s*MOS)/ }).first();
     await gen5.click();
     await waitReady(page, "glock-19-gen5");
     expect((await snap(page)).firearmId).toBe("glock-19-gen5");
