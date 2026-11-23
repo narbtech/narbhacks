@@ -1,7 +1,8 @@
 "use client";
 
 import { CircleAlert, Info, Store } from "lucide-react";
-import { getFirearm, priceOf } from "../../catalog";
+import { getFirearm } from "../../catalog";
+import { buildPrice } from "../../catalog/buildPrice";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { CompatState } from "../../contracts";
 import { useStore } from "../../state/store";
@@ -29,17 +30,7 @@ export function summarize(def: PlatformDef, build: Build) {
         ]
       : [];
   });
-  // a real firearm without an MSRP on file gets no stand-in price
-  const base: { amount: number; kind: "msrp" | "sample" } | null = firearm
-    ? firearm.msrpUsd
-      ? { amount: firearm.msrpUsd, kind: "msrp" }
-      : null
-    : { amount: def.base.price, kind: "sample" };
-  const partsTotal = lines.reduce((n, l) => n + priceOf(l.product).amount, 0);
-  const total = (base?.amount ?? 0) + partsTotal;
-  const allSourced =
-    (base === null || base.kind === "msrp") &&
-    lines.every((l) => priceOf(l.product).kind === "msrp");
+  const { base, total, allSourced } = buildPrice(def, build);
   const totalLabel = !base
     ? allSourced
       ? "Parts total at MSRP"

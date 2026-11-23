@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { priceOf } from "../catalog";
+import { buildPrice } from "../catalog/buildPrice";
 import type {
   CatalogItem,
   Firearm,
@@ -7,6 +9,7 @@ import type {
   Verdict,
 } from "../contracts";
 import type { Build, PlatformDef, Product, SlotDef } from "../types";
+import { money } from "../ui/format";
 import { type AssistantContext, type AssistantData, ask } from "./engine";
 import { createPhrasedProvider, localProvider } from "./provider";
 
@@ -292,7 +295,10 @@ describe("assistant", () => {
       }),
       data
     );
-    expect(one.text).toMatch(/"Current build" totals about \$960/);
+    // the same sum the build sheet shows, makers' prices included
+    expect(one.text).toContain(
+      `"Current build" totals about ${money(buildPrice(PLATFORM, BUILD).total)}`
+    );
     const none = ask(
       "compare configurations",
       ctx({ savedBuilds: [], build: null }),
@@ -323,14 +329,19 @@ describe("assistant", () => {
   it("filters by price, with or without the word budget", () => {
     const r = ask("Which accessories are under $300?", ctx(), data);
     expect(r.intent).toBe("budget");
-    expect(r.products.every((p) => p.product.price <= 300)).toBe(true);
+    // filtered on the price a card shows, not the stand-in under it
+    expect(r.products.every((p) => priceOf(p.product).amount <= 300)).toBe(
+      true
+    );
     expect(ids(r)).toContain("op-510");
     expect(ids(r)).not.toContain("op-507");
     expect(r.items.map((i) => i.id).sort()).toEqual([
       "ammo-556",
       "buffer-spring",
     ]);
-    expect(r.text).toMatch(/current build totals about \$960/);
+    expect(r.text).toContain(
+      `current build totals about ${money(buildPrice(PLATFORM, BUILD).total)}`
+    );
     const b = ask("show me optics under my budget of 500", ctx(), data);
     expect(ids(b).sort()).toEqual(["op-507", "op-510"]);
     expect(ask("lights below 1,000", ctx(), data).products).toHaveLength(2);

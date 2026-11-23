@@ -21,6 +21,7 @@ import {
   useLibrary,
 } from "../../state/library";
 import { useStore } from "../../state/store";
+import { money } from "../format";
 import { Badge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -40,9 +41,6 @@ import {
   resolveBuild,
   resolveCode,
 } from "./saved-compare";
-
-const money = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 const shortDate = (iso: string) => {
   const d = new Date(iso);
@@ -628,7 +626,7 @@ function Compare({
           <p className="mt-3 text-xs text-fog-400">
             {nDiff === 0
               ? "These two builds are identical."
-              : `${nDiff} difference${nDiff === 1 ? "" : "s"}. Highlighted rows differ. Prices are the catalog's sample prices.`}
+              : `${nDiff} difference${nDiff === 1 ? "" : "s"}. Highlighted rows differ. Prices are the maker's list price where one is on file, and sample prices otherwise.`}
           </p>
 
           <div className="mt-2 overflow-x-auto rounded-md border border-ink-600">

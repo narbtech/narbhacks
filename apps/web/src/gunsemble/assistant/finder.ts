@@ -1523,6 +1523,18 @@ const noPlatform = (): BotTurn =>
 const ENGINE_QUESTION =
   /\b(compatib\w*|fit|fits|fitment|fitting|work with|works with|documented|verified|unverified|how much|price|prices|cost|finish|finishes|colou?r|colours|cerakote|compare|tell me about|barrel length|weigh\w*|msrp|saved builds?|cheaper|cheapest)\b/;
 
+const SIZE_UNIT =
+  /^("|in\b|inch|mm\b|cm\b|lbs?\b|oz\b|ounces?|pounds?|rounds?|rds?\b|shots?)/;
+
+/** "under $300", "below 500", "my budget is 400": a price ceiling, not a size. */
+export function asksBudget(raw: string): boolean {
+  if (/\$\s?\d/.test(raw) || /\bbudget\b/.test(raw)) return true;
+  const m = raw.match(
+    /\b(?:under|below|less than|at most|up to)\s+[\d,]+(?:\.\d+)?\s*(\S*)/
+  );
+  return m ? !SIZE_UNIT.test(m[1] ?? "") : false;
+}
+
 const RESTART =
   /^(start over|reset|new search|begin again|never mind|nevermind|clear)\b/;
 
@@ -1588,6 +1600,15 @@ export async function nextTurn(
   const carriedPart =
     prev.part && prev.asking === "model" ? partKindById(prev.part) : undefined;
   const partKind = facets.part ?? carriedPart;
+
+  /* a price ceiling for parts on the open firearm: the catalog assistant */
+  if (asksBudget(raw) && !carriedPart && !facets.types.length) {
+    const a = ctx.assistant?.();
+    if (a?.platform) {
+      const r = ask(text, a);
+      if (r.intent === "budget") return fromAssistant(r, ctx);
+    }
+  }
 
   /* questions about fit, price or finishes: the catalog assistant */
   if (ENGINE_QUESTION.test(raw) && !carriedPart) {

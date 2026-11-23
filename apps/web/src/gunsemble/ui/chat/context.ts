@@ -1,9 +1,10 @@
 import type { AssistantContext } from "../../assistant";
 import type { FinderContext } from "../../assistant/finder";
 import { getFirearm } from "../../catalog";
+import { buildPrice } from "../../catalog/buildPrice";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { Firearm } from "../../contracts";
-import { isLoaded, platform, priceOut } from "../../platforms";
+import { isLoaded, platform } from "../../platforms";
 import { useLibrary } from "../../state/library";
 import { decodeBuild, parseHeader } from "../../state/share";
 import { useStore } from "../../state/store";
@@ -23,7 +24,7 @@ function assistantContext(): AssistantContext {
       try {
         const d = platform(header.platform);
         const decoded = decodeBuild(b.code, d);
-        if (decoded) totalUsd = priceOut(d, decoded).total;
+        if (decoded) totalUsd = buildPrice(d, decoded).total;
       } catch {
         totalUsd = 0;
       }

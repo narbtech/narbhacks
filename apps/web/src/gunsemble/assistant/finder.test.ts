@@ -7,6 +7,7 @@ import { loadPlatform } from "../platforms";
 import { baseBuild } from "../state/share";
 import type { AssistantContext } from "./engine";
 import {
+  asksBudget,
   type BotTurn,
   type Card,
   type FinderContext,
@@ -375,6 +376,27 @@ describe("with a firearm open", () => {
     );
     expect(last.text.length).toBeGreaterThan(0);
     expect(last.state.asking).toBeUndefined();
+  });
+
+  it("answers a price ceiling with parts at or under it, by the price shown", async () => {
+    // the chat offers this question itself, so it has to lead somewhere
+    const { last } = await chat(["Which accessories are under $300?"], ctx);
+    expect(last.text).toMatch(/at or under \$300/);
+    const parts = last.cards.filter(
+      (c): c is Extract<Card, { kind: "part" }> => c.kind === "part"
+    );
+    expect(parts.length).toBeGreaterThan(0);
+    for (const p of parts) expect(p.price.amount).toBeLessThanOrEqual(300);
+  });
+
+  it("does not read a size as a price ceiling", () => {
+    expect(asksBudget("which accessories are under $300?")).toBe(true);
+    expect(asksBudget("lights below 1,000")).toBe(true);
+    expect(asksBudget("my budget is 400")).toBe(true);
+    expect(asksBudget("a pistol with a barrel under 4 in")).toBe(false);
+    expect(asksBudget("under 4.5 inches")).toBe(false);
+    expect(asksBudget("less than 30 oz")).toBe(false);
+    expect(asksBudget("an optic for this")).toBe(false);
   });
 
   it("still finds a firearm by name", async () => {

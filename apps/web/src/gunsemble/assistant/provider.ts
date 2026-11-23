@@ -3,6 +3,7 @@
  * language-model provider may only re-phrase what retrieval found: products,
  * items, finishes, sources and verdicts always come from `ask`.
  */
+import { priceOf } from "../catalog";
 import {
   type AssistantContext,
   type AssistantData,
@@ -68,7 +69,7 @@ function introducesPrices(text: string, retrieved: AssistantReply): boolean {
   for (const m of retrieved.text.matchAll(/\$([\d,]+(?:\.\d+)?)/g)) {
     known.add(Number((m[1] ?? "").replace(/,/g, "")));
   }
-  for (const h of retrieved.products) known.add(h.product.price);
+  for (const h of retrieved.products) known.add(priceOf(h.product).amount);
   for (const i of retrieved.items) if (i.msrpUsd) known.add(i.msrpUsd);
   for (const m of text.matchAll(/\$([\d,]+(?:\.\d+)?)/g)) {
     if (!known.has(Number((m[1] ?? "").replace(/,/g, "")))) return true;

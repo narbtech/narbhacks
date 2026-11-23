@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import type { Card } from "../../assistant/finder";
 import { catalogItems } from "../../catalog";
+import { money } from "../format";
 import { Badge, CompatBadge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -22,9 +23,6 @@ export interface CardHandlers {
   showPart(card: Extract<Card, { kind: "part" }>): void;
   disabled: boolean;
 }
-
-const money = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 const shell = "rounded-md border border-ink-600 bg-ink-850 p-2.5";
 

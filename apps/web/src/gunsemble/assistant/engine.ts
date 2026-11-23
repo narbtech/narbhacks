@@ -6,7 +6,8 @@
  * comes from `verdictFor`, which wraps the compatibility engine. It describes
  * and lists only; applying a product is the UI's job when the customer taps it.
  */
-import { getResearch, itemsFor } from "../catalog";
+import { getResearch, itemsFor, priceOf } from "../catalog";
+import { buildPrice } from "../catalog/buildPrice";
 import {
   type CatalogItem,
   type Firearm,
@@ -322,7 +323,7 @@ function hits(ctx: AssistantContext, f: Filter = {}): ProductHit[] {
         if (!c || !f.categories.includes(c)) continue;
       }
       if (f.brands?.length && !f.brands.includes(p.brand)) continue;
-      if (f.maxPrice !== undefined && p.price > f.maxPrice) continue;
+      if (f.maxPrice !== undefined && priceOf(p).amount > f.maxPrice) continue;
       if (f.descriptors?.length) {
         const text = productText(p);
         const ok = f.descriptors.every((d) =>
@@ -341,7 +342,7 @@ function hits(ctx: AssistantContext, f: Filter = {}): ProductHit[] {
   return out.sort(
     (a, b) =>
       STATE_ORDER[a.verdict.state] - STATE_ORDER[b.verdict.state] ||
-      a.product.price - b.product.price
+      priceOf(a.product).amount - priceOf(b.product).amount
   );
 }
 
@@ -385,7 +386,7 @@ function sourcesFor(
 /* ------------------------------------------------------------------ */
 
 const usd = (n: number) =>
-  `$${n.toLocaleString("en-US", { maximumFractionDigits: n % 1 ? 2 : 0 })}`;
+  `$${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: n % 1 ? 2 : 0 })}`;
 
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
@@ -601,13 +602,7 @@ function finishes(ctx: AssistantContext, { q }: Parsed): AssistantReply {
 
 function buildTotal(ctx: AssistantContext): number | undefined {
   if (!ctx.platform || !ctx.build) return undefined;
-  let total = ctx.platform.base.price;
-  for (const slot of ctx.platform.slots) {
-    const id = ctx.build.picks[slot.id];
-    const p = id ? slot.options.find((o) => o.id === id) : undefined;
-    if (p) total += p.price;
-  }
-  return total;
+  return buildPrice(ctx.platform, ctx.build).total;
 }
 
 function compare(
@@ -618,10 +613,12 @@ function compare(
   const named = findNamedProducts(ctx, p.q);
   if (named.length >= 2) {
     const [a, b] = named as [ProductHit, ProductHit];
-    const diff = Math.abs(a.product.price - b.product.price);
-    const cheaper = a.product.price <= b.product.price ? a : b;
+    const pa = priceOf(a.product).amount;
+    const pb = priceOf(b.product).amount;
+    const diff = Math.abs(pa - pb);
+    const cheaper = pa <= pb ? a : b;
     const line = (h: ProductHit) =>
-      `${h.product.brand} ${h.product.name}: about ${usd(h.product.price)}, ${h.verdict.headline.toLowerCase()}. ${h.product.blurb}`;
+      `${h.product.brand} ${h.product.name}: about ${usd(priceOf(h.product).amount)},${h.verdict.headline.toLowerCase()}. ${h.product.blurb}`;
     return reply(
       "compare",
       `${line(a)} ${line(b)} The ${cheaper.product.name} is about ${usd(diff)} less. ${PRICE_NOTE}`,

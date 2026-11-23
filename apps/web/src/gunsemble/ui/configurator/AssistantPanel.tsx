@@ -8,13 +8,15 @@ import {
   localProvider,
 } from "../../assistant";
 import { getFirearm, priceOf } from "../../catalog";
+import { buildPrice } from "../../catalog/buildPrice";
 import { verdictForProduct } from "../../compat/verdicts";
 import type { Firearm } from "../../contracts";
-import { isLoaded, platform, priceOut } from "../../platforms";
+import { isLoaded, platform } from "../../platforms";
 import { useLibrary } from "../../state/library";
 import { decodeBuild, parseHeader } from "../../state/share";
 import { useStore } from "../../state/store";
 import { useTenant } from "../../state/tenant";
+import { money } from "../format";
 import { Badge, CompatBadge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -34,9 +36,6 @@ type Message =
   | { id: number; from: "user"; text: string }
   | { id: number; from: "assistant"; reply: AssistantReply };
 
-const money = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
-
 /** Everything the assistant may read, taken fresh from the stores. */
 function buildContext(): AssistantContext {
   const s = useStore.getState();
@@ -50,7 +49,7 @@ function buildContext(): AssistantContext {
       try {
         const d = platform(header.platform);
         const decoded = decodeBuild(b.code, d);
-        if (decoded) totalUsd = priceOut(d, decoded).total;
+        if (decoded) totalUsd = buildPrice(d, decoded).total;
       } catch {
         totalUsd = 0;
       }

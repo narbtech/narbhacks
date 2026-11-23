@@ -23,6 +23,7 @@ import type {
 import { AGENTS, runDiscovery, US_STATES } from "../../discovery";
 import { useSession } from "../../state/session";
 import { useStore } from "../../state/store";
+import { money } from "../format";
 import { Badge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -105,9 +106,6 @@ const fmtDate = (iso: string) => {
         day: "numeric",
       });
 };
-
-const money = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 export function FindPanel({
   target,

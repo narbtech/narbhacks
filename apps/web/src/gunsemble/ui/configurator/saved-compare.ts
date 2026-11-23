@@ -1,6 +1,7 @@
-import { getFirearm } from "../../catalog";
+import { getFirearm, priceOf } from "../../catalog";
+import { buildPrice } from "../../catalog/buildPrice";
 import { FINISHES } from "../../materials";
-import { loadPlatform, priceOut } from "../../platforms";
+import { loadPlatform } from "../../platforms";
 import { decodeBuild, parseHeader } from "../../state/share";
 import type { Build, PlatformDef } from "../../types";
 
@@ -30,7 +31,7 @@ export function resolveBuild(def: PlatformDef, build: Build): Resolved {
   return {
     def,
     build,
-    total: priceOut(def, build).total,
+    total: buildPrice(def, build).total,
     firearmName: fa ? `${fa.brand} ${fa.model}` : null,
   };
 }
@@ -56,7 +57,10 @@ function cell(r: Resolved, slotId: string): SlotRow["a"] {
   const id = r.build.picks[slotId];
   const product = slot?.options.find((o) => o.id === id);
   return product
-    ? { name: `${product.brand} ${product.name}`, price: product.price }
+    ? {
+        name: `${product.brand} ${product.name}`,
+        price: priceOf(product).amount,
+      }
     : null;
 }
 

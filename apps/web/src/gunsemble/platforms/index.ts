@@ -88,14 +88,3 @@ export function productFor(
     .find((s) => s.id === slotId)
     ?.options.find((o) => o.id === id);
 }
-
-/** Line items and total for the build sheet. */
-export function priceOut(def: PlatformDef, build: Build) {
-  const lines: { slot: string; label: string; product: Product }[] = [];
-  for (const s of def.slots) {
-    const product = productFor(def, build, s.id);
-    if (product) lines.push({ slot: s.id, label: s.label, product });
-  }
-  const total = lines.reduce((sum, l) => sum + l.product.price, def.base.price);
-  return { lines, total };
-}
