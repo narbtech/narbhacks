@@ -9,7 +9,7 @@ import { bridge } from "../../scene/bridge";
 import { selectActive, useProfile } from "../../state/profile";
 import { isMeasured, sizeReport } from "../../state/sizing";
 import { selectShown, useStore } from "../../state/store";
-import { type Area, buildDimLines, clampLabel } from "./dimensionLines";
+import { type Area, buildDimLines, clampLabel } from "./dimensionLineMath";
 import { usePageUi } from "./uiState";
 
 /** Callbacks run at the end of every `bridge.onFrame`, so overlays share the one slot. */

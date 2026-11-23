@@ -5,7 +5,7 @@ import {
   figureLabel,
   lengthLabel,
   type Project,
-} from "./dimensionLines";
+} from "./dimensionLineMath";
 
 const stated = {
   lengthIn: 7.28,
