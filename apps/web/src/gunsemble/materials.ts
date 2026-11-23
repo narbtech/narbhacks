@@ -116,14 +116,6 @@ export const FINISHES: Record<string, Finish> = {
     roughness: 0.4,
     surface: "steel",
   },
-  casehardened: {
-    id: "casehardened",
-    label: "Case Colour Hardened",
-    color: "#6b6170",
-    metalness: 1,
-    roughness: 0.2,
-    surface: "steel",
-  },
   camo: {
     id: "camo",
     label: "Woodland Camo",
@@ -310,7 +302,7 @@ const L = {
     metalness: 0.3,
     roughness: 0.82,
     normal: "phosphate",
-    normalScale: 0.55,
+    normalScale: 0.35,
     albedo: "phosphateTone",
   }),
   /** Hot salt bluing on polished steel: deep blue-black under an oil film. */
@@ -370,17 +362,6 @@ const L = {
     normalScale: 0.03,
     anisotropy: 0.25,
     anisotropyRotation: ALONG,
-  }),
-  /** Quench mottling over polished steel, under lacquer. */
-  caseHardened: (): Look => ({
-    color: "#ffffff",
-    metalness: 1,
-    roughness: 0.16,
-    albedo: "caseColour",
-    normal: "brushed",
-    normalScale: 0.02,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.08,
   }),
   camo: (): Look => ({
     color: "#ffffff",
@@ -648,8 +629,6 @@ function zoneLook(zone: MatKey, finish: Finish): Look {
       return L.nickel();
     case "marine":
       return L.satinNickel();
-    case "casehardened":
-      return L.caseHardened();
     default:
       return L.ceramic(finish.color);
   }

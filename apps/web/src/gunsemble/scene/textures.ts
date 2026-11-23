@@ -471,47 +471,6 @@ const builders = {
     }
     return tile(greyMap(512, p, false), 300, 150);
   },
-  /**
-   * Case-colour hardening: bone-charcoal quench mottling of straw, brown,
-   * purple and blue over grey steel, as a colour (F0) map for a metal.
-   */
-  caseColour: () => {
-    const wx = fbm(3, 3, 91);
-    const wy = fbm(3, 3, 92);
-    const base = fbm(4, 4, 93, 0.6);
-    const fine = fbm(24, 2, 94);
-    const stops: [number, number, number, number][] = [
-      [0.0, 0.52, 0.5, 0.47],
-      [0.3, 0.6, 0.47, 0.25],
-      [0.42, 0.42, 0.26, 0.2],
-      [0.52, 0.3, 0.18, 0.3],
-      [0.62, 0.12, 0.17, 0.42],
-      [0.74, 0.2, 0.3, 0.52],
-      [0.88, 0.45, 0.47, 0.5],
-      [1.0, 0.55, 0.55, 0.55],
-    ];
-    return tile(
-      colourMap(512, (u, v, out) => {
-        // domain warp folds the field into swirls like the quench pattern
-        const qx = u + 0.35 * (wx(u, v) - 0.5);
-        const qy = v + 0.35 * (wy(u, v) - 0.5);
-        let t = base(((qx % 1) + 1) % 1, ((qy % 1) + 1) % 1);
-        t = Math.min(
-          1,
-          Math.max(0, (t - 0.25) * 2 + 0.25 * (fine(u, v) - 0.5))
-        );
-        let k = 1;
-        while (k < stops.length - 1 && stops[k][0] < t) k++;
-        const [t0, r0, g0, b0] = stops[k - 1];
-        const [t1, r1, g1, b1] = stops[k];
-        const s = smooth(0, 1, (t - t0) / (t1 - t0));
-        out[0] = r0 + (r1 - r0) * s;
-        out[1] = g0 + (g1 - g0) * s;
-        out[2] = b0 + (b1 - b0) * s;
-      }),
-      80
-    );
-  },
   /** Four-colour woodland camouflage for a ceramic coating, as a colour map. */
   camo: () => {
     const l1 = fbm(3, 4, 101, 0.55);

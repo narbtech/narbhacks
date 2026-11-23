@@ -207,10 +207,11 @@ export function barrel(
           [mx, 2.9],
         ]
       : [
-          [mx - 1.2, rEnd],
-          [mx, rEnd - 1],
-          [mx, 3.6],
-          [mx - 1.2, 2.9],
+          [mx - 1, rEnd],
+          [mx, rEnd - 0.9],
+          [mx, 5.4],
+          [mx - 1.8, 3.4],
+          [mx - 1.8, 2.9],
         ];
   k.add(
     mat,
@@ -288,6 +289,17 @@ export function receiver(): PartGeo {
       port,
       // open underside for the trigger group and magazine
       box(RF.REC_X0 + 2, -12, RF.REC_BOTTOM - 1, -9.5, -10.6, 10.6),
+      // the back of the receiver rolls down to the stock in a generous radius
+      extrudeXY(
+        poly([
+          [RF.REC_X0 - 4, 4],
+          [RF.REC_X0 - 4, 30],
+          [RF.REC_X0 + 14, 30],
+          ...arc(RF.REC_X0 + 14, 4, 15.5, 90, 180, 12).slice(1),
+        ]),
+        -20,
+        20
+      ),
     ]),
     handleSlot
   );
@@ -439,7 +451,7 @@ export function recoilSprings(): PartGeo {
   const x1 = RF.BOLT_STOP[0] + 4;
   for (const y of [-1.8, -6.2]) {
     k.add("steelBright", cylX(1.05, x1, x0, y, 6.8, 10));
-    k.add("steel", helixX(2.1, 0.42, x1 + 4, x0 - 4, 20, y, 6.8));
+    k.add("steel", helixX(2.1, 0.42, x1 + 4, x0 - 4, 15, y, 6.8));
   }
   // rear plate that bears against the bolt stop pin
   k.add("steel", rbox(x1 - 2, x1 + 1, -8.8, 0.8, 4.8, 8.8, 0.5));
@@ -1251,6 +1263,46 @@ function loftStock(style: StockStyle): Geo {
   return loft(rings);
 }
 
+/**
+ * Cutter for a hole through a stock whose edges are rounded over: the outline
+ * grows towards each face, so the boolean leaves a radius, not a sharp edge.
+ */
+function flaredHole(shape: THREE.Shape, w: number): Geo {
+  const pts = shape.getPoints(6).map((v) => [v.x, v.y] as Pt);
+  if (pts.length > 1) {
+    const a = pts[0];
+    const b = pts[pts.length - 1];
+    if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6) pts.pop();
+  }
+  let cx = 0;
+  let cy = 0;
+  for (const [x, y] of pts) {
+    cx += x / pts.length;
+    cy += y / pts.length;
+  }
+  const grown = (g: number, z: number): Vec3[] =>
+    pts.map(([x, y]) => {
+      const dx = x - cx;
+      const dy = y - cy;
+      const l = Math.hypot(dx, dy) || 1;
+      return [x + (dx / l) * g, y + (dy / l) * g, z];
+    });
+  // a quarter-round of about 4 mm at each face
+  const prof: [number, number][] = [
+    [-w - 12, 6],
+    [-w + 0.5, 4.2],
+    [-w + 1.6, 2],
+    [-w + 3, 0.7],
+    [-w + 5, 0],
+    [w - 5, 0],
+    [w - 3, 0.7],
+    [w - 1.6, 2],
+    [w - 0.5, 4.2],
+    [w + 12, 6],
+  ];
+  return loft(prof.map(([z, g]) => grown(g, z)));
+}
+
 /** Recessed checkering panels: the cutters, and the textured floors set into them. */
 function checkerPanels(
   style: StockStyle,
@@ -1288,11 +1340,11 @@ export function stock(style: StockStyle): PartGeo {
   const holes: Geo[] = [];
   if (style === "backpacker") {
     // sling and carry slot through the toe
-    holes.push(extrudeXY(slot(-420, -100, 52, 13, 8), -40, 40, 0));
+    holes.push(flaredHole(slot(-420, -100, 52, 13, 8), 17.4));
   }
   if (style === "thumbhole") {
     holes.push(
-      extrudeXY(
+      flaredHole(
         poly(
           [
             [-244, -8],
@@ -1305,8 +1357,7 @@ export function stock(style: StockStyle): PartGeo {
           ],
           13
         ),
-        -40,
-        40
+        18.5
       )
     );
   }
@@ -1740,14 +1791,48 @@ export function magazine(style: MagStyle): PartGeo {
   const headBottom = style === "bx1" ? -44 : -30;
   k.add(
     "polymer",
-    rbox(x0, x1, headBottom, -9, -12.4, 12.4, 3, 2),
-    // feed lips
-    rbox(x0 + 4, x1 - 10, -9.5, -4, -6.4, 6.4, 1.2),
+    // body in side view: a rounded rotor housing at the rear, the front
+    // stepped back under the latch
+    extrudeXY(
+      poly(
+        style === "bx1"
+          ? [
+              [x0, -9, 2],
+              [x1, -9, 2],
+              [x1, -21, 1],
+              [x1 - 2, -24, 1],
+              [x1 - 2, headBottom, 4],
+              [x0 + 10, headBottom, 10],
+              [x0, headBottom + 8, 8],
+            ]
+          : [
+              [x0, -9, 2],
+              [x1, -9, 2],
+              [x1, -21, 1],
+              [x1 - 2, -24, 1],
+              [x1 - 2, headBottom, 0],
+              [x0, headBottom, 0],
+            ],
+        0
+      ),
+      -12.4,
+      12.4,
+      2.4,
+      2
+    ),
+    // feed lips: two curled lips with the top round showing between them
+    rbox(x0 + 4, x1 - 9, -9.6, -3.8, 2.6, 6.6, 1.1),
+    rbox(x0 + 4, x1 - 9, -9.6, -3.8, -6.6, -2.6, 1.1),
+    rbox(x0 + 2, x1 - 6, -11, -9, -7.6, 7.6, 0.8),
     // latch lug at the front
-    box(x1 - 0.5, x1 + 1.6, -20, -13, -4, 4)
+    rbox(x1 - 0.5, x1 + 1.8, -20, -13, -4, 4, 0.5)
   );
   // brass cartridge rim showing between the lips
-  k.add("brass", cylX(3.6, x0 + 6, x1 - 12, -6.6, 0, 16));
+  k.add(
+    "brass",
+    cylX(2.9, x0 + 6, x1 - 11, -6.2, 0, 16),
+    cylX(3.6, x0 + 5, x0 + 6.2, -6.2, 0, 16)
+  );
   if (style === "bx1") {
     // clear rear plate over the rotor
     k.add("glass", cylX(11, x0 - 1.2, x0 + 0.3, -26, 0, 36));
@@ -1779,9 +1864,13 @@ export function magazine(style: MagStyle): PartGeo {
       ),
       rbox(-83, -42, -114, -104, -11, 11, 2.5, 2)
     );
-    // witness ribs
+    // witness ribs and round-count holes down the side
     for (const y of [-50, -70, -90])
-      k.add("polymer", box(-81, -44, y - 0.6, y + 0.6, -10, 10));
+      k.add("polymer", rbox(-81, -44, y - 0.7, y + 0.7, -10, 10, 0.5));
+    for (const y of [-44, -60, -76, -92]) {
+      k.add("lensDark", cylZ(2.2, -9.8, 9.8, -50, y, 12));
+      k.add("brass", cylZ(1.4, -9.9, 9.9, -50, y, 10));
+    }
     return k.build();
   }
   k.add(
@@ -1821,6 +1910,23 @@ export function magazine(style: MagStyle): PartGeo {
       2
     )
   );
+  // reinforcing ribs that follow the curve, and witness holes down the spine
+  for (const [x, y, a, w] of [
+    [-62, -52, 2, 40],
+    [-58, -88, 9, 41],
+    [-50, -124, 17, 40],
+  ] as [number, number, number, number][]) {
+    k.add("polymer", rotZ(rbox(x - w / 2, x + w / 2, y - 0.8, y + 0.8, -10, 10, 0.5), a, [x, y, 0]));
+  }
+  for (const [x, y] of [
+    [-74, -64],
+    [-72, -80],
+    [-69, -96],
+    [-65, -112],
+  ] as Pt[]) {
+    k.add("lensDark", cylZ(2.2, -9.8, 9.8, x, y, 12));
+    k.add("brass", cylZ(1.4, -9.9, 9.9, x, y, 10));
+  }
   return k.build();
 }
 

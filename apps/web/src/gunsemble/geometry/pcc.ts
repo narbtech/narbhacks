@@ -29,7 +29,6 @@ import {
   norm,
   type PartGeo,
   type Pt,
-  picatinny,
   poly,
   prismX,
   rbox,
@@ -86,20 +85,61 @@ function ngon(inradius: number, sides: number): Pt[] {
   return out;
 }
 
+/**
+ * Picatinny rail with every tooth chamfered, as machined rails are: the kit's
+ * rail profile, but each tooth and the base carry a small edge break.
+ */
+function rail(
+  x0: number,
+  x1: number,
+  top: number,
+  phase: number,
+  neck: number
+): THREE.BufferGeometry {
+  const W = 10.6;
+  const Tw = 7.8;
+  const tooth = poly([
+    [-Tw, top],
+    [Tw, top],
+    [W, top - 2.8],
+    [W, top - 3.2],
+    [-W, top - 3.2],
+    [-W, top - 2.8],
+  ]);
+  const base = poly([
+    [-W, top - 3.2],
+    [W, top - 3.2],
+    [Tw, top - 5.8],
+    [Tw, top - neck],
+    [-Tw, top - neck],
+    [-Tw, top - 5.8],
+  ]);
+  const geos: THREE.BufferGeometry[] = [extrudeZY(base, x0, x1, 0.3)];
+  const first = Math.floor((x0 - phase) / 10) - 1;
+  for (let n = first; ; n++) {
+    const c = phase + n * 10;
+    if (c + 2.65 >= x1) break;
+    const a = Math.max(c + 2.65, x0);
+    const b = Math.min(c + 7.35, x1);
+    if (b - a > 1.2) geos.push(extrudeZY(tooth, a, b, 0.45));
+  }
+  return merge(geos);
+}
+
 /* ------------------------------------------------------------------ */
 /* upper receiver                                                      */
 /* ------------------------------------------------------------------ */
 
 /** Outer cross-section of the upper, drawn as [z, y]. */
 const UPPER_OUTLINE: (Pt | [number, number, number])[] = [
-  [-14, -16, 0],
-  [14, -16, 0],
-  [14.5, -6, 0],
+  [-14, -16, 1.2],
+  [14, -16, 1.2],
+  [14.5, -6, 2],
   [14.5, 21, 3.5],
-  [8.4, 26, 0],
-  [-8.4, 26, 0],
+  [8.4, 26, 1],
+  [-8.4, 26, 1],
   [-14.5, 21, 3.5],
-  [-14.5, -6, 0],
+  [-14.5, -6, 2],
 ];
 
 export function upperReceiver(): PartGeo {
@@ -108,20 +148,20 @@ export function upperReceiver(): PartGeo {
   // The rear section is a U open at the bottom so the hammer can reach the
   // bolt; the front section closes round the chamber and the handle channel.
   const rearU = poly([
-    [-14, -16],
-    [-11, -16],
-    [-11, 18.5],
-    [11, 18.5],
-    [11, -16],
-    [14, -16],
-    [14.5, -6],
+    [-14, -16, 1],
+    [-11, -16, 0.6],
+    [-11, 18.5, 1.5],
+    [11, 18.5, 1.5],
+    [11, -16, 0.6],
+    [14, -16, 1],
+    [14.5, -6, 2],
     [14.5, 21, 3.5],
-    [8.4, 26],
-    [-8.4, 26],
+    [8.4, 26, 1],
+    [-8.4, 26, 1],
     [-14.5, 21, 3.5],
-    [-14.5, -6],
+    [-14.5, -6, 2],
   ]);
-  const rear = extrudeZY(rearU, R0 + 6, 0, 0.6);
+  const rear = extrudeZY(rearU, R0 + 6, 0, 0.6, 2);
   const front = extrudeZY(
     withHoles(
       poly(UPPER_OUTLINE),
@@ -138,7 +178,7 @@ export function upperReceiver(): PartGeo {
   body = cut(
     body,
     merge([
-      box(-104, -56, -9, 13, 6, 20), // ejection port
+      rbox(-104, -56, -9, 13, 6, 22, 3.5, 3), // ejection port, radiused corners
       // charging handle slots, both sides so the handle can be swapped over
       box(-44, 52, 12.2, 17.8, -20, -10),
       box(-44, 52, 12.2, 17.8, 10, 20),
@@ -148,7 +188,7 @@ export function upperReceiver(): PartGeo {
   const k = new Kit().add(
     "receiver",
     body,
-    picatinny(R0, F, PCC.RAIL_TOP, { phase: PCC.RAIL_PHASE, neck: 11 }),
+    rail(R0, F, PCC.RAIL_TOP, PCC.RAIL_PHASE, 11),
     // lugs that drop into the lower for the takedown pins
     rbox(-5, 6, -27, -15, -6, 6, 2),
     rbox(-201, -187, -27, -15, -6, 6, 2),
@@ -169,10 +209,10 @@ export function upperReceiver(): PartGeo {
       2
     ),
     // raised ribs that frame the charging handle slots
-    box(-48, 56, 18.4, 20.2, -15.2, -14.2),
-    box(-48, 56, 9.6, 11.4, -15.2, -14.2),
-    box(-48, 56, 18.4, 20.2, 14.2, 15.2),
-    box(-48, 56, 9.6, 11.4, 14.2, 15.2),
+    rbox(-48, 56, 18.2, 20.4, -15.4, -14, 0.6),
+    rbox(-48, 56, 9.4, 11.6, -15.4, -14, 0.6),
+    rbox(-48, 56, 18.2, 20.4, 14, 15.4, 0.6),
+    rbox(-48, 56, 9.4, 11.6, 14, 15.4, 0.6),
     // thread collar the barrel nut screws onto
     tubeX(12.4, 10.6, F - 0.5, F + 8)
   );
@@ -295,7 +335,7 @@ export function handguard(lengthMm: number): PartGeo {
     rbox(x0 + 3, x0 + 23, -24.5, -16.5, -6.5, 6.5, 1.6),
     // riser that brings the top rail level with the receiver rail
     box(x0, x1, R - 1, 25.6, -7.8, 7.8),
-    picatinny(x0, x1, PCC.RAIL_TOP, { phase: PCC.RAIL_PHASE, neck: 11 })
+    rail(x0, x1, PCC.RAIL_TOP, PCC.RAIL_PHASE, 11)
   );
   k.add(
     "steel",
@@ -452,27 +492,31 @@ export function stockHinge(): PartGeo {
     extrudeZY(
       poly(
         [
-          [-13, -14],
-          [13, -14],
-          [13.5, 22, 3],
-          [8, 26],
-          [-8, 26],
-          [-13.5, 22, 3],
+          [-13, -14, 2.5],
+          [13, -14, 2.5],
+          [13.5, 22, 3.5],
+          [8, 26, 1.5],
+          [-8, 26, 1.5],
+          [-13.5, 22, 3.5],
         ],
         1
       ),
       H + 6,
-      R0,
-      0.8,
-      2
+      R0 - 0.4, // hairline gap at the back of the receiver
+      1.4,
+      3
     ),
+    // raised boss round the latch button
+    cylZ(6.4, -14.6, -12.8, H + 10, 6, 24),
     // knuckles on the right side: the stock swings forward along that side
     cylY(5.2, -14, -2, H + 6, 12.5, 18),
     cylY(5.2, 10, 24, H + 6, 12.5, 18)
   );
   k.add("steel", cylY(2.6, -15, 25, H + 6, 12.5, 12));
   // push-button latch on the left
-  k.add("steel", cylZ(4.2, -15, -12.6, H + 10, 6, 16));
+  k.add("steel", cylZ(4.2, -16, -14, H + 10, 6, 16, 3.6));
+  // pivot pin head and its retaining screw
+  k.add("steel", cylY(3.6, 24, 25.6, H + 6, 12.5, 16), cylY(3.6, -15.6, -14, H + 6, 12.5, 16));
   return k.build();
 }
 
@@ -1206,6 +1250,10 @@ export function magazine(
       k.add("furniture", box(F - 2, F + 0.5, y, y + 2, -9, 9));
     }
   }
+  // feed lips curled in over the top round
+  for (const z of [1, -1]) {
+    k.add(bodyMat, rbox(B + 4, F - 4, T - 4, T - 0.6, z * 8.2, z * 10.9, 0.8));
+  }
   // the top round under the feed lips
   k.add("brass", cartridge(B + 2, T - 4.5, 0)[0]);
   k.add("copper", cartridge(B + 2, T - 4.5, 0)[1]);
@@ -1303,8 +1351,17 @@ function drumMagazine(): PartGeo {
     cylZ(R, 20, 25, cx, cy, 48, R - 4),
     // hub and winding knob on the right-hand cover
     cylZ(17, 25, 28, cx, cy, 32),
-    rbox(cx - 4, cx + 4, cy - 14, cy + 14, 26, 31, 2)
+    // seam band where the two shells meet
+    cylZ(R + 0.6, -1.4, 1.4, cx, cy, 48),
+    // folding winding key on its pivot
+    cylZ(6.5, 28, 31.5, cx, cy, 20),
+    rbox(cx - 3.5, cx + 3.5, cy - 2, cy + 24, 30, 33, 1.5),
+    rbox(cx - 6, cx + 6, cy + 18, cy + 26, 30.5, 34, 2.5)
   );
+  // knurled grip round the hub
+  for (let a = 0; a < 360; a += 20) {
+    k.add("furniture", tr(rotZ(box(16.4, 18, -1, 1, 25, 28), a), cx, cy, 0));
+  }
   // radial stiffening ribs on both covers
   for (let a = 0; a < 360; a += 45) {
     for (const z of [25, -27]) {
@@ -1377,13 +1434,19 @@ function can(style: "can9k" | "canObs" | "can36"): PartGeo {
     rings(pts, L - 30, 6, r);
     pts.push([L - 4, r], [L, r - 2]);
   } else {
+    // parting line where the front cap screws on
+    pts.push([L - 26, r], [L - 25.4, r - 0.7], [L - 24.6, r - 0.7], [L - 24, r]);
     pts.push([L - 6, r], [L, r - 3]);
   }
-  pts.push([L, 5.4], [L - 4, 5.4], [L - 4, 3.6], [0, 3.6]);
+  // front face dished in to a small exit bore
+  pts.push([L, 9], [L - 3, 5.4], [L - 4, 3.6], [0, 3.6]);
   k.add("black", latheX(pts, 0, 0, 44));
   if (style === "canObs") {
-    // hex flats on the front cap
+    // hex flats on the front cap and shallow flutes along the tube
     k.add("black", prismX(r + 0.6, L - 22, L - 6, 6));
+    for (let i = 0; i < 12; i++) {
+      k.add("black", rotX(rbox(40, L - 34, r - 1, r + 0.6, -1.6, 1.6, 0.6), i * 30 + 15));
+    }
   }
   return k.build();
 }
@@ -1419,7 +1482,9 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
       [1.4, 10.2],
       [18, 10.2],
       [52, 9.2],
-      [52, 6],
+      [52, 7.2],
+      // crowned bore
+      [50.8, 6],
       [15, 6],
       [15, 3.4],
       [0, 3.4],
@@ -1436,21 +1501,24 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
       [1.4, 11],
       [42, 11],
       [44, 9.6],
-      [44, 5.4],
+      [44, 6.6],
+      // crowned exit bore
+      [42.6, 5.4],
       [0, 3.4],
     ]);
     body = cut(
       body,
       merge([
         // three top ports, widening towards the front
-        box(14, 20, 2, 14, -3.5, 3.5),
-        box(24, 30, 2, 14, -4.5, 4.5),
-        box(34, 40, 2, 14, -5.5, 5.5),
+        rbox(14, 20, 2, 16, -3.5, 3.5, 1.4),
+        rbox(24, 30, 2, 16, -4.5, 4.5, 1.4),
+        rbox(34, 40, 2, 16, -5.5, 5.5, 1.4),
         // side vents
-        box(26, 38, -2.5, 2.5, -14, 14),
+        rbox(26, 38, -2.5, 2.5, -14, 14, 1.2),
       ])
     );
-    k.add("steel", body);
+    // wrench flats behind the ports
+    k.add("steel", body, prismX(11.8, 2, 10, 6));
   } else {
     const L = MUZZLE_LEN.suppressor;
     const pts: Pt[] = [
@@ -1463,10 +1531,15 @@ export function muzzleDevice(style: MuzzleStyle): PartGeo {
       pts.push([x, 18.6], [x + 0.7, 17.8], [x + 1.9, 17.8], [x + 2.6, 18.6]);
     }
     pts.push(
+      // front cap: parting line, chamfer and a dished face
+      [L - 22, 18.6],
+      [L - 21.4, 17.9],
+      [L - 20.6, 17.9],
+      [L - 20, 18.6],
       [L - 5, 18.6],
       [L, 16],
-      [L, 5.4],
-      [L - 4, 5.4],
+      [L, 9],
+      [L - 3, 5.4],
       [L - 4, 3.6],
       [0, 3.6]
     );
@@ -1480,7 +1553,7 @@ function topRail(x0: number, x1: number, mat: MatKey = "handguard") {
   return new Kit().add(
     mat,
     box(x0, x1, PCC.MLOK_FACE - 1, 25.6, -7.8, 7.8),
-    picatinny(x0, x1, PCC.RAIL_TOP, { phase: PCC.RAIL_PHASE, neck: 11 })
+    rail(x0, x1, PCC.RAIL_TOP, PCC.RAIL_PHASE, 11)
   );
 }
 
@@ -1494,8 +1567,8 @@ export function handguardPolymer(lengthMm: number): PartGeo {
   let tube = extrudeZY(withHoles(outer, inner), x0 + 12, x1 - 8, 0.8, 2);
   const vents: THREE.BufferGeometry[] = [];
   for (let cx = x0 + 34; cx + 12 < x1 - 10; cx += 26) {
-    vents.push(box(cx - 8, cx + 8, 3, 11, -R - 2, R + 2));
-    vents.push(box(cx - 8, cx + 8, -R - 2, -R + 4, -4.5, 4.5));
+    vents.push(rbox(cx - 8, cx + 8, 3, 11, -R - 2, R + 2, 3.2, 3));
+    vents.push(rbox(cx - 8, cx + 8, -R - 3, -R + 4, -4.5, 4.5, 3.2, 3));
   }
   if (vents.length) tube = cut(tube, merge(vents));
   const band = withHoles(
@@ -1557,7 +1630,28 @@ export function handguardSlim(lengthMm: number): PartGeo {
   k.absorb(topRail(x0, x1));
   // slot the cocking lever runs in, on the left of the tube
   k.add("black", box(x0 + 18, x1 - 20, 18.5, 23.5, -9.2, -7.6));
-  k.add("steel", cylX(3.2, x1 + 4, x1 + 6, 21, 0, 16));
+  // cocking tube end caps: a chamfered front plug and a rear collar
+  k.add(
+    "black",
+    latheX(
+      [
+        [x1 + 2, 0],
+        [x1 + 2, 9.4],
+        [x1 + 9, 9.4],
+        [x1 + 11, 7.6],
+        [x1 + 11, 0],
+      ],
+      21,
+      0,
+      28
+    ),
+    tubeX(9.6, 8, x0, x0 + 8, 21, 0, 28)
+  );
+  for (let i = 0; i < 16; i++) {
+    const g = rotX(box(x1 + 3, x1 + 8.5, 9.2, 9.9, -0.7, 0.7), i * 22.5);
+    k.add("black", tr(g, 0, 21, 0));
+  }
+  k.add("steel", cylX(2.4, x1 + 11, x1 + 12, 21, 0, 12));
   return k.build();
 }
 
@@ -1677,7 +1771,7 @@ export function mlokRail(slots: number): PartGeo {
   return new Kit()
     .add(
       "black",
-      picatinny(-len / 2, len / 2, MLOK_RAIL_H, { phase: 0, neck: MLOK_RAIL_H })
+      rail(-len / 2, len / 2, MLOK_RAIL_H, 0, MLOK_RAIL_H)
     )
     .add(
       "steel",

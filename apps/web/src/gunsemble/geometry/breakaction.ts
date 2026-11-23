@@ -33,7 +33,6 @@ import {
   Kit,
   latheX,
   type MatKey,
-  merge,
   norm,
   type PartGeo,
   type Pt,
@@ -294,7 +293,13 @@ function lookup(curve: Pt[]): (x: number) => number {
 }
 const curve = (pts: Pt[], passes = 3) => lookup(smooth(pts, passes));
 
-function ellipse(cx: number, cy: number, rx: number, ry: number, n = 36): THREE.Shape {
+function ellipse(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  n = 36
+): THREE.Shape {
   const pts: Pt[] = [];
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
@@ -448,7 +453,10 @@ export function receiver(layout: Layout): PartGeo {
       w: d.half + g,
       n: 5,
     });
-    k.add("receiver", loft([f(-15, -1.2), f(-10, 0.6), f(-3, 1.1), f(-0.7, 0.9), f(0, 0.2)], 36));
+    k.add(
+      "receiver",
+      loft([f(-15, -1.2), f(-10, 0.6), f(-3, 1.1), f(-0.7, 0.9), f(0, 0.2)], 36)
+    );
   } else {
     for (const [, bz] of d.bores) {
       k.add(
@@ -955,7 +963,10 @@ export function barrels(
   // tubes, with the hairline where each is brazed into the monobloc
   d.bores.forEach(([by, bz], i) => {
     const rj = tubeR(MONO_X1, d.sxs);
-    k.add("black", tubeX(rj + 0.07, rj - 0.6, MONO_X1 + 0.6, MONO_X1 + 1.1, by, bz, 44));
+    k.add(
+      "black",
+      tubeX(rj + 0.07, rj - 0.6, MONO_X1 + 0.6, MONO_X1 + 1.1, by, bz, 44)
+    );
     if (!ported) {
       k.add("metal", tube(d, by, bz, TUBE_X0, M));
       return;
@@ -1736,7 +1747,8 @@ function sePoint(s: Station, a: number): THREE.Vector3 {
   const sn = Math.sin(a);
   return new THREE.Vector3(
     s.x,
-    (s.top + s.bot) / 2 + ((s.top - s.bot) / 2) * Math.sign(sn) * Math.abs(sn) ** e,
+    (s.top + s.bot) / 2 +
+      ((s.top - s.bot) / 2) * Math.sign(sn) * Math.abs(sn) ** e,
     (s.zc ?? 0) + s.w * Math.sign(c) * Math.abs(c) ** e
   );
 }
@@ -1765,15 +1777,19 @@ function checkerPanel(
   const quadPts: THREE.Vector3[][] = [];
   for (let i = 0; i <= NU; i++) {
     const row: THREE.Vector3[] = [];
-    for (let j = 0; j <= NV; j++) row.push(lift(i / NU, -1 + (2 * j) / NV, 0.18));
+    for (let j = 0; j <= NV; j++)
+      row.push(lift(i / NU, -1 + (2 * j) / NV, 0.18));
     quadPts.push(row);
   }
   const mid = lift(0.5, 0, 1);
   const ref = lift(0.5, 0, 0);
   const outward = mid.sub(ref);
   const push = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
-    const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
-    if (n.dot(outward) < 0) pos.push(a.x, a.y, a.z, c.x, c.y, c.z, b.x, b.y, b.z);
+    const n = new THREE.Vector3()
+      .subVectors(b, a)
+      .cross(new THREE.Vector3().subVectors(c, a));
+    if (n.dot(outward) < 0)
+      pos.push(a.x, a.y, a.z, c.x, c.y, c.z, b.x, b.y, b.z);
     else pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
   };
   for (let i = 0; i < NU; i++) {
@@ -1830,7 +1846,8 @@ export function stock(layout: Layout, style: StockStyle, mat: MatKey): PartGeo {
       const c = side > 0 ? 0 : Math.PI;
       k.absorb(
         checkerPanel(
-          (t, v) => sePoint(at(x0 + (x1 - x0) * t), c + v * 0.95 * taperEnds(t)),
+          (t, v) =>
+            sePoint(at(x0 + (x1 - x0) * t), c + v * 0.95 * taperEnds(t)),
           (t) => {
             const st = at(x0 + (x1 - x0) * t);
             return new THREE.Vector3(st.x, (st.top + st.bot) / 2, 0);
@@ -1862,7 +1879,13 @@ export function stock(layout: Layout, style: StockStyle, mat: MatKey): PartGeo {
     // the comb section sits in its inlet a few millimetres proud, on two posts
     const st: Station[] = [];
     for (let x = COMB_X0 + 1.5; x <= COMB_X1 - 1.5; x += 6) {
-      st.push({ x, top: t0(x) + 3, bot: t0(x) - 9.4, w: p.w(x) - 0.35, n: p.n(x) });
+      st.push({
+        x,
+        top: t0(x) + 3,
+        bot: t0(x) - 9.4,
+        w: p.w(x) - 0.35,
+        n: p.n(x),
+      });
     }
     const first = st[0];
     const last = st[st.length - 1];
@@ -1935,7 +1958,8 @@ export function recoilPad(
     const yc = (g.top + g.bot) / 2;
     const hh = (g.top - g.bot) / 2;
     for (let y = s.bot + 22; y < s.top - 20; y += 15) {
-      const z = g.w * Math.max(0, 1 - Math.abs((y - yc) / hh) ** g.n) ** (1 / g.n);
+      const z =
+        g.w * Math.max(0, 1 - Math.abs((y - yc) / hh) ** g.n) ** (1 / g.n);
       for (const sg of [1, -1]) {
         const z0 = sg > 0 ? z - 0.7 : -z - 0.08;
         const z1 = sg > 0 ? z + 0.08 : -z + 0.7;
