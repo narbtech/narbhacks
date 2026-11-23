@@ -14,7 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { dreamBuild, useLibrary } from "../../state/library";
+import { countBuilds, useLibrary } from "../../state/library";
 import { selectActive, useProfile } from "../../state/profile";
 import { usePageUi } from "../configurator/uiState";
 import { replayIntro } from "../intro/SplashIntro";
@@ -31,6 +31,7 @@ import { useNav } from "../nav";
 import { tour } from "../tour";
 import { startTutorial } from "../tutorial/control";
 import { Avatar } from "./Avatar";
+import { useBuildFilter } from "./BuildStatus";
 import { useProfileUi } from "./profileUi";
 
 const longDate = (iso: string) => {
@@ -59,7 +60,7 @@ export function ProfileButton({ compact }: { compact?: boolean }) {
   useEffect(() => setMounted(true), []);
   const active = mounted ? stored : null;
 
-  const dream = useLibrary((s) => dreamBuild(s.builds));
+  const dreams = useLibrary((s) => countBuilds(s.builds).dream);
   const myBuilds = () => {
     if (nav.current === "configurator") usePageUi.getState().setDialog("saved");
     else open("builds");
@@ -127,12 +128,25 @@ export function ProfileButton({ compact }: { compact?: boolean }) {
             </p>
           )}
           <MenuSeparator />
-          <MenuItem onSelect={myBuilds}>
+          <MenuItem
+            onSelect={() => {
+              useBuildFilter.getState().setFilter("all");
+              myBuilds();
+            }}
+          >
             <Boxes size={16} className="text-fog-400" /> My builds
           </MenuItem>
-          {dream ? (
-            <MenuItem onSelect={() => nav.go("configurator", dream.code)}>
-              <Sparkles size={16} className="text-accent" /> Open my dream build
+          {dreams > 0 ? (
+            <MenuItem
+              onSelect={() => {
+                useBuildFilter.getState().setFilter("dream");
+                myBuilds();
+              }}
+            >
+              <Sparkles size={16} className="text-accent" /> My dream builds
+              <span className="gs-num ml-auto text-xs text-fog-400">
+                {dreams}
+              </span>
             </MenuItem>
           ) : null}
           <MenuItem onSelect={() => open("favourites")}>

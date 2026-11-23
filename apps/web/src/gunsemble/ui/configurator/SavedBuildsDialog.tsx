@@ -9,20 +9,29 @@ import {
   GitCompareArrows,
   Pencil,
   RefreshCw,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getFirearm } from "../../catalog";
 import type { SavedBuild } from "../../contracts";
 import { bridge } from "../../scene/bridge";
-import { dreamFirst, useLibrary } from "../../state/library";
+import {
+  type BuildStatus,
+  filterBuilds,
+  useLibrary,
+} from "../../state/library";
 import { useStore } from "../../state/store";
 import { Badge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
 import { Dialog } from "../kit/dialog";
 import { Input, Select } from "../kit/input";
+import {
+  BuildFilterChips,
+  BuildStatusBadge,
+  BuildStatusToggle,
+  useBuildFilter,
+} from "../profile/BuildStatus";
 import type { DialogProps } from "./contracts";
 import {
   compareFinishes,
@@ -64,6 +73,8 @@ export function SavedBuildsDialog({ open, onOpenChange }: DialogProps) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const cmpRef = useRef<HTMLDivElement>(null);
+  const filter = useBuildFilter((s) => s.filter);
+  const shown = filterBuilds(builds, filter);
 
   // forget selections that point at deleted builds
   useEffect(() => {
@@ -111,6 +122,7 @@ export function SavedBuildsDialog({ open, onOpenChange }: DialogProps) {
           <h3 className="gs-eyebrow mb-2">
             Your builds{builds.length ? ` (${builds.length})` : ""}
           </h3>
+          <BuildFilterChips builds={builds} className="mb-3" />
           {builds.length === 0 ? (
             <div className="rounded-md border border-dashed border-ink-500 p-6 text-center">
               <p className="font-display text-base text-fog-100">
@@ -121,9 +133,15 @@ export function SavedBuildsDialog({ open, onOpenChange }: DialogProps) {
                 versions side by side.
               </p>
             </div>
+          ) : shown.length === 0 ? (
+            <p className="rounded-md border border-dashed border-ink-500 p-4 text-sm text-fog-400">
+              {filter === "dream"
+                ? "No dream builds yet. Mark a build as a dream build and it will be listed here."
+                : "Nothing marked as owned yet."}
+            </p>
           ) : (
             <ul className="flex flex-col gap-3">
-              {dreamFirst(builds).map((b) => (
+              {shown.map((b) => (
                 <BuildRow
                   key={b.id}
                   build={b}
@@ -166,6 +184,8 @@ function SaveCurrent({
   }, [build?.firearmId]);
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
+  // most builds made here are ones not bought yet
+  const [status, setStatus] = useState<BuildStatus>("dream");
   const value = name || defaultName;
 
   const doSave = async () => {
@@ -176,7 +196,7 @@ function SaveCurrent({
     } catch {
       thumb = undefined;
     }
-    const saved = save(value, thumb);
+    const saved = save(value, thumb, status);
     setSaving(false);
     if (saved) {
       setName("");
@@ -212,6 +232,18 @@ function SaveCurrent({
           <BookmarkPlus size={16} aria-hidden="true" />
           {saving ? "Saving" : "Save build"}
         </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <BuildStatusToggle
+          label="this build"
+          status={status}
+          onChange={(v) => setStatus(v ?? "dream")}
+        />
+        <p className="text-xs text-fog-400">
+          {status === "dream"
+            ? "A dream build is one you have put together here but not bought."
+            : "Saved as a build you own."}
+        </p>
       </div>
     </form>
   );
@@ -320,12 +352,7 @@ function BuildRow({
               </button>
             </div>
           )}
-          {b.dream ? (
-            <Badge tone="accent" className="mb-1">
-              <Sparkles size={11} aria-hidden="true" />
-              Dream build
-            </Badge>
-          ) : null}
+          <BuildStatusBadge status={b.status} className="mb-1" />
           <p className="text-xs text-fog-400">
             {fa ? `${fa.brand} ${fa.model}` : "Platform build"}
           </p>
@@ -372,22 +399,6 @@ function BuildRow({
           </Button>
           <Button
             size="sm"
-            variant={b.dream ? "outline" : "secondary"}
-            aria-pressed={!!b.dream}
-            onClick={() => {
-              lib.setDream(b.dream ? null : b.id);
-              setMsg(
-                b.dream
-                  ? "No longer your dream build."
-                  : "This is now your dream build. It stays at the top."
-              );
-            }}
-          >
-            <Sparkles size={14} aria-hidden="true" />
-            {b.dream ? "Dream build" : "Make dream build"}
-          </Button>
-          <Button
-            size="sm"
             variant="secondary"
             onClick={() => useStore.getState().showPreview(b.name, b.code)}
           >
@@ -427,6 +438,24 @@ function BuildRow({
             Delete
           </Button>
         </div>
+      )}
+      {confirming ? null : (
+        <BuildStatusToggle
+          className="mt-3"
+          label={b.name}
+          status={b.status}
+          clearable
+          onChange={(status) => {
+            lib.setStatus(b.id, status);
+            setMsg(
+              status === "dream"
+                ? "Marked as a dream build: one you have not bought."
+                : status === "owned"
+                  ? "Marked as owned."
+                  : "No longer marked."
+            );
+          }}
+        />
       )}
       {msg ? (
         <output className="mt-2 block text-xs text-fog-400">{msg}</output>

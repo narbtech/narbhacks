@@ -82,7 +82,12 @@ export function parseBuilds(value: unknown): SavedBuild[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
   const out: SavedBuild[] = [];
-  for (const item of value) {
+  for (const raw of value) {
+    // an earlier version kept one pinned build as `dream: true`
+    const item =
+      raw && typeof raw === "object" && raw.dream === true && !raw.status
+        ? { ...raw, status: "dream" }
+        : raw;
     const parsed = SavedBuild.safeParse(item);
     if (!parsed.success || seen.has(parsed.data.id)) continue;
     seen.add(parsed.data.id);

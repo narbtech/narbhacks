@@ -10,7 +10,7 @@ vi.mock("./store", () => ({
   },
 }));
 
-import { dreamBuild, dreamFirst, useLibrary } from "./library";
+import { countBuilds, filterBuilds, useLibrary } from "./library";
 import { selectActive, selectMemory, useProfile } from "./profile";
 import {
   buildsKey,
@@ -348,53 +348,67 @@ describe("bad or missing storage", () => {
   });
 });
 
-describe("dream build", () => {
+describe("dream builds and owned builds", () => {
   const lib = () => useLibrary.getState();
-  const dreamName = () => dreamBuild(lib().builds)?.name ?? null;
+  const names = (filter: "all" | "dream" | "owned") =>
+    filterBuilds(lib().builds, filter).map((b) => b.name);
 
-  it("marks one build, replaces it, clears it, and lists it first", () => {
-    const first = lib().save("Range day");
-    const second = lib().save("Home defence");
-    lib().save("Truck gun");
-    expect(dreamName()).toBeNull();
-
-    lib().setDream(first?.id ?? "");
-    expect(dreamName()).toBe("Range day");
-    // saved order is newest first; the dream build is shown ahead of it
-    expect(savedNames()).toEqual(["Truck gun", "Home defence", "Range day"]);
-    expect(dreamFirst(lib().builds).map((b) => b.name)).toEqual([
-      "Range day",
-      "Truck gun",
-      "Home defence",
-    ]);
-
-    lib().setDream(second?.id ?? "");
-    expect(lib().builds.filter((b) => b.dream).length).toBe(1);
-    expect(dreamName()).toBe("Home defence");
-
-    lib().setDream(null);
-    expect(dreamName()).toBeNull();
+  it("saves with the status chosen, and with none when none is given", () => {
+    lib().save("Range day", undefined, "dream");
+    lib().save("Truck gun", undefined, "owned");
+    lib().save("Unsorted");
+    expect(names("all")).toEqual(["Unsorted", "Truck gun", "Range day"]);
+    expect(names("dream")).toEqual(["Range day"]);
+    expect(names("owned")).toEqual(["Truck gun"]);
+    expect(countBuilds(lib().builds)).toEqual({ all: 3, dream: 1, owned: 1 });
   });
 
-  it("is kept in storage, and a copy of it is an ordinary build", () => {
-    const b = lib().save("Dream");
-    lib().setDream(b?.id ?? "");
+  it("lets any number of builds be dream builds, and changes or clears one", () => {
+    const a = lib().save("One", undefined, "dream");
+    const b = lib().save("Two", undefined, "dream");
+    expect(names("dream")).toEqual(["Two", "One"]);
+    lib().setStatus(a?.id ?? "", "owned");
+    expect(names("dream")).toEqual(["Two"]);
+    expect(names("owned")).toEqual(["One"]);
+    lib().setStatus(b?.id ?? "", null);
+    expect(names("dream")).toEqual([]);
+    expect(lib().builds.find((x) => x.id === b?.id)).not.toHaveProperty(
+      "status"
+    );
+  });
+
+  it("is kept in storage, carried by a copy, and belongs to its profile", () => {
+    const b = lib().save("Dream", undefined, "dream");
     const stored = JSON.parse(mem.data.get(buildsKey(null)) ?? "[]");
-    expect(stored[0].dream).toBe(true);
+    expect(stored[0].status).toBe("dream");
     fresh();
-    expect(dreamName()).toBe("Dream");
-
+    expect(names("dream")).toEqual(["Dream"]);
     lib().duplicate(b?.id ?? "");
-    expect(lib().builds.filter((x) => x.dream).length).toBe(1);
-    expect(dreamName()).toBe("Dream");
+    expect(names("dream")).toEqual(["Dream copy", "Dream"]);
+
+    useProfile.getState().create({ name: "Sam" });
+    expect(names("dream")).toEqual([]);
+    useProfile.getState().signOut();
+    expect(names("dream").length).toBe(2);
   });
 
-  it("belongs to the profile it was set in", () => {
-    const b = lib().save("Guest dream");
-    lib().setDream(b?.id ?? "");
-    useProfile.getState().create({ name: "Sam" });
-    expect(dreamName()).toBeNull();
-    useProfile.getState().signOut();
-    expect(dreamName()).toBe("Guest dream");
+  it("reads a build pinned by the earlier single dream build as a dream build", () => {
+    const now = new Date().toISOString();
+    mem.data.set(
+      buildsKey(null),
+      JSON.stringify([
+        {
+          id: "b1",
+          name: "Old pin",
+          code: "ar15;x",
+          firearmId: null,
+          createdAt: now,
+          updatedAt: now,
+          dream: true,
+        },
+      ])
+    );
+    fresh();
+    expect(names("dream")).toEqual(["Old pin"]);
   });
 });

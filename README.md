@@ -83,9 +83,11 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
   full-screen model with zoom buttons, a bottom bar of large category tiles, a
   sheet of options that snaps to three heights, and a Back button that steps
   out one level at a time. The desktop keeps panels beside the model.
-- **A dream build**: one saved build per profile (or guest) can be marked as
-  the dream build. It carries a badge, stays at the top of the saved builds,
-  and the profile menu opens it from any page.
+- **Dream builds and owned builds**: every saved build can say whether it is
+  a dream build (put together here, not bought) or one you own. You choose
+  when saving (dream build is the default) and can change it later; the
+  saved builds can be filtered to either, and the profile menu lists your
+  dream builds.
 - **One sort choice for every attachment list**: default order, price low to
   high, price high to low, or name A to Z. It applies to each slot's options
   (desktop drawer, phone cards, detailed view), to parts and supplies in

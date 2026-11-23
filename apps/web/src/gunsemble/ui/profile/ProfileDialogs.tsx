@@ -1,10 +1,10 @@
 "use client";
 
-import { Box, Check, FileDown, FileUp, Plus, Sparkles } from "lucide-react";
+import { Box, Check, FileDown, FileUp, Plus } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { getFirearm } from "../../catalog";
 import type { SavedBuild } from "../../contracts";
-import { dreamFirst, useLibrary } from "../../state/library";
+import { filterBuilds, useLibrary } from "../../state/library";
 import {
   type Profile,
   selectActive,
@@ -19,6 +19,11 @@ import { Dialog } from "../kit/dialog";
 import { useNav } from "../nav";
 import { saveFile } from "../saveFile";
 import { Avatar } from "./Avatar";
+import {
+  BuildFilterChips,
+  BuildStatusBadge,
+  useBuildFilter,
+} from "./BuildStatus";
 import { FavouriteButton } from "./FavouriteButton";
 import { useProfileUi } from "./profileUi";
 
@@ -156,11 +161,7 @@ function BuildRow({ build, onOpen }: { build: SavedBuild; onOpen(): void }) {
         <span className="block break-words font-display text-base font-semibold">
           {build.name}
         </span>
-        {build.dream ? (
-          <span className="flex items-center gap-1 font-display text-[11px] font-semibold uppercase tracking-[0.1em] text-accent">
-            <Sparkles size={11} aria-hidden="true" /> Dream build
-          </span>
-        ) : null}
+        <BuildStatusBadge status={build.status} className="my-0.5" />
         <span className="block break-words text-xs text-fog-400">
           {gun ?? "Custom platform"}
         </span>
@@ -183,17 +184,26 @@ function BuildsBody() {
   const nav = useNav();
   const close = useProfileUi((s) => s.close);
   const create = useProfileUi((s) => s.open);
+  const filter = useBuildFilter((s) => s.filter);
+  const shown = filterBuilds(builds, filter);
   return (
     <div>
       <p className={section}>{whoseLabel(active)} · saved on this device</p>
+      <BuildFilterChips builds={builds} className="mb-3" />
       {builds.length === 0 ? (
         <p className={empty}>
           Nothing saved yet. Save a build from the configurator and it will be
           here next time.
         </p>
+      ) : shown.length === 0 ? (
+        <p className={empty}>
+          {filter === "dream"
+            ? "No dream builds yet. Mark a saved build as a dream build in the configurator."
+            : "Nothing marked as owned yet."}
+        </p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {dreamFirst(builds).map((b) => (
+          {shown.map((b) => (
             <BuildRow
               key={b.id}
               build={b}
