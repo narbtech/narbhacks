@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { PlatformId } from "../../contracts";
+import { keepAwake } from "../../scene/awake";
 import { useStore } from "../../state/store";
 import { type GroupId, groupOfSlot } from "./categories";
 
@@ -45,6 +46,9 @@ interface PageUi {
   drawer: Drawer;
   /** Simple view: the firearm browser shown over the stage. */
   browserOpen: boolean;
+  /** Draw the stated length, height and width over the model. Off by default. */
+  showDimensions: boolean;
+  setShowDimensions(on: boolean): void;
   /** Phone: a sheet that is not one of the drawer's kinds. */
   phoneSheet: "categories" | "more" | null;
   /** Phone: how far the sheet is pulled up. */
@@ -96,6 +100,11 @@ export const usePageUi = create<PageUi>((set) => ({
   layout: loadLayout(),
   drawer: null,
   browserOpen: false,
+  showDimensions: false,
+  setShowDimensions: (showDimensions) => {
+    set({ showDimensions });
+    keepAwake();
+  },
   phoneSheet: null,
   snap: "peek",
   searchOpen: false,

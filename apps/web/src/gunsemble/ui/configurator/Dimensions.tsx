@@ -1,17 +1,21 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
+import { useId } from "react";
 import type { Firearm, SourceRef } from "../../contracts";
 import { selectActive, useProfile } from "../../state/profile";
 import { sizeReport } from "../../state/sizing";
 import { useStore } from "../../state/store";
 import { cn } from "../kit/cn";
+import { Switch } from "../kit/switch";
+import { useDimensionLinesAvailable } from "./DimensionLines";
 import {
   dimensionSummary,
   dimensionsView,
   isRetailer,
   type Units,
 } from "./dimensionsFormat";
+import { usePageUi } from "./uiState";
 
 const MONTHS = [
   "Jan",
@@ -66,6 +70,37 @@ function useSizeNote(firearm: Firearm): string {
       ? "The stated width is not matched, because the shared model's controls and grips differ. "
       : "") +
     "Its details are illustrative."
+  );
+}
+
+/** The switch that draws the stated figures over the model. */
+function LinesSwitch() {
+  const id = useId();
+  const on = usePageUi((s) => s.showDimensions);
+  const avail = useDimensionLinesAvailable();
+  return (
+    <div>
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <label
+          htmlFor={id}
+          className={cn("text-sm text-fog-100", !avail.ok && "text-fog-500")}
+        >
+          Show dimensions on the model
+        </label>
+        <Switch
+          id={id}
+          checked={on}
+          disabled={!avail.ok}
+          aria-describedby={avail.ok ? undefined : `${id}-why`}
+          onCheckedChange={(v) => usePageUi.getState().setShowDimensions(v)}
+        />
+      </div>
+      {avail.ok ? null : (
+        <p id={`${id}-why`} className="text-xs text-fog-500">
+          {avail.reason}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -169,6 +204,7 @@ export function Dimensions({
           No dimensions on file yet for this model
         </p>
       )}
+      <LinesSwitch />
       <p className="text-xs leading-relaxed text-fog-500">{sizeNote}</p>
     </section>
   );

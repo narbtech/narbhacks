@@ -49,6 +49,15 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
   came from and only the specifications that page states. The rest are
   *listed*: on file by maker and model name so they can be found and
   previewed, with no specifications at all, and labelled "not yet researched".
+- **Published dimensions, and models sized to them.** For about 300 firearms
+  the catalog holds the maker's own figures for overall length, barrel length,
+  height, width and weight, each with the page it was read from and the date
+  (`catalog/research/dimensions/`, checked by `catalog/dimensions.test.ts`).
+  For 290 of those the 3D model is stretched so that the firearm as it
+  ships measures exactly the stated length, height and width
+  (`state/sizing.ts`; a test measures every one to within half a millimetre).
+  Accessories a customer adds keep their own size. A firearm with no figures
+  on file says "Not on file" and its model is left as drawn.
 - **Search** across firearms, model lines, makers, parts and supplies, tolerant
   of how people type ("p 320", "g19", "hk", "12ga").
 - **A deterministic compatibility engine** with three states: documented fit,
@@ -232,6 +241,23 @@ This is a demo, not a production service. Known gaps:
   be discontinued or misnamed. NFA items, state-restricted features and
   anything needing a licence beyond a standard FFL transfer are tagged, not
   handled.
+- **Dimensions cover a third of the catalog.** 298 of 899 firearms have a
+  dimensions record, all read from the maker's own site on 2026-11-23; 240
+  have an overall length, 177 a height and 166 a width. The rest show "Not on
+  file", for one of these reasons: the maker's site refuses automated reading
+  (SIG Sauer, Heckler & Koch, Mossberg, Walther, Benelli, Beretta, Stoeger,
+  Kimber, Kel-Tec, Daniel Defense, Palmetto State Armory, Dan Wesson); the
+  maker's pages carry no figures (Remington, Colt handguns; Smith & Wesson
+  gives no overall length); the catalog entry does not say which caliber or
+  barrel length it is, so no single row of the maker's table applies; the
+  page is gone; or the maker's site was not on the session's allowed network
+  list. A manufacturer data feed or spec sheets would close these gaps.
+- **A model sized to published figures is still an illustrative model.** Its
+  outside length, height and width match; its shape is the shared one for that
+  type of firearm. Where matching a published width would have turned round
+  parts oval (the published width counts every lever and grip panel), the
+  width is left unmatched and the interface says so. Eight firearms are too
+  different from their shared model to stretch honestly and are left as drawn.
 - **Most parts have no source yet.** About 280 of the 1,000 parts carry a
   source page; the rest were named from general knowledge, use the brand
   "Factory" where no product name was certain, and show sample prices.

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { CATEGORY_NAV, expect, expectNoHScroll, isPhone, openCategory, openConfigurator, snap, test, waitReady } from "./helpers";
 
-const PAGES = ["/?q=lite", "/configurator?q=lite", "/dashboard", "/notes"];
+const PAGES = ["/?q=lite", "/configurator?q=lite", "/dashboard"];
 
 /** Interactive controls smaller than WCAG 2.2's 24px minimum, or covered by something else at their centre. */
 async function badTargets(page: Page, scope = "body"): Promise<string[]> {

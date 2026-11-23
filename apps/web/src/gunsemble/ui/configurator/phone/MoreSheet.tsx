@@ -18,6 +18,7 @@ import { Switch } from "../../kit/switch";
 import { useNav } from "../../nav";
 import { ProfileButton } from "../../profile/ProfileButton";
 import { tour } from "../../tour";
+import { useDimensionLinesAvailable } from "../DimensionLines";
 import { ExplodeSlider } from "../ExplodeSlider";
 import { compareWithStock, QUALITY, takeScreenshot } from "../Toolbar";
 import { usePageUi } from "../uiState";
@@ -53,18 +54,38 @@ function Toggle({
   label,
   checked,
   onChange,
+  disabled,
+  hint,
 }: {
   label: string;
   checked: boolean;
   onChange(): void;
+  disabled?: boolean;
+  hint?: string;
 }) {
   const id = useId();
   return (
-    <div className="flex min-h-12 items-center justify-between gap-3 px-3">
-      <label htmlFor={id} className="text-[15px] text-fog-100">
-        {label}
-      </label>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    <div className="px-3">
+      <div className="flex min-h-12 items-center justify-between gap-3">
+        <label
+          htmlFor={id}
+          className={cn("text-[15px] text-fog-100", disabled && "text-fog-500")}
+        >
+          {label}
+        </label>
+        <Switch
+          id={id}
+          checked={checked}
+          disabled={disabled}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          onCheckedChange={onChange}
+        />
+      </div>
+      {hint ? (
+        <p id={`${id}-hint`} className="-mt-1 pb-2 text-xs text-fog-500">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -74,6 +95,8 @@ export function MoreSheetBody() {
   const ready = useStore((s) => s.status === "ready" && !!s.build);
   const labels = useStore((s) => s.labels);
   const markers = useStore((s) => s.markers);
+  const showDims = usePageUi((s) => s.showDimensions);
+  const dimsAvail = useDimensionLinesAvailable();
   const beams = useStore((s) => s.beams);
   const spin = useStore((s) => s.spin);
   const quality = useStore((s) => s.quality);
@@ -142,6 +165,13 @@ export function MoreSheetBody() {
           label="Part labels"
           checked={labels}
           onChange={() => st.toggle("labels")}
+        />
+        <Toggle
+          label="Show dimensions on the model"
+          checked={showDims}
+          disabled={!dimsAvail.ok}
+          hint={dimsAvail.ok ? undefined : dimsAvail.reason}
+          onChange={() => ui.setShowDimensions(!showDims)}
         />
         <Toggle
           label="Slot markers"

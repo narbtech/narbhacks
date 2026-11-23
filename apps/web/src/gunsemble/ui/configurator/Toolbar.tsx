@@ -8,6 +8,7 @@ import {
   MapPin,
   Minimize,
   RotateCw,
+  Ruler,
   SplitSquareHorizontal,
   Tag,
   Video,
@@ -32,6 +33,7 @@ import {
   MenuTrigger,
 } from "../kit/menu";
 import { Tooltip } from "../kit/tooltip";
+import { useDimensionLinesAvailable } from "./DimensionLines";
 import { ExplodeSlider } from "./ExplodeSlider";
 import { usePageUi } from "./uiState";
 
@@ -56,8 +58,10 @@ function ToolButton({
   onClick,
   children,
   className,
+  disabled,
 }: {
   label: string;
+  disabled?: boolean;
   pressed?: boolean;
   onClick?(): void;
   children: ReactNode;
@@ -70,8 +74,9 @@ function ToolButton({
         aria-label={label}
         aria-pressed={pressed}
         onClick={onClick}
+        disabled={disabled}
         className={cn(
-          "grid h-10 w-10 shrink-0 place-items-center rounded-md text-fog-300 transition-colors hover:bg-ink-700 hover:text-fog-50",
+          "grid h-10 w-10 shrink-0 disabled:opacity-40 disabled:hover:bg-transparent place-items-center rounded-md text-fog-300 transition-colors hover:bg-ink-700 hover:text-fog-50",
           pressed &&
             "bg-accent/15 text-accent hover:bg-accent/20 hover:text-accent",
           className
@@ -154,6 +159,8 @@ export function Toolbar({
 }) {
   const spin = useStore((s) => s.spin);
   const labels = useStore((s) => s.labels);
+  const showDims = usePageUi((s) => s.showDimensions);
+  const dimsAvail = useDimensionLinesAvailable();
   const markers = useStore((s) => s.markers);
   const beams = useStore((s) => s.beams);
   const quality = useStore((s) => s.quality);
@@ -228,6 +235,20 @@ export function Toolbar({
         onClick={() => st.toggle("labels")}
       >
         <Tag size={18} />
+      </ToolButton>
+      <ToolButton
+        label={
+          dimsAvail.ok
+            ? showDims
+              ? "Hide dimensions on the model"
+              : "Show dimensions on the model"
+            : `Show dimensions on the model. ${dimsAvail.reason}`
+        }
+        pressed={showDims}
+        disabled={!dimsAvail.ok}
+        onClick={() => usePageUi.getState().setShowDimensions(!showDims)}
+      >
+        <Ruler size={18} />
       </ToolButton>
       <ToolButton
         label={markers ? "Hide slot markers" : "Show slot markers"}

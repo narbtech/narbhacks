@@ -22,6 +22,7 @@ import { tour } from "../tour";
 import { summarize } from "./BuildPanel";
 import { groupsFor } from "./categories";
 import { GROUP_ICONS } from "./categoryIcons";
+import { useDimensionLinesAvailable } from "./DimensionLines";
 import { ExplodeSlider } from "./ExplodeSlider";
 import { FirearmBrowser } from "./FirearmBrowser";
 import { BackButton } from "./shared";
@@ -174,6 +175,8 @@ export function ViewCluster({
 }) {
   const spin = useStore((s) => s.spin);
   const labels = useStore((s) => s.labels);
+  const showDims = usePageUi((s) => s.showDimensions);
+  const dimsAvail = useDimensionLinesAvailable();
   const markers = useStore((s) => s.markers);
   const beams = useStore((s) => s.beams);
   const quality = useStore((s) => s.quality);
@@ -220,6 +223,18 @@ export function ViewCluster({
             onCheckedChange={() => st.toggle("labels")}
           >
             Part labels
+          </MenuCheck>
+          <MenuCheck
+            checked={showDims}
+            disabled={!dimsAvail.ok}
+            onCheckedChange={(on) => usePageUi.getState().setShowDimensions(on)}
+          >
+            Show dimensions on the model
+            {dimsAvail.ok ? null : (
+              <span className="block text-xs text-fog-500">
+                {dimsAvail.reason}
+              </span>
+            )}
           </MenuCheck>
           <MenuCheck
             checked={markers}

@@ -81,14 +81,17 @@ export function MenuCheck({
   checked,
   onCheckedChange,
   children,
+  disabled,
 }: {
   checked: boolean;
   onCheckedChange(checked: boolean): void;
   children: ReactNode;
+  disabled?: boolean;
 }) {
   return (
     <RadixMenu.CheckboxItem
       checked={checked}
+      disabled={disabled}
       onCheckedChange={onCheckedChange}
       onSelect={(e) => e.preventDefault()}
       className={item}

@@ -7,6 +7,7 @@ import { selectShown, useStore } from "../../state/store";
 import type { SlotDef } from "../../types";
 import { cn } from "../kit/cn";
 import { focusSlot } from "./actions";
+import { DimensionLines, frameHooks } from "./DimensionLines";
 
 const LABEL_H = 22;
 const LABEL_LIFT = 16;
@@ -165,9 +166,13 @@ export function SceneOverlay() {
         show(el, pt.x - MARKER / 2, pt.y - MARKER / 2);
       }
     };
-    bridge.onFrame = place;
+    const run = () => {
+      place();
+      for (const hook of frameHooks) hook();
+    };
+    bridge.onFrame = run;
     return () => {
-      if (bridge.onFrame === place) bridge.onFrame = null;
+      if (bridge.onFrame === run) bridge.onFrame = null;
     };
   }, [parts, slots]);
 
@@ -176,6 +181,7 @@ export function SceneOverlay() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
       data-testid="scene-overlay"
     >
+      <DimensionLines />
       <div aria-hidden="true">
         {parts.map((p) => (
           <div
