@@ -58,6 +58,8 @@ export function CachedShadowMaps() {
   }, [gl]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
+    // the clock starts again from zero when drawing resumes after a rest
+    if (t < last.current) last.current = t - 4;
     if (modelDirty() || t - last.current > 3) {
       gl.shadowMap.needsUpdate = true;
       last.current = t;
@@ -297,6 +299,8 @@ export function ContactShadow({
     floor.visible = !off;
     if (off) return;
     const t = clock.elapsedTime;
+    // the clock starts again from zero when drawing resumes after a rest
+    if (t < last.current) last.current = -1;
     if (!modelDirty() && last.current >= 0 && t - last.current < 3) return;
     last.current = t;
 

@@ -36,7 +36,7 @@ test.describe("saved builds and sharing", () => {
     await dialog(page).getByRole("button", { name: `Rename ${oldName}` }).click();
     await dialog(page).getByRole("textbox", { name: "Build name" }).fill("Range day optic");
     await dialog(page).getByRole("button", { name: "Save name" }).click();
-    await expect(dialog(page).getByText("Range day optic", { exact: true })).toBeVisible();
+    await expect(dialog(page).getByRole("listitem").getByText("Range day optic", { exact: true })).toBeVisible();
 
     // a second, different build
     await dialog(page).getByRole("button", { name: "Close" }).click();
@@ -62,7 +62,7 @@ test.describe("saved builds and sharing", () => {
     // each profile now reopens its own last build, so a reload may bring the optic back; Open must still work
     void stock;
     await headerAction(page, info, "saved");
-    await expect(dialog(page).getByText("Range day optic", { exact: true })).toBeVisible();
+    await expect(dialog(page).getByRole("listitem").getByText("Range day optic", { exact: true })).toBeVisible();
     await expect(dialog(page).getByText("Your builds (2)")).toBeVisible();
     await dialog(page).getByRole("listitem").filter({ hasText: "Range day optic" }).getByRole("button", { name: "Open" }).click();
     await expect(dialog(page)).toHaveCount(0);

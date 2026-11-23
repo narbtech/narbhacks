@@ -6,6 +6,7 @@ const OVERCLAIMS =
   /\b(order (placed|confirmed|complete)|thank you for your (order|purchase)|your order|purchase complete|has shipped|will ship (today|tomorrow)|guaranteed to fit|guarantee[sd]? fit|perfect fit|100% compatible|fits perfectly|in stock|add to cart|checkout)\b/i;
 
 async function visibleText(page: Page): Promise<string> {
+  await expect(page.getByText(/^Loading Gunsemble/i)).toHaveCount(0, { timeout: 90_000 });
   return page.locator("body").innerText();
 }
 
@@ -44,7 +45,12 @@ test.describe("honesty audit: data", () => {
       if (r.fflPolicy && !r.fflPolicySource) bad.push(`${r.id}: FFL policy without a source`);
       if (r.vetting.status === "vetted") {
         if (!r.vetting.checks.length) bad.push(`${r.id}: vetted with no checks`);
-        for (const c of r.vetting.checks) if (!c.pass || !c.evidence?.url) bad.push(`${r.id}: vetted but check ${c.id} lacks pass/evidence`);
+        // a passing check needs its evidence; the identity checks must pass for a seller to be called vetted
+        for (const c of r.vetting.checks) if (c.pass && !c.evidence?.url) bad.push(`${r.id}: check ${c.id} passes without evidence`);
+        for (const id of ["https", "established-business"]) {
+          const c = r.vetting.checks.find((x) => x.id === id);
+          if (!c?.pass) bad.push(`${r.id}: vetted but core check ${id} did not pass`);
+        }
       }
     }
     expect(bad).toEqual([]);

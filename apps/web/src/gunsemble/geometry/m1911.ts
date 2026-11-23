@@ -30,6 +30,7 @@ import {
   helixX,
   Kit,
   latheX,
+  loft,
   type MatKey,
   merge,
   mirrorZ,
@@ -39,9 +40,11 @@ import {
   picatinny,
   poly,
   rbox,
+  ring,
   rotZ,
   THREE,
   tr,
+  type Vec3,
   withHoles,
 } from "./kit";
 
@@ -133,18 +136,35 @@ const LEFT = new THREE.Matrix4().makeScale(1, 1, -1);
 /* slide assembly                                                      */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The slide's crown as [z, y], right flat to left flat: the sides stay flat
+ * to `yFlat` and roll over in one continuous radius (a squarish superellipse,
+ * so the shoulders carry light the way the real radiused top does).
+ */
+function crown(half: number, yFlat: number, yTop: number, n = 9): Pt[] {
+  const e = 2 / 2.6;
+  const right: Pt[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = (i / n) * (Math.PI / 2);
+    right.push([
+      half * Math.cos(t) ** e,
+      yFlat + (yTop - yFlat) * Math.sin(t) ** e,
+    ]);
+  }
+  const left = right
+    .slice(0, n)
+    .reverse()
+    .map(([z, y]) => [-z, y] as Pt);
+  return [...right, ...left];
+}
+
+const G_TOP = GOVT.SLIDE_TOP - 0.05;
+
 /** Slide cross-section, drawn as [z, y]: flat sides rolling into a rounded top. */
 const SECTION: P3[] = [
   [-11.5, -19.5, 0.5],
   [11.5, -19.5, 0.5],
-  [11.5, 4.5, 2],
-  [10.2, 8.4, 2],
-  [7.4, 10.6, 2],
-  [3.5, 11.2, 2],
-  [-3.5, 11.2, 2],
-  [-7.4, 10.6, 2],
-  [-10.2, 8.4, 2],
-  [-11.5, 4.5, 2],
+  ...crown(11.5, 3.5, GOVT.SLIDE_TOP).map(([z, y]) => [z, y, 0] as P3),
 ];
 
 export type SlideStyle = "gi" | "modern" | "optic";
@@ -250,15 +270,13 @@ export function opticCoverPlate(): PartGeo {
     .add(
       "slide",
       extrudeZY(
+        // the slide's own crown above the deck, a hair inside the flats
         poly([
-          [-10.75, G.DECK_Y + 0.05, 0],
-          [10.75, G.DECK_Y + 0.05, 0],
-          [10.2, 8.4, 1.5],
-          [7.4, 10.6, 2],
-          [3.5, 11.2, 2],
-          [-3.5, 11.2, 2],
-          [-7.4, 10.6, 2],
-          [-10.2, 8.4, 1.5],
+          [-10.8, G.DECK_Y + 0.05],
+          [10.8, G.DECK_Y + 0.05],
+          ...crown(11.2, 3.5, G.SLIDE_TOP - 0.05).filter(
+            ([, y]) => y > G.DECK_Y + 0.6
+          ),
         ]),
         G.DECK_X0 + 0.15,
         G.DECK_X1 - 0.15,
@@ -422,7 +440,19 @@ function dots(
 export function frontSight(style: SightStyle, L = GOVT.SLIDE_LEN): PartGeo {
   const H = SIGHT_TOP[style];
   // every style is shown in a dovetail blank so the slide cut is always filled
-  const k = new Kit().add("slide", box(186, 196, 9.6, 11.05, -7.3, 7.3));
+  const k = new Kit().add(
+    "slide",
+    extrudeZY(
+      poly([
+        [-7.2, 9.6],
+        [7.2, 9.6],
+        ...crown(11.45, 3.5, G_TOP).filter(([, y]) => y > 10),
+      ]),
+      186,
+      196,
+      0.25
+    )
+  );
   if (style === "gi") {
     k.add(
       "steel",
@@ -682,17 +712,20 @@ export function bushing(L = GOVT.SLIDE_LEN): PartGeo {
       [
         [197, 7.45],
         [197, 9.62],
-        [207.2, 9.62],
-        [207.7, 9.2],
-        [207.7, 7.45],
+        // the collar stands a millimetre proud of the slide, edge rolled
+        [207.3, 9.62],
+        [207.9, 9.5],
+        [208.3, 9.0],
+        [208.3, 7.95],
+        [207.9, 7.45],
         [197, 7.45],
       ],
       0,
       0,
       40
     ),
-    // finger that holds the recoil plug in
-    rbox(205.2, 207.6, -11.4, -8.4, -3.2, 3.2, 0.5)
+    // finger that holds the recoil plug in, lying over the plug's rim
+    rbox(205.6, 208.1, -11.2, -8.4, -3.2, 3.2, 0.6)
   );
   if (L !== GOVT.SLIDE_LEN)
     k.transform(new THREE.Matrix4().makeTranslation(L - GOVT.SLIDE_LEN, 0, 0));
@@ -799,9 +832,12 @@ export function springPlug(L = GOVT.SLIDE_LEN): PartGeo {
         [194, 3.5],
         [190, 3.5],
         [190, 4.3],
-        [204.4, 4.3],
-        [205, 3.7],
-        [205, 0],
+        [205, 4.3],
+        [205.8, 3.6],
+        // the cupped face of the plug
+        [205.8, 2.7],
+        [205.1, 2.3],
+        [205.1, 0],
       ],
       GOVT.SPRING_Y,
       0,
@@ -1000,46 +1036,149 @@ function wellPrism(
   );
 }
 
-/** The frame's upper outline: rails, dust cover and the tang over the web of the hand. */
-function upperOutline(front: number, dust: number): P3[] {
-  const G = GOVT;
-  return [
-    [-3.5, G.FRAME_TOP, 0.8],
-    [front, G.FRAME_TOP, 0.6],
-    [front, dust, dust < -32 ? 1.2 : 3.5],
-    [G.GUARD_FRONT, dust, 0],
-    [G.GUARD_FRONT - 2, -33.5, 0],
-    gp(0, 0, 0),
-  ];
+/**
+ * Rounded-rectangle loft section: u runs from u0 to u1, v across ±hv; r0
+ * rounds the two corners at u0, r1 the two at u1. Every ring has the same
+ * point count whatever the radii, so sections can change shape along a loft.
+ */
+function rrRing(
+  u0: number,
+  u1: number,
+  hv: number,
+  r0: number,
+  r1: number,
+  map: (u: number, v: number) => Vec3,
+  k = 5
+): Vec3[] {
+  const lim = Math.min((u1 - u0) / 2, hv) - 0.01;
+  const a = Math.max(0.02, Math.min(r0, lim));
+  const b = Math.max(0.02, Math.min(r1, lim));
+  const out: Vec3[] = [];
+  const corner = (cu: number, cv: number, r: number, a0: number) => {
+    for (let i = 0; i <= k; i++) {
+      const t = deg(a0 + (90 * i) / k);
+      out.push(map(cu + Math.cos(t) * r, cv + Math.sin(t) * r));
+    }
+  };
+  corner(u1 - b, hv - b, b, 0);
+  corner(u0 + a, hv - a, a, 90);
+  corner(u0 + a, -hv + a, a, 180);
+  corner(u1 - b, -hv + b, b, 270);
+  return out;
 }
-const TANG: P3[] = [
-  [14, -27.6, 3],
-  [8, -25.6, 3],
-  [2, -24.6, 2],
-  [-3, -23, 1.5],
-  [-4.6, -20.8, 0.8],
-];
 
-function guardShape(): THREE.Shape {
-  const G = GOVT;
-  return withHoles(
-    poly([
-      [66, -30, 0],
-      [G.GUARD_FRONT, -30, 0],
-      [G.GUARD_FRONT + 0.5, -55, 6],
-      [108, -62.2, 6.5],
-      [64, -62.2, 8],
-      [50, -60, 0],
-      [50, -30, 0],
-    ]),
-    poly([
-      [atY(-36.5, 0)[0], -36.5, 0],
-      [108.5, -36.5, 3],
-      [109, -51, 5],
-      [103.5, -56.6, 5],
-      [atY(-56.6, 0)[0], -56.6, 0],
-    ])
+/** Maps a grip section (d back from the front strap, z) at depth s onto the gun. */
+const gripMap =
+  (s: number) =>
+  (d: number, z: number): Vec3 => {
+    const [x, y] = gripPt(s, d);
+    return [x, y, z];
+  };
+
+/**
+ * Receiver and dust cover, lofted along the bore: square-shouldered rails
+ * under the slide (a hairline below it), a dust cover whose underside rolls
+ * round like a slim rail, and the tang tapering back over the web of the hand.
+ * Rows are x, top, bottom, half width, bottom-edge radius.
+ */
+function receiver(front: number, dust: number, railed: boolean) {
+  const T = GOVT.FRAME_TOP;
+  const GF = GOVT.GUARD_FRONT;
+  const rd = railed ? 1.4 : 5;
+  const rows: [number, number, number, number, number][] = [
+    [-4.9, -20.5, -21.3, 8, 0.3],
+    [-4.2, -20.2, -22.3, 10.2, 0.8],
+    [-3, T, -23, 11, 1.2],
+    [2, T, -24.6, 11, 1.5],
+    [8, T, -25.6, 11, 1.5],
+    [14, T, -27.6, 11, 1.5],
+    [18, T, -30.2, 11, 1.8],
+    [22, T, -32.4, 11, 2],
+    [26, T, -32.6, 11, 2],
+    [GF - 2, T, -32.6, 11, 2],
+    [GF + 0.8, T, dust, 11, rd],
+    [front - 1.6, T, dust, 11, rd],
+    [front - 0.5, T - 0.3, dust + 0.5, 10.6, rd],
+    [front, T - 0.9, dust + 1.3, 9.8, rd],
+  ];
+  return loft(
+    rows.map(([x, t, b, h, r]) =>
+      rrRing(b, t, h, r, 0.9, (u, v) => [x, u, v], 5)
+    )
   );
+}
+
+/** Front strap radius: the grip frame is an oval, flat only under the panels. */
+const STRAP_R = 7;
+
+/**
+ * Grip frame from the receiver down to `s1`: a rounded front strap, flat
+ * sides for the panels and a square back where the grip safety and
+ * mainspring housing take over. The top section leans so it stays inside
+ * the receiver at both straps; `bevel` rolls the bottom edge into the
+ * magazine well mouth.
+ */
+function gripCore(s1: number, bevel: boolean) {
+  const lean = (d: number, z: number): Vec3 =>
+    gripMap(-1.6 + (2.4 * d) / 41)(d, z);
+  const rings = [rrRing(0, 41, 11, STRAP_R, 1.2, lean, 6)];
+  if (bevel) {
+    rings.push(
+      rrRing(0, 41, 11, STRAP_R, 1.2, gripMap(s1 - 1.6), 6),
+      rrRing(0.45, 40.7, 10.55, STRAP_R - 0.5, 0.9, gripMap(s1 - 0.45), 6),
+      rrRing(1.5, 40, 9.5, STRAP_R - 1.5, 0.4, gripMap(s1), 6)
+    );
+  } else rings.push(rrRing(0, 41, 11, STRAP_R, 1.2, gripMap(s1), 6));
+  return loft(rings);
+}
+
+/** The dark mouth of the magazine well under the grip. */
+function wellMouth(end: number) {
+  return loft([
+    rrRing(5.2, 40.8, 7.7, 1.5, 1.5, gripMap(end + 0.02), 3),
+    rrRing(5.2, 40.8, 7.7, 1.5, 1.5, gripMap(end + 0.16), 3),
+  ]);
+}
+
+/**
+ * Trigger guard: an oval section with rolled edges, swept from inside the
+ * dust cover round the trigger and up into the front strap, which it meets
+ * in an undercut so the hand can ride high.
+ */
+function guardLoop(w: number) {
+  const sE = gripS(-53.5, 0);
+  const pts: Pt[] = [
+    [111.6, -30.6],
+    [111.7, -40],
+    [111.3, -50.5],
+    [108.8, -56.9],
+    [102.5, -59.3],
+    [86, -59.5],
+    [70, -59.3],
+    [62.5, -58.7],
+    [57.8, -56.6],
+    gripPt(sE, 3),
+  ];
+  const curve = new THREE.CatmullRomCurve3(
+    pts.map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    false,
+    "centripetal"
+  );
+  const N = 40;
+  const rings: Vec3[][] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const p = curve.getPoint(t);
+    const tg = curve.getTangent(t);
+    const nx = -tg.y;
+    const ny = tg.x;
+    // a touch heavier along the bottom, where it takes knocks
+    const th = 2.9 + 0.3 * Math.sin(Math.PI * t);
+    rings.push(
+      ring(0, 0, th, w, (u, v) => [p.x + nx * u, p.y + ny * u, v], 16, 2.6)
+    );
+  }
+  return loft(rings);
 }
 
 export type FrameSize = "full" | "compact";
@@ -1056,24 +1195,14 @@ export function frame(
   const G = GOVT;
   const end = size === "compact" ? G.GRIP_END_COMPACT : G.GRIP_END;
   const dust = railed ? -33.5 : -31.5;
-  const outline: P3[] = [
-    ...upperOutline(front, dust),
-    gp(end, 0, 2.5),
-    gp(end, 43, 1.5),
-    atY(-30.2, 43, 2),
-    ...TANG,
-  ];
-  let body = extrudeXY(poly(outline), -11, 11, 1.1, 3);
-  body = cut(
-    body,
-    merge([
-      wellPrism(7.6, -30, end + 7, 5.5, 40.6),
-      box(-6, 18, -36, -19, -3.9, 3.9), // hammer slot
-      box(70.5, 86, -37, -27, -4.4, 4.4), // trigger slot
-    ])
-  );
-  const guard = extrudeXY(guardShape(), -5.2, 5.2, 2.2, 3);
-  const k = new Kit().add("metal", body, guard);
+  const k = new Kit()
+    .add(
+      "metal",
+      receiver(front, dust, railed),
+      gripCore(end, true),
+      guardLoop(5.2)
+    )
+    .add("rubber", wellMouth(end));
   if (railed) {
     k.add(
       "metal",
@@ -1088,20 +1217,28 @@ export function frame(
 }
 
 /** Square pyramids on a diamond lattice: hand-cut checkering, as one geometry. */
-function pyramids(centres: Pt[], h: number, height: number, z0: number) {
-  const A: Pt = [-SIN * h, -COS * h];
-  const B: Pt = [-COS * h, SIN * h];
+function pyramids(
+  centres: Pt[],
+  h: number,
+  height: number,
+  z0: number,
+  rake = GOVT.RAKE
+) {
+  const sn = Math.sin(deg(rake));
+  const cs = Math.cos(deg(rake));
+  const A: Pt = [-sn * h, -cs * h];
+  const B: Pt = [-cs * h, sn * h];
   const pos: number[] = [];
   for (const [cx, cy] of centres) {
-    const ring: Pt[] = [
+    const quad: Pt[] = [
       [cx + A[0], cy + A[1]],
       [cx - B[0], cy - B[1]],
       [cx - A[0], cy - A[1]],
       [cx + B[0], cy + B[1]],
     ];
     for (let i = 0; i < 4; i++) {
-      const p = ring[i];
-      const q = ring[(i + 1) % 4];
+      const p = quad[i];
+      const q = quad[(i + 1) % 4];
       pos.push(p[0], p[1], z0, q[0], q[1], z0, cx, cy, z0 + height);
     }
   }
@@ -1139,22 +1276,8 @@ function lattice(
 export function frameDS(front = GOVT.FRAME_FRONT): PartGeo {
   const G = GOVT;
   const end = G.GRIP_END;
-  const upper: P3[] = [
-    ...upperOutline(front, -33.5),
-    atY(-37.5, 0, 0),
-    atY(-37.5, 43, 0),
-    atY(-30.2, 43, 2),
-    ...TANG,
-  ];
-  let steel = extrudeXY(poly(upper), -11, 11, 1, 2);
-  steel = cut(
-    steel,
-    merge([
-      wellPrism(7.6, -30, 40, 5.5, 40.6),
-      box(-6, 18, -36, -19, -3.9, 3.9),
-      box(70.5, 86, -37, -27, -4.4, 4.4),
-    ])
-  );
+  // the steel upper and the top of the grip frame the module bolts round
+  const steel = merge([receiver(front, -33.5, true), gripCore(12, false)]);
   // grip module: wider, with a stepped backstrap under the grip safety
   const mod: P3[] = [
     atY(-36.6, -1.4, 1),
@@ -1166,7 +1289,7 @@ export function frameDS(front = GOVT.FRAME_FRONT): PartGeo {
   ];
   let grip = extrudeXY(poly(mod), -14.2, 14.2, 4.6, 4);
   grip = cut(grip, wellPrism(11.2, -30, end + 12, 4.5, 41.6));
-  const guard = extrudeXY(guardShape(), -6.2, 6.2, 2.6, 3);
+  const guard = guardLoop(6.2);
   const flare = magwellShell(
     end - 2,
     end + 9,
@@ -1251,14 +1374,47 @@ export function slideStop(style: StopStyle = "std"): PartGeo {
         2
       )
     );
-    for (let x = 54; x < 70; x += 1.8)
-      k.add("metal", box(x, x + 0.8, -26.4, -22, -14.95, -14.3));
+    k.add("metal", checkerLeft(54.6, 70.4, -26.6, -22.2, 14.5));
   } else {
-    // grooves across the thumb pad
-    for (let x = 63.4; x < 73; x += 1.8)
-      k.add("metal", box(x, x + 0.8, -26.4, -21.8, -13.25, -12.6));
+    // a raised, checkered thumb pad
+    k.add(
+      "metal",
+      extrudeXY(
+        poly(
+          [
+            [63, -21.6],
+            [73.4, -21.6],
+            [73.4, -26.9],
+            [63, -26.9],
+          ],
+          1
+        ),
+        -13.5,
+        -12.4,
+        0.35,
+        2
+      ),
+      checkerLeft(63.8, 72.6, -26.2, -22.3, 13.45)
+    );
   }
   return k.build();
+}
+
+/** Diamond checkering on a left-hand face at z = -face, filling a rectangle. */
+function checkerLeft(
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  face: number,
+  h = 0.7
+) {
+  const pts: Pt[] = [];
+  for (let i = 0; x0 + i * h <= x1 - h * 0.5; i++)
+    for (let j = 0; y0 + j * h <= y1 - h * 0.5; j++)
+      if ((i + j) % 2 === 0)
+        pts.push([x0 + h * 0.5 + i * h, y0 + h * 0.5 + j * h]);
+  return mirrorZ(pyramids(pts, h, 0.45, face - 0.05, 0));
 }
 
 export type SafetyStyle = "gi" | "ext" | "ambi";
@@ -1289,40 +1445,48 @@ export function thumbSafety(style: SafetyStyle = "ext"): PartGeo {
           [4, -27.6, 3],
           [-2.4, -25.4, 2],
         ]);
+  // the paddle: a ledge standing out from the lever for the thumb to ride
+  // on, drawn in plan so its top is a flat shelf, serrated across
+  const paddle = (pts: P3[], y0: number, ribs: [number, number, number]) => {
+    const out = [extrudeXZ(poly(pts), y0, -20.4, 0.5, 2)];
+    const [x0, x1, zOut] = ribs;
+    for (let x = x0; x < x1; x += 1.5)
+      out.push(box(x, x + 0.6, -20.6, -20.15, zOut, -12.6));
+    return out;
+  };
   const shelf =
     style === "gi"
-      ? extrudeXY(
-          poly(
-            [
-              [16, -20.5],
-              [22.6, -21],
-              [23.2, -22.4],
-              [17, -23.4],
-            ],
-            0.6
-          ),
-          -13.6,
-          -12.4,
-          0.4
+      ? paddle(
+          [
+            [16.5, -12.2, 0],
+            [23, -12.2, 0],
+            [23.7, -13.4, 0.6],
+            [22.6, -14.4, 0.6],
+            [17, -13.9, 0.6],
+          ],
+          -22.2,
+          [18, 22, -13.6]
         )
-      : extrudeXY(
-          poly(
-            [
-              [20, -20.3],
-              [34.6, -20.6],
-              [35.6, -22.6],
-              [33.4, -24.2],
-              [22, -24.6],
-            ],
-            1
-          ),
-          -15,
-          -12.4,
-          0.6,
-          2
+      : paddle(
+          [
+            [20.5, -12.2, 0],
+            [34.8, -12.2, 0],
+            [35.9, -13.6, 1],
+            [34.6, -16.9, 1.6],
+            [24.5, -16.3, 1.6],
+            [21, -14.6, 1],
+          ],
+          -22.8,
+          [22.6, 33.6, -15.8]
         );
-  const left = [extrudeXY(lever, -12.7, -11, 0.45, 2), shelf];
-  const k = new Kit().add("metal", left, cylZ(2, -11.2, 9.6, px, py, 14));
+  const left = [extrudeXY(lever, -12.7, -11, 0.6, 2), ...shelf];
+  const k = new Kit().add(
+    "metal",
+    left,
+    // domed head of the pivot pin
+    cylZ(2.3, -13.15, -12.55, px, py, 20, 3),
+    cylZ(2, -11.2, 9.6, px, py, 14)
+  );
   if (style === "ambi") {
     // the right-hand lever, slimmer so it does not dig into the trigger finger
     const right = extrudeXY(
@@ -1338,10 +1502,22 @@ export function thumbSafety(style: SafetyStyle = "ext"): PartGeo {
       ]),
       11,
       12.4,
-      0.4,
+      0.5,
       2
     );
-    k.add("metal", right, cylZ(2, 9.4, 11.2, px, py, 14));
+    const pad = paddle(
+      [
+        [22, -12.2, 0],
+        [31.2, -12.2, 0],
+        [31.6, -13.4, 0.8],
+        [30.4, -14.8, 1],
+        [23.5, -14.4, 1],
+      ],
+      -22.4,
+      [23.4, 30, -14]
+    ).map(mirrorZ);
+    k.add("metal", right, pad, cylZ(3, 12.2, 12.8, px, py, 20, 2.3));
+    k.add("metal", cylZ(2, 9.4, 11.2, px, py, 14));
   }
   return k.build();
 }
@@ -1413,7 +1589,7 @@ export function magCatch(face = 11): PartGeo {
   const o = face - 11;
   const k = new Kit().add(
     "metal",
-    cylZ(4.4, -13.3 - o, -10.9, cx, cy, 28),
+    cylZ(4.4, -13.3 - o, -9, cx, cy, 28),
     latheZRing(cx, cy, 4.4, 3.6, -13.75 - o, -13.2 - o),
     box(cx - 2.6, cx + 2.6, cy - 2.3, cy + 2.3, -11, -7.5),
     box(cx - 2.6, cx + 2.6, cy - 2.3, cy + 2.3, 7.5, 9.2)
@@ -1461,48 +1637,47 @@ export function gripSafety(
   style: GripSafetyStyle = "std",
   mat: MatKey = "metal"
 ): PartGeo {
-  let pts: P3[];
-  if (style === "gi") {
-    // the original short tang: a small spur over the web of the hand
-    pts = [
-      [-6, -21.6, 1],
-      [-4.6, -21.4, 0],
-      [8, -21.8, 0],
-      [12, -24.5, 0],
-      gp(12, 40.5, 0),
-      gp(42, 40.5, 0),
-      gp(42.2, 47.3, 0.8),
-      gp(14, 47.3, 3),
-      [8.5, -29.4, 3],
-      [3, -27.6, 3],
-      [-2.6, -25.8, 2],
-      [-6.6, -24.2, 1.2],
-    ];
-  } else {
-    const b = BEAVERTAIL[style];
-    const t = b.tail;
-    const l = b.lift;
-    pts = [
-      [-13.6 - t, -22.6, 1.4],
-      [-4.6, -21.4, 0],
-      [8, -21.8, 0],
-      [12, -24.5, 0],
-      gp(12, 40.5, 0),
-      gp(42, 40.5, 0),
-      gp(42.2, 47.3, 0.8),
-      gp(37, 47.3 + b.bump, 3), // the bump that makes sure the palm presses it in
-      gp(29, 47.3, 3),
-      gp(14 - l, 47.3, 2),
-      [8.5, -29.4 + l, 3],
-      [2, -27.9 + l, 4],
-      [-5, -27.1 + l * 0.8, 3],
-      [-10.5 - t * 0.6, -26.5 + l * 0.5 - b.pad, 2],
-      [-13.9 - t, -25 + l * 0.3 - b.pad, 1.4],
-    ];
+  const b = BEAVERTAIL[style];
+  const t = b.tail;
+  const l = b.lift;
+  const p = b.pad;
+  // The tang, lofted along the bore so it reads as a spoon from above:
+  // rows are x, top, bottom, half width, from the tip forward to where it
+  // disappears up under the frame's tang.
+  const tail: [number, number, number, number][] =
+    style === "gi"
+      ? [
+          [-6.7, -22.1, -23.5, 3],
+          [-6.2, -21.7, -24.3, 6.4],
+          [-5, -21.5, -25.1, 8.8],
+          [-2.6, -21.5, -25.8, 10],
+        ]
+      : [
+          [-13.9 - t, -23.3 + 0.3 * l - 0.4 * p, -24.4 + 0.3 * l - 0.8 * p, 3],
+          [-13.2 - t, -22.7 + 0.1 * l, -25.6 + 0.3 * l - p, 6.2],
+          [-11.7 - t, -22.3, -26.6 + 0.4 * l - p, 8.4],
+          [-8 - 0.4 * t, -22, -27.2 + 0.5 * l - 0.5 * p, 9.5],
+          [-4, -21.5, -27.6 + 0.8 * l, 10],
+        ];
+  tail.push(
+    [2, -21.5, -27.9 + l, 10],
+    [8.5, -21.8, -29.6 + l, 10],
+    [12, -23, -30.6, 10],
+    [15, -24.5, -31.6, 10]
+  );
+  const tang = loft(
+    tail.map(([x, top, bot, h]) =>
+      ring((top + bot) / 2, 0, (top - bot) / 2, h, (u, v) => [x, u, v], 24, 3)
+    )
+  );
+  // the lever down the backstrap, with the bump that makes sure the palm
+  // presses it in
+  const strap: Vec3[][] = [];
+  for (const s of [6, 14, 22, 28, 32, 35, 38, 40.5, 42.2]) {
+    const d1 = 47.3 + b.bump * Math.exp(-(((s - 35.5) / 4.2) ** 2));
+    strap.push(rrRing(41.3, d1, 10, 0.5, 3.6, gripMap(s), 5));
   }
-  let body = extrudeXY(poly(pts), -10, 10, 1.6, 3);
-  body = cut(body, box(-6, 22, -36, -18, -3.9, 3.9));
-  return new Kit().add(mat, body).build();
+  return new Kit().add(mat, tang, loft(strap)).build();
 }
 
 /** Flared funnel shell between two rings, used by the magwells and the 2011 module. */
@@ -1517,11 +1692,11 @@ function magwellShell(
   z0: number,
   zIn0: number
 ): THREE.BufferGeometry {
-  const g = loft([
-    ring(s0, dF0 - 2, dB0 + 2.8, z0, 4),
-    ring(s1, dF, dB, zB, 6),
-    ring(s1, dF + 3.2, dB - 3.2, zB - 3.2, 4),
-    ring(s0, dF0 + 1, dB0, zIn0, 2),
+  const g = wellLoft([
+    wellRing(s0, dF0 - 2, dB0 + 2.8, z0, 4),
+    wellRing(s1, dF, dB, zB, 6),
+    wellRing(s1, dF + 3.2, dB - 3.2, zB - 3.2, 4),
+    wellRing(s0, dF0 + 1, dB0, zIn0, 2),
   ]);
   g.applyMatrix4(GRIP_M);
   return g;
@@ -1534,26 +1709,34 @@ export function mainspringHousing(
   end = GOVT.GRIP_END
 ): PartGeo {
   const k = new Kit();
-  if (style === "arched") {
-    // the back swells out to fill the palm and point the muzzle lower
-    const back: Pt[] = [];
-    for (let i = 0; i <= 12; i++) {
-      const t = i / 12;
-      const b = -42.4 - (end - 42.4) * t;
-      back.push([-47 - 3.2 * Math.sin(Math.PI * t * 0.75), b]);
-    }
-    const shape = poly([[-41.2, -42.4], ...back, [-41.2, -end]], 0);
-    k.add("metal", extrudeXY(shape, -9.8, 9.8, 0.8, 2));
-    for (let i = 1; i < back.length - 1; i++) {
-      const [a, b] = back[i];
-      k.add("metal", box(a - 0.6, a + 0.1, b - 0.4, b + 0.4, -8.4, 8.4));
-    }
-  } else {
-    k.add("metal", rbox(-47, -41.2, -end, -42.4, -9.8, 9.8, 0.8));
-    // the GI pattern: grooves across the back for a grip that will not slip
-    for (let b = -(end - 1.6); b < -44.6; b += 1.7) {
-      k.add("metal", box(-47.5, -46.8, b, b + 0.8, -8.4, 8.4));
-    }
+  const arched = style === "arched";
+  // the arched housing swells out to fill the palm and point the muzzle lower
+  const backAt = (s: number) =>
+    arched
+      ? 47 + 3.2 * Math.sin(Math.PI * ((s - 42.4) / (end - 42.4)) * 0.75)
+      : 47;
+  const local =
+    (s: number) =>
+    (d: number, z: number): Vec3 => [-d, -s, z];
+  const ss: number[] = [];
+  const steps = arched ? 12 : 1;
+  for (let i = 0; i <= steps; i++)
+    ss.push(42.4 + ((end - 1.6 - 42.4) * i) / steps);
+  // rounded back corners, a square front against the frame, and the bottom
+  // edge rolled like the frame's
+  const rings = ss.map((s) =>
+    rrRing(41.5, backAt(s), 10.4, 0.6, 3.8, local(s))
+  );
+  const bEnd = backAt(end);
+  rings.push(
+    rrRing(41.9, bEnd - 0.45, 9.95, 0.5, 3.4, local(end - 0.45)),
+    rrRing(42.9, bEnd - 1.3, 9, 0.4, 2.6, local(end))
+  );
+  k.add("metal", loft(rings));
+  // the GI pattern: grooves across the back for a grip that will not slip
+  for (let s = 44.6; s < end - 2.6; s += 1.7) {
+    const a = -backAt(s + 0.4);
+    k.add("metal", box(a - 0.55, a + 0.1, -s - 0.8, -s, -6.2, 6.2));
   }
   if (style === "lanyard") {
     k.add(
@@ -1602,7 +1785,7 @@ export function hammer(style: HammerStyle): PartGeo {
     [5, -5],
     [6.5, 3],
   ];
-  const ext = (pts: Pt[]) => extrudeXY(poly(pts, 1.3), -3.5, 3.5, 0.5, 2);
+  const ext = (pts: Pt[]) => extrudeXY(poly(pts, 1.3), -3.5, 3.5, 0.8, 3);
   if (style === "spur") {
     // body at full width, the spur a step narrower so it reads as its own feature
     geos.push(
@@ -1708,6 +1891,8 @@ export function hammer(style: HammerStyle): PartGeo {
       )
     );
   }
+  // raised boss round the pivot, so the hammer reads as a turned part
+  geos.push(cylZ(3.6, -3.85, 3.85, 0, 0, 24));
   const g = merge(geos);
   rotZ(g, 50); // cocked
   tr(g, px, py, 0);
@@ -2285,7 +2470,7 @@ export function magazine(spec: MagSpec): PartGeo {
 }
 
 /** Rounded rectangle in the grip's (d, z) plane at depth s, as local points. */
-function ring(
+function wellRing(
   s: number,
   d0: number,
   d1: number,
@@ -2312,7 +2497,7 @@ function ring(
 }
 
 /** Closed loft through rings of equal length (each joined to the next, the last to the first). */
-function loft(rings: THREE.Vector3[][]): THREE.BufferGeometry {
+function wellLoft(rings: THREE.Vector3[][]): THREE.BufferGeometry {
   const pos: number[] = [];
   const push = (v: THREE.Vector3) => pos.push(v.x, v.y, v.z);
   for (let k = 0; k < rings.length; k++) {
@@ -2381,11 +2566,11 @@ export function magwell(
       mat: "metal" as MatKey,
     },
   }[style];
-  const g = loft([
-    ring(s0, -3.4, 50.4, 15.4, 4),
-    ring(shape.s1, shape.dF, shape.dB, shape.zB, 6),
-    ring(shape.s1, shape.dF + 3.2, shape.dB - 3.2, shape.zB - 3.2, 4),
-    ring(s0, -0.4, 47.6, 11.15, 2),
+  const g = wellLoft([
+    wellRing(s0, -3.4, 50.4, 15.4, 4),
+    wellRing(shape.s1, shape.dF, shape.dB, shape.zB, 6),
+    wellRing(shape.s1, shape.dF + 3.2, shape.dB - 3.2, shape.zB - 3.2, 4),
+    wellRing(s0, -0.4, 47.6, 11.15, 2),
   ]);
   g.applyMatrix4(GRIP_M);
   const k = new Kit().add(mat ?? shape.mat, g);

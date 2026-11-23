@@ -1,4 +1,5 @@
 import type * as THREE from "three";
+import { keepAwake } from "./awake";
 
 export interface Anchor {
   group: THREE.Group;
@@ -65,6 +66,7 @@ export const bridge: {
   insets: { top: 84, right: 0, bottom: 108, left: 0 },
   setInsets(next) {
     bridge.insets = { ...bridge.insets, ...next };
+    keepAwake();
     bridge.onInsets?.();
   },
   onInsets: null,

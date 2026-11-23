@@ -27,6 +27,7 @@ import {
 import { defaultBuild } from "../platforms";
 import { type Quality, selectShown, useStore } from "../state/store";
 import type { Emitter, PartInstance, PlatformDef, PlatformId } from "../types";
+import { keepAwake, lastActivity, setWakeHandler } from "./awake";
 import { partBox, S } from "./boxes";
 import { bridge } from "./bridge";
 import { EdgeBreakEffect } from "./edges";
@@ -170,6 +171,15 @@ function PartView({ part }: { part: PartInstance }) {
       g.position.x = THREE.MathUtils.damp(g.position.x, tx, 9, dt);
       g.position.y = THREE.MathUtils.damp(g.position.y, ty, 9, dt);
       g.position.z = THREE.MathUtils.damp(g.position.z, tz, 9, dt);
+      // still travelling: keep drawing until the part has arrived
+      if (
+        settle.current > 0.002 ||
+        Math.abs(g.position.x - tx) +
+          Math.abs(g.position.y - ty) +
+          Math.abs(g.position.z - tz) >
+          0.02
+      )
+        keepAwake();
     }
   });
 
@@ -384,6 +394,8 @@ function CaptureTap() {
     bridge.capture = (maxWidth) =>
       new Promise((resolve) => {
         waiting.current.push({ resolve, maxWidth });
+        // the picture is taken from the next drawn frame
+        keepAwake();
       });
     return () => {
       for (const w of waiting.current.splice(0)) w.resolve(null);
@@ -411,6 +423,74 @@ function CaptureTap() {
       }
     }
   }, 2);
+  return null;
+}
+
+/** How long nothing has to happen before drawing stops. */
+const IDLE_MS = 2000;
+
+/**
+ * Stops the render loop while nothing moves and restarts it on demand (see
+ * `awake.ts`). Wakes on input over the model, on any change to the build, on a
+ * tap or key press anywhere (those nearly always lead to a change), on resize
+ * and on `keepAwake()`. While the camera is moving it never sleeps, so the
+ * turntable spin and eased camera moves are unaffected.
+ */
+function IdleSleep() {
+  const gl = useThree((s) => s.gl);
+  const setFrameloop = useThree((s) => s.setFrameloop);
+  const invalidate = useThree((s) => s.invalidate);
+  const asleep = useRef(false);
+  const seen = useRef(new THREE.Matrix4());
+
+  useEffect(() => {
+    setWakeHandler(() => {
+      if (!asleep.current) return;
+      asleep.current = false;
+      // restarting the loop also restarts its clock, so the first frame after
+      // a long rest does not arrive with a huge time step
+      setFrameloop("always");
+      invalidate();
+    });
+    keepAwake();
+    const poke = () => keepAwake();
+    const el = gl.domElement;
+    const passive = { passive: true, capture: true } as const;
+    const onModel = [
+      "pointerdown",
+      "pointermove",
+      "pointerup",
+      "wheel",
+      "touchstart",
+      "touchmove",
+    ] as const;
+    const anywhere = ["pointerup", "click", "keydown"] as const;
+    for (const e of onModel) el.addEventListener(e, poke, passive);
+    for (const e of anywhere) window.addEventListener(e, poke, passive);
+    window.addEventListener("resize", poke);
+    document.addEventListener("visibilitychange", poke);
+    const unsubscribe = useStore.subscribe(poke);
+    return () => {
+      setWakeHandler(null);
+      for (const e of onModel) el.removeEventListener(e, poke, passive);
+      for (const e of anywhere) window.removeEventListener(e, poke, passive);
+      window.removeEventListener("resize", poke);
+      document.removeEventListener("visibilitychange", poke);
+      unsubscribe();
+    };
+  }, [gl, setFrameloop, invalidate]);
+
+  useFrame(({ camera }) => {
+    if (!seen.current.equals(camera.matrixWorld)) {
+      seen.current.copy(camera.matrixWorld);
+      keepAwake();
+      return;
+    }
+    if (!asleep.current && performance.now() - lastActivity() > IDLE_MS) {
+      asleep.current = true;
+      setFrameloop("demand");
+    }
+  });
   return null;
 }
 
@@ -554,6 +634,7 @@ function Scene() {
         </>
       ) : null}
       <BridgeSync />
+      <IdleSleep />
       {composed ? <Effects quality={quality} /> : <PlainRender />}
       <CaptureTap />
     </>

@@ -46,7 +46,7 @@ test.describe("view controls", () => {
     await page.getByRole("menuitem", { name: "Right side" }).click();
     await expect.poll(() => viewState(page)).not.toBe(top);
     await page.getByRole("button", { name: "Reset view" }).click();
-    await expect.poll(async () => JSON.parse(await viewState(page))?.id ?? JSON.parse(await viewState(page))).toBe(JSON.parse(hero)?.id ?? JSON.parse(hero));
+    await expect.poll(async () => JSON.parse(await viewState(page))?.name).toBe(JSON.parse(hero)?.name);
   });
 
   test("view options toggle labels, spin and markers", async () => {

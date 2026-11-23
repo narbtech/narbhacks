@@ -85,10 +85,10 @@ test.describe("browsing firearms", () => {
     const all = await catalog(page);
     const family = all.find((f) => f.id === "glock-19-gen5-mos")!.family;
     await page.getByRole("button", { name: /^Your build:/ }).click();
-    const picker = page.getByRole("button", { name: new RegExp(`^${family}, .*Choose another of \\d+ variants`) });
+    const picker = page.getByRole("button", { name: new RegExp(`^${family}, .*Choose another of \\d+ variants`) }).last();
     await expect(picker).toBeVisible();
     await picker.click();
-    const menu = page.getByRole("menu", { name: `${family} variants` });
+    const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
     const radios = menu.getByRole("menuitemradio");
     expect(await radios.count()).toBeGreaterThan(1);

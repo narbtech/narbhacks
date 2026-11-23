@@ -20,6 +20,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useStore, type ViewName } from "../state/store";
 import type { PartInstance } from "../types";
+import { keepAwake } from "./awake";
 import { partBox, partBoxes, S } from "./boxes";
 import { bridge } from "./bridge";
 
@@ -245,6 +246,7 @@ export function Rig({
     bridge.zoomBy = (factor) => {
       const c = controls.current;
       if (!c) return;
+      keepAwake();
       c.dollyTo(
         THREE.MathUtils.clamp(
           c.distance * factor,
@@ -254,13 +256,18 @@ export function Rig({
         true
       );
     };
-    bridge.fit = () => fitAll(true);
-    bridge.orbit = (az, polar) =>
+    bridge.fit = () => {
+      keepAwake();
+      fitAll(true);
+    };
+    bridge.orbit = (az, polar) => {
+      keepAwake();
       controls.current?.rotate(
         THREE.MathUtils.degToRad(az),
         THREE.MathUtils.degToRad(polar),
         true
       );
+    };
     bridge.distance = () => controls.current?.distance ?? null;
     bridge.onInsets = () => {
       if (first.current) return;
