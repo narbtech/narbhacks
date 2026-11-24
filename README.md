@@ -83,15 +83,33 @@ pnpm preview:bundle       # single-file preview in dist-preview/ (see "Sharing a
   full-screen model with zoom buttons, a bottom bar of large category tiles, a
   sheet of options that snaps to three heights, and a Back button that steps
   out one level at a time. The desktop keeps panels beside the model.
-- **Makers' own prices**: 134 parts show the maker's listed price (MSRP)
-  with the page it was read from: 22 from the catalog research and 112 read
-  from makers' product pages on 2026-11-23
-  (`apps/web/src/gunsemble/catalog/research/prices.ts`). About 420 branded
+- **Makers' own prices**: 158 parts show the maker's listed price (MSRP)
+  with the page it was read from: 22 from the catalog research and 136 read
+  from makers' product pages on 2026-11-23 in two passes
+  (`apps/web/src/gunsemble/catalog/research/prices.ts`). About 400 branded
   parts and all factory parts still carry a placeholder, labelled SAMPLE:
-  four makers refuse automated reading, and entries whose variants differ in
-  price were left out rather than guessed. One figure is used for a part
+  several makers refuse automated reading (Geissele, SilencerCo, Strike
+  Industries, ZEV, Mossberg, Ruger's shop, Aimpoint, Daniel Defense), and
+  entries whose variants differ in price were left out rather than guessed.
+  The second pass priced only 28 of 134 parts, so makers' sites are close to
+  exhausted as a source; a store's product feed is the next one (see
+  `catalog/research/retailer-feeds.md`). One figure is used for a part
   everywhere it appears: its card, the build total, the compare table, the
   price sort and the chat's answers (`catalog/buildPrice.ts`).
+- **Buying**: Gunsemble takes no payment; a Buy button hands the customer
+  to the seller, who takes the order and the money. Each of the 136 parts
+  with a maker's page gets the most direct real address on file
+  (`catalog/buy.ts`): 25 open the seller's own cart with the item in it,
+  built from the link format the shop's platform documents (Shopify,
+  BigCommerce, WooCommerce) and the shop's own identifier for that exact
+  item; 80 open the page where the maker sells it; 31 are makers that sell
+  through dealers, so the page is a place to see it. The cart links were
+  built from documentation and page data and were never opened by a
+  script. A firearm row carries the three steps of buying through a
+  licensed dealer (FFL). A "Bought" note per item is kept on the device.
+  What it would take to sell inside the app (a partner seller, or a
+  licence and a specialist payment processor) is laid out with sources in
+  `catalog/research/buying-landscape.md`; it is not legal advice.
 - **Shop this build**: one button on the build lists the firearm and every
   fitted part with its price and a "Where to buy" button that shows the
   sellers for that item. Every seller link says which site it opens. Four
