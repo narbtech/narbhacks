@@ -718,6 +718,12 @@ export const DiscoveryRequest = z.object({
     .regex(/^[A-Z]{2}$/)
     .optional(),
   query: z.string().max(200).optional(),
+  /**
+   * The regulatory flags the app already holds for the item itself (a
+   * platform part can carry its own, with no research record). They only
+   * select which stored rules apply; they are never shown as findings.
+   */
+  regulatory: z.array(RegulatoryTag).max(12).optional(),
 });
 export type DiscoveryRequest = z.infer<typeof DiscoveryRequest>;
 

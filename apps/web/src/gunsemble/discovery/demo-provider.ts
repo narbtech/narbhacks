@@ -44,7 +44,7 @@ import {
 } from "./execute";
 import type { DiscoveryProvider } from "./orchestrator";
 import { shipCheck } from "./shipping";
-import { orderForState } from "./state";
+import { orderForState, stateFlag } from "./state";
 import { listingsFor, type Sells } from "./vetting";
 
 /** Everything the deterministic steps read. Tests pass fixtures. */
@@ -185,7 +185,18 @@ export function catalogView(cat: DiscoveryCatalog) {
     return r.query?.trim() || stored(r)?.name || "";
   }
 
-  return { firearm, item, research, stored, sellsFor, queryFor };
+  /**
+   * Every regulatory flag held for the request's subject: the stored
+   * record's, and those the item itself carries (a platform part can have
+   * its own with no research record).
+   */
+  function tagsFor(r: DiscoveryRequest): RegulatoryTag[] {
+    return [
+      ...new Set([...(stored(r)?.regulatory ?? []), ...(r.regulatory ?? [])]),
+    ];
+  }
+
+  return { firearm, item, research, stored, sellsFor, queryFor, tagsFor };
 }
 
 /** Findings that never involve a model: vetting, ship rules, the engine, the audit. */
@@ -211,7 +222,7 @@ export function deterministicSteps(
     // attached to its link, and sellers that say they do not ship the item
     // there are listed last
     const state = ctx.request.shipToState?.trim().toUpperCase() ?? "";
-    const tags = view.stored(ctx.request)?.regulatory ?? [];
+    const tags = view.tagsFor(ctx.request);
     const ordered = orderForState(listings, tags, state, cat.shipRules).map(
       ({ listing, note }) => {
         const rule = note?.rules[0];
@@ -231,22 +242,45 @@ export function deterministicSteps(
       }
     );
     const blocked = ordered.filter((l) => l.shipNote?.blocked).length;
+    // a seller whose policy says it does not ship the item there may not be
+    // in the list at all (no link is built for an unvetted seller): it is
+    // still a restriction on file, and the row's flag counts it
+    const listed = new Set(ordered.map((l) => l.retailerId));
+    const unlistedRules = (
+      stateFlag(tags, state, cat.shipRules)?.rules ?? []
+    ).filter((r) => r.retailerId && !listed.has(r.retailerId));
+    const unlisted = [
+      ...new Set(
+        unlistedRules.map(
+          (r) =>
+            cat.retailers.find((x) => x.id === r.retailerId)?.name ??
+            r.retailerId
+        )
+      ),
+    ];
+    const alsoUnlisted =
+      unlisted.length > 0
+        ? ` ${unlisted.join(" and ")} ${unlisted.length === 1 ? "says it does" : "say they do"} not ship this there either; ${unlisted.length === 1 ? "it is" : "they are"} not among the sellers listed.`
+        : "";
     const forState = !state
       ? " No ship-to state was given, so sellers were not ordered for one."
       : blocked > 0
-        ? ` For ${state}: ${blocked} seller${blocked === 1 ? "" : "s"} on file ${blocked === 1 ? "says it does" : "say they do"} not ship this there, listed last.`
-        : ` For ${state}: no seller on file has published a restriction on shipping this there.`;
+        ? ` For ${state}: ${blocked} seller${blocked === 1 ? "" : "s"} on file ${blocked === 1 ? "says it does" : "say they do"} not ship this there, listed last.${alsoUnlisted}`
+        : unlisted.length > 0
+          ? ` For ${state}: ${unlisted.join(" and ")} ${unlisted.length === 1 ? "says it does" : "say they do"} not ship this there, per ${unlisted.length === 1 ? "its" : "their"} own policy on file; ${unlisted.length === 1 ? "it is" : "they are"} not among the sellers listed. None of the sellers listed has published a restriction.`
+          : ` For ${state}: no seller on file has published a restriction on shipping this there.`;
     return {
       summary: `Checked ${listings.length} link${listings.length === 1 ? "" : "s"} against the retailer registry${asOf ? ` (vetted as of ${asOf})` : ""}: ${vetted} from vetted sellers, ${searches} site search${searches === 1 ? "" : "es"}. No link is built for an unvetted seller.${forState}`,
       listings: ordered,
-      provenance: ordered.flatMap((l) =>
-        l.shipNote ? [l.shipNote.source] : []
-      ),
+      provenance: [
+        ...ordered.flatMap((l) => (l.shipNote ? [l.shipNote.source] : [])),
+        ...unlistedRules.map((r) => r.source),
+      ],
     };
   }
 
   function shipping(ctx: StepContext): StepResult {
-    const tags = view.stored(ctx.request)?.regulatory ?? [];
+    const tags = view.tagsFor(ctx.request);
     const check = shipCheck(tags, ctx.request.shipToState, cat.shipRules);
     return {
       summary:

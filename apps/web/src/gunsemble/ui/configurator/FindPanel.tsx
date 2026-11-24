@@ -141,6 +141,8 @@ export function FindPanel({
     const base = {
       query: target.query.slice(0, 200),
       shipToState: shipTo ?? undefined,
+      // the row's state flag reads these same flags: the seller list must too
+      regulatory: target.regulatory.length ? target.regulatory : undefined,
     };
     return target.kind === "product"
       ? {

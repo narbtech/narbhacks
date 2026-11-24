@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { makerPages, makerPrices, retailers } from "../catalog";
-import { catalogView, seededCatalog } from "./demo-provider";
+import {
+  catalogView,
+  deterministicSteps,
+  seededCatalog,
+} from "./demo-provider";
 import { listingsFor } from "./vetting";
 
 const view = catalogView(seededCatalog());
@@ -54,5 +58,52 @@ describe("the maker's own page for a part", () => {
     expect(
       view.stored({ kind: "find-product", productId: "zz-no-such-part" })
     ).toBeUndefined();
+  });
+});
+
+describe("the seller list for a part that carries its own regulatory flags", () => {
+  // a platform magazine holds its capacity flags itself and has no research
+  // record: the row's state flag reads them, and the seller list must agree
+  const request = {
+    kind: "find-product" as const,
+    productId: "mag-pmag30",
+    shipToState: "CA",
+    query: "Magpul PMAG 30 Gen M3",
+  };
+  const own = ["magazine.over-10", "magazine.over-15"] as const;
+
+  it("uses the flags sent with the request to pick the stored rules", () => {
+    expect(view.tagsFor(request)).toEqual([]);
+    expect(view.tagsFor({ ...request, regulatory: [...own] }).sort()).toEqual(
+      [...own].sort()
+    );
+  });
+
+  it("names a seller whose policy says it does not ship it there, listed or not", () => {
+    const det = deterministicSteps(seededCatalog());
+    const run = (regulatory?: (typeof own)[number][]) =>
+      det.vetting({
+        request: { ...request, regulatory },
+        found: view.stored(request)?.listings ?? [],
+        signal: new AbortController().signal,
+      } as unknown as Parameters<typeof det.vetting>[0]);
+    // without the part's own flags nothing can be matched
+    expect(run().summary).toMatch(/no seller on file has published/);
+    const withFlags = run([...own]);
+    // the row's flag counts this seller: the list must not say there is none
+    expect(withFlags.summary).not.toMatch(/no seller on file has published/);
+    expect(withFlags.summary).toMatch(
+      /Target Sports USA says it does not ship this there/
+    );
+    const blocked = (withFlags.listings ?? []).filter(
+      (l) => l.shipNote?.blocked
+    );
+    if (blocked.length === 0)
+      expect(withFlags.summary).toMatch(/not among the sellers listed/);
+    expect(
+      (withFlags.provenance ?? []).some((p) =>
+        p?.url.includes("targetsportsusa.com")
+      )
+    ).toBe(true);
   });
 });

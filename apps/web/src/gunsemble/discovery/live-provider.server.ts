@@ -333,7 +333,7 @@ export function createLiveProvider(
       function promptFor(step: AgentStep, ctx: StepContext): string {
         const r = ctx.request;
         const firearm = det.view.firearm(r.firearmId);
-        const stored = det.view.stored(r);
+        const tags = det.view.tagsFor(r);
         return [
           `Today is ${today}.`,
           `Request: ${r.kind}.`,
@@ -343,9 +343,7 @@ export function createLiveProvider(
             ? `Firearm: ${firearm.brand} ${firearm.model}, ${firearm.caliber}, ${firearm.action}.`
             : "",
           r.shipToState ? `Buyer's state: ${r.shipToState}.` : "",
-          stored?.regulatory.length
-            ? `Regulatory tags on file: ${stored.regulatory.join(", ")}.`
-            : "",
+          tags.length ? `Regulatory tags on file: ${tags.join(", ")}.` : "",
           retailerHint ? `Known retailer ids: ${retailerHint}.` : "",
           `Step: ${step.title}.`,
         ]
