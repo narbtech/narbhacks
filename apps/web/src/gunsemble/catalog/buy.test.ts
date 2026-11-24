@@ -131,6 +131,30 @@ describe("the buy option for a part", () => {
     }
   });
 
+  it("opens the seller's own cart only on that seller's own host, in its platform's format", () => {
+    const carts = makerPrices
+      .map((m) => buyOptionFor(m.id))
+      .filter((o) => o?.kind === "cart");
+    expect(carts.length).toBe(cartRefs.length);
+    expect(carts.length).toBeGreaterThan(0);
+    for (const o of carts) {
+      if (!o) continue;
+      const cart = new URL(o.url);
+      const page = new URL(o.pageUrl);
+      expect(cart.protocol).toBe("https:");
+      expect(cart.hostname).toBe(page.hostname);
+      const shop = makerShopFor(o.pageUrl);
+      expect(shop?.sellsDirect).toBe(true);
+      const tail = cart.pathname + cart.search;
+      if (shop?.platform === "shopify") expect(tail).toMatch(/^\/cart\/\d+:1$/);
+      else if (shop?.platform === "bigcommerce")
+        expect(tail).toMatch(/^\/cart\.php\?action=add&product_id=\d+&qty=1$/);
+      else if (shop?.platform === "woocommerce")
+        expect(tail).toMatch(/^\/cart\/\?add-to-cart=\d+&quantity=1$/);
+      else throw new Error(`cart link on a platform with none: ${o.url}`);
+    }
+  });
+
   it("does not exist for a part with no maker page", () => {
     expect(buyOptionFor("zz-no-such-part")).toBeNull();
   });

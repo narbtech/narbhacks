@@ -1,7 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, isPhone, press, settle, test, useSharedPage } from "./helpers";
 
-const BANNED = /\b(add to cart|checkout|buy now)\b/i;
+// nothing may look like Gunsemble took an order or money
+const BANNED = /\b(order placed|order confirmed|thank you for your order|card number|payment details|place order)\b/i;
 
 /** Open the build summary (a side drawer on desktop, a sheet on a phone). */
 async function summary(page: Page, phone: boolean): Promise<Locator> {
@@ -29,9 +30,9 @@ test.describe("shop this build", () => {
     const page = shared.page;
     const phone = isPhone(info);
     const dlg = await openShop(page, phone);
-    await expect(dlg.getByText(/does not sell anything/)).toBeVisible();
+    await expect(dlg.getByText(/Gunsemble never takes your card or your money/)).toBeVisible();
     await expect(
-      dlg.getByText(/opens the seller.s own site in a new tab/i)
+      dlg.getByText(/opens the seller.s own shop in a new tab, and you pay there/i)
     ).toBeVisible();
     const rows = dlg.getByTestId("shop-row");
     await expect(
@@ -57,7 +58,7 @@ test.describe("shop this build", () => {
       : 0;
     await expect(rows).toHaveCount(fitted + 1 - notListed);
     await expect(
-      rows.nth(1).getByRole("button", { name: /^Where to buy/ })
+      rows.nth(1).getByRole("button", { name: /^(Where to buy|More sellers)/ })
     ).toHaveAttribute("aria-expanded", "false");
     await expect(
       dlg
@@ -81,20 +82,20 @@ test.describe("shop this build", () => {
       dlg.getByRole("region", { name: "Find where to buy" })
     ).toHaveCount(0);
 
-    await press(first.getByRole("button", { name: /^Where to buy/ }));
+    await press(first.getByRole("button", { name: /^(Where to buy|More sellers)/ }));
     await expect(
-      first.getByRole("button", { name: /^Where to buy/ })
+      first.getByRole("button", { name: /^(Where to buy|More sellers)/ })
     ).toHaveAttribute("aria-expanded", "true");
     await expect(
       dlg.getByRole("region", { name: "Find where to buy" })
     ).toHaveCount(1);
 
-    await press(second.getByRole("button", { name: /^Where to buy/ }));
+    await press(second.getByRole("button", { name: /^(Where to buy|More sellers)/ }));
     await expect(
-      first.getByRole("button", { name: /^Where to buy/ })
+      first.getByRole("button", { name: /^(Where to buy|More sellers)/ })
     ).toHaveAttribute("aria-expanded", "false");
     await expect(
-      second.getByRole("button", { name: /^Where to buy/ })
+      second.getByRole("button", { name: /^(Where to buy|More sellers)/ })
     ).toHaveAttribute("aria-expanded", "true");
     await expect(
       dlg.getByRole("region", { name: "Find where to buy" })
@@ -129,14 +130,14 @@ test.describe("shop this build", () => {
     const page = shared.page;
     const phone = isPhone(info);
     const s = await summary(page, phone);
-    const shortcut = s.getByRole("button", { name: /^Where to buy/ }).first();
+    const shortcut = s.getByRole("button", { name: /^(Where to buy|More sellers)/ }).first();
     const box = await shortcut.boundingBox();
     expect(box?.height ?? 0, "a 44 px target").toBeGreaterThanOrEqual(43);
     await press(shortcut);
     const dlg = page.getByRole("dialog", { name: "Shop this build" });
     await expect(dlg).toBeVisible();
     await expect(
-      dlg.getByRole("button", { name: /^Where to buy/, expanded: true })
+      dlg.getByRole("button", { name: /^(Where to buy|More sellers)/, expanded: true })
     ).toHaveCount(1);
     await expect(
       dlg.getByRole("region", { name: "Find where to buy" })

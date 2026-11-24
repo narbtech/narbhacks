@@ -1,8 +1,10 @@
 "use client";
 
 import { ChevronDown, ShoppingBag, Store } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { buyOptionFor, sellerGroups } from "../../catalog/buy";
 import { partTitle } from "../../catalog/title";
+import { firearmKey, partKey, useBought } from "../../state/bought";
 import { useStore } from "../../state/store";
 import { money } from "../format";
 import { Button } from "../kit/button";
@@ -12,6 +14,12 @@ import { usePartSort } from "../partSort";
 import { ShipStateSelect, StateFlagChip } from "../ShipState";
 import { SortControl } from "../SortControl";
 import { summarize } from "./BuildPanel";
+import {
+  BoughtMark,
+  BoughtToggle,
+  BuyAction,
+  SellerGroupBlock,
+} from "./BuyControls";
 import { FindPanel } from "./FindPanel";
 import { FitDot, firearmTarget, Price, productTarget } from "./shared";
 import { orderShopLines, shoppable } from "./shopList";
@@ -42,6 +50,9 @@ function Row({
   action,
   open,
   onToggle,
+  boughtKey,
+  buy,
+  steps,
   children,
 }: {
   id: string;
@@ -51,9 +62,16 @@ function Row({
   action: string;
   open: boolean;
   onToggle(): void;
+  /** The key this row is remembered as bought under. */
+  boughtKey: string;
+  /** The primary Buy action, when the part has a real address. */
+  buy?: React.ReactNode;
+  /** Short numbered steps shown under the title. */
+  steps?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLLIElement>(null);
+  const bought = useBought((s) => s.keys.includes(boughtKey));
   // a row opened from the build summary is brought into view
   useEffect(() => {
     if (open) ref.current?.scrollIntoView({ block: "nearest" });
@@ -64,38 +82,54 @@ function Row({
       ref={ref}
       data-testid="shop-row"
       data-row={id}
+      data-bought={bought ? "true" : "false"}
       className={cn(
         "rounded-md border bg-ink-900/60",
         open ? "border-accent/50" : "border-ink-600"
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
-        <div className="min-w-0 flex-1 basis-48">
+      <div
+        className={cn(
+          "grid gap-x-4 gap-y-3 px-3 py-2.5",
+          buy && "sm:grid-cols-[minmax(0,1fr)_15rem]"
+        )}
+      >
+        <div className="min-w-0">
           <p className="gs-eyebrow text-[10px]">{eyebrow}</p>
           <p className="text-sm leading-snug text-fog-50">{title}</p>
-          {meta ? (
+          {meta || bought ? (
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
               {meta}
+              {bought ? <BoughtMark /> : null}
             </div>
           ) : null}
+          {steps}
         </div>
-        <Button
-          size="md"
-          variant={open ? "secondary" : "outline"}
-          className="min-h-11 shrink-0"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={onToggle}
-        >
-          <Store size={16} aria-hidden="true" />
-          {action}
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={cn("transition-transform", open && "rotate-180")}
+        {buy ? <div className="min-w-0">{buy}</div> : null}
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-full">
+          <Button
+            size="md"
+            variant={open ? "secondary" : "outline"}
+            className="min-h-11 shrink-0"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={onToggle}
+          >
+            <Store size={16} aria-hidden="true" />
+            {action}
+            <ChevronDown
+              size={14}
+              aria-hidden="true"
+              className={cn("transition-transform", open && "rotate-180")}
+            />
+            <span className="sr-only">: {title}</span>
+          </Button>
+          <BoughtToggle
+            pressed={bought}
+            title={title}
+            onToggle={() => useBought.getState().toggle(boughtKey)}
           />
-          <span className="sr-only">: {title}</span>
-        </Button>
+        </div>
       </div>
       {open ? (
         <div id={panelId} className="border-t border-ink-600 p-3">
@@ -105,6 +139,12 @@ function Row({
     </li>
   );
 }
+
+const FIREARM_STEPS = [
+  "Choose a seller.",
+  "At the seller\u2019s checkout, choose a licensed dealer (FFL) near you: the seller ships the firearm to that dealer.",
+  "Collect it there, where the dealer completes the federal paperwork and background check with you.",
+];
 
 /** Every place a fitted part or the firearm can be bought, one panel open at a time. */
 export function ShopDialog() {
@@ -118,6 +158,29 @@ export function ShopDialog() {
   const { toBuy, notListed } = shoppable(sum?.lines ?? []);
   const lines = orderShopLines(toBuy, sort);
   const toggle = (id: string) => setRow(row === id ? null : id);
+  const boughtKeys = useBought((s) => s.keys);
+  const isBought = (k: string) => boughtKeys.includes(k);
+  const options = useMemo(
+    () => new Map(lines.map((l) => [l.product.id, buyOptionFor(l.product.id)])),
+    [lines]
+  );
+  // parts already marked bought are left out of the one-stop groups
+  const groups = useMemo(
+    () =>
+      sellerGroups(
+        lines
+          .map((l) => l.product.id)
+          .filter((id) => !boughtKeys.includes(partKey(id)))
+      ).filter((g) => g.items.length >= 2),
+    [lines, boughtKeys]
+  );
+  const titles = new Map(
+    lines.map((l) => [l.product.id, partTitle(l.product)])
+  );
+  const rowCount = lines.length + (sum?.firearm ? 1 : 0);
+  const boughtCount =
+    lines.filter((l) => isBought(partKey(l.product.id))).length +
+    (sum?.firearm && isBought(firearmKey(sum.firearm.id)) ? 1 : 0);
 
   // the chat tab would sit over the list on a wide screen; phones already hide it behind any sheet
   useEffect(() => {
@@ -139,8 +202,9 @@ export function ShopDialog() {
       {sum ? (
         <div className="space-y-4 text-sm">
           <p className="rounded-md border border-ink-600 bg-ink-900/60 p-3 text-fog-300">
-            Gunsemble does not sell anything or take payment. Each button below
-            opens the seller&rsquo;s own site in a new tab.
+            You buy from the seller. Each Buy button opens the seller&rsquo;s
+            own shop in a new tab, and you pay there. Gunsemble never takes your
+            card or your money.
           </p>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -161,6 +225,22 @@ export function ShopDialog() {
                 action="Find this firearm"
                 open={row === "firearm"}
                 onToggle={() => toggle("firearm")}
+                boughtKey={firearmKey(sum.firearm.id)}
+                steps={
+                  <ol
+                    data-testid="firearm-steps"
+                    className="mt-2 space-y-1 text-xs leading-snug text-fog-300"
+                  >
+                    {FIREARM_STEPS.map((t, i) => (
+                      <li key={t} className="flex gap-2">
+                        <span className="gs-num w-3 shrink-0 text-fog-500">
+                          {i + 1}.
+                        </span>
+                        <span>{t}</span>
+                      </li>
+                    ))}
+                  </ol>
+                }
               >
                 <FindPanel
                   target={firearmTarget(sum.firearm)}
@@ -170,6 +250,18 @@ export function ShopDialog() {
               </Row>
             ) : null}
           </ul>
+
+          {groups.length ? (
+            <ul className="flex flex-col gap-2" aria-label="Fewest stops">
+              {groups.map((g) => (
+                <SellerGroupBlock
+                  key={g.sellerId}
+                  group={g}
+                  names={g.items.map((id) => titles.get(id) ?? id)}
+                />
+              ))}
+            </ul>
+          ) : null}
 
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -184,30 +276,44 @@ export function ShopDialog() {
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
-                {lines.map(({ slot, product, verdict }) => (
-                  <Row
-                    key={slot.id}
-                    id={slot.id}
-                    eyebrow={slot.label}
-                    title={partTitle(product)}
-                    action="Where to buy"
-                    open={row === slot.id}
-                    onToggle={() => toggle(slot.id)}
-                    meta={
-                      <>
-                        <Price product={product} />
-                        <FitDot state={verdict.state} />
-                        <StateFlagChip product={product} />
-                      </>
-                    }
-                  >
-                    <FindPanel
-                      target={productTarget(product, slot.category)}
-                      firearmId={sum.firearm?.id ?? null}
-                      autoStart
-                    />
-                  </Row>
-                ))}
+                {lines.map(({ slot, product, verdict }) => {
+                  const option = options.get(product.id) ?? null;
+                  const title = partTitle(product);
+                  return (
+                    <Row
+                      key={slot.id}
+                      id={slot.id}
+                      eyebrow={slot.label}
+                      title={title}
+                      action={option ? "More sellers" : "Where to buy"}
+                      boughtKey={partKey(product.id)}
+                      buy={
+                        option ? (
+                          <BuyAction
+                            option={option}
+                            title={title}
+                            bought={isBought(partKey(product.id))}
+                          />
+                        ) : undefined
+                      }
+                      open={row === slot.id}
+                      onToggle={() => toggle(slot.id)}
+                      meta={
+                        <>
+                          <Price product={product} />
+                          <FitDot state={verdict.state} />
+                          <StateFlagChip product={product} />
+                        </>
+                      }
+                    >
+                      <FindPanel
+                        target={productTarget(product, slot.category)}
+                        firearmId={sum.firearm?.id ?? null}
+                        autoStart
+                      />
+                    </Row>
+                  );
+                })}
               </ul>
             )}
             {notListed.length ? (
@@ -219,6 +325,27 @@ export function ShopDialog() {
                 Not listed, no price on file:{" "}
                 {notListed.map((l) => partTitle(l.product)).join(", ")}.
               </p>
+            ) : null}
+          </div>
+
+          <div aria-live="polite">
+            <p data-testid="bought-count" className="text-xs text-fog-300">
+              <span className="gs-num">{boughtCount}</span> of{" "}
+              <span className="gs-num">{rowCount}</span> bought
+            </p>
+            {rowCount > 0 && boughtCount === rowCount ? (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <p className="text-sm text-fog-100">
+                  Everything on this list is marked bought.
+                </p>
+                <Button
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => usePageUi.getState().setDialog("saved")}
+                >
+                  Open Saved builds
+                </Button>
+              </div>
             ) : null}
           </div>
 
