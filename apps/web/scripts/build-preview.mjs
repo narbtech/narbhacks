@@ -1,6 +1,7 @@
 // Builds the serverless preview:
 //   dist-preview/gunsemble.html + app.js   page fragment for a hosted private page
 //   dist-preview/site/index.html + app.js  the same as a folder that opens from disk
+//   dist-preview/Gunsemble.html            the same again as ONE file to send to someone
 //
 //   pnpm --filter web-app preview:bundle
 //
@@ -239,8 +240,40 @@ ${head}</head>
 );
 await copyFile(path.join(out, "app.js"), path.join(site, "app.js"));
 
+// One file to hand to someone: the same document with the application inside
+// it, so it opens with a double-click and nothing else has to travel with it.
+// The install tags and the service worker are left out: they need separate
+// files and an https address.
+const appSource = await readFile(path.join(out, "app.js"), "utf8");
+if (appSource.includes("<!--"))
+  throw new Error(
+    'app.js contains "<!--", which is not safe inside an inline script'
+  );
+const scriptTag = '<script src="app.js"></script>';
+if (!body.includes(scriptTag))
+  throw new Error(
+    "the page no longer loads app.js the way the single file expects"
+  );
+const inlined = body.replace(
+  scriptTag,
+  // a function, so "$" sequences in the script are not read as patterns
+  () => `<script>\n${appSource.replace(/<\/script/gi, "<\\/script")}\n</script>`
+);
+const single = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+${head}</head>
+<body>
+<div id="gunsemble"${inlined}</body>
+</html>
+`;
+await writeFile(path.join(out, "Gunsemble.html"), single);
+
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
 const appBytes = Object.values(js.metafile.outputs)[0].bytes;
 console.log(
-  `dist-preview/app.js ${kb(appBytes)}, gunsemble.html ${kb(html.length)} (css ${kb(css.css.length)})`
+  `dist-preview/app.js ${kb(appBytes)}, gunsemble.html ${kb(html.length)} (css ${kb(css.css.length)}), Gunsemble.html ${kb(Buffer.byteLength(single))} (one file)`
 );

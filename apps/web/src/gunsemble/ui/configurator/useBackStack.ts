@@ -59,6 +59,19 @@ export function useBackStack() {
       }
     };
 
+    // A reload keeps the current entry's number although every view is
+    // closed again. The entries behind it belong to the page as it was
+    // before the reload, so walking back to them would load the page a
+    // second time at the customer's next click. The entry is renumbered
+    // where it stands instead.
+    try {
+      const open = viewDepth(usePageUi.getState());
+      if (enabled && position() > open)
+        window.history.replaceState({ gsView: open }, "", window.location.href);
+    } catch {
+      enabled = false;
+    }
+
     const unsub = usePageUi.subscribe(sync);
 
     const onPop = () => {

@@ -1,0 +1,74 @@
+GUNSEMBLE: START HERE
+=====================
+
+Build It. See It. Own It. Pick a real firearm, fit real parts in 3D, see what
+is documented to fit and what it costs, and go to the seller's own site to buy.
+
+
+1. USE THE APP (no install)
+---------------------------
+
+Double-click  Gunsemble.html . It opens in your web browser (Chrome, Edge,
+Safari or Firefox) and works without an internet connection.
+
+- The 3D models are illustrative. Prices marked MSRP come from the maker's
+  own page; prices marked SAMPLE are placeholders.
+- Builds you save stay in that browser on that computer. Nothing is uploaded.
+  To move builds between people or computers: profile menu > Export and
+  import.
+- Every Buy button opens the seller's own shop in a new tab, and you pay
+  there. Gunsemble never takes a card or money. Firearms are shipped by the
+  seller to a licensed dealer (FFL) you choose, where you collect them.
+- This file is a snapshot. It does not update itself: ask for a new one when
+  the app changes.
+
+
+2. RUN AND CHANGE THE CODE
+--------------------------
+
+The project is in the  source  folder.
+
+You need:
+- Node.js 20.9 or newer   (https://nodejs.org, the LTS download)
+- pnpm 9                  (after installing Node, run:  npm install -g pnpm@9 )
+
+Then, in a terminal, inside the  source  folder:
+
+    pnpm install
+    pnpm --filter web-app dev
+
+and open  http://localhost:3000/configurator  in your browser.
+No accounts, keys or database are needed.
+
+Other commands, run inside  source/apps/web :
+
+    pnpm test                    unit tests
+    pnpm test:e2e                browser tests
+    pnpm preview:bundle          rebuild the one-file app: dist-preview/Gunsemble.html
+
+Where things are: the app is in  source/apps/web/src/gunsemble . The README in
+the  source  folder explains how it is put together, the data rules, and what
+is not finished yet.
+
+
+3. WORKING ON IT TOGETHER
+-------------------------
+
+This folder is a copy. If two people each change their own copy, the changes
+have to be merged by hand. To work in one shared place, use the project's Git
+repository on GitHub:
+
+1. The owner adds you as a collaborator on the repository
+   (GitHub > the repository > Settings > Collaborators).
+2. You accept the invitation, then clone it:
+       git clone <the repository's address>
+       git checkout claude/3d-gun-customization-0vcivp
+3. Then each of you pulls before working and pushes when done, and Git merges
+   the changes.
+
+
+NOT FINISHED YET
+----------------
+- It runs from a file or a local address; there is no public website yet.
+- Most parts still carry sample prices, and firearms and most parts open a
+  store search rather than the exact product page.

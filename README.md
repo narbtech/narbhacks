@@ -212,7 +212,10 @@ pipeline).
 opens straight from disk or drops onto any static host, and `gunsemble.html`
 with `app.js`, the same application as a page fragment for a hosted private
 page. Both hold all three screens (navigated by `#home`, `#configurator`,
-`#dashboard`) and need no server.
+`#dashboard`) and need no server. It also writes `Gunsemble.html`, the whole
+application in one file to send to someone: they double-click it, and it runs
+offline. `START-HERE.txt` at the repository root is the guide that goes with
+it.
 
 **Vercel preview deployment** (an automatically generated `.vercel.app`
 address; no domain needed):
