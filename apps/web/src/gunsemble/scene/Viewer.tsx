@@ -2,22 +2,25 @@
 
 import { PerformanceMonitor } from "@react-three/drei";
 import {
+  advance,
   Canvas,
   type ThreeEvent,
   useFrame,
   useThree,
 } from "@react-three/fiber";
 import {
-  EffectComposer,
-  N8AO,
-  ToneMapping,
-  Vignette,
-  wrapEffect,
-} from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
-import { useEffect, useMemo, useRef, useState } from "react";
+  type ComponentType,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import * as THREE from "three";
+import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { GlbPart, useAssetFor } from "../assets/GlbPart";
+import { weld } from "../geometry/kit";
 import {
   emphasise,
   ghostMaterial,
@@ -27,13 +30,22 @@ import {
 import { defaultBuild } from "../platforms";
 import { type Quality, selectShown, useStore } from "../state/store";
 import type { Emitter, PartInstance, PlatformDef, PlatformId } from "../types";
-import { keepAwake, lastActivity, setWakeHandler } from "./awake";
+import {
+  framesHeld,
+  holdFrames,
+  keepAwake,
+  lastActivity,
+  requestFrame,
+  setFrameHandler,
+  setHoldHandler,
+  setWakeHandler,
+} from "./awake";
 import { partBox, S } from "./boxes";
 import { bridge } from "./bridge";
-import { EdgeBreakEffect } from "./edges";
 import { CachedShadowMaps, ContactShadow, markModelDirty } from "./grounding";
 import { Rig } from "./Rig";
 import { backdrop, buildStudioEnvironment } from "./studio";
+import { prefetchSurfaceMaps, surfaceMapsReady } from "./textures";
 
 function buildBox(
   parts: PartInstance[],
@@ -49,20 +61,78 @@ function buildBox(
 }
 
 const NO_FINISHES: Record<string, string> = {};
-const origins = new Map<PlatformId, THREE.Vector3>();
+/** Bounds of each platform's default build (gun space, assembled). */
+const defaultBoxes = new Map<PlatformId, THREE.Box3>();
+function defaultBox(def: PlatformDef): THREE.Box3 {
+  let b = defaultBoxes.get(def.id);
+  if (!b) {
+    b = buildBox(def.assemble(defaultBuild(def)).parts, 0);
+    defaultBoxes.set(def.id, b);
+  }
+  return b;
+}
+
 /**
  * Point of the gun that sits at the scene origin. Taken from the platform's
  * default build so swapping parts never makes the whole model jump.
  */
 function platformOrigin(def: PlatformDef): THREE.Vector3 {
-  let o = origins.get(def.id);
-  if (!o) {
-    const parts = def.assemble(defaultBuild(def)).parts;
-    o = buildBox(parts, 0).getCenter(new THREE.Vector3());
-    o.z = 0;
-    origins.set(def.id, o);
-  }
+  const o = defaultBox(def).getCenter(new THREE.Vector3());
+  o.z = 0;
   return o;
+}
+
+/* ------------------------------------------------------------------ */
+/* input                                                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Hover highlighting needs a ray cast on every pointer move. Only a mouse or
+ * trackpad hovers, so touch screens never pay for it.
+ */
+const FINE = "(pointer: fine)";
+function watchPointer(changed: () => void): () => void {
+  const mq = window.matchMedia?.(FINE);
+  mq?.addEventListener("change", changed);
+  return () => mq?.removeEventListener("change", changed);
+}
+function useFinePointer(): boolean {
+  return useSyncExternalStore(
+    watchPointer,
+    () => !!window.matchMedia?.(FINE).matches,
+    () => false
+  );
+}
+
+const noRaycast = () => null;
+
+/**
+ * Bounding-volume trees make each hover ray test a handful of triangles
+ * instead of every one. They are built in idle moments after the model is
+ * shown, one part at a time; until a part has one, it is tested the slow way.
+ */
+const treeQueue = new Set<THREE.BufferGeometry>();
+let treesScheduled = false;
+const whenIdle: (cb: (d?: IdleDeadline) => void) => void =
+  typeof window !== "undefined" && "requestIdleCallback" in window
+    ? (cb) => window.requestIdleCallback(cb, { timeout: 1000 })
+    : (cb) => setTimeout(() => cb(), 50);
+
+function plantTrees(geos: Iterable<THREE.BufferGeometry>) {
+  for (const g of geos) if (!g.boundsTree) treeQueue.add(g);
+  if (treesScheduled || !treeQueue.size) return;
+  treesScheduled = true;
+  const grow = (deadline?: IdleDeadline) => {
+    for (const g of treeQueue) {
+      if (deadline && deadline.timeRemaining() < 4) break;
+      treeQueue.delete(g);
+      if (!g.boundsTree && g.index) computeBoundsTree.call(g);
+      if (!deadline) break;
+    }
+    if (treeQueue.size) whenIdle(grow);
+    else treesScheduled = false;
+  };
+  whenIdle(grow);
 }
 
 /* ------------------------------------------------------------------ */
@@ -78,7 +148,7 @@ function Beam({ emitter }: { emitter: Emitter }) {
         <mesh
           position={[len / 2, 0, 0]}
           rotation={[0, 0, -Math.PI / 2]}
-          raycast={() => null}
+          raycast={noRaycast}
         >
           <cylinderGeometry args={[0.55, 0.55, len, 6, 1, true]} />
           <meshBasicMaterial color={emitter.color} toneMapped={false} />
@@ -86,7 +156,7 @@ function Beam({ emitter }: { emitter: Emitter }) {
         <mesh
           position={[len / 2, 0, 0]}
           rotation={[0, 0, -Math.PI / 2]}
-          raycast={() => null}
+          raycast={noRaycast}
         >
           <cylinderGeometry args={[2.4, 2.4, len, 8, 1, true]} />
           <meshBasicMaterial
@@ -112,7 +182,7 @@ function Beam({ emitter }: { emitter: Emitter }) {
           key={r}
           position={[len / 2, 0, 0]}
           rotation={[0, 0, Math.PI / 2]}
-          raycast={() => null}
+          raycast={noRaycast}
         >
           <coneGeometry args={[r, len, 40, 1, true]} />
           <meshBasicMaterial
@@ -130,7 +200,17 @@ function Beam({ emitter }: { emitter: Emitter }) {
   );
 }
 
-function PartView({ part }: { part: PartInstance }) {
+function PartView({
+  part,
+  live,
+  hover,
+}: {
+  part: PartInstance;
+  /** False while the model is being prepared out of sight: no animation yet. */
+  live: boolean;
+  /** Attach hover handlers (fine pointers only). */
+  hover: boolean;
+}) {
   const group = useRef<THREE.Group>(null);
   const isSelected = useStore((s) => s.selected === part.key);
   const isHovered = useStore((s) => s.hovered === part.key);
@@ -154,10 +234,18 @@ function PartView({ part }: { part: PartInstance }) {
   useEffect(() => {
     settle.current = 1;
   }, [productId]);
+  const liveRef = useRef(live);
+  liveRef.current = live;
 
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
+    // out of sight while its shaders compile: start the settle when it is shown
+    if (!liveRef.current) {
+      settle.current = 1;
+      placed.current = false;
+      return;
+    }
     const t = useStore.getState().explode;
     settle.current = THREE.MathUtils.damp(settle.current, 0, 5, dt);
     const k = t + settle.current * 0.14;
@@ -167,6 +255,7 @@ function PartView({ part }: { part: PartInstance }) {
     if (!placed.current) {
       g.position.set(tx, ty, tz);
       placed.current = true;
+      keepAwake();
     } else {
       g.position.x = THREE.MathUtils.damp(g.position.x, tx, 9, dt);
       g.position.y = THREE.MathUtils.damp(g.position.y, ty, 9, dt);
@@ -197,9 +286,12 @@ function PartView({ part }: { part: PartInstance }) {
       local: new THREE.Vector3(c.x, box.max.y, c.z),
       size: box.getSize(new THREE.Vector3()).length(),
     });
+    bridge.anchorsVersion += 1;
     return () => {
-      if (bridge.anchors.get(part.key)?.group === g)
+      if (bridge.anchors.get(part.key)?.group === g) {
         bridge.anchors.delete(part.key);
+        bridge.anchorsVersion += 1;
+      }
     };
   }, [part.key, part.geo]);
 
@@ -224,6 +316,7 @@ function PartView({ part }: { part: PartInstance }) {
     e.stopPropagation();
     store().focusOn(part.key);
   };
+  const inert = ghost || hidden;
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: a three.js object, not a DOM element; the parts list is the accessible way to select a part
@@ -231,10 +324,10 @@ function PartView({ part }: { part: PartInstance }) {
       ref={group}
       rotation={[((part.roll ?? 0) * Math.PI) / 180, 0, 0]}
       visible={!hidden}
-      onPointerOver={ghost || hidden ? undefined : onOver}
-      onPointerOut={ghost || hidden ? undefined : onOut}
-      onClick={ghost || hidden ? undefined : onClick}
-      onDoubleClick={ghost || hidden ? undefined : onDouble}
+      onPointerOver={inert || !hover ? undefined : onOver}
+      onPointerOut={inert || !hover ? undefined : onOut}
+      onClick={inert ? undefined : onClick}
+      onDoubleClick={inert ? undefined : onDouble}
     >
       {asset && !ghost ? (
         <GlbPart
@@ -259,7 +352,7 @@ function PartView({ part }: { part: PartInstance }) {
           castShadow={!ghost && piece.mat !== "glass"}
           receiveShadow={!ghost && piece.mat !== "glass"}
           renderOrder={piece.mat === "glass" || ghost ? 2 : 0}
-          raycast={ghost || hidden ? () => null : THREE.Mesh.prototype.raycast}
+          raycast={inert ? noRaycast : acceleratedRaycast}
         />
       ))}
       {beams && !hidden && !ghost
@@ -280,18 +373,22 @@ function PartView({ part }: { part: PartInstance }) {
  * OD Green swatch reads as the chip it was picked from, and dark parts keep
  * their separation. ACES lifted contrast but crushed black-on-black detail and
  * pushed the coloured coatings towards orange; AgX kept the shadows but greyed
- * the blacks and desaturated the coatings.
+ * the blacks and desaturated the coatings. (The composed path applies the
+ * same curve as an effect; see effects.tsx.)
  */
 const TONE = THREE.NeutralToneMapping;
-const TONE_MODE = ToneMappingMode.NEUTRAL;
 const EXPOSURE = 1;
 /** Overall light level of the studio (environment and overhead light). */
 const STUDIO_LEVEL = 1.9;
 
-/** Prefiltered environment size per tier: 512 keeps streaks on polished steel crisp. */
+/**
+ * Prefiltered environment size per tier: 512 keeps streaks on polished steel
+ * crisp on a large screen; on a phone's few hundred CSS pixels 256 looks the
+ * same and prefilters in a quarter of the time.
+ */
 const ENV_SIZE: Record<Quality, number> = {
   high: 512,
-  balanced: 512,
+  balanced: 256,
   lite: 256,
 };
 
@@ -326,6 +423,7 @@ export function Studio() {
     // the studio's overall level; exposure stays at 1 so the backdrop (which
     // is not tone mapped on the plain path) matches on every tier
     scene.environmentIntensity = STUDIO_LEVEL;
+    requestFrame();
     return () => {
       if (scene.environment === target.texture) scene.environment = null;
       target.dispose();
@@ -387,6 +485,7 @@ function PlainRender() {
  * must be drawn by the composer or by PlainRender at priority 1.
  */
 function CaptureTap() {
+  const get = useThree((s) => s.get);
   const waiting = useRef<
     { resolve(url: string | null): void; maxWidth?: number }[]
   >([]);
@@ -394,14 +493,17 @@ function CaptureTap() {
     bridge.capture = (maxWidth) =>
       new Promise((resolve) => {
         waiting.current.push({ resolve, maxWidth });
-        // the picture is taken from the next drawn frame
-        keepAwake();
+        // the picture is taken from the next drawn frame; a paused loop (a
+        // dialog over the stage, such as the screenshot dialog) draws one now
+        if (get().frameloop === "never")
+          advance(performance.now(), true, get());
+        else keepAwake();
       });
     return () => {
       for (const w of waiting.current.splice(0)) w.resolve(null);
       bridge.capture = async () => null;
     };
-  }, []);
+  }, [get]);
   useFrame(({ gl }) => {
     if (!waiting.current.length) return;
     const source = gl.domElement;
@@ -426,15 +528,61 @@ function CaptureTap() {
   return null;
 }
 
+/* ------------------------------------------------------------------ */
+/* drawing only when it shows                                          */
+/* ------------------------------------------------------------------ */
+
 /** How long nothing has to happen before drawing stops. */
 const IDLE_MS = 2000;
 
+/** Points across the canvas (fractions of its box) that a cover must hide. */
+const PROBES = [
+  [0.5, 0.5],
+  [0.2, 0.2],
+  [0.8, 0.2],
+  [0.2, 0.8],
+  [0.8, 0.8],
+] as const;
+
+/**
+ * True when a fixed layer from outside the stage (a full-screen sheet, a modal
+ * dialog and its backdrop) is on top of the canvas at every probe point.
+ * Things laid over the stage itself (labels, markers, toolbars) never count,
+ * and neither does a menu or a toast covering only part of it.
+ */
+function coveredByInterface(canvas: HTMLCanvasElement): boolean {
+  const r = canvas.getBoundingClientRect();
+  if (r.width < 2 || r.height < 2) return false;
+  for (const [fx, fy] of PROBES) {
+    const x = r.left + r.width * fx;
+    const y = r.top + r.height * fy;
+    if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight)
+      return false;
+    let el = document.elementFromPoint(x, y);
+    let fixed = false;
+    while (el && !el.contains(canvas)) {
+      if (getComputedStyle(el).position === "fixed") {
+        fixed = true;
+        break;
+      }
+      el = el.parentElement;
+    }
+    if (!fixed) return false;
+  }
+  return true;
+}
+
 /**
  * Stops the render loop while nothing moves and restarts it on demand (see
- * `awake.ts`). Wakes on input over the model, on any change to the build, on a
- * tap or key press anywhere (those nearly always lead to a change), on resize
- * and on `keepAwake()`. While the camera is moving it never sleeps, so the
- * turntable spin and eased camera moves are unaffected.
+ * `awake.ts`), and stops it altogether while the canvas cannot be seen: off
+ * screen, under a full-screen sheet or dialog, or while shaders compile.
+ *
+ * It wakes on input over the model, on store changes that start motion (a
+ * part swap, the explode slider, a camera view, the turntable), on resize and
+ * on `keepAwake()`. Store changes that only need a new picture (selection,
+ * labels, a finish) draw one frame. Typing, tapping menus and anything else
+ * that leaves the scene alone draws nothing. While the camera is moving it
+ * never sleeps, so the turntable spin and eased camera moves are unaffected.
  */
 function IdleSleep() {
   const gl = useThree((s) => s.gl);
@@ -444,17 +592,37 @@ function IdleSleep() {
   const seen = useRef(new THREE.Matrix4());
 
   useEffect(() => {
+    const el = gl.domElement;
+    let paused = false;
+    let offscreen = false;
+    let covered = false;
+    const update = () => {
+      const stop = offscreen || covered || framesHeld();
+      if (stop === paused) return;
+      paused = stop;
+      if (stop) {
+        setFrameloop("never");
+      } else {
+        // restarting the loop also restarts its clock, so the first frame
+        // after a long rest does not arrive with a huge time step
+        asleep.current = false;
+        setFrameloop("always");
+        keepAwake();
+      }
+    };
     setWakeHandler(() => {
-      if (!asleep.current) return;
+      if (paused || !asleep.current) return;
       asleep.current = false;
-      // restarting the loop also restarts its clock, so the first frame after
-      // a long rest does not arrive with a huge time step
       setFrameloop("always");
       invalidate();
     });
+    setFrameHandler(() => {
+      if (!paused) invalidate();
+    });
+    setHoldHandler(update);
     keepAwake();
+
     const poke = () => keepAwake();
-    const el = gl.domElement;
     const passive = { passive: true, capture: true } as const;
     const onModel = [
       "pointerdown",
@@ -464,19 +632,95 @@ function IdleSleep() {
       "touchstart",
       "touchmove",
     ] as const;
-    const anywhere = ["pointerup", "click", "keydown"] as const;
     for (const e of onModel) el.addEventListener(e, poke, passive);
-    for (const e of anywhere) window.addEventListener(e, poke, passive);
     window.addEventListener("resize", poke);
-    document.addEventListener("visibilitychange", poke);
-    const unsubscribe = useStore.subscribe(poke);
+    const onVisible = () => {
+      if (!document.hidden) requestFrame();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    // only what changes the picture wakes the loop
+    const unsubscribe = useStore.subscribe((s, p) => {
+      if (
+        s.assembly !== p.assembly ||
+        s.preview !== p.preview ||
+        s.def !== p.def ||
+        s.explode !== p.explode ||
+        s.view !== p.view ||
+        s.focus !== p.focus ||
+        s.spin !== p.spin
+      ) {
+        keepAwake();
+      } else if (
+        s.selected !== p.selected ||
+        s.hovered !== p.hovered ||
+        s.isolate !== p.isolate ||
+        s.hidden !== p.hidden ||
+        s.labels !== p.labels ||
+        s.markers !== p.markers ||
+        s.beams !== p.beams ||
+        s.quality !== p.quality ||
+        s.openSlot !== p.openSlot ||
+        s.status !== p.status
+      ) {
+        requestFrame();
+      }
+    });
+
+    // off screen (the landing page scrolled past the hero)
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((entries) => {
+        offscreen = !entries.some((e) => e.isIntersecting);
+        update();
+      });
+      io.observe(el);
+    }
+
+    // under a sheet or dialog: checked when the page's layers change
+    let timer = 0;
+    const check = () => {
+      timer = 0;
+      covered = coveredByInterface(el);
+      update();
+    };
+    const soon = () => {
+      if (!timer) timer = window.setTimeout(check, 120);
+    };
+    const mo =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(soon)
+        : null;
+    mo?.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: [
+        "aria-hidden",
+        "aria-modal",
+        "data-state",
+        "inert",
+        "open",
+      ],
+    });
+    window.addEventListener("resize", soon);
+    document.addEventListener("transitionend", soon, true);
+    document.addEventListener("animationend", soon, true);
+
     return () => {
       setWakeHandler(null);
+      setFrameHandler(null);
+      setHoldHandler(null);
       for (const e of onModel) el.removeEventListener(e, poke, passive);
-      for (const e of anywhere) window.removeEventListener(e, poke, passive);
       window.removeEventListener("resize", poke);
-      document.removeEventListener("visibilitychange", poke);
+      document.removeEventListener("visibilitychange", onVisible);
       unsubscribe();
+      io?.disconnect();
+      mo?.disconnect();
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", soon);
+      document.removeEventListener("transitionend", soon, true);
+      document.removeEventListener("animationend", soon, true);
     };
   }, [gl, setFrameloop, invalidate]);
 
@@ -494,38 +738,9 @@ function IdleSleep() {
   return null;
 }
 
-const EdgeBreaks = wrapEffect(EdgeBreakEffect);
-
-/**
- * The image pipeline, in scene-linear light until the tone curve: ambient
- * occlusion for recesses, edge breaks on convex corners, tone mapping and a
- * light vignette. `balanced` keeps every pass and halves the occlusion's
- * resolution, which is where the cost is.
- *
- * There is no bloom. A luminance threshold cannot single out the emitters
- * here: a red dot that still reads red after tone mapping is dimmer, in
- * luminance, than the studio's strips reflected in polished steel, so any
- * threshold that caught the dot also haloed the chrome. Emitters instead
- * stay saturated and simply read as lit.
- */
-function Effects({ quality }: { quality: Quality }) {
-  const high = quality === "high";
-  return (
-    <EffectComposer multisampling={4} enableNormalPass={false}>
-      <N8AO
-        aoRadius={0.16}
-        distanceFalloff={0.6}
-        intensity={2.6}
-        quality={high ? "high" : "low"}
-        halfRes={!high}
-        depthAwareUpsampling
-      />
-      <EdgeBreaks strength={1.2} />
-      <ToneMapping mode={TONE_MODE} />
-      <Vignette offset={0.3} darkness={0.3} />
-    </EffectComposer>
-  );
-}
+/* ------------------------------------------------------------------ */
+/* preparing the model before it is shown                              */
+/* ------------------------------------------------------------------ */
 
 /** The composer needs float colour buffers; without them the plain path is used. */
 function useCanCompose(): boolean {
@@ -537,13 +752,137 @@ function useCanCompose(): boolean {
   );
 }
 
+type EffectsComponent = ComponentType<{ high: boolean }>;
+let effects: EffectsComponent | null = null;
+let effectsLoading: Promise<EffectsComponent> | null = null;
+function loadEffects(): Promise<EffectsComponent> {
+  effectsLoading ??= import("./effects").then((m) => {
+    effects = m.default;
+    return m.default;
+  });
+  return effectsLoading;
+}
+
+/**
+ * The post-processing module, fetched once the first frame is on screen
+ * (it is a quarter of a megabyte and nothing needs it before that). Returns
+ * the component (null until it has loaded) and whether the composed path is
+ * in use at all: not on tiers that draw without it, and not if it could not
+ * be fetched (offline), when the plain path carries on alone.
+ */
+function useEffectsModule(
+  wanted: boolean,
+  drawn: boolean
+): [EffectsComponent | null, boolean] {
+  const [fx, setFx] = useState<EffectsComponent | null>(effects);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!wanted || !drawn || fx || failed) return;
+    let alive = true;
+    loadEffects().then(
+      (m) => alive && setFx(() => m),
+      () => {
+        effectsLoading = null;
+        if (alive) setFailed(true);
+      }
+    );
+    return () => {
+      alive = false;
+    };
+  }, [wanted, drawn, fx, failed]);
+  const using = wanted && !failed;
+  return [using ? fx : null, using];
+}
+
+const pause = (ms: number) =>
+  new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/**
+ * Programs are compiled for where they draw: the composer draws into a float
+ * target (no tone curve, linear output), the plain path to the canvas. This
+ * stands in for the composer's target while compiling.
+ */
+const probeTargets = new WeakMap<
+  THREE.WebGLRenderer,
+  THREE.WebGLRenderTarget
+>();
+function probeTarget(gl: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
+  let t = probeTargets.get(gl);
+  if (!t) {
+    t = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+    probeTargets.set(gl, t);
+  }
+  return t;
+}
+
+/**
+ * Compile every shader the model needs without drawing it. With
+ * KHR_parallel_shader_compile (all current desktop and phone browsers) the
+ * driver compiles them on its own threads and the page stays responsive; the
+ * first frame that uses them then costs nothing extra.
+ */
+function precompile(
+  gl: THREE.WebGLRenderer,
+  model: THREE.Object3D,
+  camera: THREE.Camera,
+  scene: THREE.Scene,
+  composed: boolean
+): Promise<unknown> {
+  const before = gl.getRenderTarget();
+  let done: Promise<unknown> = Promise.resolve();
+  try {
+    if (composed) gl.setRenderTarget(probeTarget(gl));
+    done = gl.compileAsync(model, camera, scene);
+  } catch {
+    // a lost context: the first frame compiles instead
+  } finally {
+    gl.setRenderTarget(before);
+  }
+  // never wait on a driver that does not answer
+  return Promise.race([done, pause(4000)]);
+}
+
+/** Materials whose shaders have been compiled for the current tier. */
+let compiled = new WeakSet<THREE.Material>();
+let compiledFor = "";
+
+/** Longest the first view of a platform waits for its surface maps. */
+const MAPS_WAIT_MS = 1200;
+
 function Scene() {
   const def = useStore((s) => s.def);
   const parts = useStore((s) => selectShown(s).assembly.parts);
   const quality = useStore((s) => s.quality);
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const raycaster = useThree((s) => s.raycaster);
   const canCompose = useCanCompose();
-  const composed = quality !== "lite" && canCompose;
+  const fine = useFinePointer();
+  const [drawn, setDrawn] = useState(false);
+  const [fx, wantFx] = useEffectsModule(
+    quality !== "lite" && canCompose,
+    drawn
+  );
+  const model = useRef<THREE.Group>(null);
+  /** The platform whose model is on show; another one is prepared out of sight. */
+  const [shown, setShown] = useState<PlatformId | null>(null);
+  const live = !!def && shown === def.id;
+
+  // before any part asks for a material, so each is made for this tier
+  setMaterialDetail(quality);
+
+  // the kit builds every triangle with its own corners; share them before upload
+  useMemo(() => {
+    for (const p of parts) for (const piece of p.geo) weld(piece.geo);
+  }, [parts]);
+
+  useFrame(() => {
+    if (!drawn) setDrawn(true);
+  });
+  useEffect(() => {
+    if (drawn) prefetchSurfaceMaps();
+  }, [drawn]);
 
   const origin = useMemo(
     () => (def ? platformOrigin(def) : new THREE.Vector3()),
@@ -552,7 +891,7 @@ function Scene() {
   // the floor sits just under whatever is fitted now (a longer magazine lowers it)
   const ground = useMemo(() => {
     if (!def) return null;
-    const box = buildBox(def.assemble(defaultBuild(def)).parts, 0);
+    const box = defaultBox(def).clone();
     box.union(buildBox(parts, 0));
     const c = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
@@ -571,8 +910,77 @@ function Scene() {
   }, [gl]);
 
   useEffect(() => {
-    setMaterialDetail(quality);
-  }, [quality]);
+    raycaster.firstHitOnly = true;
+  }, [raycaster]);
+
+  // Show a platform only once its shaders are compiled (and, briefly, its
+  // surface maps generated), so the first frame of it is the finished look
+  // and the page never freezes on a shader compile. Later swaps within the
+  // platform hold the last frame while any new shader compiles.
+  useLayoutEffect(() => {
+    const group = model.current;
+    if (!group || !def || !parts.length || !drawn) return;
+    // the shaders depend on the path that will draw them
+    if (wantFx && !fx) return;
+    const tier = `${quality}/${wantFx}`;
+    if (tier !== compiledFor) {
+      compiled = new WeakSet();
+      compiledFor = tier;
+    }
+    const fresh = new Set<THREE.Material>();
+    group.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      if (!m) return;
+      for (const one of Array.isArray(m) ? m : [m])
+        if (!compiled.has(one)) fresh.add(one);
+    });
+    if (live && !fresh.size) return;
+    let cancelled = false;
+    const release = live ? holdFrames() : null;
+    const ready = fresh.size
+      ? precompile(gl, group, camera, scene, wantFx)
+      : Promise.resolve();
+    const maps = live
+      ? Promise.resolve()
+      : Promise.race([surfaceMapsReady(), pause(MAPS_WAIT_MS)]);
+    Promise.all([ready, maps]).then(() => {
+      for (const m of fresh) compiled.add(m);
+      release?.();
+      if (cancelled) return;
+      if (!live) {
+        setShown(def.id);
+        markModelDirty();
+        keepAwake();
+      }
+    });
+    return () => {
+      cancelled = true;
+      release?.();
+    };
+  }, [def, parts, quality, wantFx, fx, drawn, live, gl, camera, scene]);
+
+  // a hover needs fast ray tests; touch screens only cast on a tap
+  useEffect(() => {
+    if (!live || !fine) return;
+    plantTrees(parts.flatMap((p) => p.geo.map((piece) => piece.geo)));
+  }, [live, fine, parts]);
+
+  // Geometry handed to a mesh is not freed by React: free the GPU copy of
+  // whatever has left the screen (it is uploaded again if it comes back).
+  const onScreen = useRef(new Set<THREE.BufferGeometry>());
+  useEffect(() => {
+    const now = new Set<THREE.BufferGeometry>();
+    for (const p of parts) for (const piece of p.geo) now.add(piece.geo);
+    for (const g of onScreen.current) if (!now.has(g)) g.dispose();
+    onScreen.current = now;
+  }, [parts]);
+  useEffect(
+    () => () => {
+      for (const g of onScreen.current) g.dispose();
+      onScreen.current = new Set();
+    },
+    []
+  );
 
   // cached shadows are redrawn only while the model itself changes
   useEffect(
@@ -612,15 +1020,26 @@ function Scene() {
     };
   }, [origin]);
 
+  const Effects = fx;
   return (
     <>
       <Studio />
       <CachedShadowMaps />
       {def ? (
         <>
-          <group scale={S} position={[-origin.x * S, -origin.y * S, 0]}>
+          <group
+            ref={model}
+            scale={S}
+            position={[-origin.x * S, -origin.y * S, 0]}
+            visible={live}
+          >
             {parts.map((p) => (
-              <PartView key={`${def.id}/${p.key}`} part={p} />
+              <PartView
+                key={`${def.id}/${p.key}`}
+                part={p}
+                live={live}
+                hover={fine}
+              />
             ))}
           </group>
           {ground ? (
@@ -635,7 +1054,7 @@ function Scene() {
       ) : null}
       <BridgeSync />
       <IdleSleep />
-      {composed ? <Effects quality={quality} /> : <PlainRender />}
+      {Effects ? <Effects high={quality === "high"} /> : <PlainRender />}
       <CaptureTap />
     </>
   );
@@ -650,6 +1069,17 @@ const exploded = () => useStore.getState().explode >= 0.02;
 
 /** Highest device pixel ratio each tier renders at. */
 const DPR_MAX: Record<Quality, number> = { high: 2, balanced: 2, lite: 1.5 };
+/**
+ * Where each tier starts. `balanced` (phones) starts at 1.5: a phone's screen
+ * is 2.5 to 3 device pixels per CSS pixel, and drawing 2x costs nearly twice
+ * 1.5x for little visible gain at arm's length. The adapter below raises it
+ * when the frame rate allows.
+ */
+const DPR_START: Record<Quality, number> = {
+  high: 2,
+  balanced: 1.5,
+  lite: 1.5,
+};
 const DPR_FLOOR = 1.25;
 
 /** An explicit `?q=` (tests, support) or an automated browser fixes the tier. */
@@ -717,7 +1147,7 @@ function Adapt({
           setDpr(Math.max(DPR_FLOOR, dpr - 0.375));
         } else if (quality === "high") {
           state.expect = "balanced";
-          setDpr(1.5);
+          setDpr(DPR_START.balanced);
           setQuality("balanced");
         } else if (quality === "balanced" && ++state.strikes >= 2) {
           state.expect = "lite";
@@ -730,7 +1160,7 @@ function Adapt({
 
 export default function Viewer() {
   const quality = useStore((s) => s.quality);
-  const [dpr, setDpr] = useState(() => DPR_MAX[quality]);
+  const [dpr, setDpr] = useState(() => DPR_START[quality]);
   const adapt = useRef<AdaptState>({
     enabled: autoAllowed(),
     expect: null,
@@ -747,7 +1177,7 @@ export default function Viewer() {
     }
     // a person chose this tier: honour it and stop adapting
     a.enabled = false;
-    setDpr(DPR_MAX[quality]);
+    setDpr(DPR_START[quality]);
   }, [quality]);
 
   return (

@@ -19,6 +19,8 @@ export const bridge: {
   width: number;
   height: number;
   anchors: Map<string, Anchor>;
+  /** Bumped whenever `anchors` gains or loses an entry, so overlays can cache what they derive from it. */
+  anchorsVersion: number;
   onFrame: (() => void) | null;
   /** JPEG data URL of the current view, or null if the viewer is not up. */
   capture(maxWidth?: number): Promise<string | null>;
@@ -57,6 +59,7 @@ export const bridge: {
   width: 0,
   height: 0,
   anchors: new Map(),
+  anchorsVersion: 0,
   onFrame: null,
   capture: async () => null,
   zoomBy: () => {},
