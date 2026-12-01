@@ -5,7 +5,6 @@ import type { Assembly, Build, PlatformDef, PlatformId } from "../types";
 import { hydrateFound } from "./found";
 import { useProfile } from "./profile";
 import { baseBuild, decodeBuild, encodeBuild, parseHeader } from "./share";
-import { assembleSized } from "./sizing";
 
 export type ViewName = "hero" | "right" | "left" | "top" | "front" | "shooter";
 export type Quality = "high" | "balanced" | "lite";
@@ -116,6 +115,23 @@ let toastId = 0;
 /** Guards against a slow platform load finishing after a newer request. */
 let loadSeq = 0;
 
+/**
+ * True-size assembly lives in `sizing`, which pulls in three.js. It is loaded
+ * together with the platform, so pages that never open a build do not pay
+ * for it. Until it has loaded, builds are assembled at the model's own size.
+ */
+type Sizing = typeof import("./sizing");
+let sizing: Sizing | null = null;
+const loadSizing = () =>
+  sizing
+    ? Promise.resolve(sizing)
+    : import("./sizing").then((m) => {
+        sizing = m;
+        return m;
+      });
+const assembleSized = (def: PlatformDef, build: Build): Assembly =>
+  sizing ? sizing.assembleSized(def, build) : def.assemble(build);
+
 export const useStore = create<ConfiguratorState>((set, get) => {
   /** Apply a build change: repair it, rebuild the assembly, keep UI state coherent. */
   const commit = (
@@ -171,7 +187,7 @@ export const useStore = create<ConfiguratorState>((set, get) => {
       });
     }
     try {
-      const def = await loadPlatform(platform);
+      const [def] = await Promise.all([loadPlatform(platform), loadSizing()]);
       if (seq !== loadSeq) return "superseded";
       const build = make(def);
       if (!build) {
