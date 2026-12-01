@@ -571,7 +571,7 @@ function Scene() {
   }, [gl]);
 
   useEffect(() => {
-    setMaterialDetail(quality !== "lite");
+    setMaterialDetail(quality);
   }, [quality]);
 
   // cached shadows are redrawn only while the model itself changes

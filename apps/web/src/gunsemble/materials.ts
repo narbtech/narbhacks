@@ -1,6 +1,10 @@
 import * as THREE from "three";
 import type { MatKey } from "./geometry/kit";
-import { type SurfaceMap, surfaceMap } from "./scene/textures";
+import {
+  type SurfaceMap,
+  setSurfaceAnisotropy,
+  surfaceMap,
+} from "./scene/textures";
 import type { Finish } from "./types";
 
 /** Every finish a zone can be given. */
@@ -644,8 +648,9 @@ function zoneLook(zone: MatKey, finish: Finish): Look {
 const SMUDGE_MEAN = 0.86;
 
 /**
- * Optional, costly shading lobes. They are dropped on the lite tier (and
- * restored when it is left) by zeroing them on the shared instances.
+ * Optional, costly shading lobes. Each one adds work to every pixel of every
+ * part that uses it, so the lighter tiers zero them on the shared instances
+ * (and restore them when the tier is raised).
  */
 interface Lobes {
   clearcoat: number;
@@ -653,15 +658,44 @@ interface Lobes {
   iridescence: number;
   anisotropy: number;
 }
-let lean = false;
+
+/** Quality tier, as in the store. */
+export type Detail = "high" | "balanced" | "lite";
+
+/**
+ * What each tier keeps. `balanced` (phones and tablets) keeps the clear coat,
+ * which carries the oil film on blued steel and the finish on wood, and drops
+ * the subtle ones: the grazing sheen on polymer and rubber, thin-film colour
+ * on lenses, and the stretched highlight of brushed metal.
+ */
+const KEEP: Record<Detail, Record<keyof Lobes, boolean>> = {
+  high: { clearcoat: true, sheen: true, iridescence: true, anisotropy: true },
+  balanced: {
+    clearcoat: true,
+    sheen: false,
+    iridescence: false,
+    anisotropy: false,
+  },
+  lite: {
+    clearcoat: false,
+    sheen: false,
+    iridescence: false,
+    anisotropy: false,
+  },
+};
+/** Anisotropic filtering of the surface maps per tier. */
+const ANISOTROPY: Record<Detail, number> = { high: 8, balanced: 4, lite: 1 };
+
+let detail: Detail = "high";
 
 function applyLobes(m: THREE.MeshPhysicalMaterial) {
   const full = m.userData.lobes as Lobes | undefined;
   if (!full) return;
-  m.clearcoat = lean ? 0 : full.clearcoat;
-  m.sheen = lean ? 0 : full.sheen;
-  m.iridescence = lean ? 0 : full.iridescence;
-  m.anisotropy = lean ? 0 : full.anisotropy;
+  const keep = KEEP[detail];
+  m.clearcoat = keep.clearcoat ? full.clearcoat : 0;
+  m.sheen = keep.sheen ? full.sheen : 0;
+  m.iridescence = keep.iridescence ? full.iridescence : 0;
+  m.anisotropy = keep.anisotropy ? full.anisotropy : 0;
 }
 
 function make(look: Look): THREE.MeshPhysicalMaterial {
@@ -787,13 +821,15 @@ export function emphasise(
 }
 
 /**
- * Drop (or restore) the costly lobes: clearcoat, sheen, thin film and
- * anisotropy. The lite tier uses this; the base colour, roughness, maps and
- * environment reflections stay, so the look keeps its character.
+ * Set the costly lobes (clearcoat, sheen, thin film, anisotropy) and the
+ * maps' filtering for a quality tier. The base colour, roughness, maps and
+ * environment reflections always stay, so the look keeps its character.
+ * Cheap to call repeatedly: it only does work when the tier changes.
  */
-export function setMaterialDetail(full: boolean): void {
-  if (lean === !full) return;
-  lean = !full;
+export function setMaterialDetail(tier: Detail): void {
+  if (detail === tier) return;
+  detail = tier;
+  setSurfaceAnisotropy(ANISOTROPY[tier]);
   for (const m of cache.values()) applyLobes(m);
   for (const m of emphasised.values())
     if (m instanceof THREE.MeshPhysicalMaterial) applyLobes(m);
