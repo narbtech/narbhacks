@@ -32,6 +32,8 @@ export const bridge: {
   fit(): void;
   /** Camera distance from its target (scene units), or null when the viewer is not up. For tests and diagnostics. */
   distance(): number | null;
+  /** What the renderer holds on the GPU, or null when the viewer is not up. For tests and diagnostics. */
+  memory(): { geometries: number; textures: number; programs: number } | null;
   /**
    * Pixels of the viewport covered by interface (a sheet, a side panel), so
    * framing centres the model in what is left. Changing them re-frames.
@@ -66,6 +68,7 @@ export const bridge: {
   fit: () => {},
   orbit: () => {},
   distance: () => null,
+  memory: () => null,
   insets: { top: 84, right: 0, bottom: 108, left: 0 },
   setInsets(next) {
     bridge.insets = { ...bridge.insets, ...next };

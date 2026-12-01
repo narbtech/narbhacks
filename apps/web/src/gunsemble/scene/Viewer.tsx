@@ -706,6 +706,7 @@ function IdleSleep() {
     window.addEventListener("resize", soon);
     document.addEventListener("transitionend", soon, true);
     document.addEventListener("animationend", soon, true);
+    soon();
 
     return () => {
       setWakeHandler(null);
@@ -867,6 +868,8 @@ let compiledFor = "";
 
 /** Longest the first view of a platform waits for its surface maps. */
 const MAPS_WAIT_MS = 1200;
+/** Longest a part or finish swap holds the old picture for new maps. */
+const SWAP_MAPS_WAIT_MS = 700;
 
 function Scene() {
   const def = useStore((s) => s.def);
@@ -932,6 +935,17 @@ function Scene() {
     raycaster.firstHitOnly = true;
   }, [raycaster]);
 
+  useEffect(() => {
+    bridge.memory = () => ({
+      geometries: gl.info.memory.geometries,
+      textures: gl.info.memory.textures,
+      programs: gl.info.programs?.length ?? 0,
+    });
+    return () => {
+      bridge.memory = () => null;
+    };
+  }, [gl]);
+
   // Show a platform only once its shaders are compiled (and, briefly, its
   // surface maps generated), so the first frame of it is the finished look
   // and the page never freezes on a shader compile. Later swaps within the
@@ -959,9 +973,12 @@ function Scene() {
     const ready = fresh.size
       ? precompile(gl, group, camera, scene, wantFx)
       : Promise.resolve();
-    const maps = live
-      ? Promise.resolve()
-      : Promise.race([surfaceMapsReady(), pause(MAPS_WAIT_MS)]);
+    // a new finish (wood, camo) usually brings new maps: wait a moment for
+    // them, so the swap shows the finished surface rather than a flat one
+    const maps = Promise.race([
+      surfaceMapsReady(),
+      pause(live ? SWAP_MAPS_WAIT_MS : MAPS_WAIT_MS),
+    ]);
     Promise.all([ready, maps]).then(() => {
       for (const m of fresh) compiled.add(m);
       release?.();
