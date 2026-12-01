@@ -7,14 +7,27 @@
  * hosting is set up. Catalog research, compatibility checks and the demo
  * discovery agents all run in the browser, so nothing is lost.
  */
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import ConfiguratorPage from "../pages/ConfiguratorPage";
-import DashboardPage from "../pages/DashboardPage";
-import LandingPage from "../pages/LandingPage";
 import { useStore } from "../state/store";
 import { AppChrome } from "../ui/chrome/AppChrome";
 import { type Nav, NavProvider, type Route } from "../ui/nav";
+
+// Each page is its own chunk, so the landing page does not carry the 3D
+// engine. (The single-file build inlines every chunk, so it still works from
+// disk.)
+const LandingPage = lazy(() => import("../pages/LandingPage"));
+const ConfiguratorPage = lazy(() => import("../pages/ConfiguratorPage"));
+const DashboardPage = lazy(() => import("../pages/DashboardPage"));
+
+/** Matches the loading line in the page's own HTML, so nothing jumps. */
+function Loading() {
+  return (
+    <div className="grid min-h-dvh place-items-center bg-ink-950">
+      <p className="gs-eyebrow animate-pulse">Loading Gunsemble</p>
+    </div>
+  );
+}
 
 const ROUTES: Route[] = ["home", "configurator", "dashboard"];
 
@@ -51,13 +64,15 @@ function PreviewApp() {
 
   return (
     <NavProvider nav={nav}>
-      {route === "configurator" ? (
-        <ConfiguratorPage />
-      ) : route === "dashboard" ? (
-        <DashboardPage />
-      ) : (
-        <LandingPage />
-      )}
+      <Suspense fallback={<Loading />}>
+        {route === "configurator" ? (
+          <ConfiguratorPage />
+        ) : route === "dashboard" ? (
+          <DashboardPage />
+        ) : (
+          <LandingPage />
+        )}
+      </Suspense>
       <AppChrome />
     </NavProvider>
   );

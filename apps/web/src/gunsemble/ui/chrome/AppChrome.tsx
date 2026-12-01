@@ -1,12 +1,42 @@
 "use client";
 
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useProfile } from "../../state/profile";
-import { ChatDock } from "../chat/ChatDock";
 import { SplashIntro } from "../intro/SplashIntro";
-import { ProfileHost } from "../profile/ProfileHost";
 import { resetTutorial } from "../tutorial/control";
-import { TutorialHost } from "../tutorial/TutorialHost";
+
+// The chat, the tutorial and the profile dialogs pull in the catalog search,
+// the guided finder and the dialog forms. None of them is needed to paint the
+// first screen, so they load in their own chunks once the page is idle.
+const ProfileHost = lazy(() =>
+  import("../profile/ProfileHost").then((m) => ({ default: m.ProfileHost }))
+);
+const ChatDock = lazy(() =>
+  import("../chat/ChatDock").then((m) => ({ default: m.ChatDock }))
+);
+const TutorialHost = lazy(() =>
+  import("../tutorial/TutorialHost").then((m) => ({ default: m.TutorialHost }))
+);
+
+/** True once the browser has nothing more urgent to do (or after a short wait). */
+function useIdle(timeoutMs: number): boolean {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setIdle(true), {
+        timeout: timeoutMs,
+      });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(() => setIdle(true), 200);
+    return () => window.clearTimeout(t);
+  }, [timeoutMs]);
+  return idle;
+}
 
 /**
  * Everything that sits above the pages on every screen: the startup
@@ -23,11 +53,16 @@ export function AppChrome() {
   useEffect(() => {
     if (useProfile.getState().consumeTutorialReplay()) resetTutorial();
   }, []);
+  const idle = useIdle(1200);
   return (
     <>
-      <ProfileHost />
-      <ChatDock />
-      <TutorialHost />
+      {idle ? (
+        <Suspense fallback={null}>
+          <ProfileHost />
+          <ChatDock />
+          <TutorialHost />
+        </Suspense>
+      ) : null}
       <SplashIntro />
     </>
   );
