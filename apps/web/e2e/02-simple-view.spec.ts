@@ -4,6 +4,7 @@ import {
   expect,
   FREE_OPTION,
   isPhone,
+  must,
   openCategory,
   PHONE_BAR,
   press,
@@ -172,7 +173,10 @@ test.describe("configurator, simple view", () => {
       "a fitted optic adds a part to the model"
     ).toBeGreaterThan(before.parts);
     expect(after.code).not.toBe(before.code);
-    await expect(pill).not.toHaveAttribute("aria-label", pillBefore!);
+    await expect(pill).not.toHaveAttribute(
+      "aria-label",
+      must(pillBefore, "the summary label")
+    );
     await expect(
       drawer.locator('button[aria-pressed="true"]').first()
     ).toBeVisible();
@@ -183,7 +187,10 @@ test.describe("configurator, simple view", () => {
     await expect
       .poll(async () => (await snap(page)).picks.optic ?? null)
       .toBeNull();
-    await expect(pill).toHaveAttribute("aria-label", pillBefore!);
+    await expect(pill).toHaveAttribute(
+      "aria-label",
+      must(pillBefore, "the summary label")
+    );
     expect((await snap(page)).parts).toBe(before.parts);
   });
 

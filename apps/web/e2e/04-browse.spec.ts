@@ -3,6 +3,7 @@ import {
   catalog,
   expect,
   isPhone,
+  must,
   PHONE_BAR,
   settle,
   snap,
@@ -12,7 +13,7 @@ import {
 } from "./helpers";
 
 async function openBrowser(page: import("@playwright/test").Page) {
-  if (page.viewportSize()!.width < 500)
+  if ((page.viewportSize()?.width ?? 1000) < 500)
     await PHONE_BAR(page)
       .getByRole("button", { name: "Firearm", exact: true })
       .tap();
@@ -136,7 +137,10 @@ test.describe("browsing firearms", () => {
     const page = shared.page;
     await openById(page, "glock-19-gen5-mos");
     const all = await catalog(page);
-    const family = all.find((f) => f.id === "glock-19-gen5-mos")!.family;
+    const family = must(
+      all.find((f) => f.id === "glock-19-gen5-mos"),
+      "glock-19-gen5-mos"
+    ).family;
     await page.getByRole("button", { name: /^Your build:/ }).click();
     const picker = page
       .getByRole("button", {
@@ -155,7 +159,7 @@ test.describe("browsing firearms", () => {
       .poll(async () => (await snap(page)).firearmId, { timeout: 90_000 })
       .not.toBe("glock-19-gen5-mos");
     await waitReady(page);
-    const now = (await snap(page)).firearmId!;
+    const now = must((await snap(page)).firearmId, "an open firearm");
     expect(all.find((f) => f.id === now)?.family).toBe(family);
   });
 

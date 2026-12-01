@@ -2,6 +2,7 @@ import {
   catalog,
   expect,
   isPhone,
+  must,
   openSearch,
   partsSettled,
   search,
@@ -132,7 +133,7 @@ test.describe("configurator search", () => {
     await expect(row).toBeVisible();
     await expect(row).toContainText(/not yet researched/i);
     await row.click();
-    await waitReady(page, listed!.id);
+    await waitReady(page, must(listed, "a listed firearm").id);
     if (isPhone(info))
       await page.getByRole("button", { name: /^Your build:/ }).tap();
     else await page.getByRole("button", { name: /^Your build:/ }).click();

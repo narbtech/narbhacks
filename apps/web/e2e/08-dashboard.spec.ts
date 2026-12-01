@@ -5,6 +5,7 @@ import {
   closeDrawer,
   expect,
   headerAction,
+  must,
   openSearch,
   PHONE_BAR,
   partsSettled,
@@ -21,7 +22,7 @@ async function numberIn(page: Page, label: string): Promise<number> {
   const text = await stat(page, label).innerText();
   const m = text.replace(label, "").match(/[\d,]+/);
   expect(m, `a number next to "${label}" in "${text}"`).toBeTruthy();
-  return Number(m![0].replace(/,/g, ""));
+  return Number(must(m, "a number")[0].replace(/,/g, ""));
 }
 
 test.describe("retailer dashboard", () => {
@@ -90,7 +91,7 @@ test.describe("retailer dashboard", () => {
 
   test("store name and accent colour show in the configurator header", async ({
     page,
-  }, info) => {
+  }) => {
     await page.goto("/dashboard");
     const name = page.getByRole("textbox", { name: "Store name" });
     await name.fill("Main Street Arms");
@@ -137,7 +138,10 @@ test.describe("retailer dashboard", () => {
   }, info) => {
     await page.goto("/dashboard");
     const all = await catalog(page);
-    const target = all.find((f) => f.id === "glock-19-gen5-mos")!;
+    const target = must(
+      all.find((f) => f.id === "glock-19-gen5-mos"),
+      "glock-19-gen5-mos"
+    );
     await page
       .getByRole("searchbox", { name: /Filter firearms by maker, model/ })
       .fill(`${target.model}`);

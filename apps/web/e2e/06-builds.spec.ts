@@ -4,8 +4,8 @@ import {
   expect,
   FREE_OPTION,
   headerAction,
-  isPhone,
   markTourSeen,
+  must,
   openCategory,
   openConfigurator,
   press,
@@ -29,7 +29,7 @@ async function fitFirst(
   await expect
     .poll(async () => (await snap(page)).picks[slot] ?? null)
     .not.toBe(before);
-  const id = (await snap(page)).picks[slot]!;
+  const id = must((await snap(page)).picks[slot], `a pick in ${slot}`);
   await closeDrawer(page);
   return id;
 }
@@ -182,28 +182,34 @@ test.describe("saved builds and sharing", () => {
       "ar15;fa=does-not-exist;barrel=nope;optic=%00%00",
     ],
     ["script-looking", encodeURIComponent("<img src=x onerror=alert(1)>")],
-    ["very long", "ar15;" + "a=b;".repeat(3000)],
+    ["very long", `ar15;${"a=b;".repeat(3000)}`],
   ] as const) {
-    test(`a malformed build code is refused without breaking the page (${label})`, async ({
-      page,
-    }) => {
-      const dialogs: string[] = [];
-      page.on("dialog", (d) => {
-        dialogs.push(d.message());
-        void d.dismiss();
-      });
-      await page.goto(`/configurator?q=lite&build=${code}`);
-      await waitReady(page);
-      const s = await snap(page);
-      expect(s.status).toBe("ready");
-      expect(s.parts).toBeGreaterThan(0);
-      // the page is usable afterwards
-      await expect(page.getByText(/illustrative/i).first()).toBeVisible();
-      expect(dialogs, "no script ran").toEqual([]);
-      await expect(
-        page.getByRole("alert").filter({ hasText: /error|went wrong|crash/i })
-      ).toHaveCount(0);
-    });
+    // the parser does not depend on layout: all but one case run on the desktop project only
+    const tag = label === "unknown firearm and part" ? [] : ["@layout-free"];
+    test(
+      `a malformed build code is refused without breaking the page (${label})`,
+      {
+        tag,
+      },
+      async ({ page }) => {
+        const dialogs: string[] = [];
+        page.on("dialog", (d) => {
+          dialogs.push(d.message());
+          void d.dismiss();
+        });
+        await page.goto(`/configurator?q=lite&build=${code}`);
+        await waitReady(page);
+        const s = await snap(page);
+        expect(s.status).toBe("ready");
+        expect(s.parts).toBeGreaterThan(0);
+        // the page is usable afterwards
+        await expect(page.getByText(/illustrative/i).first()).toBeVisible();
+        expect(dialogs, "no script ran").toEqual([]);
+        await expect(
+          page.getByRole("alert").filter({ hasText: /error|went wrong|crash/i })
+        ).toHaveCount(0);
+      }
+    );
   }
 
   test("a code opened from the store survives a round trip", async ({

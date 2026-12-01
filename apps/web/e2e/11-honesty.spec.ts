@@ -4,17 +4,17 @@ import {
   catalog,
   closeDrawer,
   expect,
-  FREE_OPTION,
   headerAction,
   isPhone,
+  must,
   OPTIONS,
   openCategory,
-  press,
   settle,
   showSlot,
   snap,
   test,
   useSharedPage,
+  waitReady,
 } from "./helpers";
 
 /** Claims the product must never make: a purchase, a shipment, a guaranteed physical fit. */
@@ -39,7 +39,7 @@ async function visibleText(page: Page): Promise<string> {
   return page.locator("body").innerText();
 }
 
-test.describe("honesty audit: data", () => {
+test.describe("honesty audit: data", { tag: "@layout-free" }, () => {
   test("every researched firearm has a source; no listed firearm carries a caliber, capacity, price or spec", async ({
     request,
   }) => {
@@ -161,7 +161,7 @@ test.describe("honesty audit: configurator", () => {
   test("every price in a drawer is labelled MSRP or sample, and the total says estimate unless every price is sourced", async ({}, info) => {
     const page = shared.page;
     const pill = page.getByRole("button", { name: /^Your build:/ });
-    const label = (await pill.getAttribute("aria-label"))!;
+    const label = must(await pill.getAttribute("aria-label"), "an aria-label");
     if (!isPhone(info)) expect(label).toMatch(/estimate|MSRP/i);
     else await expect(pill).toContainText(/est|MSRP/i);
     let rowsChecked = 0;
@@ -286,26 +286,28 @@ test.describe("honesty audit: configurator", () => {
     expect((await snap(page)).status).toBe("ready");
   });
 
-  test("a listed firearm shows no caliber, capacity or price in the search row, summary or browser", async ({
-    page,
-  }, info) => {
+  test("a listed firearm shows no caliber, capacity or price in the search row, summary or browser", async ({}, info) => {
+    const page = shared.page;
     const all = await catalog(page);
     const listed =
       all.find((f) => f.id === "benelli-m4-tactical-pistol-grip") ??
-      all.find((f) => f.status === "listed")!;
-    await page.goto(
-      `/configurator?q=lite&build=${encodeURIComponent(`${listed.platform};fa=${listed.id}`)}`
-    );
-    await page.waitForFunction(
-      () =>
+      must(
+        all.find((f) => f.status === "listed"),
+        "a listed firearm"
+      );
+    // opened the way the search and the browser open it, on the page this block already loaded
+    await page.evaluate(
+      (id) =>
         (
           window as unknown as {
-            __gunsemble: { getState(): { status: string } };
+            __gunsemble: { getState(): { openFirearm(i: string): unknown } };
           }
-        ).__gunsemble?.getState().status === "ready",
-      null,
-      { timeout: 150_000 }
+        ).__gunsemble
+          .getState()
+          .openFirearm(id),
+      listed.id
     );
+    await waitReady(page, listed.id);
     const d = await buildSheet(page, info);
     await expect(d.getByText(/on file by name only/i)).toBeVisible();
     const t = await d.innerText();

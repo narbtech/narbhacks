@@ -23,6 +23,11 @@ const IGNORED = [
 /** Collect application console errors and page errors from a page. */
 export function trackErrors(page: Page): string[] {
   const issues: string[] = [];
+  watchPage(page, issues);
+  return issues;
+}
+
+function watchPage(page: Page, issues: string[]): void {
   page.on("pageerror", (e) => {
     const m = `pageerror: ${e.message}`;
     if (!IGNORED.some((r) => r.test(m))) issues.push(m);
@@ -32,7 +37,13 @@ export function trackErrors(page: Page): string[] {
     const m = `console.error: ${msg.text()} @ ${msg.location().url}`;
     if (!IGNORED.some((r) => r.test(m))) issues.push(m);
   });
-  return issues;
+}
+
+/** A value that must be present: throws a readable error instead of a non-null assertion. */
+export function must<T>(value: T | null | undefined, what: string): T {
+  if (value === null || value === undefined)
+    throw new Error(`expected ${what}`);
+  return value;
 }
 
 /** Mark the first-visit tutorial as seen for a page or context so it does not cover the interface. */
@@ -55,10 +66,13 @@ export const test = base.extend<{ issues: string[]; showTour: boolean }>({
   /** Set true with test.use({ showTour: true }) to see the first-visit tutorial; otherwise it is marked as seen. */
   showTour: [false, { option: true }],
   issues: [
-    async ({ page, showTour }, use) => {
-      const issues = trackErrors(page);
+    // Depends on the context, not the page: a test that never opens a page (request-only tests)
+    // does not pay for one. Pages the test opens are watched as they appear.
+    async ({ context, showTour }, use) => {
+      const issues: string[] = [];
+      context.on("page", (p) => watchPage(p, issues));
       // the Next.js dev indicator floats over the page and eats taps; it is not part of the application
-      await page.addInitScript(() => {
+      await context.addInitScript(() => {
         const css = "nextjs-portal{pointer-events:none!important}";
         const add = () => {
           const el = document.createElement("style");
@@ -68,18 +82,7 @@ export const test = base.extend<{ issues: string[]; showTour: boolean }>({
         if (document.documentElement) add();
         else document.addEventListener("DOMContentLoaded", add);
       });
-      if (!showTour) {
-        await page.addInitScript(() => {
-          try {
-            window.localStorage.setItem(
-              "gunsemble.tutorial.v1",
-              JSON.stringify({ home: true, configurator: true })
-            );
-          } catch {
-            /* storage blocked */
-          }
-        });
-      }
+      if (!showTour) await markTourSeen(context);
       await use(issues);
       expect(
         issues,
@@ -150,7 +153,9 @@ export interface Snap {
 
 export async function snap(page: Page): Promise<Snap> {
   return page.evaluate(() => {
-    const s = (window as unknown as G).__gunsemble!.getState();
+    const store = (window as unknown as G).__gunsemble;
+    if (!store) throw new Error("window.__gunsemble is missing");
+    const s = store.getState();
     return {
       status: s.status,
       firearmId: s.build?.firearmId ?? null,
@@ -288,7 +293,7 @@ export async function openCategory(
 ): Promise<Locator> {
   await dismissOffers(page);
   const title = CATEGORY_TITLES[short] ?? short;
-  if (page.viewportSize() && page.viewportSize()!.width < 500) {
+  if ((page.viewportSize()?.width ?? 1000) < 500) {
     if (
       !(await page
         .getByRole("region", { name: "Parts", exact: true })
@@ -361,11 +366,15 @@ export async function closeDrawer(page: Page): Promise<void> {
         has: page.getByRole("button", { name: "Back", exact: true }),
       });
       if (!(await sheet.count()) || !(await sheet.first().isVisible())) return;
+      const top = await sheet.first().elementHandle();
       await sheet
         .first()
         .getByRole("button", { name: "Back", exact: true })
         .tap();
-      await page.waitForTimeout(400);
+      // wait for that very sheet to leave (an animation, or a sheet underneath, may follow)
+      await top
+        ?.waitForElementState("hidden", { timeout: 10_000 })
+        .catch(() => undefined);
     }
     return;
   }
@@ -388,7 +397,8 @@ export async function canvasHasContent(
     const c = document.createElement("canvas");
     c.width = Math.min(img.width, 400);
     c.height = Math.min(img.height, 300);
-    const g = c.getContext("2d")!;
+    const g = c.getContext("2d");
+    if (!g) throw new Error("no 2d context");
     g.drawImage(img, 0, 0, c.width, c.height);
     const px = g.getImageData(0, 0, c.width, c.height).data;
     const counts = new Map<number, number>();

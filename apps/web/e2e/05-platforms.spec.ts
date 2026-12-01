@@ -3,6 +3,7 @@ import {
   canvasHasContent,
   catalog,
   expect,
+  must,
   settle,
   snap,
   test,
@@ -43,10 +44,10 @@ test.describe("every firearm type renders", () => {
     test(`${label} (${type}) opens ready and renders a non-blank canvas`, async () => {
       const page = shared.page;
       firearms ??= await catalog(page);
-      const f = firearms.find(
-        (x) => x.type === type && x.status === "researched"
+      const f = must(
+        firearms.find((x) => x.type === type && x.status === "researched"),
+        `a researched firearm of type ${type}`
       );
-      expect(f, `a researched firearm of type ${type}`).toBeTruthy();
       await page.evaluate(
         (id) =>
           (
@@ -56,16 +57,25 @@ test.describe("every firearm type renders", () => {
           ).__gunsemble
             .getState()
             .openFirearm(id),
-        f!.id
+        f.id
       );
-      await waitReady(page, f!.id);
+      await waitReady(page, f.id);
       const s = await snap(page);
       expect(s.status).toBe("ready");
-      expect(s.platform).toBe(f!.platform);
+      expect(s.platform).toBe(f.platform);
       expect(s.parts, "the assembly has parts").toBeGreaterThan(3);
-      await page.waitForTimeout(2500);
+      // the first frames of a new model can be blank under software rendering: wait for real content
+      await expect
+        .poll(
+          async () => {
+            const c = await canvasHasContent(page);
+            return c.distinct > 6 && c.dominant < 0.985;
+          },
+          { timeout: 30_000, intervals: [250, 500, 1000] }
+        )
+        .toBe(true);
       const px = await canvasHasContent(page);
-      expect(px.distinct, `canvas colours for ${f!.id}`).toBeGreaterThan(6);
+      expect(px.distinct, `canvas colours for ${f.id}`).toBeGreaterThan(6);
       expect(
         px.dominant,
         `one flat colour covers ${(px.dominant * 100).toFixed(0)}% of the canvas`

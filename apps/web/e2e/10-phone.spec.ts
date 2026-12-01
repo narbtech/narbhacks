@@ -6,6 +6,7 @@ import {
   FREE_OPTION,
   headerAction,
   isPhone,
+  must,
   openCategory,
   openConfigurator,
   openSearch,
@@ -16,6 +17,25 @@ import {
   test,
   waitReady,
 } from "./helpers";
+
+/** Two animation frames: whatever a scroll or a render queued has been painted. */
+async function framesPainted(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((r) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => r()))
+      )
+  );
+}
+
+/** A non-3D page is ready once its loading screen has gone and the layout has been painted. */
+async function pageSettled(page: Page): Promise<void> {
+  await expect(page.getByText(/^Loading Gunsemble/i)).toHaveCount(0, {
+    timeout: 90_000,
+  });
+  await page.waitForLoadState("load");
+  await framesPainted(page);
+}
 
 const PAGES = ["/?q=lite", "/configurator?q=lite", "/dashboard"];
 
@@ -71,11 +91,11 @@ test.describe("phone width (390x844)", () => {
       expect(res?.status()).toBeLessThan(400);
       await page.waitForLoadState("load");
       if (path.includes("configurator")) await waitReady(page);
-      else await page.waitForTimeout(2500);
+      else await pageSettled(page);
       await expectNoHScroll(page);
       // full-page: scroll to the bottom and test again (lazy sections)
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      await page.waitForTimeout(500);
+      await framesPainted(page);
       await expectNoHScroll(page);
     });
   }
@@ -85,14 +105,14 @@ test.describe("phone width (390x844)", () => {
   }, info) => {
     test.skip(!isPhone(info), "phone only");
     await page.goto("/?q=lite");
-    await page.waitForTimeout(2000);
+    await pageSettled(page);
     expect(await badTargets(page)).toEqual([]);
   });
 
   test("dashboard: tap targets are at least 24px", async ({ page }, info) => {
     test.skip(!isPhone(info), "phone only");
     await page.goto("/dashboard");
-    await page.waitForTimeout(2000);
+    await pageSettled(page);
     expect(await badTargets(page)).toEqual([]);
   });
 
@@ -116,7 +136,7 @@ test.describe("phone width (390x844)", () => {
     ];
     for (const loc of targets) {
       await expect(loc).toBeVisible();
-      const box = (await loc.boundingBox())!;
+      const box = must(await loc.boundingBox(), "a box");
       const hit = await page.evaluate(
         ([x, y]) =>
           !!document
@@ -127,9 +147,12 @@ test.describe("phone width (390x844)", () => {
       expect(hit, "covered at its centre").toBe(true);
     }
     for (const n of ["Firearm", "Parts", "Build", "Search", "More"]) {
-      const b = (await PHONE_BAR(page)
-        .getByRole("button", { name: n, exact: true })
-        .boundingBox())!;
+      const b = must(
+        await PHONE_BAR(page)
+          .getByRole("button", { name: n, exact: true })
+          .boundingBox(),
+        `${n} box`
+      );
       expect(b.height, `${n} height`).toBeGreaterThanOrEqual(44);
     }
     // the chat tab hides while a sheet is open and returns when it is dismissed
@@ -148,7 +171,7 @@ test.describe("phone width (390x844)", () => {
     test.skip(!isPhone(info), "phone only");
     await openConfigurator(page);
     const drawer = await openCategory(page, "Optics");
-    const box = (await drawer.boundingBox())!;
+    const box = must(await drawer.boundingBox(), "a box");
     expect(box.width).toBeLessThanOrEqual(391);
     expect(box.y, "sheet leaves part of the model visible").toBeGreaterThan(
       100
@@ -194,7 +217,7 @@ test.describe("phone width (390x844)", () => {
     await phoneBar(page, "Firearm");
     const panel = page.getByRole("region", { name: "Choose a firearm" });
     await expect(panel).toBeVisible();
-    const b = (await panel.boundingBox())!;
+    const b = must(await panel.boundingBox(), "a box");
     expect(b.width).toBeLessThanOrEqual(391);
     await expectNoHScroll(page);
     await panel.getByRole("button", { name: "Close", exact: true }).tap();
@@ -210,7 +233,7 @@ test.describe("phone width (390x844)", () => {
       await headerAction(page, info, action);
       const dlg = page.getByRole("dialog");
       await expect(dlg).toBeVisible();
-      const b = (await dlg.boundingBox())!;
+      const b = must(await dlg.boundingBox(), "a box");
       expect(b.x).toBeGreaterThanOrEqual(-1);
       expect(b.x + b.width).toBeLessThanOrEqual(391);
       await expectNoHScroll(page);

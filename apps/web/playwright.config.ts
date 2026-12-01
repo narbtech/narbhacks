@@ -17,7 +17,10 @@ export default defineConfig({
   timeout: 240_000,
   expect: { timeout: 45_000 },
   fullyParallel: false,
-  workers: 1,
+  // One worker by default: software-rendered WebGL is CPU-bound, so more workers rarely help.
+  // Every spec file builds its own browser contexts (storage is per context) and nothing is shared
+  // through the server, so E2E_WORKERS=2 is safe against a running server.
+  workers: Number(process.env.E2E_WORKERS ?? 1),
   // the shared dev server is edited while the suite runs (Fast Refresh reloads pages): one retry absorbs that
   retries: process.env.E2E_BASE_URL ? 1 : 0,
   reporter: [["list"]],
@@ -28,12 +31,29 @@ export default defineConfig({
     navigationTimeout: 90_000,
     launchOptions: {
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined,
-      args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+      args: [
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--ignore-gpu-blocklist",
+      ],
     },
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+    {
+      name: "desktop",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+      },
+    },
+    {
+      name: "phone",
+      use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
+      // layout-independent: request-only API checks, the per-platform render sweep, and tests tagged
+      // @layout-free (catalog data, build-code parsing) run on the desktop project only
+      testIgnore: [/05-platforms/, /09-api/],
+      grepInvert: /@layout-free/,
+    },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
