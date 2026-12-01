@@ -235,6 +235,11 @@ interface Look {
   iridescence?: number;
   iridescenceIOR?: number;
   iridescenceThickness?: number;
+  /**
+   * Linear specular tint that stands in for the thin film on tiers that drop
+   * it: a coated lens still reads as coated, at no cost.
+   */
+  filmTint?: [number, number, number];
   specularIntensity?: number;
   emissive?: string;
   emissiveIntensity?: number;
@@ -503,6 +508,7 @@ const FIXED: Record<string, Look> = {
     iridescence: 1,
     iridescenceIOR: 1.38,
     iridescenceThickness: 420,
+    filmTint: [0.7, 1.45, 0.8],
     glass: 0.22,
   },
   lensDark: {
@@ -513,6 +519,7 @@ const FIXED: Record<string, Look> = {
     iridescence: 0.7,
     iridescenceIOR: 1.38,
     iridescenceThickness: 380,
+    filmTint: [0.8, 1.3, 0.9],
   },
   redAnodized: L.anodized("#a3231a"),
   red: {
@@ -696,6 +703,11 @@ function applyLobes(m: THREE.MeshPhysicalMaterial) {
   m.sheen = keep.sheen ? full.sheen : 0;
   m.iridescence = keep.iridescence ? full.iridescence : 0;
   m.anisotropy = keep.anisotropy ? full.anisotropy : 0;
+  const tint = m.userData.filmTint as [number, number, number] | undefined;
+  if (tint) {
+    if (keep.iridescence) m.specularColor.setRGB(1, 1, 1);
+    else m.specularColor.setRGB(tint[0], tint[1], tint[2]);
+  }
 }
 
 function make(look: Look): THREE.MeshPhysicalMaterial {
@@ -732,6 +744,7 @@ function make(look: Look): THREE.MeshPhysicalMaterial {
     m.iridescenceThicknessMinimum = t;
     m.iridescenceThicknessMaximum = t;
   }
+  if (look.filmTint) m.userData.filmTint = look.filmTint;
   m.userData.lobes = {
     clearcoat: look.clearcoat ?? 0,
     sheen: look.sheen ?? 0,

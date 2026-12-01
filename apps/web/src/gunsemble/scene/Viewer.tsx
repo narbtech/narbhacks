@@ -817,9 +817,12 @@ function probeTarget(gl: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
 
 /**
  * Compile every shader the model needs without drawing it. With
- * KHR_parallel_shader_compile (all current desktop and phone browsers) the
- * driver compiles them on its own threads and the page stays responsive; the
- * first frame that uses them then costs nothing extra.
+ * KHR_parallel_shader_compile (current desktop and phone browsers) the driver
+ * compiles them on its own threads and the page stays responsive; the first
+ * frame that uses them then costs nothing extra. Without it, asking whether a
+ * program is ready blocks until it is linked, so each is asked in its own
+ * task: input is still handled between programs rather than after all of
+ * them.
  */
 function precompile(
   gl: THREE.WebGLRenderer,
@@ -827,19 +830,35 @@ function precompile(
   camera: THREE.Camera,
   scene: THREE.Scene,
   composed: boolean
-): Promise<unknown> {
+): Promise<void> {
   const before = gl.getRenderTarget();
-  let done: Promise<unknown> = Promise.resolve();
+  let pending: THREE.Material[] = [];
   try {
     if (composed) gl.setRenderTarget(probeTarget(gl));
-    done = gl.compileAsync(model, camera, scene);
+    pending = [...gl.compile(model, camera, scene)];
   } catch {
     // a lost context: the first frame compiles instead
   } finally {
     gl.setRenderTarget(before);
   }
+  const ready = new Promise<void>((resolve) => {
+    const step = () => {
+      const until = performance.now() + 8;
+      while (pending.length) {
+        const props = gl.properties.get(pending[0]) as {
+          currentProgram?: { isReady(): boolean };
+        };
+        if (props.currentProgram && !props.currentProgram.isReady()) break;
+        pending.shift();
+        if (performance.now() > until) break;
+      }
+      if (pending.length) window.setTimeout(step, 10);
+      else resolve();
+    };
+    window.setTimeout(step, 10);
+  });
   // never wait on a driver that does not answer
-  return Promise.race([done, pause(4000)]);
+  return Promise.race([ready, pause(6000)]);
 }
 
 /** Materials whose shaders have been compiled for the current tier. */
