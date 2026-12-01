@@ -9,11 +9,12 @@ export const metadata: Metadata = {
     "Build It. See It. Own It. Explore firearms in 3D, preview real accessories on them, and find where to buy what you built.",
 };
 
-// Saira (display), Inter (text) and JetBrains Mono (data). Loaded as a
+// Saira (display) and JetBrains Mono (data), only the weights the screens use.
+// Inter (text) comes from next/font in the root layout. Loaded as a
 // stylesheet rather than through next/font, whose Turbopack loader cannot
 // parse the URL format Google now serves JetBrains Mono with.
 const FONTS =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Saira:wght@400;500;600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Saira:wght@400;500;600&display=swap";
 
 export default function GunsembleLayout({
   children,
@@ -22,6 +23,7 @@ export default function GunsembleLayout({
 }) {
   return (
     <div className="gs-root min-h-dvh">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link
         rel="preconnect"
         href="https://fonts.gstatic.com"
