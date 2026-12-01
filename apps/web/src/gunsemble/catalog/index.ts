@@ -35,6 +35,7 @@ import { CATALOG_ITEMS } from "./data/items";
 import { MANUFACTURERS } from "./data/manufacturers";
 import { RETAILERS } from "./data/retailers";
 import { SHIP_RULES } from "./data/ship-rules";
+import { fastFirearm, fastItem, fastPlain, fastResearch } from "./fast";
 import { normalizeRecord } from "./normalize";
 import { RESEARCH_FURNITURE } from "./research/furniture";
 import { RESEARCH_LIGHTS } from "./research/lights-lasers";
@@ -55,19 +56,30 @@ export interface DataIssue {
 /** Records rejected at load, for the catalog-quality audit and the tests. */
 export const dataIssues: DataIssue[] = [];
 
+/**
+ * A production build trusts the seeded data: `catalog.data.test.ts` has
+ * validated every record, and parsing them again here costs startup time on
+ * a phone. Development and tests still validate every record.
+ */
+const TRUST_SEEDED = process.env.NODE_ENV === "production";
+
 function load<S extends z.ZodTypeAny>(
   set: string,
   schema: S,
   rows: unknown[],
   idOf: (row: z.output<S>) => string,
   /** When two records share an id: true if `next` should replace `kept` without complaint. */
-  supersedes?: (next: z.output<S>, kept: z.output<S>) => boolean
+  supersedes?: (next: z.output<S>, kept: z.output<S>) => boolean,
+  /** Production route: what a successful parse would return, without parsing. */
+  fast: (row: unknown) => unknown = fastPlain
 ): z.output<S>[] {
   const out: z.output<S>[] = [];
   const seen = new Map<string, number>();
   for (const raw of rows) {
     const row = normalizeRecord(raw);
-    const parsed = schema.safeParse(row);
+    const parsed = TRUST_SEEDED
+      ? { success: true as const, data: fast(row) as z.output<S> }
+      : schema.safeParse(row);
     const rawId = String(
       (row as { id?: string; productId?: string })?.id ??
         (row as { productId?: string })?.productId ??
@@ -113,13 +125,16 @@ export const firearms: Firearm[] = load(
   ],
   (f) => f.id,
   // a model first filed by name and later researched: the researched record wins
-  (next, kept) => next.status === "researched" && kept.status === "listed"
+  (next, kept) => next.status === "researched" && kept.status === "listed",
+  fastFirearm
 );
 export const catalogItems: CatalogItem[] = load(
   "items",
   CatalogItem,
   CATALOG_ITEMS,
-  (i) => i.id
+  (i) => i.id,
+  undefined,
+  fastItem
 );
 export const retailers: Retailer[] = load(
   "retailers",
@@ -182,7 +197,9 @@ const research: ProductResearch[] = load(
   "research",
   ProductResearch,
   [...RESEARCH_FIRST, ...partsResearch(RESEARCH_FIRST)],
-  (r) => r.productId
+  (r) => r.productId,
+  undefined,
+  fastResearch
 );
 
 const firearmById = new Map(firearms.map((f) => [f.id, f]));
