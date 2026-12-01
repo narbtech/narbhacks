@@ -1,4 +1,14 @@
-import { canvasHasContent, catalog, type CatalogFirearm, expect, settle, snap, test, useSharedPage, waitReady } from "./helpers";
+import {
+  type CatalogFirearm,
+  canvasHasContent,
+  catalog,
+  expect,
+  settle,
+  snap,
+  test,
+  useSharedPage,
+  waitReady,
+} from "./helpers";
 
 /** One researched firearm of each type opens ready and draws a non-blank canvas. */
 const TYPES: [string, string][] = [
@@ -33,9 +43,21 @@ test.describe("every firearm type renders", () => {
     test(`${label} (${type}) opens ready and renders a non-blank canvas`, async () => {
       const page = shared.page;
       firearms ??= await catalog(page);
-      const f = firearms.find((x) => x.type === type && x.status === "researched");
+      const f = firearms.find(
+        (x) => x.type === type && x.status === "researched"
+      );
       expect(f, `a researched firearm of type ${type}`).toBeTruthy();
-      await page.evaluate((id) => (window as unknown as { __gunsemble: { getState(): { openFirearm(i: string): unknown } } }).__gunsemble.getState().openFirearm(id), f!.id);
+      await page.evaluate(
+        (id) =>
+          (
+            window as unknown as {
+              __gunsemble: { getState(): { openFirearm(i: string): unknown } };
+            }
+          ).__gunsemble
+            .getState()
+            .openFirearm(id),
+        f!.id
+      );
       await waitReady(page, f!.id);
       const s = await snap(page);
       expect(s.status).toBe("ready");
@@ -44,13 +66,18 @@ test.describe("every firearm type renders", () => {
       await page.waitForTimeout(2500);
       const px = await canvasHasContent(page);
       expect(px.distinct, `canvas colours for ${f!.id}`).toBeGreaterThan(6);
-      expect(px.dominant, `one flat colour covers ${(px.dominant * 100).toFixed(0)}% of the canvas`).toBeLessThan(0.985);
+      expect(
+        px.dominant,
+        `one flat colour covers ${(px.dominant * 100).toFixed(0)}% of the canvas`
+      ).toBeLessThan(0.985);
     });
   }
 
   test("the 14 platforms are all reachable (one researched firearm each)", async () => {
     const all = firearms ?? (await catalog(shared.page));
-    const platforms = new Set(all.filter((x) => x.status === "researched").map((x) => x.platform));
+    const platforms = new Set(
+      all.filter((x) => x.status === "researched").map((x) => x.platform)
+    );
     expect(platforms.size).toBe(14);
   });
 });

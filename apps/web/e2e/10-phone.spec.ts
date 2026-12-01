@@ -1,5 +1,21 @@
 import type { Page } from "@playwright/test";
-import { closeDrawer, expect, expectNoHScroll, FREE_OPTION, headerAction, isPhone, openCategory, openConfigurator, openSearch, PHONE_BAR, phoneBar, showSlot, snap, test, waitReady } from "./helpers";
+import {
+  closeDrawer,
+  expect,
+  expectNoHScroll,
+  FREE_OPTION,
+  headerAction,
+  isPhone,
+  openCategory,
+  openConfigurator,
+  openSearch,
+  PHONE_BAR,
+  phoneBar,
+  showSlot,
+  snap,
+  test,
+  waitReady,
+} from "./helpers";
 
 const PAGES = ["/?q=lite", "/configurator?q=lite", "/dashboard"];
 
@@ -8,17 +24,40 @@ async function badTargets(page: Page, scope = "body"): Promise<string[]> {
   return page.evaluate((sel) => {
     const out: string[] = [];
     const root = document.querySelector(sel) ?? document.body;
-    const nodes = root.querySelectorAll<HTMLElement>('button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="tab"], [role="switch"], [role="menuitem"]');
+    const nodes = root.querySelectorAll<HTMLElement>(
+      'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="tab"], [role="switch"], [role="menuitem"]'
+    );
     for (const el of nodes) {
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      if (r.width === 0 || r.height === 0 || cs.visibility === "hidden" || cs.display === "none" || cs.opacity === "0") continue;
-      if (el.closest("[aria-hidden='true']") || el.closest(".sr-only")) continue;
+      if (
+        r.width === 0 ||
+        r.height === 0 ||
+        cs.visibility === "hidden" ||
+        cs.display === "none" ||
+        cs.opacity === "0"
+      )
+        continue;
+      if (el.closest("[aria-hidden='true']") || el.closest(".sr-only"))
+        continue;
       if (r.bottom < 0 || r.top > innerHeight * 6) continue;
       // inline links inside a sentence are exempt
       const inline = el.tagName === "A" && cs.display === "inline";
-      const name = (el.getAttribute("aria-label") || el.innerText || el.getAttribute("placeholder") || el.tagName).trim().slice(0, 40);
-      if (!inline && (r.width < 24 || r.height < 24) && el.getAttribute("type") !== "range" && el.getAttribute("type") !== "checkbox" && el.getAttribute("type") !== "radio")
+      const name = (
+        el.getAttribute("aria-label") ||
+        el.innerText ||
+        el.getAttribute("placeholder") ||
+        el.tagName
+      )
+        .trim()
+        .slice(0, 40);
+      if (
+        !inline &&
+        (r.width < 24 || r.height < 24) &&
+        el.getAttribute("type") !== "range" &&
+        el.getAttribute("type") !== "checkbox" &&
+        el.getAttribute("type") !== "radio"
+      )
         out.push(`${name} is ${Math.round(r.width)}x${Math.round(r.height)}`);
     }
     return out;
@@ -41,7 +80,9 @@ test.describe("phone width (390x844)", () => {
     });
   }
 
-  test("landing page: tap targets are at least 24px", async ({ page }, info) => {
+  test("landing page: tap targets are at least 24px", async ({
+    page,
+  }, info) => {
     test.skip(!isPhone(info), "phone only");
     await page.goto("/?q=lite");
     await page.waitForTimeout(2000);
@@ -55,7 +96,9 @@ test.describe("phone width (390x844)", () => {
     expect(await badTargets(page)).toEqual([]);
   });
 
-  test("configurator: bottom bar, name pill, summary and view buttons are reachable", async ({ page }, info) => {
+  test("configurator: bottom bar, name pill, summary and view buttons are reachable", async ({
+    page,
+  }, info) => {
     test.skip(!isPhone(info), "phone only");
     await openConfigurator(page);
     expect(await badTargets(page)).toEqual([]);
@@ -74,11 +117,19 @@ test.describe("phone width (390x844)", () => {
     for (const loc of targets) {
       await expect(loc).toBeVisible();
       const box = (await loc.boundingBox())!;
-      const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("button, a, [role=button], [data-tour]"), [box.x + box.width / 2, box.y + box.height / 2]);
+      const hit = await page.evaluate(
+        ([x, y]) =>
+          !!document
+            .elementFromPoint(x, y)
+            ?.closest("button, a, [role=button], [data-tour]"),
+        [box.x + box.width / 2, box.y + box.height / 2]
+      );
       expect(hit, "covered at its centre").toBe(true);
     }
     for (const n of ["Firearm", "Parts", "Build", "Search", "More"]) {
-      const b = (await PHONE_BAR(page).getByRole("button", { name: n, exact: true }).boundingBox())!;
+      const b = (await PHONE_BAR(page)
+        .getByRole("button", { name: n, exact: true })
+        .boundingBox())!;
       expect(b.height, `${n} height`).toBeGreaterThanOrEqual(44);
     }
     // the chat tab hides while a sheet is open and returns when it is dismissed
@@ -91,25 +142,37 @@ test.describe("phone width (390x844)", () => {
     await expect(chat).toBeVisible();
   });
 
-  test("the bottom sheet opens above the bottom bar, scrolls, selects, and closes", async ({ page }, info) => {
+  test("the bottom sheet opens above the bottom bar, scrolls, selects, and closes", async ({
+    page,
+  }, info) => {
     test.skip(!isPhone(info), "phone only");
     await openConfigurator(page);
     const drawer = await openCategory(page, "Optics");
     const box = (await drawer.boundingBox())!;
     expect(box.width).toBeLessThanOrEqual(391);
-    expect(box.y, "sheet leaves part of the model visible").toBeGreaterThan(100);
+    expect(box.y, "sheet leaves part of the model visible").toBeGreaterThan(
+      100
+    );
     await showSlot(drawer);
     const before = (await snap(page)).picks.optic ?? null;
     await FREE_OPTION(drawer).first().tap();
-    await expect.poll(async () => (await snap(page)).picks.optic ?? null).not.toBe(before);
+    await expect
+      .poll(async () => (await snap(page)).picks.optic ?? null)
+      .not.toBe(before);
     await expectNoHScroll(page);
     await closeDrawer(page);
-    await expect(page.getByRole("region", { name: "Optics and sights", exact: true })).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Optics and sights", exact: true })
+    ).toHaveCount(0);
     await phoneBar(page, "Build");
-    await expect(page.getByRole("region", { name: "Your build", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Your build", exact: true })
+    ).toBeVisible();
     await expectNoHScroll(page);
     await closeDrawer(page);
-    await expect(page.getByRole("region", { name: "Your build", exact: true })).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Your build", exact: true })
+    ).toHaveCount(0);
   });
 
   test("the phone search opens, finds, and closes", async ({ page }, info) => {
@@ -117,7 +180,9 @@ test.describe("phone width (390x844)", () => {
     await openConfigurator(page);
     const box = await openSearch(page, info);
     await box.fill("glock 19");
-    await expect(page.getByRole("listbox", { name: "Search results" })).toBeVisible();
+    await expect(
+      page.getByRole("listbox", { name: "Search results" })
+    ).toBeVisible();
     await expectNoHScroll(page);
     await box.fill("");
     await closeDrawer(page);
@@ -136,7 +201,9 @@ test.describe("phone width (390x844)", () => {
     await expect(panel).toHaveCount(0);
   });
 
-  test("dialogs (share, saved builds) fit the phone and close", async ({ page }, info) => {
+  test("dialogs (share, saved builds) fit the phone and close", async ({
+    page,
+  }, info) => {
     test.skip(!isPhone(info), "phone only");
     await openConfigurator(page);
     for (const action of ["share", "saved"] as const) {
@@ -149,7 +216,9 @@ test.describe("phone width (390x844)", () => {
       await expectNoHScroll(page);
       await dlg.getByRole("button", { name: "Close", exact: true }).tap();
       await expect(dlg).toHaveCount(0);
-      expect(page.url(), "closing a dialog keeps the page").toContain("/configurator");
+      expect(page.url(), "closing a dialog keeps the page").toContain(
+        "/configurator"
+      );
     }
   });
 });
