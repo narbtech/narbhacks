@@ -207,14 +207,17 @@ pipeline).
 
 ### Sharing a preview without a domain
 
-**Serverless build.** `pnpm preview:bundle` writes two things under
-`apps/web/dist-preview/`: `site/` (`index.html` and `app.js`), a folder that
-opens straight from disk or drops onto any static host, and `gunsemble.html`
-with `app.js`, the same application as a page fragment for a hosted private
-page. Both hold all three screens (navigated by `#home`, `#configurator`,
-`#dashboard`) and need no server. It also writes `Gunsemble.html`, the whole
-application in one file to send to someone: they double-click it, and it runs
-offline. `START-HERE.txt` at the repository root is the guide that goes with
+**Serverless build.** `pnpm preview:bundle` writes three things under
+`apps/web/dist-preview/`: `site/` (`index.html`, `app.js` and the code-split
+chunks in `c/`), a folder that drops onto any static host, and
+`gunsemble.html` with `app.js` and `c/`, the same application as a page
+fragment for a hosted private page. Both are split into chunks so a visitor
+downloads only the screen they open; browsers load such chunks only over http
+or https, so these two need a web address (any static host, or
+`python3 -m http.server` locally). Both hold all three screens (navigated by
+`#home`, `#configurator`, `#dashboard`) and need no server-side code. The
+third is `Gunsemble.html`, the whole application in one file to send to
+someone: they double-click it, and it runs offline. `START-HERE.txt` at the repository root is the guide that goes with
 it.
 
 **Vercel preview deployment** (an automatically generated `.vercel.app`
@@ -238,8 +241,9 @@ complete static site. It also carries an app manifest, home-screen icons and a
 small service worker, so a phone can install it and open it full screen with
 its own icon. Phones only offer this when the site is served over https, so
 upload the whole folder to a static host that gives you an https address, then
-open that address on the phone. Opening `index.html` from disk still works as a
-normal page, but it cannot be installed.
+open that address on the phone. To open the app from disk instead, use
+`dist-preview/Gunsemble.html`; it runs as a normal page but cannot be
+installed.
 
 On iPhone: open the address in Safari, tap Share, then Add to Home Screen, then
 Add.
