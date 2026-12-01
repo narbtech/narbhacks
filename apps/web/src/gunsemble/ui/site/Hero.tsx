@@ -185,20 +185,65 @@ function DesktopHero() {
   );
 }
 
-/** Mount the WebGL view only while the stage is near the viewport; unmounting it stops all drawing. */
-function useNearViewport(ref: React.RefObject<HTMLElement | null>) {
-  const [near, setNear] = useState(true);
+/**
+ * True once the stage has come near the viewport, and from then on. The WebGL
+ * view is created then and kept: unmounting it on scroll threw away the GPU
+ * context and every upload, and rebuilt them on the way back. The viewer
+ * itself stops drawing while its canvas is off screen.
+ */
+function useSeenNearViewport(ref: React.RefObject<HTMLElement | null>) {
+  const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
     const io = new IntersectionObserver(
-      (entries) => setNear(entries.some((e) => e.isIntersecting)),
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        setSeen(true);
+        io.disconnect();
+      },
       { rootMargin: "200px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
   }, [ref]);
-  return near;
+  return seen;
+}
+
+/**
+ * The turntable runs for one slow turn and then stops (it restarts when
+ * another firearm is picked): an endless spin keeps a phone drawing, and so
+ * warm, for as long as the page is open. Not at all for people who ask for
+ * less motion.
+ */
+const SPIN_MS = 24000;
+
+function useCappedSpin() {
+  useEffect(() => {
+    const still = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    let timer = 0;
+    const arm = (spin: boolean) => {
+      window.clearTimeout(timer);
+      if (!spin) return;
+      timer = window.setTimeout(
+        () => useStore.setState({ spin: false }),
+        still ? 0 : SPIN_MS
+      );
+    };
+    arm(useStore.getState().spin);
+    const off = useStore.subscribe((s, p) => {
+      if (s.spin !== p.spin) arm(s.spin);
+    });
+    return () => {
+      off();
+      window.clearTimeout(timer);
+    };
+  }, []);
 }
 
 function HeroStage({ phone }: { phone?: boolean }) {
@@ -213,7 +258,8 @@ function HeroStage({ phone }: { phone?: boolean }) {
   );
   const picks = useMemo(resolveSlots, []);
   const stageRef = useRef<HTMLDivElement>(null);
-  const near = useNearViewport(stageRef);
+  const seen = useSeenNearViewport(stageRef);
+  useCappedSpin();
 
   // Nothing overlays this stage, so the model may use the whole canvas. (The
   // viewer's default insets leave room for the configurator's toolbars, which
@@ -302,7 +348,7 @@ function HeroStage({ phone }: { phone?: boolean }) {
             phone ? "inset-x-10 bottom-10 top-10" : "inset-x-8 bottom-12 top-12"
           )}
         >
-          {mounted && near ? (
+          {mounted && seen ? (
             <Suspense fallback={<StageLoading text="Loading the 3D viewer" />}>
               <Viewer />
             </Suspense>
