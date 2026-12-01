@@ -95,7 +95,8 @@ export function SceneOverlay() {
           });
     for (const el of tags.current.values()) ro?.observe(el);
     if (host) ro?.observe(host);
-    // the stage's own labels and buttons: found again whenever the page's markup changes
+    // the stage's own labels and buttons: found again (and their places
+    // measured) whenever the page's markup changes, and when they change size
     let rescan = true;
     const scan = () => {
       rescan = false;
@@ -219,7 +220,12 @@ export function SceneOverlay() {
     const place = () => {
       const { camera, width, height, anchors } = bridge;
       if (!camera) return;
-      if (rescan) scan();
+      // the page changed: find the marked elements again and measure them once,
+      // before this frame writes any styles
+      if (rescan) {
+        scan();
+        measureClear();
+      }
       const st = useStore.getState();
 
       /* part name tags: the selected one first, then by size */
