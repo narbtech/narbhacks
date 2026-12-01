@@ -2,7 +2,9 @@
   "name": "narbhacks",
   "private": true,
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "turbo run dev --filter=web-app",
+    "dev:native": "turbo run dev --filter=native-app",
+    "dev:backend": "turbo run dev --filter=@packages/backend",
     "build": "turbo run build",
     "clean": "git clean -xdf node_modules",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\" --ignore-path .gitignore",
