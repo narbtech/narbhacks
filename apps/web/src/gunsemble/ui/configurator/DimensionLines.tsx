@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { dimensionsOf } from "../../catalog/dimensions";
-import { keepAwake } from "../../scene/awake";
+import { keepAwake, requestFrame } from "../../scene/awake";
 import { partBox } from "../../scene/boxes";
 import { bridge } from "../../scene/bridge";
 import { selectActive, useProfile } from "../../state/profile";
@@ -91,6 +91,25 @@ export function DimensionLines() {
       g.appendChild(path);
       paths.set(k, path);
     }
+    // Pill sizes come from the browser after its own layout; reading them in
+    // the frame, between the writes below, would force a layout each time.
+    const sizes = new Map<Element, { w: number; h: number }>();
+    const ro =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver((entries) => {
+            for (const e of entries) {
+              const b = e.borderBoxSize?.[0];
+              const t = e.target as HTMLElement;
+              sizes.set(t, {
+                w: b?.inlineSize ?? t.offsetWidth,
+                h: b?.blockSize ?? t.offsetHeight,
+              });
+            }
+            // a label changed size (new text): place it again
+            requestFrame();
+          });
+    for (const pill of pills.current.values()) ro?.observe(pill);
     const place = () => {
       const hideAll = () => {
         el.style.visibility = "hidden";
@@ -139,8 +158,8 @@ export function DimensionLines() {
           `M${line.a.x.toFixed(1)} ${line.a.y.toFixed(1)}L${line.b.x.toFixed(1)} ${line.b.y.toFixed(1)}M${a1.x.toFixed(1)} ${a1.y.toFixed(1)}L${a2.x.toFixed(1)} ${a2.y.toFixed(1)}M${b1.x.toFixed(1)} ${b1.y.toFixed(1)}L${b2.x.toFixed(1)} ${b2.y.toFixed(1)}`
         );
         if (pill.textContent !== line.label) pill.textContent = line.label;
-        const w = pill.offsetWidth;
-        const h = pill.offsetHeight;
+        // until the browser has measured new text, a typical pill
+        const { w, h } = sizes.get(pill) ?? { w: 84, h: 22 };
         const c = clampLabel(line.mid, w, h, area);
         pill.style.visibility = "visible";
         pill.style.transform = `translate(${Math.round(c.x - w / 2)}px, ${Math.round(c.y - h / 2)}px)`;
@@ -152,6 +171,7 @@ export function DimensionLines() {
     keepAwake();
     return () => {
       frameHooks.delete(place);
+      ro?.disconnect();
       window.removeEventListener("resize", redo);
       for (const p of paths.values()) p.remove();
       keepAwake();

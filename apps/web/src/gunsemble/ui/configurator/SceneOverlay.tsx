@@ -3,9 +3,14 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { partTitle } from "../../catalog/title";
+import { requestFrame } from "../../scene/awake";
 import { bridge } from "../../scene/bridge";
-import { selectShown, useStore } from "../../state/store";
-import type { SlotDef } from "../../types";
+import {
+  type ConfiguratorState,
+  selectShown,
+  useStore,
+} from "../../state/store";
+import type { PartInstance, SlotDef } from "../../types";
 import { cn } from "../kit/cn";
 import { focusSlot } from "./actions";
 import { DimensionLines, frameHooks } from "./DimensionLines";
@@ -43,126 +48,203 @@ export function SceneOverlay() {
       el.style.visibility = "visible";
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     };
-    // where the stage's own controls are, measured a few times a second rather than every frame
-    let clearAt = 0;
+
+    // Sizes are read by the browser after its own layout (ResizeObserver),
+    // never in the frame loop, where reading one between the style writes
+    // above would force a layout per label.
+    const host = root.current;
+    const widths = new Map<Element, number>();
+    const clearEls = new Set<Element>();
     let clearRects: number[][] = [];
-    const keepClear = () => {
-      const now = performance.now();
-      if (now - clearAt < 400) return clearRects;
-      clearAt = now;
-      const host = root.current?.getBoundingClientRect();
-      clearRects = host
-        ? [
-            ...document.querySelectorAll<HTMLElement>(
-              "[data-keep-clear], [data-keep-tags-clear]"
-            ),
-          ]
+    const measureClear = () => {
+      const h = host?.getBoundingClientRect();
+      clearRects = h
+        ? [...clearEls]
+            .filter((el) => el.isConnected)
             .map((el) => {
               const r = el.getBoundingClientRect();
               return [
-                r.left - host.left,
-                r.top - host.top,
-                r.right - host.left,
-                r.bottom - host.top,
+                r.left - h.left,
+                r.top - h.top,
+                r.right - h.left,
+                r.bottom - h.top,
               ];
             })
             .filter((r) => r[2] > r[0] && r[3] > r[1])
             // top to bottom, so a tag pushed below one is then tested against the next
             .sort((a, b) => a[3] - b[3])
         : [];
-      return clearRects;
+    };
+    const ro =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver((entries) => {
+            let clear = false;
+            for (const e of entries) {
+              if (clearEls.has(e.target) || e.target === host) clear = true;
+              else
+                widths.set(
+                  e.target,
+                  e.borderBoxSize?.[0]?.inlineSize ??
+                    (e.target as HTMLElement).offsetWidth
+                );
+            }
+            if (clear) measureClear();
+            // place again with the new sizes
+            requestFrame();
+          });
+    for (const el of tags.current.values()) ro?.observe(el);
+    if (host) ro?.observe(host);
+    // the stage's own labels and buttons: found again whenever the page's markup changes
+    let rescan = true;
+    const scan = () => {
+      rescan = false;
+      const now = document.querySelectorAll(
+        "[data-keep-clear], [data-keep-tags-clear]"
+      );
+      for (const el of now)
+        if (!clearEls.has(el)) {
+          clearEls.add(el);
+          ro?.observe(el);
+        }
+      for (const el of clearEls)
+        if (!el.isConnected) {
+          clearEls.delete(el);
+          ro?.unobserve(el);
+        }
+    };
+    const mo =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(() => {
+            rescan = true;
+          });
+    mo?.observe(document.body, { childList: true, subtree: true });
+    const onResize = () => measureClear();
+    window.addEventListener("resize", onResize);
+
+    /** Biggest parts first: they win when labels collide. Re-sorted only when parts come or go. */
+    let order: string[] = [];
+    let orderFor = -1;
+    const byArea = () => {
+      if (orderFor !== bridge.anchorsVersion) {
+        const { anchors } = bridge;
+        order = parts
+          .map((p) => p.key)
+          .sort(
+            (a, b) => (anchors.get(b)?.size ?? 0) - (anchors.get(a)?.size ?? 0)
+          );
+        orderFor = bridge.anchorsVersion;
+      }
+      return order;
+    };
+    let bySlotFor: ConfiguratorState["assembly"] | null = null;
+    const bySlot = new Map<string, PartInstance>();
+    const partFor = (st: ConfiguratorState, slot: string) => {
+      if (bySlotFor !== st.assembly) {
+        bySlotFor = st.assembly;
+        bySlot.clear();
+        for (const p of st.assembly.parts)
+          if (p.slot && !bySlot.has(p.slot)) bySlot.set(p.slot, p);
+      }
+      return bySlot.get(slot);
+    };
+    let slotOrder: SlotDef[] = slots;
+    let slotOrderFor: string | null = null;
+
+    const taken: number[][] = [];
+    const placeTag = (
+      st: ConfiguratorState,
+      key: string,
+      width: number,
+      height: number
+    ) => {
+      const { camera, anchors } = bridge;
+      const el = tags.current.get(key);
+      if (!el || !camera) return;
+      const a = anchors.get(key);
+      const wanted =
+        !!a &&
+        (st.labels || st.selected === key) &&
+        !st.hidden[key] &&
+        !(st.isolate && st.selected !== null && st.selected !== key);
+      if (!wanted || !a) {
+        hide(el);
+        return;
+      }
+      v.copy(a.local);
+      a.group.localToWorld(v).project(camera);
+      const x = (v.x * 0.5 + 0.5) * width;
+      const y = (-v.y * 0.5 + 0.5) * height;
+      // before the browser has measured a new tag, assume a typical width for one frame
+      const w = widths.get(el) ?? 96;
+      const box = [
+        x - w / 2,
+        y - LABEL_LIFT - LABEL_H,
+        x + w / 2,
+        y - LABEL_LIFT,
+      ];
+      // a tag that would sit under the labels and buttons laid over the
+      // stage is moved to just below them, where it can be read
+      for (const r of clearRects) {
+        if (box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1]) {
+          const down = r[3] + 4 - box[1];
+          box[1] += down;
+          box[3] += down;
+        }
+      }
+      const offscreen =
+        v.z > 1 ||
+        box[2] < 0 ||
+        box[0] > width ||
+        box[3] < 0 ||
+        box[1] > height;
+      const clash =
+        st.selected !== key &&
+        taken.some(
+          (t) =>
+            box[0] < t[2] + 4 &&
+            box[2] > t[0] - 4 &&
+            box[1] < t[3] + 3 &&
+            box[3] > t[1] - 3
+        );
+      if (offscreen || clash) {
+        hide(el);
+        return;
+      }
+      taken.push(box);
+      show(el, box[0], box[1]);
     };
 
     const place = () => {
       const { camera, width, height, anchors } = bridge;
       if (!camera) return;
+      if (rescan) scan();
       const st = useStore.getState();
 
-      /* part name tags */
-      const order = parts
-        .map((p) => p.key)
-        .sort(
-          (a, b) => (anchors.get(b)?.size ?? 0) - (anchors.get(a)?.size ?? 0)
-        );
-      if (st.selected && order.indexOf(st.selected) > 0) {
-        order.splice(order.indexOf(st.selected), 1);
-        order.unshift(st.selected);
-      }
-      const taken: number[][] = [];
-      for (const key of order) {
-        const el = tags.current.get(key);
-        if (!el) continue;
-        const a = anchors.get(key);
-        const wanted =
-          !!a &&
-          (st.labels || st.selected === key) &&
-          !st.hidden[key] &&
-          !(st.isolate && st.selected !== null && st.selected !== key);
-        if (!wanted || !a) {
-          hide(el);
-          continue;
-        }
-        v.copy(a.local);
-        a.group.localToWorld(v).project(camera);
-        const x = (v.x * 0.5 + 0.5) * width;
-        const y = (-v.y * 0.5 + 0.5) * height;
-        const w = el.offsetWidth;
-        const box = [
-          x - w / 2,
-          y - LABEL_LIFT - LABEL_H,
-          x + w / 2,
-          y - LABEL_LIFT,
-        ];
-        // a tag that would sit under the labels and buttons laid over the
-        // stage is moved to just below them, where it can be read
-        for (const r of keepClear()) {
-          if (
-            box[0] < r[2] &&
-            box[2] > r[0] &&
-            box[1] < r[3] &&
-            box[3] > r[1]
-          ) {
-            const down = r[3] + 4 - box[1];
-            box[1] += down;
-            box[3] += down;
-          }
-        }
-        const offscreen =
-          v.z > 1 ||
-          box[2] < 0 ||
-          box[0] > width ||
-          box[3] < 0 ||
-          box[1] > height;
-        const clash =
-          st.selected !== key &&
-          taken.some(
-            (t) =>
-              box[0] < t[2] + 4 &&
-              box[2] > t[0] - 4 &&
-              box[1] < t[3] + 3 &&
-              box[3] > t[1] - 3
-          );
-        if (offscreen || clash) {
-          hide(el);
-          continue;
-        }
-        taken.push(box);
-        show(el, box[0], box[1]);
-      }
+      /* part name tags: the selected one first, then by size */
+      taken.length = 0;
+      if (st.selected && tags.current.has(st.selected))
+        placeTag(st, st.selected, width, height);
+      for (const key of byArea())
+        if (key !== st.selected) placeTag(st, key, width, height);
 
       /* slot markers */
       const on = st.markers && !st.preview && st.status === "ready";
       const placed: { x: number; y: number }[] = [];
-      const slotOrder = st.openSlot
-        ? [...slots].sort(
-            (a, b) =>
-              Number(b.id === st.openSlot) - Number(a.id === st.openSlot)
-          )
-        : slots;
+      if (slotOrderFor !== st.openSlot) {
+        slotOrderFor = st.openSlot;
+        slotOrder = st.openSlot
+          ? [...slots].sort(
+              (a, b) =>
+                Number(b.id === st.openSlot) - Number(a.id === st.openSlot)
+            )
+          : slots;
+      }
       for (const slot of slotOrder) {
         const el = markers.current.get(slot.id);
         if (!el) continue;
-        const part = st.assembly.parts.find((p) => p.slot === slot.id);
+        const part = partFor(st, slot.id);
         const ghosted =
           (part && st.hidden[part.key]) ||
           (st.isolate && st.selected !== null && part?.key !== st.selected);
@@ -216,8 +298,12 @@ export function SceneOverlay() {
       for (const hook of frameHooks) hook();
     };
     bridge.onFrame = run;
+    requestFrame();
     return () => {
       if (bridge.onFrame === run) bridge.onFrame = null;
+      ro?.disconnect();
+      mo?.disconnect();
+      window.removeEventListener("resize", onResize);
     };
   }, [parts, slots]);
 
