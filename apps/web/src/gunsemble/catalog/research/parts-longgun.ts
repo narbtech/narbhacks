@@ -1494,17 +1494,6 @@ const listingFor = (p: Part): NonNullable<Research["listings"]> => {
   return [];
 };
 
-export const PARTS_LONGGUN: z.input<typeof PartProposal>[] = PARTS.map((p) => ({
-  id: p.id,
-  platform: p.platform,
-  slot: p.slot,
-  brand: p.brand,
-  name: p.name,
-  category: p.category,
-  visual: p.visual ?? {},
-  madeFor: p.madeFor ?? [],
-}));
-
 export const RESEARCH_PARTS_LONGGUN: z.input<typeof ProductResearch>[] =
   PARTS.map((p) => ({
     productId: p.id,

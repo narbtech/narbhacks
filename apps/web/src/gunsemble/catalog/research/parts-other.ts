@@ -1251,12 +1251,7 @@ const PCC: Part[] = [
 
 const ALL: Part[] = [...AK, ...M1911, ...REVOLVER, ...PCC];
 
-/** AK, 1911, revolver and pistol-caliber carbine parts. What each platform should add in 3D. */
-export const PARTS_OTHER: z.input<typeof PartProposal>[] = ALL.map(
-  (p) => p.proposal
-);
-
-/** Sources and documented facts for the parts above, by the same ids. */
+/** AK, 1911, revolver and pistol-caliber carbine parts: sources and documented facts, by product id. */
 export const RESEARCH_PARTS_OTHER: z.input<typeof ProductResearch>[] = ALL.map(
   (p): Research => ({
     productId: p.proposal.id,

@@ -38,20 +38,9 @@ interface Def {
   regulatory?: Reg[];
 }
 
-function build(defs: Def[]): { parts: Prop[]; research: Res[] } {
-  const parts: Prop[] = [];
+function build(defs: Def[]): Res[] {
   const research: Res[] = [];
   for (const d of defs) {
-    parts.push({
-      id: d.id,
-      platform: "pistol",
-      slot: d.slot,
-      brand: d.brand,
-      name: d.name,
-      category: d.category,
-      visual: d.visual ?? {},
-      madeFor: d.madeFor ?? [],
-    });
     const listings: NonNullable<Res["listings"]> = [];
     if (d.mfr)
       listings.push({
@@ -99,7 +88,7 @@ function build(defs: Def[]): { parts: Prop[]; research: Res[] } {
       lastVerified: D,
     });
   }
-  return { parts, research };
+  return research;
 }
 
 const Z = "ZEV Technologies";
@@ -119,7 +108,7 @@ const pa = (path: string, title: string) =>
 const T = "1/2x28 threaded muzzle";
 const G19 = "glock.g19";
 
-const { parts, research } = build([
+const research = build([
   /* ---------------- barrels ---------------- */
   {
     id: "px-bbl-faxon-g19-match-threaded-nitride",
@@ -1292,9 +1281,6 @@ const { parts, research } = build([
   },
 ]);
 
-/** Striker-fired pistol parts: barrels, slides, magazines, magwells, triggers, sights, compensators. What each platform should add in 3D. */
-export const PARTS_PISTOL: z.input<typeof PartProposal>[] = parts;
-
-/** Sources and documented facts for the parts above, by the same ids. */
+/** Striker-fired pistol parts (barrels, slides, magazines, magwells, triggers, sights, compensators): sources and documented facts, by product id. */
 export const RESEARCH_PARTS_PISTOL: z.input<typeof ProductResearch>[] =
   research;

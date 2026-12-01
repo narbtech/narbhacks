@@ -1,5 +1,5 @@
 import { PLATFORM_IDS } from "../contracts";
-import type { Build, PlatformDef, PlatformId, Product } from "../types";
+import type { Build, PlatformDef, PlatformId } from "../types";
 
 /**
  * Platforms load on demand: each one carries a few thousand lines of geometry,
@@ -75,16 +75,4 @@ export function defaultBuild(def: PlatformDef): Build {
   const finishes: Build["finishes"] = {};
   for (const z of def.finishZones) finishes[z.id] = z.defaultId;
   return { platform: def.id, firearmId: null, picks, finishes, offsets: {} };
-}
-
-export function productFor(
-  def: PlatformDef,
-  build: Build,
-  slotId: string
-): Product | undefined {
-  const id = build.picks[slotId];
-  if (!id) return undefined;
-  return def.slots
-    .find((s) => s.id === slotId)
-    ?.options.find((o) => o.id === id);
 }

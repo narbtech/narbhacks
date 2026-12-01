@@ -46,5 +46,3 @@ export function accessory(id: string): AccessoryModel {
   }
   return m;
 }
-
-export const hasAccessoryModel = (id: string) => id in BUILDERS;

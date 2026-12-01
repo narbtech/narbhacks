@@ -26,10 +26,6 @@ export function introDone(): void {
   release();
 }
 
-export function isIntroDone(): boolean {
-  return done;
-}
-
 /** Resolves once the intro is over, or after four seconds at the latest. */
 export function whenIntroDone(): Promise<void> {
   if (done) return Promise.resolve();
