@@ -84,17 +84,33 @@ export function norm(geo: THREE.BufferGeometry): THREE.BufferGeometry {
   return g;
 }
 
-/** Reverse triangle winding (needed after any reflection). */
+/**
+ * Reverse triangle winding (needed after any reflection). Works on welded
+ * (indexed) geometry too: the viewer welds what it shows (see `weld`), and a
+ * part can be mirrored after that.
+ */
 export function flipWinding(geo: THREE.BufferGeometry): THREE.BufferGeometry {
-  for (const name of ["position", "normal"] as const) {
-    const attr = geo.attributes[name] as THREE.BufferAttribute | undefined;
-    if (!attr) continue;
-    const a = attr.array as Float32Array;
-    for (let i = 0; i < a.length; i += 9) {
-      for (let k = 0; k < 3; k++) {
-        const t = a[i + 3 + k];
-        a[i + 3 + k] = a[i + 6 + k];
-        a[i + 6 + k] = t;
+  const index = geo.index;
+  if (index) {
+    const a = index.array;
+    for (let i = 0; i + 2 < a.length; i += 3) {
+      const t = a[i + 1];
+      a[i + 1] = a[i + 2];
+      a[i + 2] = t;
+    }
+    index.needsUpdate = true;
+    return geo;
+  }
+  // every attribute, so built parts keep each corner's UV with its position
+  for (const attr of Object.values(geo.attributes)) {
+    if (!(attr instanceof THREE.BufferAttribute)) continue;
+    const a = attr.array;
+    const s = attr.itemSize;
+    for (let i = 0; i + 3 * s <= a.length; i += 3 * s) {
+      for (let k = 0; k < s; k++) {
+        const t = a[i + s + k];
+        a[i + s + k] = a[i + 2 * s + k];
+        a[i + 2 * s + k] = t;
       }
     }
     attr.needsUpdate = true;
@@ -845,14 +861,147 @@ export function movedPart(part: PartGeo, m: THREE.Matrix4): PartGeo {
 }
 
 const cache = new Map<string, PartGeo>();
+/**
+ * Keys by family (the part of the key before the first "/", which is the
+ * platform), least recently used first. A customer looks at one firearm at a
+ * time, so only the last few families stay; older ones are rebuilt if they
+ * are ever needed again.
+ */
+const families = new Map<string, string[]>();
+const FAMILIES_KEPT = 4;
+
+function familyOf(key: string): string[] {
+  const slash = key.indexOf("/");
+  const name = slash < 0 ? key : key.slice(0, slash);
+  let keys = families.get(name);
+  if (keys) {
+    families.delete(name);
+  } else {
+    keys = [];
+  }
+  families.set(name, keys);
+  while (families.size > FAMILIES_KEPT) {
+    const [oldest, gone] = families.entries().next().value as [
+      string,
+      string[],
+    ];
+    families.delete(oldest);
+    for (const k of gone) {
+      const part = cache.get(k);
+      cache.delete(k);
+      // frees the GPU copy; a part still on screen is simply uploaded again
+      if (part) for (const piece of part) piece.geo.dispose();
+    }
+  }
+  return keys;
+}
+
 /** Memoise a builder by key so swapping options never rebuilds unchanged parts. */
 export function memo(key: string, build: () => PartGeo): PartGeo {
+  familyOf(key);
   let hit = cache.get(key);
   if (!hit) {
     hit = build();
     cache.set(key, hit);
+    // looked up again: the build may have touched enough other families to retire this one
+    familyOf(key).push(key);
   }
   return hit;
+}
+
+/* ------------------------------------------------------------------ */
+/* welding                                                             */
+/* ------------------------------------------------------------------ */
+
+const welded = new WeakSet<THREE.BufferGeometry>();
+
+/**
+ * Share the corners that neighbouring triangles have in common: the kit
+ * builds every triangle with its own three vertices, three times the data the
+ * GPU needs. Vertices merge only where position, normal and UV all agree (to
+ * 1e-4), so creases and UV seams stay exactly as built. Done in place, once,
+ * by the viewer just before a part is first drawn; the result is indexed.
+ */
+export function weld(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  if (geo.index || welded.has(geo)) return geo;
+  welded.add(geo);
+  const names: string[] = [];
+  const srcs: THREE.BufferAttribute[] = [];
+  for (const [name, a] of Object.entries(geo.attributes)) {
+    if (!(a instanceof THREE.BufferAttribute)) return geo;
+    names.push(name);
+    srcs.push(a);
+  }
+  const n = geo.attributes.position?.count ?? 0;
+  if (!n) return geo;
+
+  // every vertex as one row of components, quantised to 1e-4
+  let width = 0;
+  for (const a of srcs) width += a.itemSize;
+  const q = new Int32Array(n * width);
+  let off = 0;
+  for (const a of srcs) {
+    const arr = a.array;
+    const s = a.itemSize;
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < s; k++)
+        q[i * width + off + k] = Math.round(arr[i * s + k] * 1e4);
+    off += s;
+  }
+
+  const size = 2 ** Math.ceil(Math.log2(n * 2 + 1));
+  const mask = size - 1;
+  const table = new Int32Array(size).fill(-1);
+  /** The input vertex each kept corner was taken from; `index` maps every input vertex to its corner. */
+  const first = new Int32Array(n);
+  const index = n < 65536 ? new Uint16Array(n) : new Uint32Array(n);
+  let count = 0;
+  for (let i = 0; i < n; i++) {
+    const base = i * width;
+    let h = 0x811c9dc5;
+    for (let k = 0; k < width; k++) {
+      h = Math.imul(h ^ q[base + k], 0x9e3779b1);
+      h ^= h >>> 15;
+    }
+    // avalanche, so near-identical corners do not crowd one end of the table
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+    h ^= h >>> 16;
+    let slot = h & mask;
+    let found = -1;
+    for (;;) {
+      const j = table[slot];
+      if (j < 0) break;
+      const other = first[j] * width;
+      let k = 0;
+      while (k < width && q[other + k] === q[base + k]) k++;
+      if (k === width) {
+        found = j;
+        break;
+      }
+      slot = (slot + 1) & mask;
+    }
+    if (found < 0) {
+      found = count++;
+      table[slot] = found;
+      first[found] = i;
+    }
+    index[i] = found;
+  }
+
+  geo.dispose();
+  srcs.forEach((a, m) => {
+    const s = a.itemSize;
+    const out = new Float32Array(count * s);
+    const arr = a.array;
+    for (let c = 0; c < count; c++) {
+      const i = first[c];
+      for (let k = 0; k < s; k++) out[c * s + k] = arr[i * s + k];
+    }
+    geo.setAttribute(names[m], new THREE.BufferAttribute(out, s, a.normalized));
+  });
+  geo.setIndex(new THREE.BufferAttribute(index, 1));
+  return geo;
 }
 
 export { THREE };
