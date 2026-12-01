@@ -1,13 +1,5 @@
 import type { NextConfig } from "next";
-import { withTamagui } from "@tamagui/next-plugin";
 
-const nextConfig: NextConfig = {
-  transpilePackages: ["tamagui", "@tamagui/core", "@tamagui/config"],
-  turbopack: {},
-};
+const nextConfig: NextConfig = {};
 
-export default withTamagui({
-  config: "./tamagui.config.ts",
-  components: ["tamagui"],
-  outputCSS: "./public/tamagui.css",
-})(nextConfig);
+export default nextConfig;
