@@ -1,4 +1,5 @@
 import { getFirearm } from "../catalog";
+import { applyFactoryParts } from "../catalog/factory";
 import { derivedLoadout } from "../catalog/loadouts";
 import { defaultBuild, isPlatformId } from "../platforms";
 import type { Build, PlatformDef, PlatformId } from "../types";
@@ -28,6 +29,8 @@ export function baseBuild(def: PlatformDef, firearmId: string | null): Build {
       build.picks[slotId] = productId;
     }
   }
+  // the firearm as its maker ships it: no added accessories, factory parts
+  applyFactoryParts(def, firearm, build);
   // a catalog pistol starts in plain factory black (black polymer, nitrided
   // steel), not the demo build's colours
   if (firearm.type === "handgun.striker" || firearm.type === "handgun.hammer")

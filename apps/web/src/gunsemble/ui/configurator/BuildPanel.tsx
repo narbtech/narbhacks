@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleAlert, Info, Store } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { getFirearm, priceOf } from "../../catalog";
 import { buildPrice } from "../../catalog/buildPrice";
 import { partTitle } from "../../catalog/title";
@@ -15,6 +16,9 @@ import { focusSlot } from "./actions";
 import { ShopButton } from "./ShopDialog";
 import { FitDot, Price, SectionTitle } from "./shared";
 import { usePageUi } from "./uiState";
+
+// weight, state laws and optic mounting carry their own data: loaded on first open
+const BuildExtras = lazy(() => import("../extras/BuildExtras"));
 
 /** What the build adds up to; shared by the build sheet and the simple view's summary pill. */
 export function summarize(def: PlatformDef, build: Build) {
@@ -201,6 +205,10 @@ export function BuildPanel({ quiet }: { quiet?: boolean }) {
           </p>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <BuildExtras />
+      </Suspense>
 
       {notes.length ? (
         <section>

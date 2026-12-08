@@ -600,7 +600,12 @@ for (const s of slots) {
 
 function pick(build: Build, slotId: string): Product | undefined {
   const id = build.picks[slotId];
-  return id ? bySlot[slotId]?.[id] : undefined;
+  if (!id) return undefined;
+  // options added after this index was built (catalog/topOptics.ts) are looked up in their slot
+  return (
+    bySlot[slotId]?.[id] ??
+    slots.find((s) => s.id === slotId)?.options.find((o) => o.id === id)
+  );
 }
 
 /* ------------------------------------------------------------------ */
