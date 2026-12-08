@@ -1,0 +1,155 @@
+// Gunsemble realism pass (2026-12-06), core: errors fall back to the original builder, SDF meshes become
+// the same {geo, mat} pieces the original builders return, and mesh density follows the quality setting.
+var gsxRErrs = [];
+function gsxRErr(fn, e) {
+  try { gsxRErrs.push(fn + ": " + (e && e.message ? e.message : e)); if (gsxRErrs.length < 30) console.warn("gsx real", fn, e); } catch (x) {}
+}
+// mesh spacing in mm for a part; phones and lite mode get a coarser mesh
+function gsxRes(h) {
+  var q = "high";
+  try { q = ue.getState().quality || "high"; } catch (e) {}
+  return q === "lite" ? h * 1.7 : q === "balanced" ? h * 1.3 : h;
+}
+function gsxSm(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+function gsxLerp(a, b, t) { return a + (b - a) * t; }
+// SDF -> indexed BufferGeometry with gradient normals and box-projected uvs (same scale as the kit's)
+function gsxGeo(sdf, h, opt) {
+  var m = GSXS.mesh(sdf, gsxRes(h), opt);
+  var n = m.verts, P = m.pos, Nn = m.nor, uv = new Float32Array(n * 2);
+  for (var i = 0; i < n; i++) {
+    var ax = Math.abs(Nn[i * 3]), ay = Math.abs(Nn[i * 3 + 1]), az = Math.abs(Nn[i * 3 + 2]);
+    var x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    if (ax >= ay && ax >= az) { uv[i * 2] = z / QA; uv[i * 2 + 1] = y / QA; }
+    else if (ay >= az) { uv[i * 2] = x / QA; uv[i * 2 + 1] = z / QA; }
+    else { uv[i * 2] = x / QA; uv[i * 2 + 1] = y / QA; }
+  }
+  var g = new Cr();
+  g.setAttribute("position", new pn(new Float32Array(P), 3));
+  g.setAttribute("normal", new pn(new Float32Array(Nn), 3));
+  g.setAttribute("uv", new pn(uv, 2));
+  g.setIndex(new pn(n < 65536 ? new Uint16Array(m.idx) : new Uint32Array(m.idx), 1));
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+// mirror an indexed or plain geometry across z = 0 and keep it facing outwards
+function gsxMirror(g) {
+  var c = g.clone();
+  c.scale(1, 1, -1);
+  if (c.index) {
+    var a = c.index.array;
+    for (var i = 0; i < a.length; i += 3) { var t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; }
+    c.index.needsUpdate = true;
+  } else E2(c);
+  c.computeBoundingBox(); c.computeBoundingSphere();
+  return c;
+}
+// outline points [x, y] or [x, y, r] (r = corner radius, defaults to rr) -> filleted polyline -> distance raster
+function gsxShape(pts, rr, cs) {
+  var q = pts.map(function (p) { return [p[0], p[1], p.length > 2 ? p[2] : rr || 0]; });
+  return GSXS.shape(GSXS.fillet(q), cs || 0.35);
+}
+// merge geometries that share a material into one (the renderer keys a part's meshes by material name, so a
+// part must hand back exactly one geometry per material). Indexed SDF meshes stay indexed when they are alone.
+function gsxMergeGeos(list) {
+  if (list.length === 1) return list[0];
+  var anyFlat = list.some(function (g) { return !g.index; });
+  var parts = anyFlat ? list.map(function (g) { return g.index ? g.toNonIndexed() : g; }) : list;
+  var nv = 0, ni = 0;
+  parts.forEach(function (g) { nv += g.attributes.position.count; if (!anyFlat) ni += g.index.count; });
+  var P = new Float32Array(nv * 3), Nn = new Float32Array(nv * 3), UV = new Float32Array(nv * 2), I = anyFlat ? null : (nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni));
+  var ov = 0, oi = 0;
+  parts.forEach(function (g) {
+    var c = g.attributes.position.count;
+    P.set(g.attributes.position.array.subarray(0, c * 3), ov * 3);
+    if (g.attributes.normal) Nn.set(g.attributes.normal.array.subarray(0, c * 3), ov * 3);
+    if (g.attributes.uv) UV.set(g.attributes.uv.array.subarray(0, c * 2), ov * 2);
+    if (I) { var src = g.index.array; for (var k = 0; k < src.length; k++) I[oi + k] = src[k] + ov; oi += src.length; }
+    ov += c;
+  });
+  var m = new Cr();
+  m.setAttribute("position", new pn(P, 3)); m.setAttribute("normal", new pn(Nn, 3)); m.setAttribute("uv", new pn(UV, 2));
+  if (I) m.setIndex(new pn(I, 1));
+  m.computeBoundingBox(); m.computeBoundingSphere();
+  return m;
+}
+function gsxByMat(pieces) {
+  var order = [], map = {};
+  pieces.forEach(function (p) { if (!map[p.mat]) { map[p.mat] = []; order.push(p.mat); } map[p.mat].push(p.geo); });
+  return order.map(function (m) { return { geo: gsxMergeGeos(map[m]), mat: m }; });
+}
+// a part made of SDF pieces and ordinary kit pieces: sdf(mat, sdf, h, opt, xf) / kit(mat, ...geos) / out()
+// xf(geo) transforms the finished SDF mesh (meshing in local coordinates keeps the grid tight)
+var gsxTimes = [];
+function gsxPart() {
+  var sd = [], kb = new U(), any = false;
+  var P = {
+    sdf: function (mat, s, h, opt, xf) { if (s) sd.push({ mat: mat, s: s, h: h || 0.7, opt: opt, xf: xf }); return P; },
+    // one SDF meshed once and split into two materials along fn's zero line (fn < 0 -> matIn)
+    split: function (matIn, matOut, s, h, opt, fn, xf) { if (s) sd.push({ mat: matOut, matIn: matIn, s: s, h: h || 0.7, opt: opt, fn: fn, xf: xf }); return P; },
+    kit: function (mat) { var a = Array.prototype.slice.call(arguments, 1); kb.add.apply(kb, [mat].concat(a)); any = true; return P; },
+    out: function () {
+      var r = any ? kb.build() : [];
+      for (var i = 0; i < sd.length; i++) {
+        var t0 = performance.now(), g = gsxGeo(sd[i].s, sd[i].h, sd[i].opt);
+        gsxTimes.push([sd[i].mat, Math.round(performance.now() - t0), g.index ? g.index.count / 3 : g.attributes.position.count / 3]);
+        if (gsxTimes.length > 400) gsxTimes.splice(0, 200);
+        if (sd[i].fn) {
+          var sp = gsxSplitGeo(g, sd[i].fn);
+          if (sd[i].xf) sp = sp.map(function (q) { if (!q) return q; q = sd[i].xf(q) || q; q.computeBoundingBox(); q.computeBoundingSphere(); return q; });
+          if (sp[0]) r.push({ geo: sp[0], mat: sd[i].matIn });
+          if (sp[1]) r.push({ geo: sp[1], mat: sd[i].mat });
+          continue;
+        }
+        if (sd[i].xf) { g = sd[i].xf(g) || g; g.computeBoundingBox(); g.computeBoundingSphere(); }
+        r.push({ geo: g, mat: sd[i].mat });
+      }
+      return gsxByMat(r);
+    }
+  };
+  return P;
+}
+function gsxBoth(g) { return [g, Ur(g)]; }
+// split an indexed SDF mesh along the zero line of fn(x,y,z): triangles where fn < 0 go to the first geometry
+// (non-indexed, per-face box uvs like the kit's, so coarse surface textures do not smear on curved faces), the
+// rest to the second (indexed). Border triangles are cut exactly, so the two meshes meet without gaps.
+function gsxSplitGeo(g, fn) {
+  var P = g.attributes.position.array, Nn = g.attributes.normal.array, UV = g.attributes.uv.array, I = g.index.array;
+  var nv = P.length / 3, gv = new Float32Array(nv);
+  for (var i = 0; i < nv; i++) gv[i] = fn(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+  var xp = [], xn = [], xu = [], emap = new Map(), inT = [], outT = [];
+  var vid = function (a, b) {
+    var key = a < b ? a * nv + b : b * nv + a, k = emap.get(key);
+    if (k !== undefined) return k;
+    var t = gv[a] / (gv[a] - gv[b]);
+    var px = P[a * 3] + (P[b * 3] - P[a * 3]) * t, py = P[a * 3 + 1] + (P[b * 3 + 1] - P[a * 3 + 1]) * t, pz = P[a * 3 + 2] + (P[b * 3 + 2] - P[a * 3 + 2]) * t;
+    var mx = Nn[a * 3] + (Nn[b * 3] - Nn[a * 3]) * t, my = Nn[a * 3 + 1] + (Nn[b * 3 + 1] - Nn[a * 3 + 1]) * t, mz = Nn[a * 3 + 2] + (Nn[b * 3 + 2] - Nn[a * 3 + 2]) * t, L = Math.sqrt(mx * mx + my * my + mz * mz) || 1;
+    xp.push(px, py, pz); xn.push(mx / L, my / L, mz / L); xu.push(UV[a * 2] + (UV[b * 2] - UV[a * 2]) * t, UV[a * 2 + 1] + (UV[b * 2 + 1] - UV[a * 2 + 1]) * t);
+    k = nv + xp.length / 3 - 1; emap.set(key, k);
+    return k;
+  };
+  for (var f = 0; f < I.length; f += 3) {
+    var a = I[f], b = I[f + 1], c = I[f + 2], sa = gv[a] < 0, sb = gv[b] < 0, sc = gv[c] < 0;
+    if (sa === sb && sb === sc) { (sa ? inT : outT).push(a, b, c); continue; }
+    var L0, M0, N0;
+    if (sa !== sb && sa !== sc) { L0 = a; M0 = b; N0 = c; } else if (sb !== sa && sb !== sc) { L0 = b; M0 = c; N0 = a; } else { L0 = c; M0 = a; N0 = b; }
+    var p1 = vid(L0, M0), p2 = vid(L0, N0), lin = gv[L0] < 0;
+    (lin ? inT : outT).push(L0, p1, p2);
+    (lin ? outT : inT).push(p1, M0, N0, p1, N0, p2);
+  }
+  var tot = nv + xp.length / 3, AP = new Float32Array(tot * 3), AN = new Float32Array(tot * 3), AU = new Float32Array(tot * 2);
+  AP.set(P); AP.set(xp, nv * 3); AN.set(Nn); AN.set(xn, nv * 3); AU.set(UV); AU.set(xu, nv * 2);
+  var mk = function (T, flat) {
+    var m = new Cr();
+    if (flat) {
+      var n3 = T.length, FP = new Float32Array(n3 * 3), FN = new Float32Array(n3 * 3);
+      for (var j = 0; j < n3; j++) { var v = T[j]; FP[j * 3] = AP[v * 3]; FP[j * 3 + 1] = AP[v * 3 + 1]; FP[j * 3 + 2] = AP[v * 3 + 2]; FN[j * 3] = AN[v * 3]; FN[j * 3 + 1] = AN[v * 3 + 1]; FN[j * 3 + 2] = AN[v * 3 + 2]; }
+      m.setAttribute("position", new pn(FP, 3)); m.setAttribute("normal", new pn(FN, 3)); bht(m);
+    } else {
+      m.setAttribute("position", new pn(AP, 3)); m.setAttribute("normal", new pn(AN, 3)); m.setAttribute("uv", new pn(AU, 2));
+      m.setIndex(new pn(tot < 65536 ? new Uint16Array(T) : new Uint32Array(T), 1));
+    }
+    m.computeBoundingBox(); m.computeBoundingSphere();
+    return m;
+  };
+  return [inT.length ? mk(inT, true) : null, outT.length ? mk(outT, false) : null];
+}

@@ -17,6 +17,7 @@
       "!**/coverage/**",
       "!**/.turbo/**",
       "!**/convex/_generated/**",
+      "!gunsemble-latest/**",
       "!**/*.d.ts",
       "!**/*.css"
     ]
