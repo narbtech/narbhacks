@@ -1,0 +1,3 @@
+# made by tools/build.py (debug copy with the store exposed) and by Python imports
+debug/
+__pycache__/
