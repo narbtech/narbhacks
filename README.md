@@ -11,11 +11,12 @@ manufacturers and retail chains.
 The web app lives in `apps/web`. It needs no domain, no account, no database
 and no API key to run.
 
-Dominic's latest version is in [`gunsemble-latest/`](./gunsemble-latest/).
-It adds state laws, optics and plates, a co-witness view, weights, a studio
-look and realistic parts, and it opens straight from
-`gunsemble-latest/app/index.html`. It is built on top of a compiled copy of
-this app, not in `apps/web`. Its README explains how it is put together.
+Dominic's latest version is in [`gunsemble-latest/`](./gunsemble-latest/):
+**[open it in your browser](https://raw.githack.com/narbtech/narbhacks/claude/3d-gun-customization-0vcivp/gunsemble-latest/app/index.html)**. It adds state laws, optics and plates,
+a co-witness view, weights, a studio look and realistic parts. It also opens
+straight from `gunsemble-latest/app/index.html` on your own computer. It is
+built on top of a compiled copy of this app, not in `apps/web`. Its README
+explains how it is put together.
 
 ### Run it
 
