@@ -10,7 +10,12 @@ import {
   OPTIC_MOUNTS,
   type OpticMount,
 } from "./research/optic-mounts";
-import { DOT_COLORS, TOP_OPTICS, type TopOptic } from "./research/top-optics";
+import {
+  DOT_COLORS,
+  type DotColor,
+  TOP_OPTICS,
+  type TopOptic,
+} from "./research/top-optics";
 
 /**
  * The 2026 top-50 optics in the configurator. An optic the catalog already
@@ -148,8 +153,16 @@ export function addTopOptics(def: PlatformDef): void {
   }
 }
 
-export function topOptic(id: string): TopOptic | null {
+export function topOptic(id: string | null | undefined): TopOptic | null {
   return TOP_OPTICS.find((o) => o.id === id) ?? null;
+}
+
+/** A dot colour's label, swatch and note; red when the colour is not on file. */
+export function dotColor(col: string | null | undefined) {
+  return (
+    (DOT_COLORS as Record<string, (typeof DOT_COLORS)[DotColor]>)[col ?? ""] ||
+    DOT_COLORS.red
+  );
 }
 
 /** The top-50 record behind a catalog optic or an added "gx-" optic. */
@@ -184,6 +197,9 @@ const PISTOL_PLATFORMS = new Set<PlatformId>([
   "hammer",
   "revolver",
 ]);
+
+/** Handgun platforms: pistol optics, slide plates, a pistol sight picture. */
+export const isPistolPlatform = (id: PlatformId) => PISTOL_PLATFORMS.has(id);
 
 /** How an optic mounts on this firearm. */
 export function mountSystemFor(

@@ -33,7 +33,7 @@ export interface CowitnessSettings {
   light?: string;
   /** View zoom (0.4x to 6x). */
   vz?: number;
-  /** What the eye focuses on: "target" or "front". */
+  /** What the eye focuses on: "target" or "sights" (the front sight). */
   focus?: string;
   /** Side panel tab. */
   tab?: string;

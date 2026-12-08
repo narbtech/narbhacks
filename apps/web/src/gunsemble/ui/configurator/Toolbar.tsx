@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { bridge } from "../../scene/bridge";
+import { useExtras } from "../../state/extras";
 import { baseBuild, encodeBuild } from "../../state/share";
 import {
   type Quality,
@@ -24,6 +25,8 @@ import {
   useStore,
   type ViewName,
 } from "../../state/store";
+import { openCowitness } from "../cowitness/launch";
+import { ExtrasIcon } from "../extras/common";
 import { cn } from "../kit/cn";
 import {
   Menu,
@@ -85,6 +88,20 @@ function ToolButton({
         {children}
       </button>
     </Tooltip>
+  );
+}
+
+/** Opens the co-witness view: the shooter's view through the optic, with iron sights. */
+function CowitnessTool() {
+  const open = useExtras((s) => s.panel === "cw");
+  return (
+    <ToolButton
+      label="Co-witness view"
+      pressed={open}
+      onClick={() => openCowitness()}
+    >
+      <ExtrasIcon kind="cw" size={18} />
+    </ToolButton>
   );
 }
 
@@ -273,6 +290,7 @@ export function Toolbar({
       >
         <SplitSquareHorizontal size={18} />
       </ToolButton>
+      <CowitnessTool />
       <Divider />
       {fs.supported ? (
         <ToolButton

@@ -17,7 +17,8 @@ import type { Firearm } from "../../contracts";
 import { useExtras } from "../../state/extras";
 import type { Build, PlatformDef } from "../../types";
 import { SectionTitle } from "../configurator/shared";
-import { fmtUsd, SourceList } from "./common";
+import { openCowitness } from "../cowitness/launch";
+import { ExtrasIcon, fmtUsd, SourceList } from "./common";
 
 export const COWITNESS_LABELS: Record<TopOptic["cw"], string> = {
   abs: "Absolute co-witness",
@@ -173,6 +174,14 @@ export function MountingSection({
             marginTop: "10px",
           }}
         >
+          <button
+            type="button"
+            className="gsx-btn p"
+            onClick={() => openCowitness()}
+          >
+            <ExtrasIcon kind="cw" size={15} />
+            Co-witness view
+          </button>
           <button
             type="button"
             className="gsx-btn"

@@ -13,6 +13,7 @@ import {
 import { mountSystemFor, mountsFor } from "../../catalog/topOptics";
 import { useExtras } from "../../state/extras";
 import { useStore } from "../../state/store";
+import { openCowitness } from "../cowitness/launch";
 import { ExtrasIcon, SourceList } from "./common";
 import { COWITNESS_LABELS, PlateList } from "./MountingSection";
 
@@ -278,6 +279,16 @@ export function OpticsGuide() {
                         marginBottom: "10px",
                       }}
                     >
+                      {o.cat !== "mag" ? (
+                        <button
+                          type="button"
+                          className="gsx-btn p"
+                          onClick={() => openCowitness(o.id)}
+                        >
+                          <ExtrasIcon kind="cw" size={15} />
+                          Preview in co-witness view
+                        </button>
+                      ) : null}
                       {sl && availId ? (
                         <button
                           type="button"
