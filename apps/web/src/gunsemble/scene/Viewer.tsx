@@ -775,7 +775,9 @@ function useEffectsModule(
   wanted: boolean,
   drawn: boolean
 ): [EffectsComponent | null, boolean] {
-  const [fx, setFx] = useState<EffectsComponent | null>(effects);
+  // a function as useState's initial value would be called as an initializer,
+  // so the loaded component is wrapped: () => effects, not effects
+  const [fx, setFx] = useState<EffectsComponent | null>(() => effects);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!wanted || !drawn || fx || failed) return;
