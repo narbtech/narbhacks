@@ -11,8 +11,16 @@ the app in `apps/web` and adds the features listed below on top of it.
 
 ## Open it
 
-1. Get the files: clone the repository, or on GitHub use **Code > Download
-   ZIP** on this branch and unzip it.
+**[▶ Open the app in your browser](https://raw.githack.com/narbtech/narbhacks/claude/3d-gun-customization-0vcivp/gunsemble-latest/app/index.html)**
+
+This link goes through raw.githack.com, a free service that shows a page
+straight from a public GitHub repository. It may show a "One more step" page
+first: click **Open the page**. It follows this branch, so a newly merged
+version shows up there within a few minutes.
+
+To run it from your own computer instead:
+
+1. [Download everything (ZIP)](https://github.com/narbtech/narbhacks/archive/refs/heads/claude/3d-gun-customization-0vcivp.zip) and unzip it, or clone the repository.
 2. Open `gunsemble-latest/app/index.html` in Chrome, Edge, Safari or Firefox.
 
 It runs straight from the file, with no install and no server. It only goes
