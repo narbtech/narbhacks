@@ -123,7 +123,9 @@ in the app comes from SAAMI, ATF, the makers or published load data.
   There is no federal recall list for guns, so each maker posts its own, and a
   second owner may never see it.
 - **Rules kept:** official maker notices only, no repair steps, and "no notice
-  on file" is never "safe".
+  on file" is never "safe". Since round 5, once the read of a maker's page
+  is over a month old, that line stops showing as a green check and says how
+  old the read is.
 
 # Round 2 (9 December 2026, live version 1796812204-c850)
 
@@ -345,7 +347,7 @@ verdict: no violations at 1440×1000 or 390×844. Before these changes, the
 text, the small cases on all 95 handgun builds and the five long cases on all
 112 long-gun builds.
 
-## Round 5 fixes (9 December 2026, live version 1796818187-06a4)
+## Round 5 fixes (9 December 2026, live version 1796818763-23e3)
 
 No new research was needed for these either.
 
@@ -353,11 +355,14 @@ No new research was needed for these either.
 | --- | --- |
 | Saved dates (holster setup, your own case), the zero card's footer and the owner file's date are now the owner's own calendar day | They were the date in UTC, which is already tomorrow on a US evening (from 4 pm in California or 7 pm in New York in winter, an hour later in summer). The owner file is a record kept for theft reports and insurance, so its date has to match the owner's calendar |
 | Battery reminders made on the 29th to 31st of a month now start on the 28th | A reminder repeats on the same day of the month, and the calendar standard (RFC 5545) drops a repeat that lands on a date the month does not have. A 6-month reminder made on 29 August 2027 started on 29 February 2028 and then skipped every later February, so the battery check came once a year instead of twice. From the 28th or earlier, every repeat lands on a real date |
+| The "no maker safety notices on file" line stays a green check only while Gunsemble's read of the maker's recall page is under a month old; after that it says how old the read is ("about 2 months ago") and to check the maker's page for anything newer | Notices can come out any day, and the recall pages are meant to be re-read monthly. A months-old green check would claim more than Gunsemble knows |
 
-Checks: `tools/owner2_unit.js` now runs 122. Five new date checks run in a
+Checks: `tools/owner2_unit.js` now runs 124. Seven new date checks run in a
 second test browser set to Los Angeles time with a fixed clock: 9:30 pm on 9
 December saves as 9 December, and 6-month reminders made on 29 August 2027,
-15 December and 31 December start on 28 February, 15 June and 28 June. Before these
+15 December and 31 December start on 28 February, 15 June and 28 June; a
+Ruger with no notices shows the green check 12 days after the read and the
+"about 2 months ago" line 74 days after it. Before these
 fixes, the 207-build sweep ran on the round 4 version: no page errors or broken
 text, the "Add my case" prompt on every build, and exactly one case marked on
 each, always the first one with room on all sides (Vault V100 on 91 handguns,
@@ -390,7 +395,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 122 since round 5. 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 since round 5. 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,

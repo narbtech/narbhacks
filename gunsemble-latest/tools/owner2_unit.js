@@ -336,6 +336,15 @@ const fs = require('fs');
     D('a reminder made mid-month keeps its day (15 December plus 6 months is 15 June)', b === '20270615', b);
     const c = await start('2026-12-31T18:00:00Z', 6);
     D('a reminder made on 31 December, 6 months on, starts on 28 June', c === '20270628', c);
+    // a green 'no notices on file' only while the recall-page read is under a month old
+    const recall = async (iso) => {
+      await tp.clock.setFixedTime(new Date(iso));
+      return tp.evaluate(() => { const g = window.__gs, o = g.o2; const f = g.fa.find(x => x.brand === 'Ruger' && !o.recallsFor(x).length); return f ? Object.assign({ model: f.model, days: o.daysSince('2026-12-08') }, o.recallLine(f)) : null; });
+    };
+    const r1 = await recall('2026-12-20T18:00:00Z');
+    D('12 days after the read, no notices on file shows as a green check with the read date', !!r1 && r1.lvl === 'ok' && r1.days === 12 && /read on 8 December 2026/.test(r1.t), r1);
+    const r2 = await recall('2027-02-20T18:00:00Z');
+    D('74 days after the read, it says how old the read is and to check the maker for anything newer', !!r2 && r2.lvl === 'info' && r2.days === 74 && /on 8 December 2026 \(about 2 months ago\)/.test(r2.t) && /Check Ruger's page for anything newer/.test(r2.t) && /ruger\.com/.test(r2.u || ''), r2);
     D('no page errors with a fixed clock in another time zone', !tlogs.length, tlogs.slice(0, 4));
     await tctx.close();
   } catch (e) { all.push({ g: 'date', name: 'date checks ran', ok: false, got: String(e).slice(0, 300) }); }

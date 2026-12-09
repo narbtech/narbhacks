@@ -2299,7 +2299,17 @@ function gsxDateNice(d) {
 }
 // Today on the owner's own calendar. toISOString() gives the UTC date, which is already tomorrow on a US evening.
 function gsxToday() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-var GSX_OWN_CHECKED = "8 December 2026";
+// The day Gunsemble last read the makers' recall pages (they are re-read monthly). Once that read is over a month
+// old, "no notices on file" stops showing as a green check and says how old the read is.
+var GSX_OWN_CHECKED_ISO = "2026-12-08";
+var GSX_OWN_CHECKED = gsxDateNice(GSX_OWN_CHECKED_ISO);
+// Whole days from a YYYY-MM-DD date to today on the owner's calendar.
+function gsxDaysSince(iso) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if (!m) return null;
+  var t = new Date();
+  return Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 864e5);
+}
+function gsxAgo(days) { return days >= 365 ? "over a year ago" : days >= 60 ? "about " + Math.round(days / 30.44) + " months ago" : "over a month ago"; }
 
 // ---------- 1) chamber of a build
 // The AR-15, AK and PCC part sets in Gunsemble are built around one cartridge each, so a build with no
@@ -2508,7 +2518,11 @@ function gsxRecallLine(fa) {
   if (!fa) return null;
   var list = gsxRecallsFor(fa), mk = gsxRecallMk(fa);
   if (list.length) return { lvl: "bad", t: list.length + " maker safety notice" + (list.length > 1 ? "s" : "") + " on file for the " + fa.model + ". See the top of this summary." };
-  if (mk && mk[0] === "read") return { lvl: "ok", t: "No maker safety notices on file for the " + fa.model + ". " + fa.brand + "'s recall page was read on " + GSX_OWN_CHECKED + ".", u: mk[1] };
+  if (mk && mk[0] === "read") {
+    var age = gsxDaysSince(GSX_OWN_CHECKED_ISO);
+    if (age != null && age > 31) return { lvl: "info", t: "No maker safety notices were on file for the " + fa.model + " when Gunsemble last read " + fa.brand + "'s recall page, on " + GSX_OWN_CHECKED + " (" + gsxAgo(age) + "). Check " + fa.brand + "'s page for anything newer.", u: mk[1] };
+    return { lvl: "ok", t: "No maker safety notices on file for the " + fa.model + ". " + fa.brand + "'s recall page was read on " + GSX_OWN_CHECKED + ".", u: mk[1] };
+  }
   if (mk) return { lvl: "info", t: "No notice on file for the " + fa.model + ", but Gunsemble has read only some of " + fa.brand + "'s notices. Check " + fa.brand + "'s website too.", u: mk[1] };
   return { lvl: "info", t: "Gunsemble has not read " + fa.brand + "'s safety notices yet. Check " + fa.brand + "'s website for recalls." };
 }
