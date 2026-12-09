@@ -45,12 +45,17 @@ const SECS = ['Muzzle threads and suppressors', 'Holster fit and travel', 'Case 
   const builds = [
     ['glock-carry', 'fa:glock-19-gen5-mos', { barrel: 'px-bbl-zev-optimized-g19-threaded', light: 'pl-tlr7', optic: 'po-rmr', sights: 'ps-supp', muzzle: 'pm-can' }],
     ['ar-ambi-can', 'ar15', { safety: 'ax-sf-radian-talon-ambi', chargingHandle: 'ch-raptor', muzzle: 'mz-can' }],
-    ['solus', 'fa:aero-precision-solus', null]];
-  for (const [name, t, picks] of builds) {
+    ['solus', 'fa:aero-precision-solus', null],
+    // round 8: a prompt with 18 chambering chips and a picked cartridge; a cartridge with a naming note
+    ['xpr-400-legend', 'fa:winchester-xpr', null, '.400 Legend'],
+    ['no1-7x57', 'fa:ruger-no-1', null, '.275 Rigby (7x57)']];
+  const pickChip = async name => { for (const x of await page.$$('section[aria-label="Ammo and performance"] [aria-label="Cartridges the maker lists"] button')) if ((await x.innerText()).trim() === name) { await x.click(); await page.waitForTimeout(600); return true; } return false; };
+  for (const [name, t, picks, chip] of builds) {
     await page.evaluate(async (p) => { const st = window.__gs.ue.getState(); if (p.startsWith('fa:')) await st.openFirearm(p.slice(3)); else await st.openPlatform(p); }, t);
     await page.waitForTimeout(1600);
     if (picks) { await page.evaluate((f) => { const s = window.__gs.ue.getState(); for (const k in f) s.setPick(k, f[k]); }, picks); await page.waitForTimeout(900); }
     await openSummary();
+    if (chip) await pickChip(chip);
     const b = out.builds[name] = {};
     for (const n of SECS) { const sel = 'section[aria-label="' + n + '"]'; const r = await scan(sel); if (r) b[n] = Object.assign(r, { small: await targets(sel) }); }
   }
@@ -84,12 +89,40 @@ const SECS = ['Muzzle threads and suppressors', 'Holster fit and travel', 'Case 
   kb.closedByEscape = !(await page.$('[aria-label="One suppressor for several guns"]'));
   kb.focusReturned = await page.evaluate(() => { const a = document.activeElement; return a ? (a.innerText || a.tagName).trim().slice(0, 50) : null; });
   out.keyboard = kb;
-  // round-1 owner panel for comparison (how the existing dialog handles focus)
+  // zero card (round 8): scan the dialog for a load that gets the 400 yd card, check where focus goes, and that
+  // the chart's inch labels do not sit on top of each other
+  {
+    await page.evaluate(async () => { await window.__gs.ue.getState().openFirearm('winchester-xpr'); }); await page.waitForTimeout(1600); await openSummary();
+    await pickChip('.400 Legend');
+    const zsel = '[aria-label="Zero and holdover card"]';
+    const zb = await page.$('section[aria-label="Ammo and performance"] button.gsx-btn.p');
+    const z = out.zero = { opened: false };
+    if (zb) {
+      await zb.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(1000);
+      z.opened = !!(await page.$(zsel));
+      Object.assign(z, await scan(zsel) || { violations: [], incomplete: [] });
+      z.small = await targets(zsel);
+      z.focusInDialog = await page.evaluate(sel => { const d = document.querySelector(sel); return !!(d && d.contains(document.activeElement)); }, zsel);
+      z.chart = await page.evaluate(sel => {
+        const ts = [...document.querySelectorAll(sel + ' svg.gsx-own-chart text[text-anchor=end]')].map(t => t.getBoundingClientRect()).filter(r => r.height > 0).sort((a, b) => a.top - b.top);
+        let overlaps = 0;
+        for (let i = 1; i < ts.length; i++) if (Math.abs(ts[i].right - ts[i - 1].right) < 2 && ts[i].top < ts[i - 1].bottom - 0.5) overlaps++;
+        const tbl = document.querySelector(sel + ' table.gsx-tbl'), wrap = tbl && tbl.parentElement;
+        return { labels: ts.length, overlaps, tableScrolls: !!(wrap && wrap.scrollWidth > wrap.clientWidth + 1), tableFocusable: !!(wrap && wrap.tabIndex >= 0) };
+      }, zsel);
+      if (process.env.A11Y_SHOTS) await page.screenshot({ path: outd + '/zero-' + w + '.png' });
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      z.closedByEscape = !(await page.$(zsel));
+      z.focusReturned = await page.evaluate(() => { const a = document.activeElement; return a ? (a.innerText || a.tagName).trim().slice(0, 50) : null; });
+    }
+  }
   fs.writeFileSync(outd + '/a11y.json', JSON.stringify(out, null, 1));
   const sum = [];
   for (const [bn, b] of Object.entries(out.builds)) for (const [sn, r] of Object.entries(b)) sum.push(bn + ' / ' + sn + ': ' + r.violations.map(v => v.id + '(' + v.impact + ',' + v.n + ')').join(', ') + (r.incomplete.length ? ' | needs review: ' + r.incomplete.map(v => v.id + '(' + v.n + ')').join(', ') : '') + (r.small.length ? ' | small targets: ' + r.small.map(x => x.t + ' ' + x.w + 'x' + x.h).join('; ') : ''));
   sum.push('planner: ' + out.planner.violations.map(v => v.id + '(' + v.impact + ',' + v.n + ')').join(', ') + (out.planner.incomplete.length ? ' | needs review: ' + out.planner.incomplete.map(v => v.id + '(' + v.n + ')').join(', ') : '') + ' | small: ' + out.planner.small.length);
   sum.push('keyboard: ' + JSON.stringify(kb).slice(0, 900));
+  const zr = out.zero || {};
+  sum.push('zero card: ' + (zr.opened ? (zr.violations || []).map(v => v.id + '(' + v.impact + ',' + v.n + ')').join(', ') + ((zr.incomplete || []).length ? ' | needs review: ' + zr.incomplete.map(v => v.id + '(' + v.n + ')').join(', ') : '') + ' | small: ' + (zr.small || []).map(x => x.t + ' ' + x.w + 'x' + x.h).join('; ') + ' | ' + JSON.stringify({ focusInDialog: zr.focusInDialog, chart: zr.chart, closedByEscape: zr.closedByEscape, focusReturned: zr.focusReturned }) : 'did not open'));
   console.log(sum.join('\n'));
   await browser.close();
 })();

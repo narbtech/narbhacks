@@ -1,0 +1,1280 @@
+{
+ "checked": "2026-12-09",
+ "note": "Third batch of ammo data: the 22 cartridges that makers list for researched guns and that Gunsemble did not know, plus recoil rows (and loads for .280 Ackley Improved) for cartridges from rounds 1 and 2. Same shape and rules as research/round2/loads2.json. See loads3-NOTES.md.",
+ "sources": {
+  "fed222A": {
+   "t": "Federal: Power-Shok Rifle 222 Rem 50 gr JSP (222A)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-222A.html"
+  },
+  "fedF22ARCFS3": {
+   "t": "Federal: Fusion 22 ARC 90 gr (F22ARCFS3)",
+   "u": "https://www.federalpremium.com/rifle/fusion/11-F22ARCFS3.html"
+  },
+  "fed270WSME": {
+   "t": "Federal: Power-Shok Rifle 270 WSM 130 gr JSP (270WSME)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-270WSME.html"
+  },
+  "fedP28NTA1": {
+   "t": "Federal: Terminal Ascent 28 Nosler 155 gr (P28NTA1)",
+   "u": "https://www.federalpremium.com/rifle/terminal-ascent/11-P28NTA1.html"
+  },
+  "fedP9362SA": {
+   "t": "Federal: Safari Swift A-Frame 9.3x62 286 gr (P9362SA)",
+   "u": "https://www.federalpremium.com/rifle/safari-swift-a-frame/11-P9362SA.html"
+  },
+  "fed7B": {
+   "t": "Federal: Power-Shok Rifle 7mm Mauser 140 gr JSP (7B)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-7B.html"
+  },
+  "fedP280AITA1": {
+   "t": "Federal: Terminal Ascent 280 Ackley Improved 155 gr (P280AITA1)",
+   "u": "https://www.federalpremium.com/rifle/terminal-ascent/11-P280AITA1.html"
+  },
+  "fedP280AIBCH1": {
+   "t": "Federal: Berger Hybrid Hunter 280 Ackley Improved 168 gr (P280AIBCH1)",
+   "u": "https://www.federalpremium.com/rifle/berger-hybrid-hunter/11-P280AIBCH1.html"
+  },
+  "winPowerPoint": {
+   "t": "Winchester: Power-Point rifle ammunition (table of symbols, speeds and BCs)",
+   "u": "https://winchester.com/Products/Ammunition/Rifle/Power-Point"
+  },
+  "winBST": {
+   "t": "Winchester: Ballistic Silvertip rifle ammunition (table of symbols, speeds and BCs)",
+   "u": "https://winchester.com/Products/Ammunition/Rifle/Ballistic-Silvertip"
+  },
+  "hor257wby110": {
+   "t": "Hornady: 257 Wby Magnum 110 gr ELD-X Precision Hunter (#81364)",
+   "u": "https://www.hornady.com/ammunition/rifle/257-weatherby-magnum-110-gr-eld-x-precision-hunter"
+  },
+  "hor25cm134": {
+   "t": "Hornady: 25 Creedmoor 134 gr ELD Match (#81421)",
+   "u": "https://www.hornady.com/ammunition/rifle/25-creedmoor-134-gr-eld-match"
+  },
+  "saamiRifle": {
+   "t": "SAAMI: ANSI/SAAMI Z299.4-2025 Centerfire Rifle (velocity & pressure tables)",
+   "u": "https://saami.org/wp-content/uploads/2025/02/SAAMI-Z299.4-CFR-2025-Centerfire-Rifle-Approved-2-10-2025.pdf",
+   "known": true
+  },
+  "hornadyFAQ": {
+   "t": "Hornady: Why does velocity differ from what's listed on the ammo box? (\"most rifle test barrels are 24 inches long\")",
+   "u": "https://www.hornady.com/support/faqs/why-does-velocity-differ-from-whats-listed-on-the-ammo-box",
+   "known": true
+  },
+  "hornadyBC": {
+   "t": "Hornady: Ballistic Coefficients (G7 for ELD bullets)",
+   "u": "https://www.hornady.com/bc",
+   "known": true
+  },
+  "hornadyRifleBullets": {
+   "t": "Hornady: Rifle Bullets (G1 BCs)",
+   "u": "https://www.hornady.com/bullets/rifle/",
+   "known": true
+  },
+  "fed375A": {
+   "t": "Federal: Power-Shok Rifle 375 H&H Magnum 270 gr JSP (375A)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-375A.html",
+   "known": true
+  },
+  "hawksRifle": {
+   "t": "Chuck Hawks: Rifle Recoil Table",
+   "u": "https://chuckhawks.com/recoil_table.htm",
+   "known": true
+  },
+  "hawksHandgun": {
+   "t": "Chuck Hawks: Handgun Recoil Table",
+   "u": "https://chuckhawks.com/handgun_recoil_table.htm",
+   "known": true
+  },
+  "hawksCompared": {
+   "t": "Chuck Hawks: Compared rifle and shotgun recoil",
+   "u": "https://chuckhawks.com/compared_rifle_shotgun_recoil.html",
+   "known": true
+  },
+  "backfireRifle": {
+   "t": "Backfire: Rifle Recoil Table",
+   "u": "https://backfire.tv/recoil/",
+   "known": true
+  }
+ },
+ "cartridges": [
+  {
+   "key": "222rem",
+   "name": ".222 Remington",
+   "names": [
+    ".222 remington"
+   ],
+   "aka": [
+    ".222 Rem"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "222-50-jsp",
+     "label": "50 gr soft point (varmint)",
+     "w": 50,
+     "v": 3140,
+     "bbl": null,
+     "vSrc": "fed222A",
+     "bc": 0.184,
+     "bcModel": "G1",
+     "bcFrom": "Federal 222A 50 gr JSP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed222A",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed",
+     "e": 1095,
+     "down": [
+      [
+       100,
+       2626
+      ],
+      [
+       200,
+       2166
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 50,
+    "v": 3200,
+    "gunLb": 7.5,
+    "e": 3.0,
+    "src": "hawksRifle",
+    "vRecoil": 5.1
+   }
+  },
+  {
+   "key": "22arc",
+   "name": ".22 ARC",
+   "names": [
+    ".22 arc"
+   ],
+   "aka": [
+    "22 ARC",
+    ".22 Advanced Rifle Cartridge"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "22arc-75-eldm",
+     "label": "75 gr ELD Match",
+     "w": 75,
+     "v": 3075,
+     "bbl": 24,
+     "vSrc": "saamiRifle",
+     "bblSrc": "hornadyFAQ",
+     "bc": 0.235,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '22 Cal 75 gr. ELD Match' (component bullet; G7 0.235 at Mach 2.25, 0.230 at 2.0, 0.222 at 1.75; Mach 2.25 row used)",
+     "bcSrc": "hornadyBC"
+    },
+    {
+     "id": "22arc-90-fusion",
+     "label": "90 gr Fusion soft point (hunting)",
+     "w": 90,
+     "v": 2700,
+     "bbl": null,
+     "vSrc": "fedF22ARCFS3",
+     "bc": 0.424,
+     "bcModel": "G1",
+     "bcFrom": "Federal F22ARCFS3 90 gr Fusion (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fedF22ARCFS3",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed",
+     "e": 1457,
+     "down": [
+      [
+       100,
+       2491
+      ],
+      [
+       200,
+       2291
+      ],
+      [
+       300,
+       2101
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "key": "22cm",
+   "name": ".22 Creedmoor",
+   "names": [
+    ".22 creedmoor"
+   ],
+   "aka": [
+    "22 Creedmoor"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "22cm-80-eldm",
+     "label": "80 gr ELD Match",
+     "w": 80,
+     "v": 3250,
+     "bbl": 24,
+     "vSrc": "saamiRifle",
+     "bblSrc": "hornadyFAQ",
+     "bc": 0.244,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '22 Cal 80 gr. ELD Match' (component bullet; G7 0.244 at Mach 2.25, 0.239 at 2.0, 0.232 at 1.75; Mach 2.25 row used)",
+     "bcSrc": "hornadyBC"
+    }
+   ],
+   "recoil": {
+    "w": 65,
+    "v": 3500,
+    "gunLb": 7.96,
+    "e": 9.15,
+    "src": "backfireRifle",
+    "vRecoil": 8.6,
+    "gunLbDerived": true
+   }
+  },
+  {
+   "key": "6cm",
+   "name": "6mm Creedmoor",
+   "names": [
+    "6mm creedmoor"
+   ],
+   "aka": [
+    "6 Creedmoor",
+    "6mm CM"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "6cm-108-eldm",
+     "label": "108 gr ELD Match",
+     "w": 108,
+     "v": 2950,
+     "bbl": 24,
+     "vSrc": "saamiRifle",
+     "bblSrc": "hornadyFAQ",
+     "bc": 0.27,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '6mm 108 gr. ELD Match' (component bullet; G7 0.270 at Mach 2.25, 0.264 at 2.0, 0.261 at 1.75; Mach 2.25 row used)",
+     "bcSrc": "hornadyBC"
+    }
+   ],
+   "recoil": {
+    "w": 105,
+    "v": 3022,
+    "gunLb": 8.24,
+    "e": 10.89,
+    "src": "backfireRifle",
+    "vRecoil": 9.22,
+    "gunLbDerived": true
+   }
+  },
+  {
+   "key": "6gt",
+   "name": "6mm GT",
+   "names": [
+    "6mm gt"
+   ],
+   "aka": [
+    "6 GT"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "6gt-109-match",
+     "label": "109 gr match",
+     "w": 109,
+     "v": 2910,
+     "bbl": 24,
+     "vSrc": "saamiRifle",
+     "bblSrc": "hornadyFAQ",
+     "bc": 0.27,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '6mm 108 gr. ELD Match' (proxy: the nearest match bullet with a published BC; Hornady's table has no 109 gr row)",
+     "bcSrc": "hornadyBC"
+    }
+   ]
+  },
+  {
+   "key": "25cm",
+   "name": ".25 Creedmoor",
+   "names": [
+    ".25 creedmoor"
+   ],
+   "aka": [
+    "25 Creedmoor"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "25cm-134-eldm",
+     "label": "134 gr ELD Match",
+     "w": 134,
+     "v": 2800,
+     "bbl": 24,
+     "vSrc": "hor25cm134",
+     "bc": 0.325,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '.25 cal 134 ELD-Match' (component bullet; G7 0.325 at Mach 2.25, 0.320 at 2.0, 0.318 at 1.75; Mach 2.25 row used)",
+     "bcSrc": "hornadyBC",
+     "e": 2333,
+     "down": [
+      [
+       100,
+       2659
+      ],
+      [
+       200,
+       2522
+      ],
+      [
+       300,
+       2389
+      ],
+      [
+       400,
+       2260
+      ],
+      [
+       500,
+       2135
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 128,
+    "v": 2850,
+    "gunLb": 7.97,
+    "e": 13.4,
+    "src": "backfireRifle",
+    "vRecoil": 10.4,
+    "gunLbDerived": true
+   }
+  },
+  {
+   "key": "257wby",
+   "name": ".257 Weatherby Magnum",
+   "names": [
+    ".257 weatherby magnum"
+   ],
+   "aka": [
+    ".257 Wby Mag"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "257w-110-eldx",
+     "label": "110 gr ELD-X (hunting)",
+     "w": 110,
+     "v": 3240,
+     "bbl": 24,
+     "vSrc": "hor257wby110",
+     "bc": 0.234,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '25 Cal 110 gr. ELD-X' (component bullet; G7 0.234 at Mach 2.25, 0.229 at 2.0, 0.227 at 1.75; Mach 2.25 row used)",
+     "bcSrc": "hornadyBC",
+     "e": 2564,
+     "down": [
+      [
+       100,
+       3024
+      ],
+      [
+       200,
+       2819
+      ],
+      [
+       300,
+       2623
+      ],
+      [
+       400,
+       2435
+      ],
+      [
+       500,
+       2255
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 100,
+    "v": 3602,
+    "gunLb": 9.25,
+    "e": 15.8,
+    "src": "hawksRifle",
+    "vRecoil": 10.5
+   }
+  },
+  {
+   "key": "264wm",
+   "name": ".264 Winchester Magnum",
+   "names": [
+    ".264 winchester magnum"
+   ],
+   "aka": [
+    ".264 Win Mag"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "264-140-pp",
+     "label": "140 gr Power-Point soft point (hunting)",
+     "w": 140,
+     "v": 3030,
+     "bbl": null,
+     "vSrc": "winPowerPoint",
+     "bc": 0.384,
+     "bcModel": "G1",
+     "bcFrom": "Winchester X2642 140 gr Power-Point (load's published BC in Winchester's table; no drag model named, treated as G1)",
+     "bcSrc": "winPowerPoint",
+     "bblNote": "Winchester's table gives no test barrel length; none is assumed"
+    }
+   ],
+   "recoil": {
+    "w": 140,
+    "v": 3200,
+    "gunLb": 8.5,
+    "e": 19.2,
+    "src": "hawksRifle",
+    "vRecoil": 12.1
+   }
+  },
+  {
+   "key": "270wsm",
+   "name": ".270 Winchester Short Magnum",
+   "names": [
+    ".270 winchester short magnum"
+   ],
+   "aka": [
+    ".270 WSM"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "270wsm-130-jsp",
+     "label": "130 gr soft point (hunting)",
+     "w": 130,
+     "v": 3250,
+     "bbl": null,
+     "vSrc": "fed270WSME",
+     "bc": 0.367,
+     "bcModel": "G1",
+     "bcFrom": "Federal 270WSME 130 gr JSP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed270WSME",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed",
+     "e": 3049,
+     "down": [
+      [
+       100,
+       2978
+      ],
+      [
+       200,
+       2722
+      ],
+      [
+       300,
+       2480
+      ]
+     ]
+    },
+    {
+     "id": "270wsm-150-pp",
+     "label": "150 gr Power-Point soft point (hunting)",
+     "w": 150,
+     "v": 3150,
+     "bbl": null,
+     "vSrc": "winPowerPoint",
+     "bc": 0.344,
+     "bcModel": "G1",
+     "bcFrom": "Winchester X270WSM 150 gr Power-Point (load's published BC in Winchester's table; no drag model named, treated as G1)",
+     "bcSrc": "winPowerPoint",
+     "bblNote": "Winchester's table gives no test barrel length; none is assumed"
+    }
+   ],
+   "recoil": {
+    "w": 130,
+    "v": 3275,
+    "gunLb": 8.0,
+    "e": 18.7,
+    "src": "hawksRifle",
+    "vRecoil": 12.3
+   }
+  },
+  {
+   "key": "68w",
+   "name": "6.8 Western",
+   "names": [
+    "6.8 western"
+   ],
+   "aka": [],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "68w-170-bst",
+     "label": "170 gr Ballistic Silvertip polymer tip (hunting)",
+     "w": 170,
+     "v": 2920,
+     "bbl": null,
+     "vSrc": "winBST",
+     "bc": 0.55,
+     "bcModel": "G1",
+     "bcFrom": "Winchester SBST68W 170 gr Ballistic Silvertip (load's published BC in Winchester's table; no drag model named, treated as G1)",
+     "bcSrc": "winBST",
+     "bblNote": "Winchester's table gives no test barrel length; none is assumed"
+    }
+   ],
+   "recoil": {
+    "w": 175,
+    "v": 2835,
+    "gunLb": 8.98,
+    "e": 23.6,
+    "src": "backfireRifle",
+    "vRecoil": 13,
+    "gunLbDerived": true
+   }
+  },
+  {
+   "key": "7wsm",
+   "name": "7mm Winchester Short Magnum",
+   "names": [
+    "7mm winchester short magnum"
+   ],
+   "aka": [
+    "7mm WSM"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "7wsm-150-pp",
+     "label": "150 gr Power-Point soft point (hunting)",
+     "w": 150,
+     "v": 3200,
+     "bbl": null,
+     "vSrc": "winPowerPoint",
+     "bc": 0.346,
+     "bcModel": "G1",
+     "bcFrom": "Winchester X7MMWSM 150 gr Power-Point (load's published BC in Winchester's table; no drag model named, treated as G1)",
+     "bcSrc": "winPowerPoint",
+     "bblNote": "Winchester's table gives no test barrel length; none is assumed"
+    }
+   ],
+   "recoil": {
+    "w": 160,
+    "v": 3000,
+    "gunLb": 8.0,
+    "e": 21.9,
+    "src": "hawksRifle",
+    "vRecoil": 13.3
+   }
+  },
+  {
+   "key": "28nos",
+   "name": ".28 Nosler",
+   "names": [
+    ".28 nosler"
+   ],
+   "aka": [
+    "28 Nosler"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "28n-155-ta",
+     "label": "155 gr Terminal Ascent polymer tip (hunting)",
+     "w": 155,
+     "v": 3200,
+     "bbl": null,
+     "vSrc": "fedP28NTA1",
+     "bc": 0.586,
+     "bcModel": "G1",
+     "bcFrom": "Federal P28NTA1 155 gr Terminal Ascent (load's published BC; the page prints a separate G7 figure of .300, so this one is treated as G1)",
+     "bcSrc": "fedP28NTA1",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed",
+     "e": 3524,
+     "down": [
+      [
+       100,
+       3029
+      ],
+      [
+       200,
+       2865
+      ],
+      [
+       300,
+       2707
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 160,
+    "v": 3200,
+    "gunLb": 8.5,
+    "e": 29.4,
+    "src": "hawksRifle",
+    "vRecoil": 14.9
+   }
+  },
+  {
+   "key": "325wsm",
+   "name": ".325 Winchester Short Magnum",
+   "names": [
+    ".325 winchester short magnum"
+   ],
+   "aka": [
+    ".325 WSM"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "325-220-pp",
+     "label": "220 gr Power-Point soft point (hunting)",
+     "w": 220,
+     "v": 2840,
+     "bbl": null,
+     "vSrc": "winPowerPoint",
+     "bc": 0.388,
+     "bcModel": "G1",
+     "bcFrom": "Winchester X325WSM 220 gr Power-Point (load's published BC in Winchester's table; no drag model named, treated as G1)",
+     "bcSrc": "winPowerPoint",
+     "bblNote": "Winchester's table gives no test barrel length; none is assumed"
+    }
+   ],
+   "recoil": {
+    "w": 220,
+    "v": 2840,
+    "gunLb": 7.5,
+    "e": 37.5,
+    "src": "hawksRifle",
+    "vRecoil": 17.9
+   }
+  },
+  {
+   "key": "338wm",
+   "name": ".338 Winchester Magnum",
+   "names": [
+    ".338 winchester magnum"
+   ],
+   "aka": [
+    ".338 Win Mag"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "338wm-200-pp",
+     "label": "200 gr Power-Point soft point (hunting)",
+     "w": 200,
+     "v": 2960,
+     "bbl": null,
+     "vSrc": "winPowerPoint",
+     "bc": 0.308,
+     "bcModel": "G1",
+     "bcFrom": "Winchester X3381 200 gr Power-Point (load's published BC in Winchester's table; no drag model named, treated as G1)",
+     "bcSrc": "winPowerPoint",
+     "bblNote": "Winchester's table gives no test barrel length; none is assumed"
+    },
+    {
+     "id": "338wm-230-eldx",
+     "label": "230 gr ELD-X (hunting)",
+     "w": 230,
+     "v": 2750,
+     "bbl": 24,
+     "vSrc": "saamiRifle",
+     "bblSrc": "hornadyFAQ",
+     "bc": 0.31,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '338 Cal 230 gr. ELD-X' (component bullet; G7 0.310 at Mach 2.25, 0.309 at 2.0, 0.306 at 1.75; Mach 2.25 row used)",
+     "bcSrc": "hornadyBC"
+    }
+   ],
+   "recoil": {
+    "w": 200,
+    "v": 2950,
+    "gunLb": 8.5,
+    "e": 32.8,
+    "src": "hawksRifle",
+    "vRecoil": 15.8
+   }
+  },
+  {
+   "key": "348win",
+   "name": ".348 Winchester",
+   "names": [
+    ".348 winchester"
+   ],
+   "aka": [
+    ".348 Win"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "348-200",
+     "label": "200 gr (no BC published)",
+     "w": 200,
+     "v": 2505,
+     "bbl": 24,
+     "vSrc": "saamiRifle",
+     "bblSrc": "hornadyFAQ"
+    }
+   ],
+   "recoil": {
+    "w": 200,
+    "v": 2510,
+    "gunLb": 8.0,
+    "e": 23.7,
+    "src": "hawksRifle"
+   }
+  },
+  {
+   "key": "358win",
+   "name": ".358 Winchester",
+   "names": [
+    ".358 winchester"
+   ],
+   "aka": [
+    ".358 Win"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "358-200-pp",
+     "label": "200 gr Power-Point soft point (hunting)",
+     "w": 200,
+     "v": 2490,
+     "bbl": null,
+     "vSrc": "winPowerPoint",
+     "bc": 0.195,
+     "bcModel": "G1",
+     "bcFrom": "Winchester X3582 200 gr Power-Point (load's published BC in Winchester's table; no drag model named, treated as G1)",
+     "bcSrc": "winPowerPoint",
+     "bblNote": "Winchester's table gives no test barrel length; none is assumed"
+    }
+   ],
+   "recoil": {
+    "w": 200,
+    "v": 2490,
+    "gunLb": 8.0,
+    "e": 20.9,
+    "src": "hawksRifle",
+    "vRecoil": 13.0
+   }
+  },
+  {
+   "key": "375ruger",
+   "name": ".375 Ruger",
+   "names": [
+    ".375 ruger"
+   ],
+   "aka": [],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "375r-270-sp",
+     "label": "270 gr soft point (big game)",
+     "w": 270,
+     "v": 2840,
+     "bbl": 24,
+     "vSrc": "saamiRifle",
+     "bblSrc": "hornadyFAQ",
+     "bc": 0.323,
+     "bcModel": "G1",
+     "bcFrom": "Federal 375A 270 gr JSP, a .375 H&H load (proxy: a soft point of the same diameter and weight; no BC was found for a .375 Ruger load)",
+     "bcSrc": "fed375A"
+    }
+   ],
+   "recoil": {
+    "w": 270,
+    "v": 2840,
+    "gunLb": 9.0,
+    "e": 41.3,
+    "src": "hawksRifle",
+    "vRecoil": 17.2
+   }
+  },
+  {
+   "key": "400leg",
+   "name": ".400 Legend",
+   "names": [
+    ".400 legend"
+   ],
+   "aka": [
+    "400 Legend"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "400-215-sp",
+     "label": "215 gr soft point (deer)",
+     "w": 215,
+     "v": 2230,
+     "bbl": 16,
+     "vSrc": "saamiRifle",
+     "bc": 0.206,
+     "bcModel": "G1",
+     "bcFrom": "Winchester X4001 215 gr Jacketed Soft Point (load's published BC in Winchester's table; no drag model named, treated as G1)",
+     "bcSrc": "winPowerPoint",
+     "bblNote": "SAAMI's footnote: based on a 16 in test barrel"
+    }
+   ]
+  },
+  {
+   "key": "450marlin",
+   "name": ".450 Marlin",
+   "names": [
+    ".450 marlin"
+   ],
+   "aka": [],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "450m-325-ftx",
+     "label": "325 gr flex-tip (hunting)",
+     "w": 325,
+     "v": 2175,
+     "bbl": 24,
+     "vSrc": "saamiRifle",
+     "bblSrc": "hornadyFAQ",
+     "bc": 0.23,
+     "bcModel": "G1",
+     "bcFrom": "Hornady .458 325 gr FTX",
+     "bcSrc": "hornadyRifleBullets"
+    }
+   ],
+   "recoil": {
+    "w": 350,
+    "v": 2100,
+    "gunLb": 8.5,
+    "e": 33.6,
+    "src": "hawksRifle",
+    "vRecoil": 16.0
+   }
+  },
+  {
+   "key": "93x62",
+   "name": "9.3x62mm",
+   "names": [
+    "9.3x62mm"
+   ],
+   "aka": [
+    "9.3x62 Mauser"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "93-286-saf",
+     "label": "286 gr Swift A-Frame (big game)",
+     "w": 286,
+     "v": 2360,
+     "bbl": null,
+     "vSrc": "fedP9362SA",
+     "bc": 0.385,
+     "bcModel": "G1",
+     "bcFrom": "Federal P9362SA 286 gr Swift A-Frame (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fedP9362SA",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed",
+     "e": 3537,
+     "down": [
+      [
+       100,
+       2147
+      ],
+      [
+       200,
+       1945
+      ],
+      [
+       300,
+       1756
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 286,
+    "v": 2360,
+    "gunLb": 9.0,
+    "e": 28.0,
+    "src": "hawksRifle",
+    "vRecoil": 14.1
+   }
+  },
+  {
+   "key": "7x57",
+   "name": "7x57mm Mauser",
+   "names": [
+    ".275 rigby (7x57)",
+    ".275 rigby",
+    "7x57mm mauser",
+    "7x57 mauser",
+    "7mm mauser",
+    "7mm mauser (7x57)",
+    "7x57mm",
+    "7x57"
+   ],
+   "aka": [
+    ".275 Rigby",
+    "7mm Mauser"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "7x57-140-jsp",
+     "label": "140 gr soft point (hunting)",
+     "w": 140,
+     "v": 2660,
+     "bbl": null,
+     "vSrc": "fed7B",
+     "bc": 0.426,
+     "bcModel": "G1",
+     "bcFrom": "Federal 7B 7mm Mauser 140 gr JSP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed7B",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed",
+     "e": 2199,
+     "down": [
+      [
+       100,
+       2454
+      ],
+      [
+       200,
+       2256
+      ],
+      [
+       300,
+       2069
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 140,
+    "v": 2660,
+    "gunLb": 8.0,
+    "e": 13.5,
+    "src": "hawksRifle",
+    "vRecoil": 10.4
+   },
+   "note": "Ruger lists this chambering as '.275 Rigby (7x57)'. SAAMI's standard names the cartridge '7mm Mauser (7x57)', and Federal and Winchester sell it as 7mm Mauser. Only the first name in `names` is one a researched gun uses today; the others are the same cartridge's other printed names, so a later record that uses one is recognised."
+  },
+  {
+   "key": "4590",
+   "name": ".45-90 Winchester",
+   "names": [
+    ".45-90 winchester"
+   ],
+   "aka": [
+    ".45-90"
+   ],
+   "kind": "rifle",
+   "loads": [],
+   "note": "No load data: the cartridge is not in the part of SAAMI Z299.4 that could be read, and no maker page with a speed was found."
+  }
+ ],
+ "patches": {
+  "22250": {
+   "recoil": {
+    "w": 55,
+    "v": 3600,
+    "gunLb": 8.5,
+    "e": 4.7,
+    "src": "hawksRifle",
+    "vRecoil": 6.0
+   }
+  },
+  "2506": {
+   "recoil": {
+    "w": 120,
+    "v": 3000,
+    "gunLb": 8.0,
+    "e": 12.5,
+    "src": "hawksRifle",
+    "vRecoil": 10.0
+   }
+  },
+  "65g": {
+   "recoil": {
+    "w": 123,
+    "v": 2590,
+    "gunLb": 8.0,
+    "e": 7.9,
+    "src": "hawksRifle",
+    "vRecoil": 8.0
+   }
+  },
+  "68spc": {
+   "recoil": {
+    "w": 115,
+    "v": 2625,
+    "gunLb": 7.5,
+    "e": 8.0,
+    "src": "hawksRifle",
+    "vRecoil": 8.3
+   }
+  },
+  "7mm08": {
+   "recoil": {
+    "w": 150,
+    "v": 2750,
+    "gunLb": 7.5,
+    "e": 13.9,
+    "src": "hawksRifle",
+    "vRecoil": 10.9
+   }
+  },
+  "7rm": {
+   "recoil": {
+    "w": 150,
+    "v": 3100,
+    "gunLb": 8.5,
+    "e": 19.2,
+    "src": "hawksRifle",
+    "vRecoil": 12.1
+   }
+  },
+  "30carbine": {
+   "recoil": {
+    "w": 110,
+    "v": 1990,
+    "gunLb": 7.0,
+    "e": 3.5,
+    "src": "hawksRifle",
+    "vRecoil": 5.7
+   }
+  },
+  "300wsm": {
+   "recoil": {
+    "w": 180,
+    "v": 2970,
+    "gunLb": 8.25,
+    "e": 23.8,
+    "src": "hawksRifle",
+    "vRecoil": 13.6
+   }
+  },
+  "338lm": {
+   "recoil": {
+    "w": 225,
+    "v": 3000,
+    "gunLb": 9.5,
+    "e": 37.2,
+    "src": "hawksRifle",
+    "vRecoil": 15.9
+   }
+  },
+  "375hh": {
+   "recoil": {
+    "w": 270,
+    "v": 2690,
+    "gunLb": 9.0,
+    "e": 36.1,
+    "src": "hawksRifle",
+    "vRecoil": 16.1
+   }
+  },
+  "17hmr": {
+   "recoil": {
+    "w": 17,
+    "v": 2550,
+    "gunLb": 7.5,
+    "e": 0.2,
+    "src": "hawksRifle"
+   }
+  },
+  "300prc": {
+   "recoil": {
+    "w": 210,
+    "v": 3021,
+    "gunLb": 8.72,
+    "e": 32.42,
+    "src": "backfireRifle",
+    "vRecoil": 15.47,
+    "gunLbDerived": true
+   }
+  },
+  "450bm": {
+   "recoil": {
+    "w": 268,
+    "v": 2175,
+    "gunLb": 9.5,
+    "e": 22.22,
+    "src": "backfireRifle",
+    "vRecoil": 12.27,
+    "gunLbDerived": true
+   }
+  },
+  "350leg": {
+   "recoil": {
+    "w": 173,
+    "v": 2231,
+    "gunLb": 10.43,
+    "e": 7.08,
+    "src": "backfireRifle",
+    "vRecoil": 6.61,
+    "gunLbDerived": true
+   }
+  },
+  "224v": {
+   "recoil": {
+    "w": 71,
+    "v": 3095,
+    "gunLb": 7.97,
+    "e": 5.51,
+    "src": "backfireRifle",
+    "vRecoil": 6.67,
+    "gunLbDerived": true
+   }
+  },
+  "357sig": {
+   "recoil": {
+    "w": 125,
+    "v": 1350,
+    "gunLb": 1.75,
+    "e": 7.4,
+    "src": "hawksHandgun",
+    "vRecoil": 16.6
+   }
+  },
+  "44spl": {
+   "recoil": {
+    "w": 240,
+    "v": 750,
+    "gunLb": 3.0,
+    "e": 4.5,
+    "src": "hawksHandgun",
+    "vRecoil": 9.9
+   }
+  },
+  "41mag": {
+   "recoil": {
+    "w": 210,
+    "v": 1300,
+    "gunLb": 2.75,
+    "e": 15.6,
+    "src": "hawksHandgun",
+    "vRecoil": 19.1
+   }
+  },
+  "460sw": {
+   "recoil": {
+    "w": 260,
+    "v": 1590,
+    "gunLb": 4.5,
+    "e": 20.0,
+    "src": "hawksHandgun",
+    "vRecoil": 16.9
+   }
+  },
+  "500sw": {
+   "recoil": {
+    "w": 350,
+    "v": 1739,
+    "gunLb": 4.5,
+    "e": 45.6,
+    "src": "hawksHandgun",
+    "vRecoil": 25.5
+   }
+  },
+  "410": {
+   "recoil": {
+    "w": 219,
+    "v": 1200,
+    "gunLb": 5.5,
+    "e": 7.1,
+    "src": "hawksCompared",
+    "row": ".410 bore 2-1/2 in 1/2 oz shot load (proxy: no published slug row found)"
+   }
+  },
+  "28ga": {
+   "recoil": {
+    "w": 328,
+    "v": 1200,
+    "gunLb": 6.0,
+    "e": 12.8,
+    "src": "hawksCompared",
+    "row": "28 ga 2-3/4 in 3/4 oz shot load (proxy: no published slug row found)"
+   }
+  },
+  "16ga": {
+   "recoil": {
+    "w": 438,
+    "v": 1220,
+    "gunLb": 7.0,
+    "e": 21.5,
+    "src": "hawksCompared",
+    "row": "16 ga 2-3/4 in 1 oz shot load (proxy: no published slug row found)"
+   }
+  },
+  "280ai": {
+   "recoil": {
+    "w": 150,
+    "v": 2930,
+    "gunLb": 8.5,
+    "e": 16.3,
+    "src": "hawksRifle",
+    "vRecoil": 11.1
+   },
+   "loads": [
+    {
+     "id": "280ai-155-ta",
+     "label": "155 gr Terminal Ascent polymer tip (hunting)",
+     "w": 155,
+     "v": 2930,
+     "bbl": null,
+     "vSrc": "fedP280AITA1",
+     "bc": 0.586,
+     "bcModel": "G1",
+     "bcFrom": "Federal P280AITA1 155 gr Terminal Ascent (load's published BC; the page prints a separate G7 figure of .300, so this one is treated as G1)",
+     "bcSrc": "fedP280AITA1",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed",
+     "e": 2954,
+     "down": [
+      [
+       100,
+       2770
+      ],
+      [
+       200,
+       2615
+      ],
+      [
+       300,
+       2465
+      ]
+     ]
+    },
+    {
+     "id": "280ai-168-bhh",
+     "label": "168 gr Berger Hybrid Hunter (hunting)",
+     "w": 168,
+     "v": 2800,
+     "bbl": null,
+     "vSrc": "fedP280AIBCH1",
+     "bc": 0.566,
+     "bcModel": "G1",
+     "bcFrom": "Federal P280AIBCH1 168 gr Berger Hybrid (load's published BC; the page prints a separate G7 figure of .290, so this one is treated as G1)",
+     "bcSrc": "fedP280AIBCH1",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed",
+     "e": 2924,
+     "down": [
+      [
+       100,
+       2639
+      ],
+      [
+       200,
+       2483
+      ],
+      [
+       300,
+       2333
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

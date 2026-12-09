@@ -16,8 +16,7 @@
 // ---------- merge round-2 tables into round 1's
 Object.keys(GSX_AMMO_RULES2).forEach(function (k) { GSX_AMMO_RULES[k] = GSX_AMMO_RULES2[k]; });
 GSX_MIXES2.forEach(function (m) { GSX_MIXES.push(m); });
-GSX_CART_EXTRA["6cm"] = { n: "6mm Creedmoor", aka: [], kind: "rifle", loads: [] };
-GSX_CAL_KEY["6mm creedmoor"] = "6cm";
+// (6mm Creedmoor was a name-only entry here in round 2; its data and name now come from research/round5/loads3.json.)
 var GSX_OWN2_CHECKED = "9 December 2026";
 
 // Sources inside round-2 data are inline ({t, p, u}); register them by URL so gsxSrcList can show them.

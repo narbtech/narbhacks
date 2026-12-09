@@ -1,5 +1,6 @@
 // Round-2 owner tools: unit, data and save-and-reload checks against the debug build (window.__gs.o2).
 // usage: NODE_PATH=/usr/local/lib/node_modules_global node tools/owner2_unit.js "$PWD/debug" [outdir]   (outdir: absolute path)
+// O2_ONLY=unit,data before the command runs only those groups (see below).
 // Exits 1 if any check fails. Unit checks call the pure helpers with made-up inputs; data checks walk every
 // round-2 record against the catalog and the 14 platforms; reload checks prove the on-device settings stick.
 const { chromium } = require('playwright');
@@ -34,8 +35,22 @@ const fs = require('fs');
   await page.waitForTimeout(4000); // let the app finish its own start-up before driving it
   const all = [];
 
+  // O2_ONLY=unit,data runs just those two groups, which need no page reloads and take a few seconds. The reload and
+  // date groups drive the app through reloads and take most of the run; they run unless O2_ONLY leaves both out.
+  const only = (process.env.O2_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
+  const run = g => !only.length || only.includes(g);
+  const finish = async () => {
+    const fail = all.filter(t => !t.ok);
+    fs.writeFileSync(outd + '/unit.json', JSON.stringify(all, null, 1));
+    const by = {}; all.forEach(t => { by[t.g] = by[t.g] || [0, 0]; by[t.g][t.ok ? 0 : 1]++; });
+    console.log(Object.keys(by).map(k => k + ': ' + by[k][0] + ' passed, ' + by[k][1] + ' failed').join(' | ') + (only.length ? ' | only: ' + only.join(',') + ' | page errors: ' + logs.length : ''));
+    fail.forEach(t => console.log('FAIL [' + t.g + '] ' + t.name + (t.got !== undefined ? ' got ' + JSON.stringify(t.got).slice(0, 400) : '') + (t.want !== undefined ? ' want ' + JSON.stringify(t.want) : '')));
+    await browser.close();
+    process.exit(fail.length ? 1 : 0);
+  };
+
   // ---------------------------------------------------------------- unit checks (pure helpers)
-  all.push(...await page.evaluate(() => {
+  if (run('unit')) all.push(...await page.evaluate(() => {
     const o = window.__gs.o2, T = [];
     const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); T.push({ g: 'unit', name, ok, got: ok ? undefined : got, want: ok ? undefined : want }); };
     // thread pitch parsing
@@ -134,11 +149,37 @@ const fs = require('fs');
     eq('case fit no length', o.caseFit(box, null, 3, 1), []);
     eq('case fit missing height ignored', o.caseFit(box, 8, null, 0.5)[0].lvl, 'ok');
     eq('case fit with no model name has no stray space', o.caseFit([{ b: 'Your case', n: '', in: [40, 14, 6] }], 30, 10, 3)[0].t, 'Your case: room on all sides');
+    // round 8: recoil scaling and the wording around it
+    eq('a or an before a weight', [8, 8.36, 7.5, 11, 110, 18, 180, 1.75, 9].map(o.an), ['an', 'an', 'a', 'an', 'a', 'an', 'a', 'a', 'a']);
+    const r270 = o.recoil('270wsm', { w: 130, v: 3275 }, 3275, 8);
+    eq("recoil for the published row's own load and gun weight is the published figure", r270 && Math.round(r270.e * 10) / 10, 18.7);
+    eq('recoil halves when the gun weighs twice as much', Math.round(o.recoil('270wsm', { w: 130, v: 3275 }, 3275, 16).e * 100) / 100, 9.35);
+    eq('recoil goes with bullet momentum squared', Math.round(o.recoil('270wsm', { w: 130, v: 3275 }, 3275 / 2, 8).e * 1000) / 1000, 4.675);
+    eq('no recoil figure for a cartridge with no published row', o.recoil('400leg', { w: 215, v: 2230 }, 2230, 7), null);
+    eq('speed with no published per-inch figure stays the test-barrel speed', (v => v && [v.v, v.how])(o.velAt('68w', o.carts['68w'].loads[0], 20)), [2920, 'none']);
+    // round 8 cartridges against the suppressor makers' stated ranges: inside the range, at its edge, one bore version only, or not rated
+    const rs = (n, k) => o.rate(can(n), k, 24).s;
+    eq('.338 Win Mag: inside the Omega 36M range (to .338 Lapua), not in a .30 bore can', [rs('Omega 36M', '338wm'), rs('Sandman-S', '338wm'), rs('Omega 300', '338wm')], ['r', 'none', 'none']);
+    eq('a new magnum on a can rated to .300 WM is "ask the maker"', [rs('Omega 300', '28nos'), rs('Omega 300', '6cm'), rs('Sandman-S', '28nos')], ['chk', 'r', 'r']);
+    eq('.277 and 7 mm cartridges need the .30 caliber Ultra 9; .264 and smaller fit either', [rs('Ultra 9', '68w'), rs('Ultra 9', '7x57'), rs('Ultra 9', '264wm'), rs('Ultra 9', '22cm')], ['x', 'x', 'r', 'r']);
+    eq('a 5.56 can is not rated for other .22 centerfires, and no can is rated for the big bores', [rs('SOCOM556-RC2', '22arc'), rs('Omega 36M', '375ruger'), rs('Omega 36M', '358win'), rs('Obsidian 45', '400leg'), rs('Sandman-S', '450marlin')], ['none', 'none', 'none', 'none', 'none']);
+    eq('a cartridge outside a rating reads as not rated, never as fine', [o.rate(can('Sandman-S'), '338wm', 24).lvl, o.rate(can('Sandman-S'), '338wm', 24).t], ['bad', ".338 Winchester Magnum is not in the maker's caliber rating"]);
+    // zero card: the chart never draws more than eight labelled lines, and a load that goes subsonic early gets the shorter card
+    eq('chart line spacing for small and huge drops', [3, 9, 30, 60, 285, 407, 1240, 5000].map(o.zeroTick), [1, 2, 4, 10, 50, 100, 200, 1000]);
+    let most = 0; for (let s = 1; s <= 6000; s++) most = Math.max(most, s / o.zeroTick(s));
+    eq('chart never needs more than eight lines', most <= 8, true);
+    const cls = (k, i, bbl, plat) => o.zeroClass(k, { id: plat || 'bolt' }, bbl || 22, o.carts[k].loads[i || 0]);
+    eq('zero card class: .400 Legend stops at 400 yd', cls('400leg'), 'mid');
+    eq('zero card class: 6.8 Western goes to 1,000 yd', cls('68w'), 'full');
+    eq('zero card class: .30-30 round nose and flex-tip differ', [o.carts['3030'].loads.map(l => l.id), o.carts['3030'].loads.map((l, i) => cls('3030', i, 20, 'lever'))], [['3030-150-rn', '3030-160-ftx'], ['mid', 'full']]);
+    eq('zero card class: 5.56 and a load with no BC are unchanged', [cls('556nato', 0, 16, 'ar15'), cls('348win')], ['int', 'full']);
+    eq('subsonic distance is worked out from the published speed and BC', [o.zeroSub(o.carts['400leg'].loads[0]), o.zeroSub(o.carts['68w'].loads[0]), o.zeroSub(o.carts['348win'].loads[0])], [370, null, null]);
+    eq('the shorter card has rows every 25 to 50 yd and four zero distances', [o.zeroSet.mid.d, o.zeroSet.mid.zeros, o.zeroSet.mid.z], [[25, 50, 75, 100, 125, 150, 200, 250, 300, 400], [50, 100, 150, 200], 100]);
     return T;
   }));
 
   // ---------------------------------------------------------------- data checks (every round-2 record)
-  all.push(...await page.evaluate(async () => {
+  if (run('data')) all.push(...await page.evaluate(async () => {
     const g = window.__gs, o = g.o2, T = [];
     const ok = (name, cond, info) => T.push({ g: 'data', name, ok: !!cond, got: cond ? undefined : info });
     const https = u => typeof u === 'string' && /^https:\/\//.test(u);
@@ -172,6 +213,52 @@ const fs = require('fs');
     const keyless = o.specRecs.filter(r => !(o.meta[r.id] || {}).c && !o.offered(g.cr(r.id)).some(x => x.k)).map(r => r.id + ': ' + r.caliber);
     ok('every gun that does not ask has a caliber the ammo check knows', !keyless.length, keyless);
     ok('confirm-chamber list only names spec records', Object.keys(o.meta).every(id => o.specRecs.some(r => r.id === id)), Object.keys(o.meta).filter(id => !o.specRecs.some(r => r.id === id)));
+    // round 8: every chambering a maker lists is a cartridge the ammo check knows, and the ammo data is sound
+    const unk = [];
+    o.specRecs.forEach(r => o.offered(g.cr(r.id)).forEach(x => { if (!x.k || !o.cart(x.k)) unk.push(r.id + ': ' + x.c); }));
+    ok('every chambering a maker lists for a researched gun is in the ammo data (no greyed-out choices)', !unk.length, unk);
+    const cartKeys = Object.keys(o.carts), nameBad = Object.keys(o.calKey).filter(n => n !== n.toLowerCase().trim() || !o.cart(o.calKey[n]));
+    ok('86 cartridges, and every cartridge name leads to one of them', cartKeys.length === 86 && !nameBad.length, { n: cartKeys.length, nameBad });
+    const srcOk = k => !!(o.ownSrc[k] && https(o.ownSrc[k].u) && o.ownSrc[k].t);
+    const loadBad = [], loadIds = new Set();
+    cartKeys.forEach(k => {
+      const c = o.carts[k];
+      if (!c.n || !/^(pistol|rifle|rimfire|shotgun)$/.test(c.kind) || !Array.isArray(c.loads) || !Array.isArray(c.aka)) loadBad.push(k + ': shape');
+      if (c.k != null && !srcOk(c.kSrc)) loadBad.push(k + ': speed-per-inch source');
+      c.loads.forEach(l => {
+        const why = loadIds.has(l.id) ? 'id repeats' : !(l.w >= 15 && l.w <= 800) ? 'weight' : !(l.v >= 600 && l.v <= 4200) ? 'speed' : !srcOk(l.vSrc) ? 'speed source'
+          : !(l.bbl === null || l.bbl === undefined || (l.bbl >= 1.5 && l.bbl <= 46)) ? 'test barrel' : l.bblSrc && !srcOk(l.bblSrc) ? 'test-barrel source'
+          : l.bc != null && !(/^G[17]$/.test(l.m) && l.bcFrom && srcOk(l.bcSrc) && l.bc > (l.m === 'G7' ? 0.1 : 0.05) && l.bc < (l.m === 'G7' ? 0.5 : 1.1)) ? 'BC' : !l.l ? 'label' : null;
+        loadIds.add(l.id);
+        if (why) loadBad.push(k + ' ' + l.id + ': ' + why);
+      });
+    });
+    ok('every load has a sourced speed in range, and every ballistic coefficient names its drag model, bullet and page', !loadBad.length, loadBad);
+    // Free recoil can't be below what the bullet alone gives, and powder gas adds at most a few times that.
+    const rcBad = [];
+    cartKeys.forEach(k => {
+      const r = o.carts[k].rc; if (!r) return;
+      const bullet = Math.pow(r.w * r.v / 7000, 2) / (64.348 * r.lb), ratio = r.e / bullet;
+      if (!(r.w > 0 && r.v > 0 && r.lb > 0 && r.e > 0) || !srcOk(r.src) || !(ratio >= 1 && ratio <= 4.5)) rcBad.push(k + ': ' + JSON.stringify(r) + ' ratio ' + ratio.toFixed(2));
+    });
+    ok('every recoil row is sourced and sits between the bullet-only figure and 4.5 times it', !rcBad.length, rcBad);
+    const noRc = cartKeys.filter(k => !o.carts[k].rc).sort().join(' '), noLoad = cartKeys.filter(k => !o.carts[k].loads.length).sort().join(' ');
+    ok('recoil rows cover all but 12 cartridges, and 3 cartridges still have no load', noRc === '22arc 277fury 30sc 327fed 38super 400leg 4440 4590 57x28 6arc 6gt 762x54r' && noLoad === '38super 4590 762x54r', { noRc, noLoad });
+    const ruleBad = Object.keys(o.ammoRules).filter(k => !o.cart(k) || ['also', 'never', 'note'].some(t => (o.ammoRules[k][t] || []).some(r => !srcOk(r[1]))));
+    ok('every ammo rule belongs to a known cartridge and cites a page', !ruleBad.length, ruleBad);
+    // The BC paired with each speed must reproduce the maker's own printed downrange speeds (pages read 9 December 2026).
+    const down = [['257wby', '257w-110-eldx', 500, 2255], ['257wby', '257w-110-eldx', 200, 2819], ['25cm', '25cm-134-eldm', 500, 2135], ['25cm', '25cm-134-eldm', 100, 2659], ['222rem', '222-50-jsp', 100, 2626], ['222rem', '222-50-jsp', 200, 2166],
+      ['22arc', '22arc-90-fusion', 300, 2101], ['270wsm', '270wsm-130-jsp', 300, 2480], ['28nos', '28n-155-ta', 300, 2707], ['93x62', '93-286-saf', 300, 1756], ['7x57', '7x57-140-jsp', 300, 2069], ['280ai', '280ai-155-ta', 300, 2465], ['280ai', '280ai-168-bhh', 300, 2333]];
+    const downBad = down.map(d => {
+      const l = o.carts[d[0]].loads.find(x => x.id === d[1]), sol = l && o.balSolve({ v0: l.v, bc: l.bc, model: l.m, wGr: l.w, h: 1.5, zero: 100, maxX: 500, step: 100, xs: [d[2]] });
+      const row = sol && sol.ok && sol.rows.find(r => Math.abs(r.x - d[2]) < 1e-6), pct = row ? 100 * (row.v - d[3]) / d[3] : NaN;
+      return Math.abs(pct) <= 1 ? null : d[1] + ' at ' + d[2] + ' yd: ' + (row ? Math.round(row.v) : 'no row') + ' vs ' + d[3];
+    }).filter(Boolean);
+    ok("ten loads' ballistic coefficients reproduce the makers' printed downrange speeds within 1%", !downBad.length, downBad);
+    // which rifle loads get the 400 yd card: exactly those below the speed of sound before 500 yd
+    const mid = [];
+    cartKeys.forEach(k => { const c = o.carts[k]; if (c.kind === 'rifle' && !/^(556nato|223rem|223wylde|300blk|762x39)$/.test(k)) c.loads.forEach(l => { if (o.zeroClass(k, { id: 'bolt' }, 22, l) === 'mid') mid.push(l.id + ':' + o.zeroSub(l)); }); });
+    ok('seven rifle loads slow below the speed of sound before 500 yd and get the 400 yd card', mid.sort().join(' ') === '3030-150-rn:370 350-180-sp:400 358-200-pp:410 400-215-sp:370 450-300-sp:310 450m-325-ftx:400 4570-325-ftx:360', mid);
     const offBad = Object.keys(o.meta).filter(id => o.meta[id].c && !o.offered(g.cr(id)).some(x => x.k));
     ok('every confirm-chamber gun offers at least one pickable cartridge', !offBad.length, offBad);
     // catalog-wide magazine tags are cumulative after the fix
@@ -222,8 +309,16 @@ const fs = require('fs');
     if (!o.carry.tsa.pts.some(p => /airline about its own limits and fees/.test(p))) fBad.push('tsa airline line');
     o.pitchList.forEach(t => { if (!o.pitchNorm(t.p) || !https(t.src && t.src.u)) fBad.push('pitch ' + t.id); });
     ok('carry facts, case sizes, TSA points and pitch guides are sourced', !fBad.length, fBad);
+    // The list an owner picks a cartridge from shows each one once. Round 2 listed 6mm Creedmoor by name only; when
+    // round 8 gave it data under the same key, it showed twice until the name-only entry was taken out.
+    const exKeys = Object.keys(o.cartExtra), both = exKeys.filter(k => o.carts[k]), listed = o.cartKeys();
+    const names = listed.map(k => o.cart(k).n), twice = names.filter((n, i) => names.indexOf(n) !== i);
+    ok('the cartridge pick list shows each cartridge once', !both.length && !twice.length && listed.length === new Set(listed).size && listed.length === Object.keys(o.carts).length + exKeys.length,
+      { both, twice, listed: listed.length, carts: Object.keys(o.carts).length, nameOnly: exKeys });
     return T;
   }));
+
+  if (!run('reload') && !run('date')) return finish();
 
   // ---------------------------------------------------------------- save-and-reload checks
   const openSummary = async () => {
@@ -326,21 +421,96 @@ const fs = require('fs');
     await page.evaluate(() => window.__gs.ue.getState().openPlatform('ar15')); await page.waitForTimeout(1600); await openSummary();
     T('a broken saved case is ignored', /Add my case/.test(await secText('Case fit and travel') || '') && /Vault V700/.test(await secText('Case fit and travel') || ''), (await secText('Case fit and travel') || '').slice(0, 400));
     await page.evaluate(() => localStorage.removeItem('gunsemble:my-case'));
-    // round 4: the chamber prompt for a gun whose maker lists many chamberings, some of them not in the ammo data
+    // rounds 4 and 8: the chamber prompt for a gun whose maker lists many chamberings; every one of them can be picked
     const chipSel = 'section[aria-label="Ammo and performance"] [aria-label="Cartridges the maker lists"] button';
+    const pickChip = async name => { for (const b of await page.$$(chipSel)) if ((await b.innerText()).trim() === name) { await b.click(); await page.waitForTimeout(600); return true; } return false; };
+    const ammo = async () => (await secText('Ammo and performance')) || '';
+    const ammoLinks = () => page.evaluate(() => [...document.querySelectorAll('section[aria-label="Ammo and performance"] a[href]')].map(a => a.getAttribute('href')));
     await openFa('winchester-xpr');
-    const xpr = await secText('Ammo and performance') || '';
+    const xpr = await ammo();
     T('a gun listed in many chamberings asks with the count', /Winchester lists the XPR in 18 chamberings\. Pick the one marked on your barrel/.test(xpr), xpr.slice(0, 300));
-    T('a greyed-out chamber chip is explained in words', /A greyed-out cartridge is not in Gunsemble's ammo data yet/.test(xpr), xpr.slice(0, 600));
     const chips = await page.$$eval(chipSel, bs => bs.map(b => ({ t: b.innerText.trim(), d: b.disabled })));
-    T('one chip per chambering, and only cartridges without ammo data are greyed', chips.length === 18 && chips.filter(c => c.d).map(c => c.t).join('|') === '.270 Winchester Short Magnum|6.8 Western|.338 Winchester Magnum|.400 Legend|.325 Winchester Short Magnum', chips);
-    for (const b of await page.$$(chipSel)) if ((await b.innerText()).trim() === '.308 Winchester') { await b.click(); break; }
-    await page.waitForTimeout(600);
-    const xpr2 = await secText('Ammo and performance') || '';
+    T('one chip per chambering and none is greyed out', chips.length === 18 && !chips.some(c => c.d) && !/greyed-out/.test(xpr), chips);
+    await pickChip('.308 Winchester');
+    const xpr2 = await ammo();
     T('picking a chambering chip sets the ammo check', /Chambered for\s+\.308 Winchester/i.test(xpr2) && /you picked this/.test(xpr2), xpr2.slice(0, 300));
+    // a cartridge added in round 8: SAAMI's speed with its own 16 in test barrel, no recoil row, and a zero card
+    await pickChip('.400 Legend');
+    const leg = await ammo();
+    T(".400 Legend shows SAAMI's speed from its 16 in test barrel", /Chambered for\s+\.400 Legend/i.test(leg) && /2,230\s+fps from the 16 in test barrel/i.test(leg), leg.slice(0, 900));
+    T('.400 Legend has no published recoil row and says so', /no published recoil figure/i.test(leg), leg.slice(0, 900));
+    T('.400 Legend gets a zero card', /Zero and holdover card/i.test(leg), leg.slice(-400));
+    // its bullet is below the speed of sound before 500 yd: the card stops at 400 yd, says why, and the chart's labels do not pile up
+    const zeroCard = async () => {
+      const b = await page.$('section[aria-label="Ammo and performance"] button.gsx-btn.p'); if (!b) return null;
+      await b.click(); await page.waitForTimeout(800);
+      return zeroRead();
+    };
+    const zeroRead = () => page.evaluate(() => {
+      const d = document.querySelector('[aria-label="Zero and holdover card"]'); if (!d) return null;
+      const chips = [...d.querySelectorAll('.gsx-chip')];
+      return { t: d.innerText, rows: [...d.querySelectorAll('table.gsx-tbl tbody tr')].map(tr => tr.children[0].innerText.trim()), zeros: chips.map(b => b.innerText.trim()).filter(x => / yd$/.test(x)),
+        zero: chips.filter(b => / yd$/.test(b.innerText.trim()) && b.getAttribute('aria-pressed') === 'true').map(b => b.innerText.trim()), yLines: [...d.querySelectorAll('svg.gsx-own-chart text[text-anchor=end]')].length - 1 };
+    });
+    const zLeg = await zeroCard() || { t: '', rows: [], zeros: [] };
+    T('the .400 Legend card has rows to 400 yd and four zero distances', zLeg.rows.join(' ') === '25 50 75 100 125 150 200 250 300 400' && zLeg.zeros.join('|') === '50 yd|100 yd|150 yd|200 yd' && zLeg.zero.join() === '100 yd', zLeg);
+    T('the .400 Legend card says why it stops at 400 yd', /slows below the speed of sound at about 370 yd, so this card stops at 400 yd instead of 1,000/i.test(zLeg.t), zLeg.t.slice(0, 900));
+    T('the .400 Legend chart has no more than nine labelled lines', zLeg.yLines >= 3 && zLeg.yLines <= 9, zLeg.yLines);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    // a maker's figure with no test barrel stated, and a recoil row whose gun weight is worked out from the table
+    await pickChip('6.8 Western');
+    await page.evaluate(() => { const b = [...document.querySelectorAll('section[aria-label="Ammo and performance"] button')].find(x => /How these numbers are worked out/i.test(x.innerText)); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); });
+    await page.waitForTimeout(400);
+    const w68 = await ammo();
+    T("6.8 Western shows the maker's speed and says the test barrel is not stated", /2,920\s+fps, the maker's figure \(test barrel not stated\)/i.test(w68), w68.slice(0, 900));
+    T('6.8 Western recoil is scaled from the published row, and the worked-out gun weight is said', /[\d.]+\s+ft-lb free recoil at [\d.]+ lb/i.test(w68) && /175 gr at 2,835 fps in an 8\.98 lb gun: 23\.6 ft-lb; the table prints no gun weight/i.test(w68), w68.slice(0, 2600));
+    const l68 = await ammoLinks();
+    T('the sources list names the pages behind the 6.8 Western figures', ['https://winchester.com/Products/Ammunition/Rifle/Ballistic-Silvertip', 'https://backfire.tv/recoil/'].every(u => l68.includes(u)), l68);
+    const z68 = await zeroCard() || { t: '', rows: [], zeros: [] };
+    T('the 6.8 Western card still runs to 1,000 yd, with no more than nine labelled lines', z68.rows[z68.rows.length - 1] === '1,000' && z68.zeros.join('|') === '100 yd|200 yd' && z68.yLines >= 3 && z68.yLines <= 9 && !/speed of sound/i.test(z68.t), z68);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    // changing the load on the card can change its set of distances: a zero distance the new set lacks falls back to its default
+    const lever = await page.evaluate(() => { const g = window.__gs, o = g.o2; const f = g.fa.find(f => f.caliber && o.calKey[String(f.caliber).toLowerCase().trim()] === '3030' && !(o.meta[f.id] && o.meta[f.id].c)); return f ? f.id : null; });
+    if (lever) {
+      await openFa(lever);
+      const z30 = await zeroCard() || { rows: [], zeros: [], zero: [] };
+      T('a .30-30 round nose opens on the 400 yd card', z30.rows[z30.rows.length - 1] === '400' && z30.zero.join() === '100 yd', { lever, z30 });
+      await page.evaluate(() => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-chip')].find(x => x.innerText.trim() === '150 yd'); if (b) b.click(); });
+      await page.waitForTimeout(400);
+      const z30b = await zeroRead();
+      await page.selectOption('#gsx-z-load', '3030-160-ftx'); await page.waitForTimeout(600);
+      const z30c = await zeroRead();
+      T('switching to the flex-tip load moves to the 1,000 yd card and a zero distance it offers', z30b.zero.join() === '150 yd' && z30c.rows[z30c.rows.length - 1] === '1,000' && z30c.zeros.join('|') === '100 yd|200 yd' && z30c.zero.join() === '100 yd', { b: z30b.zero, c: z30c.zero, rows: z30c.rows });
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    } else T('a .30-30 gun is in the catalog for the load-switch check', false, null);
+    // SAAMI's speed with the 24 in test barrel: the page the 24 in comes from is cited too
+    await openFa('ruger-precision-rifle');
+    await pickChip('6mm Creedmoor');
+    const cm6 = await ammo();
+    T("6mm Creedmoor shows SAAMI's 2,950 fps for the 108 gr match load", /Chambered for\s+6mm Creedmoor/i.test(cm6) && /108 gr ELD Match · 2,950 fps from 24 in/i.test(cm6), cm6.slice(0, 900));
+    const l6 = await ammoLinks();
+    T('the page behind the 24 in test barrel is cited', l6.some(u => /hornady\.com\/support\/faqs\/why-does-velocity-differ/.test(u)), l6);
+    // one cartridge with three printed names
+    await openFa('ruger-no-1');
+    await pickChip('.275 Rigby (7x57)');
+    const rig = await ammo();
+    T('.275 Rigby (7x57) is the 7x57mm Mauser, and the names it is sold under are spelled out', /Chambered for\s+7x57mm Mauser/i.test(rig) && /Fire only 7x57mm Mauser \(\.275 Rigby, 7mm Mauser\)/i.test(rig) && /Sold as 7mm Mauser or 7x57/i.test(rig), rig.slice(0, 900));
+    // a cartridge with no sourced load: the ammo check still works; speed and the zero card are left out with a reason
+    await openFa('winchester-model-1886-saddle-ring-carbine');
+    await pickChip('.45-90 Winchester');
+    const w4590 = await ammo();
+    T('.45-90 Winchester has the ammo check but no speed, and says why', /Chambered for\s+\.45-90 Winchester/i.test(w4590) && /Fire only \.45-90 Winchester/i.test(w4590) && /No sourced load data for \.45-90 Winchester yet/i.test(w4590) && !/Zero and holdover card/i.test(w4590), w4590.slice(0, 900));
     await openFa('henry-long-ranger');
-    const lr = await secText('Ammo and performance') || '';
+    const lr = await ammo();
     T('no greyed-chip line when every chambering is known', /Henry lists the Long Ranger in 4 chamberings/.test(lr) && !/greyed-out/.test(lr), lr.slice(0, 400));
+    // A cartridge Gunsemble does not know (none is listed today, so one is made up here) is greyed out and explained in words.
+    await page.evaluate(() => { window.__gs.o2.meta['henry-long-ranger'].o.push('.999 Made-Up Magnum'); });
+    await openFa('glock-19-gen5-mos'); await openFa('henry-long-ranger');
+    const lr2 = await ammo();
+    const chips2 = await page.$$eval(chipSel, bs => bs.map(b => ({ t: b.innerText.trim(), d: b.disabled })));
+    T('a cartridge without ammo data is greyed out and explained in words', chips2.length === 5 && chips2.filter(c => c.d).map(c => c.t).join('|') === '.999 Made-Up Magnum' && /A greyed-out cartridge is not in Gunsemble's ammo data yet/.test(lr2), { chips2, t: lr2.slice(0, 500) });
+    await page.evaluate(() => { window.__gs.o2.meta['henry-long-ranger'].o.pop(); });
+    await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', '{}'));
   } catch (e) { T('reload checks ran', false, String(e).slice(0, 300)); }
 
   // ---------------------------------------------------------------- dates on the owner's own calendar
@@ -385,11 +555,5 @@ const fs = require('fs');
   } catch (e) { all.push({ g: 'date', name: 'date checks ran', ok: false, got: String(e).slice(0, 300) }); }
 
   T('no page or console errors', !logs.length, logs.slice(0, 8));
-  const fail = all.filter(t => !t.ok);
-  fs.writeFileSync(outd + '/unit.json', JSON.stringify(all, null, 1));
-  const by = {}; all.forEach(t => { by[t.g] = by[t.g] || [0, 0]; by[t.g][t.ok ? 0 : 1]++; });
-  console.log(Object.keys(by).map(k => k + ': ' + by[k][0] + ' passed, ' + by[k][1] + ' failed').join(' | '));
-  fail.forEach(t => console.log('FAIL [' + t.g + '] ' + t.name + (t.got !== undefined ? ' got ' + JSON.stringify(t.got).slice(0, 400) : '') + (t.want !== undefined ? ' want ' + JSON.stringify(t.want) : '')));
-  await browser.close();
-  process.exit(fail.length ? 1 : 0);
+  await finish();
 })();

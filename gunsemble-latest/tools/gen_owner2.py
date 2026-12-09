@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Round-2 owner data (2026-12-09): builds src/owner2_data.js from research/round2/*.json, research/round3/*.json and research/round4/*.json.
+"""Round-2 owner data (2026-12-09): builds src/owner2_data.js from research/round2/*.json, research/round3/*.json,
+research/round4/*.json and research/round5/loads3.json.
 
     python3 tools/gen_owner2.py
 
@@ -8,7 +9,8 @@ What it writes (plain data, read by src/owner2_tools.js):
                   adds them to the catalog; a researched record replaces a listed one with the same id)
   GSX_SPEC_META   per upgraded gun: must the owner confirm the chamber (c), calibers the maker offers (o), which
                   version the figures are for (f)
-  more cartridges, names, SAAMI rules and household mix-ups (merged into the round-1 tables)
+  more cartridges, names, SAAMI rules and household mix-ups (merged into the round-1 tables); carts3() adds the third
+                  batch: the cartridges makers list for researched guns, and recoil rows for round-2 cartridges
   GSX_CARRY       holster-fit facts, hard cases, TSA rules
   GSX_CANS        suppressors: maker's rating, mounts, size; GSX_PITCH_TYP typical thread pitches
   GSX_CTRL        control sides by family (makers' manuals and pages)
@@ -268,6 +270,77 @@ def carts2():
     return src, out, rules, mixes
 
 
+# ---------------------------------------------------------------- 2b) cartridges, third batch (loads3)
+R5 = os.path.join(ROOT, 'research', 'round5')
+
+
+def carts3(src, out, rules):
+    """Adds research/round5/loads3.json to the tables carts2() built: the cartridges makers list for researched guns
+    that Gunsemble did not know, plus recoil rows and loads for round-2 cartridges that had none.
+    Returns the lowercase-name map for the new cartridges."""
+    p = os.path.join(R5, 'loads3.json')
+    if not os.path.exists(p):
+        return {}
+    L = json.load(open(p, encoding='utf-8'))
+    r1 = open(os.path.join(ROOT, 'src', 'owner_data.js'), encoding='utf-8').read()
+    in_r1 = lambda k, tail='{': ('"%s":%s' % (k, tail)) in r1
+    for k, v in L['sources'].items():
+        if v.get('known'):  # a page rounds 1 or 2 already cite: must really be there
+            assert k in src or in_r1(k), k
+        else:
+            assert k not in src and not in_r1(k), k
+            assert v['u'].startswith('https://'), v['u']
+            src[k] = {'t': v['t'], 'u': v['u']}
+    known = lambda k: k in src or in_r1(k)
+
+    def ld(l):
+        x = {'id': l['id'], 'l': l['label'], 'w': l['w'], 'v': l['v'], 'bbl': l.get('bbl'), 'vSrc': l['vSrc']}
+        assert known(l['vSrc']), l['vSrc']
+        if l.get('bblSrc'):  # where the test-barrel length comes from, when the speed's own page does not state it
+            assert known(l['bblSrc']), l['bblSrc']
+            x['bblSrc'] = l['bblSrc']
+        if l.get('bc'):
+            assert known(l.get('bcSrc') or l['vSrc']) and l.get('bcFrom'), l['id']
+            x.update({'bc': l['bc'], 'm': l.get('bcModel') or 'G1', 'bcFrom': l['bcFrom'], 'bcSrc': l.get('bcSrc') or l['vSrc']})
+        return x
+
+    def rc(r):
+        assert known(r['src']), r['src']
+        x = {'w': r['w'], 'v': r['v'], 'lb': r['gunLb'], 'e': r['e'], 'src': r['src']}
+        if r.get('row'):
+            x['row'] = r['row']
+        if r.get('gunLbDerived'):  # the table prints recoil energy and velocity, not the gun's weight
+            x['der'] = True
+        return x
+
+    names = {}
+    for c in L['cartridges']:
+        assert c['key'] not in out and not in_r1(c['key'], '{"n"'), c['key']
+        o = {'n': c['name'], 'aka': c.get('aka') or [], 'kind': c['kind'], 'loads': [ld(l) for l in c['loads']]}
+        if c.get('recoil'):
+            o['rc'] = rc(c['recoil'])
+        out[c['key']] = o
+        for n in c['names']:
+            assert n == n.lower().strip() and n not in CAL_KEY2 and n not in names, n
+            names[n] = c['key']
+    for k, pch in L['patches'].items():
+        o = out[k]  # every patched cartridge is a round-2 one
+        if pch.get('recoil'):
+            assert 'rc' not in o, k
+            o['rc'] = rc(pch['recoil'])
+        for l in pch.get('loads', []):
+            assert l['id'] not in {y['id'] for y in o['loads']}, l['id']
+            o['loads'].append(ld(l))
+    ids = [l['id'] for o in out.values() for l in o['loads']]
+    assert len(ids) == len(set(ids)), 'load ids repeat'
+    # One cartridge, three printed names: SAAMI's standard has "7mm Mauser (7x57)", Federal's and Winchester's pages
+    # sell "7mm Mauser", and Ruger lists the No. 1's chamber as ".275 Rigby (7x57)".
+    rules['7x57'] = {'note': [['Sold as 7mm Mauser or 7x57', 'saamiRifle',
+                               "SAAMI's standard names this cartridge 7mm Mauser (7x57), and Federal and Winchester sell it as 7mm Mauser. "
+                               "Ruger lists the same chamber as .275 Rigby (7x57). If your barrel or manual says something else, go by that."]]}
+    return names
+
+
 # ---------------------------------------------------------------- 3) holster, case, TSA
 def carry():
     c = load('carry.json')
@@ -292,18 +365,28 @@ SMALL = ['224v', '22250', '6arc', '243win', '65cm', '65g', '2506']          # .2
 MID = ['270win', '277fury', '68spc', '7mm08', '280ai']                       # .277 to .284 in
 R30 = ['308win', '762nato', '3006', '300blk', '3030', '762x39', '762x54r', '30carbine']
 MAG = ['65prc', '7prc', '7rm', '300wm', '300wsm', '300prc']
+# Round 8 cartridges, grouped the same way and placed by the same rule: inside the range the maker states. The bullet
+# diameters are the cartridges' own designations; the muzzle energies of these 15 cartridges' loads in
+# research/round5/loads3.json run from 1,095 to 3,939 ft-lb, under the ceilings the makers print (Sandman-S: .300 RUM and 4,200 ft-lb, .30 bore;
+# Ultra 9: .300 RUM, or 6.5 mm for the 6.5 version; Omega 36M: .338 Lapua Magnum; Omega 300: .300 WM, where other
+# magnums are "ask the maker", as in round 2). Wider bullets (.348 and up) are in no maker's rating as read.
+SMALL3 = ['222rem', '22arc', '22cm', '6cm', '6gt', '25cm']                   # .224 to .257 in, standard cases
+MID3 = ['7x57']                                                              # .284 in, standard case
+MAG3_S = ['257wby', '264wm']                                                 # magnums, .257 and .264 in
+MAG3_M = ['270wsm', '68w', '7wsm', '28nos']                                  # magnums, .277 and .284 in
+BIG3 = ['325wsm', '338wm']                                                   # .323 and .338 in, below .338 Lapua Magnum
 RATE = {
     'SOCOM556-RC2': {'l': ['556nato', '223rem'], 'r': ['223wylde'], 'min': {'556nato': 10, '223rem': 10, '223wylde': 10}},
     'Flow 556K': {'l': ['556nato', '17hmr', '57x28'], 'r': ['223rem', '223wylde']},
     'Saker 556': {'l': ['556nato', '223rem'], 'r': ['223wylde'], 'note': "Figures are from SilencerCo's Saker 556K page; check that it is the model you have."},
-    'Omega 36M': {'l': ['57x28', '9mm', '556nato', '338lm', '350leg'], 'r': ['223rem', '223wylde'] + SMALL + MID + R30 + MAG + ['380', '32acp', '30sc', '357sig', '38super'],
+    'Omega 36M': {'l': ['57x28', '9mm', '556nato', '338lm', '350leg'], 'r': ['223rem', '223wylde'] + SMALL + MID + R30 + MAG + ['380', '32acp', '30sc', '357sig', '38super'] + SMALL3 + MID3 + MAG3_S + MAG3_M + BIG3,
                   'min': {'556nato': 10, '223rem': 10, '223wylde': 10, '308win': 16, '762nato': 16, '300wm': 20, '338lm': 18}},
     'Omega 9K': {'l': ['9mm', '300blk'], 'no': ['45acp', '10mm']},
-    'Sandman-S': {'r': R556 + ['57x28'] + SMALL + MID + R30 + MAG},
-    'Omega 300': {'l': ['223rem', '556nato', '300wm'], 'r': ['223wylde', '57x28'] + SMALL + MID + R30, 'chk': ['65prc', '7prc', '7rm', '300wsm', '300prc']},
+    'Sandman-S': {'r': R556 + ['57x28'] + SMALL + MID + R30 + MAG + SMALL3 + MID3 + MAG3_S + MAG3_M},
+    'Omega 300': {'l': ['223rem', '556nato', '300wm'], 'r': ['223wylde', '57x28'] + SMALL + MID + R30 + SMALL3 + MID3, 'chk': ['65prc', '7prc', '7rm', '300wsm', '300prc'] + MAG3_S + MAG3_M},
     'Osprey 45': {'l': ['9mm', '45acp'], 'r': ['380', '40sw'], 'chk': ['10mm', '357sig', '38super'], 'x': {'300blk': 'subsonic only'}},
     'Sparrow 22': {'l': ['22lr', '17hmr', '22wmr', '57x28']},
-    'Ultra 9': {'r': R556 + SMALL + ['65prc'], 'x': {k: 'the .30 caliber version only' for k in MID + R30 + ['7prc', '7rm', '300wm', '300wsm', '300prc']},
+    'Ultra 9': {'r': R556 + SMALL + ['65prc'] + SMALL3 + MAG3_S, 'x': {k: 'the .30 caliber version only' for k in MID + R30 + ['7prc', '7rm', '300wm', '300wsm', '300prc'] + MID3 + MAG3_M},
                 'note': 'Thunder Beast sells this in a .30 caliber and a 6.5 mm bore. A 6.5 mm can is only for 6.5 mm and smaller bullets: check the marking on yours.'},
     'Obsidian 45': {'r': ['380', '32acp', '9mm', '40sw', '45acp', '38super', '357sig', '30sc', '57x28'], 'chk': ['10mm'],
                     'x': {'300blk': 'subsonic only', '350leg': '', '450bm': ''}, 'min': {'300blk': 8, '350leg': 16, '450bm': 16}},
@@ -411,13 +494,14 @@ def controls():
 def main():
     recs, meta, skipped = spec_records()
     src2, c2, rules2, mixes2 = carts2()
+    names3 = carts3(src2, c2, rules2)
     carry_ = carry()
     cans_, typ = cans()
     ctrl = controls()
     s = '// ---------- owner tools round 2: sourced data (generated by tools/gen_owner2.py from research/round2; checked ' + TODAY + ')\n'
     s += 'Object.assign(GSX_OWN_SRC, ' + J(src2) + ');\n'
     s += 'Object.assign(GSX_CARTS, ' + J(c2) + ');\n'
-    s += 'Object.assign(GSX_CAL_KEY, ' + J(CAL_KEY2) + ');\n'
+    s += 'Object.assign(GSX_CAL_KEY, ' + J(dict(CAL_KEY2, **names3)) + ');\n'
     s += 'var GSX_AMMO_RULES2 = ' + J(rules2) + ';\n'
     s += 'var GSX_MIXES2 = ' + J(mixes2) + ';\n'
     s += 'var GSX_SPEC_RECS = ' + J(recs) + ';\n'

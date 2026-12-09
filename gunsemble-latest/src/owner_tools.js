@@ -31,6 +31,7 @@ var GSX_OWN_CSS =
   ".gsx-own-side{display:flex;flex-direction:column;gap:12px}" +
   ".gsx-own-main{display:flex;flex-direction:column;gap:12px;min-width:0}" +
   ".gsx-own-tw{overflow-x:auto;border:1px solid #252e3a;border-radius:8px}" +
+  ".gsx-own-tw:focus-visible{outline:2px solid var(--gs-accent,#2e9bff);outline-offset:1px}" +
   ".gsx-own-tw .gsx-tbl td,.gsx-own-tw .gsx-tbl th{white-space:nowrap}" +
   ".gsx-own-tw .gsx-tbl tr.z td{background:rgba(61,220,151,.07)}" +
   ".gsx-own-chart{width:100%;height:auto;display:block;background:#06080b;border:1px solid #252e3a;border-radius:8px}" +
@@ -57,6 +58,8 @@ function gsxFaName(fa) { if (!fa) return ""; var b = fa.brand || "", m = fa.mode
 function gsxN2(x) { return x == null || !isFinite(x) ? "\u2014" : (Math.round(x * 100) / 100).toFixed(2); }
 function gsxSgn1(x) { if (x == null || !isFinite(x)) return "\u2014"; var r = Math.round(x * 10) / 10; return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r).toFixed(1); }
 function gsxOwnSrcs(keys) { return gsxSrcList(GSX_OWN_SRC, keys); }
+// "a" or "an" before a number read aloud (an 8 lb gun, an 11 lb gun, a 7.5 lb gun).
+function gsxAn(n) { return /^(8|11(\D|$)|18(\D|$))/.test(String(n)) ? "an" : "a"; }
 function gsxEnergy(wGr, v) { return wGr && v ? (wGr * v * v) / 450437 : null; }
 function gsxDateNice(d) {
   if (!d) return null;
@@ -102,6 +105,12 @@ function gsxNameCart(fa) {
 }
 var GSX_CART_EXTRA = { "223wylde": { n: ".223 Wylde", aka: [], kind: "rifle", loads: [], wylde: true } };
 function gsxCart(key) { return key ? GSX_CARTS[key] || GSX_CART_EXTRA[key] || null : null; }
+// Every cartridge the owner can pick, once each, by name. A name-only entry gives way to a data entry with the
+// same key, so a cartridge that gains data in a later round is not listed twice.
+function gsxCartKeys() {
+  return Object.keys(GSX_CARTS).concat(Object.keys(GSX_CART_EXTRA).filter(function (k) { return !GSX_CARTS[k]; }))
+    .sort(function (a, b) { return gsxCart(a).n.localeCompare(gsxCart(b).n); });
+}
 // Cartridge used for speed and ballistics: .223 Wylde barrels use the 5.56 NATO loads.
 function gsxBalCart(key) { return key === "223wylde" ? "556nato" : key; }
 function gsxChamber(def, build) {
@@ -336,6 +345,7 @@ function GsxAmmo(props) {
   lens = lens.filter(function (l) { var x = gsxVelAt(ch.key, L, l); return x && x.how !== "none"; });
   if (vel) srcKeys = srcKeys.concat(vel.src);
   if (L && L.bcSrc) srcKeys.push(L.bcSrc);
+  if (L && vel && L.bbl && L.bblSrc) srcKeys.push(L.bblSrc); // the page the test-barrel length comes from, when the speed's own page does not state it
   if (rec) srcKeys.push(rec.ref.src, "saamiRecoil");
   var howTxt = !vel ? null : vel.how === "same" ? "the maker's figure from a barrel this length" : vel.how === "k" ? "about " + bc.k + " fps per inch from the " + L.bbl + " in test barrel" : vel.how === "curve" ? "a published 5.56 barrel-length table, from the " + L.bbl + " in figure" : vel.how === "carbine" ? "the published " + bc.long.len + " in carbine figure" : vel.how === "between" ? "between the published handgun and " + bc.long.len + " in carbine figures" : "no sourced figure for barrel length, so this is the " + (L.bbl ? L.bbl + " in test-barrel" : "maker's") + " speed";
   var rl = gsxRecallLine(fa), beadOnly = gsxBeadOnly(def, build);
@@ -350,7 +360,7 @@ function GsxAmmo(props) {
         gsxH("label", { className: "gsx-d gsx-own-lbl", htmlFor: "gsx-cart-pick" }, confirmCart ? "Not listed above? Pick the cartridge marked on your barrel:" : "Pick the cartridge marked on your barrel or slide to see speed, recoil and a zero card:"),
         gsxH("select", { id: "gsx-cart-pick", className: "gsx-sel", value: ch.key || "", onChange: function (e) { setPick(e.target.value); } },
           gsxH("option", { value: "" }, "Choose a cartridge"),
-          Object.keys(GSX_CARTS).concat(Object.keys(GSX_CART_EXTRA)).sort(function (a, b) { return gsxCart(a).n.localeCompare(gsxCart(b).n); }).map(function (k) { return gsxH("option", { key: k, value: k }, gsxCart(k).n); }))) : null,
+          gsxCartKeys().map(function (k) { return gsxH("option", { key: k, value: k }, gsxCart(k).n); }))) : null,
       ch.key ? gsxH("div", { className: "gsx-own-list" },
         gsxH("div", { className: "gsx-item" }, gsxIcon("ok", 15), gsxH("div", null, gsxH("p", { className: "gsx-v" }, "Fire only " + c.n + (c.aka && c.aka.length ? " (" + c.aka.slice(0, 2).join(", ") + ")" : "") + " or what the maker's manual lists."), gsxH("p", { className: "gsx-d" }, "SAAMI: match the headstamp on the case to the marking on the barrel. A round that fits is not safe because it fits."))),
         (rules.also || []).map(function (r, i) { srcKeys.push(r[1]); return gsxH("div", { key: "a" + i, className: "gsx-item" }, gsxIcon("ok", 15), gsxH("div", null, gsxH("p", { className: "gsx-v" }, "Also fires: " + r[0]), gsxH("p", { className: "gsx-d" }, r[2] || "SAAMI lists this as generally safe in this chamber."))); }),
@@ -373,7 +383,7 @@ function GsxAmmo(props) {
         showHow ? gsxH("div", { className: "gsx-own-note", style: { padding: "0 4px" } },
           gsxH("p", null, "Speed: " + gsxN0(L.v) + " fps is the published figure" + (L.bbl ? " from a " + L.bbl + " in test barrel" + (L.vent ? " (vented, as revolver makers test)" : "") : "") + (L.vSrc === "saamiRifle" ? " (SAAMI's nominal speed, measured 15 ft from the muzzle)" : "") + ". For this barrel: " + howTxt + ". Real guns vary by 50 fps or more, so a chronograph beats any estimate."),
           gsxH("p", { style: { marginTop: "4px" } }, "Energy: bullet weight times speed squared, divided by 450,437."),
-          rec ? gsxH("p", { style: { marginTop: "4px" } }, "Recoil: scaled from a published figure (" + rec.ref.w + " gr at " + gsxN0(rec.ref.v) + " fps in a " + rec.ref.lb + " lb gun: " + rec.ref.e + " ft-lb" + (rec.ref.row ? ", " + rec.ref.row : "") + ") by momentum squared over gun weight, as in SAAMI's recoil formula. A muzzle brake or suppressor changes felt recoil, which this does not model.") : gsxH("p", { style: { marginTop: "4px" } }, "Recoil: no published free-recoil figure was found for this cartridge, so none is shown.")) : null) : ch.key && !L ? gsxH("p", { className: "gsx-d", style: { marginTop: "10px" } }, "No sourced load data for " + c.n + " yet, so speed and the zero card are not shown.") : null,
+          rec ? gsxH("p", { style: { marginTop: "4px" } }, "Recoil: scaled from a published figure (" + rec.ref.w + " gr at " + gsxN0(rec.ref.v) + " fps in " + gsxAn(rec.ref.lb) + " " + rec.ref.lb + " lb gun: " + rec.ref.e + " ft-lb" + (rec.ref.row ? ", " + rec.ref.row : "") + (rec.ref.der ? "; the table prints no gun weight, so it is worked out from the table's recoil energy and recoil speed" : "") + ") by momentum squared over gun weight, as in SAAMI's recoil formula. A muzzle brake or suppressor changes felt recoil, which this does not model.") : gsxH("p", { style: { marginTop: "4px" } }, "Recoil: no published free-recoil figure was found for this cartridge, so none is shown.")) : null) : ch.key && !L ? gsxH("p", { className: "gsx-d", style: { marginTop: "10px" } }, "No sourced load data for " + c.n + " yet, so speed and the zero card are not shown.") : null,
       rl ? gsxH("p", { className: "gsx-d gsx-lvl-" + (rl.lvl === "ok" ? "ok" : rl.lvl === "bad" ? "bad" : "info"), style: { marginTop: "10px", display: "flex", gap: "6px", alignItems: "flex-start" } }, gsxIcon(rl.lvl === "ok" ? "ok" : rl.lvl === "bad" ? "bad" : "info", 14), gsxH("span", null, gsxH("span", { style: { color: "#b4bfcd" } }, "Recall check: "), rl.t, rl.u ? gsxH(R.Fragment, null, " ", gsxH("a", { className: "gsx-link", href: rl.u, target: "_blank", rel: "noopener noreferrer" }, "Maker's page")) : null)) : null,
       L && vel && beadOnly ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "10px" } }, "No zero card for a bead: a bead can't be adjusted, so there is no zero to set. Shoot it at paper to see where it hits compared with the bead.") : null,
       gsxH("div", { className: "gsx-own-btns" },
@@ -432,7 +442,25 @@ function gsxZeroClass(key, def, bbl, L) {
   if (c.kind === "rimfire") return "rim";
   if (c.kind === "pistol") return "pcc";
   if (/^(556nato|223rem|223wylde|300blk|762x39)$/.test(key)) return L && L.v < 1200 ? "sub" : "int";
-  return "full";
+  // A rifle load that is below the speed of sound before 500 yd (the straight-wall deer cartridges, a .30-30
+  // round nose) gets a card that stops at 400 yd with closer rows, instead of rows out to 1,000 yd.
+  var sub = gsxZeroSubYd(L);
+  return sub != null && sub < 500 ? "mid" : "full";
+}
+// Distance (yd) at which a load's bullet drops below the speed of sound, from its published speed and BC in
+// standard air; null when it has no BC or stays above it to 600 yd. Worked out once per load.
+var GSX_ZERO_SUB = {};
+function gsxZeroSubYd(L) {
+  if (!L || !L.bc || !L.v) return null;
+  if (L.id in GSX_ZERO_SUB) return GSX_ZERO_SUB[L.id];
+  var out = null;
+  try {
+    var snd = gsxBalAtmos({ altFt: 0, tempF: 59 }).a / GSX_BAL_K.FT;
+    var sol = gsxBalSolve({ v0: L.v, bc: L.bc, model: L.m || "G1", wGr: L.w, h: 1.5, zero: 100, maxX: 600, step: 10 });
+    if (sol && sol.ok) sol.rows.some(function (r) { if (r.v < snd) { out = r.x; return true; } return false; });
+  } catch (e) { out = null; }
+  GSX_ZERO_SUB[L.id] = out;
+  return out;
 }
 var GSX_ZERO_SET = {
   hg: { zeros: [10, 15, 25], z: 15, d: [3, 5, 7, 10, 15, 25, 35, 50], max: 60 },
@@ -441,6 +469,7 @@ var GSX_ZERO_SET = {
   shot: { zeros: [25, 50, 100], z: 50, d: [10, 25, 50, 75, 100, 125, 150], max: 160 },
   sub: { zeros: [25, 50, 100], z: 50, d: [5, 10, 25, 50, 75, 100, 150, 200], max: 210 },
   int: { zeros: [25, 36, 50, 100, 200], z: 50, d: [5, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500], max: 520 },
+  mid: { zeros: [50, 100, 150, 200], z: 100, d: [25, 50, 75, 100, 125, 150, 200, 250, 300, 400], max: 420 },
   full: { zeros: [100, 200], z: 100, d: [25, 50, 100, 200, 300, 400, 500, 600, 700, 800, 1000], max: 1020 }
 };
 function gsxOpenZero() {
@@ -515,14 +544,20 @@ function GsxZero() {
         gsxH("div", { className: "gsx-own-side" },
           gsxH("div", null, gsxH("p", { className: "gsx-k" }, "Build"), gsxH("p", { className: "gsx-v" }, title), gsxH("p", { className: "gsx-d" }, bc.n + (bbl != null ? " · " + gsxN1(bbl).replace(/\.0$/, "") + " in barrel" : "") + " · " + sightName)),
           gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-load" }, "Load"),
-            gsxH("select", { id: "gsx-z-load", className: "gsx-sel", value: L.id, onChange: function (e) { set2({ load: e.target.value, v: null }); gsxStore().setState({ ammoLoad: e.target.value }); } }, bc.loads.map(function (l) { return gsxH("option", { key: l.id, value: l.id }, l.l); })),
+            gsxH("select", { id: "gsx-z-load", className: "gsx-sel", value: L.id, onChange: function (e) {
+              // Another load can bring another set of distances (a .30-30 round nose and a flex-tip, a subsonic and a
+              // supersonic .300 BLK): keep the zero distance only if that set offers it.
+              var id = e.target.value, nl = bc.loads.find(function (l) { return l.id === id; }), ns = nl ? GSX_ZERO_SET[gsxZeroClass(ch.key, def, bbl, nl)] : set, p = { load: id, v: null };
+              if (ns.zeros.indexOf(z.z || set.z) < 0) p.z = ns.z;
+              set2(p); gsxStore().setState({ ammoLoad: id });
+            } }, bc.loads.map(function (l) { return gsxH("option", { key: l.id, value: l.id }, l.l); })),
             L.bc ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "BC " + L.bc + " (" + (L.m || "G1") + ")" + (L.bcFrom ? ": " + L.bcFrom : "")) : null),
           gsxH("div", { className: "gsx-own-row2" },
             gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-v" }, "Speed (fps)"),
               gsxH("input", { id: "gsx-z-v", className: "gsx-own-in gsx-num", type: "number", inputMode: "numeric", min: 300, max: 4500, step: 5, value: v0 || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ v: n > 0 ? n : null }); } })),
             gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-h" }, "Sight height (in)"),
               gsxH("input", { id: "gsx-z-h", className: "gsx-own-in gsx-num", type: "number", inputMode: "decimal", min: 0.2, max: 6, step: 0.05, value: z.h || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ h: n > 0 ? n : null }); } }))),
-          gsxH("p", { className: "gsx-own-note" }, z.v ? "Speed: your figure. " : "Speed: estimate for this barrel (" + (est && est.how === "none" ? "test-barrel figure" : "from published data") + "); type your chronograph reading to replace it. ", "Sight height: " + sh.how + " Measure from the centre of the barrel to the centre of your optic or rear sight and type yours."),
+          gsxH("p", { className: "gsx-own-note" }, z.v ? "Speed: your figure. " : (est && est.how === "none" ? (L.bbl ? "Speed: the published figure from a " + L.bbl + " in test barrel, not adjusted for this barrel" : "Speed: the maker's published figure (test barrel not stated)") : "Speed: estimate for this barrel from published data") + "; type your chronograph reading to replace it. ", "Sight height: " + sh.how + " Measure from the centre of the barrel to the centre of your optic or rear sight and type yours."),
           gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Zero distance"),
             gsxH("div", { className: "gsx-chips" }, set.zeros.map(function (d) { return gsxH("button", { key: d, type: "button", className: "gsx-chip", "aria-pressed": (z.z || set.z) === d, onClick: function () { set2({ z: d }); } }, d + " yd"); }))),
           gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Holds in"),
@@ -541,9 +576,11 @@ function GsxZero() {
           gsxH(R.Fragment, null,
             gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
               gsxH(GsxZeroLine, { sol: sol, zd: z.z || set.z }),
-              close5 ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "Up close (" + gsxN0(close5.x) + " yd) it hits about " + gsxN1(Math.abs(close5.y)) + " in " + (close5.y < 0 ? "below" : "above") + " where the " + (opt ? "optic points" : "sights point") + ": the sight sits above the barrel. Aim a little high on small targets close in.") : null),
+              close5 ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "Up close (" + gsxN0(close5.x) + " yd) it hits about " + gsxN1(Math.abs(close5.y)) + " in " + (close5.y < 0 ? "below" : "above") + " where the " + (opt ? "optic points" : "sights point") + ": the sight sits above the barrel. Aim a little high on small targets close in.") : null,
+              cls === "mid" && gsxZeroSubYd(L) != null ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "At its published speed this load slows below the speed of sound at about " + gsxN0(gsxZeroSubYd(L)) + " yd, so this card stops at 400 yd instead of 1,000.") : null),
             gsxH(GsxZeroChart, { sol: sol, set: set, z: z.z || set.z }),
-            gsxH("div", { className: "gsx-own-tw" },
+            // the table scrolls sideways on a phone: a keyboard can only scroll a region it can focus
+            gsxH("div", { className: "gsx-own-tw", tabIndex: 0, role: "region", "aria-label": "Holdover table" },
               gsxH("table", { className: "gsx-tbl" },
                 gsxH("thead", null, gsxH("tr", null, ["Yards", "Path (in)", "Hold " + (unit === "moa" ? "(MOA)" : unit === "mil" ? "(mil)" : "(in)"), "Speed (fps)", "Energy (ft-lb)", (z.wind == null ? 10 : z.wind) + " mph wind (in)", "Time (s)"].map(function (h) { return gsxH("th", { key: h }, h); }))),
                 gsxH("tbody", null, rows.map(function (r) {
@@ -572,6 +609,12 @@ function GsxZeroLine(props) {
     hi ? gsxH(GsxFrag, null, "Highest point: ", gsxH("b", null, gsxSgn1(sol.apex.y) + " in"), " above the line of sight at " + gsxN0(sol.apex.x) + " yd.") : null);
 }
 function GsxFrag(props) { return gsxH(gsxR().Fragment, null, props.children); }
+// Spacing of the chart's horizontal lines, in inches: the smallest round step that needs no more than eight of them.
+function gsxZeroTick(span) {
+  var nice = [1, 2, 4, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000], i;
+  for (i = 0; i < nice.length; i++) if (span / nice[i] <= 8) return nice[i];
+  return 10000;
+}
 function GsxZeroChart(props) {
   var sol = props.sol, set = props.set, W = 640, H = 232, pl = 40, pr = 12, pt = 26, pb = 26, maxX = set.d[set.d.length - 1];
   var pts = [], lo = 0, hi = 0, x, r;
@@ -579,7 +622,9 @@ function GsxZeroChart(props) {
   lo = Math.min(lo, -1); hi = Math.max(hi, 1);
   var sx = function (v) { return pl + (v / maxX) * (W - pl - pr); }, sy = function (v) { return pt + ((hi - v) / (hi - lo)) * (H - pt - pb); };
   var path = pts.map(function (p, i) { return (i ? "L" : "M") + sx(p[0]).toFixed(1) + " " + sy(p[1]).toFixed(1); }).join(" ");
-  var ticksY = [], step = (hi - lo) > 60 ? 20 : (hi - lo) > 24 ? 10 : (hi - lo) > 8 ? 4 : 1, t;
+  // At most eight labelled lines whatever the drop is: a fixed 20 in step put 60 labels on top of each other
+  // for a slow, heavy bullet at long range.
+  var ticksY = [], step = gsxZeroTick(hi - lo), t;
   for (t = Math.ceil(lo / step) * step; t <= hi; t += step) ticksY.push(t);
   var ticksX = [], sxStep = maxX <= 30 ? 5 : maxX <= 60 ? 10 : maxX <= 150 ? 25 : maxX <= 300 ? 50 : 100;
   for (t = 0; t <= maxX + 1e-9; t += sxStep) ticksX.push(t);
@@ -760,7 +805,7 @@ function GsxOwner() {
             gsxH("div", { style: { padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "10px", flexWrap: "wrap" } },
               gsxH("p", { className: "gsx-k" }, "Parts and value"),
               parts.value > 0 ? gsxH("p", null, gsxH("span", { className: "gsx-num", style: { fontSize: "20px", fontWeight: 600, color: "var(--gs-accent,#2e9bff)" } }, "$" + gsxN0(parts.value)), gsxH("span", { className: "gsx-d" }, parts.noGunPrice ? " in added parts" : " estimated")) : gsxH("p", { className: "gsx-d" }, "No price on file")),
-            gsxH("div", { className: "gsx-own-tw", style: { border: 0, borderTop: "1px solid #1a212a", borderRadius: 0 } },
+            gsxH("div", { className: "gsx-own-tw", tabIndex: 0, role: "region", "aria-label": "Parts and value table", style: { border: 0, borderTop: "1px solid #1a212a", borderRadius: 0 } },
               gsxH("table", { className: "gsx-tbl" },
                 gsxH("thead", null, gsxH("tr", null, ["Part", "Item", "", "Price"].map(function (h, i) { return gsxH("th", { key: i }, h); }))),
                 gsxH("tbody", null,

@@ -434,7 +434,7 @@ pages that show them).
 | Four rifles show "No longer made in" next to the current chamberings: Winchester Model 70 Extreme Weather MB (1) and SS (13), Winchester XPR (1), Browning BLR Lightweight (12) | The maker's page still lists them, marked "no longer in production". An owner may have one, so it stays in the list to pick from |
 | Chamber lists restored for the Winchester XPR (17), Model 70 Extreme Weather MB (13), Browning X-Bolt 2 Speed (15) and BLR Lightweight (5) | The helper had left them out because some cartridge names were new to the research name list |
 | The chamber prompt reads "Winchester lists the XPR in 18 chamberings" | It said "sells", which is not true of a chambering the maker has stopped making |
-| A line under the chamber choices explains a greyed-out cartridge: "not in Gunsemble's ammo data yet, so there is no check for it here" | The reason used to show only when a mouse hovered over the chip, which a phone cannot do. 21 cartridges are greyed out on 10 guns (.270 WSM, 6.8 Western, .338 Win Mag and others) |
+| A line under the chamber choices explains a greyed-out cartridge: "not in Gunsemble's ammo data yet, so there is no check for it here" | The reason used to show only when a mouse hovered over the chip, which a phone cannot do. 21 cartridges are greyed out on 9 of the new guns (.270 WSM, 6.8 Western, .338 Win Mag and others); round 8 added data for all of them |
 | The Taurus 605 and the Henry Classic Lever Action .22 offer one chamber | A .357 Magnum cylinder also takes .38 Special, and a .22 rifle takes Short, Long and Long Rifle: those are not second chamberings to pick |
 | The SIG CROSS no longer carries the semi-automatic rifle tag | The catalog's listed entry had it by mistake; SIG's page titles the CROSS a bolt-action rifle |
 | The CZ Shadow 2 is left out | The page read was a retailer's page for the Shadow 2 SA, a different model |
@@ -462,12 +462,89 @@ no page errors or broken text, and each finds a listed case with room. The
 prompt was read at phone width (390×844) on the XPR and BLR Lightweight and at
 1440×1000 on the Model 70 Extreme Weather SS.
 
+## Round 8: ammo data for 22 more cartridges (9 December 2026, live version 1796853782-8c2a)
+
+Rounds 6 and 7 gave 168 guns their makers' chamber lists, and 22 of the
+cartridges on those lists were ones Gunsemble had no data for. 21 showed as
+greyed-out choices on 10 rifles (five of the Winchester XPR's 18), so the owner
+of a 6.8 Western or a .338 Win Mag got no ammo check, speed, recoil estimate or
+zero card. The 22nd, 6mm Creedmoor, could be picked on three rifles but was
+known by name only. This round read SAAMI's speed tables, Federal's,
+Winchester's and Hornady's pages and two published recoil tables for them.
+Research files: `research/round5/loads3.json` and `loads3-NOTES.md`.
+
+![Zero card for a Winchester XPR in .400 Legend: it stops at 400 yd and says why](screenshots/owner8-zero.jpg)
+
+| What changed | Why it matters |
+| --- | --- |
+| 22 more cartridges: .222 Rem, .22 ARC, .22 Creedmoor, 6mm Creedmoor, 6mm GT, .25 Creedmoor, .257 Wby Mag, .264 Win Mag, .270 WSM, 6.8 Western, 7mm WSM, .28 Nosler, .325 WSM, .338 Win Mag, .348 Win, .358 Win, .375 Ruger, .400 Legend, .450 Marlin, 9.3x62mm, 7x57mm Mauser and .45-90 Win. The app now knows 86 cartridges under 101 printed names | Every chambering a maker lists for a researched gun can be picked. No choice is greyed out any more, and 6mm Creedmoor has data instead of a name only |
+| 24 loads for 21 of them: 9 use SAAMI's nominal speed, 15 the maker's page. 20 cartridges have a ballistic coefficient (two are stand-ins and say so) | The speed, energy and zero card work for these rifles. Example: an Aero Precision Solus in 6mm Creedmoor shows 2,950 fps from the 24 in test barrel, 2,087 ft-lb and 9.5 ft-lb of free recoil at 9.5 lb |
+| Recoil rows for 18 of the new cartridges and for 24 older ones that had none (.22-250, .25-06, 6.5 Grendel, 7mm-08, 7mm Rem Mag, .300 WSM, .338 Lapua, .375 H&H, .357 SIG, .41 Mag, .460 and .500 S&W and others) | 74 of the 86 cartridges now show free recoil at the build's loaded weight; 32 did before. A new or recoil-sensitive shooter can compare cartridges and gun weights before buying |
+| Two Federal loads for .280 Ackley Improved | It had no load, so its owners saw no speed and no zero card |
+| A note on the 7x57: "SAAMI's standard names this cartridge 7mm Mauser (7x57), and Federal and Winchester sell it as 7mm Mauser. Ruger lists the same chamber as .275 Rigby (7x57)" | The Ruger No. 1's owner sees one name on the maker's page and another on the ammunition box |
+| The zero card's chart draws at most eight labelled lines | A slow, heavy bullet at long range (.400 Legend: 1,236 in low at 1,000 yd) had about 60 labels drawn on top of each other |
+| A rifle load that slows below the speed of sound before 500 yd gets a card that stops at 400 yd, with rows every 25 yd out to 150 yd and zero choices of 50, 100, 150 and 200 yd. The card says why: "At its published speed this load slows below the speed of sound at about 370 yd, so this card stops at 400 yd instead of 1,000" | Seven loads: .30-30 150 gr round nose, .350 Legend 180 gr, .358 Win 200 gr, .400 Legend 215 gr, .450 Bushmaster 300 gr, .450 Marlin 325 gr and .45-70 325 gr. These are short-range hunting loads, and the table to 1,000 yd ended in drops of about 100 feet that no one can use |
+| Switching to a load with another set of distances resets the zero distance when the new set does not offer it | A .30-30 owner switching from the round nose to the flex-tip load would have kept a 150 yd zero that the longer card does not list |
+| The card's speed note says what the number is: "the published figure from a 24 in test barrel, not adjusted for this barrel", "the maker's published figure (test barrel not stated)" or "estimate for this barrel from published data" | It used to say "estimate for this barrel (test-barrel figure)" even when nothing had been estimated |
+| The ammo section lists the page a test-barrel length comes from when the speed's own page does not state it | The 24 in test barrel next to a SAAMI speed is cited to Hornady's FAQ, and the source list now shows that page |
+| The recoil note says when a table prints no gun weight: "the table prints no gun weight, so it is worked out from the table's recoil energy and recoil speed". It also writes "an 8 lb gun" | Backfire's table gives energy and recoil speed only, and the owner should know which figure was worked out |
+| The suppressor check places 15 of the new cartridges against the stated ranges of four suppressors (Omega 36M, Sandman-S, Omega 300, Ultra 9), by the same rule as round 2. The seven with bullets wider than .338 in read "not in the maker's caliber rating" | Without this, a 6mm Creedmoor would have read "not in the maker's caliber rating" on a .30 caliber suppressor that its maker rates up to .300 RUM |
+| The holdover table and the owner file's parts table can be reached and scrolled by keyboard | On a phone-width screen the table scrolls sideways, and a keyboard could not reach it (found by the accessibility scan) |
+
+Known limits. The app labels each one next to the figure it affects:
+
+- No published barrel-length test was found for these cartridges, so the speed
+  is the published one and is not moved for the build's barrel.
+- Federal's pages and Winchester's tables state no test barrel (13 loads).
+  Winchester's tables name no drag model; its ballistic coefficients are
+  treated as G1, like Federal's unnamed figure.
+- Two ballistic coefficients are stand-ins and say so: 6mm GT (Hornady's
+  108 gr bullet for a 109 gr load) and .375 Ruger (Federal's .375 H&H soft
+  point of the same weight).
+- .45-90 Winchester has no load, and .348 Winchester has a speed but no
+  ballistic coefficient, so neither gets a bullet path.
+- 12 cartridges still have no recoil row (.22 ARC, .400 Legend, 6mm GT,
+  .45-90, 6mm ARC, .277 SIG Fury, 5.7x28mm and five more): no published row
+  was found.
+- The three shotgun recoil rows (.410, 28 and 16 gauge) are shot loads standing
+  in for slugs, named as such.
+
+Checks: `tools/owner2_unit.js` now runs 181 (91 unit, 30 data, 53
+save-and-reload, 7 date). New data checks: no researched gun lists a chambering
+the app does not know; every load has a sourced speed, a test barrel between
+1.5 and 46 in or none, and a sourced ballistic coefficient or none; every
+recoil row sits between 1 and 4.5 times the bullet-only figure; ten loads
+reproduce the downrange speeds their makers print within 1% (33 figures, worst
+0.70%), which supports reading Federal's unnamed figure as G1; and the seven
+early-subsonic loads cross the speed of sound where expected. Nine maker pages
+were read a second time against the finished data: every figure matched, and
+one bullet name was corrected. A sweep opened 35 gun and new-cartridge pairs
+and 18 guns for the older cartridges, at 1440×1000 and at 390×844: no page
+errors, and every speed, energy, recoil figure and source shown matches the
+data. The 36 round-1 builds and 18 round-2 builds were compared with the
+published version line by line: the round-2 sections read the same, and the
+only differences in the round-1 panels are the changes above. The axe-core
+scan is clean at both sizes after the table fix.
+
+One fault got past those checks and was caught when pictures were taken of the
+first published round-8 version (1796852707-1f70): 6mm Creedmoor showed twice
+in the "pick the cartridge marked on your barrel" list, once from round 2's
+name-only entry and once from the new data. The name-only entry is gone, the
+list now takes each cartridge once whatever the tables hold, and a data check
+(the 181st) fails if a cartridge is in both tables or a name shows twice. That
+fix was checked with the unit and data groups (121 checks, run with
+`O2_ONLY=unit,data`), by reading the list in the page, and by opening the 36
+round-1 builds again: the only change is the one repeated line gone. The
+save-and-reload and date groups last ran on the version just before the fix,
+where all 180 checks passed.
+
 ## Ideas not built yet
 
 | Idea | Why it waits |
 | --- | --- |
 | Maker specs for the other 364 listed guns | Batches 11 to 17 (183 guns, from FN and Canik to Stoeger) have not been read yet. Smith & Wesson (40 guns), CZ, Walther, Heckler & Koch, Beretta, Colt and Remington need another source, such as the maker's printed catalog, because their product pages show no specs to the page reader |
-| Ammo data for 21 more cartridges | Makers list them for guns in the catalog (.270 WSM, 6.8 Western, .338 Win Mag, .264 Win Mag, .325 WSM and others), but Gunsemble has no sourced loads or SAAMI entries for them yet, so their chips are greyed out |
+| Speed per inch of barrel for the round 2 and round 8 cartridges | No published barrel-length test has been found for them, so the app shows the published speed without moving it for the build's barrel |
+| Loads for .38 Super, 7.62x54R and .45-90, a ballistic coefficient for .348 Win, and recoil rows for 12 cartridges | No maker page or published table with the figure has been found yet |
 | More holster makers' fit charts and more hard cases | Each maker publishes its own chart and case sizes; Safariland's chart and 8 cases (Pelican 1750, Vault V100 to V800) are in so far |
 | The three suppressors with no maker data | Harvester 300, Harvester Big Bore and Mask HD: no maker page with a caliber rating or size has been read yet (the Harvesters are not in SilencerCo's 2024 catalog) |
 | Trip check (state rules along a route) | The most legally sensitive idea; NFA transport rules were being rewritten in 2026 |
@@ -490,7 +567,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 since round 7. 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 in round 7, 181 since round 8 (`O2_ONLY=unit,data` runs only those two groups, in a few seconds). 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,
@@ -499,6 +576,11 @@ Round 2:
   planner opens and closes). It serves the build under a stand-in https
   address inside the test browser, because headless Chromium sometimes starts
   file:// pages with empty storage after a reload.
+- Round 8: `carts3()` in `tools/gen_owner2.py` also reads
+  `research/round5/loads3.json` (22 cartridges with their names, loads and
+  recoil rows, and recoil rows and loads for older cartridges). It stops on a
+  load or recoil row whose source is not listed, on a cartridge key or name
+  that already exists, and on a repeated load id.
 - `tools/owner2_check.js`: 18 builds with the new sections read and
   photographed, and the planner with seven saved builds; no page errors.
 - `tools/owner2_a11y.js`: axe-core WCAG 2.1 AA scan and keyboard checks.
