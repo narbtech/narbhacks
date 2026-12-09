@@ -83,9 +83,9 @@ export const FINISHES: Record<string, Finish> = {
   blued: {
     id: "blued",
     label: "Blued",
-    color: "#1c2230",
+    color: "#181b21",
     metalness: 0.9,
-    roughness: 0.24,
+    roughness: 0.26,
     surface: "steel",
   },
   matteblue: {

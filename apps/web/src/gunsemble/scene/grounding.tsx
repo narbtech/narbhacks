@@ -232,8 +232,8 @@ export function ContactShadow({
       uniforms: {
         tight: { value: tight.texture },
         wide: { value: wide.texture },
-        contact: { value: 0.85 },
-        ambient: { value: 0.8 },
+        contact: { value: 0.55 },
+        ambient: { value: 0.45 },
       },
     });
     return {

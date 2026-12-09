@@ -348,11 +348,16 @@ export function chargingHandle(ambi: boolean): PartGeo {
   return k.build();
 }
 
+/**
+ * The bolt carrier as it looks out of the rifle: the tall gas key with its
+ * two staked screws, the flat and window on the ejection side, the cam pin
+ * track, gas vents and cut forward-assist notches. Illustrative shape only;
+ * same outline and fit as the plain carrier it replaced.
+ */
 export function boltCarrier(mat: MatKey): PartGeo {
   const k = new Kit();
-  k.add(
-    mat,
-    latheX([
+  const body = latheX(
+    [
       [-182, 4],
       [-182, 11.4],
       [-180.5, 12.6],
@@ -366,16 +371,74 @@ export function boltCarrier(mat: MatKey): PartGeo {
       [-90, 7.2],
       [-90, 4],
       [-182, 4],
-    ]),
-    // gas key and its nozzle
-    rbox(-112, -70, 10.5, 13.9, -5.4, 5.4, 0.8),
-    tubeX(3.4, 2, -72, -53, 12.6, 0, 16),
-    cylY(2.3, 13.5, 14.2, -104, 0, 10),
-    cylY(2.3, 13.5, 14.2, -84, 0, 10)
+    ],
+    0,
+    0,
+    64
   );
-  // forward assist serrations on the right-hand side
-  for (let x = -172; x <= -134; x += 4.2) {
-    k.add(mat, rotX(box(x, x + 2, 12.2, 13.3, -3, 3), 78));
+  // forward assist notches on the right-hand side
+  const notches: THREE.BufferGeometry[] = [];
+  for (let x = -172; x <= -134; x += 4.2)
+    notches.push(rotX(box(x, x + 2.1, 11.75, 14.5, -3.1, 3.1), 78));
+  const cuts = [
+    // flat on the ejection side
+    box(-123, -66, -14, 14, 10.1, 16),
+    // window onto the bolt tail
+    extrudeXY(
+      poly(
+        [
+          [-108, -3.3],
+          [-76, -3.3],
+          [-76, 3.3],
+          [-108, 3.3],
+        ],
+        3.2
+      ),
+      3.6,
+      16
+    ),
+    // cam pin track, angled the way the bolt turns
+    extrudeXZ(slot(-45.5, -1.2, 15, 8.2, 24), 5.5, 16),
+    // gas vents
+    cylZ(1.5, 5, 16, -56, -1.6, 16),
+    cylZ(1.5, 5, 16, -50.5, -1.6, 16),
+    merge(notches),
+  ];
+  let carrier: THREE.BufferGeometry;
+  try {
+    carrier = cut(body, ...cuts);
+  } catch {
+    // a failed boolean keeps the plain outline
+    carrier = body;
+  }
+  k.add(mat, carrier);
+  // gas key: a block on top with a nose that runs forward into the gas tube
+  k.add(
+    mat,
+    rbox(-113, -71, 11.3, 18.1, -4.7, 4.7, 1.1),
+    latheX(
+      [
+        [-72, 1.5],
+        [-72, 3.35],
+        [-55.5, 3.35],
+        [-52.6, 2.5],
+        [-52.6, 1.5],
+        [-72, 1.5],
+      ],
+      14.6,
+      0,
+      28
+    )
+  );
+  // socket-head screws, staked: the key metal punched into each screw head
+  for (const sx of [-102, -82]) {
+    k.add("steel", cylY(2.55, 18.1, 19.25, sx, 0, 24));
+    k.add("black", cylY(1.15, 18.9, 19.3, sx, 0, 6));
+    k.add(
+      "steelBright",
+      box(sx - 0.8, sx + 0.8, 17.85, 18.3, 2.75, 3.85),
+      box(sx - 0.8, sx + 0.8, 17.85, 18.3, -3.85, -2.75)
+    );
   }
   return k.build();
 }
@@ -411,6 +474,13 @@ export function bolt(mat: MatKey): PartGeo {
     k.add(mat, rotX(box(-5.5, 3.6, 6.4, 9.6, -1.9, 1.9), i * 45));
   }
   k.add("steelBright", rotX(box(-24, 3.4, 6.2, 8.4, -2.2, 2.2), 90));
+  // the three gas rings on the tail
+  k.add(
+    "steelBright",
+    tubeX(6.8, 6.02, -56.9, -55.6, 0, 0, 48),
+    tubeX(6.8, 6.02, -53.9, -52.6, 0, 0, 48),
+    tubeX(6.8, 6.02, -60.4, -59.1, 0, 0, 48)
+  );
   return k.build();
 }
 

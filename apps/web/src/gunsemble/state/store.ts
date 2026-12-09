@@ -26,6 +26,10 @@ export interface ConfiguratorState {
 
   /** 0 = assembled, 1 = fully exploded */
   explode: number;
+  /** The explode is being played (the play button by the explode slider). */
+  explodePlaying: boolean;
+  /** X-ray view: shells around other parts turn to glass. */
+  xray: boolean;
   selected: string | null;
   hovered: string | null;
   /** Show only the selected part; everything else becomes a ghost. */
@@ -67,6 +71,7 @@ export interface ConfiguratorState {
   showPreview(label: string, code: string | null): void;
 
   setExplode(t: number): void;
+  setXray(on: boolean): void;
   select(key: string | null): void;
   hover(key: string | null): void;
   setIsolate(on: boolean): void;
@@ -220,6 +225,8 @@ export const useStore = create<ConfiguratorState>((set, get) => {
     build: null,
     assembly: EMPTY,
     explode: 0,
+    explodePlaying: false,
+    xray: false,
     selected: null,
     hovered: null,
     isolate: false,
@@ -357,6 +364,7 @@ export const useStore = create<ConfiguratorState>((set, get) => {
     },
 
     setExplode: (t) => set({ explode: Math.max(0, Math.min(1, t)) }),
+    setXray: (on) => set({ xray: on }),
     select: (key) =>
       set((s) => ({ selected: key, isolate: key ? s.isolate : false })),
     hover: (key) => set({ hovered: key }),

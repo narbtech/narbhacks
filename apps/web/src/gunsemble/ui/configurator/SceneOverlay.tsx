@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { partTitle } from "../../catalog/title";
 import { requestFrame } from "../../scene/awake";
 import { bridge } from "../../scene/bridge";
+import { explodeOffset } from "../../scene/staging";
 import {
   type ConfiguratorState,
   selectShown,
@@ -13,19 +14,19 @@ import {
 import type { PartInstance, SlotDef } from "../../types";
 import { cn } from "../kit/cn";
 import { focusSlot } from "./actions";
+import { placeCallouts } from "./callouts";
 import { DimensionLines, frameHooks } from "./DimensionLines";
 
-const LABEL_H = 22;
-const LABEL_LIFT = 16;
 const MARKER = 40;
 const MARKER_GAP = 24;
 const NO_SLOTS: SlotDef[] = [];
 
 /**
- * Things pinned to the model: part name tags (the selected one always, every
- * one when labels are on, decluttered the way the dev bench does it) and one
- * marker per slot that opens the slot in the loadout. Both are placed in the
- * one `bridge.onFrame` callback, in step with the render loop.
+ * Things pinned to the model: part callouts (the selected one always, every
+ * one when labels are on, the key parts once the firearm is fully apart; laid
+ * out in callouts.ts) and one marker per slot that opens the slot in the
+ * loadout. Both are placed in the one `bridge.onFrame` callback, in step with
+ * the render loop.
  */
 export function SceneOverlay() {
   const parts = useStore((s) => selectShown(s).assembly.parts);
@@ -36,6 +37,7 @@ export function SceneOverlay() {
   const tags = useRef(new Map<string, HTMLDivElement>());
   const markers = useRef(new Map<string, HTMLButtonElement>());
   const root = useRef<HTMLDivElement>(null);
+  const leaders = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const v = new THREE.Vector3();
@@ -153,70 +155,6 @@ export function SceneOverlay() {
     let slotOrder: SlotDef[] = slots;
     let slotOrderFor: string | null = null;
 
-    const taken: number[][] = [];
-    const placeTag = (
-      st: ConfiguratorState,
-      key: string,
-      width: number,
-      height: number
-    ) => {
-      const { camera, anchors } = bridge;
-      const el = tags.current.get(key);
-      if (!el || !camera) return;
-      const a = anchors.get(key);
-      const wanted =
-        !!a &&
-        (st.labels || st.selected === key) &&
-        !st.hidden[key] &&
-        !(st.isolate && st.selected !== null && st.selected !== key);
-      if (!wanted || !a) {
-        hide(el);
-        return;
-      }
-      v.copy(a.local);
-      a.group.localToWorld(v).project(camera);
-      const x = (v.x * 0.5 + 0.5) * width;
-      const y = (-v.y * 0.5 + 0.5) * height;
-      // before the browser has measured a new tag, assume a typical width for one frame
-      const w = widths.get(el) ?? 96;
-      const box = [
-        x - w / 2,
-        y - LABEL_LIFT - LABEL_H,
-        x + w / 2,
-        y - LABEL_LIFT,
-      ];
-      // a tag that would sit under the labels and buttons laid over the
-      // stage is moved to just below them, where it can be read
-      for (const r of clearRects) {
-        if (box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1]) {
-          const down = r[3] + 4 - box[1];
-          box[1] += down;
-          box[3] += down;
-        }
-      }
-      const offscreen =
-        v.z > 1 ||
-        box[2] < 0 ||
-        box[0] > width ||
-        box[3] < 0 ||
-        box[1] > height;
-      const clash =
-        st.selected !== key &&
-        taken.some(
-          (t) =>
-            box[0] < t[2] + 4 &&
-            box[2] > t[0] - 4 &&
-            box[1] < t[3] + 3 &&
-            box[3] > t[1] - 3
-        );
-      if (offscreen || clash) {
-        hide(el);
-        return;
-      }
-      taken.push(box);
-      show(el, box[0], box[1]);
-    };
-
     const place = () => {
       const { camera, width, height, anchors } = bridge;
       if (!camera) return;
@@ -228,12 +166,23 @@ export function SceneOverlay() {
       }
       const st = useStore.getState();
 
-      /* part name tags: the selected one first, then by size */
-      taken.length = 0;
-      if (st.selected && tags.current.has(st.selected))
-        placeTag(st, st.selected, width, height);
-      for (const key of byArea())
-        if (key !== st.selected) placeTag(st, key, width, height);
+      /* part callouts */
+      placeCallouts({
+        st,
+        parts,
+        order: byArea(),
+        tags: tags.current,
+        anchors,
+        cam: camera,
+        W: width,
+        H: height,
+        clear: clearRects,
+        // measured by the browser after layout (a tag it has not measured yet
+        // is read once), in whole pixels as offsetWidth gives them
+        widthOf: (el) => Math.round(widths.get(el) ?? el.offsetWidth) || 60,
+        hide,
+        canvas: leaders.current,
+      });
 
       /* slot markers */
       const on = st.markers && !st.preview && st.status === "ready";
@@ -261,12 +210,12 @@ export function SceneOverlay() {
         let pt: { x: number; y: number } | null = null;
         const anchor = st.assembly.anchors?.[slot.id];
         if (anchor) {
-          const e = part?.explode ?? [0, 0, 0];
-          const t = st.explode;
+          // the marker rides with its part through the staged explode
+          const e = part ? explodeOffset(part, st.explode) : [0, 0, 0];
           pt = bridge.project([
-            anchor[0] + e[0] * t,
-            anchor[1] + e[1] * t,
-            anchor[2] + e[2] * t,
+            anchor[0] + e[0],
+            anchor[1] + e[1],
+            anchor[2] + e[2],
           ]);
         }
         if (!pt && part) {
@@ -316,9 +265,15 @@ export function SceneOverlay() {
   return (
     <div
       ref={root}
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="gsx-tags pointer-events-none absolute inset-0 overflow-hidden"
       data-testid="scene-overlay"
     >
+      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a drawing surface for the callout leaders; it takes no focus and has nothing to read */}
+      <canvas
+        ref={leaders}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0"
+      />
       <DimensionLines />
       <div aria-hidden="true">
         {parts.map((p) => (

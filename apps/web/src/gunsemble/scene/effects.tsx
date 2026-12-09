@@ -43,7 +43,7 @@ export default function Effects({ high }: { high: boolean }) {
         depthAwareUpsampling
       />
       <EdgeBreaks strength={1.2} />
-      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+      <ToneMapping mode={ToneMappingMode.AGX} />
       <Vignette offset={0.3} darkness={0.3} />
     </EffectComposer>
   );

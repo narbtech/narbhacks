@@ -43,8 +43,10 @@ import {
 import { partBox, S } from "./boxes";
 import { bridge } from "./bridge";
 import { CachedShadowMaps, ContactShadow, markModelDirty } from "./grounding";
+import { applyLook } from "./look";
 import { Rig } from "./Rig";
-import { backdrop, buildStudioEnvironment } from "./studio";
+import { explodeOffset } from "./staging";
+import { buildStudioEnvironment, studioBackdrop } from "./studio";
 import { prefetchSurfaceMaps, surfaceMapsReady } from "./textures";
 
 function buildBox(
@@ -126,7 +128,10 @@ function plantTrees(geos: Iterable<THREE.BufferGeometry>) {
     for (const g of treeQueue) {
       if (deadline && deadline.timeRemaining() < 4) break;
       treeQueue.delete(g);
-      if (!g.boundsTree && g.index) computeBoundsTree.call(g);
+      // indirect: the tree keeps its own triangle order and leaves the index
+      // as built, which the part callouts read (ui/configurator/callouts.ts)
+      if (!g.boundsTree && g.index)
+        computeBoundsTree.call(g, { indirect: true });
       if (!deadline) break;
     }
     if (treeQueue.size) whenIdle(grow);
@@ -240,6 +245,8 @@ function PartView({
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
+    // dimmed while the halves split, glass in the x-ray view, else its own
+    applyLook(g, part);
     // out of sight while its shaders compile: start the settle when it is shown
     if (!liveRef.current) {
       settle.current = 1;
@@ -249,9 +256,11 @@ function PartView({
     const t = useStore.getState().explode;
     settle.current = THREE.MathUtils.damp(settle.current, 0, 5, dt);
     const k = t + settle.current * 0.14;
-    const tx = part.at[0] + part.explode[0] * k;
-    const ty = part.at[1] + part.explode[1] * k;
-    const tz = part.at[2] + part.explode[2] * k;
+    // the studio explode: halves split, then parts slide out, then the rest
+    const off = explodeOffset(part, k);
+    const tx = part.at[0] + off[0];
+    const ty = part.at[1] + off[1];
+    const tz = part.at[2] + off[2];
     if (!placed.current) {
       g.position.set(tx, ty, tz);
       placed.current = true;
@@ -368,18 +377,19 @@ function PartView({
 /* ------------------------------------------------------------------ */
 
 /**
- * Tone mapping: Khronos PBR Neutral. It was made for product rendering: base
- * colours below the shoulder come through unchanged, so a Flat Dark Earth or
- * OD Green swatch reads as the chip it was picked from, and dark parts keep
- * their separation. ACES lifted contrast but crushed black-on-black detail and
- * pushed the coloured coatings towards orange; AgX kept the shadows but greyed
- * the blacks and desaturated the coatings. (The composed path applies the
- * same curve as an effect; see effects.tsx.)
+ * Tone mapping: AgX, for the dark studio look. Khronos PBR Neutral was made
+ * for product rendering (base colours below the shoulder come through
+ * unchanged), but in the dark studio it crushed the darks. AgX keeps the
+ * shadows, at the cost of slightly greyer blacks and less saturated coloured
+ * coatings. ACES lifted contrast but crushed black-on-black detail and pushed
+ * the coloured coatings towards orange. (The composed path applies the same
+ * curve as an effect, see effects.tsx; there the backdrop is drawn through
+ * the curve's inverse, see `studioBackdrop`.)
  */
-const TONE = THREE.NeutralToneMapping;
+const TONE = THREE.AgXToneMapping;
 const EXPOSURE = 1;
 /** Overall light level of the studio (environment and overhead light). */
-const STUDIO_LEVEL = 1.9;
+const STUDIO_LEVEL = 1.6;
 
 /**
  * Prefiltered environment size per tier: 512 keeps streaks on polished steel
@@ -405,17 +415,23 @@ const ENV_SIZE: Record<Quality, number> = {
 export function Studio() {
   const scene = useThree((s) => s.scene);
   const gl = useThree((s) => s.gl);
+  const view = useThree((s) => s.size);
   const quality = useStore((s) => s.quality);
   const size = ENV_SIZE[quality];
   const shadows = quality !== "lite";
   const shadowRes = quality === "high" ? 2048 : 1024;
+  // the backdrop is drawn for the viewport's shape: again when that changes by a twentieth
+  const aspect = Math.round((view.width / Math.max(1, view.height)) * 20);
+  // tiers with post-processing tone map the backdrop too
+  const composed = quality !== "lite";
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: redrawn when the aspect changes, not on every resize
   useEffect(() => {
-    scene.background = backdrop();
+    scene.background = studioBackdrop(view.width, view.height, composed);
     return () => {
       scene.background = null;
     };
-  }, [scene]);
+  }, [scene, aspect, composed]);
 
   useEffect(() => {
     const target = buildStudioEnvironment(gl, size);
@@ -648,7 +664,8 @@ function IdleSleep() {
         s.explode !== p.explode ||
         s.view !== p.view ||
         s.focus !== p.focus ||
-        s.spin !== p.spin
+        s.spin !== p.spin ||
+        s.xray !== p.xray
       ) {
         keepAwake();
       } else if (
@@ -661,7 +678,9 @@ function IdleSleep() {
         s.beams !== p.beams ||
         s.quality !== p.quality ||
         s.openSlot !== p.openSlot ||
-        s.status !== p.status
+        s.status !== p.status ||
+        // the part callouts wait for the explode animation to finish
+        s.explodePlaying !== p.explodePlaying
       ) {
         requestFrame();
       }
@@ -1030,7 +1049,9 @@ function Scene() {
           s.explode !== p.explode ||
           s.hidden !== p.hidden ||
           s.isolate !== p.isolate ||
-          (s.isolate && s.selected !== p.selected)
+          (s.isolate && s.selected !== p.selected) ||
+          // x-ray glass casts no shadow
+          s.xray !== p.xray
         )
           markModelDirty();
       }),

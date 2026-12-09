@@ -41,7 +41,7 @@ import { ExplodeSlider } from "./ExplodeSlider";
 import { usePageUi } from "./uiState";
 
 export const VIEWS: { id: ViewName; label: string }[] = [
-  { id: "hero", label: "Hero" },
+  { id: "hero", label: "Studio" },
   { id: "right", label: "Right side" },
   { id: "left", label: "Left side" },
   { id: "top", label: "Top" },
@@ -101,6 +101,20 @@ function CowitnessTool() {
       onClick={() => openCowitness()}
     >
       <ExtrasIcon kind="cw" size={18} />
+    </ToolButton>
+  );
+}
+
+/** X-ray view: the shells around other parts turn to glass. */
+function XrayTool() {
+  const on = useStore((s) => s.xray);
+  return (
+    <ToolButton
+      label={on ? "Turn x-ray off" : "X-ray view"}
+      pressed={on}
+      onClick={() => useStore.getState().setXray(!on)}
+    >
+      <ExtrasIcon kind="xray" size={18} />
     </ToolButton>
   );
 }
@@ -291,6 +305,7 @@ export function Toolbar({
         <SplitSquareHorizontal size={18} />
       </ToolButton>
       <CowitnessTool />
+      <XrayTool />
       <Divider />
       {fs.supported ? (
         <ToolButton

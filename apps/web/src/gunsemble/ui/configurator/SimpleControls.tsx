@@ -174,6 +174,7 @@ export function ViewCluster({
   stage: RefObject<HTMLElement | null>;
   compact?: boolean;
 }) {
+  const xray = useStore((s) => s.xray);
   const spin = useStore((s) => s.spin);
   const labels = useStore((s) => s.labels);
   const showDims = usePageUi((s) => s.showDimensions);
@@ -224,6 +225,9 @@ export function ViewCluster({
             onCheckedChange={() => st.toggle("labels")}
           >
             Part labels
+          </MenuCheck>
+          <MenuCheck checked={xray} onCheckedChange={() => st.setXray(!xray)}>
+            X-ray view
           </MenuCheck>
           <MenuCheck
             checked={showDims}

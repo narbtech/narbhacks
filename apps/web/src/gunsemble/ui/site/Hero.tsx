@@ -22,6 +22,10 @@ import type { Firearm, FirearmTypeId, PlatformId } from "../../contracts";
 import { loadPlatform } from "../../platforms";
 import { bridge } from "../../scene/bridge";
 import { useStore } from "../../state/store";
+import {
+  ExplodePlayButton,
+  stopExplodePlay,
+} from "../configurator/ExplodePlay";
 import { Badge } from "../kit/badge";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -551,6 +555,7 @@ function StageControls({
         <label htmlFor={sliderId} className="gs-eyebrow shrink-0">
           Break it down
         </label>
+        <ExplodePlayButton />
         <input
           id={sliderId}
           type="range"
@@ -558,7 +563,10 @@ function StageControls({
           max={100}
           step={1}
           value={Math.round(explode * 100)}
-          onChange={(e) => setExplode(Number(e.target.value) / 100)}
+          onChange={(e) => {
+            stopExplodePlay();
+            setExplode(Number(e.target.value) / 100);
+          }}
           className="gs-range h-11 min-w-0 flex-1 cursor-pointer"
           aria-valuetext={`${pct}% exploded`}
         />

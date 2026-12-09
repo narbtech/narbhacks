@@ -112,7 +112,7 @@ export function ZoomButtons({
 }
 
 const CHIP_LABEL: Record<string, string> = {
-  hero: "Front three-quarter",
+  hero: "Studio",
   right: "Right",
   left: "Left",
   top: "Top",
@@ -155,6 +155,7 @@ export function ViewChips({
         </button>
       ))}
       <CowitnessChip big={big} />
+      <XrayChip big={big} />
     </fieldset>
   );
 }
@@ -178,6 +179,30 @@ function CowitnessChip({ big }: { big?: boolean }) {
     >
       <ExtrasIcon kind="cw" size={13} />
       Co-witness
+    </button>
+  );
+}
+
+/** X-ray view, next to the camera chips: the shells around other parts turn to glass. */
+function XrayChip({ big }: { big?: boolean }) {
+  const on = useStore((s) => s.xray);
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => useStore.getState().setXray(!on)}
+      title={on ? "Turn x-ray off" : "See inside: x-ray view"}
+      style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
+      className={cn(
+        "shrink-0 rounded-full border px-3 text-xs transition-colors active:bg-accent/30",
+        big ? "min-h-10 text-sm" : "min-h-8",
+        on
+          ? "border-accent/70 bg-accent/15 text-fog-50"
+          : "border-ink-500 bg-ink-900/80 text-fog-300 hover:text-fog-50"
+      )}
+    >
+      <ExtrasIcon kind="xray" size={13} />
+      X-ray
     </button>
   );
 }

@@ -32,7 +32,15 @@ export function fmtUsd(n: number | null | undefined): string {
     : `$${(Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0)}`;
 }
 
-export type IconKind = "cw" | "bad" | "warn" | "ok" | "x" | "min" | "info";
+export type IconKind =
+  | "cw"
+  | "xray"
+  | "bad"
+  | "warn"
+  | "ok"
+  | "x"
+  | "min"
+  | "info";
 
 /** Small line icons drawn like the rest of the extras. */
 export function ExtrasIcon({
@@ -66,6 +74,20 @@ const ICON_PATHS: Record<IconKind, React.ReactNode> = {
       <circle cx={12} cy={12} r={8} />
       <circle cx={12} cy={12} r={1.6} fill="currentColor" />
       <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+    </>
+  ),
+  xray: (
+    <>
+      <rect
+        x={3}
+        y={6.5}
+        width={18}
+        height={11}
+        rx={2}
+        strokeDasharray="3 2.4"
+      />
+      <path d="M7 12h10" />
+      <circle cx={9.5} cy={12} r={1.4} fill="currentColor" />
     </>
   ),
   bad: (

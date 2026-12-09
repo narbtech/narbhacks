@@ -3,8 +3,9 @@
 import { useId } from "react";
 import { useStore } from "../../state/store";
 import { cn } from "../kit/cn";
+import { ExplodePlayButton, stopExplodePlay } from "./ExplodePlay";
 
-/** 0 to 100 % exploded view. */
+/** 0 to 100 % exploded view, with a button that plays it. */
 export function ExplodeSlider({
   compact,
   className,
@@ -27,6 +28,7 @@ export function ExplodeSlider({
       >
         Explode
       </label>
+      <ExplodePlayButton small={compact} />
       <input
         id={id}
         type="range"
@@ -34,7 +36,10 @@ export function ExplodeSlider({
         max={100}
         step={1}
         value={pct}
-        onChange={(e) => setExplode(Number(e.target.value) / 100)}
+        onChange={(e) => {
+          stopExplodePlay();
+          setExplode(Number(e.target.value) / 100);
+        }}
         className={cn(
           "h-10 min-w-0 flex-1 cursor-pointer accent-[var(--color-accent)]",
           compact ? "w-20 flex-none 2xl:w-24" : "w-full"
