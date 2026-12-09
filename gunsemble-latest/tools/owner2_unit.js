@@ -150,7 +150,22 @@ const fs = require('fs');
         : !(f.sources || []).length ? 'no sources' : !(f.sources || []).every(s => https(s.url)) ? 'source not https' : !(f.listings || []).every(l => https(l.url)) ? 'listing not https' : null;
       if (miss) bad.push(r.id + ': ' + miss);
     });
-    ok('49 spec records load as researched, complete and sourced', o.specRecs.length === 49 && !bad.length, { n: o.specRecs.length, bad });
+    ok('110 spec records (49 from round 2, 61 from round 3) load as researched, complete and sourced', o.specRecs.length === 110 && !bad.length, { n: o.specRecs.length, bad });
+    // round 3: every caliber or figures row cites a page; a chambering found on another maker page can be picked; a gun sold in
+    // two or more chamberings always asks; a gun that does not ask has a caliber the ammo check knows
+    const rowBad = [];
+    o.specRecs.forEach(r => (r.specs || []).forEach(s => { if (!https(s.source && s.source.url)) rowBad.push(r.id + ': ' + s.label); }));
+    ok('every spec row cites an https page', !rowBad.length, rowBad);
+    const alsoBad = o.specRecs.filter(r => (r.specs || []).some(s => s.label === 'Also made in' && !((o.meta[r.id] || {}).o || []).includes(s.value.replace(/ \(.*\)$/, '')))).map(r => r.id);
+    const rowKeyBad = o.specRecs.filter(r => new Set((r.specs || []).map(s => s.label + ':' + s.value)).size !== (r.specs || []).length).map(r => r.id);
+    ok('spec rows are unique by label and value (the firearm panel keys them so)', !rowKeyBad.length, rowKeyBad);
+    const srcBad = o.specRecs.filter(r => (r.specs || []).some(s => s.label === 'Also made in') && (g.cr(r.id).sources || []).length < 2).map(r => r.id);
+    ok('a gun with further chamberings lists the pages that show them', !srcBad.length, srcBad);
+    ok('every "Also made in" caliber is one the owner can pick', !alsoBad.length, alsoBad);
+    const askBad = o.specRecs.filter(r => ((o.meta[r.id] || {}).o || []).length >= 2 && !(o.meta[r.id] || {}).c).map(r => r.id);
+    ok('every gun sold in two or more chamberings asks the owner', !askBad.length, askBad);
+    const keyless = o.specRecs.filter(r => !(o.meta[r.id] || {}).c && !o.offered(g.cr(r.id)).some(x => x.k)).map(r => r.id + ': ' + r.caliber);
+    ok('every gun that does not ask has a caliber the ammo check knows', !keyless.length, keyless);
     ok('confirm-chamber list only names spec records', Object.keys(o.meta).every(id => o.specRecs.some(r => r.id === id)), Object.keys(o.meta).filter(id => !o.specRecs.some(r => r.id === id)));
     const offBad = Object.keys(o.meta).filter(id => o.meta[id].c && !o.offered(g.cr(id)).some(x => x.k));
     ok('every confirm-chamber gun offers at least one pickable cartridge', !offBad.length, offBad);

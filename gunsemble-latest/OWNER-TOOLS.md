@@ -369,10 +369,53 @@ each, always the first one with room on all sides (Vault V100 on 91 handguns,
 V200 on 3 and V300 on 1; Vault V700 on 43 long guns, V730 on 51 and V770 on
 18). Every build fits at least one listed case.
 
+## Round 6: maker specs for 61 more guns (9 December 2026, live version 1796838062-22f3)
+
+483 catalog guns still had only a maker and model, so the ammo check, the
+speed and recoil estimate and the zero card could not start from the gun's own
+chamber and figures; the owner had to find the cartridge in a long list.
+Helpers read the makers' own pages for the first 180 of them (batches 1 to 6)
+and wrote 61 sourced records. A QA pass then re-read pages and searched the
+makers' own sites before anything went in. Research files:
+`research/round3/specs3*.json` (the helpers' records exactly as written, and
+the QA pass's changes with the pages that show them).
+
+| What changed | Why it matters |
+| --- | --- |
+| 61 more guns (12 SIG Sauer, 12 Springfield Armory, 9 Taurus, 8 Glock, 8 Ruger, 8 Remington, 4 Mossberg) carry the maker's caliber, action, capacity (53), barrel (54), weight (49), MSRP where the page prints one (22) and a plain summary, each linked to the page it came from | The ammo check, speed and recoil, and zero card start from the maker's figures. 110 guns now have them |
+| 29 of the 61 ask the owner to pick the cartridge marked on the barrel: guns the maker sells in more than one chambering, and revolvers, shotguns and bolt rifles whose name does not pin the chamber down | The wrong cartridge in a chamber is the mistake the ammo check exists to prevent, so the app asks rather than assumes |
+| Eight guns list chamberings that the helper's page did not show, each from its own maker page: 1911 Ronin (9mm, 10mm), 1911 TRP (9mm, 10mm), 1911 Emissary and 1911 Operator (9mm), XD-S Mod.2 3.3 (.45 ACP), P220 Legion (10mm Auto), MCX-SPEAR (.277 SIG Fury, which SIG lists as 6.8x51) and MCX-SPEAR LT (5.56 NATO, .300 BLK and 7.62x39, from SIG's own article) | Without them the app would have named .45 ACP to the owner of a 9mm Ronin. The gun's details show an "Also made in" row per chambering, linked to its page |
+| The 1911 Ronin record now comes from the .45 ACP Ronin page | The helper's page address named the Ronin Operator, which is a separate catalog entry |
+| The P226 X-Five capacity is "10 or 20" | Re-read: SIG's page lists three 20-round or three 10-round magazines |
+| 19 guns whose page does not print the firing mechanism show only "Semi-automatic" | The helper had filled in striker-fired or single-action from the model type or memory. Taurus prints "SAO" for the GX4, which would read like a 1911 hammer |
+| 35 guns show which version the figures describe ("Figures shown") | A model page often covers several barrels or finishes, and the owner should know which one the numbers are for |
+| The prompt for a gun whose maker lists one chamber now says "The model name alone doesn't tell Gunsemble which chamber your 870 SPS Turkey has" | It used to say the listing "covers more than one version", which is not always true |
+
+Skipped, with the reason kept in `specs3.json`: 27 guns. Smith & Wesson's
+product pages show no specs to the page reader (7 guns), pages for some
+discontinued Ruger models were gone, some Remington, Mossberg and Taurus pages
+would not load, and no exact page was found for a few models (the Glock 20 and
+21 Gen3, the Mossberg 500 Cruiser, the Mini-14 Target). A further 92 guns in batches 1 to 6 were not
+reached before the page-read allowance ran out.
+
+Checks: `tools/owner2_unit.js` now runs 130 (72 unit, 19 data, 32
+save-and-reload, 7 date). New data checks: all 110 spec records load complete
+and sourced, every spec row cites an https page, a gun with further
+chamberings lists the pages that show them, every "Also made in" chambering is
+one the owner can pick, spec rows are unique (the gun's details panel keys
+them by label and value), every gun sold in two or more chamberings asks, and
+every gun that does not ask has a caliber the ammo check knows. The 61 new guns
+were opened in the app: no page errors or broken text, and each finds a listed
+case with room (Vault V100 for the 38 handguns; V700, V730 or V770 for the 23
+long guns). At phone width (390×844) the Ronin and MCX-SPEAR LT show their
+chamber choices, the 870 SPS Turkey the new prompt, and the Glock 20 SF its
+caliber from the maker.
+
 ## Ideas not built yet
 
 | Idea | Why it waits |
 | --- | --- |
+| Maker specs for the other 422 listed guns | Batches 7 to 17 wait for a fresh search allowance; Smith & Wesson's 40 guns need another source, such as the maker's printed catalog, because its product pages show no specs to the page reader |
 | More holster makers' fit charts and more hard cases | Each maker publishes its own chart and case sizes; Safariland's chart and 8 cases (Pelican 1750, Vault V100 to V800) are in so far |
 | The three suppressors with no maker data | Harvester 300, Harvester Big Bore and Mask HD: no maker page with a caliber rating or size has been read yet (the Harvesters are not in SilencerCo's 2024 catalog) |
 | Trip check (state rules along a route) | The most legally sensitive idea; NFA transport rules were being rewritten in 2026 |
@@ -395,7 +438,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 since round 5. 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 since round 6. 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,

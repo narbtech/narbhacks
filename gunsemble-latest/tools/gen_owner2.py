@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Round-2 owner data (2026-12-09): builds src/owner2_data.js from research/round2/*.json.
+"""Round-2 owner data (2026-12-09): builds src/owner2_data.js from research/round2/*.json and research/round3/*.json.
 
     python3 tools/gen_owner2.py
 
@@ -90,12 +90,34 @@ def mag_tags(t, cap):
     return (['magazine.over-10'] if m > 10 else []) + (['magazine.over-15'] if m > 15 else [])
 
 
+def qa_apply(r, fx):
+    """Round 3: the QA pass's changes (research/round3/specs3-qa.json) on a helper's record. Returns the record, the
+    extra chamberings ({caliber, as?, source}) from other maker pages, and the page that lists calibersOffered."""
+    r = dict(r)
+    for k, v in (fx or {}).get('set', {}).items():
+        r[k] = v
+    for k in (fx or {}).get('drop', []):
+        r.pop(k, None)
+    also = [a for a in (fx or {}).get('also', []) if a['caliber'] != r['caliber'] and a['caliber'] not in (r.get('calibersOffered') or [])]
+    if also:  # confirm() and the chamber chips see every chambering the maker sells
+        r['calibersOffered'] = (r.get('calibersOffered') or [r['caliber']]) + [a['caliber'] for a in also]
+    return r, also, (fx or {}).get('offeredSource')
+
+
+def spec_rounds():
+    """(inputs, records, the catalog's own tags, QA fixes, foundBy) per research round. Round 3 (2026-12-09) is optional."""
+    yield load('specs-input.json'), load('specs.json'), load('listed-tags.json'), {}, 'gunsemble-research-r2'
+    if load3('specs3.json'):
+        yield load3('specs3-input.json'), load3('specs3.json'), load3('listed-tags3.json'), load3('specs3-qa.json').get('fixes', {}), 'gunsemble-research-r3'
+
+
 def spec_records():
-    inp = {x['id']: x for b in load('specs-input.json')['batches'] for x in b['records']}
-    listed_tags = load('listed-tags.json')  # the catalog's own tags for each listed record (kept; only added to)
     recs, meta, skipped, seen = [], {}, [], set()
-    for b in load('specs.json')['batches']:
-        for r in b['records']:
+    for inp_doc, spec_doc, listed_tags, qa, found_by in spec_rounds():
+        inp = {x['id']: x for b in inp_doc['batches'] for x in b['records']}
+        stray = set(qa) - {r['id'] for b in spec_doc['batches'] for r in b['records']}
+        assert not stray, ('QA fixes for guns with no record', sorted(stray))
+        for r in (r for b in spec_doc['batches'] for r in b['records']):
             i = r['id']
             if i in seen or i not in inp:
                 continue
@@ -103,53 +125,69 @@ def spec_records():
             if i in EXCLUDE:
                 skipped.append((i, EXCLUDE[i]))
                 continue
-            x = inp[i]
-            src = dict(r['source'])
-            src.setdefault('retrievedAt', TODAY)
-            action = ACTION_FIX.get(i, r['action'])
-            reg = list(listed_tags.get(i) or [])
-            base = 'firearm.handgun' if x['type'].startswith('handgun.') else 'firearm.shotgun' if x['type'].startswith('shotgun.') else 'firearm.rifle'
-            add = [base]
-            if base == 'firearm.rifle' and SEMI_ACTION.search(action):
-                add.append('firearm.semi-auto-rifle')
-            add += mag_tags(x['type'], r.get('capacity'))
-            if re.search(r'thread', ' '.join(x.get(k) or '' for k in ('model', 'variant')), re.I):
-                add.append('barrel.threaded')
-            for t in add:
-                if t not in reg:
-                    reg.append(t)
-            offered = [c for c in (r.get('calibersOffered') or []) if c]
-            specs = []
-            if len(offered) >= 2:
-                specs.append({'label': 'Calibers offered', 'value': ', '.join(offered), 'source': src})
-            if i in FIG:
-                specs.append({'label': 'Figures shown', 'value': FIG[i], 'source': src})
-            rec = {'id': i, 'brand': x['brand'], 'model': x['model']}
-            for k in ('family', 'generation', 'variant'):
-                if x.get(k):
-                    rec[k] = x[k]
-            rec.update({'type': x['type'], 'platform': x['platform'], 'status': 'researched', 'caliber': r['caliber'], 'action': action})
-            if r.get('capacity'):
-                rec['capacity'] = str(r['capacity'])
-            for k in ('barrelLengthIn', 'weightOz', 'msrpUsd'):
-                if isinstance(r.get(k), (int, float)) and r[k] > 0:
-                    rec[k] = r[k]
-            rec.update({'summary': r['summary'].strip(), 'loadout': {}, 'finishes': {}, 'interfaces': {}, 'regulatory': reg, 'specs': specs,
-                        'sources': [src], 'listings': [], 'lastVerified': TODAY, 'origin': 'catalog'})
-            L = r.get('listing')
-            if L and str(L.get('url', '')).startswith('https://'):
-                rid = L.get('retailerId') or x['brand']
-                rid = re.sub(r'[^a-z0-9.-]+', '-', rid.lower()).strip('-')
-                rec['listings'].append({'retailerId': rid, 'kind': 'manufacturer-page', 'url': L['url'], 'title': L.get('title') or x['model'],
-                                        'foundBy': 'gunsemble-research-r2', 'checkedAt': TODAY})
+            rec, meta[i] = spec_record(inp[i], r, listed_tags.get(i), qa.get(i), found_by)
             recs.append(rec)
-            m = {'c': 1 if confirm(x, r) else 0}
-            if len(offered) >= 2:
-                m['o'] = offered
-            if i in FIG:
-                m['f'] = FIG[i]
-            meta[i] = m
     return recs, meta, skipped
+
+
+def spec_record(x, r, tags, fx, found_by):
+    """One researched catalog record and its GSX_SPEC_META entry. tags: the catalog's own tags for the listed record
+    (kept; only added to). fx: the round-3 QA pass's changes for this gun, if any."""
+    i = r['id']
+    r, also, off_src = qa_apply(r, fx)
+    fig = FIG.get(i) or (fx or {}).get('figures')
+    src = dict(r['source'])
+    src.setdefault('retrievedAt', TODAY)
+    action = ACTION_FIX.get(i, r['action'])
+    reg = list(tags or [])
+    base = 'firearm.handgun' if x['type'].startswith('handgun.') else 'firearm.shotgun' if x['type'].startswith('shotgun.') else 'firearm.rifle'
+    add = [base]
+    if base == 'firearm.rifle' and SEMI_ACTION.search(action):
+        add.append('firearm.semi-auto-rifle')
+    add += mag_tags(x['type'], r.get('capacity'))
+    if re.search(r'thread', ' '.join(x.get(k) or '' for k in ('model', 'variant')), re.I):
+        add.append('barrel.threaded')
+    for t in add:
+        if t not in reg:
+            reg.append(t)
+    offered = [c for c in (r.get('calibersOffered') or []) if c]
+    extra = {a['caliber'] for a in also}
+    own = [c for c in offered if c not in extra]  # the calibers that the record's page (or offeredSource) lists
+    specs, sources = [], [src]
+    if len(own) >= 2:
+        specs.append({'label': 'Calibers offered', 'value': ', '.join(own), 'source': dict(off_src) if off_src else src})
+    for a in also:  # one row per further chambering, citing the maker page that shows it (the firearm panel links each row's source)
+        specs.append({'label': 'Also made in', 'value': a['caliber'] + (' (' + a['as'] + ')' if a.get('as') else ''), 'source': dict(a['source'])})
+    for s_ in ([off_src] if off_src else []) + [a['source'] for a in also]:
+        if all(s_['url'] != t['url'] for t in sources):
+            sources.append(dict(s_))
+    if fig:
+        specs.append({'label': 'Figures shown', 'value': fig, 'source': src})
+    assert len({(row['label'], row['value']) for row in specs}) == len(specs), i  # the firearm panel keys rows by label and value
+    rec = {'id': i, 'brand': x['brand'], 'model': x['model']}
+    for k in ('family', 'generation', 'variant'):
+        if x.get(k):
+            rec[k] = x[k]
+    rec.update({'type': x['type'], 'platform': x['platform'], 'status': 'researched', 'caliber': r['caliber'], 'action': action})
+    if r.get('capacity'):
+        rec['capacity'] = str(r['capacity'])
+    for k in ('barrelLengthIn', 'weightOz', 'msrpUsd'):
+        if isinstance(r.get(k), (int, float)) and r[k] > 0:
+            rec[k] = r[k]
+    rec.update({'summary': r['summary'].strip(), 'loadout': {}, 'finishes': {}, 'interfaces': {}, 'regulatory': reg, 'specs': specs,
+                'sources': sources, 'listings': [], 'lastVerified': TODAY, 'origin': 'catalog'})
+    L = r.get('listing')
+    if L and str(L.get('url', '')).startswith('https://'):
+        rid = L.get('retailerId') or x['brand']
+        rid = re.sub(r'[^a-z0-9.-]+', '-', rid.lower()).strip('-')
+        rec['listings'].append({'retailerId': rid, 'kind': 'manufacturer-page', 'url': L['url'], 'title': L.get('title') or x['model'],
+                                'foundBy': found_by, 'checkedAt': TODAY})
+    m = {'c': 1 if confirm(x, r) else 0}
+    if len(offered) >= 2:
+        m['o'] = offered
+    if fig:
+        m['f'] = fig
+    return rec, m
 
 
 # ---------------------------------------------------------------- 2) cartridges (loads2)

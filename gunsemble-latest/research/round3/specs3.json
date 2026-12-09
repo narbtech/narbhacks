@@ -1,0 +1,1731 @@
+{
+ "note": "Round-3 spec research as the helpers wrote it (2026-12-09); every record names the page it was read from. specs3-qa.json holds the QA pass's changes; tools/gen_owner2.py applies them.",
+ "batches": [
+  {
+   "batch": 1,
+   "records": [
+    {
+     "id": "glock-17l-gen5-mos",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 6.02,
+     "weightOz": 22.58,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Capacity Standard: 17, Optional: 10 / 24; Barrel Length 153 mm I 6.02 inch; Weight 640 g I 22.58 oz (without magazine)",
+     "summary": "Long-slide Gen5 Glock 17 with a 6.02-inch barrel and a slide cut for mounting optics.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g17l-gen5-mos",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G17L Gen5 MOS",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g17l-gen5-mos",
+      "title": "G17L Gen5 MOS"
+     }
+    },
+    {
+     "id": "glock-20-sf",
+     "caliber": "10mm Auto",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 4.61,
+     "weightOz": 27.34,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 10mm Auto; Capacity Standard: 15, Optional: 10; Barrel Length 117 mm | 4.61 inch; Weight 775 g | 27.34 oz (without magazine)",
+     "summary": "10mm Glock 20 built on a short-frame grip for smaller hands.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g20-sf",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G20 SF",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g20-sf",
+      "title": "G20 SF"
+     }
+    },
+    {
+     "id": "glock-20-v-mos",
+     "caliber": "10mm Auto",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 4.61,
+     "weightOz": 25.22,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 10mm Auto; Capacity Standard: 15; Barrel Length 117 mm I 4.61 inch; Weight 715 g I 25.22 oz (without magazine)",
+     "summary": "V-series 10mm Glock 20 with an optics-ready MOS slide.",
+     "source": {
+      "url": "https://us.glock.com/en/products/commercial-pistols/pistols/g20-v-mos",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G20 V MOS",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/commercial-pistols/pistols/g20-v-mos",
+      "title": "G20 V MOS"
+     }
+    },
+    {
+     "id": "glock-21-sf",
+     "caliber": ".45 ACP",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "13",
+     "barrelLengthIn": 4.61,
+     "weightOz": 26.1,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber .45 Auto; Capacity Standard: 13; Optional: 10; Barrel Length 117 mm | 4.61 inch; Weight (without magazine) 740 g | 26.10 oz",
+     "summary": "Short-frame version of the full-size .45 Glock 21 with a slimmer grip.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g21-sf",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G21 SF",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g21-sf",
+      "title": "G21 SF"
+     }
+    },
+    {
+     "id": "glock-22-gen4",
+     "caliber": ".40 S&W",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 4.49,
+     "weightOz": 22.75,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber .40 S&W; Capacity Standard: 15; Optional: 22 / 10; Barrel Length 114 mm | 4.49 inch; Weight (without magazine) 645 g | 22.75 oz",
+     "summary": "Fourth-generation full-size .40 S&W Glock 22.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g22-gen4",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "GLOCK 22 Gen4",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g22-gen4",
+      "title": "GLOCK 22 Gen4"
+     }
+    },
+    {
+     "id": "glock-22-gen3",
+     "caliber": ".40 S&W",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 4.49,
+     "weightOz": 22.75,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber .40 S&W; Capacity Standard: 15; Optional: 10 / 22; Barrel Length 114 mm | 4.49 inch; Weight (without magazine) 645 g | 22.75 oz",
+     "summary": "Full-size .40 S&W Glock 22 in the standard (non-Gen4) configuration.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g22",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "GLOCK 22",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g22",
+      "title": "GLOCK 22"
+     },
+     "notes": "Maker page is titled 'G22' with no generation shown; assumed to correspond to the Gen3 entry."
+    },
+    {
+     "id": "glock-45-v",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 4.02,
+     "weightOz": 20.11,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Capacity Standard: 17; Optional: 19 / 24 / 31 / 33; Barrel Length 102 mm | 4.02 inch; Weight 570 g | 20.11 oz (without magazine)",
+     "summary": "V-series Glock 45, a crossover-size 9mm with a full-size grip and compact-length slide.",
+     "source": {
+      "url": "https://us.glock.com/en/products/commercial-firearms/pistols/g45-v",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G45 V",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/commercial-firearms/pistols/g45-v",
+      "title": "G45 V"
+     }
+    },
+    {
+     "id": "glock-23-gen4",
+     "caliber": ".40 S&W",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "13",
+     "barrelLengthIn": 4.02,
+     "weightOz": 21.34,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber .40 S&W; Capacity Standard: 13; Optional: 10 / 15 / 22; Barrel Length 102 mm | 4.02 inch; Weight 605 g | 21.34 oz without magazine (890 g | 31.39 oz with loaded magazine)",
+     "summary": "Fourth-generation compact Glock 23 chambered in .40 S&W.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g23-gen4",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "GLOCK 23 Gen4",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g23-gen4",
+      "title": "GLOCK 23 Gen4"
+     }
+    }
+   ],
+   "skipped": [
+    {
+     "id": "glock-20-gen3",
+     "reason": "no Gen3-specific maker page found in search (only SF, Gen4, V MOS)"
+    },
+    {
+     "id": "glock-21-gen3",
+     "reason": "no Gen3-specific maker page found in search"
+    },
+    {
+     "id": "glock-34-gen5",
+     "reason": "only G34 Gen5 MOS and an unlabeled G34 page found; not confirmed as the non-MOS Gen5"
+    },
+    {
+     "id": "smith-wesson-686-deluxe",
+     "reason": "smith-wesson.com product pages return no spec text to the fetch tool (cart shell only); family pages list only name, caliber, price"
+    },
+    {
+     "id": "smith-wesson-686-plus-4-inch",
+     "reason": "smith-wesson.com product pages return no spec text to the fetch tool (cart shell only); family pages list only name, caliber, price"
+    },
+    {
+     "id": "smith-wesson-686-plus-mountain-gun",
+     "reason": "smith-wesson.com product pages return no spec text to the fetch tool (cart shell only); family pages list only name, caliber, price"
+    },
+    {
+     "id": "smith-wesson-mp9-shield-plus-optics-ready",
+     "reason": "smith-wesson.com product pages return no spec text to the fetch tool (cart shell only); family pages list only name, caliber, price"
+    },
+    {
+     "id": "smith-wesson-mp9-shield-plus-thumb-safety",
+     "reason": "smith-wesson.com product pages return no spec text to the fetch tool (cart shell only); family pages list only name, caliber, price"
+    }
+   ]
+  },
+  {
+   "batch": 2,
+   "records": [
+    {
+     "id": "ruger-american-rifle-gen-ii-ranch",
+     "caliber": "5.56x45mm NATO",
+     "calibersOffered": [
+      "5.56x45mm NATO",
+      ".300 AAC Blackout",
+      "7.62x39mm",
+      ".350 Legend",
+      "6mm ARC",
+      ".308 Winchester",
+      ".450 Bushmaster",
+      "6.5 Grendel",
+      "6.5 Creedmoor",
+      ".243 Winchester",
+      ".400 Legend",
+      ".22 ARC"
+     ],
+     "action": "Bolt-action",
+     "barrelLengthIn": 16.1,
+     "msrpUsd": 769,
+     "conditions": "Barrel length shown for the 5.56 NATO models; .350 Legend models list 16.40 in. Capacity and weight vary by model or are not listed.",
+     "asStated": "46919: 5.56 NATO, 16.10\" 40.8 cm, $769.00",
+     "summary": "Compact bolt-action Ranch rifle in the American Gen II line, offered in many short-action and AR-pattern-magazine chamberings with a 16-inch class barrel.",
+     "source": {
+      "url": "https://www.ruger.com/products/americanRifleRanchGenII/models.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Ruger American Rifle Generation II Ranch",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/americanRifleRanchGenII/models.html",
+      "title": "Ruger American Rifle Generation II Ranch"
+     }
+    },
+    {
+     "id": "ruger-lc-carbine",
+     "caliber": "10mm Auto",
+     "calibersOffered": [
+      "10mm Auto",
+      ".45 ACP",
+      "5.7x28mm"
+     ],
+     "action": "Semi-automatic",
+     "capacity": "30",
+     "conditions": "Capacity is for the 10mm Auto models (30); .45 Auto models list 13, 5.7x28mm models list 10 or 20. Barrel, weight, MSRP not uniform or not listed.",
+     "asStated": "19316: 10mm Auto, capacity 30; 19318: 45 Auto, capacity 13; 19300: 5.7x28mm, capacity 20",
+     "summary": "Ruger semi-automatic pistol-caliber carbine offered in 10mm Auto, .45 Auto and 5.7x28mm with detachable magazines.",
+     "source": {
+      "url": "https://www.ruger.com/products/lcCarbine/models.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "LC Carbine",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/lcCarbine/models.html",
+      "title": "Ruger LC Carbine"
+     },
+     "notes": "Action type not printed on the models page; recorded generically as semi-automatic."
+    },
+    {
+     "id": "ruger-super-blackhawk",
+     "caliber": ".44 Magnum",
+     "action": "Single-action revolver",
+     "capacity": "6",
+     "conditions": "Standard New Model Super Blackhawk; barrel lengths of 3.75 to 10.50 in. are offered and prices vary by model, so neither is recorded.",
+     "asStated": "0802: 44 Rem Mag, capacity 6, 7.50\" / 19 cm, $1099.00 (barrels 3.75\" to 10.50\" across models)",
+     "summary": "Heavy-frame six-shot single-action revolver chambered in .44 Magnum, sold in several barrel lengths.",
+     "source": {
+      "url": "https://www.ruger.com/products/newModelSuperBlackhawkStandard/models.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Ruger New Model Super Blackhawk Standard Single-Action Revolver Models",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/newModelSuperBlackhawkStandard/models.html",
+      "title": "Ruger New Model Super Blackhawk Standard"
+     }
+    },
+    {
+     "id": "ruger-blackhawk",
+     "caliber": ".357 Magnum",
+     "calibersOffered": [
+      ".357 Magnum",
+      ".41 Remington Magnum",
+      ".45 Colt",
+      ".30 Carbine"
+     ],
+     "action": "Single-action revolver",
+     "capacity": "6",
+     "msrpUsd": 889,
+     "conditions": "New Model Blackhawk Blued page; barrel lengths of 4.62 to 7.50 in. depend on model, so none is recorded.",
+     "asStated": "0306: 357 Mag, capacity 6, 4.62\" 11.7 cm, $889.00 (all models list 6 rounds and $889.00)",
+     "summary": "Blued six-shot single-action revolver offered in .357 Magnum, .41 Magnum, .45 Colt and .30 Carbine with several barrel lengths.",
+     "source": {
+      "url": "https://www.ruger.com/products/newModelBlackhawkBlued/models.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Ruger New Model Blackhawk Blued Single-Action Revolver Models",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/newModelBlackhawkBlued/models.html",
+      "title": "Ruger New Model Blackhawk Blued"
+     }
+    }
+   ],
+   "skipped": [
+    {
+     "id": "ruger-lc9s",
+     "reason": "Ruger LC9s spec/models pages return Page Not Found (discontinued); no other page read"
+    },
+    {
+     "id": "ruger-american-pistol-9mm",
+     "reason": "Ruger American Pistol models page returns Page Not Found (discontinued)"
+    },
+    {
+     "id": "ruger-gp100-357-magnum-6-inch",
+     "reason": "GP100 pages found in search returned Page Not Found when fetched; no 6-inch spec read"
+    },
+    {
+     "id": "smith-wesson-mp15-22-sport",
+     "reason": "S&W product page renders empty (client-side) to the fetcher; no specs readable"
+    },
+    {
+     "id": "smith-wesson-model-629-5-inch",
+     "reason": "S&W product page renders empty (client-side) to the fetcher; shop listing shows no specs"
+    },
+    {
+     "id": "ruger-american-pistol-compact",
+     "reason": "Ruger American Pistol Compact models page returns Page Not Found (discontinued)"
+    }
+   ]
+  },
+  {
+   "batch": 3,
+   "records": [
+    {
+     "id": "ruger-mark-iv-22-45-lite",
+     "caliber": ".22 LR",
+     "action": "Semi-automatic rimfire",
+     "capacity": "10+1",
+     "barrelLengthIn": 4.4,
+     "weightOz": 25,
+     "msrpUsd": 759,
+     "asStated": "Model 43956: Caliber 22 LR; Capacity 10+1; Barrel Length 4.40\" (11.1 cm); Overall Weight 25 oz. (708 g); Suggested Retail $759.00",
+     "summary": "Lightweight rimfire target and plinking pistol in the Mark IV 22/45 line, with a 4.40-inch barrel and a 10+1 magazine.",
+     "source": {
+      "url": "https://www.ruger.com/products/markIV2245Lite/specSheets/43956.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Ruger Mark IV 22/45 Lite Rimfire Pistol Model 43956",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/markIV2245Lite/specSheets/43956.html",
+      "title": "Mark IV 22/45 Lite Model 43956"
+     },
+     "notes": "Figures are for model 43956 (one of several 22/45 Lite variants); page does not print an action, so action is inferred from the model type."
+    },
+    {
+     "id": "ruger-mark-iv-hunter",
+     "caliber": ".22 LR",
+     "action": "Semi-automatic rimfire",
+     "capacity": "10+1",
+     "asStated": "Models 40177, 40118, 40160: 22 LR; 10+1; barrel 5.50\" or 6.88\"",
+     "summary": "Rimfire hunting-oriented pistol in the Mark IV line, offered with 5.50-inch and 6.88-inch barrels.",
+     "source": {
+      "url": "https://www.ruger.com/products/markIVHunter/models.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Ruger Mark IV Hunter Rimfire Pistol Models",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/markIVHunter/models.html",
+      "title": "Ruger Mark IV Hunter Rimfire Pistol Models"
+     },
+     "notes": "Models page lists no weights; barrel length and MSRP omitted because they vary by model. Page does not print an action; inferred from model type."
+    },
+    {
+     "id": "ruger-mark-iv-target",
+     "caliber": ".22 LR",
+     "action": "Semi-automatic rimfire",
+     "capacity": "10+1",
+     "asStated": "All listed Mark IV Target models: 22 LR; 10+1",
+     "summary": "Target-oriented rimfire pistol in the Ruger Mark IV line with a 10+1 magazine.",
+     "source": {
+      "url": "https://ruger.com/products/markIVTarget/models.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Ruger Mark IV Target Rimfire Pistol Models",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://ruger.com/products/markIVTarget/models.html",
+      "title": "Ruger Mark IV Target Rimfire Pistol Models"
+     },
+     "notes": "Models page lists no barrel length, weight, or a single MSRP (prices vary by model), so omitted. Page does not print an action; inferred from model type."
+    },
+    {
+     "id": "ruger-mini-14-tactical",
+     "caliber": "5.56x45mm NATO",
+     "calibersOffered": [
+      "5.56x45mm NATO",
+      ".300 AAC Blackout"
+     ],
+     "action": "Gas-operated semi-automatic",
+     "capacity": "20",
+     "asStated": "Models 5888/5847/5819: 5.56 NATO, 20, 16.12\" (40.9 cm); 5895/15800: 5.56 NATO, 20, 18.50\" (46.9 cm); 5864/5896: 300 BLK, 20, 16.12\"",
+     "summary": "Semi-automatic carbine in the Mini-14 line, offered in 5.56 NATO and 300 BLK with 20-round magazines and 16.12-inch or 18.50-inch barrels.",
+     "source": {
+      "url": "https://www.ruger.com/products/mini14TacticalRifle/models.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Ruger Mini-14 Tactical Rifle Models",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/mini14TacticalRifle/models.html",
+      "title": "Mini-14 Tactical Models"
+     },
+     "notes": "Barrel length and MSRP vary by model so omitted; no weights listed. Page does not print an action; inferred from model type. 300 BLK shown as .300 AAC Blackout."
+    },
+    {
+     "id": "sig-sauer-mcx-spear",
+     "caliber": "7.62x51mm NATO",
+     "action": "Semi-automatic, gas piston",
+     "capacity": "20",
+     "barrelLengthIn": 16,
+     "weightOz": 142.4,
+     "asStated": "RSPEAR-762-16B: Caliber 7.62x51; Capacity (1) 20rd Polymer Mag; Barrel Length 16 in [406.4 mm]; Weight 8.9 lb [4 kg]; Operating System/Action Semi-Auto, Short-Stroke-Piston",
+     "summary": "Full-size 7.62x51 short-stroke-piston rifle in SIG's MCX-SPEAR family, shown with a 16-inch barrel and 20-round polymer magazine.",
+     "source": {
+      "url": "https://www.sigsauer.com/spear.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "MCX-SPEAR Rifle",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/spear.html",
+      "title": "MCX-SPEAR Rifle"
+     },
+     "notes": "Figures are for RSPEAR-762-16B; the page also lists 13-inch variants. Fetch tool reported a stored copy, so exact read date is unconfirmed. Weight 8.9 lb x 16 = 142.4 oz."
+    },
+    {
+     "id": "sig-sauer-mcx-spear-lt",
+     "caliber": "5.56x45mm NATO",
+     "action": "Semi-automatic, gas piston",
+     "capacity": "30",
+     "barrelLengthIn": 16,
+     "weightOz": 118.4,
+     "asStated": "RMCX-556N-16B-LT-B: Caliber 5.56 NATO; (1) 30rd Polymer Mag; Barrel Length 16 in [406.4 mm]; Weight 7.4 lb; Semi-Auto, Short-Stroke-Piston",
+     "summary": "Lighter-weight MCX-SPEAR LT rifle in 5.56 with a 16-inch barrel and 30-round magazine.",
+     "source": {
+      "url": "https://www.sigsauer.com/mcx-spear-lt-5-56-16-rifle.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "MCX-SPEAR LT 5.56 16\" RIFLE",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/mcx-spear-lt-5-56-16-rifle.html",
+      "title": "MCX-SPEAR LT 5.56 16\" RIFLE"
+     },
+     "notes": "Figures are for the 5.56 16-inch variant; LT also offered in 7.62x39, .300 BLK and other lengths per search results (not read). Fetch tool reported stored copy. 7.4 lb x 16 = 118.4 oz."
+    },
+    {
+     "id": "sig-sauer-mcx-regulator",
+     "caliber": "5.56x45mm NATO",
+     "calibersOffered": [
+      "5.56x45mm NATO",
+      "7.62x39mm"
+     ],
+     "action": "Semi-automatic, gas piston",
+     "capacity": "10",
+     "barrelLengthIn": 16,
+     "weightOz": 126.4,
+     "conditions": "Weight with magazine (model RMCXR-556N-16B).",
+     "asStated": "RMCXR-556N-16B: 5.56 NATO; (1) 10rd Polymer Mag; 16 in [406.4 mm]; 7.9 lb [3.6 kg] w/ Magazine; Short-Stroke-Piston. RMCXR-762R-16B: 7.62x39; (1) 10rd Steel Mag; 16 in",
+     "summary": "MCX-based short-stroke-piston rifle offered in 5.56 and 7.62x39 with a 16-inch barrel and a 10-round magazine as listed.",
+     "source": {
+      "url": "https://www.sigsauer.com/mcx-r-regulator.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "MCX-REGULATOR Rifle",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/mcx-r-regulator.html",
+      "title": "MCX-REGULATOR Rifle"
+     },
+     "notes": "Fetch tool reported stored copy. 7.9 lb x 16 = 126.4 oz."
+    },
+    {
+     "id": "sig-sauer-mpx-k",
+     "caliber": "9mm Luger",
+     "action": "Semi-automatic, gas piston",
+     "capacity": "35",
+     "barrelLengthIn": 4.5,
+     "weightOz": 80,
+     "asStated": "PMPX-4B-9-35: Caliber 9mm Luger; (1) 35rd Polymer Mag; Barrel length 4.5 in; Weight 5 lb [2.3 kg]; Semi-Auto",
+     "summary": "Compact 9mm pistol-format MPX with a 4.5-inch barrel and 35-round magazine, using a closed-bolt gas piston system.",
+     "source": {
+      "url": "https://www.sigsauer.com/sig-mpx-k.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "SIG MPX K Pistol",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/sig-mpx-k.html",
+      "title": "SIG MPX K Pistol"
+     },
+     "notes": "Fetch tool reported stored copy. 5 lb x 16 = 80 oz."
+    },
+    {
+     "id": "sig-sauer-mpx-carbine",
+     "caliber": "9mm Luger",
+     "action": "Semi-automatic, gas piston",
+     "capacity": "35",
+     "barrelLengthIn": 16,
+     "weightOz": 106.08,
+     "asStated": "RMPX-16B-9-35: Caliber 9mm Luger; 35rd Polymer Mag; Barrel length 16 in [406.4 mm]; Weight 6.63 lb [3 kg]; Semi-Auto",
+     "summary": "Full-length 9mm MPX pistol-caliber carbine with a 16-inch barrel and a 35-round magazine.",
+     "source": {
+      "url": "https://www.sigsauer.com/sig-mpx-pcc.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "SIG MPX PCC Firearm",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/sig-mpx-pcc.html",
+      "title": "SIG MPX PCC Firearm"
+     },
+     "notes": "Maker page is titled MPX PCC (SIG's carbine); matched to catalog 'MPX Carbine' by name, reviewer may confirm. Page prints 'Semi-Auto' only; gas piston action taken from the MPX K page. Fetch tool reported stored copy. 6.63 lb x 16 = 106.08 oz."
+    },
+    {
+     "id": "sig-sauer-mcx-rattler-lt",
+     "caliber": "5.56x45mm NATO",
+     "calibersOffered": [
+      "5.56x45mm NATO",
+      ".300 AAC Blackout"
+     ],
+     "action": "Semi-automatic, gas piston",
+     "capacity": "30",
+     "barrelLengthIn": 7.75,
+     "weightOz": 88,
+     "asStated": "PMCX-556N-7B-LT-PCB: Caliber 5.56 NATO; (1) 30rd Polymer Mag; Barrel Length 7.75 in [196.85 mm]; Weight 5.5 lb [2.5 kg]; Short-Stroke-Piston. PMCX-300B-6B-LT-PCB: 300BLK; 6.75 in; 5.1 lb",
+     "summary": "Compact, lightweight MCX Rattler LT in pistol configuration, chambered in 5.56 or .300 BLK with a 30-round magazine and short-stroke piston.",
+     "source": {
+      "url": "https://www.sigsauer.com/mcx-rattler-lt.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "MCX-RATTLER LT Rifle",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/mcx-rattler-lt.html",
+      "title": "MCX-RATTLER LT"
+     },
+     "notes": "Figures are for the 5.56 pistol variant; the .300 BLK pistol is 6.75 in and 5.1 lb; SBR variants also listed (tag nfa.short-barrel if used). Fetch tool reported stored copy. 5.5 lb x 16 = 88 oz."
+    }
+   ],
+   "skipped": [
+    {
+     "id": "ruger-lcp-ii-380",
+     "reason": "Ruger spec-sheet URLs seen returned 404 or were other chamberings; no .380 page read"
+    },
+    {
+     "id": "ruger-mini-14-target",
+     "reason": "search returned no Mini-14 Target page"
+    },
+    {
+     "id": "ruger-sp101-357-magnum",
+     "reason": "models page returned 404"
+    },
+    {
+     "id": "ruger-sr22",
+     "reason": "models page returned 404"
+    },
+    {
+     "id": "sig-sauer-p210",
+     "reason": "family page has no specs; model pages not read (fetch allowance used)"
+    }
+   ]
+  },
+  {
+   "batch": 4,
+   "records": [
+    {
+     "id": "sig-sauer-p220-legion",
+     "caliber": ".45 ACP",
+     "action": "DA/SA hammer-fired semi-automatic",
+     "capacity": "8",
+     "barrelLengthIn": 4.4,
+     "weightOz": 30.4,
+     "conditions": "Weight as printed on the page; no magazine condition stated.",
+     "asStated": "Caliber 45 Auto; Capacity (3) 8rd Steel Mag; Barrel Length 4.4 in [111.76 mm]; Weight 30.4 oz [861.8 g]; Action Double Action / Single Action (DA/SA)",
+     "summary": "Full-size hammer-fired .45 pistol from SIG's Legion line with a 4.4-inch barrel and steel magazines.",
+     "source": {
+      "url": "https://www.sigsauer.com/p220-legion-45.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "P220 LEGION .45AUTO",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/p220-legion-45.html",
+      "title": "P220 LEGION .45AUTO"
+     },
+     "notes": "Page lists P220 Legion .45AUTO (SKU 220R-45-LEGION-R2); no MSRP shown."
+    },
+    {
+     "id": "sig-sauer-p226-x-five",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 5.0,
+     "weightOz": 45.6,
+     "conditions": "Weight as printed on the page; no magazine condition stated.",
+     "asStated": "Caliber 9mm Luger; Capacity (3) 10rd Steel Mag; Barrel Length 5 in [127 mm]; Weight 45.6 oz [1292.7 g]; Action Single-Action Only",
+     "summary": "Competition-style full-size P226 with a 5-inch barrel, single-action-only trigger and 10-round steel magazines.",
+     "source": {
+      "url": "https://www.sigsauer.com/p226-xfive-classic.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "P226-XFIVE CLASSIC",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/p226-xfive-classic.html",
+      "title": "P226-XFIVE CLASSIC"
+     },
+     "notes": "Figures are from the P226-XFIVE CLASSIC page; other X-Five variants may differ."
+    },
+    {
+     "id": "sig-sauer-p229-legion",
+     "caliber": "9mm Luger",
+     "action": "DA/SA hammer-fired semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 3.9,
+     "weightOz": 31.1,
+     "conditions": "Weight as printed on the page; no magazine condition stated.",
+     "asStated": "Model E29R-9-LEGION-R2: 9mm Luger; 15rd; Barrel Length 3.9 in [99.06 mm]; Weight 31.1 oz [882 g]; DA/SA",
+     "summary": "Compact hammer-fired 9mm from SIG's Legion line with a 3.9-inch barrel, offered in 10- and 15-round versions and in DA/SA or single-action-only trigger setups.",
+     "source": {
+      "url": "https://www.sigsauer.com/p229-legion-compact.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "P229 LEGION 9mm Luger Pistol",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/p229-legion-compact.html",
+      "title": "P229 LEGION 9mm Luger Pistol"
+     },
+     "notes": "Page lists nine variants; figures are from E29R-9-LEGION-R2 (15rd, DA/SA). Other variants: 10rd, SAO, weights 31 to 32.4 oz. No MSRP shown."
+    },
+    {
+     "id": "sig-sauer-p365-axg-legion",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10 or 17",
+     "barrelLengthIn": 3.1,
+     "weightOz": 26.0,
+     "conditions": "Weight as printed for the optic-ready versions; the SIG-LOC compact 17rd model prints 27.2 oz [772 g].",
+     "asStated": "Caliber 9mm Luger; (3) 10rd or (3) 17rd Steel Mag; Barrel Length 3.1 in; Weight 26 oz [737 g] (optic-ready versions)",
+     "summary": "Compact micro-sized P365 in the Legion trim with an AXG modular grip, compensated 3.1-inch barrel and steel magazines.",
+     "source": {
+      "url": "https://www.sigsauer.com/p365-axg-legion.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "P365-AXG LEGION 9mm Luger Pistol",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/p365-axg-legion.html",
+      "title": "P365-AXG LEGION 9mm Luger Pistol"
+     },
+     "notes": "A price appears inside one model name on the page but is not labelled MSRP, so it is omitted."
+    },
+    {
+     "id": "sig-sauer-p320-xten",
+     "caliber": "10mm Auto",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10 or 15",
+     "barrelLengthIn": 5.0,
+     "weightOz": 33.0,
+     "conditions": "Weight as printed on the page; no magazine condition stated.",
+     "asStated": "Caliber 10mm Auto; (2) 15rd or (2) 10rd Steel Mag; Barrel Length 5 in [127 mm]; Weight 33 oz [936 g] (optic-ready versions; SIG-LOC PRO version 33.7 oz)",
+     "summary": "Full-size 10mm version of the P320 with a 5-inch barrel, X-series grip and steel magazines.",
+     "source": {
+      "url": "https://www.sigsauer.com/p320-xten.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "P320-XTEN 10mm Pistol",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/p320-xten.html",
+      "title": "P320-XTEN 10mm Pistol"
+     },
+     "notes": "No MSRP shown. Page lists five variants (10 or 15 round, with or without manual safety)."
+    },
+    {
+     "id": "springfield-armory-hellcat-pro-osp",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "15 or 17",
+     "barrelLengthIn": 3.7,
+     "weightOz": 21.0,
+     "conditions": "Weight with flush magazine.",
+     "asStated": "Caliber 9mm; 15-round and 17-round magazines (both included); Barrel Length 3.7\"; Weight 21 oz with flush mag, 21.4 oz with extended mag; MSRP $670",
+     "summary": "Micro-compact optic-ready Hellcat with a 3.7-inch barrel; ships with both 15- and 17-round magazines.",
+     "source": {
+      "url": "https://www.springfield-armory.com/hellcat-series-handguns/hellcat-pro-handguns/hellcat-pro-osp-9mm-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "Hellcat Pro OSP 9mm Handgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/hellcat-series-handguns/hellcat-pro-handguns/hellcat-pro-osp-9mm-handgun/",
+      "title": "Hellcat Pro OSP 9mm Handgun"
+     },
+     "notes": "Page does not state the action; striker-fired taken from the catalog type, not the page.",
+     "msrpUsd": 670
+    },
+    {
+     "id": "springfield-armory-1911-ronin",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "capacity": "9",
+     "barrelLengthIn": 5.0,
+     "weightOz": 41.0,
+     "conditions": "Weight as printed; no magazine condition stated.",
+     "asStated": "Caliber 9mm; Capacity (1) 9-Round; Barrel Length 5\" Forged Stainless Steel, Match Grade; Weight 41 oz",
+     "summary": "Full-size 5-inch 1911 in 9mm from the Ronin line, with a match-grade stainless barrel.",
+     "source": {
+      "url": "https://springfield-armory.com/products/1911-ronin-operator-9mm",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 Ronin 9mm Handgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://springfield-armory.com/products/1911-ronin-operator-9mm",
+      "title": "1911 Ronin 9mm Handgun"
+     },
+     "notes": "Page is for PX9119L 1911 Ronin 9mm and says the model is discontinued; no MSRP shown. Action not printed; single-action is inherent to the 1911 design, not read from the page."
+    },
+    {
+     "id": "springfield-armory-echelon-4-5f",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "17 or 20",
+     "barrelLengthIn": 4.5,
+     "weightOz": 23.9,
+     "conditions": "Weight with flush magazine.",
+     "asStated": "Caliber 9mm; 17-Round and 20-Round magazines (one of each included); Barrel Length 4.5\"; Weight 23.9 oz w/ Flush Mag, 24.3 oz w/ Extended Mag; MSRP $710; Striker-fired",
+     "summary": "Full-size optic-ready striker-fired 9mm with a 4.5-inch barrel; ships with one 17-round and one 20-round magazine.",
+     "source": {
+      "url": "https://www.springfield-armory.com/echelon-series-handguns/echelon-handguns/echelon-45-9mm-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "Echelon 4.5F 9mm Handgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/echelon-series-handguns/echelon-handguns/echelon-45-9mm-handgun/",
+      "title": "Echelon 4.5F 9mm Handgun"
+     },
+     "notes": "Page is EC9459B-U; the page was only read to its first 100000 characters.",
+     "msrpUsd": 710
+    },
+    {
+     "id": "springfield-armory-hellion",
+     "caliber": "5.56x45mm NATO",
+     "action": "Semi-automatic, gas piston",
+     "capacity": "30",
+     "barrelLengthIn": 16.0,
+     "weightOz": 128.0,
+     "conditions": "Weight as printed (8 lbs); no magazine condition stated.",
+     "asStated": "Caliber 5.56x45mm NATO (.223 REM); (1) 30-Round Magpul PMAG Gen M3; Barrel 16\" CMV, Melonite, 1:7; Weight 8 lbs; Operating System: 2-Position Adjustable, Short Stroke Piston; MSRP $2,040",
+     "summary": "Bullpup 5.56 rifle with a 16-inch barrel, short-stroke gas piston and a 30-round magazine.",
+     "source": {
+      "url": "https://www.springfield-armory.com/hellion-series/hellion-rifles/hellion-556-rifle/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "Hellion 5.56 Rifle",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/hellion-series/hellion-rifles/hellion-556-rifle/",
+      "title": "Hellion 5.56 Rifle"
+     },
+     "notes": "Page HL916556B (16-inch); other Hellion versions have 18 and 20-inch barrels. Overall length printed as 28.25 to 29.75 in.",
+     "msrpUsd": 2040
+    },
+    {
+     "id": "springfield-armory-m1a-standard-issue",
+     "caliber": ".308 Winchester",
+     "action": "Gas-operated semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 22.0,
+     "weightOz": 147.0,
+     "conditions": "Weight as printed (9 lbs 3 oz = 147 oz); no magazine condition stated.",
+     "asStated": "Caliber .308 WIN (7.62x51mm NATO); (1) 10-Round; Barrel Length 22\"; Weight 9 lbs 3 oz; MSRP $1,914",
+     "summary": "Semi-automatic .308 rifle in the M1A line with a 22-inch barrel and a 10-round magazine, in the plain service-style configuration.",
+     "source": {
+      "url": "https://www.springfield-armory.com/m1a-series-rifles/m1a-standard-issue-rifles/m1a-standard-issue-308-rifle",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "M1A Standard Issue .308 Rifle",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/m1a-series-rifles/m1a-standard-issue-rifles/m1a-standard-issue-308-rifle",
+      "title": "M1A Standard Issue .308 Rifle"
+     },
+     "notes": "Page MA9102. Action not printed on the page; gas-operated semi-automatic is the maker's M1A type from general knowledge, not read here.",
+     "msrpUsd": 1914
+    },
+    {
+     "id": "springfield-armory-hellcat-osp",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "11 or 13",
+     "barrelLengthIn": 3.0,
+     "weightOz": 17.9,
+     "conditions": "Weight with flush magazine.",
+     "asStated": "Caliber 9mm; (1) 11-Round, (1) 13-Round Extended; Barrel Length 3\" Hammer Forged Steel; Weight 17.9 oz w/ Flush Mag, 18.3 oz w/ Extended Mag; MSRP $653",
+     "summary": "Optic-ready micro-compact Hellcat with a 3-inch barrel, shipping with an 11-round and a 13-round magazine.",
+     "source": {
+      "url": "https://www.springfield-armory.com/hellcat-series-handguns/hellcat-3-micro-compact-handguns/hellcat-3-micro-compact-osp-9mm-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "Hellcat 3 inch Micro-Compact OSP 9mm Handgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/hellcat-series-handguns/hellcat-3-micro-compact-handguns/hellcat-3-micro-compact-osp-9mm-handgun/",
+      "title": "Hellcat 3 inch Micro-Compact OSP 9mm Handgun"
+     },
+     "notes": "Page HC9319BOSP. Action not stated on the page; striker-fired taken from the catalog type.",
+     "msrpUsd": 653
+    },
+    {
+     "id": "springfield-armory-1911-trp",
+     "caliber": ".45 ACP",
+     "action": "Single-action semi-automatic",
+     "capacity": "8",
+     "barrelLengthIn": 5.0,
+     "weightOz": 39.2,
+     "conditions": "Weight as printed; no magazine condition stated.",
+     "asStated": "Caliber .45 ACP; (3) 8-Round; Barrel Length 5\" Forged Stainless Steel, Match Grade; Weight 39.2 oz; MSRP $1,899",
+     "summary": "Full-size 5-inch .45 ACP 1911 in the TRP line, supplied with three 8-round magazines.",
+     "source": {
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-trp-2023-handguns/1911-trp-classic-45-acp-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 TRP Classic .45 ACP Handgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-trp-2023-handguns/1911-trp-classic-45-acp-handgun/",
+      "title": "1911 TRP Classic .45 ACP Handgun"
+     },
+     "notes": "Figures are from the TRP Classic .45 ACP page (PC9125); other TRP versions, including 9mm, differ. Action not printed; single-action is inherent to the 1911 design, not read from the page.",
+     "msrpUsd": 1899
+    },
+    {
+     "id": "springfield-armory-1911-operator",
+     "caliber": ".45 ACP",
+     "action": "Single-action semi-automatic",
+     "capacity": "8",
+     "barrelLengthIn": 5.0,
+     "weightOz": 42.0,
+     "conditions": "Weight as printed; no magazine condition stated.",
+     "asStated": "Caliber .45 ACP; (2) 8-Round; Barrel Length 5\" Forged Stainless Steel, Match Grade; Weight 42 oz",
+     "summary": "Full-size 5-inch .45 ACP 1911 in the Operator line, supplied with two 8-round magazines.",
+     "source": {
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-operator-handguns/1911-operator-45-acp-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 Operator .45 ACP Handgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-operator-handguns/1911-operator-45-acp-handgun/",
+      "title": "1911 Operator .45 ACP Handgun"
+     },
+     "notes": "Page PO9230; no model MSRP shown. Operator also comes in 9mm and 4.25 inch versions. Action not printed; single-action is inherent to the 1911 design, not read from the page."
+    },
+    {
+     "id": "sig-sauer-p365",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10+1",
+     "barrelLengthIn": 3.1,
+     "weightOz": 17.8,
+     "conditions": "Weight as printed; no magazine condition stated.",
+     "asStated": "Caliber 9mm Luger; 10+1; Barrel Length 3.1 in [78.74 mm]; Weight 17.8 oz [504.6 g]; Striker-fired",
+     "summary": "Original micro-compact P365 (Nitron finish) with a 3.1-inch barrel and a 10+1 capacity.",
+     "source": {
+      "url": "https://www.sigsauer.com/p365-nitron-micro-compact.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "P365 NITRON MICRO-COMPACT 9mm Luger Pistol",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "sig-sauer",
+      "kind": "manufacturer-page",
+      "url": "https://www.sigsauer.com/p365-nitron-micro-compact.html",
+      "title": "P365 NITRON MICRO-COMPACT 9mm Luger Pistol"
+     },
+     "notes": "Page is P365 Nitron Micro-Compact (365-9-BXR3 and manual-safety variants); no MSRP shown."
+    },
+    {
+     "id": "springfield-armory-1911-emissary",
+     "caliber": ".45 ACP",
+     "action": "Single-action semi-automatic",
+     "capacity": "8",
+     "barrelLengthIn": 5.0,
+     "weightOz": 43.0,
+     "conditions": "Weight as printed; no magazine condition stated.",
+     "asStated": "Caliber .45 ACP; 8-Round (2 magazines included); Barrel Length 5\"; Weight 43 oz",
+     "summary": "Full-size 5-inch .45 ACP 1911 from the Emissary line, with two 8-round magazines.",
+     "source": {
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-emissary-handguns/1911-emissary-45-acp-handgun-black/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 Emissary .45 ACP Handgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-emissary-handguns/1911-emissary-45-acp-handgun-black/",
+      "title": "1911 Emissary .45 ACP Handgun"
+     },
+     "notes": "Page PX9230L is marked Discontinued; no model MSRP shown. Emissary also comes in 9mm and 4.25 inch versions. Action not printed; single-action is inherent to the 1911 design, not read from the page."
+    }
+   ],
+   "skipped": [
+    {
+     "id": "sig-sauer-p320-xfive",
+     "reason": "only the P320-XFIVE LEGION page was read; its figures belong to that variant, not the base X-Five"
+    }
+   ]
+  },
+  {
+   "batch": 5,
+   "records": [
+    {
+     "id": "taurus-gx4-carry",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 3.7,
+     "weightOz": 21.51,
+     "msrpUsd": 359.99,
+     "conditions": "Weight stated as unloaded.",
+     "asStated": "Caliber 9MM LUGER; Capacity 15 Rounds; Barrel Length 3.70 In.; Overall Weight 21.51 Oz. (Unloaded); MSRP $359.99; Action SAO",
+     "summary": "Micro-compact GX4 variant with a 3.7-inch barrel and a 15-round magazine.",
+     "source": {
+      "url": "https://www.taurususa.com/product/pistols/taurus-gx4/taurus-gx4-carry-9mm/",
+      "publisher": "Taurus",
+      "kind": "manufacturer",
+      "title": "Taurus GX4 Carry 9x19mm",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "taurus",
+      "kind": "manufacturer-page",
+      "url": "https://www.taurususa.com/product/pistols/taurus-gx4/taurus-gx4-carry-9mm/",
+      "title": "Taurus GX4 Carry 9x19mm"
+     },
+     "notes": "Page prints MSRP as '$: 359.99'."
+    },
+    {
+     "id": "taurus-gx4-t-o-r-o",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "barrelLengthIn": 3.06,
+     "weightOz": 18.7,
+     "msrpUsd": 359.99,
+     "conditions": "Weight stated as unloaded.",
+     "asStated": "Caliber 9MM LUGER; Barrel Length 3.06 In.; Overall Weight 18.70 Oz. (Unloaded); MSRP $359.99; Action SAO",
+     "summary": "Micro-compact GX4 with a 3.06-inch barrel, built for optic mounting per the T.O.R.O. name.",
+     "source": {
+      "url": "https://www.taurususa.com/product/pistols/taurus-gx4/taurus-gx4-tm-t-o-r-o-black-9mm-luger-micro-compact-11-rds/",
+      "publisher": "Taurus",
+      "kind": "manufacturer",
+      "title": "Taurus GX4 T.O.R.O. Black 9mm",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "taurus",
+      "kind": "manufacturer-page",
+      "url": "https://www.taurususa.com/product/pistols/taurus-gx4/taurus-gx4-tm-t-o-r-o-black-9mm-luger-micro-compact-11-rds/",
+      "title": "Taurus GX4 T.O.R.O. Black 9mm"
+     },
+     "notes": "Capacity omitted: page title says 11 Rds but spec field says 13 Rounds. Page is the black T.O.R.O. 3.06-inch version."
+    },
+    {
+     "id": "taurus-gx4-xl",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 3.71,
+     "weightOz": 20.0,
+     "msrpUsd": 359.99,
+     "conditions": "Weight stated as unloaded.",
+     "asStated": "Caliber 9MM LUGER; Capacity 10 Rounds; Barrel Length 3.71 In.; Overall Weight 20.00 Oz. (Unloaded); MSRP $359.99; Action SAO",
+     "summary": "Longer-grip, longer-barrel GX4 variant; this listing is the 10-round configuration.",
+     "source": {
+      "url": "https://www.taurususa.com/product/pistols/taurus-gx4/taurus-gx4xl-black-9mm-luger-3-7-in-10-rds/?mc_eid=09496cf05b",
+      "publisher": "Taurus",
+      "kind": "manufacturer",
+      "title": "Taurus GX4XL Standard 10 Rds",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "taurus",
+      "kind": "manufacturer-page",
+      "url": "https://www.taurususa.com/product/pistols/taurus-gx4/taurus-gx4xl-black-9mm-luger-3-7-in-10-rds/?mc_eid=09496cf05b",
+      "title": "Taurus GX4XL Standard 10 Rds"
+     }
+    },
+    {
+     "id": "taurus-g3x",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 3.2,
+     "weightOz": 22.6,
+     "msrpUsd": 325.99,
+     "conditions": "Weight stated as unloaded.",
+     "asStated": "Caliber 9MM LUGER; Capacity 15 Rounds; Barrel Length 3.20 In.; Overall Weight 22.60 Oz. (Unloaded); MSRP $325.99; Action SA w/Restrike",
+     "summary": "Compact G3-family pistol with a 3.2-inch barrel and 15-round magazine.",
+     "source": {
+      "url": "https://www.taurususa.com/product/pistols/taurus-g3/taurus-r-g3x-tenifer-matte-black-9mm-luger-compact-15-rds/",
+      "publisher": "Taurus",
+      "kind": "manufacturer",
+      "title": "Taurus G3X",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "taurus",
+      "kind": "manufacturer-page",
+      "url": "https://www.taurususa.com/product/pistols/taurus-g3/taurus-r-g3x-tenifer-matte-black-9mm-luger-compact-15-rds/",
+      "title": "Taurus G3X"
+     }
+    },
+    {
+     "id": "taurus-th9",
+     "caliber": "9mm Luger",
+     "action": "DA/SA hammer-fired semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 4.27,
+     "weightOz": 28.2,
+     "msrpUsd": 376.95,
+     "conditions": "Weight stated as unloaded.",
+     "asStated": "Caliber 9MM LUGER; Capacity 17 Rounds; Barrel length 4.27 In.; Overall weight 28.20 Oz. (Unloaded); MSRP $: 376.95; Action DA/SA",
+     "summary": "Full-size hammer-fired TH pistol in 9mm with a 17-round magazine.",
+     "source": {
+      "url": "https://www.taurususa.com/product/pistols/taurus-th/taurus-r-th-matte-black-brown-9mm-luger-full-size-17-rds/",
+      "publisher": "Taurus",
+      "kind": "manufacturer",
+      "title": "Taurus TH Matte Black / Brown 9mm Full Size 17 Rds.",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "taurus",
+      "kind": "manufacturer-page",
+      "url": "https://www.taurususa.com/product/pistols/taurus-th/taurus-r-th-matte-black-brown-9mm-luger-full-size-17-rds/",
+      "title": "Taurus TH Matte Black / Brown 9mm Full Size 17 Rds."
+     },
+     "notes": "Figures from the black/brown 9mm full-size TH page."
+    },
+    {
+     "id": "taurus-th9c",
+     "caliber": "9mm Luger",
+     "action": "DA/SA hammer-fired semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 3.54,
+     "weightOz": 25.0,
+     "msrpUsd": 376.95,
+     "conditions": "Weight stated as unloaded.",
+     "asStated": "Caliber 9MM LUGER; Capacity 17 Rounds; Barrel length 3.54 In.; Overall weight 25.00 Oz. (Unloaded); MSRP $: 376.95; Action DA/SA",
+     "summary": "Compact version of the hammer-fired TH pistol in 9mm.",
+     "source": {
+      "url": "https://www.taurususa.com/product/pistols/taurus-th/taurus-r-thc-matte-black-od-green-9mm-luger-compact-17-rds/",
+      "publisher": "Taurus",
+      "kind": "manufacturer",
+      "title": "Taurus THc Matte Black / OD Green 9mm Compact 17 Rds.",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "taurus",
+      "kind": "manufacturer-page",
+      "url": "https://www.taurususa.com/product/pistols/taurus-th/taurus-r-thc-matte-black-od-green-9mm-luger-compact-17-rds/",
+      "title": "Taurus THc Matte Black / OD Green 9mm Compact 17 Rds."
+     },
+     "notes": "Maker names this model THc."
+    },
+    {
+     "id": "taurus-th40",
+     "caliber": ".40 S&W",
+     "action": "DA/SA hammer-fired semi-automatic",
+     "capacity": "15",
+     "asStated": "Taurus TH (40 S&W Full Size): Caliber 40 S&W; Capacity 15 Rds.; Action Hammer-fired SA/DA",
+     "summary": "Full-size hammer-fired TH pistol chambered in .40 S&W.",
+     "source": {
+      "url": "https://www.taurususa.com/firearms/pistols/taurus-th/",
+      "publisher": "Taurus",
+      "kind": "manufacturer",
+      "title": "Taurus TH - 9mm & 40 S&W",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "taurus",
+      "kind": "manufacturer-page",
+      "url": "https://www.taurususa.com/firearms/pistols/taurus-th/",
+      "title": "Taurus TH - 9mm & 40 S&W"
+     },
+     "notes": "From the TH family listing page only; barrel, weight and MSRP not printed there.",
+     "calibersOffered": [
+      ".40 S&W",
+      "9mm Luger"
+     ]
+    },
+    {
+     "id": "springfield-armory-prodigy-4-25-9mm",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "capacity": "17 or 20",
+     "barrelLengthIn": 4.25,
+     "weightOz": 32.5,
+     "msrpUsd": 1530,
+     "conditions": "Weight as printed on the product page; page does not say loaded or unloaded.",
+     "asStated": "Caliber 9mm; Capacity 17+1 and 20+1 (1 17-Round, 1 20-Round magazine); Barrel 4.25\" Forged Stainless Steel, Match Grade, Bull, 1:16; Weight 32.5 oz; MSRP $1,530",
+     "summary": "Double-stack 1911 DS Prodigy in 9mm with a 4.25-inch bull barrel; ships with 17- and 20-round magazines.",
+     "source": {
+      "url": "https://www.springfield-armory.com/1911-ds-series-handguns/1911-ds-prodigy-handguns/1911-ds-prodigy-4-25-aos-9mm-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 DS Prodigy 4.25 AOS 9mm Handgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/1911-ds-series-handguns/1911-ds-prodigy-handguns/1911-ds-prodigy-4-25-aos-9mm-handgun/",
+      "title": "1911 DS Prodigy 4.25 AOS 9mm Handgun"
+     },
+     "notes": "Figures from the AOS (optics-ready) 4.25-inch page. Page does not print an action; single-action listed as the 1911-platform design, not read from the page."
+    },
+    {
+     "id": "springfield-armory-prodigy-5-9mm",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "capacity": "17 or 20",
+     "barrelLengthIn": 5.0,
+     "weightOz": 33.0,
+     "msrpUsd": 1530,
+     "conditions": "Weight as printed on the product page; page does not say loaded or unloaded.",
+     "asStated": "Caliber 9mm; Capacity 17+1 and 20+1; Barrel 5\"; Weight 33 oz; MSRP $1,530",
+     "summary": "Double-stack 1911 DS Prodigy in 9mm with a 5-inch barrel and 17- or 20-round magazines.",
+     "source": {
+      "url": "https://www.springfield-armory.com/1911-ds-series-handguns/1911-ds-prodigy-handguns/1911-ds-prodigy-aos-9mm-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 DS Prodigy AOS 9mm Handgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/1911-ds-series-handguns/1911-ds-prodigy-handguns/1911-ds-prodigy-aos-9mm-handgun/",
+      "title": "1911 DS Prodigy AOS 9mm Handgun"
+     },
+     "notes": "Figures from the AOS (optics-ready) 5-inch page. Page does not print an action; single-action listed as the 1911-platform design, not read from the page."
+    },
+    {
+     "id": "taurus-856-defender",
+     "caliber": ".38 Special",
+     "action": "Double/single-action revolver",
+     "capacity": "6",
+     "barrelLengthIn": 3.0,
+     "weightOz": 23.5,
+     "msrpUsd": 513.99,
+     "conditions": "Weight stated as unloaded.",
+     "asStated": "Caliber 38 SPECIAL +P; Capacity 6 Rounds; Barrel Length 3.00 In.; Overall Weight 23.50 Oz. (Unloaded); MSRP $: 513.99; Action DA/SA",
+     "summary": "Six-shot small-frame revolver with a 3-inch barrel, the Defender version of the 856.",
+     "source": {
+      "url": "https://www.taurususa.com/product/revolvers/small-frame-revolvers/taurus-856/taurus-defender-856-t-o-r-o-38-spl-p-stainless-steel-3-00-in/",
+      "publisher": "Taurus",
+      "kind": "manufacturer",
+      "title": "Taurus Defender 856 T.O.R.O.",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "taurus",
+      "kind": "manufacturer-page",
+      "url": "https://www.taurususa.com/product/revolvers/small-frame-revolvers/taurus-856/taurus-defender-856-t-o-r-o-38-spl-p-stainless-steel-3-00-in/",
+      "title": "Taurus Defender 856 T.O.R.O."
+     },
+     "notes": "Figures from the Defender 856 T.O.R.O. 3-inch page."
+    },
+    {
+     "id": "taurus-856-ultra-lite",
+     "caliber": ".38 Special",
+     "action": "Double/single-action revolver",
+     "capacity": "6",
+     "barrelLengthIn": 2.0,
+     "weightOz": 22.0,
+     "msrpUsd": 446.99,
+     "conditions": "Weight stated as unloaded.",
+     "asStated": "Caliber 38 SPECIAL +P; Capacity 6 Rounds; Barrel Length 2.00 In.; Overall Weight 22.00 Oz. (Unloaded); MSRP $: 446.99; Action DA/SA",
+     "summary": "Six-shot small-frame revolver with a 2-inch barrel in the Ultra-Lite line.",
+     "source": {
+      "url": "https://www.taurususa.com/product/revolvers/small-frame-revolvers/taurus-856/taurus-r-856-38-spl-p-matte-natural-anodized-ultra-lite-2-in/",
+      "publisher": "Taurus",
+      "kind": "manufacturer",
+      "title": "Taurus 856 Ultra-Lite 38 Spl +P 2 in.",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "taurus",
+      "kind": "manufacturer-page",
+      "url": "https://www.taurususa.com/product/revolvers/small-frame-revolvers/taurus-856/taurus-r-856-38-spl-p-matte-natural-anodized-ultra-lite-2-in/",
+      "title": "Taurus 856 Ultra-Lite 38 Spl +P 2 in."
+     },
+     "notes": "Figures from the matte natural anodized Ultra-Lite 2-inch page (URL slug says ultra-lite)."
+    },
+    {
+     "id": "springfield-armory-xd-s-mod-2-3-3",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "7 or 9",
+     "barrelLengthIn": 3.3,
+     "weightOz": 21.5,
+     "conditions": "Weight with flush magazine (22.5 oz with extended magazine).",
+     "asStated": "Caliber 9mm; Capacity 9+1 rounds of 9mm onboard (1) 7-Round, (1) 9-Round Extended; Barrel 3.3\" Hammer Forged Steel; Weight 21.5 oz w/ Flush Mag, 22.5 oz w/ Extended Mag",
+     "summary": "Single-stack subcompact XD-S Mod.2 with a 3.3-inch barrel, supplied with 7- and 9-round magazines.",
+     "source": {
+      "url": "https://www.springfield-armory.com/xd-series-handguns/xd-s-mod-2-handguns/xd-s-mod-2-33-single-stack-9mm-handgun-tritium-sight/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "XD-S Mod.2 3.3 Single Stack 9mm Handgun w/ Tritium Sight",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "springfield-armory",
+      "kind": "manufacturer-page",
+      "url": "https://www.springfield-armory.com/xd-series-handguns/xd-s-mod-2-handguns/xd-s-mod-2-33-single-stack-9mm-handgun-tritium-sight/",
+      "title": "XD-S Mod.2 3.3 Single Stack 9mm Handgun w/ Tritium Sight"
+     },
+     "notes": "Page is marked Discontinued (tritium-sight version); no MSRP printed. Action not printed on page; striker-fired listed from general knowledge of the XD-S line."
+    },
+    {
+     "id": "mossberg-maverick-88",
+     "caliber": "12 gauge",
+     "action": "Pump-action",
+     "capacity": "5+1",
+     "barrelLengthIn": 28.0,
+     "msrpUsd": 290.0,
+     "conditions": "Barrel for the All-Purpose configuration.",
+     "asStated": "Gauge 12 Gauge; Capacity 5+1; Barrel length 28\"; Weight 7; MSRP $290.00; Action Pump-Action",
+     "summary": "Budget pump-action 12-gauge with a 28-inch barrel; this page is the All-Purpose model.",
+     "source": {
+      "url": "https://www.mossberg.com/maverick-88-all-purpose-31010.html",
+      "publisher": "Mossberg",
+      "kind": "manufacturer",
+      "title": "Maverick 88 - All-Purpose",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "mossberg",
+      "kind": "manufacturer-page",
+      "url": "https://www.mossberg.com/maverick-88-all-purpose-31010.html",
+      "title": "Maverick 88 - All-Purpose"
+     },
+     "notes": "Page prints weight as '7' without units, so weight omitted. Figures are for the All-Purpose version."
+    }
+   ],
+   "skipped": [
+    {
+     "id": "taurus-tx22",
+     "reason": "product page fetch failed; family page lacks barrel, weight, action"
+    },
+    {
+     "id": "taurus-tx22-compact",
+     "reason": "family page lists only caliber and capacity (10 or 13), no action, barrel or weight"
+    },
+    {
+     "id": "mossberg-500-cruiser",
+     "reason": "no exact 500 Cruiser product page found in search"
+    }
+   ]
+  },
+  {
+   "batch": 6,
+   "records": [
+    {
+     "id": "mossberg-500-tactical",
+     "caliber": "12 gauge",
+     "action": "Pump-action",
+     "capacity": "5+1",
+     "barrelLengthIn": 18.5,
+     "msrpUsd": 636,
+     "conditions": "Page is the 500 Tactical JIC listing; weight printed without a unit, so omitted.",
+     "asStated": "Gauge 12 Gauge; Capacity 5+1; Barrel Length 18.5\"; MSRP $636.00; Chamber Length 3\"",
+     "summary": "Pump-action 12 gauge in the 500 Tactical configuration with an 18.5 inch barrel and a five-plus-one capacity.",
+     "source": {
+      "url": "https://www.mossberg.com/500-tactical-jic-51340.html",
+      "publisher": "Mossberg",
+      "kind": "manufacturer",
+      "title": "500 Tactical",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "mossberg",
+      "kind": "manufacturer-page",
+      "url": "https://www.mossberg.com/500-tactical-jic-51340.html",
+      "title": "500 Tactical"
+     },
+     "notes": "Page is the JIC-series 500 Tactical; other 500 Tactical variants may differ."
+    },
+    {
+     "id": "mossberg-590-retrograde",
+     "caliber": "12 gauge",
+     "action": "Pump-action",
+     "capacity": "8+1",
+     "barrelLengthIn": 20,
+     "msrpUsd": 721,
+     "conditions": "Weight printed without a unit, so omitted.",
+     "asStated": "Gauge 12 Gauge; Capacity 8+1; Barrel Length 20\"; MSRP $721.00; Chamber Length 3\"",
+     "summary": "Retro-styled pump-action 12 gauge with a 20 inch barrel and an eight-plus-one capacity.",
+     "source": {
+      "url": "https://www.mossberg.com/590-retrograde-52150.html",
+      "publisher": "Mossberg",
+      "kind": "manufacturer",
+      "title": "590 Retrograde",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "mossberg",
+      "kind": "manufacturer-page",
+      "url": "https://www.mossberg.com/590-retrograde-52150.html",
+      "title": "590 Retrograde"
+     }
+    },
+    {
+     "id": "mossberg-940-pro-waterfowl",
+     "caliber": "12 gauge",
+     "action": "Semi-automatic",
+     "capacity": "4+1",
+     "barrelLengthIn": 28,
+     "msrpUsd": 1141,
+     "conditions": "Weight printed without a unit, so omitted.",
+     "asStated": "Gauge 12 Gauge; Capacity 4+1; Barrel Length 28\"; MSRP $1,141.00; Chamber Length 3\"",
+     "summary": "Semi-automatic 12 gauge waterfowl model in the 940 Pro line with a 28 inch barrel and a four-plus-one capacity.",
+     "source": {
+      "url": "https://www.mossberg.com/940-pro-waterfowl-85186.html",
+      "publisher": "Mossberg",
+      "kind": "manufacturer",
+      "title": "940 Pro Waterfowl",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "mossberg",
+      "kind": "manufacturer-page",
+      "url": "https://www.mossberg.com/940-pro-waterfowl-85186.html",
+      "title": "940 Pro Waterfowl"
+     },
+     "notes": "Several 940 Pro Waterfowl SKUs exist (85164, 85186); figures are from 85186."
+    },
+    {
+     "id": "remington-870-sps-superslug",
+     "caliber": "12 gauge",
+     "action": "Pump-action",
+     "barrelLengthIn": 25.5,
+     "weightOz": 126,
+     "conditions": "Weight printed in pounds; page gives no capacity.",
+     "asStated": "Gauge 12 gauge; Barrel length 25 1/2\"; Weight 7 7/8 lbs.",
+     "summary": "Slide-action 12 gauge slug-oriented 870 with a 25.5 inch barrel.",
+     "source": {
+      "url": "https://www.remarms.com/shotguns/pump-action/model-870/model-870-sps-superslug",
+      "publisher": "Remington",
+      "kind": "manufacturer",
+      "title": "Model 870 SPS Superslug",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "remington",
+      "kind": "manufacturer-page",
+      "url": "https://www.remarms.com/shotguns/pump-action/model-870/model-870-sps-superslug",
+      "title": "Model 870 SPS Superslug"
+     }
+    },
+    {
+     "id": "remington-870-synthetic-tactical-7-round",
+     "caliber": "12 gauge",
+     "action": "Pump-action",
+     "capacity": "6",
+     "barrelLengthIn": 18.5,
+     "weightOz": 120,
+     "conditions": "Page states six-round magazine capacity; weight is the table's average weight in pounds.",
+     "asStated": "Gauge 12 gauge; Six-round magazine capacity; Barrel length 18 1/2\"; Avg. Wt. 7 1/2 lbs.",
+     "summary": "Tactical-style 870 with an extended magazine and 18.5 inch barrel, taking 2 3/4 inch and 3 inch shells.",
+     "source": {
+      "url": "https://www.remarms.com/shotguns/tactical/model-870-synthetic-tactical-7-round",
+      "publisher": "Remington",
+      "kind": "manufacturer",
+      "title": "Model 870 Synthetic Tactical 7-Round",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "remington",
+      "kind": "manufacturer-page",
+      "url": "https://www.remarms.com/shotguns/tactical/model-870-synthetic-tactical-7-round",
+      "title": "Model 870 Synthetic Tactical 7-Round"
+     },
+     "notes": "Name says 7-round; page states six-round magazine capacity (likely 6+1)."
+    },
+    {
+     "id": "remington-870-sps-turkey",
+     "caliber": "12 gauge",
+     "action": "Pump-action",
+     "barrelLengthIn": 21,
+     "weightOz": 116,
+     "conditions": "Weight printed in pounds; page gives no usable capacity.",
+     "asStated": "Gauge 12 gauge; Barrel length 21\"; Weight 7 1/4 Lbs.",
+     "summary": "Turkey-oriented 870 pump shotgun with a 21 inch barrel.",
+     "source": {
+      "url": "https://www.remarms.com/shotguns/pump-action/model-870/model-870-sps-turkey",
+      "publisher": "Remington",
+      "kind": "manufacturer",
+      "title": "Model 870 SPS Turkey",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "remington",
+      "kind": "manufacturer-page",
+      "url": "https://www.remarms.com/shotguns/pump-action/model-870/model-870-sps-turkey",
+      "title": "Model 870 SPS Turkey"
+     }
+    },
+    {
+     "id": "remington-870-sps-super-magnum-waterfowl",
+     "caliber": "12 gauge",
+     "action": "Pump-action",
+     "capacity": "3 or 4",
+     "barrelLengthIn": 28,
+     "weightOz": 120,
+     "conditions": "Weight printed in pounds; capacity depends on shell length.",
+     "asStated": "Gauge 12 gauge; Capacity 3 (3 1/2\") 4 (2 3/4\", 3\"); Barrel length 28\"; Weight 7 1/2 Lbs.",
+     "summary": "Waterfowl 870 chambered for 3.5 inch magnum shells as well as shorter ones, with a 28 inch barrel.",
+     "source": {
+      "url": "https://www.remarms.com/shotguns/pump-action/model-870/model-870-sps-super-magnum-waterfowl",
+      "publisher": "Remington",
+      "kind": "manufacturer",
+      "title": "Model 870 SPS Super Magnum Waterfowl",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "remington",
+      "kind": "manufacturer-page",
+      "url": "https://www.remarms.com/shotguns/pump-action/model-870/model-870-sps-super-magnum-waterfowl",
+      "title": "Model 870 SPS Super Magnum Waterfowl"
+     }
+    },
+    {
+     "id": "remington-model-700-adl",
+     "caliber": ".22-250 Remington",
+     "calibersOffered": [
+      ".22-250 Remington",
+      ".223 Remington",
+      ".243 Winchester",
+      "6.5 Creedmoor",
+      ".308 Winchester",
+      ".270 Winchester",
+      ".30-06 Springfield",
+      ".300 Winchester Magnum",
+      "7mm Remington Magnum"
+     ],
+     "action": "Bolt-action",
+     "barrelLengthIn": 24,
+     "weightOz": 116,
+     "conditions": "Figures are for the first-listed caliber (.22-250 Remington); average weight printed in pounds. Page also lists a 20 inch Compact .243 Win. Magazine capacity cells are garbled on the page, so omitted.",
+     "asStated": "22-250 Remington: Barrel 24\"; Avg. Wt. 7 1/4 lbs",
+     "summary": "Entry-level Model 700 bolt-action hunting rifle offered in ten chamberings from .22-250 to 7mm Remington Magnum.",
+     "source": {
+      "url": "https://www.remarms.com/rifles/bolt-action/model-700/model-700-adl",
+      "publisher": "Remington",
+      "kind": "manufacturer",
+      "title": "Model 700 ADL",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "remington",
+      "kind": "manufacturer-page",
+      "url": "https://www.remarms.com/rifles/bolt-action/model-700/model-700-adl",
+      "title": "Model 700 ADL"
+     },
+     "notes": "Action inferred from the page's bolt references; calibers .243 Win Compact (20 in) also listed."
+    },
+    {
+     "id": "remington-model-700-sps-stainless",
+     "caliber": ".223 Remington",
+     "calibersOffered": [
+      ".223 Remington",
+      "7mm-08 Remington",
+      ".243 Winchester",
+      "6.5 Creedmoor",
+      ".308 Winchester",
+      ".270 Winchester",
+      ".30-06 Springfield",
+      ".300 Winchester Magnum",
+      "7mm Remington Magnum"
+     ],
+     "action": "Bolt-action",
+     "barrelLengthIn": 24,
+     "weightOz": 116,
+     "conditions": "Figures are for the first-listed caliber (.223 Remington); average weight printed in pounds.",
+     "asStated": "223 Remington: Barrel 24\"; Avg. Wt. 7 1/4 Lbs.",
+     "summary": "Stainless-barreled synthetic-stock Model 700 bolt-action rifle offered in nine chamberings.",
+     "source": {
+      "url": "https://www.remarms.com/rifles/bolt-action/model-700/model-700-sps-stainless",
+      "publisher": "Remington",
+      "kind": "manufacturer",
+      "title": "Model 700 SPS Stainless",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "remington",
+      "kind": "manufacturer-page",
+      "url": "https://www.remarms.com/rifles/bolt-action/model-700/model-700-sps-stainless",
+      "title": "Model 700 SPS Stainless"
+     },
+     "notes": "Page does not name the action; Model 700 is a bolt-action. Magnum calibers list 26 in barrels."
+    },
+    {
+     "id": "remington-model-700-alpha-1-hunter",
+     "caliber": ".22-250 Remington",
+     "calibersOffered": [
+      ".22-250 Remington",
+      ".223 Remington",
+      ".243 Winchester",
+      "7mm-08 Remington",
+      ".308 Winchester",
+      "6.5 Creedmoor",
+      ".30-06 Springfield",
+      ".270 Winchester",
+      "7mm Remington Magnum",
+      ".300 Winchester Magnum",
+      "7mm PRC"
+     ],
+     "action": "Bolt-action",
+     "barrelLengthIn": 22,
+     "weightOz": 118.4,
+     "conditions": "Figures are for the first-listed caliber (.22-250 Remington); average weight printed in pounds. Longer calibers list 24 in barrels.",
+     "asStated": "22-250 Remington: Barrel 22\"; Avg. Wt. 7.4 Lbs.",
+     "summary": "Model 700 Alpha 1 Hunter bolt-action rifle offered in eleven chamberings, with 22 or 24 inch barrels depending on caliber.",
+     "source": {
+      "url": "https://www.remarms.com/rifles/bolt-action/model-700/model-700-alpha-1-hunter",
+      "publisher": "Remington",
+      "kind": "manufacturer",
+      "title": "Model 700 Alpha 1 Hunter",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "remington",
+      "kind": "manufacturer-page",
+      "url": "https://www.remarms.com/rifles/bolt-action/model-700/model-700-alpha-1-hunter",
+      "title": "Model 700 Alpha 1 Hunter"
+     },
+     "notes": "Page does not name the action; Model 700 is a bolt-action."
+    },
+    {
+     "id": "remington-model-700-magpul-enhanced",
+     "caliber": ".308 Winchester",
+     "calibersOffered": [
+      ".308 Winchester",
+      "6.5 Creedmoor",
+      ".300 Winchester Magnum"
+     ],
+     "action": "Bolt-action",
+     "barrelLengthIn": 20,
+     "weightOz": 136,
+     "conditions": "Figures are for .308 Win; average weight printed in pounds. The .300 Win Mag version lists a 24 in barrel.",
+     "asStated": "308 Win: 20\" barrel, Avg. Wt. 8 1/2 lbs",
+     "summary": "Model 700 bolt-action rifle with a Magpul stock, offered in .308 Win, 6.5 Creedmoor and .300 Win Mag.",
+     "source": {
+      "url": "https://www.remarms.com/rifles/bolt-action/model-700/model-700-magpul-enhanced",
+      "publisher": "Remington",
+      "kind": "manufacturer",
+      "title": "Model 700 Magpul Enhanced",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "remington",
+      "kind": "manufacturer-page",
+      "url": "https://www.remarms.com/rifles/bolt-action/model-700/model-700-magpul-enhanced",
+      "title": "Model 700 Magpul Enhanced"
+     },
+     "notes": "Page does not name the action; Model 700 is a bolt-action."
+    }
+   ],
+   "skipped": [
+    {
+     "id": "remington-model-700-cdl",
+     "reason": "product page fetch failed twice (robots.txt unreachable)"
+    },
+    {
+     "id": "mossberg-940-pro-field",
+     "reason": "product page fetch failed (client error); no specs read"
+    },
+    {
+     "id": "mossberg-sa-20",
+     "reason": "product page fetch failed (client error); no specs read"
+    },
+    {
+     "id": "remington-11-87",
+     "reason": "product page fetch failed (robots.txt unreachable); fetch allowance then used up"
+    }
+   ]
+  }
+ ]
+}

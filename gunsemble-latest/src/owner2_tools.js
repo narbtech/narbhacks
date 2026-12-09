@@ -114,7 +114,7 @@ function gsxOffered(fa) {
 function GsxCartConfirm(props) {
   var fa = props.fa, cur = props.cur, cm = gsxSpecMeta(fa), off = gsxOffered(fa);
   return gsxH("div", { style: { marginTop: "8px" } },
-    gsxH("p", { className: "gsx-d" }, cm && cm.o && cm.o.length > 1 ? fa.brand + " sells the " + fa.model + " in " + cm.o.length + " chamberings. Pick the one marked on your barrel:" : "This listing covers more than one version of the " + fa.model + ". Pick the cartridge marked on your barrel:"),
+    gsxH("p", { className: "gsx-d" }, cm && cm.o && cm.o.length > 1 ? fa.brand + " sells the " + fa.model + " in " + cm.o.length + " chamberings. Pick the one marked on your barrel:" : "The model name alone doesn't tell Gunsemble which chamber your " + fa.model + " has. Pick the cartridge marked on your barrel:"),
     gsxH("div", { className: "gsx-chips", role: "group", "aria-label": "Cartridges the maker lists", style: { marginTop: "6px" } }, off.map(function (o) {
       return gsxH("button", { key: o.c, type: "button", className: "gsx-chip", "aria-pressed": !!o.k && o.k === cur, disabled: !o.k, title: o.k ? null : "Not in Gunsemble's cartridge list yet", onClick: function () { if (o.k) gsxSetPick(fa.id, o.k); } }, o.c);
     })));
