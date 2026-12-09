@@ -4,7 +4,7 @@
  * his version of the app shows for the same builds (checked 2026-12-09, when
  * these were moved into this source).
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SavedBuild } from "../contracts";
 import { loadPlatform } from "../platforms";
 import { baseBuild } from "../state/share";
@@ -17,6 +17,7 @@ import {
   chamberOf,
   freeRecoil,
   household,
+  localDate,
   muzzleEnergy,
   noticeLine,
   noticesFor,
@@ -404,6 +405,57 @@ describe("owner file", () => {
     expect(saveOwnerRecord("f:x", { serial: "1" })).toBe(true);
     expect(readOwnerRecords()).toEqual({ "f:x": { serial: "1" } });
     expect([...mem.keys()]).toEqual(["gunsemble:owner-records"]);
+  });
+});
+
+describe("dates", () => {
+  const tz = process.env.TZ;
+  afterEach(() => {
+    vi.useRealTimers();
+    if (tz === undefined) delete process.env.TZ;
+    else process.env.TZ = tz;
+  });
+
+  it("are the owner's own calendar date, not the UTC one", async () => {
+    const { def, build } = await open("glock-19-gen5-mos");
+    const parts = ownerParts(def, build);
+    process.env.TZ = "America/Los_Angeles";
+    // 9 pm on 29 August 2027 in Los Angeles is already 30 August in UTC
+    const evening = new Date(2027, 7, 29, 21, 0);
+    expect(evening.toISOString().slice(0, 10)).toBe("2027-08-30");
+    expect(localDate(evening)).toBe("2027-08-29");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(evening);
+    const html = ownerFileHtml({
+      title: "Glock 19 Gen5 MOS",
+      sub: "9mm Luger",
+      rec: {},
+      withSerial: true,
+      parts,
+      recalls: [],
+      recallLine: null,
+      code: "pistol;fa=glock-19-gen5-mos",
+    });
+    expect(html).toContain("Owner file made with Gunsemble on 2027-08-29.");
+  });
+
+  it("start battery reminders on day 28 or earlier, so no month is skipped", () => {
+    const bats = [{ part: "Holosun 507C", batt: "CR1632", life: null }];
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // 29 August + 6 months would start on 29 February 2028, and the repeat
+    // would skip every later February
+    vi.setSystemTime(new Date(2027, 7, 29, 12, 0));
+    expect(batteryCalendar(bats, 6, "")).toContain(
+      "DTSTART;VALUE=DATE:20280228"
+    );
+    vi.setSystemTime(new Date(2027, 2, 31, 12, 0));
+    expect(batteryCalendar(bats, 6, "")).toContain(
+      "DTSTART;VALUE=DATE:20270928"
+    );
+    vi.setSystemTime(new Date(2027, 11, 9, 12, 0));
+    expect(batteryCalendar(bats, 12, "")).toContain(
+      "DTSTART;VALUE=DATE:20281209"
+    );
   });
 });
 

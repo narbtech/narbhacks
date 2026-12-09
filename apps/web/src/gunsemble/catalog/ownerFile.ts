@@ -4,7 +4,7 @@ import { localStorageAdapter } from "../state/storage";
 import type { Build, PlatformDef, Product } from "../types";
 import { slotOption } from "./factory";
 import { priceOf } from "./index";
-import { type NoticeLine, niceDate, num0 } from "./owner";
+import { localDate, type NoticeLine, niceDate, num0 } from "./owner";
 import { type MakerNotice, OWNER_SOURCES } from "./research/owner-data";
 import { topOpticFor } from "./topOptics";
 
@@ -211,7 +211,11 @@ export function batteryCalendar(
       .replace(/;/g, "\\;")
       .replace(/,/g, "\\,")
       .replace(/\n/g, "\\n");
+  // Start on day 28 or earlier: a monthly repeat that starts on the 29th to
+  // 31st skips the months without that day (RFC 5545 drops repeats that land
+  // on dates such as 30 February).
   const d = new Date();
+  d.setDate(Math.min(d.getDate(), 28));
   d.setMonth(d.getMonth() + months);
   const ymd = (x: Date) =>
     x.getFullYear() +
@@ -320,7 +324,7 @@ export function ownerFileHtml(o: OwnerFileInput): string {
     "body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#111;max-width:820px;margin:24px auto;padding:0 18px}h1{font-size:24px;margin:0}h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #111;padding-bottom:4px;margin-top:26px}" +
     "table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{width:28%;font-weight:600}.n{text-align:right;white-space:nowrap}.m{color:#555;font-size:13px}.tot td{font-weight:700;border-top:2px solid #111}" +
     "@media print{body{margin:0}a{color:#111}}</style></head><body>" +
-    `<h1>${e(o.title)}</h1><p class=m>${e(o.sub)}<br>Owner file made with Gunsemble on ${e(new Date().toISOString().slice(0, 10))}. Build code: ${e(o.code || "")}</p>` +
+    `<h1>${e(o.title)}</h1><p class=m>${e(o.sub)}<br>Owner file made with Gunsemble on ${e(localDate())}. Build code: ${e(o.code || "")}</p>` +
     `<h2>My records</h2><table>${recRows}</table><p class=m>Keep this file somewhere safe. ATF publishes a personal firearms record form for the same purpose: <a href="${OWNER_SOURCES.atfRecord.u}">ATF P 3312.8</a>.</p>` +
     `<h2>Parts and value</h2><table><tr><th>Part</th><th>Item</th><th>Type</th><th class=n>Price</th></tr>${
       p.fa

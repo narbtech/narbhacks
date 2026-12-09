@@ -1,5 +1,12 @@
 import type { TrajectoryRow } from "../../catalog/ballistics";
-import { inches, num0, num1, num2, signed1 } from "../../catalog/owner";
+import {
+  inches,
+  localDate,
+  num0,
+  num1,
+  num2,
+  signed1,
+} from "../../catalog/owner";
 import type { AmmoLoad } from "../../catalog/research/owner-data";
 
 export interface ZeroCardInput {
@@ -104,7 +111,7 @@ export function drawZeroCard(
   const notes = [
     "Estimate from published data in the stated air. Confirm on paper before relying on it.",
     "Hold: + aim over, - aim under (or dial the same amount). Path: - is below the line of sight.",
-    `Made with Gunsemble · ${new Date().toISOString().slice(0, 10)}`,
+    `Made with Gunsemble · ${localDate()}`,
   ];
   for (const t of notes) {
     g.fillText(t, 60, y);

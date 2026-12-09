@@ -93,6 +93,15 @@ export function niceDate(d: string | null | undefined): string | null {
   );
 }
 
+/**
+ * Today on the owner's own calendar (yyyy-mm-dd). toISOString() gives the UTC
+ * date, which is already tomorrow on a US evening.
+ */
+export function localDate(d: Date = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
 // ---------- 1) the chamber of a build
 
 /**
