@@ -352,12 +352,12 @@ No new research was needed for these either.
 | Fix | Why it matters |
 | --- | --- |
 | Saved dates (holster setup, your own case), the zero card's footer and the owner file's date are now the owner's own calendar day | They were the date in UTC, which is already tomorrow on a US evening (from 4 pm in California or 7 pm in New York in winter, an hour later in summer). The owner file is a record kept for theft reports and insurance, so its date has to match the owner's calendar |
-| Battery reminders made on the 29th to 31st of a month now start on the 28th | The calendar standard (RFC 5545) drops repeats that land on a date the month does not have, such as 31 June, so a reminder that started on the 31st silently skipped the shorter months. From the 28th or earlier, every repeat lands on a real date |
+| Battery reminders made on the 29th to 31st of a month now start on the 28th | A reminder repeats on the same day of the month, and the calendar standard (RFC 5545) drops a repeat that lands on a date the month does not have. A 6-month reminder made on 29 August 2027 started on 29 February 2028 and then skipped every later February, so the battery check came once a year instead of twice. From the 28th or earlier, every repeat lands on a real date |
 
 Checks: `tools/owner2_unit.js` now runs 122. Five new date checks run in a
 second test browser set to Los Angeles time with a fixed clock: 9:30 pm on 9
-December saves as 9 December, and reminders made on 31 January, 15 December
-and 31 December start on 28 February, 15 March and 28 June. Before these
+December saves as 9 December, and 6-month reminders made on 29 August 2027,
+15 December and 31 December start on 28 February, 15 June and 28 June. Before these
 fixes, the 207-build sweep ran on the round 4 version: no page errors or broken
 text, the "Add my case" prompt on every build, and exactly one case marked on
 each, always the first one with room on all sides (Vault V100 on 91 handguns,
