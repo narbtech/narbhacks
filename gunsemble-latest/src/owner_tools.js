@@ -1,0 +1,742 @@
+// ==========================================================================
+// Owner tools (added 2026-12-09). Five features that use what Gunsemble already knows about the
+// exact build (chamber, barrel length, weight, optic, parts, model):
+//   1. Ammo check: what this chamber is made to fire, SAAMI's look-alike warnings, and dangerous
+//      mixes across the owner's saved builds (a .300 BLK next to a 5.56, a 20 gauge next to a 12).
+//   2. Speed, energy and recoil at this build's barrel length and weight.
+//   3. Zero and holdover card from the build's velocity and sight height (gsxBal* engine).
+//   4. Owner file: parts and value, batteries with calendar reminders, serial number kept on
+//      this device only, downloadable as a printable page.
+//   5. Recall check against makers' own safety notices.
+// Data: owner_data.js (GSX_OWN_SRC, GSX_CARTS, GSX_CAL_KEY, GSX_RECALLS, GSX_RECALL_MK).
+// Every name starts gsx/GSX_/Gsx. Estimates are labelled as estimates; nothing here says a
+// cartridge is "safe" beyond what SAAMI or the maker lists, and nothing gives gunsmithing steps.
+// ==========================================================================
+
+// ---------- extra sources used by these tools
+GSX_OWN_SRC.cpsa = { t: "15 U.S.C. § 2052(a)(5)(E): items subject to the firearms and ammunition excise tax are not \"consumer products\" under the Consumer Product Safety Act", u: "https://www.law.cornell.edu/uscode/text/15/2052" };
+GSX_OWN_SRC.model3d = { t: "Gunsemble 3D models: rail and optic heights", u: "https://github.com/narbtech/narbhacks/tree/claude/3d-gun-customization-0vcivp/apps/web/src/gunsemble/geometry" };
+
+var GSX_OWN_CSS =
+  "body:has(.gsx-modal) .gs-chat-tab{display:none}" +
+  ".gsx-own-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}" +
+  ".gsx-own-stat{border:1px solid #252e3a;border-radius:6px;padding:7px 8px;background:#0e1217;min-width:0}" +
+  ".gsx-own-stat b{display:block;font:600 16px/1.2 var(--font-mono,'JetBrains Mono'),monospace;color:#f4f7fb;font-variant-numeric:tabular-nums}" +
+  ".gsx-own-stat span{display:block;font-size:10.5px;line-height:1.35;color:#8a97a8;margin-top:2px}" +
+  ".gsx-own-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}" +
+  ".gsx-own-in{width:100%;min-height:36px;border-radius:6px;border:1px solid #37424f;background:#0a0d11;color:#f4f7fb;padding:6px 8px;font:13.5px var(--font-sans,Inter),sans-serif}" +
+  ".gsx-own-in:focus,.gsx-sel:focus{outline:2px solid var(--gs-accent,#2e9bff);outline-offset:1px}" +
+  ".gsx-own-body{flex:1;min-height:0;overflow:auto;padding:14px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}" +
+  "@media (max-width:900px){.gsx-own-body{grid-template-columns:1fr;padding:12px}}" +
+  ".gsx-own-side{display:flex;flex-direction:column;gap:12px}" +
+  ".gsx-own-main{display:flex;flex-direction:column;gap:12px;min-width:0}" +
+  ".gsx-own-tw{overflow-x:auto;border:1px solid #252e3a;border-radius:8px}" +
+  ".gsx-own-tw .gsx-tbl td,.gsx-own-tw .gsx-tbl th{white-space:nowrap}" +
+  ".gsx-own-tw .gsx-tbl tr.z td{background:rgba(61,220,151,.07)}" +
+  ".gsx-own-chart{width:100%;height:auto;display:block;background:#06080b;border:1px solid #252e3a;border-radius:8px}" +
+  ".gsx-own-lbl{display:block;margin-bottom:4px}" +
+  ".gsx-own-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}" +
+  ".gsx-own-alert{border:1px solid rgba(255,107,107,.55);background:rgba(255,107,107,.07);border-radius:8px;padding:10px 12px}" +
+  ".gsx-own-alert+.gsx-own-alert{margin-top:8px}" +
+  ".gsx-own-alert h3{font:600 13.5px/1.35 var(--font-sans,Inter),sans-serif;color:#ffb3b3;display:flex;gap:6px;align-items:flex-start}" +
+  ".gsx-own-pill{display:inline-block;font:600 10px/1.2 var(--font-display,Saira),sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:999px;border:1px solid #37424f;color:#b4bfcd;margin-right:4px}" +
+  ".gsx-own-note{font-size:11.5px;line-height:1.5;color:#8a97a8}" +
+  ".gsx-own-k2{font:600 10px/1.3 var(--font-display,Saira),sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a97a8;margin:10px 0 4px}" +
+  ".gsx-own-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}" +
+  ".gsx-own-btns .gsx-btn{flex:1 1 auto}";
+function gsxOwnStyle() {
+  if (typeof document === "undefined" || document.getElementById("gsx-own-style")) return;
+  var s = document.createElement("style"); s.id = "gsx-own-style"; s.textContent = GSX_OWN_CSS; document.head.appendChild(s);
+}
+
+// ---------- small helpers
+function gsxN0(x) { return x == null || !isFinite(x) ? "\u2014" : Math.round(x).toLocaleString("en-US"); }
+function gsxN1(x) { return x == null || !isFinite(x) ? "\u2014" : (Math.round(x * 10) / 10).toFixed(1); }
+function gsxN2(x) { return x == null || !isFinite(x) ? "\u2014" : (Math.round(x * 100) / 100).toFixed(2); }
+function gsxSgn1(x) { if (x == null || !isFinite(x)) return "\u2014"; var r = Math.round(x * 10) / 10; return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r).toFixed(1); }
+function gsxOwnSrcs(keys) { return gsxSrcList(GSX_OWN_SRC, keys); }
+function gsxEnergy(wGr, v) { return wGr && v ? (wGr * v * v) / 450437 : null; }
+function gsxDateNice(d) {
+  if (!d) return null;
+  var m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(d); if (!m) return d;
+  var mo = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  return (m[3] ? parseInt(m[3], 10) + " " : "") + (m[2] ? mo[parseInt(m[2], 10) - 1] + " " : "") + m[1];
+}
+var GSX_OWN_CHECKED = "8 December 2026";
+
+// ---------- 1) chamber of a build
+// The AR-15, AK and PCC part sets in Gunsemble are built around one cartridge each, so a build with no
+// firearm listing (platform only) takes that cartridge unless a barrel names another.
+var GSX_PLAT_CART = { ar15: "556nato", ak: "762x39", pcc: "9mm" };
+// Cartridge named in a listing's own model, family or variant text (used only when the listing has no caliber field).
+var GSX_NAME_CART = [
+  [/\b300\s*(aac\s*)?(blk|blackout)\b/i, "300blk"], [/\b5\.56\b/i, "556nato"], [/\.223 wylde/i, "223wylde"], [/\.223\b/i, "223rem"], [/\b\.?308\b/i, "308win"],
+  [/7\.62\s*x\s*39/i, "762x39"], [/7\.62\s*x\s*51/i, "762nato"], [/6\.5\s*(creedmoor|cm)\b/i, "65cm"], [/6\.5\s*prc/i, "65prc"], [/\b9\s*mm\b/i, "9mm"],
+  [/\b10\s*mm\b/i, "10mm"], [/\.380\b/i, "380"], [/\.40 s&w|\.40\b/i, "40sw"], [/\.45 acp|\.45 auto/i, "45acp"], [/\.45 colt/i, "45colt"], [/\.45-70/i, "4570"],
+  [/\.357\b/i, "357mag"], [/\.38 special|\.38 spl/i, "38spl"], [/\.44 mag/i, "44mag"], [/\.22 wmr|\.22 mag/i, "22wmr"], [/\.22 lr|\.22 long rifle/i, "22lr"],
+  [/\b12[\s-]*(gauge|ga)\b/i, "12ga"], [/\b20[\s-]*(gauge|ga)\b/i, "20ga"], [/\.30-30/i, "3030"], [/5\.7\s*x\s*28/i, "57x28"]
+];
+function gsxCalKey(cal) { return cal ? GSX_CAL_KEY[String(cal).toLowerCase().trim()] || null : null; }
+function gsxStrCart(txt) {
+  var hit = null;
+  if (txt) GSX_NAME_CART.forEach(function (r) { if (!hit && r[0].test(txt)) hit = r[1]; });
+  return hit;
+}
+function gsxNameCart(fa) {
+  if (!fa) return null;
+  return gsxStrCart([fa.model, fa.variant, fa.family].filter(Boolean).join(" "));
+}
+var GSX_CART_EXTRA = { "223wylde": { n: ".223 Wylde", aka: [], kind: "rifle", loads: [], wylde: true } };
+function gsxCart(key) { return key ? GSX_CARTS[key] || GSX_CART_EXTRA[key] || null : null; }
+// Cartridge used for speed and ballistics: .223 Wylde barrels use the 5.56 NATO loads.
+function gsxBalCart(key) { return key === "223wylde" ? "556nato" : key; }
+function gsxChamber(def, build) {
+  var fa = cr(build.firearmId), bar = gsxOpt(def, build, "barrel") || gsxOpt(def, build, "barrels");
+  var picks = gsxStore().getState().cartPick || {};
+  if (bar && bar.p && bar.p.cal === "300blk") return { key: "300blk", from: "barrel", part: bar, fa: fa };
+  if (bar && /\.223 Wylde/i.test(bar.name || "")) return { key: "223wylde", from: "barrel", part: bar, fa: fa };
+  var k = gsxCalKey(fa && fa.caliber), kb = bar ? gsxStrCart(bar.name) : null;
+  // A barrel that names its cartridge decides the chamber on a platform build, or when the owner swapped the
+  // listed gun's barrel. A listed gun's own barrel is never read: it may be a stand-in from another model.
+  if (kb && kb !== k) {
+    var sid = gsxOpt(def, build, "barrel") ? "barrel" : "barrels", stockPick;
+    if (fa) { try { stockPick = gsxStock(def, build).stock.picks[sid]; } catch (e) { stockPick = build.picks[sid]; } }
+    if (!fa || build.picks[sid] !== stockPick) return { key: kb, from: "barrel", part: bar, fa: fa };
+  }
+  if (k) return { key: k, from: "listing", fa: fa };
+  k = gsxNameCart(fa);
+  if (k) return { key: k, from: "name", fa: fa };
+  k = picks[(fa && fa.id) || def.id];
+  if (k) return { key: k, from: "owner", fa: fa };
+  if (!fa && GSX_PLAT_CART[def.id]) return { key: GSX_PLAT_CART[def.id], from: "platform", fa: null };
+  return { key: null, from: "unknown", fa: fa };
+}
+// Chamber of a saved build from its code (platform;fa=id;slot=option;...).
+function gsxCodeCart(b) {
+  try {
+    var parts = String((b && b.code) || "").replace(/^#/, "").split(";"), plat = parts[0], picks = {};
+    parts.slice(1).forEach(function (p) { var i = p.indexOf("="); if (i > 0) picks[p.slice(0, i)] = p.slice(i + 1); });
+    var fa = cr(b.firearmId || picks.fa), bar = picks.barrel || picks.barrels || "";
+    if (/300blk/.test(bar)) return "300blk";
+    if (/223w/.test(bar)) return "223wylde";
+    var k = gsxCalKey(fa && fa.caliber) || gsxNameCart(fa);
+    if (k) return k;
+    if (!fa && GSX_PLAT_CART[plat]) return GSX_PLAT_CART[plat];
+  } catch (e) {}
+  return null;
+}
+function gsxSavedBuilds() { try { return (typeof Sf !== "undefined" && Sf.getState().builds) || []; } catch (e) { return []; } }
+
+// ---------- what SAAMI says about each chamber
+// also: cartridges SAAMI lists as generally safe to fire in this chamber; never: combinations SAAMI calls unsafe;
+// note: SAAMI cautions. [text, source key, detail]
+var GSX_AMMO_RULES = {
+  "556nato": { also: [[".223 Remington", "saamiFaq", "SAAMI says .223 Remington is safe in a 5.56 military-specification chamber. Some 5.56 chambers are not built to that specification, so check the owner's manual."]] },
+  "223rem": { never: [["5.56x45mm NATO", "saamiFaq", "SAAMI calls 5.56 NATO unsafe in a barrel marked .223 Remington: the shorter throat can raise pressure."]] },
+  "223wylde": { note: [["Cartridges", "saamiNames", ".223 Wylde is a chamber design, not a SAAMI cartridge. Fire only what the barrel's maker lists for it."]] },
+  "357mag": { also: [[".38 Special, .38 Short Colt and .38 Long Colt", "saamiInter"]] },
+  "38spl": { also: [[".38 Short Colt and .38 Long Colt", "saamiInter"]], note: [["+P ammunition", "saamiInter", "SAAMI lists .38 Special +P as a chambering of its own. Use +P only if the maker lists it for this gun."]] },
+  "44mag": { also: [[".44 S&W Special", "saamiInter"]] },
+  "454": { also: [[".45 Colt", "saamiInter"]] },
+  "22lr": { also: [[".22 Short, .22 Long and .22 Long Rifle shot", "saamiInter"]] },
+  "22wmr": { also: [[".22 Winchester Rimfire and .22 Remington Special", "saamiInter"]] },
+  "300blk": { also: [[".300 Whisper", "saamiInter"]] },
+  "308win": { never: [["7.62x51mm NATO military ammunition, unless the maker lists it", "saamiInter", "SAAMI: fire ammunition made to military standards only in firearms marked for it. It can match .308 Winchester's size but run at higher pressure."]] },
+  "762nato": { note: [[".308 Winchester", "saamiInter", "SAAMI warns that some military rifles have headspace too long for commercial .308 Winchester cartridges. Check the owner's manual."]] },
+  "12ga": { never: [["16, 20 or 28 gauge shells", "saamiInter", "SAAMI: different gauges are never interchangeable. A 20 gauge shell can slide into a 12 gauge barrel and stick in the forcing cone, and a 12 gauge shell loaded behind it can burst the barrel (the \"12/20 burst\")."]],
+    note: [["Shell length", "saamiInter", "Shorter shells are fine in a longer chamber of the same gauge, never longer shells in a shorter chamber. The chamber length is marked on the barrel."]] },
+  "20ga": { never: [["12, 16 or 28 gauge shells", "saamiInter", "SAAMI: different gauges are never interchangeable, and it names 28 gauge shells in a 20 gauge gun as a known hazard."]],
+    note: [["Shell length", "saamiInter", "Shorter shells are fine in a longer chamber of the same gauge, never longer shells in a shorter chamber. The chamber length is marked on the barrel."]] }
+};
+// Mixes across saved builds that SAAMI's documents warn about. a = this chamber, b = a chamber elsewhere in the garage.
+var GSX_MIXES = [
+  { a: ["556nato", "223rem", "223wylde"], b: ["300blk"], lvl: "bad", t: ".300 BLK and 5.56 rounds are easy to mix up", d: ".300 BLK uses the same magazines as 5.56, but its bullet is .30 caliber and a 5.56 bore is .22 caliber. SAAMI warns that a round that fits a chamber is not safe because it fits. Keep the two apart and mark the magazines.", src: ["saamiNames"] },
+  { a: ["300blk"], b: ["556nato", "223rem", "223wylde"], lvl: "bad", t: ".300 BLK and 5.56 rounds are easy to mix up", d: ".300 BLK uses the same magazines as 5.56, but its bullet is .30 caliber and a 5.56 bore is .22 caliber. SAAMI warns that a round that fits a chamber is not safe because it fits. Keep the two apart and mark the magazines.", src: ["saamiNames"] },
+  { a: ["12ga"], b: ["20ga"], lvl: "bad", t: "12 and 20 gauge in the same house", d: "SAAMI's 12/20 burst: a 20 gauge shell can drop into a 12 gauge barrel and stick, and the next 12 gauge shell fired behind it can burst the barrel. Keep the shells in separate places.", src: ["saamiInter"] },
+  { a: ["20ga"], b: ["12ga"], lvl: "bad", t: "12 and 20 gauge in the same house", d: "SAAMI's 12/20 burst: a 20 gauge shell can drop into a 12 gauge barrel and stick, and the next 12 gauge shell fired behind it can burst the barrel. Keep the shells in separate places.", src: ["saamiInter"] },
+  { a: ["223rem"], b: ["556nato"], lvl: "warn", t: "5.56 NATO ammunition is not for this .223 Remington gun", d: "SAAMI calls 5.56 NATO unsafe in a barrel marked .223 Remington, so ammunition bought for your 5.56 gun should not go in this one.", src: ["saamiFaq"] },
+  { a: ["556nato"], b: ["223rem"], lvl: "warn", t: "Your .223 Remington gun cannot share this gun's 5.56 ammunition", d: "SAAMI calls 5.56 NATO unsafe in a barrel marked .223 Remington. .223 Remington is fine in a 5.56 military-specification chamber.", src: ["saamiFaq"] },
+  { a: ["38spl"], b: ["357mag"], lvl: "warn", t: ".357 Magnum ammunition is not for this .38 Special", d: "SAAMI lists .38 Special as generally safe in .357 Magnum guns, but not .357 Magnum in .38 Special guns.", src: ["saamiInter"] },
+  { a: ["45colt"], b: ["454"], lvl: "warn", t: ".454 Casull ammunition is not for this .45 Colt", d: "SAAMI lists .45 Colt as generally safe in .454 Casull guns, but not the reverse.", src: ["saamiInter"] },
+  { a: ["308win"], b: ["762nato"], lvl: "warn", t: "Military 7.62 NATO ammunition and this .308 Winchester", d: "SAAMI: fire ammunition made to military standards only in firearms marked for it.", src: ["saamiInter"] }
+];
+// Chambers across saved builds plus the current one.
+function gsxHousehold(curKey, curCode) {
+  var list = gsxSavedBuilds(), keys = {}, n = 0;
+  list.forEach(function (b) {
+    if (curCode && b.code === curCode) return;
+    var k = gsxCodeCart(b); if (!k) return;
+    (keys[k] = keys[k] || []).push(b.name || "Saved build"); n++;
+  });
+  var mixes = [];
+  if (curKey) GSX_MIXES.forEach(function (m) {
+    if (m.a.indexOf(curKey) < 0) return;
+    var who = []; m.b.forEach(function (k) { (keys[k] || []).forEach(function (nm) { who.push(nm); }); });
+    if (who.length) mixes.push({ m: m, who: who });
+  });
+  return { keys: keys, saved: list.length, counted: n, mixes: mixes };
+}
+
+// ---------- 2) speed, energy and recoil
+// 5.56 NATO loses speed faster in short barrels than the 28 fps/in average: offsets from the 20 in figure,
+// from the SS109/M855 barrel-length table cited by Wikipedia (10.6, 14.2, 16.5 and 20.0 in).
+var GSX_556_CURVE = [[10.6, -414], [14.2, -186], [16.5, -98], [20, 0]];
+function gsxCurveOff(c, x) {
+  var a = c[0], b, i;
+  if (x <= a[0]) { b = c[1]; return a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+  for (i = 1; i < c.length; i++) { b = c[i]; if (x <= b[0]) return a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); a = b; }
+  return null;
+}
+// Muzzle velocity estimate for load L of cartridge key at barrel length bbl (inches).
+// how: same | k (fps per inch) | curve | carbine (published long-barrel gain) | between | none (no sourced figure)
+function gsxVelAt(key, L, bbl) {
+  var c = gsxCart(gsxBalCart(key));
+  if (!c || !L) return null;
+  if (L.bbl == null || bbl == null || !isFinite(bbl)) return { v: L.v, how: "none", src: [L.vSrc] };
+  var d = bbl - L.bbl, v, src = [L.vSrc];
+  if (Math.abs(d) < 0.05) return { v: L.v, how: "same", src: src };
+  if (gsxBalCart(key) === "556nato" && L.bbl === 20) {
+    var off = gsxCurveOff(GSX_556_CURVE, bbl);
+    v = off != null ? L.v + off : L.v + c.k * d;
+    return { v: v, how: off != null ? "curve" : "k", src: src.concat([c.kSrc]) };
+  }
+  if (c.kind === "pistol") {
+    var reach = 2; // the fps-per-inch figure is for handgun lengths, so it is used up to 2 in past the test barrel
+    var vk = c.k ? L.v + c.k * Math.min(d, reach) : null;
+    if (d < 0) return c.k ? { v: L.v + c.k * d, how: "k", src: src.concat([c.kSrc]) } : { v: L.v, how: "none", src: src };
+    if (c.long && bbl >= c.long.len - 0.25) return { v: L.v + c.long.gain, how: "carbine", src: src.concat([c.long.src]) };
+    if (d <= reach) return c.k ? { v: vk, how: "k", src: src.concat([c.kSrc]) } : { v: L.v, how: "none", src: src };
+    if (c.long) {
+      var x0 = L.bbl + (c.k ? reach : 0), v0 = c.k ? vk : L.v, v1 = L.v + c.long.gain;
+      var u = Math.max(0, Math.min(1, (bbl - x0) / (c.long.len - x0)));
+      return { v: v0 + (v1 - v0) * u, how: "between", src: src.concat([c.kSrc, c.long.src].filter(Boolean)) };
+    }
+    return c.k ? { v: vk, how: "k", src: src.concat([c.kSrc]) } : { v: L.v, how: "none", src: src };
+  }
+  if (c.k) return { v: Math.max(L.v * 0.5, L.v + c.k * d), how: "k", src: src.concat([c.kSrc]) };
+  return { v: L.v, how: "none", src: src };
+}
+// Free recoil energy (ft-lb), scaled from a published row: energy goes with momentum squared over gun weight
+// (SAAMI's recoil formula). Bullet weight and speed are scaled together, which is an approximation.
+function gsxRecoil(key, L, v, gunLb) {
+  var c = gsxCart(gsxBalCart(key));
+  if (!c || !c.rc || !L || !v || !gunLb) return null;
+  var r = c.rc, mom = (L.w * v) / (r.w * r.v);
+  return { e: r.e * mom * mom * (r.lb / gunLb), ref: r };
+}
+function gsxBarrelIn(def, build, fa) {
+  var bar = gsxOpt(def, build, "barrel") || gsxOpt(def, build, "barrels"), l = bar ? gsxLen(bar) : null;
+  if (l == null && fa) l = fa.barrelLengthIn || fa.barrel || null;
+  return l;
+}
+function gsxDefaultLoad(key, def) {
+  var c = gsxCart(gsxBalCart(key)); if (!c || !c.loads.length) return null;
+  if (key === "300blk") return c.loads[0];
+  return c.loads[0];
+}
+
+// ---------- recall check
+function gsxRecallsFor(fa) { return fa ? GSX_RECALLS.filter(function (n) { return (n.ids || []).indexOf(fa.id) >= 0; }) : []; }
+function gsxRecallMk(fa) { return fa ? GSX_RECALL_MK[fa.brand] || null : null; }
+
+function GsxRecallBanner(props) {
+  gsxOwnStyle();
+  var fa = cr(props.build.firearmId), list = gsxRecallsFor(fa);
+  if (!list.length) return null;
+  return gsxH("section", { "aria-label": "Maker safety notices" },
+    gsxH(uh, null, "Maker safety notice"),
+    list.map(function (n) { return gsxH(GsxRecallCard, { key: n.id, n: n, fa: fa }); }),
+    gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "Most notices cover only some serial numbers or build dates, so this does not mean your gun is affected. The maker's page is the final word; Gunsemble last read these on " + GSX_OWN_CHECKED + "."),
+    gsxOwnSrcs(["cpsa"]));
+}
+function GsxRecallCard(props) {
+  var n = props.n, fa = props.fa, d = gsxDateNice(n.d);
+  return gsxH("div", { className: "gsx-own-alert", role: "note" },
+    gsxH("h3", null, gsxIcon("warn", 16), gsxH("span", null, n.t)),
+    gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, gsxH("span", { className: "gsx-own-pill" }, n.k), (n.mk || fa.brand) + (d ? " · " + d : " · date not given on the maker's page")),
+    gsxH("p", { className: "gsx-v", style: { marginTop: "6px" } }, gsxH("span", { className: "gsx-k" }, "What can go wrong "), n.p),
+    gsxH("p", { className: "gsx-v", style: { marginTop: "4px" } }, gsxH("span", { className: "gsx-k" }, "What the maker asks "), n.a),
+    n.r ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "Covers: " + n.r) : gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "The maker gives no serial range: check your serial number on its page."),
+    n.note ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, n.note) : null,
+    !n.v ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px", color: "#f5b942" } }, "Gunsemble could not read the maker's own page for this one, so the details come from a news report of the notice.") : null,
+    gsxH("div", { className: "gsx-own-btns" },
+      n.u ? gsxH("a", { className: "gsx-btn p", href: n.u, target: "_blank", rel: "noopener noreferrer" }, "Check your serial on the maker's page") : null,
+      n.u2 ? gsxH("a", { className: "gsx-btn", href: n.u2, target: "_blank", rel: "noopener noreferrer" }, "Second source") : null));
+}
+// One line for the ammo section and the owner file when no notice matches.
+function gsxRecallLine(fa) {
+  if (!fa) return null;
+  var list = gsxRecallsFor(fa), mk = gsxRecallMk(fa);
+  if (list.length) return { lvl: "bad", t: list.length + " maker safety notice" + (list.length > 1 ? "s" : "") + " on file for the " + fa.model + ". See the top of this summary." };
+  if (mk && mk[0] === "read") return { lvl: "ok", t: "No maker safety notices on file for the " + fa.model + ". " + fa.brand + "'s recall page was read on " + GSX_OWN_CHECKED + ".", u: mk[1] };
+  if (mk) return { lvl: "info", t: "No notice on file for the " + fa.model + ", but Gunsemble has read only some of " + fa.brand + "'s notices. Check " + fa.brand + "'s website too.", u: mk[1] };
+  return { lvl: "info", t: "Gunsemble has not read " + fa.brand + "'s safety notices yet. Check " + fa.brand + "'s website for recalls." };
+}
+
+// ---------- the summary section: ammo check + performance
+function GsxAmmo(props) {
+  var R = gsxR(); gsxOwnStyle();
+  var def = props.def, build = props.build, wt = props.wt;
+  var st = gsxStore(), picks = st(function (s) { return s.cartPick; }), loadSel = st(function (s) { return s.ammoLoad; });
+  var saved = typeof Sf !== "undefined" ? Sf(function (s) { return s.builds; }) : null;
+  var _h = R.useState(false), showHow = _h[0], setShowHow = _h[1];
+  var ch = R.useMemo(function () { try { return gsxChamber(def, build); } catch (e) { return null; } }, [def, build, picks]);
+  var code = R.useMemo(function () { try { return ue.getState().code(); } catch (e) { return null; } }, [def, build]);
+  var hh = R.useMemo(function () { return gsxHousehold(ch && ch.key, code); }, [ch, code, saved]);
+  if (!ch) return null;
+  var fa = ch.fa || cr(build.firearmId), c = gsxCart(ch.key), bc = gsxCart(gsxBalCart(ch.key));
+  var rules = (ch.key && GSX_AMMO_RULES[ch.key]) || {};
+  var loads = bc ? bc.loads : [];
+  var L = loads.find(function (l) { return l.id === loadSel; }) || loads[0] || null;
+  var bbl = gsxBarrelIn(def, build, fa);
+  var vel = L ? gsxVelAt(ch.key, L, bbl) : null;
+  var gunOz = wt ? wt.loaded || wt.total : null, gunLb = gunOz ? gunOz / 16 : null;
+  var rec = vel && gunLb ? gsxRecoil(ch.key, L, vel.v, gunLb) : null;
+  var facRec = vel && wt && wt.basis === "factory" && wt.factoryOz && Math.abs(wt.delta) > 0.5 ? gsxRecoil(ch.key, L, vel.v, (wt.factoryOz + (wt.loaded ? wt.loaded - wt.total : 0)) / 16) : null;
+  var srcKeys = [];
+  var from = ch.from === "barrel" ? "from the barrel on this build: " + ((ch.part.brand && !/^factory$/i.test(ch.part.brand) ? ch.part.brand + " " : "") + ch.part.name).replace(/[.\s]+$/, "")
+    : ch.from === "listing" ? "from the " + fa.brand + " " + fa.model + " listing"
+    : ch.from === "name" ? "from the " + fa.brand + " " + fa.model + " listing's name"
+    : ch.from === "owner" ? "you picked this; match it to your barrel's marking"
+    : ch.from === "platform" ? "Gunsemble's " + (def.name || def.id) + " parts are built for it" : "";
+  var setPick = function (k) { var m = Object.assign({}, gsxStore().getState().cartPick || {}); m[(fa && fa.id) || def.id] = k || null; gsxStore().setState({ cartPick: m, ammoLoad: null }); };
+  var lens = [];
+  var bslot = def.slots.find(function (s) { return s.id === "barrel" || s.id === "barrels"; });
+  if (bslot && L && vel) {
+    // only barrels for this cartridge (an AR barrel that names no cartridge is a 5.56/.223 barrel)
+    var fam = function (k) { return k === "223rem" || k === "223wylde" || k === "556nato" ? "556" : k === "762nato" || k === "308win" ? "308" : k; };
+    var same = function (o) { var k2 = o.p && o.p.cal === "300blk" ? "300blk" : gsxStrCart(o.name); return k2 ? fam(k2) === fam(ch.key) : !(def.id === "ar15" && ch.key === "300blk"); };
+    bslot.options.forEach(function (o) { var l = gsxLen(o); if (l != null && lens.indexOf(l) < 0 && same(o)) lens.push(l); });
+    lens.sort(function (a, b) { return a - b; });
+    if (lens.length > 6) { var keep = [lens[0], lens[lens.length - 1]], step = (lens.length - 1) / 5; for (var i = 1; i < 5; i++) keep.push(lens[Math.round(i * step)]); if (bbl != null) keep.push(bbl); lens = lens.filter(function (l) { return keep.indexOf(l) >= 0; }); }
+  }
+  // a chip only where a published figure moves the speed with length
+  lens = lens.filter(function (l) { var x = gsxVelAt(ch.key, L, l); return x && x.how !== "none"; });
+  if (vel) srcKeys = srcKeys.concat(vel.src);
+  if (L && L.bcSrc) srcKeys.push(L.bcSrc);
+  if (rec) srcKeys.push(rec.ref.src, "saamiRecoil");
+  var howTxt = !vel ? null : vel.how === "same" ? "the maker's figure from a barrel this length" : vel.how === "k" ? "about " + bc.k + " fps per inch from the " + L.bbl + " in test barrel" : vel.how === "curve" ? "a published 5.56 barrel-length table, from the " + L.bbl + " in figure" : vel.how === "carbine" ? "the published " + bc.long.len + " in carbine figure" : vel.how === "between" ? "between the published handgun and " + bc.long.len + " in carbine figures" : "no sourced figure for barrel length, so this is the " + (L.bbl ? L.bbl + " in test-barrel" : "maker's") + " speed";
+  var rl = gsxRecallLine(fa), beadOnly = gsxBeadOnly(def, build);
+  return gsxH("section", { "aria-label": "Ammo and performance" },
+    gsxH(uh, null, "Ammo and performance"),
+    gsxH("div", { className: "gsx-card", style: { padding: "12px" } },
+      gsxH("p", { className: "gsx-k" }, "Chambered for"),
+      ch.key ? gsxH("p", { className: "gsx-v", style: { fontSize: "15px", fontWeight: 600 } }, c.n) : gsxH("p", { className: "gsx-v" }, ch.fa ? "Not recorded for this listing" : "Not set for this build"),
+      ch.key ? gsxH("p", { className: "gsx-d" }, from + ".") : null,
+      ch.from === "unknown" || ch.from === "owner" ? gsxH("div", { style: { marginTop: "8px" } },
+        gsxH("label", { className: "gsx-d gsx-own-lbl", htmlFor: "gsx-cart-pick" }, "Pick the cartridge marked on your barrel or slide to see speed, recoil and a zero card:"),
+        gsxH("select", { id: "gsx-cart-pick", className: "gsx-sel", value: ch.key || "", onChange: function (e) { setPick(e.target.value); } },
+          gsxH("option", { value: "" }, "Choose a cartridge"),
+          Object.keys(GSX_CARTS).sort(function (a, b) { return GSX_CARTS[a].n.localeCompare(GSX_CARTS[b].n); }).map(function (k) { return gsxH("option", { key: k, value: k }, GSX_CARTS[k].n); }))) : null,
+      ch.key ? gsxH("div", { className: "gsx-own-list" },
+        gsxH("div", { className: "gsx-item" }, gsxIcon("ok", 15), gsxH("div", null, gsxH("p", { className: "gsx-v" }, "Fire only " + c.n + (c.aka && c.aka.length ? " (" + c.aka.slice(0, 2).join(", ") + ")" : "") + " or what the maker's manual lists."), gsxH("p", { className: "gsx-d" }, "SAAMI: match the headstamp on the case to the marking on the barrel. A round that fits is not safe because it fits."))),
+        (rules.also || []).map(function (r, i) { srcKeys.push(r[1]); return gsxH("div", { key: "a" + i, className: "gsx-item" }, gsxIcon("ok", 15), gsxH("div", null, gsxH("p", { className: "gsx-v" }, "Also fires: " + r[0]), gsxH("p", { className: "gsx-d" }, r[2] || "SAAMI lists this as generally safe in this chamber."))); }),
+        (rules.never || []).map(function (r, i) { srcKeys.push(r[1]); return gsxH("div", { key: "n" + i, className: "gsx-item bad" }, gsxH("span", { className: "gsx-lvl-bad" }, gsxIcon("bad", 15)), gsxH("div", null, gsxH("p", { className: "gsx-v" }, "Never: " + r[0]), gsxH("p", { className: "gsx-d" }, r[2]))); }),
+        (rules.note || []).map(function (r, i) { srcKeys.push(r[1]); return gsxH("div", { key: "o" + i, className: "gsx-item warn" }, gsxH("span", { className: "gsx-lvl-warn" }, gsxIcon("warn", 15)), gsxH("div", null, gsxH("p", { className: "gsx-v" }, r[0]), gsxH("p", { className: "gsx-d" }, r[2]))); })) : null,
+      ch.key ? gsxH(GsxHousehold, { hh: hh, cur: ch.key, srcKeys: srcKeys }) : null,
+      L && vel ? gsxH("div", { style: { marginTop: "12px" } },
+        gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-load" }, "Load"),
+        gsxH("select", { id: "gsx-load", className: "gsx-sel", value: L.id, onChange: function (e) { gsxStore().setState({ ammoLoad: e.target.value }); } }, loads.map(function (l) { return gsxH("option", { key: l.id, value: l.id }, l.l + " · " + gsxN0(l.v) + " fps" + (l.bbl ? " from " + l.bbl + " in" : "")); })),
+        gsxH("div", { className: "gsx-own-grid" },
+          gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, gsxN0(vel.v)), gsxH("span", null, vel.how === "none" && L.bbl ? "fps from the " + L.bbl + " in test barrel" : "fps at this " + (bbl != null ? gsxN1(bbl).replace(/\.0$/, "") + " in " : "") + "barrel (est.)")),
+          gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, gsxN0(gsxEnergy(L.w, vel.v))), gsxH("span", null, "ft-lb at the muzzle")),
+          gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, rec ? gsxN1(rec.e) : "\u2014"), gsxH("span", null, rec ? "ft-lb free recoil at " + gsxN1(gunLb) + " lb" + (wt && wt.loaded ? " loaded" : "") : "no published recoil figure"))),
+        facRec ? gsxH("p", { className: "gsx-d", style: { marginTop: "6px" } }, "At the factory weight it would be about " + gsxN1(facRec.e) + " ft-lb: your parts " + (rec.e < facRec.e ? "take off " : "add ") + gsxN0(Math.abs(100 * (rec.e - facRec.e) / facRec.e)) + "% of the recoil.") : null,
+        vel.how === "none" && L.bbl && bbl != null && bbl < L.bbl - 1 ? gsxH("p", { className: "gsx-d", style: { marginTop: "6px" } }, "No published speed-per-inch figure for this cartridge, so this is the " + L.bbl + " in test-barrel speed. This barrel is " + gsxN1(L.bbl - bbl).replace(/\.0$/, "") + " in shorter, so expect less.") : null,
+        lens.length > 1 ? gsxH("div", { style: { marginTop: "8px" } },
+          gsxH("p", { className: "gsx-own-k2" }, "Speed by barrel length (barrels offered here)"),
+          gsxH("div", { className: "gsx-chips" }, lens.map(function (l) { var x = gsxVelAt(ch.key, L, l), cur = bbl != null && Math.abs(l - bbl) < 0.01; return gsxH("span", { key: l, className: "gsx-chip", "aria-pressed": cur, style: { cursor: "default" } }, gsxN1(l).replace(/\.0$/, "") + " in: ", gsxH("span", { className: "gsx-num" }, gsxN0(x && x.v))); }))) : null,
+        gsxH("button", { type: "button", className: "gsx-btn ghost", style: { marginTop: "6px", width: "100%", justifyContent: "space-between" }, "aria-expanded": showHow, onClick: function () { setShowHow(!showHow); } }, gsxH("span", null, "How these numbers are worked out"), gsxH("span", { "aria-hidden": "true" }, showHow ? "\u25b4" : "\u25be")),
+        showHow ? gsxH("div", { className: "gsx-own-note", style: { padding: "0 4px" } },
+          gsxH("p", null, "Speed: " + gsxN0(L.v) + " fps is the published figure" + (L.bbl ? " from a " + L.bbl + " in test barrel" + (L.vent ? " (vented, as revolver makers test)" : "") : "") + (L.vSrc === "saamiRifle" ? " (SAAMI's nominal speed, measured 15 ft from the muzzle)" : "") + ". For this barrel: " + howTxt + ". Real guns vary by 50 fps or more, so a chronograph beats any estimate."),
+          gsxH("p", { style: { marginTop: "4px" } }, "Energy: bullet weight times speed squared, divided by 450,437."),
+          rec ? gsxH("p", { style: { marginTop: "4px" } }, "Recoil: scaled from a published figure (" + rec.ref.w + " gr at " + gsxN0(rec.ref.v) + " fps in a " + rec.ref.lb + " lb gun: " + rec.ref.e + " ft-lb" + (rec.ref.row ? ", " + rec.ref.row : "") + ") by momentum squared over gun weight, as in SAAMI's recoil formula. A muzzle brake or suppressor changes felt recoil, which this does not model.") : gsxH("p", { style: { marginTop: "4px" } }, "Recoil: no published free-recoil figure was found for this cartridge, so none is shown.")) : null) : ch.key && !L ? gsxH("p", { className: "gsx-d", style: { marginTop: "10px" } }, "No sourced load data for " + c.n + " yet, so speed and the zero card are not shown.") : null,
+      rl ? gsxH("p", { className: "gsx-d gsx-lvl-" + (rl.lvl === "ok" ? "ok" : rl.lvl === "bad" ? "bad" : "info"), style: { marginTop: "10px", display: "flex", gap: "6px", alignItems: "flex-start" } }, gsxIcon(rl.lvl === "ok" ? "ok" : rl.lvl === "bad" ? "bad" : "info", 14), gsxH("span", null, gsxH("span", { style: { color: "#b4bfcd" } }, "Recall check: "), rl.t, rl.u ? gsxH(R.Fragment, null, " ", gsxH("a", { className: "gsx-link", href: rl.u, target: "_blank", rel: "noopener noreferrer" }, "Maker's page")) : null)) : null,
+      L && vel && beadOnly ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "10px" } }, "No zero card for a bead: a bead can't be adjusted, so there is no zero to set. Shoot it at paper to see where it hits compared with the bead.") : null,
+      gsxH("div", { className: "gsx-own-btns" },
+        L && vel && !beadOnly ? gsxH("button", { type: "button", className: "gsx-btn p", onClick: function () { gsxOpenZero(); } }, gsxIcon("cw", 15), "Zero and holdover card") : null,
+        gsxH("button", { type: "button", className: "gsx-btn", onClick: function () { gsxStore().getState().open("owner"); } }, "Owner file")),
+      gsxOwnSrcs(srcKeys)));
+}
+function GsxHousehold(props) {
+  var hh = props.hh, keys = Object.keys(hh.keys);
+  if (!hh.saved) return gsxH("p", { className: "gsx-own-note", style: { marginTop: "8px" } }, "Save your other guns as builds and this check also looks for dangerous ammunition mix-ups between them.");
+  return gsxH("div", { style: { marginTop: "10px" } },
+    gsxH("p", { className: "gsx-own-k2" }, "Across your saved builds"),
+    hh.mixes.length ? hh.mixes.map(function (x, i) { x.m.src.forEach(function (k) { props.srcKeys.push(k); }); return gsxH("div", { key: i, className: "gsx-item " + (x.m.lvl === "bad" ? "bad" : "warn"), style: { marginTop: i ? "6px" : 0 } },
+      gsxH("span", { className: x.m.lvl === "bad" ? "gsx-lvl-bad" : "gsx-lvl-warn" }, gsxIcon(x.m.lvl === "bad" ? "bad" : "warn", 15)),
+      gsxH("div", null, gsxH("p", { className: "gsx-v", style: { fontWeight: 600 } }, x.m.t), gsxH("p", { className: "gsx-d" }, x.m.d), gsxH("p", { className: "gsx-own-note" }, "Saved: " + x.who.slice(0, 4).join(", ") + (x.who.length > 4 ? " and " + (x.who.length - 4) + " more" : "")))); })
+      : gsxH("p", { className: "gsx-d" }, "No risky mixes found between this build and your " + hh.saved + " saved build" + (hh.saved > 1 ? "s" : "") + "."),
+    keys.length ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "Chambers saved: " + keys.map(function (k) { var c = gsxCart(k); return (c ? c.n : k) + (hh.keys[k].length > 1 ? " \u00d7" + hh.keys[k].length : ""); }).join(", ") + ".") : null);
+}
+
+// ---------- 3) zero and holdover card
+// Rail top above the bore in Gunsemble's 3D models (mm); optics put their centre 39 mm above the rail
+// (lower-1/3 height) and rail iron sights sit at 36 mm (see GSX_OWN_SRC.model3d).
+var GSX_RAIL_MM = { ar15: 30, bolt: 30, rimfire: 30, pcc: 36, bullpup: 35, shotgun: 27, ak: 35, classic: 30, lever: 26 };
+// Iron sights that clamp on the top rail (AR-style flip-ups); other platforms carry their irons on the barrel.
+var GSX_RAIL_IRONS = { ar15: 1, bullpup: 1, pcc: 1 };
+// A bead (or a bead-type front sight with no rear sight) cannot be adjusted, so there is no zero to set.
+function gsxBeadOnly(def, build) {
+  if (gsxOpt(def, build, "optic")) return false;
+  if (def.id === "breakaction") return true;
+  if (def.id !== "shotgun") return false;
+  var s = gsxOpt(def, build, "sights"), n = s ? s.name || "" : "";
+  return !s || (/bead|big dot/i.test(n) && !/ghost|rifle|shotrail/i.test(n));
+}
+function gsxSightH(def, build) {
+  var o = gsxOpt(def, build, "optic"), od = o ? gsxOpticFor(o) : null, irons = gsxOpt(def, build, "sights");
+  var builtIn = def.id === "ak"; // AK sights are part of the gun, not a separate part here
+  var none = !o && !irons && !builtIn ? " This build has no optic or sights yet, so a typical optic height is used." : "";
+  if (GSX_PISTOL_PLAT[def.id]) return o || !irons ? { h: 0.95, how: "pistol optic centre about 24 mm above the bore in the 3D model." + none } : { h: 0.6, how: "iron sights about 15 mm above the bore in the 3D model." };
+  var rail = GSX_RAIL_MM[def.id];
+  if (o || (!irons && !builtIn)) {
+    if (rail == null) return { h: 1.75, how: "no rail height on file for this model, so this is a typical figure." + none };
+    var abs = od && od.cw === "abs";
+    return { h: (rail + (abs ? 36 : 39)) / 25.4, how: "rail top " + gsxN2(rail / 25.4) + " in above the bore plus " + (abs ? "1.42 in to an absolute co-witness optic's centre" : "1.54 in to the optic centre") + " (3D model)." + none };
+  }
+  var nm = irons ? irons.name || "" : "";
+  if (def.id === "classic") return { h: 34 / 25.4, how: "the 3D model's iron-sight line, 34 mm above the bore." };
+  if (def.id === "shotgun" && /ghost|shotrail/i.test(nm)) return { h: 29.5 / 25.4, how: "ghost-ring front post 29.5 mm above the bore in the 3D model." };
+  if (def.id === "shotgun" && /rifle/i.test(nm)) return { h: 25.6 / 25.4, how: "rifle-sight front post 25.6 mm above the bore in the 3D model." };
+  if (GSX_RAIL_IRONS[def.id] && rail != null) return { h: (rail + 36) / 25.4, how: "rail top " + gsxN2(rail / 25.4) + " in above the bore plus 1.42 in to the iron sights (3D model)." };
+  return { h: 0.9, how: "a typical height for iron sights on the barrel, not a measured one." };
+}
+function gsxZeroClass(key, def, bbl, L) {
+  var c = gsxCart(gsxBalCart(key)) || {};
+  if (c.kind === "shotgun") return "shot";
+  if (GSX_PISTOL_PLAT[def.id] || (c.kind === "pistol" && (bbl == null || bbl < 8))) return "hg";
+  if (c.kind === "rimfire") return "rim";
+  if (c.kind === "pistol") return "pcc";
+  if (/^(556nato|223rem|223wylde|300blk|762x39)$/.test(key)) return L && L.v < 1200 ? "sub" : "int";
+  return "full";
+}
+var GSX_ZERO_SET = {
+  hg: { zeros: [10, 15, 25], z: 15, d: [3, 5, 7, 10, 15, 25, 35, 50], max: 60 },
+  pcc: { zeros: [25, 50], z: 50, d: [5, 10, 15, 25, 50, 75, 100, 150], max: 160 },
+  rim: { zeros: [25, 50, 100], z: 50, d: [5, 10, 25, 50, 75, 100, 125, 150], max: 160 },
+  shot: { zeros: [25, 50, 100], z: 50, d: [10, 25, 50, 75, 100, 125, 150], max: 160 },
+  sub: { zeros: [25, 50, 100], z: 50, d: [5, 10, 25, 50, 75, 100, 150, 200], max: 210 },
+  int: { zeros: [25, 36, 50, 100, 200], z: 50, d: [5, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500], max: 520 },
+  full: { zeros: [100, 200], z: 100, d: [25, 50, 100, 200, 300, 400, 500, 600, 700, 800, 1000], max: 1020 }
+};
+function gsxOpenZero() {
+  try {
+    var st = ue.getState(), def = st.def, build = st.build; if (!def || !build) return;
+    var ch = gsxChamber(def, build); if (!ch || !ch.key) return;
+    var bc = gsxCart(gsxBalCart(ch.key)), sel = gsxStore().getState().ammoLoad;
+    var L = (bc.loads.find(function (l) { return l.id === sel; }) || bc.loads[0]);
+    var bbl = gsxBarrelIn(def, build, ch.fa), cls = gsxZeroClass(ch.key, def, bbl, L), set = GSX_ZERO_SET[cls], sh = gsxSightH(def, build);
+    gsxStore().setState({ panel: "zero", zero: { load: L.id, z: set.z, h: Math.round(sh.h * 100) / 100, v: null, unit: "moa", alt: 0, temp: 59, wind: 10 } });
+  } catch (e) {}
+}
+function GsxZero() {
+  var R = gsxR(); gsxOwnStyle();
+  var st = gsxStore(), z = st(function (s) { return s.zero; }) || {};
+  var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; });
+  var cvs = R.useRef(null), _m = R.useState(""), msg = _m[0], setMsg = _m[1];
+  R.useEffect(function () { var f = function (e) { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); st.getState().close(); } }; window.addEventListener("keydown", f, true); return function () { window.removeEventListener("keydown", f, true); }; }, []);
+  var ch = def && build ? gsxChamber(def, build) : null;
+  var bc = ch && ch.key ? gsxCart(gsxBalCart(ch.key)) : null;
+  var L = bc ? bc.loads.find(function (l) { return l.id === z.load; }) || bc.loads[0] : null;
+  var fa = ch ? ch.fa || cr(build.firearmId) : null;
+  var bbl = def && build ? gsxBarrelIn(def, build, fa) : null;
+  var est = L ? gsxVelAt(ch.key, L, bbl) : null;
+  var v0 = z.v || (est ? Math.round(est.v) : null);
+  var cls = L ? gsxZeroClass(ch.key, def, bbl, L) : "int", set = GSX_ZERO_SET[cls];
+  var sh = def && build ? gsxSightH(def, build) : { h: 1.5, how: "" };
+  var sol = R.useMemo(function () {
+    if (!L || !L.bc || !v0) return null;
+    try { return gsxBalSolve({ v0: v0, bc: L.bc, model: L.m || "G1", wGr: L.w, h: z.h || sh.h, zero: z.z || set.z, maxX: set.max, step: 5, xs: set.d, windMph: z.wind == null ? 10 : z.wind, altFt: z.alt || 0, tempF: z.temp == null ? 59 : z.temp }); } catch (e) { return null; }
+  }, [L && L.id, v0, z.h, z.z, z.alt, z.temp, z.wind, cls]);
+  var set2 = function (p) { st.setState({ zero: Object.assign({}, st.getState().zero, p) }); };
+  var unit = z.unit || "moa";
+  var rows = sol && sol.ok ? set.d.map(function (d) { return sol.rows.find(function (r) { return Math.abs(r.x - d) < 1e-6; }) || gsxBalAt(sol, d); }).filter(Boolean) : [];
+  var close5 = sol && sol.ok ? gsxBalAt(sol, cls === "hg" ? 3 : 5) : null;
+  var title = fa ? fa.brand + " " + fa.model : def ? def.name || def.id : "Build";
+  var opt = def && build ? gsxOpt(def, build, "optic") : null;
+  var od = opt ? gsxOpticFor(opt) : null;
+  var sightName = od ? od.b + " " + od.n : opt ? (opt.brand ? opt.brand + " " : "") + opt.name : def && build && (gsxOpt(def, build, "sights") || def.id === "ak") ? "iron sights" : "no optic or sights yet";
+  var draw = function () { try { return gsxZeroPng(cvs.current, { title: title, cart: bc, L: L, v0: v0, est: est, z: z.z || set.z, h: z.h || sh.h, unit: unit, rows: rows, sol: sol, bbl: bbl, optic: sightName, alt: z.alt || 0, temp: z.temp == null ? 59 : z.temp, wind: z.wind == null ? 10 : z.wind }); } catch (e) { return null; } };
+  var save = function () {
+    var c = draw(); if (!c || !c.toBlob) { setMsg("Could not draw the card."); return; }
+    c.toBlob(function (blob) { if (!blob) { setMsg("Could not draw the card."); return; } gsxSave("zero-card-" + (title || "build").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png", blob, function (r) { setMsg(r === "saved" ? "Card saved as a picture." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); }); }, "image/png");
+  };
+  return gsxH("div", { className: "gsx-modal", role: "dialog", "aria-modal": "true", "aria-label": "Zero and holdover card" },
+    gsxH("div", { className: "gsx-dlg", style: { maxWidth: "1100px" } },
+      gsxH("div", { className: "gsx-hd" }, gsxH("h2", null, "Zero and holdover card"), gsxH("button", { type: "button", className: "gsx-btn ghost", "aria-label": "Close", onClick: function () { st.getState().close(); } }, gsxIcon("x", 18))),
+      !L ? gsxH("div", { style: { padding: "16px" } }, gsxH("p", { className: "gsx-d" }, "Pick this build's cartridge in Ammo and performance first.")) :
+      gsxH("div", { className: "gsx-own-body" },
+        gsxH("div", { className: "gsx-own-side" },
+          gsxH("div", null, gsxH("p", { className: "gsx-k" }, "Build"), gsxH("p", { className: "gsx-v" }, title), gsxH("p", { className: "gsx-d" }, bc.n + (bbl != null ? " · " + gsxN1(bbl).replace(/\.0$/, "") + " in barrel" : "") + " · " + sightName)),
+          gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-load" }, "Load"),
+            gsxH("select", { id: "gsx-z-load", className: "gsx-sel", value: L.id, onChange: function (e) { set2({ load: e.target.value, v: null }); gsxStore().setState({ ammoLoad: e.target.value }); } }, bc.loads.map(function (l) { return gsxH("option", { key: l.id, value: l.id }, l.l); })),
+            L.bc ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "BC " + L.bc + " (" + (L.m || "G1") + ")" + (L.bcFrom ? ": " + L.bcFrom : "")) : null),
+          gsxH("div", { className: "gsx-own-row2" },
+            gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-v" }, "Speed (fps)"),
+              gsxH("input", { id: "gsx-z-v", className: "gsx-own-in gsx-num", type: "number", inputMode: "numeric", min: 300, max: 4500, step: 5, value: v0 || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ v: n > 0 ? n : null }); } })),
+            gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-h" }, "Sight height (in)"),
+              gsxH("input", { id: "gsx-z-h", className: "gsx-own-in gsx-num", type: "number", inputMode: "decimal", min: 0.2, max: 6, step: 0.05, value: z.h || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ h: n > 0 ? n : null }); } }))),
+          gsxH("p", { className: "gsx-own-note" }, z.v ? "Speed: your figure. " : "Speed: estimate for this barrel (" + (est && est.how === "none" ? "test-barrel figure" : "from published data") + "); type your chronograph reading to replace it. ", "Sight height: " + sh.how + " Measure from the centre of the barrel to the centre of your optic or rear sight and type yours."),
+          gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Zero distance"),
+            gsxH("div", { className: "gsx-chips" }, set.zeros.map(function (d) { return gsxH("button", { key: d, type: "button", className: "gsx-chip", "aria-pressed": (z.z || set.z) === d, onClick: function () { set2({ z: d }); } }, d + " yd"); }))),
+          gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Holds in"),
+            gsxH("div", { className: "gsx-chips" }, [["moa", "MOA"], ["mil", "MRAD (mil)"], ["in", "Inches"]].map(function (u) { return gsxH("button", { key: u[0], type: "button", className: "gsx-chip", "aria-pressed": unit === u[0], onClick: function () { set2({ unit: u[0] }); } }, u[1]); })),
+            od && od.cw === "mag" ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "Use the unit your scope's turrets and reticle use.") : null),
+          gsxH("div", { className: "gsx-own-row2" },
+            gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-alt" }, "Altitude (ft)"),
+              gsxH("select", { id: "gsx-z-alt", className: "gsx-sel", value: z.alt || 0, onChange: function (e) { set2({ alt: parseFloat(e.target.value) || 0 }); } }, [0, 1000, 2500, 5000, 7500, 10000].map(function (a) { return gsxH("option", { key: a, value: a }, a ? a.toLocaleString("en-US") : "Sea level"); }))),
+            gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-t" }, "Air temp (\u00b0F)"),
+              gsxH("input", { id: "gsx-z-t", className: "gsx-own-in gsx-num", type: "number", inputMode: "numeric", min: -40, max: 120, step: 1, value: z.temp == null ? 59 : z.temp, onChange: function (e) { var n = parseFloat(e.target.value); set2({ temp: isFinite(n) ? n : 59 }); } }))),
+          gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Crosswind for the drift column"),
+            gsxH("div", { className: "gsx-chips" }, [5, 10, 15].map(function (w) { return gsxH("button", { key: w, type: "button", className: "gsx-chip", "aria-pressed": (z.wind == null ? 10 : z.wind) === w, onClick: function () { set2({ wind: w }); } }, w + " mph"); })))),
+        gsxH("div", { className: "gsx-own-main" },
+          !sol ? gsxH("p", { className: "gsx-d" }, L.bc ? "Type a speed to work out the card." : "No published ballistic coefficient for this load, so its path can't be worked out.") :
+          !sol.ok ? gsxH("p", { className: "gsx-lvl-warn" }, sol.err) :
+          gsxH(R.Fragment, null,
+            gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
+              gsxH(GsxZeroLine, { sol: sol, zd: z.z || set.z }),
+              close5 ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "Up close (" + gsxN0(close5.x) + " yd) it hits about " + gsxN1(Math.abs(close5.y)) + " in " + (close5.y < 0 ? "below" : "above") + " where the " + (opt ? "optic points" : "sights point") + ": the sight sits above the barrel. Aim a little high on small targets close in.") : null),
+            gsxH(GsxZeroChart, { sol: sol, set: set, z: z.z || set.z }),
+            gsxH("div", { className: "gsx-own-tw" },
+              gsxH("table", { className: "gsx-tbl" },
+                gsxH("thead", null, gsxH("tr", null, ["Yards", "Path (in)", "Hold " + (unit === "moa" ? "(MOA)" : unit === "mil" ? "(mil)" : "(in)"), "Speed (fps)", "Energy (ft-lb)", (z.wind == null ? 10 : z.wind) + " mph wind (in)", "Time (s)"].map(function (h) { return gsxH("th", { key: h }, h); }))),
+                gsxH("tbody", null, rows.map(function (r) {
+                  var hold = unit === "moa" ? gsxSgn1(r.moa) : unit === "mil" ? gsxSgn1(r.mil) : gsxSgn1(-r.y);
+                  return gsxH("tr", { key: r.x, className: Math.abs(r.x - (z.z || set.z)) < 0.01 ? "z" : "" },
+                    gsxH("td", { className: "gsx-num" }, gsxN0(r.x)), gsxH("td", { className: "gsx-num" }, gsxSgn1(r.y)), gsxH("td", { className: "gsx-num" }, r.x ? hold : "\u2014"),
+                    gsxH("td", { className: "gsx-num" }, gsxN0(r.v)), gsxH("td", { className: "gsx-num" }, gsxN0(r.e)), gsxH("td", { className: "gsx-num" }, gsxN1(r.w)), gsxH("td", { className: "gsx-num" }, gsxN2(r.t)));
+                })))),
+            gsxH("p", { className: "gsx-own-note" }, "Path: where the bullet is compared with your line of sight (minus is low). Hold: how far to aim " + "over (+) or under (\u2212) at that distance" + (unit === "in" ? "." : ", or dial the same amount up or down.") + " Wind drift is for a full-value crosswind."),
+            gsxH("div", { className: "gsx-own-btns", style: { marginTop: 0 } },
+              gsxH("button", { type: "button", className: "gsx-btn p", onClick: save }, "Save card as a picture"),
+              gsxH("button", { type: "button", className: "gsx-btn", onClick: function () { gsxOpenCw(); } }, gsxIcon("cw", 15), "Co-witness view")),
+            msg ? gsxH("p", { className: "gsx-d", role: "status" }, msg) : null,
+            gsxH("p", { className: "gsx-own-note" }, "An estimate from published data in standard air" + (z.alt || (z.temp != null && z.temp !== 59) ? " adjusted for your altitude and temperature" : "") + ". Your gun, ammunition lot and conditions will differ: confirm on paper at your zero distance and at the distances you shoot before relying on these holds. Zero your optic the way its manual describes."),
+            gsxOwnSrcs([L.vSrc, L.bcSrc, est && est.src && est.src[1], "pbc", "model3d"].filter(Boolean)))),
+        gsxH("canvas", { ref: cvs, width: 1080, height: 1350, style: { display: "none" }, "aria-hidden": "true" }))));
+}
+// "Zeroed at 50 yd, the bullet crosses the line of sight again at 226 yd ..." (or the near crossing for a far zero).
+function GsxZeroLine(props) {
+  var sol = props.sol, zd = props.zd, other = null, upWay = false;
+  if (sol.near != null && Math.abs(sol.near - zd) < 0.5) other = sol.far;
+  else if (sol.far != null && Math.abs(sol.far - zd) < 0.5) { other = sol.near; upWay = true; }
+  var hi = sol.apex && sol.apex.y > 0.05 && sol.apex.x > 0.5;
+  return gsxH("p", { className: "gsx-v" }, "Zeroed at " + zd + " yd. ",
+    other != null && other > 0.5 ? gsxH(GsxFrag, null, upWay ? "On the way up the bullet also crosses the line of sight at " : "It crosses the line of sight again at ", gsxH("b", null, gsxN0(other) + " yd"), ". ") : null,
+    hi ? gsxH(GsxFrag, null, "Highest point: ", gsxH("b", null, gsxSgn1(sol.apex.y) + " in"), " above the line of sight at " + gsxN0(sol.apex.x) + " yd.") : null);
+}
+function GsxFrag(props) { return gsxH(gsxR().Fragment, null, props.children); }
+function GsxZeroChart(props) {
+  var sol = props.sol, set = props.set, W = 640, H = 232, pl = 40, pr = 12, pt = 26, pb = 26, maxX = set.d[set.d.length - 1];
+  var pts = [], lo = 0, hi = 0, x, r;
+  for (x = 0; x <= maxX; x += Math.max(1, maxX / 160)) { r = gsxBalAt(sol, x); if (r) { pts.push([x, r.y]); if (r.y < lo) lo = r.y; if (r.y > hi) hi = r.y; } }
+  lo = Math.min(lo, -1); hi = Math.max(hi, 1);
+  var sx = function (v) { return pl + (v / maxX) * (W - pl - pr); }, sy = function (v) { return pt + ((hi - v) / (hi - lo)) * (H - pt - pb); };
+  var path = pts.map(function (p, i) { return (i ? "L" : "M") + sx(p[0]).toFixed(1) + " " + sy(p[1]).toFixed(1); }).join(" ");
+  var ticksY = [], step = (hi - lo) > 60 ? 20 : (hi - lo) > 24 ? 10 : (hi - lo) > 8 ? 4 : 1, t;
+  for (t = Math.ceil(lo / step) * step; t <= hi; t += step) ticksY.push(t);
+  var ticksX = [], sxStep = maxX <= 30 ? 5 : maxX <= 60 ? 10 : maxX <= 150 ? 25 : maxX <= 300 ? 50 : 100;
+  for (t = 0; t <= maxX + 1e-9; t += sxStep) ticksX.push(t);
+  return gsxH("svg", { className: "gsx-own-chart", viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Bullet path compared with the line of sight" },
+    ticksY.map(function (v) { return gsxH("g", { key: "y" + v }, gsxH("line", { x1: pl, x2: W - pr, y1: sy(v), y2: sy(v), stroke: v === 0 ? "#6a7687" : "#1a212a", strokeWidth: v === 0 ? 1.2 : 1, strokeDasharray: v === 0 ? "5 4" : null }), gsxH("text", { x: pl - 6, y: sy(v) + 3, fontSize: 10, fill: "#8a97a8", textAnchor: "end" }, (v > 0 ? "+" : "") + v)); }),
+    ticksX.map(function (d) { return gsxH("g", { key: "x" + d }, d ? gsxH("line", { x1: sx(d), x2: sx(d), y1: pt, y2: H - pb, stroke: "#141a21", strokeWidth: 1 }) : null, gsxH("text", { x: sx(d), y: H - 8, fontSize: 10, fill: "#8a97a8", textAnchor: "middle" }, d)); }),
+    gsxH("text", { x: W - pr, y: 12, fontSize: 10, fill: "#6a7687", textAnchor: "end" }, "inches vs line of sight · yards"),
+    gsxH("path", { d: path, fill: "none", stroke: "var(--gs-accent,#2e9bff)", strokeWidth: 2.2 }),
+    [sol.near, sol.far].filter(function (v) { return v != null && v > 0.5 && v <= maxX; }).map(function (v, i) { return gsxH("circle", { key: "z" + i, cx: sx(v), cy: sy(0), r: 4, fill: "#3ddc97" }); }));
+}
+// Draws the zero card on a 1080 x 1350 canvas (phone-friendly picture) and returns the canvas.
+function gsxZeroPng(c, o) {
+  if (!c) return null;
+  var g = c.getContext("2d"), W = c.width, H = c.height, y = 70, unitLbl = o.unit === "moa" ? "MOA" : o.unit === "mil" ? "mil" : "in";
+  g.fillStyle = "#0a0d11"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#2e9bff"; g.fillRect(0, 0, W, 10);
+  g.fillStyle = "#f4f7fb"; g.font = "600 46px sans-serif"; g.fillText("Zero card", 60, y + 20);
+  g.font = "400 30px sans-serif"; g.fillStyle = "#b4bfcd"; g.fillText((o.title || "").slice(0, 52), 60, y + 70);
+  var line2 = o.cart.n + (o.bbl != null ? " · " + gsxN1(o.bbl).replace(/\.0$/, "") + " in barrel" : "") + " · " + o.optic;
+  g.font = "400 24px sans-serif"; g.fillText(line2.slice(0, 70), 60, y + 110);
+  var line3 = o.L.l + " · " + gsxN0(o.v0) + " fps · zero " + o.z + " yd · sight height " + gsxN2(o.h) + " in";
+  g.fillText(line3.slice(0, 74), 60, y + 148);
+  g.fillText(("Air: " + (o.alt ? o.alt.toLocaleString("en-US") + " ft" : "sea level") + ", " + o.temp + "\u00b0F · wind column: " + o.wind + " mph full value").slice(0, 74), 60, y + 184);
+  y += 240;
+  var cols = [["Yards", 60], ["Path in", 230], ["Hold " + unitLbl, 420], ["fps", 620], ["ft-lb", 770], ["Wind in", 920]];
+  g.fillStyle = "#12171e"; g.fillRect(40, y - 40, W - 80, 58);
+  g.font = "600 24px sans-serif"; g.fillStyle = "#8a97a8"; cols.forEach(function (k) { g.fillText(k[0], k[1], y); });
+  y += 56;
+  g.font = "500 30px monospace";
+  o.rows.forEach(function (r, i) {
+    if (Math.abs(r.x - o.z) < 0.01) { g.fillStyle = "rgba(61,220,151,.12)"; g.fillRect(40, y - 36, W - 80, 52); }
+    var hold = o.unit === "moa" ? gsxSgn1(r.moa) : o.unit === "mil" ? gsxSgn1(r.mil) : gsxSgn1(-r.y);
+    var vals = [gsxN0(r.x), gsxSgn1(r.y), r.x ? hold : "-", gsxN0(r.v), gsxN0(r.e), gsxN1(r.w)];
+    g.fillStyle = "#f4f7fb"; vals.forEach(function (v, j) { g.fillText(v.replace("\u2212", "-"), cols[j][1], y); });
+    y += 64;
+  });
+  y = Math.max(y + 10, H - 190);
+  g.font = "400 22px sans-serif"; g.fillStyle = "#8a97a8";
+  var notes = ["Estimate from published data in the stated air. Confirm on paper before relying on it.", "Hold: + aim over, - aim under (or dial the same amount). Path: - is below the line of sight.", "Made with Gunsemble \u00b7 " + new Date().toISOString().slice(0, 10)];
+  notes.forEach(function (t) { g.fillText(t, 60, y); y += 36; });
+  return c;
+}
+function gsxSave(name, blob, done) {
+  try {
+    var p = typeof rj === "function" ? rj(name, blob) : null;
+    if (p && p.then) p.then(function (r) { if (done) done(r); }, function () { if (done) done("unavailable"); });
+    else if (done) done("unavailable");
+  } catch (e) { if (done) done("unavailable"); }
+}
+
+// ---------- 4) owner file
+var GSX_OWN_KEY = "gunsemble:owner-records";
+function gsxOwnRecords() { try { var t = window.localStorage.getItem(GSX_OWN_KEY); var o = t ? JSON.parse(t) : {}; return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+function gsxOwnSaveRec(key, rec) { try { var all = gsxOwnRecords(); all[key] = rec; window.localStorage.setItem(GSX_OWN_KEY, JSON.stringify(all)); return true; } catch (e) { return false; } }
+function gsxOwnRecKey(def, build) {
+  try { var code = ue.getState().code(), b = gsxSavedBuilds().find(function (x) { return x.code === code; }); if (b) return "b:" + b.id; } catch (e) {}
+  return "f:" + (build.firearmId || def.id);
+}
+// Price of a part the way the app's own totals price it: the maker's MSRP when on file, else the catalog's sample price.
+function gsxPrice(o) { try { var d = Da(o); return d ? { amount: d.amount, kind: d.kind } : null; } catch (e) { return o && o.price != null ? { amount: o.price, kind: "sample" } : null; } }
+// Parts, value and batteries of the current build.
+function gsxOwnParts(def, build) {
+  var info = gsxStock(def, build), fa = info.fa, rows = [], bats = [], missing = 0;
+  var gunMsrp = fa ? fa.msrpUsd || fa.msrp || null : null;
+  var base = !fa && def.base && def.base.price != null ? def.base.price : null;
+  var value = (gunMsrp || 0) + (base || 0), sampled = !fa && base != null;
+  def.slots.forEach(function (s) {
+    var o = gsxOpt(def, build, s.id);
+    if (!o) return;
+    var isStock = !!fa && (build.picks[s.id] || null) === (info.stock.picks[s.id] || null);
+    var counted = !isStock, pr = gsxPrice(o);
+    if (counted) { if (pr && pr.amount != null) { value += pr.amount; if (pr.kind !== "msrp") sampled = true; } else missing++; }
+    var standIn = isStock && !!info.standIn[s.id];
+    rows.push({ slot: s.label || s.id, name: standIn ? fa.brand + " factory part" : (o.brand ? o.brand + " " : "") + o.name, price: pr ? pr.amount : null, kind: pr ? pr.kind : null, stock: isStock, standIn: standIn, counted: counted });
+    var bat = null, spec = (o.specs || []).find(function (x) { return x && /battery/i.test(x[0] || x.label || ""); });
+    if (spec) bat = spec[1] || spec.value;
+    var od = s.id === "optic" || s.id === "magnifier" ? gsxOpticFor(o) : null;
+    if (od && od.batt) bats.push({ part: od.b + " " + od.n, batt: od.batt, life: od.life || null });
+    else if (bat) bats.push({ part: (o.brand ? o.brand + " " : "") + o.name, batt: bat, life: (function () { var r = (o.specs || []).find(function (x) { return x && /run ?time|runtime/i.test(x[0] || ""); }); return r ? r[1] : null; })() });
+  });
+  return { fa: fa, rows: rows, value: value, missing: missing, bats: bats, gunMsrp: gunMsrp, base: base, sampled: sampled, noGunPrice: !!fa && !gunMsrp };
+}
+function gsxPriceTxt(r) { return !r.counted ? "with the gun" : r.price != null ? "$" + gsxN0(r.price) + (r.kind === "msrp" ? " MSRP" : " sample") : "not listed"; }
+function gsxValueNote(p) {
+  return (p.gunMsrp ? "The gun's MSRP plus prices of the parts you changed or added. " : p.noGunPrice ? "The gun's price is not on file, so this counts only the parts you changed or added. " : "No firearm listing, so this adds a sample price for the base receiver or frame and every part. ") +
+    (p.sampled ? "Some prices are samples, not the maker's MSRP. " : "") + (p.missing ? p.missing + " part price" + (p.missing > 1 ? "s are" : " is") + " not listed. " : "") +
+    "Check your home or renter's insurance for a limit on firearm theft and compare it with this total.";
+}
+function gsxIcs(bats, months, title) {
+  var esc = function (t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); };
+  var d = new Date(); d.setMonth(d.getMonth() + months);
+  var ymd = function (x) { return x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0"); };
+  var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gunsemble//Owner file//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  bats.forEach(function (b, i) {
+    L.push("BEGIN:VEVENT", "UID:gsx-" + Date.now().toString(36) + "-" + i + "@gunsemble", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + ymd(d), "RRULE:FREQ=MONTHLY;INTERVAL=" + months,
+      "SUMMARY:" + esc("Battery check: " + b.part + " (" + b.batt + ")"),
+      "DESCRIPTION:" + esc((title ? title + ": " : "") + "check or replace the " + b.batt + " in the " + b.part + (b.life ? ". Maker's battery life: " + b.life : "") + ". Reminder made with Gunsemble."),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc("Battery check: " + b.part), "TRIGGER:-PT9H", "END:VALARM", "END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return L.join("\r\n") + "\r\n";
+}
+function gsxOwnHtml(o) {
+  var e = function (t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  var rec = o.rec || {}, p = o.parts;
+  var rows = p.rows.map(function (r) { return "<tr><td>" + e(r.slot) + "</td><td>" + e(r.name) + "</td><td>" + (r.stock ? "Factory" : p.fa ? "Aftermarket" : "Part") + "</td><td class=n>" + e(gsxPriceTxt(r)) + "</td></tr>"; }).join("");
+  var bats = p.bats.length ? p.bats.map(function (b) { return "<li>" + e(b.part) + ": " + e(b.batt) + (b.life ? " (" + e(b.life) + ")" : "") + "</li>"; }).join("") : "<li>No battery-powered parts on this build.</li>";
+  var recs = o.recalls.length ? o.recalls.map(function (n) { return "<li><b>" + e(n.t) + "</b> (" + e(n.mk) + (n.d ? ", " + e(gsxDateNice(n.d)) : "") + "). " + e(n.p) + " " + e(n.a) + (n.r ? " Covers: " + e(n.r) + "." : "") + " <a href=\"" + e(n.u) + "\">" + e(n.u) + "</a></li>"; }).join("") : "<li>" + e(o.recallLine ? o.recallLine.t : "No firearm listing on this build.") + "</li>";
+  var recRows = [["Serial number", o.withSerial ? rec.serial : (rec.serial ? "(left out of this copy)" : "")], ["Bought on", rec.date], ["Bought from", rec.from], ["Price paid", rec.paid], ["Notes", rec.notes]].map(function (x) { return "<tr><th>" + e(x[0]) + "</th><td>" + e(x[1] || "\u00a0") + "</td></tr>"; }).join("");
+  return "<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Owner file: " + e(o.title) + "</title><style>" +
+    "body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#111;max-width:820px;margin:24px auto;padding:0 18px}h1{font-size:24px;margin:0}h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #111;padding-bottom:4px;margin-top:26px}" +
+    "table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{width:28%;font-weight:600}.n{text-align:right;white-space:nowrap}.m{color:#555;font-size:13px}.tot td{font-weight:700;border-top:2px solid #111}" +
+    "@media print{body{margin:0}a{color:#111}}</style></head><body>" +
+    "<h1>" + e(o.title) + "</h1><p class=m>" + e(o.sub) + "<br>Owner file made with Gunsemble on " + e(new Date().toISOString().slice(0, 10)) + ". Build code: " + e(o.code || "") + "</p>" +
+    "<h2>My records</h2><table>" + recRows + "</table><p class=m>Keep this file somewhere safe. ATF publishes a personal firearms record form for the same purpose: <a href=\"" + GSX_OWN_SRC.atfRecord.u + "\">ATF P 3312.8</a>.</p>" +
+    "<h2>Parts and value</h2><table><tr><th>Part</th><th>Item</th><th>Type</th><th class=n>Price</th></tr>" + (p.fa ? "<tr><td>Firearm</td><td>" + e(o.title) + "</td><td>As shipped</td><td class=n>" + (p.gunMsrp ? "$" + gsxN0(p.gunMsrp) + " MSRP" : "not on file") + "</td></tr>" : p.base != null ? "<tr><td>Base</td><td>Receiver or frame and small parts</td><td></td><td class=n>$" + gsxN0(p.base) + " sample</td></tr>" : "") + rows +
+    "<tr class=tot><td colspan=3>" + (p.noGunPrice ? "Added parts (the gun's price is not on file)" : "Estimated value") + "</td><td class=n>$" + gsxN0(p.value) + "</td></tr></table>" +
+    "<p class=m>" + e(gsxValueNote(p)) + " Prices are what makers and sellers listed when Gunsemble last checked.</p>" +
+    "<h2>Batteries</h2><ul>" + bats + "</ul>" +
+    "<h2>Maker safety notices</h2><ul>" + recs + "</ul>" +
+    (o.makerUrl ? "<h2>Maker's page</h2><p><a href=\"" + e(o.makerUrl) + "\">" + e(o.makerUrl) + "</a> (owner's manual, warranty and service)</p>" : "") +
+    "<p class=m>Gunsemble is a planning tool. Prices, notices and specifications come from the sources it cites and can change. Your dealer and the maker have the final word.</p></body></html>";
+}
+function GsxOwner() {
+  var R = gsxR(); gsxOwnStyle();
+  var st = gsxStore();
+  var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; });
+  R.useEffect(function () { var f = function (e) { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); st.getState().close(); } }; window.addEventListener("keydown", f, true); return function () { window.removeEventListener("keydown", f, true); }; }, []);
+  var key = R.useMemo(function () { return def && build ? gsxOwnRecKey(def, build) : null; }, [def, build]);
+  var _r = R.useState(function () { return key ? gsxOwnRecords()[key] || {} : {}; }), rec = _r[0], setRec = _r[1];
+  var _w = R.useState(true), withSerial = _w[0], setWithSerial = _w[1];
+  var _mo = R.useState(12), months = _mo[0], setMonths = _mo[1];
+  var _s = R.useState(""), msg = _s[0], setMsg = _s[1];
+  var _ok = R.useState(true), stored = _ok[0], setStored = _ok[1];
+  var parts = R.useMemo(function () { try { return def && build ? gsxOwnParts(def, build) : null; } catch (e) { return null; } }, [def, build]);
+  if (!def || !build || !parts) return null;
+  var fa = parts.fa, title = fa ? fa.brand + " " + fa.model : (def.name || def.id) + " build";
+  var ch = gsxChamber(def, build), cart = ch && ch.key ? gsxCart(ch.key) : null;
+  var bbl = gsxBarrelIn(def, build, fa);
+  var sub = [cart ? cart.n : null, bbl != null ? gsxN1(bbl).replace(/\.0$/, "") + " in barrel" : null, fa && fa.type ? null : null].filter(Boolean).join(" · ");
+  var recalls = gsxRecallsFor(fa), rl = gsxRecallLine(fa);
+  var upd = function (k, v) { var n = Object.assign({}, rec); n[k] = v; setRec(n); setStored(gsxOwnSaveRec(key, n)); };
+  var code = (function () { try { return ue.getState().code(); } catch (e) { return ""; } })();
+  var dl = function () {
+    var html = gsxOwnHtml({ title: title, sub: sub, rec: rec, withSerial: withSerial, parts: parts, recalls: recalls, recallLine: rl, code: code, makerUrl: fa && fa.url });
+    gsxSave("owner-file-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html", new Blob([html], { type: "text/html" }), function (r) { setMsg(r === "saved" ? "Owner file saved. Open it in a browser to print it or save it as a PDF." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); });
+  };
+  var ics = function () {
+    if (!parts.bats.length) return;
+    gsxSave("battery-reminders-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".ics", new Blob([gsxIcs(parts.bats, months, title)], { type: "text/calendar" }), function (r) { setMsg(r === "saved" ? "Reminder file saved. Open it to add the reminders to your calendar." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); });
+  };
+  var field = function (k, label, type, ph) { return gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-o-" + k }, label), gsxH("input", { id: "gsx-o-" + k, className: "gsx-own-in", type: type || "text", placeholder: ph || "", autoComplete: "off", value: rec[k] || "", onChange: function (e) { upd(k, e.target.value.slice(0, 200)); } })); };
+  return gsxH("div", { className: "gsx-modal", role: "dialog", "aria-modal": "true", "aria-label": "Owner file" },
+    gsxH("div", { className: "gsx-dlg", style: { maxWidth: "1060px" } },
+      gsxH("div", { className: "gsx-hd" }, gsxH("h2", null, "Owner file"), gsxH("button", { type: "button", className: "gsx-btn ghost", "aria-label": "Close", onClick: function () { st.getState().close(); } }, gsxIcon("x", 18))),
+      gsxH("div", { className: "gsx-own-body" },
+        gsxH("div", { className: "gsx-own-side" },
+          gsxH("div", null, gsxH("p", { className: "gsx-k" }, "Gun"), gsxH("p", { className: "gsx-v", style: { fontSize: "15px", fontWeight: 600 } }, title), sub ? gsxH("p", { className: "gsx-d" }, sub) : null),
+          gsxH("div", { className: "gsx-card", style: { padding: "10px 12px", display: "flex", flexDirection: "column", gap: "8px" } },
+            gsxH("p", { className: "gsx-k" }, "My records"),
+            field("serial", "Serial number", "text", "As stamped on the frame"),
+            gsxH("div", { className: "gsx-own-row2" }, field("date", "Bought on", "date"), field("paid", "Price paid", "text", "$")),
+            field("from", "Bought from", "text", "Store or seller"),
+            field("notes", "Notes", "text", "Anything else worth keeping"),
+            gsxH("p", { className: "gsx-own-note" }, stored ? "Kept only in this browser on this device. It is never added to share links, saved-build codes or profile exports." : "This browser is not letting Gunsemble keep these records, so they will be lost when you close this. Save the file below instead."),
+            gsxH("p", { className: "gsx-own-note" }, "A list of serial numbers helps police if a gun is stolen. ATF publishes a form for this: ", gsxH("a", { className: "gsx-link", href: GSX_OWN_SRC.atfRecord.u, target: "_blank", rel: "noopener noreferrer" }, "ATF P 3312.8"), ".")),
+          gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
+            gsxH("p", { className: "gsx-k" }, "Save a copy"),
+            gsxH("label", { className: "gsx-d", style: { display: "flex", gap: "8px", alignItems: "center", marginTop: "6px" } }, gsxH("input", { type: "checkbox", checked: withSerial, onChange: function (e) { setWithSerial(e.target.checked); } }), "Include my serial number in the file"),
+            gsxH("button", { type: "button", className: "gsx-btn p", style: { width: "100%", marginTop: "8px" }, onClick: dl }, "Save owner file"),
+            gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "A web page you can open on any device, print, or save as a PDF."),
+            msg ? gsxH("p", { className: "gsx-d", role: "status", style: { marginTop: "6px" } }, msg) : null)),
+        gsxH("div", { className: "gsx-own-main" },
+          gsxH("div", { className: "gsx-card" },
+            gsxH("div", { style: { padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "10px", flexWrap: "wrap" } },
+              gsxH("p", { className: "gsx-k" }, "Parts and value"),
+              parts.value > 0 ? gsxH("p", null, gsxH("span", { className: "gsx-num", style: { fontSize: "20px", fontWeight: 600, color: "var(--gs-accent,#2e9bff)" } }, "$" + gsxN0(parts.value)), gsxH("span", { className: "gsx-d" }, parts.noGunPrice ? " in added parts" : " estimated")) : gsxH("p", { className: "gsx-d" }, "No price on file")),
+            gsxH("div", { className: "gsx-own-tw", style: { border: 0, borderTop: "1px solid #1a212a", borderRadius: 0 } },
+              gsxH("table", { className: "gsx-tbl" },
+                gsxH("thead", null, gsxH("tr", null, ["Part", "Item", "", "Price"].map(function (h, i) { return gsxH("th", { key: i }, h); }))),
+                gsxH("tbody", null,
+                  fa ? gsxH("tr", null, gsxH("td", null, "Firearm"), gsxH("td", { style: { whiteSpace: "normal" } }, title), gsxH("td", null, gsxH("span", { className: "gsx-tag f" }, "As shipped")), gsxH("td", { className: "gsx-num" }, parts.gunMsrp ? "$" + gsxN0(parts.gunMsrp) + " MSRP" : "not on file")) : null,
+                  !fa && parts.base != null ? gsxH("tr", null, gsxH("td", null, "Base"), gsxH("td", { style: { whiteSpace: "normal" } }, "Receiver or frame and small parts"), gsxH("td", null, ""), gsxH("td", { className: "gsx-num" }, "$" + gsxN0(parts.base) + " sample")) : null,
+                  parts.rows.map(function (r, i) { return gsxH("tr", { key: i }, gsxH("td", null, r.slot), gsxH("td", { style: { whiteSpace: "normal" } }, r.name), gsxH("td", null, gsxH("span", { className: "gsx-tag " + (r.stock ? "f" : "a") }, r.stock ? "Factory" : fa ? "Aftermarket" : "Part")), gsxH("td", { className: "gsx-num" }, gsxPriceTxt(r))); })))),
+            gsxH("p", { className: "gsx-own-note", style: { padding: "8px 12px" } }, gsxValueNote(parts))),
+          gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
+            gsxH("p", { className: "gsx-k" }, "Batteries"),
+            parts.bats.length ? gsxH(R.Fragment, null,
+              parts.bats.map(function (b, i) { return gsxH("div", { key: i, className: "gsx-row", style: { padding: "8px 0" } }, gsxH("div", { style: { flex: 1 } }, gsxH("p", { className: "gsx-v" }, b.part), gsxH("p", { className: "gsx-d" }, b.batt + (b.life ? " · " + b.life : "")))); }),
+              gsxH("div", { style: { display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap", marginTop: "6px" } },
+                gsxH("span", { className: "gsx-d" }, "Remind me to check them every"),
+                gsxH("div", { className: "gsx-chips" }, [6, 12].map(function (m) { return gsxH("button", { key: m, type: "button", className: "gsx-chip", "aria-pressed": months === m, onClick: function () { setMonths(m); } }, m + " months"); })),
+                gsxH("button", { type: "button", className: "gsx-btn", onClick: ics }, "Add reminders to my calendar")),
+              gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "Saves a calendar file (.ics) that works with Apple, Google and Outlook calendars. Battery types and life are the makers' published figures.")) :
+              gsxH("p", { className: "gsx-d" }, "No battery-powered parts on this build. Add an optic or a light and they show up here.")),
+          gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
+            gsxH("p", { className: "gsx-k" }, "Maker safety notices"),
+            recalls.length ? recalls.map(function (n) { return gsxH(GsxRecallCard, { key: n.id, n: n, fa: fa }); }) : gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, rl ? rl.t : "This build has no firearm listing, so there is no model to check."),
+            gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "Guns are outside the Consumer Product Safety Commission's reach, so there is no federal recall list for them: makers post their own notices."),
+            gsxOwnSrcs(["cpsa"])),
+          fa && fa.url ? gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
+            gsxH("p", { className: "gsx-k" }, "Manual, warranty and service"),
+            gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "The maker's page for this model: ", gsxH("a", { className: "gsx-link", href: fa.url, target: "_blank", rel: "noopener noreferrer" }, fa.brand + " " + fa.model))) : null))));
+}

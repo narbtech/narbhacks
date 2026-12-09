@@ -1,4 +1,4 @@
-# Build the realism pass on top of the live app: exact-once replacements + injected sources.
+# Build the realism pass and the owner tools on top of the live app: exact-once replacements + injected sources.
 # Paths are relative to the gunsemble-latest folder: base/ in, src/ injected, app/ out (debug copy in debug/).
 # Each can be moved with an environment variable: GSX_BASE (folder), GSX_SRC, GSX_OUT, GSX_OUTD.
 import sys, os, re, json
@@ -31,8 +31,10 @@ def hookpost(fn, impl):
 files=['sdf.js','real_core.js','real_mat.js']
 extra=[f for f in sorted(os.listdir(SRC)) if f.startswith('real_') and f.endswith('.js') and f not in files]
 files+=extra
+# owner tools (2026-12-09): data, ballistics engine, then the components
+files+=[f for f in ['owner_data.js','owner_bal.js','owner_tools.js'] if os.path.exists(os.path.join(SRC,f))]
 code='\n'.join(open(os.path.join(SRC,f),encoding='utf-8').read() for f in files if os.path.exists(os.path.join(SRC,f)))
-for f in ([] if os.environ.get('GSX_NOHOOK') else ['hooks.py']):
+for f in ([] if os.environ.get('GSX_NOHOOK') else ['hooks.py','owner_hooks.py']):
     p=os.path.join(SRC,f)
     if os.path.exists(p): exec(open(p,encoding='utf-8').read())
 out=src

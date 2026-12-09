@@ -1,0 +1,161 @@
+[
+ {
+  "t": "fa:glock-19-gen5-mos",
+  "name": "glock19",
+  "shots": true
+ },
+ {
+  "t": "fa:taurus-gx4",
+  "name": "taurus-gx4",
+  "shots": true
+ },
+ {
+  "t": "fa:ruger-mark-iv-target",
+  "name": "ruger-mk4",
+  "shots": true
+ },
+ {
+  "t": "fa:sig-sauer-p320-full-size",
+  "name": "p320"
+ },
+ {
+  "t": "fa:henry-big-boy-h10-4570",
+  "name": "henry-4570",
+  "shots": true
+ },
+ {
+  "t": "fa:mossberg-590a1-9-shot",
+  "name": "mossberg590",
+  "shots": true
+ },
+ {
+  "t": "fa:benelli-nova-pump-compact-20",
+  "name": "nova20"
+ },
+ {
+  "t": "fa:psa-psak-47-gf3-classic",
+  "name": "psak47"
+ },
+ {
+  "t": "fa:springfield-1911-mil-spec-defend-your-legacy",
+  "name": "1911"
+ },
+ {
+  "t": "fa:smith-wesson-686-plus-4",
+  "name": "686",
+  "shots": true
+ },
+ {
+  "t": "fa:ruger-1022-carbine-31210",
+  "name": "1022"
+ },
+ {
+  "t": "fa:ruger-pc-carbine-19102",
+  "name": "pcc"
+ },
+ {
+  "t": "fa:sig-sauer-p226-legion",
+  "name": "p226"
+ },
+ {
+  "t": "fa:browning-citori-725-feather",
+  "name": "citori"
+ },
+ {
+  "t": "fa:iwi-tavor-x95-16-5",
+  "name": "tavor"
+ },
+ {
+  "t": "fa:springfield-armory-m1a-socom-16",
+  "name": "m1a"
+ },
+ {
+  "t": "fa:ruger-american-gen2-308",
+  "name": "ra308",
+  "shots": true
+ },
+ {
+  "t": "fa:marlin-1895-sbl-4570",
+  "name": "marlin4570"
+ },
+ {
+  "t": "fa:henry-big-boy-x-model-45colt",
+  "name": "henry45colt"
+ },
+ {
+  "t": "ar15",
+  "name": "p-ar15"
+ },
+ {
+  "t": "pistol",
+  "name": "p-pistol"
+ },
+ {
+  "t": "ak",
+  "name": "p-ak"
+ },
+ {
+  "t": "bolt",
+  "name": "p-bolt"
+ },
+ {
+  "t": "shotgun",
+  "name": "p-shotgun"
+ },
+ {
+  "t": "m1911",
+  "name": "p-m1911"
+ },
+ {
+  "t": "revolver",
+  "name": "p-revolver"
+ },
+ {
+  "t": "lever",
+  "name": "p-lever"
+ },
+ {
+  "t": "rimfire",
+  "name": "p-rimfire"
+ },
+ {
+  "t": "pcc",
+  "name": "p-pcc"
+ },
+ {
+  "t": "hammer",
+  "name": "p-hammer"
+ },
+ {
+  "t": "breakaction",
+  "name": "p-breakaction"
+ },
+ {
+  "t": "bullpup",
+  "name": "p-bullpup"
+ },
+ {
+  "t": "classic",
+  "name": "p-classic"
+ },
+ {
+  "t": "ar15",
+  "name": "ar-300blk",
+  "picks": {
+   "barrel": "ax-bbl-faxon-300blk-16-gunner"
+  },
+  "shots": true
+ },
+ {
+  "t": "fa:mossberg-590a1-9-shot",
+  "name": "590-ghost",
+  "picks": {
+   "sights": "sg-si-ghost"
+  },
+  "shots": true
+ },
+ {
+  "t": "fa:henry-big-boy-h10-4570",
+  "name": "henry-tang"
+ }
+]

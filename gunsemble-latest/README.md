@@ -4,8 +4,8 @@ This folder is the version of Gunsemble that Dominic has been building in his
 Claude project since 30 November 2026. It started from the one-file build of
 the app in `apps/web` and adds the features listed below on top of it.
 
-**Version in this folder:** live version `1796765597-f239`, published
-8 December 2026 ("Realistic parts, pass 6").
+**Version in this folder:** live version `1796783153-f697`, published
+9 December 2026 ("Owner tools").
 
 ![Studio view](screenshots/studio-hero.jpg)
 
@@ -28,7 +28,10 @@ online for its fonts.
 | Co-witness view | A shooter's-eye view through the optic, showing the iron sights, the reticle and a target. |
 | Weight and balance | A weight for each part, the total weight of the build and its balance point. |
 | Studio look | A dark studio backdrop with contour lines, a profile pose and a staged explode with a play button. The lower dims while the upper lifts away. Adds an X-ray view and callouts that pop up when the gun is fully apart. The AR bolt carrier is drawn in detail. |
+| Owner tools | Five tools in the build summary, each with its sources (9 December). An ammo check names the chamber and what SAAMI lists as safe or unsafe in it, and warns about .300 BLK next to 5.56 and 12 next to 20 gauge across saved builds. Speed, energy and recoil at the build's barrel length and loaded weight. A zero and holdover card from the build's sight height and speed. An owner file with records kept on the device, parts and value, and battery reminders. A maker safety notice check (25 notices from 12 makers). Why each one is there: [OWNER-TOOLS.md](OWNER-TOOLS.md). |
 | Realistic parts | Six passes (6 to 8 December). Grips, stocks, polymer frames, magazines, the AR lower and upper, the 1911, revolvers, the bullpup, PCC and rimfire parts are now smooth moulded and filleted shapes instead of flat slabs. Adds break-action checkering and engraving, real wood grain, and revolver and lever-action receiver detail. |
+
+![Zero and holdover card](screenshots/owner-zero.jpg)
 
 ![Exploded view with callouts](screenshots/studio2-callouts.jpg)
 
@@ -39,11 +42,11 @@ They are not in the TypeScript under `apps/web`.
 
 | Path | What it holds |
 | --- | --- |
-| `app/` | The app itself (`index.html` and `app.js`), exactly as published. Lines 1 to 4583 of `app.js` are all the add-on code; every name starts with `gsx`, `GSX_` or `Gsx`. After that comes the original compiled app, with about 80 short calls into the add-ons. |
+| `app/` | The app itself (`index.html` and `app.js`), exactly as published. Lines 1 to 5872 of `app.js` are all the add-on code; every name starts with `gsx`, `GSX_` or `Gsx`. After that comes the original compiled app, with about 80 short calls into the add-ons. |
 | `base/` | The build the realistic-parts add-ons are applied to (live version `1796404875-555c`). It already contains the earlier add-ons. |
-| `src/` | The realistic-parts add-on code. `sdf.js` holds the modelling for the smooth parts, there is one `real_*.js` file per firearm type, and `hooks.py` lists where each one plugs into the app. |
+| `src/` | The realistic-parts add-on code: `sdf.js` holds the modelling for the smooth parts, there is one `real_*.js` file per firearm type, and `hooks.py` lists where each one plugs into the app. The owner tools: `owner_data.js` (sourced cartridge, load, SAAMI and maker-notice data), `owner_bal.js` (ballistics solver), `owner_tools.js` (the panels) and `owner_hooks.py` (where they plug in). |
 | `tools/build.py` | `python3 tools/build.py` rebuilds `app/` from `base/` and `src/`. It reproduces the committed `app.js` byte for byte. It also writes `debug/` (not committed), a copy that exposes the app's state as `window.__gs` for the test scripts. |
-| `tools/*.js` | Playwright scripts that open a build from disk and check or photograph it, for example `node tools/loadcheck.js "$PWD/app"` or `node tools/plat.js "$PWD/debug" out.png ar15`. |
+| `tools/*.js` | Playwright scripts that open a build from disk and check or photograph it, for example `node tools/loadcheck.js "$PWD/app"` or `node tools/plat.js "$PWD/debug" out.png ar15`. `node tools/owner_check.js "$PWD/debug" tools/owner_cases.json /tmp/owner-out` opens 36 builds and checks the owner tools on each (add `1440 1000 tools/owner_saved.json` to test the saved-build warnings). |
 | `history/studio/` | The code and patch scripts of the earlier studio pass, kept for reference. That code is already inside `base/`, so these scripts do not run against it. |
 | `screenshots/` | Pictures for this page. |
 
