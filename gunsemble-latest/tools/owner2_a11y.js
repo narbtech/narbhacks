@@ -54,6 +54,17 @@ const SECS = ['Muzzle threads and suppressors', 'Holster fit and travel', 'Case 
     const b = out.builds[name] = {};
     for (const n of SECS) { const sel = 'section[aria-label="' + n + '"]'; const r = await scan(sel); if (r) b[n] = Object.assign(r, { small: await targets(sel) }); }
   }
+  // the owner's own case: the form with an error showing, then the saved verdict
+  {
+    await page.evaluate(() => window.__gs.ue.getState().openPlatform('ar15')); await page.waitForTimeout(1600); await openSummary();
+    const sel = 'section[aria-label="Case fit and travel"]';
+    const press = async label => { for (const x of await page.$$(sel + ' button')) if ((await x.innerText()).trim() === label) { await x.click(); await page.waitForTimeout(400); return; } };
+    await press('Add my case'); await page.fill('#gsx-mc-l', '0'); await press('Save my case');
+    out.builds['ar-case-form'] = { 'Case fit and travel': Object.assign(await scan(sel), { small: await targets(sel) }) };
+    await page.fill('#gsx-mc-l', '40'); await page.fill('#gsx-mc-w', '14'); await page.fill('#gsx-mc-d', '6'); await press('Save my case');
+    out.builds['ar-case-saved'] = { 'Case fit and travel': Object.assign(await scan(sel), { small: await targets(sel) }) };
+    await press('Forget my case');
+  }
   // planner: focus on open, Tab containment, Escape, focus return
   await page.evaluate(() => window.__gs.ue.getState().openPlatform('pcc')); await page.waitForTimeout(1600); await openSummary();
   const opener = await page.$('section[aria-label="Muzzle threads and suppressors"] button.gsx-btn');

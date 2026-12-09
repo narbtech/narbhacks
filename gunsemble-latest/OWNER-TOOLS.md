@@ -152,9 +152,11 @@ stays on the device.
   device. Change a part later (say a TLR-7A for an X300U-B) and the section
   says "Changed since you saved your holster setup" with the before and after.
   The build's size is also compared with the inside of three small hard cases
-  (Vault V100, V200 and V300), and a collapsible block gives TSA's rules for
-  flying with a gun, including TSA's advice to ask the airline about its own
-  limits and fees.
+  (Vault V100, V200 and V300), with the smallest one that has room on all
+  sides marked, and a collapsible block gives TSA's rules for flying with a
+  gun, including TSA's advice to ask the airline about its own limits and
+  fees. "Add my case" lets the owner type the inside size of the case they
+  already have (inches or centimeters); see section 7.
 - **Why:** Safariland matches its holsters to specific weapon-light models
   and marks the gun and light on the holster, and Four Brothers says
   light-bearing holsters usually need the exact light model. A new light or
@@ -183,7 +185,13 @@ stays on the device.
   spare" when a side has under 1 in, or "too small" with the side that is too
   big. Length is the maker's figure when the build is the factory gun,
   otherwise it is measured on the 3D model with everything on the build,
-  suppressor included. Same TSA block as above.
+  suppressor included. The shortest case with room on all sides is marked.
+  Same TSA block as above.
+- **Your own case:** "Add my case" takes the inside length, width and depth
+  the case maker lists (inches or centimeters, an optional name). It is kept
+  on the device, under this gun, and checked like the listed cases every
+  time a part changes. Once saved it moves above the listed cases, so the
+  owner sees first if, say, a new suppressor makes the gun too long for it.
 - **Why:** cases are sold by inside size, and the two numbers owners guess
   wrong are the length with a muzzle device or suppressor and the height with
   an optic. Both are live values of the build.
@@ -316,6 +324,27 @@ platform) were opened with every owner section read. No page errors, no
 only on long guns; the muzzle section is left out on shotguns, break-actions
 and revolvers by design.
 
+## Round 4 refinements (9 December 2026, live version 1796817291-9366)
+
+No new research was needed for these: they use the case sizes already on
+file and the size of the build.
+
+| Change | Why it belongs |
+| --- | --- |
+| "Add my case": the owner types their own case's inside size (in or cm, optional name), kept on this device under that gun, checked on every change, and shown above the listed cases once saved | Most owners already have a case. The usual way a gun stops fitting it is a build change (a suppressor, a longer barrel, a taller optic), and Gunsemble sees that change as it happens |
+| The shortest (long guns) or smallest (handguns) listed case with room on all sides gets a pill on its row | Owners shopping for a case want the smallest one that fits; the pill answers that at a glance instead of reading five rows |
+| Inputs in the owner sections are 44 px tall on touch screens, like the buttons | Same finger-size rule as round 2 |
+
+Checks: `tools/owner2_unit.js` now runs 117 (72 unit, 13 data, 32
+save-and-reload), including a zero size refused with a message, centimeters
+stored as inches, the saved case surviving a reload, a suppressor making it
+too small, Forget clearing it, a hand-edited broken record being ignored, and keyboard focus following the block when it
+moves. The axe scan covers the form with an error showing and the saved
+verdict: no violations at 1440×1000 or 390×844. Before these changes, the
+207-build sweep ran again on the round 3 version: no page errors or broken
+text, the small cases on all 95 handgun builds and the five long cases on all
+112 long-gun builds.
+
 ## Ideas not built yet
 
 | Idea | Why it waits |
@@ -342,7 +371,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks. 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 since round 4. 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,

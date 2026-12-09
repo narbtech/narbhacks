@@ -133,6 +133,7 @@ const fs = require('fs');
     eq('case fit room', o.caseFit(box, 8, 3, 0.5).map(r => [r.lvl, r.t, r.d]), [['ok', 'Test Box: room on all sides', 'At least 1.5 in to spare. Inside 10 × 5 × 2 in.']]);
     eq('case fit no length', o.caseFit(box, null, 3, 1), []);
     eq('case fit missing height ignored', o.caseFit(box, 8, null, 0.5)[0].lvl, 'ok');
+    eq('case fit with no model name has no stray space', o.caseFit([{ b: 'Your case', n: '', in: [40, 14, 6] }], 30, 10, 3)[0].t, 'Your case: room on all sides');
     return T;
   }));
 
@@ -264,6 +265,47 @@ const fs = require('fs');
     T('planner opens', await page.isVisible('[aria-label="One suppressor for several guns"]'), null);
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     T('planner closes with Escape', !(await page.$('[aria-label="One suppressor for several guns"]')), null);
+    // the answer first, and the owner's own case
+    const clickIn = async (secName, label) => { for (const b of await page.$$('section[aria-label="' + secName + '"] button')) if ((await b.innerText()).trim() === label) { await b.click(); await page.waitForTimeout(400); return true; } return false; };
+    const myCase = async () => JSON.parse((await lsGet('gunsemble:my-case')) || '{}');
+    await openFa('glock-19-gen5-mos');
+    T('handgun case list marks the smallest case that has room', /Vault V100: room on all sides\s+Smallest with room/i.test(await secText('Holster fit and travel') || '') && (await secText('Holster fit and travel') || '').match(/with room/gi).length === 1, (await secText('Holster fit and travel') || '').slice(-900));
+    await page.evaluate(() => window.__gs.ue.getState().openPlatform('ar15')); await page.waitForTimeout(1600); await openSummary();
+    let cf = await secText('Case fit and travel') || '';
+    T('long-gun case list marks the shortest case that has room', /Vault V700: room on all sides\s+Shortest with room/i.test(cf), cf.slice(0, 900));
+    const dim = k => { const m = cf.match(new RegExp(k + '\\s+([\\d.]+) in')); return m ? parseFloat(m[1]) : null; };
+    const L0 = dim('Length'), H0 = dim('Height'), W0 = dim('Thickness');
+    T('build size is readable', L0 > 20 && H0 > 4 && W0 > 1, [L0, H0, W0]);
+    T('Add my case opens the form', await clickIn('Case fit and travel', 'Add my case') && await page.isVisible('#gsx-mc-l'), null);
+    await page.fill('#gsx-mc-l', '0'); await page.fill('#gsx-mc-w', '12'); await page.fill('#gsx-mc-d', '4');
+    await clickIn('Case fit and travel', 'Save my case');
+    T('a zero size is refused with a message', /Enter the inside length, width and depth/.test(await secText('Case fit and travel') || '') && !(await myCase()).ar15, null);
+    await page.fill('#gsx-mc-n', 'test case');
+    await page.fill('#gsx-mc-l', String(Math.round((L0 + 1.5) * 100) / 100)); await page.fill('#gsx-mc-w', String(Math.round((H0 + 2) * 100) / 100)); await page.fill('#gsx-mc-d', String(Math.round((W0 + 2) * 100) / 100));
+    await clickIn('Case fit and travel', 'Save my case');
+    T('my case is saved at once under this build', Math.abs(((await myCase()).ar15 || { in: [0] }).in[0] - (L0 + 1.5)) < 0.02, await lsGet('gunsemble:my-case'));
+    T('my case gets its own verdict', /Your case \(test case\): room on all sides/.test(await secText('Case fit and travel') || ''), (await secText('Case fit and travel') || '').slice(0, 1200));
+    T('saved case moves above the listed cases', (await secText('Case fit and travel') || '').search(/Your case \(test case\)/) < (await secText('Case fit and travel') || '').search(/Vault V700/), null);
+    T('focus follows the saved case', (await page.evaluate(() => (document.activeElement && document.activeElement.innerText || '').trim())) === 'Change my case', await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 120)));
+    T('my case reaches another tab', await shared('gunsemble:my-case', v => !!(JSON.parse(v || '{}')).ar15), null);
+    await reload(); await page.evaluate(() => window.__gs.ue.getState().openPlatform('ar15')); await page.waitForTimeout(1600); await openSummary();
+    T('my case survives a reload', /Your case \(test case\): room on all sides/.test(await secText('Case fit and travel') || ''), (await secText('Case fit and travel') || '').slice(0, 1200));
+    await page.evaluate(() => window.__gs.ue.getState().setPick('muzzle', 'mz-can')); await page.waitForTimeout(900);
+    cf = await secText('Case fit and travel') || '';
+    T('adding a suppressor makes my case too small', /Your case \(test case\): too small/.test(cf) && /too long/.test(cf.split('Your case')[1] || ''), cf.slice(0, 1400));
+    T('Forget my case clears it', await clickIn('Case fit and travel', 'Forget my case') && !(await myCase()).ar15 && /Add my case/.test(await secText('Case fit and travel') || ''), await lsGet('gunsemble:my-case'));
+    T('focus lands on Add my case after Forget', (await page.evaluate(() => (document.activeElement && document.activeElement.innerText || '').trim())) === 'Add my case', await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 120)));
+    await clickIn('Case fit and travel', 'Add my case');
+    await page.selectOption('#gsx-mc-u', 'cm'); await page.fill('#gsx-mc-l', '100'); await page.fill('#gsx-mc-w', '30'); await page.fill('#gsx-mc-d', '10');
+    await clickIn('Case fit and travel', 'Save my case');
+    T('centimeters are stored as inches', JSON.stringify(((await myCase()).ar15 || {}).in) === '[39.37,11.81,3.94]', await lsGet('gunsemble:my-case'));
+    await clickIn('Case fit and travel', 'Forget my case');
+    // a hand-edited, broken record is ignored instead of breaking the build summary
+    await page.evaluate(() => localStorage.setItem('gunsemble:my-case', JSON.stringify({ ar15: { n: 'x', in: 'oops' } })));
+    await page.evaluate(() => window.__gs.ue.getState().openPlatform('pistol')); await page.waitForTimeout(1200);
+    await page.evaluate(() => window.__gs.ue.getState().openPlatform('ar15')); await page.waitForTimeout(1600); await openSummary();
+    T('a broken saved case is ignored', /Add my case/.test(await secText('Case fit and travel') || '') && /Vault V700/.test(await secText('Case fit and travel') || ''), (await secText('Case fit and travel') || '').slice(0, 400));
+    await page.evaluate(() => localStorage.removeItem('gunsemble:my-case'));
   } catch (e) { T('reload checks ran', false, String(e).slice(0, 300)); }
 
   T('no page or console errors', !logs.length, logs.slice(0, 8));

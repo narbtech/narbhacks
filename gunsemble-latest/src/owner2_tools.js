@@ -47,13 +47,15 @@ var GSX_OWN2_CSS =
   ".gsx-o2-dim span:nth-child(3n+1){color:#8a97a8}" +
   ".gsx-o2-ul{margin:4px 0 0;padding-left:18px;font-size:12px;line-height:1.5;color:#b4bfcd}" +
   ".gsx-o2-ul li+li{margin-top:3px}" +
+  ".gsx-o2-fs{border:0;padding:0;margin:6px 0 0;min-width:0}" +
+  ".gsx-o2-fs legend{padding:0;margin-bottom:6px}" +
   // accessibility: current barrel chip (not a button), source lines at 4.5:1 or better on the darkest cards, finger-size targets on touch screens
   ".gsx-chip[aria-current=true]{border-color:var(--gs-accent,#2e9bff);background:rgba(46,155,255,.14);color:#f4f7fb}" +
   "body .gsx-src{color:#7c8898}" +
   // phones: the planner's long suppressor list becomes one menu so the results sit right under it
   ".gsx-o2-cansel{display:none}" +
   "@media (max-width:900px){.gsx-o2-cans{display:none}.gsx-o2-cansel{display:flex;flex-direction:column;gap:4px}}" +
-  "@media (pointer:coarse){.gsx-sel,.gsx-btn,button.gsx-chip,.gsx-o2-chk{min-height:44px}.gsx-o2-chk input{width:22px;height:22px}}";
+  "@media (pointer:coarse){.gsx-sel,.gsx-btn,button.gsx-chip,.gsx-o2-chk,.gsx-own-in{min-height:44px}.gsx-o2-chk input{width:22px;height:22px}}";
 function gsxOwn2Style() {
   gsxOwnStyle();
   if (typeof document === "undefined" || document.getElementById("gsx-own2-style")) return;
@@ -315,12 +317,80 @@ function gsxCaseFit(cases, l, h, w) {
   return cases.map(function (c) {
     var inside = "Inside " + c.in.map(function (x) { return gsxN1(x).replace(/\.0$/, ""); }).join(" × ") + " in.";
     var d = [0, 1, 2].filter(function (i) { return v[i] != null && isFinite(v[i]) && c.in[i] != null; }).map(function (i) { return { n: nm[i], s: c.in[i] - v[i] }; });
-    var over = d.filter(function (x) { return x.s < 0; }), name = c.b + " " + c.n;
+    var over = d.filter(function (x) { return x.s < 0; }), name = (c.b + " " + (c.n || "")).trim();
     if (over.length) return { lvl: "bad", t: name + ": too small", d: over.map(function (x) { return gsxIn(-x.s) + " too " + too[x.n]; }).join(", ") + ". " + inside };
     d.sort(function (a, b) { return a.s - b.s; });
     if (d[0].s < 1) return { lvl: "warn", t: name + ": only " + gsxIn(d[0].s) + " to spare in " + d[0].n, d: inside };
     return { lvl: "ok", t: name + ": room on all sides", d: "At least " + gsxIn(d[0].s) + " to spare. " + inside };
   });
+}
+// The answer first: the first listed case (sorted shortest first) with room on all sides gets a pill on its own row.
+// When none has room, one line says so above the rows.
+function gsxCaseRows(fits, word) {
+  var R0 = gsxR(), best = -1;
+  for (var i = 0; i < fits.length; i++) if (fits[i].lvl === "ok") { best = i; break; }
+  var none = fits.length && fits.every(function (r) { return r.lvl === "bad"; });
+  return [none ? gsxH("p", { key: "none", className: "gsx-d", style: { padding: "2px 0 4px" } }, "None of these cases is big enough for this build as shown.") : null]
+    .concat(fits.map(function (r, i) { return gsxH(R0.Fragment, { key: i }, gsxRow(r.lvl, i === best ? gsxH(R0.Fragment, null, r.t, " ", gsxPill("ok", word + " with room")) : r.t, r.d)); }));
+}
+// The owner's own case, by the inside size they type (from the case maker's label or listing). Kept on this device only,
+// so the check runs again whenever a part changes. Sizes only, like the listed cases.
+var GSX_MYCASE_KEY = "gunsemble:my-case";
+// A saved record is used only if its three sizes are positive numbers (storage can be edited by hand).
+function gsxMyCaseGet(hk) {
+  var r = (gsxLS(GSX_MYCASE_KEY) || {})[hk];
+  var ok = r && Array.isArray(r.in) && r.in.length === 3 && r.in.every(function (x) { return typeof x === "number" && isFinite(x) && x > 0; });
+  return ok ? { n: typeof r.n === "string" ? r.n.slice(0, 60) : "", in: r.in, at: typeof r.at === "string" ? r.at : "" } : null;
+}
+function GsxMyCase(props) {
+  var R = gsxR();
+  var hk = props.hk, l = props.l, h = props.h, w = props.w, mine = props.mine, setMine = props.setMine;
+  var _e = R.useState(false), edit = _e[0], setEdit = _e[1];
+  var box = R.useRef(null);
+  R.useEffect(function () {
+    var f = props.focusRef;
+    if (f && f.current && box.current) { f.current = false; var b = box.current.querySelector("button"); if (b) b.focus(); }
+  });
+  var _f = R.useState({ n: "", a: "", b: "", c: "", u: "in" }), form = _f[0], setForm = _f[1];
+  var _r = R.useState(""), err = _r[0], setErr = _r[1];
+  R.useEffect(function () { setEdit(false); setErr(""); }, [hk]);
+  var open = function () {
+    setForm(mine ? { n: mine.n || "", a: String(mine.in[0]), b: String(mine.in[1]), c: String(mine.in[2]), u: "in" } : { n: "", a: "", b: "", c: "", u: "in" });
+    setErr(""); setEdit(true);
+  };
+  var upd = function (k) { return function (e) { var o = Object.assign({}, form); o[k] = e.target.value; setForm(o); }; };
+  var save = function () {
+    var k = form.u === "cm" ? 1 / 2.54 : 1;
+    var v = [form.a, form.b, form.c].map(function (x) { var n = parseFloat(String(x).replace(",", ".")); return isFinite(n) && n > 0 ? Math.round(n * k * 100) / 100 : null; });
+    if (v.some(function (x) { return x == null || x > 100; })) { setErr("Enter the inside length, width and depth as numbers above 0" + (form.u === "cm" ? " (254 cm at most)." : " (100 in at most).")); return; }
+    var rec = { n: String(form.n || "").trim().slice(0, 60), in: v, at: new Date().toISOString().slice(0, 10) };
+    var all = gsxLS(GSX_MYCASE_KEY) || {}; all[hk] = rec; gsxLS(GSX_MYCASE_KEY, all); setMine(rec); setEdit(false);
+  };
+  var forget = function () { var all = gsxLS(GSX_MYCASE_KEY) || {}; delete all[hk]; gsxLS(GSX_MYCASE_KEY, all); setMine(null); setEdit(false); };
+  var fit = mine && !edit ? gsxCaseFit([{ b: "Your case", n: mine.n ? "(" + mine.n + ")" : "", in: mine.in }], l, h, w)[0] : null;
+  var num = function (k, id, label) {
+    return gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: id }, label),
+      gsxH("input", { id: id, className: "gsx-own-in gsx-num", type: "number", inputMode: "decimal", min: 0, step: 0.01, value: form[k], onChange: upd(k), "aria-invalid": err ? "true" : undefined, "aria-describedby": err ? "gsx-mc-err" : undefined }));
+  };
+  return gsxH("div", { ref: box, style: { marginTop: "10px" } },
+    gsxH("p", { className: "gsx-own-k2" }, "Your own case"),
+    fit ? gsxRow(fit.lvl, fit.t, fit.d) : null,
+    !mine && !edit ? gsxH("p", { className: "gsx-d" }, "Have a case already? Enter its inside size, and Gunsemble checks this build against it every time you change a part.") : null,
+    edit ? gsxH("fieldset", { className: "gsx-o2-fs" },
+      gsxH("legend", { className: "gsx-d" }, "Inside size as the case maker lists it, with the case lying flat"),
+      gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-mc-n" }, "Name (optional)"),
+        gsxH("input", { id: "gsx-mc-n", className: "gsx-own-in", type: "text", autoComplete: "off", maxLength: 60, placeholder: "e.g. range case", value: form.n, onChange: upd("n") })),
+      gsxH("div", { className: "gsx-own-grid" }, num("a", "gsx-mc-l", "Length"), num("b", "gsx-mc-w", "Width"), num("c", "gsx-mc-d", "Depth")),
+      gsxH("div", { style: { marginTop: "6px", maxWidth: "200px" } }, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-mc-u" }, "Units"),
+        gsxH("select", { id: "gsx-mc-u", className: "gsx-sel", value: form.u, onChange: upd("u") }, gsxH("option", { value: "in" }, "Inches"), gsxH("option", { value: "cm" }, "Centimeters"))),
+      gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "The gun lies on its side: its height goes across the width, and its thickness into the depth."),
+      err ? gsxH("p", { id: "gsx-mc-err", className: "gsx-d gsx-lvl-bad", role: "alert", style: { marginTop: "6px" } }, err) : null) : null,
+    gsxH("div", { className: "gsx-own-btns" },
+      edit ? [gsxH("button", { key: "s", type: "button", className: "gsx-btn", onClick: save }, "Save my case"),
+        gsxH("button", { key: "c", type: "button", className: "gsx-btn ghost", onClick: function () { setEdit(false); setErr(""); } }, "Cancel")]
+        : [gsxH("button", { key: "e", type: "button", className: "gsx-btn" + (mine ? " ghost" : ""), onClick: open }, mine ? "Change my case" : "Add my case"),
+          mine ? gsxH("button", { key: "f", type: "button", className: "gsx-btn ghost", onClick: forget }, "Forget my case") : null]),
+    mine && !edit ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, (mine.at ? "Saved " + gsxDateNice(mine.at) + ", on" : "Saved on") + " this device only.") : null);
 }
 function GsxCarry(props) {
   var R = gsxR(); gsxOwn2Style();
@@ -329,7 +399,9 @@ function GsxCarry(props) {
   var hk = (fa && fa.id) || def.id;
   var _s = R.useState(function () { return (gsxLS(GSX_HOLSTER_KEY) || {})[hk] || null; }), saved = _s[0], setSaved = _s[1];
   var _t = R.useState(false), showTsa = _t[0], setShowTsa = _t[1];
-  R.useEffect(function () { setSaved((gsxLS(GSX_HOLSTER_KEY) || {})[hk] || null); }, [hk]);
+  var _mc = R.useState(function () { return gsxMyCaseGet(hk); }), mine = _mc[0], setMine0 = _mc[1];
+  var mcFocus = R.useRef(false), setMine = function (v) { mcFocus.current = true; setMine0(v); };
+  R.useEffect(function () { setSaved((gsxLS(GSX_HOLSTER_KEY) || {})[hk] || null); setMine0(gsxMyCaseGet(hk)); }, [hk]);
   var prof = R.useMemo(function () { try { return hand ? gsxHolsterProfile(def, build) : null; } catch (e) { return null; } }, [def, build, hand]);
   var src = [];
   var tsa = GSX_CARRY.tsa;
@@ -375,9 +447,11 @@ function GsxCarry(props) {
           look && gsxHttps(look.u) ? gsxH("a", { className: "gsx-btn ghost", href: look.u, target: "_blank", rel: "noopener noreferrer" }, "Open " + look.m + "'s fit charts") : null),
         gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "Saved on this device only. Gunsemble uses it to warn you if this gun's setup changes later."),
         pfit.length ? gsxH("div", { style: { marginTop: "10px" } },
+          mine ? gsxH(GsxMyCase, { hk: hk, l: bal.oal, h: bal.hgt, w: bal.wid, mine: mine, setMine: setMine, focusRef: mcFocus }) : null,
           gsxH("p", { className: "gsx-own-k2" }, "Against the inside of small hard cases"),
-          pfit.map(function (r, i) { return gsxH(R.Fragment, { key: i }, gsxRow(r.lvl, r.t, r.d)); }),
-          gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "This build is about " + gsxIn(bal.oal) + " long, " + gsxIn(bal.hgt) + " tall and " + gsxIn(bal.wid) + " thick on Gunsemble's 3D model, with everything on it. Measure your gun before buying a case.")) : null,
+          gsxCaseRows(pfit, "Smallest"),
+          gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "This build is about " + gsxIn(bal.oal) + " long, " + gsxIn(bal.hgt) + " tall and " + gsxIn(bal.wid) + " thick on Gunsemble's 3D model, with everything on it. Measure your gun before buying a case."),
+          mine ? null : gsxH(GsxMyCase, { hk: hk, l: bal.oal, h: bal.hgt, w: bal.wid, mine: mine, setMine: setMine, focusRef: mcFocus })) : null,
         tsaBlock,
         gsxSrc2List(src)));
   }
@@ -397,11 +471,13 @@ function GsxCarry(props) {
       gsxH("p", { className: "gsx-k" }, "Size of this build"),
       gsxH("p", { className: "gsx-d" }, L && L.how === "maker" ? "Length from the maker's listing (this build matches the factory gun); height and thickness measured on Gunsemble's 3D model." : "Measured on Gunsemble's 3D model with everything on this build. The model is close to your gun, not exact."),
       gsxH("div", { className: "gsx-o2-dim" }, line("Length", L ? L.v : null), line("Height", H), line("Thickness", W)),
+      L && mine ? gsxH(GsxMyCase, { hk: hk, l: L.v, h: H, w: W, mine: mine, setMine: setMine, focusRef: mcFocus }) : null,
       fits.length ? gsxH("div", { style: { marginTop: "8px" } },
         gsxH("p", { className: "gsx-own-k2" }, "Against the inside of common hard cases"),
-        fits.map(function (r, i) { return gsxH(R.Fragment, { key: i }, gsxRow(r.lvl, r.t, r.d)); })) : null,
+        gsxCaseRows(fits, "Shortest")) : null,
       L && L.max ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "Adjustable stock: the case needs room for at least its shortest setting.") : null,
       gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "Height includes the optic and magazine as built. Measure your gun before buying a case; each case's inside size is from its maker's sell sheet or brochure."),
+      L && !mine ? gsxH(GsxMyCase, { hk: hk, l: L.v, h: H, w: W, mine: mine, setMine: setMine, focusRef: mcFocus }) : null,
       tsaBlock,
       gsxSrc2List(src)));
 }
