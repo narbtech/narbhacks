@@ -54,8 +54,10 @@ All paths are under `apps/web/src/gunsemble/`.
 
 ## Dates to recheck
 
-- Makers' safety notices: read on 8 December 2026 (`NOTICES_CHECKED` in
-  `catalog/research/owner-data.ts`). Worth rechecking monthly.
+- Makers' safety notices: read on 8 December 2026 (`NOTICES_CHECKED_ISO`
+  and `NOTICES_CHECKED` in `catalog/research/owner-data.ts`). Recheck them
+  monthly: once the read is over a month old, the app stops showing "no
+  notices on file" as a green check and says how old the read is.
 - State laws: checked 30 November 2026 (`catalog/research/state-laws.ts`).
 - Top-50 optic prices are dated next to each price.
 

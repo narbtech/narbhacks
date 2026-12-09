@@ -76,7 +76,13 @@ export interface MakerNotice {
   u2?: string;
 }
 
-/** When Gunsemble last read the makers' notice pages. */
+/**
+ * When Gunsemble last read the makers' notice pages (they are re-read
+ * monthly). Once that read is over a month old, "no notices on file" stops
+ * showing as a green check and says how old the read is (owner.ts noticeLine).
+ */
+export const NOTICES_CHECKED_ISO = "2026-12-08";
+/** The same day, as the app writes it. */
 export const NOTICES_CHECKED = "8 December 2026";
 
 export const OWNER_SOURCES: Record<string, LawSource> = {

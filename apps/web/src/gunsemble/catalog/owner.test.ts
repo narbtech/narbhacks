@@ -19,6 +19,7 @@ import {
   household,
   localDate,
   muzzleEnergy,
+  niceDate,
   noticeLine,
   noticesFor,
   savedBuildCartridge,
@@ -36,6 +37,8 @@ import {
   CALIBER_KEYS,
   CARTRIDGES,
   MAKER_NOTICES,
+  NOTICES_CHECKED,
+  NOTICES_CHECKED_ISO,
   OWNER_SOURCES,
 } from "./research/owner-data";
 import { buildWeight } from "./weights";
@@ -231,6 +234,31 @@ describe("maker safety notices", () => {
       t: "Gunsemble has not read Glock's safety notices yet. Check Glock's website for recalls.",
     });
     expect(noticeLine(getFirearm("mossberg-590a1-9-shot"))?.lvl).toBe("ok");
+  });
+
+  it("stops showing a clear check once the read is over a month old", () => {
+    expect(niceDate(NOTICES_CHECKED_ISO)).toBe(NOTICES_CHECKED);
+    const at = (id: string, y: number, m: number, d: number) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(y, m - 1, d, 12, 0));
+      const line = noticeLine(getFirearm(id));
+      vi.useRealTimers();
+      return line;
+    };
+    const mossberg = "mossberg-590a1-9-shot";
+    // 31 days after the 8 December 2026 read
+    expect(at(mossberg, 2027, 1, 8)).toMatchObject({
+      lvl: "ok",
+      t: "No maker safety notices on file for the 590A1 9-Shot. Mossberg's recall page was read on 8 December 2026.",
+    });
+    expect(at(mossberg, 2027, 1, 9)).toMatchObject({
+      lvl: "info",
+      t: "No maker safety notices were on file for the 590A1 9-Shot when Gunsemble last read Mossberg's recall page, on 8 December 2026 (over a month ago). Check Mossberg's page for anything newer.",
+    });
+    expect(at(mossberg, 2027, 2, 20)?.t).toContain("(about 2 months ago)");
+    expect(at(mossberg, 2027, 12, 10)?.t).toContain("(over a year ago)");
+    // a notice on file is shown whatever the date
+    expect(at("ruger-mark-iv-target", 2028, 1, 1)?.lvl).toBe("bad");
   });
 
   it("names only firearms on file, each notice with its maker's page", () => {

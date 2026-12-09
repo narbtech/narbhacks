@@ -12,6 +12,7 @@ import {
   type MakerNotice,
   NOTICE_MAKERS,
   NOTICES_CHECKED,
+  NOTICES_CHECKED_ISO,
   type RecoilRow,
 } from "./research/owner-data";
 
@@ -100,6 +101,27 @@ export function niceDate(d: string | null | undefined): string | null {
 export function localDate(d: Date = new Date()): string {
   const two = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+/** Whole days from a yyyy-mm-dd date to today on the owner's calendar. */
+export function daysSince(
+  iso: string | null | undefined,
+  now: Date = new Date()
+): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  if (!m) return null;
+  return Math.round(
+    (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) -
+      Date.UTC(+m[1], +m[2] - 1, +m[3])) /
+      864e5
+  );
+}
+
+/** How long ago, for a read that is over a month old. */
+export function ago(days: number): string {
+  if (days >= 365) return "over a year ago";
+  if (days >= 60) return `about ${Math.round(days / 30.44)} months ago`;
+  return "over a month ago";
 }
 
 // ---------- 1) the chamber of a build
@@ -659,12 +681,21 @@ export function noticeLine(fa: Firearm | null | undefined): NoticeLine | null {
       lvl: "bad",
       t: `${list.length} maker safety notice${list.length > 1 ? "s" : ""} on file for the ${fa.model}. See the top of this summary.`,
     };
-  if (mk && mk[0] === "read")
+  if (mk && mk[0] === "read") {
+    // a read over a month old is no longer shown as a green check
+    const age = daysSince(NOTICES_CHECKED_ISO);
+    if (age != null && age > 31)
+      return {
+        lvl: "info",
+        t: `No maker safety notices were on file for the ${fa.model} when Gunsemble last read ${fa.brand}'s recall page, on ${NOTICES_CHECKED} (${ago(age)}). Check ${fa.brand}'s page for anything newer.`,
+        u: mk[1],
+      };
     return {
       lvl: "ok",
       t: `No maker safety notices on file for the ${fa.model}. ${fa.brand}'s recall page was read on ${NOTICES_CHECKED}.`,
       u: mk[1],
     };
+  }
   if (mk)
     return {
       lvl: "info",
