@@ -48,6 +48,8 @@ import {
   type Vec3,
   withHoles,
 } from "./kit";
+import { realAfter, realOr } from "./real/core";
+import { fitGripBottom, fitMagazine, realFrame } from "./real/pistol";
 
 export const PISTOL = {
   SLIDE_LEN: 174,
@@ -81,10 +83,10 @@ export const classShift = (lengthIn: number) =>
 export const SLIM = 0.86;
 
 const RAKE = (PISTOL.RAKE * Math.PI) / 180;
-const SIN = Math.sin(RAKE);
-const COS = Math.cos(RAKE);
+export const SIN = Math.sin(RAKE);
+export const COS = Math.cos(RAKE);
 /** Top of the front strap, where the trigger guard meets the grip. */
-const G0: Pt = [66, -38];
+export const G0: Pt = [66, -38];
 /** Unit vector pointing down the grip (the way a magazine drops out). */
 export const GRIP_AXIS: Pt = [-SIN, -COS];
 
@@ -209,16 +211,16 @@ export function slide(style: SlideStyle, o: SlideOpts = {}): PartGeo {
 
   const angled = ["window", "duty", "zps5", "ggp5", "ggp3"].includes(style);
   const lean = angled ? -25 : 0;
-  // saw-tooth cocking serration: a square shoulder at the back for the
-  // fingers to pull against, ramping out to the surface at the front
+  // cocking serration: a flat-bottomed groove with chamfered edges, as
+  // the factory slides are cut
   const serration = (x: number) =>
     rotZ(
       extrudeXZ(
         poly([
-          [x, 11.35],
-          [x + 3.3, 12.77],
-          [x + 3.3, 13.6],
-          [x, 13.6],
+          [x + 0.85, 11.6],
+          [x + 2.45, 11.6],
+          [x + 2.95, 13.6],
+          [x + 0.35, 13.6],
         ]),
         -12.4,
         7.5
@@ -1117,10 +1119,10 @@ export function railSpan(
 }
 
 /** Top of the frame: half a millimetre under the slide, so a shadow line runs between them. */
-const FRAME_TOP = PISTOL.SLIDE_BOTTOM - 0.5;
+export const FRAME_TOP = PISTOL.SLIDE_BOTTOM - 0.5;
 /** Magazine release centre, in grip coordinates (down the axis, back from the front strap). */
-const CATCH_S = 7.35;
-const CATCH_D = 6.2;
+export const CATCH_S = 7.35;
+export const CATCH_D = 6.2;
 const CATCH_R = 9;
 const CATCH_DIP = 1.5;
 
@@ -1130,7 +1132,7 @@ const CATCH_DIP = 1.5;
  * The oval is narrowed towards the front strap (a tight front radius) and a
  * little towards the backstrap, swells in the palm, flares at the base.
  */
-interface GripSpec {
+export interface GripSpec {
   E: number;
   slim: boolean;
   fingers: boolean;
@@ -1142,7 +1144,7 @@ const smooth = (t: number) => {
   return c * c * (3 - 2 * c);
 };
 
-function gripFront(g: GripSpec, s: number) {
+export function gripFront(g: GripSpec, s: number) {
   // high undercut behind the guard for the middle finger
   let d = s > 1 && s < 14 ? 1.7 * Math.sin((Math.PI * (s - 1)) / 13) : 0;
   if (g.fingers) {
@@ -1156,7 +1158,7 @@ function gripFront(g: GripSpec, s: number) {
   return d;
 }
 
-function gripBack(g: GripSpec, s: number) {
+export function gripBack(g: GripSpec, s: number) {
   let d = 49.5;
   if (s > 18) d += 1.5 * Math.sin(Math.PI * Math.min(1, (s - 18) / (g.E - 10)));
   if (g.comp && s > g.E) d += 6.5 * smooth((s - g.E) / 6);
@@ -1166,7 +1168,7 @@ function gripBack(g: GripSpec, s: number) {
   return Math.min(d, dmax);
 }
 
-function gripHalf(g: GripSpec, s: number) {
+export function gripHalf(g: GripSpec, s: number) {
   let z = 14.2 + 0.9 * Math.sin(Math.PI * smooth((s - 6) / (g.E - 6)));
   if (g.comp && s > g.E) z += 3.4 * smooth((s - g.E) / 6);
   else if (s > g.E - 6) z += 0.5 * smooth((s - g.E + 6) / 6);
@@ -1176,7 +1178,7 @@ function gripHalf(g: GripSpec, s: number) {
 const GRIP_POW = (g: GripSpec) => (g.slim ? 4.4 : 3.8);
 
 /** Width factor across the section: tight at the front strap, full mid-palm, eased at the back. */
-function gripTaper(g: GripSpec, t: number) {
+export function gripTaper(g: GripSpec, t: number) {
   const f = g.slim ? 0.92 : 0.88;
   return t < 0.45
     ? f + (1 - f) * Math.sin((t / 0.45) * (Math.PI / 2))
@@ -1350,7 +1352,7 @@ function triggerGuard(w: number): THREE.BufferGeometry {
 }
 
 /** Accessory rail under the dust cover: a neck, a lip, and chamfered cross teeth. */
-function railGeo(x0: number, x1: number, phase: number) {
+export function railGeo(x0: number, x1: number, phase: number) {
   const geos: THREE.BufferGeometry[] = [
     extrudeZY(
       poly([
@@ -1396,6 +1398,8 @@ function railGeo(x0: number, x1: number, phase: number) {
 }
 
 export function frame(o: FrameOpts = {}): PartGeo {
+  const real = realOr("pistol frame", () => realFrame(o));
+  if (real) return real;
   const E = o.end ?? GRIP_END;
   const dL = o.dL ?? 0;
   const rail = o.rail ?? "full";
@@ -1930,7 +1934,8 @@ export function magazine(o: MagOpts): PartGeo {
       18
     )
   );
-  return k.build();
+  // sits on the realistic frame's level grip bottom
+  return realAfter("pistol magazine", k.build(), (r) => fitMagazine(r, o));
 }
 
 export type BasePadStyle =
@@ -2012,7 +2017,7 @@ export function basePad(end: number, style: BasePadStyle): PartGeo {
     const [x, y] = gripPt(e1 + 5, 0.4);
     k.add(sp.mat, extrudeXY(circle(x, y, 3.8), -11, 11, 2.5, 3));
   }
-  return k.build();
+  return realAfter("pistol base pad", k.build(), fitGripBottom);
 }
 
 export type MagwellStyle =
@@ -2170,5 +2175,5 @@ export function magwell(style: MagwellStyle = "pro", E = GRIP_END): PartGeo {
       k.add(sp.mat, rib, mirrorZ(rib));
     }
   }
-  return k.build();
+  return realAfter("pistol magwell", k.build(), fitGripBottom);
 }

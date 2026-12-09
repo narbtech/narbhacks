@@ -1444,6 +1444,8 @@ export function triggerGroup(action: Action, bigRelease = false): PartGeo {
     extrudeXY(rect(-205, -128, -44, -24, 2), -I, I, 0.6),
     // the housing's lower edge stands just proud of the receiver, a visible seam
     rbox(-205, -128, -46, -43.4, -I + 0.4, I - 0.4, 1.2, 2),
+    // a rounded loop about 6 mm deep round a finger-sized opening, as on
+    // 870 / 500 guards (the hole is listed against the outline's winding)
     extrudeXY(
       withHoles(
         poly(
@@ -1451,29 +1453,29 @@ export function triggerGroup(action: Action, bigRelease = false): PartGeo {
             [-206, -44],
             [-127, -44],
             [-127, -48],
-            [-138, -58, 10],
-            [-160, -76, 12],
-            [-184, -76, 8],
-            [-198, -64, 8],
+            [-135, -57, 9],
+            [-157, -74.5, 11],
+            [-186, -74.5, 9],
+            [-201, -61, 8],
             [-206, -48],
           ],
           3
         ),
         poly(
           [
-            [-140, -48],
-            [-150, -58],
-            [-166, -68],
-            [-184, -67],
-            [-192, -56],
-            [-194, -48],
+            [-198, -46.5],
+            [-195.5, -57, 4],
+            [-184, -68.8, 6],
+            [-159, -68.8, 6],
+            [-144, -55.5, 4],
+            [-136.5, -46.5],
           ],
-          5
+          2.5
         )
       ),
-      -6.5,
-      6.5,
-      1.6,
+      -5.6,
+      5.6,
+      2.2,
       3
     )
   );

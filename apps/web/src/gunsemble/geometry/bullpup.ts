@@ -42,6 +42,8 @@ import {
   tubeX,
   withHoles,
 } from "./kit";
+import { realBody, realGrip } from "./real/bullpup";
+import { realOr } from "./real/core";
 
 export const BP = {
   /** top of the Picatinny rail above the bore (body and forend alike) */
@@ -108,6 +110,8 @@ function ring(r: number, tube: number, x: number, y: number, z: number) {
 /* ------------------------------------------------------------------ */
 
 export function body(): PartGeo {
+  const real = realOr("bullpup body", realBody);
+  if (real) return real;
   const { BODY_TOP: TOP, BODY_REAR: R, HALF_REAR: HR, HALF_FRONT: HF } = BP;
   // Each section is two bevelled side walls plus a square-edged core that
   // reaches into the walls past their inner bevels. The magazine well is a
@@ -1208,6 +1212,8 @@ export function boltRelease(): PartGeo {
 export type GripStyle = "full" | "conventional" | "slim";
 
 export function grip(style: GripStyle): PartGeo {
+  const real = realOr("bullpup grip", () => realGrip(style));
+  if (real) return real;
   const k = new Kit();
   const rake = style === "slim" ? 9 : style === "conventional" ? 16 : 12;
   const half = style === "slim" ? 12 : 15;

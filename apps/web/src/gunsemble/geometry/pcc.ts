@@ -43,6 +43,8 @@ import {
   type Vec3,
   withHoles,
 } from "./kit";
+import { realOr } from "./real/core";
+import { realLower } from "./real/pcc";
 
 export const PCC = {
   /** top of the Picatinny rail above the bore (upper and handguard alike) */
@@ -817,7 +819,7 @@ function gripEdges(y: number): [number, number] {
  * a squared oval that swells under the palm, a beavertail at the top of the
  * back strap and a rounded, flared heel.
  */
-function gripLoft(): THREE.BufferGeometry[] {
+export function gripLoft(): THREE.BufferGeometry[] {
   const rings: Vec3[][] = [];
   const N = 30;
   const Y0 = -38;
@@ -882,6 +884,8 @@ function gripLoft(): THREE.BufferGeometry[] {
 }
 
 export function lowerReceiver(): PartGeo {
+  const real = realOr("carbine lower", realLower);
+  if (real) return real;
   const T = PCC.DECK - 0.5; // hairline gap under the upper
   const outline = poly(
     [

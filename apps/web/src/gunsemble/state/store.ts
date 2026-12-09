@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { getFirearm } from "../catalog";
+import { setQualitySource } from "../detail";
 import { loadPlatform } from "../platforms";
 import type { Assembly, Build, PlatformDef, PlatformId } from "../types";
 import { hydrateFound } from "./found";
@@ -392,6 +393,9 @@ export const useStore = create<ConfiguratorState>((set, get) => {
       set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   };
 });
+
+// geometry and surface maps size their work by the quality tier
+setQualitySource(() => useStore.getState().quality);
 
 /** What the viewport is showing: the before/after preview if one is up, else the build. */
 export const selectShown = (s: ConfiguratorState) =>

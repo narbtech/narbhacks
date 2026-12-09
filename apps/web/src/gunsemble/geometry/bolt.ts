@@ -887,33 +887,36 @@ export function trigger(kind: TriggerKind): PartGeo {
 /** bdl: hinged floorplate; dbm: AICS well with paddle; m5h / m5m: M5-pattern wells. */
 export type BottomMetal = "bdl" | "dbm" | "m5h" | "m5m";
 
+// The plate above the finger opening must stay thicker than two bevels, or
+// the bevelled cap outlines cross and the opening fills in: its hidden top
+// edge reaches up into the inlet block.
 const GUARD_OUTER: (Pt | [number, number, number])[] = [
-  [-127, -48, 0],
+  [-127, -46.4, 0],
   [-130, -72],
   [-141, -82, 8],
   [-193, -82, 8],
   [-205, -70],
-  [-208, -48, 0],
+  [-208, -46.4, 0],
 ];
 const GUARD_HOLE: (Pt | [number, number, number])[] = [
-  [-135.5, -50.2, 0],
+  [-135.5, -50.6, 0],
   [-138.5, -70],
   [-147, -76.5, 6],
   [-188, -76.5, 6],
   [-198, -67],
-  [-200, -50.2, 0],
+  [-200, -50.6, 0],
 ];
 const GUARD_SQUARE: (Pt | [number, number, number])[] = [
-  [-127, -48, 0],
+  [-127, -46.4, 0],
   [-128, -80, 3],
   [-204, -80, 3],
-  [-208, -48, 0],
+  [-208, -46.4, 0],
 ];
 const GUARD_SQUARE_HOLE: (Pt | [number, number, number])[] = [
-  [-134, -50.2, 0],
+  [-134, -50.6, 0],
   [-135, -75, 3],
   [-199, -75, 3],
-  [-201, -50.2, 0],
+  [-201, -50.6, 0],
 ];
 
 /** `floor` is how far the hinged floorplate hangs (deeper boxes hold more rounds). */
@@ -930,7 +933,7 @@ export function bottomMetal(style: BottomMetal, floor = -52.5): PartGeo {
         : withHoles(poly(GUARD_OUTER, 4), poly(GUARD_HOLE, 3)),
       -4.6,
       4.6,
-      2,
+      1.8,
       3
     )
   );

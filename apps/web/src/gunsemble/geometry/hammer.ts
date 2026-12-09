@@ -22,6 +22,7 @@
  * stand-in models, not CAD.
  */
 import {
+  arc,
   box,
   circle,
   cut,
@@ -56,6 +57,8 @@ import {
   type Vec3,
   withHoles,
 } from "./kit";
+import { realOr } from "./real/core";
+import { realGuard } from "./real/hammer";
 
 type P3 = [number, number, number];
 type Geo = THREE.BufferGeometry;
@@ -144,19 +147,17 @@ export const FRAME_SPEC: Record<
 /* slide assembly                                                      */
 /* ------------------------------------------------------------------ */
 
-/** Slide cross-section, drawn as [z, y]: flat sides, bevelled top edges, a rounded top. */
+/**
+ * Slide cross-section, drawn as [z, y]: flat sides and a flat top joined by
+ * 5.6 mm radii, as on P226 / CZ 75 slides (two flat bevels read as a
+ * faceted box under the studio lights).
+ */
 const SECTION: P3[] = [
   [-11.3, -15.5, 0],
   [11.3, -15.5, 0],
   [12.2, -14.6, 0],
-  [12.2, 4.4, 0],
-  // a broad bevel down each top edge: it catches a long line of light and
-  // keeps the slab sides from reading tall
-  [10.1, 10.6, 1.6],
-  [7, 12.6, 2.4],
-  [-7, 12.6, 2.4],
-  [-10.1, 10.6, 1.6],
-  [-12.2, 4.4, 0],
+  [12.2, 12.6, 5.6],
+  [-12.2, 12.6, 5.6],
   [-12.2, -14.6, 0],
 ];
 
@@ -314,14 +315,17 @@ export function opticCoverPlate(): PartGeo {
     .add(
       "slide",
       extrudeZY(
+        // the slide's own radiused top above the deck, a hair inside the flats
         poly(
           [
-            [-10.6, Y, 0],
-            [10.6, Y, 0],
-            [10.1, 10.6, 1.6],
-            [7, 12.6, 2.4],
-            [-7, 12.6, 2.4],
-            [-10.1, 10.6, 1.6],
+            [-12.06, Y, 0],
+            [12.06, Y, 0],
+            ...arc(6.6, 7, 5.6, 13, 90, 8)
+              .slice(1)
+              .map(([x, y]): P3 => [x, y, 0]),
+            ...arc(-6.6, 7, 5.6, 90, 167, 8)
+              .slice(0, -1)
+              .map(([x, y]): P3 => [x, y, 0]),
           ],
           0
         ),
@@ -812,7 +816,8 @@ export function muzzleDevice(style: HfMuzzle, long: boolean): PartGeo {
  * straps: the frame's sides there drop to RECESS_Z and the panels rebuild the
  * oval on top.
  */
-const GRIP_POW = 4;
+// a rounder superellipse (4 read as a square tube against P226 / CZ 75 grips)
+const GRIP_POW = 2.8;
 /** Panel recess: front and back edges (d), floor (|z|) and the slope of its walls. */
 const PANEL_D0 = 6.5;
 const PANEL_D1 = 43;
@@ -1124,6 +1129,8 @@ function receiverStations(style: FrameStyle): Station[] {
 
 /** Loop of the trigger guard: a rounded, slightly squared section swept round its centre line. */
 function triggerGuard(steel: boolean): Geo {
+  const real = realOr("hammer-fired trigger guard", () => realGuard(steel));
+  if (real) return real;
   const GF = HF.GUARD_FRONT;
   const pts: Pt[] = steel
     ? [

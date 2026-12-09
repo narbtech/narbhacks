@@ -39,6 +39,14 @@ import {
   type Vec3,
   withHoles,
 } from "./kit";
+import {
+  realGrip,
+  realLowerReceiver,
+  realMagazine,
+  realStock,
+  realUpperReceiver,
+} from "./real/ar15";
+import { realOr } from "./real/core";
 
 export const AR = {
   /** top of the Picatinny rail above the bore */
@@ -139,6 +147,8 @@ const ease = (t: number) => {
 /* ------------------------------------------------------------------ */
 
 export function upperReceiver(): PartGeo {
+  const real = realOr("AR-15 upper receiver", realUpperReceiver);
+  if (real) return real;
   // The upper is built from lengths of extruded cross-section instead of one
   // extrusion with boolean cuts: closed at both ends, open underneath over the
   // magazine and hammer, and open on the right at the ejection port.
@@ -775,12 +785,13 @@ export function handguardMlok(lengthIn: number): PartGeo {
   return k
     .add(
       "handguard",
-      // thicker collar over the barrel nut with its clamp
+      // collar over the barrel nut with its clamp, nearly flush with the tube
       extrudeZY(
-        withHoles(poly(ngon(R + 1.5, 8)), poly(ngon(R - 1, 8))),
+        withHoles(poly(ngon(R + 0.45, 8), 1.5), poly(ngon(R - 1, 8))),
         x0,
         x0 + 34,
-        0.9
+        0.5,
+        2
       ),
       rbox(x0 + 3, x0 + 31, -27.5, -19, -8, 8, 1.6),
       box(x0, x1, 18.6, 21.2, -7.8, 7.8),
@@ -1556,6 +1567,8 @@ function magwellFlare(): THREE.BufferGeometry {
 }
 
 export function lowerReceiver(): PartGeo {
+  const real = realOr("AR-15 lower receiver", realLowerReceiver);
+  if (real) return real;
   // Built from slabs laid side by side rather than a block with boolean cuts:
   // side walls carrying the pin holes, a floor slab that leaves the fire
   // control pocket open, a core with the trigger slot through it, and the
@@ -1871,6 +1884,10 @@ function shapeGrip(
   mat: MatKey,
   panel: MatKey | null
 ): PartGeo {
+  const real = realOr("AR-15 grip", () =>
+    realGrip(pts, r, half, rake, mat, panel)
+  );
+  if (real) return real;
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
   const front = Math.max(...xs);
@@ -2344,7 +2361,7 @@ interface StockCfg {
   riser?: boolean;
 }
 
-const STOCKS: Record<NewStock, StockCfg> = {
+export const STOCKS: Record<NewStock, StockCfg> = {
   moesl: {
     outline: [
       [-252, 19.5],
@@ -2679,6 +2696,8 @@ function stockNew(style: NewStock): PartGeo {
 }
 
 export function stock(style: StockStyle): PartGeo {
+  const real = realOr("AR-15 stock", () => realStock(style));
+  if (real) return real;
   if (style === "a2") return stockA2();
   if (
     style !== "m4" &&
@@ -2861,13 +2880,22 @@ export function stock(style: StockStyle): PartGeo {
 export type MagStyle = "pmag" | "usgi" | "lancer" | "window" | "hex" | "drum";
 /** Body colour of the translucent Lancer magazines; "gen2" adds the Gen 2 grip ribs. */
 export type MagTint = "clear" | "smoke" | "smoke-gen2";
-const MAG_LEN: Record<number, number> = { 10: 88, 20: 126, 30: 182, 40: 224 };
+export const MAG_LEN: Record<number, number> = {
+  10: 88,
+  20: 126,
+  30: 182,
+  40: 224,
+};
 
 export function magazine(
   style: MagStyle,
   rounds: number,
   tint: MagTint = "clear"
 ): PartGeo {
+  const real = realOr("AR-15 magazine", () =>
+    realMagazine(style, rounds, tint)
+  );
+  if (real) return real;
   const L = MAG_LEN[rounds] ?? MAG_LEN[30];
   const XC = -28;
   const Y0 = -22;

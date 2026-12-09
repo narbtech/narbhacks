@@ -39,6 +39,8 @@ import {
   tubeX,
   withHoles,
 } from "./kit";
+import { realOr } from "./real/core";
+import { topRoll } from "./real/lever";
 
 export const LV = {
   /** bolt face: barrel lengths are measured from here */
@@ -456,8 +458,11 @@ export function receiver(
   const side = poly(
     [
       [0, T, 2],
-      [-176 + dx, T, 3],
-      [-183 + dx, 9, 2],
+      // the top rolls over the hammer into the tang
+      ...(realOr("lever receiver top", () => topRoll(T, dx)) ?? [
+        [-176 + dx, T, 3] as [number, number, number],
+        [-183 + dx, 9, 2] as [number, number, number],
+      ]),
       [R, 8.5, 1.5],
       [R, B, 3],
       [-10, B, 9],

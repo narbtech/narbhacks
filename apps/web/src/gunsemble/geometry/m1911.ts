@@ -47,6 +47,8 @@ import {
   type Vec3,
   withHoles,
 } from "./kit";
+import { realOr } from "./real/core";
+import { realFrame, realSlide } from "./real/m1911";
 
 type P3 = [number, number, number];
 
@@ -90,10 +92,10 @@ export const slideLen = (inches: number) => 207 + (inches - 5) * 25.4;
 /** Where the dust cover ends: long slides still sit on a Government frame. */
 export const frameFront = (L: number) => Math.min(L, 207) - 23;
 
-const SIN = Math.sin(deg(GOVT.RAKE));
-const COS = Math.cos(deg(GOVT.RAKE));
+export const SIN = Math.sin(deg(GOVT.RAKE));
+export const COS = Math.cos(deg(GOVT.RAKE));
 /** Top of the front strap, where the trigger guard meets the grip. */
-const G0: Pt = [62, -33.5];
+export const G0: Pt = [62, -33.5];
 /** Unit vector pointing down the grip (the way a magazine drops out). */
 export const GRIP_AXIS: Pt = [-SIN, -COS];
 
@@ -170,7 +172,11 @@ const SECTION: P3[] = [
 export type SlideStyle = "gi" | "modern" | "optic";
 
 /** A V-groove cut into the right flat (plan-view triangle swept up the side). */
-function vGroove(x: number, w: number, depth: number): THREE.BufferGeometry {
+export function vGroove(
+  x: number,
+  w: number,
+  depth: number
+): THREE.BufferGeometry {
   return extrudeXZ(
     poly([
       [x - w / 2, 12.6],
@@ -185,7 +191,7 @@ function vGroove(x: number, w: number, depth: number): THREE.BufferGeometry {
 }
 
 /** Saw-tooth cocking serration: a square shoulder at the back, ramping out to the flat. */
-function sawTooth(x: number, w: number): THREE.BufferGeometry {
+export function sawTooth(x: number, w: number): THREE.BufferGeometry {
   return extrudeXZ(
     poly([
       [x, 12.6],
@@ -200,6 +206,8 @@ function sawTooth(x: number, w: number): THREE.BufferGeometry {
 }
 
 export function slide(style: SlideStyle, L = GOVT.SLIDE_LEN): PartGeo {
+  const real = realOr("1911 slide", () => realSlide(style, L));
+  if (real) return real;
   const G = GOVT;
   const nose = L - 21;
   let body = extrudeZY(poly(SECTION), 0, L, 0.8, 2);
@@ -1133,7 +1141,7 @@ function gripCore(s1: number, bevel: boolean) {
 }
 
 /** The dark mouth of the magazine well under the grip. */
-function wellMouth(end: number) {
+export function wellMouth(end: number) {
   return loft([
     rrRing(5.2, 40.8, 7.7, 1.5, 1.5, gripMap(end + 0.02), 3),
     rrRing(5.2, 40.8, 7.7, 1.5, 1.5, gripMap(end + 0.16), 3),
@@ -1192,6 +1200,8 @@ export function frame(
   size: FrameSize = "full",
   front = GOVT.FRAME_FRONT
 ): PartGeo {
+  const real = realOr("1911 frame", () => realFrame(railed, size, front));
+  if (real) return real;
   const G = GOVT;
   const end = size === "compact" ? G.GRIP_END_COMPACT : G.GRIP_END;
   const dust = railed ? -33.5 : -31.5;

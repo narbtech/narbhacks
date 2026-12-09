@@ -41,8 +41,17 @@ import {
   tubeX,
   withHoles,
 } from "./kit";
+import { realOr } from "./real/core";
+import {
+  lugNose,
+  lugProfile,
+  realFrame,
+  realHammer,
+  realSaFrame,
+  realSaGrip,
+} from "./real/revolver";
 
-type FPt = Pt | [number, number, number];
+export type FPt = Pt | [number, number, number];
 
 export const REV = {
   /** Cylinder axis height, its radius, and its rear / front faces. */
@@ -83,7 +92,7 @@ export const GRIP_AXIS: Pt = [-SIN, -COS];
 export function gripPt(s: number, d: number): Pt {
   return [G0[0] - SIN * s - COS * d, G0[1] - COS * s + SIN * d];
 }
-const gp = (s: number, d: number, r?: number): FPt =>
+export const gp = (s: number, d: number, r?: number): FPt =>
   r === undefined ? gripPt(s, d) : [...gripPt(s, d), r];
 
 /** Polygon circle drawn as [z, y]: the kit's arcs are too coarse at this size. */
@@ -468,7 +477,7 @@ export function crane(): PartGeo {
 /** Height of the frame's flat sides under the crowned top strap. */
 const STRAP_SIDE = REV.TOP - 3.2;
 
-const FRAME_OUTLINE: FPt[] = [
+export const FRAME_OUTLINE: FPt[] = [
   [52, STRAP_SIDE, 2],
   [REV.NOSE_X, STRAP_SIDE, 1],
   [REV.NOSE_X, -9, 0.5],
@@ -490,7 +499,7 @@ const FRAME_OUTLINE: FPt[] = [
 ];
 
 /** Enclosed-hammer frame: the rear rises into a shroud that hides the hammer. */
-const ENCLOSED_OUTLINE: FPt[] = [
+export const ENCLOSED_OUTLINE: FPt[] = [
   ...FRAME_OUTLINE.slice(0, 14),
   gp(-9, 43, 9),
   [-37, 4, 10],
@@ -517,7 +526,7 @@ function topStrap(x0: number, x1: number): THREE.BufferGeometry {
 }
 
 /** Round recoil shield behind the cylinder, as wide as the cylinder itself. */
-function recoilShield(r: number): THREE.BufferGeometry {
+export function recoilShield(r: number): THREE.BufferGeometry {
   // only as deep as the breech face ahead of the hammer, so it needs no slot
   return latheX(
     [
@@ -536,6 +545,8 @@ function recoilShield(r: number): THREE.BufferGeometry {
 
 /** `enclosed`: the small "hammerless" frame with a shroud over the hammer. */
 export function frame(enclosed = false): PartGeo {
+  const real = realOr("revolver frame", () => realFrame(enclosed));
+  if (real) return real;
   let main = extrudeXY(
     poly(enclosed ? ENCLOSED_OUTLINE : FRAME_OUTLINE, 1),
     -REV.HALF_W,
@@ -753,9 +764,9 @@ export function cylinderStop(): PartGeo {
 /* ------------------------------------------------------------------ */
 
 const BBL_R = 10.4;
-const BBL_FLAT = 9.4;
-const LUG_W = 7.4;
-const LUG_C = -17;
+export const BBL_FLAT = 9.4;
+export const LUG_W = 7.4;
+export const LUG_C = -17;
 
 /** Full-lug barrel cross-section, drawn as [z, y]: flat top, round crown, deep lug. */
 function barrelSection(): Pt[] {
@@ -853,7 +864,7 @@ export function barrel(
             [-8.4, 4.5, 2.5],
           ]
         )
-      : poly(barrelSection());
+      : poly(realOr("revolver underlug", lugProfile) ?? barrelSection());
   // a hairline step at the barrel shoulder keeps barrel and frame apart
   let lug = extrudeZY(
     withHoles(section, disc(0, 0, 4.5, 28)),
@@ -862,12 +873,16 @@ export function barrel(
     1.1,
     2
   );
-  // the underlug's nose is swept back so it holsters cleanly
-  const sweep = rotZ(
-    box(x1 - 14, x1 + 20, LUG_C - 20, LUG_C - 2, -12, 12),
-    28,
-    [x1 - 2, LUG_C - 2, 0]
-  );
+  // the underlug's nose is swept back in a radius so it holsters cleanly
+  const sweep =
+    realOr("revolver underlug nose", () =>
+      lugNose(x1, prof === "slab" ? LUG_C - 4 : LUG_C - LUG_W, 12, -15)
+    ) ??
+    rotZ(box(x1 - 14, x1 + 20, LUG_C - 20, LUG_C - 2, -12, 12), 28, [
+      x1 - 2,
+      LUG_C - 2,
+      0,
+    ]);
   lug = cut(
     lug,
     merge([
@@ -969,11 +984,14 @@ function roundProfileBarrel(inches: number, prof: "half" | "taper" | "sa") {
       shroud,
       merge([
         cylX(3.2, x0 - 1, end + 1, REV.CYL_Y, 0, 20),
-        rotZ(box(xs - 10, xs + 20, LUG_C - 20, LUG_C - 1, -12, 12), 34, [
-          xs - 1,
-          LUG_C - 1,
-          0,
-        ]),
+        realOr("revolver shroud nose", () =>
+          lugNose(xs, LUG_C - 6.4, 8, -14)
+        ) ??
+          rotZ(box(xs - 10, xs + 20, LUG_C - 20, LUG_C - 1, -12, 12), 34, [
+            xs - 1,
+            LUG_C - 1,
+            0,
+          ]),
       ])
     );
     k.add("metal", shroud);
@@ -1300,6 +1318,8 @@ const HAMMERS: Record<HammerStyle, FPt[]> = {
 };
 
 export function hammer(style: HammerStyle): PartGeo {
+  const real = realOr("revolver hammer", () => realHammer(style));
+  if (real) return real;
   const body = HAMMERS[style];
   const k = new Kit().add("steel", extrudeXY(poly(body), -3.2, 3.2, 1.15, 3));
   if (style === "target") {
@@ -1966,7 +1986,7 @@ export function barrelRail(inches: number, profile: BarrelProfile): PartGeo {
 /* single-action frame and its parts                                   */
 /* ------------------------------------------------------------------ */
 
-const SA_OUTLINE: FPt[] = [
+export const SA_OUTLINE: FPt[] = [
   [52, STRAP_SIDE, 2],
   [SA_NOSE, STRAP_SIDE, 1],
   [SA_NOSE, -18, 3],
@@ -1986,6 +2006,8 @@ const SA_OUTLINE: FPt[] = [
  * the grip part, since a bird's-head grip has its own.
  */
 export function saFrame(): PartGeo {
+  const real = realOr("single-action frame", realSaFrame);
+  if (real) return real;
   let main = extrudeXY(
     withHoles(
       poly(SA_OUTLINE, 1),
@@ -2139,7 +2161,10 @@ export function ejectorHousing(inches: number): PartGeo {
   return k.build();
 }
 
-const SA_GRIPS: Record<"plow" | "birdshead", { frame: FPt[]; panel: FPt[] }> = {
+export const SA_GRIPS: Record<
+  "plow" | "birdshead",
+  { frame: FPt[]; panel: FPt[] }
+> = {
   plow: {
     frame: [
       [-6, -38, 1],
@@ -2203,6 +2228,8 @@ const SA_GRIPS: Record<"plow" | "birdshead", { frame: FPt[]; panel: FPt[] }> = {
 const SA_SCREW: Pt = [-32.4, -64.4];
 
 function saGrip(style: "plow" | "birdshead"): PartGeo {
+  const real = realOr("single-action grip", () => realSaGrip(style));
+  if (real) return real;
   const g = SA_GRIPS[style];
   const gripFrame = cut(
     extrudeXY(poly(g.frame, 1), -7.2, 7.2, 1, 1),

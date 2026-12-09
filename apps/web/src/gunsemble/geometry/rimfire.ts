@@ -48,6 +48,8 @@ import {
   type Vec3,
   withHoles,
 } from "./kit";
+import { realOr } from "./real/core";
+import { realBand } from "./real/rimfire";
 
 type Geo = THREE.BufferGeometry;
 type P3 = Pt | [number, number, number];
@@ -1159,18 +1161,24 @@ function spanAt(env: Pt[], x: number): [number, number] | null {
 const concaveButt = (style: StockStyle) =>
   style === "carbine" || style === "synthetic" || style === "youth";
 
-interface Section {
+export interface Section {
   yc: number;
   H: number;
   W: number;
+  /** Superellipse exponent of the lower half of the section. */
   p: number;
+  /** Exponent of the upper half: fuller, so the fore-end wraps up beside the barrel. */
+  pt: number;
 }
 
 /**
- * Cross-section of a stock at x: a superellipse between the profile's top and
- * bottom, flat-sided along the receiver, a softer oval in the butt and forend.
+ * Cross-section of a stock at x: a "U" between the profile's top and bottom.
+ * Real 10/22-type stocks are oval at the butt and fore-end and only
+ * flat-sided where they hug the receiver, so the lower half is a rounder
+ * superellipse and the upper half a fuller one (the fore-end wraps up beside
+ * the barrel; the walls stay flat along the receiver).
  */
-function sectionAt(style: StockStyle, x: number): Section | null {
+export function sectionAt(style: StockStyle, x: number): Section | null {
   const env = envelope(style);
   const sp = spanAt(env, x);
   if (!sp) return null;
@@ -1178,7 +1186,8 @@ function sectionAt(style: StockStyle, x: number): Section | null {
   for (const [px] of env) xmax = Math.max(xmax, px);
   const [lo, hi] = sp;
   const square = style === "hunter" || style === "backpacker" ? 1.2 : 0;
-  const p = (x > -187 && x < 0.5 ? 6 : x <= -187 ? 2.7 : 3) + square;
+  const p = (x > -187 && x < 0.5 ? 4.6 : x <= -187 ? 2.35 : 2.4) + square;
+  const pt = (x > -187 && x < 0.5 ? 6 : x <= -187 ? 2.35 : 4.6) + square;
   // the forend tip rounds off in plan as well as in profile
   const tip = Math.min(1, 0.45 + 0.55 * Math.sqrt(Math.max(0, xmax - x) / 16));
   return {
@@ -1186,11 +1195,12 @@ function sectionAt(style: StockStyle, x: number): Section | null {
     H: (hi - lo) / 2,
     W: stockWidth(style, x) * tip,
     p,
+    pt,
   };
 }
 
 /** Width factor across the height of a section (h from -1 at the bottom to 1 at the top). */
-function shapeFactor(style: StockStyle, x: number, h: number): number {
+export function shapeFactor(style: StockStyle, x: number, h: number): number {
   if (x <= -187) {
     // the comb is narrower than the belly of the butt; the grip has a palm swell
     let g = 1 - 0.2 * Math.max(0, h) ** 2;
@@ -1211,7 +1221,8 @@ function surfaceZ(style: StockStyle, x: number, y: number): number {
   if (!s) return 0;
   const h = (y - s.yc) / s.H;
   if (Math.abs(h) >= 1) return 0;
-  return s.W * shapeFactor(style, x, h) * (1 - Math.abs(h) ** s.p) ** (1 / s.p);
+  const pp = h > 0 ? s.pt || s.p : s.p;
+  return s.W * shapeFactor(style, x, h) * (1 - Math.abs(h) ** pp) ** (1 / pp);
 }
 
 function loftStock(style: StockStyle): Geo {
@@ -1240,12 +1251,14 @@ function loftStock(style: StockStyle): Geo {
   stations.forEach((x, k) => {
     const sec = sectionAt(style, x);
     if (!sec) return;
-    const e = 2 / sec.p;
+    const e0 = 2 / sec.p;
+    const e1 = 2 / (sec.pt || sec.p);
     const r: Vec3[] = [];
     for (let i = 0; i < n; i++) {
       const t = (i / n) * Math.PI * 2;
       const c = Math.cos(t);
       const si = Math.sin(t);
+      const e = si > 0 ? e1 : e0;
       const zN = Math.sign(c) * Math.abs(c) ** e;
       const hN = Math.sign(si) * Math.abs(si) ** e;
       const y = sec.yc + sec.H * hN;
@@ -1525,12 +1538,14 @@ function stockRing(
   const sec = sectionAt(style, x);
   if (!sec) throw new Error(`rimfire: no stock section at ${x}`);
   const n = 32;
-  const e = 2 / sec.p;
+  const e0 = 2 / sec.p;
+  const e1 = 2 / (sec.pt || sec.p);
   const out: Vec3[] = [];
   for (let i = 0; i < n; i++) {
     const t = (i / n) * Math.PI * 2;
     const c = Math.cos(t);
     const si = Math.sin(t);
+    const e = si > 0 ? e1 : e0;
     const zN = Math.sign(c) * Math.abs(c) ** e;
     const hN = Math.sign(si) * Math.abs(si) ** e;
     const y = sec.yc + sec.H * hN * shrink;
@@ -1618,6 +1633,8 @@ export function buttPlate(style: StockStyle): PartGeo {
 }
 
 export function barrelBand(): PartGeo {
+  const real = realOr("rimfire barrel band", realBand);
+  if (real) return real;
   const x0 = RF.BAND_X - 6;
   const x1 = RF.BAND_X + 6;
   const yb = forendBottom("carbine", RF.BAND_X);
