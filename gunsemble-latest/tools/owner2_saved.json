@@ -1,0 +1,9 @@
+[
+ {"id": "s1", "name": "AR-556 range rifle", "code": "ar15;fa=ruger-ar-556-mpr", "firearmId": "ruger-ar-556-mpr", "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z", "status": "owned"},
+ {"id": "s2", "name": "300 BLK host", "code": "ar15;barrel=ax-bbl-faxon-300blk-16-gunner", "firearmId": null, "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z", "status": "owned"},
+ {"id": "s3", "name": "Glock 19 threaded", "code": "pistol;fa=glock-19-gen5-mos;barrel=px-bbl-zev-optimized-g19-threaded", "firearmId": "glock-19-gen5-mos", "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z", "status": "owned"},
+ {"id": "s4", "name": "10/22 threaded", "code": "rimfire;fa=ruger-1022-carbine-31210;barrel=rf-bbl-16t", "firearmId": "ruger-1022-carbine-31210", "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z", "status": "owned"},
+ {"id": "s5", "name": "Tikka hunting rifle", "code": "bolt;fa=tikka-t3x-ctr;barrel=ba-bbl-sp-20t", "firearmId": "tikka-t3x-ctr", "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z", "status": "owned"},
+ {"id": "s6", "name": "9mm carbine", "code": "pcc;muzzle=pc-mz-prong", "firearmId": null, "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z", "status": "owned"},
+ {"id": "s7", "name": "Home defense 590", "code": "shotgun;fa=mossberg-590a1-9-shot", "firearmId": "mossberg-590a1-9-shot", "createdAt": "2026-12-01T00:00:00.000Z", "updatedAt": "2026-12-01T00:00:00.000Z", "status": "owned"}
+]

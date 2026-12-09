@@ -1,0 +1,84 @@
+// Accessibility scan of the round-2 sections and the suppressor planner (axe-core, WCAG 2.1 A/AA rules),
+// plus keyboard checks on the planner (focus on open, Tab stays inside, Escape returns focus) and target sizes.
+// usage: NODE_PATH=/usr/local/lib/node_modules_global node tools/owner2_a11y.js "$PWD/debug" /path/to/axe.min.js [outdir] [w] [h]
+const { chromium } = require('playwright');
+const fs = require('fs');
+const SECS = ['Muzzle threads and suppressors', 'Holster fit and travel', 'Case fit and travel', 'Controls and handedness', 'Ammo and performance'];
+(async () => {
+  const [dir, axePath, outd = '/tmp/o2-a11y', w = '1440', h = '1000'] = process.argv.slice(2);
+  fs.mkdirSync(outd, { recursive: true });
+  const axeSrc = fs.readFileSync(axePath, 'utf8');
+  const saved = JSON.parse(fs.readFileSync(__dirname + '/owner2_saved.json', 'utf8'));
+  const browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await browser.newContext({ viewport: { width: +w, height: +h } });
+  const page = await ctx.newPage();
+  await page.addInitScript((saved) => {
+    try {
+      localStorage.setItem('gunsemble:gesture-hint', '1');
+      sessionStorage.setItem('gunsemble:intro-seen', '1');
+      localStorage.setItem('gunsemble.tutorial.v1', JSON.stringify({ home: true, configurator: true }));
+      if (!localStorage.getItem('gunsemble:library')) localStorage.setItem('gunsemble:library', JSON.stringify(saved));
+    } catch (e) {}
+  }, saved);
+  await page.goto('file://' + dir + '/index.html?q=lite#configurator');
+  await page.waitForFunction(() => window.__gs && window.__gs.o2, null, { timeout: 30000 });
+  await page.waitForTimeout(4000);
+  await page.addScriptTag({ content: axeSrc });
+  const openSummary = async () => {
+    const sec = await page.$('section[aria-label="Ammo and performance"]');
+    if (sec && await sec.isVisible()) return;
+    for (const b of await page.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
+    await page.waitForTimeout(700);
+    for (const t of await page.$$('[role=tab]')) { const tx = (await t.innerText()).trim(); if (tx === 'Build' && await t.isVisible()) { await t.click(); break; } }
+    await page.waitForTimeout(500);
+  };
+  const scan = (sel) => page.evaluate(async (sel) => {
+    const els = [...document.querySelectorAll(sel)];
+    if (!els.length) return null;
+    const r = await window.axe.run(els, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations', 'incomplete'] });
+    const pick = v => ({ id: v.id, impact: v.impact, help: v.help, n: v.nodes.length, nodes: v.nodes.slice(0, 4).map(n => ({ t: n.target.join(' '), html: n.html.slice(0, 140), s: (n.any.concat(n.all, n.none)[0] || {}).message })) });
+    return { violations: r.violations.map(pick), incomplete: r.incomplete.map(pick) };
+  }, sel);
+  // small targets: interactive elements in the sections under 24x24 (WCAG 2.2 minimum) or 44x44 (2.5.5 AAA, mobile comfort)
+  const targets = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel + ' button, ' + sel + ' a, ' + sel + ' input, ' + sel + ' label')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return { t: (e.innerText || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 40), w: Math.round(r.width), h: Math.round(r.height) }; }).filter(x => x.w < 44 || x.h < 44), sel);
+  const out = { viewport: w + 'x' + h, builds: {} };
+  const builds = [
+    ['glock-carry', 'fa:glock-19-gen5-mos', { barrel: 'px-bbl-zev-optimized-g19-threaded', light: 'pl-tlr7', optic: 'po-rmr', sights: 'ps-supp', muzzle: 'pm-can' }],
+    ['ar-ambi-can', 'ar15', { safety: 'ax-sf-radian-talon-ambi', chargingHandle: 'ch-raptor', muzzle: 'mz-can' }],
+    ['solus', 'fa:aero-precision-solus', null]];
+  for (const [name, t, picks] of builds) {
+    await page.evaluate(async (p) => { const st = window.__gs.ue.getState(); if (p.startsWith('fa:')) await st.openFirearm(p.slice(3)); else await st.openPlatform(p); }, t);
+    await page.waitForTimeout(1600);
+    if (picks) { await page.evaluate((f) => { const s = window.__gs.ue.getState(); for (const k in f) s.setPick(k, f[k]); }, picks); await page.waitForTimeout(900); }
+    await openSummary();
+    const b = out.builds[name] = {};
+    for (const n of SECS) { const sel = 'section[aria-label="' + n + '"]'; const r = await scan(sel); if (r) b[n] = Object.assign(r, { small: await targets(sel) }); }
+  }
+  // planner: focus on open, Tab containment, Escape, focus return
+  await page.evaluate(() => window.__gs.ue.getState().openPlatform('pcc')); await page.waitForTimeout(1600); await openSummary();
+  const opener = await page.$('section[aria-label="Muzzle threads and suppressors"] button.gsx-btn');
+  await opener.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(2500);
+  const kb = {};
+  kb.focusOnOpen = await page.evaluate(() => { const d = document.querySelector('[aria-label="One suppressor for several guns"]'), a = document.activeElement; return { inDialog: !!(d && d.contains(a)), active: a ? (a.getAttribute('aria-label') || a.innerText || a.tagName).trim().slice(0, 50) : null }; });
+  const seen = []; let escaped = false;
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    const s = await page.evaluate(() => { const d = document.querySelector('[aria-label="One suppressor for several guns"]'), a = document.activeElement; return { inDialog: !!(d && d.contains(a)), t: a ? (a.getAttribute('aria-label') || a.innerText || a.tagName).trim().split('\n')[0].slice(0, 40) : null, ring: a ? getComputedStyle(a).outlineStyle + ' ' + getComputedStyle(a).outlineWidth + ' ' + getComputedStyle(a).boxShadow.slice(0, 40) : null }; });
+    seen.push(s); if (!s.inDialog) { escaped = true; break; }
+  }
+  kb.tabStaysInside = !escaped; kb.tabStops = seen.slice(0, 12);
+  out.planner = await scan('[aria-label="One suppressor for several guns"]');
+  out.planner.small = await targets('[aria-label="One suppressor for several guns"]');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  kb.closedByEscape = !(await page.$('[aria-label="One suppressor for several guns"]'));
+  kb.focusReturned = await page.evaluate(() => { const a = document.activeElement; return a ? (a.innerText || a.tagName).trim().slice(0, 50) : null; });
+  out.keyboard = kb;
+  // round-1 owner panel for comparison (how the existing dialog handles focus)
+  fs.writeFileSync(outd + '/a11y.json', JSON.stringify(out, null, 1));
+  const sum = [];
+  for (const [bn, b] of Object.entries(out.builds)) for (const [sn, r] of Object.entries(b)) sum.push(bn + ' / ' + sn + ': ' + r.violations.map(v => v.id + '(' + v.impact + ',' + v.n + ')').join(', ') + (r.incomplete.length ? ' | needs review: ' + r.incomplete.map(v => v.id + '(' + v.n + ')').join(', ') : '') + (r.small.length ? ' | small targets: ' + r.small.map(x => x.t + ' ' + x.w + 'x' + x.h).join('; ') : ''));
+  sum.push('planner: ' + out.planner.violations.map(v => v.id + '(' + v.impact + ',' + v.n + ')').join(', ') + (out.planner.incomplete.length ? ' | needs review: ' + out.planner.incomplete.map(v => v.id + '(' + v.n + ')').join(', ') : '') + ' | small: ' + out.planner.small.length);
+  sum.push('keyboard: ' + JSON.stringify(kb).slice(0, 900));
+  console.log(sum.join('\n'));
+  await browser.close();
+})();

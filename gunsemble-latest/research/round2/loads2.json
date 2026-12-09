@@ -1,0 +1,839 @@
+{
+ "checked": "2026-12-09",
+ "sources": {
+  "hornadyBC": {
+   "t": "Hornady: Ballistic Coefficients (G7 for ELD bullets)",
+   "u": "https://www.hornady.com/bc"
+  },
+  "saamiIcx": {
+   "t": "SAAMI: Generally Accepted Firearms and Ammunition Interchangeability (10/8/2021)",
+   "u": "https://saami.org/wp-content/uploads/2024/11/SAAMI-Generally-Accepted-Firearms-and-Ammunition-Interchangeability-10-8-2021.pdf"
+  },
+  "fed410RS": {
+   "t": "Federal: Power-Shok Rifled Slug .410 bore 2-1/2 in 109 gr 1775 fps (F412 RS)",
+   "u": "https://www.federalpremium.com/shotshell/power-shok-rifled-slug/11-F412+RS.html"
+  },
+  "fed16RS": {
+   "t": "Federal: Power-Shok Rifled Slug 16 gauge 350 gr 2-3/4 in 1600 fps (F164 RS)",
+   "u": "https://www.federalpremium.com/shotshell/power-shok-rifled-slug/11-F164+RS.html"
+  },
+  "bren28": {
+   "t": "Brenneke USA: Brenneke 28 slug 2-3/4 in, 273 gr (SL-282BR)",
+   "u": "https://www.brennekeusa.com/details/SL-282BR?cHash=26f0f4119b9c87645256d4b8332aa3fa"
+  },
+  "hor17hmr": {
+   "t": "Hornady: 17 HMR 17 gr V-MAX Varmint Express",
+   "u": "https://www.hornady.com/ammunition/rimfire/17-hmr-17-gr-v-max"
+  },
+  "hor30carFTX": {
+   "t": "Hornady: 30 Carbine 110 gr FTX Critical Defense",
+   "u": "https://www.hornady.com/ammunition/rifle/30-carbine-110-gr-ftx-critical-defense"
+  },
+  "hor357sig147": {
+   "t": "Hornady: 357 Sig 147 gr XTP",
+   "u": "https://www.hornady.com/ammunition/handgun/357-sig-147-gr-xtp"
+  },
+  "hor44spl165": {
+   "t": "Hornady: 44 Special 165 gr FTX Critical Defense",
+   "u": "https://www.hornady.com/ammunition/handgun/44-special-165-gr-ftx-critical-defense"
+  },
+  "fedC41A": {
+   "t": "Federal: Power-Shok Handgun 41 Remington Magnum 210 gr (C41A)",
+   "u": "https://www.federalpremium.com/handgun/power-shok/power-shok-handgun/11-C41A.html"
+  },
+  "hor327ftx": {
+   "t": "Hornady: 327 Federal Mag 80 gr FTX Critical Defense",
+   "u": "https://www.hornady.com/ammunition/handgun/327-federal-mag-80-gr-ftx-critical-defense"
+  },
+  "hor460ftx": {
+   "t": "Hornady: 460 S&W Magnum 200 gr FTX",
+   "u": "https://www.hornady.com/ammunition/handgun/460-s-w-magnum-200-gr-ftx"
+  },
+  "fed708CS": {
+   "t": "Federal: Power-Shok Rifle 7mm-08 Rem 150 gr JSP (708CS)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-708CS.html"
+  },
+  "fed22250A": {
+   "t": "Federal: Power-Shok Rifle 22-250 Rem 55 gr JSP (22250A)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-22250A.html"
+  },
+  "fed2506BS": {
+   "t": "Federal: Power-Shok Rifle 25-06 Rem 117 gr JSP (2506BS)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-2506BS.html"
+  },
+  "fedP300PRCTA3": {
+   "t": "Federal: Terminal Ascent 300 PRC 210 gr (P300PRCTA3)",
+   "u": "https://www.federalpremium.com/rifle/terminal-ascent/11-P300PRCTA3.html"
+  },
+  "fed7RA": {
+   "t": "Federal: Power-Shok Rifle 7mm Rem Mag 150 gr JSP (7RA)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-7RA.html"
+  },
+  "fed300WSMC": {
+   "t": "Federal: Power-Shok Rifle 300 WSM 180 gr JSP (300WSMC)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-300WSMC.html"
+  },
+  "fed350LA": {
+   "t": "Federal: Power-Shok Rifle 350 Legend 180 gr SP (350LA)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/power-shok-rifle/11-350LA.html"
+  },
+  "fed450BMB": {
+   "t": "Federal: Power-Shok Rifle 450 Bushmaster 300 gr SP (450BMB)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-450BMB.html"
+  },
+  "fed375A": {
+   "t": "Federal: Power-Shok Rifle 375 H&H Magnum 270 gr JSP (375A)",
+   "u": "https://www.federalpremium.com/rifle/power-shok/11-375A.html"
+  },
+  "hor500ftx": {
+   "t": "Hornady: 500 S&W Magnum 300 gr FTX",
+   "u": "https://www.hornady.com/ammunition/handgun/500-s-w-magnum-300-gr-ftx"
+  },
+  "hor338": {
+   "t": "Hornady: 338 Lapua 285 gr ELD Match",
+   "u": "https://www.hornady.com/ammunition/rifle/338-lapua-285-gr-eld-match"
+  },
+  "hor65g": {
+   "t": "Hornady: 6.5 Grendel 123 gr ELD Match Hornady BLACK",
+   "u": "https://www.hornady.com/ammunition/rifle/6.5-grendel-123-gr-eld-match-black#!/"
+  },
+  "hor224v": {
+   "t": "Hornady: 224 Valkyrie 88 gr ELD Match",
+   "u": "https://www.hornady.com/ammunition/rifle/224-valkyrie-88-gr-eld-match"
+  },
+  "hor30sc": {
+   "t": "Hornady: 30 Super Carry 100 gr FTX Critical Defense",
+   "u": "https://hornady.com/30-super-carry"
+  },
+  "hor6arc": {
+   "t": "Hornady: 6mm ARC 108 gr ELD Match SBR Suppressed Supersonic",
+   "u": "https://www.hornady.com/ammunition/rifle/6mm-arc-108-gr-eld-match-sbr-supp"
+  },
+  "hor68spc": {
+   "t": "Hornady: 6.8mm Rem SPC 110 gr FMJ Frontier",
+   "u": "https://www.hornady.com/ammunition/rifle/6.8mm-rem-spc-110-gr-fmj-frontier&gsessionid=ZjGwS2FtsrTBqE0QOknuxMcokijC0bElT70hx9kC6s19ekfTZTFPxg"
+  },
+  "hor4440": {
+   "t": "Hornady: 44-40 205 gr Cowboy",
+   "u": "https://www.hornady.com/ammunition/handgun/44-40-205-gr-cowboy"
+  },
+  "sig277ball": {
+   "t": "SIG Sauer: Elite Ball FMJ 277 SIG Fury 135 gr",
+   "u": "https://www.sigsauer.com/elite-ball-fmj-277-sig-fury.html"
+  }
+ },
+ "cartridges": [
+  {
+   "key": "410",
+   "name": ".410 bore",
+   "aka": [
+    ".410",
+    "410 gauge",
+    ".410 gauge"
+   ],
+   "kind": "shotgun",
+   "loads": [
+    {
+     "id": "410-14oz-slug",
+     "label": "1/4 oz (109 gr) rifled slug, 2-1/2 in",
+     "w": 109,
+     "v": 1775,
+     "bbl": null,
+     "vSrc": "fed410RS",
+     "bc": 0.071,
+     "bcModel": "G1",
+     "bcFrom": "Federal F412 RS 1/4 oz rifled slug (load's published BC; page names no drag model, treated as G1 like the other Federal pages)",
+     "bcSrc": "fed410RS"
+    }
+   ]
+  },
+  {
+   "key": "16ga",
+   "name": "16 gauge",
+   "aka": [
+    "16 ga",
+    "16 bore"
+   ],
+   "kind": "shotgun",
+   "loads": [
+    {
+     "id": "16-45oz-slug",
+     "label": "4/5 oz (350 gr) rifled slug, 2-3/4 in",
+     "w": 350,
+     "v": 1600,
+     "bbl": null,
+     "vSrc": "fed16RS",
+     "bc": 0.07,
+     "bcModel": "G1",
+     "bcFrom": "Federal F164 RS 4/5 oz rifled slug (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed16RS"
+    }
+   ],
+   "saami": {
+    "also": [],
+    "unsafe": [
+     {
+      "text": "SAAMI warns that different gauges are never interchangeable; loading a 20-gauge shell in a 16-gauge chamber (and a 16-gauge shell in a 12-gauge chamber) is named as a known catastrophic mix-up (the '12/20 burst' family).",
+      "src": "saamiIcx"
+     }
+    ]
+   }
+  },
+  {
+   "key": "28ga",
+   "name": "28 gauge",
+   "aka": [
+    "28 ga",
+    "28 bore"
+   ],
+   "kind": "shotgun",
+   "loads": [
+    {
+     "id": "28-58oz-slug",
+     "label": "5/8 oz (273 gr) Brenneke rifled slug, 2-3/4 in (no BC published)",
+     "w": 273,
+     "v": 1450,
+     "bbl": null,
+     "vSrc": "bren28"
+    }
+   ],
+   "saami": {
+    "also": [],
+    "unsafe": [
+     {
+      "text": "SAAMI warns that different gauges are never interchangeable; loading a 28-gauge shell in a 20-gauge chamber is named as a known catastrophic mix-up.",
+      "src": "saamiIcx"
+     }
+    ]
+   }
+  },
+  {
+   "key": "17hmr",
+   "name": ".17 HMR",
+   "aka": [
+    ".17 Hornady Magnum Rimfire",
+    "17 HMR"
+   ],
+   "kind": "rimfire",
+   "loads": [
+    {
+     "id": "17hmr-17-vmax",
+     "label": "17 gr V-MAX (varmint; no BC published)",
+     "w": 17,
+     "v": 2550,
+     "bbl": 24,
+     "vSrc": "hor17hmr"
+    }
+   ]
+  },
+  {
+   "key": "30carbine",
+   "name": ".30 Carbine",
+   "aka": [
+    ".30 M1 Carbine",
+    "7.62x33mm"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "30c-110-ftx",
+     "label": "110 gr FTX (defensive/hunting; no BC published)",
+     "w": 110,
+     "v": 2000,
+     "bbl": 20,
+     "vSrc": "hor30carFTX"
+    }
+   ]
+  },
+  {
+   "key": "357sig",
+   "name": ".357 SIG",
+   "aka": [
+    "357 Sig",
+    ".357 Auto"
+   ],
+   "kind": "pistol",
+   "loads": [
+    {
+     "id": "357s-147-xtp",
+     "label": "147 gr XTP (defensive; no BC published)",
+     "w": 147,
+     "v": 1225,
+     "bbl": 4,
+     "vSrc": "hor357sig147"
+    }
+   ]
+  },
+  {
+   "key": "44spl",
+   "name": ".44 Special",
+   "aka": [
+    ".44 S&W Special",
+    "44 Spl"
+   ],
+   "kind": "pistol",
+   "loads": [
+    {
+     "id": "44s-165-ftx",
+     "label": "165 gr FTX (defensive; no BC published)",
+     "w": 165,
+     "v": 900,
+     "bbl": 2.5,
+     "vSrc": "hor44spl165",
+     "vent": true
+    }
+   ],
+   "saami": {
+    "also": [],
+    "src": "saamiIcx",
+    "note": "SAAMI's table has no row for a .44 Special chamber. It lists 44 S&W Special as the generally accepted alternate in the 44 Remington Magnum chamber (so .44 Special may be fired in .44 Magnum guns, not the reverse)."
+   }
+  },
+  {
+   "key": "41mag",
+   "name": ".41 Remington Magnum",
+   "aka": [
+    ".41 Magnum",
+    ".41 Mag"
+   ],
+   "kind": "pistol",
+   "loads": [
+    {
+     "id": "41-210-jsp",
+     "label": "210 gr JSP (hunting; no BC published)",
+     "w": 210,
+     "v": 1230,
+     "bbl": 4,
+     "vSrc": "fedC41A",
+     "vent": true
+    }
+   ]
+  },
+  {
+   "key": "327fed",
+   "name": ".327 Federal Magnum",
+   "aka": [
+    ".327 Fed Mag",
+    "327 Federal"
+   ],
+   "kind": "pistol",
+   "loads": [
+    {
+     "id": "327-80-ftx",
+     "label": "80 gr FTX (defensive; no BC published)",
+     "w": 80,
+     "v": 1475,
+     "bbl": 5,
+     "vSrc": "hor327ftx"
+    }
+   ],
+   "saami": {
+    "also": [
+     "32 H&R Magnum",
+     "32 S&W Long",
+     "32 S&W"
+    ],
+    "src": "saamiIcx",
+    "note": "SAAMI's interchangeability table lists these three as generally accepted alternates for the 327 Federal Magnum chamber (the PDF text is flattened, so column boundaries are inferred)."
+   }
+  },
+  {
+   "key": "460sw",
+   "name": ".460 S&W Magnum",
+   "aka": [
+    ".460 S&W",
+    ".460 Smith & Wesson Magnum"
+   ],
+   "kind": "pistol",
+   "loads": [
+    {
+     "id": "460-200-ftx",
+     "label": "200 gr FTX (hunting; no BC published)",
+     "w": 200,
+     "v": 2200,
+     "bbl": 8.375,
+     "vSrc": "hor460ftx"
+    }
+   ],
+   "saami": {
+    "also": [
+     "454 Casull"
+    ],
+    "src": "saamiIcx",
+    "note": "SAAMI's interchangeability table lists 454 Casull as the generally accepted alternate for the 460 S&W Magnum chamber (column boundaries inferred from flattened text). .45 Colt is not shown in that read; do not assume it."
+   }
+  },
+  {
+   "key": "7mm08",
+   "name": "7mm-08 Remington",
+   "aka": [
+    "7mm-08 Rem",
+    "7mm-08"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "708-150-jsp",
+     "label": "150 gr JSP (hunting)",
+     "w": 150,
+     "v": 2650,
+     "bbl": null,
+     "vSrc": "fed708CS",
+     "bc": 0.408,
+     "bcModel": "G1",
+     "bcFrom": "Federal 708CS 150 gr JSP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed708CS",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed"
+    }
+   ]
+  },
+  {
+   "key": "22250",
+   "name": ".22-250 Remington",
+   "aka": [
+    ".22-250 Rem",
+    ".22-250"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "22250-55-jsp",
+     "label": "55 gr JSP (varmint)",
+     "w": 55,
+     "v": 3650,
+     "bbl": null,
+     "vSrc": "fed22250A",
+     "bc": 0.208,
+     "bcModel": "G1",
+     "bcFrom": "Federal 22250A 55 gr JSP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed22250A",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed"
+    }
+   ]
+  },
+  {
+   "key": "2506",
+   "name": ".25-06 Remington",
+   "aka": [
+    ".25-06 Rem",
+    ".25-06"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "2506-117-jsp",
+     "label": "117 gr JSP (hunting)",
+     "w": 117,
+     "v": 3030,
+     "bbl": null,
+     "vSrc": "fed2506BS",
+     "bc": 0.361,
+     "bcModel": "G1",
+     "bcFrom": "Federal 2506BS 117 gr JSP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed2506BS",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed"
+    }
+   ]
+  },
+  {
+   "key": "300prc",
+   "name": ".300 PRC",
+   "aka": [
+    ".300 Precision Rifle Cartridge",
+    "300 Ruger Precision Cartridge"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "300prc-210-ta",
+     "label": "210 gr Terminal Ascent (hunting/long range)",
+     "w": 210,
+     "v": 2850,
+     "bbl": null,
+     "vSrc": "fedP300PRCTA3",
+     "bc": 0.663,
+     "bcModel": "G1",
+     "bcG7": 0.341,
+     "bcFrom": "Federal P300PRCTA3 210 gr Terminal Ascent (load's published BCs: .663 unnamed model, treated as G1, and 'Ballistic Coefficient G7' 0.341)",
+     "bcSrc": "fedP300PRCTA3",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed"
+    }
+   ]
+  },
+  {
+   "key": "7rm",
+   "name": "7mm Remington Magnum",
+   "aka": [
+    "7mm Rem Mag",
+    "7mm Mag"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "7rm-150-jsp",
+     "label": "150 gr JSP (hunting)",
+     "w": 150,
+     "v": 3110,
+     "bbl": null,
+     "vSrc": "fed7RA",
+     "bc": 0.408,
+     "bcModel": "G1",
+     "bcFrom": "Federal 7RA 150 gr JSP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed7RA",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed"
+    }
+   ]
+  },
+  {
+   "key": "300wsm",
+   "name": ".300 Winchester Short Magnum",
+   "aka": [
+    ".300 WSM",
+    "300 Win Short Mag"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "300wsm-180-jsp",
+     "label": "180 gr JSP (hunting)",
+     "w": 180,
+     "v": 2980,
+     "bbl": null,
+     "vSrc": "fed300WSMC",
+     "bc": 0.385,
+     "bcModel": "G1",
+     "bcFrom": "Federal 300WSMC 180 gr JSP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed300WSMC",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed"
+    }
+   ]
+  },
+  {
+   "key": "350leg",
+   "name": ".350 Legend",
+   "aka": [
+    "350 Legend",
+    "9x43mm"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "350-180-sp",
+     "label": "180 gr SP (deer)",
+     "w": 180,
+     "v": 2100,
+     "bbl": null,
+     "vSrc": "fed350LA",
+     "bc": 0.245,
+     "bcModel": "G1",
+     "bcFrom": "Federal 350LA 180 gr SP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed350LA",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed"
+    }
+   ]
+  },
+  {
+   "key": "450bm",
+   "name": ".450 Bushmaster",
+   "aka": [
+    "450 BM",
+    "450 Bushmaster"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "450-300-sp",
+     "label": "300 gr SP (deer/hog)",
+     "w": 300,
+     "v": 1900,
+     "bbl": null,
+     "vSrc": "fed450BMB",
+     "bc": 0.225,
+     "bcModel": "G1",
+     "bcFrom": "Federal 450BMB 300 gr SP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed450BMB",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed"
+    }
+   ]
+  },
+  {
+   "key": "375hh",
+   "name": ".375 H&H Magnum",
+   "aka": [
+    ".375 H&H",
+    "375 Holland & Holland Magnum",
+    "9.5x72mm"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "375-270-jsp",
+     "label": "270 gr JSP (big game)",
+     "w": 270,
+     "v": 2690,
+     "bbl": null,
+     "vSrc": "fed375A",
+     "bc": 0.323,
+     "bcModel": "G1",
+     "bcFrom": "Federal 375A 270 gr JSP (load's published BC; page names no drag model, treated as G1)",
+     "bcSrc": "fed375A",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed"
+    }
+   ]
+  },
+  {
+   "key": "38super",
+   "name": ".38 Super",
+   "aka": [
+    ".38 Super Auto +P",
+    ".38 Super Automatic +P",
+    "38 Super"
+   ],
+   "kind": "pistol",
+   "loads": [],
+   "saami": {
+    "also": [
+     "38 Automatic"
+    ],
+    "src": "saamiIcx",
+    "note": "SAAMI's table lists '38 Super Automatic +P' with '38 Automatic' as the generally accepted alternate (column boundaries inferred from flattened text)."
+   }
+  },
+  {
+   "key": "500sw",
+   "name": ".500 S&W Magnum",
+   "aka": [
+    ".500 S&W",
+    ".500 Smith & Wesson Magnum"
+   ],
+   "kind": "pistol",
+   "loads": [
+    {
+     "id": "500-300-ftx",
+     "label": "300 gr FTX (hunting; no BC published)",
+     "w": 300,
+     "v": 1950,
+     "bbl": 8.5,
+     "vSrc": "hor500ftx"
+    }
+   ],
+   "saami": {
+    "also": [
+     "500 Special"
+    ],
+    "src": "saamiIcx",
+    "note": "SAAMI's table lists 500 Special as the generally accepted alternate for the 500 S&W Magnum chamber (column boundaries inferred from flattened text)."
+   }
+  },
+  {
+   "key": "280ai",
+   "name": ".280 Ackley Improved",
+   "aka": [
+    "280 AI",
+    ".280 Remington Ackley Improved"
+   ],
+   "kind": "rifle",
+   "loads": [],
+   "saami": {
+    "also": [
+     "280 Remington"
+    ],
+    "src": "saamiIcx",
+    "note": "SAAMI's table lists 280 Remington as the generally accepted alternate for the 280 Ackley Improved chamber (column boundaries inferred from flattened text)."
+   }
+  },
+  {
+   "key": "338lm",
+   "name": ".338 Lapua Magnum",
+   "aka": [
+    "338 Lapua",
+    "8.6x70mm"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "338-285-eldm",
+     "label": "285 gr ELD Match (long range)",
+     "w": 285,
+     "v": 2745,
+     "bbl": 24,
+     "vSrc": "hor338",
+     "bc": 0.417,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '338 Cal 285 gr. ELD Match' (component bullet; Hornady lists G7 0.417 at Mach 2.25, 0.409 at Mach 2.0, 0.400 at Mach 1.75; the Mach 2.25 row is used)",
+     "bcSrc": "hornadyBC"
+    }
+   ]
+  },
+  {
+   "key": "65g",
+   "name": "6.5 Grendel",
+   "aka": [
+    "6.5 Grendel",
+    "6.5x39mm"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "65g-123-eldm",
+     "label": "123 gr ELD Match",
+     "w": 123,
+     "v": 2580,
+     "bbl": 24,
+     "vSrc": "hor65g",
+     "bc": 0.255,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '6.5mm 123 gr. ELD Match' (component bullet; G7 0.255 at Mach 2.25, 0.247 at 2.0, 0.242 at 1.75; Mach 2.25 row used)",
+     "bcSrc": "hornadyBC"
+    }
+   ]
+  },
+  {
+   "key": "224v",
+   "name": ".224 Valkyrie",
+   "aka": [
+    "224 Valkyrie"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "224v-88-eldm",
+     "label": "88 gr ELD Match",
+     "w": 88,
+     "v": 2675,
+     "bbl": 24,
+     "vSrc": "hor224v",
+     "bc": 0.274,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '22 Cal 88 gr. ELD Match' (component bullet; G7 0.274 at Mach 2.25, 0.268 at 2.0, 0.266 at 1.75; Mach 2.25 row used)",
+     "bcSrc": "hornadyBC"
+    }
+   ]
+  },
+  {
+   "key": "30sc",
+   "name": ".30 Super Carry",
+   "aka": [
+    "30 Super Carry",
+    "30 SC"
+   ],
+   "kind": "pistol",
+   "loads": [
+    {
+     "id": "30sc-100-ftx",
+     "label": "100 gr FTX (defensive; no BC published)",
+     "w": 100,
+     "v": 1250,
+     "bbl": 4,
+     "vSrc": "hor30sc"
+    }
+   ]
+  },
+  {
+   "key": "6arc",
+   "name": "6mm ARC",
+   "aka": [
+    "6mm Advanced Rifle Cartridge",
+    "6 ARC"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "6arc-108-eldm",
+     "label": "108 gr ELD Match, SBR supersonic (14.5 in test barrel)",
+     "w": 108,
+     "v": 2325,
+     "bbl": 14.5,
+     "vSrc": "hor6arc",
+     "bc": 0.27,
+     "bcModel": "G7",
+     "bcFrom": "Hornady '6mm 108 gr. ELD Match' (component bullet; G7 0.270 at Mach 2.25, 0.264 at 2.0, 0.261 at 1.75; Mach 2.25 row used)",
+     "bcSrc": "hornadyBC"
+    }
+   ]
+  },
+  {
+   "key": "68spc",
+   "name": "6.8 SPC",
+   "aka": [
+    "6.8mm Remington SPC",
+    "6.8x43mm",
+    "6.8 Rem SPC"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "68-110-fmj",
+     "label": "110 gr FMJ (range; no BC published)",
+     "w": 110,
+     "v": 2550,
+     "bbl": 16,
+     "vSrc": "hor68spc"
+    }
+   ]
+  },
+  {
+   "key": "4440",
+   "name": ".44-40 Winchester",
+   "aka": [
+    ".44 WCF",
+    ".44-40 WCF",
+    "44-40 Win",
+    "44 Winchester"
+   ],
+   "kind": "pistol",
+   "loads": [
+    {
+     "id": "4440-205-cowboy",
+     "label": "205 gr cowboy lead flat nose (no BC published)",
+     "w": 205,
+     "v": 725,
+     "bbl": 7.5,
+     "vSrc": "hor4440",
+     "vent": true
+    }
+   ]
+  },
+  {
+   "key": "277fury",
+   "name": ".277 SIG Fury",
+   "aka": [
+    "277 Fury",
+    "6.8x51mm",
+    "6.8x51 Common Cartridge"
+   ],
+   "kind": "rifle",
+   "long": {
+    "len": 24,
+    "gain": 250,
+    "src": "sig277ball",
+    "lenSrc": "sig277ball"
+   },
+   "loads": [
+    {
+     "id": "277f-135-ball",
+     "label": "135 gr Elite Ball FMJ (range)",
+     "w": 135,
+     "v": 2750,
+     "bbl": 16,
+     "vSrc": "sig277ball",
+     "bc": 0.475,
+     "bcModel": "G1",
+     "bcFrom": "SIG Elite Ball FMJ 277 SIG Fury 135 gr (load's published BC, labelled G1)",
+     "bcSrc": "sig277ball"
+    }
+   ]
+  },
+  {
+   "key": "762x54r",
+   "name": "7.62x54mmR",
+   "aka": [
+    "7.62x54R",
+    "7.62x54 Rimmed",
+    "7.62 Russian"
+   ],
+   "kind": "rifle",
+   "loads": []
+  }
+ ]
+}

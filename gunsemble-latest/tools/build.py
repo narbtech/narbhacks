@@ -32,9 +32,9 @@ files=['sdf.js','real_core.js','real_mat.js']
 extra=[f for f in sorted(os.listdir(SRC)) if f.startswith('real_') and f.endswith('.js') and f not in files]
 files+=extra
 # owner tools (2026-12-09): data, ballistics engine, then the components
-files+=[f for f in ['owner_data.js','owner_bal.js','owner_tools.js'] if os.path.exists(os.path.join(SRC,f))]
+files+=[f for f in ['owner_data.js','owner_bal.js','owner_tools.js','owner2_data.js','owner2_tools.js'] if os.path.exists(os.path.join(SRC,f))]
 code='\n'.join(open(os.path.join(SRC,f),encoding='utf-8').read() for f in files if os.path.exists(os.path.join(SRC,f)))
-for f in ([] if os.environ.get('GSX_NOHOOK') else ['hooks.py','owner_hooks.py']):
+for f in ([] if os.environ.get('GSX_NOHOOK') else ['hooks.py','owner_hooks.py','owner2_hooks.py']):
     p=os.path.join(SRC,f)
     if os.path.exists(p): exec(open(p,encoding='utf-8').read())
 out=src
@@ -53,7 +53,7 @@ open(OUTW+'/index.html','w',encoding='utf-8').write(open(LIVE_HTML,encoding='utf
 # debug copy exposing the store
 a='function VKe(){'
 assert out.count(a)==1
-dbg=out.replace(a,'function VKe(){window.__gs={ue,tr,sX,GSXS,gsxGeo,gsxRErrs,gsxTimes,views:TKe,kit:{q,N,je,sne,n5,dm,Zr,Pe,$A:$A,IH,lo,wc,Qe}};')
+dbg=out.replace(a,'function VKe(){window.__gs={ue,tr,sX,GSXS,gsxGeo,gsxRErrs,gsxTimes,views:TKe,kit:{q,N,je,sne,n5,dm,Zr,Pe,$A:$A,IH,lo,wc,Qe},loadPlat:hw,plat:f4,decode:X1,parseCode:a0,factory:Om,fa:Xr,cr,PR,Sf,gsxStore,o2:typeof GSX_FA_FIXED==="undefined"?null:{fixed:GSX_FA_FIXED,meta:GSX_SPEC_META,thread:gsxThread,chamber:gsxChamber,rate:gsxRate,mount:gsxMount,cans:GSX_CANS,codeCart:gsxCodeCart,picks:gsxPicks,holster:gsxHolsterProfile,ctrlParts:gsxCtrlParts,ctrlFam:gsxCtrlFam,pitchNorm:gsxPitchNorm,pitchEq:gsxPitchEq,pitchTyp:gsxPitchTyp,maxCap:gsxMaxCap,faFix:gsxFaFix,canSize:gsxCanSize,canAdds:gsxCanAdds,planRows:gsxPlanRows,offered:gsxOffered,cart:gsxCart,specRecs:GSX_SPEC_RECS,ctrl:GSX_CTRL,carry:GSX_CARRY,pitchList:GSX_PITCH_TYP,canQD:GSX_CAN_QD}};')
 open(OUTD+'/app.js','w',encoding='utf-8').write(dbg)
 open(OUTD+'/index.html','w',encoding='utf-8').write(open(LIVE_HTML,encoding='utf-8').read())
 print('built',len(R),'edits',len(out),'bytes; files',files)

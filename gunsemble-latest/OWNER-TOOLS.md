@@ -125,13 +125,163 @@ in the app comes from SAAMI, ATF, the makers or published load data.
 - **Rules kept:** official maker notices only, no repair steps, and "no notice
   on file" is never "safe".
 
+# Round 2 (9 December 2026, live version 1796812204-c850)
+
+Four more sections in the build summary and one new planner, plus fuller
+catalog data. The rules stay the same: sourced facts only, nothing is called
+legal or safe, no steps for changing or making parts, and anything personal
+stays on the device.
+
+| Tool | Who it helps | Why it belongs in Gunsemble |
+| --- | --- | --- |
+| Holster fit and travel | Everyone who carries, most of all after a new light, optic or barrel | Holster makers fit by exact model and exact light, and the build is where those parts change |
+| Case fit | Long-gun owners buying a case or flying | Length with the suppressor or brake, and height with the optic and magazine, come from the build itself |
+| Muzzle threads and suppressors | Owners looking at their first suppressor | The maker's caliber rating, shortest barrel and mounts have to match this build's cartridge, barrel length and muzzle |
+| One suppressor for several guns | Owners with more than one gun who can only justify one suppressor | Saved builds hold every gun's cartridge, barrel and muzzle at once |
+| Controls and handedness | Left-handed shooters, and parents or instructors setting up a gun for one | Which side each control is on is printed in each maker's manual, one model at a time; the build adds its own ambidextrous parts |
+| Fuller gun specs | Everyone, since the ammo check, zero card and recoil need the chamber | 49 guns that had only a maker and model now carry the maker's caliber, action, capacity, barrel, weight and summary |
+
+## 6. Holster fit and travel (handguns)
+
+![Holster fit with a change warning](screenshots/owner2-holster.jpg)
+
+- **What it does:** lists what a holster has to be made for with this exact
+  setup: the exact model, a light-bearing holster for the light on the build,
+  an optic cut for the red dot, tall suppressor-height sights, and anything on
+  or past the muzzle. "Save this as my holster setup" stores the setup on the
+  device. Change a part later (say a TLR-7A for an X300U-B) and the section
+  says "Changed since you saved your holster setup" with the before and after.
+  A collapsible block gives TSA's rules for flying with a gun.
+- **Why:** Safariland matches its holsters to specific weapon-light models
+  and marks the gun and light on the holster, and Four Brothers says
+  light-bearing holsters usually need the exact light model. A new light or
+  optic is a build change, and the build is in Gunsemble, so it can warn at
+  the moment the old holster may stop fitting.
+- **Rules kept:** describes what makers say a holster must match; never says
+  a holster fits or is safe. The saved setup never leaves the browser.
+- **Sources:** [Safariland on lights and rails](https://inside.safariland.com/education/lights-rails-optics/),
+  [Safariland on threaded barrels](https://inside.safariland.com/education/threaded-barrels-and-muzzle-plugs),
+  [Four Brothers fit guide](https://fourbrothersinc.com/blogs/four-brothers-holsters-expertise/what-holster-fits-my-gun-compatibility-guide-for-pistols-lights-and-optics),
+  [Dara Holsters on tall sights](https://daraholsters.com/blog/holsters-for-top-suppressor-ready-pistols),
+  [Anrky Dex on threaded barrels and comps](https://helpcenter.anrkydexholsters.com/threaded-barrels-and-compensators/),
+  [TSA: transporting firearms](https://tsa.gov/travel/transporting-firearms-and-ammunition)
+  (checked 9 December 2026).
+
+## 7. Case fit and travel (long guns)
+
+![Case fit for an AR with a suppressor](screenshots/owner2-case.jpg)
+
+- **What it does:** gives the build's length, height and thickness and how
+  much room is left inside a Pelican 1750 (50.38 × 13.33 × 5.33 in inside,
+  from Pelican's sell sheet). Length is the maker's figure when the build is
+  the factory gun, otherwise it is measured on the 3D model with everything on
+  the build, suppressor included. Same TSA block as above.
+- **Why:** cases are sold by inside size, and the two numbers owners guess
+  wrong are the length with a muzzle device or suppressor and the height with
+  an optic. Both are live values of the build.
+- **Limits:** the 3D model is close to the real gun, not exact, and the text
+  says to measure before buying. One case so far.
+
+## 8. Muzzle threads and suppressors
+
+![Muzzle threads and a suppressor on an AR](screenshots/owner2-muzzle.jpg)
+
+- **What it does:** says whether the muzzle is threaded and the pitch, taken
+  from the barrel's or muzzle device's listing, or else the usual pitch for
+  that kind of barrel from two thread guides, labelled "usual for this kind of
+  barrel" with a note to check the barrel's marking. For a suppressor on the
+  build it shows the maker's caliber rating for this cartridge, the maker's
+  shortest barrel for it (SureFire states 10 in or longer for its SOCOM556-RC2
+  on 5.56, and the section compares that with the build's 16 in barrel), how
+  the maker says it mounts, and its size.
+- **Why:** each suppressor maker rates its cans for named cartridges and
+  minimum barrel lengths and lists the mounts and pitches it sells. Owners
+  have to cross-check all of that against their gun, and the build already
+  knows the cartridge, the barrel length and the muzzle.
+- **Rules kept:** "inside the maker's stated range" (a range such as .223 to
+  .300 WM rather than a named cartridge) always says to confirm with the
+  maker. Suppressors are NFA items and banned or restricted in some states,
+  and the section says so. It never suggests threading or changing a barrel.
+- **Data:** 13 suppressors from their makers' pages or catalogs (SilencerCo,
+  SureFire, HUXWRX, Dead Air, Thunder Beast, Rugged). Sizes that depend on the
+  setup are shown as ranges; SilencerCo's catalog gives two different sizes
+  for the Osprey 45, so none is shown. Four suppressors in the catalog have no
+  maker data yet and are named as such.
+
+## 9. One suppressor for several guns
+
+![Planner across saved builds](screenshots/owner2-planner.jpg)
+
+- **What it does:** opens from the muzzle section. Ranks the 13 suppressors
+  by how many of the owner's saved builds (plus the one on screen) match on
+  both the maker's caliber rating and a listed mount. Each gun gets "Both
+  match", "Check first" or "No match", with the reason, and the added length
+  and weight. On a phone the suppressor list becomes one menu.
+- **Why:** a suppressor means an NFA wait and a large price, so owners want
+  to know which of their guns one can would serve before they buy. Only
+  Gunsemble has every saved gun's cartridge, barrel length and muzzle in one
+  place.
+- **Rules kept:** "Both match" means the maker's rating and listed mounts
+  line up, nothing more; the suppressor maker and the dealer make the final
+  call. A typical (not stated) thread pitch is always "Check first".
+
+## 10. Controls and handedness
+
+![Controls with ambidextrous parts](screenshots/owner2-controls.jpg)
+
+- **What it does:** an "I shoot left-handed" setting (kept on the device).
+  For the gun on screen it lists which side each control is on: manual safety,
+  magazine release, slide stop, decocker, charging handle and more, as
+  "both sides", "reversible by the maker's design" or "left side only". An
+  ambidextrous part on the build (such as a Radian Raptor charging handle)
+  shows as both sides. With the setting on, one-sided controls are flagged and
+  counted, and a left-handed model is named where the maker sells one.
+- **Why:** a left-handed shooter has to check every control before buying,
+  and the answer is spread across each maker's manual. The build adds its own
+  parts, so the answer changes as parts change.
+- **Data:** 126 guns in 26 families. 21 families come from the maker's manual
+  or page (Glock, SIG Sauer, Mossberg, Ruger, Tikka, Benelli, Springfield
+  Armory); 5 come from published reviews where no manual could be read (NRA's
+  American Rifleman for the S&W M&P M2.0, Walther PDP and HK VP9, Shooting
+  Illustrated for the Remington 870, Gun-Tests for the Remington 700). Every
+  row names its source. AR-15s without a family use Ruger's AR-556 manual and
+  say so.
+- **Rules kept:** describes the maker's design only, never how to change
+  parts.
+
+## 11. Fuller gun specs, magazine tags and cartridge picks
+
+- **Spec records:** 49 guns that had only a maker and model now carry the
+  maker's caliber, action, capacity, barrel length, weight and a short summary,
+  each with its source page. That turns on the ammo check, zero card and
+  recoil for them without typing a cartridge.
+- **Several chamberings:** for 19 of them the listing may cover more than one
+  chambering or version; 6 list several chamberings on the maker's page (an
+  Aero Precision Solus comes in 6mm Creedmoor, 6.5 Creedmoor and .308
+  Winchester). Those show "Depends on which version you have", a button for
+  each chambering the maker lists and a menu for any other cartridge. The pick
+  is kept on the device and used by the household check and saved builds.
+- **Magazine tags:** the state-law summary reads two tags, "over 10 rounds"
+  and "over 15 rounds". 52 researched guns with detachable magazines were
+  missing one of them (a 17-round gun is also over 10). The tags are now added
+  at load. Tags are only ever added, never removed.
+
+## Accessibility and polish (round 2)
+
+- The zero card, owner file and planner dialogs now move keyboard focus
+  inside when they open, keep Tab inside, close on Escape and return focus to
+  the button that opened them.
+- Source lines are lighter so they meet the 4.5:1 contrast minimum on the
+  darkest cards; buttons and chips grow to 44 px on touch screens.
+- An automated WCAG 2.1 AA scan (axe-core) of the new sections and the
+  planner finds no violations at 1440 × 1000 or 390 × 844.
+
 ## Ideas not built yet
 
 | Idea | Why it waits |
 | --- | --- |
-| Holster and case fit | Needs fit charts from many holster makers |
-| One-can planner (which guns one suppressor can serve) | Needs suppressor spec sheets; must never suggest threading a barrel |
-| Left-handed controls check | Needs each maker's manual per model |
+| More holster makers' fit charts and more hard cases | Each maker publishes its own chart; only Safariland's and one Pelican case are in so far |
+| The four suppressors with no maker data | Their makers' pages had no caliber rating or size that could be read |
 | Trip check (state rules along a route) | The most legally sensitive idea; NFA transport rules were being rewritten in 2026 |
 | Hunting check | 51 sets of rules by species, zone and season, changing every year |
 
@@ -145,3 +295,27 @@ in the app comes from SAAMI, ATF, the makers or published load data.
   with the ammo panel, zero card and owner file opened, with no page errors
   (`tools/owner_check.js`). Household warnings checked with four saved builds;
   the phone layout (390×844) checked on two builds.
+
+Round 2:
+
+- `tools/gen_owner2.py` turns the research files in `research/round2/` into
+  `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
+  guides, holster and case facts, control families). `src/owner2_tools.js`
+  holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
+- `tools/owner2_unit.js`: 87 checks. 60 unit checks on the helpers (thread
+  pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
+  data checks (every spec record loads complete and sourced, every rating key
+  is a known cartridge, every suppressor and muzzle device id exists as a part,
+  every control family's guns exist, every source is https) and 16
+  save-and-reload checks (left-handed setting, holster setup, cartridge pick,
+  planner opens and closes). It serves the build under a stand-in https
+  address inside the test browser, because headless Chromium sometimes starts
+  file:// pages with empty storage after a reload.
+- `tools/owner2_check.js`: 18 builds with the new sections read and
+  photographed, and the planner with seven saved builds; no page errors.
+- `tools/owner2_a11y.js`: axe-core WCAG 2.1 AA scan and keyboard checks.
+- Round 1 regression: the 36 builds of `tools/owner_check.js` run on the old
+  and new versions. 168 of 180 panel texts are identical; the 12 changes are
+  intended (the cartridge menu lists the 31 new cartridges, and a shotgun slug
+  speed now says it is the maker's figure instead of claiming a barrel
+  estimate).

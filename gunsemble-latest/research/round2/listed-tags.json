@@ -1,0 +1,152 @@
+{
+"accuracy-international-at-x": [
+"firearm.rifle"
+],
+"aero-precision-m4e1-pro-rifle-16-inch": [
+"firearm.rifle"
+],
+"aero-precision-solus": [
+"firearm.rifle"
+],
+"bersa-bp9cc": [
+"firearm.handgun"
+],
+"cz-p-10-s": [
+"firearm.handgun"
+],
+"glock-17-gen3": [
+"firearm.handgun"
+],
+"fn-509": [
+"firearm.handgun"
+],
+"daniel-defense-dd5-v4": [
+"firearm.rifle"
+],
+"glock-26-gen5": [
+"firearm.handgun"
+],
+"glock-26-gen5-mos": [
+"firearm.handgun"
+],
+"glock-26-gen4": [
+"firearm.handgun"
+],
+"glock-27-gen4": [
+"firearm.handgun"
+],
+"glock-29-sf": [
+"firearm.handgun"
+],
+"glock-34-gen3": [
+"firearm.handgun"
+],
+"glock-35-gen3": [
+"firearm.handgun"
+],
+"glock-45-mos": [
+"firearm.handgun"
+],
+"iwi-jericho-941": [
+"firearm.handgun"
+],
+"iwi-masada": [
+"firearm.handgun"
+],
+"inland-m1-carbine": [
+"firearm.rifle"
+],
+"ithaca-model-37": [
+"firearm.shotgun"
+],
+"kalashnikov-usa-kp-9": [
+"firearm.rifle"
+],
+"mossberg-mc2c": [
+"firearm.handgun"
+],
+"mossberg-mc2sc": [
+"firearm.handgun"
+],
+"mossberg-mvp-patrol": [
+"firearm.rifle"
+],
+"mossberg-gold-reserve": [
+"firearm.shotgun"
+],
+"ruger-lcp-ii-22-lr": [
+"firearm.handgun"
+],
+"ruger-max-9": [
+"firearm.handgun"
+],
+"ruger-security-9-compact": [
+"firearm.handgun"
+],
+"ruger-security-9": [
+"firearm.handgun"
+],
+"ruger-single-six": [
+"firearm.handgun"
+],
+"ruger-super-redhawk-alaskan": [
+"firearm.handgun"
+],
+"ruger-super-wrangler": [
+"firearm.handgun"
+],
+"ruger-new-vaquero": [
+"firearm.handgun"
+],
+"ruger-wrangler": [
+"firearm.handgun"
+],
+"ruger-ruger-57": [
+"firearm.handgun"
+],
+"savage-arms-a22": [
+"firearm.rifle"
+],
+"savage-arms-impulse-elite-precision": [
+"firearm.rifle"
+],
+"savage-arms-mark-ii": [
+"firearm.rifle"
+],
+"savage-renegauge": [
+"firearm.shotgun"
+],
+"savage-arms-stance": [
+"firearm.handgun"
+],
+"savage-stevens-301": [
+"firearm.shotgun"
+],
+"savage-stevens-555": [
+"firearm.shotgun"
+],
+"smith-wesson-model-442": [
+"firearm.handgun"
+],
+"smith-wesson-model-500": [
+"firearm.handgun"
+],
+"walther-ppk": [
+"firearm.handgun"
+],
+"walther-ppk-s-22lr": [
+"firearm.handgun"
+],
+"glock-19-gen4-mos": [
+"firearm.handgun"
+],
+"glock-45-gen6": [
+"firearm.handgun"
+],
+"glock-48-mos": [
+"firearm.handgun"
+],
+"ruger-lcp-max-manual-safety": [
+"firearm.handgun"
+]
+}

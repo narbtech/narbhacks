@@ -92,10 +92,11 @@ function gsxCart(key) { return key ? GSX_CARTS[key] || GSX_CART_EXTRA[key] || nu
 function gsxBalCart(key) { return key === "223wylde" ? "556nato" : key; }
 function gsxChamber(def, build) {
   var fa = cr(build.firearmId), bar = gsxOpt(def, build, "barrel") || gsxOpt(def, build, "barrels");
-  var picks = gsxStore().getState().cartPick || {};
+  var picks = gsxPicks(), cm = gsxSpecMeta(fa);
   if (bar && bar.p && bar.p.cal === "300blk") return { key: "300blk", from: "barrel", part: bar, fa: fa };
   if (bar && /\.223 Wylde/i.test(bar.name || "")) return { key: "223wylde", from: "barrel", part: bar, fa: fa };
   var k = gsxCalKey(fa && fa.caliber), kb = bar ? gsxStrCart(bar.name) : null;
+  if (cm && cm.c) k = null; // sold in more than one chambering (round-2 data): the owner confirms theirs
   // A barrel that names its cartridge decides the chamber on a platform build, or when the owner swapped the
   // listed gun's barrel. A listed gun's own barrel is never read: it may be a stand-in from another model.
   if (kb && kb !== k) {
@@ -109,7 +110,7 @@ function gsxChamber(def, build) {
   k = picks[(fa && fa.id) || def.id];
   if (k) return { key: k, from: "owner", fa: fa };
   if (!fa && GSX_PLAT_CART[def.id]) return { key: GSX_PLAT_CART[def.id], from: "platform", fa: null };
-  return { key: null, from: "unknown", fa: fa };
+  return { key: null, from: cm && cm.c ? "confirm" : "unknown", fa: fa };
 }
 // Chamber of a saved build from its code (platform;fa=id;slot=option;...).
 function gsxCodeCart(b) {
@@ -119,9 +120,11 @@ function gsxCodeCart(b) {
     var fa = cr(b.firearmId || picks.fa), bar = picks.barrel || picks.barrels || "";
     if (/300blk/.test(bar)) return "300blk";
     if (/223w/.test(bar)) return "223wylde";
-    var k = gsxCalKey(fa && fa.caliber) || gsxNameCart(fa);
+    var cm = gsxSpecMeta(fa), own = gsxPicks();
+    var k = (cm && cm.c ? null : gsxCalKey(fa && fa.caliber)) || gsxNameCart(fa) || (fa ? own[fa.id] : null);
     if (k) return k;
     if (!fa && GSX_PLAT_CART[plat]) return GSX_PLAT_CART[plat];
+    if (!fa && own[plat]) return own[plat];
   } catch (e) {}
   return null;
 }
@@ -299,7 +302,8 @@ function GsxAmmo(props) {
     : ch.from === "name" ? "from the " + fa.brand + " " + fa.model + " listing's name"
     : ch.from === "owner" ? "you picked this; match it to your barrel's marking"
     : ch.from === "platform" ? "Gunsemble's " + (def.name || def.id) + " parts are built for it" : "";
-  var setPick = function (k) { var m = Object.assign({}, gsxStore().getState().cartPick || {}); m[(fa && fa.id) || def.id] = k || null; gsxStore().setState({ cartPick: m, ammoLoad: null }); };
+  var setPick = function (k) { gsxSetPick((fa && fa.id) || def.id, k); };
+  var cmA = gsxSpecMeta(fa), confirmCart = ch.from === "confirm" || (ch.from === "owner" && cmA && cmA.c);
   var lens = [];
   var bslot = def.slots.find(function (s) { return s.id === "barrel" || s.id === "barrels"; });
   if (bslot && L && vel) {
@@ -321,13 +325,14 @@ function GsxAmmo(props) {
     gsxH(uh, null, "Ammo and performance"),
     gsxH("div", { className: "gsx-card", style: { padding: "12px" } },
       gsxH("p", { className: "gsx-k" }, "Chambered for"),
-      ch.key ? gsxH("p", { className: "gsx-v", style: { fontSize: "15px", fontWeight: 600 } }, c.n) : gsxH("p", { className: "gsx-v" }, ch.fa ? "Not recorded for this listing" : "Not set for this build"),
+      ch.key ? gsxH("p", { className: "gsx-v", style: { fontSize: "15px", fontWeight: 600 } }, c.n) : gsxH("p", { className: "gsx-v" }, ch.from === "confirm" ? "Depends on which version you have" : ch.fa ? "Not recorded for this listing" : "Not set for this build"),
       ch.key ? gsxH("p", { className: "gsx-d" }, from + ".") : null,
-      ch.from === "unknown" || ch.from === "owner" ? gsxH("div", { style: { marginTop: "8px" } },
-        gsxH("label", { className: "gsx-d gsx-own-lbl", htmlFor: "gsx-cart-pick" }, "Pick the cartridge marked on your barrel or slide to see speed, recoil and a zero card:"),
+      confirmCart ? gsxH(GsxCartConfirm, { fa: fa, cur: ch.key }) : null,
+      ch.from === "unknown" || ch.from === "owner" || ch.from === "confirm" ? gsxH("div", { style: { marginTop: "8px" } },
+        gsxH("label", { className: "gsx-d gsx-own-lbl", htmlFor: "gsx-cart-pick" }, confirmCart ? "Not listed above? Pick the cartridge marked on your barrel:" : "Pick the cartridge marked on your barrel or slide to see speed, recoil and a zero card:"),
         gsxH("select", { id: "gsx-cart-pick", className: "gsx-sel", value: ch.key || "", onChange: function (e) { setPick(e.target.value); } },
           gsxH("option", { value: "" }, "Choose a cartridge"),
-          Object.keys(GSX_CARTS).sort(function (a, b) { return GSX_CARTS[a].n.localeCompare(GSX_CARTS[b].n); }).map(function (k) { return gsxH("option", { key: k, value: k }, GSX_CARTS[k].n); }))) : null,
+          Object.keys(GSX_CARTS).concat(Object.keys(GSX_CART_EXTRA)).sort(function (a, b) { return gsxCart(a).n.localeCompare(gsxCart(b).n); }).map(function (k) { return gsxH("option", { key: k, value: k }, gsxCart(k).n); }))) : null,
       ch.key ? gsxH("div", { className: "gsx-own-list" },
         gsxH("div", { className: "gsx-item" }, gsxIcon("ok", 15), gsxH("div", null, gsxH("p", { className: "gsx-v" }, "Fire only " + c.n + (c.aka && c.aka.length ? " (" + c.aka.slice(0, 2).join(", ") + ")" : "") + " or what the maker's manual lists."), gsxH("p", { className: "gsx-d" }, "SAAMI: match the headstamp on the case to the marking on the barrel. A round that fits is not safe because it fits."))),
         (rules.also || []).map(function (r, i) { srcKeys.push(r[1]); return gsxH("div", { key: "a" + i, className: "gsx-item" }, gsxIcon("ok", 15), gsxH("div", null, gsxH("p", { className: "gsx-v" }, "Also fires: " + r[0]), gsxH("p", { className: "gsx-d" }, r[2] || "SAAMI lists this as generally safe in this chamber."))); }),
@@ -338,14 +343,14 @@ function GsxAmmo(props) {
         gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-load" }, "Load"),
         gsxH("select", { id: "gsx-load", className: "gsx-sel", value: L.id, onChange: function (e) { gsxStore().setState({ ammoLoad: e.target.value }); } }, loads.map(function (l) { return gsxH("option", { key: l.id, value: l.id }, l.l + " · " + gsxN0(l.v) + " fps" + (l.bbl ? " from " + l.bbl + " in" : "")); })),
         gsxH("div", { className: "gsx-own-grid" },
-          gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, gsxN0(vel.v)), gsxH("span", null, vel.how === "none" && L.bbl ? "fps from the " + L.bbl + " in test barrel" : "fps at this " + (bbl != null ? gsxN1(bbl).replace(/\.0$/, "") + " in " : "") + "barrel (est.)")),
+          gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, gsxN0(vel.v)), gsxH("span", null, vel.how === "none" && L.bbl ? "fps from the " + L.bbl + " in test barrel" : vel.how === "none" ? "fps, the maker's figure (test barrel not stated)" : "fps at this " + (bbl != null ? gsxN1(bbl).replace(/\.0$/, "") + " in " : "") + "barrel (est.)")),
           gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, gsxN0(gsxEnergy(L.w, vel.v))), gsxH("span", null, "ft-lb at the muzzle")),
           gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, rec ? gsxN1(rec.e) : "\u2014"), gsxH("span", null, rec ? "ft-lb free recoil at " + gsxN1(gunLb) + " lb" + (wt && wt.loaded ? " loaded" : "") : "no published recoil figure"))),
         facRec ? gsxH("p", { className: "gsx-d", style: { marginTop: "6px" } }, "At the factory weight it would be about " + gsxN1(facRec.e) + " ft-lb: your parts " + (rec.e < facRec.e ? "take off " : "add ") + gsxN0(Math.abs(100 * (rec.e - facRec.e) / facRec.e)) + "% of the recoil.") : null,
         vel.how === "none" && L.bbl && bbl != null && bbl < L.bbl - 1 ? gsxH("p", { className: "gsx-d", style: { marginTop: "6px" } }, "No published speed-per-inch figure for this cartridge, so this is the " + L.bbl + " in test-barrel speed. This barrel is " + gsxN1(L.bbl - bbl).replace(/\.0$/, "") + " in shorter, so expect less.") : null,
         lens.length > 1 ? gsxH("div", { style: { marginTop: "8px" } },
           gsxH("p", { className: "gsx-own-k2" }, "Speed by barrel length (barrels offered here)"),
-          gsxH("div", { className: "gsx-chips" }, lens.map(function (l) { var x = gsxVelAt(ch.key, L, l), cur = bbl != null && Math.abs(l - bbl) < 0.01; return gsxH("span", { key: l, className: "gsx-chip", "aria-pressed": cur, style: { cursor: "default" } }, gsxN1(l).replace(/\.0$/, "") + " in: ", gsxH("span", { className: "gsx-num" }, gsxN0(x && x.v))); }))) : null,
+          gsxH("div", { className: "gsx-chips" }, lens.map(function (l) { var x = gsxVelAt(ch.key, L, l), cur = bbl != null && Math.abs(l - bbl) < 0.01; return gsxH("span", { key: l, className: "gsx-chip", "aria-current": cur ? "true" : undefined, style: { cursor: "default" } }, gsxN1(l).replace(/\.0$/, "") + " in: ", gsxH("span", { className: "gsx-num" }, gsxN0(x && x.v))); }))) : null,
         gsxH("button", { type: "button", className: "gsx-btn ghost", style: { marginTop: "6px", width: "100%", justifyContent: "space-between" }, "aria-expanded": showHow, onClick: function () { setShowHow(!showHow); } }, gsxH("span", null, "How these numbers are worked out"), gsxH("span", { "aria-hidden": "true" }, showHow ? "\u25b4" : "\u25be")),
         showHow ? gsxH("div", { className: "gsx-own-note", style: { padding: "0 4px" } },
           gsxH("p", null, "Speed: " + gsxN0(L.v) + " fps is the published figure" + (L.bbl ? " from a " + L.bbl + " in test barrel" + (L.vent ? " (vented, as revolver makers test)" : "") : "") + (L.vSrc === "saamiRifle" ? " (SAAMI's nominal speed, measured 15 ft from the muzzle)" : "") + ". For this barrel: " + howTxt + ". Real guns vary by 50 fps or more, so a chronograph beats any estimate."),
@@ -430,12 +435,34 @@ function gsxOpenZero() {
     gsxStore().setState({ panel: "zero", zero: { load: L.id, z: set.z, h: Math.round(sh.h * 100) / 100, v: null, unit: "moa", alt: 0, temp: 59, wind: 10 } });
   } catch (e) {}
 }
+// Dialog keyboard care for the owner dialogs: focus moves into the dialog when it opens, Tab and Shift+Tab stay
+// inside it, Escape closes it, and focus goes back to the control that opened it.
+var GSX_FOCUSABLE = 'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+function gsxUseDialog(ref, close) {
+  var R = gsxR();
+  R.useEffect(function () {
+    var back = document.activeElement, box = ref.current;
+    var list = function () { return box ? [].filter.call(box.querySelectorAll(GSX_FOCUSABLE), function (x) { return x.getClientRects().length > 0; }) : []; };
+    var first = list()[0]; if (first) try { first.focus(); } catch (e) {}
+    var f = function (e) {
+      if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); return; }
+      if (e.key !== "Tab" || !box) return;
+      var els = list(); if (!els.length) return;
+      var a = els[0], z = els[els.length - 1], cur = document.activeElement;
+      if (!box.contains(cur)) { e.preventDefault(); a.focus(); }
+      else if (e.shiftKey && cur === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && cur === z) { e.preventDefault(); a.focus(); }
+    };
+    window.addEventListener("keydown", f, true);
+    return function () { window.removeEventListener("keydown", f, true); if (back && back.focus && document.body.contains(back)) try { back.focus(); } catch (e) {} };
+  }, []);
+}
 function GsxZero() {
   var R = gsxR(); gsxOwnStyle();
   var st = gsxStore(), z = st(function (s) { return s.zero; }) || {};
   var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; });
   var cvs = R.useRef(null), _m = R.useState(""), msg = _m[0], setMsg = _m[1];
-  R.useEffect(function () { var f = function (e) { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); st.getState().close(); } }; window.addEventListener("keydown", f, true); return function () { window.removeEventListener("keydown", f, true); }; }, []);
+  var dlgRef = R.useRef(null); gsxUseDialog(dlgRef, function () { st.getState().close(); });
   var ch = def && build ? gsxChamber(def, build) : null;
   var bc = ch && ch.key ? gsxCart(gsxBalCart(ch.key)) : null;
   var L = bc ? bc.loads.find(function (l) { return l.id === z.load; }) || bc.loads[0] : null;
@@ -462,7 +489,7 @@ function GsxZero() {
     var c = draw(); if (!c || !c.toBlob) { setMsg("Could not draw the card."); return; }
     c.toBlob(function (blob) { if (!blob) { setMsg("Could not draw the card."); return; } gsxSave("zero-card-" + (title || "build").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png", blob, function (r) { setMsg(r === "saved" ? "Card saved as a picture." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); }); }, "image/png");
   };
-  return gsxH("div", { className: "gsx-modal", role: "dialog", "aria-modal": "true", "aria-label": "Zero and holdover card" },
+  return gsxH("div", { ref: dlgRef, className: "gsx-modal", role: "dialog", "aria-modal": "true", "aria-label": "Zero and holdover card" },
     gsxH("div", { className: "gsx-dlg", style: { maxWidth: "1100px" } },
       gsxH("div", { className: "gsx-hd" }, gsxH("h2", null, "Zero and holdover card"), gsxH("button", { type: "button", className: "gsx-btn ghost", "aria-label": "Close", onClick: function () { st.getState().close(); } }, gsxIcon("x", 18))),
       !L ? gsxH("div", { style: { padding: "16px" } }, gsxH("p", { className: "gsx-d" }, "Pick this build's cartridge in Ammo and performance first.")) :
@@ -663,7 +690,7 @@ function GsxOwner() {
   var R = gsxR(); gsxOwnStyle();
   var st = gsxStore();
   var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; });
-  R.useEffect(function () { var f = function (e) { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); st.getState().close(); } }; window.addEventListener("keydown", f, true); return function () { window.removeEventListener("keydown", f, true); }; }, []);
+  var dlgRef = R.useRef(null); gsxUseDialog(dlgRef, function () { st.getState().close(); });
   var key = R.useMemo(function () { return def && build ? gsxOwnRecKey(def, build) : null; }, [def, build]);
   var _r = R.useState(function () { return key ? gsxOwnRecords()[key] || {} : {}; }), rec = _r[0], setRec = _r[1];
   var _w = R.useState(true), withSerial = _w[0], setWithSerial = _w[1];
@@ -688,7 +715,7 @@ function GsxOwner() {
     gsxSave("battery-reminders-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".ics", new Blob([gsxIcs(parts.bats, months, title)], { type: "text/calendar" }), function (r) { setMsg(r === "saved" ? "Reminder file saved. Open it to add the reminders to your calendar." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); });
   };
   var field = function (k, label, type, ph) { return gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-o-" + k }, label), gsxH("input", { id: "gsx-o-" + k, className: "gsx-own-in", type: type || "text", placeholder: ph || "", autoComplete: "off", value: rec[k] || "", onChange: function (e) { upd(k, e.target.value.slice(0, 200)); } })); };
-  return gsxH("div", { className: "gsx-modal", role: "dialog", "aria-modal": "true", "aria-label": "Owner file" },
+  return gsxH("div", { ref: dlgRef, className: "gsx-modal", role: "dialog", "aria-modal": "true", "aria-label": "Owner file" },
     gsxH("div", { className: "gsx-dlg", style: { maxWidth: "1060px" } },
       gsxH("div", { className: "gsx-hd" }, gsxH("h2", null, "Owner file"), gsxH("button", { type: "button", className: "gsx-btn ghost", "aria-label": "Close", onClick: function () { st.getState().close(); } }, gsxIcon("x", 18))),
       gsxH("div", { className: "gsx-own-body" },

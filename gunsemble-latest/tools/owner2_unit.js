@@ -1,0 +1,253 @@
+// Round-2 owner tools: unit, data and save-and-reload checks against the debug build (window.__gs.o2).
+// usage: NODE_PATH=/usr/local/lib/node_modules_global node tools/owner2_unit.js "$PWD/debug" [outdir]   (outdir: absolute path)
+// Exits 1 if any check fails. Unit checks call the pure helpers with made-up inputs; data checks walk every
+// round-2 record against the catalog and the 14 platforms; reload checks prove the on-device settings stick.
+const { chromium } = require('playwright');
+const fs = require('fs');
+(async () => {
+  const [dir, outd = '/tmp/o2-unit'] = process.argv.slice(2);
+  fs.mkdirSync(outd, { recursive: true });
+  const browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const page = await ctx.newPage();
+  const logs = [];
+  page.on('pageerror', e => logs.push('PAGEERROR: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') logs.push('CONSOLE: ' + m.text().slice(0, 300)); });
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('gunsemble:gesture-hint', '1');
+      sessionStorage.setItem('gunsemble:intro-seen', '1');
+      localStorage.setItem('gunsemble.tutorial.v1', JSON.stringify({ home: true, configurator: true }));
+    } catch (e) {}
+  });
+  // Serve the build from disk under a stand-in https origin (no server, nothing leaves the machine): file:// pages
+  // in headless Chromium sometimes come back from a reload with a fresh localStorage, which made reload checks flaky.
+  const HOST = 'https://gunsemble.test';
+  fs.writeFileSync(outd + '/probe.html', '<!DOCTYPE html><title>probe</title>');
+  await ctx.route(HOST + '/**', route => {
+    const f = new URL(route.request().url()).pathname === '/probe.html' ? outd + '/probe.html' : dir + decodeURIComponent(new URL(route.request().url()).pathname);
+    if (fs.existsSync(f) && fs.statSync(f).isFile()) route.fulfill({ path: f }); else route.fulfill({ status: 404, body: '' });
+  });
+  const url = HOST + '/index.html?q=lite#configurator';
+  await page.goto(url);
+  await page.waitForFunction(() => window.__gs && window.__gs.o2, null, { timeout: 30000 });
+  await page.waitForTimeout(4000); // let the app finish its own start-up before driving it
+  const all = [];
+
+  // ---------------------------------------------------------------- unit checks (pure helpers)
+  all.push(...await page.evaluate(() => {
+    const o = window.__gs.o2, T = [];
+    const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); T.push({ g: 'unit', name, ok, got: ok ? undefined : got, want: ok ? undefined : want }); };
+    // thread pitch parsing
+    eq('pitch 1/2-28', o.pitchNorm('Barrel 1/2-28 threaded'), '1/2x28');
+    eq('pitch 5/8 x 24', o.pitchNorm('5/8 x 24 brake'), '5/8x24');
+    eq('pitch .578x28', o.pitchNorm('Two-port comp .578x28'), '.578x28');
+    eq('pitch 1/2x36', o.pitchNorm('1/2x36'), '1/2x36');
+    eq('pitch M13.5x1 LH', o.pitchNorm('M13.5x1 LH'), 'M13.5x1 LH');
+    eq('pitch 14x1 LH (AK brake)', o.pitchNorm('AK-47 Slant Brake, 14x1 LH'), 'M14x1 LH');
+    eq('pitch 13.5x1LH no space', o.pitchNorm('13.5x1LH'), 'M13.5x1 LH');
+    eq('pitch M18x1.5', o.pitchNorm('M18x1.5'), 'M18x1.5');
+    eq('pitch M13x.75', o.pitchNorm('M13x.75'), 'M13x.75');
+    eq('pitch 9/16x24 LH', o.pitchNorm('9/16x24 LH'), '9/16x24 LH');
+    eq('pitch skips calibers (7.62x39 before 14x1)', o.pitchNorm('Brake, 7.62x39 and 9mm, 14x1 LH'), 'M14x1 LH');
+    eq('pitch none in plain name', o.pitchNorm('Threaded barrel'), null);
+    eq('pitch none in optic name', o.pitchNorm('Strike Eagle 1-6x24'), null);
+    eq('pitch null', o.pitchNorm(null), null);
+    eq('pitchEq M14x1 = 14x1', o.pitchEq('M14x1', '14x1'), true);
+    eq('pitchEq LH != RH', o.pitchEq('M13.5x1 LH', 'M13.5x1'), false);
+    eq('pitchEq 1/2x28 != 5/8x24', o.pitchEq('1/2x28', '5/8x24'), false);
+    eq('pitchEq 1/2-28 = 1/2x28', o.pitchEq('1/2-28', '1/2x28'), true);
+    // suppressor rating
+    const C = { rate: { l: ['9mm'], r: ['380'], x: { '300blk': 'subsonic only' }, chk: ['10mm'], no: ['45acp'], min: { '300blk': 8, '9mm': 4, '45acp': 3 } } };
+    eq('rate no chamber', o.rate(C, null, 5).s, 'unknown');
+    eq('rate listed', o.rate(C, '9mm', 4).s, 'l');
+    eq('rate listed at the minimum', o.rate(C, '9mm', 4).lvl, 'ok');
+    eq('rate range', o.rate(C, '380', 4).s, 'r');
+    eq('rate with condition', o.rate(C, '300blk', 9).s, 'x');
+    eq('rate condition text', /subsonic only/.test(o.rate(C, '300blk', 9).t), true);
+    eq('rate min note', /8 in or longer/.test(o.rate(C, '300blk', 9).d), true);
+    eq('rate barrel too short', o.rate(C, '300blk', 7.5).s, 'short');
+    eq('rate barrel too short is bad', o.rate(C, '300blk', 7.5).lvl, 'bad');
+    eq('rate barrel unknown keeps status', o.rate(C, '300blk', null).s, 'x');
+    eq('rate edge of range', o.rate(C, '10mm', 5).s, 'chk');
+    eq('rate maker says no', o.rate(C, '45acp', 5).s, 'no');
+    eq('rate not listed', o.rate(C, '22lr', 16).s, 'none');
+    eq('rate not listed is bad', o.rate(C, '22lr', 16).lvl, 'bad');
+    // mounts
+    const M = { mounts: [{ k: 'qd', n: 'QD mount', needs: 'the X device', p: [], qd: 'ASR' }, { k: 'direct-thread', n: 'Direct', needs: '', p: ['1/2x28', '5/8x24'] }] };
+    eq('mount unthreaded', o.mount(M, { thr: false }).lvl, 'bad');
+    eq('mount thread unknown', o.mount(M, { thr: null }).lvl, 'bad');
+    eq('mount on this build', o.mount(M, { thr: true, can: { c: M } }).t, 'On this build now');
+    eq('mount QD device match', o.mount(M, { thr: true, dev: { id: 'pc-mz-prong', name: 'ASR flash hider 1/2x28' }, p: '1/2x28', how: 'named on the muzzle device' }).lvl, 'ok');
+    eq('mount named pitch', o.mount(M, { thr: true, p: '1/2x28', how: 'named on the barrel' }).lvl, 'ok');
+    eq('mount typical pitch only warns', o.mount(M, { thr: true, p: '5/8x24', how: 'typical' }).lvl, 'warn');
+    eq('mount no pitch match falls to QD', o.mount(M, { thr: true, p: 'M14x1', how: 'named on the barrel' }).t, 'Needs the X device');
+    eq('mount none listed', o.mount({ mounts: [] }, { thr: true }).lvl, 'warn');
+    const M2 = { mounts: [{ k: 'direct-thread', n: 'Direct', needs: '', p: ['1/2x28'] }] };
+    eq('mount no match lists pitches', /1\/2x28/.test(o.mount(M2, { thr: true, p: '5/8x24', how: 'named on the barrel' }).d), true);
+    // magazine capacity and tag fix
+    eq('cap 15+1', o.maxCap('15+1'), 15);
+    eq('cap list', o.maxCap('10, 15, 17'), 17);
+    eq('cap 17+1 / 19+1', o.maxCap('17+1 / 19+1'), 19);
+    eq('cap null', o.maxCap(null), null);
+    eq('cap no number', o.maxCap('varies'), null);
+    const n0 = o.fixed.length;
+    const L = [
+      { id: 'a', status: 'researched', type: 'handgun.striker', capacity: '17+1', regulatory: [] },
+      { id: 'b', status: 'researched', type: 'handgun.striker', capacity: '15', regulatory: ['magazine.over-10'] },
+      { id: 'c', status: 'researched', type: 'rifle.ar', capacity: '30', regulatory: ['magazine.over-10', 'magazine.over-15'] },
+      { id: 'd', status: 'researched', type: 'shotgun.pump', capacity: '8', regulatory: [] },
+      { id: 'e', status: 'listed', type: 'handgun.striker', capacity: '17', regulatory: [] },
+      { id: 'f', status: 'researched', type: 'handgun.revolver', capacity: '6', regulatory: ['magazine.over-15'] },
+      { id: 'g', status: 'researched', type: 'rifle.ar', capacity: '30', regulatory: ['magazine.over-15'] }];
+    o.faFix(L);
+    const added = o.fixed.splice(n0); // keep the app's own log clean
+    eq('tags: 17 gets both', L[0].regulatory, ['magazine.over-10', 'magazine.over-15']);
+    eq('tags: 15 gets none more', L[1].regulatory, ['magazine.over-10']);
+    eq('tags: complete record untouched', L[2].regulatory, ['magazine.over-10', 'magazine.over-15']);
+    eq('tags: tube magazine skipped', L[3].regulatory, []);
+    eq('tags: listed record skipped', L[4].regulatory, []);
+    eq('tags: never removed', L[5].regulatory, ['magazine.over-15']);
+    eq('tags: over-15 implies over-10', L[6].regulatory, ['magazine.over-15', 'magazine.over-10']);
+    eq('tags: fix log', added.map(x => x[0]), ['a', 'g']);
+    // size wording
+    const can = n => o.cans.filter(c => c.n === n)[0];
+    eq('size 36M range', o.canSize(can('Omega 36M')), 'Size: 4.90 to 6.85 in long, 1.57 in across, 9.8 to 12.5 oz (depending on configuration).');
+    eq('size Osprey conflict note', /two different lengths/.test(o.canSize(can('Osprey 45'))), true);
+    eq('size SOCOM adds', /adds 3\.8 in/.test(o.canSize(can('SOCOM556-RC2'))), true);
+    eq('planner length SOCOM', o.canAdds(can('SOCOM556-RC2')), "Length: adds 3.8 in (maker's figure); weight: 17 oz.");
+    eq('planner length none', o.canAdds({ len: null, oz: null }), null);
+    eq('planner weight only', o.canAdds({ len: null, oz: 9 }), 'Weight: 9 oz.');
+    return T;
+  }));
+
+  // ---------------------------------------------------------------- data checks (every round-2 record)
+  all.push(...await page.evaluate(async () => {
+    const g = window.__gs, o = g.o2, T = [];
+    const ok = (name, cond, info) => T.push({ g: 'data', name, ok: !!cond, got: cond ? undefined : info });
+    const https = u => typeof u === 'string' && /^https:\/\//.test(u);
+    // spec records: loaded as researched, complete, sourced
+    const bad = [];
+    o.specRecs.forEach(r => {
+      const f = g.cr(r.id);
+      const miss = !f ? 'not in catalog' : f.status !== 'researched' ? 'status ' + f.status : !f.caliber ? 'no caliber' : !f.action ? 'no action' : !f.summary ? 'no summary'
+        : !(f.sources || []).length ? 'no sources' : !(f.sources || []).every(s => https(s.url)) ? 'source not https' : !(f.listings || []).every(l => https(l.url)) ? 'listing not https' : null;
+      if (miss) bad.push(r.id + ': ' + miss);
+    });
+    ok('49 spec records load as researched, complete and sourced', o.specRecs.length === 49 && !bad.length, { n: o.specRecs.length, bad });
+    ok('confirm-chamber list only names spec records', Object.keys(o.meta).every(id => o.specRecs.some(r => r.id === id)), Object.keys(o.meta).filter(id => !o.specRecs.some(r => r.id === id)));
+    const offBad = Object.keys(o.meta).filter(id => o.meta[id].c && !o.offered(g.cr(id)).some(x => x.k));
+    ok('every confirm-chamber gun offers at least one pickable cartridge', !offBad.length, offBad);
+    // catalog-wide magazine tags are cumulative after the fix
+    const rx = /^(handgun\.(striker|hammer|1911|large)|rifle\.(ar|ar10|ak|pcc|bullpup|classic|modern))$/;
+    const tagBad = g.fa.filter(f => f.status === 'researched' && rx.test(f.type || '') && o.maxCap(f.capacity) > 15 && !((f.regulatory || []).includes('magazine.over-10') && (f.regulatory || []).includes('magazine.over-15'))).map(f => f.id);
+    ok('every researched gun over 15 rounds carries both magazine tags', !tagBad.length, tagBad);
+    // suppressors: rating keys are known cartridges, sources https, pitches parse
+    const keyBad = [], pitchBad = [];
+    o.cans.forEach(c => {
+      const R = c.rate, keys = [].concat(R.l || [], R.r || [], R.chk || [], R.no || [], Object.keys(R.x || {}), Object.keys(R.min || {}));
+      keys.forEach(k => { if (!o.cart(k)) keyBad.push(c.n + ': ' + k); });
+      c.mounts.forEach(m => m.p.forEach(p => { if (!o.pitchNorm(p)) pitchBad.push(c.n + ': ' + p); }));
+      if (!https(c.src && c.src.u)) keyBad.push(c.n + ': source');
+    });
+    ok('suppressor rating keys are cartridges Gunsemble knows', !keyBad.length, keyBad);
+    ok('every mount pitch the makers list can be matched', !pitchBad.length, pitchBad);
+    // option ids the round-2 data points at exist on a platform
+    const P = ['ar15', 'pistol', 'ak', 'bolt', 'shotgun', 'm1911', 'revolver', 'lever', 'rimfire', 'pcc', 'hammer', 'breakaction', 'bullpup', 'classic'];
+    const ids = new Set();
+    for (const p of P) { const d = await g.loadPlat(p); d.slots.forEach(s => (s.options || []).forEach(x => ids.add(x.id))); }
+    const canIds = [].concat(...o.cans.map(c => c.ids)), qdIds = [].concat(...Object.values(o.canQD).map(q => q.ids));
+    ok('suppressor ids exist as parts', canIds.every(i => ids.has(i)), canIds.filter(i => !ids.has(i)));
+    ok('QD muzzle device ids exist as parts', qdIds.every(i => ids.has(i)), qdIds.filter(i => !ids.has(i)));
+    // controls: every gun id exists, sides are known words, sources https
+    const sides = ['both', 'reversible', 'optional-both', 'center', 'tang', 'crossbolt', 'left', 'right', 'none'];
+    const cBad = [];
+    o.ctrl.fam.forEach(f => {
+      f.ids.forEach(i => { if (!g.cr(i)) cBad.push(f.fam + ': ' + i); });
+      ['safety', 'decocker', 'magRelease', 'slideStop', 'boltRelease', 'chargingHandle', 'boltHandle', 'cylinderRelease', 'ejection'].forEach(k => { if (f[k] && !sides.includes(f[k])) cBad.push(f.fam + ': ' + k + '=' + f[k]); });
+      if (!https(f.src && f.src.u)) cBad.push(f.name + ': source');
+    });
+    const famIds = [].concat(...o.ctrl.fam.map(f => f.ids));
+    ok('control families: ids exist, sides known, sourced', !cBad.length, cBad);
+    ok('no gun is in two control families', famIds.length === new Set(famIds).size, famIds.filter((x, i) => famIds.indexOf(x) !== i));
+    // holster, case and TSA facts are sourced
+    const fBad = [];
+    Object.keys(o.carry.facts).forEach(k => o.carry.facts[k].forEach(x => { if (!x.s || !https(x.src && x.src.u)) fBad.push(k); }));
+    o.carry.cases.forEach(c => { if (!(c.in && c.in.length === 3) || !https(c.src && c.src.u)) fBad.push('case ' + c.n); });
+    if (!https(o.carry.tsa.src.u) || !o.carry.tsa.pts.length) fBad.push('tsa');
+    o.pitchList.forEach(t => { if (!o.pitchNorm(t.p) || !https(t.src && t.src.u)) fBad.push('pitch ' + t.id); });
+    ok('carry facts, case sizes, TSA points and pitch guides are sourced', !fBad.length, fBad);
+    return T;
+  }));
+
+  // ---------------------------------------------------------------- save-and-reload checks
+  const openSummary = async () => {
+    const sec = await page.$('section[aria-label="Ammo and performance"]');
+    if (sec && await sec.isVisible()) return;
+    for (const b of await page.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
+    await page.waitForTimeout(700);
+    for (const t of await page.$$('[role=tab]')) { const tx = (await t.innerText()).trim(); if (tx === 'Build' && await t.isVisible()) { await t.click(); break; } }
+    await page.waitForTimeout(500);
+  };
+  const openFa = async id => { await page.evaluate(async i => { await window.__gs.ue.getState().openFirearm(i); }, id); await page.waitForTimeout(1600); await openSummary(); };
+  // Chromium hands localStorage writes to the browser process asynchronously; under heavy CPU load a reload
+  // within a few hundred ms can read the old value. Real visits never reload that fast, so let writes settle first.
+  const reload = async () => { await page.waitForTimeout(1500); await page.reload(); await page.waitForFunction(() => window.__gs && window.__gs.o2, null, { timeout: 30000 }); await page.waitForTimeout(2500); };
+  const secText = n => page.evaluate(n => { const s = document.querySelector('section[aria-label="' + n + '"]'); return s ? s.innerText : null; }, n);
+  const T = (name, cond, info) => all.push({ g: 'reload', name, ok: !!cond, got: cond ? undefined : info });
+  const lsGet = k => page.evaluate(k => localStorage.getItem(k), k);
+  // A second tab on the same file:// origin: a write counts as saved once that tab can read it.
+  const aux = await ctx.newPage(); await aux.goto(HOST + '/probe.html');
+  const shared = async (k, want) => { for (let i = 0; i < 100; i++) { if (want(await aux.evaluate(k => localStorage.getItem(k), k))) return true; await aux.waitForTimeout(100); } return false; };
+  const lsKeys = tag => page.evaluate(() => { const o = []; for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); return o.sort().join(','); }).then(k => { if (process.env.O2_DEBUG) console.log('LS ' + tag + ': ' + k + ' | ' + page.url().slice(-50)); });
+  try {
+    await openFa('glock-19-gen5-mos');
+    await page.click('section[aria-label="Controls and handedness"] input[type=checkbox]');
+    await page.waitForTimeout(300);
+    T('left-handed click is saved at once', (await lsGet('gunsemble:hand')) === '"left"', await lsGet('gunsemble:hand'));
+    T('left-handed setting reaches another tab', await shared('gunsemble:hand', v => v === '"left"'), null);
+    await page.click('section[aria-label="Holster fit and travel"] button.gsx-btn:not(.ghost)');
+    await page.waitForTimeout(300);
+    T('holster click is saved at once under this gun', !!(JSON.parse((await lsGet('gunsemble:holster-fit')) || '{}'))['glock-19-gen5-mos'], await lsGet('gunsemble:holster-fit'));
+    T('holster setup reaches another tab', await shared('gunsemble:holster-fit', v => !!(JSON.parse(v || '{}'))['glock-19-gen5-mos']), null);
+    await lsKeys('before reload');
+    await reload(); await lsKeys('after reload');
+    if (process.env.O2_DEBUG) console.log('aux after reload sees hand=' + await aux.evaluate(() => localStorage.getItem('gunsemble:hand')) + ' page origin=' + await page.evaluate(() => location.origin + ' ' + (window.crossOriginIsolated ? 'coi' : '') + ' ' + document.referrer));
+    await openFa('glock-19-gen5-mos'); await lsKeys('after open');
+    T('left-handed setting survives a reload', await page.isChecked('section[aria-label="Controls and handedness"] input[type=checkbox]'), await page.evaluate(() => localStorage.getItem('gunsemble:hand')));
+    T('holster snapshot survives a reload', /Same setup you saved for your holster/.test(await secText('Holster fit and travel') || ''), (await secText('Holster fit and travel') || '').slice(0, 300));
+    await page.evaluate(() => window.__gs.ue.getState().setPick('light', 'pl-x300')); await page.waitForTimeout(700);
+    T('holster warns after a change', /Changed since you saved your holster setup/.test(await secText('Holster fit and travel') || ''), null);
+    for (const b of await page.$$('section[aria-label="Holster fit and travel"] button.gsx-btn.ghost')) if ((await b.innerText()).trim() === 'Forget saved setup') { await b.click(); break; }
+    await page.waitForTimeout(300);
+    T('Forget clears the holster snapshot', !/Changed since|Same setup/.test(await secText('Holster fit and travel') || '') && !(await page.evaluate(() => (JSON.parse(localStorage.getItem('gunsemble:holster-fit') || '{}'))['glock-19-gen5-mos'])), null);
+    await page.click('section[aria-label="Controls and handedness"] input[type=checkbox]');
+    T('left-handed can be turned off', (await page.evaluate(() => localStorage.getItem('gunsemble:hand'))) === null, await page.evaluate(() => localStorage.getItem('gunsemble:hand')));
+    // cartridge pick on a multi-caliber listing
+    await openFa('aero-precision-solus');
+    for (const b of await page.$$('section[aria-label="Ammo and performance"] [aria-label="Cartridges the maker lists"] .gsx-chip')) if ((await b.innerText()).trim() === '6.5 Creedmoor') { await b.click(); break; }
+    await page.waitForTimeout(400);
+    T('cartridge pick is saved at once', (JSON.parse((await lsGet('gunsemble:cartridge-picks')) || '{}'))['aero-precision-solus'] === '65cm', await lsGet('gunsemble:cartridge-picks'));
+    T('cartridge pick reaches another tab', await shared('gunsemble:cartridge-picks', v => (JSON.parse(v || '{}'))['aero-precision-solus'] === '65cm'), null);
+    await reload(); await openFa('aero-precision-solus');
+    const pressed = await page.evaluate(() => [...document.querySelectorAll('section[aria-label="Ammo and performance"] [aria-label="Cartridges the maker lists"] .gsx-chip[aria-pressed=true]')].map(b => b.innerText.trim()));
+    T('cartridge pick survives a reload', pressed.length === 1 && pressed[0] === '6.5 Creedmoor', pressed);
+    T('picked cartridge drives the ammo section', /6\.5 Creedmoor/.test((await secText('Ammo and performance') || '').split('\n').slice(0, 6).join(' ')), (await secText('Ammo and performance') || '').slice(0, 200));
+    // planner opens from the muzzle section and closes with Escape
+    await page.evaluate(() => window.__gs.ue.getState().openPlatform('pcc')); await page.waitForTimeout(1600); await openSummary();
+    await page.click('section[aria-label="Muzzle threads and suppressors"] button.gsx-btn');
+    await page.waitForTimeout(1500);
+    T('planner opens', await page.isVisible('[aria-label="One suppressor for several guns"]'), null);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    T('planner closes with Escape', !(await page.$('[aria-label="One suppressor for several guns"]')), null);
+  } catch (e) { T('reload checks ran', false, String(e).slice(0, 300)); }
+
+  T('no page or console errors', !logs.length, logs.slice(0, 8));
+  const fail = all.filter(t => !t.ok);
+  fs.writeFileSync(outd + '/unit.json', JSON.stringify(all, null, 1));
+  const by = {}; all.forEach(t => { by[t.g] = by[t.g] || [0, 0]; by[t.g][t.ok ? 0 : 1]++; });
+  console.log(Object.keys(by).map(k => k + ': ' + by[k][0] + ' passed, ' + by[k][1] + ' failed').join(' | '));
+  fail.forEach(t => console.log('FAIL [' + t.g + '] ' + t.name + (t.got !== undefined ? ' got ' + JSON.stringify(t.got).slice(0, 400) : '') + (t.want !== undefined ? ' want ' + JSON.stringify(t.want) : '')));
+  await browser.close();
+  process.exit(fail.length ? 1 : 0);
+})();
