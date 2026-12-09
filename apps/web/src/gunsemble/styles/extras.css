@@ -1,8 +1,9 @@
 /*
- * Build summary extras (weight and balance, state laws, optic mounting) and
- * the panels they open: the optics guide, the all-states table and the
- * co-witness view. Unlayered on purpose: these rules sit above Tailwind's
- * layers, as they did when this was injected at runtime.
+ * Build summary extras (weight and balance, ammo and performance, state laws,
+ * optic mounting) and the panels they open: the optics guide, the all-states
+ * table, the co-witness view, the zero card and the owner file. Unlayered on
+ * purpose: these rules sit above Tailwind's layers, as they did when this was
+ * injected at runtime.
  */
 
 .gsx-card {
@@ -536,4 +537,190 @@
 
 .gsx-sum section+section {
   margin-top:20px;
+}
+
+/*
+ * Owner tools (ui/owner): ammo and performance, maker safety notices, the
+ * zero and holdover card and the owner file. The chat tab hides while one of
+ * these panels (any .gsx-modal) is open, so it does not cover the dialog.
+ */
+
+body:has(.gsx-modal) .gs-chat-tab {
+  display:none;
+}
+
+.gsx-own-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin-top:8px;
+}
+
+.gsx-own-stat {
+  border:1px solid #252e3a;
+  border-radius:6px;
+  padding:7px 8px;
+  background:#0e1217;
+  min-width:0;
+}
+
+.gsx-own-stat b {
+  display:block;
+  font:600 16px/1.2 var(--font-mono,'JetBrains Mono'),monospace;
+  color:#f4f7fb;
+  font-variant-numeric:tabular-nums;
+}
+
+.gsx-own-stat span {
+  display:block;
+  font-size:10.5px;
+  line-height:1.35;
+  color:#8a97a8;
+  margin-top:2px;
+}
+
+.gsx-own-list {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:6px;
+}
+
+.gsx-own-in {
+  width:100%;
+  min-height:36px;
+  border-radius:6px;
+  border:1px solid #37424f;
+  background:#0a0d11;
+  color:#f4f7fb;
+  padding:6px 8px;
+  font:13.5px var(--font-sans,Inter),sans-serif;
+}
+
+.gsx-own-in:focus,
+.gsx-sel:focus {
+  outline:2px solid var(--gs-accent,#2e9bff);
+  outline-offset:1px;
+}
+
+.gsx-own-body {
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  padding:14px;
+  display:grid;
+  grid-template-columns:330px minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+}
+
+@media (max-width:900px) {
+  .gsx-own-body {
+    grid-template-columns:1fr;
+    padding:12px;
+  }
+}
+
+.gsx-own-side {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.gsx-own-main {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+}
+
+.gsx-own-tw {
+  overflow-x:auto;
+  border:1px solid #252e3a;
+  border-radius:8px;
+}
+
+.gsx-own-tw .gsx-tbl td,
+.gsx-own-tw .gsx-tbl th {
+  white-space:nowrap;
+}
+
+.gsx-own-tw .gsx-tbl tr.z td {
+  background:rgba(61,220,151,.07);
+}
+
+.gsx-own-chart {
+  width:100%;
+  height:auto;
+  display:block;
+  background:#06080b;
+  border:1px solid #252e3a;
+  border-radius:8px;
+}
+
+.gsx-own-lbl {
+  display:block;
+  margin-bottom:4px;
+}
+
+.gsx-own-row2 {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.gsx-own-alert {
+  border:1px solid rgba(255,107,107,.55);
+  background:rgba(255,107,107,.07);
+  border-radius:8px;
+  padding:10px 12px;
+}
+
+.gsx-own-alert+.gsx-own-alert {
+  margin-top:8px;
+}
+
+.gsx-own-alert h3 {
+  font:600 13.5px/1.35 var(--font-sans,Inter),sans-serif;
+  color:#ffb3b3;
+  display:flex;
+  gap:6px;
+  align-items:flex-start;
+}
+
+.gsx-own-pill {
+  display:inline-block;
+  font:600 10px/1.2 var(--font-display,Saira),sans-serif;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  padding:2px 6px;
+  border-radius:999px;
+  border:1px solid #37424f;
+  color:#b4bfcd;
+  margin-right:4px;
+}
+
+.gsx-own-note {
+  font-size:11.5px;
+  line-height:1.5;
+  color:#8a97a8;
+}
+
+.gsx-own-k2 {
+  font:600 10px/1.3 var(--font-display,Saira),sans-serif;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:#8a97a8;
+  margin:10px 0 4px;
+}
+
+.gsx-own-btns {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+
+.gsx-own-btns .gsx-btn {
+  flex:1 1 auto;
 }

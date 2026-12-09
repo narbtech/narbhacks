@@ -1,8 +1,12 @@
 import { create } from "zustand";
+import type { ZeroSettings } from "../catalog/zero";
 import { useStore } from "./store";
 
-/** Which full-screen panel is open: the co-witness view, the optics guide or the all-states table. */
-export type ExtrasPanel = "cw" | "guide" | "states";
+/**
+ * Which full-screen panel is open: the co-witness view, the optics guide,
+ * the all-states table, the zero and holdover card or the owner file.
+ */
+export type ExtrasPanel = "cw" | "guide" | "states" | "zero" | "owner";
 
 /** Settings of the co-witness sight picture (ui/cowitness). */
 export interface CowitnessSettings {
@@ -50,6 +54,15 @@ interface ExtrasState {
   cwPrev: boolean;
   /** The co-witness view is minimised to a bar. */
   cwMin: boolean;
+  /**
+   * Cartridges owners picked for listings that name none, by firearm (or
+   * platform) id (catalog/owner.ts chamberOf).
+   */
+  cartPick: Record<string, string | null>;
+  /** The load chosen in "Ammo and performance" (null: the first). */
+  ammoLoad: string | null;
+  /** The zero card's settings while it is open. */
+  zero: ZeroSettings | null;
   open(panel: ExtrasPanel, extra?: Partial<Omit<ExtrasState, "panel">>): void;
   close(): void;
   setCw(patch: Partial<CowitnessSettings>): void;
@@ -57,9 +70,9 @@ interface ExtrasState {
 }
 
 /**
- * Panels and choices of the build summary's extra sections (weight, state
- * laws, optic mounting) and the views they open. Kept apart from the
- * configurator store: none of it changes the build.
+ * Panels and choices of the build summary's extra sections (weight, ammo and
+ * performance, state laws, optic mounting) and the views they open. Kept
+ * apart from the configurator store: none of it changes the build.
  */
 export const useExtras = create<ExtrasState>((set, get) => ({
   panel: null,
@@ -76,6 +89,9 @@ export const useExtras = create<ExtrasState>((set, get) => ({
   lawState: null,
   cwPrev: false,
   cwMin: false,
+  cartPick: {},
+  ammoLoad: null,
+  zero: null,
   open: (panel, extra) => set({ panel, ...extra }),
   close: () => {
     const was = get();
