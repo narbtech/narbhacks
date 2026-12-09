@@ -161,6 +161,11 @@ function gsxPitchTyp(def, fa, key, bar, si) {
     if (/^(glock|sig sauer|heckler|hk)/i.test(brand)) return t("9gsh");
     return t("9us");
   }
+  if (key === "40sw") {
+    if (/^(glock|heckler|hk)/i.test(brand) && !after) return t("40gh");
+    if (/sig/i.test(brand) && !after) return /p320/i.test(model) ? null : t("40sig"); // the guide names no P320 .40 pitch
+    return t("40us");
+  }
   if (key === "45acp") {
     if (/^glock/i.test(brand) && !after) return t("45", "M16x1 LH");
     if (/^(heckler|hk)/i.test(brand) && !after) return null; // the two guides disagree for HK .45
@@ -194,6 +199,9 @@ function gsxThread(def, build, key) {
 }
 
 // ---------- suppressor ratings and mounts
+// Suppressors in the catalog whose maker data has not been read yet, named in the planner; one that gains data drops out.
+var GSX_CAN_NODATA = [["ba-mz-harvester", "Harvester 300"], ["lv-mz-can", "Harvester Big Bore"], ["rf-mz-mustang", "Mustang 22"], ["rf-mz-maskhd", "Mask HD"]];
+function gsxCanNoData() { return GSX_CAN_NODATA.filter(function (x) { return !gsxCanFor(x[0]); }).map(function (x) { return x[1]; }); }
 function gsxCanFor(optId) { for (var i = 0; i < GSX_CANS.length; i++) if (GSX_CANS[i].ids.indexOf(optId) >= 0) return GSX_CANS[i]; return null; }
 // Status of a cartridge against a suppressor maker's rating.
 function gsxRate(c, key, bbl) {
@@ -291,7 +299,7 @@ function gsxHolsterProfile(def, build) {
   var past = sl != null && bl != null && bl - sl > 0.05 ? bl - sl : null;
   var mkind = muz ? (gsxCanFor(muz.id) || GSX_SUPP_STYLE[muz.p && muz.p.style] ? "suppressor" : "comp") : null;
   return {
-    model: fa ? fa.brand + " " + fa.model : null, light: light ? gsxPartName(light) : null, optic: optic ? gsxPartName(optic) : null, tall: tall ? gsxPartName(sights) : null,
+    model: fa ? gsxFaName(fa) : null, light: light ? gsxPartName(light) : null, optic: optic ? gsxPartName(optic) : null, tall: tall ? gsxPartName(sights) : null,
     thr: thr, past: past, muz: muz ? gsxPartName(muz) : null, mkind: mkind,
     slide: slide && si && build.picks.slide !== si.stock.picks.slide ? gsxPartName(slide) : null,
     frame: (function () { var f = gsxOpt(def, build, "frame"); return f && si && build.picks.frame !== si.stock.picks.frame ? gsxPartName(f) : null; })()
@@ -299,6 +307,21 @@ function gsxHolsterProfile(def, build) {
 }
 var GSX_HOLSTER_FIELDS = [["model", "Gun"], ["light", "Weapon light"], ["optic", "Red dot"], ["tall", "Tall sights"], ["thr", "Threaded barrel"], ["muz", "On the muzzle"], ["slide", "Slide"], ["frame", "Frame"]];
 function gsxFact(k) { return (GSX_CARRY.facts[k] || []); }
+// Each case's inside against the build: which side is too small, or the least room left. Sizes only: it never says a
+// case is approved for travel or that the gun is held securely in it.
+function gsxCaseFit(cases, l, h, w) {
+  if (l == null || !isFinite(l)) return [];
+  var nm = ["length", "height", "thickness"], v = [l, h, w], too = { length: "long", height: "tall", thickness: "thick" };
+  return cases.map(function (c) {
+    var inside = "Inside " + c.in.map(function (x) { return gsxN1(x).replace(/\.0$/, ""); }).join(" × ") + " in.";
+    var d = [0, 1, 2].filter(function (i) { return v[i] != null && isFinite(v[i]) && c.in[i] != null; }).map(function (i) { return { n: nm[i], s: c.in[i] - v[i] }; });
+    var over = d.filter(function (x) { return x.s < 0; }), name = c.b + " " + c.n;
+    if (over.length) return { lvl: "bad", t: name + ": too small", d: over.map(function (x) { return gsxIn(-x.s) + " too " + too[x.n]; }).join(", ") + ". " + inside };
+    d.sort(function (a, b) { return a.s - b.s; });
+    if (d[0].s < 1) return { lvl: "warn", t: name + ": only " + gsxIn(d[0].s) + " to spare in " + d[0].n, d: inside };
+    return { lvl: "ok", t: name + ": room on all sides", d: "At least " + gsxIn(d[0].s) + " to spare. " + inside };
+  });
+}
 function GsxCarry(props) {
   var R = gsxR(); gsxOwn2Style();
   var def = props.def, build = props.build, bal = props.bal;
@@ -334,6 +357,8 @@ function GsxCarry(props) {
     var forget = function () { var all = gsxLS(GSX_HOLSTER_KEY) || {}; delete all[hk]; gsxLS(GSX_HOLSTER_KEY, all); setSaved(null); };
     var val = function (v) { return v === true ? "yes" : v === false ? "no" : v ? String(v) : "none"; };
     var look = GSX_CARRY.look[0];
+    var small = GSX_CARRY.small || [], pfit = bal ? gsxCaseFit(small, bal.oal, bal.hgt, bal.wid) : [];
+    if (pfit.length) small.forEach(function (c) { src.push(gsxS2(c.src)); });
     return gsxH("section", { "aria-label": "Holster fit and travel" },
       gsxH(uh, null, "Holster fit and travel"),
       gsxH("div", { className: "gsx-card", style: { padding: "6px 12px 12px" } },
@@ -349,6 +374,10 @@ function GsxCarry(props) {
           saved ? gsxH("button", { type: "button", className: "gsx-btn ghost", onClick: forget }, "Forget saved setup") : null,
           look && gsxHttps(look.u) ? gsxH("a", { className: "gsx-btn ghost", href: look.u, target: "_blank", rel: "noopener noreferrer" }, "Open " + look.m + "'s fit charts") : null),
         gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "Saved on this device only. Gunsemble uses it to warn you if this gun's setup changes later."),
+        pfit.length ? gsxH("div", { style: { marginTop: "10px" } },
+          gsxH("p", { className: "gsx-own-k2" }, "Against the inside of small hard cases"),
+          pfit.map(function (r, i) { return gsxH(R.Fragment, { key: i }, gsxRow(r.lvl, r.t, r.d)); }),
+          gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "This build is about " + gsxIn(bal.oal) + " long, " + gsxIn(bal.hgt) + " tall and " + gsxIn(bal.wid) + " thick on Gunsemble's 3D model, with everything on it. Measure your gun before buying a case.")) : null,
         tsaBlock,
         gsxSrc2List(src)));
   }
@@ -358,19 +387,21 @@ function GsxCarry(props) {
   var L = pr && pr.overallLengthIn ? { v: pr.overallLengthIn, max: pr.overallLengthMaxIn, how: "maker" } : bal && bal.oal ? { v: bal.oal, how: "model" } : null;
   var H = bal && bal.hgt ? bal.hgt : null, W = bal && bal.wid ? bal.wid : null;
   if (pr && pr.source) src.unshift(gsxS2({ t: pr.source.title || pr.source.publisher, p: pr.source.publisher, u: pr.source.url }));
-  var cs = GSX_CARRY.cases[0];
-  var line = function (lbl, v, room) { var sp = v != null && room != null ? room - v : null; return [gsxH("span", { key: lbl + "a" }, lbl), gsxH("span", { key: lbl + "b", className: "gsx-num" }, v != null ? (L && lbl === "Length" && L.max ? gsxIn(v) + " to " + gsxIn(L.max) : gsxIn(v)) : "—"), gsxH("span", { key: lbl + "c", className: "gsx-num gsx-lvl-" + (sp == null ? "info" : sp < 0 ? "bad" : sp < 1 ? "warn" : "ok") }, sp == null ? "" : sp < 0 ? gsxIn(-sp) + " too big" : gsxIn(sp) + " to spare")]; };
-  if (cs) src.push(gsxS2(cs.src));
+  var cases = GSX_CARRY.cases || [];
+  var line = function (lbl, v) { return [gsxH("span", { key: lbl + "a" }, lbl), gsxH("span", { key: lbl + "b", className: "gsx-num" }, v != null ? (L && lbl === "Length" && L.max ? gsxIn(v) + " to " + gsxIn(L.max) : gsxIn(v)) : "—"), gsxH("span", { key: lbl + "c" }, "")]; };
+  cases.forEach(function (c) { src.push(gsxS2(c.src)); });
+  var fits = gsxCaseFit(cases, L ? L.v : null, H, W);
   return gsxH("section", { "aria-label": "Case fit and travel" },
     gsxH(uh, null, "Case fit and travel"),
     gsxH("div", { className: "gsx-card", style: { padding: "10px 12px 12px" } },
       gsxH("p", { className: "gsx-k" }, "Size of this build"),
       gsxH("p", { className: "gsx-d" }, L && L.how === "maker" ? "Length from the maker's listing (this build matches the factory gun); height and thickness measured on Gunsemble's 3D model." : "Measured on Gunsemble's 3D model with everything on this build. The model is close to your gun, not exact."),
-      cs ? gsxH(R.Fragment, null,
-        gsxH("p", { className: "gsx-own-k2" }, "Compared with a " + cs.b + " " + cs.n + " case (inside " + cs.in.map(function (x) { return gsxN2(x).replace(/0$/, ""); }).join(" × ") + " in)"),
-        gsxH("div", { className: "gsx-o2-dim" }, line("Length", L ? L.v : null, cs.in[0]), line("Height", H, cs.in[1]), line("Thickness", W, cs.in[2]))) : null,
+      gsxH("div", { className: "gsx-o2-dim" }, line("Length", L ? L.v : null), line("Height", H), line("Thickness", W)),
+      fits.length ? gsxH("div", { style: { marginTop: "8px" } },
+        gsxH("p", { className: "gsx-own-k2" }, "Against the inside of common hard cases"),
+        fits.map(function (r, i) { return gsxH(R.Fragment, { key: i }, gsxRow(r.lvl, r.t, r.d)); })) : null,
       L && L.max ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "Adjustable stock: the case needs room for at least its shortest setting.") : null,
-      gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "Height includes the optic and magazine as built. Measure your gun before buying a case; the case maker's interior size is from its sell sheet."),
+      gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "Height includes the optic and magazine as built. Measure your gun before buying a case; each case's inside size is from its maker's sell sheet or brochure."),
       tsaBlock,
       gsxSrc2List(src)));
 }
@@ -480,7 +511,7 @@ function GsxCan() {
   }, [items]);
   var cur = sel ? ranked.filter(function (x) { return x.c.n === sel; })[0] : ranked[0];
   var loading = (saved || []).some(function (b) { var p = String(b.code || "").replace(/^#/, "").split(";")[0]; return p && !defs[p]; });
-  var missing = ["Harvester 300", "Harvester Big Bore", "Mustang 22", "Mask HD"];
+  var missing = gsxCanNoData();
   return gsxH("div", { ref: dlgRef, className: "gsx-modal", role: "dialog", "aria-modal": "true", "aria-label": "One suppressor for several guns" },
     gsxH("div", { className: "gsx-dlg", style: { maxWidth: "1120px" } },
       gsxH("div", { className: "gsx-hd" }, gsxH("h2", null, "One suppressor for several guns"), gsxH("button", { type: "button", className: "gsx-btn ghost", "aria-label": "Close", onClick: function () { st.getState().close(); } }, gsxIcon("x", 18))),
@@ -497,7 +528,7 @@ function GsxCan() {
               gsxH("span", { style: { minWidth: 0 } }, gsxH("b", null, x.c.b + " " + x.c.n), gsxH("small", null, x.c.rated.join("; "))),
               gsxH("span", { className: "gsx-o2-n", "aria-label": x.n + " of " + items.length + " guns" }, x.n + "/" + items.length));
           })),
-          gsxH("p", { className: "gsx-own-note" }, "Not in the planner yet (no maker data on file): " + missing.join(", ") + ".")),
+          missing.length ? gsxH("p", { className: "gsx-own-note" }, "Not in the planner yet (no maker data on file): " + missing.join(", ") + ".") : null),
         gsxH("div", { className: "gsx-own-main" },
           !items.length ? gsxH("div", { className: "gsx-card", style: { padding: "12px" } }, gsxH("p", { className: "gsx-v" }, loading ? "Loading your saved builds…" : "No saved builds yet."), gsxH("p", { className: "gsx-d" }, "Save each gun you own as a build (Save, at the top of the configurator) to compare them here.")) : null,
           cur ? gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
@@ -512,7 +543,7 @@ function GsxCan() {
             var it = r.it, cn = it.key ? gsxCart(it.key).n : null;
             return gsxH("div", { key: i, className: "gsx-o2-bld" },
               gsxH("div", { style: { display: "flex", gap: "8px", alignItems: "flex-start" } }, gsxH("h3", { style: { flex: 1, minWidth: 0 } }, it.name), r.ok ? gsxPill("ok", "Both match") : r.maybe ? gsxPill("warn", "Check first") : gsxPill("bad", "No match")),
-              gsxH("p", { className: "gsx-d" }, [it.fa ? it.fa.brand + " " + it.fa.model : (it.def.name || it.def.id), cn, it.bbl != null ? gsxIn(it.bbl) + " barrel" : null].filter(Boolean).join(" · ")),
+              gsxH("p", { className: "gsx-d" }, [it.fa ? gsxFaName(it.fa) : (it.def.name || it.def.id), cn, it.bbl != null ? gsxIn(it.bbl) + " barrel" : null].filter(Boolean).join(" · ")),
               gsxRow(r.rt.lvl, r.rt.t, r.rt.d),
               gsxRow(r.mt.lvl, "Mount: " + r.mt.t, r.mt.d),
               (r.ok || r.maybe) && gsxCanAdds(cur.c) ? gsxH("p", { className: "gsx-own-note" }, gsxCanAdds(cur.c)) : null);

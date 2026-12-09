@@ -151,7 +151,10 @@ stays on the device.
   or past the muzzle. "Save this as my holster setup" stores the setup on the
   device. Change a part later (say a TLR-7A for an X300U-B) and the section
   says "Changed since you saved your holster setup" with the before and after.
-  A collapsible block gives TSA's rules for flying with a gun.
+  The build's size is also compared with the inside of three small hard cases
+  (Vault V100, V200 and V300), and a collapsible block gives TSA's rules for
+  flying with a gun, including TSA's advice to ask the airline about its own
+  limits and fees.
 - **Why:** Safariland matches its holsters to specific weapon-light models
   and marks the gun and light on the holster, and Four Brothers says
   light-bearing holsters usually need the exact light model. A new light or
@@ -164,23 +167,30 @@ stays on the device.
   [Four Brothers fit guide](https://fourbrothersinc.com/blogs/four-brothers-holsters-expertise/what-holster-fits-my-gun-compatibility-guide-for-pistols-lights-and-optics),
   [Dara Holsters on tall sights](https://daraholsters.com/blog/holsters-for-top-suppressor-ready-pistols),
   [Anrky Dex on threaded barrels and comps](https://helpcenter.anrkydexholsters.com/threaded-barrels-and-compensators/),
-  [TSA: transporting firearms](https://tsa.gov/travel/transporting-firearms-and-ammunition)
+  [TSA: transporting firearms](https://tsa.gov/travel/transporting-firearms-and-ammunition),
+  [Vault by Peli brochure 2026](https://media.pelican.com/docs/brochures/Vault-by-Peli-Brochure-2026.pdf)
   (checked 9 December 2026).
 
 ## 7. Case fit and travel (long guns)
 
 ![Case fit for an AR with a suppressor](screenshots/owner2-case.jpg)
 
-- **What it does:** gives the build's length, height and thickness and how
-  much room is left inside a Pelican 1750 (50.38 × 13.33 × 5.33 in inside,
-  from Pelican's sell sheet). Length is the maker's figure when the build is
-  the factory gun, otherwise it is measured on the 3D model with everything on
-  the build, suppressor included. Same TSA block as above.
+- **What it does:** gives the build's length, height and thickness and
+  compares them with the inside of five hard cases: the Pelican 1750 (50.38 ×
+  13.33 × 5.33 in, from Pelican's sell sheet) and the Vault V700, V730, V770
+  and V800 (from the Vault by Peli 2026 brochure, which prints sizes in cm).
+  Each case shows "room on all sides" with the least room left, "only … to
+  spare" when a side has under 1 in, or "too small" with the side that is too
+  big. Length is the maker's figure when the build is the factory gun,
+  otherwise it is measured on the 3D model with everything on the build,
+  suppressor included. Same TSA block as above.
 - **Why:** cases are sold by inside size, and the two numbers owners guess
   wrong are the length with a muzzle device or suppressor and the height with
   an optic. Both are live values of the build.
 - **Limits:** the 3D model is close to the real gun, not exact, and the text
-  says to measure before buying. One case so far.
+  says to measure before buying. The Vault brochure does not mention guns or
+  padlocks, so Gunsemble compares sizes only and never says a case is
+  approved for flying.
 
 ## 8. Muzzle threads and suppressors
 
@@ -202,17 +212,19 @@ stays on the device.
   .300 WM rather than a named cartridge) always says to confirm with the
   maker. Suppressors are NFA items and banned or restricted in some states,
   and the section says so. It never suggests threading or changing a barrel.
-- **Data:** 13 suppressors from their makers' pages or catalogs (SilencerCo,
-  SureFire, HUXWRX, Dead Air, Thunder Beast, Rugged). Sizes that depend on the
-  setup are shown as ranges; SilencerCo's catalog gives two different sizes
-  for the Osprey 45, so none is shown. Four suppressors in the catalog have no
-  maker data yet and are named as such.
+- **Data:** 14 suppressors from their makers' pages or catalogs (SilencerCo,
+  SureFire, HUXWRX, Dead Air, Thunder Beast, Rugged; Rugged's Mustang22 added
+  in round 3). Sizes that depend on the setup are shown as ranges;
+  SilencerCo's catalog gives two different sizes for the Osprey 45, so none
+  is shown. Three suppressors in the catalog (SilencerCo's Harvester 300 and
+  Harvester Big Bore, Dead Air's Mask HD) have no maker data yet and are named
+  as such.
 
 ## 9. One suppressor for several guns
 
 ![Planner across saved builds](screenshots/owner2-planner.jpg)
 
-- **What it does:** opens from the muzzle section. Ranks the 13 suppressors
+- **What it does:** opens from the muzzle section. Ranks the 14 suppressors
   by how many of the owner's saved builds (plus the one on screen) match on
   both the maker's caliber rating and a listed mount. Each gun gets "Both
   match", "Check first" or "No match", with the reason, and the added length
@@ -276,12 +288,40 @@ stays on the device.
 - An automated WCAG 2.1 AA scan (axe-core) of the new sections and the
   planner finds no violations at 1440 × 1000 or 390 × 844.
 
+## Round 3 refinements (9 December 2026, live version 1796814691-509e)
+
+Round 3 widens the round 2 tools with facts read from makers' and TSA's own
+pages, and checks every tool on far more builds.
+
+| Change | Why it belongs |
+| --- | --- |
+| Case fit compares long guns with five hard cases instead of one: Pelican 1750 and Vault V700, V730, V770 and V800 | Owners shop by inside size; one case could not tell a short PCC owner that a 36.5 in case is enough, or a 16 in AR owner with a suppressor which case is the shortest that fits |
+| Handguns get the same size check against three small hard cases (Vault V100, V200, V300) | TSA requires a locked hard-sided container for a checked handgun, and the size with a light, comp or suppressor comes from the build |
+| TSA block adds TSA's advice to ask the airline about its own limits and fees, including ammunition | TSA's page says "Ask your airline about limitations or fees that may apply" and to check ammunition quantity limits with the airline |
+| Rugged's Mustang22 joins the suppressor check and planner (rated for .22 LR, 1/2x28 mount, 5.3 or 3.4 in) | It was one of four suppressors in the catalog with no maker data; its maker page was already on file |
+| Usual thread pitches for .40 S&W pistols: 9/16x24, M14.5x1 LH for Glock and HK, M13.5x1 LH for SIG Sauer (none for the P320) | A threaded .40 barrel with no stated pitch showed nothing; Silencer Shop's guide states these, and they are always labelled usual with "Check first" |
+| Gun names no longer repeat the brand ("Ruger-57", not "Ruger Ruger-57") | Found by the sweep below |
+
+Sources: [Vault by Peli brochure 2026](https://media.pelican.com/docs/brochures/Vault-by-Peli-Brochure-2026.pdf)
+(sizes printed in cm; it does not mention guns or locks, so Gunsemble compares
+sizes only), [TSA: transporting firearms](https://tsa.gov/travel/transporting-firearms-and-ammunition),
+[Rugged Mustang22](https://www.ruggedsuppressors.com/mustang22),
+[Silencer Shop common barrel threads](https://silencershop.com/blog/common-barrel-thread-reference),
+all read 9 December 2026.
+
+**Sweep:** 207 builds (all 14 platforms, all 49 spec-record guns, two guns from
+each control family, and a sample of researched and listed guns on every
+platform) were opened with every owner section read. No page errors, no
+"undefined" or "NaN" text, the holster section only on handguns and case fit
+only on long guns; the muzzle section is left out on shotguns, break-actions
+and revolvers by design.
+
 ## Ideas not built yet
 
 | Idea | Why it waits |
 | --- | --- |
-| More holster makers' fit charts and more hard cases | Each maker publishes its own chart; only Safariland's and one Pelican case are in so far |
-| The four suppressors with no maker data | Their makers' pages had no caliber rating or size that could be read |
+| More holster makers' fit charts and more hard cases | Each maker publishes its own chart and case sizes; Safariland's chart and 8 cases (Pelican 1750, Vault V100 to V800) are in so far |
+| The three suppressors with no maker data | Harvester 300, Harvester Big Bore and Mask HD: no maker page with a caliber rating or size has been read yet (the Harvesters are not in SilencerCo's 2024 catalog) |
 | Trip check (state rules along a route) | The most legally sensitive idea; NFA transport rules were being rewritten in 2026 |
 | Hunting check | 51 sets of rules by species, zone and season, changing every year |
 

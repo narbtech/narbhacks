@@ -52,6 +52,8 @@ function gsxOwnStyle() {
 // ---------- small helpers
 function gsxN0(x) { return x == null || !isFinite(x) ? "\u2014" : Math.round(x).toLocaleString("en-US"); }
 function gsxN1(x) { return x == null || !isFinite(x) ? "\u2014" : (Math.round(x * 10) / 10).toFixed(1); }
+// "Ruger Ruger-57" reads as a typo: skip the brand when the model already starts with it.
+function gsxFaName(fa) { if (!fa) return ""; var b = fa.brand || "", m = fa.model || ""; return b && m.toLowerCase().indexOf(b.toLowerCase()) === 0 ? m : (b + " " + m).trim(); }
 function gsxN2(x) { return x == null || !isFinite(x) ? "\u2014" : (Math.round(x * 100) / 100).toFixed(2); }
 function gsxSgn1(x) { if (x == null || !isFinite(x)) return "\u2014"; var r = Math.round(x * 10) / 10; return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r).toFixed(1); }
 function gsxOwnSrcs(keys) { return gsxSrcList(GSX_OWN_SRC, keys); }
@@ -298,8 +300,8 @@ function GsxAmmo(props) {
   var facRec = vel && wt && wt.basis === "factory" && wt.factoryOz && Math.abs(wt.delta) > 0.5 ? gsxRecoil(ch.key, L, vel.v, (wt.factoryOz + (wt.loaded ? wt.loaded - wt.total : 0)) / 16) : null;
   var srcKeys = [];
   var from = ch.from === "barrel" ? "from the barrel on this build: " + ((ch.part.brand && !/^factory$/i.test(ch.part.brand) ? ch.part.brand + " " : "") + ch.part.name).replace(/[.\s]+$/, "")
-    : ch.from === "listing" ? "from the " + fa.brand + " " + fa.model + " listing"
-    : ch.from === "name" ? "from the " + fa.brand + " " + fa.model + " listing's name"
+    : ch.from === "listing" ? "from the " + gsxFaName(fa) + " listing"
+    : ch.from === "name" ? "from the " + gsxFaName(fa) + " listing's name"
     : ch.from === "owner" ? "you picked this; match it to your barrel's marking"
     : ch.from === "platform" ? "Gunsemble's " + (def.name || def.id) + " parts are built for it" : "";
   var setPick = function (k) { gsxSetPick((fa && fa.id) || def.id, k); };
@@ -480,7 +482,7 @@ function GsxZero() {
   var unit = z.unit || "moa";
   var rows = sol && sol.ok ? set.d.map(function (d) { return sol.rows.find(function (r) { return Math.abs(r.x - d) < 1e-6; }) || gsxBalAt(sol, d); }).filter(Boolean) : [];
   var close5 = sol && sol.ok ? gsxBalAt(sol, cls === "hg" ? 3 : 5) : null;
-  var title = fa ? fa.brand + " " + fa.model : def ? def.name || def.id : "Build";
+  var title = fa ? gsxFaName(fa) : def ? def.name || def.id : "Build";
   var opt = def && build ? gsxOpt(def, build, "optic") : null;
   var od = opt ? gsxOpticFor(opt) : null;
   var sightName = od ? od.b + " " + od.n : opt ? (opt.brand ? opt.brand + " " : "") + opt.name : def && build && (gsxOpt(def, build, "sights") || def.id === "ak") ? "iron sights" : "no optic or sights yet";
@@ -699,7 +701,7 @@ function GsxOwner() {
   var _ok = R.useState(true), stored = _ok[0], setStored = _ok[1];
   var parts = R.useMemo(function () { try { return def && build ? gsxOwnParts(def, build) : null; } catch (e) { return null; } }, [def, build]);
   if (!def || !build || !parts) return null;
-  var fa = parts.fa, title = fa ? fa.brand + " " + fa.model : (def.name || def.id) + " build";
+  var fa = parts.fa, title = fa ? gsxFaName(fa) : (def.name || def.id) + " build";
   var ch = gsxChamber(def, build), cart = ch && ch.key ? gsxCart(ch.key) : null;
   var bbl = gsxBarrelIn(def, build, fa);
   var sub = [cart ? cart.n : null, bbl != null ? gsxN1(bbl).replace(/\.0$/, "") + " in barrel" : null, fa && fa.type ? null : null].filter(Boolean).join(" · ");
@@ -765,5 +767,5 @@ function GsxOwner() {
             gsxOwnSrcs(["cpsa"])),
           fa && fa.url ? gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
             gsxH("p", { className: "gsx-k" }, "Manual, warranty and service"),
-            gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "The maker's page for this model: ", gsxH("a", { className: "gsx-link", href: fa.url, target: "_blank", rel: "noopener noreferrer" }, fa.brand + " " + fa.model))) : null))));
+            gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "The maker's page for this model: ", gsxH("a", { className: "gsx-link", href: fa.url, target: "_blank", rel: "noopener noreferrer" }, gsxFaName(fa)))) : null))));
 }

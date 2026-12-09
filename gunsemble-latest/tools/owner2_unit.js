@@ -118,6 +118,21 @@ const fs = require('fs');
     eq('planner length SOCOM', o.canAdds(can('SOCOM556-RC2')), "Length: adds 3.8 in (maker's figure); weight: 17 oz.");
     eq('planner length none', o.canAdds({ len: null, oz: null }), null);
     eq('planner weight only', o.canAdds({ len: null, oz: 9 }), 'Weight: 9 oz.');
+    // usual pitch for .40 S&W (round 3): by maker, never for a SIG P320
+    const pt = (brand, model, key) => { const r = o.pitchTyp({ id: 'pistol' }, { brand, model, family: '' }, key, null); return r ? r.p : null; };
+    eq('typical .40 Glock', pt('Glock', 'G22 Gen5', '40sw'), 'M14.5x1 LH');
+    eq('typical .40 S&W', pt('Smith & Wesson', 'M&P40 M2.0', '40sw'), '9/16x24');
+    eq('typical .40 SIG P226', pt('SIG Sauer', 'P226', '40sw'), 'M13.5x1 LH');
+    eq('typical .40 SIG P320 none', pt('SIG Sauer', 'P320 Full', '40sw'), null);
+    eq('typical 9mm Glock unchanged', pt('Glock', 'G19 Gen5', '9mm'), 'M13.5x1 LH');
+    // case fit: sizes only, the smallest room or what is too big
+    const box = [{ b: 'Test', n: 'Box', in: [10, 5, 2] }];
+    eq('case fit too long', o.caseFit(box, 11, 4, 1).map(r => [r.lvl, r.t, r.d]), [['bad', 'Test Box: too small', '1 in too long. Inside 10 × 5 × 2 in.']]);
+    eq('case fit two sides over', o.caseFit(box, 11, 5.5, 1)[0].d, '1 in too long, 0.5 in too tall. Inside 10 × 5 × 2 in.');
+    eq('case fit tight', o.caseFit(box, 9.5, 4, 1).map(r => [r.lvl, r.t]), [['warn', 'Test Box: only 0.5 in to spare in length']]);
+    eq('case fit room', o.caseFit(box, 8, 3, 0.5).map(r => [r.lvl, r.t, r.d]), [['ok', 'Test Box: room on all sides', 'At least 1.5 in to spare. Inside 10 × 5 × 2 in.']]);
+    eq('case fit no length', o.caseFit(box, null, 3, 1), []);
+    eq('case fit missing height ignored', o.caseFit(box, 8, null, 0.5)[0].lvl, 'ok');
     return T;
   }));
 
@@ -159,6 +174,12 @@ const fs = require('fs');
     const canIds = [].concat(...o.cans.map(c => c.ids)), qdIds = [].concat(...Object.values(o.canQD).map(q => q.ids));
     ok('suppressor ids exist as parts', canIds.every(i => ids.has(i)), canIds.filter(i => !ids.has(i)));
     ok('QD muzzle device ids exist as parts', qdIds.every(i => ids.has(i)), qdIds.filter(i => !ids.has(i)));
+    // every suppressor in the catalog is either in the planner or named as having no maker data yet
+    const supp = new Set();
+    for (const p of P) { const d = await g.loadPlat(p); d.slots.forEach(s => (s.options || []).forEach(x => { if (x.category === 'muzzle.suppressor') supp.add(x.id); })); }
+    const noData = o.canNoData.map(x => x[0]), loose = [...supp].filter(i => !canIds.includes(i) && !noData.includes(i));
+    ok('every catalog suppressor is in the planner or named as having no data', supp.size > 10 && !loose.length, { n: supp.size, loose });
+    ok('planner names only suppressors still without data', JSON.stringify(o.canMissing()) === JSON.stringify(['Harvester 300', 'Harvester Big Bore', 'Mask HD']), o.canMissing());
     // controls: every gun id exists, sides are known words, sources https
     const sides = ['both', 'reversible', 'optional-both', 'center', 'tang', 'crossbolt', 'left', 'right', 'none'];
     const cBad = [];
@@ -173,8 +194,11 @@ const fs = require('fs');
     // holster, case and TSA facts are sourced
     const fBad = [];
     Object.keys(o.carry.facts).forEach(k => o.carry.facts[k].forEach(x => { if (!x.s || !https(x.src && x.src.u)) fBad.push(k); }));
-    o.carry.cases.forEach(c => { if (!(c.in && c.in.length === 3) || !https(c.src && c.src.u)) fBad.push('case ' + c.n); });
+    o.carry.cases.concat(o.carry.small || []).forEach(c => { if (!(c.in && c.in.length === 3 && c.in.every(x => x > 0)) || !https(c.src && c.src.u)) fBad.push('case ' + c.n); });
+    [o.carry.cases, o.carry.small || []].forEach(l => l.forEach((c, i) => { if (i && l[i - 1].in[0] > c.in[0]) fBad.push('case order ' + c.n); }));
+    if (!(o.carry.small || []).length) fBad.push('no small cases');
     if (!https(o.carry.tsa.src.u) || !o.carry.tsa.pts.length) fBad.push('tsa');
+    if (!o.carry.tsa.pts.some(p => /airline about its own limits and fees/.test(p))) fBad.push('tsa airline line');
     o.pitchList.forEach(t => { if (!o.pitchNorm(t.p) || !https(t.src && t.src.u)) fBad.push('pitch ' + t.id); });
     ok('carry facts, case sizes, TSA points and pitch guides are sourced', !fBad.length, fBad);
     return T;

@@ -23,6 +23,8 @@ OUT = os.path.join(ROOT, 'src', 'owner2_data.js')
 TODAY = '2026-12-09'
 J = lambda x: json.dumps(x, separators=(',', ':'), ensure_ascii=False)
 load = lambda n: json.load(open(os.path.join(R2, n), encoding='utf-8'))
+R3 = os.path.join(ROOT, 'research', 'round3')
+load3 = lambda n: json.load(open(os.path.join(R3, n), encoding='utf-8')) if os.path.exists(os.path.join(R3, n)) else {}
 S = lambda s: {'t': s.get('title') or s['publisher'], 'p': s['publisher'], 'u': s['url']}
 
 # ---------------------------------------------------------------- 1) spec records for listed guns
@@ -219,9 +221,12 @@ def carry():
     facts = {}
     for f in c['facts']:
         facts.setdefault(f['key'], []).append({'s': f['statement'], 'src': S(f['source'])})
-    cases = [{'b': x['brand'], 'n': x['model'], 'in': x['interiorIn'], 'ex': x.get('exteriorIn'), 'src': S(x['source'])} for x in c.get('longCases', [])]
+    c3 = load3('cases.json')  # round 3 (2026-12-09): Vault by Peli long and small cases, TSA's airline line
+    cs = lambda xs: sorted(({'b': x['brand'], 'n': x['model'], 'in': x['interiorIn'], 'ex': x.get('exteriorIn'), 'src': S(x['source'])} for x in xs), key=lambda x: x['in'][0])
+    tsa_pts = c['tsa']['points'] + [x['point'] for x in c3.get('tsaExtra', []) if x['source']['url'] == c['tsa']['source']['url']]
     return {'facts': facts, 'look': [{'m': x['maker'], 'u': x['url'], 'how': x['how']} for x in c.get('fitLookups', [])],
-            'cases': cases, 'tsa': {'pts': c['tsa']['points'], 'src': S(c['tsa']['source'])}}
+            'cases': cs(c.get('longCases', []) + c3.get('longCases', [])), 'small': cs(c3.get('smallCases', [])),
+            'tsa': {'pts': tsa_pts, 'src': S(c['tsa']['source'])}}
 
 
 # ---------------------------------------------------------------- 4) suppressors
@@ -252,6 +257,7 @@ RATE = {
     'Obsidian 9': {'l': ['9mm'], 'r': ['380', '32acp', '30sc', '57x28'], 'chk': ['357sig', '38super'],
                    'x': {'300blk': 'subsonic only', '350leg': ''}, 'min': {'300blk': 8, '350leg': 16}},
     'Wolfman 9 mm': {'l': ['9mm', '556nato', '300blk', '762x39', '350leg', '357mag'], 'r': ['223rem', '223wylde', '380', '38spl']},
+    'Mustang22': {'l': ['22lr']},  # round 3: "Full-Auto Rated for 22LR", nothing else named
 }
 # QD systems: the app's muzzle devices from the same maker system that the suppressor maker's mount text names.
 QD = {
@@ -268,17 +274,18 @@ SIZE = {
     'Obsidian 9': {'alt': 'standard setup; short setup 4.85 in and 8.7 oz'},
     'Wolfman 9 mm': {'alt': 'long setup without a mount; short setup 5.13 in and 9.8 oz'},
     'Ultra 9': {'ozTxt': '10.0 oz with the CB mount, 11.8 oz direct thread'},
+    'Mustang22': {'alt': 'standard setup; short setup 3.4 in and 2.4 oz'},
 }
 NAME_KEY = [('SOCOM556', 'SOCOM556-RC2'), ('Flow 556K', 'Flow 556K'), ('Saker', 'Saker 556'), ('Omega 36M', 'Omega 36M'), ('Omega 9K', 'Omega 9K'),
             ('Sandman', 'Sandman-S'), ('Omega 300', 'Omega 300'), ('Osprey', 'Osprey 45'), ('Sparrow', 'Sparrow 22'), ('Ultra 9', 'Ultra 9'),
-            ('Obsidian 45', 'Obsidian 45'), ('Obsidian 9', 'Obsidian 9'), ('Wolfman', 'Wolfman 9 mm')]
+            ('Obsidian 45', 'Obsidian 45'), ('Obsidian 9', 'Obsidian 9'), ('Wolfman', 'Wolfman 9 mm'), ('Mustang22', 'Mustang22')]
 PITCH_ID = ['ar556', 'ar556b', '300blk', '308', 'ak74', '9us', '9gsh', '45', '22lr', '308bolt', 'mini14']
 
 
 def cans():
     m = load('muzzle.json')
     out = []
-    for s in m['suppressors']:
+    for s in m['suppressors'] + load3('muzzle3.json').get('suppressors', []):
         key = next(k for n, k in NAME_KEY if n in s['model'])
         rt = RATE[key]
         mounts = []
@@ -294,6 +301,8 @@ def cans():
     assert len(m['typical']) == len(PITCH_ID)
     for pid, t in zip(PITCH_ID, m['typical']):
         typ.append({'id': pid, 'what': t['what'], 'p': t['pitch'], 's': t['statement'], 'src': S(t['source'])})
+    for t in load3('muzzle3.json').get('typical', []):  # round 3: .40 S&W
+        typ.append({'id': t['id'], 'what': t['what'], 'p': t['pitch'], 's': t['statement'], 'src': S(t['source'])})
     return out, typ
 
 
