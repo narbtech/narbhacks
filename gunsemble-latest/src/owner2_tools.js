@@ -114,10 +114,13 @@ function gsxOffered(fa) {
 function GsxCartConfirm(props) {
   var fa = props.fa, cur = props.cur, cm = gsxSpecMeta(fa), off = gsxOffered(fa);
   return gsxH("div", { style: { marginTop: "8px" } },
-    gsxH("p", { className: "gsx-d" }, cm && cm.o && cm.o.length > 1 ? fa.brand + " sells the " + fa.model + " in " + cm.o.length + " chamberings. Pick the one marked on your barrel:" : "The model name alone doesn't tell Gunsemble which chamber your " + fa.model + " has. Pick the cartridge marked on your barrel:"),
+    // "lists", not "sells": round 4 also carries chamberings the maker's page marks as no longer made (an owner may have one)
+    gsxH("p", { className: "gsx-d" }, cm && cm.o && cm.o.length > 1 ? fa.brand + " lists the " + fa.model + " in " + cm.o.length + " chamberings. Pick the one marked on your barrel:" : "The model name alone doesn't tell Gunsemble which chamber your " + fa.model + " has. Pick the cartridge marked on your barrel:"),
     gsxH("div", { className: "gsx-chips", role: "group", "aria-label": "Cartridges the maker lists", style: { marginTop: "6px" } }, off.map(function (o) {
       return gsxH("button", { key: o.c, type: "button", className: "gsx-chip", "aria-pressed": !!o.k && o.k === cur, disabled: !o.k, title: o.k ? null : "Not in Gunsemble's cartridge list yet", onClick: function () { if (o.k) gsxSetPick(fa.id, o.k); } }, o.c);
-    })));
+    })),
+    // a greyed chip says nothing on a phone (no hover), so say why in words
+    off.some(function (o) { return !o.k; }) ? gsxH("p", { className: "gsx-d", style: { marginTop: "6px" } }, "A greyed-out cartridge is not in Gunsemble's ammo data yet, so there is no check for it here.") : null);
 }
 
 // ---------- shared: what is really on the build

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Round-2 owner data (2026-12-09): builds src/owner2_data.js from research/round2/*.json and research/round3/*.json.
+"""Round-2 owner data (2026-12-09): builds src/owner2_data.js from research/round2/*.json, research/round3/*.json and research/round4/*.json.
 
     python3 tools/gen_owner2.py
 
@@ -25,6 +25,8 @@ J = lambda x: json.dumps(x, separators=(',', ':'), ensure_ascii=False)
 load = lambda n: json.load(open(os.path.join(R2, n), encoding='utf-8'))
 R3 = os.path.join(ROOT, 'research', 'round3')
 load3 = lambda n: json.load(open(os.path.join(R3, n), encoding='utf-8')) if os.path.exists(os.path.join(R3, n)) else {}
+R4 = os.path.join(ROOT, 'research', 'round4')
+load4 = lambda n: json.load(open(os.path.join(R4, n), encoding='utf-8')) if os.path.exists(os.path.join(R4, n)) else {}
 S = lambda s: {'t': s.get('title') or s['publisher'], 'p': s['publisher'], 'u': s['url']}
 
 # ---------------------------------------------------------------- 1) spec records for listed guns
@@ -91,17 +93,23 @@ def mag_tags(t, cap):
 
 
 def qa_apply(r, fx):
-    """Round 3: the QA pass's changes (research/round3/specs3-qa.json) on a helper's record. Returns the record, the
-    extra chamberings ({caliber, as?, source}) from other maker pages, and the page that lists calibersOffered."""
+    """Rounds 3 and 4: the QA pass's changes (research/round3/specs3-qa.json, round4/specs4-qa.json) on a helper's record.
+    Returns the record, the extra chamberings ({caliber, as?, source}) from other maker pages, the page that lists
+    calibersOffered, and the chamberings the maker's page marks as no longer made (round 4)."""
     r = dict(r)
     for k, v in (fx or {}).get('set', {}).items():
         r[k] = v
     for k in (fx or {}).get('drop', []):
         r.pop(k, None)
-    also = [a for a in (fx or {}).get('also', []) if a['caliber'] != r['caliber'] and a['caliber'] not in (r.get('calibersOffered') or [])]
+    cand = list(r.pop('alsoMadeIn', None) or []) + list((fx or {}).get('also', []))  # round 4: a helper may name them too
+    also = []
+    for a in cand:
+        if a['caliber'] != r['caliber'] and a['caliber'] not in (r.get('calibersOffered') or []) and all(a['caliber'] != b['caliber'] for b in also):
+            also.append(a)
     if also:  # confirm() and the chamber chips see every chambering the maker sells
         r['calibersOffered'] = (r.get('calibersOffered') or [r['caliber']]) + [a['caliber'] for a in also]
-    return r, also, (fx or {}).get('offeredSource')
+    past = [c for c in (fx or {}).get('past', []) if c != r['caliber'] and c not in (r.get('calibersOffered') or [])]
+    return r, also, (fx or {}).get('offeredSource'), past
 
 
 def spec_rounds():
@@ -109,6 +117,8 @@ def spec_rounds():
     yield load('specs-input.json'), load('specs.json'), load('listed-tags.json'), {}, 'gunsemble-research-r2'
     if load3('specs3.json'):
         yield load3('specs3-input.json'), load3('specs3.json'), load3('listed-tags3.json'), load3('specs3-qa.json').get('fixes', {}), 'gunsemble-research-r3'
+    if load4('specs4.json'):
+        yield load4('specs4-input.json'), load4('specs4.json'), load4('listed-tags4.json'), load4('specs4-qa.json').get('fixes', {}), 'gunsemble-research-r4'
 
 
 def spec_records():
@@ -122,8 +132,9 @@ def spec_records():
             if i in seen or i not in inp:
                 continue
             seen.add(i)
-            if i in EXCLUDE:
-                skipped.append((i, EXCLUDE[i]))
+            why_not = EXCLUDE.get(i) or (qa.get(i) or {}).get('exclude')
+            if why_not:
+                skipped.append((i, why_not))
                 continue
             rec, meta[i] = spec_record(inp[i], r, listed_tags.get(i), qa.get(i), found_by)
             recs.append(rec)
@@ -132,14 +143,15 @@ def spec_records():
 
 def spec_record(x, r, tags, fx, found_by):
     """One researched catalog record and its GSX_SPEC_META entry. tags: the catalog's own tags for the listed record
-    (kept; only added to). fx: the round-3 QA pass's changes for this gun, if any."""
+    (kept and only added to, unless the QA pass names a tag the maker's page contradicts). fx: the QA pass's changes
+    for this gun, if any (rounds 3 and 4)."""
     i = r['id']
-    r, also, off_src = qa_apply(r, fx)
-    fig = FIG.get(i) or (fx or {}).get('figures')
+    r, also, off_src, past = qa_apply(r, fx)
+    fig = FIG.get(i) or (fx or {}).get('figures') or r.get('figures')
     src = dict(r['source'])
     src.setdefault('retrievedAt', TODAY)
     action = ACTION_FIX.get(i, r['action'])
-    reg = list(tags or [])
+    reg = [t for t in (tags or []) if t not in ((fx or {}).get('dropTags') or [])]  # round 4: only a tag the maker's page contradicts is dropped
     base = 'firearm.handgun' if x['type'].startswith('handgun.') else 'firearm.shotgun' if x['type'].startswith('shotgun.') else 'firearm.rifle'
     add = [base]
     if base == 'firearm.rifle' and SEMI_ACTION.search(action):
@@ -161,6 +173,8 @@ def spec_record(x, r, tags, fx, found_by):
     for s_ in ([off_src] if off_src else []) + [a['source'] for a in also]:
         if all(s_['url'] != t['url'] for t in sources):
             sources.append(dict(s_))
+    if past:  # round 4: the maker's page still lists them, marked as no longer made; an owner may have one
+        specs.append({'label': 'No longer made in', 'value': ', '.join(past), 'source': src})
     if fig:
         specs.append({'label': 'Figures shown', 'value': fig, 'source': src})
     assert len({(row['label'], row['value']) for row in specs}) == len(specs), i  # the firearm panel keys rows by label and value
@@ -182,9 +196,10 @@ def spec_record(x, r, tags, fx, found_by):
         rid = re.sub(r'[^a-z0-9.-]+', '-', rid.lower()).strip('-')
         rec['listings'].append({'retailerId': rid, 'kind': 'manufacturer-page', 'url': L['url'], 'title': L.get('title') or x['model'],
                                 'foundBy': found_by, 'checkedAt': TODAY})
-    m = {'c': 1 if confirm(x, r) else 0}
-    if len(offered) >= 2:
-        m['o'] = offered
+    pick = offered + past if offered else ([r['caliber']] + past if past else [])  # every chambering the owner can pick
+    m = {'c': 1 if confirm(x, dict(r, calibersOffered=pick)) else 0}
+    if len(pick) >= 2:
+        m['o'] = pick
     if fig:
         m['f'] = fig
     return rec, m

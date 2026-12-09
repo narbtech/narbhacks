@@ -150,7 +150,12 @@ const fs = require('fs');
         : !(f.sources || []).length ? 'no sources' : !(f.sources || []).every(s => https(s.url)) ? 'source not https' : !(f.listings || []).every(l => https(l.url)) ? 'listing not https' : null;
       if (miss) bad.push(r.id + ': ' + miss);
     });
-    ok('110 spec records (49 from round 2, 61 from round 3) load as researched, complete and sourced', o.specRecs.length === 110 && !bad.length, { n: o.specRecs.length, bad });
+    ok('168 spec records (49 from round 2, 61 from round 3, 58 from round 4) load as researched, complete and sourced', o.specRecs.length === 168 && !bad.length, { n: o.specRecs.length, bad });
+    // round 4: a chambering the maker's page marks as no longer made stays pickable; a tag the maker's page contradicts is gone
+    const pastBad = o.specRecs.filter(r => (r.specs || []).some(s => s.label === 'No longer made in' && !s.value.split(', ').every(c => ((o.meta[r.id] || {}).o || []).includes(c)))).map(r => r.id);
+    ok('every chambering a maker no longer makes can still be picked', !pastBad.length && o.specRecs.some(r => (r.specs || []).some(s => s.label === 'No longer made in')), pastBad);
+    const semiBad = o.specRecs.filter(r => /^(Bolt|Lever|Pump|Break|Falling|Straight|Side-by-side)/.test(r.action || '') && (g.cr(r.id).regulatory || []).includes('firearm.semi-auto-rifle')).map(r => r.id);
+    ok('no manually operated gun carries the semi-automatic rifle tag', !semiBad.length, semiBad);
     // round 3: every caliber or figures row cites a page; a chambering found on another maker page can be picked; a gun sold in
     // two or more chamberings always asks; a gun that does not ask has a caliber the ammo check knows
     const rowBad = [];
@@ -321,6 +326,21 @@ const fs = require('fs');
     await page.evaluate(() => window.__gs.ue.getState().openPlatform('ar15')); await page.waitForTimeout(1600); await openSummary();
     T('a broken saved case is ignored', /Add my case/.test(await secText('Case fit and travel') || '') && /Vault V700/.test(await secText('Case fit and travel') || ''), (await secText('Case fit and travel') || '').slice(0, 400));
     await page.evaluate(() => localStorage.removeItem('gunsemble:my-case'));
+    // round 4: the chamber prompt for a gun whose maker lists many chamberings, some of them not in the ammo data
+    const chipSel = 'section[aria-label="Ammo and performance"] [aria-label="Cartridges the maker lists"] button';
+    await openFa('winchester-xpr');
+    const xpr = await secText('Ammo and performance') || '';
+    T('a gun listed in many chamberings asks with the count', /Winchester lists the XPR in 18 chamberings\. Pick the one marked on your barrel/.test(xpr), xpr.slice(0, 300));
+    T('a greyed-out chamber chip is explained in words', /A greyed-out cartridge is not in Gunsemble's ammo data yet/.test(xpr), xpr.slice(0, 600));
+    const chips = await page.$$eval(chipSel, bs => bs.map(b => ({ t: b.innerText.trim(), d: b.disabled })));
+    T('one chip per chambering, and only cartridges without ammo data are greyed', chips.length === 18 && chips.filter(c => c.d).map(c => c.t).join('|') === '.270 Winchester Short Magnum|6.8 Western|.338 Winchester Magnum|.400 Legend|.325 Winchester Short Magnum', chips);
+    for (const b of await page.$$(chipSel)) if ((await b.innerText()).trim() === '.308 Winchester') { await b.click(); break; }
+    await page.waitForTimeout(600);
+    const xpr2 = await secText('Ammo and performance') || '';
+    T('picking a chambering chip sets the ammo check', /Chambered for\s+\.308 Winchester/i.test(xpr2) && /you picked this/.test(xpr2), xpr2.slice(0, 300));
+    await openFa('henry-long-ranger');
+    const lr = await secText('Ammo and performance') || '';
+    T('no greyed-chip line when every chambering is known', /Henry lists the Long Ranger in 4 chamberings/.test(lr) && !/greyed-out/.test(lr), lr.slice(0, 400));
   } catch (e) { T('reload checks ran', false, String(e).slice(0, 300)); }
 
   // ---------------------------------------------------------------- dates on the owner's own calendar

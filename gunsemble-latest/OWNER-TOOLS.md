@@ -411,11 +411,63 @@ long guns). At phone width (390×844) the Ronin and MCX-SPEAR LT show their
 chamber choices, the 870 SPS Turkey the new prompt, and the Glock 20 SF its
 caliber from the maker.
 
+## Round 7: maker specs for 58 more guns (9 December 2026, live version 1796845771-e3fa)
+
+422 catalog guns still had only a maker and model. Seven helpers read makers'
+own pages for 192 of them: batches 7 to 10 (CZ, Beretta, Walther, Heckler &
+Koch, Kimber, Colt, Winchester, Browning, Marlin, FN) and three batches of
+guns that the round-6 helpers never reached (SIG Sauer, Ruger, Henry, Savage
+Arms, Remington, Springfield Armory, Taurus, Mossberg). They wrote 59 records.
+A QA pass re-read 13 maker pages and searched the makers' own sites, changed
+22 records and left one out. Research files: `research/round4/specs4*.json`
+(the helpers' records exactly as written, and the QA pass's changes with the
+pages that show them).
+
+| What changed | Why it matters |
+| --- | --- |
+| 58 more guns (12 SIG Sauer, 10 Winchester, 7 Taurus, 6 Ruger, 5 Browning, 4 Henry, 4 Springfield Armory, 2 each CZ, Savage and Mossberg, 1 each Beretta, Kimber, Colt and Marlin) carry the maker's caliber, action, capacity (50), barrel (50), weight (41), MSRP where the page prints one (33) and a plain summary, each linked to the page it came from | The ammo check, speed and recoil, and zero card start from the maker's figures. 168 guns now have them |
+| 37 of the 58 ask the owner to pick the cartridge marked on the barrel | Most of the new guns are hunting rifles and shotguns that a maker sells in many chamberings; the app asks rather than assumes |
+| The SIG P320 Compact asks between .45 Auto and 9mm | Re-read: SIG's page lists two versions. The helper had recorded only the .45, so a 9mm owner would have been checked against the wrong cartridge |
+| The Taurus 1911 (.45 ACP, "Now available in 9mm"), the Stevens 320 (20 gauge page, 12 gauge on its Security page), the M1A Loaded (.308, and 6.5 Creedmoor on its own page) and the SIG CROSS (.308 and 6.5 Creedmoor, and .277 SIG Fury on its own page) list every chambering | Each further chambering comes from the maker's own page and shows in the gun's details with a link to it |
+| The Taurus GX4 record comes from the GX4 page | The helper had read the GX4 T.O.R.O., which is a separate catalog entry |
+| The Ruger Redhawk shows the first model Ruger lists (.44 Rem Mag, 7.5 in barrel) | The helper had picked a .357 Mag model; every other record follows the first listed model |
+| Four rifles show "No longer made in" next to the current chamberings: Winchester Model 70 Extreme Weather MB (1) and SS (13), Winchester XPR (1), Browning BLR Lightweight (12) | The maker's page still lists them, marked "no longer in production". An owner may have one, so it stays in the list to pick from |
+| Chamber lists restored for the Winchester XPR (17), Model 70 Extreme Weather MB (13), Browning X-Bolt 2 Speed (15) and BLR Lightweight (5) | The helper had left them out because some cartridge names were new to the research name list |
+| The chamber prompt reads "Winchester lists the XPR in 18 chamberings" | It said "sells", which is not true of a chambering the maker has stopped making |
+| A line under the chamber choices explains a greyed-out cartridge: "not in Gunsemble's ammo data yet, so there is no check for it here" | The reason used to show only when a mouse hovered over the chip, which a phone cannot do. 21 cartridges are greyed out on 10 guns (.270 WSM, 6.8 Western, .338 Win Mag and others) |
+| The Taurus 605 and the Henry Classic Lever Action .22 offer one chamber | A .357 Magnum cylinder also takes .38 Special, and a .22 rifle takes Short, Long and Long Rifle: those are not second chamberings to pick |
+| The SIG CROSS no longer carries the semi-automatic rifle tag | The catalog's listed entry had it by mistake; SIG's page titles the CROSS a bolt-action rifle |
+| The CZ Shadow 2 is left out | The page read was a retailer's page for the Shadow 2 SA, a different model |
+| 51 guns show which version the figures describe ("Figures shown") | Helpers now record it as they read the page |
+
+Makers that could not be read this time: CZ (its site now prints figures as
+images), Walther (its site does not allow page readers), Heckler & Koch (pages
+failed to load), Beretta (the spec chart arrives empty), Colt (chamberings but
+few figures) and Remington (most pages failed again). 55 guns were skipped
+with the reason kept in `specs4.json`, and 78 were not reached. These makers
+need another source, such as a printed catalog.
+
+The page-read pacing was also fixed: a page that fails on its own (blocked,
+missing, empty) no longer pauses every helper for five minutes; only a rate
+refusal does. The first pass lost most of its time to that.
+
+Checks: `tools/owner2_unit.js` now runs 137 (72 unit, 21 data, 37
+save-and-reload, 7 date). New: all 168 spec records load complete and sourced,
+every chambering a maker no longer makes can still be picked, no manually
+operated gun carries the semi-automatic rifle tag, and on the XPR the prompt
+shows the count, one chip per chambering with only the five unknown cartridges
+greyed, the line that explains them, and a pick that sets the ammo check; the
+Henry Long Ranger shows no such line. The 58 new guns were opened in the app:
+no page errors or broken text, and each finds a listed case with room. The
+prompt was read at phone width (390×844) on the XPR and BLR Lightweight and at
+1440×1000 on the Model 70 Extreme Weather SS.
+
 ## Ideas not built yet
 
 | Idea | Why it waits |
 | --- | --- |
-| Maker specs for the other 422 listed guns | Batches 7 to 17 wait for a fresh search allowance; Smith & Wesson's 40 guns need another source, such as the maker's printed catalog, because its product pages show no specs to the page reader |
+| Maker specs for the other 364 listed guns | Batches 11 to 17 (183 guns, from FN and Canik to Stoeger) have not been read yet. Smith & Wesson (40 guns), CZ, Walther, Heckler & Koch, Beretta, Colt and Remington need another source, such as the maker's printed catalog, because their product pages show no specs to the page reader |
+| Ammo data for 21 more cartridges | Makers list them for guns in the catalog (.270 WSM, 6.8 Western, .338 Win Mag, .264 Win Mag, .325 WSM and others), but Gunsemble has no sourced loads or SAAMI entries for them yet, so their chips are greyed out |
 | More holster makers' fit charts and more hard cases | Each maker publishes its own chart and case sizes; Safariland's chart and 8 cases (Pelican 1750, Vault V100 to V800) are in so far |
 | The three suppressors with no maker data | Harvester 300, Harvester Big Bore and Mask HD: no maker page with a caliber rating or size has been read yet (the Harvesters are not in SilencerCo's 2024 catalog) |
 | Trip check (state rules along a route) | The most legally sensitive idea; NFA transport rules were being rewritten in 2026 |
@@ -438,7 +490,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 since round 6. 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 since round 7. 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,
