@@ -64,6 +64,8 @@ function gsxDateNice(d) {
   var mo = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   return (m[3] ? parseInt(m[3], 10) + " " : "") + (m[2] ? mo[parseInt(m[2], 10) - 1] + " " : "") + m[1];
 }
+// Today on the owner's own calendar. toISOString() gives the UTC date, which is already tomorrow on a US evening.
+function gsxToday() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 var GSX_OWN_CHECKED = "8 December 2026";
 
 // ---------- 1) chamber of a build
@@ -602,7 +604,7 @@ function gsxZeroPng(c, o) {
   });
   y = Math.max(y + 10, H - 190);
   g.font = "400 22px sans-serif"; g.fillStyle = "#8a97a8";
-  var notes = ["Estimate from published data in the stated air. Confirm on paper before relying on it.", "Hold: + aim over, - aim under (or dial the same amount). Path: - is below the line of sight.", "Made with Gunsemble \u00b7 " + new Date().toISOString().slice(0, 10)];
+  var notes = ["Estimate from published data in the stated air. Confirm on paper before relying on it.", "Hold: + aim over, - aim under (or dial the same amount). Path: - is below the line of sight.", "Made with Gunsemble \u00b7 " + gsxToday()];
   notes.forEach(function (t) { g.fillText(t, 60, y); y += 36; });
   return c;
 }
@@ -654,7 +656,9 @@ function gsxValueNote(p) {
 }
 function gsxIcs(bats, months, title) {
   var esc = function (t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); };
-  var d = new Date(); d.setMonth(d.getMonth() + months);
+  // Start on day 28 or earlier: a monthly repeat that starts on the 29th to 31st skips the months without that day
+  // (RFC 5545 drops repeats that land on dates such as 30 February).
+  var d = new Date(); d.setDate(Math.min(d.getDate(), 28)); d.setMonth(d.getMonth() + months);
   var ymd = function (x) { return x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0"); };
   var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
   var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gunsemble//Owner file//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
@@ -678,7 +682,7 @@ function gsxOwnHtml(o) {
     "body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#111;max-width:820px;margin:24px auto;padding:0 18px}h1{font-size:24px;margin:0}h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #111;padding-bottom:4px;margin-top:26px}" +
     "table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{width:28%;font-weight:600}.n{text-align:right;white-space:nowrap}.m{color:#555;font-size:13px}.tot td{font-weight:700;border-top:2px solid #111}" +
     "@media print{body{margin:0}a{color:#111}}</style></head><body>" +
-    "<h1>" + e(o.title) + "</h1><p class=m>" + e(o.sub) + "<br>Owner file made with Gunsemble on " + e(new Date().toISOString().slice(0, 10)) + ". Build code: " + e(o.code || "") + "</p>" +
+    "<h1>" + e(o.title) + "</h1><p class=m>" + e(o.sub) + "<br>Owner file made with Gunsemble on " + e(gsxToday()) + ". Build code: " + e(o.code || "") + "</p>" +
     "<h2>My records</h2><table>" + recRows + "</table><p class=m>Keep this file somewhere safe. ATF publishes a personal firearms record form for the same purpose: <a href=\"" + GSX_OWN_SRC.atfRecord.u + "\">ATF P 3312.8</a>.</p>" +
     "<h2>Parts and value</h2><table><tr><th>Part</th><th>Item</th><th>Type</th><th class=n>Price</th></tr>" + (p.fa ? "<tr><td>Firearm</td><td>" + e(o.title) + "</td><td>As shipped</td><td class=n>" + (p.gunMsrp ? "$" + gsxN0(p.gunMsrp) + " MSRP" : "not on file") + "</td></tr>" : p.base != null ? "<tr><td>Base</td><td>Receiver or frame and small parts</td><td></td><td class=n>$" + gsxN0(p.base) + " sample</td></tr>" : "") + rows +
     "<tr class=tot><td colspan=3>" + (p.noGunPrice ? "Added parts (the gun's price is not on file)" : "Estimated value") + "</td><td class=n>$" + gsxN0(p.value) + "</td></tr></table>" +

@@ -308,6 +308,38 @@ const fs = require('fs');
     await page.evaluate(() => localStorage.removeItem('gunsemble:my-case'));
   } catch (e) { T('reload checks ran', false, String(e).slice(0, 300)); }
 
+  // ---------------------------------------------------------------- dates on the owner's own calendar
+  // A second browser set to Los Angeles time with a fixed clock: saved dates must be the owner's day, not UTC's,
+  // and a monthly battery reminder must start on a day that every month has.
+  try {
+    const tctx = await browser.newContext({ viewport: { width: 1000, height: 800 }, timezoneId: 'America/Los_Angeles' });
+    await tctx.route(HOST + '/**', route => {
+      const f = dir + decodeURIComponent(new URL(route.request().url()).pathname);
+      if (fs.existsSync(f) && fs.statSync(f).isFile()) route.fulfill({ path: f }); else route.fulfill({ status: 404, body: '' });
+    });
+    const tp = await tctx.newPage();
+    const tlogs = [];
+    tp.on('pageerror', e => tlogs.push('PAGEERROR: ' + e.message));
+    const D = (name, cond, info) => all.push({ g: 'date', name, ok: !!cond, got: cond ? undefined : info });
+    await tp.clock.setFixedTime(new Date('2026-12-10T05:30:00Z')); // 9:30 pm on 9 December in Los Angeles
+    await tp.goto(url);
+    await tp.waitForFunction(() => window.__gs && window.__gs.o2 && window.__gs.o2.today, null, { timeout: 30000 });
+    const day = await tp.evaluate(() => window.__gs.o2.today());
+    D("saved dates use the owner's calendar day, not UTC's (9:30 pm on 9 December in Los Angeles)", day === '2026-12-09', day);
+    const start = async (iso, months) => {
+      await tp.clock.setFixedTime(new Date(iso));
+      return tp.evaluate((m) => (window.__gs.o2.ics([{ part: 'Test light', batt: 'CR123A' }], m, 'Test').match(/DTSTART;VALUE=DATE:(\d{8})/) || [])[1], months);
+    };
+    const a = await start('2027-01-31T18:00:00Z', 1);
+    D('a monthly reminder made on 31 January starts on 28 February, not 3 March', a === '20270228', a);
+    const b = await start('2026-12-15T18:00:00Z', 3);
+    D('a reminder made mid-month keeps its day (15 December plus 3 months is 15 March)', b === '20270315', b);
+    const c = await start('2026-12-31T18:00:00Z', 6);
+    D('a reminder made on 31 December, 6 months on, starts on 28 June', c === '20270628', c);
+    D('no page errors with a fixed clock in another time zone', !tlogs.length, tlogs.slice(0, 4));
+    await tctx.close();
+  } catch (e) { all.push({ g: 'date', name: 'date checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
   T('no page or console errors', !logs.length, logs.slice(0, 8));
   const fail = all.filter(t => !t.ok);
   fs.writeFileSync(outd + '/unit.json', JSON.stringify(all, null, 1));

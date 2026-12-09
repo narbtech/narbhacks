@@ -345,6 +345,25 @@ verdict: no violations at 1440×1000 or 390×844. Before these changes, the
 text, the small cases on all 95 handgun builds and the five long cases on all
 112 long-gun builds.
 
+## Round 5 fixes (9 December 2026, live version 1796818187-06a4)
+
+No new research was needed for these either.
+
+| Fix | Why it matters |
+| --- | --- |
+| Saved dates (holster setup, your own case), the zero card's footer and the owner file's date are now the owner's own calendar day | They were the date in UTC, which is already tomorrow on a US evening (from 4 pm in California or 7 pm in New York in winter, an hour later in summer). The owner file is a record kept for theft reports and insurance, so its date has to match the owner's calendar |
+| Battery reminders made on the 29th to 31st of a month now start on the 28th | The calendar standard (RFC 5545) drops repeats that land on a date the month does not have, such as 31 June, so a reminder that started on the 31st silently skipped the shorter months. From the 28th or earlier, every repeat lands on a real date |
+
+Checks: `tools/owner2_unit.js` now runs 122. Five new date checks run in a
+second test browser set to Los Angeles time with a fixed clock: 9:30 pm on 9
+December saves as 9 December, and reminders made on 31 January, 15 December
+and 31 December start on 28 February, 15 March and 28 June. Before these
+fixes, the 207-build sweep ran on the round 4 version: no page errors or broken
+text, the "Add my case" prompt on every build, and exactly one case marked on
+each, always the first one with room on all sides (Vault V100 on 91 handguns,
+V200 on 3 and V300 on 1; Vault V700 on 43 long guns, V730 on 51 and V770 on
+18). Every build fits at least one listed case.
+
 ## Ideas not built yet
 
 | Idea | Why it waits |
@@ -371,7 +390,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks in round 2, 117 since round 4. 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 122 since round 5. 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,

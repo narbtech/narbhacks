@@ -363,7 +363,7 @@ function GsxMyCase(props) {
     var k = form.u === "cm" ? 1 / 2.54 : 1;
     var v = [form.a, form.b, form.c].map(function (x) { var n = parseFloat(String(x).replace(",", ".")); return isFinite(n) && n > 0 ? Math.round(n * k * 100) / 100 : null; });
     if (v.some(function (x) { return x == null || x > 100; })) { setErr("Enter the inside length, width and depth as numbers above 0" + (form.u === "cm" ? " (254 cm at most)." : " (100 in at most).")); return; }
-    var rec = { n: String(form.n || "").trim().slice(0, 60), in: v, at: new Date().toISOString().slice(0, 10) };
+    var rec = { n: String(form.n || "").trim().slice(0, 60), in: v, at: gsxToday() };
     var all = gsxLS(GSX_MYCASE_KEY) || {}; all[hk] = rec; gsxLS(GSX_MYCASE_KEY, all); setMine(rec); setEdit(false);
   };
   var forget = function () { var all = gsxLS(GSX_MYCASE_KEY) || {}; delete all[hk]; gsxLS(GSX_MYCASE_KEY, all); setMine(null); setEdit(false); };
@@ -425,7 +425,7 @@ function GsxCarry(props) {
       rows.push(gsxRow(prof.muz ? "warn" : "info", prof.muz ? "Compensator: " + prof.muz : "Threaded barrel" + (prof.past ? ", about " + gsxIn(prof.past) + " past the slide" : ""), mf.map(function (x) { return x.s; }).join(" ")));
     }
     var diff = saved ? GSX_HOLSTER_FIELDS.filter(function (x) { return (saved[x[0]] || null) !== (prof[x[0]] || null); }) : [];
-    var save = function () { var all = gsxLS(GSX_HOLSTER_KEY) || {}, snap = Object.assign({ at: new Date().toISOString().slice(0, 10) }, prof); all[hk] = snap; gsxLS(GSX_HOLSTER_KEY, all); setSaved(snap); };
+    var save = function () { var all = gsxLS(GSX_HOLSTER_KEY) || {}, snap = Object.assign({ at: gsxToday() }, prof); all[hk] = snap; gsxLS(GSX_HOLSTER_KEY, all); setSaved(snap); };
     var forget = function () { var all = gsxLS(GSX_HOLSTER_KEY) || {}; delete all[hk]; gsxLS(GSX_HOLSTER_KEY, all); setSaved(null); };
     var val = function (v) { return v === true ? "yes" : v === false ? "no" : v ? String(v) : "none"; };
     var look = GSX_CARRY.look[0];
