@@ -3,6 +3,7 @@ import { getFirearm } from "../catalog";
 import { dimensionsOf } from "../catalog/dimensions";
 import type { Vec3 } from "../geometry/kit";
 import { partBox } from "../scene/boxes";
+import { stageAssembly } from "../scene/staging";
 import type { Assembly, Build, PartInstance, PlatformDef } from "../types";
 import { baseBuild } from "./share";
 
@@ -363,10 +364,11 @@ export function sizeAssembly(assembly: Assembly, fit: SizeFit): Assembly {
 
 /**
  * Assemble a build at true size: the platform's assembly, stretched to the
- * published dimensions of the catalog firearm the build started from.
+ * published dimensions of the catalog firearm the build started from, and
+ * staged for the studio explode (see scene/staging.ts).
  */
 export function assembleSized(def: PlatformDef, build: Build): Assembly {
   const assembly = def.assemble(build);
   const { fit } = sizeReport(def, build.firearmId);
-  return fit ? sizeAssembly(assembly, fit) : assembly;
+  return stageAssembly(fit ? sizeAssembly(assembly, fit) : assembly);
 }

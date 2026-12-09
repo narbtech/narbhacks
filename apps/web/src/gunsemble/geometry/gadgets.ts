@@ -35,6 +35,8 @@ import {
   tr,
   tubeX,
 } from "./kit";
+import { realOr } from "./real/core";
+import { realAfg } from "./real/gadgets";
 
 const LIGHT = "#fff1d0";
 const LASER = "#3dff70";
@@ -426,6 +428,8 @@ function ls117(): AccessoryModel {
 /* ------------------------------------------------------------------ */
 
 function afg(): AccessoryModel {
+  const real = realOr("angled fore grip", realAfg);
+  if (real) return real;
   const k = new Kit();
   // side profile: shallow finger shelf at the front, deepening towards the rear
   const body = extrudeXY(

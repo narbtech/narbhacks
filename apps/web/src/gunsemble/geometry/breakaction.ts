@@ -503,7 +503,8 @@ export function receiver(layout: Layout): PartGeo {
     const z1 = sgn * (d.half + 0.35);
     for (const sh of [frame, field, island]) {
       const g = extrudeXY(sh, Math.min(z0, z1), Math.max(z0, z1), 0.22, 1);
-      k.add("receiver", taperZ(g, taper));
+      // scroll engraving on the panel inside the border; the oval stays polished
+      k.add(sh === field ? "receiverEngr" : "receiver", taperZ(g, taper));
     }
   }
   return k.build();
@@ -1807,14 +1808,19 @@ function checkerPanel(
   for (let j = NV - 1; j >= -NV + 1; j--) edge.push(lift(1, j / NV, 0.3));
   for (let i = NU; i >= 0; i--) edge.push(lift(i / NU, -1, 0.3));
   for (let j = -NV + 1; j <= NV - 1; j++) edge.push(lift(0, j / NV, 0.3));
+  // a fine cut border line
   const bead = new THREE.TubeGeometry(
     new THREE.CatmullRomCurve3(edge, true, "centripetal"),
     72,
-    0.6,
+    0.42,
     5,
     true
   );
-  return new Kit().add(mat, norm(field), norm(bead));
+  // the panel itself is cut checkering (16-17 lines per inch, diamonds about
+  // 2.7:1 along the stock): the furniture's finish with its own normal map
+  return new Kit()
+    .add(mat === "furniture" ? "furnitureCheck" : mat, norm(field))
+    .add(mat, norm(bead));
 }
 
 export function stock(layout: Layout, style: StockStyle, mat: MatKey): PartGeo {

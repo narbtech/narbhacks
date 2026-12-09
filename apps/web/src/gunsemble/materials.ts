@@ -83,9 +83,9 @@ export const FINISHES: Record<string, Finish> = {
   blued: {
     id: "blued",
     label: "Blued",
-    color: "#1c2230",
+    color: "#181b21",
     metalness: 0.9,
-    roughness: 0.24,
+    roughness: 0.26,
     surface: "steel",
   },
   matteblue: {
@@ -280,11 +280,11 @@ const L = {
   /** Type III hard anodising: satin, with the bead-blast grain under the dye. */
   anodized: (color: string): Look => ({
     color,
-    metalness: 0.4,
-    roughness: 0.46,
+    metalness: 0.42,
+    roughness: 0.44,
     normal: "grain",
-    normalScale: 0.32,
-    specularIntensity: 0.9,
+    normalScale: 0.28,
+    specularIntensity: 0.95,
   }),
   /** Ceramic-polymer coating: a dielectric with soft orange peel. */
   ceramic: (color: string): Look => ({
@@ -292,18 +292,18 @@ const L = {
     metalness: 0,
     roughness: 0.5,
     normal: "peel",
-    normalScale: 0.3,
+    normalScale: 0.2,
     specularIntensity: 0.85,
   }),
-  /** Salt-bath nitride: satin black steel with an oily sheen. */
-  nitride: (color = "#4a4c50"): Look => ({
+  /** Salt-bath nitride: near-black satin steel with a low, oily sheen. */
+  nitride: (color = "#3a3c40"): Look => ({
     color,
     metalness: 0.85,
-    roughness: 0.34,
+    roughness: 0.38,
     normal: "grain",
-    normalScale: 0.18,
-    clearcoat: 0.32,
-    clearcoatRoughness: 0.2,
+    normalScale: 0.2,
+    clearcoat: 0.22,
+    clearcoatRoughness: 0.24,
   }),
   /** Zinc or manganese phosphate: dead matte, porous crystals. */
   phosphate: (color: string): Look => ({
@@ -317,24 +317,24 @@ const L = {
   /** Hot salt bluing on polished steel: deep blue-black under an oil film. */
   blued: (): Look => ({
     // Thin-film iridescence was tried for the oxide and read as an oil
-    // slick; the depth comes from a dark blue base under a clear oil coat.
-    color: "#3f4757",
+    // slick; the depth comes from a blue-black base under a clear oil coat.
+    color: "#282b31",
     metalness: 1,
-    roughness: 0.13,
+    roughness: 0.16,
     normal: "brushed",
     normalScale: 0.025,
     anisotropy: 0.2,
     anisotropyRotation: ALONG,
-    clearcoat: 0.5,
-    clearcoatRoughness: 0.06,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.05,
   }),
   /** Bluing over bead blast: no polish, no gloss. */
   matteBlued: (): Look => ({
-    color: "#4c525c",
-    metalness: 0.95,
+    color: "#2f3135",
+    metalness: 0.9,
     roughness: 0.42,
     normal: "grain",
-    normalScale: 0.3,
+    normalScale: 0.28,
   }),
   /** Brushed or turned stainless. */
   stainless: (turned: boolean): Look => ({
@@ -383,30 +383,34 @@ const L = {
     normalScale: 0.3,
     specularIntensity: 0.85,
   }),
-  /** Oil-finished wood: figure, open pores, a thin satin coat. */
+  /**
+   * Oil-finished wood: figure, open pores, a thin satin coat. The finish is
+   * smooth to the touch, so the pores barely show in the normal map (a strong
+   * one made every wooden part look brushed).
+   */
   wood: (color: string, figure: SurfaceMap, coat: number): Look => ({
     // oil darkens and browns timber: pull the swatch a little towards its own grey
     color: oiled(color),
     metalness: 0,
-    roughness: 0.55,
+    roughness: 0.5,
     albedo: figure,
     normal: "woodNormal",
-    normalScale: 0.4,
+    normalScale: 0.05,
     rough: "woodRough",
     clearcoat: coat,
-    clearcoatRoughness: 0.3,
+    clearcoatRoughness: 0.22,
   }),
   /** Moulded glass-filled nylon: satin with a soft grazing sheen. */
   polymer: (color: string): Look => ({
     color: scaled(color, DIELECTRIC_GAIN),
     metalness: 0,
-    roughness: 0.58,
+    roughness: 0.6,
     normal: "stipple",
-    normalScale: 0.3,
-    specularIntensity: 0.75,
-    sheen: 0.25,
-    sheenRoughness: 0.55,
-    sheenColor: "#6b6e73",
+    normalScale: 0.34,
+    specularIntensity: 0.7,
+    sheen: 0.22,
+    sheenRoughness: 0.6,
+    sheenColor: "#62656a",
   }),
   rubber: (color: string): Look => ({
     color: scaled(color, DIELECTRIC_GAIN),
@@ -440,9 +444,9 @@ const L = {
 
 /** Fixed materials, by key. */
 const FIXED: Record<string, Look> = {
-  black: L.anodized("#3a3b3e"),
+  black: L.anodized("#2f3034"),
   // small steel parts: manganese phosphate
-  steel: L.phosphate("#484a4a"),
+  steel: L.phosphate("#3e4140"),
   steelBright: {
     color: "#a3a7ac",
     metalness: 1,
@@ -451,6 +455,13 @@ const FIXED: Record<string, Look> = {
     normalScale: 0.05,
     anisotropy: 0.35,
     anisotropyRotation: ALONG,
+  },
+  // knurled steel: a hammer's thumb piece
+  steelCheck: {
+    ...L.phosphate("#484a4a"),
+    normal: "knurl",
+    normalScale: 1,
+    roughness: 0.7,
   },
   stainless: L.stainless(false),
   nickel: L.nickel(),
@@ -464,7 +475,7 @@ const FIXED: Record<string, Look> = {
   },
   wood: L.wood("#5e3d27", "walnut", 0.28),
   blued: L.blued(),
-  parkerized: L.phosphate("#4b4e4b"),
+  parkerized: L.phosphate("#424542"),
   // phenolic resin: hard and glossy
   bakelite: {
     color: "#4a1a0d",
@@ -482,8 +493,8 @@ const FIXED: Record<string, Look> = {
     normal: "peel",
     normalScale: 0.12,
   },
-  polymer: L.polymer("#3b3c3f"),
-  rubber: L.rubber("#333336"),
+  polymer: L.polymer("#2c2d30"),
+  rubber: L.rubber("#252527"),
   // cartridge brass: drawn, warm, a little handled
   brass: {
     color: "#e3bd6e",
@@ -590,11 +601,25 @@ const ZONE_FALLBACK: Partial<Record<MatKey, string>> = {
   receiver: "black",
   handguard: "black",
   furniture: "black",
+  furnitureCheck: "black",
+  receiverEngr: "black",
   slide: "nitride",
   frame: "black",
+  frameTex: "black",
   barrel: "nitride",
   metal: "blued",
   grips: "walnut",
+};
+
+/**
+ * Zones that wear another zone's finish with a texture of their own: cut
+ * chequering on wooden or polymer furniture, scroll engraving on a receiver,
+ * the moulded grip texture of a polymer frame.
+ */
+const FINISH_OF: Partial<Record<MatKey, MatKey>> = {
+  furnitureCheck: "furniture",
+  receiverEngr: "receiver",
+  frameTex: "frame",
 };
 
 /** Polymer furniture should not look anodised even in a metal-sounding colour. */
@@ -606,6 +631,26 @@ const CERAMIC = new Set(["fde", "odg", "bronze", "tungsten", "wolf"]);
 
 /** The look of one finish on one zone. */
 function zoneLook(zone: MatKey, finish: Finish): Look {
+  if (zone === "furnitureCheck") {
+    const b = zoneLook("furniture", finish);
+    return {
+      ...b,
+      normal: "check",
+      normalScale: 0.95,
+      roughness: Math.min(0.86, (b.roughness ?? 0.5) + 0.14),
+      clearcoat: 0,
+      rough: undefined,
+    };
+  }
+  if (zone === "receiverEngr") {
+    const b = zoneLook("receiver", finish);
+    return {
+      ...b,
+      normal: "scroll",
+      normalScale: 0.85,
+      albedo: b.albedo || "scrollTone",
+    };
+  }
   const id = finish.id;
   if (id === "walnut" || id === "darkwalnut" || id === "rosewood")
     return L.wood(finish.color, "walnut", 0.28);
@@ -616,14 +661,22 @@ function zoneLook(zone: MatKey, finish: Finish): Look {
   if (id === "rubber") return L.rubber(finish.color);
   if (id === "ivory") return L.ivory(finish.color);
   if (id === "camo") return L.camo();
+  if (zone === "frameTex")
+    return {
+      ...L.polymer(finish.color),
+      normal: "pebble",
+      normalScale: 0.8,
+      roughness: 0.74,
+      sheen: 0.12,
+    };
   if (POLYMER_ZONES.has(zone)) return L.polymer(finish.color);
   if (CERAMIC.has(id)) return L.ceramic(finish.color);
   switch (id) {
     case "black":
       // anodised on the alloy parts; a black ceramic coat on steel
       return ALLOY_ZONES.has(zone)
-        ? L.anodized("#3a3b3e")
-        : { ...L.ceramic("#3e3f42"), roughness: 0.44 };
+        ? L.anodized("#2f3034")
+        : { ...L.ceramic("#2e2f32"), roughness: 0.5 };
     case "nitride":
       return L.nitride();
     case "stainless":
@@ -637,7 +690,7 @@ function zoneLook(zone: MatKey, finish: Finish): Look {
     case "matteblue":
       return L.matteBlued();
     case "parkerized":
-      return L.phosphate("#4b4e4b");
+      return L.phosphate("#424542");
     case "nickel":
       return L.nickel();
     case "marine":
@@ -789,7 +842,8 @@ export function materialFor(
   let id: string;
   let look: Look;
   if (zoneDefault) {
-    const finish = FINISHES[finishes[key]] ?? FINISHES[zoneDefault];
+    const finish =
+      FINISHES[finishes[FINISH_OF[key] ?? key]] ?? FINISHES[zoneDefault];
     id = `${key}:${finish.id}`;
     look = zoneLook(key, finish);
   } else {

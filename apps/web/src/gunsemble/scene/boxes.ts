@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { PartInstance } from "../types";
+import { explodeOffset } from "./staging";
 
 /** Scene units per millimetre: the models are authored in mm. */
 export const S = 0.01;
@@ -10,7 +11,7 @@ export const S = 0.01;
 
 const tmpMat = new THREE.Matrix4();
 
-/** Bounding box of a part in gun space (mm) with `t` of its explosion applied. */
+/** Bounding box of a part in gun space (mm) with `t` of its (staged) explosion applied. */
 export function partBox(
   part: PartInstance,
   t: number,
@@ -25,11 +26,12 @@ export function partBox(
     tmpMat.makeRotationX((part.roll * Math.PI) / 180);
     out.applyMatrix4(tmpMat);
   }
+  const off = explodeOffset(part, t);
   out.translate(
     new THREE.Vector3(
-      part.at[0] + part.explode[0] * t,
-      part.at[1] + part.explode[1] * t,
-      part.at[2] + part.explode[2] * t
+      part.at[0] + off[0],
+      part.at[1] + off[1],
+      part.at[2] + off[2]
     )
   );
   return out;

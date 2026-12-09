@@ -39,6 +39,14 @@ import {
   type Vec3,
   withHoles,
 } from "./kit";
+import {
+  realGrip,
+  realLowerReceiver,
+  realMagazine,
+  realStock,
+  realUpperReceiver,
+} from "./real/ar15";
+import { realOr } from "./real/core";
 
 export const AR = {
   /** top of the Picatinny rail above the bore */
@@ -139,6 +147,8 @@ const ease = (t: number) => {
 /* ------------------------------------------------------------------ */
 
 export function upperReceiver(): PartGeo {
+  const real = realOr("AR-15 upper receiver", realUpperReceiver);
+  if (real) return real;
   // The upper is built from lengths of extruded cross-section instead of one
   // extrusion with boolean cuts: closed at both ends, open underneath over the
   // magazine and hammer, and open on the right at the ejection port.
@@ -348,11 +358,16 @@ export function chargingHandle(ambi: boolean): PartGeo {
   return k.build();
 }
 
+/**
+ * The bolt carrier as it looks out of the rifle: the tall gas key with its
+ * two staked screws, the flat and window on the ejection side, the cam pin
+ * track, gas vents and cut forward-assist notches. Illustrative shape only;
+ * same outline and fit as the plain carrier it replaced.
+ */
 export function boltCarrier(mat: MatKey): PartGeo {
   const k = new Kit();
-  k.add(
-    mat,
-    latheX([
+  const body = latheX(
+    [
       [-182, 4],
       [-182, 11.4],
       [-180.5, 12.6],
@@ -366,16 +381,74 @@ export function boltCarrier(mat: MatKey): PartGeo {
       [-90, 7.2],
       [-90, 4],
       [-182, 4],
-    ]),
-    // gas key and its nozzle
-    rbox(-112, -70, 10.5, 13.9, -5.4, 5.4, 0.8),
-    tubeX(3.4, 2, -72, -53, 12.6, 0, 16),
-    cylY(2.3, 13.5, 14.2, -104, 0, 10),
-    cylY(2.3, 13.5, 14.2, -84, 0, 10)
+    ],
+    0,
+    0,
+    64
   );
-  // forward assist serrations on the right-hand side
-  for (let x = -172; x <= -134; x += 4.2) {
-    k.add(mat, rotX(box(x, x + 2, 12.2, 13.3, -3, 3), 78));
+  // forward assist notches on the right-hand side
+  const notches: THREE.BufferGeometry[] = [];
+  for (let x = -172; x <= -134; x += 4.2)
+    notches.push(rotX(box(x, x + 2.1, 11.75, 14.5, -3.1, 3.1), 78));
+  const cuts = [
+    // flat on the ejection side
+    box(-123, -66, -14, 14, 10.1, 16),
+    // window onto the bolt tail
+    extrudeXY(
+      poly(
+        [
+          [-108, -3.3],
+          [-76, -3.3],
+          [-76, 3.3],
+          [-108, 3.3],
+        ],
+        3.2
+      ),
+      3.6,
+      16
+    ),
+    // cam pin track, angled the way the bolt turns
+    extrudeXZ(slot(-45.5, -1.2, 15, 8.2, 24), 5.5, 16),
+    // gas vents
+    cylZ(1.5, 5, 16, -56, -1.6, 16),
+    cylZ(1.5, 5, 16, -50.5, -1.6, 16),
+    merge(notches),
+  ];
+  let carrier: THREE.BufferGeometry;
+  try {
+    carrier = cut(body, ...cuts);
+  } catch {
+    // a failed boolean keeps the plain outline
+    carrier = body;
+  }
+  k.add(mat, carrier);
+  // gas key: a block on top with a nose that runs forward into the gas tube
+  k.add(
+    mat,
+    rbox(-113, -71, 11.3, 18.1, -4.7, 4.7, 1.1),
+    latheX(
+      [
+        [-72, 1.5],
+        [-72, 3.35],
+        [-55.5, 3.35],
+        [-52.6, 2.5],
+        [-52.6, 1.5],
+        [-72, 1.5],
+      ],
+      14.6,
+      0,
+      28
+    )
+  );
+  // socket-head screws, staked: the key metal punched into each screw head
+  for (const sx of [-102, -82]) {
+    k.add("steel", cylY(2.55, 18.1, 19.25, sx, 0, 24));
+    k.add("black", cylY(1.15, 18.9, 19.3, sx, 0, 6));
+    k.add(
+      "steelBright",
+      box(sx - 0.8, sx + 0.8, 17.85, 18.3, 2.75, 3.85),
+      box(sx - 0.8, sx + 0.8, 17.85, 18.3, -3.85, -2.75)
+    );
   }
   return k.build();
 }
@@ -411,6 +484,13 @@ export function bolt(mat: MatKey): PartGeo {
     k.add(mat, rotX(box(-5.5, 3.6, 6.4, 9.6, -1.9, 1.9), i * 45));
   }
   k.add("steelBright", rotX(box(-24, 3.4, 6.2, 8.4, -2.2, 2.2), 90));
+  // the three gas rings on the tail
+  k.add(
+    "steelBright",
+    tubeX(6.8, 6.02, -56.9, -55.6, 0, 0, 48),
+    tubeX(6.8, 6.02, -53.9, -52.6, 0, 0, 48),
+    tubeX(6.8, 6.02, -60.4, -59.1, 0, 0, 48)
+  );
   return k.build();
 }
 
@@ -705,12 +785,13 @@ export function handguardMlok(lengthIn: number): PartGeo {
   return k
     .add(
       "handguard",
-      // thicker collar over the barrel nut with its clamp
+      // collar over the barrel nut with its clamp, nearly flush with the tube
       extrudeZY(
-        withHoles(poly(ngon(R + 1.5, 8)), poly(ngon(R - 1, 8))),
+        withHoles(poly(ngon(R + 0.45, 8), 1.5), poly(ngon(R - 1, 8))),
         x0,
         x0 + 34,
-        0.9
+        0.5,
+        2
       ),
       rbox(x0 + 3, x0 + 31, -27.5, -19, -8, 8, 1.6),
       box(x0, x1, 18.6, 21.2, -7.8, 7.8),
@@ -1486,6 +1567,8 @@ function magwellFlare(): THREE.BufferGeometry {
 }
 
 export function lowerReceiver(): PartGeo {
+  const real = realOr("AR-15 lower receiver", realLowerReceiver);
+  if (real) return real;
   // Built from slabs laid side by side rather than a block with boolean cuts:
   // side walls carrying the pin holes, a floor slab that leaves the fire
   // control pocket open, a core with the trigger slot through it, and the
@@ -1801,6 +1884,10 @@ function shapeGrip(
   mat: MatKey,
   panel: MatKey | null
 ): PartGeo {
+  const real = realOr("AR-15 grip", () =>
+    realGrip(pts, r, half, rake, mat, panel)
+  );
+  if (real) return real;
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
   const front = Math.max(...xs);
@@ -2274,7 +2361,7 @@ interface StockCfg {
   riser?: boolean;
 }
 
-const STOCKS: Record<NewStock, StockCfg> = {
+export const STOCKS: Record<NewStock, StockCfg> = {
   moesl: {
     outline: [
       [-252, 19.5],
@@ -2609,6 +2696,8 @@ function stockNew(style: NewStock): PartGeo {
 }
 
 export function stock(style: StockStyle): PartGeo {
+  const real = realOr("AR-15 stock", () => realStock(style));
+  if (real) return real;
   if (style === "a2") return stockA2();
   if (
     style !== "m4" &&
@@ -2791,13 +2880,22 @@ export function stock(style: StockStyle): PartGeo {
 export type MagStyle = "pmag" | "usgi" | "lancer" | "window" | "hex" | "drum";
 /** Body colour of the translucent Lancer magazines; "gen2" adds the Gen 2 grip ribs. */
 export type MagTint = "clear" | "smoke" | "smoke-gen2";
-const MAG_LEN: Record<number, number> = { 10: 88, 20: 126, 30: 182, 40: 224 };
+export const MAG_LEN: Record<number, number> = {
+  10: 88,
+  20: 126,
+  30: 182,
+  40: 224,
+};
 
 export function magazine(
   style: MagStyle,
   rounds: number,
   tint: MagTint = "clear"
 ): PartGeo {
+  const real = realOr("AR-15 magazine", () =>
+    realMagazine(style, rounds, tint)
+  );
+  if (real) return real;
   const L = MAG_LEN[rounds] ?? MAG_LEN[30];
   const XC = -28;
   const Y0 = -22;

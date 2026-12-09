@@ -12,20 +12,20 @@
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import {
-  mergeGeometries,
-  toCreasedNormals,
-} from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ADDITION, Brush, Evaluator, SUBTRACTION } from "three-bvh-csg";
 
 /** Material slots. The palette in `materials.ts` turns these into real materials. */
 export type MatKey =
   // finish zones the user can recolour
   | "receiver"
+  | "receiverEngr" // the receiver's finish with scroll engraving (side panels)
   | "handguard"
   | "furniture"
+  | "furnitureCheck" // the furniture's finish, cut-chequered (stock and fore-end panels)
   | "slide"
   | "frame"
+  | "frameTex" // the frame's finish with a moulded grip texture (polymer pistol grips)
   | "barrel"
   | "metal" // main metalwork of a classic gun: receiver, barrel, frame (blued, stainless...)
   | "grips" // grip panels and revolver stocks (wood, G10, rubber)
@@ -33,6 +33,7 @@ export type MatKey =
   | "black" // matte black anodised aluminium (optic bodies, mounts)
   | "steel" // dark phosphate / nitride steel
   | "steelBright" // polished or bare steel
+  | "steelCheck" // phosphated steel with knurling (hammer spurs)
   | "stainless"
   | "nickel" // nickel-boron / bright plated
   | "gold" // titanium nitride
@@ -499,6 +500,26 @@ export function withHoles(shape: THREE.Shape, ...holes: THREE.Path[]) {
 /* extrusions                                                          */
 /* ------------------------------------------------------------------ */
 
+/**
+ * three.js turns a shape's holes the other way round only when it has to turn
+ * the outline round as well. A hole drawn the same way round as an outline
+ * that is already clockwise then gets a wrong bevel and is left out of the
+ * caps, so the opening is silently filled in. Here every hole is wound
+ * against the outline, whichever way either was drawn.
+ */
+function holesAgainstOutline(shape: THREE.Shape): THREE.Shape {
+  const s = Object.create(shape) as THREE.Shape;
+  s.extractPoints = (divisions: number) => {
+    const p = shape.extractPoints(divisions);
+    if (THREE.ShapeUtils.isClockWise(p.shape))
+      p.holes = p.holes.map((h) =>
+        THREE.ShapeUtils.isClockWise(h) ? h.reverse() : h
+      );
+    return p;
+  };
+  return s;
+}
+
 function extrude(
   shape: THREE.Shape,
   depth: number,
@@ -506,7 +527,7 @@ function extrude(
   bevelSeg: number
 ) {
   const b = Math.min(bevel, depth / 2 - 0.01);
-  const g = new THREE.ExtrudeGeometry(shape, {
+  const g = new THREE.ExtrudeGeometry(holesAgainstOutline(shape), {
     depth: b > 0 ? depth - 2 * b : depth,
     bevelEnabled: b > 0,
     bevelThickness: b,
@@ -752,7 +773,7 @@ export function prismZ(
 /* part assembly                                                       */
 /* ------------------------------------------------------------------ */
 
-type GeoArg =
+export type GeoArg =
   | THREE.BufferGeometry
   | THREE.BufferGeometry[]
   | null
@@ -760,7 +781,7 @@ type GeoArg =
   | false;
 
 /** Millimetres covered by one UV unit. scene/textures.ts sizes its tiles against this. */
-const UV_MM = 64;
+export const UV_MM = 64;
 
 /**
  * Box-projected UVs in millimetres: each triangle is mapped by whichever axis
@@ -768,7 +789,7 @@ const UV_MM = 64;
  * wood figure), so the seams between projections do not show, and wood grain
  * runs along X, the length of the gun.
  */
-function addBoxUVs(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+export function addBoxUVs(geo: THREE.BufferGeometry): THREE.BufferGeometry {
   const p = geo.attributes.position.array as Float32Array;
   const uv = new Float32Array((p.length / 3) * 2);
   for (let i = 0; i + 8 < p.length; i += 9) {
@@ -799,6 +820,174 @@ function addBoxUVs(geo: THREE.BufferGeometry): THREE.BufferGeometry {
     }
   }
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return geo;
+}
+
+/**
+ * Smooth normals that stop at creases: three.js's `toCreasedNormals`, except
+ * that each face counts by its area. A big flat face then stays flat next to
+ * the narrow bevel facets beside it, where an even average let the bevels
+ * tilt its edge normals and drew diagonal shading bands across receivers,
+ * slides and frames. Bevels and curves still blend smoothly. A non-indexed
+ * geometry (as the kit keeps them) gets its normals in place; an indexed one
+ * is copied without its index first.
+ */
+export function creasedNormals(
+  geometry: THREE.BufferGeometry,
+  creaseAngle: number
+): THREE.BufferGeometry {
+  const geo = geometry.index ? geometry.toNonIndexed() : geometry;
+  const posAttr = geo.attributes.position;
+  const vertexCount = posAttr.count;
+  let positions: ArrayLike<number>;
+  if (
+    posAttr instanceof THREE.BufferAttribute &&
+    posAttr.itemSize === 3 &&
+    !posAttr.normalized
+  ) {
+    positions = posAttr.array;
+  } else {
+    const flat = new Float64Array(vertexCount * 3);
+    for (let i = 0; i < vertexCount; i++) {
+      flat[3 * i] = posAttr.getX(i);
+      flat[3 * i + 1] = posAttr.getY(i);
+      flat[3 * i + 2] = posAttr.getZ(i);
+    }
+    positions = flat;
+  }
+
+  const creaseDot = Math.cos(creaseAngle);
+  const hashMultiplier = (1 + 1e-10) * 1e2;
+  const faceCount = vertexCount / 3;
+
+  // each face's unit normal (for the crease test) and its normal scaled by
+  // twice its area (what is summed)
+  const faceNormals = new Float64Array(faceCount * 3);
+  const faceAreas = new Float64Array(faceCount * 3);
+  for (let f = 0; f < faceCount; f++) {
+    const f9 = 9 * f;
+    const ax = positions[f9];
+    const ay = positions[f9 + 1];
+    const az = positions[f9 + 2];
+    const bx = positions[f9 + 3];
+    const by = positions[f9 + 4];
+    const bz = positions[f9 + 5];
+    const cx = positions[f9 + 6];
+    const cy = positions[f9 + 7];
+    const cz = positions[f9 + 8];
+    const v1x = cx - bx;
+    const v1y = cy - by;
+    const v1z = cz - bz;
+    const v2x = ax - bx;
+    const v2y = ay - by;
+    const v2z = az - bz;
+    const nx = v1y * v2z - v1z * v2y;
+    const ny = v1z * v2x - v1x * v2z;
+    const nz = v1x * v2y - v1y * v2x;
+    const invLength = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+    faceNormals[3 * f] = nx * invLength;
+    faceNormals[3 * f + 1] = ny * invLength;
+    faceNormals[3 * f + 2] = nz * invLength;
+    faceAreas[3 * f] = nx;
+    faceAreas[3 * f + 1] = ny;
+    faceAreas[3 * f + 2] = nz;
+  }
+
+  // one id per quantised position, from an open-addressed hash table
+  // (slots hold id + 1, 0 is empty)
+  const vertexIds = new Int32Array(vertexCount);
+  const quantized = new Float64Array(vertexCount * 3);
+  let tableSize = 1;
+  while (tableSize < vertexCount * 2) tableSize <<= 1;
+  const tableMask = tableSize - 1;
+  const table = new Int32Array(tableSize);
+  let uniqueCount = 0;
+  for (let i = 0; i < vertexCount; i++) {
+    const i3 = 3 * i;
+    const qx = Math.trunc(positions[i3] * hashMultiplier);
+    const qy = Math.trunc(positions[i3 + 1] * hashMultiplier);
+    const qz = Math.trunc(positions[i3 + 2] * hashMultiplier);
+    let slot =
+      (Math.imul(qx, 73856093) ^
+        Math.imul(qy, 19349663) ^
+        Math.imul(qz, 83492791)) &
+      tableMask;
+    for (;;) {
+      const id = table[slot];
+      if (id === 0) {
+        const q3 = 3 * uniqueCount;
+        quantized[q3] = qx;
+        quantized[q3 + 1] = qy;
+        quantized[q3 + 2] = qz;
+        table[slot] = uniqueCount + 1;
+        vertexIds[i] = uniqueCount++;
+        break;
+      }
+      const q3 = 3 * (id - 1);
+      if (
+        quantized[q3] === qx &&
+        quantized[q3 + 1] === qy &&
+        quantized[q3 + 2] === qz
+      ) {
+        vertexIds[i] = id - 1;
+        break;
+      }
+      slot = (slot + 1) & tableMask;
+    }
+  }
+
+  // the faces round each position
+  const bucketOffsets = new Int32Array(uniqueCount + 1);
+  for (let i = 0; i < vertexCount; i++) bucketOffsets[vertexIds[i] + 1]++;
+  for (let i = 0; i < uniqueCount; i++)
+    bucketOffsets[i + 1] += bucketOffsets[i];
+  const bucketFaces = new Int32Array(vertexCount);
+  const bucketCursors = bucketOffsets.slice(0, uniqueCount);
+  for (let f = 0; f < faceCount; f++) {
+    const f3 = 3 * f;
+    bucketFaces[bucketCursors[vertexIds[f3]]++] = f;
+    bucketFaces[bucketCursors[vertexIds[f3 + 1]]++] = f;
+    bucketFaces[bucketCursors[vertexIds[f3 + 2]]++] = f;
+  }
+
+  // each corner: the area-weighted sum of the faces within the crease angle
+  const normalArray = new Float32Array(vertexCount * 3);
+  for (let f = 0; f < faceCount; f++) {
+    const f3 = 3 * f;
+    const nx = faceNormals[f3];
+    const ny = faceNormals[f3 + 1];
+    const nz = faceNormals[f3 + 2];
+    for (let n = 0; n < 3; n++) {
+      const i = f3 + n;
+      const id = vertexIds[i];
+      let sumX = 0;
+      let sumY = 0;
+      let sumZ = 0;
+      for (
+        let k = bucketOffsets[id], end = bucketOffsets[id + 1];
+        k < end;
+        k++
+      ) {
+        const o3 = 3 * bucketFaces[k];
+        if (
+          nx * faceNormals[o3] +
+            ny * faceNormals[o3 + 1] +
+            nz * faceNormals[o3 + 2] >
+          creaseDot
+        ) {
+          sumX += faceAreas[o3];
+          sumY += faceAreas[o3 + 1];
+          sumZ += faceAreas[o3 + 2];
+        }
+      }
+      const invLength =
+        1 / (Math.sqrt(sumX * sumX + sumY * sumY + sumZ * sumZ) || 1);
+      normalArray[3 * i] = sumX * invLength;
+      normalArray[3 * i + 1] = sumY * invLength;
+      normalArray[3 * i + 2] = sumZ * invLength;
+    }
+  }
+  geo.setAttribute("normal", new THREE.BufferAttribute(normalArray, 3, false));
   return geo;
 }
 
@@ -841,7 +1030,7 @@ export class Kit {
     this.buckets.forEach((list, mat) => {
       if (!list.length) return;
       const merged = merge(list);
-      const geo = addBoxUVs(norm(toCreasedNormals(merged, deg(crease))));
+      const geo = addBoxUVs(norm(creasedNormals(merged, deg(crease))));
       geo.computeBoundingBox();
       geo.computeBoundingSphere();
       out.push({ geo, mat });

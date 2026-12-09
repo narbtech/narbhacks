@@ -25,7 +25,7 @@ import { partBox, partBoxes, S } from "./boxes";
 import { bridge } from "./bridge";
 
 const VIEWS: Record<ViewName, { azimuth: number; polar: number }> = {
-  hero: { azimuth: 32, polar: 74 },
+  hero: { azimuth: 13, polar: 83 },
   right: { azimuth: 0, polar: 90 },
   left: { azimuth: 180, polar: 90 },
   top: { azimuth: 0, polar: 2 },
@@ -76,7 +76,7 @@ export function Rig({
     boxesMm: THREE.Box3[],
     smooth: boolean,
     angles?: { azimuth: number; polar: number },
-    margin = 0.07
+    margin = 0.13
   ): number | null => {
     const c = controls.current;
     if (!c || !boxesMm.length) return null;
@@ -86,8 +86,10 @@ export function Rig({
     const centre = all.getCenter(new THREE.Vector3());
 
     c.normalizeRotations();
-    let theta = c.azimuthAngle;
-    let phi = c.polarAngle;
+    // start from where the camera is heading, not where it is part-way through a move
+    const end = c.getSpherical(new THREE.Spherical(), true);
+    let theta = end.theta;
+    let phi = end.phi;
     if (angles) {
       const want = THREE.MathUtils.degToRad(angles.azimuth);
       theta = want + Math.round((theta - want) / (Math.PI * 2)) * Math.PI * 2;
@@ -132,7 +134,8 @@ export function Rig({
     centre.addScaledVector(right, ((rightInset - left) / 2) * unitsPerPx);
     c.setTarget(centre.x, centre.y, centre.z, smooth);
     c.dollyTo(dist, smooth);
-    if (angles) c.rotateTo(theta, phi, smooth);
+    // always, so a re-fit never leaves the camera drifting towards a stale angle
+    c.rotateTo(theta, phi, smooth);
     return dist;
   };
 
@@ -165,7 +168,7 @@ export function Rig({
 
   const heroFor = (): { azimuth: number; polar: number } =>
     // a long gun in a tall viewport reads better turned further towards the camera
-    size.width / size.height < 0.85 ? { azimuth: 52, polar: 72 } : VIEWS.hero;
+    size.width / size.height < 0.85 ? { azimuth: 15, polar: 82 } : VIEWS.hero;
 
   // preset buttons and platform switches
   // biome-ignore lint/correctness/useExhaustiveDependencies: fires on request, reads latest state

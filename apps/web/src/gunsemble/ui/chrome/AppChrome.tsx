@@ -1,6 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useEffect, useState } from "react";
+import { useExtras } from "../../state/extras";
 import { useProfile } from "../../state/profile";
 import { SplashIntro } from "../intro/SplashIntro";
 import { resetTutorial } from "../tutorial/control";
@@ -17,6 +18,9 @@ const ChatDock = lazy(() =>
 const TutorialHost = lazy(() =>
   import("../tutorial/TutorialHost").then((m) => ({ default: m.TutorialHost }))
 );
+// the optics guide, the all-states table and the co-witness view: loaded the
+// first time one of them opens
+const ExtrasRoot = lazy(() => import("../extras/ExtrasRoot"));
 
 /** True once the browser has nothing more urgent to do (or after a short wait). */
 function useIdle(timeoutMs: number): boolean {
@@ -45,7 +49,8 @@ function useIdle(timeoutMs: number): boolean {
  * by both the Next.js layout and the serverless build.
  *
  * Each layer owns its own visibility and stacking:
- *   splash 1000 > tutorial 900 > profile dialogs 800 > chat 700 > page.
+ *   splash 1000 > tutorial 900 > profile dialogs 800 > chat 700 > extras
+ *   panels 80 > page.
  */
 export function AppChrome() {
   // a profile can ask to see the tutorial again: honour it once, before the
@@ -54,8 +59,14 @@ export function AppChrome() {
     if (useProfile.getState().consumeTutorialReplay()) resetTutorial();
   }, []);
   const idle = useIdle(1200);
+  const extrasOpen = useExtras((s) => s.panel !== null);
   return (
     <>
+      {extrasOpen ? (
+        <Suspense fallback={null}>
+          <ExtrasRoot />
+        </Suspense>
+      ) : null}
       {idle ? (
         <Suspense fallback={null}>
           <ProfileHost />

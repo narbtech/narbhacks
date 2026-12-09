@@ -4,6 +4,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import type { RefObject } from "react";
 import { type Quality, selectShown, useStore } from "../../state/store";
 import type { SlotDef } from "../../types";
+import { openCowitness } from "../cowitness/launch";
 import { money } from "../format";
 import { Button } from "../kit/button";
 import { cn } from "../kit/cn";
@@ -173,6 +174,7 @@ export function ViewCluster({
   stage: RefObject<HTMLElement | null>;
   compact?: boolean;
 }) {
+  const xray = useStore((s) => s.xray);
   const spin = useStore((s) => s.spin);
   const labels = useStore((s) => s.labels);
   const showDims = usePageUi((s) => s.showDimensions);
@@ -224,6 +226,9 @@ export function ViewCluster({
           >
             Part labels
           </MenuCheck>
+          <MenuCheck checked={xray} onCheckedChange={() => st.setXray(!xray)}>
+            X-ray view
+          </MenuCheck>
           <MenuCheck
             checked={showDims}
             disabled={!dimsAvail.ok}
@@ -256,6 +261,10 @@ export function ViewCluster({
           >
             Compare with stock
           </MenuCheck>
+          <MenuItem onSelect={() => openCowitness()}>
+            <span className="w-4" aria-hidden="true" />
+            Co-witness view
+          </MenuItem>
           <MenuSeparator />
           <MenuLabel>Quality</MenuLabel>
           <MenuRadio

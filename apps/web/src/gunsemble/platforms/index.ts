@@ -1,3 +1,4 @@
+import { addTopOptics } from "../catalog/topOptics";
 import { PLATFORM_IDS } from "../contracts";
 import type { Build, PlatformDef, PlatformId } from "../types";
 
@@ -38,6 +39,7 @@ export function loadPlatform(id: PlatformId): Promise<PlatformDef> {
   let p = pending.get(id);
   if (!p) {
     p = LOADERS[id]().then((def) => {
+      addTopOptics(def);
       loaded.set(id, def);
       pending.delete(id);
       return def;
