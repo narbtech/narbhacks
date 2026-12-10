@@ -1,0 +1,1357 @@
+{
+ "note": "Spec research results by batch (2026-12-09). Fields as in specs-BRIEF.md.",
+ "batches": [
+  {
+   "batch": 1,
+   "records": [
+    {
+     "id": "accuracy-international-at-x",
+     "caliber": "6.5 Creedmoor",
+     "calibersOffered": [
+      "6.5 Creedmoor",
+      ".308 Winchester"
+     ],
+     "action": "Bolt-action",
+     "capacity": "10",
+     "conditions": "Page lists 16.5/20/24/26 in barrels and two weights depending on configuration; not recorded as single figures.",
+     "asStated": "Calibers 6.5 Creedmoor and .308 WIN; 10-round double stack magazine; barrel lengths 16.5\"/20\"/24\"/26\"; short action",
+     "summary": "Short-action bolt-action sniper rifle from Accuracy International, offered in 6.5 Creedmoor and .308 Winchester with a 10-round double-stack magazine.",
+     "source": {
+      "url": "https://www.accuracyinternational.com/at-xmil",
+      "publisher": "Accuracy International",
+      "kind": "manufacturer",
+      "title": "AT-X Mil short action 6.5 Creedmoor/.308 WIN Sniper rifle",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "accuracy-international",
+      "kind": "manufacturer-page",
+      "url": "https://www.accuracyinternational.com/at-xmil",
+      "title": "AT-X Mil"
+     },
+     "notes": "Page is the military/LE AT-X Mil; no separate civilian AT-X page was read. Caliber order is as the page lists it."
+    },
+    {
+     "id": "aero-precision-m4e1-pro-rifle-16-inch",
+     "caliber": "5.56x45mm NATO",
+     "action": "Gas-operated semi-automatic",
+     "barrelLengthIn": 16,
+     "asStated": "Caliber 5.56 NATO; Barrel length 16\"",
+     "summary": "Complete AR-15-pattern rifle from Aero Precision's M4E1 Pro line with a 16-inch barrel chambered in 5.56 NATO.",
+     "source": {
+      "url": "https://www.aeroprecisionusa.com/m4e1-pro-16-in-rifle-anodized-black",
+      "publisher": "Aero Precision",
+      "kind": "manufacturer",
+      "title": "M4E1 PRO RIFLE 16\" 5.56 - ANODIZED BLACK",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "aero-precision",
+      "kind": "manufacturer-page",
+      "url": "https://www.aeroprecisionusa.com/m4e1-pro-16-in-rifle-anodized-black",
+      "title": "M4E1 PRO RIFLE 16\" 5.56"
+     },
+     "notes": "Page shows $1,999.99 but does not label it MSRP, so omitted. Weight and capacity not listed. Gas system not stated; action phrase is generic."
+    },
+    {
+     "id": "aero-precision-solus",
+     "caliber": "6mm Creedmoor",
+     "calibersOffered": [
+      "6mm Creedmoor",
+      "6.5 Creedmoor",
+      ".308 Winchester"
+     ],
+     "action": "Bolt-action",
+     "asStated": "Calibers: 6 Creedmoor, 6.5 Creedmoor, 308 WIN; weight 6.5-12 lbs depending on configuration; AICS/AIAW detachable box magazine",
+     "summary": "Modular bolt-action rifle system from Aero Precision built around interchangeable SOLUS actions and fed from detachable AICS-style magazines.",
+     "source": {
+      "url": "https://www.aeroprecisionusa.com/learn/solus/complete-rifles",
+      "publisher": "Aero Precision",
+      "kind": "manufacturer",
+      "title": "SOLUS Complete Rifles Manual",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "aero-precision",
+      "kind": "manufacturer-page",
+      "url": "https://www.aeroprecisionusa.com/learn/solus/complete-rifles",
+      "title": "SOLUS Complete Rifles Manual"
+     },
+     "notes": "Source is the owner's-manual page, not a product page; weight is a wide config range so omitted. Caliber is first listed, not model-fixed."
+    }
+   ],
+   "skipped": [
+    {
+     "id": "aero-precision-m5-308-complete-rifle",
+     "reason": "no complete-rifle page found; only upper-receiver pages seen"
+    }
+   ]
+  },
+  {
+   "batch": 2,
+   "records": [
+    {
+     "id": "bersa-bp9cc",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "8+1",
+     "barrelLengthIn": 3.3,
+     "weightOz": 21.5,
+     "msrpUsd": 354,
+     "asStated": "Caliber 9mm Luger; Capacity 8+1; Barrel Length 3.3 in; Weight 21.5 oz; MSRP $354.00; Action Striker",
+     "summary": "Compact single-stack 9mm concealed-carry pistol from Bersa with an eight-round magazine and a 3.3-inch barrel.",
+     "source": {
+      "url": "https://bersausa.com/product/bp9cc/",
+      "publisher": "Bersa",
+      "kind": "manufacturer",
+      "title": "BP9CC",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "bersa",
+      "kind": "manufacturer-page",
+      "url": "https://bersausa.com/product/bp9cc/",
+      "title": "BP9CC"
+     }
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 3,
+   "records": [
+    {
+     "id": "cz-p-10-s",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "12+1",
+     "msrpUsd": 469,
+     "asStated": "holds 12+1 in 9mm; MSRP from $469",
+     "summary": "Subcompact member of CZ's P-10 striker-fired pistol line, chambered in 9mm with a 12+1 capacity.",
+     "source": {
+      "url": "https://www.czfirearms.com/en-us/products/pistols/cz-p-10-series/cz-p-10-s",
+      "publisher": "CZ",
+      "kind": "manufacturer",
+      "title": "CZ P-10 S",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "cz",
+      "kind": "manufacturer-page",
+      "url": "https://www.czfirearms.com/en-us/products/pistols/cz-p-10-series/cz-p-10-s",
+      "title": "CZ P-10 S"
+     },
+     "notes": "Page does not print barrel length or weight. MSRP is 'from' price. Action inferred from page calling it striker-fired by comparison."
+    }
+   ],
+   "skipped": [
+    {
+     "id": "cz-p-10-f",
+     "reason": "maker page does not state caliber (specs in an image)"
+    },
+    {
+     "id": "cz-p-10-f-competition-ready",
+     "reason": "maker page does not state caliber (specs in an image)"
+    }
+   ]
+  },
+  {
+   "batch": 4,
+   "records": [
+    {
+     "id": "glock-17-gen3",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 4.49,
+     "weightOz": 22.05,
+     "conditions": "Weight without magazine; standard magazine capacity (optional 10/19/24/31/33).",
+     "asStated": "Caliber 9x19 mm; Magazine capacity Standard 17; Barrel length 114 mm | 4.49 inch; Weight without magazine 625 g | 22.05 oz",
+     "summary": "Full-size 9mm Glock service pistol with a 17-round standard magazine and a 4.49-inch barrel.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g17",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G17",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g17",
+      "title": "G17"
+     },
+     "notes": "The page does not state a generation; figures are for the maker's current G17 page, assumed to match the Gen3 frame. Reviewer should confirm."
+    },
+    {
+     "id": "fn-509",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10 or 17",
+     "barrelLengthIn": 4.0,
+     "weightOz": 26.9,
+     "msrpUsd": 639,
+     "asStated": "Caliber 9mm; Magazine capacity 10 or 17; Barrel length 4.0\"; Weight 26.9 oz.; MSRP $639.00",
+     "summary": "Full-size duty-style 9mm striker-fired pistol from FN with a 4-inch barrel.",
+     "source": {
+      "url": "https://fnamerica.com/products/pistols/fn-509/",
+      "publisher": "FN America",
+      "kind": "manufacturer",
+      "title": "FN 509",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "fn-america",
+      "kind": "manufacturer-page",
+      "url": "https://fnamerica.com/products/pistols/fn-509/",
+      "title": "FN 509"
+     },
+     "notes": "Page labels the action 'double-action' but also describes it as a striker-fired autoloader; recorded as striker-fired. Manufacturer id fn-america may not be in the standard slug list."
+    },
+    {
+     "id": "daniel-defense-dd5-v4",
+     "caliber": "7.62x51mm NATO",
+     "calibersOffered": [
+      "7.62x51mm NATO",
+      "6.5 Creedmoor"
+     ],
+     "action": "Semi-automatic, direct impingement",
+     "capacity": "20",
+     "barrelLengthIn": 18,
+     "weightOz": 137.6,
+     "conditions": "Figures from the 7.62x51mm page; ships with a 20-round Magpul PMAG.",
+     "asStated": "Caliber 7.62 x 51mm / .308 Winchester; Barrel length 18\"; Weight 8.6 lbs; ships with Magpul PMAG 20-round magazine",
+     "summary": "AR-10-pattern semi-automatic rifle with an 18-inch barrel, offered in 7.62x51mm and 6.5 Creedmoor.",
+     "source": {
+      "url": "https://danieldefense.com/dd5-v4-762x51mm.html",
+      "publisher": "Daniel Defense",
+      "kind": "manufacturer",
+      "title": "DD5 V4 7.62x51mm",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "daniel-defense",
+      "kind": "manufacturer-page",
+      "url": "https://danieldefense.com/dd5-v4-762x51mm.html",
+      "title": "DD5 V4 7.62x51mm"
+     },
+     "notes": "6.5 Creedmoor offering inferred from maker product page titles in search results; its weight/barrel not read. Page shows 'Starting at $3,024', not labeled MSRP, so omitted."
+    }
+   ],
+   "skipped": [
+    {
+     "id": "colt-gold-cup-lite",
+     "reason": "Colt page names .45 ACP but gives no action or other specs"
+    },
+    {
+     "id": "colt-king-cobra-target",
+     "reason": "Page gives .22 LR but not action, capacity, weight; barrel ambiguous across variants"
+    },
+    {
+     "id": "colt-m4-carbine-cr6960",
+     "reason": "No CR6960 page found on colt.com"
+    }
+   ]
+  },
+  {
+   "batch": 5,
+   "records": [
+    {
+     "id": "glock-26-gen5",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 3.43,
+     "weightOz": 19.72,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Standard capacity 10; Barrel length 87 mm | 3.43 inch; Weight without magazine 559 g | 19.72 oz",
+     "summary": "Subcompact fifth-generation Glock 26 in 9mm, with a 3.43 inch barrel and a 10-round standard magazine.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g26-gen5",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G26 Gen5",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g26-gen5",
+      "title": "G26 Gen5"
+     }
+    },
+    {
+     "id": "glock-26-gen5-mos",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 3.43,
+     "weightOz": 19.72,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Standard capacity 10; Barrel length 87 mm | 3.43 inch; Weight without magazine 559 g | 19.72 oz",
+     "summary": "Subcompact Gen5 Glock 26 in the MOS (Modular Optic System) version, which is made for mounting a slide-top red dot.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g26-gen5-mos",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G26 Gen5 MOS",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g26-gen5-mos",
+      "title": "G26 Gen5 MOS"
+     }
+    },
+    {
+     "id": "glock-26-gen4",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 3.43,
+     "weightOz": 19.4,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Standard capacity 10; Barrel length 87 mm | 3.43 inch; Weight without magazine 550 g | 19.40 oz",
+     "summary": "Fourth-generation subcompact Glock 26 in 9mm with a 3.43 inch barrel.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g26-gen4",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G26 Gen4",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g26-gen4",
+      "title": "G26 Gen4"
+     }
+    },
+    {
+     "id": "glock-27-gen4",
+     "caliber": ".40 S&W",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "9",
+     "barrelLengthIn": 3.43,
+     "weightOz": 19.4,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber .40 S&W; Standard capacity 9; Barrel length 87 mm | 3.43 inch; Weight without magazine 550 g | 19.40 oz",
+     "summary": "Fourth-generation subcompact Glock 27 chambered in .40 S&W with a 9-round standard magazine.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g27-gen4",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G27 Gen4",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g27-gen4",
+      "title": "G27 Gen4"
+     }
+    },
+    {
+     "id": "glock-29-sf",
+     "caliber": "10mm Auto",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 3.78,
+     "weightOz": 24.34,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 10mm Auto; Standard capacity 10; Barrel length 96 mm (3.78 inch); Weight without magazine 690 g (24.34 oz)",
+     "summary": "Short-frame subcompact Glock 29 chambered in 10mm Auto, with a 3.78 inch barrel.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g29-sf",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G29 SF",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g29-sf",
+      "title": "G29 SF"
+     }
+    },
+    {
+     "id": "glock-34-gen3",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 5.31,
+     "weightOz": 23.1,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Standard capacity 17; Barrel length 135 mm | 5.31 inch; Weight without magazine 655 g | 23.10 oz",
+     "summary": "Long-slide competition-oriented Glock 34 in 9mm with a 5.31 inch barrel and a 17-round standard magazine.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g34",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G34",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g34",
+      "title": "G34"
+     }
+    },
+    {
+     "id": "glock-35-gen3",
+     "caliber": ".40 S&W",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 5.31,
+     "weightOz": 24.69,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber .40 S&W; Standard capacity 15; Barrel length 135 mm | 5.31 inch; Weight without magazine 700 g | 24.69 oz",
+     "summary": "Long-slide competition-oriented Glock 35 chambered in .40 S&W with a 5.31 inch barrel.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g35",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G35",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g35",
+      "title": "G35"
+     }
+    },
+    {
+     "id": "glock-45-mos",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 4.02,
+     "weightOz": 21.73,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Standard capacity 17; Barrel length 102 mm | 4.02 inch; Weight without magazine 616 g | 21.73 oz",
+     "summary": "Crossover Glock 45 (full-size frame, compact slide) in 9mm in the MOS optic-ready version.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g45-mos",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G45 MOS",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g45-mos",
+      "title": "G45 MOS"
+     }
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 6,
+   "records": [
+    {
+     "id": "iwi-jericho-941",
+     "caliber": "9mm Luger",
+     "action": "DA/SA hammer-fired semi-automatic",
+     "summary": "Steel-frame, hammer-fired 9mm pistol sold in full-size and mid-size versions, some with frame safety and some with slide decocker.",
+     "source": {
+      "url": "https://iwi.us/firearms/jericho-941/",
+      "publisher": "IWI US",
+      "kind": "manufacturer",
+      "title": "Jericho 941 Full & Mid Size Steel Frame Pistols",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "iwi",
+      "kind": "manufacturer-page",
+      "url": "https://iwi.us/firearms/jericho-941/",
+      "title": "Jericho 941"
+     },
+     "notes": "Page table lists F9/FS9/RS9 variants with differing barrel, weight, capacity and MSRP, so no single figures were recorded. Page heading says Traditional Double Action."
+    },
+    {
+     "id": "iwi-masada",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "13",
+     "barrelLengthIn": 3.4,
+     "weightOz": 20.32,
+     "msrpUsd": 450,
+     "conditions": "Weight without magazine.",
+     "asStated": "Magazine Capacity 13 Round, 10 Round; Barrel Length 3.4\"; Weight 1.27 Lbs without magazine; MSRP $450.00",
+     "summary": "Slim, compact polymer-framed 9mm Masada pistol with a 3.4-inch barrel.",
+     "source": {
+      "url": "https://iwi.us/firearms/masada/slim-9mm-parabellum/",
+      "publisher": "IWI US",
+      "kind": "manufacturer",
+      "title": "Masada Slim 9mm Parabellum",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "iwi",
+      "kind": "manufacturer-page",
+      "url": "https://iwi.us/firearms/masada/slim-9mm-parabellum/",
+      "title": "Masada Slim"
+     },
+     "notes": "Figures are for the Masada Slim page; the page prints action only as Semi-Auto, striker-fired taken from the model's catalog type."
+    },
+    {
+     "id": "inland-m1-carbine",
+     "caliber": ".30 Carbine",
+     "action": "Gas-operated semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 18,
+     "weightOz": 83,
+     "msrpUsd": 1495,
+     "asStated": "Caliber .30 carbine; Magazine capacity 15; Barrel 18\"; Weight 5lb 3oz; MSRP $1495.00",
+     "summary": "Reproduction of the WWII-era M1 Carbine with an 18-inch barrel and 15-round magazine, here the 1945 model.",
+     "source": {
+      "url": "https://www.inland-mfg.com/Inland-Carbines/M1-1945.html",
+      "publisher": "Inland Manufacturing",
+      "kind": "manufacturer",
+      "title": "M1 1945 Carbine",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "inland",
+      "kind": "manufacturer-page",
+      "url": "https://www.inland-mfg.com/Inland-Carbines/M1-1945.html",
+      "title": "M1 1945 Carbine"
+     },
+     "notes": "Figures are from the 1945 Model page; page does not print an action type, gas-operated is the standard classification."
+    },
+    {
+     "id": "ithaca-model-37",
+     "caliber": "12 gauge",
+     "action": "Pump-action",
+     "capacity": "4+1",
+     "barrelLengthIn": 28,
+     "weightOz": 121.6,
+     "asStated": "12 GA; 5 Shot Capacity (4+1); 28\" Vent Rib; 7.6 lb",
+     "summary": "Bottom-ejecting Model 37 Featherlight pump shotgun in 12 gauge with a vent-rib barrel.",
+     "source": {
+      "url": "https://ithacagun.com/product/model-37-featherlight/",
+      "publisher": "Ithaca Gun Company",
+      "kind": "manufacturer",
+      "title": "Ithaca Model 37 Featherlight 12 Gauge Pump Shotgun",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ithaca",
+      "kind": "manufacturer-page",
+      "url": "https://ithacagun.com/product/model-37-featherlight/",
+      "title": "Model 37 Featherlight"
+     },
+     "notes": "Page shows a price, not an MSRP, so none recorded. Figures are for the Featherlight configuration; other Model 37 versions differ."
+    },
+    {
+     "id": "kalashnikov-usa-kp-9",
+     "caliber": "9mm Luger",
+     "action": "Blowback semi-automatic",
+     "capacity": "10 or 30",
+     "barrelLengthIn": 9.25,
+     "weightOz": 96,
+     "asStated": "9x19mm; 10 Round Magazine, 30 Round Magazine; Barrel 9.25\"; 6 lbs; Blowback Operating System",
+     "summary": "AK-styled 9mm blowback pistol with a 9.25-inch barrel, supplied with 10- or 30-round magazines.",
+     "source": {
+      "url": "https://kalashnikov-usa.com/product/kp-9-9x19mm-pistol-kalashnikov-usa/",
+      "publisher": "Kalashnikov USA",
+      "kind": "manufacturer",
+      "title": "KP-9 9x19mm Pistol",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "kalashnikov-usa",
+      "kind": "manufacturer-page",
+      "url": "https://kalashnikov-usa.com/product/kp-9-9x19mm-pistol-kalashnikov-usa/",
+      "title": "KP-9"
+     },
+     "notes": "Maker sells this as a pistol; page shows price but no MSRP."
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 7,
+   "records": [
+    {
+     "id": "mossberg-mc2c",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "13 or 15",
+     "barrelLengthIn": 3.9,
+     "weightOz": 21,
+     "conditions": "Weight stated as unloaded.",
+     "asStated": "9mm; 13-round flush and 15-round extended magazines; 3.9-inch barrel; 21 ounces (unloaded)",
+     "summary": "Compact 9mm Mossberg pistol that ships with two magazine lengths.",
+     "source": {
+      "url": "https://resources.mossberg.com/journal/mossberg-expands-handgun-line-with-mc2c-compact-9mm-pistol",
+      "publisher": "Mossberg",
+      "kind": "manufacturer",
+      "title": "Mossberg Expands Handgun Line with MC2c Compact 9mm Pistol (press release)",
+      "retrievedAt": "2026-12-09"
+     },
+     "notes": "Source is the maker's press release, not a product page; action taken from the catalog type (page only says semiauto). Product pages could not be fetched (client error)."
+    },
+    {
+     "id": "mossberg-mc2sc",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "11 or 14",
+     "barrelLengthIn": 3.4,
+     "asStated": "Caliber 9mm; Capacity 11 + 1 (flush) and 14 + 1 (extended); Barrel 3.4 in, stainless steel; APPROX WEIGHT 19.5 / 25 oz",
+     "summary": "Subcompact 9mm Mossberg pistol with a 3.4-inch barrel and a choice of flush or extended magazines.",
+     "source": {
+      "url": "https://resources.mossberg.com/hubfs/press_releases/Mossberg%20Expands%20Pistol%20Line%20with%20MC2sc%2010-25-21%20FINAL%20(003).pdf",
+      "publisher": "Mossberg",
+      "kind": "manufacturer",
+      "title": "Mossberg Expands Pistol Line with MC2sc (press release)",
+      "retrievedAt": "2026-12-09"
+     },
+     "notes": "Weight omitted: two figures printed (19.5 / 25 oz), likely without/with magazine but not stated. Capacity printed as 11 + 1 and 14 + 1; stored as magazine counts. Action from catalog type."
+    },
+    {
+     "id": "mossberg-mvp-patrol",
+     "caliber": "5.56x45mm NATO",
+     "action": "Bolt-action",
+     "capacity": "10+1",
+     "barrelLengthIn": 16.25,
+     "asStated": "5.56mm NATO (223 REM); Capacity 10+1; Barrel Length 16.25\"; Bolt-Action",
+     "summary": "Short-barreled bolt-action rifle in 5.56 NATO/.223 Remington with a 10+1 capacity.",
+     "source": {
+      "url": "https://www.mossberg.com/mvp-patrol-rifle-27716.html",
+      "publisher": "Mossberg",
+      "kind": "manufacturer",
+      "title": "MVP Patrol Rifle",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "mossberg",
+      "kind": "manufacturer-page",
+      "url": "https://www.mossberg.com/mvp-patrol-rifle-27716.html",
+      "title": "MVP Patrol Rifle"
+     },
+     "notes": "Weight printed as '6.75' with no unit, so omitted. Page shows a price but does not call it MSRP, so omitted. Page may list several MVP Patrol configurations."
+    },
+    {
+     "id": "mossberg-gold-reserve",
+     "caliber": "12 gauge",
+     "action": "Break-action over/under",
+     "capacity": "2",
+     "barrelLengthIn": 30,
+     "asStated": "12 Gauge; Capacity 2; Barrel Length 30\"; Weight 7.5 (no unit printed)",
+     "summary": "Over/under 12-gauge shotgun in Mossberg International's Reserve series with 30-inch barrels.",
+     "source": {
+      "url": "https://www.mossberg.com/gold-reserve-75472.html",
+      "publisher": "Mossberg",
+      "kind": "manufacturer",
+      "title": "Mossberg International Gold Reserve",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "mossberg",
+      "kind": "manufacturer-page",
+      "url": "https://www.mossberg.com/gold-reserve-75472.html",
+      "title": "Mossberg International Gold Reserve"
+     },
+     "notes": "Weight omitted (no unit printed). Page lists one configuration; others may exist. Price shown not labelled MSRP."
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 8,
+   "records": [
+    {
+     "id": "ruger-lcp-ii-22-lr",
+     "caliber": ".22 LR",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10+1",
+     "barrelLengthIn": 2.8,
+     "weightOz": 11.4,
+     "msrpUsd": 479,
+     "asStated": "Caliber 22 LR; Capacity 10+1; Barrel Length 2.80\" 71 mm; Weight 11.4 oz. 323 g; Suggested Retail $479.00",
+     "summary": "Pocket-sized rimfire version of the LCP II with a ten-round magazine and a very light frame.",
+     "source": {
+      "url": "https://www.ruger.com/products/lcpII/specSheets/13714.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "LCP II Model 13714",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/lcpII/specSheets/13714.html",
+      "title": "LCP II Model 13714"
+     },
+     "notes": "Spec sheet for model 13714 (22 LR). Page prints no action label; action inferred from the Secure Action description and the striker-fired LCP II line. Weight conditions not stated."
+    },
+    {
+     "id": "ruger-max-9",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "12+1",
+     "barrelLengthIn": 3.2,
+     "weightOz": 18.4,
+     "msrpUsd": 299,
+     "asStated": "Caliber 9mm Luger; Capacity 12+1; Barrel Length 3.20\" 81 mm; Weight 18.4 oz. 523 g; Suggested Retail $299.00",
+     "summary": "Micro-compact 9mm striker-fired pistol with a 12-round flush magazine, aimed at concealed carry.",
+     "source": {
+      "url": "https://ruger.com/products/max-9/specSheets/3514.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "MAX-9 Model 3514",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://ruger.com/products/max-9/specSheets/3514.html",
+      "title": "MAX-9 Model 3514"
+     },
+     "notes": "Figures are from model 3514; the models page lists the four current MAX-9 models as having a manual safety, and MSRP applies to that model. Weight conditions not stated."
+    },
+    {
+     "id": "ruger-security-9-compact",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10+1",
+     "barrelLengthIn": 3.42,
+     "weightOz": 21.9,
+     "msrpUsd": 389,
+     "asStated": "Caliber 9mm Luger; Capacity 10+1; Barrel Length 3.42\" 86 mm; Weight 21.9 oz. 620 g; Suggested Retail $389.00",
+     "summary": "Compact version of the Security-9 with a 3.42-inch barrel and a ten-round magazine.",
+     "source": {
+      "url": "https://www.ruger.com/products/security9/specSheets/3818.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Security-9 Compact Model 3818",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/security9/specSheets/3818.html",
+      "title": "Security-9 Compact Model 3818"
+     },
+     "notes": "Model 3818 spec sheet (labeled Compact Model). Weight conditions not stated."
+    },
+    {
+     "id": "ruger-security-9",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "15+1",
+     "barrelLengthIn": 4.0,
+     "weightOz": 23.8,
+     "asStated": "Caliber 9mm Luger; Capacity 15+1; Barrel Length 4\" 10.1 cm; Weight 23.8 oz. 674 g",
+     "summary": "Full-size Security-9 with a four-inch barrel and a 15-round magazine.",
+     "source": {
+      "url": "https://www.ruger.com/products/security9/specSheets/3840.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Security-9 Model 3840",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/security9/specSheets/3840.html",
+      "title": "Security-9 Model 3840"
+     },
+     "notes": "Model 3840 spec sheet (4-inch barrel, 15+1); no MSRP shown on page. Weight conditions not stated."
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 9,
+   "records": [
+    {
+     "id": "ruger-single-six",
+     "caliber": ".17 HMR",
+     "action": "Single-action revolver",
+     "capacity": "6",
+     "barrelLengthIn": 6.5,
+     "weightOz": 35,
+     "msrpUsd": 839,
+     "asStated": "Caliber 17 HMR; Capacity 6; Barrel Length 6.50\" 16.5 cm; Weight 35 oz. 992 g; Suggested Retail $839.00",
+     "summary": "Ruger's New Model Single-Six single-action rimfire revolver, shown here in the .17 HMR six-shot configuration with a 6.5-inch barrel.",
+     "source": {
+      "url": "https://www.ruger.com/products/newModelSingleSix/specSheets/0661.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "New Model Single-Six Model 0661",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/newModelSingleSix/specSheets/0661.html",
+      "title": "New Model Single-Six Model 0661"
+     },
+     "notes": "Figures are for model 0661 (.17 HMR), one variant of the family; other Single-Six models use other chamberings/barrels and were not read."
+    },
+    {
+     "id": "ruger-super-redhawk-alaskan",
+     "caliber": ".454 Casull",
+     "action": "Double-action revolver",
+     "capacity": "6",
+     "barrelLengthIn": 2.5,
+     "weightOz": 44,
+     "msrpUsd": 1549,
+     "asStated": "Caliber 454 Casull; Capacity 6; Barrel Length 2.50\" 63 mm; Weight 44 oz. 1.24 kg; Suggested Retail $1549.00",
+     "summary": "Short-barreled Super Redhawk Alaskan large-frame revolver in .454 Casull with a 2.5-inch barrel and six-round cylinder.",
+     "source": {
+      "url": "https://ruger.com/products/superRedhawkAlaskan/specSheets/5301.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Super Redhawk Alaskan Model 5301",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://ruger.com/products/superRedhawkAlaskan/specSheets/5301.html",
+      "title": "Super Redhawk Alaskan Model 5301"
+     },
+     "notes": "Model 5301 (.454 Casull). Search results also show a .480 Ruger Alaskan (5302) and another (5303); not read. Action taken from page title 'Double-Action Revolver'."
+    },
+    {
+     "id": "ruger-super-wrangler",
+     "caliber": ".22 LR",
+     "action": "Single-action revolver",
+     "calibersOffered": [
+      ".22 LR",
+      ".22 WMR"
+     ],
+     "capacity": "6",
+     "barrelLengthIn": 5.5,
+     "weightOz": 37.7,
+     "msrpUsd": 339,
+     "asStated": "Caliber 22 LR / 22 WMR; Capacity 6; Barrel Length 5.50\" 13.9 cm; Weight 37.7 oz. 1.06 kg; Suggested Retail $339.00",
+     "summary": "Rimfire single-action revolver sold with both .22 LR and .22 WMR cylinders, here in the 5.5-inch barrel version.",
+     "source": {
+      "url": "https://ruger.com/products/superWrangler/specSheets/2032.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Super Wrangler Model 2032",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://ruger.com/products/superWrangler/specSheets/2032.html",
+      "title": "Super Wrangler Model 2032"
+     },
+     "notes": "Model 2032 only; page lists '22 LR / 22 WMR'."
+    },
+    {
+     "id": "ruger-new-vaquero",
+     "caliber": ".45 Colt",
+     "action": "Single-action revolver",
+     "capacity": "6",
+     "barrelLengthIn": 5.5,
+     "weightOz": 40,
+     "msrpUsd": 1099,
+     "asStated": "Caliber 45 Colt; Capacity 6; Barrel Length 5.50\" 13.9 cm; Weight 40 oz. 1.13 kg; Suggested Retail $1099.00",
+     "summary": "Blued Vaquero single-action revolver in .45 Colt with a 5.5-inch barrel and six-round cylinder, styled after Old West revolvers.",
+     "source": {
+      "url": "https://www.ruger.com/products/newVaquero/specSheets/5101.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Vaquero Blued Model 5101",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/newVaquero/specSheets/5101.html",
+      "title": "Vaquero Blued Model 5101"
+     },
+     "notes": "Model 5101 (blued, .45 Colt, 5.5 in); other Vaquero models not read."
+    },
+    {
+     "id": "ruger-wrangler",
+     "caliber": ".22 LR",
+     "action": "Single-action revolver",
+     "capacity": "6",
+     "barrelLengthIn": 4.62,
+     "weightOz": 30,
+     "asStated": "Caliber 22 LR; Capacity 6; Barrel Length 4.62\" 11.7 cm; Weight 30 oz. 850 g",
+     "summary": "Low-cost rimfire single-action revolver in .22 LR with a six-round cylinder and 4.62-inch barrel.",
+     "source": {
+      "url": "https://ruger.com/products/wrangler/specSheets/2024.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Wrangler Model 2024",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://ruger.com/products/wrangler/specSheets/2024.html",
+      "title": "Wrangler Model 2024"
+     },
+     "notes": "Model 2024; no MSRP printed on page."
+    },
+    {
+     "id": "ruger-ruger-57",
+     "caliber": "5.7x28mm",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "20+1",
+     "barrelLengthIn": 4.94,
+     "weightOz": 24.5,
+     "asStated": "Caliber 5.7x28mm; Capacity 20+1; Barrel Length 4.94\" 12.5 cm; Weight 24.5 oz. 694 g",
+     "summary": "Full-size Ruger pistol chambered in 5.7x28mm with a 20-round magazine plus one in the chamber.",
+     "source": {
+      "url": "https://www.ruger.com/products/ruger57/specSheets/16412.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Ruger-5.7 Model 16412",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://www.ruger.com/products/ruger57/specSheets/16412.html",
+      "title": "Ruger-5.7 Model 16412"
+     },
+     "notes": "Model 16412. Page names 'Secure Action' fire control but does not say 'striker-fired'; action taken from the catalog type (handgun.striker). No MSRP printed."
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 10,
+   "records": [
+    {
+     "id": "savage-arms-a22",
+     "caliber": ".22 LR",
+     "action": "Semi-automatic rimfire",
+     "capacity": "10",
+     "asStated": "Capacity 10 (10-round rotary magazine)",
+     "summary": "Savage's A22 line of semi-automatic .22 LR rifles; the page read is the Timber Tactical variant with a laminate stock and heavy barrel.",
+     "source": {
+      "url": "https://savagearms.com/firearms/model/a-series-timber-tactical",
+      "publisher": "Savage Arms",
+      "kind": "manufacturer",
+      "title": "A22 Timber Tactical",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "savage-arms",
+      "kind": "manufacturer-page",
+      "url": "https://savagearms.com/firearms/model/a-series-timber-tactical",
+      "title": "A22 Timber Tactical"
+     },
+     "notes": "Page is the A22 Timber Tactical variant, not a generic A22 page; barrel, weight and MSRP omitted because they are variant-specific (that page: 18 in barrel, $629)."
+    },
+    {
+     "id": "savage-arms-impulse-elite-precision",
+     "caliber": ".308 Winchester",
+     "calibersOffered": [
+      ".308 Winchester",
+      "6.5 Creedmoor",
+      "6mm Creedmoor",
+      "6.5 PRC",
+      ".300 PRC",
+      ".300 Winchester Magnum",
+      ".338 Lapua Magnum"
+     ],
+     "action": "Bolt-action",
+     "capacity": "10",
+     "asStated": "Capacity 10 (308 Win, 6.5 Creedmoor, 6mm Creedmoor); 7 (6.5 PRC); 5 (300 PRC, 300 Win Mag, 338 Lapua)",
+     "summary": "Straight-pull competition-style rifle in an MDT aluminum chassis, offered in seven chamberings; Savage lists it as out of production.",
+     "source": {
+      "url": "https://savagearms.com/firearms/model/impulse-elite-precision",
+      "publisher": "Savage Arms",
+      "kind": "manufacturer",
+      "title": "Impulse Elite Precision",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "savage-arms",
+      "kind": "manufacturer-page",
+      "url": "https://savagearms.com/firearms/model/impulse-elite-precision",
+      "title": "Impulse Elite Precision"
+     },
+     "notes": "Maker marks it out of production. Action is straight-pull (mapped to Bolt-action). Barrel is 26 or 30 in depending on caliber; per-caliber mapping not confirmed so omitted. Capacity given is for the first caliber."
+    },
+    {
+     "id": "savage-arms-mark-ii",
+     "caliber": ".22 LR",
+     "action": "Bolt-action",
+     "capacity": "10",
+     "asStated": "Capacity 10; Barrel Length 21\" (53.34 cm); Weight 5.5 lbs (2.49 kg); Price $299",
+     "summary": "Entry-level bolt-action .22 LR rimfire rifle with a synthetic stock and adjustable AccuTrigger, shown here in the Mark II F configuration.",
+     "source": {
+      "url": "https://savagearms.com/firearms/sku/26700",
+      "publisher": "Savage Arms",
+      "kind": "manufacturer",
+      "title": "Mark II F",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "savage-arms",
+      "kind": "manufacturer-page",
+      "url": "https://savagearms.com/firearms/sku/26700",
+      "title": "Mark II F"
+     },
+     "notes": "Page is the Mark II F variant, not a generic Mark II page. Barrel and weight omitted from fields because variant-specific (21 in, 5.5 lb). Page says 'Price', not MSRP."
+    },
+    {
+     "id": "savage-renegauge",
+     "caliber": "12 gauge",
+     "action": "Gas-operated semi-automatic",
+     "capacity": "4",
+     "asStated": "Gauge 12 GA; Capacity 4; Barrel 26\" and 28\"",
+     "summary": "Gas-operated 12-gauge semi-automatic shotgun made in the US, offered in Field, Prairie and Waterfowl versions with adjustable drop and cast.",
+     "source": {
+      "url": "https://savagearms.com/firearms/model/renegauge",
+      "publisher": "Savage Arms",
+      "kind": "manufacturer",
+      "title": "Renegauge",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "savage-arms",
+      "kind": "manufacturer-page",
+      "url": "https://savagearms.com/firearms/model/renegauge",
+      "title": "Renegauge"
+     },
+     "notes": "Page calls it 'semiautomatic' with a gas system; barrel varies 26/28 in by variant so omitted. Page shows prices $1339-$1409 across variants, so no single MSRP."
+    },
+    {
+     "id": "savage-arms-stance",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 3.2,
+     "weightOz": 22.08,
+     "conditions": "Weight as printed on page (condition not stated).",
+     "asStated": "Magazine Capacity 10; Barrel Length 3.2\" (8.13 cm); Weight 1.38 lbs (0.62 kg)",
+     "summary": "Micro-sized 9mm carry pistol with a steel slide and interchangeable backstraps; Savage lists it as out of production.",
+     "source": {
+      "url": "https://savagearms.com/firearms/sku/67035",
+      "publisher": "Savage Arms",
+      "kind": "manufacturer",
+      "title": "Stance",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "savage-arms",
+      "kind": "manufacturer-page",
+      "url": "https://savagearms.com/firearms/sku/67035",
+      "title": "Stance"
+     },
+     "notes": "Page lists 'Semi-Auto'; striker-fired not stated on the page read, but action phrase chosen as closest list value - reviewer may confirm. Out of production per maker."
+    },
+    {
+     "id": "savage-stevens-301",
+     "caliber": ".410 bore",
+     "calibersOffered": [
+      ".410 bore",
+      "12 gauge",
+      "20 gauge"
+     ],
+     "action": "Break-action single shot",
+     "msrpUsd": 279,
+     "asStated": "Gauge 410 Bore, 12 GA, 20 GA; Single-shot; Barrel 26\" (66 cm), 22\" (55.9 cm); Price $279",
+     "summary": "Single-shot break-action shotgun with a synthetic stock, offered in .410, 12 and 20 gauge.",
+     "source": {
+      "url": "https://savagearms.com/firearms/productsheet/301-single-shot",
+      "publisher": "Savage Arms",
+      "kind": "manufacturer",
+      "title": "301 Single Shot",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "savage-arms",
+      "kind": "manufacturer-page",
+      "url": "https://savagearms.com/firearms/productsheet/301-single-shot",
+      "title": "301 Single Shot"
+     },
+     "notes": "Barrel and weight vary by gauge so omitted. $279 is North American SKU price printed by maker."
+    },
+    {
+     "id": "savage-stevens-555",
+     "caliber": "12 gauge",
+     "action": "Break-action over/under",
+     "capacity": "2",
+     "barrelLengthIn": 28,
+     "weightOz": 99.2,
+     "asStated": "Caliber 12 GA; Magazine Capacity 2; Barrel Length 28\" (71.12 cm); Weight 6.2 lbs (2.81 kg)",
+     "summary": "Lightweight 12-gauge over/under with Turkish walnut stock and chrome-lined barrels, supplied with five choke tubes.",
+     "source": {
+      "url": "https://savagearms.com/firearms/sku/22165",
+      "publisher": "Savage Arms",
+      "kind": "manufacturer",
+      "title": "555",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "savage-arms",
+      "kind": "manufacturer-page",
+      "url": "https://savagearms.com/firearms/sku/22165",
+      "title": "555"
+     },
+     "notes": "Maker page prints Price $869 (not labeled MSRP) so msrpUsd omitted. Input type says break-action; this is an over/under."
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 11,
+   "records": [
+    {
+     "id": "smith-wesson-model-442",
+     "caliber": ".38 Special",
+     "action": "Double-action-only revolver",
+     "capacity": "5",
+     "barrelLengthIn": 1.88,
+     "asStated": "Caliber 38 S&W SPECIAL; Capacity 5; Barrel Length 1.88; Action DOUBLE ACTION ONLY",
+     "summary": "Compact five-shot J-frame revolver with a 1.88-inch barrel and a double-action-only trigger, aimed at concealed carry.",
+     "source": {
+      "url": "https://shop.smith-wesson.com/model-442",
+      "publisher": "Smith & Wesson",
+      "kind": "manufacturer",
+      "title": "MODEL 442",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "smith-wesson",
+      "kind": "manufacturer-page",
+      "url": "https://shop.smith-wesson.com/model-442",
+      "title": "MODEL 442"
+     },
+     "notes": "Maker page is marked [DISCONTINUED] in search results; weight and MSRP not printed on the page."
+    },
+    {
+     "id": "smith-wesson-model-500",
+     "caliber": ".500 S&W Magnum",
+     "action": "Double/single-action revolver",
+     "capacity": "5",
+     "barrelLengthIn": 8.38,
+     "asStated": "Caliber 500 S&W MAGNUM; Capacity 5; Barrel Length 8.38; Action SINGLE/DOUBLE ACTION",
+     "summary": "Large X-frame five-shot revolver chambered in .500 S&W Magnum with an 8.38-inch barrel.",
+     "source": {
+      "url": "https://shop.smith-wesson.com/model-s-w500",
+      "publisher": "Smith & Wesson",
+      "kind": "manufacturer",
+      "title": "MODEL S&W500",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "smith-wesson",
+      "kind": "manufacturer-page",
+      "url": "https://shop.smith-wesson.com/model-s-w500",
+      "title": "MODEL S&W500"
+     },
+     "notes": "Barrel length is for the 8.38 in configuration on this page; the maker sells other barrel lengths (e.g. 4 in), so the catalog model may be a different one. Weight and MSRP not printed."
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 12,
+   "records": [],
+   "skipped": [
+    {
+     "id": "steyr-m9-a2-mf",
+     "reason": "not sourced: search of steyrarms.com returned no results"
+    },
+    {
+     "id": "stoeger-condor",
+     "reason": "not sourced: stoegerindustries.com was unreachable from this session (proxy 403) and search results showed no figures"
+    },
+    {
+     "id": "stoeger-condor-compact",
+     "reason": "not sourced: stoegerindustries.com was unreachable from this session (proxy 403) and search results showed no figures"
+    },
+    {
+     "id": "stoeger-str-9",
+     "reason": "not sourced: stoegerindustries.com was unreachable from this session (proxy 403) and search results showed no figures"
+    },
+    {
+     "id": "stoeger-str-9c",
+     "reason": "not sourced: stoegerindustries.com was unreachable from this session (proxy 403) and search results showed no figures"
+    },
+    {
+     "id": "stoeger-str-9sc",
+     "reason": "not sourced: stoegerindustries.com was unreachable from this session (proxy 403) and search results showed no figures"
+    }
+   ]
+  },
+  {
+   "batch": 13,
+   "records": [
+    {
+     "id": "walther-ppk",
+     "caliber": ".380 ACP",
+     "action": "DA/SA hammer-fired semi-automatic",
+     "capacity": "6",
+     "weightOz": 19,
+     "msrpUsd": 969,
+     "conditions": "Page lists the black 3.3\" 6RD .380 ACP PPK; weight as printed, no condition given.",
+     "asStated": "Caliber .380 ACP; Capacity 6 Round; Weight 19 (Ounces); MSRP $969.00; Trigger SA/DA",
+     "summary": "Classic compact Walther PPK pistol in .380 ACP with a double/single-action trigger and a six-round magazine.",
+     "source": {
+      "url": "https://waltherarms.com/legacy/ppk/ppk-3-3-in-black-6rd-380-acp",
+      "publisher": "Walther Arms",
+      "kind": "manufacturer",
+      "title": "PPK 3.3\" Black 6RD .380 ACP",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "walther",
+      "kind": "manufacturer-page",
+      "url": "https://waltherarms.com/legacy/ppk/ppk-3-3-in-black-6rd-380-acp",
+      "title": "PPK 3.3\" Black 6RD .380 ACP"
+     },
+     "notes": "Maker legacy page; barrel length only in title (3.3\"), left out. Other PPK finishes exist."
+    },
+    {
+     "id": "walther-ppk-s-22lr",
+     "caliber": ".22 LR",
+     "action": "DA/SA hammer-fired semi-automatic",
+     "capacity": "10",
+     "weightOz": 19,
+     "msrpUsd": 399,
+     "conditions": "Weight as printed, no condition given.",
+     "asStated": "Caliber .22 LR; Capacity 10 Round; Weight 19 (Ounces); MSRP $399.00; Trigger SA/DA; title 3.3\"",
+     "summary": "Rimfire version of the PPK/S with a 10-round magazine and a double/single-action trigger.",
+     "source": {
+      "url": "https://waltherarms.com/firearms/ppk-s/ppk-s-22",
+      "publisher": "Walther Arms",
+      "kind": "manufacturer",
+      "title": "PPK/S 3.3\" Black 10RD 22LR",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "walther",
+      "kind": "manufacturer-page",
+      "url": "https://waltherarms.com/firearms/ppk-s/ppk-s-22",
+      "title": "PPK/S 3.3\" Black 10RD 22LR"
+     },
+     "notes": "Barrel length only in product title (3.3\"), left out of numeric field."
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 14,
+   "records": [
+    {
+     "id": "glock-19-gen4-mos",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 4.02,
+     "weightOz": 21.16,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Capacity Standard 15, Optional 19 / 24 / 31 / 33 / 10; Barrel 102 mm | 4.02 inch; Weight 600 g | 21.16 oz (without magazine)",
+     "summary": "Compact fourth-generation Glock 19 with a slide cut for mounting a red-dot optic.",
+     "source": {
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g19-gen4-mos",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G19 Gen4 MOS",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g19-gen4-mos",
+      "title": "G19 Gen4 MOS"
+     }
+    },
+    {
+     "id": "glock-45-gen6",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 4.02,
+     "weightOz": 20.28,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Capacity Standard 17; Barrel Length 102 mm | 4.02 inch; Weight 575 g | 20.28 oz without magazine, 655 g | 23.10 oz with empty magazine, 865 g | 30.51 oz with loaded magazine",
+     "summary": "Sixth-generation compact-slide, full-size-grip Glock 45 chambered in 9mm.",
+     "source": {
+      "url": "https://us.glock.com/en/products/commercial-firearms/pistols/g45-gen6",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G45 Gen6",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/commercial-firearms/pistols/g45-gen6",
+      "title": "G45 Gen6"
+     }
+    },
+    {
+     "id": "glock-48-mos",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 4.17,
+     "weightOz": 18.31,
+     "conditions": "Weight without magazine.",
+     "asStated": "Caliber 9x19 mm; Capacity Standard 10; Barrel Length 106 mm | 4.17 inch; Weight 519 g | 18.31 oz (without magazine)",
+     "summary": "Slim single-stack Glock 48 with an optic-ready slide and a 10-round magazine.",
+     "source": {
+      "url": "https://us.glock.com/en/products/commercial-firearms/pistols/g48-mos",
+      "publisher": "Glock",
+      "kind": "manufacturer",
+      "title": "G48 MOS",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "glock",
+      "kind": "manufacturer-page",
+      "url": "https://us.glock.com/en/products/commercial-firearms/pistols/g48-mos",
+      "title": "G48 MOS"
+     }
+    }
+   ],
+   "skipped": []
+  },
+  {
+   "batch": 15,
+   "records": [
+    {
+     "id": "ruger-lcp-max-manual-safety",
+     "caliber": ".380 ACP",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "10+1",
+     "barrelLengthIn": 2.8,
+     "weightOz": 10.4,
+     "msrpUsd": 419,
+     "asStated": "Caliber 380 Auto; Capacity 10+1; Barrel Length 2.80\" 71 mm; Weight 10.4 oz. 294 g; Manual Safety: Yes; Suggested Retail $419.00",
+     "summary": "Pocket-size .380 pistol with a manual safety and a 10+1 magazine capacity, the model-13766 configuration of the LCP MAX line.",
+     "source": {
+      "url": "https://ruger.com/products/lcpMax/specSheets/13766.html",
+      "publisher": "Ruger",
+      "kind": "manufacturer",
+      "title": "Ruger LCP MAX Centerfire Pistol Model 13766",
+      "retrievedAt": "2026-12-09"
+     },
+     "listing": {
+      "retailerId": "ruger",
+      "kind": "manufacturer-page",
+      "url": "https://ruger.com/products/lcpMax/specSheets/13766.html",
+      "title": "Ruger LCP MAX Model 13766"
+     },
+     "notes": "Spec sheet does not print the action; 'Striker-fired' is from general knowledge, reviewer should confirm. Page marks this SKU currently unavailable (per the LCP MAX models page). Other manual-safety SKUs (13760, 23702) share the design but have different MSRP/capacity."
+    }
+   ],
+   "skipped": []
+  }
+ ]
+}

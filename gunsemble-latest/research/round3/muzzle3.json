@@ -1,0 +1,80 @@
+{
+ "checked": "2026-12-09",
+ "suppressors": [
+  {
+   "appIds": [
+    "rf-mz-mustang"
+   ],
+   "brand": "Rugged Suppressors",
+   "model": "Mustang22",
+   "ratedFor": [
+    "22LR (full-auto rated)"
+   ],
+   "maxCaliber": ".22 LR",
+   "mounts": [
+    {
+     "kind": "direct-thread",
+     "name": "1/2x28 direct thread mount",
+     "needs": "",
+     "pitches": [
+      "1/2x28"
+     ]
+    }
+   ],
+   "lengthIn": 5.3,
+   "diameterIn": 1.06,
+   "weightOz": 3.3,
+   "msrpUsd": null,
+   "asStated": "Full-Auto Rated for 22LR; includes 1/2x28 Direct Thread Mount; length Standard Configuration: 5.3 in, Short Configuration: 3.4 in; weight Standard Configuration: 3.3oz, Short Configuration: 2.4oz; diameter 1.06 in. No other calibers and no minimum barrel length stated.",
+   "source": {
+    "url": "https://www.ruggedsuppressors.com/mustang22",
+    "publisher": "Rugged Suppressors",
+    "kind": "manufacturer",
+    "title": "Mustang22",
+    "retrievedAt": "2026-12-09"
+   }
+  }
+ ],
+ "notes": "Round 3 (2026-12-09): read from pages already on file, since this turn's web searches were used up. SilencerCo's 2024 catalog has no Harvester 300 or Harvester Big Bore, so those two and Dead Air's Mask HD still have no maker data. Silencer Shop's thread reference (re-read 2026-12-09) gives .40 cal pitches; it covers no 6.5 Creedmoor, .300 BLK, 5.7x28 or 10mm pitch, and says AK-47s use a number of different pitches, so none is shown for them.",
+ "typical": [
+  {
+   "id": "40us",
+   "what": ".40 S&W pistols",
+   "pitch": "9/16x24",
+   "statement": "Silencer Shop: \"9/16x24 is the most common thread pitch for .40 cal firearms.\"",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "id": "40gh",
+   "what": ".40 S&W pistols from Glock / HK",
+   "pitch": "M14.5x1 LH",
+   "statement": "Silencer Shop, .40 cal section: \"Glock weapons use M14.5x1LH thread pitch\" and \"H&K weapons use the M14.5x1 LH thread pitch\".",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "id": "40sig",
+   "what": ".40 S&W pistols from SIG Sauer",
+   "pitch": "M13.5x1 LH",
+   "statement": "Silencer Shop, .40 cal section: \"Sig Sauer weapons use the M13.5x1 LH thread pitch\".",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  }
+ ]
+}

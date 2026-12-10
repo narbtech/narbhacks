@@ -1,0 +1,20 @@
+[
+ {"t": "fa:aero-precision-solus", "name": "solus-confirm", "shots": true, "chip": "6.5 Creedmoor"},
+ {"t": "fa:glock-19-gen5-mos", "name": "glock19-factory", "shots": true},
+ {"t": "fa:glock-19-gen5-mos", "name": "glock19-carry", "picks": {"barrel": "px-bbl-zev-optimized-g19-threaded", "light": "pl-tlr7", "optic": "po-rmr", "sights": "ps-supp", "muzzle": "pm-can"}, "shots": true, "holster": true},
+ {"t": "fa:ruger-ar-556-mpr", "name": "ar556", "shots": true},
+ {"t": "ar15", "name": "ar-ambi-can", "picks": {"safety": "ax-sf-radian-talon-ambi", "chargingHandle": "ch-raptor", "muzzle": "mz-can"}, "shots": true},
+ {"t": "m1911", "name": "1911-osprey", "picks": {"barrel": "m19-bb-thr", "muzzle": "m19-mz-osprey"}, "shots": true},
+ {"t": "fa:ruger-1022-carbine-31210", "name": "1022", "shots": true},
+ {"t": "fa:benelli-m4-tactical", "name": "benelli-m4", "shots": true},
+ {"t": "fa:tikka-t3x-ctr", "name": "tikka", "shots": true},
+ {"t": "fa:smith-wesson-model-500", "name": "sw500", "shots": true},
+ {"t": "pcc", "name": "pcc-asr", "picks": {"muzzle": "pc-mz-prong"}, "shots": true, "planner": true},
+ {"t": "fa:walther-pdp-full-size-4-5", "name": "pdp", "shots": false},
+ {"t": "fa:sig-sauer-p365-xl", "name": "p365xl", "shots": false},
+ {"t": "fa:mossberg-mvp-patrol", "name": "mvp-patrol", "shots": false},
+ {"t": "hammer", "name": "hammer-omega", "picks": {"barrel": "hf-bb-thr", "muzzle": "hf-mz-omega"}, "shots": false},
+ {"t": "bolt", "name": "bolt-ultra9", "picks": {"barrel": "ba-bbl-sp-20t", "muzzle": "bx-tbac-ultra-9"}, "shots": false},
+ {"t": "ak", "name": "ak-sandman", "picks": {"muzzle": "ak-mz-can"}, "shots": false},
+ {"t": "fa:ruger-mini-14-ranch-5817", "name": "mini14", "shots": false}
+]
