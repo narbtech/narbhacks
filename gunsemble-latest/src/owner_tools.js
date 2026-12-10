@@ -16,6 +16,8 @@
 // ---------- extra sources used by these tools
 GSX_OWN_SRC.cpsa = { t: "15 U.S.C. § 2052(a)(5)(E): items subject to the firearms and ammunition excise tax are not \"consumer products\" under the Consumer Product Safety Act", u: "https://www.law.cornell.edu/uscode/text/15/2052" };
 GSX_OWN_SRC.model3d = { t: "Gunsemble 3D models: rail and optic heights", u: "https://github.com/narbtech/narbhacks/tree/claude/3d-gun-customization-0vcivp/apps/web/src/gunsemble/geometry" };
+GSX_OWN_SRC.hawksTraj = { t: "Chuck Hawks: Rifle Trajectory Table (maximum point blank range)", u: "https://chuckhawks.com/rifle_trajectory_table.htm" };
+GSX_OWN_SRC.olPbr = { t: "Outdoor Life: Maximum-Point-Blank-Range: There’s a Critical Flaw in This Classic Aiming Method", u: "https://www.outdoorlife.com/guns/max-point-blank-range-flaw/" };
 
 var GSX_OWN_CSS =
   "body:has(.gsx-modal) .gs-chat-tab{display:none}" +
@@ -37,6 +39,9 @@ var GSX_OWN_CSS =
   ".gsx-own-chart{width:100%;height:auto;display:block;background:#06080b;border:1px solid #252e3a;border-radius:8px}" +
   ".gsx-own-lbl{display:block;margin-bottom:4px}" +
   ".gsx-own-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}" +
+  ".gsx-own-tog[aria-pressed=true]{border-color:var(--gs-accent,#2e9bff);background:rgba(46,155,255,.14);color:#f4f7fb}" +
+  ".gsx-own-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}" +
+  "@media (max-width:900px){.gsx-own-two{grid-template-columns:1fr}}" +
   ".gsx-own-alert{border:1px solid rgba(255,107,107,.55);background:rgba(255,107,107,.07);border-radius:8px;padding:10px 12px}" +
   ".gsx-own-alert+.gsx-own-alert{margin-top:8px}" +
   ".gsx-own-alert h3{font:600 13.5px/1.35 var(--font-sans,Inter),sans-serif;color:#ffb3b3;display:flex;gap:6px;align-items:flex-start}" +
@@ -250,6 +255,27 @@ function gsxRecoil(key, L, v, gunLb) {
   var r = c.rc, mom = (L.w * v) / (r.w * r.v);
   return { e: r.e * mom * mom * (r.lb / gunLb), ref: r };
 }
+// Recoil for scale: the nearest familiar cartridges below and above the build's figure, from the published rows
+// already on file (Chuck Hawks' rifle and handgun tables), each with the gun weight its row is for. The build's
+// own cartridge is left out, and so is a cartridge whose row is the one the build's figure is scaled from (5.56
+// NATO borrows the .223 Remington row). Handguns are only compared with handguns.
+var GSX_RC_SCALE = { long: ["22lr", "223rem", "243win", "3030", "308win", "3006", "300wm"], hand: ["380", "9mm", "45acp", "357mag", "44mag"] };
+function gsxRecoilScale(key, e, hand) {
+  if (!(e > 0)) return null;
+  var own = gsxBalCart(key), mine = (GSX_CARTS[own] || {}).rc, lo = null, hi = null;
+  GSX_RC_SCALE[hand ? "hand" : "long"].forEach(function (k) {
+    var c = GSX_CARTS[k], r = c && c.rc; if (!r || k === own) return;
+    if (mine && mine.w === r.w && mine.v === r.v && mine.lb === r.lb && mine.e === r.e) return;
+    var x = { k: k, n: c.n, e: r.e, lb: r.lb, src: r.src };
+    if (x.e <= e && (!lo || x.e > lo.e)) lo = x;
+    if (x.e > e && (!hi || x.e < hi.e)) hi = x;
+  });
+  return lo || hi ? { lo: lo, hi: hi, hand: !!hand } : null;
+}
+function gsxRecoilScaleTxt(sc) {
+  var one = function (x) { return "a " + x.n + " in " + gsxAn(x.lb) + " " + x.lb + " lb " + (sc.hand ? "handgun" : "rifle") + " is " + x.e + " ft-lb"; };
+  return "For scale, in Chuck Hawks' recoil tables " + [sc.lo, sc.hi].filter(Boolean).map(one).join(" and ") + ".";
+}
 function gsxBarrelIn(def, build, fa) {
   var bar = gsxOpt(def, build, "barrel") || gsxOpt(def, build, "barrels"), l = bar ? gsxLen(bar) : null;
   if (l == null && fa) l = fa.barrelLengthIn || fa.barrel || null;
@@ -347,6 +373,13 @@ function GsxAmmo(props) {
   if (L && L.bcSrc) srcKeys.push(L.bcSrc);
   if (L && vel && L.bbl && L.bblSrc) srcKeys.push(L.bblSrc); // the page the test-barrel length comes from, when the speed's own page does not state it
   if (rec) srcKeys.push(rec.ref.src, "saamiRecoil");
+  // recoil for scale: familiar cartridges from the published tables, and for rifles the table's own comfort marks
+  var hand = !!GSX_PISTOL_PLAT[def.id], scale = rec ? gsxRecoilScale(ch.key, rec.e, hand) : null;
+  var comfort = !!scale && !hand && bc.kind !== "shotgun" && rec.e >= 8; // from first-deer-rifle recoil up; noise for a .22 or a .223
+  if (scale) [scale.lo, scale.hi].forEach(function (x) { if (x) srcKeys.push(x.src); });
+  if (comfort) srcKeys.push("hawksRifle");
+  // a bullet path needs a ballistic coefficient: without one there is no zero card to open
+  var anyBc = loads.some(function (l) { return !!l.bc; });
   var howTxt = !vel ? null : vel.how === "same" ? "the maker's figure from a barrel this length" : vel.how === "k" ? "about " + bc.k + " fps per inch from the " + L.bbl + " in test barrel" : vel.how === "curve" ? "a published 5.56 barrel-length table, from the " + L.bbl + " in figure" : vel.how === "carbine" ? "the published " + bc.long.len + " in carbine figure" : vel.how === "between" ? "between the published handgun and " + bc.long.len + " in carbine figures" : "no sourced figure for barrel length, so this is the " + (L.bbl ? L.bbl + " in test-barrel" : "maker's") + " speed";
   var rl = gsxRecallLine(fa), beadOnly = gsxBeadOnly(def, build);
   return gsxH("section", { "aria-label": "Ammo and performance" },
@@ -375,6 +408,7 @@ function GsxAmmo(props) {
           gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, gsxN0(gsxEnergy(L.w, vel.v))), gsxH("span", null, "ft-lb at the muzzle")),
           gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, rec ? gsxN1(rec.e) : "\u2014"), gsxH("span", null, rec ? "ft-lb free recoil at " + gsxN1(gunLb) + " lb" + (wt && wt.loaded ? " loaded" : "") : "no published recoil figure"))),
         facRec ? gsxH("p", { className: "gsx-d", style: { marginTop: "6px" } }, "At the factory weight it would be about " + gsxN1(facRec.e) + " ft-lb: your parts " + (rec.e < facRec.e ? "take off " : "add ") + gsxN0(Math.abs(100 * (rec.e - facRec.e) / facRec.e)) + "% of the recoil.") : null,
+        scale ? gsxH("p", { className: "gsx-d", style: { marginTop: "6px" } }, gsxRecoilScaleTxt(scale) + (comfort ? " The rifle table's own text says about 15 ft-lb is probably the most that most shooters are reasonably comfortable with, and that over 20 ft-lb gives most shooters a serious flinch." : "")) : null,
         vel.how === "none" && L.bbl && bbl != null && bbl < L.bbl - 1 ? gsxH("p", { className: "gsx-d", style: { marginTop: "6px" } }, "No published speed-per-inch figure for this cartridge, so this is the " + L.bbl + " in test-barrel speed. This barrel is " + gsxN1(L.bbl - bbl).replace(/\.0$/, "") + " in shorter, so expect less.") : null,
         lens.length > 1 ? gsxH("div", { style: { marginTop: "8px" } },
           gsxH("p", { className: "gsx-own-k2" }, "Speed by barrel length (barrels offered here)"),
@@ -386,8 +420,9 @@ function GsxAmmo(props) {
           rec ? gsxH("p", { style: { marginTop: "4px" } }, "Recoil: scaled from a published figure (" + rec.ref.w + " gr at " + gsxN0(rec.ref.v) + " fps in " + gsxAn(rec.ref.lb) + " " + rec.ref.lb + " lb gun: " + rec.ref.e + " ft-lb" + (rec.ref.row ? ", " + rec.ref.row : "") + (rec.ref.der ? "; the table prints no gun weight, so it is worked out from the table's recoil energy and recoil speed" : "") + ") by momentum squared over gun weight, as in SAAMI's recoil formula. A muzzle brake or suppressor changes felt recoil, which this does not model.") : gsxH("p", { style: { marginTop: "4px" } }, "Recoil: no published free-recoil figure was found for this cartridge, so none is shown.")) : null) : ch.key && !L ? gsxH("p", { className: "gsx-d", style: { marginTop: "10px" } }, "No sourced load data for " + c.n + " yet, so speed and the zero card are not shown.") : null,
       rl ? gsxH("p", { className: "gsx-d gsx-lvl-" + (rl.lvl === "ok" ? "ok" : rl.lvl === "bad" ? "bad" : "info"), style: { marginTop: "10px", display: "flex", gap: "6px", alignItems: "flex-start" } }, gsxIcon(rl.lvl === "ok" ? "ok" : rl.lvl === "bad" ? "bad" : "info", 14), gsxH("span", null, gsxH("span", { style: { color: "#b4bfcd" } }, "Recall check: "), rl.t, rl.u ? gsxH(R.Fragment, null, " ", gsxH("a", { className: "gsx-link", href: rl.u, target: "_blank", rel: "noopener noreferrer" }, "Maker's page")) : null)) : null,
       L && vel && beadOnly ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "10px" } }, "No zero card for a bead: a bead can't be adjusted, so there is no zero to set. Shoot it at paper to see where it hits compared with the bead.") : null,
+      L && vel && !beadOnly && !anyBc ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "10px" } }, "No zero card for " + c.n + ": no published ballistic coefficient (the figure for how well a bullet holds its speed) was found for " + (loads.length > 1 ? "these loads" : "this load") + ", so the bullet's path can't be worked out.") : null,
       gsxH("div", { className: "gsx-own-btns" },
-        L && vel && !beadOnly ? gsxH("button", { type: "button", className: "gsx-btn p", onClick: function () { gsxOpenZero(); } }, gsxIcon("cw", 15), "Zero and holdover card") : null,
+        L && vel && !beadOnly && anyBc ? gsxH("button", { type: "button", className: "gsx-btn p", onClick: function () { gsxOpenZero(); } }, gsxIcon("cw", 15), "Zero and holdover card") : null,
         gsxH("button", { type: "button", className: "gsx-btn", onClick: function () { gsxStore().getState().open("owner"); } }, "Owner file")),
       gsxOwnSrcs(srcKeys)));
 }
@@ -472,6 +507,78 @@ var GSX_ZERO_SET = {
   mid: { zeros: [50, 100, 150, 200], z: 100, d: [25, 50, 75, 100, 125, 150, 200, 250, 300, 400], max: 420 },
   full: { zeros: [100, 200], z: 100, d: [25, 50, 100, 200, 300, 400, 500, 600, 700, 800, 1000], max: 1020 }
 };
+// ---------- point-blank zero
+// The owner picks a circle size; r is half of it. The point-blank zero is the farthest zero that keeps the bullet
+// no more than r above the line of sight, and the bullet then stays inside the circle until it has dropped r
+// below it. Worked out with the card's own solver from the same speed, ballistic coefficient, sight height and
+// air, so it carries the same limits as the table.
+// The middle sizes (6 in, and 3 in for rimfires) are the ones Chuck Hawks' Rifle Trajectory Table uses: 3 in above
+// and below the line of sight for big game loads, 1.5 in for small game and varmint loads (GSX_OWN_SRC.hawksTraj).
+// tools/owner2_unit.js runs this function on twelve rows of that table and gets its distances within 3 yd.
+// The circle covers the bullet's path only. Shots also spread around that path, so the card says so next to the
+// figures and shows how wide a 2 in group at 100 yd is at the far end (GSX_OWN_SRC.olPbr).
+var GSX_PB_SIZES = { rim: [2, 3, 4], def: [4, 6, 8] };
+function gsxPbSizes(cls) { return cls === "hg" ? [] : GSX_PB_SIZES[cls] || GSX_PB_SIZES.def; }
+// o: { v0, bc, model, wGr, h, altFt, tempF }; size: circle diameter in inches. Returns null when it can't be worked out.
+//   exact  the point-blank zero itself (yd); z  the round zero offered for it (see below)
+//   apex   highest point above the line of sight with zero z; reach  where the bullet is r low, past the zero
+//   from   where it first comes up into the circle (0 unless the sight sits more than r above the bore)
+//   ref    { x, y }: the path at a common range distance short of the zero, for sighting in on a shorter range
+function gsxPointBlank(o, size) {
+  var r = size / 2;
+  if (!o || !(o.v0 > 0) || !(o.bc > 0) || !(r > 0)) return null;
+  var run = function (z, maxX) {
+    try { return gsxBalSolve({ v0: o.v0, bc: o.bc, model: o.model || "G1", wGr: o.wGr, h: o.h, zero: z, maxX: maxX, step: maxX, altFt: o.altFt || 0, tempF: o.tempF == null ? 59 : o.tempF }); } catch (e) { return null; }
+  };
+  var isFar = function (s, z) { return !!s && s.ok && s.far != null && Math.abs(s.far - z) < 0.6; };
+  // Below 0: this zero is too close (the bullet tops out under r, or z is where it first rises to the line of
+  // sight). Above 0: too far (it tops out over r, or cannot reach z at all).
+  var g = function (z) { var s = run(z, z + 10); if (!s || !s.ok) return 1; if (!isFar(s, z)) return -1; return s.apex.y - r; };
+  var lo = 3, hi = 700, i, mid;
+  if (g(lo) > 0 || g(hi) < 0) return null;
+  for (i = 0; i < 30 && hi - lo > 0.2; i++) { mid = (lo + hi) / 2; if (g(mid) < 0) lo = mid; else hi = mid; }
+  // The zero offered is a round one: the nearest 5 yd (1 yd under 30 yd) when the bullet still tops out within a
+  // twentieth of an inch of r there, otherwise the round distance below the exact figure.
+  var exact = lo, st = exact >= 30 ? 5 : 1, z = Math.floor(exact / st) * st, zn = Math.round(exact / st) * st, sol = null, s2;
+  var far = function (zz) { return zz >= 1 ? run(zz, Math.min(zz + 400, 1500)) : null; };
+  if (zn > z) { s2 = far(zn); if (isFar(s2, zn) && s2.apex.y <= r + 0.05) { z = zn; sol = s2; } }
+  if (!sol) sol = far(z);
+  if (!isFar(sol, z)) { z = Math.floor(exact); sol = far(z); }
+  if (!isFar(sol, z)) return null;
+  var at = function (x) { var p = gsxBalAt(sol, x); return p ? p.y : null; };
+  var reach = null, from = 0, x, y0, y1;
+  for (x = Math.floor(z); x < sol.trk.n; x++) { y0 = at(x); y1 = at(x + 1); if (y0 == null || y1 == null) break; if (y0 > -r && y1 <= -r) { reach = x + (y0 + r) / (y0 - y1); break; } }
+  if (reach == null) return null;
+  if (o.h > r) for (x = 0; x < z; x++) { y0 = at(x); y1 = at(x + 1); if (y0 == null || y1 == null) break; if (y0 < -r && y1 >= -r) { from = x + (-r - y0) / (y1 - y0); break; } }
+  var refX = z > 110 ? 100 : z > 60 ? 50 : z > 30 ? 25 : null, refY = refX != null ? at(refX) : null;
+  return { size: size, r: r, exact: exact, z: z, apex: sol.apex, reach: reach, from: from, ref: refY != null ? { x: refX, y: refY } : null };
+}
+
+// ---------- sighting in: from where a group landed to clicks
+// Click values printed on optics. One MOA is 1.047 in at 100 yd and one mil is 3.6 in at 100 yd (1/1000 of the distance).
+var GSX_CLICKS = [["moa8", "1/8 MOA", 0.125, "moa"], ["moa4", "1/4 MOA", 0.25, "moa"], ["moa2", "1/2 MOA", 0.5, "moa"], ["moa1", "1 MOA", 1, "moa"], ["mil1", "0.1 mil", 0.1, "mil"], ["mil2", "0.2 mil", 0.2, "mil"]];
+function gsxClick(id) { return GSX_CLICKS.filter(function (k) { return k[0] === id; })[0] || null; }
+// Inches that one click moves the impact at d yards.
+function gsxClickIn(id, d) { var c = gsxClick(id); return c && d > 0 ? c[2] * (c[3] === "moa" ? 1.0472 : 3.6) * d / 100 : null; }
+// Distances offered for sighting in: common range distances for the kind of gun, plus the zero distance itself.
+function gsxSiDists(cls, zc, max) {
+  var d = cls === "hg" ? [10, 15, 25] : cls === "int" || cls === "mid" || cls === "full" ? [25, 50, 100, 200] : [25, 50, 100];
+  if (zc && d.indexOf(zc) < 0) d = d.concat([zc]);
+  return d.filter(function (x) { return !max || x <= max; }).sort(function (a, b) { return a - b; });
+}
+// Where sighting in starts: the zero distance itself, or 100 yd when the zero is farther out than that.
+function gsxSiDefault(dists, zc) { return zc > 100 && dists.indexOf(100) >= 0 ? 100 : zc; }
+// sol: the card's solution. d: distance shot at (yd). gotV, gotH: where the group landed from the point of aim
+// (in; + is high / right). Returns want (where it should land at d for this zero: the path there), the move the
+// impact needs (in; up + / right +) and, with a click value, the clicks for it. Clicks are counted from the move
+// as the card shows it, to a tenth of an inch, so two moves that read the same never get different click counts.
+function gsxSightIn(sol, d, gotV, gotH, click) {
+  var p = gsxBalAt(sol, d); if (!p) return null;
+  var up = p.y - (gotV || 0), right = -(gotH || 0), per = gsxClickIn(click, d);
+  var shown = function (x) { return Math.round(Math.abs(x) * 10) / 10; };
+  return { want: p.y, up: up, right: right, per: per, cu: per ? Math.round(shown(up) / per) : null, cr: per ? Math.round(shown(right) / per) : null };
+}
+
 function gsxOpenZero() {
   try {
     var st = ue.getState(), def = st.def, build = st.build; if (!def || !build) return;
@@ -519,19 +626,37 @@ function GsxZero() {
   var v0 = z.v || (est ? Math.round(est.v) : null);
   var cls = L ? gsxZeroClass(ch.key, def, bbl, L) : "int", set = GSX_ZERO_SET[cls];
   var sh = def && build ? gsxSightH(def, build) : { h: 1.5, how: "" };
+  // point-blank zero for the circle size picked (the middle size until the owner picks one); none for handguns
+  var pbSizes = gsxPbSizes(cls), pbSize = pbSizes.indexOf(z.pb) >= 0 ? z.pb : pbSizes[1];
+  var pb = R.useMemo(function () {
+    if (!L || !L.bc || !v0 || !pbSizes.length) return null;
+    try { return gsxPointBlank({ v0: v0, bc: L.bc, model: L.m || "G1", wGr: L.w, h: z.h || sh.h, altFt: z.alt || 0, tempF: z.temp == null ? 59 : z.temp }, pbSize); } catch (e) { return null; }
+  }, [L && L.id, v0, z.h, z.alt, z.temp, pbSize, cls]);
+  // The zero in use: the owner's pick from the set, or the point-blank zero while its Use button is on. The card
+  // then follows that zero when the speed, sight height, air or circle size changes, and a zero the set does not
+  // list gets its own chip and its own table row.
+  // (A point-blank zero past the end of this card's distances cannot be put on the card.)
+  var own = z.z || set.z, pbFits = !!pb && pb.z < set.max, pbUse = !!z.usePb && pbFits, zc = pbUse ? pb.z : own, byNum = function (a, b) { return a - b; };
+  var zeros = set.zeros.indexOf(zc) < 0 ? set.zeros.concat([zc]).sort(byNum) : set.zeros;
+  var dists = set.d.indexOf(zc) < 0 && zc < set.max ? set.d.concat([zc]).sort(byNum) : set.d;
   var sol = R.useMemo(function () {
     if (!L || !L.bc || !v0) return null;
-    try { return gsxBalSolve({ v0: v0, bc: L.bc, model: L.m || "G1", wGr: L.w, h: z.h || sh.h, zero: z.z || set.z, maxX: set.max, step: 5, xs: set.d, windMph: z.wind == null ? 10 : z.wind, altFt: z.alt || 0, tempF: z.temp == null ? 59 : z.temp }); } catch (e) { return null; }
-  }, [L && L.id, v0, z.h, z.z, z.alt, z.temp, z.wind, cls]);
+    try { return gsxBalSolve({ v0: v0, bc: L.bc, model: L.m || "G1", wGr: L.w, h: z.h || sh.h, zero: zc, maxX: set.max, step: 5, xs: dists, windMph: z.wind == null ? 10 : z.wind, altFt: z.alt || 0, tempF: z.temp == null ? 59 : z.temp }); } catch (e) { return null; }
+  }, [L && L.id, v0, z.h, zc, z.alt, z.temp, z.wind, cls]);
   var set2 = function (p) { st.setState({ zero: Object.assign({}, st.getState().zero, p) }); };
   var unit = z.unit || "moa";
-  var rows = sol && sol.ok ? set.d.map(function (d) { return sol.rows.find(function (r) { return Math.abs(r.x - d) < 1e-6; }) || gsxBalAt(sol, d); }).filter(Boolean) : [];
+  var rows = sol && sol.ok ? dists.map(function (d) { return sol.rows.find(function (r) { return Math.abs(r.x - d) < 1e-6; }) || gsxBalAt(sol, d); }).filter(Boolean) : [];
   var close5 = sol && sol.ok ? gsxBalAt(sol, cls === "hg" ? 3 : 5) : null;
+  // Sighting in: the distance shot at (the owner's pick, else the zero distance, or 100 yd for a zero past that).
+  // The saved picture says where a group should land there whenever that is not the zero distance itself.
+  var siDists = gsxSiDists(cls, zc, set.max), siPick = (z.si || {}).d, siD = siDists.indexOf(siPick) >= 0 ? siPick : gsxSiDefault(siDists, zc);
+  var siRow = sol && sol.ok && siD !== zc ? gsxBalAt(sol, siD) : null;
+  var siCard = siRow ? { d: siD, y: siRow.y } : null;
   var title = fa ? gsxFaName(fa) : def ? def.name || def.id : "Build";
   var opt = def && build ? gsxOpt(def, build, "optic") : null;
   var od = opt ? gsxOpticFor(opt) : null;
   var sightName = od ? od.b + " " + od.n : opt ? (opt.brand ? opt.brand + " " : "") + opt.name : def && build && (gsxOpt(def, build, "sights") || def.id === "ak") ? "iron sights" : "no optic or sights yet";
-  var draw = function () { try { return gsxZeroPng(cvs.current, { title: title, cart: bc, L: L, v0: v0, est: est, z: z.z || set.z, h: z.h || sh.h, unit: unit, rows: rows, sol: sol, bbl: bbl, optic: sightName, alt: z.alt || 0, temp: z.temp == null ? 59 : z.temp, wind: z.wind == null ? 10 : z.wind }); } catch (e) { return null; } };
+  var draw = function () { try { return gsxZeroPng(cvs.current, { title: title, cart: bc, L: L, v0: v0, est: est, z: zc, h: z.h || sh.h, unit: unit, rows: rows, sol: sol, bbl: bbl, pbOn: pbUse ? pb : null, si: siCard, optic: sightName, alt: z.alt || 0, temp: z.temp == null ? 59 : z.temp, wind: z.wind == null ? 10 : z.wind }); } catch (e) { return null; } };
   var save = function () {
     var c = draw(); if (!c || !c.toBlob) { setMsg("Could not draw the card."); return; }
     c.toBlob(function (blob) { if (!blob) { setMsg("Could not draw the card."); return; } gsxSave("zero-card-" + (title || "build").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png", blob, function (r) { setMsg(r === "saved" ? "Card saved as a picture." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); }); }, "image/png");
@@ -548,18 +673,18 @@ function GsxZero() {
               // Another load can bring another set of distances (a .30-30 round nose and a flex-tip, a subsonic and a
               // supersonic .300 BLK): keep the zero distance only if that set offers it.
               var id = e.target.value, nl = bc.loads.find(function (l) { return l.id === id; }), ns = nl ? GSX_ZERO_SET[gsxZeroClass(ch.key, def, bbl, nl)] : set, p = { load: id, v: null };
-              if (ns.zeros.indexOf(z.z || set.z) < 0) p.z = ns.z;
+              if (ns.zeros.indexOf(own) < 0) p.z = ns.z;
               set2(p); gsxStore().setState({ ammoLoad: id });
             } }, bc.loads.map(function (l) { return gsxH("option", { key: l.id, value: l.id }, l.l); })),
             L.bc ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "BC " + L.bc + " (" + (L.m || "G1") + ")" + (L.bcFrom ? ": " + L.bcFrom : "")) : null),
           gsxH("div", { className: "gsx-own-row2" },
             gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-v" }, "Speed (fps)"),
-              gsxH("input", { id: "gsx-z-v", className: "gsx-own-in gsx-num", type: "number", inputMode: "numeric", min: 300, max: 4500, step: 5, value: v0 || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ v: n > 0 ? n : null }); } })),
+              gsxH("input", { id: "gsx-z-v", className: "gsx-own-in gsx-num", type: "number", inputMode: "numeric", min: 300, max: 4500, step: 1, value: v0 || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ v: n > 0 ? n : null }); } })),
             gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-h" }, "Sight height (in)"),
-              gsxH("input", { id: "gsx-z-h", className: "gsx-own-in gsx-num", type: "number", inputMode: "decimal", min: 0.2, max: 6, step: 0.05, value: z.h || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ h: n > 0 ? n : null }); } }))),
+              gsxH("input", { id: "gsx-z-h", className: "gsx-own-in gsx-num", type: "number", inputMode: "decimal", min: 0.2, max: 6, step: 0.01, value: z.h || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ h: n > 0 ? n : null }); } }))),
           gsxH("p", { className: "gsx-own-note" }, z.v ? "Speed: your figure. " : (est && est.how === "none" ? (L.bbl ? "Speed: the published figure from a " + L.bbl + " in test barrel, not adjusted for this barrel" : "Speed: the maker's published figure (test barrel not stated)") : "Speed: estimate for this barrel from published data") + "; type your chronograph reading to replace it. ", "Sight height: " + sh.how + " Measure from the centre of the barrel to the centre of your optic or rear sight and type yours."),
           gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Zero distance"),
-            gsxH("div", { className: "gsx-chips" }, set.zeros.map(function (d) { return gsxH("button", { key: d, type: "button", className: "gsx-chip", "aria-pressed": (z.z || set.z) === d, onClick: function () { set2({ z: d }); } }, d + " yd"); }))),
+            gsxH("div", { className: "gsx-chips" }, zeros.map(function (d) { return gsxH("button", { key: d, type: "button", className: "gsx-chip", "aria-pressed": zc === d, onClick: function () { if (d !== zc) set2({ z: d, usePb: false }); } }, d + " yd"); }))),
           gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Holds in"),
             gsxH("div", { className: "gsx-chips" }, [["moa", "MOA"], ["mil", "MRAD (mil)"], ["in", "Inches"]].map(function (u) { return gsxH("button", { key: u[0], type: "button", className: "gsx-chip", "aria-pressed": unit === u[0], onClick: function () { set2({ unit: u[0] }); } }, u[1]); })),
             od && od.cw === "mag" ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "Use the unit your scope's turrets and reticle use.") : null),
@@ -575,28 +700,93 @@ function GsxZero() {
           !sol.ok ? gsxH("p", { className: "gsx-lvl-warn" }, sol.err) :
           gsxH(R.Fragment, null,
             gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
-              gsxH(GsxZeroLine, { sol: sol, zd: z.z || set.z }),
+              gsxH(GsxZeroLine, { sol: sol, zd: zc }),
               close5 ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "Up close (" + gsxN0(close5.x) + " yd) it hits about " + gsxN1(Math.abs(close5.y)) + " in " + (close5.y < 0 ? "below" : "above") + " where the " + (opt ? "optic points" : "sights point") + ": the sight sits above the barrel. Aim a little high on small targets close in.") : null,
               cls === "mid" && gsxZeroSubYd(L) != null ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "At its published speed this load slows below the speed of sound at about " + gsxN0(gsxZeroSubYd(L)) + " yd, so this card stops at 400 yd instead of 1,000.") : null),
-            gsxH(GsxZeroChart, { sol: sol, set: set, z: z.z || set.z }),
+            gsxH(GsxZeroChart, { sol: sol, set: set, z: zc }),
             // the table scrolls sideways on a phone: a keyboard can only scroll a region it can focus
             gsxH("div", { className: "gsx-own-tw", tabIndex: 0, role: "region", "aria-label": "Holdover table" },
               gsxH("table", { className: "gsx-tbl" },
                 gsxH("thead", null, gsxH("tr", null, ["Yards", "Path (in)", "Hold " + (unit === "moa" ? "(MOA)" : unit === "mil" ? "(mil)" : "(in)"), "Speed (fps)", "Energy (ft-lb)", (z.wind == null ? 10 : z.wind) + " mph wind (in)", "Time (s)"].map(function (h) { return gsxH("th", { key: h }, h); }))),
                 gsxH("tbody", null, rows.map(function (r) {
                   var hold = unit === "moa" ? gsxSgn1(r.moa) : unit === "mil" ? gsxSgn1(r.mil) : gsxSgn1(-r.y);
-                  return gsxH("tr", { key: r.x, className: Math.abs(r.x - (z.z || set.z)) < 0.01 ? "z" : "" },
+                  return gsxH("tr", { key: r.x, className: Math.abs(r.x - zc) < 0.01 ? "z" : "" },
                     gsxH("td", { className: "gsx-num" }, gsxN0(r.x)), gsxH("td", { className: "gsx-num" }, gsxSgn1(r.y)), gsxH("td", { className: "gsx-num" }, r.x ? hold : "\u2014"),
                     gsxH("td", { className: "gsx-num" }, gsxN0(r.v)), gsxH("td", { className: "gsx-num" }, gsxN0(r.e)), gsxH("td", { className: "gsx-num" }, gsxN1(r.w)), gsxH("td", { className: "gsx-num" }, gsxN2(r.t)));
                 })))),
             gsxH("p", { className: "gsx-own-note" }, "Path: where the bullet is compared with your line of sight (minus is low). Hold: how far to aim " + "over (+) or under (\u2212) at that distance" + (unit === "in" ? "." : ", or dial the same amount up or down.") + " Wind drift is for a full-value crosswind."),
+            gsxH("div", { className: "gsx-own-two" },
+              pbSizes.length ? gsxH(GsxPointBlank, { pb: pb, sizes: pbSizes, size: pbSize, on: pbUse, fits: pbFits, back: own, max: set.d[set.d.length - 1], setSize: function (s) { set2({ pb: s }); }, use: function (on) { set2({ usePb: on }); } }) : null,
+              gsxH(GsxSightIn, { sol: sol, zc: zc, dists: siDists, d: siD, h: z.h || sh.h, wide: !pbSizes.length, si: z.si || {}, irons: !opt && !!(gsxOpt(def, build, "sights") || def.id === "ak"),
+                set: function (p) { set2({ si: Object.assign({}, (st.getState().zero || {}).si || {}, p) }); } })),
             gsxH("div", { className: "gsx-own-btns", style: { marginTop: 0 } },
               gsxH("button", { type: "button", className: "gsx-btn p", onClick: save }, "Save card as a picture"),
               gsxH("button", { type: "button", className: "gsx-btn", onClick: function () { gsxOpenCw(); } }, gsxIcon("cw", 15), "Co-witness view")),
             msg ? gsxH("p", { className: "gsx-d", role: "status" }, msg) : null,
             gsxH("p", { className: "gsx-own-note" }, "An estimate from published data in standard air" + (z.alt || (z.temp != null && z.temp !== 59) ? " adjusted for your altitude and temperature" : "") + ". Your gun, ammunition lot and conditions will differ: confirm on paper at your zero distance and at the distances you shoot before relying on these holds. Zero your optic the way its manual describes."),
-            gsxOwnSrcs([L.vSrc, L.bcSrc, est && est.src && est.src[1], "pbc", "model3d"].filter(Boolean)))),
+            gsxOwnSrcs([L.vSrc, L.bcSrc, est && est.src && est.src[1], "pbc", "model3d"].concat(pbSizes.length ? ["hawksTraj", "olPbr"] : []).filter(Boolean)))),
         gsxH("canvas", { ref: cvs, width: 1080, height: 1350, style: { display: "none" }, "aria-hidden": "true" }))));
+}
+// Point-blank zero card: circle sizes to pick from, the zero and how far it reaches, and a button that puts the
+// card on that zero and keeps it there (props.on) until it is pressed again or the owner picks a zero distance.
+function GsxPointBlank(props) {
+  var pb = props.pb, r = props.size / 2, on = !!pb && !!props.on;
+  return gsxH("section", { className: "gsx-card", style: { padding: "10px 12px" }, "aria-label": "Point-blank zero" },
+    gsxH("p", { className: "gsx-k" }, "Point-blank zero"),
+    gsxH("p", { className: "gsx-d", style: { marginTop: "2px" } }, "Pick a circle size. This is the farthest zero that keeps the bullet's path inside that circle while you aim at its centre, with no holdover."),
+    gsxH("div", { className: "gsx-chips", style: { marginTop: "6px" }, role: "group", "aria-label": "Size of the circle" },
+      props.sizes.map(function (s) { return gsxH("button", { key: s, type: "button", className: "gsx-chip", "aria-pressed": props.size === s, onClick: function () { props.setSize(s); } }, s + " in circle"); })),
+    pb ? gsxH("div", { role: "status" },
+      gsxH("p", { className: "gsx-v", style: { marginTop: "8px" } }, "Zero at ", gsxH("b", null, pb.z + " yd"), " and this load's path stays inside " + gsxAn(props.size) + " " + props.size + " in circle around your point of aim " + (pb.from > 0.5 ? "from about " + gsxN0(pb.from) + " yd " : "") + "out to about ", gsxH("b", null, gsxN0(pb.reach) + " yd"), "."),
+      gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "It is never more than " + gsxN1(pb.apex.y) + " in high (at " + gsxN0(pb.apex.x) + " yd) and is " + gsxN1(r) + " in low at " + gsxN0(pb.reach) + " yd. Past that, hold over from the table." + (pb.ref ? " On a " + pb.ref.x + " yd range, this zero puts the group " + gsxN1(Math.abs(pb.ref.y)) + " in " + (pb.ref.y < 0 ? "below" : "above") + " the point of aim." : "")))
+      : gsxH("p", { className: "gsx-d", style: { marginTop: "8px" }, role: "status" }, "A point-blank zero can't be worked out for this load and circle size."),
+    // the path is not the group: the same spread is wider the farther the target is (2 in at 100 yd, scaled to the reach)
+    pb ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "The circle covers the bullet's path only. Shots also spread around that path: a group 2 in wide at 100 yd is about " + gsxN1(gsxSpreadAt(2, pb.reach)) + " in wide at " + gsxN0(pb.reach) + " yd. Pick a circle smaller than what you need to hit.") : null,
+    pb && props.fits ? gsxH("div", { className: "gsx-own-btns", style: { marginTop: "8px" } }, gsxH("button", { type: "button", className: "gsx-btn gsx-own-tog", "aria-pressed": on, onClick: function () { props.use(!on); } }, "Use a " + pb.z + " yd zero")) : null,
+    pb && !props.fits ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "This zero is past the " + gsxN0(props.max) + " yd this card runs to, so the table can't be put on it.") : null,
+    pb && on ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "The table and chart above are on this zero, and follow it if you change the speed, sight height or circle size. " + (props.back !== pb.z ? "Press again to go back to " + props.back + " yd." : "Press again to stop following it.")) : null);
+}
+// Width in inches at d yards of a group that is g inches wide at 100 yd: the same angle, so it grows with distance.
+function gsxSpreadAt(g, d) { return g * d / 100; }
+function gsxClicksTxt(n) { return n < 1 ? "less than 1 click" : n + (n === 1 ? " click" : " clicks"); }
+// Sighting-in card: where a group should land at the distance shot for this zero, and the move (and clicks) from
+// where it did land. The owner picks the click value: it is printed on the turret or in the optic's manual.
+function GsxSightIn(props) {
+  var si = props.si, zc = props.zc, dists = props.dists, d = props.d;
+  var num = function (t) { var n = parseFloat(t); return isFinite(n) && n >= 0 ? n : null; };
+  var v = num(si.v), h = num(si.hz), vd = si.vd === "high" ? "high" : "low", hd = si.hd === "right" ? "right" : "left";
+  var r = gsxSightIn(props.sol, d, (v || 0) * (vd === "high" ? 1 : -1), (h || 0) * (hd === "right" ? 1 : -1), si.click);
+  if (!r) return null;
+  var ck = gsxClick(si.click), mv = [], cl = [];
+  if (Math.abs(r.up) >= 0.05) { mv.push(gsxN1(Math.abs(r.up)) + " in " + (r.up > 0 ? "up" : "down")); if (ck) cl.push(gsxClicksTxt(r.cu) + " " + (r.up > 0 ? "up" : "down")); }
+  if (Math.abs(r.right) >= 0.05) { mv.push(gsxN1(Math.abs(r.right)) + " in " + (r.right > 0 ? "right" : "left")); if (ck) cl.push(gsxClicksTxt(r.cr) + " " + (r.right > 0 ? "right" : "left")); }
+  var want = d === zc ? "At your " + zc + " yd zero distance, the group should land on the point of aim."
+    : "For a " + zc + " yd zero, a group shot at " + d + " yd should land " + (Math.abs(r.want) < 0.05 ? "on the point of aim" : gsxN1(Math.abs(r.want)) + " in " + (r.want < 0 ? "below" : "above") + " the point of aim") + ".";
+  var res = v == null && h == null ? null
+    : !mv.length ? "Your group is where it should be for this zero."
+    : "Move the group " + mv.join(" and ") + "." + (ck ? " That is about " + cl.join(" and ") + ": one " + ck[1] + " click moves the impact " + gsxN2(r.per) + " in at " + d + " yd." : (props.irons ? " If your sights adjust in clicks, pick their click value to turn that into clicks." : " Pick your optic's click value to turn that into clicks."));
+  var field = function (id, label, val, key, dirId, dirLabel, dir, dirKey, a, b) {
+    return gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: id }, label),
+      gsxH("div", { className: "gsx-own-row2" },
+        gsxH("input", { id: id, className: "gsx-own-in gsx-num", type: "number", inputMode: "decimal", min: 0, max: 60, step: "any", placeholder: "0", value: val == null ? "" : val, onChange: function (e) { var p = {}; p[key] = e.target.value; props.set(p); } }),
+        gsxH("select", { id: dirId, className: "gsx-sel", "aria-label": dirLabel, value: dir, onChange: function (e) { var p = {}; p[dirKey] = e.target.value; props.set(p); } }, gsxH("option", { value: a }, a), gsxH("option", { value: b }, b))));
+  };
+  return gsxH("section", { className: "gsx-card", style: { padding: "10px 12px", gridColumn: props.wide ? "1 / -1" : undefined }, "aria-label": "Sighting in" },
+    gsxH("p", { className: "gsx-k" }, "Sighting in"),
+    gsxH("p", { className: "gsx-d", style: { marginTop: "2px" } }, "Shoot a group, then measure from your point of aim to the middle of it."),
+    gsxH("div", { className: "gsx-chips", style: { marginTop: "6px" }, role: "group", "aria-label": "Distance you are shooting at" },
+      dists.map(function (x) { return gsxH("button", { key: x, type: "button", className: "gsx-chip", "aria-pressed": d === x, onClick: function () { props.set({ d: x }); } }, x + " yd"); })),
+    gsxH("p", { className: "gsx-v", style: { marginTop: "8px" } }, want),
+    d !== zc && props.h ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "This is for the " + gsxN2(props.h) + " in sight height above. Measure yours and type it there first, because this figure changes with it.") : null,
+    gsxH("div", { style: { display: "flex", flexDirection: "column", gap: "8px", marginTop: "8px" } },
+      field("gsx-si-v", "Group is high or low by (in)", si.v, "v", "gsx-si-vd", "High or low", vd, "vd", "low", "high"),
+      field("gsx-si-h", "Group is left or right by (in)", si.hz, "hz", "gsx-si-hd", "Left or right", hd, "hd", "left", "right"),
+      gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-si-click" }, props.irons ? "One click on your sights" : "One click on your optic"),
+        gsxH("select", { id: "gsx-si-click", className: "gsx-sel", value: si.click || "", onChange: function (e) { props.set({ click: e.target.value }); } },
+          gsxH("option", { value: "" }, "Pick a click value"),
+          GSX_CLICKS.map(function (k) { return gsxH("option", { key: k[0], value: k[0] }, k[1]); })))),
+    gsxH("p", { className: "gsx-v", style: { marginTop: res ? "8px" : 0 }, role: "status" }, res),
+    gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, (props.irons ? "Move the sights the way the sight maker's instructions say moves the impact, then shoot another group to check. How far one click moves the impact depends on the sight and on how far apart the sights are, so use the sight maker's figure." : "The click value is printed on the turret or in the optic's manual. Turn each turret the way its marking says moves the impact, then shoot another group to check.")));
 }
 // "Zeroed at 50 yd, the bullet crosses the line of sight again at 226 yd ..." (or the near crossing for a far zero).
 function GsxZeroLine(props) {
@@ -661,10 +851,15 @@ function gsxZeroPng(c, o) {
     g.fillStyle = "#f4f7fb"; vals.forEach(function (v, j) { g.fillText(v.replace("\u2212", "-"), cols[j][1], y); });
     y += 64;
   });
-  y = Math.max(y + 10, H - 190);
-  g.font = "400 22px sans-serif"; g.fillStyle = "#8a97a8";
-  var notes = ["Estimate from published data in the stated air. Confirm on paper before relying on it.", "Hold: + aim over, - aim under (or dial the same amount). Path: - is below the line of sight.", "Made with Gunsemble \u00b7 " + gsxToday()];
-  notes.forEach(function (t) { g.fillText(t, 60, y); y += 36; });
+  // Lines the owner asked for on the card come first, in a lighter colour: the point-blank reach when the card is
+  // on that zero, and where a group should land at the sighting-in distance when it is not the zero distance.
+  var extra = [];
+  if (o.pbOn) extra.push("Point-blank zero (" + o.pbOn.size + " in circle): path within " + gsxN1(o.pbOn.r).replace(/\.0$/, "") + " in of the point of aim " + (o.pbOn.from > 0.5 ? "from " + gsxN0(o.pbOn.from) + " to" : "out to") + " about " + gsxN0(o.pbOn.reach) + " yd.");
+  if (o.si) extra.push("Sighting in at " + o.si.d + " yd: the group should land " + (Math.abs(o.si.y) < 0.05 ? "on" : gsxN1(Math.abs(o.si.y)) + " in " + (o.si.y < 0 ? "below" : "above")) + " the point of aim.");
+  var notes = extra.concat(["Estimate from published data in the stated air. Confirm on paper before relying on it.", "Hold: + aim over, - aim under (or dial the same amount). Path: - is below the line of sight.", "Made with Gunsemble \u00b7 " + gsxToday()]);
+  y = Math.max(y + 10, H - 190 - 36 * extra.length);
+  g.font = "400 22px sans-serif";
+  notes.forEach(function (t, i) { g.fillStyle = i < extra.length ? "#d5dde8" : "#8a97a8"; g.fillText(t, 60, y); y += 36; });
   return c;
 }
 function gsxSave(name, blob, done) {

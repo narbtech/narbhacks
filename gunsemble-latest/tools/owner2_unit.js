@@ -1,6 +1,6 @@
 // Round-2 owner tools: unit, data and save-and-reload checks against the debug build (window.__gs.o2).
 // usage: NODE_PATH=/usr/local/lib/node_modules_global node tools/owner2_unit.js "$PWD/debug" [outdir]   (outdir: absolute path)
-// O2_ONLY=unit,data before the command runs only those groups (see below).
+// O2_ONLY=unit,data before the command runs only those groups: unit, data, reload, card, date (see below).
 // Exits 1 if any check fails. Unit checks call the pure helpers with made-up inputs; data checks walk every
 // round-2 record against the catalog and the 14 platforms; reload checks prove the on-device settings stick.
 const { chromium } = require('playwright');
@@ -35,8 +35,9 @@ const fs = require('fs');
   await page.waitForTimeout(4000); // let the app finish its own start-up before driving it
   const all = [];
 
-  // O2_ONLY=unit,data runs just those two groups, which need no page reloads and take a few seconds. The reload and
-  // date groups drive the app through reloads and take most of the run; they run unless O2_ONLY leaves both out.
+  // O2_ONLY=unit,data runs just those two groups, which need no page reloads and take a few seconds. The reload
+  // group drives the app through reloads and takes most of the run (about 3 minutes); card (the zero card and
+  // recoil-for-scale checks in the page) takes under a minute; date uses a second browser with a fixed clock.
   const only = (process.env.O2_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
   const run = g => !only.length || only.includes(g);
   const finish = async () => {
@@ -175,6 +176,71 @@ const fs = require('fs');
     eq('zero card class: 5.56 and a load with no BC are unchanged', [cls('556nato', 0, 16, 'ar15'), cls('348win')], ['int', 'full']);
     eq('subsonic distance is worked out from the published speed and BC', [o.zeroSub(o.carts['400leg'].loads[0]), o.zeroSub(o.carts['68w'].loads[0]), o.zeroSub(o.carts['348win'].loads[0])], [370, null, null]);
     eq('the shorter card has rows every 25 to 50 yd and four zero distances', [o.zeroSet.mid.d, o.zeroSet.mid.zeros, o.zeroSet.mid.z], [[25, 50, 75, 100, 125, 150, 200, 250, 300, 400], [50, 100, 150, 200], 100]);
+    // round 9: point-blank zero. Each answer is checked against the solver's own path for that zero.
+    const L308 = o.carts['308win'].loads[0], pbIn = h => ({ v0: L308.v, bc: L308.bc, model: L308.m, wGr: L308.w, h });
+    const pathAt = (p, h, x) => o.balAt(o.balSolve({ v0: L308.v, bc: L308.bc, model: L308.m, wGr: L308.w, h, zero: p.z, maxX: 600, step: 600 }), x).y;
+    const pb6 = o.pointBlank(pbIn(1.5), 6);
+    eq('point-blank zero for a 6 in circle: a round zero, never more than 3 in high, and 3 in low where it ends',
+      pb6 && [pb6.z % 5, pb6.apex.y <= 3.05, pb6.apex.y > 2.6, Math.abs(pathAt(pb6, 1.5, pb6.reach) + 3) < 0.03, pb6.reach > pb6.z, Math.abs(pb6.exact - pb6.z) <= 5], [0, true, true, true, true, true]);
+    eq('point-blank zero and reach for a .308 150 gr at 2,820 fps with the sight 1.5 in above the bore', pb6 && [pb6.z, Math.round(pb6.reach)], [235, 275]);
+    const pbs = [4, 6, 8].map(s => o.pointBlank(pbIn(1.5), s));
+    eq('a bigger circle gives a farther zero and a longer reach', pbs.every(Boolean) && pbs[0].z < pbs[1].z && pbs[1].z < pbs[2].z && pbs[0].reach < pbs[1].reach && pbs[1].reach < pbs[2].reach, true);
+    const pbHi = o.pointBlank(pbIn(2.72), 4);
+    eq('a sight more than half the circle above the bore: the path enters the circle a few yards out', pbHi && [pbHi.from > 5 && pbHi.from < 25, Math.abs(pathAt(pbHi, 2.72, pbHi.from) + 2) < 0.03], [true, true]);
+    eq('a lower sight starts inside the circle', pb6 && pb6.from, 0);
+    eq('the path at a 100 yd range is given for a zero past it', pb6 && pb6.ref && [pb6.ref.x, Math.abs(pb6.ref.y - pathAt(pb6, 1.5, 100)) < 0.01, pb6.ref.y > 2 && pb6.ref.y < 3], [100, true, true]);
+    eq('no point-blank zero without a speed, a ballistic coefficient or a circle', [o.pointBlank({ v0: 2800, bc: 0, h: 1.5 }, 6), o.pointBlank({ v0: 0, bc: 0.4, h: 1.5 }, 6), o.pointBlank(pbIn(1.5), 0)], [null, null, null]);
+    eq('circle sizes: none for handguns, smaller ones for rimfire', [o.pbSizes('hg'), o.pbSizes('rim'), o.pbSizes('full'), o.pbSizes('pcc')], [[], [2, 3, 4], [4, 6, 8], [4, 6, 8]]);
+    const pbBad = [];
+    Object.keys(o.carts).forEach(k => o.carts[k].loads.forEach(l => {
+      if (!l.bc) return;
+      o.pbSizes(o.zeroClass(k, { id: 'bolt' }, 22, l)).forEach(s => {
+        const p = o.pointBlank({ v0: l.v, bc: l.bc, model: l.m || 'G1', wGr: l.w, h: 1.5 }, s);
+        if (!p || !(p.apex.y <= s / 2 + 0.05) || !(p.apex.y > s / 2 - 0.6) || !(p.reach > p.z) || !(p.z >= 10)) pbBad.push(l.id + ':' + s);
+      });
+    }));
+    eq('every load with a ballistic coefficient gets a point-blank zero for every circle size', pbBad, []);
+    // The same function against a published table: Chuck Hawks' Rifle Trajectory Table
+    // (https://chuckhawks.com/rifle_trajectory_table.htm). Its line of sight is 1.5 in above the bore, and its
+    // maximum point blank range is where the bullet has dropped 3 in below the line of sight after rising 3 in
+    // above it (1.5 in for small game and varmint loads). Twelve of its rows:
+    // [load, bullet gr, fps, BC, half the circle in, the table's path at 100 yd in, the table's range in yd]
+    const HAWKS = [['.223 Rem 55 gr', 55, 3240, 0.235, 1.5, 1.4, 230], ['.243 Win 100 gr', 100, 2960, 0.351, 3, 2.6, 283], ['.270 Win 130 gr', 130, 3140, 0.416, 3, 2.5, 305],
+      ['.308 Win 150 gr', 150, 2800, 0.435, 3, 2.7, 275], ['.30-06 150 gr', 150, 2910, 0.435, 3, 2.6, 287], ['.30-06 180 gr', 180, 2700, 0.483, 3, 2.7, 269],
+      ['.30-30 Win 150 gr', 150, 2390, 0.268, 3, 2.9, 225], ['7mm Rem Mag 150 gr', 150, 3110, 0.456, 3, 2.5, 305], ['.300 Win Mag 180 gr', 180, 3070, 0.483, 3, 2.5, 303],
+      ['.45-70 300 gr', 300, 1800, 0.197, 3, 2.7, 166], ['.45-70 405 gr', 405, 1330, 0.214, 3, 1.3, 131], ['.22 LR 40 gr', 40, 1255, 0.1, 1.5, -3.0, 90]];
+    const hk = HAWKS.map(([name, w, v, bc, r, t100, tReach]) => {
+      const p = o.pointBlank({ v0: v, bc, model: 'G1', wGr: w, h: 1.5 }, 2 * r);
+      if (!p) return { name, none: true };
+      // the table works from the zero itself, not the round one the card offers: solve at that zero and find where the path is r low
+      const sol = o.balSolve({ v0: v, bc, model: 'G1', wGr: w, h: 1.5, zero: p.exact, maxX: p.exact + 300, step: 5 });
+      let reach = null;
+      for (let x = Math.floor(p.exact); x < sol.trk.n; x++) { const y0 = o.balAt(sol, x).y, y1 = o.balAt(sol, x + 1).y; if (y0 > -r && y1 <= -r) { reach = x + (y0 + r) / (y0 - y1); break; } }
+      return { name, dReach: reach == null ? null : Math.round(reach) - tReach, dRound: Math.round(p.reach) - tReach, d100: Math.round((o.balAt(sol, 100).y - t100) * 100) / 100, apex: Math.round(sol.apex.y * 100) / 100 - r };
+    });
+    eq("point-blank range matches Chuck Hawks' Rifle Trajectory Table within 3 yd for twelve loads", hk.filter(h => h.none || h.dReach == null || Math.abs(h.dReach) > 3), []);
+    eq("with the round zero the card offers, the range is still within 5 yd of that table's", hk.filter(h => h.none || Math.abs(h.dRound) > 5), []);
+    eq("the path at 100 yd matches that table within 0.15 in, and the highest point is the table's 3 in or 1.5 in", hk.filter(h => h.none || Math.abs(h.d100) > 0.15 || Math.abs(h.apex) > 0.05), []);
+    eq('the same group is wider farther out: 2 in at 100 yd is 5.68 in at 284 yd and 1 in at 50 yd', [o.spreadAt(2, 284), o.spreadAt(2, 50), o.spreadAt(2, 100)], [5.68, 1, 2]);
+    // sighting in: where the group belongs at the distance shot, the move from where it landed, and clicks
+    const r4 = x => x == null ? null : Math.round(x * 1e4) / 1e4;
+    eq('one click: 1/4 MOA is 0.2618 in at 100 yd, 1 MOA is 0.5236 in at 50 yd, 0.1 mil is 0.36 in at 100 yd', [o.clickIn('moa4', 100), o.clickIn('moa1', 50), o.clickIn('moa2', 100), o.clickIn('mil1', 100), o.clickIn('mil2', 50), o.clickIn('nope', 100)].map(r4), [0.2618, 0.5236, 0.5236, 0.36, 0.36, null]);
+    const sol100 = o.balSolve({ v0: L308.v, bc: L308.bc, model: L308.m, wGr: L308.w, h: 1.5, zero: 100, maxX: 300, step: 5 });
+    const want25 = o.balAt(sol100, 25).y, si25 = o.sightIn(sol100, 25, -3, 2, 'moa4');
+    eq('sighting in at 25 yd for a 100 yd zero: the group belongs where the path is, and the move starts from where it landed',
+      si25 && [Math.abs(si25.want - want25) < 1e-9, want25 < -0.3 && want25 > -1.2, Math.abs(si25.up - (want25 + 3)) < 1e-9, si25.right, si25.cu, si25.cr], [true, true, true, -2, Math.round(Math.round((want25 + 3) * 10) / 10 / 0.06545), 31]);
+    eq('clicks are counted from the move as shown, so 1.96 in up and 2 in left both read 2.0 in and 31 clicks', (s => s && [Math.round(s.up * 100) / 100, s.cu, s.cr])(o.sightIn(sol100, 25, want25 - 1.96, 2, 'moa4')), [1.96, 31, 31]);
+    const si100 = o.sightIn(sol100, 100, 1.5, -1, 'mil1');
+    eq('a group high and left at the zero distance moves down and right', si100 && [Math.abs(si100.want) < 0.01, Math.round(si100.up * 100) / 100, si100.right, si100.cu, si100.cr], [true, -1.5, 1, 4, 3]);
+    eq('with no click value picked there are inches but no clicks', (s => s && [s.per, s.cu, s.cr])(o.sightIn(sol100, 50, 0, 0, '')), [null, null, null]);
+    eq('sighting-in distances by kind of gun, with the zero distance added', [o.siDists('hg', 15, 60), o.siDists('int', 36, 520), o.siDists('full', 235, 1020), o.siDists('rim', 50, 160)], [[10, 15, 25], [25, 36, 50, 100, 200], [25, 50, 100, 200, 235], [25, 50, 100]]);
+    // recoil for scale
+    const sc = (k, e, hand) => { const s = o.recoilScale(k, e, hand); return s && [s.lo && s.lo.k, s.hi && s.hi.k]; };
+    eq("recoil for scale: the nearest familiar cartridges below and above, never the build's own cartridge or the row it borrows",
+      [sc('65cm', 12), sc('308win', 13), sc('762nato', 13), sc('300wm', 30), sc('22lr', 0.1), sc('556nato', 3), sc('9mm', 5, true), sc('44mag', 30, true)],
+      [['3030', '308win'], ['3030', '3006'], ['3030', '3006'], ['3006', null], [null, '223rem'], ['22lr', '243win'], ['380', '45acp'], ['357mag', null]]);
+    eq('the scale line names each cartridge with the gun weight its row is for', o.recoilScaleTxt(o.recoilScale('65cm', 12)), "For scale, in Chuck Hawks' recoil tables a .30-30 Winchester in a 7.5 lb rifle is 10.6 ft-lb and a .308 Winchester in a 7.5 lb rifle is 15.8 ft-lb.");
+    eq('no scale without a recoil figure', [o.recoilScale('65cm', null), o.recoilScale('65cm', 0)], [null, null]);
     return T;
   }));
 
@@ -244,6 +310,12 @@ const fs = require('fs');
     ok('every recoil row is sourced and sits between the bullet-only figure and 4.5 times it', !rcBad.length, rcBad);
     const noRc = cartKeys.filter(k => !o.carts[k].rc).sort().join(' '), noLoad = cartKeys.filter(k => !o.carts[k].loads.length).sort().join(' ');
     ok('recoil rows cover all but 12 cartridges, and 3 cartridges still have no load', noRc === '22arc 277fury 30sc 327fed 38super 400leg 4440 4590 57x28 6arc 6gt 762x54r' && noLoad === '38super 4590 762x54r', { noRc, noLoad });
+    // round 9: the cartridges used to put a recoil figure in scale each have a Chuck Hawks row that prints its gun weight
+    const scBad = [].concat(o.rcScale.long.map(k => [k, 'hawksRifle']), o.rcScale.hand.map(k => [k, 'hawksHandgun']))
+      .filter(([k, src]) => { const r = o.carts[k] && o.carts[k].rc; return !(r && r.src === src && !r.der && !r.row && r.e > 0 && r.lb > 0 && srcOk(src)); }).map(x => x[0]);
+    ok("every cartridge on the recoil scale has its own row in Chuck Hawks' rifle or handgun table, with the gun weight", !scBad.length && o.rcScale.long.length >= 5 && o.rcScale.hand.length >= 4, scBad);
+    const noBc = cartKeys.filter(k => o.carts[k].loads.length && !o.carts[k].loads.some(l => l.bc)), mixBc = cartKeys.filter(k => o.carts[k].loads.some(l => l.bc) && o.carts[k].loads.some(l => !l.bc));
+    ok('14 cartridges have loads but no ballistic coefficient (no zero card), and no cartridge mixes loads with and without one', noBc.length === 14 && !mixBc.length, { noBc, mixBc });
     const ruleBad = Object.keys(o.ammoRules).filter(k => !o.cart(k) || ['also', 'never', 'note'].some(t => (o.ammoRules[k][t] || []).some(r => !srcOk(r[1]))));
     ok('every ammo rule belongs to a known cartridge and cites a page', !ruleBad.length, ruleBad);
     // The BC paired with each speed must reproduce the maker's own printed downrange speeds (pages read 9 December 2026).
@@ -318,7 +390,7 @@ const fs = require('fs');
     return T;
   }));
 
-  if (!run('reload') && !run('date')) return finish();
+  if (!run('reload') && !run('card') && !run('date')) return finish();
 
   // ---------------------------------------------------------------- save-and-reload checks
   const openSummary = async () => {
@@ -340,7 +412,23 @@ const fs = require('fs');
   const aux = await ctx.newPage(); await aux.goto(HOST + '/probe.html');
   const shared = async (k, want) => { for (let i = 0; i < 100; i++) { if (want(await aux.evaluate(k => localStorage.getItem(k), k))) return true; await aux.waitForTimeout(100); } return false; };
   const lsKeys = tag => page.evaluate(() => { const o = []; for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); return o.sort().join(','); }).then(k => { if (process.env.O2_DEBUG) console.log('LS ' + tag + ': ' + k + ' | ' + page.url().slice(-50)); });
-  try {
+  // helpers for the ammo section and the zero card, shared by the reload and card groups
+  const chipSel = 'section[aria-label="Ammo and performance"] [aria-label="Cartridges the maker lists"] button';
+  const pickChip = async name => { for (const b of await page.$$(chipSel)) if ((await b.innerText()).trim() === name) { await b.click(); await page.waitForTimeout(600); return true; } return false; };
+  const ammo = async () => (await secText('Ammo and performance')) || '';
+  const ammoLinks = () => page.evaluate(() => [...document.querySelectorAll('section[aria-label="Ammo and performance"] a[href]')].map(a => a.getAttribute('href')));
+  const zeroCard = async () => {
+    const b = await page.$('section[aria-label="Ammo and performance"] button.gsx-btn.p'); if (!b) return null;
+    await b.click(); await page.waitForTimeout(800);
+    return zeroRead();
+  };
+  const zeroRead = () => page.evaluate(() => {
+    const d = document.querySelector('[aria-label="Zero and holdover card"]'); if (!d) return null;
+    const chips = [...d.querySelectorAll('.gsx-own-side .gsx-chip')]; // the zero-distance chips, not the sighting-in distances
+    return { t: d.innerText, rows: [...d.querySelectorAll('table.gsx-tbl tbody tr')].map(tr => tr.children[0].innerText.trim()), zeros: chips.map(b => b.innerText.trim()).filter(x => / yd$/.test(x)),
+      zero: chips.filter(b => / yd$/.test(b.innerText.trim()) && b.getAttribute('aria-pressed') === 'true').map(b => b.innerText.trim()), yLines: [...d.querySelectorAll('svg.gsx-own-chart text[text-anchor=end]')].length - 1 };
+  });
+  if (run('reload')) try {
     await openFa('glock-19-gen5-mos');
     await page.click('section[aria-label="Controls and handedness"] input[type=checkbox]');
     await page.waitForTimeout(300);
@@ -422,10 +510,6 @@ const fs = require('fs');
     T('a broken saved case is ignored', /Add my case/.test(await secText('Case fit and travel') || '') && /Vault V700/.test(await secText('Case fit and travel') || ''), (await secText('Case fit and travel') || '').slice(0, 400));
     await page.evaluate(() => localStorage.removeItem('gunsemble:my-case'));
     // rounds 4 and 8: the chamber prompt for a gun whose maker lists many chamberings; every one of them can be picked
-    const chipSel = 'section[aria-label="Ammo and performance"] [aria-label="Cartridges the maker lists"] button';
-    const pickChip = async name => { for (const b of await page.$$(chipSel)) if ((await b.innerText()).trim() === name) { await b.click(); await page.waitForTimeout(600); return true; } return false; };
-    const ammo = async () => (await secText('Ammo and performance')) || '';
-    const ammoLinks = () => page.evaluate(() => [...document.querySelectorAll('section[aria-label="Ammo and performance"] a[href]')].map(a => a.getAttribute('href')));
     await openFa('winchester-xpr');
     const xpr = await ammo();
     T('a gun listed in many chamberings asks with the count', /Winchester lists the XPR in 18 chamberings\. Pick the one marked on your barrel/.test(xpr), xpr.slice(0, 300));
@@ -441,17 +525,6 @@ const fs = require('fs');
     T('.400 Legend has no published recoil row and says so', /no published recoil figure/i.test(leg), leg.slice(0, 900));
     T('.400 Legend gets a zero card', /Zero and holdover card/i.test(leg), leg.slice(-400));
     // its bullet is below the speed of sound before 500 yd: the card stops at 400 yd, says why, and the chart's labels do not pile up
-    const zeroCard = async () => {
-      const b = await page.$('section[aria-label="Ammo and performance"] button.gsx-btn.p'); if (!b) return null;
-      await b.click(); await page.waitForTimeout(800);
-      return zeroRead();
-    };
-    const zeroRead = () => page.evaluate(() => {
-      const d = document.querySelector('[aria-label="Zero and holdover card"]'); if (!d) return null;
-      const chips = [...d.querySelectorAll('.gsx-chip')];
-      return { t: d.innerText, rows: [...d.querySelectorAll('table.gsx-tbl tbody tr')].map(tr => tr.children[0].innerText.trim()), zeros: chips.map(b => b.innerText.trim()).filter(x => / yd$/.test(x)),
-        zero: chips.filter(b => / yd$/.test(b.innerText.trim()) && b.getAttribute('aria-pressed') === 'true').map(b => b.innerText.trim()), yLines: [...d.querySelectorAll('svg.gsx-own-chart text[text-anchor=end]')].length - 1 };
-    });
     const zLeg = await zeroCard() || { t: '', rows: [], zeros: [] };
     T('the .400 Legend card has rows to 400 yd and four zero distances', zLeg.rows.join(' ') === '25 50 75 100 125 150 200 250 300 400' && zLeg.zeros.join('|') === '50 yd|100 yd|150 yd|200 yd' && zLeg.zero.join() === '100 yd', zLeg);
     T('the .400 Legend card says why it stops at 400 yd', /slows below the speed of sound at about 370 yd, so this card stops at 400 yd instead of 1,000/i.test(zLeg.t), zLeg.t.slice(0, 900));
@@ -513,10 +586,116 @@ const fs = require('fs');
     await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', '{}'));
   } catch (e) { T('reload checks ran', false, String(e).slice(0, 300)); }
 
+  // ---------------------------------------------------------------- zero card and recoil-for-scale checks in the page
+  // Their own group ("card"): O2_ONLY=card runs just these, in under a minute, with no page reloads.
+  if (run('card')) try {
+    const T = (name, cond, info) => all.push({ g: 'card', name, ok: !!cond, got: cond ? undefined : info });
+    // round 9: recoil for scale in the ammo section; the point-blank zero and sighting in on the zero card
+    const card9 = () => page.evaluate(() => {
+      const d = document.querySelector('[aria-label="Zero and holdover card"]'); if (!d) return null;
+      const sec = n => d.querySelector('section[aria-label="' + n + '"]');
+      const chips = s => s ? [...s.querySelectorAll('.gsx-chip')].map(b => b.innerText.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|') : null;
+      const pb = sec('Point-blank zero'), si = sec('Sighting in'), tog = pb ? pb.querySelector('button.gsx-own-tog') : null;
+      return {
+        zeros: [...d.querySelectorAll('.gsx-own-side .gsx-chip')].filter(b => / yd$/.test(b.innerText.trim())).map(b => b.innerText.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'),
+        rows: [...d.querySelectorAll('table.gsx-tbl tbody tr')].map(tr => tr.children[0].innerText.trim() + (tr.className === 'z' ? '*' : '')).join(' '),
+        line: (d.querySelector('.gsx-own-main .gsx-card .gsx-v') || {}).innerText || '',
+        pb: pb ? pb.innerText.replace(/\s+/g, ' ') : null, pbChips: chips(pb), tog: tog ? { t: tog.innerText.trim(), on: tog.getAttribute('aria-pressed') === 'true', focus: document.activeElement === tog } : null,
+        si: si ? si.innerText.replace(/\s+/g, ' ') : null, siChips: chips(si), siSays: si ? [...si.querySelectorAll('[role=status]')].map(x => x.innerText.trim()).join(' ') : null,
+        clickLbl: si ? ((si.querySelector('label[for="gsx-si-click"]') || {}).innerText || '').trim() : null,
+      };
+    });
+    const press9 = async (sec, re, key) => {
+      const ok = await page.evaluate(([s, src]) => { const r = new RegExp(src, 'i'); const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] section[aria-label="' + s + '"] button')].find(x => r.test(x.innerText.trim())); if (!b) return false; b.focus(); return true; }, [sec, re.source]);
+      if (ok) { await page.keyboard.press(key || 'Enter'); await page.waitForTimeout(450); }
+      return ok;
+    };
+    await openFa('winchester-xpr'); await pickChip('.308 Winchester');
+    const x9 = (await ammo()).replace(/\s+/g, ' ');
+    T('recoil is set beside the nearest rows of the same published table', /16\.8 ft-lb free recoil at 6\.9 lb loaded For scale, in Chuck Hawks' recoil tables a \.30-30 Winchester in a 7\.5 lb rifle is 10\.6 ft-lb and a \.30-06 Springfield in an 8 lb rifle is 17\.6 ft-lb\./i.test(x9), x9.slice(0, 1500));
+    T("the rifle table's 15 and 20 ft-lb marks are given as the table's own words", /The rifle table's own text says about 15 ft-lb is probably the most that most shooters are reasonably comfortable with, and that over 20 ft-lb gives most shooters a serious flinch\./.test(x9), x9.slice(0, 1500));
+    T('the recoil table is in the sources list', (await ammoLinks()).includes('https://chuckhawks.com/recoil_table.htm'), await ammoLinks());
+    let c9 = await zeroCard() && await card9() || {};
+    T('the zero card offers three circle sizes and starts on the middle one', c9.pbChips === '4 in circle|6 in circle*|8 in circle', c9.pbChips);
+    T('the point-blank zero is a round distance with its reach, its highest point and the 100 yd figure',
+      /Zero at 245 yd and this load's path stays inside a 6 in circle around your point of aim out to about 284 yd\. It is never more than 3\.0 in high \(at 146 yd\) and is 3\.0 in low at 284 yd\. Past that, hold over from the table\. On a 100 yd range, this zero puts the group 2\.4 in above the point of aim\./.test(c9.pb || '') && c9.tog && c9.tog.t === 'Use a 245 yd zero' && !c9.tog.on, c9);
+    T('the card itself stays on the 100 yd zero until the owner asks', c9.zeros === '100 yd*|200 yd' && /^Zeroed at 100 yd\./.test(c9.line) && !/ 245/.test(c9.rows), c9);
+    T('the card says the circle is for the path only, and how wide a 2 in group at 100 yd is at the far end',
+      /^Point-blank zero Pick a circle size\. This is the farthest zero that keeps the bullet's path inside that circle while you aim at its centre, with no holdover\./i.test(c9.pb || '') &&
+      /The circle covers the bullet's path only\. Shots also spread around that path: a group 2 in wide at 100 yd is about 5\.7 in wide at 284 yd\. Pick a circle smaller than what you need to hit\. Use a 245 yd zero\s*$/i.test(c9.pb || ''), c9.pb);
+    const src9 = await page.$$eval('[aria-label="Zero and holdover card"] a[href]', as => as.map(a => a.getAttribute('href')));
+    T('the trajectory table and the article on group size are in the card\'s sources', src9.includes('https://chuckhawks.com/rifle_trajectory_table.htm') && src9.includes('https://www.outdoorlife.com/guns/max-point-blank-range-flaw/'), src9);
+    T('sighting in starts at the zero distance with nothing to move yet, and no sight-height note is needed there', c9.siChips === '25 yd|50 yd|100 yd*|200 yd' && /At your 100 yd zero distance, the group should land on the point of aim\./.test(c9.si || '') && c9.siSays === '' && !/sight height above/.test(c9.si || ''), c9);
+    await press9('Point-blank zero', /^use a 245 yd zero$/);
+    c9 = await card9() || {};
+    T('pressing Use puts the table, the chart line and the chips on the point-blank zero', c9.zeros === '100 yd|200 yd|245 yd*' && /(^| )245\*( |$)/.test(c9.rows) && /^Zeroed at 245 yd\. On the way up the bullet also crosses the line of sight at \d+ yd\. Highest point: \+3\.0 in/.test(c9.line), c9);
+    T('the Use button stays where it was, pressed, with keyboard focus, and says how to go back', c9.tog && c9.tog.on && c9.tog.focus && /The table and chart above are on this zero, and follow it if you change the speed, sight height or circle size\. Press again to go back to 100 yd\./.test(c9.pb || ''), c9);
+    T('with a zero past 100 yd, sighting in starts at 100 yd and says where the group should land', c9.siChips === '25 yd|50 yd|100 yd*|200 yd|245 yd' && /For a 245 yd zero, a group shot at 100 yd should land 2\.4 in above the point of aim\./.test(c9.si || ''), c9);
+    // while Use is on, the card follows the point-blank zero: a lower sight moves the zero, and the card with it
+    const h9 = await page.inputValue('#gsx-z-h');
+    await page.fill('#gsx-z-h', '1.5'); await page.waitForTimeout(450);
+    c9 = await card9() || {};
+    const z9 = ((c9.tog || {}).t || '').match(/^Use a (\d+) yd zero$/);
+    T('with Use on, a new sight height moves the point-blank zero and the card follows it', !!z9 && +z9[1] < 245 && c9.tog.on && c9.zeros === '100 yd|200 yd|' + z9[1] + ' yd*' && new RegExp('(^| )' + z9[1] + '\\*( |$)').test(c9.rows) && !/245/.test(c9.zeros + c9.rows) && new RegExp('^Zeroed at ' + z9[1] + ' yd\\.').test(c9.line), c9);
+    await page.fill('#gsx-z-h', h9); await page.waitForTimeout(450);
+    c9 = await card9() || {};
+    T('typing the first sight height back returns the card to the 245 yd zero', c9.zeros === '100 yd|200 yd|245 yd*' && c9.tog && c9.tog.on && c9.tog.t === 'Use a 245 yd zero', c9);
+    await press9('Point-blank zero', /^use a 245 yd zero$/, 'Space');
+    c9 = await card9() || {};
+    T('pressing it again goes back to the 100 yd zero and keeps focus', c9.zeros === '100 yd*|200 yd' && !/245/.test(c9.rows) && c9.tog && !c9.tog.on && c9.tog.focus, c9);
+    // picking a zero distance by hand takes the card off the point-blank zero
+    await press9('Point-blank zero', /^use a 245 yd zero$/);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side .gsx-chip')].find(x => x.innerText.trim() === '200 yd'); if (b) b.click(); });
+    await page.waitForTimeout(450);
+    c9 = await card9() || {};
+    T('picking a zero distance by hand turns Use off', c9.zeros === '100 yd|200 yd*' && c9.tog && !c9.tog.on && !/245/.test(c9.rows) && /^Zeroed at 200 yd\./.test(c9.line), c9);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side .gsx-chip')].find(x => x.innerText.trim() === '100 yd'); if (b) b.click(); });
+    await page.waitForTimeout(450);
+    await press9('Point-blank zero', /^8 in circle$/);
+    c9 = await card9() || {};
+    const m9 = (c9.pb || '').match(/Zero at (\d+) yd and this load's path stays inside an 8 in circle around your point of aim out to about (\d+) yd\./);
+    T('a bigger circle gives a farther zero and reach', c9.pbChips === '4 in circle|6 in circle|8 in circle*' && !!m9 && +m9[1] > 245 && +m9[2] > 284 && /never more than 4\.0 in high/.test(c9.pb), c9.pb);
+    await press9('Sighting in', /^25 yd$/);
+    c9 = await card9() || {};
+    T('sighting in at 25 yd says where the group should land for a 100 yd zero', c9.siChips === '25 yd*|50 yd|100 yd|200 yd' && /For a 100 yd zero, a group shot at 25 yd should land 1\.6 in below the point of aim\./.test(c9.si || '') && c9.siSays === '', c9);
+    T('away from the zero distance, the card names the sight height the figure rests on', new RegExp('This is for the ' + h9.replace('.', '\\.') + ' in sight height above\\. Measure yours and type it there first, because this figure changes with it\\.').test(c9.si || ''), (c9.si || '').slice(0, 400));
+    await page.fill('#gsx-si-v', '3'); await page.fill('#gsx-si-h', '2'); await page.selectOption('#gsx-si-hd', 'right'); await page.waitForTimeout(300);
+    c9 = await card9() || {};
+    T('a group 3 in low and 2 in right gives the move, and asks for the click value', c9.siSays === "Move the group 1.4 in up and 2.0 in left. Pick your optic's click value to turn that into clicks." && c9.clickLbl.toLowerCase() === 'one click on your optic', c9.siSays);
+    await page.selectOption('#gsx-si-click', 'moa4'); await page.waitForTimeout(300);
+    c9 = await card9() || {};
+    T('a 1/4 MOA click value turns the move into clicks at that distance', c9.siSays === 'Move the group 1.4 in up and 2.0 in left. That is about 21 clicks up and 31 clicks left: one 1/4 MOA click moves the impact 0.07 in at 25 yd.', c9.siSays);
+    await page.selectOption('#gsx-si-click', 'mil1'); await page.waitForTimeout(300);
+    c9 = await card9() || {};
+    T('a 0.1 mil click value gives its own count', c9.siSays === 'Move the group 1.4 in up and 2.0 in left. That is about 16 clicks up and 22 clicks left: one 0.1 mil click moves the impact 0.09 in at 25 yd.', c9.siSays);
+    await page.fill('#gsx-si-v', '1.6'); await page.fill('#gsx-si-h', '0'); await page.waitForTimeout(300);
+    c9 = await card9() || {};
+    T('a group that is where it should be needs no move', c9.siSays === 'Your group is where it should be for this zero.', c9.siSays);
+    T('the note points to the turret markings and the manual, never a direction to turn', /The click value is printed on the turret or in the optic's manual\. Turn each turret the way its marking says moves the impact, then shoot another group to check\./.test(c9.si || ''), (c9.si || '').slice(-300));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    T('closing the card puts focus back on its button', /^zero and holdover card$/i.test(await page.evaluate(() => (document.activeElement && document.activeElement.innerText || '').trim())), null);
+    // a handgun: the handgun table for scale, no comfort marks, no point-blank card, short sighting-in distances, iron-sight wording
+    await openFa('glock-19-gen5-mos');
+    const g9 = (await ammo()).replace(/\s+/g, ' ');
+    T('a handgun is set beside rows of the handgun table, without the rifle comfort marks', /For scale, in Chuck Hawks' recoil tables a \.380 Auto in a 1\.5 lb handgun is 2\.5 ft-lb and a \.45 Auto \(ACP\) in a 2\.5 lb handgun is 7\.5 ft-lb\./.test(g9) && !/own text says/.test(g9) && (await ammoLinks()).includes('https://chuckhawks.com/handgun_recoil_table.htm'), g9.slice(0, 1500));
+    c9 = await zeroCard() && await card9() || {};
+    T('a handgun card has no point-blank card, and sighting in offers 10, 15 and 25 yd', c9.pb === null && c9.siChips === '10 yd|15 yd*|25 yd' && c9.zeros === '10 yd|15 yd*|25 yd', c9);
+    const srcG = await page.$$eval('[aria-label="Zero and holdover card"] a[href]', as => as.map(a => a.getAttribute('href')));
+    T('and its sources leave out the point-blank ones', srcG.length > 0 && !srcG.includes('https://chuckhawks.com/rifle_trajectory_table.htm') && !srcG.includes('https://www.outdoorlife.com/guns/max-point-blank-range-flaw/'), srcG);
+    T('iron sights get their own wording', (c9.clickLbl || '').toLowerCase() === 'one click on your sights' && /Move the sights the way the sight maker's instructions say moves the impact, then shoot another group to check\. How far one click moves the impact depends on the sight and on how far apart the sights are, so use the sight maker's figure\./.test(c9.si || ''), c9.si);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    // a load with no published ballistic coefficient: no zero card button, and the reason in words
+    await openFa('ruger-no-1'); await pickChip('.348 Winchester');
+    const w348 = (await ammo()).replace(/\s+/g, ' ');
+    const b348 = await page.$$eval('section[aria-label="Ammo and performance"] button', bs => bs.map(b => b.innerText.trim().toLowerCase()));
+    T('a load with no published ballistic coefficient gets no zero card, and the app says why', /No zero card for \.348 Winchester: no published ballistic coefficient \(the figure for how well a bullet holds its speed\) was found for this load, so the bullet's path can't be worked out\./.test(w348) && !b348.includes('zero and holdover card') && /fps/.test(w348), { t: w348.slice(-900), b348 });
+    await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', '{}'));
+  } catch (e) { all.push({ g: 'card', name: 'card checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
   // ---------------------------------------------------------------- dates on the owner's own calendar
   // A second browser set to Los Angeles time with a fixed clock: saved dates must be the owner's day, not UTC's,
   // and a monthly battery reminder must start on a day that every month has.
-  try {
+  if (run('date')) try {
     const tctx = await browser.newContext({ viewport: { width: 1000, height: 800 }, timezoneId: 'America/Los_Angeles' });
     await tctx.route(HOST + '/**', route => {
       const f = dir + decodeURIComponent(new URL(route.request().url()).pathname);

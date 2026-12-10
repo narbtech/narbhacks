@@ -71,7 +71,8 @@ in the app comes from SAAMI, ATF, the makers or published load data.
 - **What it does:** pick the load, zero distance, MOA, mil or inches,
   altitude, temperature and wind. Shows where the bullet crosses the line of
   sight again, its highest point, how far low it hits up close, a chart and a
-  table, and saves as a phone-sized picture.
+  table, and saves as a phone-sized picture. Round 9 added a point-blank zero
+  and a sighting-in card under the table (see Round 9 below).
 - **How:** speed is the estimate for this barrel (or the owner's chronograph
   reading). Sight height comes from the build: rail height in Gunsemble's 3D
   models plus the optic's centre, or the iron sights. A point-mass solver uses
@@ -80,13 +81,17 @@ in the app comes from SAAMI, ATF, the makers or published load data.
 - **Why:** a ballistic calculator needs the sight height and the speed at your
   barrel, and new owners rarely know either. Gunsemble knows both and redraws
   the card when a part changes.
-- **Limits:** an estimate that says to confirm on paper. Numbers only, no
-  sight-adjusting steps. No card for a bead-sighted shotgun, since a bead
-  can't be adjusted. Barrel-mounted iron sights on bolt, lever and rimfire
-  rifles use a typical 0.9 in height, labelled as typical.
+- **Limits:** an estimate that says to confirm on paper. The sighting-in card
+  added in round 9 gives the move in inches and in clicks, and leaves which
+  way to turn to the turret's own marking and the optic's manual. No card for
+  a bead-sighted shotgun, since a bead can't be adjusted, and none for a load
+  with no published ballistic coefficient. Barrel-mounted iron sights on bolt,
+  lever and rimfire rifles use a typical 0.9 in height, labelled as typical.
 - **Sources:** [py-ballisticcalc drag tables](https://github.com/o-murphy/py-ballisticcalc/blob/master/py_ballisticcalc/drag_tables.py),
   [Hornady ballistic coefficients](https://www.hornady.com/bc), the 3D models
   in [apps/web/src/gunsemble/geometry](../apps/web/src/gunsemble/geometry).
+  For the point-blank zero: [Chuck Hawks' Rifle Trajectory Table](https://chuckhawks.com/rifle_trajectory_table.htm)
+  and [Outdoor Life on group size and point-blank range](https://www.outdoorlife.com/guns/max-point-blank-range-flaw/).
 
 ## 4. Owner file
 
@@ -538,6 +543,111 @@ round-1 builds again: the only change is the one repeated line gone. The
 save-and-reload and date groups last ran on the version just before the fix,
 where all 180 checks passed.
 
+## Round 9: point-blank zero, sighting in and recoil for scale (10 December 2026, live version 1796866725-c31e)
+
+The zero card answered one question: where does the bullet go for the zero I
+picked? It left out the question before it (which zero should I pick?) and the
+one after it (how do I get the rifle onto that zero at the range?). Both need
+the three figures Gunsemble already holds for the build on screen: the speed
+at this barrel, the bullet's ballistic coefficient and the sight height. The
+recoil figure had a gap of the same kind: "16.8 ft-lb" tells a first-time
+buyer nothing unless it stands next to something they know.
+
+![Point-blank zero and sighting-in cards for a Winchester XPR in .308](screenshots/owner9-zero.jpg)
+
+| What changed | Why it matters |
+| --- | --- |
+| A point-blank zero card under the holdover table of every rifle, carbine, rimfire and slug-gun card. The owner picks a circle (4, 6 or 8 in; 2, 3 or 4 in for rimfires) and the card gives the farthest zero that keeps the bullet's path inside it, how far that reaches, the highest point and where it is, and where the group lands on a 100, 50 or 25 yd range. Example: a Winchester XPR in .308, 150 gr at 2,770 fps, scope centre 2.72 in above the bore: zero at 245 yd, inside a 6 in circle out to about 284 yd, never more than 3.0 in high (at 146 yd), 2.4 in high at 100 yd | "Which zero should I use?" is the first question after an optic goes on. One zero and one distance to remember suit a hunter or a new shooter who does not want to learn holdovers, and here they are worked out for this barrel, load and sight height instead of read off a chart made for someone else's rifle |
+| A "Use a 245 yd zero" button puts the table, the chart and the saved picture on that zero. While it is on, the card follows the point-blank zero when the speed, sight height, air or circle size changes. Picking a zero distance by hand turns it off | The owner sees the whole path for the suggested zero without typing it, and a chronograph reading typed later cannot leave an out-of-date zero on the card |
+| The card says what the circle does not cover: "The circle covers the bullet's path only. Shots also spread around that path: a group 2 in wide at 100 yd is about 5.7 in wide at 284 yd. Pick a circle smaller than what you need to hit" | The textbook method treats every shot as landing on the path. Outdoor Life's piece on the method shows that the spread of real groups uses up much of the circle at the far end. Without this line, "inside a 6 in circle out to 284 yd" reads like a promise |
+| A sighting-in card. Pick the distance shot at (25, 50, 100 or 200 yd, or the zero itself; 10, 15 or 25 yd for handguns) and it says where a group should land there for this zero. Type how far the group is from the point of aim and it gives the move in inches, and in clicks once the click value is picked (1/8, 1/4, 1/2 or 1 MOA, 0.1 or 0.2 mil). Example: with a 100 yd zero shot at 25 yd, the XPR's group belongs 1.6 in low; a group 3 in low and 2 in right needs 1.4 in up and 2.0 in left, about 21 and 31 clicks of 1/4 MOA | Many public ranges stop at 25 or 50 yd, while zeros are quoted at 100 or 200. Where the group belongs at the shorter distance depends on the sight height, which Gunsemble has. Click arithmetic is where new owners waste ammunition: one 1/4 MOA click moves the impact 0.07 in at 25 yd, not a quarter inch |
+| The sighting-in figure names the sight height it rests on and asks the owner to measure theirs first | At 25 yd nearly all of the offset is sight height: 1.6 in low with the sight 2.72 in above the bore, 0.7 in low with it 1.5 in above |
+| Which way to turn is left to the turret's own marking and the optic's manual. Iron sights get their own wording and no click figure of the app's | Turret markings differ between optics, and a turn the wrong way doubles the error. How far a click on iron sights moves the impact depends on the sight and the distance between the sights |
+| Recoil for scale. Next to the build's free recoil, the ammo section names the nearest familiar cartridges below and above it in the same published table, each with the gun weight of its row. Example: "16.8 ft-lb free recoil at 6.9 lb loaded. For scale, in Chuck Hawks' recoil tables a .30-30 Winchester in a 7.5 lb rifle is 10.6 ft-lb and a .30-06 Springfield in an 8 lb rifle is 17.6 ft-lb." For rifles from 8 ft-lb up it adds what the table's own text says about 15 and 20 ft-lb | A figure in ft-lb means little to a first-time buyer or a parent choosing a youth rifle. Two cartridges they may have shot or heard of give it a scale, and the table's own words say where most shooters stop being comfortable |
+| No zero card button for a load with no published ballistic coefficient, and the reason in words | 14 cartridges have loads but no ballistic coefficient (.30 Carbine, .17 HMR, 5.7x28mm and others). The button used to open a card that could not draw a path |
+| A zero that the list does not offer (a point-blank zero, or 36 yd) gets its own chip and its own table row | The zero row is the first one an owner looks for |
+| The speed box takes any whole number of fps and the sight-height box hundredths of an inch | A chronograph reading of 2,771 fps and the build's own 2.72 in were marked invalid by the browser, because the boxes stepped by 5 fps and 0.05 in |
+| The saved picture carries the point-blank line and the sighting-in line | The picture is what goes to the range |
+
+**The point-blank figures agree with a published table.** Chuck Hawks' Rifle
+Trajectory Table gives a maximum point blank range for each load with the line
+of sight 1.5 in above the bore: the distance at which the bullet has fallen
+3 in below the line of sight after rising 3 in above it (1.5 in for small game
+and varmint loads). Those are the 6 in and 3 in circles the card starts on.
+Run with the table's own bullet weight, speed and ballistic coefficient, the
+app's function lands within 2 yd of the table on all twelve rows compared, and
+within 0.1 in of its path at 100 yd. With the round zero the card offers (the
+nearest 5 yd), the range stays within 4 yd of the table's.
+
+| Load as the table gives it | Table | App |
+| --- | --- | --- |
+| .223 Rem, 55 gr at 3,240 fps, BC .235 (3 in circle) | 230 yd | 228 yd |
+| .243 Win, 100 gr at 2,960 fps, BC .351 | 283 yd | 283 yd |
+| .270 Win, 130 gr at 3,140 fps, BC .416 | 305 yd | 305 yd |
+| .308 Win, 150 gr at 2,800 fps, BC .435 | 275 yd | 275 yd |
+| .30-06, 150 gr at 2,910 fps, BC .435 | 287 yd | 285 yd |
+| .30-06, 180 gr at 2,700 fps, BC .483 | 269 yd | 269 yd |
+| .30-30 Win, 150 gr at 2,390 fps, BC .268 | 225 yd | 224 yd |
+| 7mm Rem Mag, 150 gr at 3,110 fps, BC .456 | 305 yd | 305 yd |
+| .300 Win Mag, 180 gr at 3,070 fps, BC .483 | 303 yd | 303 yd |
+| .45-70, 300 gr at 1,800 fps, BC .197 | 166 yd | 166 yd |
+| .45-70, 405 gr at 1,330 fps, BC .214 | 131 yd | 130 yd |
+| .22 LR, 40 gr at 1,255 fps, BC .100 (3 in circle) | 90 yd | 90 yd |
+
+Other builds, 6 in circle unless noted (zero, then reach): AK in 7.62x39
+175 and 207 yd; a 9mm carbine with 115 gr 105 and 123 yd; .45-70 with 325 gr
+155 and 182 yd; .300 Blackout supersonic 190 and 220 yd, subsonic 100 and
+117 yd; a 12 gauge slug gun with ghost-ring sights 115 and 134 yd; a Ruger
+10/22 with standard-velocity ammunition and a 3 in circle 65 and 77 yd.
+
+Known limits. The app says each one next to the figure it affects:
+
+- The point-blank zero is an estimate from the same published speed and
+  ballistic coefficient as the table, and the card says to confirm on paper.
+- The circle covers the bullet's path only. The app does not ask for the
+  owner's group size; it says so and gives the 2 in at 100 yd example.
+- Handguns get no point-blank card. A zero past the end of the card's
+  distances cannot be put on the card, and the card says that.
+- The sight height of a scoped bolt or lever rifle is the 3D model's rail
+  height plus 1.54 in to the optic's centre (2.72 in on the XPR). Many hunting
+  scope mounts sit lower, so the card asks the owner to measure and type
+  theirs, and the sighting-in figure names the height it used.
+- Six click values are offered. An optic with another value gets inches only.
+- The card's inputs are not remembered after it closes.
+- The cartridges named for scale come from Chuck Hawks' tables at the gun
+  weight of each row, which is printed, not at the build's weight.
+
+Checks: `tools/owner2_unit.js` now runs 235 in five groups (113 unit, 32 data,
+53 save-and-reload, 30 zero card and recoil checks in the page, 7 date).
+`O2_ONLY=card` runs the zero card group alone in under a minute. The unit
+group holds the twelve-row comparison above, checks that every load with a
+ballistic coefficient gets a point-blank zero for every circle size, and
+checks each answer against the solver's own path. The card group presses the
+buttons in the page for the XPR, a Glock 19 and a Ruger No. 1 in .348
+Winchester and pins the sentences quoted above. A sweep walked 61 builds and
+85 loads at 1440×1000 and 36 builds and 51 loads at 390×844 with a touch
+screen, pressing every circle size, the Use button, every sighting-in distance
+and every click value: no page errors, no sideways overflow, no touch target
+under 44 px in the new cards, and the two cards stack on a phone. The axe-core
+scan is clean at both sizes. The 18 builds of `tools/owner2_check.js` read as
+before.
+
+A code review before publishing found four faults, all fixed and pinned by
+checks: the Use button first stored a fixed distance, so a later change of
+speed or sight height left an out-of-date zero on the card; click counts were
+taken from the unrounded move, so two moves that both read 2.0 in could show
+30 and 31 clicks; "a 8 in circle"; and the saved picture left out the
+sighting-in line unless a distance had been picked by hand.
+
+The first round-9 version (1796864783-d551) went out before the comparison
+with the published table. This version adds the line about group size, the two
+sources and the comparison check. All 235 checks pass on it (run as two
+commands, `O2_ONLY=unit,data,card` and `O2_ONLY=reload,date`). The 36 builds
+of `tools/owner_cases.json` were walked again at both sizes with no issues and
+no page errors, the axe-core scan was repeated at both sizes with no
+violations, and fresh pictures of the published build were looked at,
+including the saved card picture.
+
 ## Ideas not built yet
 
 | Idea | Why it waits |
@@ -547,6 +657,9 @@ where all 180 checks passed.
 | Loads for .38 Super, 7.62x54R and .45-90, a ballistic coefficient for .348 Win, and recoil rows for 12 cartridges | No maker page or published table with the figure has been found yet |
 | More holster makers' fit charts and more hard cases | Each maker publishes its own chart and case sizes; Safariland's chart and 8 cases (Pelican 1750, Vault V100 to V800) are in so far |
 | The three suppressors with no maker data | Harvester 300, Harvester Big Bore and Mask HD: no maker page with a caliber rating or size has been read yet (the Harvesters are not in SilencerCo's 2024 catalog) |
+| Remembering the zero card's inputs for each build | The card opens fresh each time, so a typed speed, sight height or circle size has to be typed again. Next in line |
+| The owner's own group size in the point-blank card | The card gives a 2 in at 100 yd example. A box for the owner's own group size could shrink the reach to what their rifle and shooting hold |
+| A sourced typical sight height for scoped bolt and lever rifles | The 3D model's rail and optic heights give 2.72 in on the Winchester XPR, taller than many hunting mounts. No maker figure for common mounts has been read yet, so the card asks the owner to measure |
 | Trip check (state rules along a route) | The most legally sensitive idea; NFA transport rules were being rewritten in 2026 |
 | Hunting check | 51 sets of rules by species, zone and season, changing every year |
 
@@ -567,7 +680,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 in round 7, 181 since round 8 (`O2_ONLY=unit,data` runs only those two groups, in a few seconds). 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 in round 7, 181 in round 8, 235 since round 9 in five groups (`O2_ONLY=unit,data` runs only those two groups, in a few seconds; `O2_ONLY=card` runs the zero card checks in under a minute). 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,
@@ -581,6 +694,10 @@ Round 2:
   recoil rows, and recoil rows and loads for older cartridges). It stops on a
   load or recoil row whose source is not listed, on a cartridge key or name
   that already exists, and on a repeated load id.
+- Round 9: `src/owner_tools.js` gained the point-blank zero
+  (`gsxPointBlank`), the sighting-in arithmetic (`gsxSightIn`, `gsxClickIn`),
+  recoil for scale (`gsxRecoilScale`) and the two cards on the zero card.
+  `tools/build.py` exposes them to the checks in the debug copy.
 - `tools/owner2_check.js`: 18 builds with the new sections read and
   photographed, and the planner with seven saved builds; no page errors.
 - `tools/owner2_a11y.js`: axe-core WCAG 2.1 AA scan and keyboard checks.
