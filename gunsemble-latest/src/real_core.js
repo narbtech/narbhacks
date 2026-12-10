@@ -15,6 +15,7 @@ function gsxLerp(a, b, t) { return a + (b - a) * t; }
 // SDF -> indexed BufferGeometry with gradient normals and box-projected uvs (same scale as the kit's)
 function gsxGeo(sdf, h, opt) {
   var m = GSXS.mesh(sdf, gsxRes(h), opt);
+  if (!(opt && opt.dense) && m.tris > 3000) { try { m = gsxFlatten(m); } catch (e) { gsxRErr("gsxFlatten", e); } }
   var n = m.verts, P = m.pos, Nn = m.nor, uv = new Float32Array(n * 2);
   for (var i = 0; i < n; i++) {
     var ax = Math.abs(Nn[i * 3]), ay = Math.abs(Nn[i * 3 + 1]), az = Math.abs(Nn[i * 3 + 2]);
@@ -30,6 +31,93 @@ function gsxGeo(sdf, h, opt) {
   g.setIndex(new pn(n < 65536 ? new Uint16Array(m.idx) : new Uint32Array(m.idx), 1));
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;
+}
+// Flat faces of an SDF mesh do not need a vertex every half millimetre. A vertex whose neighbours all share its
+// normal lies inside a flat face: it is folded into a neighbour (an edge collapse inside the plane), which leaves
+// the face with large triangles while its rim, and every curved surface, keep the full mesh. New triangles must
+// agree with the normals of their corners, so gently curved surfaces only thin out as far as they stay true.
+function gsxFlatten(m) {
+  var P = m.pos, Nn = m.nor, I = new Uint32Array(m.idx), nv = m.verts, nt = I.length / 3, i, k, c, t;
+  var CT = 0.99996, CN = 0.9999;
+  var flat = new Uint8Array(nv).fill(1), vt = new Array(nv);
+  for (i = 0; i < nv; i++) vt[i] = [];
+  for (t = 0; t < nt; t++) {
+    var a = I[t * 3], b = I[t * 3 + 1], d = I[t * 3 + 2];
+    vt[a].push(t); vt[b].push(t); vt[d].push(t);
+    var a3 = a * 3, b3 = b * 3, d3 = d * 3;
+    if (Nn[a3] * Nn[b3] + Nn[a3 + 1] * Nn[b3 + 1] + Nn[a3 + 2] * Nn[b3 + 2] <= CT) { flat[a] = 0; flat[b] = 0; }
+    if (Nn[b3] * Nn[d3] + Nn[b3 + 1] * Nn[d3 + 1] + Nn[b3 + 2] * Nn[d3 + 2] <= CT) { flat[b] = 0; flat[d] = 0; }
+    if (Nn[a3] * Nn[d3] + Nn[a3 + 1] * Nn[d3 + 1] + Nn[a3 + 2] * Nn[d3 + 2] <= CT) { flat[a] = 0; flat[d] = 0; }
+  }
+  var alive = new Uint8Array(nt).fill(1), mark = new Int32Array(nv).fill(-1), mark2 = new Int32Array(nv).fill(-1), stamp = 0, gone = 0;
+  var rm = function (list, tri) { var q = list.indexOf(tri); if (q >= 0) { list[q] = list[list.length - 1]; list.pop(); } };
+  for (var pass = 0; pass < 5; pass++) {
+    var did = 0;
+    for (var v = 0; v < nv; v++) {
+      if (!flat[v]) continue;
+      var tv = vt[v], nd = tv.length;
+      if (nd < 3) continue;
+      for (k = 0; k < nd; k++) { t = tv[k] * 3; mark[I[t]] = v; mark[I[t + 1]] = v; mark[I[t + 2]] = v; }
+      var best = -1;
+      for (k = 0; k < nd && best < 0; k++) {
+        for (c = 0; c < 3 && best < 0; c++) {
+          var u = I[tv[k] * 3 + c];
+          if (u === v) continue;
+          var tu = vt[u];
+          if (tu.length > 26) continue;
+          // the edge v-u must be an ordinary inside edge: two triangles on it, and no other shared neighbour
+          var shared = 0, common = 0, j, w;
+          stamp++;
+          for (j = 0; j < tu.length; j++) {
+            t = tu[j] * 3;
+            var hasV = I[t] === v || I[t + 1] === v || I[t + 2] === v;
+            if (hasV) shared++;
+            for (var e = 0; e < 3; e++) { w = I[t + e]; if (w !== u && w !== v && mark[w] === v && mark2[w] !== stamp) { mark2[w] = stamp; common++; } }
+          }
+          if (shared !== 2 || common !== 2) continue;
+          var ok = true, ux = P[u * 3], uy = P[u * 3 + 1], uz = P[u * 3 + 2];
+          for (j = 0; j < nd && ok; j++) {
+            t = tv[j] * 3;
+            var i0 = I[t], i1 = I[t + 1], i2 = I[t + 2];
+            if (i0 === u || i1 === u || i2 === u) continue;
+            if (i0 === v) i0 = u; else if (i1 === v) i1 = u; else i2 = u;
+            var ax = P[i1 * 3] - P[i0 * 3], ay = P[i1 * 3 + 1] - P[i0 * 3 + 1], az = P[i1 * 3 + 2] - P[i0 * 3 + 2];
+            var bx = P[i2 * 3] - P[i0 * 3], by = P[i2 * 3 + 1] - P[i0 * 3 + 1], bz = P[i2 * 3 + 2] - P[i0 * 3 + 2];
+            var cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx, cl = Math.sqrt(cx * cx + cy * cy + cz * cz);
+            var l1 = ax * ax + ay * ay + az * az, l2 = bx * bx + by * by + bz * bz, l3 = (ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz);
+            if (!(cl > 0.012 * Math.max(l1, l2, l3))) { ok = false; break; }
+            cx /= cl; cy /= cl; cz /= cl;
+            if (cx * Nn[i0 * 3] + cy * Nn[i0 * 3 + 1] + cz * Nn[i0 * 3 + 2] < CN || cx * Nn[i1 * 3] + cy * Nn[i1 * 3 + 1] + cz * Nn[i1 * 3 + 2] < CN || cx * Nn[i2 * 3] + cy * Nn[i2 * 3 + 1] + cz * Nn[i2 * 3 + 2] < CN) ok = false;
+          }
+          if (ok) best = u;
+        }
+      }
+      if (best < 0) continue;
+      for (k = 0; k < nd; k++) {
+        var tr = tv[k], q0 = I[tr * 3], q1 = I[tr * 3 + 1], q2 = I[tr * 3 + 2];
+        if (q0 === best || q1 === best || q2 === best) {
+          alive[tr] = 0;
+          if (q0 !== v) rm(vt[q0], tr);
+          if (q1 !== v) rm(vt[q1], tr);
+          if (q2 !== v) rm(vt[q2], tr);
+        } else {
+          if (q0 === v) I[tr * 3] = best; else if (q1 === v) I[tr * 3 + 1] = best; else I[tr * 3 + 2] = best;
+          vt[best].push(tr);
+        }
+      }
+      vt[v] = []; flat[v] = 0; gone++; did++;
+    }
+    if (did < nv * 0.004) break;
+  }
+  if (!gone) return m;
+  var map = new Int32Array(nv).fill(-1), n2 = 0, ni = 0, out = new Uint32Array((nt - gone * 2) * 3 + 6);
+  for (t = 0; t < nt; t++) {
+    if (!alive[t]) continue;
+    for (c = 0; c < 3; c++) { var vv = I[t * 3 + c]; if (map[vv] < 0) map[vv] = n2++; out[ni++] = map[vv]; }
+  }
+  var P2 = new Float32Array(n2 * 3), N2 = new Float32Array(n2 * 3);
+  for (i = 0; i < nv; i++) { var o = map[i]; if (o < 0) continue; P2[o * 3] = P[i * 3]; P2[o * 3 + 1] = P[i * 3 + 1]; P2[o * 3 + 2] = P[i * 3 + 2]; N2[o * 3] = Nn[i * 3]; N2[o * 3 + 1] = Nn[i * 3 + 1]; N2[o * 3 + 2] = Nn[i * 3 + 2]; }
+  return { pos: P2, nor: N2, idx: out.subarray(0, ni), verts: n2, tris: ni / 3 };
 }
 // mirror an indexed or plain geometry across z = 0 and keep it facing outwards
 function gsxMirror(g) {

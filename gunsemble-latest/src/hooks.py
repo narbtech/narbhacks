@@ -171,3 +171,15 @@ rep('m = base.clone(); m.transparent = true; m.depthWrite = true;', 'm = gsxPrCl
 rep('(0,ji.useEffect)(()=>{kDe(r!=="lite")},[r])', '(0,ji.useEffect)(()=>{kDe(r!=="lite"),gsxPrDetail(r!=="lite")},[r])')
 # ---------- geometry: each part's lot seed (and, on the full tiers, its edge data) rides on the geometry
 rep('"mesh",{visible:!d,geometry:k.geo,', '"mesh",{visible:!d,geometry:gsxPrGeo(k.geo,t.key,k.mat),')
+
+# ---------- the lens: glare, tone mapper, grade, sharpen, vignette and grain in one pass; the outline pass goes
+rep('(0,Kn.jsx)(bCt,{strength:1.2}),(0,Kn.jsx)(YXe,{mode:uCt}),(0,Kn.jsx)(ZXe,{offset:.3,darkness:.3})', '(0,Kn.jsx)(gsxPrLensC(),{high:e})')
+# ---------- the backdrop: the glow sits below the gun, darker behind its top edge and in the corners; faint, soft contours
+rep('var cx = W * 0.5, cy = H * (aspect >= 1 ? 0.56 : 0.5), R = Math.max(W, H) * 0.78;', 'var cx = W * 0.5, cy = H * (aspect >= 1 ? 0.6 : 0.54), R = Math.max(W, H) * 0.78;')
+rep('g.fillStyle = "#0a0a0a"; g.fillRect(0, 0, W, H);', 'g.fillStyle = "#090909"; g.fillRect(0, 0, W, H);')
+rep('rg.addColorStop(0, "#363633"); rg.addColorStop(0.16, "#2e2e2c"); rg.addColorStop(0.36, "#20211f");', 'rg.addColorStop(0, "#2a2a28"); rg.addColorStop(0.12, "#262624"); rg.addColorStop(0.32, "#171716");')
+rep('rg.addColorStop(0.62, "#141514"); rg.addColorStop(1, "#0a0b0a");', 'rg.addColorStop(0.6, "#0e0e0d"); rg.addColorStop(1, "#090909");')
+rep('lg.strokeStyle = "rgba(236,230,214,1)"; lg.lineWidth = Math.max(1, W / 1500); lg.stroke();', 'lg.strokeStyle = "rgba(236,230,214,1)"; lg.lineWidth = Math.max(1, W / 1500) * 2.8; lg.globalAlpha = 0.35; lg.stroke(); lg.lineWidth = Math.max(1, W / 1500) * 1.1; lg.globalAlpha = 0.7; lg.stroke(); lg.globalAlpha = 1;')
+rep('mg.addColorStop(0, "rgba(0,0,0,0.115)"); mg.addColorStop(0.35, "rgba(0,0,0,0.085)"); mg.addColorStop(1, "rgba(0,0,0,0.04)");', 'mg.addColorStop(0, "rgba(0,0,0,0.018)"); mg.addColorStop(0.3, "rgba(0,0,0,0.028)"); mg.addColorStop(0.65, "rgba(0,0,0,0.038)"); mg.addColorStop(1, "rgba(0,0,0,0.034)");')
+rep('lut = comp ? gsxAgxInverseLut() : null;', 'lut = comp ? gsxPrBgLut(gsxAgxInverseLut()) : null;')
+rep('camera:{fov:26,near:.05,far:400,position:[6,3,14]}', 'camera:{fov:GSX_PR.fov,near:.05,far:400,position:[6,3,14]}')

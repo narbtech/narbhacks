@@ -49,6 +49,14 @@ const SHOTS = {
     await page.evaluate(() => window.__gs.ue.getState().select(null)); await page.waitForTimeout(1500);
     const c = await page.$('canvas'); const box = c ? await c.boundingBox() : null;
     await page.screenshot({ path: `${outd}/${n}.png`, clip: box || undefined });
+    if (process.env.MASK) {
+      // a second picture with the surface layer's normal view on every gun material: bright where the gun is
+      await page.evaluate(() => { const g = window.__gsxPr; g.PR.debug = 1; for (const mat of g.mats().values()) mat.needsUpdate = true; g.G.gsxGlob.value.z = 2; window.__gs.tr.orbit(0.00002, 0); });
+      await page.waitForTimeout(4000);
+      await page.screenshot({ path: `${outd}/${n}-mask.png`, clip: box || undefined });
+      await page.evaluate(() => { const g = window.__gsxPr; g.PR.debug = 0; for (const mat of g.mats().values()) mat.needsUpdate = true; g.G.gsxGlob.value.z = 0; window.__gs.tr.orbit(-0.00002, 0); });
+      await page.waitForTimeout(2500);
+    }
     const errs = await page.evaluate(() => ((window.__gs && window.__gs.gsxRErrs) || []));
     console.log('shot', n, Date.now() - t0, 'ms', errs.length ? 'ERRS ' + JSON.stringify(errs.slice(0, 3)) : '');
   }

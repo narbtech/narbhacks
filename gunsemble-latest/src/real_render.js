@@ -12,7 +12,10 @@ var GSX_PR = {
   pitchSign: -1,
   rigR: 1.05,      // studio radius in gun lengths, for the parallax of reflections
   sunAt: [-0.15, 0.80, 0.50],   // where the shadow-casting light sits: the middle of the key panel
-  shadowR: 5
+  shadowR: 5,
+  fov: 21,         // a longer lens than before (26): flatter, more like a product photograph
+  grain: 0.012,    // lens: luminance grain, about 1.25 levels RMS
+  sharp: 0.22, vignette: 0.12, glare: 0.10
 };
 // Panels: at = centre in gun lengths (x camera right, y up, z toward the camera), size = [along, across],
 // rad = radiance relative to the key, tint = linear RGB, kind picks the falloff.
@@ -268,6 +271,14 @@ function gsxPrGlobals() {
   }
   return GSX_PR_G;
 }
+// the grade curve, as shader text: used by the lens, and by the materials themselves when there is no lens
+var GSX_PR_G1 = [
+  "float gsxG1( float x ) {",
+  "  x *= 255.0;",
+  "  float y = x < 16.0 ? mix( 3.0, 12.0, x / 16.0 ) : x < 32.0 ? mix( 12.0, 27.0, ( x - 16.0 ) / 16.0 ) : x < 64.0 ? mix( 27.0, 64.0, ( x - 32.0 ) / 32.0 ) : x < 128.0 ? mix( 64.0, 140.0, ( x - 64.0 ) / 64.0 ) : x < 192.0 ? mix( 140.0, 208.0, ( x - 128.0 ) / 64.0 ) : x < 235.0 ? mix( 208.0, 243.0, ( x - 192.0 ) / 43.0 ) : mix( 243.0, 252.0, ( x - 235.0 ) / 20.0 );",
+  "  return y / 255.0;",
+  "}"
+].join("\n");
 var GSX_PR_VPARS = [
   "attribute vec4 gsxE;", "attribute vec4 gsxN0;", "attribute vec4 gsxN1;", "attribute vec4 gsxN2;",
   "varying vec4 vGsxE;", "varying vec4 vGsxN0;", "varying vec4 vGsxN1;", "varying vec4 vGsxN2;",
@@ -283,25 +294,38 @@ var GSX_PR_FPARS = [
   "uniform vec4 gsxRig; uniform vec4 gsxGlob; uniform highp sampler3D gsxNz;",
   "uniform vec4 gsxMot; uniform vec4 gsxLotA; uniform vec4 gsxMic; uniform vec4 gsxEdg; uniform vec4 gsxWrA; uniform vec4 gsxWrB; uniform vec4 gsxDst;",
   "float gsxS = 1.0; float gsxTop = 1.0; float gsxOccS = 1.0; float gsxOccD = 1.0; float gsxSpecK = 1.0; vec3 gsxLd = vec3( 0.0, 1.0, 0.0 );",
+  "vec3 gsxGlN = vec3( 0.0, 0.0, 1.0 ); vec3 gsxGlD = vec3( 1.0, 0.0, 0.0 ); vec2 gsxGlA = vec2( 0.0 );",
+  "#define GSX_SH_N 10",
+  GSX_PR_G1,
   // smooth lookup for clouds that are always magnified; p in lattice cells
   "vec4 gsxNzS( vec3 p ) { vec3 i = floor( p ); vec3 f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return texture( gsxNz, ( i + f + 0.5 ) / 64.0 ); }",
   "vec4 gsxNzL( vec3 p ) { return texture( gsxNz, p / 64.0 ); }",
   // reflections come from panels at a finite distance: a flat face shows a gradient along its length
   "vec3 gsxPrPar( vec3 dir ) { vec3 p = vGsxW - gsxRig.xyz; float b = dot( p, dir ); float c = dot( p, p ) - gsxRig.w * gsxRig.w; float t = - b + sqrt( max( b * b - c, 0.0 ) ); return normalize( p + t * dir ); }",
-  // one sharp edge near this fragment: d = distance to it (mm), fw = 1.25 pixels across it (mm), nb = the face
+  // one sharp edge near this fragment: d = distance to it (mm), px = one pixel across it (mm), nb = the face
   // on the other side (view space) with w +1 for a convex edge and -1 for a concave one. The edge is a
-  // quarter round: across the bevel's width the normal follows the arc towards the other face. It stops at
-  // the half-way normal when the other face is in view (that face carries its own half), and runs on to the
-  // arc's horizon when the other face is turned away, which is where an edge catches the lights behind it.
-  "void gsxPrEdge( float d, float fw, vec4 nb, vec3 na, vec3 vd, inout vec3 bend, inout float bev, inout float aa, inout float cvx, inout float ccv ) {",
+  // quarter round. Where its bevel is a few pixels wide the normal follows the arc towards the other face:
+  // to the half-way normal when the other face is in view (that face carries its own half), on to the arc's
+  // horizon when the other face is turned away, which is where an edge catches the lights behind it. Where
+  // the bevel is thinner than that, it is drawn as one filtered line instead (gl, glD): see the glint below.
+  "void gsxPrEdge( float d, float px, vec4 nb, vec3 na, vec3 vd, inout vec3 bend, inout float bev, inout vec2 gl, inout vec3 glD, inout float cvx, inout float ccv ) {",
   "  if ( abs( nb.w ) < 0.004 ) return;",
-  "  float w = clamp( 0.3 * abs( nb.w ) * 12.7, 0.08, nb.w > 0.0 ? gsxEdg.x : gsxEdg.y ); float we = max( w, fw );",
-  "  float k = max( 0.0, 1.0 - d / we );",
+  "  float w = clamp( 0.3 * abs( nb.w ) * 12.7, 0.08, nb.w > 0.0 ? gsxEdg.x : gsxEdg.y ); float fw = 1.25 * px;",
   "  vec3 n2 = normalize( nb.xyz + vec3( 0.0, 0.0, 1e-6 ) );",
+  "  float wp = w / px; float rs = smoothstep( 1.5, 4.0, wp );",
+  "  float b = dot( n2, vd ); float hid = nb.w > 0.0 ? smoothstep( 0.35, 0.0, b ) : 0.0;",
   "  float g = 1.0;",
-  "  if ( nb.w > 0.0 ) { float a = max( dot( na, vd ), 0.05 ); float b = dot( n2, vd ); g = mix( 1.0, min( a / max( - b, 0.08 ), 12.0 ), smoothstep( 0.35, 0.0, b ) ); }",
-  "  bend += min( k / sqrt( max( 1.0 - k * k, 1e-4 ) ), g ) * n2;",
-  "  if ( k > bev ) { bev = k; aa = w / we; }",
+  "  if ( nb.w > 0.0 ) { float a = max( dot( na, vd ), 0.05 ); g = mix( 1.0, min( a / max( - b, 0.08 ), 12.0 ), hid ); }",
+  "  float k = max( 0.0, 1.0 - d / max( w, fw ) );",
+  "  bend += rs * min( k / sqrt( max( 1.0 - k * k, 1e-4 ) ), g ) * n2;",
+  "  bev = max( bev, k * rs );",
+  "  if ( nb.w > 0.0 && rs < 1.0 ) {",
+  // a band at least one pixel wide, box filtered; half a pixel inside the face when nothing is drawn beyond the edge
+  "    float bw = max( wp, 1.0 ); float a0 = 0.5 * hid; float dp = d / px;",
+  "    float cov = clamp( min( dp + 0.5, a0 + bw ) - max( dp - 0.5, a0 ), 0.0, 1.0 ) * min( 1.0, wp / bw ) * ( 1.0 - rs );",
+  "    vec3 t = n2 - dot( n2, na ) * na; float tl = length( t );",
+  "    if ( cov > gl.y && tl > 1e-3 ) { float phi = atan( tl, dot( n2, na ) ); gl = vec2( mix( 0.5 * phi, min( phi, atan( g ) ), hid ), cov ); glD = t / tl; }",
+  "  }",
   "  if ( nb.w > 0.0 ) cvx = max( cvx, max( 0.0, 1.0 - d / max( gsxWrB.w, fw ) ) ); else ccv = max( ccv, max( 0.0, 1.0 - d / max( 1.6, fw ) ) );",
   "}",
   ""
@@ -325,13 +349,13 @@ var GSX_PR_FBODY = [
   // an oily patch or two: only seen in a highlight
   "  roughnessFactor -= 0.1 * smoothstep( 0.76, 0.9, gsxNzS( gP / 17.0 + vec3( 71.0 + gLot * 5.0 ) ).g ) * min( 1.0, gsxGlob.x * 5.0 );",
   // rounded edges: within the bevel's width the normal turns towards the face on the other side of the edge
-  "  vec3 gBend = vec3( 0.0 ); float gCvx = 0.0; float gCcv = 0.0; float gBev = 0.0; float gAA = 1.0;",
+  "  vec3 gBend = vec3( 0.0 ); float gCvx = 0.0; float gCcv = 0.0; float gBev = 0.0; vec2 gGl = vec2( 0.0 ); vec3 gGlD = vec3( 1.0, 0.0, 0.0 );",
   "  if ( vGsxE.w < 0.5 ) {",
-  "    vec3 gD = abs( vGsxE.xyz ); vec3 gFw = fwidth( vGsxE.xyz ) * 1.25 + 1e-5;",
+  "    vec3 gD = abs( vGsxE.xyz ); vec3 gDx = dFdx( vGsxE.xyz ); vec3 gDy = dFdy( vGsxE.xyz ); vec3 gFw = sqrt( gDx * gDx + gDy * gDy ) + 1e-5;",
   "    vec3 gVd = normalize( vViewPosition );",
-  "    gsxPrEdge( gD.x, gFw.x, vGsxN0, nonPerturbedNormal, gVd, gBend, gBev, gAA, gCvx, gCcv );",
-  "    gsxPrEdge( gD.y, gFw.y, vGsxN1, nonPerturbedNormal, gVd, gBend, gBev, gAA, gCvx, gCcv );",
-  "    gsxPrEdge( gD.z, gFw.z, vGsxN2, nonPerturbedNormal, gVd, gBend, gBev, gAA, gCvx, gCcv );",
+  "    gsxPrEdge( gD.x, gFw.x, vGsxN0, nonPerturbedNormal, gVd, gBend, gBev, gGl, gGlD, gCvx, gCcv );",
+  "    gsxPrEdge( gD.y, gFw.y, vGsxN1, nonPerturbedNormal, gVd, gBend, gBev, gGl, gGlD, gCvx, gCcv );",
+  "    gsxPrEdge( gD.z, gFw.z, vGsxN2, nonPerturbedNormal, gVd, gBend, gBev, gGl, gGlD, gCvx, gCcv );",
   "  }",
   // smooth meshes: tight convex curvature counts as an edge, concave as a recess
   "  vec3 gDnx = dFdx( nonPerturbedNormal ); vec3 gDny = dFdy( nonPerturbedNormal ); vec3 gDpx = dFdx( vViewPosition ); vec3 gDpy = dFdy( vViewPosition );",
@@ -342,9 +366,9 @@ var GSX_PR_FBODY = [
   "#ifdef USE_CLEARCOAT",
   "    clearcoatNormal = normalize( clearcoatNormal + gBend );",
   "#endif",
-  "    roughnessFactor += 0.45 * ( 1.0 - gAA ) * gBev - gsxEdg.z * smoothstep( 0.0, 0.5, gBev );",
-  "    gsxSpecK *= mix( 1.0, gAA, gBev );",
+  "    roughnessFactor -= gsxEdg.z * smoothstep( 0.0, 0.5, gBev );",
   "  }",
+  "  gsxGlN = nonPerturbedNormal; gsxGlD = gGlD; gsxGlA = gGl;",
   // micro grain and the slow waviness of forged parts, fixed to the part
   "  if ( gsxMic.y > 0.0 ) {",
   "    vec3 gJ = gsxNzL( gP / gsxMic.x ).xyz + gsxNzL( gP.zxy / ( gsxMic.x * 1.63 ) + vec3( 7.7 ) ).yzx - 1.0;",
@@ -400,6 +424,24 @@ var GSX_PR_FOCC = [
   "}",
   ""
 ].join("\n");
+// an edge too thin for its bevel to be drawn: the average of what the bevel's arc reflects, as one filtered line
+var GSX_PR_FGLINT = [
+  "#ifndef GSX_PR_LITE",
+  "if ( gsxGlA.y > 0.002 ) {",
+  "  vec3 gAcc = vec3( 0.0 ); float gSum = 0.0;",
+  "  float gRr = max( material.roughness - gsxEdg.z, mix( 0.2, 0.5, min( 1.0, gsxGlA.x / 1.5708 ) ) );",
+  "  for ( int gi = 0; gi < 3; gi ++ ) {",
+  "    float gt = gsxGlA.x * ( 0.1667 + 0.3333 * float( gi ) );",
+  "    vec3 gn = normalize( gsxGlN * cos( gt ) + gsxGlD * sin( gt ) );",
+  "    float gnv = max( dot( gn, geometryViewDir ), 0.0 );",
+  "    vec3 gF = material.specularColorBlended + ( vec3( material.specularF90 ) - material.specularColorBlended ) * pow( 1.0 - gnv, 5.0 );",
+  "    gAcc += gnv * gF * getIBLRadiance( geometryViewDir, gn, gRr ); gSum += gnv;",
+  "  }",
+  "  reflectedLight.indirectSpecular += gsxGlA.y * gsxOccS * gAcc / max( gSum, 1e-3 );",
+  "}",
+  "#endif",
+  ""
+].join("\n");
 var gsxPrChunks = null;
 function gsxPrPatch() {
   if (gsxPrChunks) return gsxPrChunks;
@@ -417,10 +459,13 @@ function gsxPrPatch() {
   if (ri < 0) bad.push("direct");
   else begin = begin.slice(0, ri) + "vec3 gsxSp0 = reflectedLight.directSpecular;\n#ifdef USE_CLEARCOAT\nvec3 gsxSp1 = clearcoatSpecularDirect;\n#endif\n" + re + "\nreflectedLight.directSpecular = gsxSp0;\n#ifdef USE_CLEARCOAT\nclearcoatSpecularDirect = gsxSp1;\n#endif\n" + begin.slice(ri + re.length);
   var maps = sw(C.lights_fragment_maps, "iblIrradiance += getIBLIrradiance( geometryNormal );", "iblIrradiance += getIBLIrradiance( geometryNormal ) * gsxOccD;", "irr");
-  maps = sw(maps, "radiance += iblRadiance;", "radiance += iblRadiance * gsxOccS;", "rad");
+  maps = sw(maps, "radiance += iblRadiance;", "radiance += iblRadiance * gsxOccS;\n" + GSX_PR_FGLINT, "rad");
   maps = sw(maps, "clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );", "clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness ) * gsxOccS;", "ccrad");
+  var sh = C.shadowmap_pars_fragment, s0 = sh.indexOf("shadow = ("), s1 = s0 < 0 ? -1 : sh.indexOf(") * 0.2;", s0);
+  if (s1 < 0 || sh.slice(s0, s1).indexOf("vogelDiskSample( 4, 5, phi )") < 0) bad.push("pcf");
+  else sh = sh.slice(0, s0) + "shadow = 0.0; for ( int gi = 0; gi < GSX_SH_N; gi ++ ) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( gi, GSX_SH_N, phi ) * radius, shadowCoord.z ) ); shadow /= float( GSX_SH_N );" + sh.slice(s1 + 8);
   if (bad.length) gsxRErr("gsxPrPatch", new Error("shader anchors missing: " + bad.join(",")));
-  gsxPrChunks = { env: env, begin: begin + "\n" + GSX_PR_FOCC, maps: maps, bad: bad };
+  gsxPrChunks = { env: env, begin: begin + "\n" + GSX_PR_FOCC, maps: maps, shadow: sh, bad: bad };
   return gsxPrChunks;
 }
 function gsxPrCompile(shader) {
@@ -437,9 +482,12 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <envmap_physical_pars_fragment>", ch.env);
   fs = fs.replace("#include <lights_fragment_begin>", ch.begin);
   fs = fs.replace("#include <lights_fragment_maps>", ch.maps);
+  fs = fs.replace("#include <shadowmap_pars_fragment>", ch.shadow);
+  // drawn straight to the screen (no lens pass): the grade curve is applied here instead
+  fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr8" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr11" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {
@@ -589,6 +637,54 @@ function gsxPrEdges(geo) {
     sharp[h] = sharp[m] = s < 0 ? room : -room; ns++;
     cnt[pid[v0]] += 2; cnt[pid[v1]] += 2;
   }
+  // A sharp edge is no edge at all where the same flat face carries on beyond it: two pieces of one part that
+  // butt together (a slide built in two lengths, a boss flush with a plate). Left alone, those draw a bevel
+  // line across a flat face. Faces are filed by their plane; an edge is dropped when, just beyond it, three
+  // points along it all land on another triangle of the same plane.
+  if (ns) {
+    var planes = new Map(), pkey = function (q) {
+      var c0 = fn[q * 3] * P[q * 9] + fn[q * 3 + 1] * P[q * 9 + 1] + fn[q * 3 + 2] * P[q * 9 + 2];
+      return (((Math.round(fn[q * 3] * 400) + 400) * 801 + Math.round(fn[q * 3 + 1] * 400) + 400) * 801 + Math.round(fn[q * 3 + 2] * 400) + 400) * 4000000 + Math.round(c0 * 10) + 2000000;
+    };
+    for (t = 0; t < nt; t++) { if (!ok[t]) continue; key = pkey(t); o = planes.get(key); if (o === undefined) planes.set(key, [t]); else o.push(t); }
+    var cont = function (hh) {
+      var q = (hh / 3) | 0, ee = hh - q * 3, c0 = hh, c1 = q * 3 + (ee + 1) % 3, c2 = q * 3 + (ee + 2) % 3, list = planes.get(pkey(q));
+      if (!list || list.length < 2) return false;
+      var nx = fn[q * 3], ny = fn[q * 3 + 1], nz = fn[q * 3 + 2];
+      var dx = P[c1 * 3] - P[c0 * 3], dy = P[c1 * 3 + 1] - P[c0 * 3 + 1], dz = P[c1 * 3 + 2] - P[c0 * 3 + 2], dl = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (dl < 1e-6) return false;
+      // across the edge, in the face's plane, away from the face
+      var ox = (ny * dz - nz * dy) / dl, oy = (nz * dx - nx * dz) / dl, oz = (nx * dy - ny * dx) / dl;
+      if (ox * (P[c2 * 3] - P[c0 * 3]) + oy * (P[c2 * 3 + 1] - P[c0 * 3 + 1]) + oz * (P[c2 * 3 + 2] - P[c0 * 3 + 2]) > 0) { ox = -ox; oy = -oy; oz = -oz; }
+      for (var si = 0; si < 3; si++) {
+        var f0 = 0.15 + 0.35 * si, qx = P[c0 * 3] + dx * f0 + ox * 0.2, qy = P[c0 * 3 + 1] + dy * f0 + oy * 0.2, qz = P[c0 * 3 + 2] + dz * f0 + oz * 0.2, hit = false;
+        for (var li = 0; li < list.length && !hit; li++) {
+          var r = list[li];
+          if (r === q) continue;
+          var b0 = r * 9, in3 = true;
+          for (var ei = 0; ei < 3 && in3; ei++) {
+            var p0 = b0 + ei * 3, p1 = b0 + ((ei + 1) % 3) * 3;
+            var gx = P[p1] - P[p0], gy = P[p1 + 1] - P[p0 + 1], gz = P[p1 + 2] - P[p0 + 2], hx = qx - P[p0], hy = qy - P[p0 + 1], hz = qz - P[p0 + 2];
+            if ((gy * hz - gz * hy) * nx + (gz * hx - gx * hz) * ny + (gx * hy - gy * hx) * nz < -1e-4) in3 = false;
+          }
+          hit = in3;
+        }
+        if (!hit) return false;
+      }
+      return true;
+    };
+    for (h = 0; h < nh; h++) {
+      m = mate[h];
+      if (m < h || sharp[h] <= 0) continue;
+      if (cont(h) || cont(m)) {
+        t = (h / 3) | 0; e = h - t * 3;
+        sharp[h] = sharp[m] = 0; ns--;
+        cnt[pid[h]] -= 2; cnt[pid[t * 3 + (e + 1) % 3]] -= 2;
+        gsxPrEdgeStats.flush = (gsxPrEdgeStats.flush || 0) + 1;
+      }
+    }
+    planes = null;
+  }
   var S = gsxPrEdgeStats;
   S.geos++; S.tris += nt; S.sharp += ns; S.open += open;
   if (!ns) { geo.userData.gsxEdged = 2; S.ms += performance.now() - t0; return false; }
@@ -684,3 +780,90 @@ function gsxPrEdges(geo) {
   return true;
 }
 try { if (window.__gsxPr) window.__gsxPr.edges = gsxPrEdgeStats; } catch (e) {}
+
+// ---------------------------------------------------------------------------------------------
+// Part 5: the lens. One pass after ambient occlusion, in place of the outline pass, the stock tone mapper and
+// the vignette: a tight glare around anything brighter than white, the same AgX tone mapper, the director's
+// grade curve, a mild contrast-adaptive sharpen, a 12 percent vignette and fine luminance grain that also
+// keeps the dark backdrop from banding. The grain only changes when a frame is drawn, so a still view is still.
+var GSX_PR_CURVE = [[0, 3], [16, 12], [32, 27], [64, 64], [128, 140], [192, 208], [235, 243], [255, 252]];
+function gsxPrGrade(x) {
+  var C = GSX_PR_CURVE;
+  for (var i = 1; i < C.length; i++) if (x <= C[i][0] || i === C.length - 1) return C[i - 1][1] + (C[i][1] - C[i - 1][1]) * (x - C[i - 1][0]) / (C[i][0] - C[i - 1][0]);
+  return x;
+}
+// the backdrop goes through the same lens: undo the grade (and, in l, the tone mapper) so it lands on the levels drawn
+var gsxPrBgL = null;
+function gsxPrBgLut(l) {
+  if (gsxPrBgL || !l) return gsxPrBgL || l;
+  var out = new Uint8ClampedArray(256), j = 0;
+  for (var i = 0; i < 256; i++) {
+    while (j < 255 && gsxPrGrade(j) < i) j++;
+    out[i] = l[j];
+  }
+  gsxPrBgL = out;
+  return out;
+}
+var GSX_PR_LENS = [
+  "#include <tonemapping_pars_fragment>",
+  "uniform vec4 gsxLens; uniform float gsxSeed;",
+  "vec3 gsxOetf( vec3 c ) { return mix( c * 12.92, 1.055 * pow( max( c, vec3( 0.0 ) ), vec3( 0.41666 ) ) - 0.055, step( 0.0031308, c ) ); }",
+  "vec3 gsxEotf( vec3 c ) { return mix( c / 12.92, pow( ( max( c, vec3( 0.0 ) ) + 0.055 ) / 1.055, vec3( 2.4 ) ), step( 0.04045, c ) ); }",
+  // white noise per pixel: a patterned hash would weave a hatch over the dark flats
+  "float gsxHash( uvec2 q ) { uint h = q.x * 1664525u + q.y * 1013904223u + 374761393u; h ^= h >> 16; h *= 2146121005u; h ^= h >> 15; h *= 2221713035u; h ^= h >> 16; return float( h & 65535u ) / 65535.0; }",
+  GSX_PR_G1,
+  // scene light to display values: tone mapper, display encoding, grade, a touch less saturation
+  "vec3 gsxDisp( vec3 hdr ) {",
+  "  vec3 c = gsxOetf( AgXToneMapping( max( hdr, vec3( 0.0 ) ) ) );",
+  "  c = vec3( gsxG1( c.r ), gsxG1( c.g ), gsxG1( c.b ) );",
+  "  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );",
+  "  return mix( vec3( l ), c, 0.95 );",
+  "}",
+  "void mainImage( const in vec4 inputColor, const in vec2 uv, out vec4 outputColor ) {",
+  "  vec3 hdr = inputColor.rgb;",
+  "#ifdef GSX_HI",
+  "  vec3 gl = vec3( 0.0 );",
+  "  for ( int i = 0; i < 6; i ++ ) {",
+  "    float a = float( i ) * 1.0472 + 0.3;",
+  "    vec2 d = vec2( cos( a ), sin( a ) ) * texelSize;",
+  "    gl += max( texture2D( inputBuffer, uv + d * 2.2 ).rgb - 1.0, 0.0 ) + 0.6 * max( texture2D( inputBuffer, uv - d.yx * 5.5 ).rgb - 1.0, 0.0 );",
+  "  }",
+  "  hdr += min( gl, vec3( 24.0 ) ) * ( gsxLens.w / 9.6 );",
+  "#endif",
+  "  vec3 c = gsxDisp( hdr );",
+  "#ifdef GSX_HI",
+  "  if ( gsxLens.y > 0.0 ) {",
+  "    vec3 n = gsxDisp( texture2D( inputBuffer, uv + vec2( 0.0, texelSize.y ) ).rgb ), s = gsxDisp( texture2D( inputBuffer, uv - vec2( 0.0, texelSize.y ) ).rgb );",
+  "    vec3 e = gsxDisp( texture2D( inputBuffer, uv + vec2( texelSize.x, 0.0 ) ).rgb ), w = gsxDisp( texture2D( inputBuffer, uv - vec2( texelSize.x, 0.0 ) ).rgb );",
+  "    vec3 mn = min( c, min( min( n, s ), min( e, w ) ) ), mx = max( c, max( max( n, s ), max( e, w ) ) );",
+  "    vec3 amp = sqrt( clamp( min( mn, 1.0 - mx ) / max( mx, vec3( 1e-4 ) ), 0.0, 1.0 ) );",
+  "    vec3 wgt = amp * ( - 1.0 / mix( 8.0, 5.0, gsxLens.y ) );",
+  "    c = clamp( ( c + ( n + s + e + w ) * wgt ) / ( 1.0 + 4.0 * wgt ), 0.0, 1.0 );",
+  "  }",
+  "#endif",
+  "  vec2 q = uv - 0.5; float vg = smoothstep( 0.16, 0.5, dot( q, q ) );",
+  "  c *= 1.0 - gsxLens.z * vg;",
+  "  uvec2 gq = uvec2( uv * resolution ) + uvec2( uint( gsxSeed ) * 7919u, uint( gsxSeed ) * 104729u );",
+  "  float gr = gsxHash( gq ) + gsxHash( gq + uvec2( 911u, 3571u ) ) - 1.0;",
+  "  c += gr * gsxLens.x * ( 1.0 - smoothstep( 0.55, 0.95, dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ) );",
+  "  outputColor = vec4( gsxEotf( clamp( c, 0.0, 1.0 ) ), inputColor.a );",
+  "}"
+].join("\n");
+var gsxPrLensK = null;
+function gsxPrLensC() {
+  if (gsxPrLensK) return gsxPrLensK;
+  var Fx = class extends qw {
+    constructor(o) {
+      o = o || {};
+      super("GsxLensEffect", GSX_PR_LENS, {
+        blendFunction: Ma.SRC, attributes: Cv.CONVOLUTION,
+        defines: new Map(o.high ? [["GSX_HI", "1"]] : []),
+        uniforms: new Map([["gsxLens", new Sn(new pt.Vector4(GSX_PR.grain, GSX_PR.sharp, GSX_PR.vignette, GSX_PR.glare))], ["gsxSeed", new Sn(0)]])
+      });
+      this.gsxN = 0;
+    }
+    update() { this.gsxN = (this.gsxN + 1) % 997; var u = this.uniforms.get("gsxSeed"); if (u) u.value = this.gsxN; }
+  };
+  gsxPrLensK = jXe(Fx);
+  return gsxPrLensK;
+}
