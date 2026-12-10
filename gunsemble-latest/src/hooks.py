@@ -150,3 +150,24 @@ rep('Pe(N([[-10.6,t,0],[10.6,t,0],[10.1,10.6,1.6],[7,12.6,2.4],[-7,12.6,2.4],[-1
 rep(':N(n0t()),s=Pe(je(o,Qg(0,0,4.5,28))', ':N(gsxRevLugProfile()),s=Pe(je(o,Qg(0,0,4.5,28))')
 # ---------- lever-action receiver: convex roll-over from the solid top down to the upper tang (real_revolver.js)
 rep('l=N([[0,n,2],[-176+o,n,3],[-183+o,9,2],[s,8.5,1.5],[s,a,3],[-10,a,9],[0,a+10,4]],2)', 'l=N([[0,n,2],...gsxLeverRecTop(n,o),[s,8.5,1.5],[s,a,3],[-10,a,9],[0,a+10,4]],2)')
+
+# ====================================================================================================
+# Photoreal pass (2026-12-10): studio rig, backdrop, surface layer and lens. Code in real_render.js.
+# ---------- the studio: seven panels in the camera's frame instead of the old softbox set
+hook('PKe', 'gsxPrEnv')
+rep('Vc(({camera:o})=>{let s=o.matrixWorld.elements;t.environmentRotation.y=Math.atan2(-s[2],s[0])})',
+    'Vc(({camera:o,gl:g})=>{gsxPrEnvRot(t,o,g)})')
+rep('return t.environment=o.texture,t.environmentIntensity=OKe,', 'return t.environment=o.texture,t.environmentIntensity=GSX_PR.env,')
+rep('(0,Kn.jsx)("directionalLight",{position:[.8,10,1.6],intensity:1.1*OKe,color:"#fff4e8",',
+    '(0,Kn.jsx)("directionalLight",{position:[.8,10,1.6],intensity:GSX_PR.sun,color:"#fff4e8",')
+
+# ---------- the gun's box: where the studio is centred (parallax of reflections, the shadow's box)
+rep('l.union(ffe(e,0));let c=l.getCenter(new G),u=l.getSize(new G);return{y:',
+    'l.union(ffe(e,0));let c=l.getCenter(new G),u=l.getSize(new G);gsxPrBox(c,u,o);return{y:')
+# ---------- materials: the director's family table, and the shared surface layer on every gun material
+rep('i=pvt(a),i.name=n,use.set(n,i)', 'i=pvt(a=gsxPrLook(a,t,n)),i.name=n,gsxPrMat(i,t,n,a),use.set(n,i)')
+rep('n=t.clone(),n.name=r;', 'n=gsxPrClone(t.clone(),t),n.name=r;')
+rep('m = base.clone(); m.transparent = true; m.depthWrite = true;', 'm = gsxPrClone(base.clone(), base); m.transparent = true; m.depthWrite = true;')
+rep('(0,ji.useEffect)(()=>{kDe(r!=="lite")},[r])', '(0,ji.useEffect)(()=>{kDe(r!=="lite"),gsxPrDetail(r!=="lite")},[r])')
+# ---------- geometry: each part's lot seed (and, on the full tiers, its edge data) rides on the geometry
+rep('"mesh",{visible:!d,geometry:k.geo,', '"mesh",{visible:!d,geometry:gsxPrGeo(k.geo,t.key,k.mat),')
