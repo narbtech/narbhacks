@@ -1,8 +1,10 @@
 // Round-2 owner tools: unit, data and save-and-reload checks against the debug build (window.__gs.o2).
 // usage: NODE_PATH=/usr/local/lib/node_modules_global node tools/owner2_unit.js "$PWD/debug" [outdir]   (outdir: absolute path)
-// O2_ONLY=unit,data before the command runs only those groups: unit, data, reload, card, date (see below).
+// O2_ONLY=unit,data before the command runs only those groups: unit, data, reload, card, card2, keep, date (see below).
 // Exits 1 if any check fails. Unit checks call the pure helpers with made-up inputs; data checks walk every
-// round-2 record against the catalog and the 14 platforms; reload checks prove the on-device settings stick.
+// round-2 record against the catalog and the 14 platforms, and compare the zero card's sight height with the
+// optic part the 3D model places; reload checks prove the on-device settings stick.
+// 327 checks: unit 130, data 41, reload 53, card 66, card2 11, keep 19, date 7.
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -35,9 +37,11 @@ const fs = require('fs');
   await page.waitForTimeout(4000); // let the app finish its own start-up before driving it
   const all = [];
 
-  // O2_ONLY=unit,data runs just those two groups, which need no page reloads and take a few seconds. The reload
-  // group drives the app through reloads and takes most of the run (about 3 minutes); card (the zero card and
-  // recoil-for-scale checks in the page) takes under a minute; date uses a second browser with a fixed clock.
+  // O2_ONLY=unit,data runs just those two groups, which need no page reloads and take about 15 seconds. The reload
+  // group drives the app through reloads (about 3 minutes with date); card (the zero card and recoil-for-scale
+  // checks in the page) takes a little over 2 minutes; card2 (how the card's number boxes take typing, a build
+  // that changes under an open card, storage the browser blocks) about a minute; keep (what the card keeps for
+  // a gun across three reloads) about a minute and a half; date uses a second browser with a fixed clock.
   const only = (process.env.O2_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
   const run = g => !only.length || only.includes(g);
   const finish = async () => {
@@ -241,6 +245,69 @@ const fs = require('fs');
       [['3030', '308win'], ['3030', '3006'], ['3030', '3006'], ['3006', null], [null, '223rem'], ['22lr', '243win'], ['380', '45acp'], ['357mag', null]]);
     eq('the scale line names each cartridge with the gun weight its row is for', o.recoilScaleTxt(o.recoilScale('65cm', 12)), "For scale, in Chuck Hawks' recoil tables a .30-30 Winchester in a 7.5 lb rifle is 10.6 ft-lb and a .308 Winchester in a 7.5 lb rifle is 15.8 ft-lb.");
     eq('no scale without a recoil figure', [o.recoilScale('65cm', null), o.recoilScale('65cm', 0)], [null, null]);
+    // round 10: what the zero card keeps on the device (storage is put back as it was afterwards)
+    const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, kk) => { a[kk] = v[kk]; return a; }, {}) : v);
+    const eqc = (name, got, want) => { const ok = canon(got) === canon(want); T.push({ g: 'unit', name, ok, got: ok ? undefined : got, want: ok ? undefined : want }); };
+    const ZK = o.zeroKey, zWas = localStorage.getItem(ZK);
+    try {
+      localStorage.removeItem(ZK);
+      eqc('a kept record is used only as far as it holds what the card could have written',
+        o.zeroClean({ at: '2026-12-10', alt: 5000, temp: 20, wind: 15, h: { none: 1.9, 'o:a': 9, 'o:b': '2' }, click: { none: 'moa4', x: 'weird' }, unit: { none: 'mil', x: 'moa' }, load: { '308win': '308-165-sp', k: 7 }, v: { '22|a': 2750, '22|b': 12 }, s: { 'a|22': { z: 200, pb: 8, usePb: true, grp: 1.5, sid: 50, more: 1 }, b: { z: -1 }, c: 5 }, junk: 1 }),
+        { at: '2026-12-10', alt: 5000, temp: 20, wind: 15, h: { none: 1.9 }, click: { none: 'moa4' }, unit: { none: 'mil' }, load: { '308win': '308-165-sp' }, v: { '22|a': 2750 }, s: { 'a|22': { z: 200, pb: 8, usePb: true, grp: 1.5, sid: 50 } } });
+      eq('anything that is not a record is no record, and a record of defaults is empty',
+        [o.zeroClean(null), o.zeroClean('x'), o.zeroClean([1]), o.zeroEmpty(o.zeroClean({})), o.zeroEmpty(o.zeroClean({ at: '2026-12-10', alt: 0, temp: 59, wind: 10, h: { a: 'x' }, s: { k: {} } })), o.zeroEmpty(o.zeroClean({ v: { a: 2750 } }))], [null, null, null, true, true, false]);
+      const sig = { gun: 'unit-gun', sight: 'none', hk: 'none@1.50', cart: '308win', bbl: '22', sk: '308win|22' }, sig2 = { gun: 'unit-gun', sight: 'o:scope', hk: 'o:scope@2.20', cart: '308win', bbl: '16', sk: '308win|16' };
+      const dflt = { load: 'L1', z: 100, h: 1.5, pb: 6 }, own = { load: 'L1', z: 100, h: 1.5, v: null, unit: 'moa', alt: 0, temp: 59, wind: 10 }, air = { alt: 5000, temp: 20, wind: 15 }, today = o.today();
+      eq("the card's own figures are not kept", [o.zeroKeep(sig, own, dflt), localStorage.getItem(ZK)], [{ ok: true, at: null }, null]);
+      const r1 = o.zeroKeep(sig, Object.assign({}, own, air, { v: 2750, h: 1.9, unit: 'mil', z: 200, pb: 8, usePb: true, grp: 1.5, load: 'L2', si: { d: 50, click: 'moa4', v: '3', hz: '2', vd: 'low', hd: 'right' } }), dflt);
+      eqc('what the owner set is kept under the gun, each figure under what it was set for, with the day, and never where a group landed',
+        [r1, JSON.parse(localStorage.getItem(ZK))], [{ ok: true, at: today }, { 'unit-gun': { at: today, alt: 5000, temp: 20, wind: 15, h: { 'none@1.50': 1.9 }, click: { none: 'moa4' }, unit: { none: 'mil' }, load: { '308win': 'L2' }, v: { '22|L2': 2750 }, s: { '308win|22': { z: 200, pb: 8, usePb: true, grp: 1.5, sid: 50 } } } }]);
+      o.zeroKeep(sig2, Object.assign({}, own, air, { load: 'L2', v: 2600, h: 2.2 }), dflt);
+      eqc('another sight and barrel on the same gun get their own figures beside the first',
+        [o.zeroRec('unit-gun').h, o.zeroRec('unit-gun').v, Object.keys(o.zeroRec('unit-gun').s)], [{ 'none@1.50': 1.9, 'o:scope@2.20': 2.2 }, { '22|L2': 2750, '16|L2': 2600 }, ['308win|22']]);
+      o.zeroKeep(sig, Object.assign({}, own, air, { load: 'L2' }), dflt);
+      eqc('putting one setup back on the card\'s own figures leaves the other setup alone',
+        JSON.parse(localStorage.getItem(ZK)), { 'unit-gun': { at: today, alt: 5000, temp: 20, wind: 15, h: { 'o:scope@2.20': 2.2 }, load: { '308win': 'L2' }, v: { '16|L2': 2600 } } });
+      o.zeroKeep(sig2, Object.assign({}, own, { load: 'L2' }), dflt);
+      const rLast = o.zeroKeep(sig2, own, dflt);
+      eq('when the last figure goes, so does the gun, and then the stored item itself', [rLast, localStorage.getItem(ZK)], [{ ok: true, at: null }, null]);
+      // other guns are never touched
+      localStorage.setItem(ZK, JSON.stringify({ other: { at: '2026-01-02', h: { none: 2 } } }));
+      o.zeroKeep(sig, Object.assign({}, own, { v: 2750 }), dflt);
+      o.zeroKeep(sig, own, dflt);
+      eqc('another gun\'s record is left as it was', JSON.parse(localStorage.getItem(ZK)), { other: { at: '2026-01-02', h: { none: 2 } } });
+      // storage that someone edited by hand, or that is not JSON at all
+      localStorage.setItem(ZK, '{"unit-gun": 5, "g2": {"h": {"none": 1.9}, "at": "yesterday"}, "__proto__": {"h": {"none": 3}}}');
+      eqc('a record edited by hand is read as far as it makes sense', [o.zeroRec('unit-gun'), o.zeroRec('g2'), o.zeroRec('nobody'), o.zeroRec('__proto__') && o.zeroRec('__proto__').h],
+        [null, { at: '', h: { none: 1.9 }, click: {}, unit: {}, load: {}, v: {}, s: {} }, null, { none: 3 }]);
+      localStorage.setItem(ZK, 'not json');
+      eq('stored text that is not JSON reads as nothing kept', [o.zeroRec('unit-gun'), o.zeroKeptLoad('unit-gun', '308win')], [null, null]);
+      // a browser that will not store: the card is told, so it can say so
+      localStorage.removeItem(ZK);
+      const SI = Storage.prototype.setItem; let rFull;
+      Storage.prototype.setItem = function () { throw new Error('full'); };
+      try { rFull = o.zeroKeep(sig, Object.assign({}, own, { v: 2750 }), dflt); } finally { Storage.prototype.setItem = SI; }
+      eq('when the browser will not keep it, the card is told', [rFull, localStorage.getItem(ZK)], [{ ok: false, at: null }, null]);
+    } finally { if (zWas == null) localStorage.removeItem(ZK); else localStorage.setItem(ZK, zWas); }
+    const fdef = { id: 'bolt', slots: [{ id: 'optic', options: [{ id: 'op1' }] }, { id: 'sights', options: [{ id: 'si1' }] }] };
+    eq("a kept figure is filed under the gun, the sight, the cartridge and the barrel length; a typed sight height also under the card's own figure for the setup",
+      [o.zeroSig(fdef, { firearmId: 'gun-a', picks: { optic: 'op1', sights: 'si1' } }, '308win', 22, 2.2), o.zeroSig(fdef, { firearmId: null, picks: { optic: null, sights: 'si1' } }, '308win', 16.5, 0.9), o.zeroSig(fdef, { firearmId: null, picks: {} }, '22lr', null)],
+      [{ gun: 'gun-a', sight: 'o:op1', hk: 'o:op1@2.20', cart: '308win', bbl: '22', sk: '308win|22' }, { gun: 'bolt', sight: 's:si1', hk: 's:si1@0.90', cart: '308win', bbl: '16.5', sk: '308win|16.5' }, { gun: 'bolt', sight: 'none', hk: 'none@?', cart: '22lr', bbl: '?', sk: '22lr|?' }]);
+    eq('the same optic moved to taller rings is another setup for a typed sight height, and the same setup for everything else',
+      (a => [a[0].hk !== a[1].hk, a[0].sight === a[1].sight, a[0].sk === a[1].sk, o.zeroFor(a[0]) !== o.zeroFor(a[1])])([o.zeroSig(fdef, { firearmId: 'gun-a', picks: { optic: 'op1' } }, '308win', 22, 2.2), o.zeroSig(fdef, { firearmId: 'gun-a', picks: { optic: 'op1' } }, '308win', 22, 2.59)]), [true, true, true, true]);
+    eq('a date is kept only when it is a real calendar day', ['2026-12-10', '2024-02-29', '2026-02-30', '2026-45-99', '2026-1-5', 'yesterday', 20261210, null].map(o.dayOk), [true, true, false, false, false, false, false, false]);
+    eq('a record with an impossible date keeps its figures and loses the date', o.zeroClean({ at: '2026-45-99', v: { a: 2750 } }).at, '');
+    // the load picked in this visit belongs to the gun and cartridge it was picked for
+    const stWas = window.__gs.gsxStore().getState().ammoLoad;
+    window.__gs.gsxStore().setState({ ammoLoad: { gun: 'gun-a', cart: '308win', id: 'L2' } });
+    const picks10 = [o.loadPick('gun-a', '308win'), o.loadPick('gun-b', '308win'), o.loadPick('gun-a', '65cm')];
+    window.__gs.gsxStore().setState({ ammoLoad: 'L2' });
+    picks10.push(o.loadPick('gun-a', '308win'));
+    window.__gs.gsxStore().setState({ ammoLoad: stWas == null ? null : stWas });
+    eq("a load picked for one gun is not another gun's pick, nor the same gun's in another cartridge", picks10, ['L2', null, null, null]);
+    // round 10: the owner's group size at the far end of a point-blank zero's reach
+    eq('a group as wide as G in at 100 yd is G x distance / 100 wide farther out, and half of it lies below the path',
+      [o.spreadAt(2, 270), o.pbFar({ r: 3, reach: 270 }, 2), o.pbFar({ r: 1.5, reach: 110 }, 1), o.grpTxt(2), o.grpTxt(1.5), o.grpTxt(0.754)].map(x => typeof x === 'number' ? Math.round(x * 1000) / 1000 : x), [5.4, 5.7, 2.05, '2', '1.5', '0.75']);
     return T;
   }));
 
@@ -387,10 +454,70 @@ const fs = require('fs');
     const names = listed.map(k => o.cart(k).n), twice = names.filter((n, i) => names.indexOf(n) !== i);
     ok('the cartridge pick list shows each cartridge once', !both.length && !twice.length && listed.length === new Set(listed).size && listed.length === Object.keys(o.carts).length + exKeys.length,
       { both, twice, listed: listed.length, carts: Object.keys(o.carts).length, nameOnly: exKeys });
+    // round 10: the card's starting sight height is where the 3D model seats the optic. Walk every optic on every
+    // long-gun platform, on each rail, mount, ring height and barrel that can carry it, and compare the card's
+    // figure with the placed part itself: its height plus the middle of its glass (36 mm above the rail for an
+    // optic the catalog lists with an absolute co-witness mount). A part the model places on the bore line (the
+    // break-action's rib mount) gives no seat: there the card says it is using a typical figure.
+    const glassMid = p => { let lo = Infinity, hi = -Infinity; (p.geo || []).forEach(it => { if (!it || it.mat !== 'glass') return; const pos = it.geo.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y < lo) lo = y; if (y > hi) hi = y; } }); return hi >= lo ? (lo + hi) / 2 : null; };
+    const offBy = [], undrawn = [], notSame = [], noIndex = [], mids = {}, swept = []; let walked = 0, typical = 0;
+    for (const pid of P) {
+      const def = await g.loadPlat(pid), slot = id => def.slots.find(s => s.id === id);
+      if (!slot('optic') || o.pistolPlat[pid]) continue;
+      swept.push(pid);
+      // the platform's own option index, where the model looks an optic up: exactly one, whatever loaded before it
+      if (o.opticIndexes().filter(M => o.indexIsFor(M, def)).length !== 1) noIndex.push(pid);
+      const picks = {}; def.slots.forEach(s => { picks[s.id] = s.defaultId == null ? null : s.defaultId; });
+      const base = { platform: pid, firearmId: null, picks, finishes: {}, offsets: {} };
+      const carriers = ['rail', 'opticMount', 'rings', 'scopeBase', 'dustCover', 'barrel', 'barrels', 'handguard', 'forend', 'stock', 'receiver', 'action'].filter(id => slot(id));
+      for (const op of slot('optic').options) {
+        const tries = [{ optic: op.id }];
+        carriers.forEach(cid => slot(cid).options.forEach(x => { const t = { optic: op.id }; t[cid] = x.id; tries.push(t); }));
+        let drawnByDefault = false;
+        tries.forEach((t, i) => {
+          let b = Object.assign({}, base, { picks: Object.assign({}, picks, t) });
+          try { const rc = def.reconcile(b); if (rc && rc.build) b = rc.build; } catch (e) {}
+          if (b.picks.optic !== op.id) return; // the app does not allow this optic on this build
+          const asm = def.assemble(b), part = asm.parts.filter(p => p.slot === 'optic' && p.at).find(p => p.product && p.product.id === op.id);
+          if (!part) return;
+          if (i === 0) drawnByDefault = true;
+          walked++;
+          // the option the menu offers is the very option the model draws (not another platform's stand-in for it)
+          if (part.product !== op) notSame.push(pid + ' ' + op.id);
+          const sh = o.sightH(def, b, asm);
+          if (!(part.at[1] >= 1)) {
+            typical++;
+            if (Math.abs(sh.h - 1.75) > 1e-9 || !/^no rail height on file for this model, so this is a typical figure\./.test(sh.how) || (sh.src || []).length) offBy.push(pid + ' ' + op.id + ': placed on the bore line, card ' + sh.h.toFixed(2) + ' | ' + sh.how);
+            return;
+          }
+          const mid = glassMid(part), od = o.opticFor(op), isScope = (mid != null && Math.abs(mid) < 1) || (op.tags || []).includes('scope');
+          mids[mid == null ? 'none' : String(Math.round(mid))] = 1;
+          const want = !isScope && od && od.cw === 'abs' ? part.at[1] + 36 : part.at[1] + (mid == null ? 39 : mid);
+          if (Math.abs(sh.h * 25.4 - want) > 0.01 || !/\(3D model\)\./.test(sh.how) || isScope !== /to the centre of this scope in its rings|this scope's centre/.test(sh.how))
+            offBy.push(pid + ' ' + op.id + ' ' + JSON.stringify(t) + ': card ' + (sh.h * 25.4).toFixed(1) + ' model ' + want.toFixed(1) + ' | ' + sh.how);
+        });
+        if (!drawnByDefault && ['ar15', 'bolt', 'rimfire', 'pcc', 'bullpup', 'lever', 'ak', 'shotgun', 'breakaction'].includes(pid)) undrawn.push(pid + ' ' + op.id);
+      }
+    }
+    ok('the sweep covers every long-gun platform with an optic slot', swept.join() === 'ar15,ak,bolt,shotgun,lever,rimfire,pcc,breakaction,bullpup,classic', swept);
+    ok('the starting sight height matches where the 3D model seats the optic, on every rail, mount, ring height and barrel that carries it', walked > 1000 && !offBy.length, { walked, offBy: offBy.slice(0, 8) });
+    ok('an optic the model places on the bore line (break-action) gets the typical figure, and the card says so', typical > 20 && !offBy.some(x => /bore line/.test(x)), { typical });
+    ok("the model's optics sit with their glass centred 39 mm above the rail, 17 mm for the rimfire scopes, or on the line of their rings", JSON.stringify(Object.keys(mids).sort()) === '["0","17","39"]', mids);
+    ok('every optic a long-gun build offers on its default parts is drawn in the 3D model, the top-50 list included', !undrawn.length, undrawn);
+    ok('the optic the menu offers is the one the model draws on that platform, whichever platform was opened first', !notSame.length && !noIndex.length, { notSame: notSame.slice(0, 8), noIndex });
+    // the same added low-power scope is drawn in rings on a bolt rifle and in a one-piece mount on an AR-15 (the AR-15 loads first here)
+    const shapeOf = async (pid, oid) => { const def = await g.loadPlat(pid), picks = {}; def.slots.forEach(s => { picks[s.id] = s.defaultId == null ? null : s.defaultId; }); picks.optic = oid; let b = { platform: pid, firearmId: null, picks, finishes: {}, offsets: {} }; try { const rc = def.reconcile(b); if (rc && rc.build) b = rc.build; } catch (e) {} const asm = def.assemble(b), part = asm.parts.find(p => p.slot === 'optic' && p.product && p.product.id === oid); return part ? part.key + '@' + Math.round(part.at[1]) + ' ' + (Math.round(o.sightH(def, b, asm).h * 100) / 100) : null; };
+    ok('an added low-power scope stands in rings on a bolt rifle and in a one-piece mount on an AR-15', JSON.stringify([await shapeOf('ar15', 'gx-vortex-razor-110'), await shapeOf('bolt', 'gx-vortex-razor-110')]) === '["optic@30 2.72","scope@54 2.13"]', [await shapeOf('ar15', 'gx-vortex-razor-110'), await shapeOf('bolt', 'gx-vortex-razor-110')]);
+    // with nothing picked, a scoped-rifle platform starts from the published tables' 1.5 in; other long guns say the figure is a typical one
+    const bare = async (pid, sights) => { const def = await g.loadPlat(pid), picks = {}; def.slots.forEach(s => { picks[s.id] = s.defaultId == null ? null : s.defaultId; }); picks.optic = null; picks.sights = sights; const sh = o.sightH(def, { platform: pid, firearmId: null, picks, finishes: {}, offsets: {} }, null); return [Math.round(sh.h * 100) / 100, !!sh.table, (sh.src || []).join('+')]; };
+    ok('with no optic or sights picked, bolt, lever and rimfire builds start from the 1.5 in of published tables, and an AR from a typical optic height',
+      JSON.stringify([await bare('bolt', null), await bare('lever', null), await bare('rimfire', null), await bare('ar15', null)]) === JSON.stringify([[1.5, true, 'hawksTraj+wbyChart'], [1.5, true, 'hawksTraj+wbyChart'], [1.5, true, 'hawksTraj+wbyChart'], [2.72, false, 'model3d']]),
+      [await bare('bolt', null), await bare('lever', null), await bare('rimfire', null), await bare('ar15', null)]);
+    ok('both tables that use 1.5 in are in the sources, with links', https((o.ownSrc.hawksTraj || {}).u) && https((o.ownSrc.wbyChart || {}).u) && /1\.5 in above the bore/.test(o.ownSrc.wbyChart.t), [o.ownSrc.hawksTraj, o.ownSrc.wbyChart]);
     return T;
   }));
 
-  if (!run('reload') && !run('card') && !run('date')) return finish();
+  if (!run('reload') && !run('card') && !run('card2') && !run('keep') && !run('date')) return finish();
 
   // ---------------------------------------------------------------- save-and-reload checks
   const openSummary = async () => {
@@ -586,94 +713,240 @@ const fs = require('fs');
     await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', '{}'));
   } catch (e) { T('reload checks ran', false, String(e).slice(0, 300)); }
 
+  // helpers for the zero card, shared by the card and card2 groups. What the owner sets on the card is kept on
+  // the device under K10 (round 10); each group starts from nothing kept.
+  const K10 = 'gunsemble:zero-setup';
+  const kept10 = async () => { try { return JSON.parse((await lsGet(K10)) || '{}'); } catch (e) { return { bad: true }; } };
+  // round 9: recoil for scale in the ammo section; the point-blank zero and sighting in on the zero card
+  const card9 = () => page.evaluate(() => {
+    const d = document.querySelector('[aria-label="Zero and holdover card"]'); if (!d) return null;
+    const sec = n => d.querySelector('section[aria-label="' + n + '"]');
+    const chips = s => s ? [...s.querySelectorAll('.gsx-chip')].map(b => b.innerText.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|') : null;
+    const pb = sec('Point-blank zero'), si = sec('Sighting in'), tog = pb ? pb.querySelector('button.gsx-own-tog') : null;
+    return {
+      zeros: [...d.querySelectorAll('.gsx-own-side .gsx-chip')].filter(b => / yd$/.test(b.innerText.trim())).map(b => b.innerText.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'),
+      rows: [...d.querySelectorAll('table.gsx-tbl tbody tr')].map(tr => tr.children[0].innerText.trim() + (tr.className === 'z' ? '*' : '')).join(' '),
+      line: (d.querySelector('.gsx-own-main .gsx-card .gsx-v') || {}).innerText || '',
+      pb: pb ? pb.innerText.replace(/\s+/g, ' ') : null, pbChips: chips(pb), tog: tog ? { t: tog.innerText.trim(), on: tog.getAttribute('aria-pressed') === 'true', focus: document.activeElement === tog } : null,
+      si: si ? si.innerText.replace(/\s+/g, ' ') : null, siChips: chips(si), siSays: si ? [...si.querySelectorAll('[role=status]')].map(x => x.innerText.trim()).join(' ') : null,
+      clickLbl: si ? ((si.querySelector('label[for="gsx-si-click"]') || {}).innerText || '').trim() : null,
+    };
+  });
+  // round 10: the boxes the owner types in, the line about what is kept, and the Forget button
+  const card10 = () => page.evaluate(() => {
+    const d = document.querySelector('[aria-label="Zero and holdover card"]'); if (!d) return null;
+    const val = id => { const e = d.querySelector('#' + id); return e ? e.value : null; };
+    const fb = d.querySelector('button.gsx-own-forget');
+    const side = [...d.querySelectorAll('.gsx-own-side p')].map(x => x.innerText.replace(/\s+/g, ' ').trim());
+    const holds = [...d.querySelectorAll('.gsx-own-side .gsx-chip')].filter(b => /^(MOA|MRAD \(mil\)|Inches)$/i.test(b.innerText.trim())).filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.innerText.trim()).join('|');
+    return {
+      v: val('gsx-z-v'), h: val('gsx-z-h'), temp: val('gsx-z-t'), grp: val('gsx-pb-grp'), click: val('gsx-si-click'), siV: val('gsx-si-v'), siH: val('gsx-si-h'), holds,
+      kept: side.filter(t => /saved on this device|^Forgotten|not letting Gunsemble|would not let Gunsemble/i.test(t)).join(' | '),
+      forget: fb ? { off: fb.getAttribute('aria-disabled') === 'true', focus: document.activeElement === fb } : null,
+      speedNote: side.find(t => /^Speed:/i.test(t)) || '',
+      links: [...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
+    };
+  });
+  const press9 = async (sec, re, key) => {
+    const ok = await page.evaluate(([s, src]) => { const r = new RegExp(src, 'i'); const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] section[aria-label="' + s + '"] button')].find(x => r.test(x.innerText.trim())); if (!b) return false; b.focus(); return true; }, [sec, re.source]);
+    if (ok) { await page.keyboard.press(key || 'Enter'); await page.waitForTimeout(450); }
+    return ok;
+  };
+  const sideChip = async txt => { await page.evaluate(t => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side .gsx-chip')].find(x => x.innerText.trim() === t); if (b) b.click(); }, txt); await page.waitForTimeout(450); };
+  // type into a box one key at a time, the way a person does ("<" is Backspace); leave: Tab out of it afterwards
+  const typeIn = async (sel, text, leave) => {
+    await page.click(sel); await page.keyboard.press('Control+A');
+    for (const ch of text) { if (ch === '<') await page.keyboard.press('Backspace'); else await page.keyboard.type(ch); await page.waitForTimeout(120); }
+    if (leave) { await page.keyboard.press('Tab'); await page.waitForTimeout(250); }
+  };
+  const boxMsg = sel => page.evaluate(sel => { const e = document.querySelector(sel + '-e'); return (e && e.innerText.trim()) || null; }, sel);
+  const setPick = async (slot, id) => { await page.evaluate(([a, b]) => window.__gs.ue.getState().setPick(a, b), [slot, id]); await page.waitForTimeout(900); };
+  const closeCard = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(350); };
   // ---------------------------------------------------------------- zero card and recoil-for-scale checks in the page
   // Their own group ("card"): O2_ONLY=card runs just these, in under a minute, with no page reloads.
   if (run('card')) try {
     const T = (name, cond, info) => all.push({ g: 'card', name, ok: !!cond, got: cond ? undefined : info });
-    // round 9: recoil for scale in the ammo section; the point-blank zero and sighting in on the zero card
-    const card9 = () => page.evaluate(() => {
-      const d = document.querySelector('[aria-label="Zero and holdover card"]'); if (!d) return null;
-      const sec = n => d.querySelector('section[aria-label="' + n + '"]');
-      const chips = s => s ? [...s.querySelectorAll('.gsx-chip')].map(b => b.innerText.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|') : null;
-      const pb = sec('Point-blank zero'), si = sec('Sighting in'), tog = pb ? pb.querySelector('button.gsx-own-tog') : null;
-      return {
-        zeros: [...d.querySelectorAll('.gsx-own-side .gsx-chip')].filter(b => / yd$/.test(b.innerText.trim())).map(b => b.innerText.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'),
-        rows: [...d.querySelectorAll('table.gsx-tbl tbody tr')].map(tr => tr.children[0].innerText.trim() + (tr.className === 'z' ? '*' : '')).join(' '),
-        line: (d.querySelector('.gsx-own-main .gsx-card .gsx-v') || {}).innerText || '',
-        pb: pb ? pb.innerText.replace(/\s+/g, ' ') : null, pbChips: chips(pb), tog: tog ? { t: tog.innerText.trim(), on: tog.getAttribute('aria-pressed') === 'true', focus: document.activeElement === tog } : null,
-        si: si ? si.innerText.replace(/\s+/g, ' ') : null, siChips: chips(si), siSays: si ? [...si.querySelectorAll('[role=status]')].map(x => x.innerText.trim()).join(' ') : null,
-        clickLbl: si ? ((si.querySelector('label[for="gsx-si-click"]') || {}).innerText || '').trim() : null,
-      };
-    });
-    const press9 = async (sec, re, key) => {
-      const ok = await page.evaluate(([s, src]) => { const r = new RegExp(src, 'i'); const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] section[aria-label="' + s + '"] button')].find(x => r.test(x.innerText.trim())); if (!b) return false; b.focus(); return true; }, [sec, re.source]);
-      if (ok) { await page.keyboard.press(key || 'Enter'); await page.waitForTimeout(450); }
-      return ok;
-    };
+    await page.evaluate(k => localStorage.removeItem(k), K10);
     await openFa('winchester-xpr'); await pickChip('.308 Winchester');
     const x9 = (await ammo()).replace(/\s+/g, ' ');
     T('recoil is set beside the nearest rows of the same published table', /16\.8 ft-lb free recoil at 6\.9 lb loaded For scale, in Chuck Hawks' recoil tables a \.30-30 Winchester in a 7\.5 lb rifle is 10\.6 ft-lb and a \.30-06 Springfield in an 8 lb rifle is 17\.6 ft-lb\./i.test(x9), x9.slice(0, 1500));
     T("the rifle table's 15 and 20 ft-lb marks are given as the table's own words", /The rifle table's own text says about 15 ft-lb is probably the most that most shooters are reasonably comfortable with, and that over 20 ft-lb gives most shooters a serious flinch\./.test(x9), x9.slice(0, 1500));
     T('the recoil table is in the sources list', (await ammoLinks()).includes('https://chuckhawks.com/recoil_table.htm'), await ammoLinks());
     let c9 = await zeroCard() && await card9() || {};
+    let c10 = await card10() || {};
+    // a bolt rifle with no optic or sights picked starts from the sight height published trajectory tables use
+    T('a scoped-rifle build with nothing picked starts from the 1.5 in that published tables use, and says so',
+      c10.h === '1.5' && /Sight height: the 1\.5 in that Chuck Hawks' and Weatherby's published trajectory tables use for a scoped rifle\. This build has no optic or sights yet\. Measure from the centre of the barrel to the centre of your optic or rear sight and type yours\./.test(c10.speedNote), c10);
+    T('with both tables that use that figure in the sources', c10.links.includes('https://chuckhawks.com/rifle_trajectory_table.htm') && c10.links.includes('https://weatherby.com/wp-content/uploads/2019/09/BALLISTIC-CHART-9-30-20-PRICE-INCREASE.pdf'), c10.links);
+    T('a card nobody has set anything on says where settings will be kept, and offers nothing to forget', /^What you set on this card is saved on this device only, and the card opens with it next time\. Where a group landed \(under Sighting in\) is not saved\.$/.test(c10.kept) && c10.forget === null && (await lsGet(K10)) === null, { kept: c10.kept, forget: c10.forget });
     T('the zero card offers three circle sizes and starts on the middle one', c9.pbChips === '4 in circle|6 in circle*|8 in circle', c9.pbChips);
     T('the point-blank zero is a round distance with its reach, its highest point and the 100 yd figure',
-      /Zero at 245 yd and this load's path stays inside a 6 in circle around your point of aim out to about 284 yd\. It is never more than 3\.0 in high \(at 146 yd\) and is 3\.0 in low at 284 yd\. Past that, hold over from the table\. On a 100 yd range, this zero puts the group 2\.4 in above the point of aim\./.test(c9.pb || '') && c9.tog && c9.tog.t === 'Use a 245 yd zero' && !c9.tog.on, c9);
-    T('the card itself stays on the 100 yd zero until the owner asks', c9.zeros === '100 yd*|200 yd' && /^Zeroed at 100 yd\./.test(c9.line) && !/ 245/.test(c9.rows), c9);
-    T('the card says the circle is for the path only, and how wide a 2 in group at 100 yd is at the far end',
+      /Zero at 230 yd and this load's path stays inside a 6 in circle around your point of aim out to about 270 yd\. It is never more than 3\.0 in high \(at 130 yd\) and is 3\.0 in low at 270 yd\. Past that, hold over from the table\. On a 100 yd range, this zero puts the group 2\.7 in above the point of aim\./.test(c9.pb || '') && c9.tog && c9.tog.t === 'Use a 230 yd zero' && !c9.tog.on, c9);
+    T('the card itself stays on the 100 yd zero until the owner asks', c9.zeros === '100 yd*|200 yd' && /^Zeroed at 100 yd\./.test(c9.line) && !/ 230/.test(c9.rows), c9);
+    T('the card asks for the owner\'s group size, says how to measure it, and uses 2 in until then',
       /^Point-blank zero Pick a circle size\. This is the farthest zero that keeps the bullet's path inside that circle while you aim at its centre, with no holdover\./i.test(c9.pb || '') &&
-      /The circle covers the bullet's path only\. Shots also spread around that path: a group 2 in wide at 100 yd is about 5\.7 in wide at 284 yd\. Pick a circle smaller than what you need to hit\. Use a 245 yd zero\s*$/i.test(c9.pb || ''), c9.pb);
+      /Your group size at 100 yd \(in\) Measure the two shots farthest apart, centre to centre\. Shot at 50 yd\? Double it\. Until you type yours, the card uses 2 in\./i.test(c9.pb || '') && c10.grp === '2' &&
+      await page.evaluate(() => { const i = document.querySelector('#gsx-pb-grp'); return !!i && i.getAttribute('aria-describedby') === 'gsx-pb-grp-d' && !!document.querySelector('label[for="gsx-pb-grp"]'); }), c9.pb);
+    T('the card says the circle is for the path only, and how far from the aim point shots can land at the far end',
+      /The circle covers the bullet's path only\. Shots also spread around that path: a group 2 in wide at 100 yd is about 5\.4 in wide at 270 yd, so shots there can land up to about 5\.7 in from where you aim \(3\.0 in of path plus half the group\)\. Pick a circle size that keeps that inside what you need to hit\. Use a 230 yd zero\s*$/i.test(c9.pb || ''), c9.pb);
     const src9 = await page.$$eval('[aria-label="Zero and holdover card"] a[href]', as => as.map(a => a.getAttribute('href')));
     T('the trajectory table and the article on group size are in the card\'s sources', src9.includes('https://chuckhawks.com/rifle_trajectory_table.htm') && src9.includes('https://www.outdoorlife.com/guns/max-point-blank-range-flaw/'), src9);
     T('sighting in starts at the zero distance with nothing to move yet, and no sight-height note is needed there', c9.siChips === '25 yd|50 yd|100 yd*|200 yd' && /At your 100 yd zero distance, the group should land on the point of aim\./.test(c9.si || '') && c9.siSays === '' && !/sight height above/.test(c9.si || ''), c9);
-    await press9('Point-blank zero', /^use a 245 yd zero$/);
+    await press9('Point-blank zero', /^use a 230 yd zero$/);
     c9 = await card9() || {};
-    T('pressing Use puts the table, the chart line and the chips on the point-blank zero', c9.zeros === '100 yd|200 yd|245 yd*' && /(^| )245\*( |$)/.test(c9.rows) && /^Zeroed at 245 yd\. On the way up the bullet also crosses the line of sight at \d+ yd\. Highest point: \+3\.0 in/.test(c9.line), c9);
+    T('pressing Use puts the table, the chart line and the chips on the point-blank zero', c9.zeros === '100 yd|200 yd|230 yd*' && /(^| )230\*( |$)/.test(c9.rows) && /^Zeroed at 230 yd\. On the way up the bullet also crosses the line of sight at \d+ yd\. Highest point: \+3\.0 in/.test(c9.line), c9);
     T('the Use button stays where it was, pressed, with keyboard focus, and says how to go back', c9.tog && c9.tog.on && c9.tog.focus && /The table and chart above are on this zero, and follow it if you change the speed, sight height or circle size\. Press again to go back to 100 yd\./.test(c9.pb || ''), c9);
-    T('with a zero past 100 yd, sighting in starts at 100 yd and says where the group should land', c9.siChips === '25 yd|50 yd|100 yd*|200 yd|245 yd' && /For a 245 yd zero, a group shot at 100 yd should land 2\.4 in above the point of aim\./.test(c9.si || ''), c9);
-    // while Use is on, the card follows the point-blank zero: a lower sight moves the zero, and the card with it
+    T('with a zero past 100 yd, sighting in starts at 100 yd and says where the group should land', c9.siChips === '25 yd|50 yd|100 yd*|200 yd|230 yd' && /For a 230 yd zero, a group shot at 100 yd should land 2\.7 in above the point of aim\./.test(c9.si || ''), c9);
+    // while Use is on, the card follows the point-blank zero: a taller sight moves the zero, and the card with it
     const h9 = await page.inputValue('#gsx-z-h');
-    await page.fill('#gsx-z-h', '1.5'); await page.waitForTimeout(450);
+    await page.fill('#gsx-z-h', '2.72'); await page.waitForTimeout(450);
     c9 = await card9() || {};
-    const z9 = ((c9.tog || {}).t || '').match(/^Use a (\d+) yd zero$/);
-    T('with Use on, a new sight height moves the point-blank zero and the card follows it', !!z9 && +z9[1] < 245 && c9.tog.on && c9.zeros === '100 yd|200 yd|' + z9[1] + ' yd*' && new RegExp('(^| )' + z9[1] + '\\*( |$)').test(c9.rows) && !/245/.test(c9.zeros + c9.rows) && new RegExp('^Zeroed at ' + z9[1] + ' yd\\.').test(c9.line), c9);
+    T('with Use on, a new sight height moves the point-blank zero and the card follows it', c9.tog && c9.tog.t === 'Use a 245 yd zero' && c9.tog.on && c9.zeros === '100 yd|200 yd|245 yd*' && /(^| )245\*( |$)/.test(c9.rows) && !/230/.test(c9.zeros + c9.rows) && /^Zeroed at 245 yd\./.test(c9.line), c9);
+    c10 = await card10() || {};
+    T('a typed sight height is called the owner\'s figure, and the tables that use 1.5 in leave the sources', /Sight height: your figure, measured from the centre of the barrel to the centre of your optic or rear sight\./.test(c10.speedNote) && !c10.links.includes('https://weatherby.com/wp-content/uploads/2019/09/BALLISTIC-CHART-9-30-20-PRICE-INCREASE.pdf'), { n: c10.speedNote, l: c10.links });
     await page.fill('#gsx-z-h', h9); await page.waitForTimeout(450);
     c9 = await card9() || {};
-    T('typing the first sight height back returns the card to the 245 yd zero', c9.zeros === '100 yd|200 yd|245 yd*' && c9.tog && c9.tog.on && c9.tog.t === 'Use a 245 yd zero', c9);
-    await press9('Point-blank zero', /^use a 245 yd zero$/, 'Space');
+    T('typing the first sight height back returns the card to the 230 yd zero', c9.zeros === '100 yd|200 yd|230 yd*' && c9.tog && c9.tog.on && c9.tog.t === 'Use a 230 yd zero', c9);
+    await press9('Point-blank zero', /^use a 230 yd zero$/, 'Space');
     c9 = await card9() || {};
-    T('pressing it again goes back to the 100 yd zero and keeps focus', c9.zeros === '100 yd*|200 yd' && !/245/.test(c9.rows) && c9.tog && !c9.tog.on && c9.tog.focus, c9);
+    T('pressing it again goes back to the 100 yd zero and keeps focus', c9.zeros === '100 yd*|200 yd' && !/230/.test(c9.rows) && c9.tog && !c9.tog.on && c9.tog.focus, c9);
     // picking a zero distance by hand takes the card off the point-blank zero
-    await press9('Point-blank zero', /^use a 245 yd zero$/);
-    await page.evaluate(() => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side .gsx-chip')].find(x => x.innerText.trim() === '200 yd'); if (b) b.click(); });
-    await page.waitForTimeout(450);
+    await press9('Point-blank zero', /^use a 230 yd zero$/);
+    await sideChip('200 yd');
     c9 = await card9() || {};
-    T('picking a zero distance by hand turns Use off', c9.zeros === '100 yd|200 yd*' && c9.tog && !c9.tog.on && !/245/.test(c9.rows) && /^Zeroed at 200 yd\./.test(c9.line), c9);
-    await page.evaluate(() => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side .gsx-chip')].find(x => x.innerText.trim() === '100 yd'); if (b) b.click(); });
-    await page.waitForTimeout(450);
+    T('picking a zero distance by hand turns Use off', c9.zeros === '100 yd|200 yd*' && c9.tog && !c9.tog.on && !/230/.test(c9.rows) && /^Zeroed at 200 yd\./.test(c9.line), c9);
+    await sideChip('100 yd');
     await press9('Point-blank zero', /^8 in circle$/);
     c9 = await card9() || {};
     const m9 = (c9.pb || '').match(/Zero at (\d+) yd and this load's path stays inside an 8 in circle around your point of aim out to about (\d+) yd\./);
-    T('a bigger circle gives a farther zero and reach', c9.pbChips === '4 in circle|6 in circle|8 in circle*' && !!m9 && +m9[1] > 245 && +m9[2] > 284 && /never more than 4\.0 in high/.test(c9.pb), c9.pb);
+    T('a bigger circle gives a farther zero and reach', c9.pbChips === '4 in circle|6 in circle|8 in circle*' && !!m9 && +m9[1] > 230 && +m9[2] > 270 && /never more than (3\.9|4\.0) in high/.test(c9.pb), c9.pb);
     await press9('Sighting in', /^25 yd$/);
     c9 = await card9() || {};
-    T('sighting in at 25 yd says where the group should land for a 100 yd zero', c9.siChips === '25 yd*|50 yd|100 yd|200 yd' && /For a 100 yd zero, a group shot at 25 yd should land 1\.6 in below the point of aim\./.test(c9.si || '') && c9.siSays === '', c9);
-    T('away from the zero distance, the card names the sight height the figure rests on', new RegExp('This is for the ' + h9.replace('.', '\\.') + ' in sight height above\\. Measure yours and type it there first, because this figure changes with it\\.').test(c9.si || ''), (c9.si || '').slice(0, 400));
+    T('sighting in at 25 yd says where the group should land for a 100 yd zero', c9.siChips === '25 yd*|50 yd|100 yd|200 yd' && /For a 100 yd zero, a group shot at 25 yd should land 0\.7 in below the point of aim\./.test(c9.si || '') && c9.siSays === '', c9);
+    T('away from the zero distance, the card names the sight height the figure rests on', new RegExp('This is for the ' + (+h9).toFixed(2).replace('.', '\\.') + ' in sight height above\\. Measure yours and type it there first, because this figure changes with it\\.').test(c9.si || ''), (c9.si || '').slice(0, 400));
     await page.fill('#gsx-si-v', '3'); await page.fill('#gsx-si-h', '2'); await page.selectOption('#gsx-si-hd', 'right'); await page.waitForTimeout(300);
     c9 = await card9() || {};
-    T('a group 3 in low and 2 in right gives the move, and asks for the click value', c9.siSays === "Move the group 1.4 in up and 2.0 in left. Pick your optic's click value to turn that into clicks." && c9.clickLbl.toLowerCase() === 'one click on your optic', c9.siSays);
+    T('a group 3 in low and 2 in right gives the move, and asks for the click value', c9.siSays === "Move the group 2.3 in up and 2.0 in left. Pick your optic's click value to turn that into clicks." && c9.clickLbl.toLowerCase() === 'one click on your optic', c9.siSays);
     await page.selectOption('#gsx-si-click', 'moa4'); await page.waitForTimeout(300);
     c9 = await card9() || {};
-    T('a 1/4 MOA click value turns the move into clicks at that distance', c9.siSays === 'Move the group 1.4 in up and 2.0 in left. That is about 21 clicks up and 31 clicks left: one 1/4 MOA click moves the impact 0.07 in at 25 yd.', c9.siSays);
+    T('a 1/4 MOA click value turns the move into clicks at that distance', c9.siSays === 'Move the group 2.3 in up and 2.0 in left. That is about 35 clicks up and 31 clicks left: one 1/4 MOA click moves the impact 0.07 in at 25 yd.', c9.siSays);
     await page.selectOption('#gsx-si-click', 'mil1'); await page.waitForTimeout(300);
     c9 = await card9() || {};
-    T('a 0.1 mil click value gives its own count', c9.siSays === 'Move the group 1.4 in up and 2.0 in left. That is about 16 clicks up and 22 clicks left: one 0.1 mil click moves the impact 0.09 in at 25 yd.', c9.siSays);
-    await page.fill('#gsx-si-v', '1.6'); await page.fill('#gsx-si-h', '0'); await page.waitForTimeout(300);
+    T('a 0.1 mil click value gives its own count', c9.siSays === 'Move the group 2.3 in up and 2.0 in left. That is about 26 clicks up and 22 clicks left: one 0.1 mil click moves the impact 0.09 in at 25 yd.', c9.siSays);
+    await page.fill('#gsx-si-v', '0.7'); await page.fill('#gsx-si-h', '0'); await page.waitForTimeout(300);
     c9 = await card9() || {};
     T('a group that is where it should be needs no move', c9.siSays === 'Your group is where it should be for this zero.', c9.siSays);
     T('the note points to the turret markings and the manual, never a direction to turn', /The click value is printed on the turret or in the optic's manual\. Turn each turret the way its marking says moves the impact, then shoot another group to check\./.test(c9.si || ''), (c9.si || '').slice(-300));
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     T('closing the card puts focus back on its button', /^zero and holdover card$/i.test(await page.evaluate(() => (document.activeElement && document.activeElement.innerText || '').trim())), null);
+
+    // ---- round 10: what the owner sets is kept on the device, filed under the gun and the setup it was set for
+    let k10 = await kept10(), kx = k10['winchester-xpr'] || {};
+    T('only what differs from the card\'s own figures is kept, with the day, and never where a group landed',
+      Object.keys(k10).join() === 'winchester-xpr' && /^\d{4}-\d\d-\d\d$/.test(kx.at || '') && JSON.stringify(Object.keys(kx).sort()) === '["at","click","s"]' &&
+      JSON.stringify(kx.click) === '{"none":"mil1"}' && JSON.stringify(kx.s) === '{"308win|22":{"pb":8,"sid":25}}', k10);
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await zeroCard();
+    // the number boxes take typing one key at a time
+    await typeIn('#gsx-z-v', '27');
+    c9 = await card9() || {};
+    T('a half-typed speed stays in its box and the card keeps its last good figure', (await page.inputValue('#gsx-z-v')) === '27' && /^Zeroed at 100 yd\./.test(c9.line) && /(^| )100\*( |$)/.test(c9.rows) && (await lsGet(K10)) === null, { v: await page.inputValue('#gsx-z-v'), line: c9.line });
+    await page.keyboard.press('Tab'); await page.waitForTimeout(250);
+    T('leaving the box with a figure the card cannot use puts the figure in use back and says what to type', (await page.inputValue('#gsx-z-v')) === '2770' && (await boxMsg('#gsx-z-v')) === '“27” was not used. Type 300 to 4,500 fps.' &&
+      await page.evaluate(() => { const i = document.querySelector('#gsx-z-v'), e = document.querySelector('#gsx-z-v-e'); return i.getAttribute('aria-describedby') === 'gsx-z-v-e' && e.getAttribute('role') === 'status'; }), { v: await page.inputValue('#gsx-z-v'), m: await boxMsg('#gsx-z-v') });
+    await typeIn('#gsx-z-v', '2750', true);
+    T('a whole speed typed key by key is taken, and the message goes', (await page.inputValue('#gsx-z-v')) === '2750' && (await boxMsg('#gsx-z-v')) === null && /Speed: your figure\./.test((await card10()).speedNote), await page.inputValue('#gsx-z-v'));
+    await typeIn('#gsx-z-v', '<', true);
+    T('clearing the speed with Backspace goes back to the estimate', (await page.inputValue('#gsx-z-v')) === '2770' && /Speed: estimate for this barrel from published data/.test((await card10()).speedNote) && (await lsGet(K10)) === null, await page.inputValue('#gsx-z-v'));
+    await typeIn('#gsx-z-h', '0.9', true);
+    T('a sight height under 1 in can be typed key by key', (await page.inputValue('#gsx-z-h')) === '0.9' && (await kept10())['winchester-xpr'].h['none@1.50'] === 0.9, await page.inputValue('#gsx-z-h'));
+    await typeIn('#gsx-z-h', '<', true);
+    T('clearing the sight height goes back to the card\'s own figure', (await page.inputValue('#gsx-z-h')) === '1.5' && (await lsGet(K10)) === null, await page.inputValue('#gsx-z-h'));
+    await typeIn('#gsx-z-t', '-5', true);
+    T('an air temperature below zero can be typed', (await page.inputValue('#gsx-z-t')) === '-5' && (await kept10())['winchester-xpr'].temp === -5, await page.inputValue('#gsx-z-t'));
+    await typeIn('#gsx-z-t', '<', true);
+    T('clearing the temperature goes back to the standard 59', (await page.inputValue('#gsx-z-t')) === '59' && (await lsGet(K10)) === null, await page.inputValue('#gsx-z-t'));
+    await typeIn('#gsx-pb-grp', '0.75', true);
+    T('a group size under 1 in can be typed key by key', (await page.inputValue('#gsx-pb-grp')) === '0.75' && (await kept10())['winchester-xpr'].s['308win|22'].grp === 0.75, await page.inputValue('#gsx-pb-grp'));
+    await typeIn('#gsx-pb-grp', '25', true);
+    T('a group size the card cannot use is named, the figure from before the typing comes back, and the help text stays tied to the box', (await page.inputValue('#gsx-pb-grp')) === '0.75' && (await boxMsg('#gsx-pb-grp')) === '\u201c25\u201d was not used. Type 0.1 to 20 in.' &&
+      (await page.getAttribute('#gsx-pb-grp', 'aria-describedby')) === 'gsx-pb-grp-d gsx-pb-grp-e' && (await kept10())['winchester-xpr'].s['308win|22'].grp === 0.75, { v: await page.inputValue('#gsx-pb-grp'), m: await boxMsg('#gsx-pb-grp'), k: await kept10() });
+    await typeIn('#gsx-pb-grp', '<', true);
+    T('clearing the group size goes back to 2 in', (await page.inputValue('#gsx-pb-grp')) === '2' && (await lsGet(K10)) === null, await page.inputValue('#gsx-pb-grp'));
+    // the owner's own figures: speed, sight height, group size, the point-blank zero, hold unit, sighting-in distance and click value
+    await page.fill('#gsx-z-v', '2750'); await page.fill('#gsx-z-h', '1.9'); await page.fill('#gsx-pb-grp', '4'); await page.waitForTimeout(450);
+    c9 = await card9() || {};
+    const u10 = ((c9.tog || {}).t || '').match(/^Use a (\d+) yd zero$/), z10 = u10 ? u10[1] : '?';
+    const g10 = (c9.pb || '').match(/a group 4 in wide at 100 yd is about ([\d.]+) in wide at (\d+) yd, so shots there can land up to about ([\d.]+) in from where you aim \(3\.0 in of path plus half the group\)/);
+    T('the owner\'s group size sets how far from the aim point shots can land at the far end of the reach',
+      !!g10 && Math.abs(+g10[1] - 4 * +g10[2] / 100) < 0.06 && Math.abs(+g10[3] - (3 + 2 * +g10[2] / 100)) < 0.06, c9.pb);
+    await press9('Point-blank zero', new RegExp('^use a ' + z10 + ' yd zero$'));
+    await sideChip('MRAD (mil)');
+    await press9('Sighting in', /^25 yd$/);
+    await page.selectOption('#gsx-si-click', 'moa4'); await page.fill('#gsx-si-v', '3'); await page.waitForTimeout(450);
+    k10 = await kept10(); kx = k10['winchester-xpr'] || {};
+    T('each figure is filed under what it was set for: the load and barrel, the sight, or the cartridge and barrel',
+      JSON.stringify(kx.v) === '{"22|308-150-fmj":2750}' && JSON.stringify(kx.h) === '{"none@1.50":1.9}' && JSON.stringify(kx.unit) === '{"none":"mil"}' && JSON.stringify(kx.click) === '{"none":"moa4"}' &&
+      JSON.stringify(kx.s) === '{"308win|22":{"usePb":true,"grp":4,"sid":25}}' && !('load' in kx) && !('alt' in kx) && !('temp' in kx) && !('wind' in kx), kx);
+    // the saved picture names the group size when the card is on the point-blank zero
+    const pic10 = await page.evaluate(async () => {
+      const seen = [], P = CanvasRenderingContext2D.prototype, orig = P.fillText;
+      P.fillText = function (t) { seen.push(String(t)); return orig.apply(this, arguments); };
+      try { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] button')].find(x => x.innerText.trim().toLowerCase() === 'save card as a picture'); if (b) b.click(); await new Promise(r => setTimeout(r, 500)); } finally { P.fillText = orig; }
+      const c = document.querySelector('[aria-label="Zero and holdover card"] canvas'), g = c.getContext('2d'); g.font = '400 22px sans-serif';
+      return { seen, w: c.width, wide: seen.filter(t => /^(Point-blank zero|With |Sighting in at )/.test(t)).map(t => Math.round(g.measureText(t).width)) };
+    });
+    T('the saved picture says how far from the aim point shots can land with groups that size',
+      pic10.seen.some(t => new RegExp('^With 4 in groups at 100 yd, shots can land up to about ' + (g10 ? g10[3].replace('.', '\\.') : '?') + ' in from the aim point at ' + (g10 ? g10[2] : '?') + ' yd\\.$').test(t)) &&
+      pic10.seen.some(t => /^Point-blank zero \(6 in circle\): path within 3 in of the point of aim /.test(t)) && pic10.seen.some(t => /sight height 1\.90 in/.test(t)), pic10.seen.slice(-8));
+    T('and its added lines fit the picture', pic10.wide.length === 3 && pic10.wide.every(x => x <= pic10.w - 120), pic10);
+    // close and open again: the card comes back the way the owner left it, except where a group landed
+    await closeCard(); await zeroCard();
+    c9 = await card9() || {}; c10 = await card10() || {};
+    T('opened again, the card has the owner\'s speed, sight height, group size, hold unit, zero and sighting-in setup',
+      c10.v === '2750' && c10.h === '1.9' && c10.grp === '4' && c10.holds === 'MRAD (mil)' && c10.click === 'moa4' && c9.tog && c9.tog.on && c9.tog.t === 'Use a ' + z10 + ' yd zero' && new RegExp('\\|' + z10 + ' yd\\*').test(c9.zeros) && /(^|\|)25 yd\*/.test(c9.siChips), { c10, tog: c9.tog, zeros: c9.zeros, si: c9.siChips });
+    T('where the last group landed is not brought back', c10.siV === '' && c10.siH === '', { v: c10.siV, h: c10.siH });
+    T('the card says what is kept is on this device only, with the day, and offers to forget it', /^What you set for this gun is saved on this device only \(last changed [^)]+\), and the card opens with it next time\. Where a group landed \(under Sighting in\) is not saved\.$/.test(c10.kept) && c10.forget && !c10.forget.off, { kept: c10.kept, forget: c10.forget });
+    // a sight height belongs to the sight it was measured for: another optic starts from its own figure
+    await closeCard(); await setPick('optic', 'ba-op-vxf'); await zeroCard();
+    c10 = await card10() || {};
+    T('with a scope picked, the sight height is where the 3D model seats that scope in its rings, not the figure typed for the bare rifle',
+      c10.h === '2.2' && /Sight height: rail top 1\.18 in above the bore plus 1\.02 in to the centre of this scope in its rings \(3D model\)\. Chuck Hawks' and Weatherby's published trajectory tables use 1\.5 in, so this card will not match them exactly\. Measure from the centre of the barrel/.test(c10.speedNote) && c10.v === '2750' && c10.grp === '4', c10);
+    // a typed sight height belongs to the scope in the rings it was measured with
+    const ringsWas = await page.evaluate(() => window.__gs.ue.getState().build.picks.rings || null);
+    await typeIn('#gsx-z-h', '2.25', true);
+    T("a sight height typed for this scope is filed under the scope and the card's own figure for these rings", JSON.stringify(((await kept10())['winchester-xpr'] || {}).h) === '{"none@1.50":1.9,"o:ba-op-vxf@2.20":2.25}' && /Sight height: your figure/.test(((await card10()) || {}).speedNote || ''), await kept10());
+    await closeCard(); await setPick('rings', 'ba-rg-xhigh'); await zeroCard();
+    c10 = await card10() || {};
+    T('taller rings on the build raise the card\'s starting sight height, and the figure typed for the other rings is not used', c10.h === '2.59' && /Sight height: rail top 1\.18 in above the bore plus 1\.41 in to the centre of this scope in its rings \(3D model\)/.test(c10.speedNote), { h: c10.h, n: c10.speedNote });
+    await closeCard(); await setPick('rings', ringsWas); await zeroCard();
+    c10 = await card10() || {};
+    T('back in the first rings, the figure typed for them is back', c10.h === '2.25' && /Sight height: your figure/.test(c10.speedNote), { h: c10.h, n: c10.speedNote, ringsWas });
+    await closeCard(); await setPick('optic', null); await zeroCard();
+    c10 = await card10() || {};
+    T('taking the scope off again brings back the figure typed for the bare rifle', c10.h === '1.9' && /Sight height: your figure/.test(c10.speedNote), { h: c10.h, n: c10.speedNote });
+    // another gun has nothing kept
+    await closeCard(); await openFa('glock-19-gen5-mos'); await zeroCard();
+    const cg = await card10() || {};
+    T('another gun opens on its own figures, with nothing to forget', cg.forget === null && /^What you set on this card is saved on this device only/.test(cg.kept) && cg.holds === 'MOA' && Object.keys(await kept10()).join() === 'winchester-xpr', cg);
+    await closeCard(); await openFa('winchester-xpr'); await zeroCard();
+    // Forget
+    await page.evaluate(() => { const b = document.querySelector('[aria-label="Zero and holdover card"] button.gsx-own-forget'); if (b) b.focus(); });
+    await page.keyboard.press('Enter'); await page.waitForTimeout(450);
+    c9 = await card9() || {}; c10 = await card10() || {};
+    T('Forget removes what is kept for this gun and puts the card back on its own figures', (await lsGet(K10)) === null && c10.v === '2770' && c10.h === '1.5' && c10.grp === '2' && c10.holds === 'MOA' && c10.click === '' && c9.zeros === '100 yd*|200 yd' && c9.tog && !c9.tog.on && /(^|\|)100 yd\*/.test(c9.siChips), { c10, zeros: c9.zeros, si: c9.siChips, ls: await lsGet(K10) });
+    T('the Forget button keeps keyboard focus, is marked as having nothing left to do, and the card says it is done', c10.forget && c10.forget.off && c10.forget.focus && c10.kept === 'Forgotten. The card is back on its own figures.', { kept: c10.kept, forget: c10.forget });
+    await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+    T('pressing it again changes nothing', (await lsGet(K10)) === null && ((await card10()) || {}).kept === 'Forgotten. The card is back on its own figures.', await lsGet(K10));
+    await closeCard();
+    // a record someone edited by hand: junk is dropped, good parts are used
+    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ 'winchester-xpr': { at: 'not a date', v: { '22|308-150-fmj': 99999, '22|308-165-sp': 'fast' }, h: { 'none@1.50': 2.1, 'o:x': -4 }, unit: { none: 'furlongs' }, click: { none: 'nope' }, s: { '308win|22': { z: 200, pb: 99, grp: 0, sid: 'near', usePb: 'yes' } }, temp: 900, wind: 12, alt: 123, extra: { a: 1 } }, 'ruger-no-1': 'text' })), K10);
+    await zeroCard();
+    c9 = await card9() || {}; c10 = await card10() || {};
+    T('a kept record with junk in it opens the card on the good parts only', c10.v === '2770' && c10.h === '2.1' && c10.holds === 'MOA' && c10.click === '' && c10.grp === '2' && c10.temp === '59' && c9.zeros === '100 yd|200 yd*' && c9.pbChips === '4 in circle|6 in circle*|8 in circle' && c9.tog && !c9.tog.on, { c10, zeros: c9.zeros, pb: c9.pbChips });
+    await closeCard();
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+
     // a handgun: the handgun table for scale, no comfort marks, no point-blank card, short sighting-in distances, iron-sight wording
     await openFa('glock-19-gen5-mos');
     const g9 = (await ammo()).replace(/\s+/g, ' ');
@@ -684,13 +957,183 @@ const fs = require('fs');
     T('and its sources leave out the point-blank ones', srcG.length > 0 && !srcG.includes('https://chuckhawks.com/rifle_trajectory_table.htm') && !srcG.includes('https://www.outdoorlife.com/guns/max-point-blank-range-flaw/'), srcG);
     T('iron sights get their own wording', (c9.clickLbl || '').toLowerCase() === 'one click on your sights' && /Move the sights the way the sight maker's instructions say moves the impact, then shoot another group to check\. How far one click moves the impact depends on the sight and on how far apart the sights are, so use the sight maker's figure\./.test(c9.si || ''), c9.si);
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    // a catalog optic from the top-50 list is drawn on the AR-15, and the card reads the rail under it
+    await page.evaluate(async () => { await window.__gs.ue.getState().openPlatform('ar15'); }); await page.waitForTimeout(1600);
+    await setPick('optic', 'gx-sig-romeo5');
+    const ar10 = await page.evaluate(() => { const s = window.__gs.ue.getState(), ps = s.assembly.parts.filter(p => p.slot === 'optic'), sh = window.__gs.o2.sightH(s.def, s.build); return { pick: s.build.picks.optic, parts: ps.map(p => (p.product || {}).id + '@' + (p.at || [])[1]), h: Math.round(sh.h * 100) / 100, how: sh.how }; });
+    T('an optic added from the top-50 list is drawn on the AR-15', ar10.pick === 'gx-sig-romeo5' && ar10.parts.join() === 'gx-sig-romeo5@30', ar10);
+    T('and the card\'s sight height is the rail under it plus the height of its mount', ar10.h === 2.6 && ar10.how === "rail top 1.18 in above the bore plus 1.42 in to an absolute co-witness optic's centre (3D model).", ar10);
     // a load with no published ballistic coefficient: no zero card button, and the reason in words
     await openFa('ruger-no-1'); await pickChip('.348 Winchester');
     const w348 = (await ammo()).replace(/\s+/g, ' ');
     const b348 = await page.$$eval('section[aria-label="Ammo and performance"] button', bs => bs.map(b => b.innerText.trim().toLowerCase()));
     T('a load with no published ballistic coefficient gets no zero card, and the app says why', /No zero card for \.348 Winchester: no published ballistic coefficient \(the figure for how well a bullet holds its speed\) was found for this load, so the bullet's path can't be worked out\./.test(w348) && !b348.includes('zero and holdover card') && /fps/.test(w348), { t: w348.slice(-900), b348 });
     await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', '{}'));
+    await page.evaluate(k => localStorage.removeItem(k), K10);
   } catch (e) { all.push({ g: 'card', name: 'card checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  // ---------------------------------------------------------------- more zero card checks (round 10, after an independent review)
+  // Their own group ("card2"), about a minute: typing that ends badly, the app's shortcuts under the card, a build
+  // that changes under an open card, a load pick that stays with its gun, and a browser that keeps nothing.
+  if (run('card2')) try {
+    const T = (name, cond, info) => all.push({ g: 'card2', name, ok: !!cond, got: cond ? undefined : info });
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+    await openFa('winchester-xpr'); await pickChip('.308 Winchester');
+    // closing the card with a figure it cannot use still in a box ("2" is usable on the way to "25", which is not)
+    await zeroCard();
+    await typeIn('#gsx-z-h', '1.9', true);
+    await typeIn('#gsx-z-h', '25');
+    await closeCard();
+    T('closing the card with a figure it cannot use in a box keeps the figure from before the typing', JSON.stringify(((await kept10())['winchester-xpr'] || {}).h) === '{"none@1.50":1.9}', await kept10());
+    await zeroCard();
+    T('and the card opens on that figure', ((await card10()) || {}).h === '1.9', await card10());
+    // text the browser cannot read as a number
+    await typeIn('#gsx-z-v', '2750', true);
+    await typeIn('#gsx-z-v', '1e');
+    const midBad = JSON.stringify(((await kept10())['winchester-xpr'] || {}).v);
+    await page.keyboard.press('Tab'); await page.waitForTimeout(250);
+    T('text the browser cannot read as a number changes nothing; on leaving the box the earlier figure is shown again, with a message',
+      midBad === '{"22|308-150-fmj":2750}' && (await page.inputValue('#gsx-z-v')) === '2750' && (await boxMsg('#gsx-z-v')) === 'What you typed was not a number, so it was not used. Type 300 to 4,500 fps.' && JSON.stringify(((await kept10())['winchester-xpr'] || {}).v) === midBad,
+      { midBad, v: await page.inputValue('#gsx-z-v'), m: await boxMsg('#gsx-z-v'), k: await kept10() });
+    // live regions: a box's message lands in a region that is already on the page; the sentence that changes with
+    // every key typed into the group box is not inside one
+    T("a box's message has a live region waiting for it, and the group-size sentence sits outside the point-blank card's live region", await page.evaluate(() => {
+      const pb = document.querySelector('[aria-label="Zero and holdover card"] section[aria-label="Point-blank zero"]'), live = [...pb.querySelectorAll('[role=status]')].map(x => x.innerText).join(' ');
+      const e = document.querySelector('#gsx-z-h-e');
+      return /zero at/i.test(live) && !/shots also spread/i.test(live) && /shots also spread/i.test(pb.innerText) && !!e && e.getAttribute('role') === 'status' && e.innerText.trim() === '' && document.querySelector('#gsx-z-h').getAttribute('aria-describedby') === null;
+    }), null);
+    T('the temperature box leaves the keyboard to the browser, so a phone offers a minus key; the others ask for a number pad', JSON.stringify(await page.evaluate(() => ['gsx-z-t', 'gsx-z-v', 'gsx-z-h', 'gsx-pb-grp'].map(id => document.getElementById(id).getAttribute('inputmode')))) === '[null,"numeric","decimal","decimal"]', null);
+    // Forget pressed while a half-typed figure sits in a box that keeps focus (a press does not move focus in Safari)
+    await typeIn('#gsx-z-v', '27');
+    await page.evaluate(() => { document.querySelector('[aria-label="Zero and holdover card"] button.gsx-own-forget').click(); });
+    await page.waitForTimeout(350);
+    const midForget = { v: await page.inputValue('#gsx-z-v'), ls: await lsGet(K10) };
+    await page.keyboard.press('Tab'); await page.waitForTimeout(300);
+    T('Forget pressed while a half-typed figure sits in a box forgets everything, and leaving the box brings nothing back', midForget.ls === null && midForget.v === '2770' && (await lsGet(K10)) === null && (await page.inputValue('#gsx-z-v')) === '2770' && (await boxMsg('#gsx-z-v')) === null && (await page.inputValue('#gsx-z-h')) === '1.5',
+      { midForget, ls: await lsGet(K10), v: await page.inputValue('#gsx-z-v'), m: await boxMsg('#gsx-z-v') });
+    await closeCard();
+    // the app's search shortcuts: they work on the page, and stay off while the card is open
+    const inSearch = () => page.evaluate(() => { const a = document.activeElement; return !!a && a.tagName === 'INPUT' && !a.closest('[aria-label="Zero and holdover card"]'); });
+    await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await page.keyboard.press('/'); await page.waitForTimeout(400);
+    const slashOnPage = await inSearch();
+    await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+    await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await zeroCard();
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side .gsx-chip')][0]; if (b) b.focus(); });
+    await page.keyboard.press('/'); await page.waitForTimeout(300);
+    const slashOnCard = await inSearch();
+    await page.keyboard.press('Control+K'); await page.waitForTimeout(300);
+    const ctrlKOnCard = await inSearch();
+    T("the app's search shortcuts work on the page and stay off while the card is open", slashOnPage && !slashOnCard && !ctrlKOnCard && !!(await page.$('[aria-label="Zero and holdover card"]')) && (await page.evaluate(() => window.__gs.ue.getState().build.firearmId)) === 'winchester-xpr', { slashOnPage, slashOnCard, ctrlKOnCard });
+    // if the build still changes under an open card (the browser's back button, a link), the card starts again for it
+    await page.fill('#gsx-z-v', '2750'); await page.fill('#gsx-z-h', '1.9'); await page.waitForTimeout(300);
+    await page.evaluate(async () => { await window.__gs.ue.getState().openFirearm('glock-19-gen5-mos'); }); await page.waitForTimeout(1700);
+    const under = (await card10()) || {}, underT = await page.evaluate(() => { const d = document.querySelector('[aria-label="Zero and holdover card"]'); return d ? d.innerText.replace(/\s+/g, ' ').slice(0, 400) : ''; });
+    T("if the build changes under an open card, the card starts again on that build's own figures", /glock/i.test(underT) && /9mm luger/i.test(underT) && under.v !== '2750' && under.h !== '1.9' && !/your figure/i.test(under.speedNote) && under.forget === null && /^What you set on this card is saved/.test(under.kept), { under, underT });
+    await sideChip('15 mph');
+    const kg = await kept10();
+    T("and what is set next is filed under that build alone, with none of the other gun's figures", Object.keys(kg['glock-19-gen5-mos'] || {}).sort().join() === 'at,wind' && kg['glock-19-gen5-mos'].wind === 15 && JSON.stringify((kg['winchester-xpr'] || {}).v) === '{"22|308-150-fmj":2750}' && JSON.stringify((kg['winchester-xpr'] || {}).h) === '{"none@1.50":1.9}', kg);
+    await closeCard();
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    // a load picked for one gun stays with that gun: another gun in the same cartridge keeps its own
+    const other308 = await page.evaluate(() => { const g = window.__gs, o = g.o2; const f = g.fa.find(f => f.id !== 'winchester-xpr' && f.caliber && o.calKey[String(f.caliber).toLowerCase().trim()] === '308win' && !(o.meta[f.id] && o.meta[f.id].c)); return f ? f.id : null; });
+    await openFa('winchester-xpr');
+    await page.selectOption('#gsx-load', '308-165-sp'); await page.waitForTimeout(400);
+    await openFa(other308);
+    const otherFirst = await page.inputValue('#gsx-load');
+    await page.selectOption('#gsx-load', '308-168-match'); await page.waitForTimeout(400);
+    await openFa('winchester-xpr');
+    const backLoad = await page.inputValue('#gsx-load');
+    await zeroCard();
+    const cardLoad = await page.inputValue('#gsx-z-load');
+    await sideChip('15 mph');
+    const kl = await kept10();
+    T('a load picked for one gun does not follow to another gun in the same cartridge, in the ammo section or on the card',
+      !!other308 && otherFirst === '308-150-fmj' && backLoad === '308-165-sp' && cardLoad === '308-165-sp' && ((kl['winchester-xpr'] || {}).load || {})['308win'] === '308-165-sp' && ((kl[other308] || {}).load || {})['308win'] === '308-168-match',
+      { other308, otherFirst, backLoad, cardLoad, kl });
+    await closeCard();
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+    // a browser that will not keep anything: the card says so as it opens, before anything is set
+    await page.evaluate(() => { window.__gsxSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('blocked'); }; });
+    let blocked = {};
+    try { await zeroCard(); blocked = (await card10()) || {}; await closeCard(); }
+    finally { await page.evaluate(() => { Storage.prototype.setItem = window.__gsxSetItem; delete window.__gsxSetItem; }); }
+    T('when the browser will not keep anything, the card says so as it opens', blocked.kept === 'This browser is not letting Gunsemble save what you set here, so it will be gone when you close this card.' && blocked.forget === null, blocked);
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', '{}'));
+  } catch (e) { all.push({ g: 'card2', name: 'card2 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  // ---------------------------------------------------------------- what the zero card keeps on the device, across reloads (round 10)
+  // Their own group ("keep"): three page reloads, about a minute.
+  if (run('keep')) try {
+    const T = (name, cond, info) => all.push({ g: 'keep', name, ok: !!cond, got: cond ? undefined : info });
+    const ZK = 'gunsemble:zero-setup';
+    await page.evaluate(k => localStorage.removeItem(k), ZK);
+    await reload();
+    const gun = await page.evaluate(() => { const g = window.__gs, o = g.o2; const f = g.fa.find(f => f.caliber && o.calKey[String(f.caliber).toLowerCase().trim()] === '3030' && !(o.meta[f.id] && o.meta[f.id].c)); return f ? f.id : null; });
+    const zrec = async () => { try { return (JSON.parse((await lsGet(ZK)) || '{}'))[gun] || null; } catch (e) { return { bad: true }; } };
+    const val = sel => page.$eval(sel, e => e.value);
+    const tbl = () => page.evaluate(() => { const b = document.querySelector('[aria-label="Zero and holdover card"] table.gsx-tbl tbody'); return b ? b.innerText.replace(/\s+/g, ' ').trim() : null; });
+    const esc = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(300); };
+    await openFa(gun);
+    const first = await val('#gsx-load');
+    const z0 = await zeroCard() || { rows: [], zero: [], t: '' };
+    T('with nothing kept, the card opens on its own figures and says what will be saved', z0.zero.join() === '100 yd' && (await val('#gsx-z-load')) === first && /What you set on this card is saved on this device only, and the card opens with it next time\. Where a group landed \(under Sighting in\) is not saved\./.test(z0.t) && !(await page.$('[aria-label="Zero and holdover card"] button.gsx-own-forget')) && (await lsGet(ZK)) === null, { zero: z0.zero, t: z0.t.slice(0, 500), ls: await lsGet(ZK) });
+    const est = await val('#gsx-z-v');
+    await page.selectOption('#gsx-z-load', '3030-160-ftx'); await page.waitForTimeout(500);
+    const k0 = await zrec();
+    T('the load picked on the card is saved at once under this gun and cartridge, with the day', !!k0 && JSON.stringify(k0.load) === '{"3030":"3030-160-ftx"}' && /^\d{4}-\d\d-\d\d$/.test(k0.at) && !k0.s && !k0.v && !k0.h, k0);
+    T('the kept load reaches another tab', await shared(ZK, v => { try { return (((JSON.parse(v || '{}'))[gun] || {}).load || {})['3030'] === '3030-160-ftx'; } catch (e) { return false; } }), null);
+    // a speed typed key by key, and a zero distance
+    await page.click('#gsx-z-v'); await page.keyboard.press('Control+A');
+    for (const ch of '2350') { await page.keyboard.press(ch); await page.waitForTimeout(60); }
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side .gsx-chip')].find(x => x.innerText.trim() === '200 yd'); if (b) b.click(); });
+    await page.waitForTimeout(500);
+    const k1 = await zrec(), vKey = k1 && k1.v ? Object.keys(k1.v)[0] || '' : '', bblK = vKey.split('|')[0];
+    T('a typed speed is filed under this barrel and load, and the zero distance under this cartridge and barrel', !!k1 && /^[\d.]+\|3030-160-ftx$/.test(vKey) && k1.v[vKey] === 2350 && JSON.stringify(k1.s) === JSON.stringify({ ['3030|' + bblK]: { z: 200 } }) && JSON.stringify(k1.load) === '{"3030":"3030-160-ftx"}', k1);
+    const before = { tbl: await tbl(), z: await zeroRead() };
+    T('the card then says that the settings for this gun are saved, with the day, and offers to forget them', /What you set for this gun is saved on this device only \(last changed \d{1,2} [A-Z][a-z]+ \d{4}\), and the card opens with it next time\. Where a group landed \(under Sighting in\) is not saved\./.test(before.z.t) && (await page.$eval('[aria-label="Zero and holdover card"] button.gsx-own-forget', b => b.innerText.trim() + '|' + b.getAttribute('aria-disabled'))) === 'Forget my settings|null', before.z.t.slice(0, 700));
+    await esc();
+    T('the ammo section follows the load picked on the card', (await val('#gsx-load')) === '3030-160-ftx', await val('#gsx-load'));
+    T('speed and zero reach another tab', await shared(ZK, v => { try { const r = (JSON.parse(v || '{}'))[gun] || {}; return !!r.v && r.v[vKey] === 2350 && !!r.s; } catch (e) { return false; } }), null);
+    await reload(); await openFa(gun);
+    T('after a reload the ammo section opens on the load picked before', (await val('#gsx-load')) === '3030-160-ftx', await val('#gsx-load'));
+    const z1 = await zeroCard() || { rows: [], zero: [], t: '' };
+    T('after a reload the card opens with the load, speed and zero set before', (await val('#gsx-z-load')) === '3030-160-ftx' && (await val('#gsx-z-v')) === '2350' && z1.zero.join() === '200 yd', { load: await val('#gsx-z-load'), v: await val('#gsx-z-v'), zero: z1.zero });
+    T('and its table is the table from before the reload', !!before.tbl && (await tbl()) === before.tbl && z1.rows.join() === before.z.rows.join(), { a: (before.tbl || '').slice(0, 200), b: ((await tbl()) || '').slice(0, 200) });
+    T('opening the card changes nothing that is kept', JSON.stringify(await zrec()) === JSON.stringify(k1), await zrec());
+    await esc();
+    // the ammo section's own Load pick is kept the same way; the first load listed is kept as nothing
+    await page.selectOption('#gsx-load', first); await page.waitForTimeout(500);
+    const k2 = await zrec();
+    T("picking the first load in the ammo section drops the kept load and leaves the other load's speed filed", !!k2 && !k2.load && k2.v[vKey] === 2350 && Object.keys(k2.v).length === 1, k2);
+    await reload(); await openFa(gun);
+    T('after a reload the ammo section is back on the first load', (await val('#gsx-load')) === first, await val('#gsx-load'));
+    const z2 = await zeroCard() || { rows: [], zero: [], t: '' };
+    T("the first load opens with the estimate for its own speed, not the other load's typed speed, and with the zero set for this rifle", (await val('#gsx-z-load')) === first && (await val('#gsx-z-v')) === est && z2.zero.join() === '200 yd' && z2.rows[z2.rows.length - 1] === '400', { load: await val('#gsx-z-load'), v: await val('#gsx-z-v'), est, zero: z2.zero, rows: z2.rows });
+    await page.selectOption('#gsx-z-load', '3030-160-ftx'); await page.waitForTimeout(500);
+    T('going back to the other load on the card brings its typed speed back', (await val('#gsx-z-v')) === '2350', await val('#gsx-z-v'));
+    // Forget: nothing is left for this gun, here or after a reload
+    await page.click('[aria-label="Zero and holdover card"] button.gsx-own-forget'); await page.waitForTimeout(400);
+    const z3 = await zeroRead();
+    T('Forget my settings leaves nothing kept and puts the card back on its own figures, the first load listed included', (await zrec()) === null && (await lsGet(ZK)) === null && (await val('#gsx-z-load')) === first && (await val('#gsx-z-v')) === est && z3.zero.join() === '100 yd' && z3.rows[z3.rows.length - 1] === '400' && /Forgotten\. The card is back on its own figures\./.test(z3.t), { ls: await lsGet(ZK), load: await val('#gsx-z-load'), v: await val('#gsx-z-v'), zero: z3.zero });
+    // the next change after Forget files only that change: the load forgotten is not filed again
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side .gsx-chip')].find(x => x.innerText.trim() === '15 mph'); if (b) b.click(); });
+    await page.waitForTimeout(400);
+    T('what is set after Forget is filed on its own, without the load that was forgotten', Object.keys((await zrec()) || {}).sort().join() === 'at,wind', await zrec());
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side .gsx-chip')].find(x => x.innerText.trim() === '10 mph'); if (b) b.click(); });
+    await page.waitForTimeout(400);
+    await esc();
+    T('and the ammo section is back on the first load too', (await val('#gsx-load')) === first && (await lsGet(ZK)) === null, { load: await val('#gsx-load'), ls: await lsGet(ZK) });
+    await reload(); await openFa(gun);
+    const z4 = await zeroCard() || { rows: [], zero: [], t: '' };
+    T('after Forget and a reload, the gun opens on its own figures again', (await val('#gsx-load')) === first && (await val('#gsx-z-load')) === first && (await val('#gsx-z-v')) === est && z4.zero.join() === '100 yd' && z4.rows.join() === z0.rows.join(), { load: await val('#gsx-z-load'), v: await val('#gsx-z-v'), zero: z4.zero });
+    await esc();
+    await page.evaluate(k => localStorage.removeItem(k), ZK);
+  } catch (e) { all.push({ g: 'keep', name: 'keep checks ran', ok: false, got: String(e).slice(0, 300) }); }
 
   // ---------------------------------------------------------------- dates on the owner's own calendar
   // A second browser set to Los Angeles time with a fixed clock: saved dates must be the owner's day, not UTC's,

@@ -12,3 +12,38 @@ rep('    gsxH(GsxMounting, { def: def, build: build, fa: wt ? wt.fa : cr(build.f
 # 4) app root: the one-suppressor planner
 rep('  if (panel === "owner") return gsxH(GsxOwner, null);',
     '  if (panel === "owner") return gsxH(GsxOwner, null);\n  if (panel === "can") return gsxH(GsxCan, null);')
+
+# 5) top-50 optics in the 3D model (round 10): the catalog add-on registers each added optic with the handgun
+#    platforms' option indexes only (plain objects). The long-gun platforms keep theirs in Maps, so an added
+#    optic could be picked on an AR-15 and never drawn, and the added 3-9x40 scope was missing on bolt, rimfire
+#    and classic rifles. Register the new option in the index of the platform it was made for, and in no other:
+#    the same added optic stands in for another shape on another platform (a low-power scope is drawn in rings
+#    on a bolt rifle and in a one-piece mount on an AR-15), and the menu and the model must agree on which.
+rep('      [typeof Fx !== "undefined" ? Fx : null, typeof EV !== "undefined" ? EV : null, typeof aie !== "undefined" ? aie : null, typeof ooe !== "undefined" ? ooe : null].forEach(function (M) { if (M && M.optic && M.optic[base.id] === base) M.optic[id] = n; });',
+    '      [typeof Fx !== "undefined" ? Fx : null, typeof EV !== "undefined" ? EV : null, typeof aie !== "undefined" ? aie : null, typeof ooe !== "undefined" ? ooe : null].forEach(function (M) { if (M && M.optic && M.optic[base.id] === base) M.optic[id] = n; });\n'
+    '      gsxOpticIndexes().forEach(function (M) { try { var ix = gsxIndexIsFor(M, def) ? M.get("optic") : null; if (ix) ix.set(id, n); } catch (e) {} });')
+#    the long-gun platforms' option indexes (slot id -> option id -> option); each is undefined until its platform loads
+rep('function gsxOpticFor(opt) {\n  if (!opt) return null;',
+    'function gsxOpticIndexes() {\n  var out = [];\n'
+    '  [function () { return fpt; }, function () { return wmt; }, function () { return tgt; }, function () { return Mgt; }, function () { return j0t; }, function () { return cPe; }, function () { return H1t; }, function () { return Bbt; }, function () { return qbt; }, function () { return g2t; }]\n'
+    '    .forEach(function (f) { try { var M = f(); if (M && typeof M.get === "function" && typeof M.has === "function") out.push(M); } catch (e) {} });\n'
+    '  return out;\n}\n'
+    '// True when an index was built from this platform\'s own slots: the same number of slots, and every option of\n'
+    '// every slot (other than the ones added here) is the very object the index holds.\n'
+    'function gsxIndexIsFor(M, def) {\n'
+    '  return M.size === def.slots.length && def.slots.every(function (s) {\n'
+    '    var ix = M.get(s.id);\n'
+    '    return !!ix && s.options.every(function (x) { return ix.get(x.id) === x || (x.tags || []).indexOf("gsx") >= 0; });\n'
+    '  });\n}\n'
+    'function gsxOpticFor(opt) {\n  if (!opt) return null;')
+#    A platform that loads later copies the shared optics as they are by then, the added ones of an earlier platform
+#    included, so which stand-in an added optic got depended on which gun type was opened first. Each added option
+#    now records the shape it stands in for (gsxBase), and a platform whose own choice differs replaces the copy.
+rep('        specs: specs, tags: (base.tags || []).concat(["gsx"]),',
+    '        specs: specs, tags: (base.tags || []).concat(["gsx"]), gsxBase: base.id,')
+rep('      if (byId[id]) return;',
+    '      if (byId[id] && (byId[id].gsxBase === base.id || (byId[id].tags || []).indexOf("gsx") < 0)) return;')
+rep('      slot.options.push(n); byId[id] = n;',
+    '      var gsxAt = byId[id] ? slot.options.indexOf(byId[id]) : -1;\n'
+    '      if (gsxAt >= 0) slot.options[gsxAt] = n; else slot.options.push(n);\n'
+    '      byId[id] = n;')

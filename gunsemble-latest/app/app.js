@@ -2250,6 +2250,7 @@ function gsxBalVel(v0, deltaInches, kPerIn) {
 GSX_OWN_SRC.cpsa = { t: "15 U.S.C. § 2052(a)(5)(E): items subject to the firearms and ammunition excise tax are not \"consumer products\" under the Consumer Product Safety Act", u: "https://www.law.cornell.edu/uscode/text/15/2052" };
 GSX_OWN_SRC.model3d = { t: "Gunsemble 3D models: rail and optic heights", u: "https://github.com/narbtech/narbhacks/tree/claude/3d-gun-customization-0vcivp/apps/web/src/gunsemble/geometry" };
 GSX_OWN_SRC.hawksTraj = { t: "Chuck Hawks: Rifle Trajectory Table (maximum point blank range)", u: "https://chuckhawks.com/rifle_trajectory_table.htm" };
+GSX_OWN_SRC.wbyChart = { t: "Weatherby: ballistic chart (trajectories computed with the line of sight 1.5 in above the bore)", u: "https://weatherby.com/wp-content/uploads/2019/09/BALLISTIC-CHART-9-30-20-PRICE-INCREASE.pdf" };
 GSX_OWN_SRC.olPbr = { t: "Outdoor Life: Maximum-Point-Blank-Range: There’s a Critical Flaw in This Classic Aiming Method", u: "https://www.outdoorlife.com/guns/max-point-blank-range-flaw/" };
 
 var GSX_OWN_CSS =
@@ -2273,6 +2274,7 @@ var GSX_OWN_CSS =
   ".gsx-own-lbl{display:block;margin-bottom:4px}" +
   ".gsx-own-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}" +
   ".gsx-own-tog[aria-pressed=true]{border-color:var(--gs-accent,#2e9bff);background:rgba(46,155,255,.14);color:#f4f7fb}" +
+  ".gsx-own-forget[aria-disabled=true]{opacity:.55;cursor:default}" +
   ".gsx-own-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}" +
   "@media (max-width:900px){.gsx-own-two{grid-template-columns:1fr}}" +
   ".gsx-own-alert{border:1px solid rgba(255,107,107,.55);background:rgba(255,107,107,.07);border-radius:8px;padding:10px 12px}" +
@@ -2576,7 +2578,10 @@ function GsxAmmo(props) {
   var fa = ch.fa || cr(build.firearmId), c = gsxCart(ch.key), bc = gsxCart(gsxBalCart(ch.key));
   var rules = (ch.key && GSX_AMMO_RULES[ch.key]) || {};
   var loads = bc ? bc.loads : [];
-  var L = loads.find(function (l) { return l.id === loadSel; }) || loads[0] || null;
+  // the load picked for this gun in this visit, else the one kept for it on the device, else the first one listed
+  var byLoad = function (id) { return id ? loads.find(function (l) { return l.id === id; }) : null; };
+  var gunKey = build.firearmId || def.id;
+  var L = (ch.key ? byLoad(loadSel && loadSel.gun === gunKey && loadSel.cart === ch.key ? loadSel.id : null) || byLoad(gsxZeroKeptLoad(gunKey, ch.key)) : null) || loads[0] || null;
   var bbl = gsxBarrelIn(def, build, fa);
   var vel = L ? gsxVelAt(ch.key, L, bbl) : null;
   var gunOz = wt ? wt.loaded || wt.total : null, gunLb = gunOz ? gunOz / 16 : null;
@@ -2635,7 +2640,10 @@ function GsxAmmo(props) {
       ch.key ? gsxH(GsxHousehold, { hh: hh, cur: ch.key, srcKeys: srcKeys }) : null,
       L && vel ? gsxH("div", { style: { marginTop: "12px" } },
         gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-load" }, "Load"),
-        gsxH("select", { id: "gsx-load", className: "gsx-sel", value: L.id, onChange: function (e) { gsxStore().setState({ ammoLoad: e.target.value }); } }, loads.map(function (l) { return gsxH("option", { key: l.id, value: l.id }, l.l + " · " + gsxN0(l.v) + " fps" + (l.bbl ? " from " + l.bbl + " in" : "")); })),
+        gsxH("select", { id: "gsx-load", className: "gsx-sel", value: L.id, onChange: function (e) {
+          var id = e.target.value; gsxLoadPickSet(gunKey, ch.key, id);
+          gsxZeroEdit(gunKey, function (r) { if (id !== loads[0].id) r.load[ch.key] = id; else delete r.load[ch.key]; });
+        } }, loads.map(function (l) { return gsxH("option", { key: l.id, value: l.id }, l.l + " · " + gsxN0(l.v) + " fps" + (l.bbl ? " from " + l.bbl + " in" : "")); })),
         gsxH("div", { className: "gsx-own-grid" },
           gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, gsxN0(vel.v)), gsxH("span", null, vel.how === "none" && L.bbl ? "fps from the " + L.bbl + " in test barrel" : vel.how === "none" ? "fps, the maker's figure (test barrel not stated)" : "fps at this " + (bbl != null ? gsxN1(bbl).replace(/\.0$/, "") + " in " : "") + "barrel (est.)")),
           gsxH("div", { className: "gsx-own-stat" }, gsxH("b", null, gsxN0(gsxEnergy(L.w, vel.v))), gsxH("span", null, "ft-lb at the muzzle")),
@@ -2685,23 +2693,83 @@ function gsxBeadOnly(def, build) {
   var s = gsxOpt(def, build, "sights"), n = s ? s.name || "" : "";
   return !s || (/bead|big dot/i.test(n) && !/ghost|rifle|shotrail/i.test(n));
 }
-function gsxSightH(def, build) {
+// The middle of an optic's glass in its part's own frame (mm): where the 3D model puts the optic's centre line.
+// null when the part has no glass.
+var GSX_GLASS_MID = typeof WeakMap === "function" ? new WeakMap() : null;
+function gsxGlassMid(p) {
+  try {
+    var list = p && p.geo;
+    if (!Array.isArray(list)) return null;
+    if (GSX_GLASS_MID && GSX_GLASS_MID.has(list)) return GSX_GLASS_MID.get(list);
+    var lo = Infinity, hi = -Infinity;
+    list.forEach(function (it) {
+      var pos = it && it.mat === "glass" && it.geo && it.geo.attributes ? it.geo.attributes.position : null;
+      if (!pos || typeof pos.getY !== "function") return;
+      for (var i = 0; i < pos.count; i++) { var y = pos.getY(i); if (y < lo) lo = y; if (y > hi) hi = y; }
+    });
+    var mid = hi >= lo ? (lo + hi) / 2 : null;
+    if (GSX_GLASS_MID) GSX_GLASS_MID.set(list, mid);
+    return mid;
+  } catch (e) { return null; }
+}
+// Where the 3D model seats this build's optic, read from the part it places (all in mm above the bore): cy is the
+// optic's centre line (the part's height plus the middle of its glass), and base is the top of the rail or mount
+// under it. A scope held in rings is placed by its own centre line (rings: true), so its base is where its rings
+// stand, when the model draws them. null when the model draws no optic for this pick. asm: the assembled build
+// (the open build's own when left out; null when def and build are not the open build).
+function gsxOpticSeat(def, build, o, asm) {
+  try {
+    if (!o) return null;
+    if (!asm) { var st = ue.getState(); if (st.def !== def || st.build !== build) return null; asm = st.assembly; }
+    var parts = (asm && asm.parts) || [], ps = parts.filter(function (p) { return p.slot === "optic" && p.at && isFinite(p.at[1]); });
+    var p = ps.filter(function (x) { return x.product && x.product.id === o.id; })[0] || (ps.length === 1 ? ps[0] : null);
+    if (!p) return null;
+    // A part placed on the bore line carries its height in its own shape (the break-action's rib mount, over two
+    // barrels): no seat can be read from it.
+    if (!(p.at[1] >= 1)) return null;
+    var mid = gsxGlassMid(p);
+    if (mid == null) mid = o.p && o.p.kind ? 0 : 39; // no glass to read: a scope sits on its centre line, any other optic 39 mm up
+    if (Math.abs(mid) >= 1) return { cy: p.at[1] + mid, base: p.at[1], rings: false };
+    var ring = parts.filter(function (x) { return x.key === "rear-ring" && x.at && isFinite(x.at[1]); })[0];
+    return { cy: p.at[1] + mid, base: ring && ring.at[1] < p.at[1] ? ring.at[1] : null, rings: true };
+  } catch (e) { return null; }
+}
+// Two published trajectory tables work their figures out for a line of sight 1.5 in above the bore (Chuck Hawks' table:
+// "a low mounted telescopic sight of moderate size"; Weatherby's chart: "rifle scopes mounted 1.5 in above bore").
+// A bolt, lever or rimfire build with no optic or sights picked yet starts from that figure (table: true), so the
+// card lines up with those tables for the same load. Once an optic is picked the card reads where the 3D model
+// seats it on this build: the rail or mount under it and, for a scope, its rings. An optic the catalog lists with
+// an absolute co-witness mount is taken 36 mm above its rail, whatever stand-in shape the model draws for it.
+// The owner's own measurement replaces any of these. src: the sources behind the figure (none for a plain typical
+// figure). asm: see gsxOpticSeat.
+var GSX_SCOPE_PLAT = { bolt: 1, lever: 1, rimfire: 1 }, GSX_SCOPE_H = 1.5;
+function gsxSightH(def, build, asm) {
   var o = gsxOpt(def, build, "optic"), od = o ? gsxOpticFor(o) : null, irons = gsxOpt(def, build, "sights");
   var builtIn = def.id === "ak"; // AK sights are part of the gun, not a separate part here
   var none = !o && !irons && !builtIn ? " This build has no optic or sights yet, so a typical optic height is used." : "";
-  if (GSX_PISTOL_PLAT[def.id]) return o || !irons ? { h: 0.95, how: "pistol optic centre about 24 mm above the bore in the 3D model." + none } : { h: 0.6, how: "iron sights about 15 mm above the bore in the 3D model." };
+  var m3 = ["model3d"], tbl = ["hawksTraj", "wbyChart"];
+  if (GSX_PISTOL_PLAT[def.id]) return o || !irons ? { h: 0.95, src: m3, how: "pistol optic centre about 24 mm above the bore in the 3D model." + none } : { h: 0.6, src: m3, how: "iron sights about 15 mm above the bore in the 3D model." };
   var rail = GSX_RAIL_MM[def.id];
   if (o || (!irons && !builtIn)) {
-    if (rail == null) return { h: 1.75, how: "no rail height on file for this model, so this is a typical figure." + none };
-    var abs = od && od.cw === "abs";
-    return { h: (rail + (abs ? 36 : 39)) / 25.4, how: "rail top " + gsxN2(rail / 25.4) + " in above the bore plus " + (abs ? "1.42 in to an absolute co-witness optic's centre" : "1.54 in to the optic centre") + " (3D model)." + none };
+    if (!o && GSX_SCOPE_PLAT[def.id]) return { h: GSX_SCOPE_H, table: true, src: tbl, how: "the 1.5 in that Chuck Hawks' and Weatherby's published trajectory tables use for a scoped rifle. This build has no optic or sights yet." };
+    var seat = o ? gsxOpticSeat(def, build, o, asm) : null, abs = !!od && od.cw === "abs";
+    var under = gsxOpt(def, build, "opticMount") ? "mount top " : "rail top ";
+    var scope = !!seat && (seat.rings || (o.tags || []).indexOf("scope") >= 0), pub = scope && GSX_SCOPE_PLAT[def.id];
+    if (scope) {
+      return { h: seat.cy / 25.4, src: pub ? m3.concat(tbl) : m3, how: (seat.base != null ? under + gsxN2(seat.base / 25.4) + " in above the bore plus " + gsxN2((seat.cy - seat.base) / 25.4) + " in to the centre of this scope in its rings" : "this scope's centre " + gsxN2(seat.cy / 25.4) + " in above the bore in its rings") +
+        " (3D model)." + (pub ? " Chuck Hawks' and Weatherby's published trajectory tables use 1.5 in, so this card will not match them exactly." : "") };
+    }
+    var top = seat ? seat.base : rail;
+    if (top == null) return { h: 1.75, src: [], how: "no rail height on file for this model, so this is a typical figure." + none };
+    var up = abs ? 36 : seat ? seat.cy - seat.base : 39;
+    return { h: (top + up) / 25.4, src: m3, how: under + gsxN2(top / 25.4) + " in above the bore plus " + gsxN2(up / 25.4) + (abs ? " in to an absolute co-witness optic's centre" : " in to the optic centre") + " (3D model)." + none };
   }
   var nm = irons ? irons.name || "" : "";
-  if (def.id === "classic") return { h: 34 / 25.4, how: "the 3D model's iron-sight line, 34 mm above the bore." };
-  if (def.id === "shotgun" && /ghost|shotrail/i.test(nm)) return { h: 29.5 / 25.4, how: "ghost-ring front post 29.5 mm above the bore in the 3D model." };
-  if (def.id === "shotgun" && /rifle/i.test(nm)) return { h: 25.6 / 25.4, how: "rifle-sight front post 25.6 mm above the bore in the 3D model." };
-  if (GSX_RAIL_IRONS[def.id] && rail != null) return { h: (rail + 36) / 25.4, how: "rail top " + gsxN2(rail / 25.4) + " in above the bore plus 1.42 in to the iron sights (3D model)." };
-  return { h: 0.9, how: "a typical height for iron sights on the barrel, not a measured one." };
+  if (def.id === "classic") return { h: 34 / 25.4, src: m3, how: "the 3D model's iron-sight line, 34 mm above the bore." };
+  if (def.id === "shotgun" && /ghost|shotrail/i.test(nm)) return { h: 29.5 / 25.4, src: m3, how: "ghost-ring front post 29.5 mm above the bore in the 3D model." };
+  if (def.id === "shotgun" && /rifle/i.test(nm)) return { h: 25.6 / 25.4, src: m3, how: "rifle-sight front post 25.6 mm above the bore in the 3D model." };
+  if (GSX_RAIL_IRONS[def.id] && rail != null) return { h: (rail + 36) / 25.4, src: m3, how: "rail top " + gsxN2(rail / 25.4) + " in above the bore plus 1.42 in to the iron sights (3D model)." };
+  return { h: 0.9, src: [], how: "a typical height for iron sights on the barrel, not a measured one." };
 }
 function gsxZeroClass(key, def, bbl, L) {
   var c = gsxCart(gsxBalCart(key)) || {};
@@ -2749,7 +2817,8 @@ var GSX_ZERO_SET = {
 // and below the line of sight for big game loads, 1.5 in for small game and varmint loads (GSX_OWN_SRC.hawksTraj).
 // tools/owner2_unit.js runs this function on twelve rows of that table and gets its distances within 3 yd.
 // The circle covers the bullet's path only. Shots also spread around that path, so the card says so next to the
-// figures and shows how wide a 2 in group at 100 yd is at the far end (GSX_OWN_SRC.olPbr).
+// figures, shows how wide the owner's group (2 in at 100 yd until they type theirs) is at the far end, and adds
+// half of that to the path's r to say how far from the point of aim shots can land there (GSX_OWN_SRC.olPbr).
 var GSX_PB_SIZES = { rim: [2, 3, 4], def: [4, 6, 8] };
 function gsxPbSizes(cls) { return cls === "hg" ? [] : GSX_PB_SIZES[cls] || GSX_PB_SIZES.def; }
 // o: { v0, bc, model, wGr, h, altFt, tempF }; size: circle diameter in inches. Returns null when it can't be worked out.
@@ -2812,14 +2881,153 @@ function gsxSightIn(sol, d, gotV, gotH, click) {
   return { want: p.y, up: up, right: right, per: per, cu: per ? Math.round(shown(up) / per) : null, cr: per ? Math.round(shown(right) / per) : null };
 }
 
+// ---------- what the owner set on the zero card, kept for next time
+// Kept in this browser only, under the gun (the firearm listing, or the platform for a build without one). Each
+// figure is filed under what it was set for, so a figure typed for one scope or barrel is never used with another,
+// and comes back when that scope or barrel does:
+//   at                    local date of the last change
+//   alt, temp, wind       the air and wind the owner set
+//   h, click, unit        by sight: typed sight height, click value and hold unit, for that optic (or those sights)
+//   load                  by cartridge: the load the owner picked (also read by the ammo section)
+//   v                     by barrel length and load: typed speed (a chronograph reading is one load from one barrel)
+//   s                     by cartridge and barrel length: zero distance, circle size, whether the card follows the
+//                         point-blank zero, the owner's group size and the sighting-in distance
+// Only what differs from the card's own figures is kept, so a default that later improves is not frozen in, and a
+// gun whose card was never changed keeps nothing. Where a group landed (the two sighting-in boxes) is never kept:
+// that is one target on one day.
+var GSX_ZERO_KEY = "gunsemble:zero-setup";
+var GSX_ZERO_ALTS = [0, 1000, 2500, 5000, 7500, 10000], GSX_ZERO_WINDS = [5, 10, 15], GSX_GRP_DEF = 2;
+function gsxZeroAll() { try { var o = JSON.parse(window.localStorage.getItem(GSX_ZERO_KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+// False only when there was something to keep and the browser would not keep it.
+function gsxZeroPut(all) {
+  var has = Object.keys(all).length > 0;
+  try { if (has) window.localStorage.setItem(GSX_ZERO_KEY, JSON.stringify(all)); else window.localStorage.removeItem(GSX_ZERO_KEY); return true; } catch (e) { return !has; }
+}
+function gsxNumIn(x, lo, hi) { return typeof x === "number" && isFinite(x) && x >= lo && x <= hi ? x : null; }
+// True for a real calendar day written as YYYY-MM-DD.
+function gsxDayOk(t) {
+  var m = typeof t === "string" ? /^(\d{4})-(\d\d)-(\d\d)$/.exec(t) : null; if (!m) return false;
+  var d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3];
+}
+// A stored record is used only as far as it holds what this card could have written: storage can be edited by hand.
+function gsxZeroClean(r) {
+  var obj = function (x) { return !!x && typeof x === "object" && !Array.isArray(x); };
+  if (!obj(r)) return null;
+  var map = function (m, f) { var o = {}; if (obj(m)) Object.keys(m).slice(0, 200).forEach(function (k) { var v = k === "__proto__" ? null : f(m[k]); if (v != null) o[k] = v; }); return o; };
+  var out = { at: gsxDayOk(r.at) ? r.at : "" };
+  if (GSX_ZERO_ALTS.indexOf(r.alt) > 0) out.alt = r.alt;
+  if (gsxNumIn(r.temp, -40, 120) != null && r.temp !== 59) out.temp = r.temp;
+  if (GSX_ZERO_WINDS.indexOf(r.wind) >= 0 && r.wind !== 10) out.wind = r.wind;
+  out.h = map(r.h, function (x) { return gsxNumIn(x, 0.2, 6); });
+  out.click = map(r.click, function (x) { return typeof x === "string" && gsxClick(x) ? x : null; });
+  out.unit = map(r.unit, function (x) { return x === "mil" || x === "in" ? x : null; });
+  out.load = map(r.load, function (x) { return typeof x === "string" && x && x.length < 80 ? x : null; });
+  out.v = map(r.v, function (x) { return gsxNumIn(x, 300, 4500); });
+  out.s = map(r.s, function (x) {
+    if (!obj(x)) return null;
+    var s = {};
+    if (gsxNumIn(x.z, 1, 1000) != null) s.z = x.z;
+    if (gsxNumIn(x.pb, 1, 24) != null) s.pb = x.pb;
+    if (x.usePb === true) s.usePb = true;
+    if (gsxNumIn(x.grp, 0.1, 20) != null) s.grp = x.grp;
+    if (gsxNumIn(x.sid, 1, 1000) != null) s.sid = x.sid;
+    return Object.keys(s).length ? s : null;
+  });
+  return out;
+}
+function gsxZeroEmpty(r) { return !r || (r.alt == null && r.temp == null && r.wind == null && ["h", "click", "unit", "load", "v", "s"].every(function (k) { return !Object.keys(r[k] || {}).length; })); }
+// The gun's record, or null when nothing is kept for it.
+function gsxZeroRec(gun) { var r = gsxZeroClean(gsxZeroAll()[gun]); return gsxZeroEmpty(r) ? null : r; }
+// What a kept figure belongs to: the gun, the sight it was set with, the cartridge and the barrel length.
+// hOwn: the card's own sight height for this build. A typed sight height is filed under the sight and that figure
+// (hk), so one measured with an optic in medium rings is not used after the build moves that optic to taller
+// rings, another mount or another rail, and comes back when the build goes back.
+function gsxZeroSig(def, build, cart, bbl, hOwn) {
+  var o = gsxOpt(def, build, "optic"), s = gsxOpt(def, build, "sights"), b = bbl == null ? "?" : String(bbl);
+  var sight = o ? "o:" + o.id : s ? "s:" + s.id : "none";
+  return { gun: build.firearmId || def.id, sight: sight, hk: sight + "@" + (gsxNumIn(hOwn, 0, 99) != null ? hOwn.toFixed(2) : "?"), cart: cart, bbl: b, sk: cart + "|" + b };
+}
+// The load picked in this visit belongs to the gun and cartridge it was picked for: another gun in the same
+// cartridge opens on its own kept load, or on the first one listed. (Storage may be blocked, so the pick of this
+// visit is held here as well as on the device.)
+function gsxLoadPick(gun, cart) { var p = gsxStore().getState().ammoLoad; return p && typeof p === "object" && p.gun === gun && p.cart === cart ? p.id : null; }
+function gsxLoadPickSet(gun, cart, id) { gsxStore().setState({ ammoLoad: id ? { gun: gun, cart: cart, id: id } : null }); }
+// Changes the gun's record with fn and writes it. Returns { ok, at }: ok is false when the browser would not keep
+// it; at is the record's date, or null when nothing is kept for the gun any more.
+function gsxZeroEdit(gun, fn) {
+  var all = gsxZeroAll(), rec = gsxZeroClean(all[gun]) || gsxZeroClean({}), before = JSON.stringify(rec);
+  fn(rec);
+  if (gsxZeroEmpty(rec)) delete all[gun];
+  else {
+    if (!rec.at || JSON.stringify(rec) !== before) rec.at = gsxToday();
+    // written without its empty parts
+    var out = {}; Object.keys(rec).forEach(function (k) { var v = rec[k]; if (v != null && v !== "" && !(typeof v === "object" && !Object.keys(v).length)) out[k] = v; });
+    all[gun] = out;
+  }
+  var ok = gsxZeroPut(all);
+  return { ok: ok, at: ok && all[gun] ? all[gun].at : null };
+}
+// Files what the card's state holds under this setup, and leaves the gun's other setups alone.
+// dflt: the card's own figures for this setup { load, z, h, pb }.
+function gsxZeroKeep(sig, z, dflt) {
+  return gsxZeroEdit(sig.gun, function (rec) {
+    var put = function (m, k, v) { if (v == null) delete rec[m][k]; else rec[m][k] = v; };
+    var si = z.si || {}, s = {}, grp = gsxNumIn(z.grp, 0.1, 20);
+    put("load", sig.cart, z.load && z.load !== dflt.load ? z.load : null);
+    if (z.load) put("v", sig.bbl + "|" + z.load, gsxNumIn(z.v, 300, 4500));
+    put("h", sig.hk, gsxNumIn(z.h, 0.2, 6) != null && Math.abs(z.h - dflt.h) > 0.004 ? z.h : null);
+    put("click", sig.sight, gsxClick(si.click) ? si.click : null);
+    put("unit", sig.sight, z.unit === "mil" || z.unit === "in" ? z.unit : null);
+    if (gsxNumIn(z.z, 1, 1000) != null && z.z !== dflt.z) s.z = z.z;
+    if (gsxNumIn(z.pb, 1, 24) != null && z.pb !== dflt.pb) s.pb = z.pb;
+    if (z.usePb) s.usePb = true;
+    if (grp != null && grp !== GSX_GRP_DEF) s.grp = grp;
+    if (gsxNumIn(si.d, 1, 1000) != null) s.sid = si.d;
+    put("s", sig.sk, Object.keys(s).length ? s : null);
+    if (GSX_ZERO_ALTS.indexOf(z.alt) > 0) rec.alt = z.alt; else delete rec.alt;
+    if (gsxNumIn(z.temp, -40, 120) != null && z.temp !== 59) rec.temp = z.temp; else delete rec.temp;
+    if (GSX_ZERO_WINDS.indexOf(z.wind) >= 0 && z.wind !== 10) rec.wind = z.wind; else delete rec.wind;
+  });
+}
+// The load the owner picked for this gun and cartridge (null when it is the first one listed, or none was picked).
+function gsxZeroKeptLoad(gun, cart) { var r = gsxZeroRec(gun); return (r && r.load[cart]) || null; }
+// What the zero card needs to know about a build: its chamber and loads, barrel length, the card's own sight
+// height for it, and what a kept figure is filed under (sig: null for a build with no cartridge that has loads).
+function gsxZeroSetup(def, build) {
+  var ch = def && build ? gsxChamber(def, build) : null, bc = ch && ch.key ? gsxCart(gsxBalCart(ch.key)) : null;
+  var fa = ch ? ch.fa || cr(build.firearmId) : null, bbl = def && build ? gsxBarrelIn(def, build, fa) : null;
+  var sh = def && build ? gsxSightH(def, build) : { h: 1.5, how: "", src: [] }, hDef = Math.round(sh.h * 100) / 100;
+  return { ch: ch, bc: bc, fa: fa, bbl: bbl, sh: sh, hDef: hDef, sig: bc && bc.loads.length ? gsxZeroSig(def, build, ch.key, bbl, hDef) : null };
+}
+// The card's state as it opens: its own figures for this build, with what the owner set before laid over them.
+// It opens on the load picked for this gun in this visit, else the one kept for it, else the first one listed.
+// fresh: leave out what is kept and picked (the card's own figures only). z.for names the setup the state belongs to.
+function gsxZeroInit(def, build, fresh) {
+  var su = gsxZeroSetup(def, build), sig = su.sig; if (!sig) return null;
+  var ch = su.ch, bc = su.bc, bbl = su.bbl, hDef = su.hDef, rec = fresh ? null : gsxZeroRec(sig.gun);
+  var byId = function (id) { return id ? bc.loads.find(function (l) { return l.id === id; }) : null; };
+  var L = (fresh ? null : byId(gsxLoadPick(sig.gun, sig.cart)) || byId(rec && rec.load[sig.cart])) || bc.loads[0];
+  var set = GSX_ZERO_SET[gsxZeroClass(ch.key, def, bbl, L)], s = (rec && rec.s[sig.sk]) || {};
+  var z = { for: gsxZeroFor(sig), load: L.id, z: set.zeros.indexOf(s.z) >= 0 ? s.z : set.z, h: (rec && rec.h[sig.hk]) || hDef, v: (rec && rec.v[sig.bbl + "|" + L.id]) || null,
+    unit: (rec && rec.unit[sig.sight]) || "moa", alt: (rec && rec.alt) || 0, temp: rec && rec.temp != null ? rec.temp : 59, wind: (rec && rec.wind) || 10 };
+  if (s.pb != null) z.pb = s.pb;
+  if (s.usePb) z.usePb = true;
+  if (s.grp != null) z.grp = s.grp;
+  var si = {};
+  if (rec && rec.click[sig.sight]) si.click = rec.click[sig.sight];
+  if (s.sid != null) si.d = s.sid;
+  if (Object.keys(si).length) z.si = si;
+  return { z: z, sig: sig };
+}
+function gsxZeroFor(sig) { return [sig.gun, sig.hk, sig.sk].join("#"); }
+// Whether this browser keeps what is written to it (some private modes and blocked storage do not).
+function gsxZeroCanKeep() { try { var k = GSX_ZERO_KEY + ":probe"; window.localStorage.setItem(k, "1"); window.localStorage.removeItem(k); return true; } catch (e) { return false; } }
 function gsxOpenZero() {
   try {
     var st = ue.getState(), def = st.def, build = st.build; if (!def || !build) return;
-    var ch = gsxChamber(def, build); if (!ch || !ch.key) return;
-    var bc = gsxCart(gsxBalCart(ch.key)), sel = gsxStore().getState().ammoLoad;
-    var L = (bc.loads.find(function (l) { return l.id === sel; }) || bc.loads[0]);
-    var bbl = gsxBarrelIn(def, build, ch.fa), cls = gsxZeroClass(ch.key, def, bbl, L), set = GSX_ZERO_SET[cls], sh = gsxSightH(def, build);
-    gsxStore().setState({ panel: "zero", zero: { load: L.id, z: set.z, h: Math.round(sh.h * 100) / 100, v: null, unit: "moa", alt: 0, temp: 59, wind: 10 } });
+    var init = gsxZeroInit(def, build); if (!init) return;
+    gsxStore().setState({ panel: "zero", zero: init.z });
   } catch (e) {}
 }
 // Dialog keyboard care for the owner dialogs: focus moves into the dialog when it opens, Tab and Shift+Tab stay
@@ -2833,6 +3041,10 @@ function gsxUseDialog(ref, close) {
     var first = list()[0]; if (first) try { first.focus(); } catch (e) {}
     var f = function (e) {
       if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); return; }
+      // The app's search shortcuts ("/", Ctrl or Cmd + K) stay off while a dialog is open: they would swap the
+      // build behind it. The key still types into a box.
+      var cmdK = (e.metaKey || e.ctrlKey) && String(e.key).toLowerCase() === "k";
+      if (e.key === "/" || cmdK) { e.stopPropagation(); if (cmdK) e.preventDefault(); return; }
       if (e.key !== "Tab" || !box) return;
       var els = list(); if (!els.length) return;
       var a = els[0], z = els[els.length - 1], cur = document.activeElement;
@@ -2844,21 +3056,76 @@ function gsxUseDialog(ref, close) {
     return function () { window.removeEventListener("keydown", f, true); if (back && back.focus && document.body.contains(back)) try { back.focus(); } catch (e) {} };
   }, []);
 }
+// A number box that keeps what is being typed as text, so a half-typed figure ("0.", "-", an empty box) is never
+// rewritten under the owner's fingers. While typing, it hands on a number whenever the text is one from min to
+// max, and null when the box is emptied. Text the card cannot use (a figure outside the range, or something the
+// browser cannot read as a number, such as "1e") changes nothing more; leaving the box with it, or closing the
+// card with it, puts back the figure from before the typing started (own: the owner's figure, or null for the
+// card's own), and the box says so and shows the figure in use again.
+// epoch: a number the parent raises when it replaces the figures from outside the box (Forget, another build).
+// The box then drops what was being typed and puts nothing back.
+function GsxNum(props) {
+  var R = gsxR(), _t = R.useState(null), txt = _t[0], setTxt = _t[1], _r = R.useState(null), rej = _r[0], setRej = _r[1];
+  // m: what the handlers and the clean-up share. was: the figure before the typing started ({ n }), while the box
+  // has focus; bad: the browser cannot read the text as a number
+  var m = R.useRef({ was: null, bad: false, focus: false, epoch: props.epoch, txt: null, onNum: props.onNum }).current;
+  var cur = props.own === undefined ? props.value : props.own;
+  var good = function (t) { return gsxNumIn(parseFloat(t), props.min, props.max); };
+  var unusable = function (t) { return m.bad || (t != null && t.trim() !== "" && good(t) == null); };
+  if (m.epoch !== props.epoch) {
+    m.epoch = props.epoch; m.bad = false; m.was = m.focus ? { n: cur } : null;
+    if (txt != null) setTxt(null);
+    if (rej != null) setRej(null);
+  }
+  m.txt = txt; m.onNum = props.onNum; m.unusable = unusable;
+  // closing the card with unusable text in a box (Escape) puts the earlier figure back, as leaving the box does
+  R.useEffect(function () { return function () { if (m.was && m.unusable(m.txt)) m.onNum(m.was.n); }; }, []);
+  return gsxH(R.Fragment, null,
+    gsxH("input", { id: props.id, className: "gsx-own-in gsx-num", style: props.style, type: "number", inputMode: props.inputMode === null ? undefined : props.inputMode || "decimal", min: props.min, max: props.max, step: props.step,
+      value: txt != null ? txt : props.value == null ? "" : String(props.value), "aria-describedby": [props.describedby, rej != null ? props.id + "-e" : null].filter(Boolean).join(" ") || undefined,
+      onFocus: function () { m.focus = true; m.was = { n: cur }; },
+      onChange: function (e) {
+        var t = e.target.value;
+        m.bad = !!(e.target.validity && e.target.validity.badInput);
+        setTxt(t); setRej(null);
+        if (m.bad) return;
+        if (t.trim() === "") { props.onNum(null); return; }
+        var n = good(t); if (n != null) props.onNum(n);
+      },
+      onBlur: function () {
+        if (unusable(txt)) { setRej(m.bad ? "" : txt.trim().slice(0, 12)); if (m.was) props.onNum(m.was.n); }
+        setTxt(null); m.was = null; m.bad = false; m.focus = false;
+      } }),
+    // The message is put into a live region that is already on the page, so a screen reader announces it.
+    gsxH("div", { id: props.id + "-e", role: "status" },
+      rej != null ? gsxH("p", { className: "gsx-own-note gsx-lvl-warn", style: { marginTop: "4px" } }, (rej ? "“" + rej + "” was not used." : "What you typed was not a number, so it was not used.") + " Type " + props.range + ".") : null));
+}
 function GsxZero() {
   var R = gsxR(); gsxOwnStyle();
-  var st = gsxStore(), z = st(function (s) { return s.zero; }) || {};
+  var st = gsxStore(), zIn = st(function (s) { return s.zero; }) || {};
   var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; });
   var cvs = R.useRef(null), _m = R.useState(""), msg = _m[0], setMsg = _m[1];
   var dlgRef = R.useRef(null); gsxUseDialog(dlgRef, function () { st.getState().close(); });
-  var ch = def && build ? gsxChamber(def, build) : null;
-  var bc = ch && ch.key ? gsxCart(gsxBalCart(ch.key)) : null;
-  var L = bc ? bc.loads.find(function (l) { return l.id === z.load; }) || bc.loads[0] : null;
-  var fa = ch ? ch.fa || cr(build.firearmId) : null;
-  var bbl = def && build ? gsxBarrelIn(def, build, fa) : null;
+  // What the owner sets is filed on this device under this gun and setup (sig, GSX_ZERO_KEY) as it changes.
+  var su = gsxZeroSetup(def, build), ch = su.ch, bc = su.bc, fa = su.fa, bbl = su.bbl, sh = su.sh, hDef = su.hDef, sig = su.sig;
+  // The card's state belongs to the setup it was opened for (z.for). If the build changes under an open card (the
+  // browser's back button, a link), the card starts again from that build's own figures and what is kept for it,
+  // instead of carrying the other build's figures over and filing them under this one.
+  var forNow = sig ? gsxZeroFor(sig) : null, stale = !!forNow && zIn.for !== forNow;
+  var live = R.useMemo(function () { try { return stale ? gsxZeroInit(def, build) : null; } catch (e) { return null; } }, [stale, forNow]);
+  var z = live ? live.z : zIn;
+  // kept.at: date of what is kept on this device for this gun (null: nothing kept); ok: the browser keeps what is
+  // written; forgot: the owner has just pressed Forget; stuck: the browser would not remove what was kept
+  var keptNow = function () { var r0 = def && build ? gsxZeroRec(build.firearmId || def.id) : null; return { at: r0 ? r0.at : null, ok: gsxZeroCanKeep(), forgot: false, stuck: false }; };
+  var _k = R.useState(keptNow), kept = _k[0], setKept = _k[1];
+  // epoch goes up when the card's figures are replaced from outside its boxes (Forget, another build), so that a
+  // box drops what was being typed into it
+  var _e = R.useState(0), epoch = _e[0], setEpoch = _e[1];
+  R.useEffect(function () { if (!live) return; st.setState({ zero: live.z }); setKept(keptNow()); setEpoch(function (n) { return n + 1; }); }, [live]);
+  var L = bc ? bc.loads.find(function (l) { return l.id === z.load; }) || bc.loads[0] || null : null;
   var est = L ? gsxVelAt(ch.key, L, bbl) : null;
   var v0 = z.v || (est ? Math.round(est.v) : null);
   var cls = L ? gsxZeroClass(ch.key, def, bbl, L) : "int", set = GSX_ZERO_SET[cls];
-  var sh = def && build ? gsxSightH(def, build) : { h: 1.5, how: "" };
   // point-blank zero for the circle size picked (the middle size until the owner picks one); none for handguns
   var pbSizes = gsxPbSizes(cls), pbSize = pbSizes.indexOf(z.pb) >= 0 ? z.pb : pbSizes[1];
   var pb = R.useMemo(function () {
@@ -2876,7 +3143,30 @@ function GsxZero() {
     if (!L || !L.bc || !v0) return null;
     try { return gsxBalSolve({ v0: v0, bc: L.bc, model: L.m || "G1", wGr: L.w, h: z.h || sh.h, zero: zc, maxX: set.max, step: 5, xs: dists, windMph: z.wind == null ? 10 : z.wind, altFt: z.alt || 0, tempF: z.temp == null ? 59 : z.temp }); } catch (e) { return null; }
   }, [L && L.id, v0, z.h, zc, z.alt, z.temp, z.wind, cls]);
-  var set2 = function (p) { st.setState({ zero: Object.assign({}, st.getState().zero, p) }); };
+  var dfltOf = function (nz) {
+    var nl = bc.loads.find(function (l) { return l.id === nz.load; }) || bc.loads[0], nc = gsxZeroClass(ch.key, def, bbl, nl);
+    return { load: bc.loads[0].id, z: GSX_ZERO_SET[nc].z, h: hDef, pb: gsxPbSizes(nc)[1] };
+  };
+  var set2 = function (p) {
+    var nz = Object.assign({}, st.getState().zero, p); st.setState({ zero: nz });
+    if (sig) { var res = gsxZeroKeep(sig, nz, dfltOf(nz)); setKept({ at: res.at, ok: res.ok, forgot: false, stuck: false }); }
+  };
+  // The speed the owner typed before for a load from this barrel, if any.
+  var keptV = function (id) { var r = sig ? gsxZeroRec(sig.gun) : null; return (r && r.v[sig.bbl + "|" + id]) || null; };
+  // Forget: nothing is kept for this gun any more, and the card goes back to its own figures, the first load
+  // listed included. If the browser will not remove what was kept, the card says so and changes nothing.
+  var forget = function () {
+    if (!sig || kept.at == null) return;
+    var all = gsxZeroAll(); delete all[sig.gun]; gsxZeroPut(all);
+    if (gsxZeroAll()[sig.gun]) { setKept({ at: kept.at, ok: kept.ok, forgot: false, stuck: true }); return; }
+    gsxLoadPickSet(null, null, null);
+    var init = gsxZeroInit(def, build, true);
+    if (init) st.setState({ zero: init.z });
+    setKept({ at: null, ok: kept.ok, forgot: true, stuck: false }); setEpoch(function (n) { return n + 1; });
+  };
+  var hOwn = z.h != null && Math.abs(z.h - hDef) > 0.004;
+  // the owner's group size at 100 yd, as typed (2 in until they type one)
+  var grpN = gsxNumIn(z.grp, 0.1, 20), grp = grpN == null ? GSX_GRP_DEF : grpN;
   var unit = z.unit || "moa";
   var rows = sol && sol.ok ? dists.map(function (d) { return sol.rows.find(function (r) { return Math.abs(r.x - d) < 1e-6; }) || gsxBalAt(sol, d); }).filter(Boolean) : [];
   var close5 = sol && sol.ok ? gsxBalAt(sol, cls === "hg" ? 3 : 5) : null;
@@ -2889,7 +3179,7 @@ function GsxZero() {
   var opt = def && build ? gsxOpt(def, build, "optic") : null;
   var od = opt ? gsxOpticFor(opt) : null;
   var sightName = od ? od.b + " " + od.n : opt ? (opt.brand ? opt.brand + " " : "") + opt.name : def && build && (gsxOpt(def, build, "sights") || def.id === "ak") ? "iron sights" : "no optic or sights yet";
-  var draw = function () { try { return gsxZeroPng(cvs.current, { title: title, cart: bc, L: L, v0: v0, est: est, z: zc, h: z.h || sh.h, unit: unit, rows: rows, sol: sol, bbl: bbl, pbOn: pbUse ? pb : null, si: siCard, optic: sightName, alt: z.alt || 0, temp: z.temp == null ? 59 : z.temp, wind: z.wind == null ? 10 : z.wind }); } catch (e) { return null; } };
+  var draw = function () { try { return gsxZeroPng(cvs.current, { title: title, cart: bc, L: L, v0: v0, est: est, z: zc, h: z.h || sh.h, unit: unit, rows: rows, sol: sol, bbl: bbl, pbOn: pbUse ? pb : null, grp: grp, si: siCard, optic: sightName, alt: z.alt || 0, temp: z.temp == null ? 59 : z.temp, wind: z.wind == null ? 10 : z.wind }); } catch (e) { return null; } };
   var save = function () {
     var c = draw(); if (!c || !c.toBlob) { setMsg("Could not draw the card."); return; }
     c.toBlob(function (blob) { if (!blob) { setMsg("Could not draw the card."); return; } gsxSave("zero-card-" + (title || "build").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png", blob, function (r) { setMsg(r === "saved" ? "Card saved as a picture." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); }); }, "image/png");
@@ -2905,17 +3195,17 @@ function GsxZero() {
             gsxH("select", { id: "gsx-z-load", className: "gsx-sel", value: L.id, onChange: function (e) {
               // Another load can bring another set of distances (a .30-30 round nose and a flex-tip, a subsonic and a
               // supersonic .300 BLK): keep the zero distance only if that set offers it.
-              var id = e.target.value, nl = bc.loads.find(function (l) { return l.id === id; }), ns = nl ? GSX_ZERO_SET[gsxZeroClass(ch.key, def, bbl, nl)] : set, p = { load: id, v: null };
+              var id = e.target.value, nl = bc.loads.find(function (l) { return l.id === id; }), ns = nl ? GSX_ZERO_SET[gsxZeroClass(ch.key, def, bbl, nl)] : set, p = { load: id, v: keptV(id) };
               if (ns.zeros.indexOf(own) < 0) p.z = ns.z;
-              set2(p); gsxStore().setState({ ammoLoad: id });
+              set2(p); gsxLoadPickSet(sig.gun, sig.cart, id);
             } }, bc.loads.map(function (l) { return gsxH("option", { key: l.id, value: l.id }, l.l); })),
             L.bc ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "BC " + L.bc + " (" + (L.m || "G1") + ")" + (L.bcFrom ? ": " + L.bcFrom : "")) : null),
           gsxH("div", { className: "gsx-own-row2" },
             gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-v" }, "Speed (fps)"),
-              gsxH("input", { id: "gsx-z-v", className: "gsx-own-in gsx-num", type: "number", inputMode: "numeric", min: 300, max: 4500, step: 1, value: v0 || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ v: n > 0 ? n : null }); } })),
+              gsxH(GsxNum, { id: "gsx-z-v", epoch: epoch, inputMode: "numeric", min: 300, max: 4500, step: 1, range: "300 to 4,500 fps", value: v0 || null, own: z.v || null, onNum: function (n) { set2({ v: n }); } })),
             gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-h" }, "Sight height (in)"),
-              gsxH("input", { id: "gsx-z-h", className: "gsx-own-in gsx-num", type: "number", inputMode: "decimal", min: 0.2, max: 6, step: 0.01, value: z.h || "", onChange: function (e) { var n = parseFloat(e.target.value); set2({ h: n > 0 ? n : null }); } }))),
-          gsxH("p", { className: "gsx-own-note" }, z.v ? "Speed: your figure. " : (est && est.how === "none" ? (L.bbl ? "Speed: the published figure from a " + L.bbl + " in test barrel, not adjusted for this barrel" : "Speed: the maker's published figure (test barrel not stated)") : "Speed: estimate for this barrel from published data") + "; type your chronograph reading to replace it. ", "Sight height: " + sh.how + " Measure from the centre of the barrel to the centre of your optic or rear sight and type yours."),
+              gsxH(GsxNum, { id: "gsx-z-h", epoch: epoch, min: 0.2, max: 6, step: 0.01, range: "0.2 to 6 in", value: z.h || hDef, own: z.h || null, onNum: function (n) { set2({ h: n }); } }))),
+          gsxH("p", { className: "gsx-own-note" }, z.v ? "Speed: your figure. " : (est && est.how === "none" ? (L.bbl ? "Speed: the published figure from a " + L.bbl + " in test barrel, not adjusted for this barrel" : "Speed: the maker's published figure (test barrel not stated)") : "Speed: estimate for this barrel from published data") + "; type your chronograph reading to replace it. ", hOwn ? "Sight height: your figure, measured from the centre of the barrel to the centre of your optic or rear sight." : "Sight height: " + sh.how + " Measure from the centre of the barrel to the centre of your optic or rear sight and type yours."),
           gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Zero distance"),
             gsxH("div", { className: "gsx-chips" }, zeros.map(function (d) { return gsxH("button", { key: d, type: "button", className: "gsx-chip", "aria-pressed": zc === d, onClick: function () { if (d !== zc) set2({ z: d, usePb: false }); } }, d + " yd"); }))),
           gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Holds in"),
@@ -2925,9 +3215,16 @@ function GsxZero() {
             gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-alt" }, "Altitude (ft)"),
               gsxH("select", { id: "gsx-z-alt", className: "gsx-sel", value: z.alt || 0, onChange: function (e) { set2({ alt: parseFloat(e.target.value) || 0 }); } }, [0, 1000, 2500, 5000, 7500, 10000].map(function (a) { return gsxH("option", { key: a, value: a }, a ? a.toLocaleString("en-US") : "Sea level"); }))),
             gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-z-t" }, "Air temp (\u00b0F)"),
-              gsxH("input", { id: "gsx-z-t", className: "gsx-own-in gsx-num", type: "number", inputMode: "numeric", min: -40, max: 120, step: 1, value: z.temp == null ? 59 : z.temp, onChange: function (e) { var n = parseFloat(e.target.value); set2({ temp: isFinite(n) ? n : 59 }); } }))),
+              gsxH(GsxNum, { id: "gsx-z-t", epoch: epoch, inputMode: null, min: -40, max: 120, step: 1, range: "\u221240 to 120 \u00b0F", value: z.temp == null ? 59 : z.temp, own: z.temp == null ? null : z.temp, onNum: function (n) { set2({ temp: n == null ? 59 : n }); } }))),
           gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Crosswind for the drift column"),
-            gsxH("div", { className: "gsx-chips" }, [5, 10, 15].map(function (w) { return gsxH("button", { key: w, type: "button", className: "gsx-chip", "aria-pressed": (z.wind == null ? 10 : z.wind) === w, onClick: function () { set2({ wind: w }); } }, w + " mph"); })))),
+            gsxH("div", { className: "gsx-chips" }, [5, 10, 15].map(function (w) { return gsxH("button", { key: w, type: "button", className: "gsx-chip", "aria-pressed": (z.wind == null ? 10 : z.wind) === w, onClick: function () { set2({ wind: w }); } }, w + " mph"); }))),
+          gsxH("div", null,
+            gsxH("p", { className: "gsx-own-note", role: "status" }, kept.stuck ? "This browser would not let Gunsemble remove what it saved for this gun, so it may still be here next time."
+              : !kept.ok ? "This browser is not letting Gunsemble save what you set here, so it will be gone when you close this card."
+              : kept.forgot ? "Forgotten. The card is back on its own figures."
+              : (kept.at != null ? "What you set for this gun is saved on this device only" + (kept.at ? " (last changed " + gsxDateNice(kept.at) + ")" : "") : "What you set on this card is saved on this device only") + ", and the card opens with it next time. Where a group landed (under Sighting in) is not saved."),
+            // the button stays where it is after it is pressed, so keyboard focus is not lost
+            kept.at != null || kept.forgot ? gsxH("div", { className: "gsx-own-btns", style: { marginTop: "6px" } }, gsxH("button", { type: "button", className: "gsx-btn ghost gsx-own-forget", "aria-disabled": kept.at == null ? "true" : undefined, onClick: forget }, "Forget my settings")) : null)),
         gsxH("div", { className: "gsx-own-main" },
           !sol ? gsxH("p", { className: "gsx-d" }, L.bc ? "Type a speed to work out the card." : "No published ballistic coefficient for this load, so its path can't be worked out.") :
           !sol.ok ? gsxH("p", { className: "gsx-lvl-warn" }, sol.err) :
@@ -2949,15 +3246,15 @@ function GsxZero() {
                 })))),
             gsxH("p", { className: "gsx-own-note" }, "Path: where the bullet is compared with your line of sight (minus is low). Hold: how far to aim " + "over (+) or under (\u2212) at that distance" + (unit === "in" ? "." : ", or dial the same amount up or down.") + " Wind drift is for a full-value crosswind."),
             gsxH("div", { className: "gsx-own-two" },
-              pbSizes.length ? gsxH(GsxPointBlank, { pb: pb, sizes: pbSizes, size: pbSize, on: pbUse, fits: pbFits, back: own, max: set.d[set.d.length - 1], setSize: function (s) { set2({ pb: s }); }, use: function (on) { set2({ usePb: on }); } }) : null,
-              gsxH(GsxSightIn, { sol: sol, zc: zc, dists: siDists, d: siD, h: z.h || sh.h, wide: !pbSizes.length, si: z.si || {}, irons: !opt && !!(gsxOpt(def, build, "sights") || def.id === "ak"),
+              pbSizes.length ? gsxH(GsxPointBlank, { pb: pb, epoch: epoch, sizes: pbSizes, size: pbSize, on: pbUse, fits: pbFits, back: own, max: set.d[set.d.length - 1], grp: grp, grpOwn: grpN, setGrp: function (n) { set2({ grp: n }); }, setSize: function (s) { set2({ pb: s }); }, use: function (on) { set2({ usePb: on }); } }) : null,
+              gsxH(GsxSightIn, { sol: sol, zc: zc, dists: siDists, d: siD, h: z.h || sh.h, hOwn: hOwn, wide: !pbSizes.length, si: z.si || {}, irons: !opt && !!(gsxOpt(def, build, "sights") || def.id === "ak"),
                 set: function (p) { set2({ si: Object.assign({}, (st.getState().zero || {}).si || {}, p) }); } })),
             gsxH("div", { className: "gsx-own-btns", style: { marginTop: 0 } },
               gsxH("button", { type: "button", className: "gsx-btn p", onClick: save }, "Save card as a picture"),
               gsxH("button", { type: "button", className: "gsx-btn", onClick: function () { gsxOpenCw(); } }, gsxIcon("cw", 15), "Co-witness view")),
             msg ? gsxH("p", { className: "gsx-d", role: "status" }, msg) : null,
             gsxH("p", { className: "gsx-own-note" }, "An estimate from published data in standard air" + (z.alt || (z.temp != null && z.temp !== 59) ? " adjusted for your altitude and temperature" : "") + ". Your gun, ammunition lot and conditions will differ: confirm on paper at your zero distance and at the distances you shoot before relying on these holds. Zero your optic the way its manual describes."),
-            gsxOwnSrcs([L.vSrc, L.bcSrc, est && est.src && est.src[1], "pbc", "model3d"].concat(pbSizes.length ? ["hawksTraj", "olPbr"] : []).filter(Boolean)))),
+            gsxOwnSrcs([L.vSrc, L.bcSrc, est && est.src && est.src[1], "pbc"].concat(hOwn ? [] : sh.src || []).concat(pbSizes.length ? ["hawksTraj", "olPbr"] : []).filter(Boolean)))),
         gsxH("canvas", { ref: cvs, width: 1080, height: 1350, style: { display: "none" }, "aria-hidden": "true" }))));
 }
 // Point-blank zero card: circle sizes to pick from, the zero and how far it reaches, and a button that puts the
@@ -2969,18 +3266,28 @@ function GsxPointBlank(props) {
     gsxH("p", { className: "gsx-d", style: { marginTop: "2px" } }, "Pick a circle size. This is the farthest zero that keeps the bullet's path inside that circle while you aim at its centre, with no holdover."),
     gsxH("div", { className: "gsx-chips", style: { marginTop: "6px" }, role: "group", "aria-label": "Size of the circle" },
       props.sizes.map(function (s) { return gsxH("button", { key: s, type: "button", className: "gsx-chip", "aria-pressed": props.size === s, onClick: function () { props.setSize(s); } }, s + " in circle"); })),
+    gsxH("div", { style: { marginTop: "8px" } },
+      gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-pb-grp" }, "Your group size at 100 yd (in)"),
+      gsxH(GsxNum, { id: "gsx-pb-grp", epoch: props.epoch, min: 0.1, max: 20, step: "any", range: "0.1 to 20 in", style: { maxWidth: "120px" }, describedby: "gsx-pb-grp-d", value: props.grp, own: props.grpOwn, onNum: props.setGrp }),
+      gsxH("p", { id: "gsx-pb-grp-d", className: "gsx-own-note", style: { marginTop: "4px" } }, "Measure the two shots farthest apart, centre to centre. Shot at 50 yd? Double it. Until you type yours, the card uses 2 in.")),
     pb ? gsxH("div", { role: "status" },
       gsxH("p", { className: "gsx-v", style: { marginTop: "8px" } }, "Zero at ", gsxH("b", null, pb.z + " yd"), " and this load's path stays inside " + gsxAn(props.size) + " " + props.size + " in circle around your point of aim " + (pb.from > 0.5 ? "from about " + gsxN0(pb.from) + " yd " : "") + "out to about ", gsxH("b", null, gsxN0(pb.reach) + " yd"), "."),
       gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "It is never more than " + gsxN1(pb.apex.y) + " in high (at " + gsxN0(pb.apex.x) + " yd) and is " + gsxN1(r) + " in low at " + gsxN0(pb.reach) + " yd. Past that, hold over from the table." + (pb.ref ? " On a " + pb.ref.x + " yd range, this zero puts the group " + gsxN1(Math.abs(pb.ref.y)) + " in " + (pb.ref.y < 0 ? "below" : "above") + " the point of aim." : "")))
       : gsxH("p", { className: "gsx-d", style: { marginTop: "8px" }, role: "status" }, "A point-blank zero can't be worked out for this load and circle size."),
-    // the path is not the group: the same spread is wider the farther the target is (2 in at 100 yd, scaled to the reach)
-    pb ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "The circle covers the bullet's path only. Shots also spread around that path: a group 2 in wide at 100 yd is about " + gsxN1(gsxSpreadAt(2, pb.reach)) + " in wide at " + gsxN0(pb.reach) + " yd. Pick a circle smaller than what you need to hit.") : null,
+    // The path is not the group: the same spread is wider the farther the target is, and at the far end of the
+    // circle the path is already r low, so the lowest shots land r plus half the group from the point of aim.
+    // It sits outside the live region above: it changes with every key typed into the group box.
+    pb ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "The circle covers the bullet's path only. Shots also spread around that path: a group " + gsxGrpTxt(props.grp) + " in wide at 100 yd is about " + gsxN1(gsxSpreadAt(props.grp, pb.reach)) + " in wide at " + gsxN0(pb.reach) + " yd, so shots there can land up to about " + gsxN1(gsxPbFar(pb, props.grp)) + " in from where you aim (" + gsxN1(r) + " in of path plus half the group). Pick a circle size that keeps that inside what you need to hit.") : null,
     pb && props.fits ? gsxH("div", { className: "gsx-own-btns", style: { marginTop: "8px" } }, gsxH("button", { type: "button", className: "gsx-btn gsx-own-tog", "aria-pressed": on, onClick: function () { props.use(!on); } }, "Use a " + pb.z + " yd zero")) : null,
     pb && !props.fits ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "This zero is past the " + gsxN0(props.max) + " yd this card runs to, so the table can't be put on it.") : null,
     pb && on ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, "The table and chart above are on this zero, and follow it if you change the speed, sight height or circle size. " + (props.back !== pb.z ? "Press again to go back to " + props.back + " yd." : "Press again to stop following it.")) : null);
 }
 // Width in inches at d yards of a group that is g inches wide at 100 yd: the same angle, so it grows with distance.
 function gsxSpreadAt(g, d) { return g * d / 100; }
+// How far from the point of aim shots can land at the far end of a point-blank zero's reach: the path is r low
+// there, and half of the group's width (g inches at 100 yd, scaled to that distance) lies below the path.
+function gsxPbFar(pb, g) { return pb.r + gsxSpreadAt(g, pb.reach) / 2; }
+function gsxGrpTxt(g) { return String(Math.round(g * 100) / 100); }
 function gsxClicksTxt(n) { return n < 1 ? "less than 1 click" : n + (n === 1 ? " click" : " clicks"); }
 // Sighting-in card: where a group should land at the distance shot for this zero, and the move (and clicks) from
 // where it did land. The owner picks the click value: it is printed on the turret or in the optic's manual.
@@ -3010,7 +3317,7 @@ function GsxSightIn(props) {
     gsxH("div", { className: "gsx-chips", style: { marginTop: "6px" }, role: "group", "aria-label": "Distance you are shooting at" },
       dists.map(function (x) { return gsxH("button", { key: x, type: "button", className: "gsx-chip", "aria-pressed": d === x, onClick: function () { props.set({ d: x }); } }, x + " yd"); })),
     gsxH("p", { className: "gsx-v", style: { marginTop: "8px" } }, want),
-    d !== zc && props.h ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "This is for the " + gsxN2(props.h) + " in sight height above. Measure yours and type it there first, because this figure changes with it.") : null,
+    d !== zc && props.h ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, props.hOwn ? "This is for the " + gsxN2(props.h) + " in sight height you typed above: the figure changes with it." : "This is for the " + gsxN2(props.h) + " in sight height above. Measure yours and type it there first, because this figure changes with it.") : null,
     gsxH("div", { style: { display: "flex", flexDirection: "column", gap: "8px", marginTop: "8px" } },
       field("gsx-si-v", "Group is high or low by (in)", si.v, "v", "gsx-si-vd", "High or low", vd, "vd", "low", "high"),
       field("gsx-si-h", "Group is left or right by (in)", si.hz, "hz", "gsx-si-hd", "Left or right", hd, "hd", "left", "right"),
@@ -3088,6 +3395,7 @@ function gsxZeroPng(c, o) {
   // on that zero, and where a group should land at the sighting-in distance when it is not the zero distance.
   var extra = [];
   if (o.pbOn) extra.push("Point-blank zero (" + o.pbOn.size + " in circle): path within " + gsxN1(o.pbOn.r).replace(/\.0$/, "") + " in of the point of aim " + (o.pbOn.from > 0.5 ? "from " + gsxN0(o.pbOn.from) + " to" : "out to") + " about " + gsxN0(o.pbOn.reach) + " yd.");
+  if (o.pbOn && o.grp > 0) extra.push("With " + gsxGrpTxt(o.grp) + " in groups at 100 yd, shots can land up to about " + gsxN1(gsxPbFar(o.pbOn, o.grp)) + " in from the aim point at " + gsxN0(o.pbOn.reach) + " yd.");
   if (o.si) extra.push("Sighting in at " + o.si.d + " yd: the group should land " + (Math.abs(o.si.y) < 0.05 ? "on" : gsxN1(Math.abs(o.si.y)) + " in " + (o.si.y < 0 ? "below" : "above")) + " the point of aim.");
   var notes = extra.concat(["Estimate from published data in the stated air. Confirm on paper before relying on it.", "Hold: + aim over, - aim under (or dial the same amount). Path: - is below the line of sight.", "Made with Gunsemble \u00b7 " + gsxToday()]);
   y = Math.max(y + 10, H - 190 - 36 * extra.length);
@@ -5508,7 +5816,7 @@ function gsxAugment(def) {
       }
       if (!base) return;
       var id = "gx-" + o.id;
-      if (byId[id]) return;
+      if (byId[id] && (byId[id].gsxBase === base.id || (byId[id].tags || []).indexOf("gsx") < 0)) return;
       var price = null;
       for (var i = 0; i < (o.tiers || []).length && price == null; i++) price = gsxParseUsd(o.tiers[i][1]);
       var req = base.requires;
@@ -5521,13 +5829,30 @@ function gsxAugment(def) {
       var n = Object.assign({}, base, {
         id: id, brand: o.b, name: o.n, price: price != null ? price : base.price, requires: req,
         blurb: (o.note || "Added from the 2026 top-50 optics list.") + " The 3D model reuses a similar catalog optic's shape.",
-        specs: specs, tags: (base.tags || []).concat(["gsx"]),
+        specs: specs, tags: (base.tags || []).concat(["gsx"]), gsxBase: base.id,
       });
-      slot.options.push(n); byId[id] = n;
+      var gsxAt = byId[id] ? slot.options.indexOf(byId[id]) : -1;
+      if (gsxAt >= 0) slot.options[gsxAt] = n; else slot.options.push(n);
+      byId[id] = n;
       // platform modules keep their own option index for the 3D assembly
       [typeof Fx !== "undefined" ? Fx : null, typeof EV !== "undefined" ? EV : null, typeof aie !== "undefined" ? aie : null, typeof ooe !== "undefined" ? ooe : null].forEach(function (M) { if (M && M.optic && M.optic[base.id] === base) M.optic[id] = n; });
+      gsxOpticIndexes().forEach(function (M) { try { var ix = gsxIndexIsFor(M, def) ? M.get("optic") : null; if (ix) ix.set(id, n); } catch (e) {} });
     });
   } catch (e) {}
+}
+function gsxOpticIndexes() {
+  var out = [];
+  [function () { return fpt; }, function () { return wmt; }, function () { return tgt; }, function () { return Mgt; }, function () { return j0t; }, function () { return cPe; }, function () { return H1t; }, function () { return Bbt; }, function () { return qbt; }, function () { return g2t; }]
+    .forEach(function (f) { try { var M = f(); if (M && typeof M.get === "function" && typeof M.has === "function") out.push(M); } catch (e) {} });
+  return out;
+}
+// True when an index was built from this platform's own slots: the same number of slots, and every option of
+// every slot (other than the ones added here) is the very object the index holds.
+function gsxIndexIsFor(M, def) {
+  return M.size === def.slots.length && def.slots.every(function (s) {
+    var ix = M.get(s.id);
+    return !!ix && s.options.every(function (x) { return ix.get(x.id) === x || (x.tags || []).indexOf("gsx") >= 0; });
+  });
 }
 function gsxOpticFor(opt) {
   if (!opt) return null;

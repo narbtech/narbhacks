@@ -72,10 +72,14 @@ in the app comes from SAAMI, ATF, the makers or published load data.
   altitude, temperature and wind. Shows where the bullet crosses the line of
   sight again, its highest point, how far low it hits up close, a chart and a
   table, and saves as a phone-sized picture. Round 9 added a point-blank zero
-  and a sighting-in card under the table (see Round 9 below).
+  and a sighting-in card under the table (see Round 9 below). Since round 10
+  the card keeps what the owner set for each gun, on the device only (see
+  Round 10 below).
 - **How:** speed is the estimate for this barrel (or the owner's chronograph
   reading). Sight height comes from the build: rail height in Gunsemble's 3D
-  models plus the optic's centre, or the iron sights. A point-mass solver uses
+  models plus the optic's centre, or the iron sights (since round 10 read
+  from the optic, mount and rings the model places, and 1.5 in for a bolt,
+  lever or rimfire rifle with nothing picked). A point-mass solver uses
   the standard G1 and G7 drag tables and each bullet's published ballistic
   coefficient.
 - **Why:** a ballistic calculator needs the sight height and the speed at your
@@ -92,6 +96,8 @@ in the app comes from SAAMI, ATF, the makers or published load data.
   in [apps/web/src/gunsemble/geometry](../apps/web/src/gunsemble/geometry).
   For the point-blank zero: [Chuck Hawks' Rifle Trajectory Table](https://chuckhawks.com/rifle_trajectory_table.htm)
   and [Outdoor Life on group size and point-blank range](https://www.outdoorlife.com/guns/max-point-blank-range-flaw/).
+  For the 1.5 in sight height of a rifle with no optic picked: the same
+  Chuck Hawks table and [Weatherby's ballistic chart](https://weatherby.com/wp-content/uploads/2019/09/BALLISTIC-CHART-9-30-20-PRICE-INCREASE.pdf).
 
 ## 4. Owner file
 
@@ -613,7 +619,8 @@ Known limits. The app says each one next to the figure it affects:
   scope mounts sit lower, so the card asks the owner to measure and type
   theirs, and the sighting-in figure names the height it used.
 - Six click values are offered. An optic with another value gets inches only.
-- The card's inputs are not remembered after it closes.
+- The card's inputs are not remembered after it closes (round 10 changed
+  this).
 - The cartridges named for scale come from Chuck Hawks' tables at the gun
   weight of each row, which is printed, not at the build's weight.
 
@@ -648,20 +655,161 @@ no page errors, the axe-core scan was repeated at both sizes with no
 violations, and fresh pictures of the published build were looked at,
 including the saved card picture.
 
+## Round 10: the zero card fits your own rifle (10 December 2026, live version 1796883125-c957)
+
+Round 9 left three gaps, and each one made the card less true for the rifle in
+the owner's hands. The card forgot everything when it closed, so a chronograph
+reading and a measured sight height had to be typed again before every range
+trip. The line about group size used a 2 in example instead of the owner's own
+groups. And the card started every scoped rifle on a sight height of 2.72 in,
+taller than most hunting mounts, whatever was on the build.
+
+![The zero card with the owner's speed and sight height, and the line that says what is saved](screenshots/owner10-zero.jpg)
+
+| What changed | Why it matters |
+| --- | --- |
+| The card keeps what the owner set for each gun, on this device only: a typed speed, a typed sight height, the load, the zero distance, the circle size, the "Use" button, the group size, the hold unit, the click value, altitude, temperature and wind. It opens with them next time. A line at the bottom of the side column says so and gives the day of the last change: "What you set for this gun is saved on this device only (last changed 10 December 2026), and the card opens with it next time" | A zero card is only as good as the two figures the owner measures: the speed over a chronograph and the sight height. Typing them again before each trip is the step people skip, and then the card is back on estimates. The settings stay in the browser's storage on the device, as the owner file's serial numbers do, and are not part of a share link or a saved-build code |
+| Each figure is filed under what it was measured for. A typed speed belongs to one load and one barrel length, a typed sight height to one optic or sight and what it sits on, a zero and a circle size to one cartridge and barrel. Change the barrel, the load or the optic and the card goes back to its own figure for the new setup; change back and the owner's figure returns | A chronograph reading from a 22 in barrel is wrong for a 16 in barrel, and a sight height measured for a scope is wrong for a red dot. A remembered figure that quietly applies to another setup is worse than no memory |
+| A "Forget my settings" button removes everything kept for that gun and puts the card back on its own figures, and the line says "Forgotten. The card is back on its own figures." If the browser blocks storage, the line says the settings will be gone when the card closes. If a removal fails, it says that too | The owner sees what is kept and can undo it in one press, which matters on a shared family computer. A card that said "saved" or "forgotten" when the browser refused would be stating something false |
+| Where a group landed is never kept. The two boxes under Sighting in start empty every time, and the line says so | They describe one group on one day. A left-over "3 in low" from the last trip would give click advice for a group that was never shot |
+| A box for the owner's own group size at 100 yd in the point-blank card (0.1 to 20 in; the card uses 2 in until one is typed, and says so). The line about spread uses it. Winchester XPR in .308, 150 gr at 2,770 fps, sight 1.5 in above the bore, 6 in circle: zero at 230 yd, reach about 270 yd, and with the 2 in default "a group 2 in wide at 100 yd is about 5.4 in wide at 270 yd, so shots there can land up to about 5.7 in from where you aim (3.0 in of path plus half the group)" | The circle is the bullet's path. A hit is the path plus the shooter's spread. With the owner's own figure the card shows what their rifle and their shooting hold at the far end, which is the honest way to choose between a 4, 6 and 8 in circle |
+| The card's starting sight height follows the build. It is read from the parts the 3D model places: the top of the rail or mount under the optic plus the optic's centre above it, and for a scope the centre of the tube in the rings picked. A bolt rifle with the VX-Freedom 3-9x40 opens at 2.20 in and at 2.59 in with extra-high rings, a 56 mm scope at 2.60 in, an AR-15 with an absolute co-witness red dot at 2.60 in, a rimfire with a 3-9x40 at 1.85 in. The note under the boxes gives the sum ("rail top 1.18 in above the bore plus 1.02 in to the centre of this scope in its rings (3D model)") and asks the owner to measure | At short range nearly all of the gap between aim and impact is sight height: with a 100 yd zero a group shot at 25 yd belongs 0.7 in low with the sight 1.5 in above the bore and 1.6 in low at 2.72 in. Round 9 started every scoped rifle at 2.72 in. Now the figure starts from the scope and rings on the build, and the owner can see how it was reached |
+| A bolt, lever or rimfire rifle with no optic or sights picked opens at 1.5 in, the height that Chuck Hawks' and Weatherby's published trajectory tables use for a scoped rifle, and the note names both. Where the build's own scope gives another figure, the note says the card will not match those tables exactly | Most listed hunting rifles are sold bare. Starting where the published tables start lets the owner lay the card next to the table on the ammunition box or the maker's chart and see the same kind of numbers. Sources: [Chuck Hawks' Rifle Trajectory Table](https://chuckhawks.com/rifle_trajectory_table.htm) and [Weatherby's ballistic chart](https://weatherby.com/wp-content/uploads/2019/09/BALLISTIC-CHART-9-30-20-PRICE-INCREASE.pdf) |
+| The card's number boxes keep what is being typed. An emptied or half-typed box is no longer refilled mid-keystroke. A figure the card cannot use changes nothing: on leaving the box the earlier figure comes back, and a line under the box says, for example, "“9” was not used. Type 0.2 to 6 in." Closing the card with such a figure in a box does the same | In round 9 an emptied box refilled itself with the card's figure while the owner was still typing, and a figure outside the range was dropped without a word. At the bench, on a phone, a box that fights the thumb means the owner gives up and shoots with the estimate. The message sits in a live region, so a screen reader says it |
+| While one of the owner dialogs is open, the app's search shortcuts ("/" and Ctrl or Cmd+K) stay off. If the build still changes under an open card, the card reloads for the new build | A stray "/" opened the search over the card, and picking another gun there could file the card's settings under the wrong gun |
+
+![The point-blank card with the owner's group size](screenshots/owner10-group.jpg)
+
+**A fault in the 3D view, found on the way.** Optics added from the top-50
+list could be picked on an AR-15 and the other long guns but were never drawn:
+the owner chose a red dot and saw an empty rail. The added 3-9x40 scopes were
+missing on bolt, rimfire and classic rifles for the same reason. The add-on
+registered each added optic with the handgun platforms only. Each one is now
+registered with the platform it was made for and drawn, and an optic that
+stands in for different shapes on different guns (a low-power scope sits in
+rings on a bolt rifle and in a one-piece mount on an AR-15) is drawn the same
+way whichever gun type was opened first. This mattered to the card as well:
+it reads the sight height from the part the model places, so an optic that was
+listed but not drawn had no height to read.
+
+![A top-50 red dot on the AR-15 and a top-50 3-9x40 on the bolt rifle, as the published build draws them](screenshots/owner10-optics.jpg)
+
+**A second reviewer.** Before publishing, a second agent reviewed the round's
+code on its own, without the author's summary, and reported 11 findings. All
+were fixed, and each fix is pinned by a check:
+
+1. A load picked for one gun replaced the load kept for another gun in the
+   same cartridge. The pick now belongs to one gun and cartridge.
+2. The card's figures were not tied to its build, and the search shortcuts
+   worked under the open card, so settings could be filed under the wrong gun.
+3. A break-action gun with an optic read "rail top 0.00 in". The model places
+   that optic on the bore line, so no seat can be read there; the card now
+   says it is using a typical figure.
+4. Which shape an added low-power scope took depended on which gun type was
+   opened first.
+5. In the number boxes, Escape kept the usable start of an unusable figure,
+   text such as "1e" cleared the figure, and Forget with a half-typed box put
+   the old figure back.
+6. With storage blocked the card still said "saved" when it opened, and a
+   failed Forget was not reported.
+7. The sentence about group size sat inside a live region, so a screen reader
+   would read it out again each time the figure changed.
+8. A box's message arrived together with its live region, so a screen reader
+   could miss it.
+9. A typed sight height was filed under the optic alone, so it carried over
+   when the rings under the same scope changed.
+10. Wording and one behaviour: the line did not say that the group boxes are
+    not saved, "the published tables" were not named, and Forget now also goes
+    back to the first load.
+11. A date that is not a real day could be stored as the day of the last
+    change.
+
+A third agent was asked what to build next, with no brief beyond the app and
+this write-up. Its ideas that hold up are in the table at the end of this
+page, each with the reason it belongs in Gunsemble and what it needs first.
+
+Known limits. The app says each one next to the figure it affects, or it is
+listed here:
+
+- Settings are filed under the listed gun, or under the platform for a build
+  that did not start from a listed gun. Two saved builds of the same gun share
+  them, each under its own barrel, load and sight.
+- Heights read from the 3D model are the model's, not a maker's drawing. The
+  model's rail sits 1.18 in above the bore on bolt rifles, and receiver mounts
+  on the M1A-type rifle come out at 2.9 to 3.9 in. The note gives both parts
+  of the sum so the owner can check them with a ruler.
+- A typed sight height is tied to the card's own figure for that setup. If a
+  later version of the model changes that figure, the card opens on the new
+  one and the owner's height has to be typed again.
+- Break-action guns and platforms with no rail height on file get a typical
+  figure (1.75 in for an optic, 0.9 in for iron sights on the barrel), and the
+  note says it is typical, not measured. Handguns keep fixed figures (0.95 in
+  for an optic, 0.6 in for iron sights). An absolute co-witness optic is taken
+  as 1.42 in above the rail, whatever mount it ships with.
+- The group size is scaled in a straight line from 100 yd. That leaves out
+  wind and the spread in speed between shots, and the card says "about".
+- The settings live in the browser's storage for this site. Clearing the
+  browser's data, a private window or a different browser starts fresh. A file
+  the owner can save and load back is on the list below.
+
+Checks: `tools/owner2_unit.js` now runs 327 checks in seven groups (130 unit,
+41 data, 53 save-and-reload, 66 zero card, 11 number-box and review-fix
+checks in `card2`, 19 kept-across-reload checks in `keep`, 7 date). The data
+group compares the card's sight height with the optic part the 3D model
+places, for every optic on the ten long-gun platforms that take one, and
+checks that an added low-power scope keeps its own shape on the AR-15 and on
+the bolt rifle in one session (a probe that opened the gun types in both
+orders gave the same parts). The `keep` group sets
+figures on a .30-30 lever rifle, reloads the page three times and checks what
+comes back, then presses Forget. A sweep typed a group size and a sight
+height, closed and reopened the card, typed an out-of-range figure and pressed
+Forget on 66 cards (44 at 1440×1000, 22 at 390×844 with a touch screen; 79
+builds were opened, and 13 of them have no card, for want of a ballistic
+coefficient or because of a bead sight, or were not given a cartridge by the
+sweep): no page errors, no sideways overflow, no touch target under 44 px in
+the side column on the phone, and nothing left stored after Forget. The axe-core scan of the card is
+clean at both sizes. The 18 builds of `tools/owner2_check.js` read exactly as
+in round 9 (110 section texts compared, none different). After publishing, the
+published build was driven through its own buttons at both sizes: figures
+typed, the page reloaded, the card opened with them, the saved picture carried
+them, and Forget cleared them.
+
 ## Ideas not built yet
+
+Ideas that came out of the round 10 consult and hold up. Each one uses
+something only Gunsemble knows about the owner's own guns. Facts the consult
+agent gave from memory are not in this table: every figure will be read from a
+published source before it goes into the app.
+
+| Idea | Who it helps and why it belongs in Gunsemble | What it needs first |
+| --- | --- | --- |
+| A zero record with a "changed since" warning | Anyone who has zeroed a rifle and later swapped a part. A zero holds only for the optic, mount, barrel and load it was shot with. Gunsemble is the one place that knows both the day the owner zeroed and every part changed on the build since, so it can say "you changed the mount after you zeroed: confirm it on paper" | Nothing to research. It reuses the "changed since your holster last fit" check from round 2 |
+| A printable sight-in target at true size | Owners who sight in at 25 or 50 yd for a 100 or 200 yd zero. The card already says where the group belongs at the short distance for this build. A target with the aiming mark and that spot printed on it, a 1 in grid and a ruler to check the print scale, turns the sentence into something to tape to the backer | Nothing to research. The print scale has to be checked on paper sizes used in the US and abroad |
+| A file to back up and restore what is kept on the device | Every owner who typed serial numbers, a case size or zero settings. Keeping them only on the device is the privacy promise, and it is also the one place they can be lost: clearing the browser's data removes them. A file the owner saves and loads back keeps the promise and removes the loss | A check of which browsers clear site storage on their own, read from the browser makers' pages |
+| Side by side: what a change does | Anyone choosing between two barrels, two loads or two saved builds. Weight, length, speed, energy, recoil and drop are already worked out for each build. Putting two next to each other answers "what do I gain and what do I pay" in one look | Nothing to research. Screen space on a phone is the hard part |
+| My case or safe against every saved gun | Homes with more than one long gun. The case-fit check works on the gun on screen. One table of which saved guns fit the owner's own case or safe interior answers the storage question for the whole household | A build's size comes from its 3D bounds, which exist only while the build is open, so sizes have to be kept when a build is saved |
+| What the maker's manual says for this model | Used-gun buyers, who rarely get the manual: whether the maker allows dry firing, whether takedown needs the trigger pressed, whether the gun fires with the magazine out, whether +P is allowed | Reading each maker's manual, model by model. It pairs with the maker-spec research, which reads the same documents |
+| Speed by barrel length for .22 LR, .22 WMR, .357 Magnum and .44 Magnum | Owners of rimfire pistols and of revolver-cartridge carbines. These cartridges are shot from 2 in and from 20 in barrels, and the app shows one published speed for both, so this is where its speed figure is furthest off | A published barrel-length test for each cartridge |
+| Ejection side in the controls check, and bullpups | Left-handed shooters. On a bullpup the ejection port sits beside the face, so which side it ejects to, and whether the maker lets it be switched, is the first question. The controls check does not show the ejection side yet (the pages read did not state it), and no bullpup family is in it | Each maker's manual for the bullpups listed |
+| Click value filled in from the optic | Anyone using the sighting-in card. The owner now picks the click value by hand. The maker publishes it for each optic, and Gunsemble knows which optic is on the build | The maker's page for each of the listed optics |
+| More unsafe ammunition pairs in the mix-up check | Homes with several cartridges. The consult named pairs that SAAMI's list of unsafe combinations may hold and the app does not | Each pair read in SAAMI's own document before it is added |
+| How many shots made the group | Anyone typing a group size. A group of three shots usually measures smaller than the rifle's real spread, so the card could ask the count and say what a small sample leaves out | A published source for how group size grows with the number of shots |
+| Ammunition recall notices | Every owner. Makers post recalls of ammunition lots as they do for guns, and the app already checks gun notices by model | A list of the makers' recall pages and a monthly re-read, as for the gun notices |
+| Better sources for three military loads | Everyone who follows the source links. The M193, M855 and M80 figures cite Wikipedia | A primary source for each, such as the maker's or the service's own data sheet |
+
+Older ideas, still waiting:
 
 | Idea | Why it waits |
 | --- | --- |
-| Maker specs for the other 364 listed guns | Batches 11 to 17 (183 guns, from FN and Canik to Stoeger) have not been read yet. Smith & Wesson (40 guns), CZ, Walther, Heckler & Koch, Beretta, Colt and Remington need another source, such as the maker's printed catalog, because their product pages show no specs to the page reader |
+| Maker specs for the other 364 listed guns | Batches 11 to 17 (183 guns, from FN and Canik to Stoeger) have not been read yet. Smith & Wesson (40 guns), CZ, Walther, Heckler & Koch, Beretta, Colt and Remington need another source, such as the maker's printed catalog or manuals, because their product pages show no specs to the page reader. This is next |
 | Speed per inch of barrel for the round 2 and round 8 cartridges | No published barrel-length test has been found for them, so the app shows the published speed without moving it for the build's barrel |
-| Loads for .38 Super, 7.62x54R and .45-90, a ballistic coefficient for .348 Win, and recoil rows for 12 cartridges | No maker page or published table with the figure has been found yet |
+| Loads for .38 Super, 7.62x54R and .45-90, a ballistic coefficient for the cartridges that have none (.30 Carbine, .17 HMR, 5.7x28mm, .348 Win, .500 S&W Magnum and others), and recoil rows for 12 cartridges | No maker page or published table with the figure has been found yet |
 | More holster makers' fit charts and more hard cases | Each maker publishes its own chart and case sizes; Safariland's chart and 8 cases (Pelican 1750, Vault V100 to V800) are in so far |
 | The three suppressors with no maker data | Harvester 300, Harvester Big Bore and Mask HD: no maker page with a caliber rating or size has been read yet (the Harvesters are not in SilencerCo's 2024 catalog) |
-| Remembering the zero card's inputs for each build | The card opens fresh each time, so a typed speed, sight height or circle size has to be typed again. Next in line |
-| The owner's own group size in the point-blank card | The card gives a 2 in at 100 yd example. A box for the owner's own group size could shrink the reach to what their rifle and shooting hold |
-| A sourced typical sight height for scoped bolt and lever rifles | The 3D model's rail and optic heights give 2.72 in on the Winchester XPR, taller than many hunting mounts. No maker figure for common mounts has been read yet, so the card asks the owner to measure |
-| Trip check (state rules along a route) | The most legally sensitive idea; NFA transport rules were being rewritten in 2026 |
-| Hunting check | 51 sets of rules by species, zone and season, changing every year |
+| A measured rail height for each rifle | The sight height now follows the build, but the heights are the 3D model's. A maker's drawing for common receivers and bases would replace them |
+| Truing the card from the owner's own drop at distance | The consult's view, which matches the arithmetic: under about 400 yd a measured drop cannot improve on the estimate, because the error in measuring it is as large as the correction. It would need a distance floor and an error band to be honest |
+| Trip check (state rules along a route) | The most legally sensitive idea; NFA transport rules were being rewritten in 2026. The consult advised dropping it |
+| Hunting check | 51 sets of rules by species, zone and season, changing every year. The consult advised dropping it |
 
 ## Code and tests
 
@@ -680,7 +828,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 in round 7, 181 in round 8, 235 since round 9 in five groups (`O2_ONLY=unit,data` runs only those two groups, in a few seconds; `O2_ONLY=card` runs the zero card checks in under a minute). 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 in round 7, 181 in round 8, 235 in round 9, 327 since round 10 in seven groups: unit, data, reload, card, card2, keep and date (`O2_ONLY=unit,data` runs only those two groups, in about 15 seconds; `O2_ONLY=card` runs the zero card checks in a little over 2 minutes; `O2_ONLY=reload,date` takes about 3 minutes). 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,
@@ -698,6 +846,13 @@ Round 2:
   (`gsxPointBlank`), the sighting-in arithmetic (`gsxSightIn`, `gsxClickIn`),
   recoil for scale (`gsxRecoilScale`) and the two cards on the zero card.
   `tools/build.py` exposes them to the checks in the debug copy.
+- Round 10: `src/owner_tools.js` gained what the card keeps (`gsxZeroSig`,
+  `gsxZeroKeep`, `gsxZeroInit`, `gsxZeroSetup`, storage key
+  `gunsemble:zero-setup`), the number box (`GsxNum`), the sight height read
+  from the placed optic (`gsxSightH`, `gsxOpticSeat`, `gsxGlassMid`) and the
+  load pick per gun (`gsxLoadPick`). `src/owner2_hooks.py` section 5 registers
+  the added optics with each long-gun platform (`gsxOpticIndexes`,
+  `gsxIndexIsFor`).
 - `tools/owner2_check.js`: 18 builds with the new sections read and
   photographed, and the planner with seven saved builds; no page errors.
 - `tools/owner2_a11y.js`: axe-core WCAG 2.1 AA scan and keyboard checks.
