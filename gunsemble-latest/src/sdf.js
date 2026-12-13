@@ -863,6 +863,9 @@ var GSXS = (function () {
         var fa = FL[w1] ? 1 : 0, fb = FL[u] ? 1 : 0, fc = FL[w2] ? 1 : 0, fd = FL[v] ? 1 : 0, nf = fa + fb + fc + fd, want = 0;
         if (nf === 3) want = (!fb || !fd) ? 1 : 2;
         else if (nf === 2) want = fb && fd ? 1 : fa && fc ? 2 : 0;
+        // one snapped corner (where an edge steps from one row of cells to the next): the split passes it by, or the
+        // edge's bevel would reach out to the far corner as a thorn
+        else if (nf === 1) want = fb || fd ? 2 : 1;
         // 1: along u-v (as it is), 2: along w1-w2
         var ok1 = facing(w1, u, v) >= 0 && facing(w2, v, u) >= 0, ok2 = -1;
         if (want === 2 || !ok1) ok2 = facing(w1, u, w2) >= 0 && facing(w1, w2, v) >= 0 ? 1 : 0;
