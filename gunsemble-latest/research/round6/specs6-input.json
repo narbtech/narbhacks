@@ -1,0 +1,782 @@
+{
+ "note": "Catalog guns that had only a maker and model: batches 11 to 13 of the spec research (2026-12-10).",
+ "batches": [
+  {
+   "batch": 11,
+   "records": [
+    {
+     "id": "fn-509-compact-mrd-comp",
+     "brand": "FN",
+     "model": "509 Compact MRD with Compensator",
+     "family": "FN 509",
+     "variant": "Compact MRD with Compensator",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "fn-510",
+     "brand": "FN",
+     "model": "510",
+     "family": "FN 510",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "fn-545",
+     "brand": "FN",
+     "model": "545",
+     "family": "FN 545",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "fn-ps90",
+     "brand": "FN",
+     "model": "PS90",
+     "family": "FN PS90",
+     "type": "rifle.bullpup",
+     "platform": "bullpup"
+    },
+    {
+     "id": "fn-reflex-mrd",
+     "brand": "FN",
+     "model": "Reflex MRD",
+     "family": "FN Reflex",
+     "variant": "MRD",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "fn-scar-16s-nrch",
+     "brand": "FN",
+     "model": "SCAR 16S NRCH",
+     "family": "FN SCAR",
+     "variant": "16S NRCH",
+     "type": "rifle.modern",
+     "platform": "ar15"
+    },
+    {
+     "id": "canik-mete-mc9",
+     "brand": "Canik",
+     "model": "METE MC9",
+     "family": "Canik METE",
+     "variant": "MC9",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "canik-rival",
+     "brand": "Canik",
+     "model": "Rival",
+     "family": "Canik Rival",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "canik-rival-s",
+     "brand": "Canik",
+     "model": "Rival-S",
+     "family": "Canik Rival",
+     "variant": "Rival-S",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "canik-tp9-elite-combat",
+     "brand": "Canik",
+     "model": "TP9 Elite Combat",
+     "family": "Canik TP9",
+     "variant": "Elite Combat",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "canik-tp9-sf",
+     "brand": "Canik",
+     "model": "TP9 SF",
+     "family": "Canik TP9",
+     "variant": "SF",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "palmetto-state-armory-ak-103",
+     "brand": "Palmetto State Armory",
+     "model": "AK-103",
+     "family": "PSA AK-103",
+     "type": "rifle.ak",
+     "platform": "ak"
+    },
+    {
+     "id": "palmetto-state-armory-ak-74",
+     "brand": "Palmetto State Armory",
+     "model": "AK-74",
+     "family": "PSA AK-74",
+     "type": "rifle.ak",
+     "platform": "ak"
+    },
+    {
+     "id": "palmetto-state-armory-ak-v",
+     "brand": "Palmetto State Armory",
+     "model": "AK-V",
+     "family": "PSA AK-V",
+     "type": "rifle.pcc",
+     "platform": "pcc"
+    },
+    {
+     "id": "palmetto-state-armory-jakl-10",
+     "brand": "Palmetto State Armory",
+     "model": "JAKL-10",
+     "family": "PSA JAKL",
+     "type": "rifle.ar10",
+     "platform": "ar15"
+    },
+    {
+     "id": "palmetto-state-armory-jakl-15",
+     "brand": "Palmetto State Armory",
+     "model": "JAKL-15",
+     "family": "PSA JAKL",
+     "type": "rifle.ar",
+     "platform": "ar15"
+    },
+    {
+     "id": "palmetto-state-armory-pa-10-16-inch-308",
+     "brand": "Palmetto State Armory",
+     "model": "PA-10 16-inch .308",
+     "family": "PSA PA-10",
+     "variant": "16-inch",
+     "type": "rifle.ar10",
+     "platform": "ar15"
+    },
+    {
+     "id": "palmetto-state-armory-psak-47-gf5",
+     "brand": "Palmetto State Armory",
+     "model": "PSAK-47 GF5",
+     "family": "PSA PSAK-47",
+     "variant": "GF5",
+     "type": "rifle.ak",
+     "platform": "ak"
+    },
+    {
+     "id": "palmetto-state-armory-sabre-ar-15-rifle",
+     "brand": "Palmetto State Armory",
+     "model": "Sabre AR-15 Rifle",
+     "family": "PSA Sabre AR-15",
+     "type": "rifle.ar",
+     "platform": "ar15"
+    },
+    {
+     "id": "benelli-828u",
+     "brand": "Benelli",
+     "model": "828U",
+     "family": "Benelli 828U",
+     "type": "shotgun.break",
+     "platform": "breakaction"
+    },
+    {
+     "id": "benelli-ethos",
+     "brand": "Benelli",
+     "model": "Ethos",
+     "family": "Benelli Ethos",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "benelli-ethos-cordoba",
+     "brand": "Benelli",
+     "model": "Ethos Cordoba",
+     "family": "Benelli Ethos",
+     "variant": "Cordoba",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "benelli-lupo",
+     "brand": "Benelli",
+     "model": "Lupo",
+     "family": "Benelli Lupo",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "benelli-m3",
+     "brand": "Benelli",
+     "model": "M3",
+     "family": "Benelli M3",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "benelli-m4-tactical-pistol-grip",
+     "brand": "Benelli",
+     "model": "M4 Tactical Pistol Grip",
+     "family": "Benelli M4",
+     "variant": "Tactical, pistol grip",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "benelli-r1",
+     "brand": "Benelli",
+     "model": "R1",
+     "family": "Benelli R1",
+     "type": "rifle.classic",
+     "platform": "classic"
+    },
+    {
+     "id": "benelli-vinci",
+     "brand": "Benelli",
+     "model": "Vinci",
+     "family": "Benelli Vinci",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "kel-tec-cp33",
+     "brand": "Kel-Tec",
+     "model": "CP33",
+     "family": "Kel-Tec CP33",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "kel-tec-ksg-25",
+     "brand": "Kel-Tec",
+     "model": "KSG-25",
+     "family": "Kel-Tec KSG",
+     "variant": "KSG-25",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "kel-tec-p15",
+     "brand": "Kel-Tec",
+     "model": "P15",
+     "family": "Kel-Tec P15",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    }
+   ]
+  },
+  {
+   "batch": 12,
+   "records": [
+    {
+     "id": "kel-tec-p32",
+     "brand": "Kel-Tec",
+     "model": "P32",
+     "family": "Kel-Tec P32",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "kel-tec-p3at",
+     "brand": "Kel-Tec",
+     "model": "P3AT",
+     "family": "Kel-Tec P3AT",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "kel-tec-p50",
+     "brand": "Kel-Tec",
+     "model": "P50",
+     "family": "Kel-Tec P50",
+     "type": "handgun.large",
+     "platform": "pcc"
+    },
+    {
+     "id": "kel-tec-pf9",
+     "brand": "Kel-Tec",
+     "model": "PF9",
+     "family": "Kel-Tec PF9",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "kel-tec-rdb-c",
+     "brand": "Kel-Tec",
+     "model": "RDB-C",
+     "family": "Kel-Tec RDB",
+     "variant": "RDB-C",
+     "type": "rifle.bullpup",
+     "platform": "bullpup"
+    },
+    {
+     "id": "kel-tec-su-16c",
+     "brand": "Kel-Tec",
+     "model": "SU-16C",
+     "family": "Kel-Tec SU-16",
+     "variant": "SU-16C",
+     "type": "rifle.modern",
+     "platform": "ar15"
+    },
+    {
+     "id": "kel-tec-sub2000-gen2",
+     "brand": "Kel-Tec",
+     "model": "SUB2000 Gen2",
+     "family": "Kel-Tec SUB2000",
+     "generation": "Gen2",
+     "type": "rifle.pcc",
+     "platform": "pcc"
+    },
+    {
+     "id": "hi-point-c9",
+     "brand": "Hi-Point",
+     "model": "C9",
+     "family": "Hi-Point C9",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "hi-point-cf380",
+     "brand": "Hi-Point",
+     "model": "CF380",
+     "family": "Hi-Point CF380",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "hi-point-4595ts-carbine",
+     "brand": "Hi-Point",
+     "model": "4595TS Carbine",
+     "family": "Hi-Point Carbine",
+     "variant": "4595TS .45 ACP",
+     "type": "rifle.pcc",
+     "platform": "pcc"
+    },
+    {
+     "id": "hi-point-995ts-carbine",
+     "brand": "Hi-Point",
+     "model": "995TS Carbine",
+     "family": "Hi-Point Carbine",
+     "variant": "995TS 9mm",
+     "type": "rifle.pcc",
+     "platform": "pcc"
+    },
+    {
+     "id": "hi-point-jcp",
+     "brand": "Hi-Point",
+     "model": "JCP",
+     "family": "Hi-Point JCP",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "hi-point-yc9",
+     "brand": "Hi-Point",
+     "model": "YC9",
+     "family": "Hi-Point YC9",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "tikka-t1x",
+     "brand": "Tikka",
+     "model": "T1x",
+     "family": "Tikka T1x",
+     "type": "rifle.rimfire",
+     "platform": "rimfire"
+    },
+    {
+     "id": "tikka-t3x-super-varmint",
+     "brand": "Tikka",
+     "model": "T3x Super Varmint",
+     "family": "Tikka T3x",
+     "variant": "Super Varmint",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "tikka-t3x-superlite",
+     "brand": "Tikka",
+     "model": "T3x Superlite",
+     "family": "Tikka T3x",
+     "variant": "Superlite",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "tikka-t3x-tact-a1",
+     "brand": "Tikka",
+     "model": "T3x TACT A1",
+     "family": "Tikka T3x",
+     "variant": "TACT A1",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "tikka-t3x-upr",
+     "brand": "Tikka",
+     "model": "T3x UPR",
+     "family": "Tikka T3x",
+     "variant": "UPR",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "bergara-b-14-bmp",
+     "brand": "Bergara",
+     "model": "B-14 BMP",
+     "family": "Bergara B-14",
+     "variant": "BMP",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "bergara-b-14-ridge",
+     "brand": "Bergara",
+     "model": "B-14 Ridge",
+     "family": "Bergara B-14",
+     "variant": "Ridge",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "bergara-b-14-timber",
+     "brand": "Bergara",
+     "model": "B-14 Timber",
+     "family": "Bergara B-14",
+     "variant": "Timber",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "bergara-premier-series-lrp",
+     "brand": "Bergara",
+     "model": "Premier Series LRP",
+     "family": "Bergara Premier",
+     "variant": "LRP",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "daniel-defense-delta-5",
+     "brand": "Daniel Defense",
+     "model": "Delta 5",
+     "family": "Daniel Defense Delta 5",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "daniel-defense-m4a1-riii",
+     "brand": "Daniel Defense",
+     "model": "M4A1 RIII",
+     "family": "Daniel Defense M4A1",
+     "type": "rifle.ar",
+     "platform": "ar15"
+    },
+    {
+     "id": "staccato-c2-duo",
+     "brand": "Staccato",
+     "model": "C2 Duo",
+     "family": "Staccato C2",
+     "variant": "Duo",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "staccato-hd-c3-6",
+     "brand": "Staccato",
+     "model": "HD C3.6",
+     "family": "Staccato HD",
+     "variant": "C3.6",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "staccato-hd-p4-5",
+     "brand": "Staccato",
+     "model": "HD P4.5",
+     "family": "Staccato HD",
+     "variant": "P4.5",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "staccato-p4",
+     "brand": "Staccato",
+     "model": "P4",
+     "family": "Staccato P",
+     "variant": "P4",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "staccato-xl",
+     "brand": "Staccato",
+     "model": "XL",
+     "family": "Staccato XL",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "wilson-combat-cqb",
+     "brand": "Wilson Combat",
+     "model": "CQB",
+     "family": "Wilson Combat CQB",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    }
+   ]
+  },
+  {
+   "batch": 13,
+   "records": [
+    {
+     "id": "wilson-combat-classic",
+     "brand": "Wilson Combat",
+     "model": "Classic",
+     "family": "Wilson Combat Classic",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "wilson-combat-edc-x9",
+     "brand": "Wilson Combat",
+     "model": "EDC X9",
+     "family": "Wilson Combat EDC X9",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "wilson-combat-experior",
+     "brand": "Wilson Combat",
+     "model": "Experior",
+     "family": "Wilson Combat Experior",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "wilson-combat-sfx9",
+     "brand": "Wilson Combat",
+     "model": "SFX9",
+     "family": "Wilson Combat SFX9",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "weatherby-model-307-adventure-sd",
+     "brand": "Weatherby",
+     "model": "Model 307 Adventure SD",
+     "family": "Weatherby 307",
+     "variant": "Adventure SD",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "weatherby-model-307-alpine-ct",
+     "brand": "Weatherby",
+     "model": "Model 307 Alpine CT",
+     "family": "Weatherby 307",
+     "variant": "Alpine CT",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "weatherby-model-307-alpine-mdt",
+     "brand": "Weatherby",
+     "model": "Model 307 Alpine MDT",
+     "family": "Weatherby 307",
+     "variant": "Alpine MDT",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "weatherby-model-307-range-xp",
+     "brand": "Weatherby",
+     "model": "Model 307 Range XP",
+     "family": "Weatherby 307",
+     "variant": "Range XP",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "weatherby-element",
+     "brand": "Weatherby",
+     "model": "Element",
+     "family": "Weatherby Element",
+     "type": "shotgun.break",
+     "platform": "breakaction"
+    },
+    {
+     "id": "weatherby-mark-v",
+     "brand": "Weatherby",
+     "model": "Mark V",
+     "family": "Weatherby Mark V",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "weatherby-orion",
+     "brand": "Weatherby",
+     "model": "Orion",
+     "family": "Weatherby Orion",
+     "type": "shotgun.break",
+     "platform": "breakaction"
+    },
+    {
+     "id": "weatherby-sa-08",
+     "brand": "Weatherby",
+     "model": "SA-08",
+     "family": "Weatherby SA-08",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "weatherby-vanguard",
+     "brand": "Weatherby",
+     "model": "Vanguard",
+     "family": "Weatherby Vanguard",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "rock-island-armory-1911-a2-fs",
+     "brand": "Rock Island Armory",
+     "model": "1911 A2 FS",
+     "family": "Rock Island 1911",
+     "variant": "A2 Full-size",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "rock-island-armory-1911-tactical",
+     "brand": "Rock Island Armory",
+     "model": "1911 Tactical",
+     "family": "Rock Island 1911",
+     "variant": "Tactical",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "rock-island-armory-rock-ultra-fs",
+     "brand": "Rock Island Armory",
+     "model": "Rock Ultra FS",
+     "family": "Rock Island 1911",
+     "variant": "Rock Ultra Full-size",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "rock-island-armory-vr60",
+     "brand": "Rock Island Armory",
+     "model": "VR60",
+     "family": "Rock Island VR",
+     "variant": "VR60",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "rock-island-armory-vr80",
+     "brand": "Rock Island Armory",
+     "model": "VR80",
+     "family": "Rock Island VR",
+     "variant": "VR80",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "charter-arms-bulldog",
+     "brand": "Charter Arms",
+     "model": "Bulldog",
+     "family": "Charter Arms Bulldog",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "charter-arms-mag-pug",
+     "brand": "Charter Arms",
+     "model": "Mag Pug",
+     "family": "Charter Arms Mag Pug",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "charter-arms-pathfinder",
+     "brand": "Charter Arms",
+     "model": "Pathfinder",
+     "family": "Charter Arms Pathfinder",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "charter-arms-undercover",
+     "brand": "Charter Arms",
+     "model": "Undercover",
+     "family": "Charter Arms Undercover",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "nighthawk-custom-falcon",
+     "brand": "Nighthawk Custom",
+     "model": "Falcon",
+     "family": "Nighthawk Falcon",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "nighthawk-custom-lady-hawk",
+     "brand": "Nighthawk Custom",
+     "model": "Lady Hawk",
+     "family": "Nighthawk Lady Hawk",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "nighthawk-custom-president",
+     "brand": "Nighthawk Custom",
+     "model": "President",
+     "family": "Nighthawk President",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "nighthawk-custom-shadow-hawk",
+     "brand": "Nighthawk Custom",
+     "model": "Shadow Hawk",
+     "family": "Nighthawk Shadow Hawk",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "steyr-arms-aug-a3-m1-scout",
+     "brand": "Steyr",
+     "model": "AUG A3 M1 Scout",
+     "family": "Steyr AUG",
+     "variant": "Scout",
+     "type": "rifle.bullpup",
+     "platform": "bullpup"
+    },
+    {
+     "id": "steyr-c9-a2-mf",
+     "brand": "Steyr",
+     "model": "C9-A2 MF",
+     "family": "Steyr C-A2",
+     "variant": "C9-A2 MF",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "steyr-l9-a2-mf",
+     "brand": "Steyr",
+     "model": "L9-A2 MF",
+     "family": "Steyr L-A2",
+     "variant": "L9-A2 MF",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "north-american-arms-black-widow",
+     "brand": "North American Arms",
+     "model": "Black Widow",
+     "family": "North American Arms Mini-Revolver",
+     "variant": "Black Widow",
+     "type": "handgun.sa-revolver",
+     "platform": "revolver"
+    }
+   ]
+  }
+ ]
+}

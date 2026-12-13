@@ -156,6 +156,7 @@ function gsxPitchTyp(def, fa, key, bar, si) {
   var t = function (id, p) { var x = gsxTyp(id); return x ? { p: p || x.p, typ: x } : null; };
   if (/^(556nato|223rem|223wylde)$/.test(key) && def.id === "ar15") return t("ar556");
   if (key === "300blk" && def.id === "ar15") return t("300blk");
+  if (key === "545x39" && def.id === "ak") return t("ak74");
   if (key === "308win" || key === "762nato") return t("308");
   if (fa && /ruger/i.test(brand) && /mini-14/i.test(model)) return t("mini14");
   if (key === "22lr") return t("22lr");
