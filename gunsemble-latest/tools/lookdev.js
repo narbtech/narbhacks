@@ -22,7 +22,7 @@ const SHOTS = {
   if (process.env.SHOTS) Object.assign(SHOTS, JSON.parse(process.env.SHOTS));
   const names = which === 'all' ? Object.keys(SHOTS) : which.split(',');
   const browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: +(process.env.DSF || 1) });
   const logs = [];
   page.on('pageerror', e => logs.push('PAGEERROR: ' + e.message));
   page.on('console', m => { const t = m.text(); if (m.type() === 'error' || /gsx/.test(t)) logs.push('CONSOLE ' + m.type() + ': ' + t.slice(0, 300)); });
@@ -60,6 +60,29 @@ const SHOTS = {
       await page.screenshot({ path: `${outd}/${n}-mask.png`, clip: box || undefined });
       await page.evaluate(() => { const g = window.__gsxPr; g.PR.debug = 0; for (const mat of g.mats().values()) mat.needsUpdate = true; g.G.gsxGlob.value.z = 0; window.__gs.tr.orbit(-0.00002, 0); });
       await page.waitForTimeout(2500);
+    }
+    if (process.env.SHAD) {
+      // the key light's shadow as the surface layer uses it: red the shadow, green what it leaves of reflections, blue of soft light
+      await page.evaluate(() => { const g = window.__gsxPr; g.PR.debug = 1; for (const mat of g.mats().values()) mat.needsUpdate = true; g.G.gsxGlob.value.z = 4; window.__gs.tr.orbit(0.00002, 0); });
+      await page.waitForTimeout(4000);
+      await page.screenshot({ path: `${outd}/${n}-shad.png`, clip: box || undefined });
+      await page.evaluate(() => { const g = window.__gsxPr; g.PR.debug = 0; for (const mat of g.mats().values()) mat.needsUpdate = true; g.G.gsxGlob.value.z = 0; window.__gs.tr.orbit(-0.00002, 0); });
+      await page.waitForTimeout(2500);
+    }
+    if (process.env.CURV) {
+      // the surface layer's own view of edges: red bevel, green convex (wear), blue concave (dust)
+      await page.evaluate(() => { const g = window.__gsxPr; g.PR.debug = 1; for (const mat of g.mats().values()) mat.needsUpdate = true; g.G.gsxGlob.value.z = 1; window.__gs.tr.orbit(0.00002, 0); });
+      await page.waitForTimeout(4000);
+      await page.screenshot({ path: `${outd}/${n}-curv.png`, clip: box || undefined });
+      await page.evaluate(() => { const g = window.__gsxPr; g.PR.debug = 0; for (const mat of g.mats().values()) mat.needsUpdate = true; g.G.gsxGlob.value.z = 0; window.__gs.tr.orbit(-0.00002, 0); });
+      await page.waitForTimeout(2500);
+    }
+    if (process.env.WIRE) {
+      await page.evaluate(() => { const g = window.__gsxPr; for (const mat of g.mats().values()) { mat.wireframe = true; mat.needsUpdate = true; } window.__gs.tr.orbit(0.00002, 0); });
+      await page.waitForTimeout(3500);
+      await page.screenshot({ path: `${outd}/${n}-wire.png`, clip: box || undefined });
+      await page.evaluate(() => { const g = window.__gsxPr; for (const mat of g.mats().values()) { mat.wireframe = false; mat.needsUpdate = true; } window.__gs.tr.orbit(-0.00002, 0); });
+      await page.waitForTimeout(2000);
     }
     if (s.explode !== undefined || s.hide) { await page.evaluate(() => { const st = window.__gs.ue.getState(); st.setExplode(0); st.showAll(); }); await page.waitForTimeout(1500); }
     if (s.picks) { await page.evaluate(() => window.__gs.ue.getState().resetBuild()); await page.waitForTimeout(2000); }

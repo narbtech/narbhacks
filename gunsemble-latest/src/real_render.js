@@ -280,17 +280,34 @@ var GSX_PR_G1 = [
   "}"
 ].join("\n");
 var GSX_PR_VPARS = [
-  "attribute vec4 gsxE;", "attribute vec4 gsxN0;", "attribute vec4 gsxN1;", "attribute vec4 gsxN2;", "attribute vec4 gsxTx;",
+  "attribute vec4 gsxE;", "attribute vec4 gsxN0;", "attribute vec4 gsxN1;", "attribute vec4 gsxN2;", "attribute vec4 gsxTx;", "attribute vec2 gsxCv;",
   "varying vec4 vGsxE;", "varying vec4 vGsxN0;", "varying vec4 vGsxN1;", "varying vec4 vGsxN2;", "varying vec4 vGsxT;",
-  "varying vec3 vGsxP;", "varying vec3 vGsxW;", ""
+  "varying vec3 vGsxP;", "varying vec3 vGsxW;", "varying vec2 vGsxC;", "varying vec3 vGsxAx;", "varying vec3 vGsxAz;", ""
 ].join("\n");
 var GSX_PR_VMAIN = [
   "#include <begin_vertex>",
-  "vGsxE = gsxE; vGsxP = position; vGsxW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vGsxT = vec4( gsxTx.x, gsxTx.yzw * gsxTx.x );",
-  "vGsxN0 = vec4( normalMatrix * gsxN0.xyz, gsxN0.w ); vGsxN1 = vec4( normalMatrix * gsxN1.xyz, gsxN1.w ); vGsxN2 = vec4( normalMatrix * gsxN2.xyz, gsxN2.w );", ""
+  "vGsxE = gsxE; vGsxP = position; vGsxW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vGsxT = vec4( gsxTx.x, gsxTx.yzw * gsxTx.x ); vGsxC = gsxCv;",
+  "vGsxN0 = vec4( normalMatrix * gsxN0.xyz, gsxN0.w ); vGsxN1 = vec4( normalMatrix * gsxN1.xyz, gsxN1.w ); vGsxN2 = vec4( normalMatrix * gsxN2.xyz, gsxN2.w );",
+  // the part's own length and width axes as the camera sees them: the brushing of a metal part runs along its length
+  "{ vec3 gAx = vec3( 1.0, 0.0, 0.0 ); vec3 gAz = vec3( 0.0, 0.0, 1.0 );",
+  "#ifdef USE_INSTANCING",
+  "  gAx = mat3( instanceMatrix ) * gAx; gAz = mat3( instanceMatrix ) * gAz;",
+  "#endif",
+  "  vGsxAx = normalize( mat3( modelViewMatrix ) * gAx ); vGsxAz = normalize( mat3( modelViewMatrix ) * gAz ); }", ""
 ].join("\n");
 var GSX_PR_FPARS = [
-  "varying vec4 vGsxE; varying vec4 vGsxN0; varying vec4 vGsxN1; varying vec4 vGsxN2; varying vec3 vGsxP; varying vec3 vGsxW; varying vec4 vGsxT;",
+  "varying vec4 vGsxE; varying vec4 vGsxN0; varying vec4 vGsxN1; varying vec4 vGsxN2; varying vec3 vGsxP; varying vec3 vGsxW; varying vec4 vGsxT; varying vec2 vGsxC;",
+  "varying vec3 vGsxAx; varying vec3 vGsxAz;",
+  // The direction of a brushed finish at a point, from the surface normal alone: along the part's length, laid into
+  // the surface. Where the surface faces along the length (an end face) the brushing runs across instead. Taken
+  // from the texture coordinates it would turn sharply wherever a curved surface passes from one side of the box
+  // projection to another, and the stretched highlight of brushed steel would break along that line.
+  "vec3 gsxGrain( vec3 n ) {",
+  "  vec3 ax = normalize( vGsxAx ), az = normalize( vGsxAz );",
+  "  float px = dot( ax, n );",
+  "  vec3 t = ( ax - n * px ) + ( az - n * dot( az, n ) ) * smoothstep( 0.82, 0.985, abs( px ) );",
+  "  return t * inversesqrt( max( dot( t, t ), 1e-8 ) );",
+  "}",
   "uniform vec4 gsxRig; uniform vec4 gsxGlob; uniform highp sampler3D gsxNz;",
   "uniform vec4 gsxMot; uniform vec4 gsxLotA; uniform vec4 gsxMic; uniform vec4 gsxEdg; uniform vec4 gsxWrA; uniform vec4 gsxWrB; uniform vec4 gsxDst;",
   "float gsxS = 1.0; float gsxTop = 1.0; float gsxOccS = 1.0; float gsxOccD = 1.0; float gsxSpecK = 1.0; vec3 gsxLd = vec3( 0.0, 1.0, 0.0 );",
@@ -386,9 +403,10 @@ var GSX_PR_FBODY = [
   "    gsxPrEdge( gD.y, gFw.y, vGsxN1, nonPerturbedNormal, gVd, gBend, gBev, gGl, gGlD, gCvx, gCcv );",
   "    gsxPrEdge( gD.z, gFw.z, vGsxN2, nonPerturbedNormal, gVd, gBend, gBev, gGl, gGlD, gCvx, gCcv );",
   "  }",
-  // smooth meshes: tight convex curvature counts as an edge, concave as a recess
+  // smooth meshes: tight convex curvature counts as an edge, concave as a recess. A sculpted piece carries its
+  // curvature at each vertex (gsxCv); other smooth pieces are measured on screen, one value per triangle
   "  vec3 gDnx = dFdx( nonPerturbedNormal ); vec3 gDny = dFdy( nonPerturbedNormal ); vec3 gDpx = dFdx( vViewPosition ); vec3 gDpy = dFdy( vViewPosition );",
-  "  float gCur = - ( dot( gDnx, gDpx ) + dot( gDny, gDpy ) ) / max( dot( gDpx, gDpx ) + dot( gDpy, gDpy ), 1e-12 ) * gsxGlob.y;",
+  "  float gCur = vGsxC.y > 0.5 ? vGsxC.x : - ( dot( gDnx, gDpx ) + dot( gDny, gDpy ) ) / max( dot( gDpx, gDpx ) + dot( gDpy, gDpy ), 1e-12 ) * gsxGlob.y;",
   "  gCvx = max( gCvx, smoothstep( 0.3, 1.0, gCur ) * gsxEdg.w ); gCcv = max( gCcv, smoothstep( 0.25, 0.9, - gCur ) * gsxEdg.w );",
   "  if ( gBev > 0.0 ) {",
   "    normal = normalize( normal + gBend );",
@@ -514,8 +532,11 @@ function gsxPrPatch() {
   var sh = C.shadowmap_pars_fragment, s0 = sh.indexOf("shadow = ("), s1 = s0 < 0 ? -1 : sh.indexOf(") * 0.2;", s0);
   if (s1 < 0 || sh.slice(s0, s1).indexOf("vogelDiskSample( 4, 5, phi )") < 0) bad.push("pcf");
   else sh = sh.slice(0, s0) + "shadow = 0.0; for ( int gi = 0; gi < GSX_SH_N; gi ++ ) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( gi, GSX_SH_N, phi ) * radius, shadowCoord.z ) ); shadow /= float( GSX_SH_N );" + sh.slice(s1 + 8);
+  var phys = sw(C.lights_physical_fragment,
+    "material.anisotropyT = tbn[ 0 ] * anisotropyV.x + tbn[ 1 ] * anisotropyV.y;\n\tmaterial.anisotropyB = tbn[ 1 ] * anisotropyV.x - tbn[ 0 ] * anisotropyV.y;",
+    "vec3 gsxGt = gsxGrain( normal ); vec3 gsxGb = cross( normal, gsxGt );\n\tmaterial.anisotropyT = gsxGt * anisotropyV.x + gsxGb * anisotropyV.y;\n\tmaterial.anisotropyB = gsxGb * anisotropyV.x - gsxGt * anisotropyV.y;", "aniso");
   if (bad.length) gsxRErr("gsxPrPatch", new Error("shader anchors missing: " + bad.join(",")));
-  gsxPrChunks = { env: env, begin: begin + "\n" + GSX_PR_FOCC, maps: maps, shadow: sh, bad: bad };
+  gsxPrChunks = { env: env, begin: begin + "\n" + GSX_PR_FOCC, maps: maps, shadow: sh, phys: phys, bad: bad };
   return gsxPrChunks;
 }
 function gsxPrCompile(shader) {
@@ -528,7 +549,7 @@ function gsxPrCompile(shader) {
   for (var k2 in U) shader.uniforms[k2] = U[k2];
   shader.vertexShader = vs.replace("void main() {", GSX_PR_VPARS + "void main() {").replace("#include <begin_vertex>", GSX_PR_VMAIN);
   fs = fs.replace("#include <common>", "#include <common>\n" + (gsxPrLite ? "#define GSX_PR_LITE\n" : "") + (GSX_PR.debug ? "#define GSX_PR_DEBUG\n" : "") + GSX_PR_FPARS);
-  fs = fs.replace("#include <lights_physical_fragment>", GSX_PR_FBODY + "#include <lights_physical_fragment>\n" + GSX_PR_FAFTER);
+  fs = fs.replace("#include <lights_physical_fragment>", GSX_PR_FBODY + ch.phys + "\n" + GSX_PR_FAFTER);
   fs = fs.replace("#include <envmap_physical_pars_fragment>", ch.env);
   fs = fs.replace("#include <lights_fragment_begin>", ch.begin);
   fs = fs.replace("#include <lights_fragment_maps>", ch.maps);
@@ -537,7 +558,7 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr17" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr19" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {

@@ -12,10 +12,80 @@ function gsxRes(h) {
 }
 function gsxSm(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 function gsxLerp(a, b, t) { return a + (b - a) * t; }
+// Mean curvature at each vertex of an SDF mesh, in 1/mm, convex positive: the surface layer puts wear on tight
+// convex edges and dust in tight recesses, and reads where those are from this (a measure taken per triangle on
+// screen shows the triangles). Two estimates are combined. How the neighbours' normals turn is true on any mesh,
+// because the normals are the solid's own. How the vertex's own triangles fold is zero when they lie in one
+// plane, so a vertex of a flat face beside an edge gets none. A vertex snapped onto a sharp edge gets a fixed
+// peak that follows the edge's angle, so the band along the edge is even.
+function gsxCurv(m) {
+  var P = m.pos, Nn = m.nor, I = m.idx, nv = m.verts, nt = I.length / 3, fl = m.fl || null;
+  var S = new Float64Array(nv * 6), G = new Float64Array(nv * 3), A = new Float64Array(nv), MD = fl ? new Float32Array(nv).fill(1) : null, H = new Float32Array(nv), t, c, i;
+  for (t = 0; t < nt; t++) {
+    var i0 = I[t * 3], i1 = I[t * 3 + 1], i2 = I[t * 3 + 2];
+    for (c = 0; c < 3; c++) {
+      var va = c === 0 ? i0 : c === 1 ? i1 : i2, vb = c === 0 ? i1 : c === 1 ? i2 : i0;
+      if (fl && (fl[va] || fl[vb])) continue;
+      var a = va * 3, b = vb * 3, nx = Nn[a], ny = Nn[a + 1], nz = Nn[a + 2];
+      // a tangent frame fixed by the normal alone
+      var t1x, t1y, t1z;
+      if (Math.abs(nx) < 0.6) { t1x = 0; t1y = nz; t1z = -ny; } else { t1x = -nz; t1y = 0; t1z = nx; }
+      var tl = 1 / Math.sqrt(t1x * t1x + t1y * t1y + t1z * t1z); t1x *= tl; t1y *= tl; t1z *= tl;
+      var t2x = ny * t1z - nz * t1y, t2y = nz * t1x - nx * t1z, t2z = nx * t1y - ny * t1x;
+      var ex = P[b] - P[a], ey = P[b + 1] - P[a + 1], ez = P[b + 2] - P[a + 2], dx = Nn[b] - nx, dy = Nn[b + 1] - ny, dz = Nn[b + 2] - nz;
+      var u = ex * t1x + ey * t1y + ez * t1z, v = ex * t2x + ey * t2y + ez * t2z, du = dx * t1x + dy * t1y + dz * t1z, dv = dx * t2x + dy * t2y + dz * t2z;
+      var q = va * 6;
+      S[q] += u * u; S[q + 1] += u * v; S[q + 2] += v * v; S[q + 3] += u * du; S[q + 4] += v * du + u * dv; S[q + 5] += v * dv;
+    }
+    var pa = i0 * 3, pb = i1 * 3, pc = i2 * 3;
+    var e1x = P[pb] - P[pa], e1y = P[pb + 1] - P[pa + 1], e1z = P[pb + 2] - P[pa + 2], e2x = P[pc] - P[pa], e2y = P[pc + 1] - P[pa + 1], e2z = P[pc + 2] - P[pa + 2];
+    var fx = e1y * e2z - e1z * e2y, fy = e1z * e2x - e1x * e2z, fz = e1x * e2y - e1y * e2x, fa = Math.sqrt(fx * fx + fy * fy + fz * fz);
+    if (!(fa > 1e-12)) continue;
+    fx /= fa; fy /= fa; fz /= fa;
+    var ar = fa / 6;
+    A[i0] += ar; A[i1] += ar; A[i2] += ar;
+    // the gradient of a triangle's area at a corner is half of (normal x opposite edge)
+    var ox = P[pc] - P[pb], oy = P[pc + 1] - P[pb + 1], oz = P[pc + 2] - P[pb + 2];
+    G[pa] += 0.5 * (fy * oz - fz * oy); G[pa + 1] += 0.5 * (fz * ox - fx * oz); G[pa + 2] += 0.5 * (fx * oy - fy * ox);
+    G[pb] += 0.5 * (fz * e2y - fy * e2z); G[pb + 1] += 0.5 * (fx * e2z - fz * e2x); G[pb + 2] += 0.5 * (fy * e2x - fx * e2y);
+    G[pc] += 0.5 * (fy * e1z - fz * e1y); G[pc + 1] += 0.5 * (fz * e1x - fx * e1z); G[pc + 2] += 0.5 * (fx * e1y - fy * e1x);
+    if (fl && (fl[i0] || fl[i1] || fl[i2])) {
+      for (c = 0; c < 3; c++) {
+        var vf = c === 0 ? i0 : c === 1 ? i1 : i2;
+        if (!fl[vf]) continue;
+        var dd = fx * Nn[vf * 3] + fy * Nn[vf * 3 + 1] + fz * Nn[vf * 3 + 2];
+        if (dd < MD[vf]) MD[vf] = dd;
+      }
+    }
+  }
+  for (i = 0; i < nv; i++) {
+    var hg = A[i] > 1e-9 ? (G[i * 3] * Nn[i * 3] + G[i * 3 + 1] * Nn[i * 3 + 1] + G[i * 3 + 2] * Nn[i * 3 + 2]) / (2 * A[i]) : 0;
+    if (fl && fl[i]) {
+      // half the angle of the fold, from the triangle that leans furthest from the vertex's own normal
+      var sh = Math.sqrt(Math.max(0, 1 - MD[i] * MD[i]));
+      H[i] = (fl[i] & 4 ? -1.6 : 1.6) * Math.min(1, sh / 0.5);
+      continue;
+    }
+    var k = i * 6, lam = 1e-5 * (S[k] + S[k + 2]) + 1e-12;
+    var m00 = S[k] + lam, m01 = S[k + 1], m11 = S[k] + S[k + 2] + lam, m22 = S[k + 2] + lam, r0 = S[k + 3], r1 = S[k + 4], r2 = S[k + 5];
+    // least squares for the symmetric 2x2 that maps a step along the surface to the change of the normal:
+    // [m00 m01 0; m01 m11 m01; 0 m01 m22] (a, b, c) = (r0, r1, r2); the mean curvature is (a + c) / 2
+    var det = m00 * (m11 * m22 - m01 * m01) - m01 * (m01 * m22), hs = 0;
+    if (Math.abs(det) > 1e-18) hs = 0.5 * ((r0 * (m11 * m22 - m01 * m01) - m01 * (r1 * m22 - m01 * r2)) + (m00 * (m11 * r2 - m01 * r1) - m01 * (m01 * r2))) / det;
+    // (and never sharper than a snapped edge reads: two face vertices that ended at one place would)
+    var lim = Math.min(2 * Math.abs(hg), 1.6);
+    H[i] = hs > lim ? lim : hs < -lim ? -lim : hs;
+  }
+  return H;
+}
 // SDF -> indexed BufferGeometry with gradient normals and box-projected uvs (same scale as the kit's)
 var gsxGeoT = [0, 0, 0];      // last mesh: milliseconds meshing, milliseconds thinning, triangles before thinning
 function gsxGeo(sdf, h, opt) {
-  var t0 = performance.now(), m = GSXS.mesh(sdf, gsxRes(h), opt), t1 = performance.now(), tb = m.tris;
+  // On the high setting a vertex that is not on a flat face is moved onto the true surface (one projection step) and
+  // takes its normal there: small radii, thin straps and cut edges come out clean instead of nibbled.
+  var mo = opt;
+  if (!(opt && opt.iters !== undefined) && gsxRes(1) === 1) { mo = {}; for (var ok in (opt || {})) mo[ok] = opt[ok]; mo.iters = 1; }
+  var t0 = performance.now(), m = GSXS.mesh(sdf, gsxRes(h), mo), t1 = performance.now(), tb = m.tris;
   // a moulded or cut texture (stipple, checkering, ribs) is drawn by the surface shader where a vertex says so:
   // opt.tex is [type, angle, pitch] for the whole piece or a function of position and normal giving that or null
   var TX = null, tex = opt && opt.tex, cls = null;
@@ -23,22 +93,68 @@ function gsxGeo(sdf, h, opt) {
     TX = new Float32Array(m.verts * 4); cls = new Uint8Array(m.verts);
     for (var ti = 0; ti < m.verts; ti++) {
       var tq = typeof tex === "function" ? tex(m.pos[ti * 3], m.pos[ti * 3 + 1], m.pos[ti * 3 + 2], m.nor[ti * 3], m.nor[ti * 3 + 1], m.nor[ti * 3 + 2]) : tex;
-      if (tq) { TX[ti * 4] = 1; TX[ti * 4 + 1] = tq[0]; TX[ti * 4 + 2] = tq[1]; TX[ti * 4 + 3] = tq[2]; cls[ti] = 1; }
+      // a fourth number is the pattern's strength there (0..1), for a zone that fades out at its border
+      if (tq) { var tw = tq.length > 3 ? Math.max(0.03, Math.min(1, tq[3])) : 1; TX[ti * 4] = tw; TX[ti * 4 + 1] = tq[0]; TX[ti * 4 + 2] = tq[1]; TX[ti * 4 + 3] = tq[2]; cls[ti] = 1 + Math.floor(tw * 5); }
     }
     m.cls = cls;
   }
+  var CV = null;
+  try { CV = gsxCurv(m); m.cv = CV; } catch (e) { gsxRErr("gsxCurv", e); }
   if (!(opt && opt.dense) && m.tris > 3000) { try { m = gsxThin(m, gsxRes(h), TX); } catch (e) { gsxRErr("gsxThin", e); } }
   if (m.tx) TX = m.tx;
+  if (m.cv) CV = m.cv;
   gsxGeoT = [Math.round(t1 - t0), Math.round(performance.now() - t1), tb];
-  var n = m.verts, P = m.pos, Nn = m.nor, uv = new Float32Array(n * 2);
+  var n = m.verts, P = m.pos, Nn = m.nor, I = m.idx, i;
   // opt.uv(x, y, z) gives a piece its own texture coordinates in millimetres (wood grain along a pistol grip)
-  var uvf = opt && opt.uv;
-  for (var i = 0; i < n; i++) {
-    var ax = Math.abs(Nn[i * 3]), ay = Math.abs(Nn[i * 3 + 1]), az = Math.abs(Nn[i * 3 + 2]);
+  var uvf = opt && opt.uv, side = null;
+  if (!uvf) {
+    // Otherwise the coordinates are a box projection, and each triangle takes the side of the box that its corners
+    // face together. A vertex on the line between two sides is doubled, one for each side: a triangle stretched
+    // from one projection to another smears the surface texture, which shows as a row of odd facets along every
+    // edge and round.
+    var nt = I.length / 3, more = null, add = [], addk = [], t, e, I2 = null;
+    side = new Int8Array(n).fill(-1);
+    for (t = 0; t < nt; t++) {
+      var qa = I[t * 3] * 3, qb = I[t * 3 + 1] * 3, qc = I[t * 3 + 2] * 3;
+      var sx = Math.abs(Nn[qa] + Nn[qb] + Nn[qc]), sy = Math.abs(Nn[qa + 1] + Nn[qb + 1] + Nn[qc + 1]), sz = Math.abs(Nn[qa + 2] + Nn[qb + 2] + Nn[qc + 2]);
+      var sk = sx >= sy && sx >= sz ? 0 : sy >= sz ? 1 : 2;
+      for (e = 0; e < 3; e++) {
+        var sv = I[t * 3 + e];
+        if (side[sv] < 0) side[sv] = sk;
+        else if (side[sv] !== sk) {
+          if (!more) { more = new Map(); I2 = new Uint32Array(I); }
+          var skey = sv * 3 + sk, sw = more.get(skey);
+          if (sw === undefined) { sw = n + add.length; more.set(skey, sw); add.push(sv); addk.push(sk); }
+          I2[t * 3 + e] = sw;
+        }
+      }
+    }
+    if (more) {
+      var n2 = n + add.length, P2 = new Float32Array(n2 * 3), N2 = new Float32Array(n2 * 3), S2 = new Int8Array(n2), TX2 = TX ? new Float32Array(n2 * 4) : null, CV2 = CV && CV.length === n ? new Float32Array(n2) : null;
+      P2.set(P.subarray(0, n * 3)); N2.set(Nn.subarray(0, n * 3)); S2.set(side);
+      if (TX2) TX2.set(TX.subarray(0, n * 4));
+      if (CV2) CV2.set(CV);
+      for (i = 0; i < add.length; i++) {
+        var so = add[i], sn = n + i;
+        P2[sn * 3] = P[so * 3]; P2[sn * 3 + 1] = P[so * 3 + 1]; P2[sn * 3 + 2] = P[so * 3 + 2];
+        N2[sn * 3] = Nn[so * 3]; N2[sn * 3 + 1] = Nn[so * 3 + 1]; N2[sn * 3 + 2] = Nn[so * 3 + 2];
+        S2[sn] = addk[i];
+        if (TX2) { TX2[sn * 4] = TX[so * 4]; TX2[sn * 4 + 1] = TX[so * 4 + 1]; TX2[sn * 4 + 2] = TX[so * 4 + 2]; TX2[sn * 4 + 3] = TX[so * 4 + 3]; }
+        if (CV2) CV2[sn] = CV[so];
+      }
+      P = P2; Nn = N2; side = S2; I = I2; n = n2;
+      if (TX2) TX = TX2;
+      if (CV2) CV = CV2;
+    }
+  }
+  var uv = new Float32Array(n * 2);
+  for (i = 0; i < n; i++) {
     var x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
-    if (uvf) { var uq = uvf(x, y, z); uv[i * 2] = uq[0] / QA; uv[i * 2 + 1] = uq[1] / QA; }
-    else if (ax >= ay && ax >= az) { uv[i * 2] = z / QA; uv[i * 2 + 1] = y / QA; }
-    else if (ay >= az) { uv[i * 2] = x / QA; uv[i * 2 + 1] = z / QA; }
+    if (uvf) { var uq = uvf(x, y, z); uv[i * 2] = uq[0] / QA; uv[i * 2 + 1] = uq[1] / QA; continue; }
+    var sd = side[i];
+    if (sd < 0) { var ax = Math.abs(Nn[i * 3]), ay = Math.abs(Nn[i * 3 + 1]), az = Math.abs(Nn[i * 3 + 2]); sd = ax >= ay && ax >= az ? 0 : ay >= az ? 1 : 2; }
+    if (sd === 0) { uv[i * 2] = z / QA; uv[i * 2 + 1] = y / QA; }
+    else if (sd === 1) { uv[i * 2] = x / QA; uv[i * 2 + 1] = z / QA; }
     else { uv[i * 2] = x / QA; uv[i * 2 + 1] = y / QA; }
   }
   var g = new Cr();
@@ -46,7 +162,9 @@ function gsxGeo(sdf, h, opt) {
   g.setAttribute("normal", new pn(new Float32Array(Nn), 3));
   g.setAttribute("uv", new pn(uv, 2));
   if (TX) g.setAttribute("gsxTx", new pn(TX, 4));
-  g.setIndex(new pn(n < 65536 ? new Uint16Array(m.idx) : new Uint32Array(m.idx), 1));
+  // curvature, and a 1 that tells the shader the piece carries it
+  if (CV && CV.length === n) { var C2 = new Float32Array(n * 2); for (i = 0; i < n; i++) { C2[i * 2] = CV[i]; C2[i * 2 + 1] = 1; } g.setAttribute("gsxCv", new pn(C2, 2)); }
+  g.setIndex(new pn(n < 65536 ? new Uint16Array(I) : new Uint32Array(I), 1));
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;
 }
@@ -61,8 +179,14 @@ function gsxGeo(sdf, h, opt) {
 // thinned along their straight direction only; anything curved both ways keeps every vertex.
 function gsxThin(m, h, TX) {
   var P = m.pos, Nn = m.nor, I = new Uint32Array(m.idx), nv = m.verts, nt = I.length / 3, i, k, c, t;
-  var E2 = Math.pow(0.03 * (h || 0.6), 2), CN = 0.9994, CR = 0.9995, SL = 0.0004;
-  var cls = m.cls || null;
+  var E2 = Math.pow(0.03 * (h || 0.6), 2), CN = 0.9994, CR = 0.9995, SL = 0.0004, RIM = Math.pow(2.6 * (h || 0.6), 2);
+  var cls = m.cls || null, CV = m.cv || null, RIMC = Math.pow(1.6 * (h || 0.6), 2);
+  // a vertex on a sharp edge, and each vertex next to one, stays: the edge keeps its narrow, even bevel
+  var keep = null;
+  if (m.fl) {
+    keep = new Uint8Array(nv);
+    for (t = 0; t < nt; t++) { var k0 = I[t * 3], k1 = I[t * 3 + 1], k2 = I[t * 3 + 2]; if (m.fl[k0] || m.fl[k1] || m.fl[k2]) { keep[k0] = 1; keep[k1] = 1; keep[k2] = 1; } }
+  }
   var Qd = new Float64Array(nv * 10), RN = new Float32Array(nt * 3), cnt = new Uint32Array(nv + 1);
   for (t = 0; t < nt; t++) {
     var a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, d = I[t * 3 + 2] * 3;
@@ -90,6 +214,7 @@ function gsxThin(m, h, TX) {
     var did = 0;
     for (var v = 0; v < nv; v++) {
       if (!dirty[v]) continue;
+      if (keep && keep[v]) { dirty[v] = 0; continue; }
       var tb = v * CAP, nd = VN[v];
       if (nd < 3) { dirty[v] = 0; continue; }
       for (k = 0; k < nd; k++) { t = VT[tb + k] * 3; mark[I[t]] = v; mark[I[t + 1]] = v; mark[I[t + 2]] = v; }
@@ -134,12 +259,38 @@ function gsxThin(m, h, TX) {
             ax = P[i1 * 3] - P[i0 * 3]; ay = P[i1 * 3 + 1] - P[i0 * 3 + 1]; az = P[i1 * 3 + 2] - P[i0 * 3 + 2];
             bx = P[i2 * 3] - P[i0 * 3]; by = P[i2 * 3 + 1] - P[i0 * 3 + 1]; bz = P[i2 * 3 + 2] - P[i0 * 3 + 2];
             cx = ay * bz - az * by; cy = az * bx - ax * bz; cz = ax * by - ay * bx; cl = Math.sqrt(cx * cx + cy * cy + cz * cz);
-            var l1 = ax * ax + ay * ay + az * az, l2 = bx * bx + by * by + bz * bz, l3 = (ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz);
-            if (!(cl > 0.012 * Math.max(l1, l2, l3))) { ok = false; break; }
+            var l1 = ax * ax + ay * ay + az * az, l2 = bx * bx + by * by + bz * bz, l3 = (ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz), lm = Math.max(l1, l2, l3);
+            if (!(cl > 0.012 * lm)) { ok = false; break; }
+            if (CV && lm > RIMC) {
+              // A triangle may be long only along the direction in which nothing changes. Curvature (which the surface
+              // layer draws wear and dust from) and the normal are spread evenly over a triangle, so a step in either
+              // must stay as narrow as the mesh made it: its width is the difference between the corners over the
+              // slope across the triangle. Otherwise a rounded rim combs out over the face beside it, and polished
+              // metal shows a row of teeth there. A normal that turns no faster than the flattest corner's own
+              // curvature accounts for is the surface bending evenly, and may span any length.
+              var g12 = 0.5 * (l1 + l2 - l3), dt = cl * cl;
+              var h0 = CV[i0], h1 = CV[i1], h2 = CV[i2], hx = Math.max(h0, h1, h2), hn = Math.min(h0, h1, h2), hs = hx - hn;
+              if (hs > 0.12 && (hx > 0.25 || hn < -0.2)) {
+                var d1 = h1 - h0, d2 = h2 - h0;
+                if (hs * hs * dt > RIMC * (d1 * d1 * l2 - 2 * d1 * d2 * g12 + d2 * d2 * l1)) { ok = false; break; }
+              }
+              var n1x = Nn[i1 * 3] - Nn[i0 * 3], n1y = Nn[i1 * 3 + 1] - Nn[i0 * 3 + 1], n1z = Nn[i1 * 3 + 2] - Nn[i0 * 3 + 2];
+              var n2x = Nn[i2 * 3] - Nn[i0 * 3], n2y = Nn[i2 * 3 + 1] - Nn[i0 * 3 + 1], n2z = Nn[i2 * 3 + 2] - Nn[i0 * 3 + 2];
+              var D11 = n1x * n1x + n1y * n1y + n1z * n1z, D22 = n2x * n2x + n2y * n2y + n2z * n2z, D12 = n1x * n2x + n1y * n2y + n1z * n2z;
+              var ns = Math.max(D11, D22, D11 + D22 - 2 * D12);
+              if (ns > 8e-5) {
+                var gn = D11 * l2 - 2 * D12 * g12 + D22 * l1, hm = Math.min(Math.abs(h0), Math.abs(h1), Math.abs(h2));
+                if (ns * dt > RIMC * gn && gn > 16 * hm * hm * dt) { ok = false; break; }
+              }
+            }
             cx /= cl; cy /= cl; cz /= cl;
             if (cx * RN[t] + cy * RN[t + 1] + cz * RN[t + 2] < CR) { ok = false; break; }
-            var wn = Math.min(cx * Nn[i0 * 3] + cy * Nn[i0 * 3 + 1] + cz * Nn[i0 * 3 + 2], cx * Nn[i1 * 3] + cy * Nn[i1 * 3 + 1] + cz * Nn[i1 * 3 + 2], cx * Nn[i2 * 3] + cy * Nn[i2 * 3 + 1] + cz * Nn[i2 * 3 + 2]);
+            var w0 = cx * Nn[i0 * 3] + cy * Nn[i0 * 3 + 1] + cz * Nn[i0 * 3 + 2], w1 = cx * Nn[i1 * 3] + cy * Nn[i1 * 3 + 1] + cz * Nn[i1 * 3 + 2], w2 = cx * Nn[i2 * 3] + cy * Nn[i2 * 3 + 1] + cz * Nn[i2 * 3 + 2];
+            var wn = Math.min(w0, w1, w2);
             if (wn < CN && wn < wo - SL) ok = false;
+            // a triangle of a flat face that reaches the start of a rounded edge stays small: a large one would spread
+            // that corner's slight tilt over the face, which shows on polished metal as a row of teeth along the edge
+            else if (!CV && wn < 0.99996 && lm > RIM && Math.max(w0, w1, w2) > 0.999995) ok = false;
           }
           if (ok) best = u;
         }
@@ -174,7 +325,9 @@ function gsxThin(m, h, TX) {
   for (i = 0; i < nv; i++) { var o = map[i]; if (o < 0) continue; P2[o * 3] = P[i * 3]; P2[o * 3 + 1] = P[i * 3 + 1]; P2[o * 3 + 2] = P[i * 3 + 2]; N2[o * 3] = Nn[i * 3]; N2[o * 3 + 1] = Nn[i * 3 + 1]; N2[o * 3 + 2] = Nn[i * 3 + 2]; }
   var T2 = null;
   if (TX) { T2 = new Float32Array(n2 * 4); for (i = 0; i < nv; i++) { var o4 = map[i]; if (o4 >= 0) { T2[o4 * 4] = TX[i * 4]; T2[o4 * 4 + 1] = TX[i * 4 + 1]; T2[o4 * 4 + 2] = TX[i * 4 + 2]; T2[o4 * 4 + 3] = TX[i * 4 + 3]; } } }
-  return { pos: P2, nor: N2, idx: out.subarray(0, ni), verts: n2, tris: ni / 3, tx: T2 };
+  var C3 = null;
+  if (m.cv) { C3 = new Float32Array(n2); for (i = 0; i < nv; i++) { var o5 = map[i]; if (o5 >= 0) C3[o5] = m.cv[i]; } }
+  return { pos: P2, nor: N2, idx: out.subarray(0, ni), verts: n2, tris: ni / 3, tx: T2, cv: C3 };
 }
 // mirror an indexed or plain geometry across z = 0 and keep it facing outwards
 function gsxMirror(g) {
@@ -203,6 +356,7 @@ function gsxMergeGeos(list) {
   parts.forEach(function (g) { nv += g.attributes.position.count; if (!anyFlat) ni += g.index.count; });
   var P = new Float32Array(nv * 3), Nn = new Float32Array(nv * 3), UV = new Float32Array(nv * 2), I = anyFlat ? null : (nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni));
   var TX = parts.some(function (g) { return g.attributes.gsxTx; }) ? new Float32Array(nv * 4) : null;
+  var CVm = parts.some(function (g) { return g.attributes.gsxCv; }) ? new Float32Array(nv * 2) : null;
   var ov = 0, oi = 0;
   parts.forEach(function (g) {
     var c = g.attributes.position.count;
@@ -210,12 +364,14 @@ function gsxMergeGeos(list) {
     if (g.attributes.normal) Nn.set(g.attributes.normal.array.subarray(0, c * 3), ov * 3);
     if (g.attributes.uv) UV.set(g.attributes.uv.array.subarray(0, c * 2), ov * 2);
     if (TX && g.attributes.gsxTx) TX.set(g.attributes.gsxTx.array.subarray(0, c * 4), ov * 4);
+    if (CVm && g.attributes.gsxCv) CVm.set(g.attributes.gsxCv.array.subarray(0, c * 2), ov * 2);
     if (I) { var src = g.index.array; for (var k = 0; k < src.length; k++) I[oi + k] = src[k] + ov; oi += src.length; }
     ov += c;
   });
   var m = new Cr();
   m.setAttribute("position", new pn(P, 3)); m.setAttribute("normal", new pn(Nn, 3)); m.setAttribute("uv", new pn(UV, 2));
   if (TX) m.setAttribute("gsxTx", new pn(TX, 4));
+  if (CVm) m.setAttribute("gsxCv", new pn(CVm, 2));
   if (I) m.setIndex(new pn(I, 1));
   m.computeBoundingBox(); m.computeBoundingSphere();
   return m;
@@ -272,6 +428,7 @@ function gsxBoth(g) { return [g, Ur(g)]; }
 // rest to the second (indexed). Border triangles are cut exactly, so the two meshes meet without gaps.
 function gsxSplitGeo(g, fn) {
   var P = g.attributes.position.array, Nn = g.attributes.normal.array, UV = g.attributes.uv.array, I = g.index.array;
+  var CVs = g.attributes.gsxCv ? g.attributes.gsxCv.array : null, xc = [];
   var nv = P.length / 3, gv = new Float32Array(nv);
   for (var i = 0; i < nv; i++) gv[i] = fn(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
   var xp = [], xn = [], xu = [], emap = new Map(), inT = [], outT = [];
@@ -282,6 +439,7 @@ function gsxSplitGeo(g, fn) {
     var px = P[a * 3] + (P[b * 3] - P[a * 3]) * t, py = P[a * 3 + 1] + (P[b * 3 + 1] - P[a * 3 + 1]) * t, pz = P[a * 3 + 2] + (P[b * 3 + 2] - P[a * 3 + 2]) * t;
     var mx = Nn[a * 3] + (Nn[b * 3] - Nn[a * 3]) * t, my = Nn[a * 3 + 1] + (Nn[b * 3 + 1] - Nn[a * 3 + 1]) * t, mz = Nn[a * 3 + 2] + (Nn[b * 3 + 2] - Nn[a * 3 + 2]) * t, L = Math.sqrt(mx * mx + my * my + mz * mz) || 1;
     xp.push(px, py, pz); xn.push(mx / L, my / L, mz / L); xu.push(UV[a * 2] + (UV[b * 2] - UV[a * 2]) * t, UV[a * 2 + 1] + (UV[b * 2 + 1] - UV[a * 2 + 1]) * t);
+    if (CVs) xc.push(CVs[a * 2] + (CVs[b * 2] - CVs[a * 2]) * t, 1);
     k = nv + xp.length / 3 - 1; emap.set(key, k);
     return k;
   };
@@ -296,14 +454,18 @@ function gsxSplitGeo(g, fn) {
   }
   var tot = nv + xp.length / 3, AP = new Float32Array(tot * 3), AN = new Float32Array(tot * 3), AU = new Float32Array(tot * 2);
   AP.set(P); AP.set(xp, nv * 3); AN.set(Nn); AN.set(xn, nv * 3); AU.set(UV); AU.set(xu, nv * 2);
+  var AC = null;
+  if (CVs) { AC = new Float32Array(tot * 2); AC.set(CVs); AC.set(xc, nv * 2); }
   var mk = function (T, flat) {
     var m = new Cr();
     if (flat) {
       var n3 = T.length, FP = new Float32Array(n3 * 3), FN = new Float32Array(n3 * 3);
       for (var j = 0; j < n3; j++) { var v = T[j]; FP[j * 3] = AP[v * 3]; FP[j * 3 + 1] = AP[v * 3 + 1]; FP[j * 3 + 2] = AP[v * 3 + 2]; FN[j * 3] = AN[v * 3]; FN[j * 3 + 1] = AN[v * 3 + 1]; FN[j * 3 + 2] = AN[v * 3 + 2]; }
       m.setAttribute("position", new pn(FP, 3)); m.setAttribute("normal", new pn(FN, 3)); bht(m);
+      if (AC) { var FC = new Float32Array(n3 * 2); for (j = 0; j < n3; j++) { FC[j * 2] = AC[T[j] * 2]; FC[j * 2 + 1] = 1; } m.setAttribute("gsxCv", new pn(FC, 2)); }
     } else {
       m.setAttribute("position", new pn(AP, 3)); m.setAttribute("normal", new pn(AN, 3)); m.setAttribute("uv", new pn(AU, 2));
+      if (AC) m.setAttribute("gsxCv", new pn(AC, 2));
       m.setIndex(new pn(tot < 65536 ? new Uint16Array(T) : new Uint32Array(T), 1));
     }
     m.computeBoundingBox(); m.computeBoundingSphere();

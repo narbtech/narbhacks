@@ -20,7 +20,7 @@ function gsxRevGripS(x, y) { return (x + 40) * -0.844 + (y + 20) * -0.537; }
 
 // side-view outline of the frame, clockwise from the top front corner
 function gsxRevOutline(enc) {
-  var R = GSX_RV, o = [[R.FX, R.CROWN, 0.8], [R.FX, -9.6, 0.4], [R.WX1, -9.6, 0.5], [R.WX1, R.WY1, 1], [R.WX0, R.WY1, 1.2], [R.WX0, R.WY0, 1.2],
+  var R = GSX_RV, o = [[R.FX, R.CROWN, 1.3], [R.FX, -9.6, 0.4], [R.WX1, -9.6, 0.5], [R.WX1, R.WY1, 1], [R.WX0, R.WY1, 1.2], [R.WX0, R.WY0, 1.2],
     [R.WX1, R.WY0, 0.3], [R.WX1, R.LUGT, 0.3], [R.LUGX, R.LUGT, 0.6], [R.LUGX, R.LUGB, 1.6],
     [50.4, -46.9, 30], [44.6, -47.4, 30], [40.4, -48.6, 20], [36.8, -50.1, 12], [34.5, -52.3, 8], [33.7, -56.5, 20],
     // trigger guard, outside
@@ -54,7 +54,7 @@ function gsxRevShield() {
   var cy = xr.CYL_Y, RS = 43.7, cx = 35.8, x1 = GSX_RV.WX0, rd = 19.3;
   return { f: function (x, y, z) {
     var dy = y - cy, ds = Math.sqrt((x - cx) * (x - cx) + dy * dy + z * z) - RS, dc = Math.sqrt(dy * dy + z * z) - rd;
-    return Math.max(gsxSmax(ds, dc, 1.6), x - x1);
+    return gsxSmax(gsxSmax(ds, dc, 1.6), x - x1, 1.1);
   }, b: [-9.6, cy - rd, -rd, x1, cy + rd, rd] };
 }
 // side plate outline (right side): it covers the lockwork, runs a tongue forward under the cylinder to the yoke
@@ -74,14 +74,21 @@ function gsxRevFrameSolid(enc) {
     return w + (R.GW - w) * gz(x, y);
   };
   var rf = function (x, y) {
-    if (x > -3.2 && x < 46 && y > -34.6 && y < 8.5) return 0.5;                        // the window stays crisp
-    var rr = 1.2;
-    if (x > -12) rr += 1.8 * gsxSs(8.5, 11.5, y);                                      // round shoulders of the top strap
-    else if (y > -24) rr = enc ? 3.4 : 2.2;                                            // the back behind the hammer
-    if (gsxRevGripS(x, y) > 13) rr = 1.7;                                               // straps of the grip frame
-    return rr + (1.6 - rr) * gz(x, y);
+    var top = 1.2 + 1.8 * gsxSs(8.5, 11.5, y) * gsxSs(R.FX - 1, R.FX - 7, x);          // round shoulders of the top strap
+    var back = 1.2 + ((enc ? 3.4 : 2.2) - 1.2) * gsxSs(-27, -21, y);                   // the back behind the hammer
+    var rr = back + (top - back) * gsxSs(-14, -9, x);
+    rr += (1.7 - rr) * gsxSs(11, 15, gsxRevGripS(x, y));                               // straps of the grip frame
+    rr += (1.6 - rr) * gz(x, y);
+    return rr + (0.5 - rr) * gsxSs(-4.4, -2.6, x) * gsxSs(-36, -34, y) * gsxSs(9.6, 8, y);   // the window and the front face stay crisp
   };
-  var body = G.blend(1, G.extrude(S, wf, rf), gsxRevShield());
+  // the shield flares out of the frame's side through a generous hollow, but shares the breech face with it squarely
+  var ext = G.extrude(S, wf, rf), sh = gsxRevShield();
+  var body = { f: function (x, y, z) {
+    var a = ext.f(x, y, z);
+    if (x > R.WX0 + 4 || x < -14 || Math.abs(y - cy) > 24) return a;
+    var b = sh.f(x, y, z), k = 3 * gsxSs(R.WX0 - 0.2, R.WX0 - 2.6, x);
+    return k > 0.02 ? G.smin(a, b, k) : Math.min(a, b);
+  }, b: [ext.b[0], ext.b[1], -19.6, ext.b[3], ext.b[4], 19.6] };
   var cuts = [G.cyl("x", R.WX1 - 0.2, R.FX + 2, 0, 0, 8.2, 0),                           // the barrel's thread
     G.box(-17.5, 51.5, R.CROWN - 0.8, R.CROWN + 3, -3, 3, 0.25),                       // groove the sight leaf lies in
     enc ? G.box(-40, -9.9, -30, 9.4, -3.45, 3.45, 0.4) : G.box(-47, -9.9, -30, 22, -3.45, 3.45, 0.3),   // hammer slot
@@ -89,11 +96,11 @@ function gsxRevFrameSolid(enc) {
     G.box(3, 13, -44, -33, -2, 2, 0.3),                                                // cylinder stop
     G.cyl("x", -12, R.WX0 + 1, 0, 0, 1.1, 0),                                          // firing pin hole
     G.extrude(G.shape([G.fillet(gsxRevPlateOutline())], 0.2), 1.2, 0, hw - 1.4 + 1.2)]; // pocket the side plate sits in
-  return G.sub.apply(null, [body, 0.3].concat(cuts));
+  return G.sub.apply(null, [body, 0].concat(cuts));
 }
 function gsxRevFrame(enc) {
   var R = GSX_RV, hw = xr.HALF_W;
-  return gsxPart().sdf("metal", gsxRevFrameSolid(enc), 0.55, { lip: 1.2 })
+  return gsxPart().sdf("metal", gsxRevFrameSolid(enc), 0.5, { lip: 1.2 })
     .kit("steelBright", le(2.2, R.WX0 - 0.05, R.WX0 + 0.15, 0, 0, 16))               // firing pin bushing
     .out();
 }
@@ -113,12 +120,11 @@ function gsxRevSidePlate() {
 // yoke (crane): the arm in front of the cylinder, its pivot barrel along the bottom, and the tube the cylinder turns on
 function gsxRevCrane() {
   var G = GSXS, R = GSX_RV, hw = xr.HALF_W, cy = xr.CYL_Y;
-  var o = [[R.WX1 + 0.4, -9.95, 0.5], [R.FX - 0.1, -9.95, 0.5], [R.FX - 0.1, -25.4, 1.8], [R.LUGX + 0.2, -27.4, 1.2], [R.LUGX + 0.2, -29.2, 1.4],
-    [R.LUGX - 2, R.LUGT + 0.12, 1.4], [R.WX1 + 0.4, R.LUGT + 0.12, 0.3]];
-  var arm = G.extrude(G.shape([G.fillet(o)], 0.2), hw - 0.1, 1.2);
-  var boss = G.cyl("x", R.WX1 + 0.4, R.LUGX - 0.3, R.LUGT + 2.55, 0, 2.45, 0.4);
-  var s = G.sub(G.blend(0.6, arm, G.inter(boss, G.box(R.WX1, R.LUGX, R.LUGT, R.LUGT + 6, -hw - 2, hw + 2, 0), 0)), 0.25, G.cyl("x", 41, R.FX + 2, cy, 0, 3.2, 0));
-  return gsxPart().sdf("metal", s, 0.5)
+  var o = [[R.WX1 + 0.4, -9.95, 0.5], [R.FX - 0.1, -9.95, 0.5], [R.FX - 0.1, -24.6, 2.4], [R.LUGX + 0.2, -28.8, 2.2], [R.LUGX + 0.2, R.LUGT + 0.12, 0.5],
+    [R.WX1 + 0.4, R.LUGT + 0.12, 0.3]];
+  var arm = G.extrude(G.shape([G.fillet(o)], 0.2), hw - 0.06, 0.5);
+  var s = G.sub(arm, 0.25, G.cyl("x", 41, R.FX + 2, cy, 0, 3.2, 0));
+  return gsxPart().sdf("metal", s, 0.45)
     .kit("metal", fe([[3.2, 2.6], [3.2, 4.5], [42.1, 4.5], [42.1, 6.2], [R.WX1 + 0.5, 6.2], [R.WX1 + 0.5, 2.6], [3.2, 2.6]], cy, 0, 28))
     .out();
 }
@@ -127,11 +133,11 @@ function gsxRevCrane() {
 // per profile: barrel radius at the frame and at the muzzle, rib top and half width (0 = none), the height the
 // front sight sits at, the lug's radius and underside (0 = none)
 var GSX_RVB = {
-  full: { r0: 9.5, r1: 9.5, rib: 13.3, rw: 4, seat: 15.5, lr: 7.3, lb: -18.3 },
-  rib: { r0: 9.5, r1: 9.5, rib: 15.2, rw: 3.9, seat: 15.2, lr: 7.3, lb: -18.3 },
-  slab: { r0: 9.5, r1: 9.5, rib: 12.4, rw: 4.2, seat: 14.2, lr: 0, lb: -19.5 },
-  half: { r0: 9.1, r1: 8.8, rib: 11.8, rw: 3.3, seat: 13.4, lr: 6.6, lb: -18.2 },
-  taper: { r0: 9, r1: 7.6, rib: 0, rw: 0, seat: 11.5, lr: 0, lb: 0 }
+  full: { r0: 9.45, r1: 9.45, rib: 13.3, rw: 4, seat: 15.9, lr: 6.5, lb: -18.3 },
+  rib: { r0: 9.45, r1: 9.45, rib: 15.2, rw: 3.9, seat: 16.4, lr: 6.5, lb: -18.3 },
+  slab: { r0: 9.5, r1: 9.5, rib: 12.4, rw: 4.2, seat: 15.4, lr: 0, lb: -19.5 },
+  half: { r0: 9.1, r1: 8.8, rib: 11.8, rw: 3.3, seat: 15, lr: 6, lb: -18.2 },
+  taper: { r0: 9, r1: 7.6, rib: 0, rw: 0, seat: 14, lr: 0, lb: 0 }
 };
 function gsxRevProf(e) { return e === true ? "rib" : e === false ? "full" : e; }
 function gsxRevSeat(e) { var p = GSX_RVB[gsxRevProf(e)]; return p ? p.seat : 7.4; }
@@ -149,26 +155,32 @@ function gsxRevRbox(z, y, cyy, hz, hy, r) {
   var qx = Math.abs(z) - hz + r, qy = Math.abs(y - cyy) - hy + r;
   return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
 }
+// the base the front sight stands on: where it starts, how long its incline is, its half width
+function gsxRevSightBase(L, k) {
+  var P = GSX_RVB[k], a = rw(L), ex = a - xr.NOSE_X, top = P.rib || P.r1, rise = P.seat - top;
+  var len = Math.max(14, Math.min(44, ex * 0.52)), run = Math.max(4, Math.min(rise / 0.29, len - 8));
+  return { x0: a - 1.4 - len, run: run, top: top, rise: rise, bw: P.rib ? Math.min(P.rw - 0.1, 3.9) : 3.2 };
+}
 function gsxRevBarrel(L, e) {
   var k = gsxRevProf(e), P = GSX_RVB[k];
   if (!P) return null;                                    // the single-action barrel stays the base builder's
-  var G = GSXS, FX = xr.NOSE_X, a = rw(L), cy = xr.CYL_Y, rod = Qae(L), x0 = FX + 0.05, rm = k === "taper" ? 1.6 : 3.2;
+  var G = GSXS, FX = xr.NOSE_X, a = rw(L), cy = xr.CYL_Y, rod = Qae(L), x0 = FX - 0.6, rm = k === "taper" ? 1.4 : 2.2;      // the rear end sits just inside the frame
   var rr = function (x) { return P.r0 + (P.r1 - P.r0) * Math.min(1, Math.max(0, (x - FX) / (a - FX))); };
   var tube = k === "slab"
     ? gsxRevBar(function (z, y) {
       var st = y >= P.lb + 8.4 ? Math.abs(z) - 8.4 : Math.hypot(z, y - P.lb - 8.4) - 8.4;
       return Math.max(st, y - P.rib, (Math.abs(z) + y - P.rib - P.rw) * 0.7071);
-    }, x0, a, 0.3, rm, [P.lb, -8.4, P.rib, 8.4])
-    : gsxRevBar(function (z, y, x) { return Math.hypot(z, y) - rr(x); }, x0, a, 0.3, rm, [-P.r0, -P.r0, P.r0, P.r0]);
+    }, x0, a, 0, rm, [P.lb, -8.4, P.rib, 8.4])
+    : gsxRevBar(function (z, y, x) { return Math.hypot(z, y) - rr(x); }, x0, a, 0, rm, [-P.r0, -P.r0, P.r0, P.r0]);
   var s = tube;
   if (P.lr) {
+    // the lug is a round bar under the barrel; where the two meet there is a groove along each side
     var lc = P.lb + P.lr, le2 = k === "half" ? (L <= 3.2 ? a - 0.6 : Math.min(rod + 4, a - 1)) : a;
-    var lug = gsxRevBar(function (z, y) { var t = Math.max(lc, Math.min(-3, y)); return Math.hypot(z, y - t) - P.lr; },
-      x0, le2, 0.3, k === "half" && le2 < a - 2 ? 5 : rm, [P.lb, -P.lr, -3 + P.lr, P.lr]);
-    s = G.blend(2, s, lug);
+    var lug = gsxRevBar(function (z, y) { return Math.hypot(z, y - lc) - P.lr; }, x0, le2, 0, k === "half" && le2 < a - 2 ? 5 : rm, [P.lb, -P.lr, lc + P.lr, P.lr]);
+    s = G.blend(0.7, s, lug);
   }
   if (P.rib && k !== "slab") {
-    var rib = gsxRevBar(function (z, y) { return gsxRevRbox(z, y, (P.rib + 4) / 2, P.rw, (P.rib - 4) / 2, 0.7); }, x0, a, 0.3, 1, [4, -P.rw, P.rib, P.rw]);
+    var rib = gsxRevBar(function (z, y) { return gsxRevRbox(z, y, (P.rib + 4) / 2, P.rw, (P.rib - 4) / 2, 0.7); }, x0, a, 0, 1, [4, -P.rw, P.rib, P.rw]);
     if (k === "rib") {
       var vents = [];
       for (var h = FX + 8; h + 8.6 < a - 20; h += 12.5) vents.push(G.box(h, h + 8.6, 10.5, 12.8, -6, 6, 1));
@@ -176,20 +188,26 @@ function gsxRevBarrel(L, e) {
     }
     s = G.blend(0.9, s, rib);
   }
-  // the ramp the front sight stands on
-  var top = P.rib || P.r1, rise = P.seat - top;
-  if (rise > 0.3) {
-    var xr0 = a - 17.5 - 6 * rise, bw = P.rib ? Math.min(P.rw - 0.15, 3.6) : 3.2;
-    var ramp = G.extrude(G.shape([G.fillet([[xr0, top - 1.2], [a - 17.5, P.seat, 3], [a - 1.9, P.seat, 0.8], [a - 1.2, top - 1.2]])], 0.15), bw, 0.45);
-    s = G.blend(0.5, s, ramp);
+  // the base the front sight stands on: a long incline up from the rib, then level to the muzzle
+  var B = gsxRevSightBase(L, k);
+  if (B.rise > 0.3) {
+    var sl = B.rise / B.run;
+    var base = G.extrude(G.shape([G.fillet([[B.x0 - 1.5 / sl, B.top - 1.5], [B.x0 + B.run, P.seat, 5], [a - 1.5, P.seat, 0.9], [a - 1.1, B.top - 1.5]])], 0.15), B.bw, 0.5);
+    s = G.blend(0.5, s, base);
   }
   if (k === "taper") s = G.blend(1.4, s, G.box(rod + 0.5, rod + 8, cy - 3.6, -5, -3.2, 3.2, 1.4));     // locking lug for the rod's tip
+  var c1 = Math.min(6.1, P.r1 - rm - 0.9);
   var cuts = [G.cyl("x", x0 - 1, a + 1, 0, 0, 4.5, 0),
-    G.revolveX(G.shape([[[a - 2.2, 0], [a - 2.2, 4.4], [a + 0.6, 6.9], [a + 3, 6.9], [a + 3, 0]]], 0.15), 0, 0)];   // crown
+    G.revolveX(G.shape([[[a - 1.5, 0], [a - 1.5, 4.5], [a + 0.3, c1], [a + 3, c1], [a + 3, 0]]], 0.12), 0, 0)];   // crown
   if (k === "taper") cuts.push(G.cyl("x", rod - 1, rod + 3, cy, 0, 2.7, 0));
   else cuts.push(G.cyl("x", FX - 1, rod + 1.6, cy, 0, 3.35, 0), G.box(FX - 1, rod + 1.6, cy - 3.35, cy + 3.35, -14, 0, 0));   // the rod's recess, open to the left
   s = G.sub.apply(null, [s, 0.3].concat(cuts));
-  var tex = function (x, y, z, nx, ny, nz) { return P.rib && ny > 0.9 && y > P.rib - 0.3 ? [3, 20, 0.85] : null; };
+  // the rib is grooved lengthwise against glare, the sight base across
+  var tex = function (x, y, z, nx, ny, nz) {
+    if (ny < 0.8) return null;
+    if (B.rise > 0.3 && x > B.x0 + 1 && y > B.top + 0.3 && Math.abs(z) < B.bw - 0.3) return [3, 20 + Math.PI / 2, 0.8];
+    return P.rib && ny > 0.9 && y > P.rib - 0.3 ? [3, 20, 0.85] : null;
+  };
   return gsxPart().sdf("metal", s, 0.5, { tex: tex })
     .kit("metal", fe([[xr.CYL_X1 + 0.2, 4.6], [xr.CYL_X1 + 0.2, 6.6], [xr.CYL_X1 + 1.2, 7.9], [FX + 0.5, 7.9], [FX + 0.5, 4.6]], 0, 0, 32))
     .kit("rubber", le(4.4, xr.CYL_X1 + 1, a - 2.5, 0, 0, 20))
@@ -197,30 +215,44 @@ function gsxRevBarrel(L, e) {
 }
 
 // ---------- cylinder: one turned solid; chambers, flutes and stop notches are repeated round the axis
+// a teardrop in the plane: a circle of radius r1 at the origin running out to one of radius r2 at (0, h)
+function gsxTear(px, py, r1, r2, h) {
+  px = Math.abs(px);
+  var b = (r1 - r2) / h, a = Math.sqrt(1 - b * b), k = py * a - px * b;
+  if (k < 0) return Math.sqrt(px * px + py * py) - r1;
+  if (k > a * h) return Math.sqrt(px * px + (py - h) * (py - h)) - r2;
+  return px * a + py * b - r1;
+}
 function gsxRevCylinder(n, fluted, kind) {
-  var G = GSXS, R = xr.CYL_R, cy = xr.CYL_Y, x1 = xr.CYL_X1, sa = kind === "sa", PI = Math.PI;
+  var G = GSXS, R = xr.CYL_R, cy = xr.CYL_Y, x1 = xr.CYL_X1, sa = kind === "sa", PI = Math.PI, xm = x1 / 2;
   var pr = _V(n), rc = OT(n), step = 2 * PI / n;
   var fr = n === 8 ? 3.8 : n === 7 ? 4.4 : n === 5 ? 5.5 : 5, fh = (n === 8 ? 22 : n === 7 ? 22.2 : 22.5) - 0.3, xa = 15 + Math.sqrt(Math.max(fr * fr - (fh - R) * (fh - R), 0));
   var fold = function (th, c0) { var d = th - c0; return d - step * Math.round(d / step); };
   var star = sa ? null : G.shape([e0t(n)], 0.2);
   var f = function (x, y, z) {
     var dy = y - cy, rho = Math.sqrt(dy * dy + z * z), th = Math.atan2(dy, z);
-    var d = Math.max(rho - R, -x, x - x1, (x - x1 + rho - R + 1.3) * 0.7071, (-x + rho - R + 0.35) * 0.7071);
+    // the turned blank: its front edge is rounded over, its rear edge only broken
+    var re = x > xm ? 1.3 : 0.45, qx = Math.abs(x - xm) - xm + re, qr = rho - R + re, ox = qx > 0 ? qx : 0, or = qr > 0 ? qr : 0;
+    var d = Math.min(Math.max(qx, qr), 0) + Math.sqrt(ox * ox + or * or) - re;
     var a = fold(th, PI / 2), cu = rho * Math.cos(a) - pr, cv = rho * Math.sin(a);
-    d = Math.max(d, rc - Math.sqrt(cu * cu + cv * cv), (sa ? 3.2 : 4.6) - rho);
+    d = gsxSmax(d, rc - Math.sqrt(cu * cu + cv * cv), 0.3);
+    d = gsxSmax(d, (sa ? 3.2 : 4.6) - rho, 0.3);
     if (fluted) {
       var b = fold(th, PI / 2 + step / 2), fu = rho * Math.cos(b) - fh, fv = rho * Math.sin(b), fx = Math.max(xa - x, 0);
-      d = gsxSmax(d, fr - Math.sqrt(fu * fu + fv * fv + fx * fx), 0.3);
+      d = gsxSmax(d, fr - Math.sqrt(fu * fu + fv * fv + fx * fx), 0.6);
     }
-    // stop notch and the shallow lead the bolt rides in on
+    // stop notch: a slot along the axis; the stop rides into it down a shallow teardrop cut on the side it comes from
     var c = fold(th, 1.5 * PI), nu = rho * Math.cos(c), nv = rho * Math.sin(c);
-    var dn = Math.max(Math.abs(nv) - 1.6, R - 1.3 - nu, Math.abs(x - 5.4) - 2.8);
-    var dl = Math.max(nv - 6.2, 1.2 - nv, R - 0.55 + 0.45 * (nv - 1.6) / 4.6 - nu, Math.abs(x - 5.4) - 2.2);
-    d = Math.max(d, -Math.min(dn, dl));
+    if (nu > R - 2.2 && x < 9 && nv > -7.6 && nv < 7.6) {
+      var nl = sa ? -nv : nv, qa = Math.abs(x - 4.8) - 2.05, qb = Math.abs(nv) - 0.9, oa = qa > 0 ? qa : 0, ob = qb > 0 ? qb : 0;
+      var dn = gsxSmax(Math.min(Math.max(qa, qb), 0) + Math.sqrt(oa * oa + ob * ob) - 0.35, R - 1.3 - nu, 0.6);
+      var lt = (nl - 1.2) / 4, dl = gsxSmax(gsxTear(x - 4.8, nl - 1.4, 1.25, 0.35, 3.9), R - 0.8 * (1 - (lt < 0 ? 0 : lt > 1 ? 1 : lt)) - nu, 0.5);
+      d = gsxSmax(d, -Math.min(dn, dl), 0.25);
+    }
     if (star && x < 3.6) d = Math.max(d, -Math.max(star.d(z, y), x - 3));
     return d;
   };
-  return gsxPart().sdf("metal", { f: f, b: [0, cy - R, -R, x1, cy + R, R] }, 0.45, { lip: 1.3 }).out();
+  return gsxPart().sdf("metal", { f: f, b: [0, cy - R, -R, x1, cy + R, R] }, 0.36, { lip: 1.3 }).out();
 }
 
 // ---------- hammer, drawn at rest: a flat body in the frame's slot and a thin spur with a checkered thumb pad
@@ -287,32 +319,44 @@ function gsxRevRear(t, outline) {
 }
 
 // ---------- front sights: each stands on the barrel's ramp (i = its seat) and reaches the same height as before
+// A revolver's front sight stands higher over the bore than its rear sight (the muzzle rises before the bullet
+// leaves), so the blade's top is above the base app's level line.
+function gsxRevFrontTop(e) { return ACe(e) - 0.2 + (e === "fixed" ? 1.2 : 2.2); }
 function gsxRevFront(t, e, L, n) {
   if (t === "sablade") return null;
-  var G = GSXS, a = rw(L), i = DV(n), o = ACe(e) - 0.2, s = a - 15, l = a - 3;
+  var G = GSXS, a = rw(L), i = DV(n), o = gsxRevFrontTop(e), ex = a - xr.NOSE_X, l = a - 2.6, s = l - Math.max(11, Math.min(19, ex * 0.23));
   var u = t === "bigdot" || t === "xsfo" ? 2.2 : t === "patridge" ? 1.9 : t === "bead" ? 1.3 : 1.6;
   var mat = t === "ramp" && e === "fixed" ? "metal" : "steel";
-  var P;
-  if (t === "ramp" || t === "redramp") P = [[l + 0.3, i - 0.4], [s - 0.5, i - 0.4], [s - 0.5, i + 0.45], [l - 3.4, o, 0.5], [l - 0.9, o, 0.6], [l + 0.3, i + 1.2, 0.8]];
+  // the ramp's face rises at about 22 degrees and levels off before the front
+  var xt = Math.min(s - 0.5 + (o - i - 0.35) / 0.404, l - 3.5), P;
+  if (t === "ramp" || t === "redramp") P = [[l + 0.3, i - 0.4], [s - 0.5, i - 0.4], [s - 0.5, i + 0.35], [xt, o, 0.7], [l - 0.6, o, 0.5], [l + 0.3, i + 1, 0.8]];
   else if (t === "patridge") P = [[l + 0.3, i - 0.4], [s - 0.5, i - 0.4], [s - 0.3, i + 0.5], [s + 0.5, o, 0.25], [l - 3, o - 0.35, 2], [l + 0.3, i + 1, 1.5]];
   else if (t === "bead") P = [[l + 0.3, i - 0.4], [s - 0.5, i - 0.4], [s - 0.3, i + 0.5], [s + 0.6, o - 1.5, 0.3], [s + 3.4, o - 1.5, 0.6], [l + 0.3, i + 1, 1.5]];
   else P = [[l + 0.3, i - 0.4], [s - 0.5, i - 0.4], [s - 0.5, i + 0.5], [s + 0.2, o - 0.5, 0.5], [s + 3.6, o, 1.6], [l + 0.3, i + 1.2, 2]];
   var p = gsxPart();
-  if (t === "ramp") {
+  if (t === "ramp" || t === "redramp") {
     var blade = G.extrude(G.shape([G.fillet(P)], 0.1), u, 0.22);
-    p.sdf(mat, blade, 0.28, { tex: function (x, y, z, nx, ny, nz) { return nx < -0.15 && ny > 0.5 && Math.abs(nz) < 0.4 ? [3, -1.22, 0.75] : null; } });
+    // the face towards the eye is grooved across against glare (on the red ramp only below the insert)
+    var ym = t === "redramp" ? i + 0.35 + (o - i - 0.35) * 0.46 : 1e9;
+    p.sdf(mat, blade, 0.28, { tex: function (x, y, z, nx, ny, nz) { return nx < -0.15 && ny > 0.5 && Math.abs(nz) < 0.4 && y < ym ? [3, -1.22, 0.75] : null; } });
   } else if (t === "fibre") {
     // a low blade with two posts that hold a light-gathering rod
     var body = G.extrude(G.shape([G.fillet(P)], 0.1), u, 0.22);
-    p.sdf(mat, G.sub(body, 0.12, G.box(s + 2.2, l - 3.2, o - 2.3, o + 2, -3, 3, 0.3), G.cyl("x", s - 1, l - 1.4, o - 1.2, 0, 1.12, 0)), 0.26);
-    p.kit("green", le(1.05, s + 0.3, l - 1.6, o - 1.2, 0, 14));
+    p.sdf(mat, G.sub(body, 0.12, G.box(s + 2.2, s + 8.8, o - 2.3, o + 2, -3, 3, 0.3), G.cyl("x", s - 1, s + 10.6, o - 1.2, 0, 1.12, 0)), 0.26);
+    p.kit("green", le(1.05, s + 0.3, s + 10.4, o - 1.2, 0, 14));
   } else p.kit(mat, q(N(P), -u, u, 0.25, 2));
-  if (t === "redramp") p.kit("redAnodized", q(N([[l - 7.3, o - 2.6], [l - 3.6, o - 0.1], [l - 2.3, o - 0.1], [l - 6.2, o - 3]]), -u - 0.06, u + 0.06));
+  if (t === "redramp") {
+    // the red insert let into the upper half of the ramp's face
+    var f0 = 0.5, ax = s - 0.5 + (xt - s + 0.5) * f0, ay = i + 0.35 + (o - i - 0.35) * f0;
+    p.kit("redAnodized", q(N([[ax - 0.03, ay + 0.06], [xt - 0.1, o + 0.05], [xt + 2, o + 0.05], [ax + 0.75, ay - 1.75]]), -u - 0.05, u + 0.05));
+  }
   else if (t === "bead") p.kit("gold", Wi(1.5, s + 1.9, o - 1.5, 0, 16));
   else if (t === "xsfo") p.kit("red", le(1.25, s - 0.45, s + 5, o - 1.75, 0, 14));
   else if (t === "minimal") { p.kit("white", it(1.3, 0.75, s - 0.4, s + 0.1, o - 1.9, 0, 16)); p.kit("tritium", le(0.75, s - 0.45, s + 0.05, o - 1.9, 0, 12)); }
   else if (t === "bigdot") { p.kit("white", it(2, 0.85, s - 0.45, s + 0.15, o - 2.3, 0, 20)); p.kit("tritium", le(0.85, s - 0.5, s + 0.1, o - 2.3, 0, 12)); }
-  p.kit("steelBright", Q(0.55, -u - 0.08, u + 0.08, a - 8.5, i + 0.55, 8));
+  // the cross pin that holds the blade's foot in the barrel's base
+  var k = gsxRevProf(n), B = GSX_RVB[k] ? gsxRevSightBase(L, k) : null, pw = B && B.rise > 1.6 ? B.bw : u;
+  p.kit("steelBright", Q(0.6, -pw - 0.07, pw + 0.07, (s + l) / 2 + 1.5, B && B.rise > 1.6 ? i - 1 : i + 0.55, 8));
   return p.out();
 }
 
@@ -395,11 +439,16 @@ function gsxRevGrip(t) {
   }
   var s = G.sub.apply(null, [body, 0.3].concat(cuts));
   var tex = !D.tex ? null : function (x, y, z, nx, ny, nz) {
-    if (Math.abs(nz) < 0.62 || S.d(x, y) > -(D.txIn || 4.5)) return null;
-    if (D.txY !== undefined && y > D.txY) return null;
-    if (D.lobe && x > -36.5 && y > -76) return null;                                // the lobe behind the guard is smooth
+    if (Math.abs(nz) < 0.62) return null;
+    var zd = -S.d(x, y) - (D.txIn || 4.5);                                          // how far inside the pattern's border (mm)
+    if (D.txY !== undefined) {
+      var dt = D.txY - (D.lobe ? 0.012 * (x + 60) * (x + 60) : 0) - y;              // moulded grips: the panel's top edge is an arch
+      zd = D.lobe ? G.smin(zd, dt, 4) : Math.min(zd, dt);
+    }
+    if (D.lobe) zd = G.smin(zd, Math.hypot(x + 24, y + 61) - 19.5, 5);              // the lobe behind the guard is smooth
+    if (zd <= 0) return null;
     if (D.diamond && (y > -42 || Math.abs(x - D.screw[0]) * 0.85 + Math.abs(y - D.screw[1]) * 0.55 < 6.4)) return null;
-    return D.tex;
+    return D.lobe ? [D.tex[0], D.tex[1], D.tex[2], zd / 2.4] : D.tex;                // moulded pebbling runs out towards its border
   };
   // wood grain runs down the grip
   var uv = D.wood ? function (x, y, z) { return [-(y + 20) * 0.96 - (x + 40) * 0.3 + (z > 0 ? 137 : 20), (x + 40) * 0.96 - (y + 20) * 0.3 + (z > 0 ? 61 : 0)]; } : null;
