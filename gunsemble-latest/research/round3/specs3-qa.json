@@ -1,0 +1,378 @@
+{
+ "note": "QA pass on specs3.json (2026-12-09): pages re-read, other chamberings from the maker's own pages, and actions the page did not print. set replaces fields, drop removes them, also adds a chambering from another maker page, offeredSource is the page that lists the calibers, figures says which version the figures describe.",
+ "fixes": {
+  "springfield-armory-1911-ronin": {
+   "why": "The helper's page address names the Ronin Operator, a railed version. The record now comes from the .45 ACP Ronin page, read in QA; the 9mm and 10mm Ronin are listed from their own pages.",
+   "set": {
+    "caliber": ".45 ACP",
+    "capacity": "8",
+    "barrelLengthIn": 5.0,
+    "weightOz": 40.0,
+    "action": "Semi-automatic",
+    "conditions": "Weight as printed; the page does not say loaded or unloaded.",
+    "asStated": "PX9120L: Caliber .45 ACP; Magazines 8-Round, (1) magazine; Barrel 5\" Forged Stainless Steel, Match Grade, 1:16; Weight 40 oz; Length 8.6\"; Discontinued: Yes",
+    "summary": "Full-size 5-inch 1911 from Springfield's Ronin line with a forged stainless match-grade barrel, made in .45 ACP, 9mm and 10mm.",
+    "source": {
+     "url": "https://www.springfield-armory.com/1911-series-handguns/1911-ronin-handguns/1911-ronin-45-acp-handgun/",
+     "publisher": "Springfield Armory",
+     "kind": "manufacturer",
+     "title": "1911 Ronin .45 ACP Handgun - PX9120L",
+     "retrievedAt": "2026-12-09"
+    },
+    "listing": {
+     "retailerId": "springfield-armory",
+     "kind": "manufacturer-page",
+     "url": "https://www.springfield-armory.com/1911-series-handguns/1911-ronin-handguns/1911-ronin-45-acp-handgun/",
+     "title": "1911 Ronin .45 ACP Handgun"
+    },
+    "notes": "Springfield marks PX9120L discontinued."
+   },
+   "figures": "PX9120L: .45 ACP, 5 in barrel",
+   "also": [
+    {
+     "caliber": "9mm Luger",
+     "source": {
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-ronin-handguns/1911-ronin-9mm-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 Ronin 9mm Handgun - PX9119L",
+      "retrievedAt": "2026-12-09"
+     }
+    },
+    {
+     "caliber": "10mm Auto",
+     "source": {
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-ronin-handguns/1911-ronin-10mm-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 Ronin 10mm Handgun - PX9121L",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "sig-sauer-p226-x-five": {
+   "why": "Re-read: the SKU read (226X5-9-CL2-SAO-10) ships 10-round magazines, and the details list \"(3) 20rd steel magazines with alloy basepads or (3) 10rd steel magazines\".",
+   "set": {
+    "capacity": "10 or 20",
+    "asStated": "SKU 226X5-9-CL2-SAO-10: Caliber 9mm Luger; (3) 10rd Steel Mag; details: (3) 20rd steel magazines with alloy basepads or (3) 10rd steel magazines; Barrel Length 5 in [127 mm]; Weight 45.6 oz [1292.7 g]; Action SAO",
+    "summary": "Competition-style full-size P226 with a 5-inch barrel, a single-action-only trigger and 10- or 20-round steel magazines."
+   },
+   "figures": "P226 XFive Classic (226X5-9-CL2-SAO-10)"
+  },
+  "sig-sauer-mcx-spear-lt": {
+   "why": "SIG's MCX-SPEAR LT article says it is available in 300BLK, 556 NATO and 762x39, so the owner picks the chamber.",
+   "set": {
+    "calibersOffered": [
+     "5.56x45mm NATO",
+     ".300 AAC Blackout",
+     "7.62x39mm"
+    ],
+    "summary": "Lighter-weight MCX-SPEAR LT, offered in 5.56 NATO, .300 BLK and 7.62x39; the figures are for the 16-inch 5.56 rifle with a 30-round magazine."
+   },
+   "offeredSource": {
+    "url": "https://www.sigsauer.com/blog/the-evolution-of-the-sig-sauer-mcx-introducing-the-mcx-spear-lt",
+    "publisher": "SIG Sauer",
+    "kind": "manufacturer",
+    "title": "The Evolution of the SIG SAUER MCX: Introducing the MCX-SPEAR-LT",
+    "retrievedAt": "2026-12-09"
+   },
+   "figures": "RMCX-556N-16B-LT-B: 5.56 NATO, 16 in barrel"
+  },
+  "sig-sauer-mcx-spear": {
+   "why": "SIG sells an MCX-SPEAR 6.8x51 rifle (.277 SIG Fury) on its own page, so the owner picks the chamber.",
+   "set": {
+    "summary": "Full-size short-stroke-piston rifle from SIG's MCX-SPEAR family, sold in 7.62x51 and 6.8x51 (.277 SIG Fury); the figures are for the 16-inch 7.62x51 rifle."
+   },
+   "figures": "RSPEAR-762-16B: 7.62x51mm NATO, 16 in barrel",
+   "also": [
+    {
+     "caliber": ".277 SIG Fury",
+     "as": "SIG lists it as 6.8x51",
+     "source": {
+      "url": "https://www.sigsauer.com/mcx-spear-6-8-x-51.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "MCX-SPEAR 6.8X51 Rifle",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "sig-sauer-p220-legion": {
+   "why": "SIG also sells a P220 Legion in 10mm Auto (its own page), so the owner picks the chamber.",
+   "set": {
+    "summary": "Full-size DA/SA P220 from SIG's Legion line, sold in .45 ACP and 10mm Auto; the figures are for the .45 ACP version with a 4.4-inch barrel."
+   },
+   "figures": "220R-45-LEGION-R2: .45 ACP",
+   "also": [
+    {
+     "caliber": "10mm Auto",
+     "source": {
+      "url": "https://www.sigsauer.com/p220-legion-10mm.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "P220 LEGION 10MM 10mm Auto Pistol",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "springfield-armory-1911-emissary": {
+   "why": "Springfield also lists a 9mm Emissary. The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic",
+    "summary": "Full-size 5-inch 1911 from Springfield's Emissary line, made in .45 ACP and 9mm; the figures are for the .45 ACP version with two 8-round magazines."
+   },
+   "figures": "PX9230L: .45 ACP, 5 in barrel",
+   "also": [
+    {
+     "caliber": "9mm Luger",
+     "source": {
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-emissary-handguns/1911-emissary-9mm-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 Emissary 9mm Handgun - PX9219L",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "springfield-armory-1911-operator": {
+   "why": "Springfield also lists a 9mm Operator. The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic",
+    "summary": "Full-size 5-inch 1911 from Springfield's Operator line, made in .45 ACP and 9mm; the figures are for the .45 ACP version with two 8-round magazines."
+   },
+   "figures": "PO9230: .45 ACP, 5 in barrel",
+   "also": [
+    {
+     "caliber": "9mm Luger",
+     "source": {
+      "url": "https://www.springfield-armory.com/1911-series-handguns/1911-operator-handguns/1911-operator-aos-9mm-handgun/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "1911 Operator AOS 9mm Handgun - PO9229AOS",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "springfield-armory-1911-trp": {
+   "why": "Springfield announced the TRP in 9mm and in 10mm. The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic",
+    "summary": "Full-size 5-inch 1911 from Springfield's TRP line, made in .45 ACP, 9mm and 10mm; the figures are for the .45 ACP TRP Classic with three 8-round magazines."
+   },
+   "figures": "TRP Classic PC9125: .45 ACP, 5 in barrel",
+   "also": [
+    {
+     "caliber": "9mm Luger",
+     "source": {
+      "url": "https://www.springfield-armory.com/intel/press-releases/springfield-armory-announces-launch-of-optics-ready-trp-aos-1911-pistols-in-45-and-9mm/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "Springfield Armory Announces Launch of Optics-Ready TRP AOS 1911 Pistols in .45 and 9mm",
+      "retrievedAt": "2026-12-09"
+     }
+    },
+    {
+     "caliber": "10mm Auto",
+     "source": {
+      "url": "https://www.springfield-armory.com/intel/press-releases/springfield-armorys-1911-trp-now-available-in-10mm/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "Springfield Armory's 1911 TRP Now Available in 10mm",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "springfield-armory-xd-s-mod-2-3-3": {
+   "why": "Springfield also lists the XD-S Mod.2 3.3 in .45 ACP. The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic",
+    "summary": "Single-stack subcompact XD-S Mod.2 with a 3.3-inch barrel, made in 9mm and .45 ACP; the figures are for the 9mm version with 7- and 9-round magazines."
+   },
+   "figures": "9mm version with tritium front sight",
+   "also": [
+    {
+     "caliber": ".45 ACP",
+     "source": {
+      "url": "https://www.springfield-armory.com/xd-series-handguns/xd-s-mod-2-handguns/xd-s-mod-2-33-single-stack-45-acp-handgun-tritium-sight",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "XD-S Mod.2 3.3\" Single Stack .45 ACP Handgun w/ Tritium Sight - XDSG93345BT",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "taurus-th40": {
+   "why": "The model name fixes .40 S&W; 9mm is the TH9, its own catalog entry.",
+   "drop": [
+    "calibersOffered"
+   ]
+  },
+  "springfield-armory-hellcat-pro-osp": {
+   "why": "The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   }
+  },
+  "springfield-armory-hellcat-osp": {
+   "why": "The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   }
+  },
+  "springfield-armory-m1a-standard-issue": {
+   "why": "The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   }
+  },
+  "springfield-armory-prodigy-4-25-9mm": {
+   "why": "The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   },
+   "figures": "AOS (optics-ready) 4.25 in version"
+  },
+  "springfield-armory-prodigy-5-9mm": {
+   "why": "The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   },
+   "figures": "AOS (optics-ready) 5 in version"
+  },
+  "ruger-mini-14-tactical": {
+   "why": "The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   }
+  },
+  "ruger-mark-iv-22-45-lite": {
+   "why": "The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   },
+   "figures": "Model 43956"
+  },
+  "ruger-mark-iv-hunter": {
+   "why": "The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   }
+  },
+  "ruger-mark-iv-target": {
+   "why": "The page does not print the firing mechanism (the helper filled it from the model type or memory), so only what is certain is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   }
+  },
+  "sig-sauer-mpx-carbine": {
+   "why": "The MPX PCC page prints \"Semi-Auto\" only; the gas piston came from the MPX K page.",
+   "set": {
+    "action": "Semi-automatic"
+   },
+   "figures": "MPX PCC page (RMPX-16B-9-35)"
+  },
+  "taurus-gx4-carry": {
+   "why": "Taurus prints the trigger as \"SAO\"; \"single-action\" would read like a 1911 hammer, so only \"semi-automatic\" is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   }
+  },
+  "taurus-gx4-t-o-r-o": {
+   "why": "Taurus prints the trigger as \"SAO\"; \"single-action\" would read like a 1911 hammer, so only \"semi-automatic\" is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   },
+   "figures": "Black 3.06 in version"
+  },
+  "taurus-gx4-xl": {
+   "why": "Taurus prints the trigger as \"SAO\"; \"single-action\" would read like a 1911 hammer, so only \"semi-automatic\" is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   }
+  },
+  "taurus-g3x": {
+   "why": "Taurus prints the trigger as \"SA w/Restrike\"; only \"semi-automatic\" is kept.",
+   "set": {
+    "action": "Semi-automatic"
+   }
+  },
+  "mossberg-500-tactical": {
+   "why": "The page read is the 500 Tactical JIC package, so its MSRP is not the 500 Tactical price.",
+   "drop": [
+    "msrpUsd"
+   ],
+   "figures": "500 Tactical JIC (51340)"
+  },
+  "mossberg-maverick-88": {
+   "why": "Wording: no value judgement in summaries.",
+   "set": {
+    "summary": "Pump-action 12 gauge from Mossberg's Maverick line; this page is the All-Purpose model with a 28-inch barrel."
+   },
+   "figures": "All-Purpose 31010, 28 in barrel"
+  },
+  "mossberg-940-pro-waterfowl": {
+   "figures": "Model 85186"
+  },
+  "ruger-american-rifle-gen-ii-ranch": {
+   "figures": "Model 46919: 5.56 NATO, 16.1 in barrel"
+  },
+  "ruger-lc-carbine": {
+   "figures": "10mm Auto models (capacity 30)"
+  },
+  "ruger-blackhawk": {
+   "figures": "New Model Blackhawk Blued page"
+  },
+  "ruger-super-blackhawk": {
+   "figures": "New Model Super Blackhawk Standard page"
+  },
+  "sig-sauer-mcx-regulator": {
+   "figures": "RMCXR-556N-16B: 5.56 NATO, weight with magazine"
+  },
+  "sig-sauer-mcx-rattler-lt": {
+   "figures": "PMCX-556N-7B-LT-PCB: 5.56 NATO, 7.75 in barrel"
+  },
+  "sig-sauer-p229-legion": {
+   "figures": "E29R-9-LEGION-R2 (15 rounds, DA/SA)"
+  },
+  "sig-sauer-p365-axg-legion": {
+   "figures": "Optic-ready versions"
+  },
+  "sig-sauer-p365": {
+   "figures": "P365 Nitron Micro-Compact"
+  },
+  "springfield-armory-hellion": {
+   "figures": "HL916556B: 16 in barrel"
+  },
+  "taurus-th9": {
+   "figures": "Black/brown full-size version"
+  },
+  "taurus-856-defender": {
+   "figures": "Defender 856 T.O.R.O., 3 in barrel"
+  },
+  "taurus-856-ultra-lite": {
+   "figures": "Matte natural anodized, 2 in barrel"
+  },
+  "glock-22-gen3": {
+   "figures": "Glock's G22 page (no generation printed)"
+  },
+  "remington-model-700-adl": {
+   "figures": ".22-250 Remington, 24 in barrel"
+  },
+  "remington-model-700-sps-stainless": {
+   "figures": ".223 Remington, 24 in barrel"
+  },
+  "remington-model-700-alpha-1-hunter": {
+   "figures": ".22-250 Remington, 22 in barrel"
+  },
+  "remington-model-700-magpul-enhanced": {
+   "figures": ".308 Winchester, 20 in barrel"
+  }
+ }
+}

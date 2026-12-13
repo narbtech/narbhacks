@@ -1,0 +1,193 @@
+{
+ "families": [
+  {
+   "platform": "rimfire",
+   "family": "Ruger 10/22",
+   "safety": "crossbolt",
+   "safetyNote": "Manual: SAFE when button \"protrudes fully from the right side (the bolt handle side)\"; FIRE when it \"protrudes from the left side\". Push direction not stated.",
+   "magRelease": null,
+   "slideStop": null,
+   "boltRelease": null,
+   "chargingHandle": null,
+   "boltHandle": "right",
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "\"cross-button safety that is located in the forward portion of the trigger guard\"; \"on' when it protrudes fully from the right side (the bolt handle side) of the trigger guard assembly\"; \"'off' (fire) when it protrudes from the left side\"; \"push forward on the magazine release\" (side not stated); \"bolt lock\" holds bolt open (side not stated); ejection side not stated.",
+   "source": {
+    "url": "https://ruger-docs.s3.amazonaws.com/_manuals/Ruger_1022.pdf",
+    "publisher": "Sturm, Ruger & Co.",
+    "kind": "manufacturer",
+    "title": "Ruger 10/22 instruction manual",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "bolt",
+   "family": "Tikka T3x",
+   "safety": null,
+   "safetyNote": "Manual says safety catch is \"on the side of the receiver just behind the bolt handle\"; side not stated. Manual references a \"Lefthanded model\" but names no product page.",
+   "magRelease": null,
+   "slideStop": null,
+   "boltRelease": null,
+   "chargingHandle": null,
+   "boltHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "\"The safety catch is located on the side of the receiver just behind the bolt handle\" (side not stated); \"pressing the bolt release lever on the side of the receiver\" (side not stated); \"pushing the magazine release button\" (side not stated); \"(Lefthanded model: counterclockwise)\" for bolt shroud; \"switch the locking wheel to the left side of the butt stock\" (cheek piece). Bolt handle and ejection side not stated in the 100000 chars read (last 20000 unread).",
+   "source": {
+    "url": "https://media.sako.global/image/upload/v1691658741/Tikka_T1x_T3x_Instruction_Manual_v5.3_cjggnu.pdf",
+    "publisher": "Sako / Tikka",
+    "kind": "manufacturer",
+    "title": "Tikka T1x / T3x Instruction Manual v5.3",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "shotgun",
+   "family": "Benelli M4",
+   "safety": "crossbolt",
+   "safetyNote": "Cross-bolt button on trigger guard; side/direction not stated beyond \"red ring, indicating firing position\" visible when ready to fire.",
+   "magRelease": null,
+   "slideStop": null,
+   "boltRelease": null,
+   "chargingHandle": null,
+   "boltHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "\"Press the safety button on the trigger guard until its red ring, indicating firing position, is no longer visible\" (side not stated); \"using the cocking lever, bring the bolt into open position (until locked)\"; cocking lever side not stated; ejection side not stated; no reversible/ambidextrous statement in English section (last 20000 chars unread).",
+   "source": {
+    "url": "https://benellidefense.com/wp-content/uploads/2024/10/M4-A1-use-maintenance-manual.pdf",
+    "publisher": "Benelli",
+    "kind": "manufacturer",
+    "title": "M4 A1 use and maintenance manual",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "shotgun",
+   "family": "Mossberg 590R",
+   "safety": "both",
+   "safetyNote": "Maker calls it \"ambidextrous\"; positions not stated.",
+   "magRelease": "both",
+   "slideStop": null,
+   "boltRelease": null,
+   "chargingHandle": null,
+   "boltHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "\"ambidextrous, rotary safety selector\" with a \"protective guard that can be reached without breaking grip\"; on 590RM \"lever-style magazine release button ... positioned in front of the trigger guard for ambidextrous access\"; \"Elongated bolt release\" listed (side not stated). Location, positions and ejection side not stated.",
+   "source": {
+    "url": "https://resources.mossberg.com/journal/590r-590rm-shotguns-rotary-safety-selector",
+    "publisher": "Mossberg",
+    "kind": "manufacturer",
+    "title": "590R/590RM shotguns rotary safety selector",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Walther PDP",
+   "safety": null,
+   "safetyNote": "",
+   "magRelease": "reversible",
+   "slideStop": "both",
+   "boltRelease": null,
+   "chargingHandle": null,
+   "boltHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "\"a reversible magazine release\"; \"slide stops on each side of the pistol\" for \"both left- and right-handed shooters\"; no manual safety described for the PDP (review only generally mentions striker-fired pistols lacking one, so safety left null).",
+   "source": {
+    "url": "https://www.americanrifleman.org/content/review-walther-arms-pdp/",
+    "publisher": "American Rifleman",
+    "kind": "industry",
+    "title": "Review: Walther Arms PDP",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Springfield Hellcat",
+   "safety": "optional-both",
+   "safetyNote": "Hellcat OSP offered with an optional ambidextrous manual thumb safety; \"downward sweep of the thumb on either side\" disengages it.",
+   "magRelease": null,
+   "slideStop": null,
+   "boltRelease": null,
+   "chargingHandle": null,
+   "boltHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "\"now available with an optional ambidextrous, low-profile manual thumb safety\"; \"a downward sweep of the thumb on either side of the pistol\". Magazine release and slide stop not stated.",
+   "source": {
+    "url": "https://www.springfield-armory.com/intel/press-releases/springfield-armory-announces-hellcat-osp-with-manual-ambidextrous-safety/",
+    "publisher": "Springfield Armory",
+    "kind": "manufacturer",
+    "title": "Springfield Armory announces Hellcat OSP with manual ambidextrous safety",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "HK VP9",
+   "safety": null,
+   "safetyNote": "Two models: paddle release (called ambidextrous) or push-button release (called reversible); chosen at purchase, not convertible. Per-model value left null because the family record covers both.",
+   "magRelease": null,
+   "slideStop": null,
+   "boltRelease": null,
+   "chargingHandle": null,
+   "boltHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Article calls the European paddle release \"ambidextrous\" and describes \"a new U.S.-style reversible push-button release\"; \"the determination on mag-release style must be made at time of purchase, as the two models are not convertible.\" Side, slide stop and safety not stated.",
+   "source": {
+    "url": "https://www.americanrifleman.org/content/h-k-vp9-pistol-now-with-push-button-mag-release-option/",
+    "publisher": "American Rifleman",
+    "kind": "industry",
+    "title": "H&K VP9 pistol now with push-button mag release option",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "rifle",
+   "family": "Ruger Mini-14",
+   "safety": null,
+   "safetyNote": "Safety is \"forward of the trigger\"; side not stated.",
+   "magRelease": null,
+   "slideStop": null,
+   "boltRelease": null,
+   "chargingHandle": null,
+   "boltHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "\"The manual safety mechanism is located forward of the trigger\" (side not stated); \"push the magazine latch forward\" (side not stated); \"press in the bolt lock plunger in the top of the receiver\"; \"Pull the slide handle all the way to the rear\" (side not stated); ejection side not stated. Last 2536 chars unread.",
+   "source": {
+    "url": "https://ruger-docs.s3.amazonaws.com/_manuals/mini.pdf",
+    "publisher": "Sturm, Ruger & Co.",
+    "kind": "manufacturer",
+    "title": "Ruger Mini-14 instruction manual",
+    "retrievedAt": "2026-12-09"
+   }
+  }
+ ],
+ "platformDefaults": {
+  "ar15": {
+   "safety": "left",
+   "safetyNote": "Ruger AR-556 manual: \"located above the trigger on the left side of the lower receiver\". This is one maker's manual, not a generic AR-15 statement.",
+   "magRelease": null,
+   "slideStop": null,
+   "boltRelease": null,
+   "chargingHandle": null,
+   "boltHandle": null,
+   "ejection": null,
+   "asStated": "\"located above the trigger on the left side of the lower receiver\"; magazine catch, bolt catch, charging handle, ejection port and forward assist sides not stated.",
+   "source": {
+    "url": "https://ruger-docs.s3.amazonaws.com/_manuals/AR-556.pdf",
+    "publisher": "Sturm, Ruger & Co.",
+    "kind": "manufacturer",
+    "title": "Ruger AR-556 instruction manual",
+    "retrievedAt": "2026-12-09"
+   }
+  }
+ },
+ "notes": "Not confirmed: 10/22 magazine release side, bolt-lock side, ejection side. Tikka T3x safety side, bolt handle side, ejection side, and no left-hand product page (manual only mentions a 'Lefthanded model'; last 20000 chars unread). Benelli M4 safety side, cocking lever side, ejection side (last 20000 chars unread). Mossberg 590R: safety location/positions not on page. Walther PDP: no safety statement. Hellcat: mag release/slide stop not stated. VP9: sides, slide stop, safety not stated. Mini-14: all sides not stated. AR-556: only safety side stated. Fetches via a summarising model: quotes are as returned. Second AR-556 URL guess not used. Fetch budget used: 9 of controls-c."
+}

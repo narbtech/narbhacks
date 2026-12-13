@@ -1,0 +1,193 @@
+{
+ "platformDefaults": {},
+ "families": [
+  {
+   "platform": "shotgun",
+   "family": "Mossberg 590",
+   "generation": null,
+   "ids": [
+    "mossberg-590a1-9-shot",
+    "mossberg-590-cruiser",
+    "mossberg-590a1-7-shot",
+    "mossberg-590a1-m-lok",
+    "mossberg-590s",
+    "mossberg-590-retrograde"
+   ],
+   "safety": "tang",
+   "magRelease": null,
+   "slideStop": null,
+   "boltRelease": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Manual: \"The safety button is located on the top rear portion of the receiver\" (rearward = SAFE). \"The action lock lever is located on the left side of the trigger housing just rearward of the trigger guard.\" Ejection side not stated in text retrieved. Shooting Illustrated separately calls the Mossberg tang safety 'inherently ambidextrous'.",
+   "source": {
+    "url": "https://resources.mossberg.com/hubfs/manuals/103855-Pump-Action-Firearms-002.pdf",
+    "publisher": "Mossberg",
+    "kind": "manufacturer",
+    "title": "Pump Action Firearms owner's manual (103855)",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "shotgun",
+   "family": "Mossberg 500",
+   "generation": null,
+   "ids": [
+    "mossberg-500-all-purpose-field",
+    "mossberg-500-persuader",
+    "mossberg-500-tactical",
+    "mossberg-500-cruiser"
+   ],
+   "safety": "tang",
+   "magRelease": null,
+   "slideStop": null,
+   "boltRelease": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Manual: \"The safety button is located on the top rear portion of the receiver\" (rearward = SAFE). \"The action lock lever is located on the left side of the trigger housing just rearward of the trigger guard.\" Ejection side not stated in text retrieved. Shooting Illustrated separately calls the Mossberg tang safety 'inherently ambidextrous'.",
+   "source": {
+    "url": "https://resources.mossberg.com/hubfs/manuals/103855-Pump-Action-Firearms-002.pdf",
+    "publisher": "Mossberg",
+    "kind": "manufacturer",
+    "title": "Pump Action Firearms owner's manual (103855)",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "shotgun",
+   "family": "Remington 870",
+   "generation": null,
+   "ids": [
+    "remington-870-synthetic-tactical",
+    "remington-870-fieldmaster-synthetic",
+    "remington-870-tactical-magpul",
+    "remington-870-tactical-6-position-stock",
+    "remington-870-synthetic-tactical-ghost-ring",
+    "remington-870-sps-marine-magnum",
+    "remington-870-fieldmaster",
+    "remington-870-wingmaster",
+    "remington-870-express",
+    "remington-870-synthetic-tactical-7-round",
+    "remington-870-sps-turkey",
+    "remington-870-sps-superslug",
+    "remington-870-sps-super-magnum-waterfowl"
+   ],
+   "safety": null,
+   "magRelease": null,
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Shooting Illustrated: the 870 uses a crossbolt safety, usually at the rear of the trigger guard behind the trigger; many tactical shotguns have crossbolt safeties 'that can be reversed for left-handers' (generic statement, not a maker statement about the 870). Side/hand-setup of 870 not confirmed.",
+   "source": {
+    "url": "https://www.shootingillustrated.com/content/which-shotgun-safety-is-best",
+    "publisher": "Shooting Illustrated",
+    "kind": "press",
+    "title": "Which Shotgun Safety Is Best?",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "classic",
+   "family": "Ruger Mini-14",
+   "generation": null,
+   "ids": [
+    "ruger-mini-14-ranch-5802",
+    "ruger-mini-14-ranch-5817",
+    "ruger-mini-thirty-5853",
+    "ruger-mini-thirty-5854",
+    "ruger-mini-14-tactical",
+    "ruger-mini-14-target"
+   ],
+   "safety": null,
+   "magRelease": "center",
+   "slideStop": null,
+   "boltRelease": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Manual: safety 'located in front of the trigger guard' (no side named, ON when fully rearward); 'Rear Magazine Latch' at rear of magazine well, pushed forward; bolt lock plunger in top of receiver holds bolt open. Operating-rod handle side and ejection side not stated (manual hints right side track).",
+   "source": {
+    "url": "https://ruger-docs.s3.amazonaws.com/_manuals/mini.pdf",
+    "publisher": "Ruger",
+    "kind": "manufacturer",
+    "title": "Mini-14 instruction manual",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "bolt",
+   "family": "Remington 700",
+   "generation": null,
+   "ids": [
+    "remington-700-sps-308",
+    "remington-700-sps-65-creedmoor",
+    "remington-700-sps-compact-65-creedmoor",
+    "remington-model-700-cdl",
+    "remington-model-700-sps-stainless",
+    "remington-model-700-adl",
+    "remington-model-700-magpul-enhanced",
+    "remington-model-700-alpha-1-hunter",
+    "remington-model-700-5-r",
+    "remington-model-700-bdl"
+   ],
+   "safety": null,
+   "magRelease": null,
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": {
+    "name": "Remington 700 SPS Left Hand (e.g. SPS Varmint LH, Youth LH)",
+    "url": "https://www.gun-tests.com/rifles/remington-introduces-two-left-hand-700-sps-rifles-specialty-varmint-and-a-youth-offering/"
+   },
+   "asStated": "Gun-Tests: left-hand 700 SPS Varmint and Youth have 'a two-position safety on the left side of the receiver'. Search results also list left-hand 700 SPS retail listings. Right-hand model sides not confirmed.",
+   "source": {
+    "url": "https://www.gun-tests.com/rifles/remington-introduces-two-left-hand-700-sps-rifles-specialty-varmint-and-a-youth-offering/",
+    "publisher": "Gun-Tests",
+    "kind": "press",
+    "title": "Remington Introduces Two Left-Hand 700 SPS Rifles",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "bolt",
+   "family": "Tikka T3x",
+   "generation": null,
+   "ids": [
+    "tikka-t3x-lite-223",
+    "tikka-t3x-ctr",
+    "tikka-t3x-superlite",
+    "tikka-t3x-upr",
+    "tikka-t3x-tact-a1",
+    "tikka-t3x-super-varmint"
+   ],
+   "safety": null,
+   "magRelease": null,
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": {
+    "name": "Tikka T3x left-hand models (e.g. T3x Lite LH, T3x ACE LH)",
+    "url": "https://www.americanrifleman.org/content/left-turn-bolt-tikka-s-new-left-handed-t3x-ace-rifles/"
+   },
+   "asStated": "Existence of left-hand T3x models seen in search results (American Rifleman article title 'Tikka's New Left-Handed T3x Ace Rifles'; retail listings for T3x Lite left hand). Page contents not fetched (budget exhausted); safety/ejection sides unconfirmed.",
+   "source": {
+    "url": "https://www.americanrifleman.org/content/left-turn-bolt-tikka-s-new-left-handed-t3x-ace-rifles/",
+    "publisher": "American Rifleman",
+    "kind": "press",
+    "title": "Left Turn (Bolt): Tikka's New Left-Handed T3x Ace Rifles",
+    "retrievedAt": "2026-12-09"
+   }
+  }
+ ],
+ "parts": [],
+ "notes": "INCOMPLETE: WebFetch budget (100/hour, shared) ran out after ~8 fetches. Only 5 of ~100 family entries done (Mossberg 590, Mossberg 500, Remington 870, Ruger Mini-14, Remington 700, Tikka T3x). No platformDefaults or parts researched. Search-result URLs seen but not fetched: Ruger 10/22 manual https://ruger-docs.s3.amazonaws.com/_manuals/Ruger_1022.pdf, Tikka manual https://media.sako.global/image/upload/v1691658741/Tikka_T1x_T3x_Instruction_Manual_v5.3_cjggnu.pdf, Benelli M4 manual https://benellidefense.com/wp-content/uploads/2024/10/M4-A1-use-maintenance-manual.pdf, Mossberg 590R rotary safety press release https://resources.mossberg.com/journal/590r-590rm-shotguns-rotary-safety-selector."
+}

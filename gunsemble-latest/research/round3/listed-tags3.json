@@ -1,0 +1,189 @@
+{
+ "glock-17l-gen5-mos": [
+  "firearm.handgun"
+ ],
+ "glock-20-sf": [
+  "firearm.handgun"
+ ],
+ "glock-20-v-mos": [
+  "firearm.handgun"
+ ],
+ "glock-21-sf": [
+  "firearm.handgun"
+ ],
+ "glock-22-gen4": [
+  "firearm.handgun"
+ ],
+ "glock-22-gen3": [
+  "firearm.handgun"
+ ],
+ "glock-45-v": [
+  "firearm.handgun"
+ ],
+ "glock-23-gen4": [
+  "firearm.handgun"
+ ],
+ "ruger-american-rifle-gen-ii-ranch": [
+  "firearm.rifle"
+ ],
+ "ruger-lc-carbine": [
+  "firearm.rifle"
+ ],
+ "ruger-super-blackhawk": [
+  "firearm.handgun"
+ ],
+ "ruger-blackhawk": [
+  "firearm.handgun"
+ ],
+ "ruger-mark-iv-22-45-lite": [
+  "firearm.handgun"
+ ],
+ "ruger-mark-iv-hunter": [
+  "firearm.handgun"
+ ],
+ "ruger-mark-iv-target": [
+  "firearm.handgun"
+ ],
+ "ruger-mini-14-tactical": [
+  "firearm.rifle"
+ ],
+ "sig-sauer-mcx-spear": [
+  "firearm.rifle",
+  "firearm.semi-auto-rifle"
+ ],
+ "sig-sauer-mcx-spear-lt": [
+  "firearm.rifle",
+  "firearm.semi-auto-rifle"
+ ],
+ "sig-sauer-mcx-regulator": [
+  "firearm.rifle",
+  "firearm.semi-auto-rifle"
+ ],
+ "sig-sauer-mpx-k": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-mpx-carbine": [
+  "firearm.rifle",
+  "firearm.semi-auto-rifle"
+ ],
+ "sig-sauer-mcx-rattler-lt": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p220-legion": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p226-x-five": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p229-legion": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p365-axg-legion": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p320-xten": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-hellcat-pro-osp": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-1911-ronin": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-echelon-4-5f": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-hellion": [
+  "firearm.rifle"
+ ],
+ "springfield-armory-m1a-standard-issue": [
+  "firearm.rifle"
+ ],
+ "springfield-armory-hellcat-osp": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-1911-trp": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-1911-operator": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p365": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-1911-emissary": [
+  "firearm.handgun"
+ ],
+ "taurus-gx4-carry": [
+  "firearm.handgun"
+ ],
+ "taurus-gx4-t-o-r-o": [
+  "firearm.handgun"
+ ],
+ "taurus-gx4-xl": [
+  "firearm.handgun"
+ ],
+ "taurus-g3x": [
+  "firearm.handgun"
+ ],
+ "taurus-th9": [
+  "firearm.handgun"
+ ],
+ "taurus-th9c": [
+  "firearm.handgun"
+ ],
+ "taurus-th40": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-prodigy-4-25-9mm": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-prodigy-5-9mm": [
+  "firearm.handgun"
+ ],
+ "taurus-856-defender": [
+  "firearm.handgun"
+ ],
+ "taurus-856-ultra-lite": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-xd-s-mod-2-3-3": [
+  "firearm.handgun"
+ ],
+ "mossberg-maverick-88": [
+  "firearm.shotgun"
+ ],
+ "mossberg-500-tactical": [
+  "firearm.shotgun"
+ ],
+ "mossberg-590-retrograde": [
+  "firearm.shotgun"
+ ],
+ "mossberg-940-pro-waterfowl": [
+  "firearm.shotgun"
+ ],
+ "remington-870-sps-superslug": [
+  "firearm.shotgun"
+ ],
+ "remington-870-synthetic-tactical-7-round": [
+  "firearm.shotgun"
+ ],
+ "remington-870-sps-turkey": [
+  "firearm.shotgun"
+ ],
+ "remington-870-sps-super-magnum-waterfowl": [
+  "firearm.shotgun"
+ ],
+ "remington-model-700-adl": [
+  "firearm.rifle"
+ ],
+ "remington-model-700-sps-stainless": [
+  "firearm.rifle"
+ ],
+ "remington-model-700-alpha-1-hunter": [
+  "firearm.rifle"
+ ],
+ "remington-model-700-magpul-enhanced": [
+  "firearm.rifle"
+ ]
+}
