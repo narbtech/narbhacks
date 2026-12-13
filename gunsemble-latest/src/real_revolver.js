@@ -25,30 +25,6 @@ function gsxRevStrap(x0, x1, hw) {
   var s = GSXS.inter(GSXS.box(x0, x1, I - 2.6, top + 0.5, -hw, hw, 0.6), roof, 0.5);
   return GSXS.sub(s, 0.35, GSXS.box(x0 - 1, x1 + 1, top - 0.75, top + 2, -2.2, 2.2, 0.3));
 }
-function gsxRevFrame(t) {
-  var hw = xr.HALF_W, prof = t ? r0t : mCe, I = xr.TOP - 3.2;
-  var S = gsxShape(prof, 1, 0.25);
-  var rf = function (x, y) {
-    if (x < -10 && y > -34) return 2.6;          // back of the frame behind the hammer
-    if (x > -2 && x < 43 && y > -34 && y < 8) return 0.7; // cylinder window
-    if (y < -38) return 1.5;                      // bottom bar under the crane
-    return 1.1;
-  };
-  var body = GSXS.extrude(S, hw, rf);
-  var strap = gsxRevStrap(-2.5, 55, hw);
-  var guard = gsxRevGuard(16.8, -38, 22.6, 21.6, Math.PI * 1.02, Math.PI * 1.98, 1.9, 4);
-  var f = GSXS.blend(1.2, body, strap, guard);
-  f = GSXS.sub(f, 0.3,
-    GSXS.cyl("x", 41, xr.NOSE_X + 2, 0, 0, 8.2, 0),
-    t ? GSXS.box(-26, -3, -32, 9, -3.4, 3.4, 0.4) : GSXS.box(-29, -3, -32, 20, -3.4, 3.4, 0.4),
-    GSXS.box(14, 33, -46, -33.4, -4, 4, 0.4), GSXS.box(3, 13, -44, -33.4, -2, 2, 0.3));
-  var o = q(N([nt(4, 4), nt(58, 5), nt(58, 28), nt(4, 30)], 3), -5.5, 5.5, 1.2, 1);
-  return gsxPart().sdf("metal", f, 0.6, { lip: 1.2 })
-    .kit("metal", o, bCe(17.4))
-    .kit("steelBright", le(2.2, -1.75, -1.55, 0, 0, 16))
-    .out();
-}
-
 // Underlug and ejector shroud fronts: a radiused corner sweeping up toward the muzzle (S&W 686, GP100 photos),
 // instead of a straight 28-34 degree chamfer. Cutter in side view (x, y), through the full width.
 function gsxLugNose(xf, ybot, rx, ytop) {
@@ -159,8 +135,8 @@ function gsxRevHammer(t) {
 function gsxRevSaScrews() {
   var out = [];
   [[-14, -14, 2.7], [8, -37.4, 1.75], [22, -37.6, 1.75]].forEach(function (s) {
-    var head = Q(s[2], -9.42, -8.6, s[0], s[1], 20);
-    head = Qe(head, X(s[0] - 0.28, s[0] + 0.28, s[1] - s[2] - 0.4, s[1] + s[2] + 0.4, -9.8, -9.12));
+    var zs = xr.HALF_W, head = Q(s[2], -zs - 0.42, -zs + 0.4, s[0], s[1], 20);
+    head = Qe(head, X(s[0] - 0.28, s[0] + 0.28, s[1] - s[2] - 0.4, s[1] + s[2] + 0.4, -zs - 0.8, -zs - 0.12));
     out.push(head);
   });
   return out;

@@ -1,0 +1,324 @@
+{
+ "note": "QA pass on specs4.json (2026-12-09): pages re-read, other chamberings from the maker's own pages, chambering lists restored. set replaces fields, drop removes them, also adds a chambering from another maker page, past lists chamberings the maker's page marks as no longer made, figures says which version the figures describe, dropTags removes a catalog tag the maker's page contradicts, exclude leaves the record out.",
+ "fixes": {
+  "cz-shadow-2": {
+   "exclude": "The page read is a retailer's page for the Shadow 2 SA, a single-action-only model, not the Shadow 2 in the catalog. CZ's own page prints its figures as images, so nothing could be read from it."
+  },
+  "taurus-gx4": {
+   "why": "The helper's page was the GX4 T.O.R.O., which is its own catalog entry. The record now comes from the plain GX4 page, read in QA.",
+   "set": {
+    "capacity": "11",
+    "barrelLengthIn": 3.06,
+    "weightOz": 18.7,
+    "msrpUsd": 359.99,
+    "action": "Semi-automatic",
+    "conditions": "Weight unloaded.",
+    "asStated": "SKU 1-GX4M931: 9MM LUGER; 11 Rounds; 3.06 In.; 18.70 Oz. (Unloaded); SAO; MSRP $: 359.99",
+    "summary": "Micro-compact 9mm Taurus GX4 with a 3.06-inch barrel and an 11-round magazine.",
+    "source": {
+     "url": "https://www.taurususa.com/product/pistols/taurus-gx4/taurus-gx4-tm-black-9mm-luger-micro-compact-11-rds/",
+     "publisher": "Taurus",
+     "kind": "manufacturer",
+     "title": "Taurus GX4 Black 9mm Luger Micro-Compact 11 Rds.",
+     "retrievedAt": "2026-12-09"
+    },
+    "listing": {
+     "retailerId": "taurus",
+     "kind": "manufacturer-page",
+     "url": "https://www.taurususa.com/product/pistols/taurus-gx4/taurus-gx4-tm-black-9mm-luger-micro-compact-11-rds/",
+     "title": "Taurus GX4 Black 9mm Luger Micro-Compact 11 Rds."
+    },
+    "notes": "Taurus prints the trigger as \"SAO\"; \"single-action\" would read like a 1911 hammer, so only \"semi-automatic\" is kept. Carry, XL and T.O.R.O. versions are other catalog entries."
+   },
+   "figures": "SKU 1-GX4M931"
+  },
+  "ruger-redhawk": {
+   "why": "Re-read: the first model Ruger lists is the 5041 in .44 Rem Mag; the helper had picked the .357 Mag 5059. The figures now follow the first listed model, as for every other gun.",
+   "set": {
+    "caliber": ".44 Magnum",
+    "calibersOffered": [
+     ".44 Magnum",
+     ".45 ACP",
+     ".357 Magnum"
+    ],
+    "capacity": "6",
+    "barrelLengthIn": 7.5,
+    "asStated": "5041; 44 Rem Mag; 6; 7.50\" / 19 cm; MSRP $1449.00; Currently Unavailable",
+    "summary": "Large-frame double-action revolver that Ruger lists in .44 Rem Mag, .45 Auto and .357 Mag; the figures are for the 7.5-inch .44 Magnum model.",
+    "notes": "Models on the page: 5041, 5043, 5044 (.44 Rem Mag, 6 rounds), 5050 (.45 Auto, 6 rounds), 5051, 5059, 5060 (.357 Mag, 8 rounds). No weights. All marked Currently Unavailable."
+   },
+   "figures": "Model 5041: .44 Rem Mag, 7.5 in barrel"
+  },
+  "sig-sauer-p320-compact": {
+   "why": "Re-read: the page lists two SKUs, 320C-45-BSS in 45 Auto and 320C-9-BSSP-MS-MA in 9mm Luger, and prints \"Striker Fired w/Curved Trigger\". The helper had recorded only the .45, so a 9mm owner would have been checked against the wrong cartridge.",
+   "set": {
+    "calibersOffered": [
+     ".45 ACP",
+     "9mm Luger"
+    ],
+    "action": "Striker-fired semi-automatic",
+    "asStated": "320C-45-BSS: 45 Auto; (2) 9rd Steel Mag; 3.9 in [99.06 mm]; 25.8 oz [731 g]. 320C-9-BSSP-MS-MA: 9mm Luger; (2) 10rd Steel Mag; 3.9 in [99.06 mm]; 26.6 oz [754 g] w/Magazine; Striker Fired w/Curved Trigger",
+    "summary": "Compact-size P320 with a 3.9-inch barrel, listed by SIG in .45 Auto and 9mm; the figures are for the .45 Auto version with two 9-round magazines.",
+    "notes": "Two SKUs on the page; the figures are for the first one listed."
+   },
+   "figures": "SKU 320C-45-BSS: .45 Auto"
+  },
+  "taurus-pt1911": {
+   "why": "Re-read: the page says \"Now available in 9mm\", and the site menu describes the family as \"in 45 ACP & 9mm\".",
+   "set": {
+    "calibersOffered": [
+     ".45 ACP",
+     "9mm Luger"
+    ],
+    "summary": "Full-size 5-inch 1911 from Taurus, made in .45 ACP and 9mm; the figures are for the .45 ACP version with an 8-round magazine."
+   }
+  },
+  "savage-stevens-320": {
+   "why": "Savage also sells the 320 in 12 gauge (its 320 Security page, read in QA); the helper had read a 20 gauge Field Grade.",
+   "set": {
+    "summary": "Pump-action shotgun from Savage's Stevens line, sold in 12 and 20 gauge; the figures are for the 20 gauge Field Grade with a 26-inch barrel."
+   },
+   "also": [
+    {
+     "caliber": "12 gauge",
+     "source": {
+      "url": "https://savagearms.com/content?a=product_summary&p=firearms&s=19485",
+      "publisher": "Savage Arms",
+      "kind": "manufacturer",
+      "title": "320 Security Bead Sight w/Pistol Grip (SKU 19485)",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "springfield-armory-m1a-loaded": {
+   "why": "Springfield also lists an M1A Loaded in 6.5 Creedmoor.",
+   "set": {
+    "summary": "Springfield's Loaded M1A with a medium-weight national-match barrel, made in .308 and 6.5 Creedmoor; the figures are for the .308 rifle with a 22-inch barrel and a 10-round magazine."
+   },
+   "also": [
+    {
+     "caliber": "6.5 Creedmoor",
+     "source": {
+      "url": "https://www.springfield-armory.com/m1a-series-rifles/m1a-loaded-rifles/m1a-loaded-65-creedmoor-rifle-black-california-compliant/",
+      "publisher": "Springfield Armory",
+      "kind": "manufacturer",
+      "title": "M1A Loaded 6.5 Creedmoor Rifle - MA9826C65CA - Black, California Compliant",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "sig-sauer-cross": {
+   "why": "SIG also sells a CROSS in .277 SIG Fury (its own page). The catalog's listed entry carried the semi-automatic rifle tag by mistake: SIG's page titles the CROSS a bolt-action rifle, so that tag is not carried over.",
+   "dropTags": [
+    "firearm.semi-auto-rifle"
+   ],
+   "set": {
+    "summary": "Lightweight bolt-action hunting and precision rifle from SIG, sold in .308 Winchester, 6.5 Creedmoor and .277 SIG Fury; the figures are for the 16-inch .308 rifle."
+   },
+   "also": [
+    {
+     "caliber": ".277 SIG Fury",
+     "source": {
+      "url": "https://www.sigsauer.com/cross-277-fury.html",
+      "publisher": "SIG Sauer",
+      "kind": "manufacturer",
+      "title": "CROSS 277 SIG FURY Rifle",
+      "retrievedAt": "2026-12-09"
+     }
+    }
+   ]
+  },
+  "taurus-605": {
+   "why": "One chamber: a .357 Magnum cylinder also takes .38 Special +P, so .38 Special is not a second chambering to pick.",
+   "drop": [
+    "calibersOffered"
+   ]
+  },
+  "henry-classic-lever-action-22": {
+   "why": "One chamber: the rifle takes .22 Short, Long and Long Rifle, so .22 Short is not a second chambering to pick.",
+   "drop": [
+    "calibersOffered"
+   ]
+  },
+  "sig-sauer-p211-gto": {
+   "why": "The page lists one 23-round and two 21-round magazines, so both are shown.",
+   "set": {
+    "capacity": "21 or 23"
+   }
+  },
+  "winchester-model-70-extreme-weather-mb": {
+   "why": "The helper left the list out because some names were not on the research name list; it is restored from the helper's own note of the page. Chamberings the page marks \"no longer in production\" are kept apart: an owner may still have one.",
+   "set": {
+    "calibersOffered": [
+     ".243 Winchester",
+     "6.5 Creedmoor",
+     "6.8 Western",
+     "7mm-08 Remington",
+     ".308 Winchester",
+     "6.5 PRC",
+     ".300 Winchester Short Magnum",
+     ".25-06 Remington",
+     ".270 Winchester",
+     ".30-06 Springfield",
+     ".264 Winchester Magnum",
+     "7mm Remington Magnum",
+     ".300 Winchester Magnum"
+    ],
+    "summary": "Bolt-action hunting rifle in the Extreme Weather MB configuration, listed in 13 chamberings from .243 Winchester to .300 Winchester Magnum."
+   },
+   "past": [
+    ".270 Winchester Short Magnum"
+   ]
+  },
+  "winchester-model-70-extreme-weather-ss": {
+   "why": "Re-read in QA: the page lists 14 versions and marks all but the 6.5 Creedmoor \"no longer in production\". Chamberings the page marks \"no longer in production\" are kept apart: an owner may still have one.",
+   "set": {
+    "summary": "Stainless bolt-action hunting rifle in the Extreme Weather SS configuration. Winchester now lists it in 6.5 Creedmoor; 13 earlier chamberings are no longer made."
+   },
+   "past": [
+    ".270 Winchester Short Magnum",
+    ".243 Winchester",
+    "7mm-08 Remington",
+    ".308 Winchester",
+    ".30-06 Springfield",
+    ".264 Winchester Magnum",
+    "7mm Remington Magnum",
+    ".300 Winchester Magnum",
+    ".338 Winchester Magnum",
+    ".25-06 Remington",
+    ".300 Winchester Short Magnum",
+    ".270 Winchester",
+    ".325 Winchester Short Magnum"
+   ]
+  },
+  "winchester-xpr": {
+   "why": "The helper left the list out because some names were not on the research name list. Re-read in QA: these are the chamberings the maker's page lists for this model. Chamberings the page marks \"no longer in production\" are kept apart: an owner may still have one.",
+   "set": {
+    "calibersOffered": [
+     ".223 Remington",
+     ".243 Winchester",
+     "6.5 Creedmoor",
+     "7mm-08 Remington",
+     ".308 Winchester",
+     ".350 Legend",
+     "6.5 PRC",
+     ".270 Winchester Short Magnum",
+     ".300 Winchester Short Magnum",
+     ".270 Winchester",
+     "6.8 Western",
+     ".30-06 Springfield",
+     "7mm Remington Magnum",
+     ".300 Winchester Magnum",
+     ".338 Winchester Magnum",
+     ".400 Legend",
+     ".450 Bushmaster"
+    ],
+    "summary": "Bolt-action hunting rifle with a detachable box magazine, listed in 17 chamberings from .223 Remington to .338 Winchester Magnum."
+   },
+   "past": [
+    ".325 Winchester Short Magnum"
+   ]
+  },
+  "browning-x-bolt-2-speed": {
+   "why": "The helper left the list out because some names were not on the research name list. Re-read in QA: these are the chamberings the maker's page lists for this model.",
+   "set": {
+    "calibersOffered": [
+     ".243 Winchester",
+     "6.5 Creedmoor",
+     ".308 Winchester",
+     "6.5 PRC",
+     "6.8 Western",
+     ".270 Winchester",
+     ".30-06 Springfield",
+     "7mm Remington Magnum",
+     "7mm PRC",
+     ".28 Nosler",
+     ".300 Winchester Magnum",
+     ".300 PRC",
+     ".280 Ackley Improved",
+     ".22 Creedmoor",
+     ".25 Creedmoor"
+    ]
+   }
+  },
+  "browning-blr-lightweight": {
+   "why": "Re-read in QA: the BLR Lightweight '81 page lists 17 versions, 12 of them marked \"no longer in production\". Chamberings the page marks \"no longer in production\" are kept apart: an owner may still have one.",
+   "set": {
+    "calibersOffered": [
+     ".243 Winchester",
+     "6.5 Creedmoor",
+     ".308 Winchester",
+     ".270 Winchester",
+     ".30-06 Springfield"
+    ],
+    "summary": "Lightweight lever-action centerfire rifle with a detachable box magazine, now listed in five chamberings; twelve earlier ones are no longer made."
+   },
+   "past": [
+    ".22-250 Remington",
+    "7mm-08 Remington",
+    ".223 Remington",
+    ".358 Winchester",
+    ".450 Marlin",
+    ".270 Winchester Short Magnum",
+    ".300 Winchester Short Magnum",
+    "7mm Winchester Short Magnum",
+    "7mm Remington Magnum",
+    ".300 Winchester Magnum",
+    ".325 Winchester Short Magnum",
+    ".222 Remington"
+   ]
+  },
+  "cz-ts-2": {
+   "why": "Shorter label for the figures row.",
+   "figures": "CZ's TS 2 vs TS 2 Orange article"
+  },
+  "cz-ts-2-orange": {
+   "why": "Shorter label for the figures row.",
+   "figures": "CZ's TS 2 vs TS 2 Orange article"
+  },
+  "sig-sauer-p220": {
+   "why": "Wording.",
+   "set": {
+    "summary": "Full-size SIG P220 pistol in Nitron finish, shown on the maker page in .45 ACP."
+   }
+  },
+  "sig-sauer-p226": {
+   "why": "Wording. Re-read in QA: the page says \"Available in either 9mm, .357 SIG or .40 S&W\" and prints no figures.",
+   "set": {
+    "summary": "Full-size SIG P226 pistol in Nitron finish, offered in 9mm, .357 SIG and .40 S&W."
+   }
+  },
+  "ruger-sr1911-commander-style": {
+   "why": "Wording.",
+   "set": {
+    "summary": "Commander-length SR1911 in .45 Auto with a 7-round magazine."
+   }
+  },
+  "springfield-armory-saint-edge": {
+   "why": "The page reader served a stored copy of the page dated 2026-12-08, so that date is shown.",
+   "set": {
+    "source": {
+     "url": "https://www.springfield-armory.com/ar-series/saint-edge-ar-15-rifles/saint-edge-556-ar-15-rifle/",
+     "publisher": "Springfield Armory",
+     "kind": "manufacturer",
+     "title": "SAINT Edge 5.56 AR-15 Rifle - STE916556B",
+     "retrievedAt": "2026-12-08"
+    }
+   }
+  },
+  "springfield-armory-xd-m-elite-4-5-9mm": {
+   "why": "The page reader served a stored copy of the page dated 2026-11-30, so that date is shown.",
+   "set": {
+    "source": {
+     "url": "https://www.springfield-armory.com/xd-series-handguns/xd-m-elite-handguns/xd-m-elite-45-9mm-handgun/",
+     "publisher": "Springfield Armory",
+     "kind": "manufacturer",
+     "title": "XD-M Elite 4.5 9mm Handgun - XDME9459BHC",
+     "retrievedAt": "2026-11-30"
+    }
+   }
+  }
+ }
+}

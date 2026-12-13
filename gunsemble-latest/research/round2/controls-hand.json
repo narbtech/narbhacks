@@ -1,0 +1,394 @@
+{
+ "platformDefaults": {},
+ "families": [
+  {
+   "platform": "pistol",
+   "family": "Glock 19",
+   "generation": "Gen5",
+   "ids": [
+    "glock-19-gen5-mos",
+    "glock-19-gen5"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": "both",
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen5 frame is reversible'; slide stop lever is ambidextrous ('whether they are left-handed or right-handed'). Page describes only the Safe Action System trigger safeties, no manual thumb safety (safety none is from that absence). Ejection side not stated on page.",
+   "source": {
+    "url": "https://eu.glock.com/en/technology/gen5",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen5 pistols",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 17",
+   "generation": "Gen5",
+   "ids": [
+    "glock-17-gen5",
+    "glock-17-gen5-mos",
+    "glock-17l-gen5-mos"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": "both",
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen5 frame is reversible'; slide stop lever is ambidextrous ('whether they are left-handed or right-handed'). Page describes only the Safe Action System trigger safeties, no manual thumb safety (safety none is from that absence). Ejection side not stated on page.",
+   "source": {
+    "url": "https://eu.glock.com/en/technology/gen5",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen5 pistols",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 34",
+   "generation": "Gen5",
+   "ids": [
+    "glock-34-gen5-mos",
+    "glock-34-gen5"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": "both",
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen5 frame is reversible'; slide stop lever is ambidextrous ('whether they are left-handed or right-handed'). Page describes only the Safe Action System trigger safeties, no manual thumb safety (safety none is from that absence). Ejection side not stated on page.",
+   "source": {
+    "url": "https://eu.glock.com/en/technology/gen5",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen5 pistols",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 26",
+   "generation": "Gen5",
+   "ids": [
+    "glock-26-gen5",
+    "glock-26-gen5-mos"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": "both",
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen5 frame is reversible'; slide stop lever is ambidextrous ('whether they are left-handed or right-handed'). Page describes only the Safe Action System trigger safeties, no manual thumb safety (safety none is from that absence). Ejection side not stated on page.",
+   "source": {
+    "url": "https://eu.glock.com/en/technology/gen5",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen5 pistols",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 29",
+   "generation": "Gen5",
+   "ids": [
+    "glock-29-gen5"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": "both",
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen5 frame is reversible'; slide stop lever is ambidextrous ('whether they are left-handed or right-handed'). Page describes only the Safe Action System trigger safeties, no manual thumb safety (safety none is from that absence). Ejection side not stated on page.",
+   "source": {
+    "url": "https://eu.glock.com/en/technology/gen5",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen5 pistols",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 17",
+   "generation": "Gen4",
+   "ids": [
+    "glock-17-gen4",
+    "glock-17-gen4-mos"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen4 frame is reversible', switchable to left or right side. Page does not mention slide stop lever side; not confirmed. No manual safety described.",
+   "source": {
+    "url": "https://eu.glock.com/en/Technology/Gen4",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen4",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 19",
+   "generation": "Gen4",
+   "ids": [
+    "glock-19-gen4",
+    "glock-19-gen4-mos"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen4 frame is reversible', switchable to left or right side. Page does not mention slide stop lever side; not confirmed. No manual safety described.",
+   "source": {
+    "url": "https://eu.glock.com/en/Technology/Gen4",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen4",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 34",
+   "generation": "Gen4",
+   "ids": [
+    "glock-34-gen4-mos"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen4 frame is reversible', switchable to left or right side. Page does not mention slide stop lever side; not confirmed. No manual safety described.",
+   "source": {
+    "url": "https://eu.glock.com/en/Technology/Gen4",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen4",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 26",
+   "generation": "Gen4",
+   "ids": [
+    "glock-26-gen4"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen4 frame is reversible', switchable to left or right side. Page does not mention slide stop lever side; not confirmed. No manual safety described.",
+   "source": {
+    "url": "https://eu.glock.com/en/Technology/Gen4",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen4",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 20",
+   "generation": "Gen4",
+   "ids": [
+    "glock-20-gen4"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen4 frame is reversible', switchable to left or right side. Page does not mention slide stop lever side; not confirmed. No manual safety described.",
+   "source": {
+    "url": "https://eu.glock.com/en/Technology/Gen4",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen4",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 21",
+   "generation": "Gen4",
+   "ids": [
+    "glock-21-gen4"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen4 frame is reversible', switchable to left or right side. Page does not mention slide stop lever side; not confirmed. No manual safety described.",
+   "source": {
+    "url": "https://eu.glock.com/en/Technology/Gen4",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen4",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "Glock 29",
+   "generation": "Gen4",
+   "ids": [
+    "glock-29-gen4"
+   ],
+   "safety": "none",
+   "magRelease": "reversible",
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Maker: 'The magazine catch of the Gen4 frame is reversible', switchable to left or right side. Page does not mention slide stop lever side; not confirmed. No manual safety described.",
+   "source": {
+    "url": "https://eu.glock.com/en/Technology/Gen4",
+    "publisher": "Glock",
+    "kind": "manufacturer",
+    "title": "GLOCK Gen4",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "SIG P320",
+   "generation": null,
+   "ids": [
+    "sig-sauer-p320-xcompact",
+    "sig-sauer-p320-m17",
+    "sig-sauer-p320-m18",
+    "sig-sauer-p320-full-size",
+    "sig-sauer-p320-xcarry",
+    "sig-sauer-p320-xcarry-legion",
+    "sig-sauer-p320-xfive-legion",
+    "sig-sauer-p320-compact",
+    "sig-sauer-p320-carry",
+    "sig-sauer-p320-xfive",
+    "sig-sauer-p320-legion",
+    "sig-sauer-p320-axg-legion",
+    "sig-sauer-p320-axg-pro",
+    "sig-sauer-p320-xten",
+    "sig-sauer-p320-rxp-xcarry",
+    "sig-sauer-p320-spectre-comp"
+   ],
+   "safety": "optional-both",
+   "magRelease": "reversible",
+   "slideStop": null,
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Manual: 'a reversible magazine catch/release, and ambidexterous controls' (1.1); 'offered with an optional ambidextrous manual safety' (2.3). Manual does not state slide catch sides or ejection side.",
+   "source": {
+    "url": "https://www.sigsauer.com/media/sigsauer/resources/OPERATORS_MANUAL_P320_8501909-01_REV14_WEB_FILE.pdf",
+    "publisher": "SIG Sauer",
+    "kind": "manufacturer",
+    "title": "P320 Operator's Manual Rev14",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "SIG P365",
+   "generation": null,
+   "ids": [
+    "sig-sauer-p365-xl",
+    "sig-sauer-p365x",
+    "sig-sauer-p365-xmacro",
+    "sig-sauer-p365-fuse",
+    "sig-sauer-p365-380",
+    "sig-sauer-p365",
+    "sig-sauer-p365-xl-spectre-comp",
+    "sig-sauer-p365-axg-legion",
+    "sig-sauer-p365-xmacro-comp"
+   ],
+   "safety": "optional-both",
+   "magRelease": "reversible",
+   "slideStop": "both",
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "Manual: catch 'Reversible' / 'reconfigure the magazine catch for left hand or right hand operation'; slide catch lever 'functions from both sides'; 'All P365 models, except P365 SAS, are offered with optional ambidextrous manual safeties'; 'The manual safety is ambidextrous.' Ejection not stated.",
+   "source": {
+    "url": "https://www.sigsauer.com/media/sigsauer/resources/OPERATORS_MANUAL_P365_2700116-01_REV09_WEB_FILE.pdf",
+    "publisher": "SIG Sauer",
+    "kind": "manufacturer",
+    "title": "P365 Operator's Manual Rev09",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "platform": "pistol",
+   "family": "S&W M&P9",
+   "generation": "M2.0",
+   "ids": [
+    "smith-wesson-mp9-m2-compact-optics-ready",
+    "smith-wesson-mp9-m2-full-size-optics-ready",
+    "smith-wesson-mp9-m2-3-6-compact-optics-ready",
+    "smith-wesson-mp9-m2-metal",
+    "smith-wesson-mp9-m2-metal-threaded",
+    "smith-wesson-pc-mp9-m2-competitor-hd",
+    "smith-wesson-mp9-m2-compact-3-6",
+    "smith-wesson-mp9-m2-full-size-5-inch",
+    "smith-wesson-mp9-m2-compact-metal",
+    "smith-wesson-mp9-m2-metal-acro",
+    "smith-wesson-mp9-m2-spec-series-metal",
+    "smith-wesson-mp9-m2-compact-carry-comp",
+    "smith-wesson-mp9-m2-threaded-full-size"
+   ],
+   "safety": "optional-both",
+   "magRelease": "reversible",
+   "slideStop": "both",
+   "decocker": null,
+   "chargingHandle": null,
+   "ejection": null,
+   "leftHandVersion": null,
+   "asStated": "American Rifleman article on launch: 'Ambidextrous slide stop, reversible magazine release, and optional ambidextrous thumb safety.' Secondary source (magazine), not the maker; model-specific variants may differ.",
+   "source": {
+    "url": "https://www.americanrifleman.org/content/smith-wesson-s-new-meat-potatoes-pistol-the-m-p-m2-0",
+    "publisher": "American Rifleman (NRA)",
+    "kind": "press",
+    "title": "Smith & Wesson's New Meat & Potatoes Pistol: The M&P M2.0",
+    "retrievedAt": "2026-12-09"
+   }
+  }
+ ],
+ "parts": [],
+ "notes": "INCOMPLETE: the shared WebFetch budget (100/hour) ran out mid-run, so only Glock Gen4/Gen5, SIG P320, SIG P365 and S&W M&P9 M2.0 are confirmed. Not researched/confirmed: Walther PDP, CZ P-10, Springfield Hellcat, HK VP9/P30/USP, Canik, 1911s, revolvers, Glock Gen3/G45/G20-G21 etc., FN, Beretta, Ruger, Taurus, and all platformDefaults and parts (parts are generic 'Factory' items without maker sources). Search result URLs seen but not fetched: Walther PDP review (americanrifleman.org/content/review-walther-arms-pdp/), Springfield Hellcat OSP ambi safety press release (springfield-armory.com/intel/press-releases/springfield-armory-announces-hellcat-osp-with-manual-ambidextrous-safety/), VP9-B (americanrifleman.org/content/h-k-vp9-pistol-now-with-push-button-mag-release-option/). Glock safety 'none' is inferred from the page describing only the Safe Action System."
+}

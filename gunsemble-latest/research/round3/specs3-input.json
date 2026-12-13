@@ -1,0 +1,1618 @@
+{
+ "note": "Catalog guns that had only a maker and model, batches 1-6 of the round-3 spec research (2026-12-09).",
+ "batches": [
+  {
+   "batch": 1,
+   "records": [
+    {
+     "id": "glock-17l-gen5-mos",
+     "brand": "Glock",
+     "model": "G17L Gen5 MOS",
+     "family": "Glock 17",
+     "generation": "Gen5",
+     "variant": "L long slide MOS",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-20-gen3",
+     "brand": "Glock",
+     "model": "G20",
+     "family": "Glock 20",
+     "generation": "Gen3",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-20-sf",
+     "brand": "Glock",
+     "model": "G20 SF",
+     "family": "Glock 20",
+     "variant": "SF short frame",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-20-v-mos",
+     "brand": "Glock",
+     "model": "G20 V MOS",
+     "family": "Glock 20",
+     "variant": "V MOS",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-21-gen3",
+     "brand": "Glock",
+     "model": "G21",
+     "family": "Glock 21",
+     "generation": "Gen3",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-21-sf",
+     "brand": "Glock",
+     "model": "G21 SF",
+     "family": "Glock 21",
+     "variant": "SF short frame",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-22-gen3",
+     "brand": "Glock",
+     "model": "G22",
+     "family": "Glock 22",
+     "generation": "Gen3",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-22-gen4",
+     "brand": "Glock",
+     "model": "G22 Gen4",
+     "family": "Glock 22",
+     "generation": "Gen4",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-23-gen4",
+     "brand": "Glock",
+     "model": "G23 Gen4",
+     "family": "Glock 23",
+     "generation": "Gen4",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-34-gen5",
+     "brand": "Glock",
+     "model": "G34 Gen5",
+     "family": "Glock 34",
+     "generation": "Gen5",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "glock-45-v",
+     "brand": "Glock",
+     "model": "G45 V",
+     "family": "Glock 45",
+     "variant": "V",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-686-deluxe",
+     "brand": "Smith & Wesson",
+     "model": "Model 686 Deluxe",
+     "family": "S&W 686",
+     "variant": "Deluxe",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-686-plus-4-inch",
+     "brand": "Smith & Wesson",
+     "model": "Model 686 Plus 4-Inch",
+     "family": "S&W 686",
+     "variant": "Plus, 4-inch barrel",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-686-plus-mountain-gun",
+     "brand": "Smith & Wesson",
+     "model": "Model 686 Plus Mountain Gun",
+     "family": "S&W 686",
+     "variant": "Plus, Mountain Gun",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-model-686-4-inch",
+     "brand": "Smith & Wesson",
+     "model": "Model 686 4-Inch Barrel",
+     "family": "S&W 686",
+     "variant": "4-inch barrel",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-bodyguard-2-0-thumb-safety",
+     "brand": "Smith & Wesson",
+     "model": "Bodyguard 2.0 Thumb Safety",
+     "family": "S&W Bodyguard",
+     "generation": "2.0",
+     "variant": "Thumb safety",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-bodyguard-380",
+     "brand": "Smith & Wesson",
+     "model": "Bodyguard 380",
+     "family": "S&W Bodyguard",
+     "generation": "1.0",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-pc-bodyguard-2-0-carry-comp",
+     "brand": "Smith & Wesson",
+     "model": "Performance Center Bodyguard 2.0 Carry Comp",
+     "family": "S&W Bodyguard",
+     "generation": "2.0",
+     "variant": "Performance Center Carry Comp",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-bodyguard-38-2-0",
+     "brand": "Smith & Wesson",
+     "model": "Bodyguard 38 2.0",
+     "family": "S&W Bodyguard 38",
+     "generation": "2.0",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-csx-9mm",
+     "brand": "Smith & Wesson",
+     "model": "CSX",
+     "family": "S&W CSX",
+     "variant": "Original",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp-shield-9",
+     "brand": "Smith & Wesson",
+     "model": "M&P9 Shield",
+     "family": "S&W M&P Shield",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp40-shield",
+     "brand": "Smith & Wesson",
+     "model": "M&P40 Shield",
+     "family": "S&W M&P Shield",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp380-shield-ez",
+     "brand": "Smith & Wesson",
+     "model": "M&P380 Shield EZ",
+     "family": "S&W M&P Shield EZ",
+     "variant": ".380 ACP",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp9-shield-plus-optics-ready",
+     "brand": "Smith & Wesson",
+     "model": "M&P9 Shield Plus Optics Ready",
+     "family": "S&W M&P Shield Plus",
+     "variant": "Optics ready",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp9-shield-plus-thumb-safety",
+     "brand": "Smith & Wesson",
+     "model": "M&P9 Shield Plus with Thumb Safety",
+     "family": "S&W M&P Shield Plus",
+     "variant": "Thumb safety",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-pc-mp9-shield-plus-carry-kit",
+     "brand": "Smith & Wesson",
+     "model": "Performance Center M&P9 Shield Plus with Carry Kit",
+     "family": "S&W M&P Shield Plus",
+     "variant": "Performance Center, carry kit",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp10mm-m2",
+     "brand": "Smith & Wesson",
+     "model": "M&P10mm M2.0",
+     "family": "S&W M&P10mm",
+     "generation": "M2.0",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp12",
+     "brand": "Smith & Wesson",
+     "model": "M&P12",
+     "family": "S&W M&P12",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "smith-wesson-mp15-sport-ii",
+     "brand": "Smith & Wesson",
+     "model": "M&P15 Sport II",
+     "family": "S&W M&P15",
+     "generation": "Sport II",
+     "type": "rifle.ar",
+     "platform": "ar15"
+    },
+    {
+     "id": "smith-wesson-mp15-sport-iii-red-dot",
+     "brand": "Smith & Wesson",
+     "model": "M&P15 Sport III with CT Red Dot",
+     "family": "S&W M&P15",
+     "generation": "Sport III",
+     "variant": "Crimson Trace red dot",
+     "type": "rifle.ar",
+     "platform": "ar15"
+    }
+   ]
+  },
+  {
+   "batch": 2,
+   "records": [
+    {
+     "id": "smith-wesson-mp15-22-sport",
+     "brand": "Smith & Wesson",
+     "model": "M&P15-22 Sport",
+     "family": "S&W M&P15-22",
+     "type": "rifle.rimfire",
+     "platform": "rimfire"
+    },
+    {
+     "id": "smith-wesson-mp40-m2-compact",
+     "brand": "Smith & Wesson",
+     "model": "M&P40 M2.0 Compact",
+     "family": "S&W M&P40",
+     "generation": "M2.0",
+     "variant": "Compact",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp45-m2",
+     "brand": "Smith & Wesson",
+     "model": "M&P45 M2.0",
+     "family": "S&W M&P45",
+     "generation": "M2.0",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp9-m2-compact-3-6",
+     "brand": "Smith & Wesson",
+     "model": "M&P9 M2.0 Subcompact",
+     "family": "S&W M&P9",
+     "generation": "M2.0",
+     "variant": "Subcompact",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp9-m2-compact-carry-comp",
+     "brand": "Smith & Wesson",
+     "model": "Performance Center M&P9 M2.0 Compact Carry Comp",
+     "family": "S&W M&P9",
+     "generation": "M2.0",
+     "variant": "Performance Center Compact Carry Comp",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp9-m2-compact-metal",
+     "brand": "Smith & Wesson",
+     "model": "M&P9 M2.0 Metal Compact",
+     "family": "S&W M&P9",
+     "generation": "M2.0",
+     "variant": "Metal Compact",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp9-m2-full-size-5-inch",
+     "brand": "Smith & Wesson",
+     "model": "M&P9 M2.0 Full Size 5-Inch",
+     "family": "S&W M&P9",
+     "generation": "M2.0",
+     "variant": "Full size, 5-inch barrel",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp9-m2-metal-acro",
+     "brand": "Smith & Wesson",
+     "model": "M&P9 M2.0 Metal with Aimpoint ACRO Cut",
+     "family": "S&W M&P9",
+     "generation": "M2.0",
+     "variant": "Metal, ACRO cut",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp9-m2-spec-series-metal",
+     "brand": "Smith & Wesson",
+     "model": "M&P9 Metal M2.0 2023 Spec Series",
+     "family": "S&W M&P9",
+     "generation": "M2.0",
+     "variant": "Metal, Spec Series",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-mp9-m2-threaded-full-size",
+     "brand": "Smith & Wesson",
+     "model": "M&P9 M2.0 Threaded Barrel Optics Ready Full Size",
+     "family": "S&W M&P9",
+     "generation": "M2.0",
+     "variant": "Threaded barrel, optics ready",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-model-10-classic",
+     "brand": "Smith & Wesson",
+     "model": "Model 10 Classic",
+     "family": "S&W Model 10",
+     "variant": "Classic",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-model-27",
+     "brand": "Smith & Wesson",
+     "model": "Model 27",
+     "family": "S&W Model 27",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-model-29-classic-4-inch",
+     "brand": "Smith & Wesson",
+     "model": "Model 29 Classic 4-Inch",
+     "family": "S&W Model 29",
+     "variant": "Classic, 4-inch barrel",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-model-60",
+     "brand": "Smith & Wesson",
+     "model": "Model 60",
+     "family": "S&W Model 60",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-model-629-5-inch",
+     "brand": "Smith & Wesson",
+     "model": "Model 629 5-Inch Barrel",
+     "family": "S&W Model 629",
+     "variant": "5-inch barrel",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-model-637",
+     "brand": "Smith & Wesson",
+     "model": "Model 637",
+     "family": "S&W Model 637",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "smith-wesson-response",
+     "brand": "Smith & Wesson",
+     "model": "Response",
+     "family": "S&W Response",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-sd40-ve",
+     "brand": "Smith & Wesson",
+     "model": "SD40 VE",
+     "family": "S&W SD40",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-sd9-ve",
+     "brand": "Smith & Wesson",
+     "model": "SD9 VE",
+     "family": "S&W SD9",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "smith-wesson-volunteer-xv-dmr",
+     "brand": "Smith & Wesson",
+     "model": "Volunteer XV DMR",
+     "family": "S&W Volunteer XV",
+     "variant": "DMR",
+     "type": "rifle.ar",
+     "platform": "ar15"
+    },
+    {
+     "id": "smith-wesson-volunteer-xv-pro",
+     "brand": "Smith & Wesson",
+     "model": "Volunteer XV Pro",
+     "family": "S&W Volunteer XV",
+     "variant": "Pro",
+     "type": "rifle.ar",
+     "platform": "ar15"
+    },
+    {
+     "id": "ruger-american-rifle-gen-ii-ranch",
+     "brand": "Ruger",
+     "model": "American Rifle Gen II Ranch",
+     "family": "Ruger American Gen II",
+     "variant": "Ranch",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "ruger-american-pistol-9mm",
+     "brand": "Ruger",
+     "model": "American Pistol 9mm",
+     "family": "Ruger American Pistol",
+     "variant": "9mm",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "ruger-american-pistol-compact",
+     "brand": "Ruger",
+     "model": "American Pistol Compact",
+     "family": "Ruger American Pistol",
+     "variant": "Compact",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "ruger-blackhawk",
+     "brand": "Ruger",
+     "model": "Blackhawk",
+     "family": "Ruger Blackhawk",
+     "type": "handgun.sa-revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "ruger-super-blackhawk",
+     "brand": "Ruger",
+     "model": "Super Blackhawk",
+     "family": "Ruger Blackhawk",
+     "variant": "Super Blackhawk",
+     "type": "handgun.sa-revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "ruger-gp100-357-magnum-6-inch",
+     "brand": "Ruger",
+     "model": "GP100 .357 Magnum 6-inch",
+     "family": "Ruger GP100",
+     "variant": "6-inch",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "ruger-hawkeye",
+     "brand": "Ruger",
+     "model": "Hawkeye",
+     "family": "Ruger Hawkeye",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "ruger-lc-carbine",
+     "brand": "Ruger",
+     "model": "LC Carbine",
+     "family": "Ruger LC Carbine",
+     "type": "rifle.pcc",
+     "platform": "pcc"
+    },
+    {
+     "id": "ruger-lc9s",
+     "brand": "Ruger",
+     "model": "LC9s",
+     "family": "Ruger LC9s",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    }
+   ]
+  },
+  {
+   "batch": 3,
+   "records": [
+    {
+     "id": "ruger-lcp-ii-380",
+     "brand": "Ruger",
+     "model": "LCP II .380",
+     "family": "Ruger LCP II",
+     "variant": ".380 ACP",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "ruger-lcrx",
+     "brand": "Ruger",
+     "model": "LCRx",
+     "family": "Ruger LCR",
+     "variant": "LCRx",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "ruger-mark-iv-22-45-lite",
+     "brand": "Ruger",
+     "model": "Mark IV 22/45 Lite",
+     "family": "Ruger Mark IV",
+     "generation": "Mark IV",
+     "variant": "22/45 Lite",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "ruger-mark-iv-hunter",
+     "brand": "Ruger",
+     "model": "Mark IV Hunter",
+     "family": "Ruger Mark IV",
+     "generation": "Mark IV",
+     "variant": "Hunter",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "ruger-mark-iv-target",
+     "brand": "Ruger",
+     "model": "Mark IV Target",
+     "family": "Ruger Mark IV",
+     "generation": "Mark IV",
+     "variant": "Target",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "ruger-mini-14-tactical",
+     "brand": "Ruger",
+     "model": "Mini-14 Tactical",
+     "family": "Ruger Mini-14",
+     "variant": "Tactical",
+     "type": "rifle.classic",
+     "platform": "classic"
+    },
+    {
+     "id": "ruger-mini-14-target",
+     "brand": "Ruger",
+     "model": "Mini-14 Target",
+     "family": "Ruger Mini-14",
+     "variant": "Target",
+     "type": "rifle.classic",
+     "platform": "classic"
+    },
+    {
+     "id": "ruger-no-1",
+     "brand": "Ruger",
+     "model": "No. 1",
+     "family": "Ruger No. 1",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "ruger-precision-rifle",
+     "brand": "Ruger",
+     "model": "Precision Rifle",
+     "family": "Ruger Precision Rifle",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "ruger-precision-rimfire",
+     "brand": "Ruger",
+     "model": "Precision Rimfire",
+     "family": "Ruger Precision Rimfire",
+     "type": "rifle.rimfire",
+     "platform": "rimfire"
+    },
+    {
+     "id": "ruger-rxm",
+     "brand": "Ruger",
+     "model": "RXM",
+     "family": "Ruger RXM",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "ruger-redhawk",
+     "brand": "Ruger",
+     "model": "Redhawk",
+     "family": "Ruger Redhawk",
+     "variant": "Other chamberings",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "ruger-sfar",
+     "brand": "Ruger",
+     "model": "SFAR",
+     "family": "Ruger SFAR",
+     "type": "rifle.ar10",
+     "platform": "ar15"
+    },
+    {
+     "id": "ruger-sp101-357-magnum",
+     "brand": "Ruger",
+     "model": "SP101 .357 Magnum",
+     "family": "Ruger SP101",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "ruger-sr1911-commander-style",
+     "brand": "Ruger",
+     "model": "SR1911 Commander-Style",
+     "family": "Ruger SR1911",
+     "variant": "Commander-style",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "ruger-sr1911-officer-style",
+     "brand": "Ruger",
+     "model": "SR1911 Officer-Style",
+     "family": "Ruger SR1911",
+     "variant": "Officer-style",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "ruger-sr22",
+     "brand": "Ruger",
+     "model": "SR22",
+     "family": "Ruger SR22",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-1911-max",
+     "brand": "SIG Sauer",
+     "model": "1911 Max",
+     "family": "SIG 1911",
+     "variant": "Max",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "sig-sauer-1911-we-the-people",
+     "brand": "SIG Sauer",
+     "model": "1911 We The People",
+     "family": "SIG 1911",
+     "variant": "We The People",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "sig-sauer-716i-tread",
+     "brand": "SIG Sauer",
+     "model": "716i Tread",
+     "family": "SIG 716i",
+     "variant": "Tread",
+     "type": "rifle.ar10",
+     "platform": "ar15"
+    },
+    {
+     "id": "sig-sauer-cross",
+     "brand": "SIG Sauer",
+     "model": "CROSS",
+     "family": "SIG CROSS",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "sig-sauer-m400-switchblade",
+     "brand": "SIG Sauer",
+     "model": "M400 Switchblade",
+     "family": "SIG M400",
+     "variant": "Switchblade",
+     "type": "rifle.ar",
+     "platform": "ar15"
+    },
+    {
+     "id": "sig-sauer-mcx-rattler-lt",
+     "brand": "SIG Sauer",
+     "model": "MCX-RATTLER LT",
+     "family": "SIG MCX",
+     "variant": "Rattler LT",
+     "type": "handgun.large",
+     "platform": "pcc"
+    },
+    {
+     "id": "sig-sauer-mcx-regulator",
+     "brand": "SIG Sauer",
+     "model": "MCX-Regulator",
+     "family": "SIG MCX",
+     "variant": "Regulator",
+     "type": "rifle.modern",
+     "platform": "ar15"
+    },
+    {
+     "id": "sig-sauer-mcx-spear",
+     "brand": "SIG Sauer",
+     "model": "MCX-SPEAR",
+     "family": "SIG MCX",
+     "variant": "Spear",
+     "type": "rifle.modern",
+     "platform": "ar15"
+    },
+    {
+     "id": "sig-sauer-mcx-spear-lt",
+     "brand": "SIG Sauer",
+     "model": "MCX-SPEAR LT",
+     "family": "SIG MCX",
+     "variant": "Spear LT",
+     "type": "rifle.modern",
+     "platform": "ar15"
+    },
+    {
+     "id": "sig-sauer-mpx-carbine",
+     "brand": "SIG Sauer",
+     "model": "MPX Carbine",
+     "family": "SIG MPX",
+     "variant": "Carbine",
+     "type": "rifle.pcc",
+     "platform": "pcc"
+    },
+    {
+     "id": "sig-sauer-mpx-k",
+     "brand": "SIG Sauer",
+     "model": "MPX K",
+     "family": "SIG MPX",
+     "variant": "K",
+     "type": "handgun.large",
+     "platform": "pcc"
+    },
+    {
+     "id": "sig-sauer-p210",
+     "brand": "SIG Sauer",
+     "model": "P210",
+     "family": "SIG P210",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "sig-sauer-p211-gto",
+     "brand": "SIG Sauer",
+     "model": "P211-GTO",
+     "family": "SIG P211",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    }
+   ]
+  },
+  {
+   "batch": 4,
+   "records": [
+    {
+     "id": "sig-sauer-p220",
+     "brand": "SIG Sauer",
+     "model": "P220",
+     "family": "SIG P220",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "sig-sauer-p220-legion",
+     "brand": "SIG Sauer",
+     "model": "P220 Legion",
+     "family": "SIG P220",
+     "variant": "Legion",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "sig-sauer-p226",
+     "brand": "SIG Sauer",
+     "model": "P226",
+     "family": "SIG P226",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "sig-sauer-p226-x-five",
+     "brand": "SIG Sauer",
+     "model": "P226 X-Five",
+     "family": "SIG P226",
+     "variant": "X-Five",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "sig-sauer-p229",
+     "brand": "SIG Sauer",
+     "model": "P229",
+     "family": "SIG P229",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "sig-sauer-p229-legion",
+     "brand": "SIG Sauer",
+     "model": "P229 Legion",
+     "family": "SIG P229",
+     "variant": "Legion",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "sig-sauer-p320-axg-legion",
+     "brand": "SIG Sauer",
+     "model": "P320 AXG Legion",
+     "family": "SIG P320",
+     "variant": "AXG Legion",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p320-axg-pro",
+     "brand": "SIG Sauer",
+     "model": "P320 AXG Pro",
+     "family": "SIG P320",
+     "variant": "AXG Pro",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p320-carry",
+     "brand": "SIG Sauer",
+     "model": "P320 Carry",
+     "family": "SIG P320",
+     "variant": "Carry",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p320-compact",
+     "brand": "SIG Sauer",
+     "model": "P320 Compact",
+     "family": "SIG P320",
+     "variant": "Compact",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p320-legion",
+     "brand": "SIG Sauer",
+     "model": "P320 Legion",
+     "family": "SIG P320",
+     "variant": "Legion",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p320-rxp-xcarry",
+     "brand": "SIG Sauer",
+     "model": "P320 RXP XCarry",
+     "family": "SIG P320",
+     "variant": "RXP XCarry",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p320-spectre-comp",
+     "brand": "SIG Sauer",
+     "model": "P320 Spectre Comp",
+     "family": "SIG P320",
+     "variant": "Spectre Comp",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p320-xfive",
+     "brand": "SIG Sauer",
+     "model": "P320 XFIVE",
+     "family": "SIG P320",
+     "variant": "XFive",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p320-xten",
+     "brand": "SIG Sauer",
+     "model": "P320-XTEN",
+     "family": "SIG P320",
+     "variant": "XTEN",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p365",
+     "brand": "SIG Sauer",
+     "model": "P365",
+     "family": "SIG P365",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p365-axg-legion",
+     "brand": "SIG Sauer",
+     "model": "P365 AXG Legion",
+     "family": "SIG P365",
+     "variant": "AXG Legion",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p365-xl-spectre-comp",
+     "brand": "SIG Sauer",
+     "model": "P365XL Spectre Comp",
+     "family": "SIG P365",
+     "variant": "XL Spectre Comp",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "sig-sauer-p365-xmacro-comp",
+     "brand": "SIG Sauer",
+     "model": "P365-XMACRO Comp",
+     "family": "SIG P365",
+     "variant": "XMacro Comp",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "springfield-armory-1911-emissary",
+     "brand": "Springfield Armory",
+     "model": "1911 Emissary",
+     "family": "Springfield 1911 Emissary",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "springfield-armory-1911-operator",
+     "brand": "Springfield Armory",
+     "model": "1911 Operator",
+     "family": "Springfield 1911 Operator",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "springfield-armory-1911-ronin",
+     "brand": "Springfield Armory",
+     "model": "1911 Ronin",
+     "family": "Springfield 1911 Ronin",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "springfield-armory-1911-ronin-operator",
+     "brand": "Springfield Armory",
+     "model": "1911 Ronin Operator",
+     "family": "Springfield 1911 Ronin",
+     "variant": "Operator",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "springfield-armory-1911-trp",
+     "brand": "Springfield Armory",
+     "model": "1911 TRP",
+     "family": "Springfield 1911 TRP",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "springfield-armory-echelon-4-5f",
+     "brand": "Springfield Armory",
+     "model": "Echelon 4.5F",
+     "family": "Springfield Echelon",
+     "variant": "4.5F Full-size",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "springfield-armory-hellcat-osp",
+     "brand": "Springfield Armory",
+     "model": "Hellcat OSP",
+     "family": "Springfield Hellcat",
+     "variant": "OSP",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "springfield-armory-hellcat-pro-osp",
+     "brand": "Springfield Armory",
+     "model": "Hellcat Pro OSP",
+     "family": "Springfield Hellcat",
+     "variant": "Pro OSP",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "springfield-armory-hellion",
+     "brand": "Springfield Armory",
+     "model": "Hellion",
+     "family": "Springfield Hellion",
+     "type": "rifle.bullpup",
+     "platform": "bullpup"
+    },
+    {
+     "id": "springfield-armory-m1a-loaded",
+     "brand": "Springfield Armory",
+     "model": "M1A Loaded",
+     "family": "Springfield M1A",
+     "variant": "Loaded",
+     "type": "rifle.classic",
+     "platform": "classic"
+    },
+    {
+     "id": "springfield-armory-m1a-standard-issue",
+     "brand": "Springfield Armory",
+     "model": "M1A Standard Issue",
+     "family": "Springfield M1A",
+     "variant": "Standard Issue",
+     "type": "rifle.classic",
+     "platform": "classic"
+    }
+   ]
+  },
+  {
+   "batch": 5,
+   "records": [
+    {
+     "id": "springfield-armory-prodigy-4-25-9mm",
+     "brand": "Springfield Armory",
+     "model": "Prodigy 4.25 9mm",
+     "family": "Springfield Prodigy",
+     "variant": "4.25-inch, 9mm",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "springfield-armory-prodigy-5-9mm",
+     "brand": "Springfield Armory",
+     "model": "Prodigy 5 9mm",
+     "family": "Springfield Prodigy",
+     "variant": "5-inch, 9mm",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "springfield-armory-sa-35",
+     "brand": "Springfield Armory",
+     "model": "SA-35",
+     "family": "Springfield SA-35",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "springfield-armory-saint-edge",
+     "brand": "Springfield Armory",
+     "model": "Saint Edge",
+     "family": "Springfield Saint Edge",
+     "type": "rifle.ar",
+     "platform": "ar15"
+    },
+    {
+     "id": "springfield-armory-xd-mod-2-service-4",
+     "brand": "Springfield Armory",
+     "model": "XD Mod.2 Service 4",
+     "family": "Springfield XD Mod.2",
+     "variant": "Service, 4-inch",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "springfield-armory-xd-mod-2-sub-compact-3",
+     "brand": "Springfield Armory",
+     "model": "XD Mod.2 Sub-Compact 3",
+     "family": "Springfield XD Mod.2",
+     "variant": "Sub-Compact, 3-inch",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "springfield-armory-xd-m-elite-4-5-9mm",
+     "brand": "Springfield Armory",
+     "model": "XD-M Elite 4.5 9mm",
+     "family": "Springfield XD-M Elite",
+     "variant": "4.5-inch",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "springfield-armory-xd-s-mod-2-3-3",
+     "brand": "Springfield Armory",
+     "model": "XD-S Mod.2 3.3",
+     "family": "Springfield XD-S Mod.2",
+     "variant": "3.3-inch",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-605",
+     "brand": "Taurus",
+     "model": "605",
+     "family": "Taurus 605",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "taurus-856-defender",
+     "brand": "Taurus",
+     "model": "856 Defender",
+     "family": "Taurus 856",
+     "variant": "Defender",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "taurus-856-ultra-lite",
+     "brand": "Taurus",
+     "model": "856 Ultra-Lite",
+     "family": "Taurus 856",
+     "variant": "Ultra-Lite",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "taurus-g2c",
+     "brand": "Taurus",
+     "model": "G2c",
+     "family": "Taurus G2",
+     "variant": "G2c",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-g2s",
+     "brand": "Taurus",
+     "model": "G2s",
+     "family": "Taurus G2",
+     "variant": "G2s",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-g3-tactical",
+     "brand": "Taurus",
+     "model": "G3 Tactical",
+     "family": "Taurus G3",
+     "variant": "Tactical",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-g3x",
+     "brand": "Taurus",
+     "model": "G3X",
+     "family": "Taurus G3",
+     "variant": "G3X",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-gx4",
+     "brand": "Taurus",
+     "model": "GX4",
+     "family": "Taurus GX4",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-gx4-carry",
+     "brand": "Taurus",
+     "model": "GX4 Carry",
+     "family": "Taurus GX4",
+     "variant": "Carry",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-gx4-t-o-r-o",
+     "brand": "Taurus",
+     "model": "GX4 T.O.R.O.",
+     "family": "Taurus GX4",
+     "variant": "T.O.R.O.",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-gx4-xl",
+     "brand": "Taurus",
+     "model": "GX4 XL",
+     "family": "Taurus GX4",
+     "variant": "XL",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-pt1911",
+     "brand": "Taurus",
+     "model": "PT1911",
+     "family": "Taurus PT1911",
+     "type": "handgun.1911",
+     "platform": "m1911"
+    },
+    {
+     "id": "taurus-pt92",
+     "brand": "Taurus",
+     "model": "PT92",
+     "family": "Taurus PT92",
+     "type": "handgun.hammer",
+     "platform": "hammer"
+    },
+    {
+     "id": "taurus-raging-bull",
+     "brand": "Taurus",
+     "model": "Raging Bull",
+     "family": "Taurus Raging Bull",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "taurus-th40",
+     "brand": "Taurus",
+     "model": "TH40",
+     "family": "Taurus TH",
+     "variant": "TH40",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-th9",
+     "brand": "Taurus",
+     "model": "TH9",
+     "family": "Taurus TH",
+     "variant": "TH9",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-th9c",
+     "brand": "Taurus",
+     "model": "TH9c",
+     "family": "Taurus TH",
+     "variant": "TH9c",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-tx22",
+     "brand": "Taurus",
+     "model": "TX22",
+     "family": "Taurus TX22",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-tx22-compact",
+     "brand": "Taurus",
+     "model": "TX22 Compact",
+     "family": "Taurus TX22",
+     "variant": "Compact",
+     "type": "handgun.striker",
+     "platform": "pistol"
+    },
+    {
+     "id": "taurus-tracker-992",
+     "brand": "Taurus",
+     "model": "Tracker 992",
+     "family": "Taurus Tracker",
+     "variant": "992",
+     "type": "handgun.revolver",
+     "platform": "revolver"
+    },
+    {
+     "id": "mossberg-maverick-88",
+     "brand": "Mossberg",
+     "model": "Maverick 88",
+     "family": "Maverick 88",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "mossberg-500-cruiser",
+     "brand": "Mossberg",
+     "model": "500 Cruiser",
+     "family": "Mossberg 500",
+     "variant": "Cruiser",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    }
+   ]
+  },
+  {
+   "batch": 6,
+   "records": [
+    {
+     "id": "mossberg-500-tactical",
+     "brand": "Mossberg",
+     "model": "500 Tactical",
+     "family": "Mossberg 500",
+     "variant": "Tactical",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "mossberg-590-retrograde",
+     "brand": "Mossberg",
+     "model": "590 Retrograde",
+     "family": "Mossberg 590",
+     "variant": "Retrograde",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "mossberg-835-ulti-mag",
+     "brand": "Mossberg",
+     "model": "835 Ulti-Mag",
+     "family": "Mossberg 835",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "mossberg-930",
+     "brand": "Mossberg",
+     "model": "930",
+     "family": "Mossberg 930",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "mossberg-940-pro-field",
+     "brand": "Mossberg",
+     "model": "940 Pro Field",
+     "family": "Mossberg 940 Pro",
+     "variant": "Field",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "mossberg-940-pro-waterfowl",
+     "brand": "Mossberg",
+     "model": "940 Pro Waterfowl",
+     "family": "Mossberg 940 Pro",
+     "variant": "Waterfowl",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "mossberg-silver-reserve",
+     "brand": "Mossberg",
+     "model": "Silver Reserve",
+     "family": "Mossberg Reserve",
+     "variant": "Silver Reserve",
+     "type": "shotgun.break",
+     "platform": "breakaction"
+    },
+    {
+     "id": "mossberg-sa-20",
+     "brand": "Mossberg",
+     "model": "SA-20",
+     "family": "Mossberg SA-20",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "remington-11-87",
+     "brand": "Remington",
+     "model": "11-87",
+     "family": "Remington 11-87",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "remington-1100",
+     "brand": "Remington",
+     "model": "1100",
+     "family": "Remington 1100",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "remington-model-700-5-r",
+     "brand": "Remington",
+     "model": "Model 700 5-R",
+     "family": "Remington 700",
+     "variant": "5-R",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "remington-model-700-adl",
+     "brand": "Remington",
+     "model": "Model 700 ADL",
+     "family": "Remington 700",
+     "variant": "ADL",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "remington-model-700-alpha-1-hunter",
+     "brand": "Remington",
+     "model": "Model 700 Alpha 1 Hunter",
+     "family": "Remington 700",
+     "variant": "Alpha 1 Hunter",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "remington-model-700-bdl",
+     "brand": "Remington",
+     "model": "Model 700 BDL",
+     "family": "Remington 700",
+     "variant": "BDL",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "remington-model-700-cdl",
+     "brand": "Remington",
+     "model": "Model 700 CDL",
+     "family": "Remington 700",
+     "variant": "CDL",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "remington-model-700-magpul-enhanced",
+     "brand": "Remington",
+     "model": "Model 700 Magpul Enhanced",
+     "family": "Remington 700",
+     "variant": "Magpul Enhanced",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "remington-model-700-sps-stainless",
+     "brand": "Remington",
+     "model": "Model 700 SPS Stainless",
+     "family": "Remington 700",
+     "variant": "SPS Stainless",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "remington-model-783",
+     "brand": "Remington",
+     "model": "Model 783",
+     "family": "Remington 783",
+     "type": "rifle.bolt",
+     "platform": "bolt"
+    },
+    {
+     "id": "remington-870-express",
+     "brand": "Remington",
+     "model": "870 Express",
+     "family": "Remington 870",
+     "variant": "Express",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "remington-870-sps-super-magnum-waterfowl",
+     "brand": "Remington",
+     "model": "870 SPS Super Magnum Waterfowl",
+     "family": "Remington 870",
+     "variant": "SPS Super Magnum Waterfowl",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "remington-870-sps-superslug",
+     "brand": "Remington",
+     "model": "870 SPS Superslug",
+     "family": "Remington 870",
+     "variant": "SPS Superslug",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "remington-870-sps-turkey",
+     "brand": "Remington",
+     "model": "870 SPS Turkey",
+     "family": "Remington 870",
+     "variant": "SPS Turkey",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "remington-870-synthetic-tactical-7-round",
+     "brand": "Remington",
+     "model": "870 Synthetic Tactical 7-Round",
+     "family": "Remington 870",
+     "variant": "Synthetic Tactical, 7-round",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "remington-v3-field-sport",
+     "brand": "Remington",
+     "model": "V3 Field Sport",
+     "family": "Remington V3",
+     "variant": "Field Sport",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "remington-versa-max",
+     "brand": "Remington",
+     "model": "Versa Max",
+     "family": "Remington Versa Max",
+     "type": "shotgun.semi",
+     "platform": "shotgun"
+    },
+    {
+     "id": "savage-arms-model-64",
+     "brand": "Savage Arms",
+     "model": "Model 64",
+     "family": "Savage 64",
+     "type": "rifle.rimfire",
+     "platform": "rimfire"
+    },
+    {
+     "id": "savage-stevens-320",
+     "brand": "Savage Arms",
+     "model": "Stevens 320",
+     "family": "Stevens 320",
+     "type": "shotgun.pump",
+     "platform": "shotgun"
+    },
+    {
+     "id": "henry-classic-lever-action-22",
+     "brand": "Henry",
+     "model": "Classic Lever Action .22",
+     "family": "Henry Classic",
+     "variant": "H001 Classic",
+     "type": "rifle.rimfire",
+     "platform": "rimfire"
+    },
+    {
+     "id": "henry-golden-boy-silver",
+     "brand": "Henry",
+     "model": "Golden Boy Silver",
+     "family": "Henry Golden Boy",
+     "variant": "Silver",
+     "type": "rifle.rimfire",
+     "platform": "rimfire"
+    },
+    {
+     "id": "henry-lever-action-supreme",
+     "brand": "Henry",
+     "model": "Lever Action Supreme",
+     "family": "Henry Lever Action Supreme",
+     "type": "rifle.lever",
+     "platform": "lever"
+    }
+   ]
+  }
+ ]
+}

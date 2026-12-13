@@ -1,4 +1,4 @@
-# Build the realism pass on top of the live app: exact-once replacements + injected sources.
+# Build the realism pass and the owner tools on top of the live app: exact-once replacements + injected sources.
 # Paths are relative to the gunsemble-latest folder: base/ in, src/ injected, app/ out (debug copy in debug/).
 # Each can be moved with an environment variable: GSX_BASE (folder), GSX_SRC, GSX_OUT, GSX_OUTD.
 import sys, os, re, json
@@ -31,8 +31,10 @@ def hookpost(fn, impl):
 files=['sdf.js','real_core.js','real_mat.js']
 extra=[f for f in sorted(os.listdir(SRC)) if f.startswith('real_') and f.endswith('.js') and f not in files]
 files+=extra
+# owner tools (2026-12-09): data, ballistics engine, then the components
+files+=[f for f in ['owner_data.js','owner_bal.js','owner_tools.js','owner2_data.js','owner2_tools.js'] if os.path.exists(os.path.join(SRC,f))]
 code='\n'.join(open(os.path.join(SRC,f),encoding='utf-8').read() for f in files if os.path.exists(os.path.join(SRC,f)))
-for f in ([] if os.environ.get('GSX_NOHOOK') else ['hooks.py']):
+for f in ([] if os.environ.get('GSX_NOHOOK') else ['hooks.py','owner_hooks.py','owner2_hooks.py']):
     p=os.path.join(SRC,f)
     if os.path.exists(p): exec(open(p,encoding='utf-8').read())
 out=src
@@ -51,7 +53,7 @@ open(OUTW+'/index.html','w',encoding='utf-8').write(open(LIVE_HTML,encoding='utf
 # debug copy exposing the store
 a='function VKe(){'
 assert out.count(a)==1
-dbg=out.replace(a,'function VKe(){window.__gs={ue,tr,sX,GSXS,gsxGeo,gsxRErrs,gsxTimes,views:TKe,kit:{q,N,je,sne,n5,dm,Zr,Pe,$A:$A,IH,lo,wc,Qe}};')
+dbg=out.replace(a,'function VKe(){window.__gs={ue,tr,sX,GSXS,gsxGeo,gsxRErrs,gsxTimes,views:TKe,kit:{q,N,je,sne,n5,dm,Zr,Pe,$A:$A,IH,lo,wc,Qe},loadPlat:hw,plat:f4,decode:X1,parseCode:a0,factory:Om,fa:Xr,cr,PR,Sf,gsxStore,o2:typeof GSX_FA_FIXED==="undefined"?null:{fixed:GSX_FA_FIXED,meta:GSX_SPEC_META,thread:gsxThread,chamber:gsxChamber,rate:gsxRate,mount:gsxMount,cans:GSX_CANS,codeCart:gsxCodeCart,picks:gsxPicks,holster:gsxHolsterProfile,ctrlParts:gsxCtrlParts,ctrlFam:gsxCtrlFam,pitchNorm:gsxPitchNorm,pitchEq:gsxPitchEq,pitchTyp:gsxPitchTyp,maxCap:gsxMaxCap,faFix:gsxFaFix,canSize:gsxCanSize,canAdds:gsxCanAdds,planRows:gsxPlanRows,offered:gsxOffered,cart:gsxCart,specRecs:GSX_SPEC_RECS,ctrl:GSX_CTRL,carry:GSX_CARRY,pitchList:GSX_PITCH_TYP,canQD:GSX_CAN_QD,caseFit:gsxCaseFit,today:gsxToday,ics:gsxIcs,recallLine:gsxRecallLine,recallsFor:gsxRecallsFor,daysSince:gsxDaysSince,canNoData:GSX_CAN_NODATA,canMissing:gsxCanNoData,carts:GSX_CARTS,calKey:GSX_CAL_KEY,ownSrc:GSX_OWN_SRC,ammoRules:GSX_AMMO_RULES,recoil:gsxRecoil,velAt:gsxVelAt,defLoad:gsxDefaultLoad,balSolve:gsxBalSolve,energy:gsxEnergy,an:gsxAn,zeroClass:gsxZeroClass,zeroSub:gsxZeroSubYd,zeroTick:gsxZeroTick,zeroSet:GSX_ZERO_SET,cartExtra:GSX_CART_EXTRA,cartKeys:gsxCartKeys,pointBlank:gsxPointBlank,spreadAt:gsxSpreadAt,pbFar:gsxPbFar,grpTxt:gsxGrpTxt,sightH:gsxSightH,opticFor:gsxOpticFor,scopePlat:GSX_SCOPE_PLAT,opticSeat:gsxOpticSeat,glassMid:gsxGlassMid,opticIndexes:gsxOpticIndexes,pistolPlat:GSX_PISTOL_PLAT,indexIsFor:gsxIndexIsFor,zeroSetup:gsxZeroSetup,zeroFor:gsxZeroFor,loadPick:gsxLoadPick,dayOk:gsxDayOk,zeroCanKeep:gsxZeroCanKeep,zeroKey:GSX_ZERO_KEY,zeroClean:gsxZeroClean,zeroEmpty:gsxZeroEmpty,zeroRec:gsxZeroRec,zeroSig:gsxZeroSig,zeroEdit:gsxZeroEdit,zeroKeep:gsxZeroKeep,zeroInit:gsxZeroInit,zeroKeptLoad:gsxZeroKeptLoad,pbSizes:gsxPbSizes,clickIn:gsxClickIn,clicks:GSX_CLICKS,sightIn:gsxSightIn,siDists:gsxSiDists,recoilScale:gsxRecoilScale,recoilScaleTxt:gsxRecoilScaleTxt,rcScale:GSX_RC_SCALE,balAt:gsxBalAt}};')
 open(OUTD+'/app.js','w',encoding='utf-8').write(dbg)
 open(OUTD+'/index.html','w',encoding='utf-8').write(open(LIVE_HTML,encoding='utf-8').read())
 print('built',len(R),'edits',len(out),'bytes; files',files)
