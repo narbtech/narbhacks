@@ -64,9 +64,28 @@ rep('if(cvt.has(t))return gi.polymer(e.color);', 'if(t==="frameTex")return{...gi
 # slide serrations: flat-bottomed grooves with chamfered edges instead of saw-tooth fins
 rep('d=b=>Ut(Tr(N([[b,11.35],[b+3.3,12.77],[b+3.3,13.6],[b,13.6]]),-12.4,7.5),u,[b+1.6,-2.5,0])',
     'd=b=>Ut(Tr(N([[b+.85,11.6],[b+2.45,11.6],[b+2.95,13.6],[b+.35,13.6]]),-12.4,7.5),u,[b+1.6,-2.5,0])')
-# ---------- 1911: round-top slide whose nose wraps the spring plug; one-piece SDF frame with a strap trigger guard
+# ---------- 1911: laid out to a real pistol (see src/real_m1911.js). The app's own layout constants move with it:
+# slide 190.5 mm, frame line 5.8 mm higher, breech 14 mm further back, grip origin on the real front strap.
+rep('gn={SLIDE_LEN:207,SLIDE_TOP:11.2,SLIDE_BOTTOM:-19.5,BREECH_X:80,DECK_Y:6.6,DECK_X0:20,DECK_X1:64,PLATE_T:2.2,SPRING_Y:-14.2,FRAME_TOP:-20.1,FRAME_FRONT:184,RAIL_Y:-40,RAIL_X0:118,RAIL_X1:182,GUARD_FRONT:114.5,MUZZLE_X:207.4,THREAD_X1:221,RAKE:18,HAMMER_PIVOT:[8,-24.5],SAFETY_PIVOT:[2,-22.8],STOP_PIN:[104,-27],SEAR_PIN:[17,-30],GRIP_END:88,GRIP_END_COMPACT:75},_ae=t=>207+(t-5)*25.4,Dae=t=>Math.min(t,207)-23,',
+    'gn={SLIDE_LEN:190.5,SLIDE_TOP:11.4,SLIDE_BOTTOM:-14.2,BREECH_X:66,DECK_Y:6.6,DECK_X0:23.5,DECK_X1:65.5,PLATE_T:2.2,SPRING_Y:-18.5,FRAME_TOP:-14.3,FRAME_FRONT:147.5,RAIL_Y:-34.2,RAIL_X0:108,RAIL_X1:176.5,GUARD_FRONT:103.5,MUZZLE_X:194.2,THREAD_X1:207.8,RAKE:17.3,HAMMER_PIVOT:[7.5,-22.6],SAFETY_PIVOT:[-3.2,-26.6],STOP_PIN:[80,-20.5],SEAR_PIN:[15,-31.5],GRIP_END:88,GRIP_END_COMPACT:75},_ae=t=>190.5+(t-5)*25.4,Dae=t=>Math.min(t,190.5)-43,')
+rep('w9=[62,-33.5]', 'w9=[54.85,-33.5]')
+# which lights fit which slide length is decided exactly as before (the old numbers); only where the light sits is new
+rep('o=Math.max(i,a);return o+r.span[1]<=Dae(e)-2+8?o:null}',
+    'o=Math.max(i,a);return Math.max(118-r.span[0],116-n)+r.span[1]<=Math.min(e+16.5,207)-17?o:null}')
+# callout anchors follow the parts
+rep('ce=I?k+14:k+.4', 'ce=I?k+17.3:k+3.7')
+rep('hRe=(t,e=gn.SLIDE_LEN)=>e+Lgt[t]', 'hRe=(t,e=gn.SLIDE_LEN)=>e+3.6+Lgt[t]')
+rep('frame:[M-34,-33,12],barrel:[98,10.5,8],', 'frame:[M-20,-22,10],barrel:[80,9,6],')
+rep('recoilSpring:[M-8,-22,13],hammer:[-12,-8,0],trigger:[82,-46,5],gripSafety:[-17,-24,0],thumbSafety:[30,-21,-17],slideStop:[70,-24,-16],',
+    'recoilSpring:[M-8,-21,10],hammer:[-13,-9,0],trigger:[66,-42,5],gripSafety:[-16,-27,0],thumbSafety:[10,-19.5,-14],slideStop:[56,-19,-13],')
+rep('magwell:te(E+6,50),sights:[10,20,0],', 'magwell:te(E+6,50),sights:[18,17,0],')
+rep('light:[Math.min(150,M-34),W?-64:-44,0]', 'light:[Math.min(125,M-20),W?-58:-38,0]')
 hook('$Te','gsxM1911Slide')
 hook('vRe','gsxM1911Frame')
+hook('tRe','gsxM1911FpStop'); hook('rRe','gsxM1911FiringPin'); hook('nRe','gsxM1911Extractor')
+hook('oRe','gsxM1911Rear'); hook('iRe','gsxM1911Front'); hook('JTe','gsxM1911OpticCover')
+hook('sRe','gsxM1911Barrel'); hook('lRe','gsxM1911Bushing'); hook('fRe','gsxM1911Plug')
+hook('cRe','gsxM1911Spring'); hook('uRe','gsxM1911Buffer'); hook('dRe','gsxM1911Guide'); hook('pRe','gsxM1911Muzzle')
 # ---------- Cerakote-style finishes: real orange peel is fine and subtle (the old map made ~2 mm stone bumps)
 rep('peel:()=>{let t=$2(12,3,15,.45);return Qu(j1(256,Y1(256,t),5),22)}', 'peel:()=>{let t=$2(9,3,15,.5);return Qu(j1(256,Y1(256,t),2.6),6)}')
 rep('ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.3,specularIntensity:.85}', 'ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.2,specularIntensity:.85}')
