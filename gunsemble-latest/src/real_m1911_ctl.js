@@ -148,7 +148,9 @@ function gsxM1911GripSafety(t, e) {
   // room for the hammer between the frame's ears
   if (!gi) cuts.push(G.extrude(G.shape([[[4, -25.4], [-2.6, -24], [-7, -22.4], [-10.3, -20.7], [-12.2, -20.1], [-14.8, -19.9], [-16, -19.9], [-16, -8], [4, -8]]], 0.3), 4.4, 0.4));
   var s = G.sub.apply(null, [body, 0.3].concat(cuts)), bump = r.bump + 0.5 * r.pad;
-  if (bump > 0) s = G.blend(1.6, s, gsxM1911InGrip(G.ellipsoid(49.6, 41.2, 0, 1.2 + bump, 6.2, 6.6)));
+  // the memory bump: a ramp across the whole width that rises towards the bottom of the part
+  if (bump > 0) s = G.blend(1.1, s, gsxM1911InGrip(G.extrude(G.shape([G.fillet([[47, 28.5], [48.75, 30.2, 3], [50.6 + 0.82 * bump, 40.6, 5], [50.7 + bump, 44.3, 1.7],
+    [50.75, 46.4, 0.5], [47, 46.4]])], 0.3), 6.75, 2.4)));
   return gsxPart().sdf(e, s, 0.5).out();
 }
 // ---- mainspring housing: the lower back strap. Flat, or arched as on the service pistol; grooved lengthwise

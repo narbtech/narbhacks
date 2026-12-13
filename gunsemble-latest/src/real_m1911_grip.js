@@ -43,7 +43,9 @@ function gsxM1911Grip(t, e, r, n) {
     }
     return spec;
   } : null;
-  return gsxPart().sdf(n, G.sub.apply(null, [P.sdf, 0.25].concat(gsxM1911ScrewCuts(t, r, side))), 0.5, tex ? { tex: tex } : null).out();
+  // wood grain runs down the grip; each side shows a different stretch of the board
+  var uv = function (x, y) { return [gsxM1911GT(x, y) + (side > 0 ? 137 : 20), gsxM1911GE(x, y) + (side > 0 ? 61 : 0)]; };
+  return gsxPart().sdf(n, G.sub.apply(null, [P.sdf, 0.25].concat(gsxM1911ScrewCuts(t, r, side))), 0.5, tex ? { tex: tex, uv: uv } : { uv: uv }).out();
 }
 // the one-piece rubber grip: two panels joined round the front strap, with finger swells
 function gsxM1911Wrap(gEnd) {
@@ -58,7 +60,9 @@ function gsxM1911Wrap(gEnd) {
     for (var i = 0; i < sc.length; i++) { var de = ee - sc[i][0], dt = tv - sc[i][1]; if (de * de + dt * dt < 34) return null; }
     return tv > 2 && tv < gEnd - 3 ? [1, 0, 1.5] : null;
   };
-  return gsxPart().sdf("grips", s, 0.55, { tex: tex }).out();
+  // in a wood finish the grain runs down the grip and unrolls round the front strap without a seam
+  var uv = function (x, y, z) { return [gsxM1911GT(x, y) + 20, z + (z < 0 ? -1 : 1) * Math.max(gsxM1911GE(x, y), 0) + 80]; };
+  return gsxPart().sdf("grips", s, 0.55, { tex: tex, uv: uv }).out();
 }
 // slotted screws, each seated in a counterbore of the panel
 function gsxM1911GripScrews(t, e, r) {
@@ -106,4 +110,70 @@ function gsxM1911Magwell(t, e, r) {
   var p = ti(e + 2.5, 46);
   return new U().add(r ?? o.mat, gsxM1911Funnel(e, { lap: 1.6, eF: -1.4, eB: 52.2, zT: 11.4, drop: o.drop, flare: o.flare, zB: o.zB, lip: o.lip }))
     .add("steel", Q(1.8, -11.6, 11.6, p[0], p[1], 12)).build();
+}
+
+// ---- double-stack frame: the short steel upper of gsxM1911FrameSolid in a moulded grip with a squared trigger
+// guard, a wide magazine well and a flared mouth. The moulding wraps the frame's sides up to a straight line
+// under the slide stop, and stops at the back under the thumb safety
+function gsxM1911GripModule(gEnd) {
+  var G = GSXS, GT = gsxM1911GT, GE = gsxM1911GE, yT = -26.2, eR = 48, eS = 50.7, drop = 8;
+  var tB = function (e) { return gEnd + drop + 0.164 * e; };
+  var gp = function (t, e, r) { var p = ti(t, e); return r === undefined ? p : [p[0], p[1], r]; };
+  var outer = [gp(23.3, eR, 1), [14.9, yT, 3], [103.5, yT, 1.2], [103.5, -57.8, 5], [62, -57.8], [48.75, -57.8, 6],
+    gp(gEnd - 5, -1.4, 40), gp(tB(-4.6), -4.6, 1.6), gp(tB(53.6), 53.6, 1.6), gp(gEnd - 5, eS, 40), gp(47.3, eS, 0.6), gp(47.3, eR, 0.4)];
+  var hole = [[98.6, -30.9, 2], [62.4, -30.9, 1.5], [55.6, -45, 4.5], [57.6, -50.2, 4], [64.5, -54.4, 5], [98.6, -54.4, 4]];
+  var S = G.shape([G.fillet(outer), G.fillet(hole)], 0.25);
+  var gz = function (x, y) { return gsxSs(53, 61, x) * gsxSs(-31.5, -34.5, y); };            // 1 in the guard's strap
+  var wf = function (x, y) {
+    var w = 10.3 + 3.9 * gsxSs(-33.5, -41.5, y) + 3 * gsxSs(gEnd - 5, gEnd + 9, GT(x, y));  // skin over the frame, the grip, the flared mouth
+    return w + (7 - w) * gz(x, y);
+  };
+  var rf = function (x, y) {
+    var tt = GT(x, y), ee = GE(x, y), rr = 2.2 + 4.3 * gsxSs(14, 6, ee) + 2.3 * gsxSs(40, 47, ee);   // round front strap, softer back
+    rr = rr + (Math.min(rr, 2.6) - rr) * gsxSs(gEnd - 3, gEnd + 5, tt);                       // the mouth's rim
+    rr = rr + (2.6 - rr) * gz(x, y);
+    return 0.9 + (rr - 0.9) * gsxSs(-28.5, -34, y);                                          // the skin's top edge stays crisp
+  };
+  var body = G.extrude(S, wf, rf);
+  var q4 = [ti(-46, -6), ti(-46, 44), ti(tB(53.6) + 3, -6), ti(tB(53.6) + 3, 44)], xs = q4.map(function (p) { return p[0]; }), ys = q4.map(function (p) { return p[1]; });
+  // the well: narrow under the feed lips, wide below them, flared at the mouth
+  var mw = {
+    f: function (x, y, z) {
+      var tt = GT(x, y), ee = GE(x, y), fl = gsxSm((tt - (gEnd - 1)) / 9.5);
+      var de = Math.max((2.8 - 3 * fl) - ee, ee - (37.6 + 4 * fl)), dz = Math.abs(z) - (7.3 + 3.6 * gsxSs(-34.5, -38.5, y) + 3.2 * fl), dt = -45 - tt;
+      var ox = Math.max(de, 0), oz = Math.max(dz, 0), ot = Math.max(dt, 0);
+      return Math.sqrt(ox * ox + oz * oz + ot * ot) + Math.min(Math.max(de, dz, dt), 0);
+    },
+    b: [Math.min.apply(null, xs) - 1, Math.min.apply(null, ys) - 1, -14.6, Math.max.apply(null, xs) + 1, Math.max.apply(null, ys) + 1, 14.6]
+  };
+  // the grip safety's channel between the side walls; below it the back strap stands proud like a housing
+  var chan = G.extrude(G.shape([[ti(47.3, 38.9), ti(-8, 38.9), ti(-8, 75), ti(47.3, 75)]], 0.3), 7.3, 0.3);
+  var sh = G.shape([[ti(47.3, 49.6), ti(47.3, 75), ti(gEnd + 40, 75), ti(gEnd + 40, 49.6)]], 0.3);
+  var cuts = [mw, chan, G.extrude(sh, 12, 0, 19.3), G.extrude(sh, 12, 0, -19.3),
+    G.box(50, 69.6, -47.6, -28, -4.3, 4.3, 0.3),                                             // trigger slot
+    G.ellipsoid(61, -40.5, 17, 11, 12, 8), G.ellipsoid(61, -40.5, -17, 11, 12, 8)];          // finger reliefs behind the trigger
+  // moulded texture: panels on the sides, the front strap and the back strap, smooth round the corners
+  var side = G.shape([G.fillet([[4.5, 20, 3], [44.5, 24, 3], [45.5, gEnd - 6, 3], [4.5, gEnd - 6, 3]])], 0.3);
+  var tex = function (x, y, z, nx, ny, nz) {
+    var tt = GT(x, y), ee = GE(x, y), ne = -SV * nx + wV * ny;
+    if (tt > gEnd - 6) return null;
+    if (Math.abs(nz) > 0.93) return side.d(ee, tt) < 0 ? [1, 0, 1.3] : null;
+    if (ne < -0.9) return tt > 31 && Math.abs(z) < 7.2 ? [1, 10, 1.3] : null;
+    if (ne > 0.9) return tt > 50.5 && Math.abs(z) < 6.3 ? [1, 10, 1.3] : null;
+    return null;
+  };
+  return { sdf: G.sub.apply(null, [body, 0.35].concat(cuts)), tex: tex, w: wf };
+}
+function gsxM1911FrameDs(t) {
+  t = t ?? gn.FRAME_FRONT;
+  var n = gn, gEnd = n.GRIP_END, f = gsxM1911FrameSolid(true, gEnd, t, true), m = gsxM1911GripModule(gEnd);
+  var part = gsxPart().sdf("metal", f.sdf, 0.6, { lip: 1.9 }).sdf("polymer", m.sdf, 0.6, { tex: m.tex });
+  part.kit("metal", Gr(n.RAIL_X0, f.xf - 2, -n.RAIL_Y, { roll: 180, phase: 3, neck: 6.6 }));
+  // a socket-head screw each side where a 1911 has its upper grip screw, and the housing pin low at the back
+  var sp = ti(5.3, 24.4), zs = 10.3;
+  var head = Qe(gsxTurnZ([[zs - 0.3, 0], [zs - 0.3, 3.3], [zs + 0.7, 3.3], [zs + 1.25, 2.6], [zs + 1.4, 0]], 0, 0, 24), Q(1.6, zs + 0.2, zs + 1.6, 0, 0, 6));
+  Rt(head, sp[0], sp[1], 0);
+  var pp = ti(gEnd - 2, 44.2), pw = m.w(pp[0], pp[1]) + 0.1;
+  part.kit("steel", head, Ur(head), Q(1.7, -pw, pw, pp[0], pp[1], 14));
+  return part.out();
 }

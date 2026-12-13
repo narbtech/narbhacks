@@ -31,10 +31,13 @@ function gsxGeo(sdf, h, opt) {
   if (m.tx) TX = m.tx;
   gsxGeoT = [Math.round(t1 - t0), Math.round(performance.now() - t1), tb];
   var n = m.verts, P = m.pos, Nn = m.nor, uv = new Float32Array(n * 2);
+  // opt.uv(x, y, z) gives a piece its own texture coordinates in millimetres (wood grain along a pistol grip)
+  var uvf = opt && opt.uv;
   for (var i = 0; i < n; i++) {
     var ax = Math.abs(Nn[i * 3]), ay = Math.abs(Nn[i * 3 + 1]), az = Math.abs(Nn[i * 3 + 2]);
     var x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
-    if (ax >= ay && ax >= az) { uv[i * 2] = z / QA; uv[i * 2 + 1] = y / QA; }
+    if (uvf) { var uq = uvf(x, y, z); uv[i * 2] = uq[0] / QA; uv[i * 2 + 1] = uq[1] / QA; }
+    else if (ax >= ay && ax >= az) { uv[i * 2] = z / QA; uv[i * 2 + 1] = y / QA; }
     else if (ay >= az) { uv[i * 2] = x / QA; uv[i * 2 + 1] = z / QA; }
     else { uv[i * 2] = x / QA; uv[i * 2 + 1] = y / QA; }
   }

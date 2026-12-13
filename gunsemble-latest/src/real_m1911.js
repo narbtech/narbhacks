@@ -211,16 +211,17 @@ function gsxM1911FrameSolid(t, gEnd, r, ds) {
   var eB = M.eFrame, tB = gEnd + 0.164 * eB, p30 = ti(30, eB), pH = ti(tB, eB), pT = ti(gEnd, 0);
   var outer = [[xf, top, 0.5], [-0.6, top, 0.6], [-2.1, -17.4, 1.5], [-4.4, -19.5, 2], [-9.9, -21.8, 2.5], [-12.2, -23, 1.4], [-12.4, -25.2, 1.2],
     [-9.2, -28.6, 3], [-4.6, -31.4, 4], [-1.6, -34.2, 5], [0.6, -38.2, 5], [1.3, -42, 6], [1.2, -46.5, 6]];
-  if (ds) outer.push([p30[0], p30[1], 3], ti(34, eB), ti(34, 0));        // the double-stack frame stops here: its grip is a separate moulding
-  else outer.push([p30[0], p30[1], 4], [pH[0], pH[1], 2.4], [pT[0], pT[1], 1.2]);
-  outer.push([45.6, -63.2, 2.5], [47.1, -61, 1], [49.2, -58.9, 1], [51.9, -57.5, 1], [55, -56.7, 1], [58.4, -56.4, 1], [63, -56.3], [84.3, -56, 2],
-    [88.3, -54.5, 1], [90.1, -53.2, 1], [92.3, -50.8, 1], [94.1, -47.4, 1.5], [95, -42.6, 2], [95.2, -36.5, 2], [96.5, -33.5, 1], [97.4, -32.2, 1], [99.8, -30.1, 1], [101.6, -29, 1],
-    [105.1, t ? yb : yb + 0.3, 3], [112, yb, 4], [xf, yb, 1.2]);
+  // the double-stack frame is a short steel upper: its grip and trigger guard are one separate moulding
+  if (ds) outer.push([p30[0], p30[1], 3], ti(34, eB), ti(34, 0), [55.9, -30.5, 1.2], [100, -30.5], [102, -29.4, 1]);
+  else outer.push([p30[0], p30[1], 4], [pH[0], pH[1], 2.4], [pT[0], pT[1], 1.2],
+    [45.6, -63.2, 2.5], [47.1, -61, 1], [49.2, -58.9, 1], [51.9, -57.5, 1], [55, -56.7, 1], [58.4, -56.4, 1], [63, -56.3], [84.3, -56, 2],
+    [88.3, -54.5, 1], [90.1, -53.2, 1], [92.3, -50.8, 1], [94.1, -47.4, 1.5], [95, -42.6, 2], [95.2, -36.5, 2], [96.5, -33.5, 1], [97.4, -32.2, 1], [99.8, -30.1, 1], [101.6, -29, 1]);
+  outer.push([105.1, t ? yb : yb + 0.3, 3], [112, yb, 4], [xf, yb, 1.2]);
   var hole = [[88.1, -32.7, 1], [85, -30.8, 1], [82.4, -29.8, 1], [69.7, -29.5], [62.4, -29.5, 1.5], [55.6, -45, 4.5], [57.6, -50.2, 4], [64.5, -53.9, 5], [81, -53.9],
     [85.5, -52.7, 1], [87.9, -51.3, 1], [89.2, -50, 1], [91, -47.3, 1], [91.9, -45.1, 1], [92.3, -43.1, 1], [92.3, -40.1, 1], [91.9, -38.3, 1], [91.2, -36.4, 1], [89.6, -34.2, 1]];
-  var S = G.shape([G.fillet(outer), G.fillet(hole)], 0.25);
+  var S = G.shape(ds ? [G.fillet(outer)] : [G.fillet(outer), G.fillet(hole)], 0.25);
   // where the outline is the guard's strap (1) rather than the frame (0)
-  var gz = function (x, y) { return Math.max(gsxSs(-52.4, -54.6, y) * gsxSs(55, 60.5, x), gsxSs(89.3, 91.8, x) * gsxSs(-28.4, -31.4, y)); };
+  var gz = function (x, y) { return ds ? 0 : Math.max(gsxSs(-52.4, -54.6, y) * gsxSs(55, 60.5, x), gsxSs(89.3, 91.8, x) * gsxSs(-28.4, -31.4, y)); };
   var wf = function (x, y) {
     var w = W;
     if (!t && y < cyT && x > 96) { var dy = y - cyT; w = W + (Math.min(Math.sqrt(Math.max(R * R - dy * dy, 25)), W) - W) * gsxSs(96, 104.5, x); }
@@ -241,11 +242,13 @@ function gsxM1911FrameSolid(t, gEnd, r, ds) {
   var mw = {
     f: function (x, y, z) {
       var tt = gt(x, y), ee = ge(x, y), fl = ds ? 0 : gsxSm((tt - (gEnd - 3)) / 4);
-      var de = Math.max((2.6 - 0.9 * fl) - ee, ee - (37.2 + 0.5 * fl)), dz = Math.abs(z) - (7.05 + 0.9 * fl), dt = -45 - tt;
+      // the double-stack well widens below the feed lips; there the frame only lines the top of the moulding's well
+      var de = ds ? Math.max(2.3 - ee, ee - 38.1) : Math.max((2.6 - 0.9 * fl) - ee, ee - (37.2 + 0.5 * fl));
+      var dz = Math.abs(z) - (ds ? 7.15 + 4 * gsxSs(-34.5, -38.5, y) : 7.05 + 0.9 * fl), dt = -45 - tt;
       var ox = Math.max(de, 0), oz = Math.max(dz, 0), ot = Math.max(dt, 0);
       return Math.sqrt(ox * ox + oz * oz + ot * ot) + Math.min(Math.max(de, dz, dt), 0);
     },
-    b: [Math.min.apply(null, xs) - 1, Math.min.apply(null, ys) - 1, -8.2, Math.max.apply(null, xs) + 1, Math.max.apply(null, ys) + 1, 8.2]
+    b: [Math.min.apply(null, xs) - 1, Math.min.apply(null, ys) - 1, ds ? -11.4 : -8.2, Math.max.apply(null, xs) + 1, Math.max.apply(null, ys) + 1, ds ? 11.4 : 8.2]
   };
   // the channel at the back that the grip safety and mainspring housing fill, between two thin walls
   var c1 = ti(tB + 6, 38.9), c2 = ti(12, 38.9);

@@ -90,6 +90,7 @@ hook('ERe','gsxM1911Trigger'); hook('RRe','gsxM1911Hammer'); hook('CRe','gsxM191
 hook('xRe','gsxM1911SlideStop'); hook('SRe','gsxM1911Plunger'); hook('wRe','gsxM1911ThumbSafety'); hook('MRe','gsxM1911MagCatch')
 hook('kRe','gsxM1911GripSafety'); hook('TRe','gsxM1911Msh')
 hook('kV','gsxM1911Grip'); hook('Fae','gsxM1911GripScrews'); hook('IRe','gsxM1911Mag'); hook('LRe','gsxM1911Magwell')
+hook('yRe','gsxM1911FrameDs')
 # ---------- Cerakote-style finishes: real orange peel is fine and subtle (the old map made ~2 mm stone bumps)
 rep('peel:()=>{let t=$2(12,3,15,.45);return Qu(j1(256,Y1(256,t),5),22)}', 'peel:()=>{let t=$2(9,3,15,.5);return Qu(j1(256,Y1(256,t),2.6),6)}')
 rep('ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.3,specularIntensity:.85}', 'ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.2,specularIntensity:.85}')
