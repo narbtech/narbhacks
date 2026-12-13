@@ -139,7 +139,7 @@ function gsxArStock(t) {
 function gsxArMag(t, e, r) {
   if (t === "drum") return null;
   r = r || "clear";
-  var n = a6e[e] ?? a6e[30], a = -28, i = -22, o = 64, s = 300, l = 30.2;
+  var n = a6e[e] ?? a6e[30], a = GSX_AR.magX, i = -22, o = 64, s = 300, l = 31.2;
   var c = function (m, y) { if (m <= o) return [a + y, i - m]; var w = (m - o) / s, b = a + s * (1 - Math.cos(w)), S = i - o - s * Math.sin(w); return [b + y * Math.cos(w), S + y * Math.sin(w)]; };
   var u = function (m, y, w, b, S) { var x = []; for (var v = 0; v <= S; v++) x.push(c(m + (y - m) * v / S, w)); for (var v2 = S; v2 >= 0; v2--) x.push(c(m + (y - m) * v2 / S, b)); return x; };
   var d = new U(), f = t === "usgi" ? "black" : "furniture";
@@ -191,8 +191,9 @@ function gsxArMag(t, e, r) {
   } else if (t === "usgi") {
     for (var kq of [[9, 12.2], [-12.2, -9]]) d.add(f, q(N(u(72, n - 8, kq[0] > 0 ? 13 : -9, kq[0] > 0 ? 9 : -13, 16), 1.5), -11.7, 11.7, 0.6, 2));
   }
-  d.add("brass", fe([[-53, 0], [-53, 4.8], [-19, 4.55], [-14.5, 3.25], [-9, 3.2], [-9, 0]], -20.6, 2.6, 18));
-  d.add("copper", fe([[-9.2, 0], [-9.2, 2.85], [-4, 2.7], [-0.5, 1.7], [1.6, 0.5], [1.9, 0]], -20.6, 2.6, 18));
+  var cx = a + 28;
+  d.add("brass", fe([[cx - 53, 0], [cx - 53, 4.8], [cx - 19, 4.55], [cx - 14.5, 3.25], [cx - 9, 3.2], [cx - 9, 0]], -20.6, 2.6, 18));
+  d.add("copper", fe([[cx - 9.2, 0], [cx - 9.2, 2.85], [cx - 4, 2.7], [cx - 0.5, 1.7], [cx + 1.6, 0.5], [cx + 1.9, 0]], -20.6, 2.6, 18));
   return d.build();
 }
 

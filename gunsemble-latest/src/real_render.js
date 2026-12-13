@@ -301,10 +301,21 @@ var GSX_PR_FPARS = [
   "vec4 gsxNzS( vec3 p ) { vec3 i = floor( p ); vec3 f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return texture( gsxNz, ( i + f + 0.5 ) / 64.0 ); }",
   "vec4 gsxNzL( vec3 p ) { return texture( gsxNz, p / 64.0 ); }",
   // moulded and cut textures, as a height from 0 to 1 at a point of the part (mm): q = type, angle, pitch.
-  // 1 stipple (pebbled, from the noise volume), 2 checkering (two sets of grooves leaving diamonds that are long
-  // along the angle), 3 ribs (ridges that run across the angle)
+  // 1 stipple, 2 checkering (two sets of grooves leaving diamonds that are long along the angle), 3 ribs (ridges
+  // that run across the angle). The stipple is a dome at a random place in every cell of a lattice one pitch wide;
+  // the surface cuts through the domes, so they come out in different sizes. xyz = slope of the height, w = height.
+  "vec4 gsxStip( vec3 p, float pitch ) {",
+  "  vec3 q = p / pitch; vec3 ci = floor( q - 0.5 ); float best = 0.0; vec3 grad = vec3( 0.0 );",
+  "  for ( int k = 0; k < 8; k ++ ) {",
+  "    vec3 c = ci + vec3( float( k & 1 ), float( ( k >> 1 ) & 1 ), float( ( k >> 2 ) & 1 ) );",
+  "    vec4 r = textureLod( gsxNz, ( c + 0.5 ) / 64.0, 0.0 );",
+  "    vec3 d = q - ( c + 0.5 + ( r.xyz - 0.5 ) * 0.5 ); float rr = 0.5 + 0.25 * r.a; rr *= rr;",
+  "    float h = 1.0 - dot( d, d ) / rr;",
+  "    if ( h > best ) { best = h; grad = - 2.0 * d / rr; }",
+  "  }",
+  "  return vec4( grad / pitch, best );",
+  "}",
   "float gsxTxH( vec3 p, vec3 q ) {",
-  "  if ( q.x < 1.5 ) { float n = gsxNzL( p / q.z ).r * 0.62 + gsxNzL( p.yzx / ( q.z * 0.47 ) + vec3( 4.4 ) ).g * 0.38; return smoothstep( 0.3, 0.72, n ); }",
   "  float ca = cos( q.y ); float sa = sin( q.y ); float u = p.x * ca + p.y * sa; float v = p.y * ca - p.x * sa;",
   "  if ( q.x < 2.5 ) { vec2 t = vec2( u * 0.883 - v * 0.469, u * 0.883 + v * 0.469 ) / q.z; t = 1.0 - abs( 2.0 * fract( t ) - 1.0 ); return min( t.x, t.y ); }",
   "  float r = 0.5 + 0.5 * cos( 6.2832 * v / q.z ); return r * r * ( 3.0 - 2.0 * r );",
@@ -383,11 +394,12 @@ var GSX_PR_FBODY = [
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
-  "    float tRes = smoothstep( 1.6, 4.0, tQ.z / tPx );",
+  "    float tRes = smoothstep( 1.3, 3.2, tQ.z / tPx );",
   "    float tDep = tQ.z * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : 0.3 ) );",
-  "    float tH0 = gsxTxH( gP, tQ );",
+  "    float tH0; float tHx; float tHy;",
+  "    if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
+  "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
   "    if ( tRes > 0.0 ) {",
-  "      float tHx = gsxTxH( gP + tDx, tQ ); float tHy = gsxTxH( gP + tDy, tQ );",
   "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
   "      vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
   "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
@@ -516,7 +528,7 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr13" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr15" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {
