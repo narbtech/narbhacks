@@ -11,7 +11,7 @@ rep('    gsxH(GsxMounting, { def: def, build: build, fa: wt ? wt.fa : cr(build.f
     '    gsxH(GsxMounting, { def: def, build: build, fa: wt ? wt.fa : cr(build.firearmId) }),\n    gsxH(GsxMuzzle, { def: def, build: build }),\n    gsxH(GsxCarry, { def: def, build: build, wt: wt, bal: bal }),\n    gsxH(GsxControls, { def: def, build: build }));')
 # 4) app root: the one-suppressor planner
 rep('  if (panel === "owner") return gsxH(GsxOwner, null);',
-    '  if (panel === "owner") return gsxH(GsxOwner, null);\n  if (panel === "can") return gsxH(GsxCan, null);')
+    '  if (panel === "owner") return gsxH(GsxOwner, null);\n  if (panel === "can") return gsxH(GsxCan, null);\n  if (panel === "backup") return gsxH(GsxBackup, null);')
 
 # 5) top-50 optics in the 3D model (round 10): the catalog add-on registers each added optic with the handgun
 #    platforms' option indexes only (plain objects). The long-gun platforms keep theirs in Maps, so an added
@@ -61,3 +61,11 @@ rep('onOpen:()=>{n(),r.go("configurator",s.code)}',
 #    A share link is put back by the page's first start-up only (gsxShareFirst), not on every return to the configurator.
 rep('let c=new URLSearchParams(window.location.search).get("build");c&&s.push(c);',
     'let c=new URLSearchParams(window.location.search).get("build");typeof gsxShareFirst==="function"&&(c=gsxShareFirst(c));c&&s.push(c);')
+
+# 7) backup file of the owner's records (round 14): the app's own Export and import says its file keeps a copy, and it
+#    leaves every owner record out on purpose, so it now says so and opens the backup dialog; the profile Delete
+#    question says what happens to the records kept with the profile's saved builds.
+rep('children:"Profiles and saved builds live in this browser on this device. Nothing is backed up, and nothing follows you to another device. To keep a copy or move to another device, export a file here and import it there."}),',
+    'children:"Profiles and saved builds live in this browser on this device. Nothing is backed up, and nothing follows you to another device. To keep a copy or move to another device, export a file here and import it there."}),typeof GsxBakX==="function"?gsxH(GsxBakX,null):null,')
+rep('" from this device. Nothing else is touched, and there is no copy anywhere else. Export the profile first if you may want it back."]',
+    '" from this device. Nothing else is touched now, and there is no copy anywhere else. Export the profile first if you may want it back.",typeof gsxBakDelNote==="function"?gsxBakDelNote():""]')

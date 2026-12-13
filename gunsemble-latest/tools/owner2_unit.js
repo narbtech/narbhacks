@@ -1,7 +1,7 @@
 // Round-2 owner tools: unit, data and save-and-reload checks against the debug build (window.__gs.o2).
 // usage: NODE_PATH=/usr/local/lib/node_modules_global node tools/owner2_unit.js "$PWD/debug" [outdir]   (outdir: absolute path)
 // O2_ONLY=unit,data before the command runs only those groups: unit, data, reload, card, card2, keep, zd, zd2, zd3, link,
-// link2, link3, ammo, ammo2, ammo3, seat, seat2, seat3, seat4, irons, irons2, date (see below).
+// link2, link3, ammo, ammo2, ammo3, seat, seat2, seat3, seat4, irons, irons2, bak, bak2, bak3, date (see below).
 // Exits 1 if any check fails. Unit checks call the pure helpers with made-up inputs; data checks walk every
 // round-2 record against the catalog and the 14 platforms, and compare the zero card's sight height with the
 // optic part the 3D model places; reload checks prove the on-device settings stick. zd drives the zero on record
@@ -10,10 +10,13 @@
 // model moves the optic without the record noticing; irons and irons2 do the same for iron sights, and irons2 also checks
 // the setups where a part is left out of the record on purpose. link, link2 and link3 follow which saved build is on
 // screen and the records kept for it (round 12). ammo, ammo2 and ammo3 drive the ammunition the owner zeroed with and its
-// lot number (round 13). Helpers that are not on window.__gs.o2 itself are on window.__gs.o2.t.
-// 714 checks: unit 192, data 41, reload 53, card 66, card2 11, keep 19, zd 38, zd2 19, zd3 4, link 32, link2 22, link3 23,
-// ammo 33, ammo2 6, ammo3 13, seat 32, seat2 34, seat3 8, seat4 4, irons 24, irons2 32, date 8. Each group runs in under
-// 3 minutes; all of them, one after another, take about half an hour, so run the groups you need.
+// lot number (round 13). bak, bak2 and bak3 drive the backup file of the owner's records (round 14): the file and a
+// restore, the dialog, and what links to it (the Owner file, the app's Export and import and profile Delete question,
+// the zero record), with the Owner file open in two tabs. Helpers that are not on window.__gs.o2 itself are on
+// window.__gs.o2.t (the backup file's on window.__gs.o2.t.bak).
+// 791 checks: unit 192, data 41, reload 53, card 66, card2 11, keep 19, zd 40, zd2 21, zd3 4, link 32, link2 22, link3 23,
+// ammo 33, ammo2 6, ammo3 13, seat 32, seat2 34, seat3 8, seat4 4, irons 24, irons2 32, bak 26, bak2 35, bak3 12, date 8.
+// Each group runs in under 3 minutes; all of them, one after another, take about 35 minutes, so run the groups you need.
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -735,7 +738,7 @@ const fs = require('fs');
     return T;
   }));
 
-  if (!run('reload') && !run('card') && !run('card2') && !run('keep') && !run('zd') && !run('zd2') && !run('zd3') && !run('link') && !run('link2') && !run('link3') && !run('ammo') && !run('ammo2') && !run('ammo3') && !run('seat') && !run('seat2') && !run('seat3') && !run('seat4') && !run('irons') && !run('irons2') && !run('date')) return finish();
+  if (!run('reload') && !run('card') && !run('card2') && !run('keep') && !run('zd') && !run('zd2') && !run('zd3') && !run('link') && !run('link2') && !run('link3') && !run('ammo') && !run('ammo2') && !run('ammo3') && !run('seat') && !run('seat2') && !run('seat3') && !run('seat4') && !run('irons') && !run('irons2') && !run('bak') && !run('bak2') && !run('bak3') && !run('date')) return finish();
 
   // ---------------------------------------------------------------- save-and-reload checks
   const openSummary = async () => {
@@ -1373,9 +1376,12 @@ const fs = require('fs');
       const s = document.querySelector('[aria-label="Zero and holdover card"] section[aria-label="Your zero"]'); if (!s) return null;
       const q = x => s.querySelector(x), msg = q('#gsx-zd-msg'), day = q('#gsx-zd-day'), rec = q('#gsx-zd-rec'), rm = q('#gsx-zd-rm'), keep = q('#gsx-zd-keep'), will = q('#gsx-zd-will');
       const col = e => e ? getComputedStyle(e).color : null;
-      return { t: s.innerText.replace(/\n+/g, ' | ').trim(), items: [...s.querySelectorAll('ul.gsx-own-ul li')].map(x => x.innerText.trim()), warn: !!q('.gsx-item.warn'),
+      // round 14: the line under a zero on record on where to keep a copy is reported apart (z1), so t reads as before
+      const Z1 = ' | To keep a copy, use Back up all your records in the Owner file.', t0 = s.innerText.replace(/\n+/g, ' | ').trim(), z1 = t0.endsWith(Z1);
+      return { t: z1 ? t0.slice(0, -Z1.length) : t0, z1, items: [...s.querySelectorAll('ul.gsx-own-ul li')].map(x => x.innerText.trim()), warn: !!q('.gsx-item.warn'),
         msg: msg ? msg.innerText.trim() : null, msgLive: !!msg && msg.getAttribute('role') === 'status', msgCol: col(msg), rec: rec ? rec.innerText.trim() : null, recDesc: rec ? rec.getAttribute('aria-describedby') : null,
-        keep: keep ? keep.innerText.trim() : null, rm: rm ? { off: rm.getAttribute('aria-disabled') === 'true' } : null, focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null,
+        keep: keep ? keep.innerText.trim() : null, rm: rm ? { off: rm.getAttribute('aria-disabled') === 'true', t: rm.innerText.trim(), desc: rm.getAttribute('aria-describedby') } : null, focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null,
+        rmKeep: q('#gsx-zd-rmkeep') ? q('#gsx-zd-rmkeep').innerText.trim() : null,
         will: will ? will.innerText.trim() : null, dayLabel: ((s.querySelector('label[for="gsx-zd-day"]') || {}).innerText || '').trim(),
         day: day ? { v: day.value, min: day.min, max: day.max, bad: [day.getAttribute('aria-invalid'), day.getAttribute('aria-describedby')].join(), border: getComputedStyle(day).borderTopColor } : null };
     });
@@ -1552,10 +1558,20 @@ const fs = require('fs');
     // remove it, from the keyboard
     await zeroCard(); await key('#gsx-zd-rm');
     b = (await blk()) || {};
-    T('Remove takes the record off the device and the card offers to record again; the button stays, greyed out, with focus on it',
-      b.t.startsWith(OPEN) && b.msg === 'Record removed.' && !!b.rm && b.rm.off && b.focus === 'gsx-zd-rm' && b.rec === 'Record my 100 yd zero' && (await lsGet(K10)) === null, { b, ls: await lsGet(K10) });
+    // round 14: Remove asks first, as Replace does
+    const ASK = 'This removes your 200 yd zero shot ' + nice(days.earlier) + '. Press Remove it to go on.';
+    T('Remove asks first: nothing is removed, the message says which zero would go, and the button keeps focus as Remove it, read with the question, with Keep the record beside it and the record button out of the way',
+      b.msg === ASK && b.msgCol !== GREY && !!b.rm && b.rm.t === 'Remove it' && b.rm.desc === 'gsx-zd-msg' && b.rmKeep === 'Keep the record' && b.focus === 'gsx-zd-rm' && b.rec === null && b.will === null && !!(await lsGet(K10)), { b, ls: await lsGet(K10) });
+    await key('#gsx-zd-rmkeep');
+    b = (await blk()) || {};
+    T('Keep the record changes nothing, says so, and puts focus back on Remove this record',
+      b.msg === 'Nothing was changed.' && !!b.rm && b.rm.t === 'Remove this record' && !b.rm.desc && b.rmKeep === null && b.focus === 'gsx-zd-rm' && !!b.rec && !!(await lsGet(K10)), b);
+    await key('#gsx-zd-rm'); await key('#gsx-zd-rm');
+    b = (await blk()) || {};
+    T('pressed twice, Remove takes the record off the device, says a backup file can bring it back, and the card offers to record again; the button stays, greyed out, with focus on it',
+      b.t.startsWith(OPEN) && b.msg === 'Record removed. If a backup file you saved has it, Back up or restore in the Owner file can bring it back.' && !!b.rm && b.rm.off && b.rm.t === 'Remove this record' && b.focus === 'gsx-zd-rm' && b.rec === 'Record my 100 yd zero' && (await lsGet(K10)) === null, { b, ls: await lsGet(K10) });
     await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-    T('pressing the greyed-out button again does nothing', (((await blk()) || {}).msg) === 'Record removed.' && (await lsGet(K10)) === null, await blk());
+    T('pressing the greyed-out button again does nothing', (((await blk()) || {}).msg) === 'Record removed. If a backup file you saved has it, Back up or restore in the Owner file can bring it back.' && (await lsGet(K10)) === null, await blk());
     // a browser that keeps nothing
     await page.evaluate(() => { window.__gsxSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('blocked'); }; });
     let blocked = {};
@@ -1702,10 +1718,21 @@ const fs = require('fs');
     const rmBtn = await page.$('#gsx-zd-sum-rm');
     T('with only the bead left the summary still shows the record, says the sight is not the same and that a bead has no zero to set, cites nothing, and offers Remove',
       !!s && s.t === 'This build is not the setup you zeroed with | Not the same: sight. The sight on this build is a bead, which has no zero to set. | Remove this record' && !!rmBtn && !(await srcHosts('section[aria-label="Ammo and performance"]')).length, s);
+    // round 14: Remove asks first there too
     await key('#gsx-zd-sum-rm');
     s = await sum();
-    const foc = await page.evaluate(() => document.activeElement && document.activeElement.id);
-    T('Remove there takes the record off, says so in a live region, and keeps focus on the greyed-out button', !!s && s.t === 'No zero on record | The record shared by all unsaved 12 gauge shotgun builds that have no firearm listing was removed. | Remove this record | Record removed.' && foc === 'gsx-zd-sum-rm' &&
+    let foc = await page.evaluate(() => [document.activeElement && document.activeElement.id, document.querySelector('#gsx-zd-sum-rm').getAttribute('aria-describedby')].join());
+    T('Remove there asks first: nothing is removed, the live region says which zero would go, and the button keeps focus as Remove it, with Keep the record beside it',
+      !!s && /\| Remove it \| Keep the record \| This removes your 50 yd zero shot [^|]+\. Press Remove it to go on\.$/.test(s.t) && foc === 'gsx-zd-sum-rm,gsx-zd-sum-msg' && !!(await stored('shotgun')), { s, foc });
+    await key('#gsx-zd-sum-keep');
+    s = await sum();
+    foc = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    T('Keep the record there changes nothing, says so, and puts focus back on Remove this record',
+      !!s && / \| Remove this record \| Nothing was changed\.$/.test(s.t) && foc === 'gsx-zd-sum-rm' && !(await page.$('#gsx-zd-sum-keep')) && !!(await stored('shotgun')), { s, foc });
+    await key('#gsx-zd-sum-rm'); await key('#gsx-zd-sum-rm');
+    s = await sum();
+    foc = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    T('pressed twice, Remove there takes the record off, says so in a live region, and keeps focus on the greyed-out button', !!s && s.t === 'No zero on record | The record shared by all unsaved 12 gauge shotgun builds that have no firearm listing was removed. | Remove this record | ' + 'Record removed. If a backup file you saved has it, Back up or restore in the Owner file can bring it back.' && foc === 'gsx-zd-sum-rm' &&
       (await page.evaluate(() => [document.querySelector('#gsx-zd-sum-rm').getAttribute('aria-disabled'), document.querySelector('#gsx-zd-sum-msg').getAttribute('role')].join())) === 'true,status' && !(await stored('shotgun')), { s, foc });
     await tidy();
   } catch (e) { all.push({ g: 'zd2', name: 'zd2 checks ran', ok: false, got: String(e).slice(0, 300) }); }
@@ -2058,8 +2085,8 @@ const fs = require('fs');
       T('moving it: the saved build has it, the shared one is gone, the message says so and focus goes to the record button',
         b.msg === 'Record moved to ' + q('Range rifle') + '.' && b.focus === 'gsx-zd-rec' && !!(z[range] && z[range][XPR]) && z[range][XPR].hold[0].id === 'o:ba-op-pst' && (await gunRec(XPR)) === null && !!z[deer] &&
           b.t.includes('On record: 100 yd zero') && !(await page.$('#gsx-zd-loose')), { b, z: Object.keys(z), g: await gunRec(XPR) });
-      // Remove on one saved build leaves the other's
-      await key('#gsx-zd-rm');
+      // Remove on one saved build leaves the other's (Remove asks first: two presses)
+      await key('#gsx-zd-rm'); await key('#gsx-zd-rm');
       z = await ZDB();
       T('Remove takes away only this saved build\'s record', !z[range] && !!z[deer], Object.keys(z));
       await closeCard();
@@ -2917,6 +2944,363 @@ const fs = require('fs');
       !!kept.pc.travel && !!kept.pc.span && isFinite(hg0) && pc.length > 15 && !pc.some(r => r.err || r.foot == null) && pc.every(r => !r.moves || r.follows) && firstF != null && firstM != null && firstF <= firstM &&
       pc.every(r => r.follows === (r.o >= firstF)) && pc.every(r => r.follows ? r.foot > hg0 - 3.5 : r.foot <= hg0), kept.pc);
   } catch (e) { all.push({ g: 'irons2', name: 'irons2 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  // ---------------------------------------------------------------- round 14: the backup file of the owner's records
+  // bak: the file itself (what goes in, reading it back, what a restore adds, keeps, refuses and puts back); bak2: the
+  // dialog (its words, saving, the review of a chosen file, Restore and Cancel, focus); bak3: what links to it (the
+  // Owner file, the app's Export and import and profile Delete question, the zero card) and the Owner file in two tabs.
+  const BK = {
+    ZD: { at: '2026-12-10', d: 100, cart: '308win', load: '308-150-fmj', ln: '150 gr FMJ-BT (range)', hold: [{ k: 'sight', l: 'Scope', id: 'o:ba-op-pst', n: 'Vortex Strike Eagle' }], am: 'Federal American Eagle 150 gr', lot: '2A1235' },
+    ZD2: { at: '2026-12-01', d: 50, cart: '556nato', load: '556-55-m193', ln: '55 gr FMJ-BT ball (M193)', hold: [{ k: 'sight', l: 'Optic', id: 'o:op-510c', n: 'Holosun 510C' }] },
+    KEYS: ['gunsemble:zero-records', 'gunsemble:owner-records', 'gunsemble:zero-setup', 'gunsemble:my-case', 'gunsemble:holster-fit', 'gunsemble:hand', 'gunsemble:cartridge-picks']
+  };
+  BK.HELD = Object.assign({}, BK.ZD, { at: '2027-03-01' });
+  // a device with records: three saved builds (one with no records), every kind of record and setting, one held
+  const bakSeed = async () => {
+    await page.evaluate(([ZD, ZD2, HELD, KEYS]) => {
+      KEYS.concat(['gunsemble:library', 'gunsemble:backup-saved', 'gunsemble:records-missing']).forEach(k => localStorage.removeItem(k));
+      const now = '2026-12-01T10:00:00.000Z';
+      localStorage.setItem('gunsemble:library', JSON.stringify([
+        { id: 'bmxdeer0001', name: 'Deer rifle', code: 'bolt;fa=winchester-xpr', firearmId: 'winchester-xpr', createdAt: now, updatedAt: now, thumbnail: 'data:image/png;base64,AAAA', status: 'owned' },
+        { id: 'bmxrange002', name: 'Range AR', code: 'ar15', firearmId: null, createdAt: now, updatedAt: now },
+        { id: 'bmxplain003', name: 'No records', code: 'ar15', firearmId: null, createdAt: now, updatedAt: now }]));
+      localStorage.setItem('gunsemble:zero-records', JSON.stringify({ bmxdeer0001: { 'winchester-xpr': ZD }, bmxrange002: { ar15: HELD } }));
+      localStorage.setItem('gunsemble:owner-records', JSON.stringify({ 'b:bmxdeer0001@winchester-xpr': { serial: 'ABC4471', notes: "Dad's rifle", date: '2019-05-02' }, 'f:ar15': { serial: 'X19902', from: 'Local shop' } }));
+      localStorage.setItem('gunsemble:zero-setup', JSON.stringify({ ar15: { at: '2026-12-02', h: { 'o:op-510c@2.60': 2.6 }, zd: ZD2 } }));
+      localStorage.setItem('gunsemble:my-case', JSON.stringify({ 'winchester-xpr': { n: 'Pelican 1720', in: [42, 13.5, 5.25], at: '2026-12-05' } }));
+      localStorage.setItem('gunsemble:holster-fit', JSON.stringify({ glock19: { at: '2026-12-03', model: 'Glock 19', light: 'Streamlight TLR-7', optic: null, tall: null, thr: false, past: null, muz: null, mkind: null, slide: null, frame: null } }));
+      localStorage.setItem('gunsemble:hand', JSON.stringify('left'));
+      localStorage.setItem('gunsemble:cartridge-picks', JSON.stringify({ 'ruger-american': '308win' }));
+    }, [BK.ZD, BK.ZD2, BK.HELD, BK.KEYS]);
+    await reload();
+  };
+  const bakKeys = () => page.evaluate(K => K.map(k => { const v = localStorage.getItem(k); return v == null ? null : window.__gs.o2.t.bak.json(JSON.parse(v)); }), BK.KEYS);
+  const bakIds = () => page.evaluate(() => window.__gs.Sf.getState().builds.map(b => b.id).sort().join());
+  const bakFile = s => page.evaluate(s => JSON.stringify(window.__gs.o2.t.bak.make(s).file), s !== false);
+  const bakWipe = async () => { await page.evaluate(K => K.concat(['gunsemble:library']).forEach(k => localStorage.removeItem(k)), BK.KEYS); await reload(); };
+  const bakPlan = t => page.evaluate(t => { const b = window.__gs.o2.t.bak, r = b.read(t); if (!r.ok) return r; const p = b.plan(r.f); return { bad: r.bad, items: p.items.map(i => i.t + ':' + i.k + ':' + i.st + (i.why ? '/' + i.why : '') + (i.bAdd ? '+b' : '')), add: p.add.map(x => x.id), full: p.full.map(x => x.id), set: p.set }; }, t);
+  const bakApply = (t, tick) => page.evaluate(([t, tick]) => { const b = window.__gs.o2.t.bak, p = b.plan(b.read(t).f); const a = b.apply(p, tick || {}); return { ok: a.ok, e: a.e, added: a.added, builds: a.builds, set: a.set, replaced: (a.replaced || []).map(i => i.t + '|' + i.k) }; }, [t, tick || null]);
+
+  if (run('bak')) try {
+    const T = (name, cond, info) => all.push({ g: 'bak', name, ok: !!cond, got: cond ? undefined : info });
+    await bakSeed();
+    const orig = await bakKeys();
+    const made = await page.evaluate(() => { const b = window.__gs.o2.t.bak, m = b.make(true); return { n: m.n, f: m.file, keys: Object.keys(m.file), name: b.name(b.who()), today: window.__gs.o2.today() }; });
+    const ft = JSON.stringify(made.f);
+    T('the file opens with what it is, version 1 and the sentence that says it is private, then the profile (none here) and every kind of record',
+      made.keys.join() === 'app,kind,version,about,saved,profile,serials,builds,zero,owner,card,case,holster,hand,picks' && made.f.app === 'gunsemble' && made.f.kind === 'owner-records' && made.f.version === 1 &&
+      made.f.about === 'Gunsemble backup of owner records. It holds serial numbers and other private records as plain text: anyone who opens it can read them. Load it back in Gunsemble: Owner file, Back up or restore.' && made.f.profile === null && made.f.serials === true && made.f.saved === made.today, made.keys);
+    T('it holds the saved builds that have records, without their pictures, and not the one without records',
+      made.f.builds.map(b => b.id).join() === 'bmxdeer0001,bmxrange002' && !ft.includes('base64') && !ft.includes('bmxplain003') && made.f.builds[0].status === 'owned' && made.f.builds[0].name === 'Deer rifle', made.f.builds);
+    T('it counts what it holds: 2 zero records of saved builds (one dated after today, held) and 1 shared, 2 owner records with 2 serial numbers, 2 builds, a case, a holster setup, card settings for 1 gun, left-handed, 1 pick',
+      JSON.stringify(made.n) === JSON.stringify({ zero: 2, own: 2, serial: 2, builds: 2, shared: 1, card: 1, case: 1, hol: 1, hand: true, picks: 1 }), made.n);
+    T('the held zero record goes in as it is, dated 1 March 2027, with the ammunition and lot typed for it', !!made.f.zero.bmxrange002 && made.f.zero.bmxrange002.ar15.at === '2027-03-01' && made.f.zero.bmxrange002.ar15.lot === '2A1235', made.f.zero);
+    T('it is named for the profile (a guest here) and the day', made.name === 'gunsemble-records-guest-' + made.today + '.json', made.name);
+    const noSer = await bakFile(false);
+    T('without serial numbers: no serial field anywhere and "serials": false, the other owner fields kept', !noSer.includes('"serial"') && !noSer.includes('ABC4471') && !noSer.includes('X19902') && JSON.parse(noSer).serials === false && noSer.includes("Dad's rifle"), noSer.slice(0, 300));
+    // clearing the site's data, then restoring
+    await bakWipe();
+    T('after clearing, the device has no saved builds and no records', (await bakIds()) === '' && (await bakKeys()).every(v => v === null), await bakKeys());
+    const p1 = await bakPlan(ft);
+    T('the review: every record is to be added, the two saved builds with theirs, nothing left out',
+      p1.bad === 0 && p1.items.join() === 'zero:bmxdeer0001|winchester-xpr:add+b,zero:bmxrange002|ar15:add+b,own:b:bmxdeer0001@winchester-xpr:add+b,fown:f:ar15:add,shared:ar15:add,case:winchester-xpr:add' && p1.add.join() === 'bmxdeer0001,bmxrange002' && !p1.full.length, p1);
+    const a1 = await bakApply(ft);
+    await page.waitForTimeout(400);
+    T('Restore adds 6 records, 4 settings and 2 saved builds', a1.ok && a1.added === 6 && a1.set === 4 && a1.builds === 2 && !a1.replaced.length, a1);
+    T('every record and setting comes back the same', JSON.stringify(await bakKeys()) === JSON.stringify(orig), { now: await bakKeys(), orig });
+    T('the saved builds come back on the list with their own ids, names and kind (the app\'s own import)', (await bakIds()) === 'bmxdeer0001,bmxrange002' &&
+      (await page.evaluate(() => window.__gs.Sf.getState().builds.filter(b => b.id === 'bmxdeer0001').map(b => b.name + '|' + b.status + '|' + b.code).join())) === 'Deer rifle|owned|bolt;fa=winchester-xpr', await bakIds());
+    await reload();
+    T('and they are still there after a reload', (await bakIds()) === 'bmxdeer0001,bmxrange002' && JSON.stringify(await bakKeys()) === JSON.stringify(orig), await bakIds());
+    const p2 = await bakPlan(ft);
+    T('restored again, everything is the same here and in the file: no build or setting to add, and no setting counted as different',
+      p2.items.every(i => /:same$/.test(i)) && !p2.add.length && JSON.stringify(p2.set) === JSON.stringify({ card: {}, cardKept: 0, hol: {}, holKept: 0, picks: {}, pickKept: 0, hand: false, handKept: false }), p2);
+    // a setting that differs is kept as it is on the device, and counted as kept
+    await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', JSON.stringify({ 'ruger-american': '3006' })));
+    const p2b = await bakPlan(ft), a2b = await bakApply(ft);
+    T('a cartridge pick that differs on this device is counted as kept, and Restore leaves it as it is', p2b.set.pickKept === 1 && !Object.keys(p2b.set.picks).length && a2b.ok && a2b.set === 0 &&
+      (await lsGet('gunsemble:cartridge-picks')) === JSON.stringify({ 'ruger-american': '3006' }), { set: p2b.set, a2b, now: await lsGet('gunsemble:cartridge-picks') });
+    await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', JSON.stringify({ 'ruger-american': '308win' })));
+    // a record that differs: the device's is kept unless the owner ticks the file's
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('gunsemble:owner-records')); o['b:bmxdeer0001@winchester-xpr'].notes = 'changed here'; localStorage.setItem('gunsemble:owner-records', JSON.stringify(o)); });
+    const p3 = await bakPlan(ft);
+    T('a record changed on this device shows as different', p3.items.filter(i => /:diff$/.test(i)).join() === 'own:b:bmxdeer0001@winchester-xpr:diff', p3.items);
+    const a3 = await bakApply(ft);
+    const notes = () => page.evaluate(() => JSON.parse(localStorage.getItem('gunsemble:owner-records'))['b:bmxdeer0001@winchester-xpr'].notes);
+    T('not ticked, the device keeps its own and nothing is added', a3.ok && a3.added === 0 && !a3.replaced.length && (await notes()) === 'changed here', a3);
+    const a4 = await bakApply(ft, { 'own|b:bmxdeer0001@winchester-xpr': true });
+    T('ticked, the file\'s replaces it and Restore says which', a4.ok && a4.replaced.join() === 'own|b:bmxdeer0001@winchester-xpr' && (await notes()) === "Dad's rifle", a4);
+    // a file without serial numbers never takes one off the device
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('gunsemble:owner-records')); o['b:bmxdeer0001@winchester-xpr'].notes = 'changed again'; localStorage.setItem('gunsemble:owner-records', JSON.stringify(o)); });
+    const a5 = await bakApply(noSer, { 'own|b:bmxdeer0001@winchester-xpr': true });
+    const o5 = await page.evaluate(() => JSON.parse(localStorage.getItem('gunsemble:owner-records'))['b:bmxdeer0001@winchester-xpr']);
+    T('a file saved without serial numbers, ticked, changes the other fields and keeps the serial number on the device', a5.ok && o5.serial === 'ABC4471' && o5.notes === "Dad's rifle", o5);
+    // the device changed after the file was read
+    const r10 = await page.evaluate(t => { const b = window.__gs.o2.t.bak, p = b.plan(b.read(t).f); localStorage.setItem('gunsemble:my-case', '{}'); const a = b.apply(p, {}); const c = localStorage.getItem('gunsemble:my-case'); return [a.ok, a.e, c]; }, ft);
+    T('if the device changes after the file is read (another tab), nothing is written and Restore says to choose the file again', r10[0] === false && r10[1] === 'R10' && r10[2] === '{}', r10);
+    // a write the browser refuses: everything is put back, the saved builds added included
+    await page.evaluate(K => { K.concat(['gunsemble:library']).forEach(k => localStorage.removeItem(k)); }, BK.KEYS); await reload();
+    const r11 = await page.evaluate(t => {
+      const b = window.__gs.o2.t.bak, all = () => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]));
+      const before = all(), p = b.plan(b.read(t).f), set0 = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (k === 'gunsemble:zero-setup') throw new Error('quota'); return set0.call(this, k, v); };
+      let a; try { a = b.apply(p, {}); } finally { Storage.prototype.setItem = set0; }
+      return [a.ok, a.e, before === all(), window.__gs.Sf.getState().builds.length];
+    }, ft);
+    T('if the browser refuses a write, nothing is restored: storage is back byte for byte and the saved builds it had added are gone again', r11[0] === false && r11[1] === 'R11' && r11[2] === true && r11[3] === 0, r11);
+    // the list of saved builds is full: the builds over 40 and their records are named, not added
+    await page.evaluate(() => { const now = '2026-12-01T10:00:00.000Z', a = []; for (let i = 0; i < 39; i++) a.push({ id: 'bmxfill' + String(i).padStart(4, '0'), name: 'Fill ' + i, code: 'ar15', firearmId: null, createdAt: now, updatedAt: now }); localStorage.setItem('gunsemble:library', JSON.stringify(a)); });
+    await reload();
+    const p6 = await bakPlan(ft);
+    T('with 39 saved builds, one build of the file is added and the other is named as not restored, its records with it',
+      p6.add.join() === 'bmxdeer0001' && p6.full.join() === 'bmxrange002' && p6.items.includes('zero:bmxrange002|ar15:skip/full') && p6.items.includes('zero:bmxdeer0001|winchester-xpr:add+b'), p6);
+    await page.evaluate(K => { K.concat(['gunsemble:library']).forEach(k => localStorage.removeItem(k)); }, BK.KEYS); await reload();
+    // a shared record already moved to a saved build here is not put back
+    await page.evaluate(([ZD2]) => { const now = '2026-12-01T10:00:00.000Z'; localStorage.setItem('gunsemble:library', JSON.stringify([{ id: 'bmxmoved004', name: 'Moved AR', code: 'ar15', firearmId: null, createdAt: now, updatedAt: now }])); localStorage.setItem('gunsemble:zero-records', JSON.stringify({ bmxmoved004: { ar15: ZD2 } })); localStorage.setItem('gunsemble:owner-records', JSON.stringify({ 'b:bmxmoved004@ar15': { serial: 'X19902', from: 'Local shop' } })); }, [BK.ZD2]);
+    await reload();
+    const p7 = await bakPlan(ft);
+    T('records that unsaved builds shared and that were since moved to a saved build here are not put back', p7.items.includes('shared:ar15:skip/moved') && p7.items.includes('fown:f:ar15:skip/moved'), p7.items);
+    // files that are not backups, or that were edited
+    const bad = await page.evaluate(() => {
+      const b = window.__gs.o2.t.bak, r = t => { const x = b.read(t); return x.ok ? 'ok bad=' + x.bad : x.e; };
+      const big = {}; for (let i = 0; i < 10000; i++) big['f:gun' + i] = { notes: 'n' };
+      const edited = '{"app":"gunsemble","kind":"owner-records","version":1,"owner":{"__proto__":{"serial":"x"},"b:bad id@g":{"serial":"y"},"f:ar15":{"serial":"<script>alert(1)</script>\\u202e9902","notes":"\\u2066hidden"}},"zero":{"bmxa":{"g":{"at":"2026-02-30","d":100}}}}';
+      const e = b.read(edited);
+      return { codes: [r('not json'), r('{"app":"gunsemble","kind":"profile-export","version":1}'), r('x'.repeat(2 * 1024 * 1024 + 1)), r('{"app":"gunsemble","kind":"owner-records","version":2}'), r('{"app":"gunsemble","kind":"owner-records","version":"1"}'), r('{"app":"other","kind":"owner-records","version":1}')],
+        edited: e.ok ? [e.bad, JSON.stringify(e.f.owner), Object.getPrototypeOf(e.f.owner) === Object.prototype] : e.e, big: r(JSON.stringify({ app: 'gunsemble', kind: 'owner-records', version: 1, owner: big })) };
+    });
+    T('not a backup file, a profile file, over 2 MB, a newer version, a version that is not a number, another app: refused with E1, E2, E3, E4, E1, E1', bad.codes.join() === 'E1,E2,E3,E4,E1,E1', bad.codes);
+    T('an edited file: "__proto__", a bad saved build id and an impossible day are left out and counted; tags stay plain text, text-direction characters are taken out',
+      Array.isArray(bad.edited) && bad.edited[0] === 3 && bad.edited[1] === JSON.stringify({ 'f:ar15': { serial: '<script>alert(1)</script>9902', notes: 'hidden' } }) && bad.edited[2] === true, bad.edited);
+    T('a file with 10,000 entries keeps 2,000 and counts the rest as left out', bad.big === 'ok bad=8000', bad.big);
+    // after a restore, nothing of the records is in the profile file, a share link or a build code
+    await page.evaluate(K => { K.concat(['gunsemble:library']).forEach(k => localStorage.removeItem(k)); }, BK.KEYS); await reload();
+    await bakApply(ft);
+    const leak = await page.evaluate(() => { const x = JSON.stringify(window.__gs.ue.getState().code()) + JSON.stringify(window.__gs.Sf.getState().builds); return ['ABC4471', 'X19902', '2A1235', 'Federal American Eagle', 'Pelican'].filter(w => x.includes(w)); });
+    T('after a restore, no record is in the saved builds or the build code', !leak.length, leak);
+    await page.evaluate(K => { K.concat(['gunsemble:library', 'gunsemble:backup-saved']).forEach(k => localStorage.removeItem(k)); }, BK.KEYS); await reload();
+  } catch (e) { all.push({ g: 'bak', name: 'bak checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  // the "Back up your records" dialog as it stands: its words, the save part, the review of a chosen file
+  const bakDlg = () => page.evaluate(() => {
+    const d = document.querySelector('[role=dialog][aria-labelledby="gsx-bak-h"]'); if (!d) return null;
+    const tx = e => e ? e.innerText.replace(/\n+/g, ' | ').trim() : null, q = s => d.querySelector(s);
+    const ul = id => { const h = q('#' + id); return h ? [...h.parentElement.querySelectorAll('li')].map(x => x.innerText.trim()) : null; };
+    const ps = [...d.querySelectorAll('p')].map(p => p.innerText.trim()), rev = q('.gsx-bak-rev'), a = q('a[download]');
+    return { h: q('#gsx-bak-h') ? q('#gsx-bak-h').textContent.trim() : null, d2: tx(q('#gsx-bak-d2')), d4: ps.find(t => /^(No backup file has been saved|Last backup file saved|Your records have changed since)/.test(t)) || null, d7: tx(q('#gsx-bak-d7')),
+      ser: q('#gsx-bak-ser') ? q('#gsx-bak-ser').checked : null, smsg: tx(q('#gsx-bak-smsg')), swarn: !!q('#gsx-bak-smsg.gsx-lvl-warn'),
+      link: a ? { name: a.getAttribute('download'), t: a.innerText.trim(), blob: /^blob:/.test(a.getAttribute('href') || '') } : null,
+      inp: !!q('#gsx-bak-in'), rmsg: tx(q('#gsx-bak-rmsg')), rwarn: !!q('#gsx-bak-rmsg.gsx-lvl-warn'), rev: tx(rev), revPs: rev ? [...rev.querySelectorAll(':scope > p')].map(x => x.innerText.trim()) : null,
+      added: ul('gsx-bak-r3'), notR: ul('gsx-bak-r6'), r7: tx(q('#gsx-bak-r7')), go: !!q('#gsx-bak-go'), no: tx(q('#gsx-bak-no')),
+      diffs: [...d.querySelectorAll('.gsx-bak-diff')].map(x => ({ t: tx(x.querySelector('p')), c: x.querySelector('input').checked, l: tx(x.querySelector('label')), id: x.querySelector('input').id })),
+      srcs: [...d.querySelectorAll('a[href^="http"]')].map(x => x.getAttribute('href')), body: tx(d), focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null };
+  });
+  const bakOpen = async from => { await page.evaluate(f => window.__gs.gsxStore().getState().open('backup', { bakFrom: f }), from || null); await page.waitForTimeout(500); };
+  const bakChoose = async (text, name) => { await page.setInputFiles('#gsx-bak-in', { name: name || 'gunsemble-records-guest.json', mimeType: 'application/json', buffer: Buffer.from(text) }); await page.waitForTimeout(600); return bakDlg(); };
+  // Save backup file, with the app's save answered as a person would: saved (the file is caught), declined, or a
+  // page that cannot start a download
+  const bakSave = mode => page.evaluate(async mode => {
+    const got = {};
+    window.claude = { use: () => Promise.resolve(mode === 'unavailable' ? null : { save: async o => { if (mode === 'declined') { const e = new Error('declined'); e.code = 'declined'; throw e; } got.name = o.filename; got.text = await o.data.text(); } }) };
+    try { document.getElementById('gsx-bak-save').click(); await new Promise(r => setTimeout(r, 700)); } finally { delete window.claude; }
+    return got;
+  }, mode);
+  const bakClick = async sel => { await page.click(sel); await page.waitForTimeout(500); };
+
+  if (run('bak2')) try {
+    const T = (name, cond, info) => all.push({ g: 'bak2', name, ok: !!cond, got: cond ? undefined : info });
+    const { nice } = zdHelpers();
+    await bakSeed();
+    const today = await page.evaluate(() => window.__gs.o2.today()), NAME = 'gunsemble-records-guest-' + today + '.json';
+    // from the Owner file
+    await openFa('winchester-xpr');
+    await page.evaluate(() => { const x = document.getElementById('gsx-own-open'); if (x) x.click(); }); await page.waitForTimeout(700);
+    const card = await page.evaluate(() => { const d = document.querySelector('[aria-label="Owner file"]'), b = d && d.querySelector('#gsx-o-bak'); return b ? { t: b.innerText.trim(), d: d.querySelector('#gsx-o-bak-d').innerText.trim(), head: b.parentElement.querySelector('p').innerText.trim(), desc: b.getAttribute('aria-describedby') } : null; });
+    T('the Owner file has a card to back up every record, which says no backup file was saved yet', !!card && card.t === 'Back up or restore' && /^back up all your records$/i.test(card.head) && card.desc === 'gsx-o-bak-d' &&
+      card.d === "Every gun's records in one file Gunsemble can load back. No backup file has been saved from this browser yet.", card);
+    await bakClick('#gsx-o-bak');
+    let d = await bakDlg() || {};
+    const SAYS = "This will save, with no profile in use: 3 zero records, owner file records for 2 guns (2 serial numbers), your case size for 1 gun, holster setups for 1 gun, the zero card's settings for 1 gun, cartridge picks for 1 gun, your left-handed setting and the 2 saved builds they belong to.";
+    T('Back up or restore opens the dialog in place of the Owner file', d.h === 'Back up your records' && !(await page.$('[aria-label="Owner file"]')), d.h);
+    T('it says the records live only in this browser, what can delete them, and where that is from (Google, Apple and WebKit pages)',
+      d.body.includes('Gunsemble keeps your owner records only in this browser on this device. A backup file is a copy you keep yourself and can load back.') &&
+      d.body.includes("Clearing this site's data, or your browser's cookies and site data (in Safari, website data), can delete them. Safari may also delete them on its own if you have not clicked or tapped in Gunsemble during seven days of using Safari.") &&
+      d.srcs.join() === 'https://support.google.com/chrome/answer/95647,https://support.apple.com/en-us/105082,https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac,https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/', d.srcs);
+    T('it says what the file will hold, counted', d.d2 === SAYS, d.d2);
+    T('serial numbers go in unless the owner unticks the box, and the warning says the file can be read by anyone who opens it', d.ser === true &&
+      d.d7 === 'The file holds your records as plain text. Anyone who opens it can read them, serial numbers too while this box is ticked. Keep it as privately as a paper list of your serial numbers.', d);
+    T('it says no backup file was saved from this browser yet', d.d4 === 'No backup file has been saved from this browser yet.', d.d4);
+    await bakClick('#gsx-bak-ser');
+    d = await bakDlg() || {};
+    T('unticked: the summary and the warning say serial numbers are left out', d.ser === false && d.d2 === SAYS.replace('(2 serial numbers)', '(serial numbers left out)') &&
+      d.d7 === 'The file holds your records as plain text. Anyone who opens it can read them; serial numbers are left out while this box is not ticked. Keep it as privately as a paper list of your serial numbers.', d);
+    let got = await bakSave('saved');
+    d = await bakDlg() || {};
+    const kept = JSON.parse((await lsGet('gunsemble:backup-saved')) || 'null');
+    T('Save backup file saves the file under its name, without serial numbers, and says so', got.name === NAME && !!got.text && JSON.parse(got.text).serials === false && !got.text.includes('ABC4471') && !got.text.includes('"serial"') &&
+      d.smsg === 'Backup file saved, without serial numbers: ' + NAME + '. Keep it private, and keep a copy off this device too.' && !d.swarn, { name: got.name, smsg: d.smsg });
+    T('the file is the one the dialog described: the same records, readable by Gunsemble, with the sentence that says it is private first after its kind',
+      !!got.text && JSON.parse(got.text).about.startsWith('Gunsemble backup of owner records.') && (await page.evaluate(t => { const r = window.__gs.o2.t.bak.read(t); return r.ok && r.bad === 0 && r.f.builds.length === 2; }, got.text)), got.text && got.text.slice(0, 200));
+    T('the browser keeps the day it was saved (and no copy of any record), and the dialog says when', !!kept && kept.at === today && /^[0-9a-z]+:\d+$/.test(kept.sig) && Object.keys(kept).sort().join() === 'at,sig' &&
+      d.d4 === 'Last backup file saved from this browser: ' + nice(today) + '.', { kept, d4: d.d4 });
+    await bakClick('#gsx-bak-ser');
+    await bakSave('declined');
+    d = await bakDlg() || {};
+    T('a save the owner cancels says so', d.smsg === 'Saving was cancelled.', d.smsg);
+    await page.evaluate(() => localStorage.removeItem('gunsemble:backup-saved'));
+    await bakSave('unavailable');
+    d = await bakDlg() || {};
+    T('a page that cannot start a download offers a link to the file instead (never its text)', !!d.link && d.link.name === NAME && d.link.t === 'Save ' + NAME && d.link.blob &&
+      d.smsg === 'This page could not start the download. Save it with the link below.' && d.swarn, d);
+    await page.evaluate(() => { document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[download]')) e.preventDefault(); }, { capture: true, once: true }); document.querySelector('[aria-labelledby="gsx-bak-h"] a[download]').click(); });
+    await page.waitForTimeout(400);
+    T('pressing the link counts as saving the file', !!JSON.parse((await lsGet('gunsemble:backup-saved')) || 'null'), await lsGet('gunsemble:backup-saved'));
+    // a record changes after the backup: the dialog and the Owner file say so
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('gunsemble:owner-records')); o['f:ar15'].notes = 'new note'; localStorage.setItem('gunsemble:owner-records', JSON.stringify(o)); });
+    await bakClick('#gsx-bak-ser'); await bakClick('#gsx-bak-ser');
+    d = await bakDlg() || {};
+    T('after a record changes, it says the records changed since the last backup file', d.d4 === 'Your records have changed since your last backup file (' + nice(today) + ').', d.d4);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+    const back = await page.evaluate(() => ({ owner: !!document.querySelector('[aria-label="Owner file"]'), bak: !!document.querySelector('[aria-labelledby="gsx-bak-h"]'), focus: document.activeElement && document.activeElement.id, d: (document.getElementById('gsx-o-bak-d') || {}).innerText }));
+    T('Escape goes back to the Owner file, on Back up or restore, whose line now says the records changed since the last backup', back.owner && !back.bak && back.focus === 'gsx-o-bak' &&
+      back.d === "Every gun's records in one file Gunsemble can load back. Your records have changed since your last backup file (" + nice(today) + ').', back);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    // restoring onto a device whose data was cleared
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('gunsemble:owner-records')); delete o['f:ar15'].notes; localStorage.setItem('gunsemble:owner-records', JSON.stringify(o)); });
+    const keys0 = await bakKeys(), ft0 = await bakFile(true);
+    await bakWipe();
+    await bakOpen(null);
+    d = await bakDlg() || {};
+    T('with nothing kept, the dialog says there is nothing to back up yet and has no serial number box', d.d2 === 'There is nothing to back up yet: no owner records, zero records or settings are kept in this browser.' && d.ser === null && d.inp, d);
+    d = await bakChoose(ft0) || {};
+    const ADD = ['“Deer rifle”, not on this device: added to your saved builds with its records.', '“Range AR”, not on this device: added to your saved builds with its records.'];
+    T('choosing a file shows what it holds, and moves to that heading', d.focus === 'gsx-bak-r0' && !!d.revPs && d.revPs[0] === 'Saved ' + nice(today) + ', with no profile in use. Serial numbers are in it.', d);
+    T('it lists the saved builds that come back with their records, then each record, then the settings', !!d.added && d.added.length === 9 && d.added[0] === ADD[0] && d.added[1] === ADD[1] &&
+      d.added.some(x => /^“Range AR”: zero record, 100 yd zero, shot 1 March 2027, ammunition .*2A1235.*\. It is dated later than today on this device, so it shows from that day\.$/.test(x)) &&
+      d.added.includes('“Deer rifle”: owner file records (serial number ending in 4471, bought on, notes).') && d.added.includes('Your case for the Winchester XPR: inside 42 × 13.5 × 5.25 in (Pelican 1720).') &&
+      d.added.includes('All unsaved AR-15 rifle builds that have no firearm listing: zero record, 50 yd zero, shot 1 December 2026.') &&
+      d.added.includes('All unsaved AR-15 rifle builds that have no firearm listing: owner file records (serial number ending in 9902, bought from).') &&
+      d.added[8] === "Settings: the zero card's for 1 gun, holster setups for 1 gun, cartridge picks for 1 gun and your left-handed setting.", d.added);
+    T('it says what Restore will add, and nothing changes before it is pressed', d.r7 === 'Restore adds 6 records, 4 settings and 2 saved builds.' && d.go && d.no === 'Cancel' && d.notR === null && (await bakIds()) === '' && (await bakKeys()).every(v => v === null), d);
+    await bakClick('#gsx-bak-go');
+    d = await bakDlg() || {};
+    T('Restore puts everything back, says what it added, and moves to that message', d.rmsg === 'Restored: 6 records, 4 settings and 2 saved builds added. Nothing else was changed.' && !d.rwarn && d.focus === 'gsx-bak-rmsg' && d.rev === null &&
+      JSON.stringify(await bakKeys()) === JSON.stringify(keys0) && (await bakIds()) === 'bmxdeer0001,bmxrange002', { rmsg: d.rmsg, focus: d.focus });
+    T('and the save part now counts what is kept again', d.d2 === SAYS, d.d2);
+    d = await bakChoose(ft0) || {};
+    T('the same file again: everything is already here, and the only button closes the file', d.r7 === 'Everything in this file is already on this device.' && !d.go && d.no === 'Close the file' && d.revPs.includes('6 records are the same here and in the file.') && d.notR === null, d);
+    await bakClick('#gsx-bak-no');
+    d = await bakDlg() || {};
+    T('closing it restores nothing and says so', d.rmsg === 'Nothing was restored.' && d.rev === null && d.focus === 'gsx-bak-rmsg', d);
+    // a record that differs
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('gunsemble:owner-records')); o['b:bmxdeer0001@winchester-xpr'].notes = 'changed here'; localStorage.setItem('gunsemble:owner-records', JSON.stringify(o)); });
+    d = await bakChoose(ft0) || {};
+    T('a record that differs is shown with what differs, unticked, and Restore is offered only once one is ticked', d.diffs.length === 1 && d.diffs[0].t === '“Deer rifle”, owner file records. Not the same: notes.' && !d.diffs[0].c &&
+      d.diffs[0].l === '“Deer rifle”, owner file records: use the one in the file' && d.r7 === 'Restore adds nothing unless you tick a record under Different on this device.' && !d.go && d.no === 'Close the file', d);
+    await bakClick('#' + d.diffs[0].id);
+    d = await bakDlg() || {};
+    T('ticked, Restore says it replaces that record', d.diffs[0].c && d.r7 === 'Restore adds nothing. It replaces 1 record you ticked: “Deer rifle”, owner file records.' && d.go && d.no === 'Cancel', d);
+    await bakClick('#gsx-bak-go');
+    d = await bakDlg() || {};
+    T('Restore replaces only that record and says so', d.rmsg === 'Restored: 1 record replaced. Nothing else was changed.' && JSON.stringify(await bakKeys()) === JSON.stringify(keys0), d.rmsg);
+    // Cancel
+    await page.evaluate(() => localStorage.removeItem('gunsemble:my-case'));
+    d = await bakChoose(ft0) || {};
+    T('a file with one record missing here: Restore would add it', d.r7 === 'Restore adds 1 record.' && d.added.length === 1 && d.go, d);
+    await bakClick('#gsx-bak-no');
+    d = await bakDlg() || {};
+    T('Cancel adds nothing and says so', d.rmsg === 'Nothing was restored.' && (await lsGet('gunsemble:my-case')) === null && d.rev === null, d.rmsg);
+    // files that are not backups
+    const bad = async (text, want) => { const x = await bakChoose(text) || {}; return x.rmsg === want + ' Nothing was restored.' && x.rwarn && x.rev === null ? true : x.rmsg; };
+    T('not a backup file', (await bad('{"name":"something else"}', 'This file could not be read as a Gunsemble backup file.')) === true, await bad('{"name":"something else"}', 'This file could not be read as a Gunsemble backup file.'));
+    T('a profile file', (await bad('{"app":"gunsemble","kind":"profile-export","version":1,"builds":[]}', 'This is a profile file, not a backup of your records. Import it under Export and import.')) === true, null);
+    T('a newer version', (await bad('{"app":"gunsemble","kind":"owner-records","version":2}', 'This file was saved by a newer version of Gunsemble. Restore it in the newest version.')) === true, null);
+    T('over 2 MB', (await bad(' '.repeat(2 * 1024 * 1024 + 10), 'This file is too large to be a Gunsemble backup file.')) === true, null);
+    // a file saved under another profile
+    const other = JSON.stringify(Object.assign(JSON.parse(ft0), { profile: { id: 'pother', name: 'Sam‮' } }));
+    d = await bakChoose(other) || {};
+    T('a file from another profile says whose it is and asks to restore it only if the records are yours', d.revPs[0] === 'Saved ' + nice(today) + ' from the profile “Sam”. Serial numbers are in it.' &&
+      d.revPs[1] === 'You are not using a profile. Restore it only if these records are yours.', d.revPs);
+    await bakClick('#gsx-bak-no');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    T('Escape closes the dialog opened from elsewhere, without opening the Owner file', !(await page.$('[aria-labelledby="gsx-bak-h"]')) && !(await page.$('[aria-label="Owner file"]')), null);
+    // a browser that keeps nothing
+    await page.evaluate(() => { window.__bakSet = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('blocked'); }; });
+    await bakOpen(null);
+    await page.evaluate(() => { Storage.prototype.setItem = window.__bakSet; });
+    d = await bakDlg() || {};
+    T('where the browser keeps nothing, the dialog says a restore would be lost and offers no file to choose', !d.inp && d.body.includes('This browser is not letting Gunsemble keep records, so anything restored would be lost when you close this page.'), d.body);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    await page.evaluate(K => K.concat(['gunsemble:library', 'gunsemble:backup-saved']).forEach(k => localStorage.removeItem(k)), BK.KEYS); await reload();
+  } catch (e) { all.push({ g: 'bak2', name: 'bak2 checks ran', ok: false, got: String(e && e.stack || e).slice(0, 600) }); }
+
+  if (run('bak3')) try {
+    const T = (name, cond, info) => all.push({ g: 'bak3', name, ok: !!cond, got: cond ? undefined : info });
+    const menu = async item => {
+      for (const b of await page.$$('button[aria-label$=". Open menu"]')) if (await b.isVisible()) { await b.click(); break; }
+      await page.waitForTimeout(500);
+      for (const m of await page.$$('[role=menuitem]')) if ((await m.innerText()).trim() === item) { await m.click(); break; }
+      await page.waitForTimeout(700);
+    };
+    // the app's own Export and import
+    await page.evaluate(K => K.concat(['gunsemble:library', 'gunsemble:backup-saved', 'gunsemble:profiles']).forEach(k => localStorage.removeItem(k)), BK.KEYS); await reload();
+    await menu('Export and import');
+    const x = await page.evaluate(() => { const d = document.querySelector('#gsx-bakx-d'), b = document.querySelector('#gsx-bakx'); return d && b ? { d: d.innerText.trim(), b: b.innerText.trim(), desc: b.getAttribute('aria-describedby'), dlg: !!b.closest('[role=dialog]') } : null; });
+    T('Export and import says the profile file leaves owner records out, and offers their own backup file', !!x && x.d === 'Serial numbers, zero records and other owner records are not in this file. They have a backup file of their own.' &&
+      x.b === 'Back up or restore your records' && x.desc === 'gsx-bakx-d' && x.dlg, x);
+    await bakClick('#gsx-bakx');
+    let d = await bakDlg();
+    T('its button closes Export and import and opens the backup dialog', !!d && d.h === 'Back up your records' && !(await page.$('#gsx-bakx')), d && d.h);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    // a profile's Delete question
+    const now = '2026-12-01T10:00:00.000Z';
+    await page.evaluate(now => localStorage.setItem('gunsemble:profiles', JSON.stringify({ version: 1, activeId: 'psam01', guest: { favouriteFirearms: [], favouriteMakers: [], recent: [] }, offerDismissed: true,
+      profiles: [{ id: 'psam01', name: 'Sam', color: '#2e9bff', homeState: null, prefs: { view: 'simple', units: 'imperial', replayTutorial: false }, createdAt: now, lastSeenAt: now, favouriteFirearms: [], favouriteMakers: [], recent: [] }] })), now);
+    await reload();
+    T('a profile is in use', (await page.evaluate(() => { const w = window.__gs.o2.t.bak.who(); return w && w.name; })) === 'Sam', null);
+    T('the backup file is named for the profile in use', (await page.evaluate(() => { const b = window.__gs.o2.t.bak; return b.name(b.who()); })) === 'gunsemble-records-sam-' + (await page.evaluate(() => window.__gs.o2.today())) + '.json', null);
+    await menu('Edit profile');
+    for (const b of await page.$$('button')) if ((await b.innerText()).trim() === 'Delete profile' && await b.isVisible()) { await b.click(); break; }
+    await page.waitForTimeout(500);
+    const q = await page.evaluate(() => { const a = document.querySelector('[role=alertdialog]'); return a ? a.innerText.replace(/\n+/g, ' | ') : null; });
+    T("the profile's Delete question says the records kept with its saved builds are in no profile file, are removed 30 days after the builds, and how to keep them",
+      !!q && q.includes('Export the profile first if you may want it back. Records you kept with its saved builds (zero records and owner file records) are not in a profile file, and Gunsemble removes them from this device 30 days after the builds are gone. To keep them, save a backup file of your records first (Owner file, Back up or restore).'), q);
+    for (const b of await page.$$('[role=alertdialog] button')) if (/^Keep/.test((await b.innerText()).trim())) { await b.click(); break; }
+    await page.waitForTimeout(300);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    T('the profile is still there', (await page.evaluate(() => { const w = window.__gs.o2.t.bak.who(); return w && w.name; })) === 'Sam', await lsGet('gunsemble:profiles'));
+    await page.evaluate(() => localStorage.removeItem('gunsemble:profiles')); await reload();
+    // the Owner file open in two tabs
+    await openFa('winchester-xpr');
+    await page.evaluate(() => { const x = document.getElementById('gsx-own-open'); if (x) x.click(); }); await page.waitForTimeout(700);
+    await page.fill('#gsx-o-serial', 'MAIN1'); await page.waitForTimeout(300);
+    const k0 = Object.keys(JSON.parse((await lsGet('gunsemble:owner-records')) || '{}'));
+    T('the Owner file keeps what is typed under this gun', k0.join() === 'f:winchester-xpr', k0);
+    await aux.evaluate(() => localStorage.setItem('gunsemble:owner-records', JSON.stringify({ 'f:winchester-xpr': { serial: 'AUX22', notes: 'typed in the other tab' } })));
+    await page.waitForTimeout(700);
+    const o1 = await page.evaluate(() => ({ s: document.getElementById('gsx-o-serial').value, n: document.getElementById('gsx-o-notes').value }));
+    T('records changed in another tab show at once in an Owner file left open', o1.s === 'AUX22' && o1.n === 'typed in the other tab', o1);
+    await page.fill('#gsx-o-from', 'Shop B'); await page.waitForTimeout(300);
+    const r1 = JSON.parse((await lsGet('gunsemble:owner-records')) || '{}')['f:winchester-xpr'];
+    T('and typing there next keeps what the other tab wrote', !!r1 && r1.serial === 'AUX22' && r1.notes === 'typed in the other tab' && r1.from === 'Shop B', r1);
+    await aux.evaluate(() => localStorage.setItem('gunsemble:owner-records', '{}'));
+    await page.waitForTimeout(700);
+    T('a record removed in the other tab empties the boxes here', (await page.evaluate(() => document.getElementById('gsx-o-serial').value)) === '', null);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    // under a zero on record
+    const { blk } = zdHelpers();
+    await page.evaluate(([ZD]) => localStorage.setItem('gunsemble:zero-setup', JSON.stringify({ 'winchester-xpr': { zd: ZD } })), [BK.ZD]);
+    await reload(); await openFa('winchester-xpr'); await pickChip('.308 Winchester');
+    await zeroCard();
+    const z = (await blk()) || {};
+    T('under a zero on record, a line says where to keep a copy', z.z1 === true, z);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    await page.evaluate(K => K.concat(['gunsemble:library', 'gunsemble:backup-saved']).forEach(k => localStorage.removeItem(k)), BK.KEYS); await reload();
+    await openFa('winchester-xpr'); await pickChip('.308 Winchester'); await zeroCard();
+    const z2 = (await blk()) || {};
+    T('with no record, there is no such line', z2.z1 === false && !!z2.t, z2);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  } catch (e) { all.push({ g: 'bak3', name: 'bak3 checks ran', ok: false, got: String(e && e.stack || e).slice(0, 600) }); }
 
   // ---------------------------------------------------------------- dates on the owner's own calendar
   // A second browser set to Los Angeles time with a fixed clock: saved dates must be the owner's day, not UTC's,

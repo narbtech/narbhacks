@@ -630,3 +630,651 @@ function GsxCan() {
           gsxH("p", { className: "gsx-own-note" }, "Ratings and mounts are the maker's own words as read on " + GSX_OWN2_CHECKED + ". “Inside the maker's stated range” means the maker gives a range (for example .223 to .300 WM) rather than naming the cartridge. Typical thread pitches come from thread guides, not your barrel. Suppressors are NFA items and are banned or restricted in some states; the suppressor maker and your dealer make the final call."),
           gsxSrc2List(GSX_PITCH_TYP.slice(0, 2).map(function (t) { return gsxS2(t.src); }))))));
 }
+
+// ==========================================================================
+// 5) A backup file of the owner's records (round 14, 13 December 2026)
+// ==========================================================================
+// What an owner types into Gunsemble (the owner file with its serial numbers, zero records with the ammunition and lot
+// typed for them, the size of their own case, holster setups) is kept only in this browser. The app's own Export and
+// import makes a profile file with saved builds and favourites, and leaves all of these out, on purpose. This file
+// carries them, so the owner can keep a copy and load it back: after clearing the browser's data, on another device,
+// or after removing a record. Gunsemble never sends it anywhere: the owner saves it like any download.
+// Restoring only adds. Nothing on the device is removed. A record the device already has is kept unless the owner ticks
+// the file's one, and settings (the zero card's, holster setups, left-handed, cartridge picks) only fill gaps. Records
+// attach to saved builds by id, never by parts or by name; a record whose saved build is on no list here is written
+// only once the build is put back on the list of the profile in use, through the app's own import.
+var GSX_BAK_KEY = "gunsemble:backup-saved", GSX_BAK_MAX = 2 * 1024 * 1024, GSX_BAK_LIB = 40, GSX_BAK_N = 2000;
+var GSX_BAK_ABOUT = "Gunsemble backup of owner records. It holds serial numbers and other private records as plain text: anyone who opens it can read them. Load it back in Gunsemble: Owner file, Back up or restore.";
+// the keys a restore may write, besides the lists of saved builds
+var GSX_BAK_KEYS = [GSX_ZDB_KEY, GSX_OWN_KEY, GSX_ZERO_KEY, GSX_MYCASE_KEY, GSX_HOLSTER_KEY, GSX_HAND_KEY, GSX_PICK_KEY];
+var GSX_BAK_HOL = ["model", "light", "optic", "tall", "thr", "past", "muz", "mkind", "slide", "frame"];
+
+function gsxBakRaw(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function gsxBakGet(k) { try { var t = window.localStorage.getItem(k); var o = t == null ? null : JSON.parse(t); return o; } catch (e) { return null; } }
+// JSON with every object's keys in order: two records that hold the same things compare equal
+function gsxBakJson(v) {
+  if (Array.isArray(v)) return "[" + v.map(gsxBakJson).join(",") + "]";
+  if (gsxObj(v)) return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + gsxBakJson(v[k]); }).join(",") + "}";
+  return JSON.stringify(v === undefined ? null : v);
+}
+// a key that a map in the file may use
+function gsxBakK(k) { return typeof k === "string" && !!k && k.length <= 120 && k !== "__proto__" && k !== "constructor" && k !== "prototype"; }
+// the keys of a map in the file that may be used, at most GSX_BAK_N of them (counts the rest in bad.n)
+function gsxBakKeysOf(m, bad) {
+  if (!gsxObj(m)) return [];
+  var ks = Object.keys(m), out = ks.filter(gsxBakK).slice(0, GSX_BAK_N);
+  if (bad) bad.n += ks.length - out.length;
+  return out;
+}
+
+// ---------- what the file holds, each part cleaned the same way going out and coming in
+function gsxBakBuild(b) {
+  if (!gsxObj(b) || !gsxZdbId(b.id) || typeof b.name !== "string" || typeof b.code !== "string" || !b.code || b.code.length > 2000) return null;
+  var name = gsxZdTyped(b.name, 60);
+  if (!name) return null;
+  var o = { id: b.id, name: name, code: b.code, firearmId: gsxBakK(b.firearmId) ? b.firearmId : null,
+    createdAt: typeof b.createdAt === "string" ? b.createdAt.slice(0, 40) : "", updatedAt: typeof b.updatedAt === "string" ? b.updatedAt.slice(0, 40) : "" };
+  if (b.status === "dream" || b.status === "owned") o.status = b.status;
+  return o;
+}
+// owner file records: the five fields, as typed (200 characters each, the box's own limit); serials false leaves the
+// serial number out
+function gsxBakOwn(r, serials) {
+  if (!gsxObj(r)) return null;
+  var o = {};
+  GSX_OWN_FIELDS.forEach(function (f) { if (f[0] === "serial" && serials === false) return; var v = gsxZdTyped(r[f[0]], 200); if (v) o[f[0]] = v; });
+  return Object.keys(o).length ? o : null;
+}
+// a zero record, shown or held (one dated after today, kept as it is until that day)
+function gsxBakZd(r) { return gsxZdClean(r) || gsxZdHeld({ zd: r }) || null; }
+// a gun's zero card entry: { set: its settings or null, zd: the record its unsaved builds share, or null }
+function gsxBakCard(r) {
+  var c = gsxZeroClean(r);
+  if (!c) return null;
+  var zd = c.zd || gsxZdHeld(r) || null;
+  delete c.zd;
+  var set = gsxZeroSetEmpty(c) ? null : c;
+  return set || zd ? { set: set, zd: zd } : null;
+}
+function gsxBakCase(r) {
+  var ok = gsxObj(r) && Array.isArray(r.in) && r.in.length === 3 && r.in.every(function (x) { return typeof x === "number" && isFinite(x) && x > 0 && x <= 100; });
+  return ok ? { n: gsxZdTyped(r.n, 60), in: r.in.slice(), at: gsxDayOk(r.at) ? r.at : "" } : null;
+}
+function gsxBakHol(r) {
+  if (!gsxObj(r) || !gsxDayOk(r.at)) return null;
+  var o = { at: r.at };
+  GSX_BAK_HOL.forEach(function (k) {
+    if (!gsxHas(r, k)) return;
+    var v = r[k];
+    if (typeof v === "string") { v = gsxZdTyped(v, 160); o[k] = v || null; }
+    else if (typeof v === "boolean" || v === null) o[k] = v;
+    else if (typeof v === "number" && isFinite(v) && Math.abs(v) < 100) o[k] = v;
+  });
+  return o;
+}
+function gsxBakPick(k) { return typeof k === "string" && k.length <= 40 && !!gsxCart(k) ? k : null; }
+// a map cleaned with f (entries f leaves out are counted in bad.n)
+function gsxBakMap(m, f, bad) {
+  var o = {};
+  gsxBakKeysOf(m, bad).forEach(function (k) { var v = f(m[k]); if (v) o[k] = v; else if (bad) bad.n++; });
+  return o;
+}
+
+// ---------- the profile in use and the lists of saved builds on this device
+function gsxBakWho() {
+  try {
+    if (typeof $r === "undefined" || !$r.getState) return null;
+    var P = $r.getState(), p = (P.profiles || []).filter(function (x) { return x && x.id === P.activeId; })[0];
+    return p ? { id: String(p.id), name: gsxZdTyped(String(p.name || ""), 40) } : null;
+  } catch (e) { return null; }
+}
+// Every list of saved builds kept on this device, by profile ("" for no profile): { lists: { pid: [build] }, keys },
+// with the list of the profile in use as the app holds it. null when one cannot be read.
+function gsxBakLibs() {
+  var lists = {}, keys = [];
+  try {
+    var ls = window.localStorage, all = [];
+    for (var i = 0; i < ls.length; i++) all.push(ls.key(i));
+    for (var j = 0; j < all.length; j++) {
+      var k = all[j];
+      if (typeof k !== "string" || (k !== "gunsemble:library" && k.indexOf("gunsemble:library:") !== 0)) continue;
+      var arr = JSON.parse(ls.getItem(k));
+      if (!Array.isArray(arr)) return null;
+      keys.push(k);
+      lists[k === "gunsemble:library" ? "" : k.slice(18)] = arr.filter(function (b) { return gsxObj(b) && typeof b.id === "string"; });
+    }
+  } catch (e) { return null; }
+  var who = gsxBakWho(), pid = who ? who.id : "";
+  lists[pid] = gsxSavedBuilds().filter(function (b) { return gsxObj(b) && typeof b.id === "string"; });
+  var lk = pid ? "gunsemble:library:" + pid : "gunsemble:library";
+  if (keys.indexOf(lk) < 0) keys.push(lk);
+  return { lists: lists, keys: keys, pid: pid, lk: lk };
+}
+
+// ---------- saving: the file for the profile in use
+// Returns { file, n: counts for the dialog's summary }. Only the profile in use's saved builds go in, those that hold
+// a record, without their pictures; what unsaved builds share and the card's settings belong to this browser, so every
+// backup made here holds them.
+function gsxBakMake(serials) {
+  var who = gsxBakWho(), builds = gsxSavedBuilds(), byId = {};
+  builds.forEach(function (b) { var c = gsxBakBuild(b); if (c && !gsxHas(byId, c.id)) byId[c.id] = c; });
+  var n = { zero: 0, own: 0, serial: 0, builds: 0, shared: 0, card: 0, case: 0, hol: 0, hand: false, picks: 0 }, used = {};
+  var zdb = gsxZdbAll(), zero = {};
+  Object.keys(zdb).forEach(function (id) {
+    if (!gsxHas(byId, id) || !gsxObj(zdb[id])) return;
+    var e = {};
+    Object.keys(zdb[id]).forEach(function (g) { if (!gsxZdbGun(g)) return; var c = gsxBakZd(zdb[id][g]); if (c) { e[g] = c; n.zero++; } });
+    if (Object.keys(e).length) { zero[id] = e; used[id] = 1; }
+  });
+  var own = gsxOwnRecords(), owner = {};
+  Object.keys(own).forEach(function (k) {
+    var id = gsxOwnBid(k);
+    if (id !== null ? !gsxHas(byId, id) : k.indexOf("f:") !== 0 || !gsxZdbGun(k.slice(2))) return;
+    // serial numbers kept here are counted whether or not they go in: the box that leaves them out is offered on it
+    var all = gsxBakOwn(own[k], true), r = serials === false ? gsxBakOwn(own[k], false) : all;
+    if (all && all.serial) n.serial++;
+    if (!r) return;
+    owner[k] = r; n.own++;
+    if (id !== null) used[id] = 1;
+  });
+  var zall = gsxZeroAll(), card = {};
+  Object.keys(zall).forEach(function (g) {
+    if (!gsxZdbGun(g)) return;
+    var c = gsxBakCard(zall[g]);
+    if (!c) return;
+    card[g] = Object.assign({}, c.set || {}, c.zd ? { zd: c.zd } : {});
+    if (c.zd) n.shared++;
+    if (c.set) n.card++;
+  });
+  var cs = gsxBakMap(gsxLS(GSX_MYCASE_KEY), gsxBakCase), hol = gsxBakMap(gsxLS(GSX_HOLSTER_KEY), gsxBakHol), picks = gsxBakMap(gsxLS(GSX_PICK_KEY), gsxBakPick);
+  n.case = Object.keys(cs).length; n.hol = Object.keys(hol).length; n.picks = Object.keys(picks).length;
+  var hand = gsxLS(GSX_HAND_KEY) === "left" ? "left" : null; n.hand = !!hand;
+  var list = Object.keys(used).map(function (id) { return byId[id]; });
+  n.builds = list.length;
+  var file = { app: "gunsemble", kind: "owner-records", version: 1, about: GSX_BAK_ABOUT, saved: gsxToday(), profile: who, serials: serials !== false,
+    builds: list, zero: zero, owner: owner, card: card, "case": cs, holster: hol, hand: hand, picks: picks };
+  return { file: file, n: n };
+}
+// The name the file is saved under: gunsemble-records-<profile>-<day>.json
+function gsxBakName(who) {
+  var p = who && who.name ? who.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30).replace(/-$/, "") : "";
+  return "gunsemble-records-" + (p || (who ? "profile" : "guest")) + "-" + gsxToday() + ".json";
+}
+// What changed since the last backup file saved from this browser: a fingerprint of every record a file would hold
+// (serial numbers included, whatever the box says), kept with the day, never in any file
+function gsxBakSig() { var m = gsxBakMake(true).file; return gsxBakHash(gsxBakJson([m.builds.map(function (b) { return b.id; }), m.zero, m.owner, m.card, m["case"], m.holster, m.hand, m.picks])); }
+function gsxBakHash(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + ":" + t.length; }
+function gsxBakLast() { var o = gsxLS(GSX_BAK_KEY); return gsxObj(o) && gsxDayOk(o.at) && typeof o.sig === "string" ? o : null; }
+// D4: the last backup file saved from this browser, in a sentence
+function gsxBakLastTxt() {
+  var last = gsxBakLast();
+  if (!last) return "No backup file has been saved from this browser yet.";
+  var ch = false; try { ch = last.sig !== gsxBakSig(); } catch (e) {}
+  return ch ? "Your records have changed since your last backup file (" + gsxDateNice(last.at) + ")." : "Last backup file saved from this browser: " + gsxDateNice(last.at) + ".";
+}
+
+// ---------- reading a file back
+// { ok: false, e: "E1" (not a backup file) | "E2" (a profile file) | "E3" (too large) | "E4" (a newer version) } or
+// { ok: true, f: the file, cleaned, bad: entries left out because they could not be read }
+function gsxBakRead(text) {
+  if (typeof text !== "string") return { ok: false, e: "E1" };
+  if (text.length > GSX_BAK_MAX) return { ok: false, e: "E3" };
+  var j;
+  try { j = JSON.parse(text); } catch (e) { return { ok: false, e: "E1" }; }
+  if (!gsxObj(j) || j.app !== "gunsemble") return { ok: false, e: "E1" };
+  if (j.kind === "profile-export") return { ok: false, e: "E2" };
+  if (j.kind !== "owner-records") return { ok: false, e: "E1" };
+  if (typeof j.version === "number" && Math.round(j.version) === j.version && j.version > 1) return { ok: false, e: "E4" };
+  if (j.version !== 1) return { ok: false, e: "E1" };
+  var bad = { n: 0 }, f = { saved: gsxDayOk(j.saved) ? j.saved : null, serials: j.serials !== false, profile: null, builds: [], zero: {}, owner: {}, card: {}, "case": {}, holster: {}, hand: j.hand === "left" ? "left" : null, picks: {} };
+  if (gsxObj(j.profile) && typeof j.profile.id === "string" && typeof j.profile.name === "string") f.profile = { id: j.profile.id.slice(0, 80), name: gsxZdTyped(j.profile.name, 40) };
+  var seen = {};
+  (Array.isArray(j.builds) ? j.builds.slice(0, GSX_BAK_N) : []).forEach(function (b) { var c = gsxBakBuild(b); if (c && !gsxHas(seen, c.id)) { seen[c.id] = 1; f.builds.push(c); } else bad.n++; });
+  if (Array.isArray(j.builds) && j.builds.length > GSX_BAK_N) bad.n += j.builds.length - GSX_BAK_N;
+  gsxBakKeysOf(j.zero, bad).forEach(function (id) {
+    if (!gsxZdbId(id) || !gsxObj(j.zero[id])) { bad.n++; return; }
+    var e = gsxBakMap(j.zero[id], gsxBakZd, bad);
+    Object.keys(e).forEach(function (g) { if (!gsxZdbGun(g)) { delete e[g]; bad.n++; } });
+    if (Object.keys(e).length) f.zero[id] = e;
+  });
+  gsxBakKeysOf(j.owner, bad).forEach(function (k) {
+    var id = gsxOwnBid(k), ok = id !== null ? gsxZdbId(id) && k.indexOf("@") > 0 && gsxZdbGun(k.slice(k.indexOf("@") + 1)) : k.indexOf("f:") === 0 && gsxZdbGun(k.slice(2));
+    var r = ok ? gsxBakOwn(j.owner[k], f.serials) : null;
+    if (r) f.owner[k] = r; else bad.n++;
+  });
+  gsxBakKeysOf(j.card, bad).forEach(function (g) { var c = gsxZdbGun(g) ? gsxBakCard(j.card[g]) : null; if (c) f.card[g] = c; else bad.n++; });
+  f["case"] = gsxBakMap(j["case"], gsxBakCase, bad);
+  f.holster = gsxBakMap(j.holster, gsxBakHol, bad);
+  f.picks = gsxBakMap(j.picks, gsxBakPick, bad);
+  return { ok: true, f: f, bad: bad.n };
+}
+
+// ---------- what a restore would do, against the device as it is now
+// Each item: { t: "zero" | "own" | "shared" | "fown" | "case", k: its key, id: the saved build or null, g: the gun or
+// key, file: the file's record, dev: the device's (or null), st: "add" | "same" | "diff" | "skip", why: for a skip
+// ("full": the build has no room; "gone": no saved build for it; "moved": a shared one already with a saved build),
+// name: the saved build's name, bAdd: the record comes with its saved build }. snap: the device as read.
+function gsxBakSnap(libs) {
+  var keys = GSX_BAK_KEYS.concat(libs ? libs.keys : []);
+  return keys.map(function (k) { var v = gsxBakRaw(k); return k + "=" + (v == null ? "-" : gsxBakHash(v)); }).join("|");
+}
+function gsxBakPlan(f) {
+  var libs = gsxBakLibs();
+  if (!libs) return null;
+  var where = {}, names = {};
+  Object.keys(libs.lists).forEach(function (pid) { libs.lists[pid].forEach(function (b) { if (!gsxHas(where, b.id)) { where[b.id] = pid; names[b.id] = typeof b.name === "string" ? b.name : ""; } }); });
+  // saved builds in the file that are on no list here: added to the profile in use's list while it has room
+  var room = Math.max(0, GSX_BAK_LIB - libs.lists[libs.pid].length), add = [], full = [], inFile = {};
+  f.builds.forEach(function (b) {
+    inFile[b.id] = b;
+    if (gsxHas(where, b.id)) return;
+    // only a build that brings a record back is added
+    var has = gsxHas(f.zero, b.id) || Object.keys(f.owner).some(function (k) { return gsxOwnBid(k) === b.id; });
+    if (!has) return;
+    if (add.length < room) { add.push(b); names[b.id] = b.name; } else full.push(b);
+  });
+  var adding = {}; add.forEach(function (b) { adding[b.id] = 1; });
+  var fullIds = {}; full.forEach(function (b) { fullIds[b.id] = 1; });
+  var items = [];
+  var cmp = function (it) {
+    // the device keeps an entry here that Gunsemble cannot read: it is left as it is
+    if (it.odd && it.st !== "skip") { it.st = "skip"; it.why = "odd"; }
+    if (it.st) return it;
+    it.st = !it.dev ? "add" : gsxBakJson(it.dev) === gsxBakJson(it.file) ? "same" : "diff";
+    return it;
+  };
+  var placeOf = function (id) { return gsxHas(where, id) ? "here" : adding[id] ? "add" : fullIds[id] ? "full" : "gone"; };
+  // zero records of saved builds
+  var zdb = gsxZdbAll();
+  Object.keys(f.zero).forEach(function (id) {
+    Object.keys(f.zero[id]).forEach(function (g) {
+      var p = placeOf(id), raw = gsxHas(zdb, id) && gsxObj(zdb[id]) && gsxHas(zdb[id], g) ? zdb[id][g] : undefined;
+      var it = { t: "zero", k: id + "|" + g, id: id, g: g, file: f.zero[id][g], dev: raw === undefined ? null : gsxBakZd(raw), name: names[id] || (inFile[id] && inFile[id].name) || "", bAdd: p === "add" };
+      // an entry the device keeps but cannot read is never written over
+      if (raw !== undefined && !it.dev) it.odd = true;
+      if (p === "full" || p === "gone") { it.st = "skip"; it.why = p; }
+      items.push(cmp(it));
+    });
+  });
+  // owner file records: a saved build's, and those its unsaved builds share
+  var own = gsxOwnRecords();
+  Object.keys(f.owner).forEach(function (k) {
+    var id = gsxOwnBid(k), raw = gsxHas(own, k) ? own[k] : undefined, dev = raw === undefined ? null : gsxBakOwn(raw, true);
+    // a serial number left out of the file never counts as a difference
+    if (dev && !f.serials) { dev = Object.assign({}, dev); delete dev.serial; if (!Object.keys(dev).length) dev = null; }
+    var it = { t: id !== null ? "own" : "fown", k: k, id: id, g: id !== null ? k.slice(k.indexOf("@") + 1) : k.slice(2), file: f.owner[k], dev: dev, name: id !== null ? names[id] || (inFile[id] && inFile[id].name) || "" : "" };
+    if (raw !== undefined && !gsxBakOwn(raw, true) && !(gsxObj(raw) && !Object.keys(raw).length)) it.odd = true;
+    if (id !== null) { var p = placeOf(id); it.bAdd = p === "add"; if (p === "full" || p === "gone") { it.st = "skip"; it.why = p; } }
+    else if (!it.dev) {
+      // shared by unsaved builds, and already with a saved build here (moved there): not put back
+      var with1 = Object.keys(own).filter(function (o) { var b = gsxOwnBid(o); return b !== null && gsxHas(where, b) && o.slice(o.indexOf("@") + 1) === it.g && gsxBakJson(gsxBakOwn(own[o], f.serials)) === gsxBakJson(it.file); })[0];
+      if (with1) { it.st = "skip"; it.why = "moved"; it.name = names[gsxOwnBid(with1)] || ""; }
+    }
+    items.push(cmp(it));
+  });
+  // zero records shared by a gun's unsaved builds, and the zero card's settings (which only fill gaps)
+  var zall = gsxZeroAll(), setAdd = {}, setKept = 0;
+  Object.keys(f.card).forEach(function (g) {
+    var c = f.card[g], d = gsxHas(zall, g) ? gsxBakCard(zall[g]) : null;
+    if (c.set) { if (!d || !d.set) setAdd[g] = c.set; else if (gsxBakJson(d.set) !== gsxBakJson(c.set)) setKept++; }
+    if (!c.zd) return;
+    var it = { t: "shared", k: g, id: null, g: g, file: c.zd, dev: d && d.zd ? d.zd : null };
+    if (gsxHas(zall, g) && gsxObj(zall[g]) && zall[g].zd !== undefined && !it.dev) it.odd = true;
+    if (!it.dev && !it.st) {
+      var sig = gsxZdSig(c.zd), w1 = Object.keys(zdb).filter(function (id) { return gsxHas(where, id) && gsxObj(zdb[id]) && gsxHas(zdb[id], g) && gsxZdSig(gsxBakZd(zdb[id][g])) === sig; })[0];
+      if (w1) { it.st = "skip"; it.why = "moved"; it.name = names[w1] || ""; }
+    }
+    items.push(cmp(it));
+  });
+  // the owner's own case, by gun
+  var cs0 = gsxLS(GSX_MYCASE_KEY), cs = gsxObj(cs0) ? cs0 : {};
+  Object.keys(f["case"]).forEach(function (hk) {
+    var raw = gsxHas(cs, hk) ? cs[hk] : undefined, it = { t: "case", k: hk, id: null, g: hk, file: f["case"][hk], dev: raw === undefined ? null : gsxBakCase(raw) };
+    if (raw !== undefined && !it.dev) it.odd = true;
+    items.push(cmp(it));
+  });
+  // holster setups and cartridge picks fill gaps; left-handed is set only where nothing is
+  var hol0 = gsxLS(GSX_HOLSTER_KEY), hol = gsxObj(hol0) ? hol0 : {}, holAdd = {}, holKept = 0;
+  Object.keys(f.holster).forEach(function (hk) { if (!gsxHas(hol, hk)) holAdd[hk] = f.holster[hk]; else if (gsxBakJson(gsxBakHol(hol[hk])) !== gsxBakJson(f.holster[hk])) holKept++; });
+  var pk0 = gsxLS(GSX_PICK_KEY), pk = gsxObj(pk0) ? pk0 : {}, pickAdd = {}, pickKept = 0;
+  Object.keys(f.picks).forEach(function (id) { if (!gsxHas(pk, id)) pickAdd[id] = f.picks[id]; else if (pk[id] !== f.picks[id]) pickKept++; });
+  var hand0 = gsxLS(GSX_HAND_KEY), handAdd = f.hand === "left" && hand0 == null;
+  var addB = add.filter(function (b) { return items.some(function (it) { return it.id === b.id && it.st !== "skip"; }); });
+  return { snap: gsxBakSnap(libs), pid: libs.pid, lk: libs.lk, items: items, add: addB, full: full,
+    set: { card: setAdd, cardKept: setKept, hol: holAdd, holKept: holKept, picks: pickAdd, pickKept: pickKept, hand: handAdd, handKept: f.hand === "left" && !handAdd && hand0 !== "left" } };
+}
+
+// ---------- restoring
+// tick: { "<item t>|<item k>": true } for the different records the owner ticked to use the file's one.
+// Returns { ok: true, added, replaced, builds, set } or { ok: false, e: "R10" (the device changed since the file was
+// read) | "R11" (the browser would not keep everything; all of it was put back as it was) }.
+function gsxBakApply(plan, tick) {
+  var libs = gsxBakLibs();
+  if (!libs || libs.pid !== plan.pid || gsxBakSnap(libs) !== plan.snap) return { ok: false, e: "R10" };
+  var keys = GSX_BAK_KEYS.concat(libs.keys), before = {};
+  keys.forEach(function (k) { before[k] = gsxBakRaw(k); });
+  var rev = function () { try { if (typeof $r !== "undefined") $r.setState(function (s) { return { rev: (s.rev || 0) + 1 }; }); } catch (e) {} };
+  var undo = function () {
+    keys.forEach(function (k) { try { if (before[k] == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, before[k]); } catch (e) {} });
+    rev(); gsxZdBump();
+  };
+  var use = function (it) { return it.st === "add" || (it.st === "diff" && !!tick && tick[it.t + "|" + it.k] === true); };
+  var out = { added: 0, replaced: [], builds: 0 };
+  try {
+    // 1. saved builds put back on the list of the profile in use, through the app's own import (ids are kept)
+    if (plan.add.length) {
+      var r = $r.getState().importData(JSON.stringify({ app: "gunsemble", kind: "profile-export", version: 1, exportedAt: new Date().toISOString(), profile: null, builds: plan.add }));
+      var now = gsxBakLibs(), list = now ? now.lists[plan.pid] || [] : [];
+      if (!r || !r.ok || !plan.add.every(function (b) { return list.some(function (x) { return x.id === b.id; }) && JSON.parse(gsxBakRaw(plan.lk) || "[]").some(function (x) { return x && x.id === b.id; }); })) { undo(); return { ok: false, e: "R11" }; }
+      out.builds = plan.add.length;
+    }
+    // 2. records, written over the device's as read now (unchanged since the plan: checked above)
+    var zdb = gsxZdbAll(), own = gsxOwnRecords(), zall = gsxZeroAll(), cs = gsxObj(gsxLS(GSX_MYCASE_KEY)) ? gsxLS(GSX_MYCASE_KEY) : {};
+    var w = { zdb: false, own: false, zall: false, cs: false };
+    plan.items.forEach(function (it) {
+      if (!use(it)) return;
+      if (it.st === "diff") out.replaced.push(it); else out.added++;
+      if (it.t === "zero") { var e = gsxObj(zdb[it.id]) ? zdb[it.id] : {}; e[it.g] = it.file; zdb[it.id] = e; w.zdb = true; }
+      else if (it.t === "own" || it.t === "fown") {
+        // a serial number left out of the file leaves the device's in place
+        var keep = gsxObj(own[it.k]) && typeof own[it.k].serial === "string" && !gsxHas(it.file, "serial") ? { serial: own[it.k].serial } : {};
+        own[it.k] = Object.assign(keep, it.file); w.own = true;
+      }
+      else if (it.t === "shared") { var c = gsxObj(zall[it.g]) ? Object.assign({}, zall[it.g]) : {}; c.zd = it.file; zall[it.g] = c; w.zall = true; }
+      else if (it.t === "case") { cs[it.k] = it.file; w.cs = true; }
+    });
+    var s = plan.set, n = 0;
+    // written without their empty parts, as the card writes them
+    Object.keys(s.card).forEach(function (g) {
+      var c = gsxObj(zall[g]) ? Object.assign({}, zall[g]) : {}, set = s.card[g];
+      Object.keys(set).forEach(function (k) { var v = set[k]; if (v != null && v !== "" && !(gsxObj(v) && !Object.keys(v).length)) c[k] = v; });
+      zall[g] = c; w.zall = true; n++;
+    });
+    var put = function (k, v) { window.localStorage.setItem(k, JSON.stringify(v)); return gsxBakRaw(k) === JSON.stringify(v); };
+    var ok = true;
+    if (w.zdb) ok = put(GSX_ZDB_KEY, zdb) && ok;
+    if (w.own) ok = put(GSX_OWN_KEY, own) && ok;
+    if (w.zall) ok = put(GSX_ZERO_KEY, zall) && ok;
+    if (w.cs) ok = put(GSX_MYCASE_KEY, cs) && ok;
+    if (Object.keys(s.hol).length) { var h = gsxObj(gsxLS(GSX_HOLSTER_KEY)) ? gsxLS(GSX_HOLSTER_KEY) : {}; Object.keys(s.hol).forEach(function (k) { h[k] = s.hol[k]; n++; }); ok = put(GSX_HOLSTER_KEY, h) && ok; }
+    if (Object.keys(s.picks).length) { var p = gsxObj(gsxLS(GSX_PICK_KEY)) ? gsxLS(GSX_PICK_KEY) : {}; Object.keys(s.picks).forEach(function (k) { p[k] = s.picks[k]; n++; }); ok = put(GSX_PICK_KEY, p) && ok; }
+    if (s.hand) { ok = put(GSX_HAND_KEY, "left") && ok; n++; }
+    if (!ok) { undo(); return { ok: false, e: "R11" }; }
+    out.set = n;
+  } catch (e) { undo(); return { ok: false, e: "R11" }; }
+  // everything that shows these records reads them again
+  gsxZdBump();
+  try { window.dispatchEvent(new CustomEvent(GSX_OWN_EV)); } catch (e) {}
+  try { if (Object.keys(plan.set.picks).length) gsxStore().setState({ cartPick: Object.assign({}, gsxLS(GSX_PICK_KEY) || {}, gsxStore().getState().cartPick || {}) }); } catch (e) {}
+  out.ok = true;
+  return out;
+}
+
+// where the dialog's words on clearing data come from (read 13 December 2026: wip-r14/notes/storage-research.md)
+GSX_OWN_SRC.bakChrome = { t: "Google Chrome Help: Delete, allow, and manage cookies in Chrome (\u201cCookies and other site data\u201d)", u: "https://support.google.com/chrome/answer/95647" };
+GSX_OWN_SRC.bakApple = { t: "Apple Support: Delete your Safari history, cache, and cookies on iPhone (\u201cClear History and Website Data\u201d)", u: "https://support.apple.com/en-us/105082" };
+GSX_OWN_SRC.bakAppleMac = { t: "Safari User Guide: Clear your cache and cookies in Safari on Mac (\u201cManage Website Data\u201d)", u: "https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac" };
+GSX_OWN_SRC.bakWebkit = { t: "WebKit blog: Full Third-Party Cookie Blocking and More, March 2020 (a site's script-writable storage is deleted after seven days of Safari use without interaction on the site)", u: "https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/" };
+
+// ---------- the dialog: "Back up your records"
+// Opened from the Owner file ("Back up or restore") and from the app's own Export and import. Saving writes the file
+// for the profile in use; restoring shows what the file holds and what would change, and changes nothing until the
+// owner presses Restore.
+var GSX_BAK_CSS =
+  ".gsx-bak-body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px;overflow:auto;max-height:calc(100vh - 140px)}" +
+  ".gsx-bak-body h3{font-size:14px;font-weight:600;color:#e6edf5;margin:0 0 6px}" +
+  ".gsx-bak-body h4{font-size:13px;font-weight:600;color:#e6edf5;margin:0}" +
+  ".gsx-bak-p{font-size:14px;line-height:1.5;color:#d5dde8;margin:0}" +
+  ".gsx-bak-file{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #5d6b7c;border-radius:6px;cursor:pointer;color:#e6edf5;font-size:14px;font-weight:500}" +
+  ".gsx-bak-file:hover{border-color:#2e9bff}" +
+  ".gsx-bak-file:focus-within{outline:2px solid #2e9bff;outline-offset:2px}" +
+  ".gsx-bak-file input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}" +
+  ".gsx-bak-rev{border:1px solid #2b3542;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}" +
+  ".gsx-bak-rev ul{margin:4px 0 0;padding-left:20px;list-style:disc}" +
+  ".gsx-bak-rev li{font-size:13px;line-height:1.5;color:#d5dde8;margin:2px 0;overflow-wrap:anywhere}" +
+  ".gsx-bak-diff{border-top:1px solid #2b3542;padding-top:8px;margin-top:6px}" +
+  ".gsx-bak-chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#e6edf5;min-height:32px}" +
+  ".gsx-bak-chk input{width:18px;height:18px}" +
+  "@media (pointer:coarse){.gsx-bak-file,.gsx-bak-body .gsx-btn{min-height:44px}.gsx-bak-chk{min-height:44px}}";
+function gsxBakStyle() {
+  try { if (document.getElementById("gsx-bak-css")) return; var el = document.createElement("style"); el.id = "gsx-bak-css"; el.textContent = GSX_BAK_CSS; document.head.appendChild(el); } catch (e) {}
+}
+function gsxBakPl(n, one, many) { return n + " " + (n === 1 ? one : many || one + "s"); }
+// what the file would hold, in words (D2)
+function gsxBakSays(n, serials, who) {
+  var z = n.zero + n.shared, parts = [];
+  if (z) parts.push(gsxBakPl(z, "zero record"));
+  if (n.own) parts.push("owner file records for " + gsxBakPl(n.own, "gun") + (n.serial ? serials ? " (" + gsxBakPl(n.serial, "serial number") + ")" : " (serial numbers left out)" : ""));
+  if (n["case"]) parts.push("your case size for " + gsxBakPl(n["case"], "gun"));
+  if (n.hol) parts.push("holster setups for " + gsxBakPl(n.hol, "gun"));
+  if (n.card) parts.push("the zero card's settings for " + gsxBakPl(n.card, "gun"));
+  if (n.picks) parts.push("cartridge picks for " + gsxBakPl(n.picks, "gun"));
+  if (n.hand) parts.push("your left-handed setting");
+  if (!parts.length) return null;
+  if (n.builds) parts.push("the " + (n.builds === 1 ? "saved build they belong to" : n.builds + " saved builds they belong to"));
+  return "This will save" + (who ? ", for the profile “" + who.name + "”" : ", with no profile in use") + ": " + gsxAndList(parts) + ".";
+}
+// the gun a key is for, in words: the listing's name, or the platform's as the zero record says it (from each
+// platform's own name), or the key itself as read (text-direction characters taken out)
+function gsxBakFa(g) { try { var fa = typeof cr === "function" ? cr(g) : null; return fa ? gsxFaName(fa) : null; } catch (e) { return null; } }
+var GSX_BAK_PLAT = { ar15: "AR-15 rifle", pistol: "striker-fired pistol", ak: "AK-pattern rifle", bolt: "bolt-action rifle", shotgun: "12 gauge shotgun", m1911: "1911 pistol",
+  revolver: "double-action revolver", lever: "lever-action rifle", rimfire: "rimfire semi-auto rifle", pcc: "pistol-caliber carbine", hammer: "hammer-fired service pistol",
+  breakaction: "break-action shotgun", bullpup: "bullpup rifle", classic: "classic semi-automatic rifle" };
+function gsxBakGun(g) { return gsxBakFa(g) || (gsxHas(GSX_BAK_PLAT, g) ? GSX_BAK_PLAT[g] : gsxZdTyped(g, 60) || "a gun"); }
+function gsxBakZdTxt(zd) { return zd.d + " yd zero, shot " + gsxDateNice(zd.at) + (gsxZdAmTxt(zd) ? ", ammunition " + gsxZdAmTxt(zd) : ""); }
+function gsxBakCaseTxt(c) { return "inside " + c["in"].map(function (x) { return String(Math.round(x * 100) / 100); }).join(" × ") + " in" + (c.n ? " (" + c.n + ")" : ""); }
+// an item's place, in words: the saved build's name, or the unsaved builds of a gun
+function gsxBakWhere(it) {
+  if (it.id !== null && it.id !== undefined && it.t !== "case") return "“" + (gsxZdTyped(it.name, 60) || "a saved build") + "”";
+  if (it.t === "case") return "Your case for the " + gsxBakGun(it.g);
+  var fa = gsxBakFa(it.g);
+  return gsxCap1(gsxZdShared(fa, fa ? null : gsxBakGun(it.g)));
+}
+function gsxBakWhat(it) { return it.t === "zero" || it.t === "shared" ? "zero record" : it.t === "case" ? "case size" : "owner file records"; }
+// one record, in a line (for "Added to this device")
+function gsxBakLine(it) {
+  if (it.t === "zero" || it.t === "shared") {
+    var held = !gsxZdDayOk(it.file.at, 0);
+    return gsxBakWhere(it) + ": zero record, " + gsxBakZdTxt(it.file) + (held ? ". It is dated later than today on this device, so it shows from that day." : ".");
+  }
+  if (it.t === "case") return gsxBakWhere(it) + ": " + gsxBakCaseTxt(it.file) + ".";
+  return gsxBakWhere(it) + ": owner file records (" + gsxOwnSays(it.file).join(", ") + ").";
+}
+// how a different record differs (R5a)
+function gsxBakDiffTxt(it) {
+  var head = gsxBakWhere(it) + ", " + gsxBakWhat(it) + ".";
+  if (it.t === "zero" || it.t === "shared") return head + " On this device: " + gsxBakZdTxt(it.dev) + ". In the file: " + gsxBakZdTxt(it.file) + ".";
+  if (it.t === "case") return head + " On this device: " + gsxBakCaseTxt(it.dev) + ". In the file: " + gsxBakCaseTxt(it.file) + ".";
+  var a = it.dev || {}, b = it.file || {}, out = [];
+  GSX_OWN_FIELDS.forEach(function (f) {
+    var x = a[f[0]] || "", y = b[f[0]] || "";
+    if (x === y || (f[0] === "serial" && !gsxHas(b, "serial"))) return;
+    if (f[0] === "serial") out.push("serial number (" + (x ? "ending in " + x.slice(-4) : "none") + " here, " + (y ? "ending in " + y.slice(-4) : "none") + " in the file)");
+    else out.push(f[1] + (x && y ? "" : x ? " (only here)" : " (only in the file)"));
+  });
+  return head + " Not the same: " + out.join(", ") + ".";
+}
+function GsxBackup() {
+  var R = gsxR(); gsxOwnStyle(); gsxBakStyle();
+  var st = gsxStore(), from = st(function (s) { return s.bakFrom; });
+  var rev = st(function (s) { return s.zeroRev; });
+  var saved = typeof Sf !== "undefined" ? Sf(function (s) { return s.builds; }) : null;
+  var close = function () {
+    if (from === "owner") { gsxFocusAfter(["gsx-o-bak"]); st.getState().open("owner"); } else st.getState().close();
+  };
+  var dlgRef = R.useRef(null); gsxUseDialog(dlgRef, close);
+  gsxUseFocusAfter();
+  var _s = R.useState(true), serials = _s[0], setSerials = _s[1];
+  var _m = R.useState({ t: "", w: false }), sMsg = _m[0], setSMsg = _m[1];
+  var _l = R.useState(null), link = _l[0], setLink = _l[1];
+  // the file chosen: { name, r: gsxBakRead's answer, plan }; tick: the different records ticked; rMsg: what Choose or
+  // Restore did
+  var _f = R.useState(null), file = _f[0], setFile = _f[1];
+  var _t = R.useState({}), tick = _t[0], setTick = _t[1];
+  var _r = R.useState({ t: "", w: false }), rMsg = _r[0], setRMsg = _r[1];
+  var _k = R.useState(0), kick = _k[0], setKick = _k[1];
+  R.useEffect(function () { return function () { if (link && link.url) try { URL.revokeObjectURL(link.url); } catch (e) {} }; }, [link && link.url]);
+  var who = gsxBakWho();
+  var made = R.useMemo(function () { try { return gsxBakMake(serials); } catch (e) { return null; } }, [serials, saved, rev, kick]);
+  // whether this browser keeps what is written (checked once, when the dialog opens)
+  var _c = R.useState(function () { var ok = gsxLS("gunsemble:backup-probe", 1); gsxLS("gunsemble:backup-probe", null); return ok; }), canKeep = _c[0];
+  var says = made ? gsxBakSays(made.n, serials, who) : null;
+  var save = function () {
+    if (!made || !says) { setSMsg({ t: made && made.n.serial && !serials ? "With serial numbers left out, there is nothing else to back up." : "There is nothing to back up yet.", w: false }); return; }
+    var name = gsxBakName(who), text = JSON.stringify(gsxBakMake(serials).file, null, 1), blob = new Blob([text], { type: "application/json" });
+    var sig = gsxBakSig(), mark = function () { gsxLS(GSX_BAK_KEY, { at: gsxToday(), sig: sig }); setKick(function (k) { return k + 1; }); };
+    setLink(null);
+    gsxSave(name, blob, function (r) {
+      if (r === "saved") { mark(); setSMsg({ t: "Backup file saved" + (serials ? "" : ", without serial numbers") + ": " + name + ". Keep it private, and keep a copy off this device too.", w: false }); return; }
+      if (r === "declined") { setSMsg({ t: "Saving was cancelled.", w: false }); return; }
+      if (r === "busy") { setSMsg({ t: "Too many saves at once; try again in a moment.", w: true }); return; }
+      // the page could not start a download: a link the owner presses instead (never the text itself, which would put
+      // serial numbers on the clipboard)
+      var url = null; try { url = URL.createObjectURL(blob); } catch (e) {}
+      if (url) { setLink({ url: url, name: name, mark: mark }); setSMsg({ t: "This page could not start the download. Save it with the link below.", w: true }); }
+      else setSMsg({ t: "This browser would not save the file.", w: true });
+    });
+  };
+  var choose = function (f) {
+    if (!f) return;
+    setTick({}); setRMsg({ t: "", w: false });
+    var fail = function (e) {
+      setFile(null);
+      setRMsg({ t: (e === "E2" ? "This is a profile file, not a backup of your records. Import it under Export and import." : e === "E3" ? "This file is too large to be a Gunsemble backup file."
+        : e === "E4" ? "This file was saved by a newer version of Gunsemble. Restore it in the newest version." : e === "E5" ? "Gunsemble could not read the saved builds on this device." : "This file could not be read as a Gunsemble backup file.") + " Nothing was restored.", w: true });
+    };
+    if (typeof f.size === "number" && f.size > GSX_BAK_MAX) { fail("E3"); return; }
+    Promise.resolve(typeof f.text === "function" ? f.text() : "").then(function (t) {
+      var r = gsxBakRead(t);
+      if (!r.ok) { fail(r.e); return; }
+      var plan = gsxBakPlan(r.f);
+      if (!plan) { fail("E5"); return; }
+      setFile({ name: String(f.name || "").slice(0, 80), r: r, plan: plan });
+      gsxFocusAfter(["gsx-bak-r0"]);
+    }, function () { fail("E1"); });
+  };
+  var restore = function () {
+    if (!file) return;
+    var a = gsxBakApply(file.plan, tick);
+    if (!a.ok) {
+      setFile(null);
+      setRMsg({ t: a.e === "R10" ? "Your records on this device changed after you chose the file, so nothing was restored. Choose it again." : "This browser would not let Gunsemble save everything, so nothing was restored.", w: true });
+      gsxFocusAfter(["gsx-bak-rmsg"]);
+      return;
+    }
+    var parts = [];
+    if (a.added) parts.push(gsxBakPl(a.added, "record"));
+    if (a.set) parts.push(gsxBakPl(a.set, "setting"));
+    if (a.builds) parts.push(gsxBakPl(a.builds, "saved build"));
+    setFile(null); setKick(function (k) { return k + 1; });
+    setRMsg({ t: parts.length || a.replaced.length ? "Restored: " + (parts.length ? gsxAndList(parts) + " added" : "") + (parts.length && a.replaced.length ? ", " : "") + (a.replaced.length ? gsxBakPl(a.replaced.length, "record") + " replaced" : "") + ". Nothing else was changed." : "Nothing was restored.", w: false });
+    gsxFocusAfter(["gsx-bak-rmsg"]);
+  };
+  var cancel = function () { setFile(null); setTick({}); setRMsg({ t: "Nothing was restored.", w: false }); gsxFocusAfter(["gsx-bak-rmsg"]); };
+  // the review of a file
+  var review = null;
+  if (file) {
+    var p = file.plan, f = file.r.f, items = p.items;
+    var add = items.filter(function (i) { return i.st === "add"; }), same = items.filter(function (i) { return i.st === "same"; }), diff = items.filter(function (i) { return i.st === "diff"; });
+    var skip = items.filter(function (i) { return i.st === "skip"; }), ticked = diff.filter(function (i) { return tick[i.t + "|" + i.k] === true; });
+    var differs = (f.profile ? f.profile.id : null) !== (who ? who.id : null);
+    var nSet = Object.keys(p.set.card).length + Object.keys(p.set.hol).length + Object.keys(p.set.picks).length + (p.set.hand ? 1 : 0);
+    var kept = [];
+    if (p.set.cardKept) kept.push("the zero card's for " + gsxBakPl(p.set.cardKept, "gun"));
+    if (p.set.holKept) kept.push("holster setups for " + gsxBakPl(p.set.holKept, "gun"));
+    if (p.set.pickKept) kept.push("cartridge picks for " + gsxBakPl(p.set.pickKept, "gun"));
+    var notR = [];
+    if (kept.length) notR.push("Settings that are different on this device (" + gsxAndList(kept) + "): this device keeps its own.");
+    if (p.full.length) notR.push("“" + gsxZdTyped(p.full[0].name, 60) + "”" + (p.full.length > 1 ? " and " + gsxBakPl(p.full.length - 1, "more", "more") : "") + ": your saved builds are full (" + GSX_BAK_LIB + "). Delete some, then restore again.");
+    skip.forEach(function (i) {
+      if (i.why === "moved") notR.push(gsxCap1(i.t === "shared" ? "a shared zero record" : "shared owner file records") + " already with “" + (gsxZdTyped(i.name, 60) || "a saved build") + "”.");
+      else if (i.why === "odd") notR.push(gsxBakWhere(i) + ", " + gsxBakWhat(i) + ": this device has one Gunsemble cannot read, so it was left as it is.");
+    });
+    var gone = skip.filter(function (i) { return i.why === "gone"; }).length;
+    if (gone) notR.push(gsxBakPl(gone, "record") + " for saved builds that are not in this file.");
+    if (file.r.bad) notR.push(gsxBakPl(file.r.bad, "item") + " could not be read.");
+    var bAdd = p.add.map(function (b) { return "“" + b.name + "”, not on this device: added to your saved builds with its records."; });
+    // settings the file fills in where this device has none, named in the list too
+    var setTxt = [], nOf = function (m) { return Object.keys(m).length; };
+    if (nOf(p.set.card)) setTxt.push("the zero card's for " + gsxBakPl(nOf(p.set.card), "gun"));
+    if (nOf(p.set.hol)) setTxt.push("holster setups for " + gsxBakPl(nOf(p.set.hol), "gun"));
+    if (nOf(p.set.picks)) setTxt.push("cartridge picks for " + gsxBakPl(nOf(p.set.picks), "gun"));
+    if (p.set.hand) setTxt.push("your left-handed setting");
+    var willAdd = [];
+    if (add.length) willAdd.push(gsxBakPl(add.length, "record"));
+    if (nSet) willAdd.push(gsxBakPl(nSet, "setting"));
+    if (p.add.length) willAdd.push(gsxBakPl(p.add.length, "saved build"));
+    var nothing = !willAdd.length && !ticked.length;
+    var r7 = nothing ? (diff.length ? "Restore adds nothing unless you tick a record under Different on this device." : notR.length ? "Restore has nothing it can add. Not restored says why." : "Everything in this file is already on this device.") : "Restore " + (willAdd.length ? "adds " + gsxAndList(willAdd) : "adds nothing") + "." + (ticked.length ? " It replaces " + (ticked.length === 1 ? "1 record you ticked: " : ticked.length + " records you ticked: ") + ticked.map(function (i) { return gsxBakWhere(i) + ", " + gsxBakWhat(i); }).join("; ") + "." : "");
+    var list = function (id, head, rows) { return rows.length ? gsxH("div", { key: id }, gsxH("h4", { id: id }, head), gsxH("ul", { "aria-labelledby": id }, rows.map(function (t, i) { return gsxH("li", { key: i }, t); }))) : null; };
+    review = gsxH("div", { className: "gsx-bak-rev", role: "region", "aria-labelledby": "gsx-bak-r0" },
+      gsxH("h4", { id: "gsx-bak-r0", tabIndex: -1 }, "What this file holds"),
+      gsxH("p", { className: "gsx-bak-p" }, (f.saved ? "Saved " + gsxDateNice(f.saved) : "Saved on a day the file does not say") + (f.profile ? " from the profile “" : ""), f.profile ? gsxH("bdi", null, f.profile.name) : null, f.profile ? "”." : ", with no profile in use.",
+        f.serials ? " Serial numbers are in it." : " Serial numbers were left out when it was saved."),
+      differs ? gsxH("p", { className: "gsx-bak-p" }, who ? "You are using the profile “" : "You are not using a profile.", who ? gsxH("bdi", null, who.name) : null, who ? "”." : null, " Restore it only if these records are yours.") : null,
+      list("gsx-bak-r3", "Added to this device", bAdd.concat(add.map(gsxBakLine), setTxt.length ? ["Settings: " + gsxAndList(setTxt) + "."] : [])),
+      same.length ? gsxH("p", { className: "gsx-bak-p" }, (same.length === 1 ? "1 record is" : same.length + " records are") + " the same here and in the file.") : null,
+      diff.length ? gsxH("div", { role: "group", "aria-labelledby": "gsx-bak-r5" },
+        gsxH("h4", { id: "gsx-bak-r5" }, "Different on this device"),
+        gsxH("p", { className: "gsx-bak-p", style: { marginTop: "4px" } }, "This device and the file differ on these. Gunsemble cannot tell which is newer, so this device's are kept unless you tick one."),
+        diff.map(function (i, n) {
+          var k = i.t + "|" + i.k, id = "gsx-bak-d" + n;
+          return gsxH("div", { key: k, className: "gsx-bak-diff" },
+            gsxH("p", { id: id, className: "gsx-bak-p", style: { overflowWrap: "anywhere" } }, gsxBakDiffTxt(i)),
+            gsxH("label", { className: "gsx-bak-chk" }, gsxH("input", { type: "checkbox", id: id + "-c", checked: tick[k] === true, "aria-describedby": id,
+              onChange: function (e) { var o = Object.assign({}, tick); if (e.target.checked) o[k] = true; else delete o[k]; setTick(o); } }), gsxBakWhere(i) + ", " + gsxBakWhat(i) + ": use the one in the file"));
+        })) : null,
+      list("gsx-bak-r6", "Not restored", notR),
+      gsxH("p", { id: "gsx-bak-r7", className: "gsx-bak-p", style: { fontWeight: 600 } }, r7),
+      gsxH("div", { className: "gsx-own-btns" },
+        nothing ? null : gsxH("button", { type: "button", id: "gsx-bak-go", className: "gsx-btn p", "aria-describedby": "gsx-bak-r7", onClick: restore }, "Restore"),
+        gsxH("button", { type: "button", id: "gsx-bak-no", className: "gsx-btn ghost", onClick: cancel }, nothing ? "Close the file" : "Cancel")));
+  }
+  return gsxH("div", { ref: dlgRef, className: "gsx-modal", role: "dialog", "aria-modal": "true", "aria-labelledby": "gsx-bak-h" },
+    gsxH("div", { className: "gsx-dlg", style: { maxWidth: "720px" } },
+      gsxH("div", { className: "gsx-hd" }, gsxH("h2", { id: "gsx-bak-h" }, "Back up your records"), gsxH("button", { type: "button", className: "gsx-btn ghost", "aria-label": "Close", onClick: close }, gsxIcon("x", 18))),
+      gsxH("div", { className: "gsx-bak-body" },
+        gsxH("p", { className: "gsx-bak-p" }, "Gunsemble keeps your owner records only in this browser on this device. A backup file is a copy you keep yourself and can load back."),
+        gsxH("p", { className: "gsx-bak-p" }, "Clearing this site's data, or your browser's cookies and site data (in Safari, website data), can delete them. Safari may also delete them on its own if you have not clicked or tapped in Gunsemble during seven days of using Safari."),
+        gsxOwnSrcs(["bakChrome", "bakApple", "bakAppleMac", "bakWebkit"]),
+        gsxH("section", { "aria-labelledby": "gsx-bak-s1" },
+          gsxH("h3", { id: "gsx-bak-s1" }, "Save a backup file"),
+          gsxH("p", { id: "gsx-bak-d2", className: "gsx-bak-p" }, says || (made && made.n.serial && !serials ? "With serial numbers left out, there is nothing else to back up." : "There is nothing to back up yet: no owner records, zero records or settings are kept in this browser.")),
+          says ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "Records not kept with a saved build, and your settings, belong to this browser rather than to a profile, so every backup saved here holds them.") : null,
+          gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, gsxBakLastTxt()),
+          made && made.n.serial ? gsxH("label", { className: "gsx-bak-chk", style: { marginTop: "8px" } }, gsxH("input", { type: "checkbox", id: "gsx-bak-ser", checked: serials, "aria-describedby": "gsx-bak-d7", onChange: function (e) { setSerials(e.target.checked); setSMsg({ t: "", w: false }); } }), "Put serial numbers in the file") : null,
+          gsxH("p", { id: "gsx-bak-d7", className: "gsx-bak-p", style: { marginTop: "6px" } }, "The file holds your records as plain text. Anyone who opens it can read them" + (made && made.n.serial ? serials ? ", serial numbers too while this box is ticked" : "; serial numbers are left out while this box is not ticked" : "") + ". Keep it as privately as a paper list of your serial numbers."),
+          gsxH("p", { className: "gsx-d", style: { marginTop: "6px" } }, "This file is for Gunsemble to read back. To print your records, use Save owner file. Moving to another device? Import your profile file there first (Export and import), then restore this file."),
+          gsxH("div", { className: "gsx-own-btns", style: { marginTop: "8px" } }, gsxH("button", { type: "button", id: "gsx-bak-save", className: "gsx-btn p", "aria-describedby": "gsx-bak-d2 gsx-bak-d7", onClick: save }, "Save backup file")),
+          gsxH("p", { id: "gsx-bak-smsg", className: "gsx-own-note" + (sMsg.w ? " gsx-lvl-warn" : ""), role: "status", style: { marginTop: sMsg.t ? "6px" : 0, overflowWrap: "anywhere" } }, sMsg.t),
+          link ? gsxH("a", { className: "gsx-link", href: link.url, download: link.name, onClick: function () { if (link.mark) link.mark(); } }, "Save " + link.name) : null),
+        gsxH("section", { "aria-labelledby": "gsx-bak-s2" },
+          gsxH("h3", { id: "gsx-bak-s2" }, "Restore from a backup file"),
+          gsxH("p", { id: "gsx-bak-d12", className: "gsx-bak-p" }, "You see what a file holds before anything changes. Nothing here is removed, and nothing is replaced unless you tick it. Close Gunsemble in other tabs first, and choose your newest backup file."),
+          canKeep ? gsxH("div", { className: "gsx-own-btns", style: { marginTop: "8px" } },
+            gsxH("label", { className: "gsx-bak-file", htmlFor: "gsx-bak-in" }, "Choose a backup file",
+              gsxH("input", { id: "gsx-bak-in", type: "file", accept: "application/json,.json", "aria-describedby": "gsx-bak-d12", onChange: function (e) { var x = e.target.files && e.target.files[0]; e.target.value = ""; choose(x); } })))
+            : gsxH("p", { className: "gsx-bak-p gsx-lvl-warn", style: { marginTop: "8px" } }, "This browser is not letting Gunsemble keep records, so anything restored would be lost when you close this page."),
+          gsxH("p", { id: "gsx-bak-rmsg", tabIndex: -1, className: "gsx-own-note" + (rMsg.w ? " gsx-lvl-warn" : ""), role: "status", style: { marginTop: rMsg.t ? "6px" : 0 } }, rMsg.t),
+          review))));
+}
+
+
+// ---------- in the app's own Export and import (hooks section 7)
+// X1 and X2: the profile file leaves the owner's records out, on purpose; they have a backup file of their own.
+function GsxBakX() {
+  gsxOwnStyle(); gsxBakStyle();
+  return gsxH("div", { className: "gsx-bakx", style: { display: "flex", flexDirection: "column", gap: "8px", alignItems: "flex-start" } },
+    gsxH("p", { id: "gsx-bakx-d", className: "gsx-bak-p", style: { fontSize: "14px" } }, "Serial numbers, zero records and other owner records are not in this file. They have a backup file of their own."),
+    gsxH("button", { type: "button", id: "gsx-bakx", className: "gsx-btn", "aria-describedby": "gsx-bakx-d", onClick: function () {
+      try { if (typeof mo !== "undefined" && mo.getState && mo.getState().close) mo.getState().close(); } catch (e) {}
+      gsxStore().getState().open("backup", { bakFrom: null });
+    } }, "Back up or restore your records"));
+}
+// X3: added to the question before a profile is deleted
+function gsxBakDelNote() {
+  return " Records you kept with its saved builds (zero records and owner file records) are not in a profile file, and Gunsemble removes them from this device 30 days after the builds are gone. To keep them, save a backup file of your records first (Owner file, Back up or restore).";
+}
+
+// for the tests (debug build: window.__gs.o2.t.bak)
+try { GSX_T.bak = { make: gsxBakMake, read: gsxBakRead, plan: gsxBakPlan, apply: gsxBakApply, name: gsxBakName, sig: gsxBakSig, last: gsxBakLast, libs: gsxBakLibs, who: gsxBakWho, json: gsxBakJson, key: GSX_BAK_KEY, about: GSX_BAK_ABOUT }; } catch (e) {}
