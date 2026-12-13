@@ -315,8 +315,11 @@ var GSX_PR_FPARS = [
   "  }",
   "  return vec4( grad / pitch, best );",
   "}",
+  // the pattern lies in the side plane (x, y); an angle of 10 or 20 more puts it in the end plane (z, y) or the
+  // top plane (x, z) instead, for faces that look along the barrel or up
   "float gsxTxH( vec3 p, vec3 q ) {",
-  "  float ca = cos( q.y ); float sa = sin( q.y ); float u = p.x * ca + p.y * sa; float v = p.y * ca - p.x * sa;",
+  "  vec2 pp = p.xy; float qa = q.y; if ( qa > 15.0 ) { pp = p.xz; qa -= 20.0; } else if ( qa > 5.0 ) { pp = p.zy; qa -= 10.0; }",
+  "  float ca = cos( qa ); float sa = sin( qa ); float u = pp.x * ca + pp.y * sa; float v = pp.y * ca - pp.x * sa;",
   "  if ( q.x < 2.5 ) { vec2 t = vec2( u * 0.883 - v * 0.469, u * 0.883 + v * 0.469 ) / q.z; t = 1.0 - abs( 2.0 * fract( t ) - 1.0 ); return min( t.x, t.y ); }",
   // 5 honeycomb: six-sided pockets with walls between them; 4 a square grid of small dimples
   "  if ( q.x > 4.5 ) {",
@@ -534,7 +537,7 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr16" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr17" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {

@@ -233,14 +233,17 @@ function gsxByMat(pieces) {
 // xf(geo) transforms the finished SDF mesh (meshing in local coordinates keeps the grid tight)
 var gsxTimes = [];
 function gsxPart() {
-  var sd = [], kb = new U(), any = false;
+  var sd = [], kb = new U(), any = false, tx = [];
   var P = {
+    // kit pieces that carry a cut or moulded texture all over: spec is [type, angle, pitch]
+    tex: function (mat, spec) { tx.push({ mat: mat, spec: spec, geos: Array.prototype.slice.call(arguments, 2) }); return P; },
     sdf: function (mat, s, h, opt, xf) { if (s) sd.push({ mat: mat, s: s, h: h || 0.7, opt: opt, xf: xf }); return P; },
     // one SDF meshed once and split into two materials along fn's zero line (fn < 0 -> matIn)
     split: function (matIn, matOut, s, h, opt, fn, xf) { if (s) sd.push({ mat: matOut, matIn: matIn, s: s, h: h || 0.7, opt: opt, fn: fn, xf: xf }); return P; },
     kit: function (mat) { var a = Array.prototype.slice.call(arguments, 1); kb.add.apply(kb, [mat].concat(a)); any = true; return P; },
     out: function () {
       var r = any ? kb.build() : [];
+      tx.forEach(function (q) { var b = new U(); b.add.apply(b, [q.mat].concat(q.geos)); b.build().forEach(function (o) { r.push({ geo: gsxTex(o.geo, q.spec), mat: o.mat }); }); });
       for (var i = 0; i < sd.length; i++) {
         var t0 = performance.now(), g = gsxGeo(sd[i].s, sd[i].h, sd[i].opt);
         gsxTimes.push([sd[i].mat, Math.round(performance.now() - t0), g.index ? g.index.count / 3 : g.attributes.position.count / 3].concat(gsxGeoT));

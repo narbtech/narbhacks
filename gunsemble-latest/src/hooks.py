@@ -67,7 +67,7 @@ rep('d=b=>Ut(Tr(N([[b,11.35],[b+3.3,12.77],[b+3.3,13.6],[b,13.6]]),-12.4,7.5),u,
 # ---------- 1911: laid out to a real pistol (see src/real_m1911.js). The app's own layout constants move with it:
 # slide 190.5 mm, frame line 5.8 mm higher, breech 14 mm further back, grip origin on the real front strap.
 rep('gn={SLIDE_LEN:207,SLIDE_TOP:11.2,SLIDE_BOTTOM:-19.5,BREECH_X:80,DECK_Y:6.6,DECK_X0:20,DECK_X1:64,PLATE_T:2.2,SPRING_Y:-14.2,FRAME_TOP:-20.1,FRAME_FRONT:184,RAIL_Y:-40,RAIL_X0:118,RAIL_X1:182,GUARD_FRONT:114.5,MUZZLE_X:207.4,THREAD_X1:221,RAKE:18,HAMMER_PIVOT:[8,-24.5],SAFETY_PIVOT:[2,-22.8],STOP_PIN:[104,-27],SEAR_PIN:[17,-30],GRIP_END:88,GRIP_END_COMPACT:75},_ae=t=>207+(t-5)*25.4,Dae=t=>Math.min(t,207)-23,',
-    'gn={SLIDE_LEN:190.5,SLIDE_TOP:11.4,SLIDE_BOTTOM:-14.2,BREECH_X:66,DECK_Y:6.6,DECK_X0:23.5,DECK_X1:65.5,PLATE_T:2.2,SPRING_Y:-18.5,FRAME_TOP:-14.3,FRAME_FRONT:147.5,RAIL_Y:-34.2,RAIL_X0:108,RAIL_X1:176.5,GUARD_FRONT:103.5,MUZZLE_X:194.2,THREAD_X1:207.8,RAKE:17.3,HAMMER_PIVOT:[7.5,-22.6],SAFETY_PIVOT:[-3.2,-26.6],STOP_PIN:[80,-20.5],SEAR_PIN:[15,-31.5],GRIP_END:88,GRIP_END_COMPACT:75},_ae=t=>190.5+(t-5)*25.4,Dae=t=>Math.min(t,190.5)-43,')
+    'gn={SLIDE_LEN:190.5,SLIDE_TOP:11.4,SLIDE_BOTTOM:-14.2,BREECH_X:66,DECK_Y:6.6,DECK_X0:23.5,DECK_X1:65.5,PLATE_T:2.2,SPRING_Y:-18.5,FRAME_TOP:-14.3,FRAME_FRONT:147.5,RAIL_Y:-34.2,RAIL_X0:108,RAIL_X1:176.5,GUARD_FRONT:103.5,MUZZLE_X:194.2,THREAD_X1:207.8,RAKE:17.3,HAMMER_PIVOT:[7.5,-22.6],SAFETY_PIVOT:[-3.2,-26.6],STOP_PIN:[80,-20.5],SEAR_PIN:[9.5,-30.6],GRIP_END:88,GRIP_END_COMPACT:75},_ae=t=>190.5+(t-5)*25.4,Dae=t=>Math.min(t,190.5)-43,')
 rep('w9=[62,-33.5]', 'w9=[54.85,-33.5]')
 # which lights fit which slide length is decided exactly as before (the old numbers); only where the light sits is new
 rep('o=Math.max(i,a);return o+r.span[1]<=Dae(e)-2+8?o:null}',
@@ -86,6 +86,10 @@ hook('tRe','gsxM1911FpStop'); hook('rRe','gsxM1911FiringPin'); hook('nRe','gsxM1
 hook('oRe','gsxM1911Rear'); hook('iRe','gsxM1911Front'); hook('JTe','gsxM1911OpticCover')
 hook('sRe','gsxM1911Barrel'); hook('lRe','gsxM1911Bushing'); hook('fRe','gsxM1911Plug')
 hook('cRe','gsxM1911Spring'); hook('uRe','gsxM1911Buffer'); hook('dRe','gsxM1911Guide'); hook('pRe','gsxM1911Muzzle')
+hook('ERe','gsxM1911Trigger'); hook('RRe','gsxM1911Hammer'); hook('CRe','gsxM1911Sear')
+hook('xRe','gsxM1911SlideStop'); hook('SRe','gsxM1911Plunger'); hook('wRe','gsxM1911ThumbSafety'); hook('MRe','gsxM1911MagCatch')
+hook('kRe','gsxM1911GripSafety'); hook('TRe','gsxM1911Msh')
+hook('kV','gsxM1911Grip'); hook('Fae','gsxM1911GripScrews'); hook('IRe','gsxM1911Mag'); hook('LRe','gsxM1911Magwell')
 # ---------- Cerakote-style finishes: real orange peel is fine and subtle (the old map made ~2 mm stone bumps)
 rep('peel:()=>{let t=$2(12,3,15,.45);return Qu(j1(256,Y1(256,t),5),22)}', 'peel:()=>{let t=$2(9,3,15,.5);return Qu(j1(256,Y1(256,t),2.6),6)}')
 rep('ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.3,specularIntensity:.85}', 'ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.2,specularIntensity:.85}')

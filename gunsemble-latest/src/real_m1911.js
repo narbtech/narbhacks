@@ -82,13 +82,13 @@ function gsxM1911Slide(t, e, full) {
   // inside: barrel cavity open underneath from the breech to the nose, then the two bores; breech block undercut; pin and extractor channels
   var xL = xF - 9.2;
   a = Qe(a, bt([le(9.2, r.BREECH_X, xL, 0, 0, 36), X(r.BREECH_X, xL, -15, 0, -9.2, 9.2), X(13, r.BREECH_X + 0.5, -15, -7.4, -8, 8), X(-2, 14, -15, -9.8, -3.9, 3.9)]));
-  a = Qe(a, bt([le(8.9, xL - 1, e + 2, 0, 0, 40), le(5.6, xF - 11, e + 2, M.tunY, 0, 24), le(1.5, -2, r.BREECH_X + 1, 0, 0, 12), le(2.1, -2, r.BREECH_X - 3, 3.9, 5.9, 12)]));
+  a = Qe(a, bt([le(8.9, xL - 1, e + 2, 0, 0, 40), le(5.6, xF - 11, e + 2, M.tunY, 0, 24), le(1.5, -2, r.BREECH_X + 1, 0, 0, 12), le(2.1, -2, r.BREECH_X - 3, 2.6, 7.9, 12)]));
   var i = [], o = function (s) { i.push(s, Ur(s)); }, hw = M.hw, s, sx;
   // ejection port (right side, over the top to just past the centre), sight cuts, firing pin stop pocket
   i.push(t === "gi" ? X(64.5, 95.5, -1, 20, 3.6, 20) : X(64.5, 96.5, -4.6, 20, 3.6, 20));
   if (t === "gi") i.push(X(14.6, 22, 9.6, 14, -14, 14), X(e - 11.6, e - 2.6, 10.7, 14, -1, 1));
   else i.push(X(10.2, 23, 8.6, 14, -14, 14), X(e - 15.2, e - 5.2, 9.7, 14, -14, 14));
-  i.push(q(N([rk(-15, -0.6), rk(2.7, -0.6), rk(2.7, 2.1), rk(-15, 2.1)]), -5.95, 5.95));
+  i.push(q(N([rk(-15, -0.6), rk(5.2, -0.6), rk(5.2, 2.1), rk(-15, 2.1)]), -5.95, 5.95));
   // left side, bottom edge: slide stop notch, take-down notch, thumb safety notch
   i.push(X(99, 105.2, -15, -11.1, -13, -9.1), Q(1.6, -13, -9.1, 87.2, M.bot, 14), q(N([[8.8, -15], [12.9, -15], [12.9, -11.3], [11.4, -11.3]]), -13, -9.1));
   if (t === "gi") {
@@ -108,7 +108,7 @@ function gsxM1911Slide(t, e, full) {
 function gsxM1911FpStop() {
   var rk = gsxM1911Rk, c = rk(0, 0);
   var pin = Ut(le(1.45, c[0] - 0.04, c[0] + 0.6, 0, 0, 14), -Math.atan(GSX_M.rakeK) * 180 / Math.PI, [c[0], 0, 0]);
-  return new U().add("slide", q(N([rk(-14.1, 0), rk(2.5, 0), rk(2.5, 1.9), rk(-14.1, 1.9)], 0.3), -5.8, 5.8, 0.25, 2)).add("steelBright", pin).build();
+  return new U().add("slide", q(N([rk(-8.2, 0), rk(5, 0), rk(5, 1.9), rk(-8.2, 1.9)], 0.3), -5.8, 5.8, 0.25, 2)).add("steelBright", pin).build();
 }
 function gsxM1911FiringPin() {
   var b = gn.BREECH_X;
@@ -116,8 +116,8 @@ function gsxM1911FiringPin() {
     .add("steel", ba(2.5, 0.38, 18, b - 14, 15)).build();
 }
 function gsxM1911Extractor() {
-  var b = gn.BREECH_X, x0 = gsxM1911Rk(5.9, 0.02)[0];
-  return new U().add("slide", le(2.0, x0, b - 4, 3.9, 5.9, 14), z(b - 6.5, b + 0.6, 1.3, 5.3, 3.6, 6.9, 0.5)).build();
+  var b = gn.BREECH_X, x0 = gsxM1911Rk(2.6, 0.02)[0];
+  return new U().add("slide", le(2.0, x0, b - 4, 2.6, 7.9, 14), z(b - 6.5, b + 0.6, 0.6, 4.6, 5.9, 9, 0.5)).build();
 }
 function gsxM1911Bushing(t) {
   t = t ?? gn.SLIDE_LEN;
@@ -216,7 +216,7 @@ function gsxM1911FrameSolid(t, gEnd, r, ds) {
   outer.push([45.6, -63.2, 2.5], [47.1, -61, 1], [49.2, -58.9, 1], [51.9, -57.5, 1], [55, -56.7, 1], [58.4, -56.4, 1], [63, -56.3], [84.3, -56, 2],
     [88.3, -54.5, 1], [90.1, -53.2, 1], [92.3, -50.8, 1], [94.1, -47.4, 1.5], [95, -42.6, 2], [95.2, -36.5, 2], [96.5, -33.5, 1], [97.4, -32.2, 1], [99.8, -30.1, 1], [101.6, -29, 1],
     [105.1, t ? yb : yb + 0.3, 3], [112, yb, 4], [xf, yb, 1.2]);
-  var hole = [[88.1, -32.7, 1], [85, -30.8, 1], [82.4, -29.8, 1], [69.7, -29.5], [61, -29.5, 2.2], [57.2, -32, 2.2], [57, -51.5, 2.2], [59, -53.9, 1.5], [81, -53.9],
+  var hole = [[88.1, -32.7, 1], [85, -30.8, 1], [82.4, -29.8, 1], [69.7, -29.5], [62.4, -29.5, 1.5], [55.6, -45, 4.5], [57.6, -50.2, 4], [64.5, -53.9, 5], [81, -53.9],
     [85.5, -52.7, 1], [87.9, -51.3, 1], [89.2, -50, 1], [91, -47.3, 1], [91.9, -45.1, 1], [92.3, -43.1, 1], [92.3, -40.1, 1], [91.9, -38.3, 1], [91.2, -36.4, 1], [89.6, -34.2, 1]];
   var S = G.shape([G.fillet(outer), G.fillet(hole)], 0.25);
   // where the outline is the guard's strap (1) rather than the frame (0)
@@ -251,8 +251,8 @@ function gsxM1911FrameSolid(t, gEnd, r, ds) {
   var c1 = ti(tB + 6, 38.9), c2 = ti(12, 38.9);
   var chan = G.extrude(G.shape([[c1, c2, [6, -24.5], [-20, -19.5], [-45, -19.5], [-45, -135], [c1[0], -135]]], 0.3), 7.3, 0.3);
   var cuts = [mw, chan, G.box(-14, 14, -32, -10, -3.95, 3.95, 0.3),                              // hammer slot between the ears
-    G.box(51, 61, -46, -30.3, -4.25, 4.25, 0.4),                                                  // trigger slot
-    G.ellipsoid(66.5, -41.5, 14.6, 10.5, 13.5, 7.2), G.ellipsoid(66.5, -41.5, -14.6, 10.5, 13.5, 7.2),   // finger reliefs behind the trigger
+    G.box(50, 64, -47.6, -30, -4.25, 4.25, 0.4),                                                  // trigger slot
+    G.ellipsoid(65, -38.5, 13, 10.5, 11.5, 6.4), G.ellipsoid(65, -38.5, -13, 10.5, 11.5, 6.4),   // finger reliefs behind the trigger
     G.box(-2, 98, -17.4, -15.8, 8.25, 11, 0), G.box(-2, 98, -17.4, -15.8, -11, -8.25, 0),         // slide rail grooves
     G.box(62, 101, -25.5, -8, -6.3, 6.3, 1),                                                      // room for the barrel's lug and link
     G.box(99, xf + 3, cyT, -8, -7.95, 7.95, 0), G.cyl("x", 99, xf + 3, cyT, 0, 7.95, 0),          // spring tunnel inside the dust cover
