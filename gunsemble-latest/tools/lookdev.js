@@ -43,9 +43,11 @@ const SHOTS = {
       await page.waitForTimeout(1500); cur = s.plat;
       if (process.env.KEYS) console.log(s.plat, await page.evaluate(() => { const a = window.__gs.ue.getState().assembly; return JSON.stringify((a.parts || a || []).map ? (a.parts || a).map(p => p.key + ':' + p.slot) : Object.keys(a)); }));
     }
+    if (s.picks) { await page.evaluate((pk) => { const st = window.__gs.ue.getState(); Object.keys(pk).forEach(k => st.setPick(k, pk[k])); }, s.picks); await page.waitForTimeout(2500); }
     await page.evaluate((v) => { const st = window.__gs.ue.getState(); st.select(null); st.setView(v); }, s.view);
     await page.waitForTimeout(3500);
     if (s.focus) { await page.evaluate((k) => { const st = window.__gs.ue.getState(); st.select(k); st.focusOn(k); }, s.focus); await page.waitForTimeout(2500); await page.evaluate(() => window.__gs.ue.getState().setOpenSlot(null)); await page.waitForTimeout(600); }
+    if (s.explode !== undefined || s.hide) { await page.evaluate((q) => { const st = window.__gs.ue.getState(); if (q.explode !== undefined) st.setExplode(q.explode); (q.hide || []).forEach(k => st.toggleHidden(k)); }, { explode: s.explode, hide: s.hide }); await page.waitForTimeout(2500); }
     if (s.orbit) { await page.evaluate((o) => window.__gs.tr.orbit(o[0], o[1]), s.orbit); await page.waitForTimeout(1200); }
     if (s.zoom) { await page.evaluate((z) => window.__gs.tr.zoomBy(z), s.zoom); await page.waitForTimeout(2000); }
     await page.evaluate(() => window.__gs.ue.getState().select(null)); await page.waitForTimeout(1500);
@@ -59,6 +61,8 @@ const SHOTS = {
       await page.evaluate(() => { const g = window.__gsxPr; g.PR.debug = 0; for (const mat of g.mats().values()) mat.needsUpdate = true; g.G.gsxGlob.value.z = 0; window.__gs.tr.orbit(-0.00002, 0); });
       await page.waitForTimeout(2500);
     }
+    if (s.explode !== undefined || s.hide) { await page.evaluate(() => { const st = window.__gs.ue.getState(); st.setExplode(0); st.showAll(); }); await page.waitForTimeout(1500); }
+    if (s.picks) { await page.evaluate(() => window.__gs.ue.getState().resetBuild()); await page.waitForTimeout(2000); }
     const errs = await page.evaluate(() => ((window.__gs && window.__gs.gsxRErrs) || []));
     console.log('shot', n, Date.now() - t0, 'ms', errs.length ? 'ERRS ' + JSON.stringify(errs.slice(0, 3)) : '');
   }

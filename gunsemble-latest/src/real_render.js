@@ -318,6 +318,12 @@ var GSX_PR_FPARS = [
   "float gsxTxH( vec3 p, vec3 q ) {",
   "  float ca = cos( q.y ); float sa = sin( q.y ); float u = p.x * ca + p.y * sa; float v = p.y * ca - p.x * sa;",
   "  if ( q.x < 2.5 ) { vec2 t = vec2( u * 0.883 - v * 0.469, u * 0.883 + v * 0.469 ) / q.z; t = 1.0 - abs( 2.0 * fract( t ) - 1.0 ); return min( t.x, t.y ); }",
+  // 5 honeycomb: six-sided pockets with walls between them; 4 a square grid of small dimples
+  "  if ( q.x > 4.5 ) {",
+  "    vec2 hp = vec2( u, v ) / q.z; vec2 hr = vec2( 1.0, 1.7320508 ); vec2 ha = mod( hp, hr ) - hr * 0.5; vec2 hb = mod( hp - hr * 0.5, hr ) - hr * 0.5;",
+  "    vec2 hg = dot( ha, ha ) < dot( hb, hb ) ? ha : hb; return smoothstep( 0.36, 0.43, max( abs( hg.x ), abs( hg.x ) * 0.5 + abs( hg.y ) * 0.8660254 ) );",
+  "  }",
+  "  if ( q.x > 3.5 ) { vec2 dg = abs( fract( vec2( u, v ) / q.z ) - 0.5 ); return smoothstep( 0.2, 0.3, max( dg.x, dg.y ) ); }",
   "  float r = 0.5 + 0.5 * cos( 6.2832 * v / q.z ); return r * r * ( 3.0 - 2.0 * r );",
   "}",
   // reflections come from panels at a finite distance: a flat face shows a gradient along its length
@@ -395,7 +401,7 @@ var GSX_PR_FBODY = [
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
   "    float tRes = smoothstep( 1.3, 3.2, tQ.z / tPx );",
-  "    float tDep = tQ.z * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : 0.3 ) );",
+  "    float tDep = tQ.z * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : 0.075 ) ) ) );",
   "    float tH0; float tHx; float tHy;",
   "    if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
   "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
@@ -403,7 +409,7 @@ var GSX_PR_FBODY = [
   "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
   "      vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
   "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
-  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tQ.x < 1.5 ? 0.7 : 0.9 ) );",
+  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : 0.35 ) ) );",
   "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
   "    }",
   "    float tFar = ( 1.0 - tRes ) * tW;",
@@ -528,7 +534,7 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr15" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr16" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {
