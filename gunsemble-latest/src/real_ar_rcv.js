@@ -209,3 +209,60 @@ function gsxArDustCover(style, mat) {
       turn(z(-103, -102.1, -19.5, hy - 1.6, 17.55, 18.4, 0.3, 1)));
   return p.out();
 }
+
+// ---------- pistol grips, second build: drawn where they sit on the rifle, so the top follows the receiver. The
+// straps and the base come from each style's side profile; the top is the same for all: side ears beside the
+// receiver's grip boss, a slot for it between them, a shelf under the trigger guard and (where the style has one)
+// a beavertail tucked under the rear of the receiver. Textured side panels, ribbed straps and a base-plate seam.
+function gsxArGrip2(t, e, r, n, a, i) {
+  var G = GSXS, rk = n * Math.PI / 180, cs = Math.cos(rk), sn = Math.sin(rk);
+  var W = function (p) { return [p[0] * cs + p[1] * sn - 140, -p[0] * sn + p[1] * cs - 58.5]; };
+  var body0 = t.slice(0, t.length - 1), front = body0.filter(function (p) { return p[0] > 0; }).map(W), back = body0.filter(function (p) { return p[0] <= 0; });
+  var tail = back.some(function (p) { return p[1] > 15; }), rubber = a === "rubber", yb = Math.min.apply(null, t.map(function (p) { return p[1]; }));
+  back = back.map(W).filter(function (p) { return p[1] < -60; });
+  var fr = front.filter(function (p) { return p[1] < -78; });
+  var out = [[-124.5, -61.8, 2.5], [-124.9, -70.5, 2.5]];
+  if (!fr.length || fr[0][1] < -88) out.push([-129.2, -82.5, 14]);
+  fr.forEach(function (p, k) { out.push([p[0], p[1], k === fr.length - 1 ? Math.max(e, 4) : Math.max(e, 9)]); });
+  back.forEach(function (p, k) { out.push([p[0], p[1], k === 0 ? Math.max(e, 5) : Math.max(e, 12)]); });
+  (tail ? [[-171.8, -50, 9], [-175.8, -40.8, 3], [-172.8, -36.4, 2.5], [-161.6, -37.6, 2], [-155.5, -50.2, 3]]
+    : [[-167.2, -52, 7], [-166, -41.2, 2], [-160.8, -39.2, 1.5], [-155.5, -50.2, 3]]).forEach(function (p) { out.push(p); });
+  out.push([-131.5, -57.8, 1.5]);
+  var S = gsxShape(out, 0, 0.3);
+  // along the grip (0 at the mount, negative downwards) and across it (positive towards the front strap)
+  var ly = function (x, y) { return (x + 140) * sn + (y + 58.5) * cs; }, lx = function (x, y) { return (x + 140) * cs - (y + 58.5) * sn; };
+  var wf = function (x, y) {
+    var v = ly(x, y), u = lx(x, y), bk = gsxSs(20, -22, u);
+    var w = r * (0.75 + 0.25 * bk) * (1 + 0.05 * Math.exp(-(v + 50) * (v + 50) / 900) * bk) * (1 + 0.045 * gsxSs(yb + 22, yb + 2, v));
+    return w + (r - w) * gsxSs(-18, -3, v);
+  };
+  var rf = function (x, y) { var v = ly(x, y), w = wf(x, y); return Math.min(w * 0.8, (rubber ? 8.5 : 6.6) - 3.6 * gsxSs(-16, -2, v)); };
+  var body = G.extrude(S, wf, rf);
+  // the receiver's grip boss and the web behind the trigger guard sit in a slot between the ears
+  var slot = G.extrude(gsxShape([[-131, -62.2], [-152, -55.2], [-160, -40.2], [-198, -36], [-198, -20], [-108, -20], [-112.5, -62.5], [-118, -73.2], [-126.4, -71.8]], 0.6, 0.3), 11.6, 0.2);
+  // base-plate seam: a fine groove round the grip, a few millimetres above the base
+  var fb = front[front.length - 1], bb = W(body0.filter(function (p) { return p[0] <= 0; })[0]);
+  var bdx = fb[0] - bb[0], bdy = fb[1] - bb[1], bl = Math.hypot(bdx, bdy), bnx = -bdy / bl, bny = bdx / bl;
+  if (bny < 0) { bnx = -bnx; bny = -bny; }
+  var seam = { f: function (x, y, z) { var d = (x - bb[0]) * bnx + (y - bb[1]) * bny; return Math.max(Math.abs(d - 3.8) - 0.22, -(body.f(x, y, z) + 0.4)); }, b: body.b };
+  var solid = G.sub(body, 0.25, slot, rubber ? null : seam);
+  // ribs across both straps (moulded grips), pebbling all over (rubber ones)
+  var tex = rubber ? [1, 0, 1.5] : function (x, y, z, nx, ny, nz) {
+    var v = ly(x, y); return Math.abs(nz) < 0.45 && v < -16 && v > yb + 9 ? [3, -rk, 2.3] : null;
+  };
+  var P = gsxPart().sdf(a, solid, 0.8, { tex: tex, lip: 1.15 });
+  if (i) {
+    var m = (yb + 14) / -82;
+    var pp = [[12.5, -13], [14, -40], [12.5, -82], [-15.5, -84], [-18.5, -48], [-17, -15]].map(function (p) { return W([p[0], p[1] < -12 ? -12 + (p[1] + 12) * m : p[1]]); });
+    var PS = gsxShape(pp, 3.5, 0.3), pb = PS.b, wmax = r * 1.1;
+    var pad = function (side) {
+      return {
+        f: function (x, y, z) { var zz = z * side, d = body.f(x, y, zz) - 0.32, fl = (wf(x, y) - 3.6) - zz; return G.smax(G.smax(d, PS.d(x, y), 0.3), fl, 0.2); },
+        b: side > 0 ? [pb[0], pb[1], r * 0.45, pb[2], pb[3], wmax + 1] : [pb[0], pb[1], -wmax - 1, pb[2], pb[3], -r * 0.45]
+      };
+    };
+    var ptex = n === 26 ? [2, -rk, 2.1] : [1, 0, i === "rubber" ? 1.3 : 0.95];
+    P.sdf(i, pad(1), 0.55, { tex: ptex }).sdf(i, pad(-1), 0.55, { tex: ptex });
+  }
+  return P.out();
+}

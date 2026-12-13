@@ -35,7 +35,7 @@ rep('var s = g.geo.attributes && g.geo.attributes.position ? g.geo.attributes.po
     'var s = g.geo.index ? g.geo.index.count : g.geo.attributes && g.geo.attributes.position ? g.geo.attributes.position.count : 1;')
 
 # ---------- AR-15
-hook('n6e', 'gsxArGrip')
+hook('n6e', 'gsxArGrip2')
 hook('DH', 'gsxArStock')
 hook('j6e', 'gsxArMag')
 hook('I6e', 'gsxArLower2')

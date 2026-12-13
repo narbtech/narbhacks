@@ -280,17 +280,17 @@ var GSX_PR_G1 = [
   "}"
 ].join("\n");
 var GSX_PR_VPARS = [
-  "attribute vec4 gsxE;", "attribute vec4 gsxN0;", "attribute vec4 gsxN1;", "attribute vec4 gsxN2;",
-  "varying vec4 vGsxE;", "varying vec4 vGsxN0;", "varying vec4 vGsxN1;", "varying vec4 vGsxN2;",
+  "attribute vec4 gsxE;", "attribute vec4 gsxN0;", "attribute vec4 gsxN1;", "attribute vec4 gsxN2;", "attribute vec4 gsxTx;",
+  "varying vec4 vGsxE;", "varying vec4 vGsxN0;", "varying vec4 vGsxN1;", "varying vec4 vGsxN2;", "varying vec4 vGsxT;",
   "varying vec3 vGsxP;", "varying vec3 vGsxW;", ""
 ].join("\n");
 var GSX_PR_VMAIN = [
   "#include <begin_vertex>",
-  "vGsxE = gsxE; vGsxP = position; vGsxW = ( modelMatrix * vec4( position, 1.0 ) ).xyz;",
+  "vGsxE = gsxE; vGsxP = position; vGsxW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vGsxT = vec4( gsxTx.x, gsxTx.yzw * gsxTx.x );",
   "vGsxN0 = vec4( normalMatrix * gsxN0.xyz, gsxN0.w ); vGsxN1 = vec4( normalMatrix * gsxN1.xyz, gsxN1.w ); vGsxN2 = vec4( normalMatrix * gsxN2.xyz, gsxN2.w );", ""
 ].join("\n");
 var GSX_PR_FPARS = [
-  "varying vec4 vGsxE; varying vec4 vGsxN0; varying vec4 vGsxN1; varying vec4 vGsxN2; varying vec3 vGsxP; varying vec3 vGsxW;",
+  "varying vec4 vGsxE; varying vec4 vGsxN0; varying vec4 vGsxN1; varying vec4 vGsxN2; varying vec3 vGsxP; varying vec3 vGsxW; varying vec4 vGsxT;",
   "uniform vec4 gsxRig; uniform vec4 gsxGlob; uniform highp sampler3D gsxNz;",
   "uniform vec4 gsxMot; uniform vec4 gsxLotA; uniform vec4 gsxMic; uniform vec4 gsxEdg; uniform vec4 gsxWrA; uniform vec4 gsxWrB; uniform vec4 gsxDst;",
   "float gsxS = 1.0; float gsxTop = 1.0; float gsxOccS = 1.0; float gsxOccD = 1.0; float gsxSpecK = 1.0; vec3 gsxLd = vec3( 0.0, 1.0, 0.0 );",
@@ -300,6 +300,15 @@ var GSX_PR_FPARS = [
   // smooth lookup for clouds that are always magnified; p in lattice cells
   "vec4 gsxNzS( vec3 p ) { vec3 i = floor( p ); vec3 f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return texture( gsxNz, ( i + f + 0.5 ) / 64.0 ); }",
   "vec4 gsxNzL( vec3 p ) { return texture( gsxNz, p / 64.0 ); }",
+  // moulded and cut textures, as a height from 0 to 1 at a point of the part (mm): q = type, angle, pitch.
+  // 1 stipple (pebbled, from the noise volume), 2 checkering (two sets of grooves leaving diamonds that are long
+  // along the angle), 3 ribs (ridges that run across the angle)
+  "float gsxTxH( vec3 p, vec3 q ) {",
+  "  if ( q.x < 1.5 ) { float n = gsxNzL( p / q.z ).r * 0.62 + gsxNzL( p.yzx / ( q.z * 0.47 ) + vec3( 4.4 ) ).g * 0.38; return smoothstep( 0.3, 0.72, n ); }",
+  "  float ca = cos( q.y ); float sa = sin( q.y ); float u = p.x * ca + p.y * sa; float v = p.y * ca - p.x * sa;",
+  "  if ( q.x < 2.5 ) { vec2 t = vec2( u * 0.883 - v * 0.469, u * 0.883 + v * 0.469 ) / q.z; t = 1.0 - abs( 2.0 * fract( t ) - 1.0 ); return min( t.x, t.y ); }",
+  "  float r = 0.5 + 0.5 * cos( 6.2832 * v / q.z ); return r * r * ( 3.0 - 2.0 * r );",
+  "}",
   // reflections come from panels at a finite distance: a flat face shows a gradient along its length
   "vec3 gsxPrPar( vec3 dir ) { vec3 p = vGsxW - gsxRig.xyz; float b = dot( p, dir ); float c = dot( p, p ) - gsxRig.w * gsxRig.w; float t = - b + sqrt( max( b * b - c, 0.0 ) ); return normalize( p + t * dir ); }",
   // one sharp edge near this fragment: d = distance to it (mm), px = one pixel across it (mm), nb = the face
@@ -369,6 +378,26 @@ var GSX_PR_FBODY = [
   "    roughnessFactor -= gsxEdg.z * smoothstep( 0.0, 0.5, gBev );",
   "  }",
   "  gsxGlN = nonPerturbedNormal; gsxGlD = gGlD; gsxGlA = gGl;",
+  // textured zones: the pattern turns the normal while it is a few pixels across, and settles into a rougher,
+  // slightly darker surface when it is too small to draw
+  "  if ( vGsxT.x > 0.02 ) {",
+  "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
+  "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
+  "    float tRes = smoothstep( 1.6, 4.0, tQ.z / tPx );",
+  "    float tDep = tQ.z * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : 0.3 ) );",
+  "    float tH0 = gsxTxH( gP, tQ );",
+  "    if ( tRes > 0.0 ) {",
+  "      float tHx = gsxTxH( gP + tDx, tQ ); float tHy = gsxTxH( gP + tDy, tQ );",
+  "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
+  "      vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
+  "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
+  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tQ.x < 1.5 ? 0.7 : 0.9 ) );",
+  "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
+  "    }",
+  "    float tFar = ( 1.0 - tRes ) * tW;",
+  "    roughnessFactor += ( tQ.x < 1.5 ? 0.14 : 0.1 ) * tFar + ( tQ.x < 1.5 ? 0.05 : 0.0 ) * tW;",
+  "    diffuseColor.rgb *= 1.0 - ( tQ.x < 1.5 ? 0.14 : 0.2 ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
+  "  }",
   // micro grain and the slow waviness of forged parts, fixed to the part
   "  if ( gsxMic.y > 0.0 ) {",
   "    vec3 gJ = gsxNzL( gP / gsxMic.x ).xyz + gsxNzL( gP.zxy / ( gsxMic.x * 1.63 ) + vec3( 7.7 ) ).yzx - 1.0;",
@@ -414,8 +443,8 @@ var GSX_PR_FAFTER = [
 // after the lights: what the key's shadow takes away from the studio's reflections and its soft light
 var GSX_PR_FOCC = [
   "{",
-  "  float gWs = smoothstep( 0.05, 0.7, dot( reflect( - geometryViewDir, geometryNormal ), gsxLd ) );",
-  "  float gWd = smoothstep( - 0.25, 0.55, dot( geometryNormal, gsxLd ) );",
+  "  float gWs = smoothstep( 0.3, 0.85, dot( reflect( - geometryViewDir, geometryNormal ), gsxLd ) );",
+  "  float gWd = smoothstep( 0.05, 0.7, dot( geometryNormal, gsxLd ) );",
   "  gsxOccS = 1.0 - 0.94 * gWs * ( 1.0 - gsxTop );",
   "  gsxOccD = 1.0 - 0.8 * gWd * ( 1.0 - gsxTop );",
   "#ifdef GSX_PR_DEBUG",
@@ -487,7 +516,7 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr11" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr13" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {

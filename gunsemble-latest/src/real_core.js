@@ -16,7 +16,19 @@ function gsxLerp(a, b, t) { return a + (b - a) * t; }
 var gsxGeoT = [0, 0, 0];      // last mesh: milliseconds meshing, milliseconds thinning, triangles before thinning
 function gsxGeo(sdf, h, opt) {
   var t0 = performance.now(), m = GSXS.mesh(sdf, gsxRes(h), opt), t1 = performance.now(), tb = m.tris;
-  if (!(opt && opt.dense) && m.tris > 3000) { try { m = gsxThin(m, gsxRes(h)); } catch (e) { gsxRErr("gsxThin", e); } }
+  // a moulded or cut texture (stipple, checkering, ribs) is drawn by the surface shader where a vertex says so:
+  // opt.tex is [type, angle, pitch] for the whole piece or a function of position and normal giving that or null
+  var TX = null, tex = opt && opt.tex, cls = null;
+  if (tex) {
+    TX = new Float32Array(m.verts * 4); cls = new Uint8Array(m.verts);
+    for (var ti = 0; ti < m.verts; ti++) {
+      var tq = typeof tex === "function" ? tex(m.pos[ti * 3], m.pos[ti * 3 + 1], m.pos[ti * 3 + 2], m.nor[ti * 3], m.nor[ti * 3 + 1], m.nor[ti * 3 + 2]) : tex;
+      if (tq) { TX[ti * 4] = 1; TX[ti * 4 + 1] = tq[0]; TX[ti * 4 + 2] = tq[1]; TX[ti * 4 + 3] = tq[2]; cls[ti] = 1; }
+    }
+    m.cls = cls;
+  }
+  if (!(opt && opt.dense) && m.tris > 3000) { try { m = gsxThin(m, gsxRes(h), TX); } catch (e) { gsxRErr("gsxThin", e); } }
+  if (m.tx) TX = m.tx;
   gsxGeoT = [Math.round(t1 - t0), Math.round(performance.now() - t1), tb];
   var n = m.verts, P = m.pos, Nn = m.nor, uv = new Float32Array(n * 2);
   for (var i = 0; i < n; i++) {
@@ -30,6 +42,7 @@ function gsxGeo(sdf, h, opt) {
   g.setAttribute("position", new pn(new Float32Array(P), 3));
   g.setAttribute("normal", new pn(new Float32Array(Nn), 3));
   g.setAttribute("uv", new pn(uv, 2));
+  if (TX) g.setAttribute("gsxTx", new pn(TX, 4));
   g.setIndex(new pn(n < 65536 ? new Uint16Array(m.idx) : new Uint32Array(m.idx), 1));
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;
@@ -43,9 +56,10 @@ function gsxGeo(sdf, h, opt) {
 // (2) no triangle turns away from the face it started as, and (3) no triangle ends up at a worse angle to the
 // normals at its corners than before. So flat faces lose their inner vertices, and tubes, fillets and creases are
 // thinned along their straight direction only; anything curved both ways keeps every vertex.
-function gsxThin(m, h) {
+function gsxThin(m, h, TX) {
   var P = m.pos, Nn = m.nor, I = new Uint32Array(m.idx), nv = m.verts, nt = I.length / 3, i, k, c, t;
   var E2 = Math.pow(0.03 * (h || 0.6), 2), CN = 0.9994, CR = 0.9995, SL = 0.0004;
+  var cls = m.cls || null;
   var Qd = new Float64Array(nv * 10), RN = new Float32Array(nt * 3), cnt = new Uint32Array(nv + 1);
   for (t = 0; t < nt; t++) {
     var a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, d = I[t * 3 + 2] * 3;
@@ -77,6 +91,8 @@ function gsxThin(m, h) {
       if (nd < 3) { dirty[v] = 0; continue; }
       for (k = 0; k < nd; k++) { t = VT[tb + k] * 3; mark[I[t]] = v; mark[I[t + 1]] = v; mark[I[t + 2]] = v; }
       var best = -1, qv = v * 10;
+      // a vertex on the border of a textured zone stays, so the border keeps its line
+      if (cls) { var mixed = false; for (k = 0; k < nd && !mixed; k++) { t = VT[tb + k] * 3; if (cls[I[t]] !== cls[v] || cls[I[t + 1]] !== cls[v] || cls[I[t + 2]] !== cls[v]) mixed = true; } if (mixed) { dirty[v] = 0; continue; } }
       for (k = 0; k < nd && best < 0; k++) {
         for (c = 0; c < 3 && best < 0; c++) {
           var u = I[VT[tb + k] * 3 + c];
@@ -153,7 +169,9 @@ function gsxThin(m, h) {
   }
   var P2 = new Float32Array(n2 * 3), N2 = new Float32Array(n2 * 3);
   for (i = 0; i < nv; i++) { var o = map[i]; if (o < 0) continue; P2[o * 3] = P[i * 3]; P2[o * 3 + 1] = P[i * 3 + 1]; P2[o * 3 + 2] = P[i * 3 + 2]; N2[o * 3] = Nn[i * 3]; N2[o * 3 + 1] = Nn[i * 3 + 1]; N2[o * 3 + 2] = Nn[i * 3 + 2]; }
-  return { pos: P2, nor: N2, idx: out.subarray(0, ni), verts: n2, tris: ni / 3 };
+  var T2 = null;
+  if (TX) { T2 = new Float32Array(n2 * 4); for (i = 0; i < nv; i++) { var o4 = map[i]; if (o4 >= 0) { T2[o4 * 4] = TX[i * 4]; T2[o4 * 4 + 1] = TX[i * 4 + 1]; T2[o4 * 4 + 2] = TX[i * 4 + 2]; T2[o4 * 4 + 3] = TX[i * 4 + 3]; } } }
+  return { pos: P2, nor: N2, idx: out.subarray(0, ni), verts: n2, tris: ni / 3, tx: T2 };
 }
 function gsxFlatten(m) {
   var P = m.pos, Nn = m.nor, I = new Uint32Array(m.idx), nv = m.verts, nt = I.length / 3, i, k, c, t;
@@ -264,20 +282,30 @@ function gsxMergeGeos(list) {
   var nv = 0, ni = 0;
   parts.forEach(function (g) { nv += g.attributes.position.count; if (!anyFlat) ni += g.index.count; });
   var P = new Float32Array(nv * 3), Nn = new Float32Array(nv * 3), UV = new Float32Array(nv * 2), I = anyFlat ? null : (nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni));
+  var TX = parts.some(function (g) { return g.attributes.gsxTx; }) ? new Float32Array(nv * 4) : null;
   var ov = 0, oi = 0;
   parts.forEach(function (g) {
     var c = g.attributes.position.count;
     P.set(g.attributes.position.array.subarray(0, c * 3), ov * 3);
     if (g.attributes.normal) Nn.set(g.attributes.normal.array.subarray(0, c * 3), ov * 3);
     if (g.attributes.uv) UV.set(g.attributes.uv.array.subarray(0, c * 2), ov * 2);
+    if (TX && g.attributes.gsxTx) TX.set(g.attributes.gsxTx.array.subarray(0, c * 4), ov * 4);
     if (I) { var src = g.index.array; for (var k = 0; k < src.length; k++) I[oi + k] = src[k] + ov; oi += src.length; }
     ov += c;
   });
   var m = new Cr();
   m.setAttribute("position", new pn(P, 3)); m.setAttribute("normal", new pn(Nn, 3)); m.setAttribute("uv", new pn(UV, 2));
+  if (TX) m.setAttribute("gsxTx", new pn(TX, 4));
   if (I) m.setIndex(new pn(I, 1));
   m.computeBoundingBox(); m.computeBoundingSphere();
   return m;
+}
+// mark a whole kit geometry as textured: spec is [type, angle, pitch] (1 stipple, 2 checkering, 3 ribs)
+function gsxTex(geo, spec) {
+  var n = geo.attributes.position.count, T = new Float32Array(n * 4);
+  for (var i = 0; i < n; i++) { T[i * 4] = 1; T[i * 4 + 1] = spec[0]; T[i * 4 + 2] = spec[1]; T[i * 4 + 3] = spec[2]; }
+  geo.setAttribute("gsxTx", new pn(T, 4));
+  return geo;
 }
 function gsxByMat(pieces) {
   var order = [], map = {};
