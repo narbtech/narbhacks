@@ -141,6 +141,7 @@ var GSXS = (function () {
       var lu = sqrt(ux * ux + uy * uy) || 1e-9, lv = sqrt(vx * vx + vy * vy) || 1e-9;
       ux /= lu; uy /= lu; vx /= lv; vy /= lv;
       var cosA = clamp(ux * vx + uy * vy, -0.9999, 0.9999), ang = Math.acos(cosA);
+      if (cosA <= -0.9999) { out.push([p[0], p[1]]); continue; }   // a straight run has no corner to round (and no bisector)
       var t = p[2] / Math.tan(ang / 2);
       t = min(t, lu * 0.49, lv * 0.49);
       var r = t * Math.tan(ang / 2);

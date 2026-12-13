@@ -94,8 +94,20 @@ hook('yRe','gsxM1911FrameDs')
 # ---------- Cerakote-style finishes: real orange peel is fine and subtle (the old map made ~2 mm stone bumps)
 rep('peel:()=>{let t=$2(12,3,15,.45);return Qu(j1(256,Y1(256,t),5),22)}', 'peel:()=>{let t=$2(9,3,15,.5);return Qu(j1(256,Y1(256,t),2.6),6)}')
 rep('ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.3,specularIntensity:.85}', 'ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.2,specularIntensity:.85}')
-# ---------- revolver: SDF double-action frame (round-topped top strap, rounded back, strap trigger guard)
-hook('vCe','gsxRevFrame')
+# ---------- revolver (photoreal pass, real_rev.js): the double-action revolver laid out to a real one's measurements.
+# Constants: cylinder radius, where the frame's front face is and the frame width.
+rep('xr={CYL_Y:-13,CYL_R:20,CYL_X0:0,CYL_X1:42,TOP:13,NOSE_X:58,HALF_W:9,RAIL_X0:2,RAIL_X1:40,RAIL_TOP:19,PLATE_H:5,RAKE:32}',
+    'xr={CYL_Y:-13,CYL_R:19.7,CYL_X0:0,CYL_X1:42,TOP:13,NOSE_X:59.6,HALF_W:9.5,RAIL_X0:2,RAIL_X1:40,RAIL_TOP:19,PLATE_H:5,RAKE:32}')
+hook('vCe','gsxRevFrame'); hook('yCe','gsxRevSidePlate'); hook('pCe','gsxRevCrane')
+hook('MCe','gsxRevBarrel')
+hook('lCe','gsxRevCylinder'); hook('ICe','gsxRevTrigger'); hook('TCe','gsxRevFront')
+# the rear sight builder is told when the frame is the single-action one (that one keeps the base sight)
+rep('l(`revolver/rear/${M}/${Fe}`,H(`revolver/rear/${M}/${Fe}`,()=>RCe(M,Fe)))', 'l(`revolver/rear/${M}/${Fe}/${i}`,H(`revolver/rear/${M}/${Fe}/${i}`,()=>RCe(M,Fe,i)))')
+hook('RCe','gsxRevRearA(arguments[2])')
+hook('DCe','gsxRevGrip'); hook('OCe','gsxRevGripScrew')
+# where the front sight sits (the top of the barrel's ramp) and where a barrel rail sits (the rib)
+rep('function DV(t){let e=t===!0?"rib":t===!1?"full":t;return e==="rib"?C9+4:e==="slab"?Cm:e==="full"?C9:kCe[e][1]-.4}', 'function DV(t){return gsxRevSeat(t)}')
+rep('return[r,n,DV(e)+5.5]', 'return[r,n,gsxRevRibTop(e)+5.5]')
 # radiused underlug / shroud fronts instead of straight chamfers
 rep('l=Ut(X(a-14,a+20,up-20,up-2,-12,12),28,[a-2,up-2,0])', 'l=gsxLugNose(a,r==="slab"?up-4:up-qae,12,-15)')
 rep('Ut(X(l-10,l+20,up-20,up-1,-12,12),34,[l-1,up-1,0])', 'gsxLugNose(l,up-6.4,8,-14)')
@@ -165,7 +177,7 @@ hook('zCe','gsxRevSaFrame')
 rep('steelBright:{color:"#a3a7ac",metalness:1,roughness:.24,normal:"brushed",normalScale:.05,anisotropy:.35,anisotropyRotation:lX},stainless:gi.stainless(!1)',
     'steelBright:{color:"#a3a7ac",metalness:1,roughness:.24,normal:"brushed",normalScale:.05,anisotropy:.35,anisotropyRotation:lX},steelCheck:{...gi.phosphate("#484a4a"),normal:"knurl",normalScale:1,roughness:.7},stainless:gi.stainless(!1)')
 rep('var GSX_METAL = { steel: 1, steelBright: 1,', 'var GSX_METAL = { steel: 1, steelCheck: 1, steelBright: 1,')
-hook('ECe','gsxRevHammer')
+hook('ECe','gsxRevHammerAll')
 # ---------- pistol-caliber carbine lower: moulded SDF solid with a slim guard and flared, textured well (real_pcc.js)
 hook('IPe','gsxPccLower')
 # ---------- hammer-fired pistol slide: radiused top corners (5.6 mm) instead of two flat bevels; the optic cover
