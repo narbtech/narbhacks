@@ -38,7 +38,9 @@ rep('var s = g.geo.attributes && g.geo.attributes.position ? g.geo.attributes.po
 hook('n6e', 'gsxArGrip')
 hook('DH', 'gsxArStock')
 hook('j6e', 'gsxArMag')
-hook('I6e', 'gsxArLower')
+hook('I6e', 'gsxArLower2')
+hook('gne', 'gsxArPin'); hook('N6e', 'gsxArFcPins'); hook('U6e', 'gsxArMagCatch'); hook('F6e', 'gsxArBoltCatch')
+hook('P6e', 'gsxArGuard'); hook('$6e', 'gsxArGuardBow')
 
 # ---------- area-weighted crease normals: big flat faces stay flat next to small bevel facets (no more diagonal
 # shading bands across receivers, slides and frames); bevels and curves still blend smoothly
@@ -46,7 +48,7 @@ rep('let o=Math.cos(e),s=(1+1e-10)*100,l=a/3,c=new Float64Array(l*3);', 'let o=M
 rep('c[3*v+0]=ie*oe,c[3*v+1]=Me*oe,c[3*v+2]=me*oe}', 'c[3*v+0]=ie*oe,c[3*v+1]=Me*oe,c[3*v+2]=me*oe,gA[3*v]=ie,gA[3*v+1]=Me,gA[3*v+2]=me}')
 rep('M*K+T*ne+C*ie>o&&(L+=K,O+=ne,B+=ie)', 'M*K+T*ne+C*ie>o&&(L+=gA[j],O+=gA[j+1],B+=gA[j+2])')
 hook('Sht', 'gsxAfg')
-hook('o6e', 'gsxArUpper')
+hook('o6e', 'gsxArUpper2'); hook('s6e', 'gsxArFwdAssist'); hook('l6e', 'gsxArDustCover'); hook('eMe', 'gsxArDustCover')
 # M-LOK handguard: the clamp section sits nearly flush instead of a 1.5 mm oversize block
 rep('Pe(je(N(fne(n+1.5,8)),N(fne(n-1,8))),e,e+34,.9)', 'Pe(je(N(fne(n+.45,8),1.5),N(fne(n-1,8))),e,e+34,.5,2)')
 # ---------- striker pistol: SDF frame, magazines/base pads/magwells sheared onto the level grip bottom

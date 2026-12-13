@@ -18,6 +18,8 @@ const SHOTS = {
 };
 (async () => {
   const [dir, outd, which = 'all', quality = 'high'] = process.argv.slice(2);
+  if (process.env.SHOT) SHOTS[process.env.NAME || 'custom'] = JSON.parse(process.env.SHOT);
+  if (process.env.SHOTS) Object.assign(SHOTS, JSON.parse(process.env.SHOTS));
   const names = which === 'all' ? Object.keys(SHOTS) : which.split(',');
   const browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });

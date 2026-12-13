@@ -11,9 +11,42 @@ var GSXS = (function () {
     return r;
   }
   function bGrow(b, g) { return [b[0] - g, b[1] - g, b[2] - g, b[3] + g, b[4] + g, b[5] + g]; }
+  // true when the point is further than t from box b (no square root, and it gives up on the first axis that settles it)
+  function bFar(b, x, y, z, t) {
+    var dx = b[0] - x; if (dx < 0) { dx = x - b[3]; if (dx < 0) dx = 0; }
+    if (dx > t) return true;
+    var dy = b[1] - y; if (dy < 0) { dy = y - b[4]; if (dy < 0) dy = 0; }
+    if (dy > t) return true;
+    var dz = b[2] - z; if (dz < 0) { dz = z - b[5]; if (dz < 0) dz = 0; }
+    return dz > t || dx * dx + dy * dy + dz * dz > t * t;
+  }
   function bDist(b, x, y, z) {
     var dx = max(b[0] - x, 0, x - b[3]), dy = max(b[1] - y, 0, y - b[4]), dz = max(b[2] - z, 0, z - b[5]);
     return sqrt(dx * dx + dy * dy + dz * dz);
+  }
+  // Which children of a union, blend or subtraction can matter near a point: looked up in a coarse grid, so a sample
+  // does not test every child's box. Children further than RMAX from a grid cell are left out of its list, which is
+  // why those operations cap their result at RMAX: beyond it a value is only a safe lower bound, and the mesher
+  // needs no more than that.
+  var RMAX = 14, GCELL = 6;
+  function childGrid(a, pad, within) {
+    if (a.length < 4) return null;
+    var b = within || bUnion(a.map(function (s) { return s.b; }));
+    var nx = max(1, Math.ceil((b[3] - b[0]) / GCELL)), ny = max(1, Math.ceil((b[4] - b[1]) / GCELL)), nz = max(1, Math.ceil((b[5] - b[2]) / GCELL));
+    if (!(nx * ny * nz <= 40000)) return null;
+    var cells = new Array(nx * ny * nz), x0 = b[0], y0 = b[1], z0 = b[2];
+    for (var k = 0; k < nz; k++) for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+      var cx0 = x0 + i * GCELL, cy0 = y0 + j * GCELL, cz0 = z0 + k * GCELL, list = [];
+      for (var m = 0; m < a.length; m++) {
+        var q = a[m].b, dx = max(q[0] - cx0 - GCELL, 0, cx0 - q[3]), dy = max(q[1] - cy0 - GCELL, 0, cy0 - q[4]), dz = max(q[2] - cz0 - GCELL, 0, cz0 - q[5]);
+        if (dx * dx + dy * dy + dz * dz <= pad * pad) list.push(a[m]);
+      }
+      cells[(k * ny + j) * nx + i] = list;
+    }
+    return function (x, y, z) {
+      var i = floor((x - x0) / GCELL), j = floor((y - y0) / GCELL), k = floor((z - z0) / GCELL);
+      return i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz ? a : cells[(k * ny + j) * nx + i];
+    };
   }
   // ---------- 3D primitives
   // axis-aligned box from corner coordinates, edges rounded by r
@@ -143,7 +176,31 @@ var GSXS = (function () {
       var j0 = floor((ya - y0) / cs / band), j1 = floor((yb - y0) / cs / band);
       for (var bj = max(0, j0); bj <= min(nb - 1, j1); bj++) bins[bj].push(e);
     }
-    var cross = new Float32Array(ne);
+    // unsigned distance to the nearest edge: search bins outward until the band distance exceeds the best found
+    function near1(x, y, j) {
+      var best = 1e18, bj0 = floor(j / band);
+      for (var rr = 0; rr < nb; rr++) {
+        var lo = bj0 - rr, hi = bj0 + rr, any = false;
+        var gap = (rr - 1) * band * cs; if (rr > 0 && gap * gap > best) break;
+        for (var side = 0; side < 2; side++) {
+          var bk = side ? hi : lo; if (side && rr === 0) continue;
+          if (bk < 0 || bk >= nb) continue; any = true;
+          var list = bins[bk];
+          for (var m = 0; m < list.length; m++) {
+            var e3 = list[m], ax2 = ex[e3 * 4], ay2 = ex[e3 * 4 + 1], dx = ex[e3 * 4 + 2] - ax2, dy = ex[e3 * 4 + 3] - ay2;
+            var px = x - ax2, py = y - ay2, L = dx * dx + dy * dy, h = L > 0 ? clamp((px * dx + py * dy) / L, 0, 1) : 0;
+            var qx = px - dx * h, qy = py - dy * h, d2 = qx * qx + qy * qy;
+            if (d2 < best) best = d2;
+          }
+        }
+        if (!any && rr > nb) break;
+      }
+      return sqrt(best);
+    }
+    // a lattice four cells wide holds exact distances; cells well away from the outline are interpolated from it
+    var CF = 4, cnx = Math.ceil((nx - 1) / CF) + 1, cny = Math.ceil((ny - 1) / CF) + 1, CD = new Float32Array(cnx * cny);
+    for (var cj = 0; cj < cny; cj++) for (var ci = 0; ci < cnx; ci++) CD[cj * cnx + ci] = near1(x0 + ci * CF * cs, y0 + cj * CF * cs, min(cj * CF, ny - 1));
+    var farT = (CF * 1.5 + 2) * cs;
     for (var j = 0; j < ny; j++) {
       var y = y0 + j * cs, xs = [];
       for (var e2 = 0; e2 < ne; e2++) {
@@ -151,29 +208,14 @@ var GSXS = (function () {
         if ((ay > y) !== (by > y)) xs.push(ax + (y - ay) * (bx - ax) / (by - ay));
       }
       xs.sort(function (p, q) { return p - q; });
-      var k = 0, inside = false;
+      var k = 0, inside = false, cj2 = (j / CF) | 0, cv = (j - cj2 * CF) / CF, co = cj2 * cnx;
       for (var i2 = 0; i2 < nx; i2++) {
         var x = x0 + i2 * cs;
         while (k < xs.length && xs[k] < x) { inside = !inside; k++; }
-        // nearest edge: search bins outward until the band distance exceeds the best found
-        var best = 1e18, bj0 = floor(j / band);
-        for (var rr = 0; rr < nb; rr++) {
-          var lo = bj0 - rr, hi = bj0 + rr, any = false;
-          var gap = (rr - 1) * band * cs; if (rr > 0 && gap * gap > best) break;
-          for (var side = 0; side < 2; side++) {
-            var bk = side ? hi : lo; if (side && rr === 0) continue;
-            if (bk < 0 || bk >= nb) continue; any = true;
-            var list = bins[bk];
-            for (var m = 0; m < list.length; m++) {
-              var e3 = list[m], ax2 = ex[e3 * 4], ay2 = ex[e3 * 4 + 1], dx = ex[e3 * 4 + 2] - ax2, dy = ex[e3 * 4 + 3] - ay2;
-              var px = x - ax2, py = y - ay2, L = dx * dx + dy * dy, h = L > 0 ? clamp((px * dx + py * dy) / L, 0, 1) : 0;
-              var qx = px - dx * h, qy = py - dy * h, d2 = qx * qx + qy * qy;
-              if (d2 < best) best = d2;
-            }
-          }
-          if (!any && rr > nb) break;
-        }
-        G[j * nx + i2] = inside ? -sqrt(best) : sqrt(best);
+        var ci2 = (i2 / CF) | 0, c00 = CD[co + ci2], c10 = CD[co + ci2 + 1], c01 = CD[co + cnx + ci2], c11 = CD[co + cnx + ci2 + 1], dd;
+        if (c00 > farT && c10 > farT && c01 > farT && c11 > farT) { var cu = (i2 - ci2 * CF) / CF; dd = (c00 * (1 - cu) + c10 * cu) * (1 - cv) + (c01 * (1 - cu) + c11 * cu) * cv; }
+        else dd = near1(x, y, j);
+        G[j * nx + i2] = inside ? -dd : dd;
       }
     }
     var S = {
@@ -236,31 +278,34 @@ var GSXS = (function () {
   function union() {
     var a = Array.prototype.slice.call(arguments).filter(Boolean);
     if (a.length === 1) return a[0];
+    var grid = childGrid(a, RMAX);
     return mk(function (x, y, z) {
-      var d = 1e9;
-      for (var i = 0; i < a.length; i++) { var s = a[i]; if (bDist(s.b, x, y, z) > d) continue; var v = s.f(x, y, z); if (v < d) d = v; }
-      return d;
+      var L = grid ? grid(x, y, z) : a, d = 1e9;
+      for (var i = 0; i < L.length; i++) { var s = L[i]; if (bFar(s.b, x, y, z, d)) continue; var v = s.f(x, y, z); if (v < d) d = v; }
+      return grid && d > RMAX ? RMAX : d;
     }, bUnion(a.map(function (s) { return s.b; })));
   }
   function smin(a, b, k) { var h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * 0.25; }
   function smax(a, b, k) { var h = max(k - abs(a - b), 0) / k; return max(a, b) + h * h * k * 0.25; }
   // union with fillets of size k where the pieces meet
   function blend(k) {
-    var a = Array.prototype.slice.call(arguments, 1).filter(Boolean);
+    var a = Array.prototype.slice.call(arguments, 1).filter(Boolean), grid = childGrid(a, RMAX + k);
     return mk(function (x, y, z) {
-      var d = 1e9;
-      for (var i = 0; i < a.length; i++) { var s = a[i]; if (bDist(s.b, x, y, z) > d + k) continue; var v = s.f(x, y, z); d = d > 1e8 ? v : smin(d, v, k); }
-      return d;
+      var L = grid ? grid(x, y, z) : a, d = 1e9;
+      for (var i = 0; i < L.length; i++) { var s = L[i]; if (bFar(s.b, x, y, z, d + k)) continue; var v = s.f(x, y, z); d = d > 1e8 ? v : smin(d, v, k); }
+      return grid && d > RMAX ? RMAX : d;
     }, bUnion(a.map(function (s) { return s.b; })));
   }
   // subtract b.. from a; k > 0 rounds the cut edges
   function sub(a, k) {
     var cs = Array.prototype.slice.call(arguments, 2).filter(Boolean);
     k = k || 0;
+    var grid = childGrid(cs, RMAX + k, a.b);
     return mk(function (x, y, z) {
-      var d = a.f(x, y, z);
-      for (var i = 0; i < cs.length; i++) {
-        var s = cs[i]; if (bDist(s.b, x, y, z) > abs(d) + k + 0.01) continue;
+      var d = a.f(x, y, z), L = cs;
+      if (grid) { if (d > RMAX) return d; if (d < -RMAX) d = -RMAX; L = grid(x, y, z); }
+      for (var i = 0; i < L.length; i++) {
+        var s = L[i]; if (bFar(s.b, x, y, z, (d < 0 ? -d : d) + k + 0.01)) continue;
         var v = -s.f(x, y, z); d = k > 0 ? smax(d, v, k) : max(d, v);
       }
       return d;
@@ -304,6 +349,7 @@ var GSXS = (function () {
     // coarse pass: one sample per block of B cells; far blocks are filled with their sign only
     var B = 4, bx = Math.ceil((nx - 1) / B), by = Math.ceil((ny - 1) / B), bz = Math.ceil((nz - 1) / B);
     var thr = (B * h * 0.8661 + h * 0.75) * (opt.lip || 1), BS = new Int8Array(bx * by * bz);
+    var SK = 1 / (1.1 * (opt.lip || 1));
     for (var kz = 0; kz < bz; kz++) for (var ky = 0; ky < by; ky++) for (var kx = 0; kx < bx; kx++) {
       var dc = f(X0 + (kx + 0.5) * B * h, Y0 + (ky + 0.5) * B * h, Z0 + (kz + 0.5) * B * h);
       BS[(kz * by + ky) * bx + kx] = abs(dc) <= thr ? 0 : dc > 0 ? 1 : -1;
@@ -313,16 +359,20 @@ var GSXS = (function () {
     var BXi = [], BYi = [];
     for (var i = 0; i < nx; i++) BXi.push(blk(i, bx));
     for (var j = 0; j < ny; j++) BYi.push(blk(j, by));
+    var RN = new Int8Array(bx);
     function slice(z, out) {
       var zz = Z0 + z * h, kb = blk(z, bz);
       for (var j = 0; j < ny; j++) {
         var yy = Y0 + j * h, jb = BYi[j], o = j * nx;
-        for (var i = 0; i < nx; i++) {
-          var ib = BXi[i], near = false, sg = 1;
-          for (var a = 0; a < 2 && !near; a++) { var K = kb[a]; if (K < 0) continue;
-            for (var c = 0; c < 2 && !near; c++) { var J = jb[c]; if (J < 0) continue;
-              for (var e = 0; e < 2; e++) { var I = ib[e]; if (I < 0) continue; var v = BS[(K * by + J) * bx + I]; if (v === 0) { near = true; break; } sg = v; } } }
-          out[o + i] = near ? f(X0 + i * h, yy, zz) : sg * 1e9;
+        // along a row, a sample that lies well clear of the surface lets the next few points be skipped: no cell that the
+        // surface crosses has a corner further than 1.74 h from it, so those points only need their sign
+        for (var i = 0, skip = 0, ssg = 1; i < nx; i++) {
+          var ib = BXi[i], r0 = RN[ib[0]];
+          if (r0 !== 0 && (ib[1] < 0 || RN[ib[1]] !== 0)) { out[o + i] = r0 * 1e9; skip = 0; continue; }
+          if (skip > 0) { out[o + i] = ssg; skip--; continue; }
+          var fv = f(X0 + i * h, yy, zz), room = (fv < 0 ? -fv : fv) * SK - 2 * h;
+          out[o + i] = fv;
+          if (room >= h) { skip = (room / h) | 0; ssg = fv < 0 ? -1e9 : 1e9; }
         }
       }
     }
@@ -356,7 +406,8 @@ var GSXS = (function () {
       slice(z + 1, F1);
       Vc.fill(-1);
       // vertices of cell layer z
-      for (var y = 0; y < ny - 1; y++) for (var x = 0; x < nx - 1; x++) {
+      var KZ = min((z / B) | 0, bz - 1);
+      for (var y = 0; y < ny - 1; y++) for (var kc = 0, bo = (KZ * by + min((y / B) | 0, by - 1)) * bx; kc < bx; kc++) if (BS[bo + kc] === 0) for (var x = kc * B, xe = min(x + B, nx - 1); x < xe; x++) {
         var o = y * nx + x, mask = 0;
         cv[0] = F0[o]; cv[1] = F0[o + 1]; cv[2] = F0[o + nx]; cv[3] = F0[o + nx + 1];
         cv[4] = F1[o]; cv[5] = F1[o + 1]; cv[6] = F1[o + nx]; cv[7] = F1[o + nx + 1];
@@ -370,7 +421,15 @@ var GSXS = (function () {
           sx += CX[ea] + (CX[eb] - CX[ea]) * t; sy += CY[ea] + (CY[eb] - CY[ea]) * t; sz += CZ[ea] + (CZ[eb] - CZ[ea]) * t; ne++;
         }
         var ox = X0 + (x + sx / ne) * h, oy = Y0 + (y + sy / ne) * h, oz = Z0 + (z + sz / ne) * h, px = ox, py = oy, pz = oz;
-        for (var it = 0; it <= iters; it++) {
+        // where the field is linear across the cell (a flat face), its corners already give the gradient
+        var q1 = cv[0] + cv[7], q2 = cv[1] + cv[6], q3 = cv[2] + cv[5], q4 = cv[3] + cv[4];
+        var qlo = min(q1, q2, q3, q4), qhi = max(q1, q2, q3, q4), lin = iters === 0 && qhi - qlo < h * 0.004 && abs(qhi) < 8 * h;
+        if (lin) {
+          gx = cv[1] + cv[3] + cv[5] + cv[7] - cv[0] - cv[2] - cv[4] - cv[6]; gy = cv[2] + cv[3] + cv[6] + cv[7] - cv[0] - cv[1] - cv[4] - cv[5];
+          gz = cv[4] + cv[5] + cv[6] + cv[7] - cv[0] - cv[1] - cv[2] - cv[3];
+          var gq = sqrt(gx * gx + gy * gy + gz * gz) || 1e-9; gx /= gq; gy /= gq; gz /= gq;
+        }
+        else for (var it = 0; it <= iters; it++) {
           grad(px, py, pz);
           if (it === iters) break;
           var stp = clamp(gd, -h * 0.75, h * 0.75);
@@ -384,13 +443,13 @@ var GSXS = (function () {
         Vc[o] = cnt++;
       }
       // faces for edges lying in grid slice z (x and y edges): cells of layers z-1 (Vp) and z (Vc)
-      if (z > 0) for (var y2 = 0; y2 < ny - 1; y2++) for (var x2 = 0; x2 < nx - 1; x2++) {
+      if (z > 0) for (var y2 = 0; y2 < ny - 1; y2++) for (var kd = 0, bo2 = (KZ * by + min((y2 / B) | 0, by - 1)) * bx; kd < bx; kd++) if (BS[bo2 + kd] === 0) for (var x2 = kd * B, xe2 = min(x2 + B, nx - 1); x2 < xe2; x2++) {
         var o2 = y2 * nx + x2, s0 = F0[o2] < 0;
         if (y2 > 0 && s0 !== (F0[o2 + 1] < 0)) quad(Vp[o2 - nx], Vp[o2], Vc[o2], Vc[o2 - nx], !s0);
         if (x2 > 0 && s0 !== (F0[o2 + nx] < 0)) quad(Vp[o2 - 1], Vc[o2 - 1], Vc[o2], Vp[o2], !s0);
       }
       // faces for z edges between slices z and z+1: cells of layer z
-      for (var y3 = 1; y3 < ny - 1; y3++) for (var x3 = 1; x3 < nx - 1; x3++) {
+      for (var y3 = 1; y3 < ny - 1; y3++) for (var kf = 0, bo3 = (KZ * by + min((y3 / B) | 0, by - 1)) * bx; kf < bx; kf++) if (BS[bo3 + kf] === 0) for (var x3 = max(kf * B, 1), xe3 = min(kf * B + B, nx - 1); x3 < xe3; x3++) {
         var o3 = y3 * nx + x3, c0 = F0[o3] < 0;
         if (c0 === (F1[o3] < 0)) continue;
         quad(Vc[o3 - nx - 1], Vc[o3 - nx], Vc[o3], Vc[o3 - 1], !c0);

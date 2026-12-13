@@ -13,9 +13,11 @@ function gsxRes(h) {
 function gsxSm(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 function gsxLerp(a, b, t) { return a + (b - a) * t; }
 // SDF -> indexed BufferGeometry with gradient normals and box-projected uvs (same scale as the kit's)
+var gsxGeoT = [0, 0, 0];      // last mesh: milliseconds meshing, milliseconds thinning, triangles before thinning
 function gsxGeo(sdf, h, opt) {
-  var m = GSXS.mesh(sdf, gsxRes(h), opt);
-  if (!(opt && opt.dense) && m.tris > 3000) { try { m = gsxFlatten(m); } catch (e) { gsxRErr("gsxFlatten", e); } }
+  var t0 = performance.now(), m = GSXS.mesh(sdf, gsxRes(h), opt), t1 = performance.now(), tb = m.tris;
+  if (!(opt && opt.dense) && m.tris > 3000) { try { m = gsxThin(m, gsxRes(h)); } catch (e) { gsxRErr("gsxThin", e); } }
+  gsxGeoT = [Math.round(t1 - t0), Math.round(performance.now() - t1), tb];
   var n = m.verts, P = m.pos, Nn = m.nor, uv = new Float32Array(n * 2);
   for (var i = 0; i < n; i++) {
     var ax = Math.abs(Nn[i * 3]), ay = Math.abs(Nn[i * 3 + 1]), az = Math.abs(Nn[i * 3 + 2]);
@@ -36,6 +38,123 @@ function gsxGeo(sdf, h, opt) {
 // normal lies inside a flat face: it is folded into a neighbour (an edge collapse inside the plane), which leaves
 // the face with large triangles while its rim, and every curved surface, keep the full mesh. New triangles must
 // agree with the normals of their corners, so gently curved surfaces only thin out as far as they stay true.
+// Thin a surface-nets mesh without changing what is seen. A vertex is merged into a neighbour when (1) the neighbour
+// lies within a few hundredths of a millimetre of every face plane the vertex has stood for (a running quadric),
+// (2) no triangle turns away from the face it started as, and (3) no triangle ends up at a worse angle to the
+// normals at its corners than before. So flat faces lose their inner vertices, and tubes, fillets and creases are
+// thinned along their straight direction only; anything curved both ways keeps every vertex.
+function gsxThin(m, h) {
+  var P = m.pos, Nn = m.nor, I = new Uint32Array(m.idx), nv = m.verts, nt = I.length / 3, i, k, c, t;
+  var E2 = Math.pow(0.03 * (h || 0.6), 2), CN = 0.9994, CR = 0.9995, SL = 0.0004;
+  var Qd = new Float64Array(nv * 10), RN = new Float32Array(nt * 3), cnt = new Uint32Array(nv + 1);
+  for (t = 0; t < nt; t++) {
+    var a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, d = I[t * 3 + 2] * 3;
+    cnt[I[t * 3]]++; cnt[I[t * 3 + 1]]++; cnt[I[t * 3 + 2]]++;
+    var e1x = P[b] - P[a], e1y = P[b + 1] - P[a + 1], e1z = P[b + 2] - P[a + 2], e2x = P[d] - P[a], e2y = P[d + 1] - P[a + 1], e2z = P[d + 2] - P[a + 2];
+    var nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x, nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    if (!(nl > 1e-12)) continue;
+    nx /= nl; ny /= nl; nz /= nl;
+    RN[t * 3] = nx; RN[t * 3 + 1] = ny; RN[t * 3 + 2] = nz;
+    var pd = -(nx * P[a] + ny * P[a + 1] + nz * P[a + 2]);
+    for (c = 0; c < 3; c++) {
+      var q = I[t * 3 + c] * 10;
+      Qd[q] += nx * nx; Qd[q + 1] += nx * ny; Qd[q + 2] += nx * nz; Qd[q + 3] += nx * pd; Qd[q + 4] += ny * ny;
+      Qd[q + 5] += ny * nz; Qd[q + 6] += ny * pd; Qd[q + 7] += nz * nz; Qd[q + 8] += nz * pd; Qd[q + 9] += pd * pd;
+    }
+  }
+  // triangles round each vertex, in fixed slots (CAP per vertex) so the work stays in flat arrays
+  var CAP = 24, VN = new Uint8Array(nv), VT = new Int32Array(nv * CAP);
+  for (i = 0; i < nv; i++) if (cnt[i] > CAP) return m;
+  for (t = 0; t < nt; t++) for (c = 0; c < 3; c++) { var vq = I[t * 3 + c]; VT[vq * CAP + VN[vq]++] = t; }
+  var alive = new Uint8Array(nt).fill(1), mark = new Int32Array(nv).fill(-1), mark2 = new Int32Array(nv).fill(-1), stamp = 0, gone = 0;
+  var dirty = new Uint8Array(nv).fill(1), WO = new Float32Array(nt).fill(2);
+  var rm = function (vert, tri) { var o = vert * CAP, n = VN[vert]; for (var q = 0; q < n; q++) if (VT[o + q] === tri) { VT[o + q] = VT[o + n - 1]; VN[vert] = n - 1; return; } };
+  for (var pass = 0; pass < 12; pass++) {
+    var did = 0;
+    for (var v = 0; v < nv; v++) {
+      if (!dirty[v]) continue;
+      var tb = v * CAP, nd = VN[v];
+      if (nd < 3) { dirty[v] = 0; continue; }
+      for (k = 0; k < nd; k++) { t = VT[tb + k] * 3; mark[I[t]] = v; mark[I[t + 1]] = v; mark[I[t + 2]] = v; }
+      var best = -1, qv = v * 10;
+      for (k = 0; k < nd && best < 0; k++) {
+        for (c = 0; c < 3 && best < 0; c++) {
+          var u = I[VT[tb + k] * 3 + c];
+          if (u === v) continue;
+          // a neighbour whose own normal points elsewhere cannot stand in for this vertex: skip it before the costly tests
+          if (Nn[v * 3] * Nn[u * 3] + Nn[v * 3 + 1] * Nn[u * 3 + 1] + Nn[v * 3 + 2] * Nn[u * 3 + 2] < 0.9986) continue;
+          var ux = P[u * 3], uy = P[u * 3 + 1], uz = P[u * 3 + 2];
+          var cost = Qd[qv] * ux * ux + Qd[qv + 4] * uy * uy + Qd[qv + 7] * uz * uz + 2 * (Qd[qv + 1] * ux * uy + Qd[qv + 2] * ux * uz + Qd[qv + 5] * uy * uz + Qd[qv + 3] * ux + Qd[qv + 6] * uy + Qd[qv + 8] * uz) + Qd[qv + 9];
+          if (cost > E2) continue;
+          var ub = u * CAP, nu = VN[u];
+          if (nu + nd - 4 > CAP) continue;
+          // the edge v-u must be an ordinary inside edge: two triangles on it, and no other shared neighbour
+          var shared = 0, common = 0, j, w;
+          stamp++;
+          for (j = 0; j < nu; j++) {
+            t = VT[ub + j] * 3;
+            if (I[t] === v || I[t + 1] === v || I[t + 2] === v) shared++;
+            for (var e = 0; e < 3; e++) { w = I[t + e]; if (w !== u && w !== v && mark[w] === v && mark2[w] !== stamp) { mark2[w] = stamp; common++; } }
+          }
+          if (shared !== 2 || common !== 2) continue;
+          var ok = true;
+          for (j = 0; j < nd && ok; j++) {
+            var tj = VT[tb + j]; t = tj * 3;
+            var i0 = I[t], i1 = I[t + 1], i2 = I[t + 2];
+            if (i0 === u || i1 === u || i2 === u) continue;
+            var ax, ay, az, bx, by, bz, cx, cy, cz, cl, wo = WO[tj];
+            if (wo > 1.5) {
+              // the triangle as it is, for its present angle to the corner normals (kept until the triangle changes)
+              ax = P[i1 * 3] - P[i0 * 3]; ay = P[i1 * 3 + 1] - P[i0 * 3 + 1]; az = P[i1 * 3 + 2] - P[i0 * 3 + 2];
+              bx = P[i2 * 3] - P[i0 * 3]; by = P[i2 * 3 + 1] - P[i0 * 3 + 1]; bz = P[i2 * 3 + 2] - P[i0 * 3 + 2];
+              cx = ay * bz - az * by; cy = az * bx - ax * bz; cz = ax * by - ay * bx; cl = Math.sqrt(cx * cx + cy * cy + cz * cz) || 1e-12;
+              cx /= cl; cy /= cl; cz /= cl;
+              wo = WO[tj] = Math.min(cx * Nn[i0 * 3] + cy * Nn[i0 * 3 + 1] + cz * Nn[i0 * 3 + 2], cx * Nn[i1 * 3] + cy * Nn[i1 * 3 + 1] + cz * Nn[i1 * 3 + 2], cx * Nn[i2 * 3] + cy * Nn[i2 * 3 + 1] + cz * Nn[i2 * 3 + 2]);
+            }
+            if (i0 === v) i0 = u; else if (i1 === v) i1 = u; else i2 = u;
+            ax = P[i1 * 3] - P[i0 * 3]; ay = P[i1 * 3 + 1] - P[i0 * 3 + 1]; az = P[i1 * 3 + 2] - P[i0 * 3 + 2];
+            bx = P[i2 * 3] - P[i0 * 3]; by = P[i2 * 3 + 1] - P[i0 * 3 + 1]; bz = P[i2 * 3 + 2] - P[i0 * 3 + 2];
+            cx = ay * bz - az * by; cy = az * bx - ax * bz; cz = ax * by - ay * bx; cl = Math.sqrt(cx * cx + cy * cy + cz * cz);
+            var l1 = ax * ax + ay * ay + az * az, l2 = bx * bx + by * by + bz * bz, l3 = (ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz);
+            if (!(cl > 0.012 * Math.max(l1, l2, l3))) { ok = false; break; }
+            cx /= cl; cy /= cl; cz /= cl;
+            if (cx * RN[t] + cy * RN[t + 1] + cz * RN[t + 2] < CR) { ok = false; break; }
+            var wn = Math.min(cx * Nn[i0 * 3] + cy * Nn[i0 * 3 + 1] + cz * Nn[i0 * 3 + 2], cx * Nn[i1 * 3] + cy * Nn[i1 * 3 + 1] + cz * Nn[i1 * 3 + 2], cx * Nn[i2 * 3] + cy * Nn[i2 * 3 + 1] + cz * Nn[i2 * 3 + 2]);
+            if (wn < CN && wn < wo - SL) ok = false;
+          }
+          if (ok) best = u;
+        }
+      }
+      if (best < 0) { dirty[v] = 0; continue; }
+      for (k = 0; k < nd; k++) {
+        var tr = VT[tb + k], q0 = I[tr * 3], q1 = I[tr * 3 + 1], q2 = I[tr * 3 + 2];
+        dirty[q0] = 1; dirty[q1] = 1; dirty[q2] = 1;
+        if (q0 === best || q1 === best || q2 === best) {
+          alive[tr] = 0;
+          if (q0 !== v) rm(q0, tr);
+          if (q1 !== v) rm(q1, tr);
+          if (q2 !== v) rm(q2, tr);
+        } else {
+          if (q0 === v) I[tr * 3] = best; else if (q1 === v) I[tr * 3 + 1] = best; else I[tr * 3 + 2] = best;
+          VT[best * CAP + VN[best]++] = tr; WO[tr] = 2;
+        }
+      }
+      var qb = best * 10;
+      for (k = 0; k < 10; k++) Qd[qb + k] += Qd[qv + k];
+      VN[v] = 0; dirty[v] = 0; gone++; did++;
+    }
+    if (did < nv * 0.003) break;
+  }
+  if (!gone) return m;
+  var map = new Int32Array(nv).fill(-1), n2 = 0, ni = 0, out = new Uint32Array((nt - gone * 2) * 3 + 6);
+  for (t = 0; t < nt; t++) {
+    if (!alive[t]) continue;
+    for (c = 0; c < 3; c++) { var vv = I[t * 3 + c]; if (map[vv] < 0) map[vv] = n2++; out[ni++] = map[vv]; }
+  }
+  var P2 = new Float32Array(n2 * 3), N2 = new Float32Array(n2 * 3);
+  for (i = 0; i < nv; i++) { var o = map[i]; if (o < 0) continue; P2[o * 3] = P[i * 3]; P2[o * 3 + 1] = P[i * 3 + 1]; P2[o * 3 + 2] = P[i * 3 + 2]; N2[o * 3] = Nn[i * 3]; N2[o * 3 + 1] = Nn[i * 3 + 1]; N2[o * 3 + 2] = Nn[i * 3 + 2]; }
+  return { pos: P2, nor: N2, idx: out.subarray(0, ni), verts: n2, tris: ni / 3 };
+}
 function gsxFlatten(m) {
   var P = m.pos, Nn = m.nor, I = new Uint32Array(m.idx), nv = m.verts, nt = I.length / 3, i, k, c, t;
   var CT = 0.99996, CN = 0.9999;
@@ -179,7 +298,7 @@ function gsxPart() {
       var r = any ? kb.build() : [];
       for (var i = 0; i < sd.length; i++) {
         var t0 = performance.now(), g = gsxGeo(sd[i].s, sd[i].h, sd[i].opt);
-        gsxTimes.push([sd[i].mat, Math.round(performance.now() - t0), g.index ? g.index.count / 3 : g.attributes.position.count / 3]);
+        gsxTimes.push([sd[i].mat, Math.round(performance.now() - t0), g.index ? g.index.count / 3 : g.attributes.position.count / 3].concat(gsxGeoT));
         if (gsxTimes.length > 400) gsxTimes.splice(0, 200);
         if (sd[i].fn) {
           var sp = gsxSplitGeo(g, sd[i].fn);
