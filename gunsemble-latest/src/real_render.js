@@ -438,9 +438,21 @@ var GSX_PR_FBODY = [
   "    diffuseColor.rgb *= 1.0 - ( tQ.x < 1.5 ? 0.14 : 0.2 ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
   "  }",
   // micro grain and the slow waviness of forged parts, fixed to the part
+  // (on brushed metal the grain is hairlines along the part's length that tilt the surface across them only)
   "  if ( gsxMic.y > 0.0 ) {",
-  "    vec3 gJ = gsxNzL( gP / gsxMic.x ).xyz + gsxNzL( gP.zxy / ( gsxMic.x * 1.63 ) + vec3( 7.7 ) ).yzx - 1.0;",
-  "    normal = normalize( normal + mat3( viewMatrix ) * gJ * gsxMic.y );",
+  "#ifdef USE_ANISOTROPY",
+  "    vec3 gPm = vec3( gP.x / 14.0, gP.y, gP.z );",
+  "#else",
+  "    vec3 gPm = gP;",
+  "#endif",
+  "    vec3 gJ = gsxNzL( gPm / gsxMic.x ).xyz + gsxNzL( gPm.zxy / ( gsxMic.x * 1.63 ) + vec3( 7.7 ) ).yzx - 1.0;",
+  "    vec3 gJv = mat3( viewMatrix ) * gJ;",
+  "#ifdef USE_ANISOTROPY",
+  // (seen from far the hairlines are finer than a pixel and would only sparkle: they fade to a third there)
+  "    { vec3 gAxn = normalize( vGsxAx ); gJv -= gAxn * ( dot( gJv, gAxn ) * 0.85 );",
+  "      gJv *= clamp( gsxMic.x * 2.2 / max( length( dFdx( gP ) ) + length( dFdy( gP ) ), 1e-5 ), 0.33, 1.0 ); }",
+  "#endif",
+  "    normal = normalize( normal + gJv * gsxMic.y );",
   "  }",
   "  if ( gsxMic.w > 0.0 ) {",
   "    vec3 gWv3 = gsxNzS( gP / gsxMic.z + vec3( 1.9 ) ).xyz - 0.5;",
@@ -510,6 +522,32 @@ var GSX_PR_FGLINT = [
   "#endif",
   ""
 ].join("\n");
+// Brushed metal: fine grooves run along the part (the direction gsxGrain gives), so the surface scatters light
+// across them and hardly along them. Its reflection of the studio is the mirror image smeared across the grooves:
+// the average over normals tilted that way, weighted like the groove slopes. (three.js bends the normal once
+// instead, which keeps a panel's edge hard and, on a dome, makes a hard-edged streak.) `bitangent` is the
+// across-groove direction here. The lite tier keeps the single bent normal.
+var GSX_PR_FANISO = [
+  "#ifdef GSX_PR_LITE",
+  "vec3 bentNormal = cross( bitangent, viewDir ); bentNormal = normalize( cross( bentNormal, bitangent ) );",
+  "bentNormal = normalize( mix( bentNormal, normal, pow2( pow2( 1.0 - anisotropy * ( 1.0 - roughness ) ) ) ) );",
+  "return getIBLRadiance( viewDir, bentNormal, roughness );",
+  "#else",
+  "vec3 gAc = bitangent - normal * dot( bitangent, normal ); gAc *= inversesqrt( max( dot( gAc, gAc ), 1e-8 ) );",
+  "float gSp = atan( mix( roughness * roughness, 1.0, anisotropy * anisotropy ) ) * 1.5;",
+  "float gRl = max( roughness, 0.53 * gSp );",
+  "vec3 gAcc = vec3( 0.0 ); float gSum = 0.0;",
+  "for ( int gi = 0; gi < 9; gi ++ ) {",
+  "  float gs = float( gi ) * 0.25 - 1.0; float gth = gs * gSp;",
+  "  vec3 gm = normal * cos( gth ) + gAc * sin( gth );",
+  "  float gw = exp( - 2.25 * gs * gs ) * max( dot( gm, viewDir ), 0.0 );",
+  "  gAcc += gw * getIBLRadiance( viewDir, gm, gRl ); gSum += gw;",
+  "}",
+  "if ( gSum > 1e-4 ) return gAcc / gSum;",
+  "return getIBLRadiance( viewDir, normal, roughness );",
+  "#endif",
+  ""
+].join("\n");
 var gsxPrChunks = null;
 function gsxPrPatch() {
   if (gsxPrChunks) return gsxPrChunks;
@@ -518,6 +556,8 @@ function gsxPrPatch() {
   var env = sw(C.envmap_physical_pars_fragment,
     "reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );",
     "reflectVec = gsxPrPar( transformDirectionByInverseViewMatrix( reflectVec, viewMatrix ) );", "env");
+  var an = /vec3 bentNormal = cross\( bitangent, viewDir \);\s*bentNormal = normalize\( cross\( bentNormal, bitangent \) \);\s*bentNormal = normalize\( mix\( bentNormal, normal, pow2\( pow2\( 1\.0 - anisotropy \* \( 1\.0 - roughness \) \) \) \) \);\s*return getIBLRadiance\( viewDir, bentNormal, roughness \);/;
+  if (an.test(env)) env = env.replace(an, GSX_PR_FANISO); else bad.push("fan");
   var call = "( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;";
   var begin = sw(C.lights_fragment_begin, "directLight.color *= " + call,
     "gsxS = " + call + " gsxTop = min( gsxTop, gsxS ); gsxLd = directLight.direction; directLight.color *= gsxS;", "shadow");
@@ -558,7 +598,7 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr19" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr21" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {

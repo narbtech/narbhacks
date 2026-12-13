@@ -106,7 +106,7 @@ function gsxRevFrame(enc) {
 }
 // side plate with its three screws (the rear one hides under most grips)
 function gsxRevScrew(x, y, r, z, slot) {
-  var head = gsxTurnZ([[z - 0.5, 0], [z - 0.5, r], [z + 0.12, r], [z + 0.3, r - 0.35], [z + 0.34, 0]], x, y, 20);
+  var head = gsxTurnZ([[z - 0.5, 0], [z - 0.5, r], [z + 0.12, r], [z + 0.3, r - 0.35], [z + 0.34, 0]], x, y, 32);
   return Qe(head, Ut(X(x - r - 0.3, x + r + 0.3, y - 0.24, y + 0.24, z - 0.1, z + 0.6), slot, [x, y, 0]));
 }
 function gsxRevSidePlate() {
@@ -115,6 +115,51 @@ function gsxRevSidePlate() {
   var plate = G.extrude({ d: function (x, y) { return S.d(x, y) + 0.07; }, b: S.b }, 0.68, 0.14, hw - 0.69);
   return gsxPart().sdf("metal", plate, 0.42)
     .kit("steel", gsxRevScrew(22.4, -39.4, 2.4, hw, 25), gsxRevScrew(-13.2, -49.9, 1.7, hw, -40), gsxRevScrew(-39.2, -38.6, 1.9, hw, 70))
+    .out();
+}
+// cylinder release (left side): a thumb latch that lies on the frame's flat behind the recoil shield. Its front
+// is a thin flat held by a slotted nut; behind a short ramp the thumb pad stands proud and is checkered. The upper
+// front corner is cut back so loaded rounds clear it. The extended one is a longer, thicker paddle with grooves,
+// its top edge following the frame's hump. The push-button kind is a checkered button in a round seat.
+function gsxRevRelease(t) {
+  t = t ?? "std";
+  var G = GSXS, hw = xr.HALF_W, ext = t === "ext";
+  if (t === "button") {
+    var bx = -14.4, by = xr.CYL_Y - 0.4;
+    return gsxPart()
+      .kit("metal", gsxMirror(gsxTurnZ([[hw - 0.4, 0], [hw - 0.4, 5.3], [hw + 0.3, 5.3], [hw + 0.5, 5.05], [hw + 0.5, 4.4], [hw + 0.12, 4.32], [hw + 0.12, 0]], bx, by, 36)))
+      .kit("metal", gsxMirror(gsxTurnZ([[hw - 0.4, 0], [hw - 0.4, 4.12], [hw + 1.35, 4.12], [hw + 1.75, 3.7], [hw + 1.75, 0]], bx, by, 36)))
+      .tex("metal", [2, 0, 0.85], Q(3.45, -(hw + 1.79), -(hw + 1.7), bx, by, 30))
+      .out();
+  }
+  var o = ext ? [[-11.6, -10.6, 1.2], [-20, -10.9, 3], [-26.4, -14.6, 2.2], [-26.6, -20.6, 2.4], [-9.4, -20.3, 1.3], [-8.9, -17.2, 1]]
+    : [[-11.8, -10.9, 1.2], [-22.4, -12.2, 2.2], [-22.7, -19.4, 2.4], [-9.5, -19.9, 1.2], [-9, -17, 1]];
+  var S = G.shape([G.fillet(o)], 0.1);
+  // thickness: the front flat, then the ramp up to the pad, which keeps rising a little to its rear end
+  // (the ramp's bends must stay well over a cell in radius, or the mesher takes parts of them for sharp edges)
+  var xs = ext ? -17 : -16, rl = ext ? 2.6 : 1.7, xe = (ext ? -26.6 : -22.7) + 0.6, t0 = 1.45, t1 = ext ? 3.7 : 2.8, t2 = ext ? 5 : 3.4, sl = (t2 - t1) / (xs - xe);
+  var th = function (x) { return t0 + (t1 - t0) * gsxSs(xs + rl, xs, x) + sl * Math.min(xs - xe, Math.max(0, xs - x)); };
+  var body = G.inter(G.extrude(S, th, 0.32, -hw), G.plane(0, 0, 1, -hw + 0.3));
+  // the cut face of the pad: the outline's rear part drawn in by 0.75 mm, laid on the pad's slope
+  var pad = [], x1 = xs - 0.55, k, a, b, ins = 0.75;
+  var inset = o.map(function (p, n) {
+    var pa = o[(n + o.length - 1) % o.length], pb = o[(n + 1) % o.length];
+    var ux = p[0] - pa[0], uy = p[1] - pa[1], vx = pb[0] - p[0], vy = pb[1] - p[1], lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+    // inward normals of the two edges (the outline runs counter-clockwise in x, y), then the mitre
+    var n1 = [-uy / lu, ux / lu], n2 = [-vy / lv, vx / lv], mx = n1[0] + n2[0], my = n1[1] + n2[1], d = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+    return [p[0] + mx * ins / d, p[1] + my * ins / d, Math.max(0.5, p[2] - ins)];
+  });
+  for (k = 0; k < inset.length; k++) {
+    a = inset[k]; b = inset[(k + 1) % inset.length];
+    if (a[0] <= x1) pad.push(a);
+    if ((a[0] - x1) * (b[0] - x1) < 0) pad.push([x1, a[1] + (b[1] - a[1]) * (x1 - a[0]) / (b[0] - a[0]), 0.35]);
+  }
+  var face = q(N(pad), -0.09, 0.02, 0);
+  face.translate(-xs, 0, 0); face.rotateY(-Math.atan(sl)); face.translate(xs, 0, -(hw + t1));
+  return gsxPart()
+    .sdf("metal", body, 0.2)
+    .tex("metal", ext ? [3, Math.PI / 2, 1.25] : [2, 0, 0.9], face)
+    .kit("metal", gsxMirror(gsxRevScrew(-12.3, -15, 1.9, hw + t0 + 0.1, 20)))
     .out();
 }
 // yoke (crane): the arm in front of the cylinder, its pivot barrel along the bottom, and the tube the cylinder turns on

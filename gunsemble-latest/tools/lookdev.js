@@ -1,4 +1,5 @@
-// usage: node bench.js <debugdir> <outdir> [shots comma|all] [quality]
+// usage: node tools/lookdev.js <debugdir> <outdir> [shots comma|all] [quality]
+// extra shots through env SHOTS (JSON): {name: {plat, view, focus, zoom, picks: {slot: id}, hide: [keys], explode: 1, orbit: [deg, deg], crop: [cx, cy, k]}}
 // Lookdev bench: a fixed set of camera shots re-rendered after every round.
 const { chromium } = require('playwright');
 const SHOTS = {
@@ -51,6 +52,9 @@ const SHOTS = {
     if (s.orbit) { await page.evaluate((o) => window.__gs.tr.orbit(o[0], o[1]), s.orbit); await page.waitForTimeout(1200); }
     if (s.zoom) { await page.evaluate((z) => window.__gs.tr.zoomBy(z), s.zoom); await page.waitForTimeout(2000); }
     await page.evaluate(() => window.__gs.ue.getState().select(null)); await page.waitForTimeout(1500);
+    // crop: [cx, cy, k] draws the part of the view around (cx, cy) (fractions of the canvas) magnified k times,
+    // with the camera where it is: the way to look closely at a small part (focusOn leaves room for the side panel)
+    if (s.crop) { await page.evaluate((q) => { const t = window.__gs.tr, cam = t.camera, W = t.width, H = t.height, k = q[2]; cam.setViewOffset(W, H, q[0] * W - W / (2 * k), q[1] * H - H / (2 * k), W / k, H / k); cam.updateProjectionMatrix(); t.zoomBy(1); }, s.crop); await page.waitForTimeout(2500); }
     const c = await page.$('canvas'); const box = c ? await c.boundingBox() : null;
     await page.screenshot({ path: `${outd}/${n}.png`, clip: box || undefined });
     if (process.env.MASK) {
@@ -84,6 +88,7 @@ const SHOTS = {
       await page.evaluate(() => { const g = window.__gsxPr; for (const mat of g.mats().values()) { mat.wireframe = false; mat.needsUpdate = true; } window.__gs.tr.orbit(-0.00002, 0); });
       await page.waitForTimeout(2000);
     }
+    if (s.crop) { await page.evaluate(() => { const t = window.__gs.tr; t.camera.clearViewOffset(); t.camera.updateProjectionMatrix(); t.zoomBy(1); }); await page.waitForTimeout(300); }
     if (s.explode !== undefined || s.hide) { await page.evaluate(() => { const st = window.__gs.ue.getState(); st.setExplode(0); st.showAll(); }); await page.waitForTimeout(1500); }
     if (s.picks) { await page.evaluate(() => window.__gs.ue.getState().resetBuild()); await page.waitForTimeout(2000); }
     const errs = await page.evaluate(() => ((window.__gs && window.__gs.gsxRErrs) || []));

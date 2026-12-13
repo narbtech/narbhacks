@@ -98,7 +98,7 @@ rep('ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalSc
 # Constants: cylinder radius, where the frame's front face is and the frame width.
 rep('xr={CYL_Y:-13,CYL_R:20,CYL_X0:0,CYL_X1:42,TOP:13,NOSE_X:58,HALF_W:9,RAIL_X0:2,RAIL_X1:40,RAIL_TOP:19,PLATE_H:5,RAKE:32}',
     'xr={CYL_Y:-13,CYL_R:19.7,CYL_X0:0,CYL_X1:42,TOP:13,NOSE_X:59.6,HALF_W:9.5,RAIL_X0:2,RAIL_X1:40,RAIL_TOP:19,PLATE_H:5,RAKE:32}')
-hook('vCe','gsxRevFrame'); hook('yCe','gsxRevSidePlate'); hook('pCe','gsxRevCrane')
+hook('vCe','gsxRevFrame'); hook('yCe','gsxRevSidePlate'); hook('pCe','gsxRevCrane'); hook('xCe','gsxRevRelease')
 hook('MCe','gsxRevBarrel')
 hook('lCe','gsxRevCylinder'); hook('ICe','gsxRevTrigger'); hook('TCe','gsxRevFront')
 # the rear sight builder is told when the frame is the single-action one (that one keeps the base sight)
