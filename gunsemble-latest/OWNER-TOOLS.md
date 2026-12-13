@@ -976,18 +976,105 @@ build, a shared link, Update with another gun, and the library's Delete).
 Earlier groups were brought up to the new wording (unit 192, `zd` 38, `zd2`
 19). The 18 builds of `tools/owner2_check.js` read as in round 11.
 
+## Round 13: the ammunition you zeroed with (13 December 2026, live version 1797196155-7216)
+
+The zero record named a load from Gunsemble's list: the one picked on the
+zero card, which the card's figures are worked out for. That is often not
+what the owner shot. Hunters most of all zero with ammunition the list does
+not have, and a record that names a listed load the owner never fired reads
+as if it were their ammunition. The round 11 consult ranked this next after a
+record per saved build. Now the owner can type the ammunition as it is printed
+on the box, and its lot number, and both are kept with the zero record, on the
+device only, like the rest of the record. Nothing here is looked up or worked
+out: these are the owner's own words, and the card says its figures stay
+worked out for the load picked on the card.
+
+![The "Your zero" box with the ammunition the owner typed](screenshots/owner13-record.jpg)
+
+Why a lot number: an ammunition recall can cover only some lots. Hornady's
+recall notice for its 350 Legend 150 gr SP (item 81199, 29 August 2024) lists
+16 lots, says other lots are not affected, and says the item and lot numbers
+are printed on the box label. An owner who kept the lot can answer a notice
+like that without the box. Gunsemble does not check lots against recalls, and
+says so next to the box and in the owner file.
+
+Why the line about other ammunition: Shooting Illustrated's article on zeroing
+with different ammunition says each load can land somewhere else and advises
+shooting each one to see. So under the record, every time: "Shooting other
+ammunition now? It can move where your shots land: shoot a group with it at a
+target to check your zero before you rely on it." The app makes no guess about
+how far.
+
+| What changed | Why it matters |
+| --- | --- |
+| Under the day of the zero, two optional boxes: "Ammunition you zeroed with (optional)", read with "As printed on the box: maker, product name and bullet weight." (slug weight on a shotgun), and "Lot number (optional)", read with "As printed on the box. An ammunition recall can cover only some lots. Gunsemble does not check your lot against recalls." Under both: "Kept with the record as you typed it. The card's figures stay worked out for the load picked on this card." The Hornady notice is the source shown with them | The words come from the box in the owner's hand, so there is nothing to choose from a list and nothing to get wrong by picking. The note keeps the owner's ammunition and the card's figures apart |
+| The line above the button says what will be recorded: "This will record: 100 yd zero, Leupold VX-Freedom 3-9x40, and the load picked on this card, 150 gr FMJ-BT (range)." and, where the card lists more than one load, "If the Load list above has the bullet you shot, pick it first." | The figures are only as close as the load they use, so the owner is asked to pick the nearest listed load before recording |
+| The record reads "On record: 100 yd zero, shot 13 December 2026. Load picked on the card: 150 gr FMJ-BT (range)." and then "Ammunition you zeroed with, as you typed it: Hornady American Whitetail 150 gr, lot 3150523." with a Change button, or "Ammunition you zeroed with: not added." with Add it | The app's load and the owner's ammunition are named apart, so neither reads as the other. "Load" became "load picked" everywhere (the card, the build summary, the owner file and its saved file), because "load" alone could mean the ammunition the owner shot |
+| Change and Add it open the two boxes for that zero only: "Only for your zero of 13 December 2026. Zeroed again with other ammunition since? Cancel and record a new zero instead." Save writes those words and nothing else; Cancel, or Escape in the boxes, changes nothing and says so. Records from rounds 11 and 12 get their ammunition this way without recording again | A typing mistake is fixed without making a new zero with today's date and the parts on screen. The sentence keeps the boxes from being used for a zero shot with other ammunition |
+| Under a record, the form for a new zero is a group named "Zeroed again? Record the new zero here." Its boxes start empty, and "Same ammunition as before" copies in the words of the zero on record. When the old record has words and nothing is typed for the new one, the Replace question adds "The ammunition you typed for the old one is not carried over." | The consult's reason: a hunter who zeroes again after switching brands must not find the old brand on the new zero. Empty boxes can leave a new record incomplete, with one press to fix, but never wrong |
+| Record pressed again with the same setup, day and distance and other words typed: nothing new is recorded, and the words move into the boxes that correct the zero on record: "This is already on record: 100 yd zero, shot 13 December 2026. What you typed is in the boxes above: press Save to keep it with this zero, or Cancel." | An owner who types the lot after recording is not told to record again, and their typing is not lost |
+| The build summary shows the ammunition the owner typed, not the lot. The owner file shows both, with "Gunsemble does not check your lot against recalls."; the file it saves says "Ammunition the owner zeroed with, as typed: …" and "Gunsemble did not check the lot against recalls." The saved picture of the zero card carries none of it | The lot is what a recall notice asks for, and the owner file is where an owner looks when a notice comes out. The picture's table is worked out for the load picked, so the owner's words stay off it |
+| What is typed is kept as typed, up to 120 and 40 characters. Control characters become spaces, characters that change text direction are removed, and the owner's words are shown in their own text-direction box | A name pasted from a web page keeps no hidden characters, and words in a right-to-left script cannot reorder the app's own sentence around them |
+
+![Change opens the boxes for the zero on record only](screenshots/owner13-change.jpg)
+
+**A code review and a hands-on QA pass, then fixes.** Two agents that did not
+write the code reviewed it. The worst finding: with Change open in one tab and
+the record replaced in another, Save wrote the words onto the new record, which
+the owner had not seen. Save now writes only to the record it was opened for;
+when that record changed or went away in another tab, the boxes close and the
+card says nothing was saved. Also fixed: characters that change text direction
+could make the app's own words read in another order; the result of one step
+stayed on screen after the next; Escape in the boxes closed the whole card;
+"lot" was doubled when the owner typed "Lot 123"; a full stop was doubled after
+words that end with one; the lot box was narrower than the other; and words
+typed for a zero already on record were dropped. Each is pinned by a check.
+
+**Accessibility.** The axe-core scan (WCAG 2.1 A and AA) is clean at 1440×1000 and on a
+390×844 touch screen in every new state: no record yet, a record with the
+owner's words, the boxes opened by Change, Record pressed again for the zero
+on record, a change made in another tab, the build summary and the owner
+file. Each box is named by its label and read with its hint and the note
+under it; Change and "Same ammunition as before" are read with the line they
+act on. Text is at least 5.4:1 against its background, the edges of the
+boxes 3.6:1, and focus shows a 2 px outline. After Change, focus goes into
+the first box; after Save, Cancel or Escape it goes back to Change, and the
+result is read out in a status line. On the touch screen every new button
+and box is at least 44 px tall.
+
+Known limits. The app says each one where it applies, or it is listed here:
+
+- Gunsemble does not check the lot against recall notices, and says so by the
+  box and in the owner file.
+- The words are not compared with the load picked: they can name another
+  bullet weight than the figures use. The note by the boxes says the figures
+  are for the load picked.
+- The words are kept on this device only, like the rest of the record, and
+  never go into share links, build codes, profile exports or sync.
+- The saved picture of the card does not carry the words.
+
+Checks: `tools/owner2_unit.js` now runs 714 checks in 22 groups. Round 13
+added `ammo` (33: the helpers in the page, then the card from no record to a
+record with words, Change, Save, Cancel, Escape, a refused save, Same ammunition
+as before and Record pressed again), `ammo3` (13: Replace with and without
+words, a refused Record, another tab changing or removing the record, hidden
+characters, right-to-left words, removing the words, and the build summary) and
+`ammo2` (6: the words in a record shared by unsaved builds, its move to a saved
+build, Change on a saved build, its owner file, and a shotgun's slug wording).
+Earlier groups were brought up to the "load picked" wording.
+
 ## Ideas not built yet
 
 Ideas that came out of the round 10 and round 11 consults and hold up. Each
 one uses something only Gunsemble knows about the owner's own guns. The
-first six came with round 11's zero record, in the order the consult
-would build them (its first, a record per saved build, is round 12). Facts the consult agents gave from memory are not in this
+first five came with round 11's zero record, in the order the consult
+would build them (its first, a record per saved build, is round 12, and its
+second, the ammunition the owner zeroed with, is round 13). Facts the consult agents gave from memory are not in this
 table: every figure will be read from a published source before it goes into
 the app.
 
 | Idea | Who it helps and why it belongs in Gunsemble | What it needs first |
 | --- | --- | --- |
-| "Ammunition you shot", in the owner's words | Everyone with a record, hunters most, whose load is rarely on the list. The record's load is one the app lists, which the owner may never have fired. A box for the name printed on the box, and an optional lot number, makes the record true, and the app can then ask "still what you shoot?" instead of assuming | Nothing to research: these are the owner's own words. The card's figures stay worked out for the listed load, and the box has to say so |
 | A short history of "zeroed" and "checked" entries | Hunters who check before each season, owners who move a scope between rifles, and anyone who pressed the wrong button. Each press would add an entry instead of replacing the last, so the history is also the undo, and each entry carries its setup without the owner writing it down | "Checked" is the owner's word, so no tick and no interval for checking unless a published source gives one. The backup file has to carry it |
 | "Not the one you zeroed with" where parts are picked | Anyone planning a purchase. Seeing in the part picker that a new scope or barrel brings a range trip and ammunition with it, before buying, turns a warning after the fact into planning. Only a configurator knows the before and the after | Design in the part picker. The mark must mean only "this part is in your record", never that other parts leave the zero alone |
 | A reminder on a day the owner picks | Hunters and owners who shoot a few times a year. The calendar file maker is already there for batteries; the reminder can name the gun, the parts in the record and the zero distance. The owner picks the day and the app proposes none | Nothing to research. The reminder has to say it is not a statement about the zero |
@@ -1048,7 +1135,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 in round 7, 181 in round 8, 235 in round 9, 327 in round 10 in seven groups (unit, data, reload, card, card2, keep and date), 580 in round 11 in 16 groups (round 11 added `zd`, `zd2`, `zd3`, `seat`, `seat2`, `seat3`, `seat4`, `irons` and `irons2`), and 662 since round 12 in 19 groups (round 12 added `link`, `link2` and `link3`). Each group runs in under 3 minutes and the whole file in about 19, so run the groups you need (`O2_ONLY=unit,data` runs only those two groups, in about 15 seconds; `O2_ONLY=card` runs the zero card checks in a little over 2 minutes; `O2_ONLY=reload,date` takes about 3 minutes). 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 in round 7, 181 in round 8, 235 in round 9, 327 in round 10 in seven groups (unit, data, reload, card, card2, keep and date), 580 in round 11 in 16 groups (round 11 added `zd`, `zd2`, `zd3`, `seat`, `seat2`, `seat3`, `seat4`, `irons` and `irons2`), 662 in round 12 in 19 groups (round 12 added `link`, `link2` and `link3`), and 714 since round 13 in 22 groups (round 13 added `ammo`, `ammo2` and `ammo3`). Each group runs in under 3 minutes and all 22, one after another, in about half an hour, so run the groups you need (`O2_ONLY=unit,data` runs only those two groups, in about 15 seconds; `O2_ONLY=card` runs the zero card checks in a little over 2 minutes; `O2_ONLY=reload,date` takes about 3 minutes). 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,
@@ -1098,6 +1185,16 @@ Round 2:
   section 6 adds the Delete question's sentence (`gsxDelNote`) and the two app
   fixes (the account page's "Open in 3D", and `gsxShareFirst` for shared
   links). `tools/build.py` now applies 86 edits.
+- Round 13: `src/owner_tools.js` gained the ammunition the owner zeroed
+  with and its lot number: `am` and `lot` in the zero record, cleaned by
+  `gsxZdTyped` (control characters become spaces, characters that change text
+  direction are removed, 120 and 40 characters), shown through `gsxZdAmParts`,
+  `gsxZdAmTxt`, `gsxZdAmNodes` and `gsxZdAmHtml` (each part in a `bdi`
+  element), and corrected by `gsxZdTypedPut`, which writes only to the record
+  the boxes were opened for (compared by `gsxZdSig`). `gsxUseDialog` sends
+  Escape inside a `[data-gsx-esc]` element to that element as a `gsx-esc`
+  event instead of closing the dialog. One source record (the Hornady recall
+  notice). No research files, no change to `tools/build.py` or the hooks.
 - `tools/owner2_check.js`: 18 builds with the new sections read and
   photographed, and the planner with seven saved builds; no page errors.
 - `tools/owner2_a11y.js`: axe-core WCAG 2.1 AA scan and keyboard checks.
