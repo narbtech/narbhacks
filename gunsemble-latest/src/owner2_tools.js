@@ -609,7 +609,7 @@ function GsxCan() {
           })),
           missing.length ? gsxH("p", { className: "gsx-own-note" }, "Not in the planner yet (no maker data on file): " + missing.join(", ") + ".") : null),
         gsxH("div", { className: "gsx-own-main" },
-          !items.length ? gsxH("div", { className: "gsx-card", style: { padding: "12px" } }, gsxH("p", { className: "gsx-v" }, loading ? "Loading your saved builds…" : "No saved builds yet."), gsxH("p", { className: "gsx-d" }, "Save each gun you own as a build (Save, at the top of the configurator) to compare them here.")) : null,
+          !items.length ? gsxH("div", { className: "gsx-card", style: { padding: "12px" } }, gsxH("p", { className: "gsx-v" }, loading ? "Loading your saved builds…" : "No saved builds yet."), gsxH("p", { className: "gsx-d" }, "Save each gun you own as a build (Save build, at the top of the screen or under More) to compare them here.")) : null,
           cur ? gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
             gsxH("p", { className: "gsx-k" }, "Suppressor"),
             gsxH("p", { className: "gsx-v", style: { fontSize: "15px", fontWeight: 600 } }, cur.c.b + " " + cur.c.n),

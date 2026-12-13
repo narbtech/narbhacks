@@ -422,8 +422,25 @@ const fs = require('fs');
         ['Scope: Maker Scope 3-9x40; Scope rings: Medium rings; Barrel: Sporter, 22"; Muzzle device: none; Load: 150 gr soft point',
           'Scope: Maker Scope 3-9x40 (3 rail slots back from where the build first puts it); Scope rings: Medium rings; Barrel: Sporter, 22"; Muzzle device: none; Load: 150 gr soft point',
           'Scope: Maker Scope 3-9x40 (1 rail slot forward of where the build first puts it)']);
-      eq('whose record it is: one per listed model, or one for all builds of a platform with no listing', [t.zdNote('Winchester XPR', null), t.zdNote(null, 'bolt-action rifle')],
-        ['Gunsemble keeps one zero record for the Winchester XPR. If you own two, it is for the one you recorded last.', 'Gunsemble keeps one zero record for all your bolt-action rifle builds that do not start from a listed model. Recording another replaces it.']);
+      eq('where a record is kept, in words: each saved build has its own; a build that is not saved shares one with the unsaved builds of its listed model, or of its platform when it has no listing',
+        [t.zdWhose({ gun: 'winchester-xpr', bid: 'bmx12345', name: 'Deer rifle' }, 'Winchester XPR', null), t.zdWhose('winchester-xpr', 'Winchester XPR', null), t.zdWhose({ gun: 'bolt', bid: null }, null, 'bolt-action rifle'),
+          t.zdWhose({ gun: 'bolt', bid: null, amb: [{ id: 'b1', name: 'A' }, { id: 'b2', name: 'B' }] }, null, 'bolt-action rifle')],
+        ['Saved on this device only. Each saved build gets its own record.',
+          'Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved Winchester XPR builds. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).',
+          'Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved bolt-action rifle builds that have no firearm listing. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).',
+          'Saved on this device only. Each saved build gets its own record.']);
+      eq('the line naming the saved build at the top of the zero card: opened or saved here, with or without changes, or only the same as it',
+        [t.zdTop({ gun: 'g', bid: 'b1', name: 'Deer rifle', pin: true, exact: true }), t.zdTop({ gun: 'g', bid: 'b1', name: 'Deer rifle', pin: true, exact: false }), t.zdTop({ gun: 'g', bid: 'b1', name: 'Deer rifle', pin: false, exact: true }), t.zdTop('g')],
+        ['For your saved build \u201cDeer rifle\u201d.', 'For your saved build \u201cDeer rifle\u201d. The build on screen has changes you have not saved.',
+          'This build is the same as your saved build \u201cDeer rifle\u201d, so it uses that build\'s record. If it is another gun, save it as a build of its own.', '']);
+      eq('the sight a record was made with, in words', [t.zdWith(zd), t.zdWith(Object.assign({}, zd, { hold: [{ k: 'sight', l: 'Sights', id: 'none', n: 'none' }] }))], ['with the Maker Scope 3-9x40', 'with no sight']);
+      eq('the gun a saved build is for: its listing, else the listing in its code, else its platform',
+        [t.savedGun({ code: 'bolt;fa=winchester-xpr', firearmId: 'winchester-xpr' }), t.savedGun({ code: 'bolt;fa=winchester-xpr;optic=x' }), t.savedGun({ code: 'ar15;upper=x' }), t.savedGun({ code: 5 }), t.savedGun(null)],
+        ['winchester-xpr', 'winchester-xpr', 'ar15', null, null]);
+      eq('what a set of owner records holds, enough to tell whose they are: the last four characters of a serial number',
+        [t.ownSays({ serial: ' AB-4471 ', notes: 'x', paid: '' }), t.ownSays({ serial: '4471' }), t.ownSays({}), t.ownSays(null)],
+        [['serial number ending in 4471', 'notes'], ['serial number'], [], []]);
+      eq('the saved build an owner record key belongs to', [t.ownBid('b:bmx1@winchester-xpr'), t.ownBid('f:winchester-xpr'), t.ownBid(5)], ['bmx1', null, null]);
       eq('an age reads in months up to a year, then in whole years', [32, 59, 60, 100, 364, 365, 366, 730, 731, 1650].map(t.ago),
         ['over a month ago', 'over a month ago', 'about 2 months ago', 'about 3 months ago', 'about 12 months ago', 'about 12 months ago', 'over a year ago', 'over a year ago', 'over 2 years ago', 'over 4 years ago']);
       eq('the day of a zero carries its age once it is over a month back, and never in plain form (the saved owner file)',
@@ -436,13 +453,14 @@ const fs = require('fs');
         [3, -4, 99, -99, 0, 0, 0]);
       // the saved owner file: no age (it is read long after it is made), whose record it is, and the setup's differences
       {
+        const NOTE12 = 'Gunsemble had not tied this zero record to one gun when this file was made, so it may be for another Winchester XPR.';
         const st = window.__gs.ue.getState(), parts = t.ownParts(st.def, st.build);
-        const row = z => (/<tr><th>Zero on record<\/th><td>(.*?)<\/td><\/tr>/.exec(t.ownHtml({ title: 'T', sub: '', rec: {}, withSerial: false, parts, recalls: [], recallLine: null, code: '', makerUrl: null, zero: z, zeroNote: z ? t.zdNote('Maker Rifle', null) : null })) || [])[1] || null;
+        const row = z => (/<tr><th>Zero on record<\/th><td>(.*?)<\/td><\/tr>/.exec(t.ownHtml({ title: 'T', sub: '', rec: {}, withSerial: false, parts, recalls: [], recallLine: null, code: '', makerUrl: null, zero: z, zeroNote: z ? NOTE12 : null })) || [])[1] || null;
         const old = Object.assign(copy(zd), { at: ago(100) });
         eq('the saved owner file names the day without an age, the setup it was shot with, how the build differs, and whose record it is; with no record it has no row',
           [row({ zd: old, diff: [] }), row({ zd: old, diff: t.zdDiff(old, now({ barrel: { id: 'b16', n: 'Carbine' } })) }).replace(/^.*not that setup/, '...'), row(null)],
-          [t.zdWhen(old, true) + '. Recorded with: Scope: Maker Scope 3-9x40; Scope rings: Medium rings; Barrel: Sporter, 22&quot;; Muzzle device: none; Load: 150 gr soft point. Gunsemble keeps one zero record for the Maker Rifle. If you own two, it is for the one you recorded last.',
-            '... (barrel). Gunsemble keeps one zero record for the Maker Rifle. If you own two, it is for the one you recorded last.', null]);
+          [t.zdWhen(old, true) + '. Recorded with: Scope: Maker Scope 3-9x40; Scope rings: Medium rings; Barrel: Sporter, 22&quot;; Muzzle device: none; Load: 150 gr soft point. ' + NOTE12,
+            '... (barrel). ' + NOTE12, null]);
       }
       // recording and removing, in the gun's kept record
       const ZK2 = o.zeroKey, was2 = localStorage.getItem(ZK2), rev0 = window.__gs.gsxStore().getState().zeroRev || 0;
@@ -716,7 +734,7 @@ const fs = require('fs');
     return T;
   }));
 
-  if (!run('reload') && !run('card') && !run('card2') && !run('keep') && !run('zd') && !run('zd2') && !run('zd3') && !run('seat') && !run('seat2') && !run('seat3') && !run('seat4') && !run('irons') && !run('irons2') && !run('date')) return finish();
+  if (!run('reload') && !run('card') && !run('card2') && !run('keep') && !run('zd') && !run('zd2') && !run('zd3') && !run('link') && !run('link2') && !run('link3') && !run('seat') && !run('seat2') && !run('seat3') && !run('seat4') && !run('irons') && !run('irons2') && !run('date')) return finish();
 
   // ---------------------------------------------------------------- save-and-reload checks
   const openSummary = async () => {
@@ -1360,8 +1378,12 @@ const fs = require('fs');
         will: will ? will.innerText.trim() : null, dayLabel: ((s.querySelector('label[for="gsx-zd-day"]') || {}).innerText || '').trim(),
         day: day ? { v: day.value, min: day.min, max: day.max, bad: [day.getAttribute('aria-invalid'), day.getAttribute('aria-describedby')].join(), border: getComputedStyle(day).borderTopColor } : null };
     });
-    // the row about the record in the build summary
-    const sum = () => page.evaluate(() => { const s = document.querySelector('#gsx-zd-sum'); return s ? { t: s.innerText.replace(/\n+/g, ' | ').trim(), warn: s.classList.contains('warn'), info: !!s.querySelector('span.gsx-lvl-note') } : null; });
+    // the row about the record in the build summary; whose: its line on whose record it is (round 12), left out of t
+    const sum = () => page.evaluate(() => {
+      const s = document.querySelector('#gsx-zd-sum'); if (!s) return null;
+      const tx = e => e.innerText.replace(/\n+/g, ' | ').trim(), w = s.querySelector('#gsx-zd-sum-whose'), wt = w ? tx(w) : null;
+      return { t: wt ? tx(s).replace(' | ' + wt, '') : tx(s), whose: wt, warn: s.classList.contains('warn'), info: !!s.querySelector('span.gsx-lvl-note') };
+    });
     const key = async (sel, k) => { await page.focus(sel); await page.keyboard.press(k || 'Enter'); await page.waitForTimeout(450); };
     const days = () => page.evaluate(() => { const f = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }; return { today: f(0), earlier: f(-12), next: f(1), ahead: f(5) }; });
     const srcHosts = sel => page.evaluate(sel => [...document.querySelectorAll(sel + ' a[href]')].map(a => a.getAttribute('href')).filter(u => /silencerco|warnescopemounts|shootingillustrated|fieldandstream/.test(u)).map(u => u.split('/')[2]), sel);
@@ -1386,7 +1408,7 @@ const fs = require('fs');
       const last = seen.filter(t => /^Made with Gunsemble/.test(t)).pop() || '';
       return { last, fits: g.measureText(last).width <= c.width - 120 };
     });
-    const FOOT = 'Saved on this device only. Gunsemble keeps one zero record for the Winchester XPR. If you own two, it is for the one you recorded last.';
+    const FOOT = 'Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved Winchester XPR builds. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).';
     const VXF = 'Leupold VX-Freedom 3-9x40', PST = 'Vortex Viper PST Gen II 5-25x50 FFP', FMJ = '150 gr FMJ-BT (range)';
     const FOLLOW = 'scope, scope base, scope rings, barrel, muzzle device';
     const OPEN = 'YOUR ZERO | Zeroed (sighted in) at the range? Record it here. Gunsemble will then tell you when the ';
@@ -1512,9 +1534,9 @@ const fs = require('fs');
       const html = blobs.length ? await blobs[blobs.length - 1].text() : '';
       return { dlg: d ? d.innerText.replace(/\n+/g, ' | ').trim() : null, row: (/<tr><th>Zero on record<\/th><td>(.*?)<\/td><\/tr>/.exec(html) || [])[1] || null, n: blobs.length };
     });
-    const NOTE = 'Gunsemble keeps one zero record for the Winchester XPR. If you own two, it is for the one you recorded last.';
-    T('the owner file shows the zero on record and whose record it is, and the file it saves lists the setup it was shot with',
-      of.dlg === 'ZERO ON RECORD | 200 yd, shot ' + nice(days.earlier) + '. Load: ' + FMJ + '. It goes into the saved file. ' + NOTE &&
+    const NOTE = 'Gunsemble had not tied this zero record to one gun when this file was made, so it may be for another Winchester XPR.';
+    T('the owner file shows the zero on record, and the file it saves lists the setup it was shot with and that the record was shared by unsaved builds',
+      of.dlg === 'ZERO ON RECORD | 200 yd, shot ' + nice(days.earlier) + '. Load: ' + FMJ + '. It goes into the owner file when you save it.' &&
       of.row === '200 yd, shot ' + nice(days.earlier) + '. Recorded with: Scope: ' + PST + '; Scope base: One-piece Picatinny base; Scope rings: High Picatinny rings; Barrel: Sporter contour, 22&quot;; Muzzle device: none; Load: ' + FMJ + '. ' + NOTE, of);
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     // remove it, from the keyboard
@@ -1598,7 +1620,7 @@ const fs = require('fs');
     let b = await record(), z = await stored('ar15');
     const zcAr = z ? z.d : null;
     T('a build with no listing says its record is for every such build of the platform, and follows the optic, barrel, muzzle device and load',
-      b.t.endsWith('Saved on this device only. Gunsemble keeps one zero record for all your AR-15 rifle builds that do not start from a listed model. Recording another replaces it.') && b.t.includes('The build on screen has the same optic, barrel, muzzle device and load as when you recorded.') && !!z && z.hold.map(e => e.k).join() === 'sight,barrel,muzzle', { b, z });
+      b.t.endsWith('Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved AR-15 rifle builds that have no firearm listing. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).') && b.t.includes('The build on screen has the same optic, barrel, muzzle device and load as when you recorded.') && !!z && z.hold.map(e => e.k).join() === 'sight,barrel,muzzle', { b, z });
     await nudge(-3);
     let s = await sum();
     T('sliding the optic 3 rail slots back is a difference of its own, with no sources (no source read says what that does to a zero)', !!s && s.t === notSame('optic position', zcAr) && !(await srcHosts('section[aria-label="Ammo and performance"]')).length, s);
@@ -1672,7 +1694,7 @@ const fs = require('fs');
     await key('#gsx-zd-sum-rm');
     s = await sum();
     const foc = await page.evaluate(() => document.activeElement && document.activeElement.id);
-    T('Remove there takes the record off, says so in a live region, and keeps focus on the greyed-out button', !!s && s.t === 'No zero on record | The record for this gun was removed. | Remove this record | Record removed.' && foc === 'gsx-zd-sum-rm' &&
+    T('Remove there takes the record off, says so in a live region, and keeps focus on the greyed-out button', !!s && s.t === 'No zero on record | The record shared by all unsaved 12 gauge shotgun builds that have no firearm listing was removed. | Remove this record | Record removed.' && foc === 'gsx-zd-sum-rm' &&
       (await page.evaluate(() => [document.querySelector('#gsx-zd-sum-rm').getAttribute('aria-disabled'), document.querySelector('#gsx-zd-sum-msg').getAttribute('role')].join())) === 'true,status' && !(await stored('shotgun')), { s, foc });
     await tidy();
   } catch (e) { all.push({ g: 'zd2', name: 'zd2 checks ran', ok: false, got: String(e).slice(0, 300) }); }
@@ -1802,6 +1824,399 @@ const fs = require('fs');
   });
   // the part each platform's optic mounts on, where it has one: the sweep starts once from each of its options
   const SEAT_MOUNT = { ak: 'opticMount', bolt: 'scopeBase', lever: 'rail', rimfire: 'rail', classic: 'opticMount', shotgun: 'opticMount', revolver: 'opticMount', m1911: 'opticPlate', pistol: 'slide', hammer: 'slide' };
+  // ---------------------------------------------------------------- round 12: a record for each saved build
+  // Which saved build is on screen (link), and the records kept with it on the zero card, in the build summary and
+  // in the owner file (link2). Each group puts back what it found on the device.
+  const linkHelpers = () => {
+    // the saved build on screen: its name, then " =" when the build is only the same as it (not opened, saved or
+    // picked here) and " *" when the build on screen has changes not saved; "amb: A | B" when it is the same as two
+    // or more saved builds and none is picked
+    const S = () => page.evaluate(() => { const s = window.__gs.o2.t.savedOnScreen(); return !s ? null : s.amb ? 'amb: ' + s.amb.map(x => x.label).join(' | ') : s.name + (s.pin ? '' : ' =') + (s.exact ? '' : ' *'); });
+    const act = async (f, a, ms) => { await page.evaluate(f, a); await page.waitForTimeout(ms == null ? 1200 : ms); };
+    const save = name => act(n => { window.__gs.Sf.getState().save(n, undefined, 'owned'); }, name, 400);
+    const ids = () => page.evaluate(() => Object.fromEntries(window.__gs.Sf.getState().builds.map(b => [b.name, b.id])));
+    const restore = async name => { const m = await ids(); await act(async id => { await window.__gs.Sf.getState().restore(id); }, m[name], 1600); await openSummary(); };
+    const pick = (slot, id) => act(([a, b]) => window.__gs.ue.getState().setPick(a, b), [slot, id], 900);
+    const KEYS = ['gunsemble:zero-records', 'gunsemble:zero-setup', 'gunsemble:owner-records', 'gunsemble:records-missing'];
+    const stash = () => page.evaluate(K => Object.fromEntries(K.map(k => [k, localStorage.getItem(k)])), KEYS);
+    const clearLib = async () => { await page.evaluate(K => { const S = window.__gs.Sf.getState(); S.builds.slice().forEach(b => S.remove(b.id)); K.forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('gunsemble:saved-on-screen'); }, KEYS); await page.waitForTimeout(300); };
+    const unstash = async o => { await clearLib(); await page.evaluate(o => { Object.keys(o).forEach(k => { if (o[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, o[k]); }); }, o); };
+    const ZDB = () => page.evaluate(() => JSON.parse(localStorage.getItem('gunsemble:zero-records') || '{}'));
+    const OWN = () => page.evaluate(() => JSON.parse(localStorage.getItem('gunsemble:owner-records') || '{}'));
+    const gunRec = g => page.evaluate(g => { const o = JSON.parse(localStorage.getItem('gunsemble:zero-setup') || '{}'); return (o[g] && o[g].zd) || null; }, g);
+    const code = () => page.evaluate(() => window.__gs.ue.getState().code());
+    const recKey = () => page.evaluate(() => { const s = window.__gs.ue.getState(); return window.__gs.o2.t.ownRecKey(s.def, s.build); });
+    return { S, act, save, ids, restore, pick, stash, clearLib, unstash, ZDB, OWN, gunRec, code, recKey };
+  };
+  const XPR = 'winchester-xpr';
+  if (run('link')) try {
+    const T = (name, cond, info) => all.push({ g: 'link', name, ok: !!cond, got: cond ? undefined : info });
+    const { S, act, save, ids, restore, pick, stash, clearLib, unstash, ZDB, OWN, code } = linkHelpers();
+    const kept = await stash();
+    try {
+      await clearLib();
+      await openFa(XPR);
+      T('with nothing saved, no saved build is on screen', (await S()) === null, await S());
+      await save('Deer rifle');
+      T('saving the build on screen makes it the saved build on screen', (await S()) === 'Deer rifle', await S());
+      await pick('optic', 'ba-op-pst');
+      T('changing a part keeps it, as that saved build with changes not saved', (await S()) === 'Deer rifle *', await S());
+      await save('Range rifle');
+      T('saving it under another name makes the new saved build the one on screen', (await S()) === 'Range rifle', await S());
+      await restore('Deer rifle');
+      await pick('optic', 'ba-op-pst');
+      T('a part change that makes a saved build that was opened the same as another saved build keeps the one opened, with changes', (await S()) === 'Deer rifle *', await S());
+      await openFa(XPR);
+      T('the model opened again from the catalog is the same as the first saved build: that one, as the same only', (await S()) === 'Deer rifle =', await S());
+      await pick('optic', 'ba-op-pst');
+      T('being the same follows the build: with the scope the second saved build has, it is that one', (await S()) === 'Range rifle =', await S());
+      await pick('rings', 'ba-rg-high');
+      T('changed again, it is the same as no saved build: none', (await S()) === null, await S());
+      await openFa('glock-19-gen5-mos');
+      T('opening another gun: no saved build on screen', (await S()) === null, await S());
+      await restore('Deer rifle');
+      T('opening a saved build from the library makes it the one on screen', (await S()) === 'Deer rifle', await S());
+      // two saved builds with the same code: the one opened from the library is the one on screen
+      const m0 = await ids();
+      await act(id => { window.__gs.Sf.getState().duplicate(id); }, m0['Deer rifle'], 400);
+      T('a copy made in the library leaves the saved build on screen as it was', (await S()) === 'Deer rifle', await S());
+      await restore('Deer rifle copy');
+      T('opening the copy from the library makes the copy the one on screen, though both have the same code', (await S()) === 'Deer rifle copy', await S());
+      await act(() => window.__gs.ue.getState().resetBuild(), null, 900);
+      T('Reset gives the factory build, which both have: the copy, already on screen, stays', (await S()) === 'Deer rifle copy', await S());
+      await restore('Deer rifle');
+      T('opening the first one again makes it the one on screen', (await S()) === 'Deer rifle', await S());
+      // a build code that no saved build has (a shared link) is not a saved build, even for the same gun
+      await act(async () => { await window.__gs.ue.getState().openCode('bolt;fa=winchester-xpr;optic=ba-op-vxf'); }, null, 1600);
+      T('a build code for the same gun that no saved build has is not a saved build', (await S()) === null, [await S(), await code()]);
+      await pick('optic', 'ba-op-pst');
+      T('a build that is not saved, changed to be exactly like a saved build, is that saved build, as the same only', (await S()) === 'Range rifle =', await S());
+      // "Back to": a code this tab had on screen as a saved build with changes
+      await restore('Range rifle'); await pick('rings', 'ba-rg-high');
+      const chg = await code();
+      await openFa('glock-19-gen5-mos');
+      await act(async c => { await window.__gs.ue.getState().openCode(c); }, chg, 1600);
+      T('opening again a code this tab had on screen as a saved build with changes makes it that saved build again', (await S()) === 'Range rifle *', [await S(), chg]);
+      await reload(); await openSummary();
+      T('after a reload the build on screen is still that saved build', (await S()) === 'Range rifle *' && (await code()) === chg, await S());
+      T('what is followed is kept for this tab only: build codes, saved builds and guns, and nothing about the gun\'s owner',
+        await page.evaluate(() => { const k = JSON.parse(sessionStorage.getItem('gunsemble:saved-on-screen')); return !!k && Object.keys(k).join() === 'mem' && k.mem.every(x => x.length === 3 && /^b[0-9a-z]+$/.test(x[1])) && localStorage.getItem('gunsemble:saved-on-screen') === null; }),
+        await page.evaluate(() => sessionStorage.getItem('gunsemble:saved-on-screen')));
+      // Update: a saved build takes what is on screen, and is then the one on screen
+      const m1 = await ids();
+      await act(id => { window.__gs.Sf.getState().overwrite(id); }, m1['Deer rifle'], 400);
+      T('updating a saved build with the build on screen makes it the saved build on screen', (await S()) === 'Deer rifle', await S());
+      // a record kept with each saved build, for each gun; deleting the build takes its records with it
+      const t = await page.evaluate(() => Object.keys(window.__gs.o2.t).filter(k => /^(zdbPut|zdbOf|zdAt|zdWhere|zdMove|recSweep|recDrop|delNote|linkPick|linkChoose)$/.test(k)).sort().join());
+      T('the helpers are there', t === 'delNote,linkChoose,linkPick,recDrop,recSweep,zdAt,zdMove,zdWhere,zdbOf,zdbPut', t);
+      const zd = { at: '2026-12-01', d: 100, cart: '308win', load: 'x', ln: 'Test load', hold: [{ k: 'sight', l: 'Scope', id: 'o:ba-op-pst', n: 'Test scope' }] };
+      const r1 = await page.evaluate(([a, b, z]) => { const t = window.__gs.o2.t; return [t.zdbPut(a, 'winchester-xpr', z), t.zdbPut(b, 'winchester-xpr', Object.assign({}, z, { d: 200 })), !!t.zdbOf(a, 'winchester-xpr'), t.zdbOf(a, 'glock-19-gen5-mos'), t.zdbPut('not an id', 'winchester-xpr', z), t.zdbPut('__proto__', 'winchester-xpr', z), t.zdbId('p1-imported_7')]; }, [m1['Deer rifle'], m1['Range rifle'], zd]);
+      T('each saved build keeps its own record, shown only for the gun it was made for; an id no profile could hold is refused', JSON.stringify(r1) === '[true,true,true,null,false,false,true]', r1);
+      const r1b = await page.evaluate(([a, z]) => { const t = window.__gs.o2.t; return [t.zdbPut(a, 'glock-19-gen5-mos', Object.assign({}, z, { d: 25 })), (t.zdbOf(a, 'winchester-xpr') || {}).d, (t.zdbOf(a, 'glock-19-gen5-mos') || {}).d]; }, [m1['Deer rifle'], zd]);
+      T('a saved build keeps a record for each gun it has been, side by side', JSON.stringify(r1b) === '[true,100,25]', r1b);
+      await page.evaluate(id => { const a = JSON.parse(localStorage.getItem('gunsemble:owner-records') || '{}'); a['b:' + id + '@winchester-xpr'] = { serial: 'D-1' }; a['b:' + id + '@glock-19-gen5-mos'] = { notes: 'n' }; a['f:winchester-xpr'] = { serial: 'shared' }; localStorage.setItem('gunsemble:owner-records', JSON.stringify(a)); }, m1['Deer rifle']);
+      const note = await page.evaluate(([a, b]) => [window.__gs.o2.t.delNote(a), window.__gs.o2.t.delNote(b), window.__gs.o2.t.delNote('bnothing01')], [m1['Deer rifle'], m1['Range rifle']]);
+      T('the Delete question names what goes with each saved build', note[0] === ' Its zero record and owner file records are deleted with it.' && note[1] === ' Its zero record is deleted with it.' && note[2] === '', note);
+      await act(id => { window.__gs.Sf.getState().remove(id); }, m1['Deer rifle'], 400);
+      let z = await ZDB(), own = await OWN();
+      T('deleting a saved build takes its records with it, for every gun, and leaves the other\'s and the shared ones',
+        !z[m1['Deer rifle']] && !!z[m1['Range rifle']] && !Object.keys(own).some(k => k.indexOf('b:' + m1['Deer rifle']) === 0) && own['f:winchester-xpr'].serial === 'shared' && (await S()) === null, { z: Object.keys(z), own: Object.keys(own), s: await S() });
+      // records of a saved build that is in no library: kept 30 days from the first page load that finds it missing
+      const sw = await page.evaluate(([zd]) => {
+        const t = window.__gs.o2.t, ZK = 'gunsemble:zero-records', OK = 'gunsemble:owner-records', MK = t.recMissKey;
+        const rd = k => JSON.parse(localStorage.getItem(k) || '{}'), day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+        const z = rd(ZK); z.bzzgone01 = { 'winchester-xpr': zd }; z.bzzother1 = { 'winchester-xpr': zd }; localStorage.setItem(ZK, JSON.stringify(z));
+        const o = rd(OK); o['b:bzzgone01@winchester-xpr'] = { serial: 'X1' }; o['b:bzzgone02@glock-19-gen5-mos'] = { notes: 'n' }; localStorage.setItem(OK, JSON.stringify(o));
+        localStorage.setItem('gunsemble:library:pzztest', JSON.stringify([{ id: 'bzzother1', name: 'X', code: 'bolt;fa=winchester-xpr', firearmId: 'winchester-xpr', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' }]));
+        const out = {};
+        t.recSweep();
+        let m = rd(MK);
+        out.first = [Object.keys(m).sort().join(), m.bzzgone01 === day(0), !!rd(ZK).bzzgone01, !!rd(OK)['b:bzzgone01@winchester-xpr'], !!rd(OK)['b:bzzgone02@glock-19-gen5-mos']];
+        m.bzzgone01 = day(29); m.bzzgone02 = day(30); localStorage.setItem(MK, JSON.stringify(m));
+        localStorage.setItem('gunsemble:library:pzzbad', '{not json');
+        t.recSweep();
+        out.bad = [!!rd(OK)['b:bzzgone02@glock-19-gen5-mos'], rd(MK).bzzgone02 === day(30)];
+        localStorage.removeItem('gunsemble:library:pzzbad');
+        t.recSweep();
+        out.later = [!!rd(ZK).bzzgone01, !!rd(OK)['b:bzzgone01@winchester-xpr'], !!rd(OK)['b:bzzgone02@glock-19-gen5-mos'], !!rd(ZK).bzzother1, Object.keys(rd(MK)).sort().join()];
+        localStorage.removeItem('gunsemble:library:pzztest');
+        t.recSweep();
+        out.gone = [!!rd(ZK).bzzother1, rd(MK).bzzother1 === day(0)];
+        localStorage.setItem('gunsemble:library:pzztest', JSON.stringify([{ id: 'bzzother1', name: 'X', code: 'bolt;fa=winchester-xpr', firearmId: 'winchester-xpr', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' }]));
+        t.recSweep();
+        out.back = [!!rd(ZK).bzzother1, rd(MK).bzzother1 === undefined];
+        localStorage.removeItem('gunsemble:library:pzztest');
+        const z2 = rd(ZK); delete z2.bzzother1; delete z2.bzzgone01; localStorage.setItem(ZK, JSON.stringify(z2)); localStorage.removeItem(MK);
+        return out;
+      }, [zd]);
+      T('records of a saved build in no library are kept and marked with the day it was first found missing; one in another profile is not marked',
+        JSON.stringify(sw.first) === '["bzzgone01,bzzgone02",true,true,true,true]', sw.first);
+      T('with a library on the device that cannot be read, nothing is removed', JSON.stringify(sw.bad) === '[true,true]', sw.bad);
+      T('30 days after it was first found missing, its records go; at 29 days they stay', JSON.stringify(sw.later) === '[true,true,false,true,"bzzgone01"]', sw.later);
+      T('once that profile\'s library is gone, its saved build\'s records are kept and marked', JSON.stringify(sw.gone) === '[true,true]', sw.gone);
+      T('a saved build that comes back (a tab that still had it saves its library again) keeps its records, unmarked', JSON.stringify(sw.back) === '[true,true]', sw.back);
+      // records written by hand: the wrong shape is read as no record
+      const r2 = await page.evaluate(id => {
+        const t = window.__gs.o2.t, k = 'gunsemble:zero-records', was = localStorage.getItem(k), out = [];
+        for (const v of ['[]', '"x"', '{"' + id + '":[]}', '{"' + id + '":{"winchester-xpr":"x"}}', '{"' + id + '":{"gun":"winchester-xpr","zd":{"d":100}}}', '{"' + id + '":"x"}', 'not json']) { localStorage.setItem(k, v); out.push(t.zdbOf(id, 'winchester-xpr')); }
+        localStorage.setItem(k, was); return out;
+      }, m1['Range rifle']);
+      T('a store written by hand in the wrong shape is read as no record', JSON.stringify(r2) === '[null,null,null,null,null,null,null]', r2);
+    } finally { await unstash(kept); }
+    T('the device is left as it was found', JSON.stringify(await stash()) === JSON.stringify(kept) && (await ids().then(m => Object.keys(m).length)) === 0, null);
+  } catch (e) { all.push({ g: 'link', name: 'group ran to the end', ok: false, got: String(e && e.stack || e).slice(0, 600) }); }
+
+  const ownerHelpers = () => {
+    const ownerOpen = async () => { await page.evaluate(() => { const x = document.getElementById('gsx-own-open'); if (x) x.click(); }); await page.waitForTimeout(700); };
+    const owner = () => page.evaluate(() => {
+      const d = document.querySelector('[aria-label="Owner file"]'); if (!d) return null;
+      const g = id => d.querySelector('#' + id), tx = e => e ? e.innerText.replace(/\n+/g, ' | ').trim() : null;
+      return { whose: tx(g('gsx-o-whose')), pick: tx(g('gsx-o-pick')), loose: tx(g('gsx-o-loose')), msg: g('gsx-o-move-msg') ? { t: tx(g('gsx-o-move-msg')), live: g('gsx-o-move-msg').getAttribute('role') === 'status', warn: g('gsx-o-move-msg').classList.contains('gsx-lvl-warn') } : null,
+        serial: g('gsx-o-serial') ? g('gsx-o-serial').value : null, off: g('gsx-o-serial') ? g('gsx-o-serial').disabled : null, zero: tx(g('gsx-o-zero')), focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null };
+    });
+    const fileOf = () => page.evaluate(async () => {
+      const blobs = [], names = [], cou = URL.createObjectURL, ck = HTMLAnchorElement.prototype.click;
+      URL.createObjectURL = function (b) { blobs.push(b); return cou.apply(this, arguments); };
+      HTMLAnchorElement.prototype.click = function () { names.push(this.download || null); return ck.apply(this, arguments); };
+      try { const sv = [...document.querySelectorAll('[aria-label="Owner file"] button')].find(x => x.innerText.trim() === 'Save owner file'); if (sv) sv.click(); await new Promise(r => setTimeout(r, 600)); } finally { URL.createObjectURL = cou; HTMLAnchorElement.prototype.click = ck; }
+      const html = blobs.length ? await blobs[blobs.length - 1].text() : '';
+      return { name: names[names.length - 1] || null, head: (/<p class=m>(.*?)<\/p>/.exec(html) || [])[1] || null, row: (/<tr><th>Zero on record<\/th><td>(.*?)<\/td><\/tr>/.exec(html) || [])[1] || null };
+    });
+    return { ownerOpen, owner, fileOf };
+  };
+  const SAVE_EACH = 'save each gun as a build (Save build, at the top of the screen or under More).';
+  if (run('link2')) try {
+    const T = (name, cond, info) => all.push({ g: 'link2', name, ok: !!cond, got: cond ? undefined : info });
+    const { nice, blk, sum, key, days: dayList } = zdHelpers();
+    const { S, save, ids, restore, pick, stash, clearLib, unstash, ZDB, OWN, gunRec } = linkHelpers();
+    const { ownerOpen, owner, fileOf } = ownerHelpers();
+    const days = await dayList();
+    const kept = await stash();
+    const LQ = '“', RQ = '”', FMJ = '150 gr FMJ-BT (range)';
+    const q = n => LQ + n + RQ;
+    try {
+      await clearLib();
+      await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-vxf');
+      await save('Deer rifle');
+      await zeroCard();
+      let b = (await blk()) || {};
+      T('on a saved build the card names it at the top, and says at the foot that each saved build gets its own record',
+        b.t.startsWith('YOUR ZERO | For your saved build ' + q('Deer rifle') + '. | Zeroed (sighted in) at the range?') && b.t.endsWith('Saved on this device only. Each saved build gets its own record.'), b.t);
+      await key('#gsx-zd-rec');
+      const m = await ids(), deer = m['Deer rifle'];
+      let z = await ZDB();
+      T('recording there keeps the record with the saved build, for its gun, and not as the gun\'s shared record',
+        !!(z[deer] && z[deer][XPR]) && z[deer][XPR].d === 100 && z[deer][XPR].at === days.today && (await gunRec(XPR)) === null, { z, g: await gunRec(XPR) });
+      await closeCard();
+      let s = await sum();
+      T('the build summary says whose record it is', !!s && s.t === 'Zero on record: 100 yd, shot ' + nice(days.today) + ' | Same scope, scope base, scope rings, barrel, muzzle device and load on screen as recorded. Gunsemble cannot see the gun itself.' && s.whose === 'This record is for your saved build ' + q('Deer rifle') + '.', s);
+      // the build changed but not saved: still that saved build's record, and the card and summary say so
+      await pick('optic', 'ba-op-pst');
+      s = await sum();
+      T('with a part changed and not saved, the summary still names that saved build and says the build on screen has changes not saved',
+        !!s && s.whose === 'This record is for your saved build ' + q('Deer rifle') + '. The build on screen has changes you have not saved.', s);
+      await zeroCard(); b = (await blk()) || {};
+      T('and the card says so at the top',
+        b.t.startsWith('YOUR ZERO | For your saved build ' + q('Deer rifle') + '. The build on screen has changes you have not saved. | On record: 100 yd zero') && b.warn, b.t);
+      await closeCard();
+      // the same model, not saved: the record shared by its unsaved builds
+      await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-pst');
+      T('a fresh build of the model with another scope is not a saved build', (await S()) === null, await S());
+      await zeroCard(); b = (await blk()) || {};
+      T('a build that is not saved shows no record, and says it shares one record with the model\'s unsaved builds and how to give each gun its own',
+        b.t.startsWith('YOUR ZERO | Zeroed (sighted in) at the range?') && b.t.endsWith('Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved Winchester XPR builds. To give each gun its own record, ' + SAVE_EACH), b.t);
+      await key('#gsx-zd-rec'); await closeCard();
+      const shRec = await gunRec(XPR);
+      T('recorded there, it is the gun\'s shared record', !!shRec && Object.keys(await ZDB()).join() === deer, [shRec, Object.keys(await ZDB())]);
+      s = await sum();
+      T('the summary says all unsaved builds of the model share it', !!s && s.whose === 'All unsaved Winchester XPR builds share this record.', s);
+      const sightN = shRec ? shRec.hold.filter(e => e.k === 'sight')[0].n : '?';
+      // saved now: the shared record is offered to the new saved build
+      await save('Range rifle');
+      s = await sum();
+      T('once that build is saved, the summary says it has no record yet, and points to the zero card to move the shared one',
+        !!s && s.t === 'This saved build has no zero record yet | All unsaved Winchester XPR builds share a zero record: 100 yd with the ' + sightN + ', shot ' + nice(days.today) + '. If it is for this gun, open the zero card to move it to ' + q('Range rifle') + '.' && s.info && !s.warn, s);
+      await zeroCard(); b = (await blk()) || {};
+      const LOOSE = 'A ZERO RECORD SHARED BY UNSAVED BUILDS | All unsaved Winchester XPR builds share this record: 100 yd zero with the ' + sightN + ', shot ' + nice(days.today) + ', load ' + FMJ + '. If it is for this gun, move it to ' + q('Range rifle') + '. It then stops showing on unsaved builds. | Move the record to this saved build';
+      const lt = await page.evaluate(() => { const x = document.querySelector('#gsx-zd-loose'); return x ? x.innerText.replace(/\n+/g, ' | ').trim() : null; });
+      T('the card offers to move the shared record to this saved build, and says what it is', !!lt && lt.toUpperCase() === LOOSE.toUpperCase() && b.rec === 'Record my 100 yd zero', [lt, b.rec]);
+      await key('#gsx-zd-move');
+      b = (await blk()) || {};
+      z = await ZDB();
+      const range = (await ids())['Range rifle'];
+      T('moving it: the saved build has it, the shared one is gone, the message says so and focus goes to the record button',
+        b.msg === 'Record moved to ' + q('Range rifle') + '.' && b.focus === 'gsx-zd-rec' && !!(z[range] && z[range][XPR]) && z[range][XPR].hold[0].id === 'o:ba-op-pst' && (await gunRec(XPR)) === null && !!z[deer] &&
+          b.t.includes('On record: 100 yd zero') && !(await page.$('#gsx-zd-loose')), { b, z: Object.keys(z), g: await gunRec(XPR) });
+      // Remove on one saved build leaves the other's
+      await key('#gsx-zd-rm');
+      z = await ZDB();
+      T('Remove takes away only this saved build\'s record', !z[range] && !!z[deer], Object.keys(z));
+      await closeCard();
+      await restore('Deer rifle');
+      s = await sum();
+      T('the other saved build still shows its own record', !!s && /^Zero on record: 100 yd/.test(s.t) && s.whose === 'This record is for your saved build ' + q('Deer rifle') + '.', s);
+      // a record made in another tab shows here
+      await aux.evaluate(([id, g]) => { const a = JSON.parse(localStorage.getItem('gunsemble:zero-records') || '{}'); a[id][g] = Object.assign({}, a[id][g], { d: 200 }); localStorage.setItem('gunsemble:zero-records', JSON.stringify(a)); }, [deer, XPR]);
+      await page.waitForTimeout(900);
+      s = await sum();
+      T('a record changed in another tab is read again here', !!s && /^Zero on record: 200 yd/.test(s.t), s);
+      // the owner file: records kept with the saved build on screen, and the ones shared by unsaved builds offered to it
+      await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('gunsemble:owner-records') || '{}'); a['f:winchester-xpr'] = { serial: 'TEST-4471', notes: 'typed before saving' }; localStorage.setItem('gunsemble:owner-records', JSON.stringify(a)); });
+      await ownerOpen();
+      let o = (await owner()) || {};
+      T('the owner file names the saved build on screen, and offers the records typed for unsaved builds of the model, saying enough to tell whose they are',
+        o.whose === 'For your saved build ' + q('Deer rifle') + '.' && o.loose === 'All unsaved Winchester XPR builds share these records: serial number ending in 4471 and notes. If they are for this gun, move them to ' + q('Deer rifle') + '. They then stop showing on unsaved builds. | Move the records to this saved build' && o.serial === '' && !!o.msg && o.msg.live && o.msg.t === '', o);
+      await key('#gsx-o-move');
+      o = (await owner()) || {};
+      let own = await OWN();
+      T('moving them: the boxes fill, the message says so, focus goes to the serial number box, and they are kept for this saved build and gun',
+        o.serial === 'TEST-4471' && o.msg.t === 'Records moved to ' + q('Deer rifle') + '.' && !o.msg.warn && o.focus === 'gsx-o-serial' && !o.loose && !own['f:winchester-xpr'] && !!own['b:' + deer + '@' + XPR] && own['b:' + deer + '@' + XPR].serial === 'TEST-4471', { o, own });
+      const f1 = await fileOf();
+      T('the saved owner file is named after the saved build, names it inside, and its zero row has no note about shared records',
+        f1.name === 'owner-file-deer-rifle.html' && !!f1.head && f1.head.includes('<br>Saved build in Gunsemble: Deer rifle<br>') && !!f1.row && /^200 yd, shot /.test(f1.row) && !/another/.test(f1.row), f1);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      // a build with changes not saved: the records stay with the saved build, and the dialog says the parts are what is on screen
+      await pick('optic', 'ba-op-pst');
+      await ownerOpen(); o = (await owner()) || {};
+      T('with changes not saved, the records are still that saved build\'s, and the dialog says the parts listed are from the build on screen',
+        o.whose === 'For your saved build ' + q('Deer rifle') + '. The parts listed are from the build on screen, which has changes you have not saved.' && o.serial === 'TEST-4471', o);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      // a build that is not saved: the records shared by unsaved builds of the model
+      await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-strike');
+      await ownerOpen(); o = (await owner()) || {};
+      T('on a build that is not saved, the owner file says it shares its records with the model\'s unsaved builds, and how to give each gun its own',
+        o.whose === 'This build is not one of your saved builds, so it shares these records with all unsaved Winchester XPR builds. To give each gun its own records, ' + SAVE_EACH && o.serial === '' && o.loose === null && o.msg === null, o);
+      // a zero shared by unsaved builds goes into the file with a note
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      await zeroCard(); await key('#gsx-zd-rec'); await closeCard();
+      await ownerOpen();
+      const f2 = await fileOf();
+      T('a zero record shared by unsaved builds goes into the file with a note that it may be for another gun of the model',
+        !!f2.row && f2.row.includes('Gunsemble had not tied this zero record to one gun when this file was made, so it may be for another Winchester XPR.') && f2.name === 'owner-file-winchester-xpr.html', f2);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    } finally { await unstash(kept); }
+    T('the device is left as it was found', JSON.stringify(await stash()) === JSON.stringify(kept) && (await ids().then(m => Object.keys(m).length)) === 0, null);
+  } catch (e) { all.push({ g: 'link2', name: 'group ran to the end', ok: false, got: String(e && e.stack || e).slice(0, 600) }); }
+
+  if (run('link3')) try {
+    const T = (name, cond, info) => all.push({ g: 'link3', name, ok: !!cond, got: cond ? undefined : info });
+    const { blk, sum, key } = zdHelpers();
+    const { S, act, save, ids, restore, pick, stash, clearLib, unstash, ZDB, OWN, code, recKey } = linkHelpers();
+    const { ownerOpen, owner } = ownerHelpers();
+    const kept = await stash();
+    const q = n => '“' + n + '”';
+    const view = async h => { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(h === '#configurator' ? 2600 : 1500); };
+    const press = async (sel, label) => { await page.evaluate(([s, l]) => { const x = [...document.querySelectorAll(s + ' button')].find(x => x.innerText.trim() === l); if (x) x.focus(); }, [sel, label]); await page.keyboard.press('Enter'); await page.waitForTimeout(700); };
+    const focusId = () => page.evaluate(() => document.activeElement ? document.activeElement.id || document.activeElement.tagName : null);
+    const twins = async () => { await openFa('glock-19-gen5-mos'); await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-vxf'); };
+    try {
+      await clearLib();
+      // two saved builds of one setup: two of the same rifle in a family
+      await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-vxf');
+      await save('Rifle A');
+      const A = (await ids())['Rifle A'], codeA = await code();
+      await act(id => { const S = window.__gs.Sf.getState(), c = S.duplicate(id); S.rename(c.id, 'Rifle B'); }, A, 500);
+      const B = (await ids())['Rifle B'];
+      T('a copy leaves the first one on screen', (await S()) === 'Rifle A', await S());
+      await twins();
+      T('a build the same as two saved builds, neither opened, is taken for neither: the owner is asked which', (await S()) === 'amb: Rifle B | Rifle A', await S());
+      await zeroCard();
+      let b = (await blk()) || {};
+      T('the zero card asks which saved build it is, with a button for each, and offers no record until one is picked',
+        b.t === 'YOUR ZERO | This build is the same as your saved builds ' + q('Rifle B') + ' and ' + q('Rifle A') + '. Pick the one it is to see and record its zero: | Rifle B | Rifle A | Saved on this device only. Each saved build gets its own record.' && b.rec === null, b.t);
+      await press('#gsx-zd-pick', 'Rifle A');
+      b = (await blk()) || {};
+      T('picking one makes it the saved build on screen; the card names it and focus goes to that line',
+        (await S()) === 'Rifle A' && b.t.startsWith('YOUR ZERO | For your saved build ' + q('Rifle A') + '. | Zeroed (sighted in) at the range?') && b.focus === 'gsx-zd-whose', [await S(), b.t.slice(0, 120), b.focus]);
+      await key('#gsx-zd-rec');
+      let z = await ZDB();
+      T('the zero recorded then is kept with the one picked only', !!(z[A] && z[A][XPR]) && !z[B], Object.keys(z));
+      await closeCard();
+      // the same again from the catalog: the summary asks too, now that one of them keeps a record
+      await twins();
+      let s = await sum();
+      T('opened again from the catalog, the build summary asks which one it is, as one of them keeps a record',
+        !!s && s.t === 'Which saved build is this? | This build is the same as your saved builds ' + q('Rifle B') + ' and ' + q('Rifle A') + '. Pick the one it is to see its zero record: | Rifle B | Rifle A' && s.info, s);
+      await press('#gsx-zd-sum', 'Rifle B');
+      s = await sum();
+      const f1 = await focusId();
+      T('picking the one with no record: no record row, and focus goes to the zero card button', (await S()) === 'Rifle B' && s === null && f1 === 'gsx-zd-open', [await S(), s, f1]);
+      // the app's start-up runs again when the configurator opens again: the saved build on screen stays
+      await pick('rings', 'ba-rg-high');
+      await view('#home'); await view('#configurator'); await openSummary();
+      T('going home and back keeps the saved build on screen, with its changes', (await S()) === 'Rifle B *' && /rings=ba-rg-high/.test(await code()), [await S(), await code()]);
+      await reload(); await openSummary();
+      T('after a reload the one picked is still on screen', (await S()) === 'Rifle B *', await S());
+      // the owner file asks too, and its boxes wait for the answer
+      await twins();
+      await ownerOpen();
+      let o = (await owner()) || {};
+      T('the owner file asks which saved build it is, and its boxes are off until one is picked',
+        o.pick === 'This build is the same as your saved builds ' + q('Rifle B') + ' and ' + q('Rifle A') + '. Pick the one it is to see and fill in its records: | Rifle B | Rifle A' && o.whose === null && o.off === true && (await recKey()) === null, [o, await recKey()]);
+      await press('#gsx-o-pick', 'Rifle A');
+      o = (await owner()) || {};
+      T('picking one: the owner file names it, the boxes are on and focus goes to that line', o.whose === 'For your saved build ' + q('Rifle A') + '.' && o.off === false && o.focus === 'gsx-o-whose' && (await recKey()) === 'b:' + A + '@' + XPR, [o, await recKey()]);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      // the account page's "My builds": Open in 3D opens that saved build, which is the one on screen though another is the same
+      await restore('Rifle B'); await pick('rings', 'ba-rg-high');
+      await view('#home');
+      await page.click('button[aria-label^="Profile"]'); await page.waitForTimeout(500);
+      await page.click('[role=menuitem]:has-text("My builds")'); await page.waitForTimeout(900);
+      const names = await page.$$eval('[role=dialog] li', ls => ls.map(l => l.innerText.split('\n')[0].trim()));
+      const opens = await page.$$('[role=dialog] button:has-text("Open in 3D")');
+      if (names.indexOf('Rifle A') >= 0 && opens[names.indexOf('Rifle A')]) await opens[names.indexOf('Rifle A')].click();
+      await page.waitForTimeout(3200); await openSummary();
+      T('Open in 3D on the account page opens that saved build (it opened the build on screen before), and it is the one on screen though another is the same',
+        (await S()) === 'Rifle A' && (await code()) === codeA && (await page.evaluate(() => location.hash)) === '#configurator', [names, await S(), await code()]);
+      // a build another tab left as the last one on this device: the start-up puts it back; it is not the saved build that was on screen
+      await restore('Rifle B');
+      await page.evaluate(() => localStorage.setItem('gunsemble:build', 'bolt;fa=winchester-xpr;optic=ba-op-pst'));
+      await view('#home'); await view('#configurator'); await openSummary();
+      T('a build put back by the start-up from another tab is not taken for the saved build that was on screen', (await S()) === null && (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-pst', [await S(), await code()]);
+      // a share link: put back by the page's first start-up only
+      await page.goto(HOST + '/index.html?q=lite&build=' + encodeURIComponent('bolt;fa=winchester-xpr;optic=ba-op-strike') + '#configurator');
+      await page.waitForFunction(() => window.__gs && window.__gs.o2, null, { timeout: 30000 }); await page.waitForTimeout(3500); await openSummary();
+      T('a share link opens its build, which is no saved build', (await S()) === null && (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-strike', [await S(), await code()]);
+      await pick('rings', 'ba-rg-high');
+      await view('#home'); await view('#configurator'); await openSummary();
+      T('changes made to it stay when the configurator opens again (the shared build used to replace them)', (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-strike;rings=ba-rg-high', await code());
+      await restore('Rifle A');
+      await view('#home'); await view('#configurator'); await openSummary();
+      T('a saved build opened since stays on screen when the configurator opens again', (await S()) === 'Rifle A' && (await code()) === codeA, [await S(), await code()]);
+      // Update with another gun: the saved build keeps each gun's records apart
+      T('the owner file keeps records with the saved build on screen, for the gun it is', (await recKey()) === 'b:' + A + '@' + XPR, await recKey());
+      await page.evaluate(k => { const a = JSON.parse(localStorage.getItem('gunsemble:owner-records') || '{}'); a[k] = { serial: 'XPR-0001' }; localStorage.setItem('gunsemble:owner-records', JSON.stringify(a)); }, 'b:' + A + '@' + XPR);
+      await openFa('glock-19-gen5-mos');
+      await act(id => { window.__gs.Sf.getState().overwrite(id); }, A, 600);
+      s = await sum();
+      T('a saved build updated with another gun is that saved build, for that gun: the rifle\'s zero record and owner records do not show on the pistol',
+        (await S()) === 'Rifle A' && (await recKey()) === 'b:' + A + '@glock-19-gen5-mos' && s === null && !!(await ZDB())[A][XPR], [await S(), await recKey(), s]);
+      await act(async c => { await window.__gs.ue.getState().openCode(c); }, codeA, 1600);
+      T('the rifle setup opened again is the same only as the other saved build now', (await S()) === 'Rifle B =', await S());
+      await act(id => { window.__gs.Sf.getState().overwrite(id); }, A, 600);
+      s = await sum();
+      T('updated back with the rifle, it shows the rifle\'s zero record again, and its owner records are as they were',
+        (await S()) === 'Rifle A' && !!s && /^Zero on record: 100 yd/.test(s.t) && (await OWN())['b:' + A + '@' + XPR].serial === 'XPR-0001', [await S(), s]);
+      // Delete in the library says what goes with the saved build, and takes it
+      await page.click('button[aria-label^="Profile"]'); await page.waitForTimeout(500);
+      await page.click('[role=menuitem]:has-text("My builds")'); await page.waitForTimeout(900);
+      await page.evaluate(() => { const li = [...document.querySelectorAll('[role=dialog] li')].find(l => l.innerText.split('\n').map(x => x.trim()).includes('Rifle A')); const x = li && [...li.querySelectorAll('button')].find(x => x.innerText.trim() === 'Delete'); if (x) x.click(); });
+      await page.waitForTimeout(500);
+      const conf = await page.evaluate(() => { const d = document.querySelector('[role=alertdialog]'); return d ? d.innerText.replace(/\n+/g, ' | ').trim() : null; });
+      T('the library\'s Delete question says the saved build\'s zero record and owner file records are deleted with it',
+        conf === 'Delete "Rifle A"? This cannot be undone. Its zero record and owner file records are deleted with it. | Keep it | Delete', conf);
+      await page.evaluate(() => { const d = document.querySelector('[role=alertdialog]'); const x = d && [...d.querySelectorAll('button')].find(x => x.innerText.trim() === 'Delete'); if (x) x.click(); });
+      await page.waitForTimeout(600);
+      z = await ZDB(); const own = await OWN();
+      T('Delete takes them, for every gun it has been; the other saved build is left', !z[A] && !Object.keys(own).some(k => k.indexOf('b:' + A) === 0) && (await ids())['Rifle B'] === B && !(await ids())['Rifle A'], { z: Object.keys(z), own: Object.keys(own) });
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    } finally {
+      await page.goto(url); await page.waitForFunction(() => window.__gs && window.__gs.o2, null, { timeout: 30000 }); await page.waitForTimeout(2500);
+      await unstash(kept);
+    }
+    T('the device is left as it was found', JSON.stringify(await stash()) === JSON.stringify(kept) && (await ids().then(m => Object.keys(m).length)) === 0, null);
+  } catch (e) { all.push({ g: 'link3', name: 'group ran to the end', ok: false, got: String(e && e.stack || e).slice(0, 600) }); }
+
   if (run('seat')) try {
     const S = (name, cond, info) => all.push({ g: 'seat', name, ok: !!cond, got: cond ? undefined : info });
     await seatWhereInstall();
