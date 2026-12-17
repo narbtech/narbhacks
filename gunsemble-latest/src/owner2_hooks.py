@@ -47,3 +47,17 @@ rep('      slot.options.push(n); byId[id] = n;',
     '      var gsxAt = byId[id] ? slot.options.indexOf(byId[id]) : -1;\n'
     '      if (gsxAt >= 0) slot.options[gsxAt] = n; else slot.options.push(n);\n'
     '      byId[id] = n;')
+
+# 6) saved builds (round 12): the library's Delete question says what is deleted with a saved build (its zero record
+#    and owner file records), and the account page's "Open in 3D" names the saved build it opens, so the records
+#    shown are that build's even when another saved build is the same.
+rep('children:[\'Delete "\',t.name,\'"? This cannot be undone.\']',
+    'children:[\'Delete "\',t.name,\'"? This cannot be undone.\',typeof gsxDelNote==="function"?gsxDelNote(t.id):""]')
+#    The account page opens the configurator after starting to load the build, and the configurator's start-up then
+#    put back the build that was on screen before: "Open in 3D" opened the old build. The build to open is now also
+#    the one the start-up puts back (avt keeps it as the build on screen, as the app does for every build).
+rep('onOpen:()=>{n(),r.go("configurator",s.code)}',
+    'onOpen:()=>{typeof gsxLinkPick==="function"&&gsxLinkPick(s.id),avt(s.code),n(),r.go("configurator",s.code)}')
+#    A share link is put back by the page's first start-up only (gsxShareFirst), not on every return to the configurator.
+rep('let c=new URLSearchParams(window.location.search).get("build");c&&s.push(c);',
+    'let c=new URLSearchParams(window.location.search).get("build");typeof gsxShareFirst==="function"&&(c=gsxShareFirst(c));c&&s.push(c);')

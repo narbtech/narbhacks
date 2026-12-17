@@ -156,6 +156,7 @@ function gsxPitchTyp(def, fa, key, bar, si) {
   var t = function (id, p) { var x = gsxTyp(id); return x ? { p: p || x.p, typ: x } : null; };
   if (/^(556nato|223rem|223wylde)$/.test(key) && def.id === "ar15") return t("ar556");
   if (key === "300blk" && def.id === "ar15") return t("300blk");
+  if (key === "545x39" && def.id === "ak") return t("ak74");
   if (key === "308win" || key === "762nato") return t("308");
   if (fa && /ruger/i.test(brand) && /mini-14/i.test(model)) return t("mini14");
   if (key === "22lr") return t("22lr");
@@ -608,7 +609,7 @@ function GsxCan() {
           })),
           missing.length ? gsxH("p", { className: "gsx-own-note" }, "Not in the planner yet (no maker data on file): " + missing.join(", ") + ".") : null),
         gsxH("div", { className: "gsx-own-main" },
-          !items.length ? gsxH("div", { className: "gsx-card", style: { padding: "12px" } }, gsxH("p", { className: "gsx-v" }, loading ? "Loading your saved builds…" : "No saved builds yet."), gsxH("p", { className: "gsx-d" }, "Save each gun you own as a build (Save, at the top of the configurator) to compare them here.")) : null,
+          !items.length ? gsxH("div", { className: "gsx-card", style: { padding: "12px" } }, gsxH("p", { className: "gsx-v" }, loading ? "Loading your saved builds…" : "No saved builds yet."), gsxH("p", { className: "gsx-d" }, "Save each gun you own as a build (Save build, at the top of the screen or under More) to compare them here.")) : null,
           cur ? gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
             gsxH("p", { className: "gsx-k" }, "Suppressor"),
             gsxH("p", { className: "gsx-v", style: { fontSize: "15px", fontWeight: 600 } }, cur.c.b + " " + cur.c.n),
