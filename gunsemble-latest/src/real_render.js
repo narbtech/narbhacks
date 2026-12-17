@@ -640,6 +640,8 @@ function gsxPrDetail(full) {
 function gsxPrHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 function gsxPrGeo(geo, partKey, matKey) {
   try {
+    // which part and material drew this geometry (the aim view hides a folded rear sight and an optic's studio glow)
+    if (geo && geo.userData) { geo.userData.gsxPart = partKey; geo.userData.gsxMat = matKey; }
     if (!geo || !geo.attributes || geo.attributes.gsxE || !geo.attributes.position) return geo;
     var lot = gsxPrHash(String(partKey) + "/" + String(matKey));
     geo.userData.gsxLot = lot;

@@ -223,3 +223,17 @@ rep('lg.strokeStyle = "rgba(236,230,214,1)"; lg.lineWidth = Math.max(1, W / 1500
 rep('mg.addColorStop(0, "rgba(0,0,0,0.115)"); mg.addColorStop(0.35, "rgba(0,0,0,0.085)"); mg.addColorStop(1, "rgba(0,0,0,0.04)");', 'mg.addColorStop(0, "rgba(0,0,0,0.018)"); mg.addColorStop(0.3, "rgba(0,0,0,0.028)"); mg.addColorStop(0.65, "rgba(0,0,0,0.038)"); mg.addColorStop(1, "rgba(0,0,0,0.034)");')
 rep('lut = comp ? gsxAgxInverseLut() : null;', 'lut = comp ? gsxPrBgLut(gsxAgxInverseLut()) : null;')
 rep('camera:{fov:26,near:.05,far:400,position:[6,3,14]}', 'camera:{fov:GSX_PR.fov,near:.05,far:400,position:[6,3,14]}')
+
+# ---------- aim view in 3D (2026-12-17, Dominic's reel 2): the camera rig hands its refs to the aim view, and the
+# studio's frame hook lets it move the camera to the eye and add the range before the env rotation and the render.
+# Code in real_aim.js.
+rep('y.current={parts:t,hidden:c,origin:e};', 'y.current={parts:t,hidden:c,origin:e};gsxAimRig.r=r;gsxAimRig.y=y;')
+rep('Vc(({camera:o,gl:g})=>{gsxPrEnvRot(t,o,g)})', 'Vc(({camera:o,gl:g})=>{gsxAimFrame(t,o,g);gsxPrEnvRot(t,o,g)})')
+# ---------- aim view in 3D: an "Aim in 3D" button in the co-witness panel, and its own bar while aiming
+rep('gsxH("button", { type: "button", className: "gsx-btn ghost", onClick: function () { st.setState({ cwMin: true }); try { ue.getState().setView("shooter"); } catch (e) {} } }, gsxIcon("min", 15), "See the 3D model"),',
+    'gsxH("button", { type: "button", className: "gsx-btn p", onClick: function () { gsxAimFromCw(s); } }, gsxIcon("cw", 15), "Aim in 3D"),'
+    'gsxH("button", { type: "button", className: "gsx-btn ghost", onClick: function () { st.setState({ cwMin: true }); try { ue.getState().setView("shooter"); } catch (e) {} } }, gsxIcon("min", 15), "See the 3D model"),')
+rep('var st = gsxStore(), s = st(function (x) { return x.cw; }), min = st(function (x) { return x.cwMin; });',
+    'var st = gsxStore(), s = st(function (x) { return x.cw; }), min = st(function (x) { return x.cwMin; }), aimOn = st(function (x) { return !!(x.aim && x.aim.on); });')
+rep('if (min) return gsxH("div", { className: "gsx-mini", role: "region", "aria-label": "Co-witness view, minimized" },',
+    'if (min && aimOn) return gsxH(GsxAimBar, { s: s, o: o, pistol: pistol });\n  if (min) return gsxH("div", { className: "gsx-mini", role: "region", "aria-label": "Co-witness view, minimized" },')
