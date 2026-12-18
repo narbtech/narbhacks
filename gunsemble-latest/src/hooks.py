@@ -247,3 +247,57 @@ rep('function vKe({record:t,onStatus:e}){let[r,n]=(0,Yw.useState)(null),a=(0,Yw.
     'function vKe({record:t,onStatus:e,gsxFin:gF,gsxLook:gL,gsxPart:gP}){let[r,n]=(0,Yw.useState)(null),a=(0,Yw.useRef)(e);(0,Yw.useEffect)(()=>gsxGlbLive(t,gP,!!r),[t,gP,r]);')
 rep('let[i,o,s]=t.rotate;return(0,lfe.jsx)("group",{position:t.offsetMm', 'gsxGlbMats(r,gF,gL,gP);let[i,o,s]=t.rotate;return(0,lfe.jsx)("group",{position:t.offsetMm')
 rep('(0,Kn.jsx)(vKe,{record:l,onStatus:k=>{u(k==="ready"),mO()}})', '(0,Kn.jsx)(vKe,{record:l,gsxFin:o,gsxLook:y,gsxPart:t,onStatus:k=>{u(k==="ready"),mO()}})')
+
+# ---------- optic fit, gun by gun (2026-12-18, Dominic: "have the mindset of a gun connoisseur"; code in real_fit.js).
+# The G43X MOS opens as itself (slim railed frame, its 3.4" MOS slide, the 10-round slim magazine, no optic) with
+# GLOCK's page for its RMSc cut on file; the pistol gets an "Optic plate" slot after the optic, listed only on guns
+# in the fit table; verdicts, hidden optics, tags and notes on all three option lists; the plate follows the optic
+# (reconcile) and is drawn under it (assemble); plate prices; the mounting panel's plates come from the same table.
+rep('summary:"Slim single-stack Glock with a full-length grip, in the optic-ready MOS version.",loadout:{},finishes:{},interfaces:{},',
+    'summary:"Slim single-stack Glock with a full-length grip, in the optic-ready MOS version.",loadout:{frame:"pf-fr-slim-rail",slide:"pf-sl-34",magazine:"pf-mag-slim10",optic:null,opticPlate:null},finishes:{},'
+    'interfaces:{optic:[{standard:"footprint.rmsc",source:{url:"https://us.glock.com/en/about/technology/MOS",publisher:"GLOCK",kind:"manufacturer",title:"MOS: Modular Optic System",retrievedAt:"2026-12-18"}}]},')
+rep('{id:"optic",offers:["footprint.rmr"],label:"Optic",section:$Me,options:Vpt,defaultId:"po-507c",optional:!0},',
+    '{id:"optic",offers:["footprint.rmr"],label:"Optic",section:$Me,options:Vpt,defaultId:"po-507c",optional:!0},'
+    '{id:"opticPlate",offers:[],label:"Optic plate",section:$Me,options:GSX_FIT_PLATES,defaultId:null,optional:!0,hint:"Sits in the slide\'s optic cut and carries an optic with another footprint."},')
+hook('gu', 'gsxFitGu')
+hookpost('emt', 'gsxFitReconcile')
+hookpost('amt', 'gsxFitAssemble')
+hook('Da', 'gsxFitDa')
+rep('function Vm({product:t,stacked:e,className:r}){let n=Da(t);return Fm(n)?',
+    'function Vm({product:t,stacked:e,className:r}){let n=Da(t);if(t.p&&t.p.gsxInBox)return gsxFitInBox(e,r);return Fm(n)?')
+# option lists: the slot page, the desktop accordion, the phone carousel
+rep('y=t.options.filter(v=>v.id===m||!a.products.has(v.id)).map(v=>({p:v,v:gu(e,r,t,v)}))',
+    'y=gsxFitOrder(r,t,t.options.filter(v=>v.id===m||!a.products.has(v.id)&&!gsxFitHide(r,t,v))).map(v=>({p:v,v:gu(e,r,t,v)}))')
+rep('m=t.options.filter(k=>k.id===f||!o.products.has(k.id))', 'm=gsxFitOrder(a,t,t.options.filter(k=>k.id===f||!o.products.has(k.id)&&!gsxFitHide(a,t,k)))')
+rep('l=ed(t.options.filter(c=>c.id===i||!n.products.has(c.id)),o,', 'l=ed(gsxFitOrder(r,t,t.options.filter(c=>c.id===i||!n.products.has(c.id)&&!gsxFitHide(r,t,c))),o,')
+rep('children:e.brand}),(0,oa.jsx)(Sw,{state:a.state})]})', 'children:e.brand}),(0,oa.jsx)(Sw,{state:a.state}),gsxFitTag(a)]})')
+rep('(0,ai.jsx)(Sw,{state:d.state}),(0,ai.jsx)(Vm,{product:c,stacked:!0})', 'gsxFitSw(Sw,d),(0,ai.jsx)(Vm,{product:c,stacked:!0})')
+rep('(0,Pn.jsx)(Cc,{state:k.state,short:!0}),M?', '(0,Pn.jsx)(Cc,{state:k.state,short:!0}),gsxFitTag(k),M?')
+rep('t.hint?(0,oa.jsx)("p",{className:"px-1 pb-1 text-xs leading-relaxed text-fog-500",children:t.hint}):null',
+    'gsxFitNote(t,0)||(t.hint?(0,oa.jsx)("p",{className:"px-1 pb-1 text-xs leading-relaxed text-fog-500",children:t.hint}):null)')
+rep('t.hint?(0,Pn.jsx)("p",{className:"mt-0.5 text-xs leading-relaxed text-fog-400",children:t.hint}):null',
+    'gsxFitNote(t,2)||(t.hint?(0,Pn.jsx)("p",{className:"mt-0.5 text-xs leading-relaxed text-fog-400",children:t.hint}):null)')
+rep('(0,ai.jsx)(zCt,{slot:o}),r!=="peek"?', '(0,ai.jsx)(zCt,{slot:o}),r!=="peek"?gsxFitNote(o,1):null,r!=="peek"?')
+# where slots are listed (phone groups, loadout panel) and pinned on the 3D model
+rep('let n=t.slots.filter(a=>K7(a)===r.id);', 'let n=t.slots.filter(a=>K7(a)===r.id&&gsxFitShown(t,a,"list"));')
+rep('t.slots.filter(l=>l.section===s).map(l=>(0,Xn.jsx)(XMt,{slot:l},l.id))', 't.slots.filter(l=>l.section===s&&gsxFitShown(t,l,"list")).map(l=>(0,Xn.jsx)(XMt,{slot:l},l.id))')
+rep('for(let I of E){let P=o.current.get(I.id);if(!P)continue;', 'for(let I of E){let P=o.current.get(I.id);if(!P)continue;if(!gsxFitShown(v.def,I,"pin")){c(P);continue}')
+# the mounting panel and the optics guide
+rep('  if (direct.length) return { sys: null, direct: direct, label: "Direct-mount optic cut" };',
+    '  var gfs = gsxFitSysFor(fa); if (gfs) return gfs;\n  if (direct.length) return { sys: null, direct: direct, label: "Direct-mount optic cut" };')
+rep('function gsxMountsFor(o) { return GSX_MOUNTS.filter(function (m) { return m.fp.some(',
+    'function gsxMountsFor(o) { gsxFitInit(); return GSX_MOUNTS.filter(function (m) { return gsxFitPlateOk(m, o) && m.fp.some(')
+rep('  var list = gsxMountsFor(o);\n  var mine = sys && sys.sys ?', '  var list = gsxMountsFor(o), gfd = gsxFitDirectNote(o, sys);\n  var mine = sys && sys.sys ?')
+rep('  return gsxH("div", null,\n    gsxH("p", { className: "gsx-d", style: { marginBottom: "6px" } }, list.length + " plates and mounts fit the "',
+    '  return gsxH("div", null, gfd,\n    gsxH("p", { className: "gsx-d", style: { marginBottom: "6px" } }, list.length + " plates and mounts fit the "')
+# Holosun EPS Carry (holosun.com, 12-18): 1.23 oz; red, green or gold; the plate in its box is RMSc-to-K
+rep('{ id: "holo-eps-carry", b: "Holosun", n: "EPS Carry", cat: "pistol", fp: ["k", "eps"], oz: 1.0,',
+    '{ id: "holo-eps-carry", b: "Holosun", n: "EPS Carry", cat: "pistol", fp: ["k", "eps"], oz: 1.23,')
+rep('col: ["red", "green"], tiers: [["Green 6 MOA dot", "MSRP $405.87 (Holosun)"]', 'col: ["red", "green", "gold"], tiers: [["Green 6 MOA dot", "MSRP $405.87 (Holosun)"]')
+rep('["Footprint","K, with RMR adapter plate"]', '["Footprint","Holosun K (an RMSc-to-K plate comes in the box)"]')
+# the plain G43X, the MOS's sister variant (GLOCK's g43x-us page, 12-18: "The frame features the GLOCK Mounting rail slim",
+# 10 rounds, 3.41 in barrel, no optic cut): slim railed frame, plain slide, slim magazine. Ho (GLOCK's catalog helper)
+# passes a loadout through.
+rep('summary:t.summary,loadout:{},finishes:{},regulatory:t.over10?', 'summary:t.summary,loadout:t.loadout??{},finishes:{},regulatory:t.over10?')
+rep('Ho({id:"glock-43x",model:"G43X",family:"Glock 43X",path:"commercial-firearms/pistols/g43x-us",caliber:is,capacity:"10",barrel:3.41,weight:16.4,',
+    'Ho({id:"glock-43x",model:"G43X",family:"Glock 43X",path:"commercial-firearms/pistols/g43x-us",caliber:is,capacity:"10",barrel:3.41,weight:16.4,loadout:{frame:"pf-fr-slim-rail",slide:"pf-sl-34-plain",magazine:"pf-mag-slim10"},')

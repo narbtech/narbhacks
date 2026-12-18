@@ -1130,7 +1130,7 @@ function gsxOpenZero() {
 var GSX_ZD_SEAT = {
   bolt: { o: ["scopeBase", "rings"] }, lever: { o: ["rail"], b: ["receiver"] }, rimfire: { o: ["rail"], b: ["action"] },
   shotgun: { o: ["opticMount"] }, revolver: { o: ["opticMount"], b: ["frame"] },
-  m1911: { o: ["slide", "opticPlate"], i: ["slide"] }, pistol: { o: ["slide"], i: ["slide"] }, hammer: { o: ["slide"], i: ["slide"] },
+  m1911: { o: ["slide", "opticPlate"], i: ["slide"] }, pistol: { o: ["slide", "opticPlate"], i: ["slide"] }, hammer: { o: ["slide"], i: ["slide"] },
   ar15: { i: ["handguard"] }, pcc: { i: ["handguard"], f: ["handguard"] }, bullpup: { i: ["forend"] }
 };
 // The slot whose part carries the optic where the platform has more than one place for it, else null. These are

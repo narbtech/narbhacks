@@ -527,6 +527,9 @@ function gsxAimOpen(yd) {
     if (S.explode && S.setExplode) S.setExplode(0);
     var c = gsxAimRig.r && gsxAimRig.r.current;
     if (c) { gsxAimS.ctl = { enabled: c.enabled }; c.enabled = false; }
+    // nothing picked or open while aiming: a selected part is tinted and tagged, and an open parts drawer narrows the view
+    try { if (S.selected && S.select) S.select(null); if (S.hovered && S.hover) S.hover(null); if (S.openSlot && S.setOpenSlot) S.setOpenSlot(null); } catch (e) {}
+    try { var Z = Ze.getState(); gsxAimS.drawer = Z.drawer || null; if (Z.drawer) Z.setDrawer(null); } catch (e) { gsxAimS.drawer = null; }
     gsxAimS.pose = null; gsxAimS.on = true;
     gsxAimSync();
     gsxAimWake();
@@ -541,7 +544,8 @@ function gsxAimClose() {
     gsxAimS.ctl = null;
     gsxAimSync();
     gsxAimWake();
-    setTimeout(function () { try { var S = ue.getState(); S.setView(S.view && S.view.name ? S.view.name : "hero"); } catch (e) {} }, 30);
+    var dr = gsxAimS.drawer; gsxAimS.drawer = null;
+    setTimeout(function () { try { var S = ue.getState(); S.setView(S.view && S.view.name ? S.view.name : "hero"); if (dr) Ze.getState().setDrawer(dr); } catch (e) {} }, 30);
   } catch (e) { gsxRErr && gsxRErr("gsxAimClose", e); }
 }
 function gsxAimSetYd(yd) { gsxAimS.yd = yd; gsxAimS.pose = null; gsxAimSync(); gsxAimWake(); }
@@ -592,7 +596,39 @@ function GsxAimBar(props) {
       L && L.hold ? gsxH("button", { type: "button", className: "gsx-chip", "aria-pressed": !!a.hold, onClick: function () { gsxAimHold(!a.hold); } }, L.hold) : null,
       props.pistol ? null : gsxH("button", { type: "button", className: "gsx-chip", "aria-pressed": !!a.irons, onClick: function () { gsxAimIrons(!a.irons); } }, "Irons up"),
       gsxH("button", { type: "button", className: "gsx-btn ghost", onClick: function () { gsxAimClose(); st.setState({ cwMin: false }); } }, gsxIcon("cw", 15), "Sight picture"),
-      gsxH("button", { type: "button", className: "gsx-btn ghost gsx-aimx", "aria-label": "Close aim view", onClick: function () { gsxAimClose(); st.getState().close(); } }, gsxIcon("x", 16))));
+      gsxH("button", { type: "button", className: "gsx-btn ghost gsx-aimx", "aria-label": "Close aim view", onClick: function () { gsxAimClose(); st.getState().close(); } }, gsxIcon("x", 16))),
+    gsxH(GsxAimLook, null));
+}
+// The sight's own choices while aiming (Dominic, 12-18: the EPS Carry "with the option of the red reticle or green
+// reticle"): the colours and reticles the optics data lists for it, the same state as the drawn sight picture's chips.
+function gsxAimOpticRec() {
+  var st = gsxStore().getState(), cw = st.cw || {}, o = null;
+  try {
+    if (st.panel === "cw" && cw.optic) o = gsxOptic(cw.optic);
+    if (!o) {
+      var S = ue.getState(), sl = S.build && S.build.picks ? S.build.picks.optic : null;
+      o = (GSX_OPTICS || []).filter(function (x) { return (x.catIds || []).indexOf(sl) >= 0 || x.id === sl || "gx-" + x.id === sl; })[0] || null;
+    }
+  } catch (e) {}
+  return o;
+}
+function gsxAimSetCw(patch) { var s = gsxStore(); s.setState({ cw: Object.assign({}, s.getState().cw || {}, patch) }); gsxAimWake(); }
+function gsxAimRetShort(r) { return /^mrs/i.test(r.n || "") ? "MRS" : r.k === "cdot" ? "Circle-dot" : r.k === "dot" && r.s ? r.s + " MOA dot" : r.n; }
+function GsxAimLook() {
+  var st = gsxStore(), cw = st(function (x) { return x.cw; }) || {};
+  st(function (x) { return x.panel; });
+  var o = gsxAimOpticRec();
+  var cols = o && o.col && o.col.length > 1 ? o.col.filter(function (c) { return GSX_COLOR[c]; }) : null, rets = o && o.ret && o.ret.length > 1 ? o.ret : null;
+  if (!cols && !rets) return null;
+  var col = cw.col && cols && cols.indexOf(cw.col) >= 0 ? cw.col : cols ? cols[0] : null, ret = cw.ret || (rets ? rets[0].id : null);
+  return gsxH("div", { className: "gsx-aimrow" },
+    cols ? gsxH("div", { className: "gsx-chips", role: "group", "aria-label": "Reticle colour" }, cols.map(function (c) {
+      return gsxH("button", { key: c, type: "button", className: "gsx-chip", "aria-pressed": col === c, onClick: function () { gsxAimSetCw({ col: c }); } },
+        gsxH("span", { className: "gsx-sw", "aria-hidden": "true", style: { background: GSX_COLOR[c].hex, color: GSX_COLOR[c].hex } }), GSX_COLOR[c].label);
+    })) : null,
+    rets ? gsxH("div", { className: "gsx-chips", role: "group", "aria-label": "Reticle" }, rets.map(function (r) {
+      return gsxH("button", { key: r.id, type: "button", className: "gsx-chip", "aria-pressed": ret === r.id, title: r.n, onClick: function () { gsxAimSetCw({ ret: r.id }); } }, gsxAimRetShort(r));
+    })) : null);
 }
 // the 3D view sleeps when nothing moves (it renders on demand after a while): wake it for a change made here
 function gsxAimWake() { try { lu(); } catch (e) {} }

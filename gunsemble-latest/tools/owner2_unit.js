@@ -708,8 +708,10 @@ const fs = require('fs');
             if (Math.abs(sh.h - 1.75) > 1e-9 || !/^no rail height on file for this model, so this is a typical figure\./.test(sh.how) || (sh.src || []).length) offBy.push(pid + ' ' + op.id + ': placed on the bore line, card ' + sh.h.toFixed(2) + ' | ' + sh.how);
             return;
           }
-          const mid = glassMid(part), od = o.opticFor(op), isScope = (mid != null && Math.abs(mid) < 1) || (op.tags || []).includes('scope');
-          mids[mid == null ? 'none' : String(Math.round(mid))] = 1;
+          // an optic drawn from a model file (real_glb.js) is seated by the file's own centre line, as gsxOpticSeat does
+          const G = window.__gsxGlb && window.__gsxGlb.G, glb = G && part.product && G[part.product.id];
+          const gm = glassMid(part), mid = glb ? glb.axis[1] : gm, od = o.opticFor(op), isScope = (mid != null && Math.abs(mid) < 1) || (op.tags || []).includes('scope');
+          mids[gm == null ? 'none' : String(Math.round(gm))] = 1; // the drawn stand-ins' own convention
           const want = !isScope && od && od.cw === 'abs' ? part.at[1] + 36 : part.at[1] + (mid == null ? 39 : mid);
           if (Math.abs(sh.h * 25.4 - want) > 0.01 || !/\(3D model\)\./.test(sh.how) || isScope !== /to the centre of this scope in its rings|this scope's centre/.test(sh.how))
             offBy.push(pid + ' ' + op.id + ' ' + JSON.stringify(t) + ': card ' + (sh.h * 25.4).toFixed(1) + ' model ' + want.toFixed(1) + ' | ' + sh.how);
@@ -2588,7 +2590,7 @@ const fs = require('fs');
       S('the part list of every platform starts with the sight, names each part once, and always holds the barrel',
         SEAT_PLATS.every(id => { const k = res[id].keys; return k[0] === 'sight' && new Set(k).size === k.length && k.includes('barrel') && res[id].labels.every(l => typeof l === 'string' && l.length > 2) && res[id].names.every(x => typeof x === 'string' && x.length > 2); }), SEAT_PLATS.map(id => id + ':' + res[id].keys.join('+')).join(' '));
       S('what carries the optic, and the frame, receiver or action under it, is in the list where the platform has such a part',
-        JSON.stringify(SEAT_PLATS.map(id => res[id].keys.filter(k => /^seat/.test(k)).join('+'))) === JSON.stringify(['', 'seat', 'seat:scopeBase+seat:rings', 'seat:rail+seat:receiver', 'seat:rail+seat:sights+seat:action', 'seat', 'seat:opticMount', '', '', '', 'seat:slide+seat:opticPlate', 'seat:opticMount+seat:frame', 'seat:slide', 'seat:slide']),
+        JSON.stringify(SEAT_PLATS.map(id => res[id].keys.filter(k => /^seat/.test(k)).join('+'))) === JSON.stringify(['', 'seat', 'seat:scopeBase+seat:rings', 'seat:rail+seat:receiver', 'seat:rail+seat:sights+seat:action', 'seat', 'seat:opticMount', '', '', '', 'seat:slide+seat:opticPlate', 'seat:opticMount+seat:frame', 'seat:slide+seat:opticPlate', 'seat:slide']),
         SEAT_PLATS.map(id => id + ':' + res[id].keys.join('+')).join(' '));
       S('the muzzle end is in every list: the muzzle device, or the choke tube on the two shotguns (the revolver has neither slot)',
         SEAT_PLATS.every(id => { const k = res[id].keys; return id === 'revolver' ? !k.includes('muzzle') && !k.includes('choke') : k.includes(id === 'shotgun' || id === 'breakaction' ? 'choke' : 'muzzle'); }), SEAT_PLATS.map(id => id + ':' + res[id].keys.join('+')).join(' '));
