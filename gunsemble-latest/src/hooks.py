@@ -260,11 +260,15 @@ rep('{id:"optic",offers:["footprint.rmr"],label:"Optic",section:$Me,options:Vpt,
     '{id:"optic",offers:["footprint.rmr"],label:"Optic",section:$Me,options:Vpt,defaultId:"po-507c",optional:!0},'
     '{id:"opticPlate",offers:[],label:"Optic plate",section:$Me,options:GSX_FIT_PLATES,defaultId:null,optional:!0,hint:"Sits in the slide\'s optic cut and carries an optic with another footprint."},')
 hook('gu', 'gsxFitGu')
+# every gun in the fit table opens with its optic interface (so the app picks a slide with the cut), no optic, and the
+# parts its catalog entry lacks (GLOCK 12-18: most MOS and Gen6 models opened on a slide with no optic cut)
+hook('Om', 'gsxFitPrep')
+rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)"')
 hookpost('emt', 'gsxFitReconcile')
 hookpost('amt', 'gsxFitAssemble')
 hook('Da', 'gsxFitDa')
 rep('function Vm({product:t,stacked:e,className:r}){let n=Da(t);return Fm(n)?',
-    'function Vm({product:t,stacked:e,className:r}){let n=Da(t);if(t.p&&t.p.gsxInBox)return gsxFitInBox(e,r);return Fm(n)?')
+    'function Vm({product:t,stacked:e,className:r}){let n=Da(t);if(t.p&&(t.p.gsxInBox||t.p.gsxGunBox))return gsxFitInBox(e,r,t);return Fm(n)?')
 # option lists: the slot page, the desktop accordion, the phone carousel
 rep('y=t.options.filter(v=>v.id===m||!a.products.has(v.id)).map(v=>({p:v,v:gu(e,r,t,v)}))',
     'y=gsxFitOrder(r,t,t.options.filter(v=>v.id===m||!a.products.has(v.id)&&!gsxFitHide(r,t,v))).map(v=>({p:v,v:gu(e,r,t,v)}))')
@@ -301,3 +305,11 @@ rep('["Footprint","K, with RMR adapter plate"]', '["Footprint","Holosun K (an RM
 rep('summary:t.summary,loadout:{},finishes:{},regulatory:t.over10?', 'summary:t.summary,loadout:t.loadout??{},finishes:{},regulatory:t.over10?')
 rep('Ho({id:"glock-43x",model:"G43X",family:"Glock 43X",path:"commercial-firearms/pistols/g43x-us",caliber:is,capacity:"10",barrel:3.41,weight:16.4,',
     'Ho({id:"glock-43x",model:"G43X",family:"Glock 43X",path:"commercial-firearms/pistols/g43x-us",caliber:is,capacity:"10",barrel:3.41,weight:16.4,loadout:{frame:"pf-fr-slim-rail",slide:"pf-sl-34-plain",magazine:"pf-mag-slim10"},')
+# the single-stack subcompacts (GLOCK's G42 and G43 pages, 12-18: 6 rounds, 105 and 108 mm tall with the magazine):
+# a slim frame with the short two-finger grip, and its flush 6-round magazine (GSX_FIT_LO in real_fit.js opens them so)
+rep('["pf-fr-slim-rail","Slimline compact frame with rail","compact",ff,"short",{slim:!0},"The slimline frame with a short rail for the small lights made for it."]]',
+    '["pf-fr-slim-rail","Slimline compact frame with rail","compact",ff,"short",{slim:!0},"The slimline frame with a short rail for the small lights made for it."],'
+    '["gx-fr-slim-sub","Slimline subcompact frame","subcompact",58,"none",{slim:!0},"Single-stack-width short grip, as on the GLOCK 42 and 43: two fingers on the grip, no rail."]]')
+rep('{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}}]',
+    '{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}},'
+    '{id:"gx-mag-slim6",brand:"Factory",name:"Single-stack 6-round magazine",price:30,blurb:"The flush 6-round magazine of the single-stack subcompacts (GLOCK 42 in .380, GLOCK 43 in 9mm).",p:{rounds:6,end:58,style:"slim"}}]')

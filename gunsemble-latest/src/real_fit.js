@@ -1,27 +1,48 @@
 // ====================================================================================================
 // Optic fit, gun by gun (Dominic, 2026-12-18): a handgun lists only the optics that really fit its slide, and the
 // adapter plates it needs, each with its maker and what it is for ("have the mindset of a gun connoisseur"). Each
-// maker cuts its slides its own way, so every gun is looked up on its own maker's pages; nothing is copied across.
-// First gun: the GLOCK 43X MOS. Pages read on 2026-12-18; a retailer page only where the maker's own gives no
-// footprint or figure, and it is named as a retailer.
-// Hooks in src/hooks.py ("optic fit"): the catalog gun's own parts, a pistol "Optic plate" slot, the fit verdicts,
-// the hidden optics, tags and notes on the option lists, the plate fitted by reconcile and drawn by assemble, plate
-// prices, and the mounting panel's plate list (GSX_MOUNTS) made from the same table.
+// maker cuts its slides its own way ("some of them will be different than other firearms because of build and stuff
+// with the other companies"), so every gun is looked up on its own maker's pages; nothing is copied across.
+// Done: GLOCK. Slimline MOS (43X, 48: Shield RMSc cut), double-stack MOS (every optic on a plate; GLOCK plates 01-04
+// for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
+// GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
+// names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
+// Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
+// plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
+// and drawn by assemble, plate prices, and the mounting panel's plate list (GSX_MOUNTS) made from the same table.
 
 var GSX_FIT_DAY = "2026-12-18";
 function gsxFitS(url, publisher, kind, title) { return { url: url, publisher: publisher, kind: kind, title: title, retrievedAt: GSX_FIT_DAY }; }
 var GSX_FIT_SRC = {
   glockMos: gsxFitS("https://us.glock.com/en/about/technology/MOS", "GLOCK", "manufacturer", "MOS: Modular Optic System"),
+  glockMosEu: gsxFitS("https://eu.glock.com/en/Products/GLOCK-Options/mos-adapter-plates", "GLOCK", "manufacturer", "GLOCK MOS adapter plates"),
+  glockOrs: gsxFitS("https://eu.glock.com/en/Technology/GLOCK-Optic-Ready-System", "GLOCK", "manufacturer", "GLOCK Optic Ready System (Gen6)"),
   glock43x: gsxFitS("https://us.glock.com/en/products/commercial-firearms/pistols/g43x-mos", "GLOCK", "manufacturer", "G43X MOS"),
+  glock48: gsxFitS("https://us.glock.com/en/pistols/g48-mos", "GLOCK", "manufacturer", "G48 MOS"),
+  glock20v: gsxFitS("https://us.glock.com/en/products/commercial-firearms/pistols/G20-V-MOS", "GLOCK", "manufacturer", "G20 V MOS"),
   holoEpsCarry: gsxFitS("https://www.holosun.com/products/eps-carry-rd-mrs", "Holosun", "manufacturer", "EPS Carry"),
   holoScsCarry: gsxFitS("https://www.holosun.com/products/scs-carry-gr", "Holosun", "manufacturer", "SCS Carry"),
   holo507k: gsxFitS("https://www.holosun.com/products/he507k-x2-gr", "Holosun", "manufacturer", "HE507K-GR X2"),
+  holo509Mos: gsxFitS("https://www.holosun.com/products/509plt-mos9mm", "Holosun", "manufacturer", "509PLT-MOS9MM: 509 adapter plate to GLOCK MOS"),
+  holoKMos: gsxFitS("https://www.holosun.com/products/kplt-mos9mm", "Holosun", "manufacturer", "KPLT-MOS9MM: K footprint MOS plate"),
+  aimAcroMos: gsxFitS("https://www.aimpoint.com/products/acro-mount-plate-for-glock-mos/", "Aimpoint", "manufacturer", "Acro mount plate for Glock MOS (#200520)"),
+  shieldMos: gsxFitS("https://www.at3tactical.com/products/shield-sights-low-pro-handgun-slide-mount-for-shield-rms-rmsc-glock-mos", "AT3 Tactical", "retailer", "Shield Sights low-pro slide mount for Shield RMS / RMSc, GLOCK MOS"),
   sigR0e: gsxFitS("https://www.sigsauer.com/romeozero-elite-1x24mm.html", "SIG SAUER", "manufacturer", "ROMEOZero Elite 1x24mm"),
   olightSe: gsxFitS("https://www.olight.com/store/osight-se-enclosed-optic", "Olight", "manufacturer", "Osight SE enclosed optic"),
   at3Dccw: gsxFitS("https://www.at3tactical.com/products/vortex-defender-ccw-3-moa-red-dot-sight", "AT3 Tactical", "retailer", "Vortex Defender-CCW red dot (RMSc footprint)"),
   chEps: gsxFitS("https://chpws.com/product/v4-mil-leo-adapter-holosun-eps-eps-carry-scs-carry-fits-glock-43x-48-mos/", "C&H Precision Weapons", "manufacturer", "V4 MIL/LEO adapter, Holosun EPS / EPS Carry / SCS Carry, fits GLOCK 43X / 48 MOS"),
   chHolok: gsxFitS("https://chpws.com/product/glock-43x-48-mos-to-holosun-407k-507k-adapter-plate/", "C&H Precision Weapons", "manufacturer", "V4 MIL/LEO adapter, Holosun 407K / 507K, fits GLOCK 43X / 48 MOS"),
   chRsh: gsxFitS("https://chpws.com/product/glx-rsh/", "C&H Precision Weapons", "manufacturer", "GLX-RSH V4 MIL/LEO adapter: Trijicon RMR / SRO, Holosun 407C / 507C / 508T"),
+  chGlRsh: gsxFitS("https://chpws.com/product/glock-mos-v4-mil-leo-to-trijicon-rmr-sro-holosun-407c-507c-508c-508t/", "C&H Precision Weapons", "manufacturer", "GL-RSH V4 MIL/LEO adapter, fits GLOCK MOS"),
+  chGlHolok: gsxFitS("https://chpws.com/product/v4-mil-leo-glock-mos-to-holosun-407k-507k/", "C&H Precision Weapons", "manufacturer", "GL-HOLOk V4 MIL/LEO adapter, Holosun 407K / 507K, fits GLOCK MOS"),
+  chGlHolokSt: gsxFitS("https://chpws.com/?p=336281", "C&H Precision Weapons", "manufacturer", "GL-HOLOK-ST V4 MIL/LEO adapter, Holosun 407K / 507K / Vortex CCW, fits GLOCK MOS (steel)"),
+  chGlEps: gsxFitS("https://chpws.com/product/v4-mil-leo-adapter-holosun-eps-eps-carry-scs-carry-fits-glock-mos/", "C&H Precision Weapons", "manufacturer", "GL-EPS V4 MIL/LEO adapter, Holosun EPS / EPS Carry / SCS Carry, fits GLOCK MOS"),
+  chGl509: gsxFitS("https://chpws.com/product/v4-mil-leo-adapter-holosun-509t-fits-glock-mos/", "C&H Precision Weapons", "manufacturer", "GL-509T-ST V4 MIL/LEO adapter, Holosun 509T, fits GLOCK MOS (steel)"),
+  chGlVrtx: gsxFitS("https://chpws.com/product/v4-mil-leo-adapter-vortex-venom-enclosed-defender-st-defender-st-enclosed-defender-xl-fits-glock-mos/", "C&H Precision Weapons", "manufacturer", "GL-VRTX V4 MIL/LEO adapter, Vortex Defender ST / XL / Venom Enclosed, fits GLOCK MOS"),
+  chG6Holok: gsxFitS("https://chpws.com/?p=336107", "C&H Precision Weapons", "manufacturer", "G6-HOLOK adapter, Holosun 407K / 507K, SIG ROMEO Zero, Olight Osight, Vortex Defender-CCW, fits GLOCK Gen6"),
+  chG6Eps: gsxFitS("https://chpws.com/product/v4-mil-leo-adapter-holosun-eps-eps-carry-scs-carry-fits-gen-6-glock-mos/", "C&H Precision Weapons", "manufacturer", "G6-EPS Gen 6 MIL/LEO adapter, Holosun EPS / EPS Carry / SCS Carry"),
+  chG6509: gsxFitS("https://chpws.com/?p=336123", "C&H Precision Weapons", "manufacturer", "G6-509T-ST Gen 6 MIL/LEO adapter, Holosun 509T (steel)"),
+  chG6Acro: gsxFitS("https://chpws.com/?p=336130", "C&H Precision Weapons", "manufacturer", "G6-ACRO-XL-ST Gen 6 MIL/LEO adapter, Aimpoint ACRO (steel)"),
   fcdRmr: gsxFitS("https://www.primaryarms.com/forward-controls-design-mounting-plate-for-glock-43x-48-mos-rmr", "Primary Arms", "retailer", "Forward Controls Design mounting plate for Glock 43X/48 MOS, RMR"),
   fcdAcro: gsxFitS("https://www.primaryarms.com/forward-controls-design-adapter-plate-for-glock-43x-48-mos-acro", "Primary Arms", "retailer", "Forward Controls Design adapter plate for Glock 43X/48 MOS, ACRO")
 };
@@ -31,37 +52,131 @@ var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr:
 // Thickness: no maker publishes one, so every plate is drawn GSX_FIT_PLATE_T thick and says so.
 var GSX_FIT_PLATE_T = 2.2;
 var GSX_FIT_THICK = ["Thickness", "Not published by the maker (drawn 2.2 mm)"];
+// A plate record from its facts: o.box "gun" (comes with the pistol) or "optic" (in the optic's box); o.guns limits it
+// to the catalog guns its maker names; o.sys the slide systems it sits in.
+function gsxFitPlate(o) {
+  var price = o.box === "gun" ? "Comes with the pistol" : o.box === "optic" ? "Comes with the optic" : o.usd != null ? "$" + o.usd.toFixed(2) + " (" + (o.at || o.brand) + ")" : o.sold || "Not listed by the maker";
+  var specs = [["Made by", o.brand], ["For", o.forT || o.what], ["Slide", o.slide]];
+  if (o.mat) specs.push(["Material", o.mat]);
+  if (o.oz != null) specs.push(["Weight", o.oz + " oz"]);
+  specs.push(["Price", price], GSX_FIT_THICK);
+  return { id: o.id, brand: o.brand, name: o.name, short: o.short, price: o.usd || 0, blurb: o.blurb, specs: specs,
+    p: { gsxPlate: 1, gsxInBox: o.box === "optic" ? 1 : 0, gsxGunBox: o.box === "gun" ? 1 : 0, slide: o.slide, sys: o.sys, guns: o.guns || null, fp: o.fp, fits: o.fits,
+      mat: o.mat || null, oz: o.oz != null ? o.oz : null, usd: o.usd != null ? o.usd : null, src: o.src, srcT: o.srcT || null, what: o.what } };
+}
+// catalog guns each plate maker names (C&H lists G17/19/26/34/35/40/45 MOS among others; Holosun says "GLOCK MOS 9mm")
+var GSX_FIT_CH_MOS = ["glock-17-gen4-mos", "glock-17-gen5-mos", "glock-17l-gen5-mos", "glock-19-gen4-mos", "glock-19-gen5-mos", "glock-26-gen5-mos", "glock-34-gen4-mos", "glock-34-gen5-mos", "glock-35-gen4-mos", "glock-40-gen4-mos", "glock-45-mos"];
+var GSX_FIT_MOS9 = ["glock-17-gen4-mos", "glock-17-gen5-mos", "glock-17l-gen5-mos", "glock-19-gen4-mos", "glock-19-gen5-mos", "glock-26-gen5-mos", "glock-34-gen4-mos", "glock-34-gen5-mos", "glock-45-mos"];
+var GSX_FIT_CH_VRTX = ["glock-17-gen4-mos", "glock-17-gen5-mos", "glock-17l-gen5-mos", "glock-19-gen4-mos", "glock-19-gen5-mos", "glock-26-gen5-mos"];
+var GSX_FIT_RMRS = ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t"];
+function gsxFitGlockPlates() {
+  var M = "GLOCK MOS slide, 25.5 mm (9mm and .40)", W = "GLOCK MOS slide, 27.5 or 28.5 mm (10mm and .45)", G6 = "GLOCK Gen6 slide (Optic Ready System)";
+  var CH = "C&H Precision Weapons", chM = "GLOCK MOS: G17, G17L, G19, G26, G34, G35, G40, G45 and others (not Gen6, not 43X / 48)";
+  return [
+    // ---- GLOCK's own MOS plates (GLOCK EU plate list; GLOCK US MOS page: MOS pistols now come with one plate)
+    gsxFitPlate({ id: "fit-glk-mos-02", brand: "GLOCK", name: "MOS plate 02, for Trijicon, Holosun (not the 509), Ameriglo", short: "GLOCK MOS plate 02", box: "gun", sys: ["mos"], fp: "rmr", fits: GSX_FIT_RMRS,
+      blurb: "GLOCK's own plate for RMR-pattern sights on the MOS cut. MOS pistols now come with this one plate in the box.", slide: M,
+      what: "Trijicon RMR, SRO and RCR, Holosun 407C, 507C and 508T", forT: "Trijicon, Holosun (not the 509), Ameriglo: here the RMR, SRO, RCR, 407C, 507C, 508T",
+      src: ["glockMos", "glockMosEu"], srcT: ["GLOCK: MOS pistols now come with a single adapter plate, for Trijicon, Ameriglo and Holosun sights (not the 509).", "GLOCK's plate list: 02 is for Trijicon, Holosun (except 509) and Ameriglo on 25.5 mm slides; two M3 screws hold it."] }),
+    gsxFitPlate({ id: "fit-glk-mos-01", brand: "GLOCK", name: "MOS plate 01, for Docter, Meopta, Insight, Vortex, Burris", short: "GLOCK MOS plate 01", sys: ["mos"], fp: "docter", fits: ["gx-vortex-venom", "gx-burris-ff3"],
+      blurb: "GLOCK's own plate for Docter-pattern sights on the MOS cut. Sold separately by GLOCK.", slide: M, sold: "Sold separately by GLOCK (no price on its page)",
+      what: "Docter-pattern sights: Vortex Venom, Burris FastFire 3", forT: "Docter, Meopta, Insight, Vortex, Burris: here the Venom and FastFire 3", src: ["glockMosEu"], srcT: ["GLOCK's plate list: 01 is for Docter, Meopta, Insight, Vortex and Burris on 25.5 mm slides."] }),
+    gsxFitPlate({ id: "fit-glk-mos-04", brand: "GLOCK", name: "MOS plate 04, for Leupold, EOTech", short: "GLOCK MOS plate 04", sys: ["mos"], fp: "dpp", fits: ["gx-leu-dpp"],
+      blurb: "GLOCK's own plate for the Leupold DeltaPoint Pro pattern on the MOS cut. Sold separately by GLOCK.", slide: M, sold: "Sold separately by GLOCK (no price on its page)",
+      what: "Leupold DeltaPoint Pro (and EOTech)", forT: "Leupold, EOTech: here the DeltaPoint Pro", src: ["glockMosEu"], srcT: ["GLOCK's plate list: 04 is for Leupold and EOTech on 25.5 mm slides."] }),
+    gsxFitPlate({ id: "fit-glk-mos-06", brand: "GLOCK", name: "MOS plate 06, for Trijicon, Holosun (not the 509), Ameriglo", short: "GLOCK MOS plate 06", box: "gun", sys: ["mos-wide"], fp: "rmr", fits: GSX_FIT_RMRS,
+      blurb: "The wide-slide version of plate 02, for RMR-pattern sights on 10mm and .45 MOS slides. MOS pistols now come with one plate for these sights.", slide: W,
+      what: "Trijicon RMR, SRO and RCR, Holosun 407C, 507C and 508T", forT: "Trijicon, Holosun (not the 509), Ameriglo: here the RMR, SRO, RCR, 407C, 507C, 508T",
+      src: ["glockMos", "glockMosEu"], srcT: ["GLOCK: MOS pistols now come with a single adapter plate, for Trijicon, Ameriglo and Holosun sights (not the 509).", "GLOCK's plate list: 06 is for Trijicon, Holosun (except 509) and Ameriglo on 27.5 and 28.5 mm slides."] }),
+    gsxFitPlate({ id: "fit-glk-mos-05", brand: "GLOCK", name: "MOS plate 05, for Docter, Meopta, Insight, Vortex, Burris", short: "GLOCK MOS plate 05", sys: ["mos-wide"], fp: "docter", fits: ["gx-vortex-venom", "gx-burris-ff3"],
+      blurb: "The wide-slide version of plate 01, for Docter-pattern sights. Sold separately by GLOCK.", slide: W, sold: "Sold separately by GLOCK (no price on its page)",
+      what: "Docter-pattern sights: Vortex Venom, Burris FastFire 3", forT: "Docter, Meopta, Insight, Vortex, Burris: here the Venom and FastFire 3", src: ["glockMosEu"], srcT: ["GLOCK's plate list: 05 is for Docter, Meopta, Insight, Vortex and Burris on 27.5 and 28.5 mm slides."] }),
+    gsxFitPlate({ id: "fit-glk-mos-08", brand: "GLOCK", name: "MOS plate 08, for Leupold, EOTech", short: "GLOCK MOS plate 08", sys: ["mos-wide"], fp: "dpp", fits: ["gx-leu-dpp"],
+      blurb: "The wide-slide version of plate 04, for the Leupold DeltaPoint Pro pattern. Sold separately by GLOCK.", slide: W, sold: "Sold separately by GLOCK (no price on its page)",
+      what: "Leupold DeltaPoint Pro (and EOTech)", forT: "Leupold, EOTech: here the DeltaPoint Pro", src: ["glockMosEu"], srcT: ["GLOCK's plate list: 08 is for Leupold and EOTech on 27.5 and 28.5 mm slides."] }),
+    // ---- the optic makers' own MOS plates
+    gsxFitPlate({ id: "fit-hs-k-mos", brand: "Holosun", name: "KPLT-MOS9MM plate, for Holosun 407K, 507K", short: "Holosun KPLT-MOS9MM plate", usd: 47.05, sys: ["mos"], guns: GSX_FIT_MOS9, fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], mat: "7075-T6 aluminum, hard anodized",
+      blurb: "Holosun's own plate for its K-footprint sights on 9mm GLOCK MOS slides.", slide: "GLOCK MOS 9mm slides", what: "Holosun 407K and 507K", src: ["holoKMos"] }),
+    gsxFitPlate({ id: "fit-hs-509-mos", brand: "Holosun", name: "509PLT-MOS9MM plate, for Holosun 509T", short: "Holosun 509PLT-MOS9MM plate", usd: 47.05, sys: ["mos"], guns: GSX_FIT_MOS9, fp: "509t", fits: ["gx-holo-509t"], mat: "Aluminum, hard anodized",
+      blurb: "Holosun's own plate for the enclosed 509 series on 9mm GLOCK MOS slides. GLOCK's own plates leave the 509 out.", slide: "GLOCK MOS 9mm slides", what: "Holosun 509T", src: ["holo509Mos"] }),
+    gsxFitPlate({ id: "fit-aim-acro-mos", brand: "Aimpoint", name: "ACRO mount plate for GLOCK MOS (#200520)", short: "Aimpoint ACRO MOS plate", sys: ["mos"], fp: "acro", fits: ["po-acro"], sold: "Not shown on Aimpoint's page",
+      blurb: "Aimpoint's own plate with the clamp rail the ACRO locks onto, for optic-ready GLOCK MOS pistols. Aimpoint says it does not fit Gen6 or slimline MOS.", slide: "GLOCK MOS (not Gen6, not slimline)", what: "Aimpoint ACRO", src: ["aimAcroMos"] }),
+    gsxFitPlate({ id: "fit-shield-mos", brand: "Shield Sights", name: "Low-profile GLOCK MOS plate, for Shield RMSc, RMS, SMS, JPoint", short: "Shield MOS plate", usd: 71.25, at: "AT3 Tactical, retailer", sys: ["mos"], fp: "rmsc", fits: ["gx-shield-rmsc"], mat: "Aluminum, black anodized",
+      blurb: "Shield's own thin plate for its sights on double-stack GLOCK MOS slides; it sits low for a better view of the iron sights.", slide: "Double-stack GLOCK MOS slides", what: "Shield RMSc (and RMS, SMS, JPoint)", src: ["shieldMos"] }),
+    // ---- C&H Precision MOS plates (each lists the GLOCK models it fits)
+    gsxFitPlate({ id: "fit-ch-gl-rsh", brand: CH, name: "GL-RSH plate, for Trijicon RMR, SRO; Holosun 407C, 507C, 508T", short: "C&H GL-RSH plate", usd: 79.99, sys: ["mos", "mos-wide"], guns: GSX_FIT_CH_MOS, fp: "rmr", fits: ["po-rmr", "gx-trij-sro", "po-507c", "gx-holo-407c", "gx-holo-508t"], mat: "6061 aluminum, hard anodized",
+      blurb: "Machined plate for GLOCK MOS slides that carries RMR-pattern sights. C&H says it does not fit the RCR (it has a steel plate for that) or the Gen6 cut.", slide: chM, what: "Trijicon RMR, RMR HD and SRO, Holosun 407C, 507C and 508T (not the RCR)", src: ["chGlRsh"] }),
+    gsxFitPlate({ id: "fit-ch-gl-holok", brand: CH, name: "GL-HOLOk plate, for Holosun 407K, 507K", short: "C&H GL-HOLOk plate", usd: 79.99, sys: ["mos", "mos-wide"], guns: GSX_FIT_CH_MOS, fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], mat: "6061 aluminum, hard anodized",
+      blurb: "Machined plate for GLOCK MOS slides that carries Holosun's K-footprint sights.", slide: chM, what: "Holosun 407K and 507K", src: ["chGlHolok"] }),
+    gsxFitPlate({ id: "fit-ch-gl-holok-st", brand: CH, name: "GL-HOLOK-ST plate, for Holosun 407K, 507K, Vortex Defender-CCW", short: "C&H GL-HOLOK-ST plate", usd: 69.99, sys: ["mos", "mos-wide"], guns: GSX_FIT_CH_MOS, fp: "k", fits: ["gx-holo-407k", "gx-holo-507k", "gx-vortex-def-ccw"],
+      blurb: "C&H's plate for K-footprint sights on GLOCK MOS slides; its name also lists the Vortex Defender-CCW.", slide: chM, what: "Holosun 407K and 507K, Vortex Defender-CCW", src: ["chGlHolokSt"],
+      srcT: ["C&H's product name lists the Vortex Defender-CCW with the Holosun 407K and 507K; the page's fit list names the 407K and 507K."] }),
+    gsxFitPlate({ id: "fit-ch-gl-eps", brand: CH, name: "GL-EPS plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H GL-EPS plate", usd: 79.99, sys: ["mos", "mos-wide"], guns: GSX_FIT_CH_MOS, fp: "k", fits: ["gx-holo-eps", "po-eps", "gx-holo-scs-carry"], mat: "6061 aluminum, hard anodized",
+      blurb: "Machined plate for GLOCK MOS slides that carries Holosun's enclosed EPS sights.", slide: chM, what: "Holosun EPS, EPS Carry and SCS Carry", src: ["chGlEps"] }),
+    gsxFitPlate({ id: "fit-ch-gl-509", brand: CH, name: "GL-509T-ST steel plate, for Holosun 509T", short: "C&H GL-509T-ST plate", usd: 67.95, sys: ["mos", "mos-wide"], guns: GSX_FIT_CH_MOS, fp: "509t", fits: ["gx-holo-509t"], mat: "Mild steel",
+      blurb: "Steel plate for GLOCK MOS slides that carries the Holosun 509T.", slide: chM, what: "Holosun 509T", src: ["chGl509"] }),
+    gsxFitPlate({ id: "fit-ch-gl-vrtx", brand: CH, name: "GL-VRTX plate, for Vortex Defender-ST, Defender-XL, Venom Enclosed", short: "C&H GL-VRTX plate", usd: 79.99, sys: ["mos"], guns: GSX_FIT_CH_VRTX, fp: "dpp", fits: ["gx-vortex-def-st"], mat: "6061 aluminum, hard anodized",
+      blurb: "Machined plate for GLOCK MOS slides that carries Vortex's enclosed Defender-ST and XL.", slide: "GLOCK MOS: G17, G17L, G19, G26 and others (not Gen6)", what: "Vortex Defender-ST, Defender-XL, Venom Enclosed", src: ["chGlVrtx"] }),
+    // ---- Gen6 Optic Ready System: GLOCK's three plates come with the pistol (02, 03 C-More, 04); C&H Gen6 plates
+    gsxFitPlate({ id: "fit-glk-g6-02", brand: "GLOCK", name: "Gen6 plate 02, for Trijicon, Holosun (not the 509), Ameriglo", short: "GLOCK Gen6 plate 02", box: "gun", sys: ["gen6"], fp: "rmr", fits: GSX_FIT_RMRS,
+      blurb: "One of the three GLOCK plates that come with a Gen6 pistol: the one for RMR-pattern sights. The optic screws into the slide through it.", slide: G6,
+      what: "Trijicon RMR, RCR and SRO, Holosun 407C, 507C and 508T", forT: "Trijicon RMR, RCR, RMR HD, SRO; Holosun 407C, 507C, 508T",
+      src: ["glockMos", "glockOrs"], srcT: ["GLOCK's Gen6 table: plate 02 for the Trijicon RMR, RCR, RMR HD and SRO and the Holosun 508T, 407C and 507C.", "GLOCK: Gen6 pistols come optic-ready with three numbered plates."] }),
+    gsxFitPlate({ id: "fit-glk-g6-04", brand: "GLOCK", name: "Gen6 plate 04, for Leupold, EOTech, Vortex Defender", short: "GLOCK Gen6 plate 04", box: "gun", sys: ["gen6"], fp: "dpp", fits: ["gx-leu-dpp", "gx-vortex-def-st"],
+      blurb: "One of the three GLOCK plates that come with a Gen6 pistol: the one for the Leupold DeltaPoint Pro pattern.", slide: G6,
+      what: "Leupold DeltaPoint Pro, Vortex Defender-ST (and XL), EOTech EFLX", src: ["glockMos", "glockOrs"],
+      srcT: ["GLOCK's Gen6 table: plate 04 for the Vortex Defender ST/XL, EOTech EFLX and Leupold DPP.", "GLOCK: Gen6 pistols come optic-ready with three numbered plates."] }),
+    gsxFitPlate({ id: "fit-ch-g6-holok", brand: CH, name: "G6-HOLOK plate, for Holosun 407K, 507K; SIG ROMEO Zero; Olight Osight SE; Vortex Defender-CCW", short: "C&H G6-HOLOK plate", usd: 79.99, sys: ["gen6"], fp: "k",
+      fits: ["gx-holo-407k", "gx-holo-507k", "gx-sig-r0-elite", "gx-olight-osight-se", "gx-vortex-def-ccw"], mat: "6061 aluminum, hard anodized",
+      blurb: "Machined plate for the Gen6 cut that carries K-footprint and RMSc-style compact sights.", slide: "GLOCK Gen6 (not the Gen5 MOS cut)", what: "Holosun 407K and 507K, SIG ROMEO Zero, Olight Osight SE, Vortex Defender-CCW",
+      src: ["chG6Holok", "sigR0e"], srcT: ["C&H lists the Holosun 407K and 507K, SIG ROMEO Zero, Olight Osight SE and Vortex Defender-CCW for this Gen6 plate.", "C&H names the ROMEO Zero; SIG puts the ROMEO Zero Elite on the same Shield RMSc footprint."] }),
+    gsxFitPlate({ id: "fit-ch-g6-eps", brand: CH, name: "G6-EPS plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H G6-EPS plate", usd: 79.99, sys: ["gen6"], fp: "k", fits: ["gx-holo-eps", "po-eps", "gx-holo-scs-carry"], mat: "6061 aluminum, hard anodized",
+      blurb: "Machined plate for the Gen6 cut that carries Holosun's enclosed EPS sights.", slide: "GLOCK Gen6 (not the Gen5 MOS cut)", what: "Holosun EPS, EPS Carry and SCS Carry", src: ["chG6Eps"] }),
+    gsxFitPlate({ id: "fit-ch-g6-509", brand: CH, name: "G6-509T-ST steel plate, for Holosun 509T", short: "C&H G6-509T-ST plate", usd: 69.99, sys: ["gen6"], fp: "509t", fits: ["gx-holo-509t"], mat: "Mild steel",
+      blurb: "Steel plate for the Gen6 cut that carries the Holosun 509T.", slide: "GLOCK Gen6 (not the Gen5 MOS cut)", what: "Holosun 509T", src: ["chG6509"] }),
+    gsxFitPlate({ id: "fit-ch-g6-acro", brand: CH, name: "G6-ACRO-XL-ST steel plate, for Aimpoint ACRO", short: "C&H G6-ACRO-XL-ST plate", usd: 69.99, sys: ["gen6"], fp: "acro", fits: ["po-acro"], mat: "Mild steel",
+      blurb: "Steel plate with the ACRO clamp rail for the Gen6 cut.", slide: "GLOCK Gen6 (not the Gen5 MOS cut)", what: "Aimpoint ACRO", src: ["chG6Acro"] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, and carries those K-footprint sights.",
     specs: [["Made by", "Holosun"], ["For", "Holosun EPS Carry, SCS Carry"], ["Slide cut", "Shield RMSc (GLOCK 43X / 48 MOS)"], ["Comes with", "The EPS Carry and the SCS Carry, in the box"], GSX_FIT_THICK],
-    p: { gsxPlate: 1, gsxInBox: 1, sys: ["mos-slim"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry"], mat: null, usd: null, src: ["holoEpsCarry", "holoScsCarry"], srcT: ["Holosun's EPS Carry page lists this plate in the box.", "Holosun's SCS Carry page lists the same plate in its box."], what: "Holosun EPS Carry and SCS Carry" } },
+    p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", gsxInBox: 1, sys: ["mos-slim"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry"], mat: null, usd: null, src: ["holoEpsCarry", "holoScsCarry"], srcT: ["Holosun's EPS Carry page lists this plate in the box.", "Holosun's SCS Carry page lists the same plate in its box."], what: "Holosun EPS Carry and SCS Carry" } },
   { id: "fit-ch-glx-eps", brand: "C&H Precision Weapons", name: "GLX-EPS plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H GLX-EPS plate", price: 51.99,
     blurb: "Machined plate for the GLOCK 43X and 48 MOS that carries Holosun's EPS, EPS Carry and SCS Carry. C&H sells it as the V4 MIL/LEO adapter.",
     specs: [["Made by", "C&H Precision Weapons"], ["For", "Holosun EPS, EPS Carry, SCS Carry"], ["Slide", "GLOCK 43X, 43X MOS, 48 MOS"], ["Material", "6061 aluminum"], ["Price", "$51.99 (C&H)"], GSX_FIT_THICK],
-    p: { gsxPlate: 1, sys: ["mos-slim"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry", "gx-holo-eps"], mat: "6061 aluminum", usd: 51.99, src: ["chEps"], what: "Holosun EPS, EPS Carry and SCS Carry" } },
+    p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry", "gx-holo-eps"], mat: "6061 aluminum", usd: 51.99, src: ["chEps"], what: "Holosun EPS, EPS Carry and SCS Carry" } },
   { id: "fit-ch-glx-holok", brand: "C&H Precision Weapons", name: "GLX-HOLOk plate, for Holosun 407K, 507K", short: "C&H GLX-HOLOk plate", price: 51.99,
     blurb: "Machined plate for the GLOCK 43X and 48 MOS that carries Holosun's 407K and 507K. C&H sells it as the V4 MIL/LEO adapter and says it does not fit the Davidson's Coyote Brown 43X MOS.",
     specs: [["Made by", "C&H Precision Weapons"], ["For", "Holosun 407K, 507K"], ["Slide", "GLOCK 43X / 48 MOS (not the Davidson's Coyote Brown 43X MOS)"], ["Material", "6061 aluminum"], ["Price", "$51.99 (C&H)"], GSX_FIT_THICK],
-    p: { gsxPlate: 1, sys: ["mos-slim"], fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], mat: "6061 aluminum", usd: 51.99, src: ["chHolok"], what: "Holosun 407K and 507K" } },
+    p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], mat: "6061 aluminum", usd: 51.99, src: ["chHolok"], what: "Holosun 407K and 507K" } },
   { id: "fit-ch-glx-rsh", brand: "C&H Precision Weapons", name: "GLX-RSH plate, for Trijicon RMR, SRO; Holosun 407C, 507C, 508T", short: "C&H GLX-RSH plate", price: 79.99,
     blurb: "Machined plate for the GLOCK 43X and 48 MOS that carries RMR-pattern sights: Trijicon RMR and SRO, Holosun 407C, 507C and 508T. C&H sells it as the V4 MIL/LEO adapter.",
     specs: [["Made by", "C&H Precision Weapons"], ["For", "Trijicon RMR, SRO; Holosun 407C, 507C, 508T"], ["Slide", "GLOCK 43X, 43X MOS, 48 MOS"], ["Material", "6061 aluminum"], ["Price", "$79.99 (C&H)"], GSX_FIT_THICK],
-    p: { gsxPlate: 1, sys: ["mos-slim"], fp: "rmr", fits: ["po-rmr", "gx-trij-sro", "po-507c", "gx-holo-407c", "gx-holo-508t"], mat: "6061 aluminum", usd: 79.99, src: ["chRsh"], what: "Trijicon RMR and SRO, Holosun 407C, 507C and 508T" } },
+    p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "rmr", fits: ["po-rmr", "gx-trij-sro", "po-507c", "gx-holo-407c", "gx-holo-508t"], mat: "6061 aluminum", usd: 79.99, src: ["chRsh"], what: "Trijicon RMR and SRO, Holosun 407C, 507C and 508T" } },
   { id: "fit-fcd-43-rmr", brand: "Forward Controls Design", name: "43X/48 RMR plate, for Trijicon RMR, RMR HD, SRO, RCR", short: "FCD 43X/48 RMR plate", price: 0,
     blurb: "Steel plate for the GLOCK 43X and 48 MOS that carries Trijicon's RMR, RMR HD, SRO and RCR only.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Trijicon RMR, RMR HD, SRO, RCR (only these)"], ["Slide", "GLOCK 43X and 48 MOS only"], ["Material", "4140 steel, black nitride"], ["Price", "Not shown on the retailer's page"], GSX_FIT_THICK],
-    p: { gsxPlate: 1, sys: ["mos-slim"], fp: "rmr", fits: ["po-rmr", "gx-trij-sro", "po-rcr"], mat: "4140 steel, black nitride", usd: null, src: ["fcdRmr"], what: "Trijicon RMR, RMR HD, SRO and RCR only" } },
+    p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "rmr", fits: ["po-rmr", "gx-trij-sro", "po-rcr"], mat: "4140 steel, black nitride", usd: null, src: ["fcdRmr"], what: "Trijicon RMR, RMR HD, SRO and RCR only" } },
   { id: "fit-fcd-43-acro", brand: "Forward Controls Design", name: "43X/48 ACRO plate, for Aimpoint ACRO P-1, P-2; Steiner MPS", short: "FCD 43X/48 ACRO plate", price: 0,
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
-    p: { gsxPlate: 1, sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+    p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
+].concat(gsxFitGlockPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
+// Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
 var GSX_FIT_SYS = {
   "mos-slim": {
-    name: "GLOCK slimline MOS", cut: "rmsc", cutSrc: "glockMos",
+    name: "GLOCK slimline MOS", maker: "GLOCK", mSrc: "glockMos", std: "footprint.rmsc", cut: "rmsc", cutSrc: "glockMos", slim: 1, cutName: "RMSc cut",
+    label: "Glock 43X / 48 MOS (slimline): cut for the Shield RMSc footprint",
+    cutTxt: "GLOCK cuts the {g} slide for the Shield RMSc footprint; slimline MOS models need no adapter plate for it.",
+    noteL: " cuts the {g} slide for the Shield RMSc footprint. Only optics with a documented fit are listed: RMSc sights mount straight on; Holosun K, RMR and ACRO sights need an adapter plate, fitted for you under Optic plate.",
+    noteS: "Only optics that fit the {g} are listed. RMSc sights mount direct; K, RMR and ACRO sights need a plate (Optic plate).",
+    plateL: "A plate sits in the slide's RMSc cut and carries an optic with another footprint. Each card names the plate's maker and the optics it is made for; the one your optic needs is fitted for you.",
+    needs: "The {o} has the {fp} footprint, not the RMSc the slide is cut for, so it sits on an adapter plate (see Optic plate).",
+    fitted: "The {o} has the {fp} footprint and the {g} slide is cut for the Shield RMSc.",
     direct: { "gx-shield-rmsc": "glockMos", "gx-sig-r0-elite": "sigR0e", "gx-olight-osight-se": "olightSe", "gx-vortex-def-ccw": "at3Dccw" },
     directWhy: {
       "gx-shield-rmsc": "GLOCK: the slimline MOS cut fits the Shield RMSc footprint itself.",
@@ -71,10 +186,86 @@ var GSX_FIT_SYS = {
     },
     plates: ["fit-hs-rmsc-k", "fit-ch-glx-eps", "fit-ch-glx-holok", "fit-ch-glx-rsh", "fit-fcd-43-rmr", "fit-fcd-43-acro"],
     mosk: "Slides with GLOCK's newer MOS-K cut (item numbers with MOSK, from late 2025) take Holosun K sights straight on; the standard cut, marked MOS, needs the plate."
+  },
+  "mos": {
+    name: "GLOCK MOS", maker: "GLOCK", mSrc: "glockMos", std: "footprint.mos", cut: null, cutSrc: "glockMosEu", slim: 0, cutName: "MOS cut",
+    label: "Glock MOS (double-stack, 25.5 mm slide): every optic sits on an adapter plate",
+    cutTxt: "GLOCK's MOS cut takes the optic on an adapter plate: MOS pistols now come with one plate, for Trijicon, Holosun (not the 509) and Ameriglo sights, and GLOCK sells plates 01 and 04 for Docter-pattern sights and for Leupold and EOTech.",
+    noteL: "'s MOS slide takes every optic on an adapter plate. Only optics with a documented plate for the {g} are listed; the plate is fitted for you under Optic plate, starting with GLOCK's plate 02 from the box.",
+    noteS: "Only optics with a documented plate for the {g} are listed. Every optic sits on a plate, fitted for you (Optic plate).",
+    plateL: "Every optic sits on a plate in the MOS cut. The pistol comes with GLOCK's plate 02 for Trijicon and Holosun sights; each card names the plate's maker and the optics it is made for, and the one your optic needs is fitted for you.",
+    needs: "The {g}'s MOS cut takes an optic on an adapter plate made for its footprint; the {o} has the {fp} footprint (see Optic plate).",
+    fitted: "The {g}'s MOS cut takes the {o} on a plate made for its {fp} footprint.",
+    direct: {}, directWhy: {},
+    plates: ["fit-glk-mos-02", "fit-glk-mos-01", "fit-glk-mos-04", "fit-hs-k-mos", "fit-hs-509-mos", "fit-aim-acro-mos", "fit-shield-mos", "fit-ch-gl-rsh", "fit-ch-gl-holok", "fit-ch-gl-holok-st", "fit-ch-gl-eps", "fit-ch-gl-509", "fit-ch-gl-vrtx"]
+  },
+  "mos-wide": {
+    name: "GLOCK MOS, wide slide", maker: "GLOCK", mSrc: "glockMos", std: "footprint.mos", cut: null, cutSrc: "glockMosEu", slim: 0, cutName: "MOS cut",
+    label: "Glock MOS, 27.5 / 28.5 mm slide (10mm and .45): optics on plates 05 to 08",
+    cutTxt: "The {g}'s wider MOS slide takes the optic on GLOCK's plates 05 to 08 (the 25.5 mm plates 01 to 04 do not fit it); MOS pistols now come with the one for Trijicon, Holosun (not the 509) and Ameriglo sights.",
+    noteL: "'s MOS slide on the {g} is wider (10mm / .45), so it takes optics on plates 05 to 08. Only optics with a documented plate for it are listed; the plate is fitted for you under Optic plate.",
+    noteS: "Only optics with a documented plate for the {g}'s wide MOS slide are listed. The plate is fitted for you (Optic plate).",
+    plateL: "Every optic sits on a plate in the MOS cut, made for this wider slide. The pistol comes with GLOCK's plate 06; each card names the plate's maker and the optics it is made for, and the one your optic needs is fitted for you.",
+    needs: "The {g}'s MOS cut takes an optic on an adapter plate made for its footprint and this slide width; the {o} has the {fp} footprint (see Optic plate).",
+    fitted: "The {g}'s wide MOS cut takes the {o} on a plate made for its {fp} footprint.",
+    direct: {}, directWhy: {},
+    plates: ["fit-glk-mos-06", "fit-glk-mos-05", "fit-glk-mos-08", "fit-ch-gl-rsh", "fit-ch-gl-holok", "fit-ch-gl-holok-st", "fit-ch-gl-eps", "fit-ch-gl-509"]
+  },
+  "gen6": {
+    name: "GLOCK Gen6 Optic Ready System", maker: "GLOCK", mSrc: "glockOrs", std: "footprint.glock-ors", cut: null, cutSrc: "glockOrs", slim: 0, cutName: "Gen6 optic cut",
+    label: "Glock Gen6 Optic Ready System: three GLOCK plates come with the pistol",
+    cutTxt: "GLOCK's Gen6 Optic Ready System: the optic screws into the slide through one of three plates that come with the pistol (02 for Trijicon and Holosun except the 509, 03 for C-More, 04 for Leupold, EOTech and Vortex). MOS plates do not fit it.",
+    noteL: "'s Gen6 slide takes the optic through a plate; three come with the pistol (02 for Trijicon and Holosun, 03 for C-More, 04 for Leupold, EOTech and Vortex). Only optics with a documented plate for the {g} are listed; the plate is fitted for you under Optic plate.",
+    noteS: "Only optics with a documented Gen6 plate are listed. Three GLOCK plates come with the {g}; the one your optic needs is fitted for you (Optic plate).",
+    plateL: "The optic sits on a plate in the Gen6 cut. GLOCK's plates 02 and 04 come with the pistol (03, for C-More, too); each card names the plate's maker and the optics it is made for, and the one your optic needs is fitted for you.",
+    needs: "The {g}'s Gen6 cut takes an optic through a plate made for its footprint; the {o} has the {fp} footprint (see Optic plate).",
+    fitted: "The {g}'s Gen6 cut takes the {o} through a plate made for its {fp} footprint.",
+    direct: {}, directWhy: {},
+    plates: ["fit-glk-g6-02", "fit-glk-g6-04", "fit-ch-g6-holok", "fit-ch-g6-eps", "fit-ch-g6-509", "fit-ch-g6-acro"]
   }
 };
-// guns: the slide cut, and the catalog gun's own name for the notes
-var GSX_FIT_GUNS = { "glock-43x-mos": { sys: "mos-slim", name: "G43X MOS" } };
+// guns: the slide system, the catalog gun's own name for the notes and the maker's page for its cut. Every MOS gun
+// here is a GLOCK MOS model; the slide widths are GLOCK's (25.5 mm for 9mm and .40, 28.5 mm on the G20 V MOS page).
+var GSX_FIT_GUNS = {
+  "glock-43x-mos": { sys: "mos-slim", name: "G43X MOS", src: "glock43x" },
+  "glock-48-mos": { sys: "mos-slim", name: "G48 MOS", src: "glock48" },
+  "glock-17-gen4-mos": { sys: "mos", name: "G17 Gen4 MOS" }, "glock-17-gen5-mos": { sys: "mos", name: "G17 Gen5 MOS" },
+  "glock-17l-gen5-mos": { sys: "mos", name: "G17L Gen5 MOS" }, "glock-19-gen4-mos": { sys: "mos", name: "G19 Gen4 MOS" },
+  "glock-19-gen5-mos": { sys: "mos", name: "G19 Gen5 MOS" }, "glock-26-gen5-mos": { sys: "mos", name: "G26 Gen5 MOS" },
+  "glock-34-gen4-mos": { sys: "mos", name: "G34 Gen4 MOS" }, "glock-34-gen5-mos": { sys: "mos", name: "G34 Gen5 MOS" },
+  "glock-35-gen4-mos": { sys: "mos", name: "G35 Gen4 MOS" }, "glock-45-mos": { sys: "mos", name: "G45 MOS" },
+  "glock-40-gen4-mos": { sys: "mos-wide", name: "G40 Gen4 MOS" }, "glock-20-v-mos": { sys: "mos-wide", name: "G20 V MOS", src: "glock20v" },
+  "glock-45-gen6": { sys: "gen6", name: "G45 Gen6", src: "glockOrs" }
+};
+// The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
+// 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
+// G34 Gen5, G20 and G21 Gen3 opened on the G19 Gen5 MOS slide, so an optic could go on guns with no cut; the G48
+// (106 mm barrel, "GLOCK Mounting rail slim", 10-round slim magazine) opened as a double-stack G19; the G42 (82.5 mm,
+// .380, 6 rounds) and G43 (86.5 mm, 6 rounds) are single-stack subcompacts; the G19X ("full-size GLOCK 17 frame and the
+// compact GLOCK 19 slide") and the G45 family ("a compact slide with a full size frame", 139 mm tall) have full-size
+// grips; Gen3 and Gen4 frames have finger grooves (GLOCK's Gen5 pages list "the removal of the finger grooves"); Gen4 MOS
+// slides have rear serrations only (front serrations came with Gen5). Nearest made part where no exact one exists:
+// the 5.3" optic-cut slide (front serrations) for the Gen4 MOS long slides and the 6.02" G17L and G40.
+var GSX_FIT_LO = {
+  "glock-42": { frame: "gx-fr-slim-sub", slide: "pf-sl-31-plain", magazine: "gx-mag-slim6" },
+  "glock-43": { frame: "gx-fr-slim-sub", slide: "pf-sl-34-plain", magazine: "gx-mag-slim6" },
+  "glock-48": { frame: "pf-fr-slim-rail", slide: "pf-sl-40-plain", magazine: "pf-mag-slim10" },
+  "glock-48-mos": { frame: "pf-fr-slim-rail", slide: "pf-sl-40-rear", magazine: "pf-mag-slim10" },
+  "glock-19x": { frame: "pf-fr-full" }, "glock-45": { frame: "pf-fr-full" }, "glock-45-mos": { frame: "pf-fr-full" },
+  "glock-45-v": { frame: "pf-fr-full" }, "glock-45-gen6": { frame: "pf-fr-full" },
+  "glock-27": { frame: "pf-fr-sub", slide: "pf-sl-34-plain", magazine: "pf-mag-sub10" },
+  "glock-29-gen5": { frame: "pf-fr-compact", slide: "pf-sl-37-plain", magazine: "pmag-15" },
+  "glock-34-gen5": { frame: "pf-fr-full", slide: "pf-sl-53-plain", magazine: "pmag-17" },
+  "glock-20-gen3": { frame: "pf-fr-full-fg", slide: "pf-sl-45-plain", magazine: "pmag-17" },
+  "glock-21-gen3": { frame: "pf-fr-full-fg", slide: "pf-sl-45-plain", magazine: "pmag-17" },
+  "glock-17-gen4-mos": { frame: "pf-fr-full-fg", slide: "pf-sl-45-rear" },
+  "glock-19-gen4-mos": { frame: "pf-fr-compact-fg", slide: "pf-sl-40-rear" },
+  "glock-34-gen4-mos": { frame: "pf-fr-full-fg" }, "glock-35-gen4-mos": { frame: "pf-fr-full-fg" }, "glock-40-gen4-mos": { frame: "pf-fr-full-fg" }
+};
+["glock-17-gen3", "glock-17-gen4", "glock-22-gen3", "glock-22-gen4", "glock-34-gen3", "glock-35-gen3", "glock-41-gen4", "glock-20-gen4",
+  "glock-21-gen4", "glock-20-sf", "glock-21-sf"].forEach(function (id) { GSX_FIT_LO[id] = { frame: "pf-fr-full-fg" }; });
+["glock-19-gen3", "glock-19-gen4", "glock-23-gen3", "glock-23-gen4", "glock-29-gen4", "glock-30-gen4", "glock-29-sf"].forEach(function (id) { GSX_FIT_LO[id] = { frame: "pf-fr-compact-fg" }; });
+function gsxFitT(t, fit, o, fp) { return String(t || "").replace(/\{g\}/g, fit ? fit.gun.name : "").replace(/\{o\}/g, o ? gsxFitName(o) : "").replace(/\{fp\}/g, gsxFitFpName(fp)); }
 
 var gsxFitPlateById = {};
 GSX_FIT_PLATES.forEach(function (o) { gsxFitPlateById[o.id] = o; });
@@ -89,21 +280,31 @@ function gsxFitOpticFp(opt) {
 function gsxFitFpName(fp) { return GSX_FIT_FP[fp] || (fp ? fp.toUpperCase() : "its own"); }
 
 // The fit record for a build: its catalog gun is in the table, the build is still on that gun's own kind of frame
-// (a 43X frame swapped for a double-stack one is no longer a slimline MOS gun), and the platform is the pistol.
+// (a 43X frame swapped for a double-stack one is no longer a slimline MOS gun, and the other way round), its slide is
+// a factory one (an aftermarket slide brings its own cut), and the platform is the pistol.
 function gsxFitFor(build) {
   try {
     if (!build || build.platform !== "pistol" || !build.firearmId) return null;
     var gun = GSX_FIT_GUNS[build.firearmId]; if (!gun) return null;
     var sys = GSX_FIT_SYS[gun.sys]; if (!sys) return null;
-    if (gun.sys === "mos-slim" && !(typeof t9 === "function" && t9(build))) return null;
+    var slim = typeof t9 === "function" && !!t9(build);
+    if (!!sys.slim !== slim) return null;
+    var sl = build.picks && build.picks.slide;
+    if (sl && !/^(pf-sl-|sl-oem$)/.test(sl)) return null;
     return { gun: gun, sys: sys, id: build.firearmId };
   } catch (e) { return null; }
 }
-// How an optic goes on: "direct", "plate" (with the plates its makers name), or "none" (no documented way)
-function gsxFitOptic(sys, opt) {
-  if (!sys || !opt) return null;
+// A plate belongs on this gun: it is in the gun's system and, if its maker lists models, this gun is one of them.
+function gsxFitPlateOn(fit, p) { var pp = p && p.p; return !!(fit && pp && pp.gsxPlate && fit.sys.plates.indexOf(p.id) >= 0 && (!pp.guns || pp.guns.indexOf(fit.id) >= 0)); }
+function gsxFitBoxRank(p) { return p.p.gsxGunBox ? 0 : p.p.gsxInBox ? 1 : 2; }
+// How an optic goes on: "direct", "plate" (with the plates its makers name: the pistol's own first, then the one in
+// the optic's box, then the rest in the table's order), or "none" (no documented way)
+function gsxFitOptic(fit, opt) {
+  if (!fit || !opt) return null;
+  var sys = fit.sys;
   if (sys.direct[opt.id]) return { how: "direct", src: sys.direct[opt.id], why: sys.directWhy[opt.id], plates: [] };
-  var plates = sys.plates.map(function (id) { return gsxFitPlateById[id]; }).filter(function (p) { return p && p.p.fits.indexOf(opt.id) >= 0; });
+  var plates = sys.plates.map(function (id) { return gsxFitPlateById[id]; }).filter(function (p) { return gsxFitPlateOn(fit, p) && p.p.fits.indexOf(opt.id) >= 0; });
+  plates.sort(function (a, b) { return gsxFitBoxRank(a) - gsxFitBoxRank(b); });
   return plates.length ? { how: "plate", plates: plates } : { how: "none", plates: [] };
 }
 function gsxFitSrcOf(k) { return GSX_FIT_SRC[k] || undefined; }
@@ -122,34 +323,34 @@ function gsxFitGu(def, build, slot, opt) {
   var cur = build.picks && build.picks[slot.id] === opt.id;
   if (slot.id === "opticPlate") {
     var pp = opt.p || {};
-    if (!fit || (pp.sys || []).indexOf(fit.gun.sys) < 0)
-      return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Made for the GLOCK 43X and 48 MOS slimline slide only.", source: gsxFitSrcOf((pp.src || [])[0]) }]);
+    if (!fit || !gsxFitPlateOn(fit, opt))
+      return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Made for the " + (pp.slide || "slide its maker names") + (fit && (pp.sys || []).indexOf(fit.gun.sys) >= 0 ? "; its maker does not list the " + fit.gun.name + "." : " only."), source: gsxFitSrcOf((pp.src || [])[0]) }]);
     // the slide's own cut first, in the base app's words (VH: "This slide has no optic cut")
     var noCut = def.blocked(build, "optic", opt);
     if (noCut) return gsxFitV("INCOMPATIBLE", [{ code: "rule.blocked", text: "With the parts in this build: " + noCut + "." }]);
     var o = build.picks.optic ? Ko(build, "optic") : null, fitsNames = pp.fits.map(function (id) { var x = Ko({ picks: { optic: id } }, "optic"); return x ? gsxFitName(x) : null; }).filter(Boolean);
     var srcR = pp.src.map(function (k, i) { return { code: "gsx.fit.src", text: (pp.srcT && pp.srcT[i]) || (gsxFitKind(k) === "retailer" ? "A retailer's page for this plate (the maker's own page was not checked)." : "The maker's page for this plate."), source: gsxFitSrcOf(k) }; });
     if (!o) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Carries the " + gsxFitList(fitsNames) + ". This build has no optic yet: pick one of them first." }].concat(srcR));
-    var r = gsxFitOptic(fit.sys, o);
-    if (r && r.how === "direct") return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "The " + gsxFitName(o) + " mounts straight on the " + fit.gun.name + "'s RMSc cut: no plate needed." }].concat(srcR));
+    var r = gsxFitOptic(fit, o);
+    if (r && r.how === "direct") return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "The " + gsxFitName(o) + " mounts straight on the " + fit.gun.name + "'s " + fit.sys.cutName + ": no plate needed." }].concat(srcR));
     if (pp.fits.indexOf(o.id) < 0) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Made for the " + gsxFitList(fitsNames) + ", not the " + gsxFitName(o) + "." }].concat(srcR));
-    return gsxFitV("CONFIRMED", [{ code: "gsx.fit.plate", text: (pp.gsxInBox ? "Comes in the box with the " + gsxFitName(o) + ". " : "") + "Made for the " + fit.gun.name + "'s slimline MOS cut and the " + gsxFitName(o) + "." }].concat(srcR), "Documented fit: made for this slide and this optic", { how: "plate-ok" });
+    return gsxFitV("CONFIRMED", [{ code: "gsx.fit.plate", text: (pp.gsxGunBox ? "Comes with the pistol. " : pp.gsxInBox ? "Comes in the box with the " + gsxFitName(o) + ". " : "") + "Made for the " + fit.gun.name + "'s " + fit.sys.cutName + " and the " + gsxFitName(o) + "." }].concat(srcR), "Documented fit: made for this slide and this optic", { how: "plate-ok" });
   }
   // the optic slot
   if (!fit) return null;
   var blocked = cur ? null : def.blocked(build, "optic", opt);
   if (blocked) return null; // the base app's own rule ("This slide has no optic cut") and wording
-  var rr = gsxFitOptic(fit.sys, opt), fp = gsxFitOpticFp(opt);
-  var cutR = { code: "gsx.fit.cut", text: "GLOCK cuts the " + fit.gun.name + " slide for the Shield RMSc footprint; slimline MOS models need no adapter plate for it.", source: gsxFitSrcOf(fit.sys.cutSrc) };
+  var rr = gsxFitOptic(fit, opt), fp = gsxFitOpticFp(opt);
+  var cutR = { code: "gsx.fit.cut", text: gsxFitT(fit.sys.cutTxt, fit), source: gsxFitSrcOf(fit.sys.cutSrc) };
   if (rr.how === "direct")
     return gsxFitV("CONFIRMED", [{ code: "gsx.fit.direct", text: rr.why + " It mounts straight on, no plate.", source: gsxFitSrcOf(rr.src) }, cutR], "Documented fit: mounts straight on the slide", { how: "direct" });
   if (rr.how === "plate") {
-    var reasons = [{ code: "gsx.fit.needs", text: "The " + gsxFitName(opt) + " has the " + gsxFitFpName(fp) + " footprint, not the RMSc the slide is cut for, so it sits on an adapter plate (see Optic plate).", source: gsxFitSrcOf(fit.sys.cutSrc) }];
-    rr.plates.forEach(function (p) { reasons.push({ code: "gsx.fit.plate", text: p.short + (p.p.gsxInBox ? " (in the optic's box)" : p.p.usd ? " ($" + p.p.usd.toFixed(2) + ")" : "") + ": fits the 43X / 48 MOS slide and carries the " + p.p.what + ".", source: gsxFitSrcOf(p.p.src[0]) }); });
-    if (fp === "k") reasons.push({ code: "gsx.fit.mosk", text: fit.sys.mosk, source: gsxFitSrcOf("glockMos") });
+    var reasons = [{ code: "gsx.fit.needs", text: gsxFitT(fit.sys.needs, fit, opt, fp), source: gsxFitSrcOf(fit.sys.cutSrc) }];
+    rr.plates.forEach(function (p) { reasons.push({ code: "gsx.fit.plate", text: p.short + (p.p.gsxGunBox ? " (comes with the pistol)" : p.p.gsxInBox ? " (in the optic's box)" : p.p.usd ? " ($" + p.p.usd.toFixed(2) + ")" : "") + ": made for the " + p.p.slide + "; carries the " + p.p.what + ".", source: gsxFitSrcOf(p.p.src[0]) }); });
+    if (fp === "k" && fit.sys.mosk) reasons.push({ code: "gsx.fit.mosk", text: fit.sys.mosk, source: gsxFitSrcOf("glockMos") });
     return gsxFitV("CONFIRMED", reasons, "Documented fit with an adapter plate", { how: "plate", plates: rr.plates.map(function (p) { return p.id; }) });
   }
-  return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "No adapter plate for the " + fit.gun.name + "'s RMSc cut is documented for the " + gsxFitFpName(fp) + " footprint.", source: gsxFitSrcOf(fit.sys.cutSrc) }]);
+  return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "None of the adapter plates documented for the " + fit.gun.name + "'s " + fit.sys.cutName + " is made for the " + gsxFitName(opt) + " (" + gsxFitFpName(fp) + " footprint).", source: gsxFitSrcOf(fit.sys.cutSrc) }]);
 }
 function gsxFitKind(k) { var s = GSX_FIT_SRC[k]; return s ? s.kind : null; }
 
@@ -158,10 +359,10 @@ function gsxFitKind(k) { var s = GSX_FIT_SRC[k]; return s ? s.kind : null; }
 function gsxFitHide(build, slot, opt) {
   try {
     if (!slot || !opt || !build || build.platform !== "pistol") return false;
-    if (slot.id === "opticPlate") { var fitP = gsxFitFor(build); return !fitP || ((opt.p || {}).sys || []).indexOf(fitP.gun.sys) < 0; }
+    if (slot.id === "opticPlate") { var fitP = gsxFitFor(build); return !fitP || !gsxFitPlateOn(fitP, opt); }
     if (slot.id !== "optic") return false;
     var fit = gsxFitFor(build); if (!fit) return false;
-    var r = gsxFitOptic(fit.sys, opt);
+    var r = gsxFitOptic(fit, opt);
     return !!r && r.how === "none";
   } catch (e) { return false; }
 }
@@ -171,7 +372,7 @@ function gsxFitOrder(build, slot, list) {
   try {
     if (!slot || slot.id !== "optic" || !list || list.length < 2) return list;
     var fit = gsxFitFor(build); if (!fit) return list;
-    var rank = function (o) { var r = gsxFitOptic(fit.sys, o); return !r ? 3 : r.how === "direct" ? 0 : r.how === "plate" ? 1 : 2; };
+    var rank = function (o) { var r = gsxFitOptic(fit, o); return !r ? 3 : r.how === "direct" ? 0 : r.how === "plate" ? 1 : 2; };
     return list.map(function (o, i) { return { o: o, i: i, r: rank(o) }; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.o; });
   } catch (e) { return list; }
 }
@@ -208,11 +409,11 @@ function gsxFitNote(slot, kind) {
     var st = ue.getState(); if (!st.def || st.def.id !== "pistol") return null;
     var fit = gsxFitFor(st.build); if (!fit) return null;
     var cls = kind === 1 ? "px-4 pt-2 text-xs leading-relaxed text-fog-500" : kind === 2 ? "mt-0.5 text-xs leading-relaxed text-fog-400" : "px-1 pb-1 text-xs leading-relaxed text-fog-500";
-    var a = gsxH("a", { href: GSX_FIT_SRC.glockMos.url, target: "_blank", rel: "noopener noreferrer", className: "underline underline-offset-2" }, "GLOCK");
+    var a = gsxH("a", { href: GSX_FIT_SRC[fit.sys.mSrc].url, target: "_blank", rel: "noopener noreferrer", className: "underline underline-offset-2" }, fit.sys.maker);
     if (slot.id === "opticPlate")
-      return gsxH("p", { className: cls }, kind === 1 ? "Each plate names its maker and the optics it carries. The one your optic needs is fitted for you." : "A plate sits in the slide's RMSc cut and carries an optic with another footprint. Each card names the plate's maker and the optics it is made for; the one your optic needs is fitted for you.");
-    if (kind === 1) return gsxH("p", { className: cls }, "Only optics that fit the " + fit.gun.name + " are listed. RMSc sights mount direct; K, RMR and ACRO sights need a plate (Optic plate).");
-    return gsxH("p", { className: cls }, a, " cuts the " + fit.gun.name + " slide for the Shield RMSc footprint. Only optics with a documented fit are listed: RMSc sights mount straight on; Holosun K, RMR and ACRO sights need an adapter plate, fitted for you under Optic plate.");
+      return gsxH("p", { className: cls }, kind === 1 ? "Each plate names its maker and the optics it carries. The one your optic needs is fitted for you." : fit.sys.plateL);
+    if (kind === 1) return gsxH("p", { className: cls }, gsxFitT(fit.sys.noteS, fit));
+    return gsxH("p", { className: cls }, a, gsxFitT(fit.sys.noteL, fit));
   } catch (e) { return null; }
 }
 
@@ -220,10 +421,13 @@ function gsxFitNote(slot, kind) {
 function gsxFitDa(t) {
   var p = t && t.p;
   if (!p || !p.gsxPlate || p.usd == null) return null;
-  return { amount: p.usd, kind: "msrp", source: GSX_FIT_SRC[p.src[0]] };
+  var s = GSX_FIT_SRC[p.src[0]];
+  return { amount: p.usd, kind: s && s.kind === "retailer" ? "sample" : "msrp", source: s };
 }
-function gsxFitInBox(stacked, className) {
-  return gsxH("span", { className: (className ? className + " " : "") + "whitespace-nowrap font-display text-[11px] font-medium text-fog-400", title: "Comes in the box with the optic, so it adds nothing to the total" }, stacked ? "In the box" : "In the optic's box");
+function gsxFitInBox(stacked, className, t) {
+  var gun = !!(t && t.p && t.p.gsxGunBox);
+  return gsxH("span", { className: (className ? className + " " : "") + "whitespace-nowrap font-display text-[11px] font-medium text-fog-400", title: gun ? "Comes in the box with the pistol, so it adds nothing to the total" : "Comes in the box with the optic, so it adds nothing to the total" },
+    gun ? (stacked ? "With the pistol" : "Comes with the pistol") : (stacked ? "In the box" : "In the optic's box"));
 }
 
 // ---------- reconcile (hookpost on the pistol's emt): the plate follows the optic
@@ -231,19 +435,19 @@ function gsxFitReconcile(res) {
   var b = res && res.build; if (!b || !b.picks || !res.changes) return null;
   var picks = b.picks, plate = picks.opticPlate ? Ko(b, "opticPlate") : null, fit = gsxFitFor(b);
   if (!fit) {
-    if (picks.opticPlate) { picks.opticPlate = null; if (plate) res.changes.push(gsxFitName(plate) + " removed: it is made for the GLOCK 43X and 48 MOS slimline slide."); }
+    if (picks.opticPlate) { picks.opticPlate = null; if (plate) res.changes.push(gsxFitName(plate) + " removed: it is made for the " + ((plate.p && plate.p.slide) || "slide its maker names") + "."); }
     return null;
   }
   var opt = picks.optic ? Ko(b, "optic") : null;
   if (!opt) { if (picks.opticPlate) { picks.opticPlate = null; if (plate) res.changes.push("Adapter plate removed: there is no optic on the slide for it to carry."); } return null; }
-  var r = gsxFitOptic(fit.sys, opt);
+  var r = gsxFitOptic(fit, opt);
   if (r.how === "none") {
     picks.optic = null; picks.opticPlate = null;
-    res.changes.push(gsxFitName(opt) + " removed: no adapter plate for the " + fit.gun.name + "'s RMSc cut is documented for its " + gsxFitFpName(gsxFitOpticFp(opt)) + " footprint.");
+    res.changes.push(gsxFitName(opt) + " removed: none of the adapter plates documented for the " + fit.gun.name + "'s " + fit.sys.cutName + " is made for it.");
     return null;
   }
   if (r.how === "direct") {
-    if (picks.opticPlate) { picks.opticPlate = null; res.changes.push("Adapter plate removed: the " + gsxFitName(opt) + " mounts straight on the " + fit.gun.name + "'s RMSc cut."); }
+    if (picks.opticPlate) { picks.opticPlate = null; res.changes.push("Adapter plate removed: the " + gsxFitName(opt) + " mounts straight on the " + fit.gun.name + "'s " + fit.sys.cutName + "."); }
     return null;
   }
   if (plate && r.plates.some(function (p) { return p.id === plate.id; })) return null;
@@ -251,7 +455,7 @@ function gsxFitReconcile(res) {
   picks.opticPlate = np.id;
   res.changes.push(plate
     ? gsxFitName(plate) + " swapped for the " + gsxFitName(np) + ": the " + gsxFitName(opt) + " needs a plate made for it."
-    : "Optic plate fitted: the " + gsxFitName(np) + (np.p.gsxInBox ? ", which comes in the optic's box" : "") + ". The " + gsxFitName(opt) + " has the " + gsxFitFpName(gsxFitOpticFp(opt)) + " footprint and the " + fit.gun.name + " slide is cut for the Shield RMSc.");
+    : "Optic plate fitted: the " + gsxFitName(np) + (np.p.gsxGunBox ? ", which comes with the pistol" : np.p.gsxInBox ? ", which comes in the optic's box" : "") + ". " + gsxFitT(fit.sys.fitted, fit, opt, gsxFitOpticFp(opt)));
   return null;
 }
 
@@ -286,33 +490,64 @@ function gsxFitAssemble(res, build) {
   return null;
 }
 
-// ---------- the mounting panel and the optics guide: GSX_MOUNTS' slimline MOS plates come from the table above
+// ---------- the mounting panel and the optics guide: GSX_MOUNTS' plates for the systems above come from the table
+// (the earlier rows for these systems, gathered from retail guides, are replaced by the checked ones)
 var gsxFitInited = false;
 function gsxFitInit() {
   if (gsxFitInited) return;
   try {
     if (typeof GSX_MOUNTS === "undefined" || !GSX_MOUNTS || typeof GSX_MOUNT_SRC === "undefined") return;
     gsxFitInited = true;
+    var sysIds = Object.keys(GSX_FIT_SYS);
     Object.keys(GSX_FIT_SRC).forEach(function (k) { var s = GSX_FIT_SRC[k]; GSX_MOUNT_SRC["fit:" + k] = { t: s.publisher + ": " + s.title + (s.kind === "retailer" ? " (retailer)" : ""), u: s.url }; });
-    for (var i = GSX_MOUNTS.length - 1; i >= 0; i--) if (GSX_MOUNTS[i].sys === "mos-slim") GSX_MOUNTS.splice(i, 1);
+    if (typeof GSX_SYS_LABEL !== "undefined") sysIds.forEach(function (k) { if (!GSX_SYS_LABEL[k]) GSX_SYS_LABEL[k] = GSX_FIT_SYS[k].label; });
+    for (var i = GSX_MOUNTS.length - 1; i >= 0; i--) if (sysIds.indexOf(GSX_MOUNTS[i].sys) >= 0) GSX_MOUNTS.splice(i, 1);
     GSX_FIT_PLATES.forEach(function (o) {
       var fitsG = [], fps = [];
       o.p.fits.forEach(function (id) { var od = gsxOpticFor({ id: id }); if (od) { fitsG.push(od.id); od.fp.forEach(function (f) { if (fps.indexOf(f) < 0) fps.push(f); }); } });
-      GSX_MOUNTS.push({ id: o.id, m: o.brand, n: o.name, sys: "mos-slim", fp: fps, fitsG: fitsG, mat: o.p.mat || "Not stated", oz: o.p.oz != null ? o.p.oz : null, usd: o.p.usd, s: "fit:" + o.p.src[0],
-        note: "For " + o.p.what + "." + (o.p.gsxInBox ? " Not sold on its own here: it comes in the optic's box." : "") });
+      o.p.sys.forEach(function (sy) {
+        GSX_MOUNTS.push({ id: o.id + (o.p.sys.length > 1 ? ":" + sy : ""), m: o.brand, n: o.name, sys: sy, fp: fps, fitsG: fitsG, guns: o.p.guns, mat: o.p.mat || "Not stated", oz: o.p.oz != null ? o.p.oz : null, usd: o.p.usd, s: "fit:" + o.p.src[0],
+          note: "For " + o.p.what + "." + (o.p.gsxGunBox ? " Comes with the pistol." : o.p.gsxInBox ? " Not sold on its own here: it comes in the optic's box." : "") });
+      });
     });
   } catch (e) { gsxFitInited = true; }
 }
-function gsxFitPlateOk(m, o) { return !m.fitsG || !o || m.fitsG.indexOf(o.id) >= 0; }
+// a plate row is listed for this optic, and (if its maker lists models) for the gun on screen
+function gsxFitPlateOk(m, o) {
+  if (m.fitsG && o && m.fitsG.indexOf(o.id) < 0) return false;
+  if (m.guns) { try { var id = ue.getState().build.firearmId; if (id && m.guns.indexOf(id) < 0) return false; } catch (e) {} }
+  return true;
+}
 // the mounting system shown for a gun in the table (gsxSystemFor)
 function gsxFitSysFor(fa) {
   var gun = fa && GSX_FIT_GUNS[fa.id]; if (!gun) return null;
   var sys = GSX_FIT_SYS[gun.sys]; if (!sys) return null;
-  return { sys: gun.sys, direct: [sys.cut], label: (typeof GSX_SYS_LABEL !== "undefined" && GSX_SYS_LABEL[gun.sys] || sys.name) + ": cut for the Shield RMSc footprint" };
+  return { sys: gun.sys, direct: sys.cut ? [sys.cut] : [], label: sys.label };
+}
+// Before a catalog gun opens (hook on the base app's Om), once per gun: a gun in the fit table gets its optic
+// interface, with the maker's page, so the app picks a slide with the optic cut, and no optic on it, as sold; any gun
+// in GSX_FIT_LO gets its own factory frame, slide and magazine.
+var gsxFitPrepped = {};
+function gsxFitPrep(def, faId) {
+  try {
+    var gun = GSX_FIT_GUNS[faId], lo = GSX_FIT_LO[faId];
+    if ((!gun && !lo) || gsxFitPrepped[faId]) return null;
+    var fa = typeof cr === "function" ? cr(faId) : null; if (!fa) return null;
+    gsxFitPrepped[faId] = 1;
+    var add = Object.assign({}, lo || {});
+    if (gun) {
+      var sys = GSX_FIT_SYS[gun.sys];
+      fa.interfaces = fa.interfaces || {};
+      if (!(fa.interfaces.optic || []).length) fa.interfaces.optic = [{ standard: sys.std, source: GSX_FIT_SRC[gun.src || sys.cutSrc] }];
+      add.optic = null; add.opticPlate = null;
+    }
+    fa.loadout = Object.assign({}, fa.loadout || {}, add);
+  } catch (e) {}
+  return null;
 }
 function gsxFitDirectNote(o, sys) {
   if (!o || !sys || !sys.direct || !o.fp || !o.fp.some(function (f) { return sys.direct.indexOf(f) >= 0; })) return null;
   return gsxH("p", { className: "gsx-d", style: { marginBottom: "6px", color: "#3ddc97" } }, "Mounts straight on this slide's " + gsxFitFpName(sys.direct[0]) + " cut: no plate needed.");
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxFit = { forB: gsxFitFor, optic: gsxFitOptic, gu: gsxFitGu, hide: gsxFitHide, shown: gsxFitShown, plates: GSX_FIT_PLATES, sys: GSX_FIT_SYS, init: gsxFitInit, sysFor: function () { var S = ue.getState(); return gsxSystemFor(S.def, cr(S.build.firearmId)); }, mounts: function (id) { return gsxMountsFor(gsxOptic(id)).map(function (m) { return m.m + " | " + m.n + " | " + m.sys + " | " + (m.usd == null ? "-" : m.usd) + " | " + m.note; }); } }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxFit = { forB: gsxFitFor, optic: function (b, id) { var f = gsxFitFor(b), o = Ko({ picks: { optic: id } }, "optic"); var r = gsxFitOptic(f, o); return r ? { how: r.how, plates: r.plates.map(function (p) { return p.id; }) } : null; }, guns: GSX_FIT_GUNS, gu: gsxFitGu, hide: gsxFitHide, shown: gsxFitShown, plates: GSX_FIT_PLATES, sys: GSX_FIT_SYS, init: gsxFitInit, sysFor: function () { var S = ue.getState(); return gsxSystemFor(S.def, cr(S.build.firearmId)); }, mounts: function (id) { return gsxMountsFor(gsxOptic(id)).map(function (m) { return m.m + " | " + m.n + " | " + m.sys + " | " + (m.usd == null ? "-" : m.usd) + " | " + m.note; }); } }; } catch (e) {}
