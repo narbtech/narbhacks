@@ -17,6 +17,7 @@
       "!**/coverage/**",
       "!**/.turbo/**",
       "!**/convex/_generated/**",
+      "!gunsemble-latest/**",
       "!**/*.d.ts",
       "!**/*.css"
     ]
@@ -69,6 +70,18 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["apps/web/e2e/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noEmptyPattern": "off"
+          }
+        }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "jsxQuoteStyle": "double",

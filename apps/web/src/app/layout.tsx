@@ -1,14 +1,20 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import "./globals.css";
-import ConvexClientProvider from "./ConvexClientProvider";
-import { TamaguiProvider } from "./TamaguiProvider";
 
-const inter = Inter({ subsets: ["latin"] });
+// `variable` also exposes the self-hosted family as --font-inter, which the
+// Gunsemble styles read, so Inter is fetched once, from this origin.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Notes App",
-  description: "A simple notes app with AI summaries.",
+  title: "Gunsemble",
+  description:
+    "Build It. See It. Own It. Explore firearms in 3D and preview real accessories before you buy.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#06080b",
 };
 
 export default function RootLayout({
@@ -17,14 +23,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="stylesheet" href="/tamagui.css" />
-      </head>
+    <html lang="en" className={inter.variable}>
       <body className={inter.className} style={{ margin: 0, padding: 0 }}>
-        <TamaguiProvider>
-          <ConvexClientProvider>{children}</ConvexClientProvider>
-        </TamaguiProvider>
+        {children}
       </body>
     </html>
   );

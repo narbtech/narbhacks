@@ -1,0 +1,57 @@
+# Build the realism pass on top of the live app: exact-once replacements + injected sources.
+# Paths are relative to the gunsemble-latest folder: base/ in, src/ injected, app/ out (debug copy in debug/).
+# Each can be moved with an environment variable: GSX_BASE (folder), GSX_SRC, GSX_OUT, GSX_OUTD.
+import sys, os, re, json
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE=os.environ.get('GSX_BASE',os.path.join(ROOT,'base'))
+LIVE=os.path.join(BASE,'app.js')
+LIVE_HTML=os.path.join(BASE,'index.html')
+SRC=os.environ.get('GSX_SRC',os.path.join(ROOT,'src'))
+src=open(LIVE,encoding='utf-8').read()
+R=[]
+def rep(old,new):
+    R.append((old,new))
+def hook(fn, impl):
+    # route builder fn through impl(args...) first; impl returns null/undefined to fall back to the original
+    m=re.search(r'function '+re.escape(fn)+r'\(([^)]*)\)\{',src)
+    assert m, 'no fn '+fn
+    params=m.group(1)
+    names=[p.split('=')[0].strip() for p in params.split(',') if p.strip()]
+    call=impl+'('+','.join(names)+')'
+    rep(m.group(0), m.group(0)+'try{let __g='+call+';if(__g)return __g}catch(__e){gsxRErr("'+fn+'",__e)}')
+def hookpost(fn, impl):
+    # run the original builder, then hand its result to impl(result, args...); impl returns null to keep it
+    m=re.search(r'function '+re.escape(fn)+r'\(([^)]*)\)\{',src)
+    assert m, 'no fn '+fn
+    names=[p.split('=')[0].strip() for p in m.group(1).split(',') if p.strip()]
+    a=','.join(names)
+    pre=('if(!'+fn+'.__by){let __o;'+fn+'.__by=1;try{__o='+fn+'('+a+')}finally{'+fn+'.__by=0}'
+         'try{let __g='+impl+'(__o'+(','+a if a else '')+');if(__g)return __g}catch(__e){gsxRErr("'+fn+'",__e)}return __o}')
+    rep(m.group(0), m.group(0)+pre)
+files=['sdf.js','real_core.js','real_mat.js']
+extra=[f for f in sorted(os.listdir(SRC)) if f.startswith('real_') and f.endswith('.js') and f not in files]
+files+=extra
+code='\n'.join(open(os.path.join(SRC,f),encoding='utf-8').read() for f in files if os.path.exists(os.path.join(SRC,f)))
+for f in ([] if os.environ.get('GSX_NOHOOK') else ['hooks.py']):
+    p=os.path.join(SRC,f)
+    if os.path.exists(p): exec(open(p,encoding='utf-8').read())
+out=src
+for old,new in R:
+    n=out.count(old)
+    if n!=1:
+        print('ANCHOR COUNT',n,'for',old[:120]); sys.exit(1)
+    out=out.replace(old,new)
+first_nl=out.index('\n')
+assert out[:first_nl]=='"use strict";(()=>{'
+out=out[:first_nl+1]+code+'\n'+out[first_nl+1:]
+OUTW=os.environ.get('GSX_OUT',os.path.join(ROOT,'app')); OUTD=os.environ.get('GSX_OUTD',os.path.join(ROOT,'debug'))
+os.makedirs(OUTW,exist_ok=True); os.makedirs(OUTD,exist_ok=True)
+open(OUTW+'/app.js','w',encoding='utf-8').write(out)
+open(OUTW+'/index.html','w',encoding='utf-8').write(open(LIVE_HTML,encoding='utf-8').read())
+# debug copy exposing the store
+a='function VKe(){'
+assert out.count(a)==1
+dbg=out.replace(a,'function VKe(){window.__gs={ue,tr,sX,GSXS,gsxGeo,gsxRErrs,gsxTimes,views:TKe,kit:{q,N,je,sne,n5,dm,Zr,Pe,$A:$A,IH,lo,wc,Qe}};')
+open(OUTD+'/app.js','w',encoding='utf-8').write(dbg)
+open(OUTD+'/index.html','w',encoding='utf-8').write(open(LIVE_HTML,encoding='utf-8').read())
+print('built',len(R),'edits',len(out),'bytes; files',files)

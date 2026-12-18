@@ -1,0 +1,152 @@
+# Realism pass hooks: exact-once replacements in the live bundle (run by tools/build.py; rep/hook/src in scope)
+
+# ---------- finishes
+# hard-anodised black: darker charcoal, satin
+rep('anodized:t=>({color:t,metalness:.4,roughness:.46,normal:"grain",normalScale:.32,specularIntensity:.9})',
+    'anodized:t=>({color:t,metalness:.42,roughness:.44,normal:"grain",normalScale:.28,specularIntensity:.95})')
+rep('uvt.has(t)?gi.anodized("#3a3b3e"):{...gi.ceramic("#3e3f42"),roughness:.44}',
+    'uvt.has(t)?gi.anodized("#2f3034"):{...gi.ceramic("#2e2f32"),roughness:.5}')
+rep('black:gi.anodized("#3a3b3e")', 'black:gi.anodized("#2f3034")')
+# nitride slides: near-black, low sheen
+rep('nitride:(t="#4a4c50")=>({color:t,metalness:.85,roughness:.34,normal:"grain",normalScale:.18,clearcoat:.32,clearcoatRoughness:.2})',
+    'nitride:(t="#3a3c40")=>({color:t,metalness:.85,roughness:.38,normal:"grain",normalScale:.2,clearcoat:.22,clearcoatRoughness:.24})')
+# bluing reads blue-black, not blue-grey
+rep('blued:()=>({color:"#3f4757",metalness:1,roughness:.13,normal:"brushed",normalScale:.025,anisotropy:.2,anisotropyRotation:lX,clearcoat:.5,clearcoatRoughness:.06})',
+    'blued:()=>({color:"#282b31",metalness:1,roughness:.16,normal:"brushed",normalScale:.025,anisotropy:.2,anisotropyRotation:lX,clearcoat:.55,clearcoatRoughness:.05})')
+rep('matteBlued:()=>({color:"#4c525c",metalness:.95,roughness:.42,normal:"grain",normalScale:.3})',
+    'matteBlued:()=>({color:"#2f3135",metalness:.9,roughness:.42,normal:"grain",normalScale:.28})')
+# phosphate / parkerizing: darker grey-green
+rep('steel:gi.phosphate("#484a4a")', 'steel:gi.phosphate("#3e4140")')
+rep('parkerized:gi.phosphate("#4b4e4b")', 'parkerized:gi.phosphate("#424542")')
+rep('case"parkerized":return gi.phosphate("#4b4e4b")', 'case"parkerized":return gi.phosphate("#424542")')
+# black polymer and rubber
+rep('polymer:gi.polymer("#3b3c3f")', 'polymer:gi.polymer("#2c2d30")')
+rep('rubber:gi.rubber("#333336")', 'rubber:gi.rubber("#252527")')
+rep('polymer:t=>({color:O7(t,B7),metalness:0,roughness:.58,normal:"stipple",normalScale:.3,specularIntensity:.75,sheen:.25,sheenRoughness:.55,sheenColor:"#6b6e73"})',
+    'polymer:t=>({color:O7(t,B7),metalness:0,roughness:.6,normal:"stipple",normalScale:.34,specularIntensity:.7,sheen:.22,sheenRoughness:.6,sheenColor:"#62656a"})')
+# wood: real grain texture and an oil finish
+rep('walnut:()=>Qu(ose("walnut"),300,150)', 'walnut:()=>Qu(gsxWood("walnut"),300,150)')
+rep('birch:()=>Qu(ose("birch"),300,150)', 'birch:()=>Qu(gsxWood("birch"),300,150)')
+rep('wood:(t,e,r)=>({color:svt(t),metalness:0,roughness:.55,albedo:e,normal:"woodNormal",normalScale:.4,rough:"woodRough",clearcoat:r,clearcoatRoughness:.3})',
+    'wood:(t,e,r)=>({color:svt(t),metalness:0,roughness:.5,albedo:e,normal:"woodNormal",normalScale:.05,rough:"woodRough",clearcoat:r,clearcoatRoughness:.22})')
+
+# ---------- indexed SDF meshes: count triangles, not vertices, when weighing a part's materials
+rep('var s = g.geo.attributes && g.geo.attributes.position ? g.geo.attributes.position.count : 1;',
+    'var s = g.geo.index ? g.geo.index.count : g.geo.attributes && g.geo.attributes.position ? g.geo.attributes.position.count : 1;')
+
+# ---------- AR-15
+hook('n6e', 'gsxArGrip')
+hook('DH', 'gsxArStock')
+hook('j6e', 'gsxArMag')
+hook('I6e', 'gsxArLower')
+
+# ---------- area-weighted crease normals: big flat faces stay flat next to small bevel facets (no more diagonal
+# shading bands across receivers, slides and frames); bevels and curves still blend smoothly
+rep('let o=Math.cos(e),s=(1+1e-10)*100,l=a/3,c=new Float64Array(l*3);', 'let o=Math.cos(e),s=(1+1e-10)*100,l=a/3,c=new Float64Array(l*3),gA=new Float64Array(l*3);')
+rep('c[3*v+0]=ie*oe,c[3*v+1]=Me*oe,c[3*v+2]=me*oe}', 'c[3*v+0]=ie*oe,c[3*v+1]=Me*oe,c[3*v+2]=me*oe,gA[3*v]=ie,gA[3*v+1]=Me,gA[3*v+2]=me}')
+rep('M*K+T*ne+C*ie>o&&(L+=K,O+=ne,B+=ie)', 'M*K+T*ne+C*ie>o&&(L+=gA[j],O+=gA[j+1],B+=gA[j+2])')
+hook('Sht', 'gsxAfg')
+hook('o6e', 'gsxArUpper')
+# M-LOK handguard: the clamp section sits nearly flush instead of a 1.5 mm oversize block
+rep('Pe(je(N(fne(n+1.5,8)),N(fne(n-1,8))),e,e+34,.9)', 'Pe(je(N(fne(n+.45,8),1.5),N(fne(n-1,8))),e,e+34,.5,2)')
+# ---------- striker pistol: SDF frame, magazines/base pads/magwells sheared onto the level grip bottom
+hook('zMe','gsxPistolFrame')
+hookpost('qMe','gsxPistolMag'); hookpost('jMe','gsxPistolBottom'); hookpost('YMe','gsxPistolBottom')
+# textured grip panels: a second frame material that follows the frame finish with a coarse pebble texture
+rep('lvt={receiver:"black",handguard:"black",furniture:"black",slide:"nitride",frame:"black",barrel:"nitride",metal:"blued",grips:"walnut"}',
+    'lvt={receiver:"black",handguard:"black",furniture:"black",furnitureCheck:"black",receiverEngr:"black",slide:"nitride",frame:"black",frameTex:"black",barrel:"nitride",metal:"blued",grips:"walnut"}')
+rep('let o=Nm[e[t]]??Nm[r];n=`${t}:${o.id}`,a=fvt(t,o)', 'let o=Nm[e[t==="frameTex"?"frame":t==="furnitureCheck"?"furniture":t==="receiverEngr"?"receiver":t]]??Nm[r];n=`${t}:${o.id}`,a=fvt(t,o)')
+rep('if(cvt.has(t))return gi.polymer(e.color);', 'if(t==="frameTex")return{...gi.polymer(e.color),normal:"pebble",normalScale:.8,roughness:.74,sheen:.12};if(cvt.has(t))return gi.polymer(e.color);')
+# slide serrations: flat-bottomed grooves with chamfered edges instead of saw-tooth fins
+rep('d=b=>Ut(Tr(N([[b,11.35],[b+3.3,12.77],[b+3.3,13.6],[b,13.6]]),-12.4,7.5),u,[b+1.6,-2.5,0])',
+    'd=b=>Ut(Tr(N([[b+.85,11.6],[b+2.45,11.6],[b+2.95,13.6],[b+.35,13.6]]),-12.4,7.5),u,[b+1.6,-2.5,0])')
+# ---------- 1911: round-top slide whose nose wraps the spring plug; one-piece SDF frame with a strap trigger guard
+hook('$Te','gsxM1911Slide')
+hook('vRe','gsxM1911Frame')
+# ---------- Cerakote-style finishes: real orange peel is fine and subtle (the old map made ~2 mm stone bumps)
+rep('peel:()=>{let t=$2(12,3,15,.45);return Qu(j1(256,Y1(256,t),5),22)}', 'peel:()=>{let t=$2(9,3,15,.5);return Qu(j1(256,Y1(256,t),2.6),6)}')
+rep('ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.3,specularIntensity:.85}', 'ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.2,specularIntensity:.85}')
+# ---------- revolver: SDF double-action frame (round-topped top strap, rounded back, strap trigger guard)
+hook('vCe','gsxRevFrame')
+# radiused underlug / shroud fronts instead of straight chamfers
+rep('l=Ut(X(a-14,a+20,up-20,up-2,-12,12),28,[a-2,up-2,0])', 'l=gsxLugNose(a,r==="slab"?up-4:up-qae,12,-15)')
+rep('Ut(X(l-10,l+20,up-20,up-1,-12,12),34,[l-1,up-1,0])', 'gsxLugNose(l,up-6.4,8,-14)')
+# single-action grips: panels cover the grip frame like real SAA / Blackhawk grips
+hook('m0t','gsxRevSaGrip')
+# ---------- wood: laminate plies instead of faint stripes; lacquered wood is smooth (the grain normal map made
+# every wood part look brushed)
+rep('laminate:()=>Qu(ose("laminate"),300,150)', 'laminate:()=>Qu(gsxLaminate(),300,150)')
+# lacquered / oiled wood has an even sheen: the roughness map's fine streaks read as brushed metal under the studio
+# lights. Keep only a gentle, broad variation.
+rep('t[r]=Math.min(1,.78-.22*t[r]+.12*(e(n,a)-.5))', 't[r]=Math.min(1,.8-.035*t[r]+.1*(e(n,a)-.5))')
+# ---------- hammer-fired pistol: rounder grip sections (superellipse exponent 4 -> 2.8). The frame's grip, the grip
+# panels' outer surface and the wrap-around grip all follow the same section, so they stay matched.
+rep('y8e=4,a7=6.5,i7=43', 'y8e=2.8,a7=6.5,i7=43')
+# ---------- shotgun: the trigger guard was a heavy D-shaped plate around a small opening. Real 870 / 500 guards are a
+# rounded loop about 6 mm deep around a finger-sized opening; same mounting face and trigger position. (The hole is
+# listed in the opposite winding: with a bevel, three.js drops a hole that winds the same way as its outline.)
+rep('q(je(N([[-206,-44],[-127,-44],[-127,-48],[-138,-58,10],[-160,-76,12],[-184,-76,8],[-198,-64,8],[-206,-48]],3),N([[-140,-48],[-150,-58],[-166,-68],[-184,-67],[-192,-56],[-194,-48]],5)),-6.5,6.5,1.6,3)',
+    'q(je(N([[-206,-44],[-127,-44],[-127,-48],[-135,-57,9],[-157,-74.5,11],[-186,-74.5,9],[-201,-61,8],[-206,-48]],3),N([[-198,-46.5],[-195.5,-57,4],[-184,-68.8,6],[-159,-68.8,6],[-144,-55.5,4],[-136.5,-46.5]],2.5)),-5.6,5.6,2.2,3)')
+# ---------- three.js ExtrudeGeometry only fixes hole winding when it has to flip the outline. A hole drawn with the
+# same winding as an already-clockwise outline gets a wrong bevel and is left out of the caps, so the cut-out is
+# silently filled in. Always wind holes opposite to the outline. Restores intended openings in 9 parts: 1911 grip
+# checkering borders, bolt-action trigger guards, the break-action guard, PCC/bullpup handguard bores, quad-rail
+# collars and the single-action revolver frame window.
+rep('let E=s.extractPoints(c),I=E.shape,P=E.holes;if(!wc.isClockWise(I)){I=I.reverse();for(let ae=0,Y=P.length;ae<Y;ae++){let te=P[ae];wc.isClockWise(te)&&(P[ae]=te.reverse())}}',
+    'let E=s.extractPoints(c),I=E.shape,P=E.holes;if(!wc.isClockWise(I))I=I.reverse();for(let ae=0,Y=P.length;ae<Y;ae++){let te=P[ae];wc.isClockWise(te)&&(P[ae]=te.reverse())}')
+# bolt-action trigger guards (bottom metal): the plate above the finger opening was thinner than two bevels, so the
+# bevelled cap outlines crossed and the opening was filled in. Raise the hidden top edge into the inlet block and
+# trim the bevel slightly; the visible loop is unchanged.
+rep('Cmt=[[-127,-48,0],[-130,-72],[-141,-82,8],[-193,-82,8],[-205,-70],[-208,-48,0]],Emt=[[-135.5,-50.2,0],[-138.5,-70],[-147,-76.5,6],[-188,-76.5,6],[-198,-67],[-200,-50.2,0]],Imt=[[-127,-48,0],[-128,-80,3],[-204,-80,3],[-208,-48,0]],Pmt=[[-134,-50.2,0],[-135,-75,3],[-199,-75,3],[-201,-50.2,0]]',
+    'Cmt=[[-127,-46.4,0],[-130,-72],[-141,-82,8],[-193,-82,8],[-205,-70],[-208,-46.4,0]],Emt=[[-135.5,-50.6,0],[-138.5,-70],[-147,-76.5,6],[-188,-76.5,6],[-198,-67],[-200,-50.6,0]],Imt=[[-127,-46.4,0],[-128,-80,3],[-204,-80,3],[-208,-46.4,0]],Pmt=[[-134,-50.6,0],[-135,-75,3],[-199,-75,3],[-201,-50.6,0]]')
+rep('q(a?je(N(Imt,4),N(Pmt,3)):je(N(Cmt,4),N(Emt,3)),-4.6,4.6,2,3)', 'q(a?je(N(Imt,4),N(Pmt,3)):je(N(Cmt,4),N(Emt,3)),-4.6,4.6,1.8,3)')
+# ---------- bullpup: moulded one-piece polymer body (real_bullpup.js)
+hook('g_e','gsxBullpupBody')
+hook('W_e','gsxBpGrip')
+# ---------- rimfire stocks: rounder sections (the lofted superellipse was nearly square: p 6 round the action,
+# 3 at the fore-end, 2.7 at the butt). Real 10/22-type stocks are oval at the butt and fore-end and only flat-sided
+# where they hug the receiver.
+# The section is now a "U": a rounder bottom half and a fuller top half (pt), so the fore-end wraps up beside the
+# barrel and the stock walls stay flat where they hug the receiver. Every consumer of the section (loft, butt-plate
+# rings, width-at-height) uses the same two exponents, so inserts, studs and plates still sit on the surface.
+rep('l=(e>-187&&e<.5?6:e<=-187?2.7:3)+s', 'l=(e>-187&&e<.5?4.6:e<=-187?2.35:2.4)+s')
+rep('return{yc:(i+o)/2,H:(o-i)/2,W:V9(t,e)*c,p:l}', 'return{yc:(i+o)/2,H:(o-i)/2,W:V9(t,e)*c,p:l,pt:(e>-187&&e<.5?6:e<=-187?2.35:4.6)+s}')
+rep('let w=2/y.p,b=[];for(let S=0;S<d;S++){let x=S/d*Math.PI*2,v=Math.cos(x),k=Math.sin(x),M=Math.sign(v)*Math.abs(v)**w,T=Math.sign(k)*Math.abs(k)**w,',
+    'let w0=2/y.p,w1=2/(y.pt||y.p),b=[];for(let S=0;S<d;S++){let x=S/d*Math.PI*2,v=Math.cos(x),k=Math.sin(x),w=k>0?w1:w0,M=Math.sign(v)*Math.abs(v)**w,T=Math.sign(k)*Math.abs(k)**w,')
+rep('return Math.abs(a)>=1?0:n.W*Iie(t,e,a)*(1-Math.abs(a)**n.p)**(1/n.p)', 'let pp=a>0?(n.pt||n.p):n.p;return Math.abs(a)>=1?0:n.W*Iie(t,e,a)*(1-Math.abs(a)**pp)**(1/pp)')
+rep('let i=32,o=2/a.p,s=[];for(let l=0;l<i;l++){let c=l/i*Math.PI*2,u=Math.cos(c),d=Math.sin(c),f=Math.sign(u)*Math.abs(u)**o,h=Math.sign(d)*Math.abs(d)**o,',
+    'let i=32,o0=2/a.p,o1=2/(a.pt||a.p),s=[];for(let l=0;l<i;l++){let c=l/i*Math.PI*2,u=Math.cos(c),d=Math.sin(c),o=d>0?o1:o0,f=Math.sign(u)*Math.abs(u)**o,h=Math.sign(d)*Math.abs(d)**o,')
+# barrel band follows the fore-end section instead of a square loop (real_rimfire.js)
+hook('zIe','gsxRfBand')
+# ---------- checkering: the break-action stock and forend panels were a flat patch inside a raised outline. The patch
+# now uses "furnitureCheck" (same finish as the furniture, with a cut-checkering normal map: 16-17 lines per inch,
+# diamonds about 2.7:1 along the stock) and the border is a finer cut line.
+rep('ovt={grain:', 'ovt={knurl:()=>{let fr=x=>x-Math.floor(x),r=Y1(256,(n,a)=>{let i=fr(9*(a+n))*2-1,o=fr(9*(a-n))*2-1;return 1-Math.max(Math.abs(i),Math.abs(o))});return Qu(j1(256,r,2.6),9)},scroll:()=>Qu(j1(512,gsxScrollField(512),1),46),scrollTone:()=>{let h=gsxScrollField(512),r=new Float32Array(h.length);for(let i=0;i<h.length;i++)r[i]=.62+.38*h[i];return Qu(ise(512,r,!0),46)},check:()=>{let fr=x=>x-Math.floor(x),r=Y1(256,(n,a)=>{let i=fr(11*a-4*n)*2-1,o=fr(11*a+4*n)*2-1;return 1-Math.max(Math.abs(i),Math.abs(o))});return Qu(j1(256,r,3.4),18)},grain:')
+rep('function fvt(t,e){let r=e.id;', 'function fvt(t,e){if(t==="furnitureCheck"){let b=fvt("furniture",e);return{...b,normal:"check",normalScale:.95,roughness:Math.min(.86,(b.roughness??.5)+.14),clearcoat:0,rough:void 0}}if(t==="receiverEngr"){let b=fvt("receiver",e);return{...b,normal:"scroll",normalScale:.85,albedo:b.albedo||"scrollTone"}}let r=e.id;')
+rep('return new U().add(r,Zr(f),Zr(m))', 'return new U().add(r==="furniture"?"furnitureCheck":r,Zr(f)).add(r,Zr(m))')
+rep('let m=new y2(new b2(h,!0,"centripetal"),72,.6,5,!0)', 'let m=new y2(new b2(h,!0,"centripetal"),72,.42,5,!0)')
+# ---------- break-action receiver: the side panel inside the engraved border carries scroll engraving (cut lines with
+# bright-cut shading, darker in the cuts); the oval stays polished.
+rep('for(let C of[S,x,v]){let E=q(C,Math.min(M,T),Math.max(M,T),.22,1);a.add("receiver",iLe(E,o))}', 'for(let C of[S,x,v]){let E=q(C,Math.min(M,T),Math.max(M,T),.22,1);a.add(C===x?"receiverEngr":"receiver",iLe(E,o))}')
+# ---------- hammer-fired pistol: flat band trigger guard filleted into the dust cover (real_hammer.js)
+hook('ibt','gsxHammerGuard')
+# ---------- single-action revolver frame: filleted solid with strap guard (real_revolver.js)
+hook('zCe','gsxRevSaFrame')
+
+# ---------- single-action hammer: hooked spur with a knurled thumb piece (real_revolver.js); knurl material
+rep('steelBright:{color:"#a3a7ac",metalness:1,roughness:.24,normal:"brushed",normalScale:.05,anisotropy:.35,anisotropyRotation:lX},stainless:gi.stainless(!1)',
+    'steelBright:{color:"#a3a7ac",metalness:1,roughness:.24,normal:"brushed",normalScale:.05,anisotropy:.35,anisotropyRotation:lX},steelCheck:{...gi.phosphate("#484a4a"),normal:"knurl",normalScale:1,roughness:.7},stainless:gi.stainless(!1)')
+rep('var GSX_METAL = { steel: 1, steelBright: 1,', 'var GSX_METAL = { steel: 1, steelCheck: 1, steelBright: 1,')
+hook('ECe','gsxRevHammer')
+# ---------- pistol-caliber carbine lower: moulded SDF solid with a slim guard and flared, textured well (real_pcc.js)
+hook('IPe','gsxPccLower')
+# ---------- hammer-fired pistol slide: radiused top corners (5.6 mm) instead of two flat bevels; the optic cover
+# plate follows the same profile
+rep('Y1t=[[-11.3,-15.5,0],[11.3,-15.5,0],[12.2,-14.6,0],[12.2,4.4,0],[10.1,10.6,1.6],[7,12.6,2.4],[-7,12.6,2.4],[-10.1,10.6,1.6],[-12.2,4.4,0],[-12.2,-14.6,0]]',
+    'Y1t=[[-11.3,-15.5,0],[11.3,-15.5,0],[12.2,-14.6,0],[12.2,12.6,5.6],[-12.2,12.6,5.6],[-12.2,-14.6,0]]')
+rep('Pe(N([[-10.6,t,0],[10.6,t,0],[10.1,10.6,1.6],[7,12.6,2.4],[-7,12.6,2.4],[-10.1,10.6,1.6]],0)',
+    'Pe(N([[-12.06,t,0],[12.06,t,0],...mn(6.6,7,5.6,13,90,8).slice(1).map(p=>[p[0],p[1],0]),...mn(-6.6,7,5.6,90,167,8).slice(0,-1).map(p=>[p[0],p[1],0])],0)')
+# ---------- double-action full-lug barrel: tube + raised sight rib + slimmer underlug with fillets (real_revolver.js)
+rep(':N(n0t()),s=Pe(je(o,Qg(0,0,4.5,28))', ':N(gsxRevLugProfile()),s=Pe(je(o,Qg(0,0,4.5,28))')
+# ---------- lever-action receiver: convex roll-over from the solid top down to the upper tang (real_revolver.js)
+rep('l=N([[0,n,2],[-176+o,n,3],[-183+o,9,2],[s,8.5,1.5],[s,a,3],[-10,a,9],[0,a+10,4]],2)', 'l=N([[0,n,2],...gsxLeverRecTop(n,o),[s,8.5,1.5],[s,a,3],[-10,a,9],[0,a+10,4]],2)')
