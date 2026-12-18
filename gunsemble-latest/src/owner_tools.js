@@ -779,7 +779,9 @@ function gsxOpticSeat(def, build, o, asm) {
     // A part placed on the bore line carries its height in its own shape (the break-action's rib mount, over two
     // barrels): no seat can be read from it.
     if (!(p.at[1] >= 1)) return null;
-    var mid = gsxGlassMid(p);
+    // an optic drawn from a model file (real_glb.js) carries its own centre line
+    var mid = typeof gsxGlbAxisY === "function" ? gsxGlbAxisY(p) : null;
+    if (mid == null) mid = gsxGlassMid(p);
     if (mid == null) mid = o.p && o.p.kind ? 0 : 39; // no glass to read: a scope sits on its centre line, any other optic 39 mm up
     if (Math.abs(mid) >= 1) return { cy: p.at[1] + mid, base: p.at[1], rings: false };
     var ring = parts.filter(function (x) { return x.key === "rear-ring" && x.at && isFinite(x.at[1]); })[0];

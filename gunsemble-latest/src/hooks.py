@@ -237,3 +237,13 @@ rep('var st = gsxStore(), s = st(function (x) { return x.cw; }), min = st(functi
     'var st = gsxStore(), s = st(function (x) { return x.cw; }), min = st(function (x) { return x.cwMin; }), aimOn = st(function (x) { return !!(x.aim && x.aim.on); });')
 rep('if (min) return gsxH("div", { className: "gsx-mini", role: "region", "aria-label": "Co-witness view, minimized" },',
     'if (min && aimOn) return gsxH(GsxAimBar, { s: s, o: o, pistol: pistol });\n  if (min) return gsxH("div", { className: "gsx-mini", role: "region", "aria-label": "Co-witness view, minimized" },')
+
+# ---------- real 3D model files for parts (2026-12-18, Dominic's EXPS3 download; code in real_glb.js): the base app's
+# own model-file records get ours, find their files next to the page, and draw with the studio's materials, the part's
+# finish and its hover glow; the model tells the aim view where its window is once it is on screen.
+rep('maxTriangles:6e4}],uKe=HRt.map(', 'maxTriangles:6e4}].concat(gsxGlbRecs()),uKe=HRt.map(')
+rep('let r=await fetch(t.url);', 'let r=await fetch(gsxGlbUrl(t.url));')
+rep('function vKe({record:t,onStatus:e}){let[r,n]=(0,Yw.useState)(null),a=(0,Yw.useRef)(e);',
+    'function vKe({record:t,onStatus:e,gsxFin:gF,gsxLook:gL,gsxPart:gP}){let[r,n]=(0,Yw.useState)(null),a=(0,Yw.useRef)(e);(0,Yw.useEffect)(()=>gsxGlbLive(t,gP,!!r),[t,gP,r]);')
+rep('let[i,o,s]=t.rotate;return(0,lfe.jsx)("group",{position:t.offsetMm', 'gsxGlbMats(r,gF,gL,gP);let[i,o,s]=t.rotate;return(0,lfe.jsx)("group",{position:t.offsetMm')
+rep('(0,Kn.jsx)(vKe,{record:l,onStatus:k=>{u(k==="ready"),mO()}})', '(0,Kn.jsx)(vKe,{record:l,gsxFin:o,gsxLook:y,gsxPart:t,onStatus:k=>{u(k==="ready"),mO()}})')

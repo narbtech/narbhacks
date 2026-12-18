@@ -16,7 +16,9 @@ var GSX_AIM = {
   yd: 15,         // starting target distance, yards
   ret: 300,       // the reticle is drawn this far out (scene units), so it sits at infinity like a real one
   aimY: 300,      // the plate's aim point, mm above its bottom edge: the middle of the chest box
-  hit: 70         // a hit on the painted steel: the splash is about this wide, mm
+  hit: 70,        // a hit on the painted steel: the splash is about this wide, mm
+  envTop: 2.2,    // the range's overhead lights in the reflections (the studio's key panel is 4.8)
+  envBack: 0.22   // the room behind the shooter
 };
 var gsxAimS = { on: false, yd: GSX_AIM.yd, irons: GSX_AIM.irons, hold: false, prev: null, ctl: null, pose: null, poseKey: "" };
 var gsxAimRig = {};   // the camera rig's refs, refreshed by it on every render: r (controls), y (parts, origin)
@@ -43,11 +45,14 @@ function gsxAimPose() {
   var st = ue.getState(), asm = st.assembly, parts = (asm && asm.parts) || [];
   var org = gsxAimRig.y && gsxAimRig.y.current && gsxAimRig.y.current.origin;
   if (!org || !parts.length) return null;
-  var key = parts.length + ":" + parts.map(function (p) { return p.key + (p.product ? p.product.id : ""); }).join(",") + "|" + gsxAimS.yd + "|" + gsxAimS.irons + "|" + org.x + "," + org.y + "," + org.z;
+  // a part drawn from a model file (real_glb.js) counts once its file is on screen: its window is where the file has it
+  var glb = function (p) { return typeof gsxGlbOn === "function" ? gsxGlbOn(p) : null; };
+  var key = parts.length + ":" + parts.map(function (p) { return p.key + (p.product ? p.product.id : "") + (glb(p) ? "*" : ""); }).join(",") + "|" + gsxAimS.yd + "|" + gsxAimS.irons + "|" + org.x + "," + org.y + "," + org.z;
   if (gsxAimS.pose && gsxAimS.poseKey === key) return gsxAimS.pose;
   var op = parts.filter(function (p) { return p.slot === "optic" && p.at; })[0] || null;
   var glassy = function (m) { return /glass|lens/i.test(m || ""); };
-  var hb = op ? gsxAimBox(op) : null, gb = op ? gsxAimBox(op, glassy) : null;
+  var gi = op ? glb(op) : null;
+  var hb = op ? (gi ? gsxGlbBox(op, gi.box) : gsxAimBox(op)) : null, gb = op ? (gi ? gsxGlbBox(op, gsxGlbWin(gi)) : gsxAimBox(op, glassy)) : null;
   var all = null;
   parts.forEach(function (p) { var b = gsxAimBox(p); if (b) all = all ? all.union(b) : b; });
   if (!all) return null;
@@ -416,6 +421,40 @@ function gsxAimHide(scene, pose) {
   });
 }
 
+// ---------- the range's own light: the studio's reflections are bright strips ahead of the gun, which a holo's hood
+// catches at a glancing angle from behind and turns light grey. On a dim range what the hood sees ahead is dark,
+// with the overhead lights above and a little behind the shooter. Panels in the studio's own terms (x to the
+// camera's right, y up, z toward the camera); the studio turns the environment with the camera's heading.
+var gsxAimEnvT = null, gsxAimEnvPrev = null;
+function gsxAimEnv(gl) {
+  if (gsxAimEnvT || !gl) return gsxAimEnvT;
+  var sc = new pt.Scene(), geo = new pt.PlaneGeometry(1, 1), owned = [geo];
+  sc.background = new pt.Color().setRGB(0.03, 0.03, 0.032);
+  var add = function (at, size, rgb) {
+    var m = new pt.MeshBasicMaterial({ color: new pt.Color().setRGB(rgb[0], rgb[1], rgb[2]), side: pt.DoubleSide, toneMapped: false });
+    var me = new pt.Mesh(geo, m);
+    me.position.set(at[0], at[1], at[2]); me.scale.set(size[0], size[1], 1); me.lookAt(0, 0, 0);
+    sc.add(me); owned.push(m);
+  };
+  add([0, 9, 2.5], [16, 9], [GSX_AIM.envTop, GSX_AIM.envTop * 0.98, GSX_AIM.envTop * 0.93]); // overhead lights
+  add([0, 2.5, 10], [18, 6], [GSX_AIM.envBack, GSX_AIM.envBack, GSX_AIM.envBack * 1.04]);   // the room behind
+  add([0, -6, 0], [30, 30], [0.015, 0.015, 0.015]);                                          // the floor
+  var pm = new pt.PMREMGenerator(gl), t = pm.fromScene(sc, 0, 0.1, 100, { size: 256 });
+  pm.dispose();
+  owned.forEach(function (o) { o.dispose(); });
+  gsxAimEnvT = t.texture;
+  return gsxAimEnvT;
+}
+function gsxAimEnvSet(scene, gl, on) {
+  if (!scene) return;
+  if (on) {
+    var A = gsxAimEnv(gl);
+    if (A && scene.environment !== A) { gsxAimEnvPrev = scene.environment; scene.environment = A; }
+  } else if (gsxAimEnvT && scene.environment === gsxAimEnvT) {
+    scene.environment = gsxAimEnvPrev; gsxAimEnvPrev = null;
+  }
+}
+
 // ---------- every frame, from the studio's frame hook: after the camera controls, before the render
 function gsxAimFrame(scene, cam, gl) {
   try {
@@ -426,6 +465,7 @@ function gsxAimFrame(scene, cam, gl) {
     if (!gsxAimS.on) {
       if (gsxAimG && gsxAimG.parent) gsxAimG.parent.remove(gsxAimG);
       gsxAimHide(null, null);
+      gsxAimEnvSet(scene, gl, false);
       if (gsxAimS.prev) {
         cam.fov = gsxAimS.prev.fov; cam.near = gsxAimS.prev.near; cam.far = gsxAimS.prev.far;
         cam.clearViewOffset(); cam.updateProjectionMatrix(); gsxAimS.prev = null;
@@ -462,6 +502,7 @@ function gsxAimFrame(scene, cam, gl) {
     }
     cam.updateMatrixWorld(true);
     gsxAimHide(scene, pose);
+    gsxAimEnvSet(scene, gl, true);
     var hPx = H || 800;
     // the finder ring only where the hit itself is too small to spot (past about 10 yd on a computer, 7 yd on a phone)
     var tanH = Math.tan(((cam.fov * Math.PI) / 180) / 2), mk = gsxAimG.userData.mark;
