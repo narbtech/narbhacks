@@ -7,7 +7,7 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory, Heckler & Koch, FN, Walther, Beretta and Canik (12-19), each
+// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory, Heckler & Koch, FN, Walther, Beretta, Canik, Shadow Systems, Kimber (R7 Mako) and Kel-Tec (12-19), each
 // from its own guides and model pages (see their blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
@@ -457,6 +457,36 @@ Object.assign(GSX_FIT_SRC, {
     siMeteSf: O("https://www.shootingillustrated.com/content/review-canik-mete-sf-pistol", "Shooting Illustrated", "Review: Canik METE SF pistol"),
     guTp9sf: O("https://gununiversity.com/?p=2836", "Gun University", "Canik TP9SF review"),
     arRivalS: O("https://www.americanrifleman.org/content/review-century-arms-canik-sfx-rival-s", "American Rifleman", "Review: Century Arms Canik SFx Rival-S")
+  });
+})();
+// Shadow Systems, Kimber (R7 Mako) and Kel-Tec (read 12-19): Shadow Systems' optic cut pages, its DR920 and XR920
+// pages, its EPS / K spacer kit and its Magpul G17 magazine page; reviews of the Kimber R7 Mako (Kimber's own documents
+// disagree on its barrel and magazines) and C&H's R7 Mako plate; Kel-Tec's P17 page and, its PMR30 page being closed to
+// readers, a retailer's pages for Kel-Tec's PMR30 red dot mounts and American Rifleman's PMR30 review.
+(function () {
+  var D = "2026-12-19";
+  var SS = function (u, t) { return gsxFitS(u, "Shadow Systems", "manufacturer", t, D); };
+  var O = function (u, pub, t) { return gsxFitS(u, pub, "other", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    ssCut: SS("https://shadowsystemscorp.com/opticcut", "Shadow Systems optic cut: fits multiple, duty-rated optics without adapters"),
+    ssTested: SS("https://shadowsystemscorp.com/?p=49699", "No plates, ultra-low position, multi-footprint, giant screws: the 920 series optic cut and the optic models Shadow Systems tested on it"),
+    ssMount: SS("https://shadowsystemscorp.com/mr920-how-to-mount-your-optic-optic-ready-slides-only/", "MR920: how to mount your optic (optic-ready slides only); spacers for the Trijicon RMR, RMR-style Holosuns, DeltaPoint Pro and Vortex Viper"),
+    ssSpacer: SS("https://shadowsystemscorp.com/product/mr-dr-xr-eps-k-spacer-kit/", "MR/DR/XR EPS/K spacer kit (Spacer D, SGK-EPS): Holosun EPS, EPS Carry and K-Series optics, two screws included"),
+    ssDr: SS("https://shadowsystemscorp.com/dr920", "DR920: optic ready, 4.5-inch barrel, 17+1; the patented Shadow MIPS optic mount handles most optics with no plates"),
+    ssXr: SS("https://shadowsystemscorp.com/xr920", "XR920: optic ready, 4-inch barrel, 17+1; multi-footprint optic cut for direct mounting of most major optics"),
+    ssMag: SS("https://shadowsystemscorp.com/product/magpul-g17-magazine/", "Magpul G17 magazine (17-round): for the DR920 and XR920 and the GLOCK 17 (Gen 3-5)"),
+    pptDr: O("https://www.pewpewtactical.com/shadow-systems-dr920-elite-review/", "Pew Pew Tactical", "Shadow Systems DR920 Elite review"),
+    fgSs509: gsxFitS("https://freedomgorilla.com/products/chpws-shadow-systems-mr-xr-dr920-holosun-509t-adapter-plate-steel", "Freedom Gorilla", "retailer", "C&H Shadow Systems MR/XR/DR920 to Holosun 509T adapter plate, steel (CPSHDWSYS-509T-ST)", D),
+    gdMako: O("https://gundigest.com/?p=281458", "Gun Digest", "The R7 Mako: Kimber's first polymer micro-compact 9mm"),
+    siMako: O("https://shootingillustrated.com/content/first-shots-kimber-r7-mako", "Shooting Illustrated", "First Shots: Kimber R7 Mako"),
+    olMako: O("https://www.outdoorlife.com/guns/kimber-r7-mako-review/", "Outdoor Life", "Kimber R7 Mako review"),
+    chMako: gsxFitS("https://chpws.com/product/kimber-r7-mako-to-holosun-407k-507k/", "C&H Precision Weapons", "manufacturer", "Kimber R7 Mako to Holosun 407K / 507K / Olight Osight S (KMBR-HOLOk)", D),
+    ktP17: gsxFitS("https://www.keltecweapons.com/firearm/pistols/p17/", "Kel-Tec", "manufacturer", "P17: three 16-round magazines, fibre-optic front sight, adjustable rear sight", D),
+    tfbP17: O("https://www.thefirearmblog.com/blog/2023/05/22/rimfire-report-keltec-p17-optics/", "The Firearm Blog", "The Rimfire Report: the KelTec P17 gets the red dot treatment"),
+    arPmr: O("https://www.americanrifleman.org/content/revisiting-the-keltec-pmr30-22-wmr-pistol", "American Rifleman", "Revisiting the KelTec PMR30 .22 WMR pistol"),
+    siPmr: O("https://www.shootingillustrated.com/content/review-kel-tec-pmr-30-pistol/", "Shooting Illustrated", "Review: Kel-Tec PMR-30 pistol"),
+    opPmrDr: gsxFitS("https://www.opticsplanet.com/kel-tec-pmr30-docter-sight-red-dot-scope-mount-pmr-450dr.html", "OpticsPlanet", "retailer", "Kel-Tec PMR30 Docter Sight red dot scope mount (PMR-450DR)", D),
+    opPmrBur: gsxFitS("https://www.opticsplanet.com/kel-tec-pmr30-burris-fastfire-ii-red-dot-scope-mount-pmr-450bur.html", "OpticsPlanet", "retailer", "Kel-Tec PMR30 Burris FastFire II red dot scope mount (PMR-450BUR)", D)
   });
 })();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
@@ -1331,16 +1361,51 @@ function gsxFitCanikPlates() {
         "American Rifleman's TP9 Elite SC review: one optic plate comes in the box, for the Shield RMS; the rear sight stays on the slide.", tRms].concat(tR) })
   ];
 }
+// ---- Shadow Systems, Kimber, Kel-Tec (12-19). Shadow Systems' DR920 and XR920 cut takes most optics straight on, held
+// by its spacers (direct, below); C&H's steel plate adds the Holosun 509T. Kimber R7 Mako: a Shield RMSc cut; C&H's plate
+// takes Holosun's 407K and 507K, and Holosun's own RMSc-to-K plate (in their box) the EPS Carry and SCS Carry. Kel-Tec
+// PMR30: Kel-Tec's own aluminium red dot mounts, one for Docter-pattern sights (M3 screws), one for Burris FastFire-pattern
+// sights (#6-48 screws); its PMR30 page could not be read, so they are from a retailer's pages.
+function gsxFitSsKimKtPlates() {
+  var kt = function (o) { return gsxFitPlate(Object.assign({ brand: "Kel-Tec", sys: ["kt-pmr30"], guns: ["keltec-pmr-30"], slide: "Kel-Tec PMR30 slide", mat: "Aluminum (anodized)" }, o)); };
+  var ktW = " Kel-Tec's mount adds weight to the slide, which the listing says may keep it from cycling fully with some ammunition (the PMR30 runs best with high-power loads).";
+  return [
+    gsxFitPlate({ id: "fit-ch-ss-509t", brand: "C&H Precision Weapons", name: "Shadow Systems MR/XR/DR920 to Holosun 509T plate, steel (CPSHDWSYS-509T-ST)", short: "C&H Shadow Systems 509T plate", usd: 74.95, at: "Freedom Gorilla, sold out", mat: "Steel",
+      sys: ["ss-mips"], guns: ["shadow-systems-dr920", "shadow-systems-xr920-elite"], slide: "Shadow Systems MR920, XR920 and DR920 optic cut", fp: "509t", fits: ["gx-holo-509t"],
+      what: "Holosun 509T",
+      blurb: "C&H's steel plate for the Holosun 509T on Shadow Systems' MR920, XR920 and DR920 optic cut, which takes most other sights straight on. The listing says it does not fit the 509T's ACSS Vulcan version; Freedom Gorilla (a C&H dealer) showed it sold out on 12-19.",
+      src: ["fgSs509", "ssTested"], srcT: ["Freedom Gorilla (a C&H dealer): Shadow Systems MR/XR/DR920 to Holosun 509T adapter plate (steel), CPSHDWSYS-509T-ST, $74.95, mild steel with black e-coat and stainless hardware; one plate and two screws; not for the HE509-RD ACSS Vulcan; sold out on 12-19.",
+        "Shadow Systems' list of optics tested on its plate-free cut does not include the 509T."] }),
+    gsxFitPlate({ id: "fit-ch-mako-k", brand: "C&H Precision Weapons", name: "Kimber R7 Mako to Holosun 407K / 507K plate (KMBR-HOLOk)", short: "C&H R7 Mako K plate", usd: 51.99, mat: "6061 aluminum",
+      sys: ["kim-r7"], guns: ["kimber-r7-mako"], slide: "Kimber R7 Mako RMSc cut", fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"],
+      what: "Holosun 407K and 507K",
+      blurb: "C&H's aluminium plate for Holosun's K-footprint 407K and 507K in the R7 Mako's RMSc-style cut (C&H also lists its own sights and the Olight Osight S, which are not in this catalog).",
+      src: ["chMako", "gdMako"], srcT: ["C&H: Kimber R7 Mako to Holosun 407K / 507K / Olight Osight S (KMBR-HOLOk), $51.99, 6061 aluminium with stainless hardware; one plate and three screws; for the Kimber R7 Mako only.",
+        "Gun Digest: the R7 Mako's slide is cut for a Shield-pattern RMSc footprint."] }),
+    kt({ id: "fit-kt-pmr-dr", name: "PMR30 red dot mount, Docter pattern (PMR-450DR)", short: "Kel-Tec PMR30 Docter mount", usd: 53.99, at: "OpticsPlanet list price", fp: "docter", fits: ["gx-vortex-venom"],
+      what: "Docter-pattern sights with M3 screws: Vortex Venom (the open one)",
+      blurb: "Kel-Tec's anodized aluminium mount for Docter Sight series and other micro red dots that mount with M3 screws, on the PMR30's slide. The open Vortex Venom has the Docter footprint; SIG's ROMEO1 does not fit it (its own footprint)." + ktW,
+      src: ["opPmrDr", "egwVenom", "arPmr"], srcT: ["OpticsPlanet (a retailer): Kel-Tec PMR30 Docter Sight red dot scope mount, PMR-450DR, list about $53.99 ($45.49 on 12-19); anodized aluminium, for Docter Sight series and other micro red dots with M3 threads; the assembly adds weight to the slide and may affect cycling with some ammunition.",
+        "EGW: the open Vortex Venom has the Docter / Noblex footprint.", "American Rifleman's PMR30 review: the slide is optics ready; the rear slide cover is polymer, held by four screws."] }),
+    kt({ id: "fit-kt-pmr-bur", name: "PMR30 red dot mount, Burris FastFire pattern (PMR-450BUR)", short: "Kel-Tec PMR30 FastFire mount", usd: 51.57, at: "OpticsPlanet list price", fp: "docter", fits: ["gx-burris-ff3"],
+      what: "Burris FastFire-pattern sights with #6-48 screws: Burris FastFire 3",
+      blurb: "Kel-Tec's anodized aluminium mount for Burris FastFire series sights and other micro red dots that mount with #6-48 screws, on the PMR30's slide. The Burris FastFire 3 is a FastFire; the Trijicon RMR's footprint differs and does not fit it." + ktW,
+      src: ["opPmrBur", "swFit", "arPmr"], srcT: ["OpticsPlanet (a retailer): Kel-Tec PMR30 Burris FastFire II red dot scope mount, PMR-450BUR, list $51.57 ($39.49 on 12-19); anodized aluminium, for Burris FastFire series sights and other micro red dots with #6-48 threads; the Burris FastFire and Trijicon RMR footprints differ.",
+        "S&W's fitment guide puts the Burris FastFire 2, 3 and 4 on one Docter / Noblex plate.", "American Rifleman's PMR30 review: the slide is optics ready; the rear slide cover is polymer, held by four screws."] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
-    blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, the Ruger MAX-9's or a Springfield Hellcat OSP's, and carries those K-footprint sights.",
-    specs: [["Made by", "Holosun"], ["For", "Holosun EPS Carry, SCS Carry"], ["Slide cut", "Shield RMSc (GLOCK 43X / 48 MOS, Ruger MAX-9, Springfield Hellcat OSP)"], ["Comes with", "The EPS Carry and the SCS Carry, in the box"], GSX_FIT_THICK],
+    blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, the Ruger MAX-9's, a Springfield Hellcat OSP's, the Canik METE MC9's or the Kimber R7 Mako's, and carries those K-footprint sights.",
+    specs: [["Made by", "Holosun"], ["For", "Holosun EPS Carry, SCS Carry"], ["Slide cut", "Shield RMSc (GLOCK 43X / 48 MOS, Ruger MAX-9, Springfield Hellcat OSP, Canik METE MC9, Kimber R7 Mako)"], ["Comes with", "The EPS Carry and the SCS Carry, in the box"], GSX_FIT_THICK],
     // Ruger step (12-19): Holosun's page calls it an "RMSc to K Footprint" plate for subcompact carry pistols; the MAX-9's
     // cut is Ruger's JPoint / Shield RMSc pattern, so it sits there too. Not on the RXM: its cut is shared with the RMR and
     // DeltaPoint Pro patterns, and C&H makes a filler plate for K sights there. Springfield step (12-19): Springfield gives
     // its Springfield Micro cut (Hellcat OSP, Hellcat Pro) as the Shield RMSc / SMSc footprint, and C&H's plate for K
-    // sights on that cut says they do not fit it directly, so this plate sits there too.
-    p: { gsxPlate: 1, slide: "Shield RMSc-cut slides (GLOCK 43X / 48 MOS, Ruger MAX-9, Springfield Hellcat OSP)", gsxInBox: 1, sys: ["mos-slim", "ruger-max9", "spr-micro"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry"], mat: null, usd: null, src: ["holoEpsCarry", "holoScsCarry"], srcT: ["Holosun's EPS Carry page lists this plate in the box: \"RMSc to K Footprint\".", "Holosun's SCS Carry page lists the same plate in its box."], what: "Holosun EPS Carry and SCS Carry" } },
+    // sights on that cut says they do not fit it directly, so this plate sits there too. Canik and Kimber steps (12-19): the
+    // METE MC9's slot is sized for Shield RMSc sights, with no plate (American Rifleman), and the R7 Mako's slide is cut
+    // for the Shield RMSc pattern (Gun Digest, Outdoor Life; C&H makes a plate for K sights there), so it sits there too.
+    p: { gsxPlate: 1, slide: "Shield RMSc-cut slides (GLOCK 43X / 48 MOS, Ruger MAX-9, Springfield Hellcat OSP, Canik METE MC9, Kimber R7 Mako)", gsxInBox: 1, sys: ["mos-slim", "ruger-max9", "spr-micro", "cnk-mc9", "kim-r7"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry"], mat: null, usd: null, src: ["holoEpsCarry", "holoScsCarry"], srcT: ["Holosun's EPS Carry page lists this plate in the box: \"RMSc to K Footprint\".", "Holosun's SCS Carry page lists the same plate in its box."], what: "Holosun EPS Carry and SCS Carry" } },
   { id: "fit-ch-glx-eps", brand: "C&H Precision Weapons", name: "GLX-EPS plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H GLX-EPS plate", price: 51.99,
     blurb: "Machined plate for the GLOCK 43X and 48 MOS that carries Holosun's EPS, EPS Carry and SCS Carry. C&H sells it as the V4 MIL/LEO adapter.",
     specs: [["Made by", "C&H Precision Weapons"], ["For", "Holosun EPS, EPS Carry, SCS Carry"], ["Slide", "GLOCK 43X, 43X MOS, 48 MOS"], ["Material", "6061 aluminum"], ["Price", "$51.99 (C&H)"], GSX_FIT_THICK],
@@ -1361,7 +1426,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates(), gsxFitWaltherPlates(), gsxFitBerettaPlates(), gsxFitCanikPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates(), gsxFitWaltherPlates(), gsxFitBerettaPlates(), gsxFitCanikPlates(), gsxFitSsKimKtPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -1940,11 +2005,13 @@ Object.assign(GSX_FIT_SYS, {
       name: "Canik METE MC9 optic cut", maker: "Canik", mSrc: "cnkMc9", std: "footprint.rmsc", cut: "rmsc", cutSrc: A, slim: 0, cutName: "optic-ready cut",
       label: "Canik METE MC9 optic ready: Shield RMSc pattern sights mount straight on",
       cutTxt: "Canik calls the METE MC9's slide optic ready. American Rifleman: the slot is sized for Shield RMSc-footprint micro red dots, no mounting plate is needed, and the filler plate's screws hold the optic; Recoil gives the footprint as the RMS-C (the SIG ROMEOZero's). The rear sight sits behind the optic slot, so the irons co-witness.",
-      noteL: "'s {g} slide is optic ready, and American Rifleman found its slot sized for the Shield RMSc footprint. Only optics with a documented fit are listed; they mount straight on, no plate.",
-      noteS: "Only optics with a documented fit for the {g}'s cut are listed. They mount straight on, no plate.",
-      plateL: "", needs: "", fitted: "",
+      noteL: "'s {g} slide is optic ready, and American Rifleman found its slot sized for the Shield RMSc footprint. Only optics with a documented fit are listed: RMSc sights mount straight on, and the EPS Carry and SCS Carry sit on the plate Holosun packs with them (Optic plate).",
+      noteS: "Only optics that fit the {g} are listed. RMSc sights mount direct; the EPS Carry and SCS Carry sit on their own plate (Optic plate).",
+      plateL: "Holosun packs an RMSc-to-K plate with the EPS Carry and SCS Carry, so they sit in the MC9's RMSc slot; it is fitted for you. Other Holosun K sights (407K, 507K) come without one and are not listed.",
+      needs: "The {o} has the {fp} footprint, not the Shield RMSc the slot is cut for, so it sits on the plate Holosun packs with it (see Optic plate).",
+      fitted: "The {o} has the {fp} footprint and the {g} slot is cut for the Shield RMSc.",
       dNote: "The METE MC9's slot is cut for the Shield RMSc footprint: this optic mounts straight on, no plate needed.",
-      direct: d, directWhy: w, plates: []
+      direct: d, directWhy: w, plates: ["fit-hs-rmsc-k"]
     },
     "cnk-elite-sc": {
       name: "Canik TP9 Elite SC optic plate", maker: "Canik", mSrc: "cnkEliteSc", std: "footprint.cnk-elite-sc", cut: null, cutSrc: "cnkEliteSc", slim: 0, cutName: "optic-ready slide",
@@ -1957,6 +2024,91 @@ Object.assign(GSX_FIT_SYS, {
       fitted: "Canik's plate is made for the {o}'s {fp} pattern on the {g}.",
       direct: {}, directWhy: {},
       plates: ["fit-cnk-elite-sc"]
+    }
+  });
+})();
+// ---- Shadow Systems (12-19): the DR920 and XR920's multi-footprint cut takes most optics straight on, held by the
+// spacers and screws in the box (Shadow Systems lists the optics it tested; footprint mates by their makers); its EPS / K
+// spacer kit, sold separately, takes Holosun's EPS, EPS Carry and K-Series sights; C&H's plate takes the 509T. Kimber
+// R7 Mako: a Shield RMSc cut. Kel-Tec PMR30: Kel-Tec's own mounts on the slide (the P17 has no optic cut).
+(function () {
+  var T = "ssTested", tested = function (n) { return "Shadow Systems lists the " + n + " among the optics tested on its plate-free 920 cut."; };
+  var rmscT = ", which Shadow Systems' cut takes (Shield RMSc tested).", dppT = ", which Shadow Systems' cut takes (DeltaPoint Pro tested).";
+  var spacer = "Shadow Systems' EPS / K spacer kit (Spacer D, SGK-EPS, $7.99, sold separately, two screws included) is made for Holosun EPS, EPS Carry and K-Series sights on any MR, DR or XR";
+  var cs = {
+    "po-rmr": [T, tested("Trijicon RMR")],
+    "gx-trij-sro": [T, tested("Trijicon SRO")],
+    "po-507c": [T, tested("Holosun 507C")],
+    "gx-holo-407c": [T, tested("Holosun 407C")],
+    "gx-holo-508t": [T, tested("Holosun 508T")],
+    "gx-swampfox-kingslayer": [T, tested("Swampfox Kingslayer")],
+    "po-rcr": ["chCzRshSt", "C&H's RMR-pattern plates carry the RCR with the RMR and SRO, and Shadow Systems' cut takes the RMR straight on (its spacers are made for it)."],
+    "gx-leu-dpp": [T, tested("Leupold DeltaPoint Pro")],
+    "gx-sig-romeo1pro": [T, "Shadow Systems lists SIG's ROMEO1PRO among the optics tested on its plate-free 920 cut, noting a change to one of its spacers where hard use is expected."],
+    "gx-vortex-def-st": ["swFit", "S&W's fitment guide puts the Vortex Defender-ST on the DeltaPoint Pro footprint" + dppT],
+    "gx-sig-romeox-pro": ["sigRxp", "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DeltaPoint Pro footprint" + dppT],
+    "gx-shield-rmsc": [T, tested("Shield RMSc")],
+    "gx-sig-r0-elite": ["sigR0e", "SIG lists the ROMEOZero Elite on the Shield RMSc footprint" + rmscT],
+    "gx-sig-romeox-compact": ["sigRxc", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint" + rmscT],
+    "gx-olight-osight-se": ["olightSe", "Olight lists the Osight SE with the RMSc footprint" + rmscT],
+    "gx-vortex-def-ccw": ["at3Dccw", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint" + rmscT + " Vortex's own page names none."],
+    "gx-vortex-venom": ["chPdpVen", "Shadow Systems tested the Vortex Viper on its cut and packs a spacer for it; C&H makes one plate for the Viper and the open Venom, which share a footprint."],
+    "gx-holo-407k": ["ssSpacer", spacer + "; the 407K is a K-Series sight."],
+    "gx-holo-507k": ["ssSpacer", spacer + "; the 507K is a K-Series sight."],
+    "po-eps": ["ssSpacer", spacer + "; this is the EPS Carry."],
+    "gx-holo-eps": ["ssSpacer", spacer + "; this is the full-size EPS."],
+    "gx-holo-scs-carry": ["holoScsCarry", "Holosun gives the SCS Carry the K footprint, and " + spacer + "."]
+  };
+  var sd = {}, sw = {};
+  Object.keys(cs).forEach(function (id) { sd[id] = cs[id][0]; sw[id] = cs[id][1]; });
+  var M = "olMako", mk = ", the pattern the R7 Mako's slide is cut for (Gun Digest, Outdoor Life).";
+  var cm = {
+    "gx-shield-rmsc": [M, "Outdoor Life: any sight with a Shield-pattern RMSc footprint fits the R7 Mako; this is the Shield RMSc itself."],
+    "gx-sig-r0-elite": ["sigR0e", "SIG lists the ROMEOZero Elite on the Shield RMSc footprint" + mk],
+    "gx-sig-romeox-compact": ["sigRxc", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint" + mk],
+    "gx-olight-osight-se": ["olightSe", "Olight lists the Osight SE with the RMSc footprint" + mk],
+    "gx-vortex-def-ccw": ["at3Dccw", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint" + mk + " Vortex's own page names none."]
+  };
+  var md = {}, mw = {};
+  Object.keys(cm).forEach(function (id) { md[id] = cm[id][0]; mw[id] = cm[id][1]; });
+  Object.assign(GSX_FIT_SYS, {
+    "ss-mips": {
+      name: "Shadow Systems multi-footprint optic cut", maker: "Shadow Systems", mSrc: T, std: "footprint.ss-mips", cut: null, cutSrc: T, slim: 0, cutName: "optic cut",
+      label: "Shadow Systems optic ready: most optics mount straight on the multi-footprint cut, no plates",
+      cutTxt: "Shadow Systems' DR920 and XR920 slides have its patented multi-footprint optic cut: most optics mount straight on, with no plate, held by the spacers and screws in the box. Shadow Systems lists the optics it tested (Holosun 407C, 507C and 508T, Leupold DeltaPoint Pro, Shield RMSc, SIG ROMEO1PRO, Swampfox Kingslayer, Trijicon RMR and SRO, Vortex Viper and others) and sells a spacer kit for Holosun EPS, EPS Carry and K-Series sights. C&H makes a steel plate for the Holosun 509T.",
+      noteL: "'s multi-footprint optic cut on the {g} takes most optics straight on, with no plate. Only optics with a documented fit are listed; the Holosun 509T sits on C&H's plate, fitted for you under Optic plate.",
+      noteS: "Only optics with a documented fit for the {g}'s cut are listed. Most mount straight on; the 509T needs a plate (Optic plate).",
+      plateL: "Shadow Systems' cut needs no plate for the other optics listed; C&H's steel plate carries the Holosun 509T and is fitted for you.",
+      needs: "The {g}'s cut takes the {o} ({fp} footprint) on C&H's plate (see Optic plate).",
+      fitted: "C&H's plate is made for the {o}'s {fp} pattern on the {g}.",
+      dNote: "Shadow Systems' multi-footprint cut takes this optic straight on: no plate needed.",
+      direct: sd, directWhy: sw,
+      plates: ["fit-ch-ss-509t"]
+    },
+    "kim-r7": {
+      name: "Kimber R7 Mako optic cut", maker: "Kimber", mSrc: "gdMako", std: "footprint.rmsc", cut: "rmsc", cutSrc: "gdMako", slim: 1, cutName: "RMSc cut",
+      label: "Kimber R7 Mako optics ready: cut for the Shield RMSc footprint",
+      cutTxt: "Kimber sells the R7 Mako optics ready (OR, with a cover plate) or with a Crimson Trace CTS-1500 fitted (OI). Reviewers give the slide cut the Shield RMSc pattern, low enough for the night sights to co-witness. Kimber's own documents disagree on the barrel and magazines, so reviews are used.",
+      noteL: " sells the {g} optics ready, cut for the Shield RMSc pattern (Gun Digest, Outdoor Life). Only optics with a documented fit are listed: RMSc sights mount straight on; Holosun K sights sit on a plate, fitted for you under Optic plate.",
+      noteS: "Only optics that fit the {g} are listed. RMSc sights mount direct; K sights need a plate (Optic plate).",
+      plateL: "A plate sits in the R7 Mako's RMSc cut and carries a Holosun K sight: C&H's (sold separately) for the 407K and 507K, or Holosun's own, in the EPS Carry and SCS Carry box. The one your optic needs is fitted for you.",
+      needs: "The {o} has the {fp} footprint, not the Shield RMSc the slide is cut for, so it sits on an adapter plate (see Optic plate).",
+      fitted: "The {o} has the {fp} footprint and the {g} slide is cut for the Shield RMSc.",
+      dNote: "The R7 Mako's slide is cut for the Shield RMSc pattern: this optic mounts straight on, no plate needed.",
+      direct: md, directWhy: mw,
+      plates: ["fit-hs-rmsc-k", "fit-ch-mako-k"]
+    },
+    "kt-pmr30": {
+      name: "Kel-Tec PMR30 red dot mounts", maker: "Kel-Tec", mSrc: "arPmr", std: "footprint.kt-pmr30", cut: null, cutSrc: "arPmr", slim: 0, cutName: "optics-ready slide",
+      label: "Kel-Tec PMR30: Docter and Burris FastFire sights on Kel-Tec's own mounts",
+      cutTxt: "American Rifleman calls the PMR30's slide optics ready. Kel-Tec makes two anodized aluminium red dot mounts for it: one for Docter-pattern sights (M3 screws), one for Burris FastFire-pattern sights (#6-48 screws). The added weight can keep the slide from cycling fully with lighter ammunition. Shooting Illustrated: the slide is drilled and tapped for a small red dot just forward of the rear sight, which is moulded into the polymer cover. Kel-Tec's PMR30 page could not be read, so the mounts are from a retailer's pages.",
+      noteL: " makes two red dot mounts for the {g}'s slide. Only optics with a documented fit are listed; the mount is fitted for you under Optic plate.",
+      noteS: "Only optics with a Kel-Tec mount for the {g} are listed. Every optic sits on a mount, fitted for you (Optic plate).",
+      plateL: "Kel-Tec's two mounts are sold separately. The one your optic needs is fitted for you.",
+      needs: "The {g}'s slide takes the {o} on Kel-Tec's mount for its pattern (see Optic plate).",
+      fitted: "Kel-Tec's mount is made for the {o}'s pattern on the {g}.",
+      direct: {}, directWhy: {},
+      plates: ["fit-kt-pmr-dr", "fit-kt-pmr-bur"]
     }
   });
 })();
@@ -2178,6 +2330,14 @@ Object.assign(GSX_FIT_GUNS, {
   "canik-mete-sft": { sys: "cnk-mete", name: "METE SFT", src: "cnkMeteSft" },
   "canik-mete-mc9": { sys: "cnk-mc9", name: "METE MC9", src: "cnkMc9" },
   "canik-tp9-elite-sc": { sys: "cnk-elite-sc", name: "TP9 Elite SC", src: "cnkEliteSc" }
+});
+// Shadow Systems, Kimber R7 Mako and Kel-Tec PMR30 (12-19). The Kel-Tec P17 has no optic cut (Kel-Tec sells a separate
+// slide with a Crimson Trace CTS-1500 fitted, which it says takes only that sight).
+Object.assign(GSX_FIT_GUNS, {
+  "shadow-systems-dr920": { sys: "ss-mips", name: "DR920", src: "ssDr" },
+  "shadow-systems-xr920-elite": { sys: "ss-mips", name: "XR920 Elite", src: "ssXr" },
+  "kimber-r7-mako": { sys: "kim-r7", name: "R7 Mako", src: "gdMako" },
+  "keltec-pmr-30": { sys: "kt-pmr30", name: "PMR30", src: "arPmr" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -2581,11 +2741,32 @@ var GSX_FIT_LO = {
     "canik-rival-s": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f18", F, FB)
   });
 })();
+// Shadow Systems, Kimber, Kel-Tec (12-19): factory parts from the makers' pages and reviews. DR920 4.5" and XR920 Elite
+// 4" (a full-size grip under a compact slide), both 17+1 with Magpul's 17-round GLOCK-pattern magazine (two in the box,
+// Pew Pew Tactical), a tritium front over a blacked-out steel rear, a flat-faced trigger. Kimber R7 Mako 3.37", an 11-round
+// flush and a 13-round extended magazine, tritium night sights with an orange front ring and two white rear dots, a
+// flat-faced trigger (Outdoor Life, Shooting Illustrated). Kel-Tec P17 3.8" (.22 LR), three 16-round magazines, a fibre
+// front and an adjustable rear, no optic cut (Kel-Tec). Kel-Tec PMR30 4.3" (.22 WMR), two 30-round magazines, a green
+// fibre front over a notch with two red light pipes, hammer-fired (American Rifleman). Nearest made part: 3.4" for 3.37",
+// 3.7" for 3.8", 4.5" for 4.3". Not drawn: the makers' slide and frame shapes, the PMR30's hammer and polymer rear cover.
+(function () {
+  var C = "gx-tr-factory", F = "gx-tr-factory-flat", TF = "gx-si-factory-tf", FB = "gx-si-factory-fiber";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  Object.assign(GSX_FIT_LO, {
+    "shadow-systems-dr920": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "px-mag-magpul-gl9-17", F, TF),
+    "shadow-systems-xr920-elite": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "px-mag-magpul-gl9-17", F, TF),
+    "kimber-r7-mako": lo("gx-fr-slim-sub-rail", "pf-sl-34", "pf-bbl-34", "gx-mag-slim11s", F, "gx-si-factory-tor3"),
+    "keltec-p17": lo("pf-fr-full", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-f16", C, FB),
+    "keltec-pmr-30": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f30", C, FB)
+  });
+})();
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
 // GLOCK-pattern magazines, no stand-ins): Ruger's RXM announcement, "the RXM is designed to use 9mm magazines compatible
 // with compact or larger double-stack Glock pistols". Ruger also says "most major components" are designed for Gen 3
-// GLOCK parts, without saying which, so other GLOCK parts stay off the RXM until each part's maker lists it.
-var GSX_FIT_GLOCK_MAGS = ["ruger-rxm"];
+// GLOCK parts, without saying which, so other GLOCK parts stay off the RXM until each part's maker lists it. Shadow
+// Systems (12-19): its Magpul G17 magazine page says the magazine is "designed for use with Shadow Systems DR920 and
+// XR920 pistols, as well as Glock 17 handguns (Gen 3-5)".
+var GSX_FIT_GLOCK_MAGS = ["ruger-rxm", "shadow-systems-dr920", "shadow-systems-xr920-elite"];
 var GSX_FIT_GLOCK_MAG_SLOTS = ["magazine", "baseplate"];
 function gsxFitGlockMags(build) { return !!(build && build.firearmId && GSX_FIT_GLOCK_MAGS.indexOf(build.firearmId) >= 0); }
 function gsxFitT(t, fit, o, fp) { return String(t || "").replace(/\{g\}/g, fit ? fit.gun.name : "").replace(/\{o\}/g, o ? gsxFitName(o) : "").replace(/\{fp\}/g, gsxFitFpName(fp)); }
@@ -2988,7 +3169,9 @@ var GSX_FIT_MAGS = [["gx-mag-s12", "Subcompact", 12, 58], ["gx-mag-c13", "Compac
   ["gx-mag-s10", "Subcompact", 10, 58],
   // Walther step (12-19): the PDP full size's 18 and the 18 with extended base pads in a compact-length grip (PDP Pro SD
   // Compact, F-Series Pro)
-  ["gx-mag-f18", "Full-size", 18, 94], ["gx-mag-c18", "Compact", 18, 90]];
+  ["gx-mag-f18", "Full-size", 18, 94], ["gx-mag-c18", "Compact", 18, 90],
+  // Kel-Tec step (12-19): the PMR30's 30-round .22 WMR magazine, flush in its full-length grip
+  ["gx-mag-f30", "Full-size", 30, 94]];
 function gsxFitMags() {
   return GSX_FIT_MAGS.map(function (m) {
     var ext = m[3] > 94, r = { id: m[0], brand: "Factory", name: m[1] + " " + m[2] + "-round " + (ext ? "extended " : "") + "magazine", price: 30,
@@ -2999,7 +3182,7 @@ function gsxFitMags() {
     return r;
   });
 }
-var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s10|s12|s13|c9|c10|c12|c13|c14|c15|c17|c18|f1[0-9]|f2[0-3]|slim7|slim7s|slim8|slim10s|slim11s|slim12|slim15|slim17|slim21)$/;
+var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s10|s12|s13|c9|c10|c12|c13|c14|c15|c17|c18|f1[0-9]|f2[0-3]|f30|slim7|slim7s|slim8|slim10s|slim11s|slim12|slim15|slim17|slim21)$/;
 // Parts made for GLOCK pistols only: by maker, by name, or the base list's GLOCK-pattern parts that say so in their
 // blurbs (ZEV's and Faxon's G19 parts, Ameriglo GL sights, Vickers controls, the triggers with a GLOCK-style safety tab).
 var GSX_FIT_GLOCK_IDS = ["sl-zev", "bb-flush", "bb-threaded", "pt-zev", "pt-apex", "mw-zev", "pm-comp", "ps-supp", "ps-supp-trit", "pf-ctl-vickers-stop", "pf-ctl-vickers-catch", "pf-ctl-ext-both", "pf-tr-curved-red", "pf-tr-flat-gold"];
