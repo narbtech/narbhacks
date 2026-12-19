@@ -7,7 +7,7 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger and CZ (12-19), each from its own guides and model pages (see their
+// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ and Taurus (12-19), each from its own guides and model pages (see their
 // blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
@@ -171,6 +171,34 @@ Object.assign(GSX_FIT_SRC, {
     chCzDpp: CH("https://chpws.com/product/cz-v4-mil-leo-leupold-delta-point-pro/", "CZ P-10 to Leupold DeltaPoint Pro and EOTech EFLX"),
     ammoP10fc: gsxFitS("https://www.ammoland.com/2021/09/cz-expands-striker-pistol-line-with-new-p-10-f-competition-ready", "AmmoLand (CZ-USA's release)", "other", "CZ expands striker pistol line with new P-10 F Competition Ready (September 2021)", D),
     gunsP10fc: gsxFitS("https://www.guns.com/news/reviews/cz-goes-gold-p-10-f-competition-ready-pistol", "Guns.com", "other", "CZ goes gold: P-10 F Competition Ready pistol (review)", D)
+  });
+})();
+// Taurus (read 12-19): each model's product page on taurususa.com (item numbers: the T.O.R.O. versions carry a P, as in
+// 1-GX4MP931 against the standard GX4's 1-GX4M931), Taurus's GX4 T.O.R.O. announcement and GX4 manual (its optic list),
+// Taurus's 2021 release for the TX22 Competition (its plates), and the G2c manual for the G2c and G2s.
+(function () {
+  var D = "2026-12-19";
+  var T = function (u, t) { return gsxFitS(u, "Taurus", "manufacturer", t, D); }, P = "https://www.taurususa.com/product/pistols/";
+  Object.assign(GSX_FIT_SRC, {
+    tauGx4Toro: T(P + "taurus-gx4/taurus-gx4-tm-t-o-r-o-black-9mm-luger", "GX4 T.O.R.O. 9mm micro-compact (1-GX4MP931-10)"),
+    tauGx4ToroNews: T("https://www.taurususa.com/new-taurus-gx4-t-o-r-o/", "New Taurus GX4 T.O.R.O. (April 28, 2025)"),
+    tauGx4Man: T("https://www.taurususa.com/wp-content/uploads/2025/06/Taurus_Manual_Taurus-GX4.pdf", "GX4 T.O.R.O. instruction manual (compatible red dot sights)"),
+    tauGx4: T(P + "taurus-gx4/taurus-gx4-tm-black-9mm-luger-micro-c", "GX4 9mm micro-compact (1-GX4M931-10)"),
+    tauGx4xl: T(P + "taurus-gx4/taurus-gx4xl-black-9mm-luger-3-7-in-1", "GX4XL standard (1-GX4XL941-10)"),
+    tauGx4xlToro: T(P + "taurus-gx4/taurus-gx4xl-t-o-r-o-riton-sight-black-9mm-luger-3-7-in-11-13-rds/", "GX4XL T.O.R.O. Riton (1-GX4XLP941-R)"),
+    tauGx4c: T(P + "taurus-gx4/taurus-gx4-carry-9mm/", "GX4 Carry 9mm compact 15 rds (1-GX4CR941)"),
+    tauG3: T(P + "taurus-g3/taurus-r-g3-matte-stainless-9mm-luger-", "G3 matte stainless 9mm full size 10 rds (1-G3B949-10)"),
+    tauG3c: T(P + "taurus-g3/taurus-r-g3c-stainless-steel-9mm-luger", "G3C stainless 9mm compact 12 rds (1-G3C939)"),
+    tauG3x: T(P + "taurus-g3/taurus-r-g3x-tenifer-matte-black-9mm-l", "G3X Tenifer matte black 9mm 10 rds (1-G3XSR9031-10)"),
+    tauG3Tac: T(P + "taurus-g3/taurus-g3-tactical/", "G3 Tactical T.O.R.O. 9mm full size 17 rds (1-G3P941-TAC)"),
+    tauTx22: T(P + "taurustx-22/taurustx22/", "TaurusTX 22 Black 22 rds (1-2TX22141)"),
+    tauTx22c: T(P + "taurustx-22/taurustx-tm-22-competition-hard-anodized-black-22-lr-black-polymer-frame-16-rounds/", "TaurusTX 22 Competition, 16 rds (1-TX22C151)"),
+    tauTx22cNews: T("https://www.taurususa.com/taurus-introduces-optic-ready-competition-22-pistol/", "Taurus introduces optic-ready Competition .22 pistol (January 2021)"),
+    tauTx22Cpt: T(P + "taurustx-22/taurustx-22-compact-hard-anodized-black-22-lr-black-polymer-frame-13-rounds/", "TaurusTX 22 Compact, 13 rds (1-TX22131)"),
+    tauTh9: T(P + "taurus-th/taurus-r-th-matte-black-brown-9mm-luge", "TH 9mm full size 17 rds (1-TH9041B)"),
+    tauThc: T(P + "taurus-th/taurus-r-thc-matte-black-od-green-9mm-luger-compact-17-rds/", "THc 9mm compact 17 rds (1-TH9C031O)"),
+    tauTh: T("https://www.taurususa.com/firearms/pistols/taurus-th/", "Taurus TH pistols (TH 40 S&W full size, 15 rds)"),
+    tauG2Man: T("https://www.taurususa.com/wp-content/uploads/2025/06/Taurus_Manual_G2c.pdf", "G2c / G2s instruction manual (specifications)")
   });
 })();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
@@ -487,6 +515,38 @@ function gsxFitCzPlates() {
       src: ["chCzMps", "chCzC", "chCzS"], srcT: ["C&H's page for CZ-MPS-ST: fits the CZ P-10 C, P-10 F, P-10 F 45, P-10 S and P-10 V4; Steiner MPS; mild steel; $67.49.", tCl, tSl] })
   ];
 }
+// Taurus (12-19). The plates Taurus packs with two optic-ready pistols. G3 Tactical: "T.O.R.O. slide with four
+// interchangeable red dot mounting plates", each with its own pattern (1: Docter, Venom, FastFire; 2: Trijicon RMR,
+// Holosun 407C / 507C; 3: C-More STS2, not shown here as no C-More sight is in this catalog; 4: Leupold DeltaPoint Pro).
+// TX22 Competition: "2 small adapter plates are provided to provide 4 different mounting patterns" for the sights Taurus
+// names; Taurus does not say which plate takes which, so the pair is one card. A plate's pattern takes the other sights
+// of the same footprint (RMR: SRO, RCR, 508T, Kingslayer; DeltaPoint Pro: Defender-ST, ROMEO-X PRO; not the ROMEO1PRO,
+// which SIG says does not fit every DPP cut).
+function gsxFitTaurusPlates() {
+  var rmr = ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t", "gx-swampfox-kingslayer"], dpp = ["gx-leu-dpp", "gx-vortex-def-st", "gx-sig-romeox-pro"];
+  var g3 = function (o) { return gsxFitPlate(Object.assign({ brand: "Taurus", box: "gun", sys: ["taurus-g3-toro"], guns: ["taurus-g3-tactical"], slide: "Taurus G3 T.O.R.O. slide (G3 Tactical)", src: ["tauG3Tac"] }, o)); };
+  var tG3 = "Taurus's G3 Tactical page: \"T.O.R.O. (Taurus Optic Ready Option) slide with four interchangeable red dot mounting plates\"; each plate has a mounting pattern specific to: ";
+  return [
+    g3({ id: "fit-tau-g3-p1", name: "T.O.R.O. plate 1, for Docter, Venom, FastFire", short: "Taurus T.O.R.O. plate 1", fp: "docter", fits: ["gx-vortex-venom", "gx-burris-ff3"],
+      what: "Docter, Vortex Venom and Burris FastFire", blurb: "One of the four plates that come with the G3 Tactical: Taurus's pattern for Docter-type sights, the Vortex Venom and the Burris FastFire.",
+      srcT: [tG3 + "plate 1, \"Docter, Venom, FastFire\"."] }),
+    g3({ id: "fit-tau-g3-p2", name: "T.O.R.O. plate 2, for Trijicon RMR, Holosun 407C, 507C", short: "Taurus T.O.R.O. plate 2", fp: "rmr", fits: rmr,
+      what: "RMR-pattern sights: Trijicon RMR (and SRO, RCR), Holosun 407C, 507C (and 508T), Swampfox Kingslayer",
+      blurb: "One of the four plates that come with the G3 Tactical: Taurus's pattern for the Trijicon RMR and Holosun 407C / 507C, the RMR footprint.",
+      srcT: [tG3 + "plate 2, \"Trijicon RMR, Holosun 407c/507c\"."] }),
+    g3({ id: "fit-tau-g3-p4", name: "T.O.R.O. plate 4, for Leupold DeltaPoint Pro", short: "Taurus T.O.R.O. plate 4", fp: "dpp", fits: dpp,
+      what: "DeltaPoint Pro-pattern sights: Leupold DeltaPoint Pro, Vortex Defender-ST, SIG ROMEO-X PRO",
+      blurb: "One of the four plates that come with the G3 Tactical: Taurus's pattern for the Leupold DeltaPoint Pro. SIG makes the ROMEO-X PRO for the DeltaPoint Pro footprint.",
+      src: ["tauG3Tac", "sigRxp"], srcT: [tG3 + "plate 4, \"Leupold Deltapoint Pro\".", "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DPP footprint."] }),
+    gsxFitPlate({ id: "fit-tau-tx22c", brand: "Taurus", name: "TX22 Competition adapter plates (two plates, four patterns)", short: "Taurus TX22 Competition plates", box: "gun",
+      sys: ["taurus-tx22-comp"], guns: ["taurus-tx22-competition"], slide: "TaurusTX 22 Competition slide", fp: "rmr",
+      fits: rmr.concat(["gx-vortex-venom", "gx-burris-ff3"], dpp), what: "RMR, Docter / Venom / FastFire, C-More STS2 and DeltaPoint Pro patterns",
+      forT: "Four patterns between them; Taurus names the Trijicon RMR, C-More STS2, Vortex Venom, Docter Noblex, Burris FastFire, Sightmark Mini, Holosun 507C, Leupold DeltaPoint Pro and Bushnell RXS-250",
+      blurb: "Taurus provides two small adapter plates with the TX22 Competition, giving four mounting patterns between them. Taurus does not say which plate takes which sight.",
+      src: ["tauTx22cNews", "tauTx22c"], srcT: ["Taurus's release (January 2021): the slide is engineered for optic compatibility; 2 small adapter plates are provided to provide 4 different mounting patterns; it names the Trijicon RMR, C-More STS2, Vortex Venom, Docter Noblex, Burris FastFire, Sightmark Mini, Holosun HS507C, Leupold DeltaPoint Pro and Bushnell RXS-250, \"but not limited to\" these.",
+        "Taurus's TX22 Competition page (1-TX22C151): \"the upgraded, red dot optics-ready slide\"."] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's or the Ruger MAX-9's, and carries those K-footprint sights.",
@@ -515,7 +575,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -742,6 +802,59 @@ GSX_FIT_SYS["cz-p10-or"] = {
   plates: ["fit-cz-p10-rmr", "fit-cz-p10-dpp", "fit-cz-p10-vnm", "fit-hs-p10-509", "fit-hs-p10-k", "fit-aim-p10c-acro", "fit-egw-p10-rmr", "fit-egw-p10-k", "fit-egw-p10-venom",
     "fit-ch-cz-rxp", "fit-ch-cz-rsh", "fit-ch-cz-rsh-st", "fit-ch-cz-dpp", "fit-ch-cz-509", "fit-ch-cz-eps", "fit-ch-cz-k", "fit-ch-cz-acro", "fit-ch-cz-mps"]
 };
+// ---- Taurus (12-19): each optic-ready model read on its own Taurus page. GX4 T.O.R.O. and TaurusTX 22 Compact: a cut
+// that takes Shield RMSc and Holosun K pattern sights directly (gsxFitTaurusDirect). G3 Tactical and TX22 Competition:
+// every optic on one of the plates Taurus packs with the pistol (gsxFitTaurusPlates).
+function gsxFitTaurusDirect(o, s, own) {
+  var d = {}, w = {};
+  var fp = {
+    "gx-shield-rmsc": [s, own], "gx-holo-407k": [s, own], "gx-holo-507k": [s, own],
+    "gx-sig-r0-elite": ["sigR0e", "SIG lists the ROMEOZero Elite on the Shield RMSc footprint, which the {g}'s cut takes directly (Taurus)."],
+    "gx-sig-romeox-compact": ["sigRxc", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint, which the {g}'s cut takes directly (Taurus)."],
+    "gx-olight-osight-se": ["olightSe", "Olight lists the Osight SE with the RMSc footprint, which the {g}'s cut takes directly (Taurus)."],
+    "gx-vortex-def-ccw": ["at3Dccw", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint, which the {g}'s cut takes directly (Taurus); Vortex's own page names none."],
+    "po-eps": ["holoEpsCarry", "Holosun gives the EPS Carry the K footprint, which the {g}'s cut takes directly (Taurus)."],
+    "gx-holo-scs-carry": ["holoScsCarry", "Holosun gives the SCS Carry the K footprint, which the {g}'s cut takes directly (Taurus)."]
+  };
+  Object.keys(fp).forEach(function (id) { d[id] = fp[id][0]; w[id] = fp[id][1]; });
+  return Object.assign({ maker: "Taurus", std: "footprint.rmsc", cut: "rmsc", cutSrc: s, plateL: "", needs: "", fitted: "",
+    noteL: " cuts the {g} slide for Shield RMSc and Holosun K pattern sights. Only optics with a documented fit are listed; they mount straight on, no plate.",
+    noteS: "Only optics with a documented fit for the {g}'s cut are listed. They mount straight on, no plate.",
+    dNote: "Taurus cuts this slide for Shield RMSc and Holosun K pattern sights: this one mounts straight on, no plate needed.",
+    direct: d, directWhy: w, plates: [] }, o);
+}
+Object.assign(GSX_FIT_SYS, {
+  "taurus-gx4-toro": gsxFitTaurusDirect({ name: "Taurus GX4 T.O.R.O. cut", mSrc: "tauGx4Toro", slim: 1, cutName: "T.O.R.O. cut",
+    label: "Taurus GX4 T.O.R.O.: Shield RMSc and Holosun K pattern sights mount directly",
+    cutTxt: "Taurus: the GX4 T.O.R.O. is built around a factory optic-cut slide whose mounting pattern takes the Shield RMSc, Holosun 407K and 507K, SIG RomeoZero and other micro red dots directly; a flush cover plate comes with it for use without an optic. The Trijicon RMRcc needs Taurus's adapter plate, sold separately." },
+    "tauGx4ToroNews", "Taurus names the {o} among the sights the {g}'s mounting pattern takes."),
+  "taurus-tx22-compact": gsxFitTaurusDirect({ name: "TaurusTX 22 Compact optic cut", mSrc: "tauTx22Cpt", slim: 0, cutName: "optics-ready cut",
+    label: "TaurusTX 22 Compact: optics ready for Shield RMSc and Holosun K pattern sights",
+    cutTxt: "Taurus: all TaurusTX 22 Compact pistols are optics ready from the factory, with a footprint that matches the Shield RMSc and Holosun K optics." },
+    "tauTx22Cpt", "Taurus: the {g}'s footprint matches the Shield RMSc and Holosun K optics; the {o} is one of them."),
+  "taurus-g3-toro": {
+    name: "Taurus G3 T.O.R.O. plates", maker: "Taurus", mSrc: "tauG3Tac", std: "footprint.taurus-g3-toro", cut: null, cutSrc: "tauG3Tac", slim: 0, cutName: "T.O.R.O. cut",
+    label: "Taurus G3 T.O.R.O.: four Taurus mounting plates come with the pistol",
+    cutTxt: "Taurus: the {g}'s T.O.R.O. slide comes with four interchangeable red dot mounting plates, each with its own pattern: 1 for Docter, Venom and FastFire, 2 for the Trijicon RMR and Holosun 407C / 507C, 3 for the C-More STS2, 4 for the Leupold DeltaPoint Pro.",
+    noteL: "'s T.O.R.O. slide on the {g} takes every optic on one of the four plates that come with it. Only optics one of those plates takes are listed; the plate is fitted for you under Optic plate.",
+    noteS: "Only optics one of the {g}'s own four plates takes are listed. The plate is fitted for you (Optic plate).",
+    plateL: "The pistol comes with four Taurus plates, each with its own pattern (plate 3, for the C-More STS2, is not shown: no C-More sight is in this catalog). The one your optic needs is fitted for you.",
+    needs: "The {g}'s T.O.R.O. cut takes an optic on one of the Taurus plates that come with it; the {o} has the {fp} footprint (see Optic plate).",
+    fitted: "One of the plates that come with the {g} has the {o}'s {fp} pattern.",
+    direct: {}, directWhy: {}, plates: ["fit-tau-g3-p1", "fit-tau-g3-p2", "fit-tau-g3-p4"]
+  },
+  "taurus-tx22-comp": {
+    name: "TaurusTX 22 Competition plates", maker: "Taurus", mSrc: "tauTx22c", std: "footprint.taurus-tx22c", cut: null, cutSrc: "tauTx22cNews", slim: 0, cutName: "optic-ready slide",
+    label: "TaurusTX 22 Competition: two Taurus adapter plates in the box, four patterns",
+    cutTxt: "Taurus: the TX22 Competition's slide is engineered for optic compatibility, and two small adapter plates are provided to give four mounting patterns, for sights such as the Trijicon RMR, Vortex Venom, Burris FastFire, Holosun 507C and Leupold DeltaPoint Pro.",
+    noteL: "'s optic-ready slide on the {g} takes the optic on one of the two adapter plates that come with it. Only optics with one of those patterns are listed; the plates are fitted for you under Optic plate.",
+    noteS: "Only optics with one of the {g}'s four plate patterns are listed. The plates are fitted for you (Optic plate).",
+    plateL: "The pistol comes with two small Taurus adapter plates that give four mounting patterns between them. Taurus does not say which plate takes which sight, so the pair is one card.",
+    needs: "The {g}'s slide takes an optic on one of the two Taurus plates that come with it; the {o} has the {fp} footprint, one of their four patterns (see Optic plate).",
+    fitted: "The plates that come with the {g} give the {o}'s {fp} pattern.",
+    direct: {}, directWhy: {}, plates: ["fit-tau-tx22c"]
+  }
+});
 // A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
 // COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
 // series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
@@ -859,6 +972,17 @@ Object.assign(GSX_FIT_GUNS, {
   "cz-p-10-f-optics-ready": { sys: "cz-p10-or", name: "P-10 F OR", src: "czP10fOr" },
   "cz-p-10-s-optics-ready": { sys: "cz-p10-or", name: "P-10 S OR", src: "czP10" },
   "cz-p-10-f-competition-ready": { sys: "cz-p10-or", name: "P-10 F Competition Ready", src: "gunsP10fc" }
+});
+// Taurus's optic-ready pistols (12-19). Not here, each read on its own page: the G3, G3C and G3X (no optic text; their
+// T.O.R.O. versions are other models), the GX4, GX4XL and GX4 Carry in this catalog (standard models: 1-GX4M931,
+// 1-GX4XL941, 1-GX4CR941; the T.O.R.O. versions are 1-GX4MP931, 1-GX4XLP941 and 1-GX4CRP941; the GX4 and GX4XL pages
+// list "Taurus Optic Ready Option T.O.R.O." among features shared by the family, but name no cut), the TX22 (1-2TX22141,
+// no optic text), the TH, THc and TH 40 (DA/SA, no optic text) and the G2c and G2s (manual: no optic mount).
+Object.assign(GSX_FIT_GUNS, {
+  "taurus-gx4-t-o-r-o": { sys: "taurus-gx4-toro", name: "GX4 T.O.R.O.", src: "tauGx4Toro" },
+  "taurus-tx22-compact": { sys: "taurus-tx22-compact", name: "TX22 Compact", src: "tauTx22Cpt" },
+  "taurus-g3-tactical": { sys: "taurus-g3-toro", name: "G3 Tactical", src: "tauG3Tac" },
+  "taurus-tx22-competition": { sys: "taurus-tx22-comp", name: "TX22 Competition", src: "tauTx22c" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -1038,6 +1162,42 @@ var GSX_FIT_LO = {
     "m": lo("gx-fr-slim-sub", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim7s")
   };
   Object.keys(cz).forEach(function (k) { GSX_FIT_LO["cz-p-10-" + k] = cz[k]; });
+})();
+// Taurus pistols (12-19), from each model's Taurus page or manual: GX4 (1-GX4M931-10) and GX4 T.O.R.O. 3.06" barrel,
+// 10 rounds, 4.40" tall; GX4XL standard 3.71", 10 rounds, flat-face trigger, white-dot front and serrated black rear;
+// GX4 Carry 3.70", 15 rounds, 5.16" tall; G3 4.00", 10 rounds (this item), 5.20" tall, rail; G3C 3.20", 12 rounds, 5.10";
+// G3X 3.20", 10 rounds (this item), 5.20"; G3 Tactical 4.50" threaded barrel, 17 rounds, tall co-witness sights (no dot
+// colour given), two-stage flat-faced trigger; TaurusTX 22 4.60", 22 rounds; TX22 Competition 5.25" threaded barrel,
+// 16 rounds, white-dot front and adjustable white-dot rear; TX22 Compact 3.60", 13 rounds, 4.90"; TH 9mm 4.27", 17
+// rounds, 5.98" tall, Novak sights; THc 3.54", 17 rounds, 5.16"; TH 40 S&W full size, 15 rounds (barrel as the TH 9mm);
+// G2c 3.2", 12 rounds, 5.0"; G2s single stack 3.2", 7 rounds, 4.8". Nearest made part where no exact one exists:
+// 3.1" slide for 3.06" and 3.2" barrels, 3.7" for 3.6", 4.5" for 4.27" and 4.6", 3.4" for 3.54", 5.3" (threaded) for
+// the TX22 Competition's 5.25". The GX4 family has no accessory rail (none drawn); the TH series' exposed hammer is not
+// drawn (striker-pistol drawing).
+(function () {
+  var F = "gx-tr-factory-flat", C = "gx-tr-factory", S = "gx-si-factory";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger || C, sights: sights || S }; };
+  var t = {
+    // optic ready
+    "gx4-t-o-r-o": lo("gx-fr-slim-sub", "pf-sl-31", "pf-bbl-31", "gx-mag-slim10s"),
+    "tx22-compact": lo("pf-fr-compact", "pf-sl-37", "pf-bbl-37", "gx-mag-c13"),
+    "g3-tactical": lo("pf-fr-compact", "pf-sl-45", "pf-bbl-45t", "gx-mag-c17", F, "gx-si-factory-cwh"),
+    "tx22-competition": lo("pf-fr-full", "pf-sl-53", "pf-bbl-53t", "gx-mag-f16"),
+    // no optic cut
+    "gx4": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim10s"),
+    "gx4-xl": lo("gx-fr-slim-sub", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-slim10s", F),
+    "gx4-carry": lo("pf-fr-slim", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-slim15"),
+    "g3-matte-stainless-9mm": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c10"),
+    "g3c-stainless-12rd": lo("pf-fr-compact", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-c12"),
+    "g3x": lo("pf-fr-compact", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-c10"),
+    "tx22": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f22"),
+    "th9": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f17"),
+    "th9c": lo("pf-fr-compact", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-c17"),
+    "th40": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f15"),
+    "g2c": lo("pf-fr-compact", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-c12"),
+    "g2s": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim7")
+  };
+  Object.keys(t).forEach(function (k) { GSX_FIT_LO["taurus-" + k] = t[k]; });
 })();
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
 // GLOCK-pattern magazines, no stand-ins): Ruger's RXM announcement, "the RXM is designed to use 9mm magazines compatible
@@ -1380,7 +1540,9 @@ function gsxFitSights() {
     // Ruger step (12-19): a tritium front over a plain rear (LCP MAX), and co-witness-height steel sights with a tritium
     // front and a serrated, notched rear (RXM: Ruger's announcement; the serrated rear face from American Rifleman's report)
     { id: "gx-si-factory-tf", brand: "Factory", name: "Factory sights, tritium front", price: 60, blurb: "The sights the pistol ships with: a tritium front sight over a plain black rear.", specs: [["Height", "Standard"], ["Front", "Tritium"], ["Rear", "Plain black"]], p: { tall: !1, dot: "tritium", front: "tritium", rear: "plain" } },
-    { id: "gx-si-factory-cw", brand: "Factory", name: "Factory co-witness sights, tritium front", price: 90, blurb: "Steel sights the pistol ships with, tall enough to line up in the lower part of a red dot's window: a tritium front over a serrated, notched black rear.", specs: [["Height", "Co-witness (optic height)"], ["Front", "Tritium"], ["Rear", "Serrated black"]], p: { tall: !0, dot: "tritium", front: "tritium", rear: "serrated" } }
+    { id: "gx-si-factory-cw", brand: "Factory", name: "Factory co-witness sights, tritium front", price: 90, blurb: "Steel sights the pistol ships with, tall enough to line up in the lower part of a red dot's window: a tritium front over a serrated, notched black rear.", specs: [["Height", "Co-witness (optic height)"], ["Front", "Tritium"], ["Rear", "Serrated black"]], p: { tall: !0, dot: "tritium", front: "tritium", rear: "serrated" } },
+    // Taurus step (12-19): the G3 Tactical's "tall co-witness sights" (Taurus gives no dot colours)
+    { id: "gx-si-factory-cwh", brand: "Factory", name: "Factory tall co-witness sights", price: 70, blurb: "Tall steel sights the pistol ships with, high enough to use with a red dot or over a suppressor. The maker's page gives no dot colours, so they are drawn with white dots.", specs: [["Height", "Co-witness (optic / suppressor height)"], ["Dots", "Not given by the maker (drawn white)"]], p: { tall: !0, dot: "white" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
@@ -1392,7 +1554,10 @@ var GSX_FIT_MAGS = [["gx-mag-s12", "Subcompact", 12, 58], ["gx-mag-c13", "Compac
   ["gx-mag-c9", "Compact", 9, 78], ["gx-mag-f20", "Full-size", 20, 94], ["gx-mag-f21", "Full-size", 21, 110],
   ["gx-mag-slim12", "Slim compact", 12, 78, 1], ["gx-mag-slim17", "Slim full-length", 17, 90, 1], ["gx-mag-slim21", "Slim full-length", 21, 110, 1],
   // CZ step (12-19): the P-10 F's 19-round magazine and the P-10 M's flush 7 (a slim micro grip)
-  ["gx-mag-f19", "Full-size", 19, 94], ["gx-mag-slim7s", "Slim micro", 7, 58, 1]];
+  ["gx-mag-f19", "Full-size", 19, 94], ["gx-mag-slim7s", "Slim micro", 7, 58, 1],
+  // Taurus step (12-19): 10, 12 and 17 rounds in a compact grip (G3 and G3X 10-round items, G2c / G3C, THc and G3
+  // Tactical), the TaurusTX 22's 22 and the GX4 Carry's slim 15
+  ["gx-mag-c10", "Compact", 10, 78], ["gx-mag-c12", "Compact", 12, 78], ["gx-mag-c17", "Compact", 17, 78], ["gx-mag-f22", "Full-size", 22, 94], ["gx-mag-slim15", "Slim compact", 15, 78, 1]];
 function gsxFitMags() {
   return GSX_FIT_MAGS.map(function (m) {
     var ext = m[3] > 94, r = { id: m[0], brand: "Factory", name: m[1] + " " + m[2] + "-round " + (ext ? "extended " : "") + "magazine", price: 30,
@@ -1403,7 +1568,7 @@ function gsxFitMags() {
     return r;
   });
 }
-var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|c9|c13|c15|f1[0-9]|f2[013]|slim7|slim7s|slim8|slim10s|slim12|slim17|slim21)$/;
+var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|c9|c10|c12|c13|c15|c17|f1[0-9]|f2[0-3]|slim7|slim7s|slim8|slim10s|slim12|slim15|slim17|slim21)$/;
 // Parts made for GLOCK pistols only: by maker, by name, or the base list's GLOCK-pattern parts that say so in their
 // blurbs (ZEV's and Faxon's G19 parts, Ameriglo GL sights, Vickers controls, the triggers with a GLOCK-style safety tab).
 var GSX_FIT_GLOCK_IDS = ["sl-zev", "bb-flush", "bb-threaded", "pt-zev", "pt-apex", "mw-zev", "pm-comp", "ps-supp", "ps-supp-trit", "pf-ctl-vickers-stop", "pf-ctl-vickers-catch", "pf-ctl-ext-both", "pf-tr-curved-red", "pf-tr-flat-gold"];
