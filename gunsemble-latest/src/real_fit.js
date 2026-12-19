@@ -7,7 +7,7 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory, Heckler & Koch, FN, Walther and Beretta (12-19), each
+// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory, Heckler & Koch, FN, Walther, Beretta and Canik (12-19), each
 // from its own guides and model pages (see their blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
@@ -419,6 +419,46 @@ Object.assign(GSX_FIT_SRC, {
     gunsCarry: O("https://www.guns.com/news/2021/10/05/new-beretta-apx-a1-carry-optics-ready", "Guns.com", "New: Beretta APX A1 Carry, optics ready")
   });
 })();
+// Canik (read 12-19): canik.com's model pages (METE SFx, METE SFT, METE MC9, TP9 SFx, TP9 Elite SC, SFx Rival, SFx
+// Rival-S), its optic interface plates page and its Elite Combat news; Midwest Gun Works (Canik's parts seller) for the
+// numbered plates' footprints, which Canik's plate page does not name; reviews for what ships with each model and where
+// the rear sight sits.
+(function () {
+  var D = "2026-12-19";
+  var K = function (u, t) { return gsxFitS(u, "Canik", "manufacturer", t, D); };
+  var M = function (code, t) { return gsxFitS("https://www.midwestgunworks.com/page/mgwi/prod/" + code, "Midwest Gun Works", "retailer", t, D); };
+  var O = function (u, pub, t) { return gsxFitS(u, pub, "other", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    cnkMeteSfx: K("https://canik.com/products/mete-sfx", "METE SFx: co-witness optics-ready slide cut for the Shield RMSc and Trijicon RMR; an RMR and RMS/RMSc footprint after serial 26BY00001 (RMRcc and RMS/RMSc before); 3 optic interfaces in the case"),
+    cnkMeteSft: K("https://canik.com/products/mete-sft", "METE SFT: co-witness optics-ready cut; an RMR and RMS/RMSc footprint after serial 25CC08376 (RMRcc and RMS/RMSc before); 3 optics bases in the case"),
+    cnkMc9: K("https://canik.com/products/mete-mc9", "METE MC9: optic-ready interface, 3.18-inch barrel, 12 and 15-round magazines"),
+    cnkTp9Sfx: K("https://canik.com/products/tp9-sfx", "TP9 SFx: optics-ready slide with one adapter plate; optic footprint updated to the RMR after serial 26BC00001"),
+    cnkEliteSc: K("https://canik.com/products/tp9-elite-sc", "TP9 Elite SC: optic-ready interface, compatible with the Shield RMSc and Canik's ONYXc and PHANTOMc"),
+    cnkRival: K("https://canik.com/products/sfx-rival", "SFx Rival: optic plate system (Shield RMSc, Trijicon RMR, DeltaPoint Pro, Vortex Venom named); 3 optic interfaces in the case"),
+    cnkRivalS: K("https://canik.com/global/products/sfx-rival-s", "SFx Rival-S: steel frame, 5-inch barrel, 18+1"),
+    cnkEcNews: K("https://canik.com/global/news/canik-elite-combat-setting-a-high-bar", "Canik Elite Combat: setting a high bar (four optics bases in the box; the rear sight on the removable red dot plate)"),
+    cnkPlates: K("https://www.canik.com/products/canik-optic-interface-r4-pacn0713", "Canik optic interface plates for the TP9, SFx Rival and Rival-S: #02 and #04 (TP9 SFx, Elite Combat); #R02, #R03, #R04, #R06 and #R04C (SFx Rival, Rival-S)"),
+    cnkR4c: K("https://www.canik.com/products/canik-optic-interface-r4c-black-pacn0716", "Canik optic interface R04C, black (PACN0716): SFx Rival and Rival-S, blacked-out rear sight"),
+    mgwI1: M("pacn0700", "Canik SFX, Elite Combat optic plate #1, Vortex Viper/Venom, Docter, Burris FastFire, Meopta, Insight (PACN0700)"),
+    mgwI2: M("pacn0701", "Canik SFX, Elite Combat optic plate #2, Trijicon RMR (PACN0701)"),
+    mgwI4: M("pacn0703", "Canik SFX, Elite Combat optic plate #4, Leupold Delta Point Pro, RMS Shield, JP Jpoint (PACN0703)"),
+    mgwI5: M("pacn0706", "Canik SFX, Elite Combat optic plate #5, Aimpoint ACRO-C1 (PACN0706)"),
+    mgwR1: M("pacn0710", "Canik SFX Rival optic plate #1, Vortex Viper/Venom, Docter, Burris FastFire, Meopta, Insight (PACN0710)"),
+    mgwRival: gsxFitS("https://www.midwestgunworks.com/canik-rival/parts.html", "Midwest Gun Works", "retailer", "Canik SFX Rival parts: optic plates #2 Trijicon RMR, #3 C-More, #4 Leupold Delta Point Pro / RMS Shield / JP Jpoint, #5 Aimpoint ACRO-C1", D),
+    aimC1: gsxFitS("https://www.aimpoint.com/products/acro-c-1-35-moa-red-dot-reflex-sight-with-integrated-acro-interface/", "Aimpoint", "manufacturer", "ACRO C-1 3.5 MOA red dot reflex sight with integrated ACRO interface", D),
+    egwFp: O("https://egwguns.com/pistol-and-red-dot-mounts/mounts-by-red-dot/leupold-deltapoint-jpoint-shield-rms/", "EGW", "Leupold DeltaPoint Pro & Shield RMSc mounts (the footprints are not identical)"),
+    gaSfx: O("https://gunsamerica.com/digest/canik-tp9-sfx-full-review/", "GunsAmerica", "Built for speed: Canik TP9 SFx full review"),
+    siEc: O("https://www.shootingillustrated.com/articles/2019/7/30/review-canik-tp9-elite-combat", "Shooting Illustrated", "Review: Canik TP9 Elite Combat"),
+    arEliteSc: O("https://www.americanrifleman.org/articles/2020/2/13/review-canik-tp9-elite-sc/", "American Rifleman", "Review: Canik TP9 Elite SC"),
+    arMc9: O("https://americanrifleman.org/content/review-canik-mete-mc9", "American Rifleman", "Review: Canik Mete MC9"),
+    recMc9: O("https://www.recoilweb.com/canik-mete-mc9-review-179358.html", "Recoil", "Canik METE MC9 review"),
+    recMete: O("https://www.recoilweb.com/review-canik-sfx-mete-sft-173432.html", "Recoil", "Review: Canik SFx METE and METE SFT"),
+    athMete: O("https://athlonoutdoors.com/article/canik-mete-sfx/", "Athlon Outdoors", "Canik METE SFx"),
+    siMeteSf: O("https://www.shootingillustrated.com/content/review-canik-mete-sf-pistol", "Shooting Illustrated", "Review: Canik METE SF pistol"),
+    guTp9sf: O("https://gununiversity.com/?p=2836", "Gun University", "Canik TP9SF review"),
+    arRivalS: O("https://www.americanrifleman.org/content/review-century-arms-canik-sfx-rival-s", "American Rifleman", "Review: Century Arms Canik SFx Rival-S")
+  });
+})();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
 
 // ---------- adapter plates (pistol slot "opticPlate"). p.fits: the optic options each maker names for the plate.
@@ -426,16 +466,18 @@ var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr:
 var GSX_FIT_PLATE_T = 2.2;
 var GSX_FIT_THICK = ["Thickness", "Not published by the maker (drawn 2.2 mm)"];
 // A plate record from its facts: o.box "gun" (comes with the pistol) or "optic" (in the optic's box); o.guns limits it
-// to the catalog guns its maker names; o.sys the slide systems it sits in.
+// to the catalog guns its maker names; o.sys the slide systems it sits in; o.keepRear a rear sight on the plate itself
+// (on a slide whose rear sight sits on the cover the plate replaces, the irons stay).
 function gsxFitPlate(o) {
   var price = o.box === "gun" ? "Comes with the pistol" : o.box === "optic" ? "Comes with the optic" : o.usd != null ? "$" + o.usd.toFixed(2) + " (" + (o.at || o.brand) + ")" : o.sold || "Not listed by the maker";
   var specs = [["Made by", o.brand], ["For", o.forT || o.what], ["Slide", o.slide]];
   if (o.mat) specs.push(["Material", o.mat]);
   if (o.oz != null) specs.push(["Weight", o.oz + " oz"]);
+  if (o.keepRear) specs.push(["Rear sight", o.keepRear]);
   specs.push(["Price", price], GSX_FIT_THICK);
   return { id: o.id, brand: o.brand, name: o.name, short: o.short, price: o.usd || 0, blurb: o.blurb, specs: specs,
     p: { gsxPlate: 1, gsxInBox: o.box === "optic" ? 1 : 0, gsxGunBox: o.box === "gun" ? 1 : 0, slide: o.slide, sys: o.sys, guns: o.guns || null, fp: o.fp, fits: o.fits,
-      mat: o.mat || null, oz: o.oz != null ? o.oz : null, usd: o.usd != null ? o.usd : null, src: o.src, srcT: o.srcT || null, what: o.what } };
+      mat: o.mat || null, oz: o.oz != null ? o.oz : null, usd: o.usd != null ? o.usd : null, src: o.src, srcT: o.srcT || null, what: o.what, keepRear: o.keepRear ? 1 : 0 } };
 }
 // catalog guns each plate maker names (C&H lists G17/19/26/34/35/40/45 MOS among others; Holosun says "GLOCK MOS 9mm")
 var GSX_FIT_CH_MOS = ["glock-17-gen4-mos", "glock-17-gen5-mos", "glock-17l-gen5-mos", "glock-19-gen4-mos", "glock-19-gen5-mos", "glock-26-gen5-mos", "glock-34-gen4-mos", "glock-34-gen5-mos", "glock-35-gen4-mos", "glock-40-gen4-mos", "glock-45-mos"];
@@ -1199,6 +1241,96 @@ function gsxFitBerettaPlates() {
         "Midwest Gun Works: solid steel, for Burris and Docter-pattern sights on the APX Carry A1 series.", "EGW: the open Vortex Venom has the Docter / Noblex footprint."].concat(tCarry) })
   ];
 }
+// ---- Canik (12-19). TP9 SFx and TP9 Elite Combat: Canik's numbered optic interface plates, each in place of the
+// slide's filler plate, which carries the rear sight. SFx Rival and Rival-S: Canik's Rival plates, the same way. METE SFx
+// and SFT: Canik's optic interfaces in the case (one card). TP9 Elite SC: one Canik plate in the box (American Rifleman).
+// Canik's plate page (12-19) lists the plates by number and pistol but names no footprints; those are from Midwest Gun
+// Works (Canik's parts seller), whose titles name them. Plate #4 and R4: the titles also name the Leupold DeltaPoint
+// Pro, a different footprint from the Shield's (EGW), which Canik's own R4 listing does not name (Shield, Leupold, J
+// Point, M01), so it is left off. Left out: #3 and R3 (C-More, no such sight in the catalog), R6 (Canik does not say
+// what it takes). #1, #5, R1 and R5 are no longer on Canik's page (Midwest Gun Works: sold out).
+var GSX_FIT_CNK_TP9 = ["canik-tp9-sfx", "canik-tp9-elite-combat"];
+var GSX_FIT_CNK_RIVAL = ["canik-sfx-rival", "canik-sfx-rival-s", "canik-rival", "canik-rival-s"];
+var GSX_FIT_CNK_RIVAL_NS = ["canik-sfx-rival", "canik-rival"];
+function gsxFitCanikPlates() {
+  var rmr = ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t", "gx-swampfox-kingslayer"];
+  var rmsc = ["gx-shield-rmsc", "gx-sig-r0-elite", "gx-sig-romeox-compact", "gx-olight-osight-se", "gx-vortex-def-ccw"], sR = ["sigR0e", "sigRxc", "olightSe", "at3Dccw"];
+  var tR = ["SIG lists the ROMEOZero Elite on the Shield RMSc footprint.", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint.",
+    "Olight lists the Osight SE with the RMSc footprint.", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint; Vortex's own page names none."];
+  var doc = ["gx-burris-ff3", "gx-vortex-venom"], tDoc = ["EGW: the open Vortex Venom has the Docter / Noblex footprint.", "S&W's fitment guide puts the Burris FastFire 2, 3 and 4 on its Docter / Noblex plate."];
+  var rmrW = "RMR-footprint sights: Trijicon RMR (and SRO, RCR), Holosun 407C, 507C and 508T, Swampfox Kingslayer";
+  var rmscW = "Shield RMSc-footprint sights: Shield RMSc, SIG ROMEOZero Elite and ROMEO-X COMPACT, Olight Osight SE, Vortex Defender-CCW";
+  var docW = "Docter-pattern sights: Burris FastFire 3, Vortex Venom (the open one)", acroW = "Aimpoint ACRO (the C-1 and P-2 share the ACRO interface)";
+  var S = "Canik TP9 SFx and TP9 Elite Combat optics-ready slide", SR = "Canik SFx Rival and Rival-S optic plate system";
+  var tp = function (o) { return gsxFitPlate(Object.assign({ brand: "Canik", sys: ["cnk-tp9"], guns: GSX_FIT_CNK_TP9, slide: S, at: "Canik" }, o)); };
+  var rp = function (o) { return gsxFitPlate(Object.assign({ brand: "Canik", sys: ["cnk-rival"], guns: GSX_FIT_CNK_RIVAL, slide: SR, at: "Canik" }, o)); };
+  var tpBox = " Canik does not say which plates come in the box (one adapter plate with the TP9 SFx, four bases with the Elite Combat). With an optic on, the rear sight comes off with the slide's filler plate.";
+  var rBox = " Canik packs three optic interfaces with the Rival without naming them. With an optic on, the rear sight comes off with the filler plate.";
+  var tPl = "Canik's optic interface page lists plates #02 and #04 (PACN0701, PACN0703) for the TP9 SFx and TP9 Elite Combat, $19.99 each.";
+  var tSfx = "Canik's TP9 SFx page: optics-ready slide with one adapter plate; the optic footprint was updated to the RMR after serial 26BC00001.";
+  var tEc = "Canik's Elite Combat news: four optics bases in the box; the rear sight sits on the removable red dot plate, so it is a red dot or the iron sights, not both.";
+  var tGa = "GunsAmerica's TP9 SFx review: the rear sight sits on a slide filler plate that comes off for the red dot plate; four numbered plates came with the 2018 pistol, the manual listing the optics for each.";
+  var tRpl = "Canik's optic interface page lists plates #R02, #R03, #R04, #R06 and #R04C (with a blacked-out rear sight) for the SFx Rival and Rival-S.";
+  var tRiv = "Canik's SFx Rival page: an optic plate system (Shield RMSc, Trijicon RMR, DeltaPoint Pro and Vortex Venom named); three optic interfaces in the case.";
+  var tRs = "American Rifleman's Rival-S review: the rear sight is in the filler plate and comes off when an optic goes on; five plates came with the test pistol.";
+  var tRms = "Canik's METE pages give the Shield RMS and RMSc one footprint (\"RMS/RMSc\").";
+  var tEgw = "EGW: the Shield RMSc, Holosun K and DeltaPoint Pro footprints are not identical.";
+  var tAim = "Aimpoint: the ACRO C-1 has the integrated ACRO interface.", tP2 = "The Firearm Blog's ACRO P-2 review: the P-2 has the P-1's footprint and interface.";
+  return [
+    // ---- TP9 SFx and Elite Combat
+    tp({ id: "fit-cnk-tp9-1", name: "Canik optic interface #1 (PACN0700), Docter / Vortex Venom pattern", short: "Canik TP9 plate #1", usd: 19.99, at: "Midwest Gun Works, sold out", mat: "Aluminum", fp: "docter", fits: doc, what: docW,
+      blurb: "Canik's interface plate #1 (PACN0700) for Vortex Viper and Venom, Docter, Burris FastFire, Meopta and Insight sights on the TP9 SFx and Elite Combat. Canik's own page no longer lists it; Midwest Gun Works (Canik's parts seller) showed it sold out on 12-19." + tpBox,
+      src: ["mgwI1", "egwVenom", "swFit", "cnkTp9Sfx", "cnkEcNews", "gaSfx"], srcT: ["Midwest Gun Works: Canik SFX, Elite Combat optic plate #1 (PACN0700), $19.99, high-strength aluminium; for Vortex, Truglo, Docter, Meopta and Insight sights (its title adds the Burris FastFire); models: TP9 SFx, TP9 Elite Combat; sold out on 12-19."].concat(tDoc, [tSfx, tEc, tGa]) }),
+    tp({ id: "fit-cnk-tp9-2", name: "Canik optic interface #2 (PACN0701), Trijicon RMR pattern", short: "Canik TP9 plate #2", usd: 19.99, mat: "Aluminum", fp: "rmr", fits: rmr, what: rmrW,
+      blurb: "Canik's interface plate #2 (PACN0701) for the Trijicon RMR, on the TP9 SFx and Elite Combat. The other sights here share the RMR's footprint." + tpBox,
+      src: ["cnkPlates", "mgwI2", "cnkTp9Sfx", "cnkEcNews", "gaSfx"], srcT: [tPl, "Midwest Gun Works: Canik SFX, Elite Combat optic plate #2, Trijicon RMR (PACN0701), $19.99, high-strength aluminium; to mount a Trijicon optic on the TP9 SFx or TP9 Elite Combat.", tSfx, tEc, tGa] }),
+    tp({ id: "fit-cnk-tp9-4", name: "Canik optic interface #4 (PACN0703), Shield pattern", short: "Canik TP9 plate #4", usd: 19.99, fp: "rmsc", fits: rmsc, what: rmscW,
+      blurb: "Canik's interface plate #4 (PACN0703) for Shield-pattern sights on the TP9 SFx and Elite Combat. Midwest Gun Works' title names the Shield RMS and JPoint, and also the Leupold DeltaPoint Pro, whose footprint differs from the Shield's (EGW); Canik does not name it, so the DeltaPoint Pro is left off. The other sights here share the Shield RMSc's footprint, by their makers." + tpBox,
+      src: ["cnkPlates", "mgwI4", "egwFp", "cnkMeteSfx", "cnkEcNews", "gaSfx"].concat(sR), srcT: [tPl, "Midwest Gun Works: Canik SFX, Elite Combat optic plate #4, Leupold Delta Point Pro, RMS Shield, JP Jpoint (PACN0703); models: TP9 SFx, TP9 Elite Combat.", tEgw, tRms, tEc, tGa].concat(tR) }),
+    tp({ id: "fit-cnk-tp9-5", name: "Canik optic interface #5 (PACN0706), Aimpoint ACRO, with rear sight", short: "Canik TP9 plate #5 (ACRO)", usd: 19.99, at: "Midwest Gun Works, sold out", mat: "Aluminum", fp: "acro", fits: ["po-acro"], what: acroW,
+      keepRear: "Built into the plate (co-witness)",
+      blurb: "Canik's interface plate #5 (PACN0706) for the Aimpoint ACRO-C1 on the TP9 SFx and Elite Combat, with a rear iron sight built into the plate to co-witness with the optic, so the irons stay. The ACRO P-2 has the ACRO interface too. Canik's own page no longer lists it; Midwest Gun Works showed it sold out on 12-19. Canik does not say which plates come in the box.",
+      src: ["mgwI5", "aimC1", "tfbAcroP2", "cnkEcNews", "gaSfx"], srcT: ["Midwest Gun Works: Canik SFX, Elite Combat optic plate #5, Aimpoint ACRO-C1 (PACN0706), $19.99, high-strength aluminium; for the TP9 SFx and TP9 Elite Combat; an integrated rear iron sight co-witnesses with the optic; sold out on 12-19.", tAim, tP2, tEc, tGa] }),
+    // ---- SFx Rival and Rival-S
+    rp({ id: "fit-cnk-r1", name: "Canik Rival optic interface R1 (PACN0710), Docter / Vortex Venom pattern", short: "Canik Rival plate R1", usd: 23.99, at: "Midwest Gun Works, sold out", mat: "Aluminum", fp: "docter", fits: doc, what: docW,
+      guns: GSX_FIT_CNK_RIVAL_NS,
+      blurb: "Canik's Rival plate #1 (PACN0710) for Vortex Viper and Venom, Docter, Burris FastFire, Meopta and Insight sights (and Canik's Mecanik M02). Midwest Gun Works lists it for the SFx Rival only and showed it sold out on 12-19." + rBox,
+      src: ["mgwR1", "egwVenom", "swFit", "cnkRival", "arRivalS"], srcT: ["Midwest Gun Works: Canik SFX Rival optic plate #1 (PACN0710), $23.99, high-strength aluminium; for Vortex, Truglo, Docter, Meopta, Mecanik M02 and Insight sights (its title adds the Burris FastFire); models: SFx Rival; sold out on 12-19."].concat(tDoc, [tRiv, tRs]) }),
+    rp({ id: "fit-cnk-r2", name: "Canik Rival optic interface R2 (PACN0711), Trijicon RMR pattern", short: "Canik Rival plate R2", usd: 23.99, fp: "rmr", fits: rmr, what: rmrW,
+      blurb: "Canik's Rival plate #2 (PACN0711) for the Trijicon RMR, on the SFx Rival and Rival-S. The other sights here share the RMR's footprint." + rBox,
+      src: ["cnkPlates", "mgwRival", "cnkRival", "arRivalS"], srcT: [tRpl, "Midwest Gun Works: Canik SFX Rival optic plate #2, Trijicon RMR (PACN0711), $23.99; sold out on 12-19.", tRiv, tRs] }),
+    rp({ id: "fit-cnk-r4", name: "Canik Rival optic interface R4 (PACN0713), Shield pattern", short: "Canik Rival plate R4", usd: 23.99, fp: "rmsc", fits: rmsc, what: rmscW,
+      blurb: "Canik's Rival plate #4 (PACN0713) for Shield-pattern sights on the SFx Rival and Rival-S; Canik's listing names Shield, Leupold and J Point sights and its own Mecanik M01. Midwest Gun Works' title calls the Leupold the DeltaPoint Pro, whose footprint differs from the Shield's (EGW), so the DeltaPoint Pro is left off. The other sights here share the Shield RMSc's footprint, by their makers." + rBox,
+      src: ["cnkPlates", "mgwRival", "egwFp", "cnkMeteSfx", "cnkRival", "arRivalS"].concat(sR), srcT: [tRpl + " Its R4 listing (read 12-19): Shield, Leupold, J Point and M01 sights.", "Midwest Gun Works: Canik SFX Rival optic plate #4, Leupold Delta Point Pro, RMS Shield, JP Jpoint (PACN0713), $23.99; sold out on 12-19.", tEgw, tRms, tRiv, tRs].concat(tR) }),
+    rp({ id: "fit-cnk-r4c", name: "Canik Rival optic interface R4C (PACN0716), Shield pattern, with rear sight", short: "Canik Rival plate R4C (rear sight)", usd: 29.99, fp: "rmsc", fits: rmsc,
+      what: "Shield RMSc-footprint sights, with a rear sight on the plate: Shield RMSc, SIG ROMEOZero Elite and ROMEO-X COMPACT, Olight Osight SE, Vortex Defender-CCW",
+      keepRear: "Blacked-out rear sight on the plate",
+      blurb: "Canik's Rival plate R4C (PACN0716): the R4's Shield pattern with a blacked-out rear sight on the plate, for the SFx Rival and Rival-S, so the iron sights stay with an optic on. The other sights here share the Shield RMSc's footprint, by their makers.",
+      src: ["cnkR4c", "cnkPlates", "cnkMeteSfx", "arRivalS"].concat(sR), srcT: ["Canik's optic interface page: #R04C (PACN0716), $29.99, for the SFx Rival and Rival-S, with a blacked-out rear sight.", tRpl, tRms, tRs].concat(tR) }),
+    rp({ id: "fit-cnk-r5", name: "Canik Rival optic interface R5 (PACN0714), Aimpoint ACRO", short: "Canik Rival plate R5 (ACRO)", usd: 23.99, at: "Midwest Gun Works, sold out", fp: "acro", fits: ["po-acro"], what: acroW,
+      guns: GSX_FIT_CNK_RIVAL_NS,
+      blurb: "Canik's Rival plate #5 (PACN0714) for the Aimpoint ACRO-C1; Midwest Gun Works lists it for the SFx Rival and showed it sold out on 12-19. The ACRO P-2 has the ACRO interface too." + rBox,
+      src: ["mgwRival", "aimC1", "tfbAcroP2", "cnkRival", "arRivalS"], srcT: ["Midwest Gun Works: Canik SFX Rival optic plate #5, Aimpoint ACRO-C1 (PACN0714), $23.99; sold out on 12-19.", tAim, tP2, tRiv, tRs] }),
+    // ---- METE SFx and SFT: the interfaces in the case, one card
+    gsxFitPlate({ id: "fit-cnk-mete-set", brand: "Canik", name: "METE optic interfaces (in the case)", short: "Canik METE interfaces", box: "gun",
+      sys: ["cnk-mete"], guns: ["canik-mete-sfx", "canik-mete-sft"], slide: "Canik METE SFx and SFT optics-ready cut", fp: "rmsc", fits: rmsc.concat(rmr),
+      what: "Shield RMSc-pattern sights, and RMR-pattern sights on pistols after serial 26BY00001 (SFx) or 25CC08376 (SFT)",
+      forT: "Canik names the Shield RMSc and Trijicon RMR (and its own ONYXc, PHANTOMc and ONYX XL); it does not say which interface takes which",
+      blurb: "Canik packs optic interfaces (three, by its pages) with the METE SFx and SFT for their co-witness optics cut. Pistols after serial 26BY00001 (SFx) or 25CC08376 (SFT) have an RMR and RMS/RMSc footprint; earlier ones an RMRcc and RMS/RMSc footprint, so they take the smaller RMRcc rather than the RMR. Canik does not say which interface takes which, or whether the RMR goes straight on, so they are one card. The rear sight stays on the slide. Holosun K-pattern sights need an adapter that is not in the case (Shooting Illustrated) and are not listed.",
+      src: ["cnkMeteSfx", "cnkMeteSft", "athMete", "recMete", "siMeteSf"].concat(sR), srcT: [
+        "Canik's METE SFx page: co-witness optics-ready slide cut, compatible with the Shield RMSc, Trijicon RMR and Canik's ONYXc, PHANTOMc and ONYX XL; serial numbers after 26BY00001 have an RMR and RMS/RMSc footprint, earlier ones an RMRcc and RMS/RMSc footprint; 3 optic interfaces in the case.",
+        "Canik's METE SFT page: serial numbers after 25CC08376 have an RMR and RMS/RMSc footprint, earlier ones an RMRcc and RMS/RMSc footprint; 3 optics bases in the case.",
+        "Athlon's METE SFx review: the slide is cut for the RMRcc, with two more plates in the box.",
+        "Recoil's METE SFx and SFT review: the cut takes RMRcc and Shield-footprint sights.",
+        "Shooting Illustrated's METE SF review: the RMRcc mounts straight on; two polymer plates for the RMSc pattern come in the box; Holosun K sights need an adapter."].concat(tR) }),
+    // ---- TP9 Elite SC: the plate in the box
+    gsxFitPlate({ id: "fit-cnk-elite-sc", brand: "Canik", name: "TP9 Elite SC optic plate, Shield pattern (in the box)", short: "Canik Elite SC plate", box: "gun",
+      sys: ["cnk-elite-sc"], guns: ["canik-tp9-elite-sc"], slide: "Canik TP9 Elite SC optic-ready slide", fp: "rmsc", fits: rmsc, what: rmscW,
+      blurb: "Canik makes the TP9 Elite SC optic ready for the Shield RMSc (and its own ONYXc and PHANTOMc); American Rifleman found one plate in the box, for the Shield RMS. The rear sight stays on the slide. The other sights here share the Shield RMSc's footprint, by their makers.",
+      src: ["cnkEliteSc", "arEliteSc", "cnkMeteSfx"].concat(sR), srcT: ["Canik's TP9 Elite SC page: optic-ready interface, compatible with the Shield RMSc and Canik's ONYXc and PHANTOMc; sights that co-witness with micro red dots.",
+        "American Rifleman's TP9 Elite SC review: one optic plate comes in the box, for the Shield RMS; the rear sight stays on the slide.", tRms].concat(tR) })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, the Ruger MAX-9's or a Springfield Hellcat OSP's, and carries those K-footprint sights.",
@@ -1229,7 +1361,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates(), gsxFitWaltherPlates(), gsxFitBerettaPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates(), gsxFitWaltherPlates(), gsxFitBerettaPlates(), gsxFitCanikPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -1751,6 +1883,83 @@ Object.assign(GSX_FIT_SYS, {
     }
   });
 })();
+// ---- Canik (12-19). TP9 SFx and Elite Combat: Canik's numbered plates; SFx Rival and Rival-S: Canik's Rival plates
+// (on both, the rear sight sits on the filler plate an optic plate replaces); METE SFx and SFT: the interfaces in the
+// case; METE MC9: a direct Shield RMSc cut (American Rifleman); TP9 Elite SC: Canik's plate in the box.
+(function () {
+  var A = "arMc9", fpM = ", the footprint American Rifleman gives the {g}'s optic slot.";
+  var cd = {
+    "gx-shield-rmsc": [A, "American Rifleman: the METE MC9's optic slot is sized for Shield RMSc-footprint micro red dots; this is the Shield RMSc itself."],
+    "gx-sig-r0-elite": ["sigR0e", "SIG lists the ROMEOZero Elite on the Shield RMSc footprint" + fpM],
+    "gx-sig-romeox-compact": ["sigRxc", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint" + fpM],
+    "gx-olight-osight-se": ["olightSe", "Olight lists the Osight SE with the RMSc footprint" + fpM],
+    "gx-vortex-def-ccw": ["at3Dccw", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint" + fpM + " Vortex's own page names none."]
+  };
+  var d = {}, w = {};
+  Object.keys(cd).forEach(function (id) { d[id] = cd[id][0]; w[id] = cd[id][1]; });
+  var needs = "The {g}'s optics-ready slide takes an optic on one of Canik's plates; the {o} has the {fp} footprint (see Optic plate).";
+  var noteS = "Only optics with a Canik plate for the {g} are listed. Every optic sits on a plate, fitted for you (Optic plate).";
+  Object.assign(GSX_FIT_SYS, {
+    "cnk-tp9": {
+      name: "Canik TP9 optic interface plates", maker: "Canik", mSrc: "cnkTp9Sfx", std: "footprint.cnk-tp9", cut: null, cutSrc: "cnkTp9Sfx", slim: 0, cutName: "optics-ready slide",
+      label: "Canik TP9 SFx and Elite Combat optics ready: every optic on one of Canik's numbered interface plates",
+      cutTxt: "Canik's TP9 SFx and TP9 Elite Combat take an optic on one of Canik's numbered interface plates, in place of the slide's filler plate. The rear sight sits on that filler plate (Canik: a red dot or the iron sights, not both), so it comes off with it; plate #5 has a rear sight of its own. Canik's TP9 SFx page says the pistol comes with one adapter plate and that its optic footprint changed to the RMR after serial 26BC00001; reviewers of earlier pistols found four numbered plates in the box, and Canik says four bases come with the Elite Combat.",
+      noteL: "'s optics-ready slide on the {g} takes every optic on one of Canik's numbered interface plates. Only optics with such a plate are listed; the plate is fitted for you under Optic plate.",
+      noteS: noteS,
+      plateL: "Canik does not say which plates come in the box (one with the TP9 SFx, four with the Elite Combat), so each shows its price. Plate #3 (C-More) is not shown, since no C-More sight is in this catalog. With an optic on, the rear sight leaves with the filler plate unless the plate has its own (#5). The one your optic needs is fitted for you.",
+      needs: needs,
+      fitted: "This Canik plate is made for the {o}'s {fp} pattern on the {g}.",
+      direct: {}, directWhy: {}, rearOnCover: 1,
+      plates: ["fit-cnk-tp9-1", "fit-cnk-tp9-2", "fit-cnk-tp9-4", "fit-cnk-tp9-5"]
+    },
+    "cnk-rival": {
+      name: "Canik Rival optic plate system", maker: "Canik", mSrc: "cnkRival", std: "footprint.cnk-rival", cut: null, cutSrc: "cnkRival", slim: 0, cutName: "optic plate system",
+      label: "Canik SFx Rival and Rival-S optic plate system: every optic on one of Canik's Rival plates",
+      cutTxt: "Canik's SFx Rival and Rival-S have an optic plate system: the optic goes on one of Canik's Rival plates, in place of the filler plate that carries the rear sight, so with an optic on the rear sight comes off unless the plate has its own (R4C). Canik packs three optic interfaces in the case without naming them (American Rifleman found five with a Rival-S). Canik's Rival page names the Shield RMSc, Trijicon RMR, DeltaPoint Pro and Vortex Venom.",
+      noteL: "'s optic plate system on the {g} takes every optic on one of Canik's Rival plates. Only optics with such a plate are listed; the plate is fitted for you under Optic plate.",
+      noteS: noteS,
+      plateL: "Canik packs three interfaces in the case without naming them, so each plate shows its price. R1 (Docter) and R5 (ACRO) are listed for the SFx Rival only. Not shown: R3 (C-More, no such sight in this catalog), R6 (Canik does not say what it takes), and a DeltaPoint Pro plate: Canik's Rival page names the DeltaPoint Pro, but no Canik Rival plate on file is made for it. The one your optic needs is fitted for you.",
+      needs: needs,
+      fitted: "This Canik plate is made for the {o}'s {fp} pattern on the {g}.",
+      direct: {}, directWhy: {}, rearOnCover: 1,
+      plates: ["fit-cnk-r1", "fit-cnk-r2", "fit-cnk-r4", "fit-cnk-r4c", "fit-cnk-r5"]
+    },
+    "cnk-mete": {
+      name: "Canik METE optics-ready cut", maker: "Canik", mSrc: "cnkMeteSfx", std: "footprint.cnk-mete", cut: null, cutSrc: "cnkMeteSfx", slim: 0, cutName: "optics-ready cut",
+      label: "Canik METE SFx and SFT optics ready: Shield RMSc and (on newer pistols) Trijicon RMR pattern sights",
+      cutTxt: "Canik cuts the METE SFx and SFT slides for co-witnessing optics, with optic interfaces in the case (three, unnamed). Pistols after serial 26BY00001 (SFx) or 25CC08376 (SFT) have an RMR and RMS/RMSc footprint; earlier ones an RMRcc and RMS/RMSc footprint, so they take the smaller RMRcc rather than the RMR. Reviewers of earlier pistols found the RMRcc going straight on and the Shield pattern on plates from the box. The rear sight stays on the slide.",
+      noteL: "'s {g} slide is cut for Shield RMSc and (on newer pistols) Trijicon RMR pattern sights, with optic interfaces in the case. Only optics with a documented fit are listed; the interfaces are fitted for you under Optic plate.",
+      noteS: "Only optics with a documented fit for the {g}'s cut are listed. Each goes on with the interfaces in the case (Optic plate).",
+      plateL: "Canik packs three optic interfaces in the case without saying which takes which, so they are one card. Holosun K-pattern sights need an adapter that does not come with the pistol and are not listed. The card is fitted for you.",
+      needs: "The {g}'s optics-ready cut takes the {o} ({fp} footprint) with Canik's interfaces from the case (see Optic plate).",
+      fitted: "Canik's METE interfaces take the {o}'s {fp} pattern on the {g}.",
+      direct: {}, directWhy: {},
+      plates: ["fit-cnk-mete-set"]
+    },
+    "cnk-mc9": {
+      name: "Canik METE MC9 optic cut", maker: "Canik", mSrc: "cnkMc9", std: "footprint.rmsc", cut: "rmsc", cutSrc: A, slim: 0, cutName: "optic-ready cut",
+      label: "Canik METE MC9 optic ready: Shield RMSc pattern sights mount straight on",
+      cutTxt: "Canik calls the METE MC9's slide optic ready. American Rifleman: the slot is sized for Shield RMSc-footprint micro red dots, no mounting plate is needed, and the filler plate's screws hold the optic; Recoil gives the footprint as the RMS-C (the SIG ROMEOZero's). The rear sight sits behind the optic slot, so the irons co-witness.",
+      noteL: "'s {g} slide is optic ready, and American Rifleman found its slot sized for the Shield RMSc footprint. Only optics with a documented fit are listed; they mount straight on, no plate.",
+      noteS: "Only optics with a documented fit for the {g}'s cut are listed. They mount straight on, no plate.",
+      plateL: "", needs: "", fitted: "",
+      dNote: "The METE MC9's slot is cut for the Shield RMSc footprint: this optic mounts straight on, no plate needed.",
+      direct: d, directWhy: w, plates: []
+    },
+    "cnk-elite-sc": {
+      name: "Canik TP9 Elite SC optic plate", maker: "Canik", mSrc: "cnkEliteSc", std: "footprint.cnk-elite-sc", cut: null, cutSrc: "cnkEliteSc", slim: 0, cutName: "optic-ready slide",
+      label: "Canik TP9 Elite SC optic ready: Shield RMSc pattern sights on Canik's plate (in the box)",
+      cutTxt: "Canik makes the TP9 Elite SC optic ready for the Shield RMSc and its own ONYXc and PHANTOMc. American Rifleman found one plate in the box, for the Shield RMS; the rear sight stays on the slide.",
+      noteL: "'s optic-ready slide on the {g} takes Shield RMSc-pattern sights on the plate that comes with the pistol. Only optics with a documented fit are listed; the plate is fitted for you under Optic plate.",
+      noteS: noteS,
+      plateL: "Canik's plate comes with the pistol. It is fitted for you.",
+      needs: needs,
+      fitted: "Canik's plate is made for the {o}'s {fp} pattern on the {g}.",
+      direct: {}, directWhy: {},
+      plates: ["fit-cnk-elite-sc"]
+    }
+  });
+})();
 // A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
 // COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
 // series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
@@ -1955,6 +2164,20 @@ Object.assign(GSX_FIT_GUNS, {
   "beretta-apx-a1-compact-tactical": { sys: "ber-apx-a1", name: "APX A1 Compact Tactical", src: "berCt" },
   "beretta-apx-a1-full-size-tactical": { sys: "ber-apx-a1", name: "APX A1 Full Size Tactical", src: "berFst" },
   "beretta-apx-a1-carry": { sys: "ber-apx-carry", name: "APX A1 Carry", src: "berCarry" }
+});
+// Canik's optics-ready pistols (12-19). The catalog's "Rival" and "Rival-S" are the SFx Rival and SFx Rival-S. The TP9
+// SF has no optic cut (factory parts only, below).
+Object.assign(GSX_FIT_GUNS, {
+  "canik-tp9-sfx": { sys: "cnk-tp9", name: "TP9 SFx", src: "cnkTp9Sfx" },
+  "canik-tp9-elite-combat": { sys: "cnk-tp9", name: "TP9 Elite Combat", src: "cnkEcNews" },
+  "canik-sfx-rival": { sys: "cnk-rival", name: "SFx Rival", src: "cnkRival" },
+  "canik-rival": { sys: "cnk-rival", name: "SFx Rival", src: "cnkRival" },
+  "canik-sfx-rival-s": { sys: "cnk-rival", name: "SFx Rival-S", src: "cnkRivalS" },
+  "canik-rival-s": { sys: "cnk-rival", name: "SFx Rival-S", src: "cnkRivalS" },
+  "canik-mete-sfx": { sys: "cnk-mete", name: "METE SFx", src: "cnkMeteSfx" },
+  "canik-mete-sft": { sys: "cnk-mete", name: "METE SFT", src: "cnkMeteSft" },
+  "canik-mete-mc9": { sys: "cnk-mc9", name: "METE MC9", src: "cnkMc9" },
+  "canik-tp9-elite-sc": { sys: "cnk-elite-sc", name: "TP9 Elite SC", src: "cnkEliteSc" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -2331,6 +2554,33 @@ var GSX_FIT_LO = {
     "beretta-apx-a1-carry": lo("gx-fr-slim-sub", "pf-sl-31", "pf-bbl-31", "gx-mag-slim6", C, "gx-si-factory-wdn")
   });
 })();
+// Canik (12-19): factory parts from Canik's pages and reviews. METE SFx 5.2", one 18 and one 20-round magazine, a
+// white-dot front over a white two-dot rear; METE SFT 4.46", the same magazines, white three-dot; METE MC9 3.18", 12
+// and 15-round magazines, a white-dot front over a square-notch rear (Canik: blacked out; American Rifleman); TP9 SFx
+// 5.2", two 18+2 magazines, a red / green fibre front over a blacked-out serrated rear; TP9 Elite Combat 4.73" threaded,
+// 15-round magazines, a fibre front over a black square-notch rear, a flat trigger (Shooting Illustrated); TP9 Elite SC
+// 3.6", 12 and 15-round magazines, a luminescent dot front over a blacked-out serrated rear; TP9 SF 4.46", no optic
+// cut, Warren Tactical sights with a front dot (Gun University); SFx Rival and Rival-S 5", two 18-round magazines, a
+// fibre front, a flat aluminium trigger (Canik gives no Rival-S sights: drawn as the Rival's). Nearest made part: the
+// 5.3" slide for 5.2", 4.5" for 4.46" and for the Elite Combat's 4.73" (threaded), 3.1" for 3.18", 3.7" for 3.6".
+// Not drawn: Canik's slide and frame shapes, the Rival-S's steel frame, the rear sight on the TP9 and Rival filler plate.
+(function () {
+  var C = "gx-tr-factory", F = "gx-tr-factory-flat", W = "gx-si-factory", FB = "gx-si-factory-fiber", HB = "gx-si-factory-hvb";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  Object.assign(GSX_FIT_LO, {
+    "canik-mete-sfx": lo("pf-fr-full", "pf-sl-53", "pf-bbl-53", "gx-mag-f18", C, W),
+    "canik-mete-sft": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f18", C, W),
+    "canik-mete-mc9": lo("pf-fr-sub", "pf-sl-31", "pf-bbl-31", "gx-mag-s12", C, "gx-si-factory-wdn"),
+    "canik-tp9-sfx": lo("pf-fr-full", "pf-sl-53", "pf-bbl-53", "gx-mag-f20", C, FB),
+    "canik-tp9-elite-combat": lo("pf-fr-compact", "pf-sl-45", "pf-bbl-45t", "gx-mag-c15", F, FB),
+    "canik-tp9-elite-sc": lo("pf-fr-sub", "pf-sl-37", "pf-bbl-37", "gx-mag-s12", C, HB),
+    "canik-tp9-sf": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f18", C, HB),
+    "canik-sfx-rival": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f18", F, FB),
+    "canik-rival": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f18", F, FB),
+    "canik-sfx-rival-s": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f18", F, FB),
+    "canik-rival-s": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f18", F, FB)
+  });
+})();
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
 // GLOCK-pattern magazines, no stand-ins): Ruger's RXM announcement, "the RXM is designed to use 9mm magazines compatible
 // with compact or larger double-stack Glock pistols". Ruger also says "most major components" are designed for Gen 3
@@ -2595,7 +2845,10 @@ function gsxFitAssemble(res, build) {
 // gsxIronFromBuild).
 function gsxFitNoRear(build) {
   var fit = build && build.picks && build.picks.opticPlate ? gsxFitFor(build) : null;
-  return !!(fit && fit.sys && fit.sys.rearOnCover);
+  if (!(fit && fit.sys && fit.sys.rearOnCover)) return false;
+  // a plate with a rear sight of its own (Canik's #5 and R4C) keeps the irons
+  var pl = gsxFitPlateById[build.picks.opticPlate];
+  return !(pl && pl.p && pl.p.keepRear);
 }
 function gsxFitIronFromBuild(plat) {
   try { if (plat === "pistol" && gsxFitNoRear(ue.getState().build)) return "none"; } catch (e) {}
