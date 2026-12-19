@@ -7,8 +7,8 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory and Heckler & Koch (12-19), each from its
-// own guides and model pages (see their blocks).
+// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory, Heckler & Koch and FN (12-19), each
+// from its own guides and model pages (see their blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
 // and drawn by assemble, plate prices, and the mounting panel's plate list (GSX_MOUNTS) made from the same table.
@@ -265,6 +265,70 @@ Object.assign(GSX_FIT_SRC, {
     mgwHk7: M("50236732", "Heckler and Koch VP9 Optics Ready Mounting Plate #7, Shield RMSc"),
     holoEpsFull: gsxFitS("https://www.holosun.com/products/pistol-sights/eps/eps-red-2.html", "Holosun", "manufacturer", "EPS (full size), red 2 MOA: direct mount, K footprint", D),
     arMatch: gsxFitS("https://americanrifleman.org/content/review-heckler-koch-vp9-match", "American Rifleman", "other", "Review: Heckler & Koch VP9 Match (January 2, 2024)", D)
+  });
+})();
+// FN (read 12-19): FN America's model pages and releases (509, 509 Compact and 509 Midsize, with no optics cut named;
+// the 509 MRD and Tactical models, 510 and 545 MRD and Tactical, Five-seveN MRD, Reflex, Reflex MRD and Reflex XL MRD),
+// FN's Optics Mounting Quick Setup Reference Guide (MRD plates 501 to 504, inserts, screw sets; a copy at Midwest Gun
+// Works, the seller FN's parts page links), FN's parts there, Holosun's and C&H's FN plates, and the reviews that list
+// what comes in the box where FN's own page does not (509 Tactical, 509 Compact MRD, 509 Midsize MRD, Five-seveN MRD).
+(function () {
+  var D = "2026-12-19";
+  var F = function (u, t) { return gsxFitS(u, "FN America", "manufacturer", t, D); };
+  var P = "https://fnamerica.com/products/pistols/", S = "https://fnamerica.com/products/fn-509-series/", R = "https://fnamerica.com/press-releases/";
+  var C = function (slug, t) { return gsxFitS("https://chpws.com/product/" + slug + "/", "C&H Precision Weapons", "manufacturer", t, D); };
+  var O = function (u, pub, t) { return gsxFitS(u, pub, "other", t, D); };
+  var M = function (u, t) { return gsxFitS("https://www.midwestgunworks.com/" + u, "Midwest Gun Works", "retailer", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    fn509: F(P + "fn-509/", "FN 509: fixed 3-dot luminescent sights (no optics cut named)"),
+    fn509c: F(P + "fn-509-compact/", "FN 509 Compact: low-profile sights with a high-visibility front dot (no optics cut named)"),
+    fn509cNews: F(R + "fn-509-family-expands-with-concealed-carry-compact-model/", "FN 509 family expands with concealed carry Compact model (January 18, 2021)"),
+    fn509m: F(P + "fn-509-midsize/", "FN 509 Midsize: fixed 3-dot luminescent sights (no optics cut named)"),
+    fn509cMrd: F(S + "fn-509-compact-mrd/", "FN 509 Compact MRD: Low Profile Optics Mounting System with plate adapters"),
+    fn509cMrdC: F(P + "fn-509-compact-mrd-comp/", "FN 509 Compact MRD with compensator: Low Profile Optics Mounting System with plate adapters"),
+    fn509ct: F(S + "fn-509-compact-tactical-blk/", "FN 509 Compact Tactical: suppressor-height Trijicon night sights, 4.32\" threaded barrel"),
+    fn509ctNews: F(R + "fn-releases-fn-509-compact-tactical/", "FN releases FN 509 Compact Tactical (May 19, 2020): ships with the optics-mounting kit"),
+    fn509mMrd: F(P + "fn-509-midsize-mrd/", "FN 509 Midsize MRD: plate adapters, all-black co-witness sights, flatter-face trigger"),
+    fn509mt: F(P + "fn-509-midsize-tactical/", "FN 509 Midsize Tactical: suppressor-height 3-dot night sights, 4.5\" threaded barrel"),
+    fn509mtLp: F("https://fnamerica.com/509-midsize-tactical/", "FN 509 Midsize Tactical: \"Included adapter plates\""),
+    fn509t: F(P + "fn-509-tactical/", "FN 509 Tactical: suppressor-height Trijicon night sights, 4.5\" threaded barrel"),
+    fn509e: F(S + "fn-509-ls-edge/", "FN 509 LS Edge: four MRD mounting plates in the box"),
+    fn510: F("https://fnamerica.com/pistols/fn-510-series/", "FN 510 series: the 510 MRD and 510 Tactical, optics-ready slides"),
+    fn510Mrd: F(P + "fn-510-mrd/", "FN 510 MRD: four MRD mounting plates in the box"),
+    fn510t: F(P + "fn-510-tactical/", "FN 510 Tactical: four MRD mounting plates in the box"),
+    fn545Mrd: F(P + "fn-545-mrd/", "FN 545 MRD: four MRD mounting plates in the box"),
+    fn545t: F(P + "fn-545-tactical/", "FN 545 Tactical: four MRD mounting plates in the box"),
+    fnMrdNews: F(R + "fn-extends-line-of-big-bore-pistols-with-new-mrd-models/", "FN extends line of big bore pistols with new MRD models (August 8, 2023)"),
+    fnTacNews: F(R + "fn-unveils-the-fn-510-tactical-and-fn-545-tactical/", "FN unveils the FN 510 Tactical and FN 545 Tactical (January 10, 2023)"),
+    fn57: F(P + "fn-five-seven-mrd/", "FN Five-seveN MRD: slide cut for most optics on a series of plates"),
+    fn57News: F(R + "fns-five-seven-pistol-receives-major-upgrade/", "FN's Five-seveN pistol receives major upgrade (June 13, 2022): plates and screws included"),
+    fnRefl: F(P + "fn-reflex/", "FN Reflex (no optics cut)"),
+    fnReflMrd: F(P + "fn-reflex-mrd/", "FN Reflex MRD: optics-ready slide for Shield RMSc or Holosun 507K footprint sights"),
+    fnReflXl: F(P + "fn-reflex-xl-mrd/", "FN Reflex XL MRD: optics-ready slide for Shield RMSc or Holosun 507K footprint sights"),
+    fnGuide: gsxFitS("https://www.midwestgunworks.com/mm5/graphics/00000001/FN_Optics_Mounting_Quick_Setup_Reference_Guide.pdf", "FN America", "manufacturer", "FN Optics Mounting Quick Setup Reference Guide: MRD plates 501 to 504, inserts and screw sets (a copy at Midwest Gun Works)", D),
+    fnParts: F("https://fnamerica.com/fn-accessories-lp/", "FN Parts & Accessories: FN OEM replacement parts through Midwest Gun Works"),
+    mgwFnPl: M("fn-509-mrd-plates.html", "FN MRD plates 501 to 504 (FN's own parts)"),
+    mgwFn520: M("page/mgwi/prod/20-100399", "FN 509 Aimpoint Acro MRD Kit (520)"),
+    si509t: O("https://shootingillustrated.com/content/review-fn-america-fn-509-tactical", "Shooting Illustrated", "Review: FN America FN 509 Tactical"),
+    ath509c: O("https://athlonoutdoors.com/article/fn-509-compact-mrd/", "Athlon Outdoors", "FN 509 Compact MRD"),
+    guns509m: O("https://www.guns.com/news/2019/10/10/fn-509-midsize-mrd-review", "Guns.com", "FN 509 Midsize MRD review"),
+    ar57: O("https://www.americanrifleman.org/content/preview-fn-five-seven-mrd", "American Rifleman", "Preview: FN Five-seveN MRD"),
+    tfbAcroP2: O("https://www.thefirearmblog.com/blog/2021/09/29/tfb-review-the-new-aimpoint-acro-p-2/", "The Firearm Blog", "TFB review: the new Aimpoint ACRO P-2 (the P-1's footprint and interface)"),
+    hsFn509k: gsxFitS("https://holosun.com/products/kplt-fn509", "Holosun", "manufacturer", "KPLT-FN509 K footprint adapter plate: FN 509 optics-ready slides, 407K / 507K", D),
+    hsFn509t: gsxFitS("https://holosun.com/products/509plt-fn509t", "Holosun", "manufacturer", "509PLT-FN509T adapter plate: FN 509 Tactical, Holosun 509 series", D),
+    chFn: gsxFitS("https://chpws.com/supported-firearm-brand/fn/", "C&H Precision Weapons", "manufacturer", "C&H plates for FN pistols", D),
+    chFnMps: C("fn-509-fn-510-and-fn-545-v4-mil-leo-to-steiner-mps-steel", "FN 509, 510 and 545 V4 MIL/LEO to Steiner MPS (steel)"),
+    chFnAcro: C("fn-509-fn-510-and-fn-545-v4-mil-leo-to-aimpoint-acro-steel", "FN 509, 510 and 545 V4 MIL/LEO to Aimpoint ACRO, C&H DUTY / DUTY-XL (steel)"),
+    chFn509: C("fn-509-fn-510-and-fn-545-v4-mil-leo-to-holosun-509t-steel", "FN 509, 510 and 545 V4 MIL/LEO to Holosun 509T (steel)"),
+    chFnEps: C("fn-509-fn-510-and-fn-545-v4-mil-leo-to-holosun-eps-eps-carry-scs-carry", "FN 509, 510 and 545 V4 MIL/LEO to Holosun EPS / EPS Carry / SCS Carry"),
+    chFnDpp: C("fn509t-dpp", "FN 509, 510 and 545 V4 MIL/LEO to Leupold Delta Point Pro and EOTech EFLX"),
+    chFnK: C("fn509t-holok", "FN 509, 510 and 545 V4 MIL/LEO to Holosun 407K / 507K / Vortex Defender CCW / C&H EDC / Olight Osight S"),
+    chFnRsh: C("fn509t-rsh", "FN 509, 510 and 545 V4 MIL/LEO to Trijicon RMR / SRO / RCR, Holosun 407C / 507C / 507Comp / 508T"),
+    ch57K: C("fn-5-7-to-holosun-holosun-407k-507k-vortex-ccw-ch-edc-edc-enclosed", "FN 5-7 to Holosun 407K / 507K / Vortex CCW / C&H EDC / Olight Osight S"),
+    ch57Eps: C("fn-5-7-to-holosun-eps-eps-carry-scs-carry", "FN 5-7 to Holosun EPS / EPS Carry / SCS Carry"),
+    ch57Dpp: C("fn-5-7-to-leupold-dpp-eotech-eflx", "FN 5-7 to Leupold DPP / EOTech EFLX"),
+    ch57Acro: C("fn-5-7-to-aimpoint-acro-steel", "FN 5-7 to Aimpoint ACRO (steel)"),
+    ch57509: C("fn-5-7-to-holosun-509t-steel", "FN 5-7 to Holosun 509T (steel)")
   });
 })();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
@@ -715,6 +779,132 @@ function gsxFitHkPlates() {
       src: ["hkWs509", "hkVp9a1F", "hkWsMatch"], srcT: [tWs("509T Optics plate for VP9 OR Models", "51000792", "compatible with the Holosun 509T"), tA1("509T Plate, Holosun 509T (part no. 51000792)"), tMa] })
   ];
 }
+// ---- FN (12-19). The 509 MRD and Tactical models, the 510s and the 545s have FN's Low-Profile Optics Mounting System:
+// a cut that takes the optic on a plate. FN's own MRD plates (FN's quick setup guide): 501 (with insert 505, the
+// DeltaPoint Pro; on its own, the slide cap), 502 (insert 506, the RMR), 503 (insert 507, Docter, Venom, Viper, Burris)
+// and 504 (the Vortex Razor and C-More STS2: left out, neither sight is in the catalog), each with its screw set. FN's
+// pages list "Four MRD mounting plates" in the box of the 510 and 545 MRD and Tactical and the 509 LS Edge; FN says the
+// 509 Compact Tactical ships with the optics-mounting kit and the 509 Midsize Tactical with adapter plates, its 509
+// Compact MRD pages name the system "with plate adapters", and reviewers found the plates in the 509 Tactical's, 509
+// Compact MRD's and 509 Midsize MRD's boxes. FN's ACRO mount (520) sits on plate 501 and is sold separately (Midwest
+// Gun Works lists it for FN 509 pistols). Holosun's plates name the FN 509 (K plate) and the FN 509 Tactical (509
+// plate); C&H's name the FN 509, 510 and 545. Five-seveN MRD: FN packs a set of plates with it and names the sights
+// they take but not which plate takes which, so the set is one card; C&H makes Five-seveN plates for others. A plate's
+// pattern takes the other sights of the same footprint (RMR: SRO, RCR, 407C, 507C, 508T, Kingslayer; DeltaPoint Pro:
+// Defender-ST, ROMEO-X PRO; not the ROMEO1PRO, which SIG says does not fit every DPP cut).
+var GSX_FIT_FN_LP = ["fn-509-compact-mrd", "fn-509-compact-mrd-comp", "fn-509-compact-tactical", "fn-509-midsize-mrd", "fn-509-midsize-tactical",
+  "fn-509-tactical", "fn-509-ls-edge", "fn-510", "fn-510-mrd", "fn-510-tactical", "fn-545", "fn-545-mrd", "fn-545-tactical"];
+var GSX_FIT_FN_509 = GSX_FIT_FN_LP.filter(function (id) { return id.indexOf("fn-509-") === 0; });
+function gsxFitFnPlates() {
+  var rmr = ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t", "gx-swampfox-kingslayer"], dpp = ["gx-leu-dpp", "gx-vortex-def-st", "gx-sig-romeox-pro"];
+  var MG = "Midwest Gun Works, FN's parts seller", sl = "FN MRD slides: 509 MRD and Tactical models, 510, 545";
+  var fn = function (o) { return gsxFitPlate(Object.assign({ brand: "FN", box: "gun", sys: ["fn-lpoms"], guns: GSX_FIT_FN_LP, slide: sl }, o)); };
+  var hs = function (o) { return gsxFitPlate(Object.assign({ brand: "Holosun", sys: ["fn-lpoms"], usd: 47.05, at: "Holosun", mat: "Aluminum" }, o)); };
+  var ch = function (o) { return gsxFitPlate(Object.assign({ brand: "C&H Precision Weapons", sys: ["fn-lpoms"], guns: GSX_FIT_FN_LP, slide: "FN 509, FN 510 and FN 545 MRD slides (C&H's list)" }, o)); };
+  var c57 = function (o) { return gsxFitPlate(Object.assign({ brand: "C&H Precision Weapons", sys: ["fn-57-mrd"], guns: ["fn-five-seven-mrd"], slide: "FN Five-seveN MRD slide (C&H: \"FN 5-7 and MRD\")" }, o)); };
+  var tG = function (t) { return "FN's Optics Mounting Quick Setup Reference Guide: " + t + "."; };
+  var tM = function (t) { return "Midwest Gun Works (the seller FN's parts page links): " + t + "."; };
+  var boxS = ["fn510Mrd", "fn509e", "fn509ctNews", "fn509mtLp", "fn509cMrd", "si509t", "ath509c", "guns509m"];
+  var boxT = ["FN's 510 MRD page lists \"Four MRD mounting plates\" under Ships With, as its 545 MRD, 510 Tactical and 545 Tactical pages do.",
+    "FN's 509 LS Edge page lists \"Four MRD mounting plates\" under Ships With.",
+    "FN's release for the 509 Compact Tactical (May 19, 2020): it ships with the optics-mounting kit.",
+    "FN's 509 Midsize Tactical page: \"Included adapter plates\".",
+    "FN's 509 Compact MRD page, and its Comp model's: the Low Profile Optics Mounting System \"with plate adapters for direct mounting of more than 10 optics\".",
+    "Shooting Illustrated's 509 Tactical review: the MRD plates, MRD inserts and screws are included.",
+    "Athlon Outdoors on the 509 Compact MRD: the box holds multiple sets of screws, adapter plates and inserts.",
+    "Guns.com's 509 Midsize MRD review: it ships with all the tools to mount the most popular red dots."];
+  var tCh = "C&H's list of plates for FN pistols includes this one.";
+  var tChP = function (t, usd) { return "C&H's page: for the FN 509, FN 510 and FN 545; " + t + "; $" + usd.toFixed(2) + "."; };
+  var t57 = function (t, usd) { return "C&H's page: for the FN 5-7 MRD; " + t + "; $" + usd.toFixed(2) + "."; };
+  var tLst = function (t) { return "C&H's list of FN plates: " + t + "."; }, tPg = "C&H's page for this plate (its title and price as C&H's FN list gives them).";
+  return [
+    // ---- FN's own: three of the four MRD plates in the box, and the ACRO mount sold separately
+    fn({ id: "fit-fn-501", name: "MRD plate 501 with insert 505, for Leupold DeltaPoint Pro", short: "FN MRD plate 501", usd: 24, fp: "dpp", fits: dpp,
+      what: "DeltaPoint Pro-footprint sights: Leupold DeltaPoint Pro, Vortex Defender-ST, SIG ROMEO-X PRO",
+      blurb: "FN's own plate 501, one of the four MRD plates that come with the pistol: with FN's DeltaPoint Pro insert (505) and screws it takes the Leupold DeltaPoint Pro, and with no optic it is the slide cap. The Vortex Defender-ST and SIG's ROMEO-X PRO have the DeltaPoint Pro footprint; SIG's ROMEO1PRO is left off (SIG: it does not fit every DeltaPoint Pro cut). A replacement is $24.00 at Midwest Gun Works.",
+      src: ["fnGuide"].concat(boxS, ["mgwFnPl", "sigRxp", "swFit"]), srcT: [tG("plate 501 (marked 1) is the slide cap; with insert 505 and screw set 510 it takes the Leupold DeltaPoint Pro")].concat(boxT,
+        [tM("FN 509T/510T/545T MRD Plate, DP Pro, Black (501), 66-100148-1, $24.00"), "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DeltaPoint Pro footprint.", "S&W's fitment guide puts the Vortex Defender-ST on the DeltaPoint Pro footprint."]) }),
+    fn({ id: "fit-fn-502", name: "MRD plate 502 with insert 506, for Trijicon RMR", short: "FN MRD plate 502", usd: 16, fp: "rmr", fits: rmr,
+      what: "RMR-footprint sights: Trijicon RMR (and SRO, RCR), Holosun 407C, 507C and 508T, Swampfox Kingslayer",
+      blurb: "FN's own plate 502, one of the four MRD plates that come with the pistol: with FN's RMR insert (506) and screws it takes the Trijicon RMR, and the sights here share its footprint. A replacement is $16.00 at Midwest Gun Works.",
+      src: ["fnGuide"].concat(boxS, ["mgwFnPl"]), srcT: [tG("plate 502 (marked 2) with insert 506 and screw set 511 takes the Trijicon RMR")].concat(boxT, [tM("FN 509 Tactical MRD Plate, Trijicon RMR (502), 66-100149-1, $16.00")]) }),
+    fn({ id: "fit-fn-503", name: "MRD plate 503 with insert 507, for Docter, Vortex Venom and Viper, Burris", short: "FN MRD plate 503", usd: 16, fp: "docter", fits: ["gx-burris-ff3", "gx-vortex-venom"],
+      what: "Docter-footprint sights: Burris FastFire 3, Vortex Venom (and Viper, Docter)",
+      blurb: "FN's own plate 503, one of the four MRD plates that come with the pistol: with FN's Docter insert (507) and screws it takes Docter sights, the Vortex Venom and Viper and Burris FastFire sights. A replacement is $16.00 at Midwest Gun Works.",
+      src: ["fnGuide"].concat(boxS, ["mgwFnPl"]), srcT: [tG("plate 503 (marked 3) with insert 507 takes Docter sights, the Vortex Venom and Burris (screw set 512) and the Vortex Viper (screw set 513)")].concat(boxT,
+        [tM("FN 509 Tactical MRD Plate, Docter / Burris / Vortex Venom & Viper (503), 66-100150-1, $16.00")]) }),
+    fn({ id: "fit-fn-520", name: "Aimpoint ACRO MRD mount 520, on plate 501", short: "FN ACRO mount 520", box: null, usd: 37.99, at: MG, mat: "Aluminum", guns: GSX_FIT_FN_509,
+      slide: "FN 509 MRD and Tactical slides, on plate 501", fp: "acro", fits: ["po-acro"], what: "Aimpoint ACRO P-1 (and the P-2, which has the P-1's interface)",
+      blurb: "FN's own aluminium mount (520) for the Aimpoint ACRO P-1, sold separately; the ACRO P-2 has the same footprint and interface. It sits on plate 501, which comes with the pistol, with FN's screw set 515, which the mount does not include. Midwest Gun Works lists it for FN 509 pistols (made for the 509 Tactical); it was sold out there on 12-19.",
+      src: ["mgwFn520", "fnGuide", "tfbAcroP2"], srcT: [tM("FN 509 Aimpoint Acro MRD Kit (520), 20-100399, $37.99, sold out on 12-19: a black aluminium mount for the ACRO P-1, an FN original part designed for the 509 Tactical; plate 501 and screws 515 are needed and do not come with it"),
+        tG("the Aimpoint ACRO goes on plate 501 with mount 520, sold separately, and screw set 515"), "The Firearm Blog's ACRO P-2 review: the P-2 has the P-1's footprint and interface, so the P-1's mounts take it."] }),
+    // ---- by the optic's maker
+    hs({ id: "fit-hs-fn509-k", name: "KPLT-FN509 plate, for Holosun 407K, 507K", short: "Holosun KPLT-FN509 plate", guns: GSX_FIT_FN_509, slide: "FN 509 optics-ready slides (Holosun's list)",
+      fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], what: "Holosun 407K and 507K (K footprint)",
+      blurb: "Holosun's own plate for its K-footprint 407K and 507K on FN 509 pistols with the factory optic interface.",
+      src: ["hsFn509k"], srcT: ["Holosun's page: the KPLT-FN509 K footprint adapter plate is for FN 509 optics-ready pistol slides and the 407K / 507K micro pistol optics; aircraft-grade aluminium; $47.05."] }),
+    hs({ id: "fit-hs-fn509t-509", name: "509PLT-FN509T plate, for the Holosun 509 series", short: "Holosun 509PLT-FN509T plate", guns: ["fn-509-tactical"], slide: "FN 509 Tactical slide (the FN Holosun names)",
+      fp: "509t", fits: ["gx-holo-509t"], what: "Holosun 509 series (here the 509T)",
+      blurb: "Holosun's own plate for its enclosed 509 series, designed for the FN 509 Tactical; Holosun names no other FN for it.",
+      src: ["hsFn509t"], srcT: ["Holosun's page: the 509PLT-FN509T is designed for FN 509 Tactical optics ready pistol platforms and the Holosun 509 series; aluminium; $47.05."] }),
+    // ---- C&H Precision Weapons, for the FN 509, 510 and 545
+    ch({ id: "fit-ch-fn-rsh", name: "FN 509 / 510 / 545 plate, for Trijicon RMR, SRO, RCR; Holosun 407C, 507C, 508T", short: "C&H FN RMR plate", usd: 79.99, mat: "6061 aluminum", fp: "rmr",
+      fits: ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t"], what: "Trijicon RMR, SRO and RCR, Holosun 407C, 507C and 508T",
+      blurb: "C&H's aluminium plate for RMR-pattern sights on the FN 509, 510 and 545.",
+      src: ["chFnRsh", "chFn"], srcT: [tChP("Trijicon RMR, SRO and RCR, Holosun 407C, 507C, 507Comp and 508T (and C&H's own sights); 6061 aluminium", 79.99), tCh] }),
+    ch({ id: "fit-ch-fn-dpp", name: "FN 509 / 510 / 545 plate, for Leupold DeltaPoint Pro and EOTech EFLX", short: "C&H FN DPP plate", usd: 79.99, mat: "6061 aluminum", fp: "dpp",
+      fits: ["gx-leu-dpp"], what: "Leupold DeltaPoint Pro (and EOTech EFLX)",
+      blurb: "C&H's aluminium plate for the Leupold DeltaPoint Pro (and EOTech's EFLX) on the FN 509, 510 and 545.",
+      src: ["chFnDpp", "chFn"], srcT: [tChP("EOTech EFLX and Leupold DeltaPoint Pro; 6061 aluminium", 79.99), tCh] }),
+    ch({ id: "fit-ch-fn-k", name: "FN 509 / 510 / 545 plate, for Holosun 407K, 507K, Vortex Defender-CCW", short: "C&H FN K plate", usd: 75.49, mat: "6061 aluminum", fp: "k",
+      fits: ["gx-holo-407k", "gx-holo-507k", "gx-vortex-def-ccw"], what: "Holosun 407K and 507K, Vortex Defender-CCW",
+      blurb: "C&H's aluminium plate for Holosun's K-footprint 407K and 507K and the Vortex Defender-CCW on the FN 509, 510 and 545.",
+      src: ["chFnK", "chFn"], srcT: [tChP("Holosun 407K and 507K, Olight Osight S and C&H's own sights, with the Vortex Defender CCW in its title and screw list; 6061 aluminium", 75.49), tCh] }),
+    ch({ id: "fit-ch-fn-eps", name: "FN 509 / 510 / 545 plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H FN EPS plate", usd: 74.49, mat: "6061 aluminum", fp: "k",
+      fits: ["gx-holo-eps", "po-eps", "gx-holo-scs-carry"], what: "Holosun EPS, EPS Carry and SCS Carry",
+      blurb: "C&H's aluminium plate for Holosun's EPS, EPS Carry and SCS Carry on the FN 509, 510 and 545.",
+      src: ["chFnEps", "chFn"], srcT: [tChP("Holosun EPS and EPS Carry, with the SCS Carry in its title; 6061 aluminium", 74.49), tCh] }),
+    ch({ id: "fit-ch-fn-509", name: "FN 509 / 510 / 545 steel plate, for Holosun 509T", short: "C&H FN 509T plate", usd: 67.99, mat: "Steel", fp: "509t",
+      fits: ["gx-holo-509t"], what: "Holosun 509T",
+      blurb: "C&H's steel plate for Holosun's enclosed 509T on the FN 509, 510 and 545.",
+      src: ["chFn509", "chFn"], srcT: [tPg, tLst("FN 509, FN 510 and FN 545 V4 MIL / LEO to Holosun 509T (STEEL), $67.99")] }),
+    ch({ id: "fit-ch-fn-acro", name: "FN 509 / 510 / 545 steel plate, for Aimpoint ACRO", short: "C&H FN ACRO plate", usd: 67.49, mat: "Steel", fp: "acro",
+      fits: ["po-acro"], what: "Aimpoint ACRO (and C&H's DUTY sights)",
+      blurb: "C&H's steel plate for the Aimpoint ACRO on the FN 509, 510 and 545.",
+      src: ["chFnAcro", "chFn"], srcT: [tPg, tLst("FN 509, FN 510 and FN 545 V4 MIL/ LEO to Aimpoint ACRO, C&H DUTY / DUTY-XL (STEEL), $67.49")] }),
+    ch({ id: "fit-ch-fn-mps", name: "FN 509 / 510 / 545 steel plate, for Steiner MPS", short: "C&H FN MPS plate", usd: 67.49, mat: "Mild steel", fp: "acro",
+      fits: ["gx-steiner-mps"], what: "Steiner MPS",
+      blurb: "C&H's steel plate for the Steiner MPS on the FN 509, 510 and 545.",
+      src: ["chFnMps", "chFn"], srcT: [tChP("the Steiner MPS only; mild steel", 67.49), tCh] }),
+    // ---- Five-seveN MRD: FN's plate set (in the box) and C&H's Five-seveN plates
+    gsxFitPlate({ id: "fit-fn-57-set", brand: "FN", name: "Five-seveN MRD mounting plates (the set in the box)", short: "FN Five-seveN MRD plates", box: "gun",
+      sys: ["fn-57-mrd"], guns: ["fn-five-seven-mrd"], slide: "FN Five-seveN MRD slide", fp: "rmr", fits: rmr.concat(dpp, ["gx-burris-ff3", "gx-vortex-venom"]),
+      what: "RMR, DeltaPoint Pro and Docter / FastFire patterns",
+      forT: "FN names the Leupold DeltaPoint Pro, Trijicon RMR, Vortex, Burris FastFire series and Docter sights, and others; it does not say which plate takes which",
+      blurb: "FN packs a set of mounting plates, their screws and a cover with the Five-seveN MRD. FN names the sights they take but not which plate takes which, so the set is one card; sights that share a named one's footprint are listed with it.",
+      src: ["fn57News", "ar57", "fn57", "sigRxp", "swFit", "egwVenom"], srcT: ["FN's release (June 13, 2022): the slide is factory-milled to accept most micro red dots, on a series of plates; it names the Leupold DeltaPoint Pro, Trijicon RMR, Vortex Optics, Burris FastFire series and Docter Optics; the plates and screws are included.",
+        "American Rifleman's preview: each pistol comes with a set of plates and mounting screws, along with a cover, should no optic be desired.", "FN's Five-seveN MRD page: the system is a series of plates that match the optic to the slide.",
+        "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DeltaPoint Pro footprint.", "S&W's fitment guide puts the Vortex Defender-ST on the DeltaPoint Pro footprint.", "EGW: the open Vortex Venom has the Docter / Noblex footprint."] }),
+    c57({ id: "fit-ch-57-k", name: "FN 5-7 plate, for Holosun 407K, 507K, Vortex Defender-CCW", short: "C&H Five-seveN K plate", usd: 79.99, mat: "6061 aluminum", fp: "k",
+      fits: ["gx-holo-407k", "gx-holo-507k", "gx-vortex-def-ccw"], what: "Holosun 407K and 507K, Vortex Defender-CCW",
+      blurb: "C&H's aluminium plate for Holosun's K-footprint 407K and 507K and the Vortex Defender-CCW on the Five-seveN MRD.",
+      src: ["ch57K", "chFn"], srcT: [t57("Holosun 407K and 507K, Olight Osight S and C&H's own sights, with the Vortex CCW in its title; 6061 aluminium", 79.99), tCh] }),
+    c57({ id: "fit-ch-57-eps", name: "FN 5-7 plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H Five-seveN EPS plate", usd: 79.99, mat: "6061 aluminum", fp: "k",
+      fits: ["gx-holo-eps", "po-eps", "gx-holo-scs-carry"], what: "Holosun EPS, EPS Carry and SCS Carry",
+      blurb: "C&H's aluminium plate for Holosun's EPS, EPS Carry and SCS Carry on the Five-seveN MRD.",
+      src: ["ch57Eps", "chFn"], srcT: [t57("Holosun EPS and EPS Carry, with the SCS Carry in its title; 6061 aluminium", 79.99), tCh] }),
+    c57({ id: "fit-ch-57-dpp", name: "FN 5-7 plate, for Leupold DeltaPoint Pro and EOTech EFLX", short: "C&H Five-seveN DPP plate", usd: 79.99, mat: "6061 aluminum", fp: "dpp",
+      fits: ["gx-leu-dpp"], what: "Leupold DeltaPoint Pro (and EOTech EFLX)",
+      blurb: "C&H's aluminium plate for the Leupold DeltaPoint Pro (and EOTech's EFLX) on the Five-seveN MRD.",
+      src: ["ch57Dpp", "chFn"], srcT: [t57("EOTech EFLX and Leupold DeltaPoint Pro; 6061 aluminium", 79.99), tCh] }),
+    c57({ id: "fit-ch-57-acro", name: "FN 5-7 steel plate, for Aimpoint ACRO", short: "C&H Five-seveN ACRO plate", usd: 67.49, mat: "Steel", fp: "acro",
+      fits: ["po-acro"], what: "Aimpoint ACRO", blurb: "C&H's steel plate for the Aimpoint ACRO on the Five-seveN MRD.",
+      src: ["ch57Acro", "chFn"], srcT: [tPg, tLst("FN 5-7 To Aimpoint Acro (STEEL), $67.49")] }),
+    c57({ id: "fit-ch-57-509", name: "FN 5-7 steel plate, for Holosun 509T", short: "C&H Five-seveN 509T plate", usd: 67.49, mat: "Steel", fp: "509t",
+      fits: ["gx-holo-509t"], what: "Holosun 509T", blurb: "C&H's steel plate for Holosun's enclosed 509T on the Five-seveN MRD.",
+      src: ["ch57509", "chFn"], srcT: [tPg, tLst("FN 5-7 To Holosun 509T (STEEL), $67.49")] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, the Ruger MAX-9's or a Springfield Hellcat OSP's, and carries those K-footprint sights.",
@@ -745,7 +935,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -1142,6 +1332,66 @@ Object.assign(GSX_FIT_SYS, {
     }
   });
 })();
+// ---- FN (12-19), each model read on its own FN page. 509 MRD and Tactical models, 510 and 545: FN's Low-Profile Optics
+// Mounting System, every optic on a plate (gsxFitFnPlates). Five-seveN MRD: FN's plate set (one card) and C&H's
+// Five-seveN plates. Reflex MRD and Reflex XL MRD: FN's pages give the slide the Shield RMSc and Holosun 507K
+// footprints, so those sights mount directly (not the full-size EPS, Holosun's sight for larger slides).
+(function () {
+  var R = "fnReflMrd", fp = ", a footprint FN names for the {g}'s optics-ready slide.";
+  var own = function (t) { return "FN's Reflex MRD and Reflex XL MRD pages: the optics-ready slide takes micro red dots with the Shield RMSc or Holosun 507K footprint" + t; };
+  var cd = {
+    "gx-shield-rmsc": [R, own("; this is the Shield RMSc itself.")],
+    "gx-holo-507k": [R, own("; this is the 507K itself.")],
+    "gx-holo-407k": [R, own("; the 407K has the 507K's K footprint.")],
+    "po-eps": ["holoEpsCarry", "Holosun gives the EPS Carry the K footprint, the 507K's" + fp],
+    "gx-holo-scs-carry": ["holoScsCarry", "Holosun gives the SCS Carry the K footprint, the 507K's" + fp],
+    "gx-sig-r0-elite": ["sigR0e", "SIG lists the ROMEOZero Elite on the Shield RMSc footprint" + fp],
+    "gx-sig-romeox-compact": ["sigRxc", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint" + fp],
+    "gx-olight-osight-se": ["olightSe", "Olight lists the Osight SE with the RMSc footprint" + fp],
+    "gx-vortex-def-ccw": ["at3Dccw", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint" + fp + " Vortex's own page names none."]
+  };
+  var d = {}, w = {};
+  Object.keys(cd).forEach(function (id) { d[id] = cd[id][0]; w[id] = cd[id][1]; });
+  var needs = "The {g}'s MRD cut takes an optic on a plate made for its footprint; the {o} has the {fp} footprint (see Optic plate).";
+  var noteS = "Only optics with a plate for the {g} are listed. Every optic sits on a plate, fitted for you (Optic plate).";
+  Object.assign(GSX_FIT_SYS, {
+    "fn-lpoms": {
+      name: "FN Low-Profile Optics Mounting System", maker: "FN", mSrc: "fnGuide", std: "footprint.fn-lpoms", cut: null, cutSrc: "fnGuide", slim: 0, cutName: "MRD cut",
+      label: "FN Low-Profile Optics Mounting System: every optic on an FN plate or one made for it",
+      cutTxt: "FN's MRD and Tactical slides (509, 510 and 545) have FN's Low-Profile Optics Mounting System: a cut that takes the optic on a plate. FN's four MRD plates come with the pistol, each with its insert and screws: 501 for the Leupold DeltaPoint Pro (501 is also the slide cap), 502 for the Trijicon RMR, 503 for Docter, Vortex Venom and Viper and Burris sights, and 504 for the Vortex Razor and C-More STS2. FN's ACRO mount (520) sits on plate 501 and is sold separately; Holosun and C&H make plates for the sights FN's plates do not take.",
+      noteL: "'s Low-Profile Optics Mounting System on the {g} takes every optic on a plate: one of FN's own, which come with the pistol, or one made for the optic's footprint. Only optics with such a plate are listed; the plate is fitted for you under Optic plate.",
+      noteS: noteS,
+      plateL: "FN's plates 501, 502 and 503 come with the pistol; plate 504 (Vortex Razor, C-More STS2) is not shown, since neither sight is in this catalog. FN's ACRO mount (520) and Holosun's and C&H's plates are sold separately. The one your optic needs is fitted for you.",
+      needs: needs,
+      fitted: "This plate is made for the {o}'s {fp} footprint on the {g}.",
+      direct: {}, directWhy: {},
+      plates: ["fit-fn-501", "fit-fn-502", "fit-fn-503", "fit-fn-520", "fit-hs-fn509-k", "fit-hs-fn509t-509", "fit-ch-fn-rsh", "fit-ch-fn-dpp", "fit-ch-fn-k", "fit-ch-fn-eps",
+        "fit-ch-fn-509", "fit-ch-fn-acro", "fit-ch-fn-mps"]
+    },
+    "fn-57-mrd": {
+      name: "FN Five-seveN MRD plates", maker: "FN", mSrc: "fn57News", std: "footprint.fn-57-mrd", cut: null, cutSrc: "fn57News", slim: 0, cutName: "MRD cut",
+      label: "FN Five-seveN MRD: every optic on one of FN's plates (in the box) or one made for it",
+      cutTxt: "FN mills the Five-seveN MRD's slide to take most micro red dots on a series of plates that match the optic to the slide; the plates, their screws and a cover come with the pistol. FN names the Leupold DeltaPoint Pro, Trijicon RMR, Vortex, Burris FastFire series and Docter sights, without saying which plate takes which. C&H makes Five-seveN plates for other sights.",
+      noteL: " packs a set of plates with the {g}, and every optic sits on one of them or on a plate made for it. Only optics with such a plate are listed; the plate is fitted for you under Optic plate.",
+      noteS: noteS,
+      plateL: "FN's own plates come with the pistol; FN names the sights they take but not which plate takes which, so they are one card. C&H's plates are sold separately. The one your optic needs is fitted for you.",
+      needs: needs,
+      fitted: "This plate is made for the {o}'s {fp} footprint on the {g}.",
+      direct: {}, directWhy: {},
+      plates: ["fit-fn-57-set", "fit-ch-57-k", "fit-ch-57-eps", "fit-ch-57-dpp", "fit-ch-57-acro", "fit-ch-57-509"]
+    },
+    "fn-reflex": {
+      name: "FN Reflex MRD optic cut", maker: "FN", mSrc: R, std: "footprint.rmsc", cut: "rmsc", cutSrc: R, slim: 1, cutName: "optics-ready cut",
+      label: "FN Reflex MRD: optics ready for Shield RMSc and Holosun 507K pattern sights",
+      cutTxt: "FN's Reflex MRD and Reflex XL MRD slides take micro red dots with the Shield RMSc or Holosun 507K footprint: they mount straight on, with no plate.",
+      noteL: " cuts the {g} slide for Shield RMSc and Holosun 507K pattern sights. Only optics with a documented fit are listed; they mount straight on, no plate.",
+      noteS: "Only optics with a documented fit for the {g}'s cut are listed. They mount straight on, no plate.",
+      plateL: "", needs: "", fitted: "",
+      dNote: "FN cuts this slide for Shield RMSc and Holosun 507K pattern sights: this optic mounts straight on, no plate needed.",
+      direct: d, directWhy: w, plates: []
+    }
+  });
+})();
 // A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
 // COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
 // series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
@@ -1296,6 +1546,28 @@ Object.assign(GSX_FIT_GUNS, {
   "hk-vp9a1-k": { sys: "hk-vp9-or", name: "VP9A1 K", src: "hkVp9a1K" },
   "hk-vp9-match": { sys: "hk-vp9-or", name: "VP9 Match", src: "hkMatch" },
   "hk-cc9": { sys: "hk-cc9", name: "CC9", src: "hkCc9Spec" }
+});
+// FN's optic-ready pistols (12-19). The MRD and Tactical models carry FN's Low-Profile Optics Mounting System; FN's only
+// 510s and 545s are MRD and Tactical models (FN's 510 series page; its January and August 2023 releases), so the
+// catalog's bare FN 510 and FN 545 are cut too and open as the MRD. Not here: the 509, 509 Compact, 509 Midsize and
+// Reflex, whose FN pages name no cut (FN sells an MRD version of each under its own name).
+Object.assign(GSX_FIT_GUNS, {
+  "fn-509-compact-mrd": { sys: "fn-lpoms", name: "509 Compact MRD", src: "fn509cMrd" },
+  "fn-509-compact-mrd-comp": { sys: "fn-lpoms", name: "509 Compact MRD with Compensator", src: "fn509cMrdC" },
+  "fn-509-compact-tactical": { sys: "fn-lpoms", name: "509 Compact Tactical", src: "fn509ct" },
+  "fn-509-midsize-mrd": { sys: "fn-lpoms", name: "509 Midsize MRD", src: "fn509mMrd" },
+  "fn-509-midsize-tactical": { sys: "fn-lpoms", name: "509 Midsize Tactical", src: "fn509mt" },
+  "fn-509-tactical": { sys: "fn-lpoms", name: "509 Tactical", src: "fn509t" },
+  "fn-509-ls-edge": { sys: "fn-lpoms", name: "509 LS Edge", src: "fn509e" },
+  "fn-510": { sys: "fn-lpoms", name: "FN 510", src: "fn510" },
+  "fn-510-mrd": { sys: "fn-lpoms", name: "510 MRD", src: "fn510Mrd" },
+  "fn-510-tactical": { sys: "fn-lpoms", name: "510 Tactical", src: "fn510t" },
+  "fn-545": { sys: "fn-lpoms", name: "FN 545", src: "fnMrdNews" },
+  "fn-545-mrd": { sys: "fn-lpoms", name: "545 MRD", src: "fn545Mrd" },
+  "fn-545-tactical": { sys: "fn-lpoms", name: "545 Tactical", src: "fn545t" },
+  "fn-five-seven-mrd": { sys: "fn-57-mrd", name: "Five-seveN MRD", src: "fn57" },
+  "fn-reflex-mrd": { sys: "fn-reflex", name: "Reflex MRD", src: "fnReflMrd" },
+  "fn-reflex-xl-mrd": { sys: "fn-reflex", name: "Reflex XL MRD", src: "fnReflXl" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -1569,6 +1841,49 @@ var GSX_FIT_LO = {
     "hk-vp9-tactical": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45t", "gx-mag-f17", C, "gx-si-factory-cwh"),
     "hk-vp9l": lo("pf-fr-full", "pf-sl-50-plain", "pf-bbl-50", "gx-mag-f17", C, "gx-si-factory-fiber"),
     "hk-vp9sk": lo("pf-fr-sub-rail", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-s10", C, W)
+  });
+})();
+// FN (12-19), from FN's pages and releases: 509 (4", 17 rounds, 5.56" tall; fixed 3-dot luminescent sights), 509
+// Midsize (4", 15, 5.2"; the same sights), 509 Compact (3.7", 12 and 15; a low-profile blacked-out rear and a
+// high-visibility front, FN's 2021 release), 509 Compact MRD and its Comp model (all-black co-witness sights), 509
+// Midsize MRD (flatter-face trigger, all-black co-witness sights), 509 Tactical (4.5" threaded, 17 and 24 rounds), 509
+// Midsize Tactical (4.5" threaded, 15 and 24) and 509 Compact Tactical (4.32" threaded, 12 and 24), the three with
+// suppressor-height Trijicon 3-dot tritium sights; 509 LS Edge (5", 17, flat-face trigger, fibre-optic front with no
+// colour given, blacked-out rear notch); 510 and 545 MRD (4.1", 15, blacked-out co-witness sights) and Tactical (4.71"
+// threaded, 15 flush, tritium co-witness sights); Five-seveN MRD (4.8", 20, photoluminescent 3-dot sights at co-witness
+// height, adjustable rear); Reflex and Reflex MRD (3.3", 11 and 15, a slim frame with a rail; 3-dot sights, a tritium
+// front with an orange ring) and Reflex XL MRD (3.8", 15 and 18; the same front over an all-black U-notch rear). Drawn
+// on the nearest parts: the 4" slide for the 4.1" ones; the Tactical models' slides are their standard ones, with the
+// threaded barrel standing out ahead, drawn on the 4" slide and threaded barrel (the 509 Compact Tactical's 3.7" slide
+// too: no shorter threaded barrel is made here); 5" for the Five-seveN's 4.8"; 3.7" for the Reflex XL's 3.8". Not
+// drawn: FN's own slide and frame shapes, the 509 Compact MRD Comp's compensator, the LS Edge's lightening cuts and grey
+// finish, the Five-seveN's long grip, the Reflex's internal hammer.
+(function () {
+  var C = "gx-tr-factory", F = "gx-tr-factory-flat", TL = "gx-si-factory-tall", CB = "gx-si-factory-cwb", LU = "gx-si-factory-lum";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  Object.assign(GSX_FIT_LO, {
+    // optic ready
+    "fn-509-compact-mrd": lo("pf-fr-sub-rail", "pf-sl-37", "pf-bbl-37", "gx-mag-s12", C, CB),
+    "fn-509-compact-mrd-comp": lo("pf-fr-sub-rail", "pf-sl-37", "pf-bbl-37", "gx-mag-s12", C, CB),
+    "fn-509-compact-tactical": lo("pf-fr-sub-rail", "pf-sl-40", "pf-bbl-40t", "gx-mag-s12", C, TL),
+    "fn-509-midsize-mrd": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c15", F, CB),
+    "fn-509-midsize-tactical": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40t", "gx-mag-c15", C, TL),
+    "fn-509-tactical": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40t", "gx-mag-f17", C, TL),
+    "fn-509-ls-edge": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f17", F, "gx-si-factory-fcw"),
+    "fn-510": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f15", C, CB),
+    "fn-510-mrd": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f15", C, CB),
+    "fn-510-tactical": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40t", "gx-mag-f15", C, TL),
+    "fn-545": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f15", C, CB),
+    "fn-545-mrd": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f15", C, CB),
+    "fn-545-tactical": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40t", "gx-mag-f15", C, TL),
+    "fn-five-seven-mrd": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f20", C, "gx-si-factory-lumcw"),
+    "fn-reflex-mrd": lo("gx-fr-slim-sub-rail", "pf-sl-34", "pf-bbl-34", "gx-mag-slim11s", C, "gx-si-factory-tor3"),
+    "fn-reflex-xl-mrd": lo("pf-fr-slim-rail", "pf-sl-37", "pf-bbl-37", "gx-mag-slim15", C, "gx-si-factory-torb"),
+    // no optic cut
+    "fn-509": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f17", C, LU),
+    "fn-509-midsize": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c15", C, LU),
+    "fn-509-compact": lo("pf-fr-sub-rail", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-s12", C, "gx-si-factory-hvb"),
+    "fn-reflex": lo("gx-fr-slim-sub-rail", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim11s", C, "gx-si-factory-tor3")
   });
 })();
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
@@ -1920,7 +2235,19 @@ function gsxFitSights() {
     // a serrated rear (XD-S Mod.2 3.3" tritium)
     { id: "gx-si-factory-tud", brand: "Factory", name: "Factory sights, tritium front, U-dot rear", price: 60, blurb: "The sights the pistol ships with: a tritium front sight over a rear with a white U outline.", specs: [["Height", "Standard"], ["Front", "Tritium"], ["Rear", "White U outline"]], p: { tall: !1, dot: "tritium", front: "tritium", rear: "u" } },
     { id: "gx-si-factory-fud", brand: "Factory", name: "Factory sights, fibre-optic front, U-dot rear", price: 60, blurb: "The sights the pistol ships with: a fibre-optic front over a rear with a white U outline. The maker's page gives no fibre colour, so it is drawn red.", specs: [["Height", "Standard"], ["Front", "Fibre optic (colour not given by the maker; drawn red)"], ["Rear", "White U outline"]], p: { tall: !1, dot: "fiberRed", front: "fiberRed", rear: "u" } },
-    { id: "gx-si-factory-tfs", brand: "Factory", name: "Factory sights, tritium front, serrated rear", price: 60, blurb: "The sights the pistol ships with: a tritium front sight over a serrated black rear.", specs: [["Height", "Standard"], ["Front", "Tritium"], ["Rear", "Serrated black"]], p: { tall: !1, dot: "tritium", front: "tritium", rear: "serrated" } }
+    { id: "gx-si-factory-tfs", brand: "Factory", name: "Factory sights, tritium front, serrated rear", price: 60, blurb: "The sights the pistol ships with: a tritium front sight over a serrated black rear.", specs: [["Height", "Standard"], ["Front", "Tritium"], ["Rear", "Serrated black"]], p: { tall: !1, dot: "tritium", front: "tritium", rear: "serrated" } },
+    // FN step (12-19): luminescent three-dot sights (509, 509 Midsize), a high-visibility front over a blacked-out rear
+    // (509 Compact), all-black co-witness sights (509 Compact and Midsize MRD, 510 and 545 MRD), a fibre-optic front over
+    // a blacked-out rear at co-witness height (509 LS Edge; no fibre colour given), raised luminescent sights with an
+    // adjustable rear (Five-seveN MRD), and a tritium front in an orange ring over a two-dot rear (Reflex, Reflex MRD) or
+    // an all-black U-notch rear (Reflex XL MRD)
+    { id: "gx-si-factory-lum", brand: "Factory", name: "Factory luminescent three-dot sights", price: 40, blurb: "The fixed three-dot sights the pistol ships with, their dots in luminescent (glow) paint, drawn white.", specs: [["Height", "Standard"], ["Dots", "Luminescent (drawn white)"]], p: { tall: !1, dot: "white" } },
+    { id: "gx-si-factory-hvb", brand: "Factory", name: "Factory sights, high-visibility front, blacked-out rear", price: 40, blurb: "The low-profile sights the pistol ships with: a high-visibility front dot over a blacked-out rear. The maker gives no dot colour, so it is drawn white.", specs: [["Height", "Standard"], ["Front", "High-visibility dot (colour not given by the maker; drawn white)"], ["Rear", "Blacked out"]], p: { tall: !1, dot: "white", front: "white", rear: "plain" } },
+    { id: "gx-si-factory-cwb", brand: "Factory", name: "Factory all-black co-witness sights", price: 60, blurb: "Steel sights the pistol ships with, all black and tall enough to line up with a red dot.", specs: [["Height", "Co-witness (optic height)"], ["Front", "Plain black"], ["Rear", "Plain black"]], p: { tall: !0, dot: "none", front: "plain", rear: "plain" } },
+    { id: "gx-si-factory-fcw", brand: "Factory", name: "Factory co-witness sights, fibre-optic front", price: 75, blurb: "Sights the pistol ships with, tall enough to line up with a red dot: a fibre-optic front over a blacked-out rear notch. The maker gives no fibre colour, so it is drawn red.", specs: [["Height", "Co-witness (optic height)"], ["Front", "Fibre optic (colour not given by the maker; drawn red)"], ["Rear", "Blacked-out notch"]], p: { tall: !0, dot: "fiberRed", front: "fiberRed", rear: "serrated" } },
+    { id: "gx-si-factory-lumcw", brand: "Factory", name: "Factory co-witness sights, luminescent, adjustable rear", price: 70, blurb: "Raised three-dot sights the pistol ships with, high enough to use through some red dots' windows: luminescent (glow) dots, drawn white, and a rear adjustable for windage and elevation.", specs: [["Height", "Co-witness (optic height)"], ["Dots", "Luminescent (drawn white)"], ["Rear", "Adjustable"]], p: { tall: !0, dot: "white" } },
+    { id: "gx-si-factory-tor3", brand: "Factory", name: "Factory sights, tritium front with orange ring", price: 70, blurb: "The three-dot sights the pistol ships with: a tritium front insert in an orange painted ring, over a rear with two dots.", specs: [["Height", "Standard"], ["Front", "Tritium, orange ring"], ["Rear", "Two dots"]], p: { tall: !1, dot: "white", front: "ringAmber", rear: "white" } },
+    { id: "gx-si-factory-torb", brand: "Factory", name: "Factory sights, tritium front with orange ring, black U-notch rear", price: 70, blurb: "The sights the pistol ships with: a tritium front insert in an orange painted ring, over an all-black, squared U-notch rear.", specs: [["Height", "Standard"], ["Front", "Tritium, orange ring"], ["Rear", "All-black U-notch"]], p: { tall: !1, dot: "tritium", front: "ringAmber", rear: "plain" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
