@@ -84,6 +84,16 @@ hook('$Te','gsxM1911Slide')
 hook('vRe','gsxM1911Frame')
 hook('tRe','gsxM1911FpStop'); hook('rRe','gsxM1911FiringPin'); hook('nRe','gsxM1911Extractor')
 hook('oRe','gsxM1911Rear'); hook('iRe','gsxM1911Front'); hook('JTe','gsxM1911OpticCover')
+# Ruger step (12-19): sight style "adj" (adjustable target sights): the fibre style's adjustable rear over a plain front blade
+rep('aRe={gi:15.2,novak:17,fiber:17.6,supp:21.2,night3:17,eight:17,plain:17}', 'aRe={gi:15.2,novak:17,fiber:17.6,supp:21.2,night3:17,eight:17,plain:17,adj:17.6,ff:17.6,ffw:17.6,tf:17,wf:17}')
+rep('t==="fiber"?(r.add("steel",q(N([[4.6,8.4,0],[16.8,8.4,0],[16.8,11.2,1],[13,14.2,1],[4.6,14.2,.6]]),-9.8,9.8,.4)',
+    't==="fiber"||t==="adj"?(r.add("steel",q(N([[4.6,8.4,0],[16.8,8.4,0],[16.8,11.2,1],[13,14.2,1],[4.6,14.2,.6]]),-9.8,9.8,.4)')
+rep('t!=="plain"&&x9(n,t==="supp"||t==="night3"||t==="eight"?"tritium":"white",187.7,r-2,[0])',
+    't!=="plain"&&t!=="adj"&&x9(n,t==="supp"||t==="night3"||t==="eight"||t==="tf"?"tritium":"white",187.7,r-2,[0])')
+# 12-19: styles "ff" / "ffw" (fibre front over a fixed rear; ffw with a white dot either side of the notch), "tf" (tritium
+# front, plain rear), "wf" (light front dot, plain rear)
+rep('else if(t==="fiber"){let a=(i,o,s)=>', 'else if(t==="fiber"||t==="ff"||t==="ffw"){let a=(i,o,s)=>')
+rep('t==="novak"&&x9(r,"white",4.3,e-1.9,[4.4,-4.4])', '(t==="novak"||t==="ffw")&&x9(r,"white",4.3,e-1.9,[4.4,-4.4])')
 hook('sRe','gsxM1911Barrel'); hook('lRe','gsxM1911Bushing'); hook('fRe','gsxM1911Plug')
 hook('cRe','gsxM1911Spring'); hook('uRe','gsxM1911Buffer'); hook('dRe','gsxM1911Guide'); hook('pRe','gsxM1911Muzzle')
 hook('ERe','gsxM1911Trigger'); hook('RRe','gsxM1911Hammer'); hook('CRe','gsxM1911Sear')
@@ -223,3 +233,151 @@ rep('lg.strokeStyle = "rgba(236,230,214,1)"; lg.lineWidth = Math.max(1, W / 1500
 rep('mg.addColorStop(0, "rgba(0,0,0,0.115)"); mg.addColorStop(0.35, "rgba(0,0,0,0.085)"); mg.addColorStop(1, "rgba(0,0,0,0.04)");', 'mg.addColorStop(0, "rgba(0,0,0,0.018)"); mg.addColorStop(0.3, "rgba(0,0,0,0.028)"); mg.addColorStop(0.65, "rgba(0,0,0,0.038)"); mg.addColorStop(1, "rgba(0,0,0,0.034)");')
 rep('lut = comp ? gsxAgxInverseLut() : null;', 'lut = comp ? gsxPrBgLut(gsxAgxInverseLut()) : null;')
 rep('camera:{fov:26,near:.05,far:400,position:[6,3,14]}', 'camera:{fov:GSX_PR.fov,near:.05,far:400,position:[6,3,14]}')
+
+# ---------- aim view in 3D (2026-12-17, Dominic's reel 2): the camera rig hands its refs to the aim view, and the
+# studio's frame hook lets it move the camera to the eye and add the range before the env rotation and the render.
+# Code in real_aim.js.
+rep('y.current={parts:t,hidden:c,origin:e};', 'y.current={parts:t,hidden:c,origin:e};gsxAimRig.r=r;gsxAimRig.y=y;')
+rep('Vc(({camera:o,gl:g})=>{gsxPrEnvRot(t,o,g)})', 'Vc(({camera:o,gl:g})=>{gsxAimFrame(t,o,g);gsxPrEnvRot(t,o,g)})')
+# ---------- aim view in 3D: an "Aim in 3D" button in the co-witness panel, and its own bar while aiming
+rep('gsxH("button", { type: "button", className: "gsx-btn ghost", onClick: function () { st.setState({ cwMin: true }); try { ue.getState().setView("shooter"); } catch (e) {} } }, gsxIcon("min", 15), "See the 3D model"),',
+    'gsxH("button", { type: "button", className: "gsx-btn p", onClick: function () { gsxAimFromCw(s); } }, gsxIcon("cw", 15), "Aim in 3D"),'
+    'gsxH("button", { type: "button", className: "gsx-btn ghost", onClick: function () { st.setState({ cwMin: true }); try { ue.getState().setView("shooter"); } catch (e) {} } }, gsxIcon("min", 15), "See the 3D model"),')
+rep('var st = gsxStore(), s = st(function (x) { return x.cw; }), min = st(function (x) { return x.cwMin; });',
+    'var st = gsxStore(), s = st(function (x) { return x.cw; }), min = st(function (x) { return x.cwMin; }), aimOn = st(function (x) { return !!(x.aim && x.aim.on); });')
+rep('if (min) return gsxH("div", { className: "gsx-mini", role: "region", "aria-label": "Co-witness view, minimized" },',
+    'if (min && aimOn) return gsxH(GsxAimBar, { s: s, o: o, pistol: pistol });\n  if (min) return gsxH("div", { className: "gsx-mini", role: "region", "aria-label": "Co-witness view, minimized" },')
+
+# ---------- real 3D model files for parts (2026-12-18, Dominic's EXPS3 download; code in real_glb.js): the base app's
+# own model-file records get ours, find their files next to the page, and draw with the studio's materials, the part's
+# finish and its hover glow; the model tells the aim view where its window is once it is on screen.
+rep('maxTriangles:6e4}],uKe=HRt.map(', 'maxTriangles:6e4}].concat(gsxGlbRecs()),uKe=HRt.map(')
+rep('let r=await fetch(t.url);', 'let r=await fetch(gsxGlbUrl(t.url));')
+rep('function vKe({record:t,onStatus:e}){let[r,n]=(0,Yw.useState)(null),a=(0,Yw.useRef)(e);',
+    'function vKe({record:t,onStatus:e,gsxFin:gF,gsxLook:gL,gsxPart:gP}){let[r,n]=(0,Yw.useState)(null),a=(0,Yw.useRef)(e);(0,Yw.useEffect)(()=>gsxGlbLive(t,gP,!!r),[t,gP,r]);')
+rep('let[i,o,s]=t.rotate;return(0,lfe.jsx)("group",{position:t.offsetMm', 'gsxGlbMats(r,gF,gL,gP);let[i,o,s]=t.rotate;return(0,lfe.jsx)("group",{position:t.offsetMm')
+rep('(0,Kn.jsx)(vKe,{record:l,onStatus:k=>{u(k==="ready"),mO()}})', '(0,Kn.jsx)(vKe,{record:l,gsxFin:o,gsxLook:y,gsxPart:t,onStatus:k=>{u(k==="ready"),mO()}})')
+
+# ---------- optic fit, gun by gun (2026-12-18, Dominic: "have the mindset of a gun connoisseur"; code in real_fit.js).
+# The G43X MOS opens as itself (slim railed frame, its 3.4" MOS slide, the 10-round slim magazine, no optic) with
+# GLOCK's page for its RMSc cut on file; the pistol gets an "Optic plate" slot after the optic, listed only on guns
+# in the fit table; verdicts, hidden optics, tags and notes on all three option lists; the plate follows the optic
+# (reconcile) and is drawn under it (assemble); plate prices; the mounting panel's plates come from the same table.
+rep('summary:"Slim single-stack Glock with a full-length grip, in the optic-ready MOS version.",loadout:{},finishes:{},interfaces:{},',
+    'summary:"Slim single-stack Glock with a full-length grip, in the optic-ready MOS version.",loadout:{frame:"pf-fr-slim-rail",slide:"pf-sl-34",magazine:"pf-mag-slim10",optic:null,opticPlate:null},finishes:{},'
+    'interfaces:{optic:[{standard:"footprint.rmsc",source:{url:"https://us.glock.com/en/about/technology/MOS",publisher:"GLOCK",kind:"manufacturer",title:"MOS: Modular Optic System",retrievedAt:"2026-12-18"}}]},')
+rep('{id:"optic",offers:["footprint.rmr"],label:"Optic",section:$Me,options:Vpt,defaultId:"po-507c",optional:!0},',
+    '{id:"optic",offers:["footprint.rmr"],label:"Optic",section:$Me,options:Vpt,defaultId:"po-507c",optional:!0},'
+    '{id:"opticPlate",offers:[],label:"Optic plate",section:$Me,options:GSX_FIT_PLATES,defaultId:null,optional:!0,hint:"Sits in the slide\'s optic cut and carries an optic with another footprint."},')
+hook('gu', 'gsxFitGu')
+# every gun in the fit table opens with its optic interface (so the app picks a slide with the cut), no optic, and the
+# parts its catalog entry lacks (GLOCK 12-18: most MOS and Gen6 models opened on a slide with no optic cut)
+hook('Om', 'gsxFitPrep')
+rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)","footprint.sw-core":"S&W M&P M2.0 C.O.R.E. (plates)","footprint.sig-pro":"SIG PRO optic cut (DeltaPoint Pro footprint)","footprint.sig-loc-compact":"SIG-LOC COMPACT optic cut (also takes Shield RMSc-footprint sights)","footprint.ruger-rxm":"Ruger RXM optic cut (RMR, DeltaPoint Pro and RMSc patterns)","footprint.ruger-57":"Ruger-5.7: drilled and tapped for Ruger optic adapter plates","footprint.cz-p10-or":"CZ P-10 optics-ready cut (cover plate; every optic on an adapter plate)","footprint.taurus-g3-toro":"Taurus G3 T.O.R.O.: four Taurus mounting plates in the box","footprint.taurus-tx22c":"TaurusTX 22 Competition: two Taurus adapter plates in the box","footprint.spr-vis":"Springfield Echelon Variable Interface System (pins; ACRO and Docter sights on a Springfield plate)","footprint.spr-xd-osp":"Springfield XD OSP: four Springfield mounting plates","footprint.hk-vp9-or":"HK VP9 optics ready: every optic on one of HK\'s own plates","footprint.fn-lpoms":"FN Low-Profile Optics Mounting System (every optic on a plate)","footprint.fn-57-mrd":"FN Five-seveN MRD: FN\'s mounting plates in the box","footprint.wal-pdp2":"Walther PDP second-generation optic cut (every optic on a plate)","footprint.wal-wmp":"Walther WMP optic cut: Walther\'s plates in the box","footprint.ber-apx-a1":"Beretta APX A1 optic cut (every optic on a Beretta plate kit)","footprint.ber-apx-carry":"Beretta APX A1 Carry optic cut (Beretta\'s plates)","footprint.cnk-tp9":"Canik TP9 SFx / Elite Combat optic interfaces (numbered Canik plates)","footprint.cnk-rival":"Canik SFx Rival optic plate system (Canik Rival plates)","footprint.cnk-mete":"Canik METE optics-ready cut (Shield RMSc and RMR patterns, interfaces in the case)","footprint.cnk-elite-sc":"Canik TP9 Elite SC optic plate (Shield pattern, in the box)","footprint.ss-mips":"Shadow Systems multi-footprint optic cut (most optics direct, no plates)","footprint.kt-pmr30":"Kel-Tec PMR30 red dot mounts (Docter and Burris FastFire patterns)","footprint.ss-cr920":"Shadow Systems CR920 optic cut (Holosun K, EPS Carry and Shield sights straight on)","footprint.iwi-masada":"IWI Masada optics-ready cut (IWI\'s plates in the box)","footprint.stc-dpo":"Staccato optic cut (Dawson Precision kits, C&H plates)","footprint.stc-duo":"Staccato DUO optic cut (C&H plates)","footprint.stc-host":"Staccato HD HOST optic system (Staccato\'s plates)","footprint.spr-aos":"Springfield Agency Optic System (AOS) cut (Springfield\'s plates)","footprint.kim-kds9c":"Kimber KDS9c optic cut (Kimber and C&H plates)","footprint.dw-or":"Dan Wesson optics-ready cut (Dan Wesson\'s plates)","footprint.dw-dwx":"Dan Wesson DWX optics-ready cut (Dan Wesson, C&H and Impact Machine plates)","footprint.sig-p211":"SIG P211 SIG-LOC PRO cut (PRO sights mount direct)"')
+hookpost('emt', 'gsxFitReconcile')
+hookpost('amt', 'gsxFitAssemble')
+# 1911 step (12-19, real_fit_1911.js): 1911s and 2011s in the fit table get their makers' plates in the 1911's Optic
+# plate slot (after its generic ones), the generic RMR-cut plate rule undone on them, and a rear sight that sits on the
+# cut's cover plate drawn only while a plate with its own rear sight is fitted
+rep('requires:["footprint.k"],p:{fp:"k"}}],{category:"optic.mount",requires:["footprint.rmr"]})',
+    'requires:["footprint.k"],p:{fp:"k"}}],{category:"optic.mount",requires:["footprint.rmr"]}).concat(GSX_FIT_PLATES_1911)')
+hookpost('Ygt', 'gsxFitReconcile1911')
+hookpost('Qgt', 'gsxFitAssemble1911')
+# factory parts the base 1911 lacks (12-19, Springfield step): factory sights, a 7-round Government and a 9mm magazine,
+# a Commander-length bull barrel (GSX_FIT_M19_* in real_fit_1911.js), after each list's own options
+rep('p:{style:"plain"}}],{category:"sight.iron",requires:["novak.dovetail"]})',
+    'p:{style:"plain"}}].concat(GSX_FIT_M19_SIGHTS),{category:"sight.iron",requires:["novak.dovetail"]})')
+rep('ext:18},65)],{category:"magazine",requires:["1911.mag.45"]})',
+    'ext:18},65)].concat(GSX_FIT_M19_MAGS),{category:"magazine",requires:["1911.mag.45"]})')
+rep('"Six-inch barrel for a long slide: more sight radius and velocity.")],{category:"barrel",requires:["1911.govt"]})',
+    '"Six-inch barrel for a long slide: more sight radius and velocity.")].concat(GSX_FIT_M19_BARRELS),{category:"barrel",requires:["1911.govt"]})')
+rep('if (def.id !== "pistol") return { sys: null, label: def.id === "m1911" ? "1911 optic plate (see the Optic plate slot)"',
+    'if (def.id === "m1911" && fa) { var gfs19 = gsxFitSysFor(fa); if (gfs19) return gfs19; }\n  if (def.id !== "pistol") return { sys: null, label: def.id === "m1911" ? "1911 optic plate (see the Optic plate slot)"')
+# Beretta step (12-19): a rear sight in the optic cut's filler plate leaves with it (APX A1 Carry): no irons in the co-witness view
+rep('function gsxIronFromBuild(plat) {', 'function gsxIronFromBuild(plat) { var __gi = gsxFitIronFromBuild(plat); if (__gi) return __gi;')
+hook('Da', 'gsxFitDa')
+rep('function Vm({product:t,stacked:e,className:r}){let n=Da(t);return Fm(n)?',
+    'function Vm({product:t,stacked:e,className:r}){let n=Da(t);if(t.p&&(t.p.gsxInBox||t.p.gsxGunBox))return gsxFitInBox(e,r,t);return Fm(n)?')
+# option lists: the slot page, the desktop accordion, the phone carousel
+rep('y=t.options.filter(v=>v.id===m||!a.products.has(v.id)).map(v=>({p:v,v:gu(e,r,t,v)}))',
+    'y=gsxFitOrder(r,t,t.options.filter(v=>v.id===m||!a.products.has(v.id)&&!gsxFitHide(r,t,v))).map(v=>({p:v,v:gu(e,r,t,v)}))')
+rep('m=t.options.filter(k=>k.id===f||!o.products.has(k.id))', 'm=gsxFitOrder(a,t,t.options.filter(k=>k.id===f||!o.products.has(k.id)&&!gsxFitHide(a,t,k)))')
+rep('l=ed(t.options.filter(c=>c.id===i||!n.products.has(c.id)),o,', 'l=ed(gsxFitOrder(r,t,t.options.filter(c=>c.id===i||!n.products.has(c.id)&&!gsxFitHide(r,t,c))),o,')
+rep('children:e.brand}),(0,oa.jsx)(Sw,{state:a.state})]})', 'children:e.brand}),(0,oa.jsx)(Sw,{state:a.state}),gsxFitTag(a)]})')
+rep('(0,ai.jsx)(Sw,{state:d.state}),(0,ai.jsx)(Vm,{product:c,stacked:!0})', 'gsxFitSw(Sw,d),(0,ai.jsx)(Vm,{product:c,stacked:!0})')
+rep('(0,Pn.jsx)(Cc,{state:k.state,short:!0}),M?', '(0,Pn.jsx)(Cc,{state:k.state,short:!0}),gsxFitTag(k),M?')
+rep('t.hint?(0,oa.jsx)("p",{className:"px-1 pb-1 text-xs leading-relaxed text-fog-500",children:t.hint}):null',
+    'gsxFitNote(t,0)||(t.hint?(0,oa.jsx)("p",{className:"px-1 pb-1 text-xs leading-relaxed text-fog-500",children:t.hint}):null)')
+rep('t.hint?(0,Pn.jsx)("p",{className:"mt-0.5 text-xs leading-relaxed text-fog-400",children:t.hint}):null',
+    'gsxFitNote(t,2)||(t.hint?(0,Pn.jsx)("p",{className:"mt-0.5 text-xs leading-relaxed text-fog-400",children:t.hint}):null)')
+rep('(0,ai.jsx)(zCt,{slot:o}),r!=="peek"?', '(0,ai.jsx)(zCt,{slot:o}),r!=="peek"?gsxFitNote(o,1):null,r!=="peek"?')
+# where slots are listed (phone groups, loadout panel) and pinned on the 3D model
+rep('let n=t.slots.filter(a=>K7(a)===r.id);', 'let n=t.slots.filter(a=>K7(a)===r.id&&gsxFitShown(t,a,"list"));')
+rep('t.slots.filter(l=>l.section===s).map(l=>(0,Xn.jsx)(XMt,{slot:l},l.id))', 't.slots.filter(l=>l.section===s&&gsxFitShown(t,l,"list")).map(l=>(0,Xn.jsx)(XMt,{slot:l},l.id))')
+rep('for(let I of E){let P=o.current.get(I.id);if(!P)continue;', 'for(let I of E){let P=o.current.get(I.id);if(!P)continue;if(!gsxFitShown(v.def,I,"pin")){c(P);continue}')
+# the mounting panel for a model with no optic cut: the fit table's note where it has one (GSX_FIT_NONE: an
+# optics-ready version sold separately, or optics mounted another way), with the page it rests on
+rep('sys && sys.none ? gsxH("p", { className: "gsx-d" }, "This model has no factory optic cut. An optic needs a version of the gun that is cut for one, or a rear-sight dovetail mount where one is listed.") : null,',
+    'sys && sys.none ? gsxH("p", { className: "gsx-d" }, sys.noneTxt || "This model has no factory optic cut. An optic needs a version of the gun that is cut for one, or a rear-sight dovetail mount where one is listed.", gsxFitNoneSrc(sys)) : null,')
+# the mounting panel and the optics guide
+rep('  if (direct.length) return { sys: null, direct: direct, label: "Direct-mount optic cut" };',
+    '  var gfs = gsxFitSysFor(fa); if (gfs) return gfs;\n  if (direct.length) return { sys: null, direct: direct, label: "Direct-mount optic cut" };')
+rep('function gsxMountsFor(o) { return GSX_MOUNTS.filter(function (m) { return m.fp.some(',
+    'function gsxMountsFor(o) { gsxFitInit(); return GSX_MOUNTS.filter(function (m) { return gsxFitPlateOk(m, o) && m.fp.some(')
+rep('  var list = gsxMountsFor(o);\n  var mine = sys && sys.sys ?', '  var list = gsxMountsFor(o), gfd = gsxFitDirectNote(o, sys);\n  var mine = sys && sys.sys ?')
+rep('  return gsxH("div", null,\n    gsxH("p", { className: "gsx-d", style: { marginBottom: "6px" } }, list.length + " plates and mounts fit the "',
+    '  return gsxH("div", null, gfd,\n    gsxH("p", { className: "gsx-d", style: { marginBottom: "6px" } }, list.length + " plates and mounts fit the "')
+# HK's CC9 is a striker-fired micro-compact pistol (HK USA: "micro-compact, striker-fired, pistol", 3.32" barrel,
+# optics ready with the "RMSc / 407k footprint"); the catalog filed it as an HK SP5 pistol-caliber carbine (12-19)
+rep('Wr("hk-cc9",yo,"CC9","HK SP5","handgun.large",{variant:"CC9"})', 'Wr("hk-cc9",yo,"CC9","HK CC9","handgun.striker")')
+# Holosun EPS Carry (holosun.com, 12-18): 1.23 oz; red, green or gold; the plate in its box is RMSc-to-K
+rep('{ id: "holo-eps-carry", b: "Holosun", n: "EPS Carry", cat: "pistol", fp: ["k", "eps"], oz: 1.0,',
+    '{ id: "holo-eps-carry", b: "Holosun", n: "EPS Carry", cat: "pistol", fp: ["k", "eps"], oz: 1.23,')
+rep('col: ["red", "green"], tiers: [["Green 6 MOA dot", "MSRP $405.87 (Holosun)"]', 'col: ["red", "green", "gold"], tiers: [["Green 6 MOA dot", "MSRP $405.87 (Holosun)"]')
+rep('["Footprint","K, with RMR adapter plate"]', '["Footprint","Holosun K (an RMSc-to-K plate comes in the box)"]')
+# the plain G43X, the MOS's sister variant (GLOCK's g43x-us page, 12-18: "The frame features the GLOCK Mounting rail slim",
+# 10 rounds, 3.41 in barrel, no optic cut): slim railed frame, plain slide, slim magazine. Ho (GLOCK's catalog helper)
+# passes a loadout through.
+rep('summary:t.summary,loadout:{},finishes:{},regulatory:t.over10?', 'summary:t.summary,loadout:t.loadout??{},finishes:{},regulatory:t.over10?')
+rep('Ho({id:"glock-43x",model:"G43X",family:"Glock 43X",path:"commercial-firearms/pistols/g43x-us",caliber:is,capacity:"10",barrel:3.41,weight:16.4,',
+    'Ho({id:"glock-43x",model:"G43X",family:"Glock 43X",path:"commercial-firearms/pistols/g43x-us",caliber:is,capacity:"10",barrel:3.41,weight:16.4,loadout:{frame:"pf-fr-slim-rail",slide:"pf-sl-34-plain",magazine:"pf-mag-slim10"},')
+# the single-stack subcompacts (GLOCK's G42 and G43 pages, 12-18: 6 rounds, 105 and 108 mm tall with the magazine):
+# a slim frame with the short two-finger grip, and its flush 6-round magazine (GSX_FIT_LO in real_fit.js opens them so)
+rep('["pf-fr-slim-rail","Slimline compact frame with rail","compact",ff,"short",{slim:!0},"The slimline frame with a short rail for the small lights made for it."]]',
+    '["pf-fr-slim-rail","Slimline compact frame with rail","compact",ff,"short",{slim:!0},"The slimline frame with a short rail for the small lights made for it."],'
+    '["gx-fr-slim-sub","Slimline subcompact frame","subcompact",58,"none",{slim:!0},"Single-stack-width short grip, as on the GLOCK 42 and 43: two fingers on the grip, no rail."],'
+    '["gx-fr-slim-sub-rail","Slim micro-compact frame with rail","subcompact",58,"short",{slim:!0},"Slim short grip for a 10-round flush magazine, with a short accessory rail, as on the SIG P365 and P365-380."],'
+    '["gx-fr-slim-macro","Slim full-length frame with rail","compact",90,"short",{slim:!0},"Slim frame with a full-length grip for a 17-round flush magazine and a short rail, as on the SIG P365-XMACRO and the P365-FUSE."]]')
+rep('{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}}]',
+    '{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}},'
+    '{id:"gx-mag-slim6",brand:"Factory",name:"Single-stack 6-round magazine",price:30,blurb:"The flush 6-round magazine of single-stack subcompacts such as the GLOCK 42 (.380) and 43 (9mm), the S&W Bodyguard 380 and the Ruger LCP II .380.",p:{rounds:6,end:58,style:"slim"}},...gsxFitMags()]')
+
+# ---------- other makers' pistols (2026-12-18, S&W step; code in real_fit.js): the base pistol is a GLOCK 19, so a
+# non-GLOCK catalog pistol opened with GLOCK's trigger, sights and magazines and listed GLOCK-only parts. Factory
+# stand-ins with no GLOCK name (trigger, sights, magazines by grip and capacity) go in the lists, and the factory
+# chooser gives them to other makers' guns (gsxFitHide hides GLOCK-only parts on those guns and the stand-ins on GLOCKs).
+rep('{id:"pt-oem",brand:"Glock",name:"Factory trigger",price:25,blurb:"Curved polymer trigger with the Safe Action tab, about 5.5 lb.",p:{flat:!1,tab:"polymer",shape:"curved"}}',
+    '{id:"pt-oem",brand:"Glock",name:"Factory trigger",price:25,blurb:"Curved polymer trigger with the Safe Action tab, about 5.5 lb.",p:{flat:!1,tab:"polymer",shape:"curved"}},...gsxFitTriggers()')
+rep('{id:"ps-oem",brand:"Glock",name:"Steel white-dot sights",price:40,blurb:"Standard-height steel sights with white dots.",specs:[["Height","Standard"],["Dots","White"]],p:{tall:!1,dot:"white"}}',
+    '{id:"ps-oem",brand:"Glock",name:"Steel white-dot sights",price:40,blurb:"Standard-height steel sights with white dots.",specs:[["Height","Standard"],["Dots","White"]],p:{tall:!1,dot:"white"}},...gsxFitSights()')
+rep('    if (slot.id === "trigger") return find("pt-oem");',
+    '    if (slot.id === "trigger") return find(gsxBrandEq(fa.brand, "Glock") ? "pt-oem" : "gx-tr-factory");')
+rep('    if (slot.id === "sights") return find(gsxBrandEq(fa.brand, "Glock") ? "pf-si-polymer" : "ps-oem");',
+    '    if (slot.id === "sights") return find(gsxBrandEq(fa.brand, "Glock") ? "pf-si-polymer" : "gx-si-factory");')
+rep('  if (!best && def.id === "pistol" && slot.id === "trigger") best = slot.options.find(function (o) { return o.id === "pt-oem"; }) || null;',
+    '  if (!best && def.id === "pistol" && slot.id === "trigger") best = slot.options.find(function (o) { return o.id === (gsxBrandEq(fa.brand, "Glock") ? "pt-oem" : "gx-tr-factory"); }) || null;')
+rep('  if (!best && def.id === "pistol" && slot.id === "sights") best = slot.options.find(function (o) { return o.id === (gsxBrandEq(fa.brand, "Glock") ? "pf-si-polymer" : "ps-oem"); }) || null;',
+    '  if (!best && def.id === "pistol" && slot.id === "sights") best = slot.options.find(function (o) { return o.id === (gsxBrandEq(fa.brand, "Glock") ? "pf-si-polymer" : "gx-si-factory"); }) || null;')
+# a 4" factory slide with the optic cut and front serrations (S&W's M2.0 optics-ready slides; the GLOCK 19 Gen5 MOS
+# keeps its own GLOCK slide), and a threaded 3.1" barrel (S&W's Shield Plus with threaded barrel)
+rep('return t!==4&&n.push({id:`pf-sl-${J_(t)}`', 'return n.push({id:`pf-sl-${J_(t)}`')
+rep('return(t===4||t===4.5||t===5.3)&&r.push({id:`pf-bbl-${J_(t)}t`', 'return(t===3.1||t===4||t===4.5||t===5.3)&&r.push({id:`pf-bbl-${J_(t)}t`')
+# the base app picks a catalog gun's magazine by capacity, preferring "Factory" parts: keep the stand-ins for other
+# makers out of a GLOCK's pick (a G17 keeps GLOCK's 17-round magazine)
+rep('for(let f of["magazine","tube","cylinder"])a(f,Zoe(e,f,"rounds",l));', 'for(let f of["magazine","tube","cylinder"])a(f,Zoe(e,f,"rounds",l,{only:gsxFitMagOnly(t)}));')
+
+# ---------- SIG SAUER (2026-12-19; code in real_fit.js): SIG's own pistol optics (ROMEO1PRO, ROMEO-X PRO, ROMEO-X
+# COMPACT) join the optics table and its sources, and the ROMEO-X COMPACT is drawn at micro size in the aim view.
+rep('  // ---------- rifle red dots / holographic / prism', '  ...gsxFitSigOptics(),\n  // ---------- rifle red dots / holographic / prism')
+rep('var GSX_OPT_SRC = {', 'var GSX_OPT_SRC = {\n  ...gsxFitSigOptSrc(),')
+rep('var micro = /407k|507k|rmsc|r0-elite|', 'var micro = /407k|507k|rmsc|romeox-compact|r0-elite|')

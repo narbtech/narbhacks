@@ -1,0 +1,81 @@
+{
+ "note": "QA pass on specs6.json (2026-12-13): maker pages re-read. set replaces fields, drop removes them, past lists chamberings the maker's page marks as no longer made, figures says which version the figures describe, exclude leaves the record out. Only records that change are listed.",
+ "fixes": {
+  "weatherby-model-307-alpine-ct": {
+   "why": "Re-read 2026-12-13: the page prints the .22 Creedmoor barrel as '20\" (18\" barrel + 2\" muzzle brake)'. The helper took the overall 20 in as the barrel. The page also calls the Model 307 a 'bolt action rifle platform' (the helper had said it did not). The page prints '$2,299.00' unlabeled while the menu says 'Starting at $2249', so no MSRP is kept. All 17 chamberings match the page.",
+   "set": {
+    "barrelLengthIn": 18,
+    "conditions": "Barrel 18 in; the page's 20 in is the barrel plus a 2 in muzzle brake. Weight as printed for the .22 Creedmoor rifle.",
+    "asStated": ".22 Creedmoor: 6.1 lbs.; 4+1; Barrel OAL 20\" (18\" barrel + 2\" muzzle brake)",
+    "notes": "Page prints a barrel length overall including a 2 in muzzle brake; the barrel alone is 18 in. Page shows one unlabeled price ($2,299.00) that conflicts with 'Starting at $2249' in the menu; not used. 7mm Backcountry appears twice in the table (two barrel lengths)."
+   },
+   "drop": [
+    "msrpUsd"
+   ]
+  },
+  "weatherby-model-307-adventure-sd": {
+   "why": "Re-read 2026-12-13: the table prints '24\"' as barrel OAL including a 2 in muzzle brake; the barrel alone is 22 in. The 20 chamberings match the page. Price on the page ($2,149.00) is unlabeled and not used.",
+   "set": {
+    "barrelLengthIn": 22,
+    "conditions": "Barrel 22 in; the page's 24 in is the barrel plus a 2 in muzzle brake.",
+    "asStated": ".22 Creedmoor: 7.3 lbs.; 4+1; Barrel OAL 24\" (22\" barrel + 2\" muzzle brake)",
+    "notes": "Page prints a barrel length overall including a 2 in muzzle brake; the barrel alone is 22 in. The page does call the Model 307 a bolt action rifle platform."
+   }
+  },
+  "weatherby-model-307-alpine-mdt": {
+   "why": "Re-read 2026-12-13: 21 chamberings and the .22 Creedmoor row (6.8 lbs, 3+1, 22 in barrel + 2 in brake) match. Only the notes change: the page does say 'bolt action rifle platform' on the Model 307 pages.",
+   "set": {
+    "notes": "Barrel 22 in is the barrel alone; the table's 24 in includes a 2 in muzzle brake. Page price ($3,249.00) is unlabeled and not used."
+   }
+  },
+  "weatherby-model-307-range-xp": {
+   "why": "Re-read 2026-12-13: the page is labeled 'NO LONGER IN PRODUCTION'. The 12 chamberings match the page, so all of them are listed as no longer made. No barrel, capacity or weight per caliber is printed, so none is kept.",
+   "past": [
+    ".243 Winchester",
+    ".240 Weatherby Magnum",
+    ".257 Weatherby Magnum",
+    "6.5 Creedmoor",
+    "6.5 Weatherby RPM",
+    ".270 Winchester",
+    ".280 Ackley Improved",
+    "7mm PRC",
+    "7mm Remington Magnum",
+    ".308 Winchester",
+    ".30-06 Springfield",
+    ".300 Winchester Magnum"
+   ]
+  },
+  "staccato-xl": {
+   "why": "Re-read 2026-12-13: the page prints 'Starting at $3,599.00' and does not label it MSRP, so no MSRP is kept. Capacity is printed '17+1 or 20+1'. The only chambering is 9x19 mm.",
+   "set": {
+    "capacity": "17+1 or 20+1",
+    "asStated": "9x19 mm; 17+1 or 20+1 Capacity; 5.4\" bull barrel; 38 oz (without optic and without magazine); 'crisp & clean single action pull'",
+    "conditions": "Weight without optic and without magazine."
+   },
+   "drop": [
+    "msrpUsd"
+   ]
+  },
+  "staccato-p4": {
+   "exclude": "Re-read 2026-12-13: the page read is the Staccato P page, which never calls the pistol P4. Where 'P4' appears on that page it is the HD P4 (4.0 in barrel, 32 oz), a different model, and the helper's 4.4 in figures are for the Staccato P. No page names the catalog's 'P4' with these figures."
+  },
+  "wilson-combat-sfx9": {
+   "why": "Re-read 2026-12-13: Wilson prints '$3,549' as 'Base price'; the word MSRP does not appear, so no MSRP is kept. 9mm is the only chambering; the first model listed is the 5-inch, so the 15 or 18 capacity is kept and no barrel or weight is claimed.",
+   "set": {
+    "asStated": "SFX9: 9mm; 15 or 18 rounds (3.25\" model 15)"
+   },
+   "drop": [
+    "msrpUsd"
+   ]
+  },
+  "fn-509-compact-mrd-comp": {
+   "why": "Re-read 2026-12-13: the page's description calls the pistol striker-fired (its spec row says 'Double-action'), so the action is striker-fired. Capacity is printed '10 rounds, or 12/15 rounds' (SKU 66-101794 ships 12 + 15, 66-101795 two 10s); the helper wrote '10 or 15'. 9mm is the only caliber. Other figures match.",
+   "set": {
+    "action": "Striker-fired semi-automatic",
+    "capacity": "10 or 12 or 15",
+    "notes": "Spec row prints Operation 'Double-action'; description elsewhere on the page calls it striker-fired. Capacity printed as '10 or 12/15 Rd.'. SKUs 66-101794 and 66-101795 (FDE)."
+   },
+   "figures": "SKUs 66-101794 and 66-101795, 9mm, FDE"
+  }
+ }
+}
