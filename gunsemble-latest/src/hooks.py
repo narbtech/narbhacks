@@ -263,7 +263,7 @@ hook('gu', 'gsxFitGu')
 # every gun in the fit table opens with its optic interface (so the app picks a slide with the cut), no optic, and the
 # parts its catalog entry lacks (GLOCK 12-18: most MOS and Gen6 models opened on a slide with no optic cut)
 hook('Om', 'gsxFitPrep')
-rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)","footprint.sw-core":"S&W M&P M2.0 C.O.R.E. (plates)","footprint.sig-pro":"SIG PRO optic cut (DeltaPoint Pro footprint)","footprint.sig-loc-compact":"SIG-LOC COMPACT optic cut (also takes Shield RMSc-footprint sights)"')
+rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)","footprint.sw-core":"S&W M&P M2.0 C.O.R.E. (plates)","footprint.sig-pro":"SIG PRO optic cut (DeltaPoint Pro footprint)","footprint.sig-loc-compact":"SIG-LOC COMPACT optic cut (also takes Shield RMSc-footprint sights)","footprint.ruger-rxm":"Ruger RXM optic cut (RMR, DeltaPoint Pro and RMSc patterns)","footprint.ruger-57":"Ruger-5.7: drilled and tapped for Ruger optic adapter plates"')
 hookpost('emt', 'gsxFitReconcile')
 hookpost('amt', 'gsxFitAssemble')
 hook('Da', 'gsxFitDa')
@@ -314,7 +314,7 @@ rep('["pf-fr-slim-rail","Slimline compact frame with rail","compact",ff,"short",
     '["gx-fr-slim-macro","Slim full-length frame with rail","compact",90,"short",{slim:!0},"Slim frame with a full-length grip for a 17-round flush magazine and a short rail, as on the SIG P365-XMACRO and the P365-FUSE."]]')
 rep('{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}}]',
     '{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}},'
-    '{id:"gx-mag-slim6",brand:"Factory",name:"Single-stack 6-round magazine",price:30,blurb:"The flush 6-round magazine of the single-stack subcompacts (GLOCK 42 in .380, GLOCK 43 in 9mm).",p:{rounds:6,end:58,style:"slim"}},...gsxFitMags()]')
+    '{id:"gx-mag-slim6",brand:"Factory",name:"Single-stack 6-round magazine",price:30,blurb:"The flush 6-round magazine of single-stack subcompacts such as the GLOCK 42 (.380) and 43 (9mm), the S&W Bodyguard 380 and the Ruger LCP II .380.",p:{rounds:6,end:58,style:"slim"}},...gsxFitMags()]')
 
 # ---------- other makers' pistols (2026-12-18, S&W step; code in real_fit.js): the base pistol is a GLOCK 19, so a
 # non-GLOCK catalog pistol opened with GLOCK's trigger, sights and magazines and listed GLOCK-only parts. Factory

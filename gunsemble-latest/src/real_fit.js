@@ -7,7 +7,8 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18) and SIG SAUER (12-19), each from its own guides and model pages (see their blocks).
+// Done next: Smith & Wesson (12-18), SIG SAUER and Ruger (12-19), each from its own guides and model pages (see their
+// blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
 // and drawn by assemble, plate prices, and the mounting panel's plate list (GSX_MOUNTS) made from the same table.
@@ -114,6 +115,22 @@ Object.assign(GSX_FIT_SRC, {
     chSigX509: C("https://chpws.com/product/sig-p320-x-five-m17-m18-romeo1pro-dpp-cut-to-holosun-509t-steel/", "SIG P320 X-Five / M17 / M18 Romeo1Pro / DPP cut to Holosun 509T (steel)"),
     chSigXEps: C("https://chpws.com/product/sig-p320-x-five-m17-m18-romeo1pro-dpp-cut-to-holosun-eps-eps-carry-scs-carry/", "SIG P320 X-Five / M17 / M18 Romeo1Pro / DPP cut to Holosun EPS / EPS Carry / SCS Carry"),
     chSigXRmr: C("https://chpws.com/product/sig-p320-legion-x-five-m17-m18-w-r1p-dpp-cut-to-rmr-sro-holosun-adapter-plate-w-10-8-rear-sight/", "SIG P320 Legion / X-Five / M17 / M18 w/ R1P / DPP cut to RMR / SRO / Holosun, with 10-8 rear sight")
+  });
+})();
+// Ruger (read 12-19): each model's spec sheet or models page on ruger.com, Ruger's RXM announcement, ShopRuger's pages
+// for Ruger's three Ruger-5.7 plates, and C&H's page for its RXM plate for Holosun K sights.
+(function () {
+  var D = "2026-12-19";
+  var R = function (u, t) { return gsxFitS(u, "Ruger", "manufacturer", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    rugerRxm: R("https://ruger.com/products/rxm/models.html", "RXM models (Optic Pattern: RMR, DPP, RMSc)"),
+    rugerRxmNews: R("https://ruger.com/news/2024-12-11.html", "Ruger and Magpul announce 9mm pistol collaboration (December 11, 2024)"),
+    rugerMax9: R("https://ruger.com/products/max-9/specSheets/3514.html", "MAX-9 Model 3514"),
+    ruger57: R("https://www.ruger.com/products/ruger57/specSheets/16412.html", "Ruger-5.7 Model 16412"),
+    rug90720: gsxFitS("https://shopruger.com/Ruger-57-Optic-Adapter-Plate-Burris-Vortex/productinfo/90720/", "Ruger (ShopRuger)", "manufacturer", "Ruger-5.7 optic adapter plate, Burris / Vortex (90720)", D),
+    rug90722: gsxFitS("https://shopruger.com/Ruger-57-Optic-Adapter-Plate-Docter-Meopta-EOTech-Insight-Sights/productinfo/90722/", "Ruger (ShopRuger)", "manufacturer", "Ruger-5.7 optic adapter plate, Docter / Meopta / EOTech / Insight (90722)", D),
+    rug90723: gsxFitS("https://shopruger.com/Ruger-57-Optic-Adapter-Plate-JPoint-Sig-Sauer-Shield-Sights/productinfo/90723/", "Ruger (ShopRuger)", "manufacturer", "Ruger-5.7 optic adapter plate, JPoint / SIG SAUER / Shield (90723)", D),
+    chRxmK: gsxFitS("https://chpws.com/product/ruger-rxm-to-holosun-407k-507k-ch-edc-edc-enclosed-olight-osight-s-ch-max-hnt-r-max/", "C&H Precision Weapons", "manufacturer", "Ruger RXM to Holosun 407K / 507K (RUG-RXM-RMSc-FIL)", D)
   });
 })();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
@@ -313,11 +330,38 @@ function gsxFitSigPlates() {
       src: ["chSigXRmr"], srcT: [tB + " The plate carries a 10-8 rear sight and needs the ROMEO1PRO / DPP cut."] })
   ];
 }
+// Ruger (12-19). The Ruger-5.7's slide is drilled and tapped for an optic adapter plate sold separately: ShopRuger lists
+// three, each $42.95, 6061-T6 aluminium, two #6-32 screws, each naming the sights it takes. The RXM's cut takes RMR, DPP
+// and RMSc sights directly; C&H makes an aluminium filler plate for Holosun's K sights (RUG-RXM-RMSc-FIL). C&H also
+// sells an RMR-pattern filler plate for the RXM, left out here: Ruger says those sights mount directly.
+function gsxFitRugerPlates() {
+  var s57 = "Ruger-5.7 slide (drilled and tapped for a plate)";
+  var r57 = function (o) { return gsxFitPlate(Object.assign({ brand: "Ruger", usd: 42.95, at: "ShopRuger", sys: ["ruger-57"], guns: ["ruger-ruger-57"], slide: s57, mat: "6061-T6 aluminum" }, o)); };
+  return [
+    r57({ id: "fit-rug-57-ff", name: "Ruger-5.7 optic adapter plate, for Burris FastFire and Vortex Viper", short: "Ruger-5.7 FastFire / Viper plate", fp: "docter", fits: ["gx-burris-ff3"],
+      what: "Burris FastFire and Vortex Viper", blurb: "Ruger's own plate (90720) for the Ruger-5.7: it screws to the drilled and tapped slide with two #6-32 screws and carries the Burris FastFire and the Vortex Viper.",
+      src: ["rug90720"], srcT: ["ShopRuger's page for plate 90720: for the Ruger-5.7 pistol; fits Burris FastFire and Vortex Viper sights; 6061-T6 aluminum; $42.95."] }),
+    r57({ id: "fit-rug-57-docter", name: "Ruger-5.7 optic adapter plate, for Docter, Meopta, EOTech, Insight and Noblex sights", short: "Ruger-5.7 Docter-pattern plate", fp: "docter", fits: ["gx-vortex-venom"],
+      what: "Docter-pattern sights (Ruger names Docter, Meopta, EOTech, Insight and Noblex)", blurb: "Ruger's own plate (90722) for the Ruger-5.7, for Docter-pattern sights: Ruger names Docter, Meopta, EOTech, Insight and Noblex. The open Vortex Venom has the Docter footprint.",
+      src: ["rug90722", "egwVenom"], srcT: ["ShopRuger's page for plate 90722: for the Ruger-5.7 pistol; fits Docter, Meopta, EOTech, Insight and Noblex sights; 6061-T6 aluminum; $42.95.", "EGW: the open Vortex Venom has the Docter / Noblex footprint (the 2025 Venom Enclosed has another)."] }),
+    r57({ id: "fit-rug-57-jp", name: "Ruger-5.7 optic adapter plate, for JPoint, Shield RMS and SIG ROMEOZero", short: "Ruger-5.7 JPoint / Shield plate", fp: "rmsc", fits: ["gx-shield-rmsc", "gx-sig-r0-elite"],
+      what: "JPoint, Shield and SIG ROMEOZero sights (not the Holosun 407K or 507K)", blurb: "Ruger's own plate (90723) for the Ruger-5.7, for the JPoint, Shield RMS and SIG ROMEOZero. Ruger notes that it does not fit the Holosun 407K or 507K.",
+      src: ["rug90723", "rugerMax9", "sigR0e"], srcT: ["ShopRuger's page for plate 90723: for the Ruger-5.7 pistol; fits the JPoint MRD, Shield RMS and SIG SAUER ROMEOZero, not the Holosun 407K or 507K; 6061-T6 aluminum; $42.95 (listed out of stock on 12-19).",
+        "Ruger's MAX-9 page gives JPoint and Shield RMSc as one optic pattern, so the Shield RMSc sits on this plate too.", "SIG puts the ROMEOZero Elite on the same Shield RMSc footprint as the ROMEOZero."] }),
+    gsxFitPlate({ id: "fit-ch-rxm-k", brand: "C&H Precision Weapons", name: "Ruger RXM plate, for Holosun 407K, 507K", short: "C&H RXM K plate", usd: 79.95, sys: ["ruger-rxm"], guns: ["ruger-rxm"], slide: "Ruger RXM slide",
+      fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], mat: "6061 aluminum", what: "Holosun 407K and 507K",
+      blurb: "Aluminium filler plate (RUG-RXM-RMSc-FIL) that sits in the RXM's optic cut and carries Holosun's K-footprint 407K and 507K, which the cut does not take directly.",
+      src: ["chRxmK"], srcT: ["C&H's page for this plate (RUG-RXM-RMSc-FIL): for the Ruger RXM; its title names the Holosun 407K and 507K and the box has screws for both (its fit list shows the 407K); 6061 aluminum; $79.95."] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
-    blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, and carries those K-footprint sights.",
-    specs: [["Made by", "Holosun"], ["For", "Holosun EPS Carry, SCS Carry"], ["Slide cut", "Shield RMSc (GLOCK 43X / 48 MOS)"], ["Comes with", "The EPS Carry and the SCS Carry, in the box"], GSX_FIT_THICK],
-    p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", gsxInBox: 1, sys: ["mos-slim"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry"], mat: null, usd: null, src: ["holoEpsCarry", "holoScsCarry"], srcT: ["Holosun's EPS Carry page lists this plate in the box.", "Holosun's SCS Carry page lists the same plate in its box."], what: "Holosun EPS Carry and SCS Carry" } },
+    blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's or the Ruger MAX-9's, and carries those K-footprint sights.",
+    specs: [["Made by", "Holosun"], ["For", "Holosun EPS Carry, SCS Carry"], ["Slide cut", "Shield RMSc (GLOCK 43X / 48 MOS, Ruger MAX-9)"], ["Comes with", "The EPS Carry and the SCS Carry, in the box"], GSX_FIT_THICK],
+    // Ruger step (12-19): Holosun's page calls it an "RMSc to K Footprint" plate for subcompact carry pistols; the MAX-9's
+    // cut is Ruger's JPoint / Shield RMSc pattern, so it sits there too. Not on the RXM: its cut is shared with the RMR and
+    // DeltaPoint Pro patterns, and C&H makes a filler plate for K sights there.
+    p: { gsxPlate: 1, slide: "Shield RMSc-cut slides (GLOCK 43X / 48 MOS, Ruger MAX-9)", gsxInBox: 1, sys: ["mos-slim", "ruger-max9"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry"], mat: null, usd: null, src: ["holoEpsCarry", "holoScsCarry"], srcT: ["Holosun's EPS Carry page lists this plate in the box: \"RMSc to K Footprint\".", "Holosun's SCS Carry page lists the same plate in its box."], what: "Holosun EPS Carry and SCS Carry" } },
   { id: "fit-ch-glx-eps", brand: "C&H Precision Weapons", name: "GLX-EPS plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H GLX-EPS plate", price: 51.99,
     blurb: "Machined plate for the GLOCK 43X and 48 MOS that carries Holosun's EPS, EPS Carry and SCS Carry. C&H sells it as the V4 MIL/LEO adapter.",
     specs: [["Made by", "C&H Precision Weapons"], ["For", "Holosun EPS, EPS Carry, SCS Carry"], ["Slide", "GLOCK 43X, 43X MOS, 48 MOS"], ["Material", "6061 aluminum"], ["Price", "$51.99 (C&H)"], GSX_FIT_THICK],
@@ -338,7 +382,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -483,6 +527,73 @@ GSX_FIT_SYS["mos-slim"].direct["gx-sig-romeox-compact"] = "sigRxc";
 GSX_FIT_SYS["mos-slim"].directWhy["gx-sig-romeox-compact"] = "SIG: the ROMEO-X COMPACT mounts directly on the GLOCK G43X and G48, with no adapter.";
 GSX_FIT_SYS["sw-shield-plus"].direct["gx-sig-romeox-compact"] = "sigRxc";
 GSX_FIT_SYS["sw-shield-plus"].directWhy["gx-sig-romeox-compact"] = "SIG: the ROMEO-X COMPACT mounts directly on the S&W M&P Shield Plus, with no adapter.";
+// ---- Ruger (12-19): each slide from its own Ruger page. The RXM's one cut takes three patterns directly (Ruger: "allows
+// for direct optic mounting of RMR, Delta Point Pro (DPP), and RMSc pattern optics"); the MAX-9's is the JPoint / Shield
+// RMSc pattern; the Ruger-5.7's slide is drilled and tapped for Ruger's own plates. An optic is listed as direct when its
+// own maker gives it one of those footprints (the optics guide's sources) and nothing says otherwise: SIG warns that
+// the ROMEO1PRO does not fit every DeltaPoint Pro cut, so it is left off the RXM; Holosun K sights are not RMSc, so they
+// need a plate (C&H's on the RXM, Holosun's own RMSc-to-K plate from the EPS Carry and SCS Carry box on the MAX-9).
+(function () {
+  var rmsc = function (g) {
+    return {
+      d: { "gx-shield-rmsc": g.src, "gx-sig-r0-elite": "sigR0e", "gx-sig-romeox-compact": "sigRxc", "gx-olight-osight-se": "olightSe", "gx-vortex-def-ccw": "at3Dccw" },
+      w: {
+        "gx-shield-rmsc": "Ruger: the {g} slide takes Shield RMSc pattern sights directly; this is the Shield RMSc itself.",
+        "gx-sig-r0-elite": "SIG lists the ROMEOZero Elite on the Shield RMSc footprint, which the {g} slide takes directly (Ruger).",
+        "gx-sig-romeox-compact": "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint, which the {g} slide takes directly (Ruger).",
+        "gx-olight-osight-se": "Olight lists the Osight SE with the RMSc footprint, which the {g} slide takes directly (Ruger).",
+        "gx-vortex-def-ccw": "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint, which the {g} slide takes directly (Ruger); Vortex's own page names none."
+      }
+    };
+  };
+  var mx = rmsc({ src: "rugerMax9" }), rx = rmsc({ src: "rugerRxmNews" });
+  var rmrW = "Ruger: the {g} slide takes RMR-pattern optics directly, and the {o} has the RMR footprint.";
+  ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t", "gx-swampfox-kingslayer"].forEach(function (id) { rx.d[id] = "rugerRxmNews"; rx.w[id] = rmrW; });
+  rx.w["po-rmr"] = "Ruger: the {g} slide takes RMR-pattern optics directly; this is Trijicon's RMR itself.";
+  Object.assign(rx.d, { "gx-leu-dpp": "rugerRxmNews", "gx-vortex-def-st": "rugerRxmNews", "gx-sig-romeox-pro": "sigRxp" });
+  Object.assign(rx.w, {
+    "gx-leu-dpp": "Ruger: the {g} slide takes DeltaPoint Pro (DPP) pattern optics directly; this is Leupold's DeltaPoint Pro itself.",
+    "gx-vortex-def-st": "Ruger: the {g} slide takes DeltaPoint Pro (DPP) pattern optics directly, and the Defender-ST has the DPP footprint.",
+    "gx-sig-romeox-pro": "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DeltaPoint Pro (DPP) footprint, which the {g} slide takes directly (Ruger)."
+  });
+  Object.assign(GSX_FIT_SYS, {
+    "ruger-rxm": {
+      name: "Ruger RXM optic cut", maker: "Ruger", mSrc: "rugerRxm", std: "footprint.ruger-rxm", cut: "rmr", cutSrc: "rugerRxmNews", slim: 0, cutName: "optic cut",
+      label: "Ruger RXM: one cut takes RMR, DeltaPoint Pro and RMSc pattern optics directly",
+      cutTxt: "Ruger: the {g} slide allows direct optic mounting of RMR, DeltaPoint Pro (DPP) and RMSc pattern optics. Holosun's K-footprint sights need C&H's plate made for the RXM.",
+      noteL: " cuts the {g} slide to take RMR, DeltaPoint Pro and RMSc pattern optics directly. Only optics with a documented fit are listed: those mount straight on; Holosun's 407K and 507K need C&H's plate, fitted for you under Optic plate.",
+      noteS: "Only optics that fit the {g} are listed. RMR, DPP and RMSc sights mount direct; Holosun K sights need a plate (Optic plate).",
+      plateL: "A plate sits in the slide's cut and carries an optic with another footprint. Each card names the plate's maker and the optics it is made for; the one your optic needs is fitted for you.",
+      needs: "The {o} has the {fp} footprint, none of the three the {g} slide takes directly (RMR, DeltaPoint Pro, RMSc), so it sits on a plate made for this slide (see Optic plate).",
+      fitted: "The {o} has the {fp} footprint; the {g} slide takes RMR, DeltaPoint Pro and RMSc sights directly.",
+      dNote: "Ruger cuts this slide for RMR, DeltaPoint Pro and RMSc pattern optics: this one mounts straight on, no plate needed.",
+      direct: rx.d, directWhy: rx.w, plates: ["fit-ch-rxm-k"]
+    },
+    "ruger-max9": {
+      name: "Ruger MAX-9 optic cut", maker: "Ruger", mSrc: "rugerMax9", std: "footprint.rmsc", cut: "rmsc", cutSrc: "rugerMax9", slim: 1, cutName: "optic cut",
+      label: "Ruger MAX-9: optic ready for JPoint and Shield RMSc pattern sights",
+      cutTxt: "Ruger: the {g} slide is optic ready for direct mounting of co-witnessed JPoint and Shield-pattern micro red dots (optic pattern: JPoint and Shield RMSc).",
+      noteL: " cuts the {g} slide for JPoint and Shield RMSc pattern sights. Only optics with a documented fit are listed: those mount straight on; Holosun's EPS Carry and SCS Carry sit on the RMSc-to-K plate from their box, fitted for you under Optic plate.",
+      noteS: "Only optics that fit the {g} are listed. RMSc sights mount direct; the EPS Carry and SCS Carry use the plate from their box (Optic plate).",
+      plateL: "Holosun packs an RMSc-to-K plate with the EPS Carry and SCS Carry: it sits in this RMSc-pattern cut and carries those K-footprint sights. It is fitted for you.",
+      needs: "The {o} has the {fp} footprint, not the Shield RMSc pattern the {g} slide is cut for, so it sits on the plate from its box (see Optic plate).",
+      fitted: "The {o} has the {fp} footprint and the {g} slide is cut for the JPoint / Shield RMSc pattern.",
+      dNote: "Ruger cuts this slide for JPoint and Shield RMSc pattern sights: this one mounts straight on, no plate needed.",
+      direct: mx.d, directWhy: mx.w, plates: ["fit-hs-rmsc-k"]
+    },
+    "ruger-57": {
+      name: "Ruger-5.7 optic plates", maker: "Ruger", mSrc: "ruger57", std: "footprint.ruger-57", cut: null, cutSrc: "ruger57", slim: 0, cutName: "drilled and tapped slide",
+      label: "Ruger-5.7: drilled and tapped for Ruger's optic adapter plates",
+      cutTxt: "Ruger: the {g} slide is drilled and tapped for mounting optics with an optic adapter plate, sold separately. Ruger makes three, each for its own group of sights.",
+      noteL: " drills and taps the {g} slide for its own optic adapter plates. Only optics one of those plates is made for are listed; the plate is fitted for you under Optic plate.",
+      noteS: "Only optics with a Ruger plate for the {g} are listed. Every optic sits on a plate, fitted for you (Optic plate).",
+      plateL: "Every optic sits on one of Ruger's three plates for the 5.7. Each card names the sights it is made for; the one your optic needs is fitted for you.",
+      needs: "The {g} takes every optic on one of Ruger's adapter plates, each made for the sights Ruger names (see Optic plate).",
+      fitted: "Ruger makes this plate for the {g} and names the {o}'s footprint for it.",
+      direct: {}, directWhy: {}, plates: ["fit-rug-57-ff", "fit-rug-57-docter", "fit-rug-57-jp"]
+    }
+  });
+})();
 // A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
 // COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
 // series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
@@ -579,6 +690,15 @@ Object.assign(GSX_FIT_GUNS, {
   "sig-sauer-p365-xmacro-comp": { sys: "sig-loc-compact", name: "P365-XMACRO Comp", src: "sig365xmc" },
   "sig-sauer-p365-380": { sys: "sig-compact-rmsc", name: "P365-380", src: "sig365380" },
   "sig-sauer-p322": { sys: "sig-p322", name: "P322", src: "sigP322" }
+});
+// Ruger's optic-ready pistols (12-19): the RXM (models page: "Optic Pattern: RMR, DPP, RMSc"; the Lipsey's A-CUT models
+// are not this catalog entry), the MAX-9 ("Optic Pattern: JPoint and Shield RMSc") and the Ruger-5.7 (model 16412: "drilled
+// and tapped for easy mounting of optics with separately available optic adapter plate"). The other Rugers here have no
+// optic cut (see GSX_FIT_LO).
+Object.assign(GSX_FIT_GUNS, {
+  "ruger-rxm": { sys: "ruger-rxm", name: "RXM", src: "rugerRxm" },
+  "ruger-max-9": { sys: "ruger-max9", name: "MAX-9", src: "rugerMax9" },
+  "ruger-ruger-57": { sys: "ruger-57", name: "Ruger-5.7", src: "ruger57" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -701,6 +821,47 @@ var GSX_FIT_LO = {
   };
   Object.keys(sig).forEach(function (k) { GSX_FIT_LO["sig-sauer-" + k] = sig[k]; });
 })();
+// Ruger: the base app opened the RXM, Security-9, LCP II .380, American Pistols, SR22 and LC9s on a G19-size slide with
+// an optic cut (so any optic went on), the MAX-9 on a slide with none, and the LCP family on a double-stack frame. Now each
+// opens with what its Ruger page gives (read 12-19): spec sheets for the RXM 19400 (4", 15+1, two Magpul PMAG 15 GL9,
+// flat-faced trigger, co-witness steel sights with a tritium front), MAX-9 3514 (3.2", one 12-round magazine, 4.42 in
+// tall), Ruger-5.7 16412 (4.94", 20+1, fibre-optic front with no colour given, drawn red), Security-9 3840 (4", 15+1) and
+// Compact 3818 (3.42", 10+1), LCP MAX 23702 and Manual Safety 13766 (2.8", 10-round, tritium front) and LCP II .22 LR
+// 13714 (2.8", 10+1); Ruger's announcements for the models no longer on its site: LCP II .380 (2016: 6+1, 3.71 in tall),
+// LC9s (2014: 3.12", 7 rounds), American Pistol (2015: 4.2", 17 rounds) and Compact (2016: 3.55", 12- and 17-round
+// magazines), SR22 (2012: .22 LR, two 10-round magazines; no barrel length given, drawn at 3.4"). None of those pages
+// names an optic cut. Nearest made part where no exact one exists: 3.1" slide for 2.8" and 3.2" barrels, 4" for 4.2",
+// 3.7" for 3.55". The SR22 has an external hammer that this striker-pistol drawing does not show; the Ruger-5.7's
+// drilled and tapped slide is drawn with the optic-cut slide (the base app allows an optic only on a cut slide).
+(function () {
+  var F = "gx-tr-factory-flat", C = "gx-tr-factory", S = "gx-si-factory", Fb = "gx-si-factory-fiber", TF = "gx-si-factory-tf";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  var rg = {
+    // optic ready
+    "rxm": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "px-mag-magpul-gl9-15", F, "gx-si-factory-cw"),
+    "max-9": lo("pf-fr-slim", "pf-sl-31", "pf-bbl-31", "gx-mag-slim12", C, S),
+    "ruger-57": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f20", C, Fb),
+    // no optic cut
+    "security-9": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c15", C, S),
+    "security-9-compact": lo("pf-fr-sub", "pf-sl-34-plain", "pf-bbl-34", "pf-mag-sub10", C, S),
+    "lcp-max-23702": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim10s", C, TF),
+    "lcp-max-manual-safety": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim10s", C, TF),
+    "lcp-ii-22-lr": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim10s", C, S),
+    "lcp-ii-380": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim6", C, S),
+    "lc9s": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim7", C, S),
+    "american-pistol-9mm": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f17", C, S),
+    "american-pistol-compact": lo("pf-fr-sub-rail", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-s12", C, S),
+    "sr22": lo("pf-fr-sub-rail", "pf-sl-34-plain", "pf-bbl-34", "pf-mag-sub10", C, S)
+  };
+  Object.keys(rg).forEach(function (k) { GSX_FIT_LO["ruger-" + k] = rg[k]; });
+})();
+// Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
+// GLOCK-pattern magazines, no stand-ins): Ruger's RXM announcement, "the RXM is designed to use 9mm magazines compatible
+// with compact or larger double-stack Glock pistols". Ruger also says "most major components" are designed for Gen 3
+// GLOCK parts, without saying which, so other GLOCK parts stay off the RXM until each part's maker lists it.
+var GSX_FIT_GLOCK_MAGS = ["ruger-rxm"];
+var GSX_FIT_GLOCK_MAG_SLOTS = ["magazine", "baseplate"];
+function gsxFitGlockMags(build) { return !!(build && build.firearmId && GSX_FIT_GLOCK_MAGS.indexOf(build.firearmId) >= 0); }
 function gsxFitT(t, fit, o, fp) { return String(t || "").replace(/\{g\}/g, fit ? fit.gun.name : "").replace(/\{o\}/g, o ? gsxFitName(o) : "").replace(/\{fp\}/g, gsxFitFpName(fp)); }
 
 var gsxFitPlateById = {};
@@ -797,7 +958,12 @@ function gsxFitHide(build, slot, opt) {
     if (!slot || !opt || !build || build.platform !== "pistol") return false;
     if (slot.id === "opticPlate") { var fitP = gsxFitFor(build); return !fitP || !gsxFitPlateOn(fitP, opt); }
     // another maker's pistol: no GLOCK-only parts; a GLOCK (or the base GLOCK 19): no stand-ins for other makers
-    if (slot.id !== "optic") { var ng = gsxFitNonGlock(build); if (ng ? gsxFitGlockOnly(opt) : GSX_FIT_STANDIN.test(opt.id)) return true; }
+    if (slot.id !== "optic") {
+      var ng = gsxFitNonGlock(build);
+      // a gun made for GLOCK-pattern magazines (the RXM) lists magazines and base pads as a GLOCK does
+      if (ng && GSX_FIT_GLOCK_MAG_SLOTS.indexOf(slot.id) >= 0 && gsxFitGlockMags(build)) ng = false;
+      if (ng ? gsxFitGlockOnly(opt) : GSX_FIT_STANDIN.test(opt.id)) return true;
+    }
     if (slot.id !== "optic") return false;
     var fit = gsxFitFor(build); if (!fit) return false;
     var r = gsxFitOptic(fit, opt);
@@ -879,7 +1045,7 @@ function gsxFitReconcile(res, before) {
   var b = res && res.build; if (!b || !b.picks || !res.changes) return null;
   // another maker's pistol: a magazine the base app swapped in to fit the grip is a GLOCK one; use the factory one
   var mg = b.picks.magazine, mgTo = GSX_FIT_MAG_FOR[mg];
-  if (mgTo && !(before && before.picks && before.picks.magazine === mg) && gsxFitNonGlock(b)) {
+  if (mgTo && !(before && before.picks && before.picks.magazine === mg) && gsxFitNonGlock(b) && !gsxFitGlockMags(b)) {
     var mgO = Ko(b, "magazine"), mgN = Ko({ picks: { magazine: mgTo } }, "magazine");
     if (mgO && mgN) {
       b.picks.magazine = mgTo;
@@ -1026,7 +1192,11 @@ function gsxFitSights() {
     { id: "gx-si-factory", brand: "Factory", name: "Factory white-dot sights", price: 40, blurb: "The standard-height white-dot sights the pistol ships with.", specs: [["Height", "Standard"], ["Dots", "White"]], p: { tall: !1, dot: "white" } },
     { id: "gx-si-factory-night", brand: "Factory", name: "Factory night sights", price: 100, blurb: "The tritium night sights the pistol ships with, at standard height.", specs: [["Height", "Standard"], ["Dots", "Tritium"]], p: { tall: !1, dot: "tritium" } },
     { id: "gx-si-factory-tall", brand: "Factory", name: "Factory optic-height night sights", price: 120, blurb: "Tall tritium night sights the pistol ships with, high enough to see through or past an optic.", specs: [["Height", "Optic / suppressor height"], ["Dots", "Tritium"]], p: { tall: !0, dot: "tritium" } },
-    { id: "gx-si-factory-fiber", brand: "Factory", name: "Factory fibre-optic front sight", price: 60, blurb: "The sights the pistol ships with: a fibre-optic front over a black rear. The maker's page gives no fibre colour, so it is drawn red.", specs: [["Height", "Standard"], ["Front", "Fibre optic (colour not given by the maker; drawn red)"]], p: { tall: !1, dot: "fiberRed", front: "fiberRed", rear: "serrated" } }
+    { id: "gx-si-factory-fiber", brand: "Factory", name: "Factory fibre-optic front sight", price: 60, blurb: "The sights the pistol ships with: a fibre-optic front over a black rear. The maker's page gives no fibre colour, so it is drawn red.", specs: [["Height", "Standard"], ["Front", "Fibre optic (colour not given by the maker; drawn red)"]], p: { tall: !1, dot: "fiberRed", front: "fiberRed", rear: "serrated" } },
+    // Ruger step (12-19): a tritium front over a plain rear (LCP MAX), and co-witness-height steel sights with a tritium
+    // front and a serrated, notched rear (RXM: Ruger's announcement; the serrated rear face from American Rifleman's report)
+    { id: "gx-si-factory-tf", brand: "Factory", name: "Factory sights, tritium front", price: 60, blurb: "The sights the pistol ships with: a tritium front sight over a plain black rear.", specs: [["Height", "Standard"], ["Front", "Tritium"], ["Rear", "Plain black"]], p: { tall: !1, dot: "tritium", front: "tritium", rear: "plain" } },
+    { id: "gx-si-factory-cw", brand: "Factory", name: "Factory co-witness sights, tritium front", price: 90, blurb: "Steel sights the pistol ships with, tall enough to line up in the lower part of a red dot's window: a tritium front over a serrated, notched black rear.", specs: [["Height", "Co-witness (optic height)"], ["Front", "Tritium"], ["Rear", "Serrated black"]], p: { tall: !0, dot: "tritium", front: "tritium", rear: "serrated" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
@@ -1060,10 +1230,11 @@ function gsxFitNonGlock(build) {
 // what a non-GLOCK magazine swap gives instead of a GLOCK magazine (the base app's pick by grip, Jpt)
 var GSX_FIT_MAG_FOR = { "pmag-15": "gx-mag-c15", "pmag-17": "gx-mag-f17" };
 // the base app's magazine pick for a catalog gun (z2t): a GLOCK picks among GLOCK's own and the base list, not the
-// stand-ins; any other maker's gun never gets a GLOCK magazine (SIG step: four SIGs opened with a Magpul GL9 21)
+// stand-ins; any other maker's gun never gets a GLOCK magazine (SIG step: four SIGs opened with a Magpul GL9 21), except
+// one made for GLOCK-pattern magazines (GSX_FIT_GLOCK_MAGS: the Ruger RXM)
 function gsxFitMagOnly(fa) {
   if (!fa || typeof gsxBrandEq !== "function") return void 0;
-  return gsxBrandEq(fa.brand, "Glock") ? function (o) { return !GSX_FIT_STANDIN.test(o.id); } : function (o) { return !gsxFitGlockOnly(o); };
+  return gsxBrandEq(fa.brand, "Glock") || GSX_FIT_GLOCK_MAGS.indexOf(fa.id) >= 0 ? function (o) { return !GSX_FIT_STANDIN.test(o.id); } : function (o) { return !gsxFitGlockOnly(o); };
 }
 // ---------- SIG's own pistol optics (12-19), added to the optics table (GSX_OPTICS, by a rep in hooks.py) so the app
 // makes them pistol options like the rest. From SIG's pages, its ROMEO-X manual (circle dot 2 MOA dot + 32 MOA circle;
