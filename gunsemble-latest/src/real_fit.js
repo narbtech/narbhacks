@@ -7,8 +7,8 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus and Springfield Armory (12-19), each from its own guides and
-// model pages (see their blocks).
+// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory and Heckler & Koch (12-19), each from its
+// own guides and model pages (see their blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
 // and drawn by assemble, plate prices, and the mounting panel's plate list (GSX_MOUNTS) made from the same table.
@@ -233,6 +233,38 @@ Object.assign(GSX_FIT_SRC, {
     sprXdm2Svc: S(R + "springfield-armory-unveils-latest-xd-mod-2-service-model/", "Springfield Armory unveils latest XD Mod.2 Service Model (September 8, 2015)"),
     arXdm2Sub: gsxFitS("https://americanrifleman.org/content/springfield-introduces-3-subcompact-xd-mod-2", "American Rifleman", "other", "Springfield introduces 3\" subcompact XD Mod.2 (November 14, 2014)", D),
     chSaHolok: gsxFitS("https://chpws.com/product/springfield-hellcat-to-holosun-407k-507k-adapter-plate/", "C&H Precision Weapons", "manufacturer", "Springfield Hellcat w/ RMSc footprint to Holosun 407K / 507K (SAHC-HOLOk)", D)
+  });
+})();
+// Heckler & Koch (read 12-19): HK USA's model pages (VP9A1 F and K: every model Optics Ready or Optics Equipped, with HK's
+// plate list; VP9 Match; VP9L OR; VP9SK, discontinued; the CC9 and its spec table), HK's VP series operator's manual (2021:
+// the models before the VP9A1, with and without the optics cut), HK's VP9SK release (2017), HK's webshop pages for the VP9
+// OR plates (plates 06 and 07 only at a retailer, Midwest Gun Works), Holosun's full-size EPS page and American
+// Rifleman's VP9 Match review.
+(function () {
+  var D = "2026-12-19";
+  var H = function (u, t) { return gsxFitS(u, "Heckler & Koch USA", "manufacturer", t, D); };
+  var P = "https://hk-usa.com/product/", WS = "https://us.hkwebshop.com/hkstorefront/hk/", A = "Handgun-Parts/Handgun-Accessories/";
+  var M = function (n, t) { return gsxFitS("https://www.midwestgunworks.com/page/mgwi/prod/" + n, "Midwest Gun Works", "retailer", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    hkVp9a1F: H(P + "vp9a1-f/", "VP9A1 F: Optics Ready and Optics Equipped models; optic plate options 01 to 07, EPS plate, 509T plate"),
+    hkVp9a1K: H(P + "vp9a1-k/", "VP9A1 K: Optics Ready and Optics Equipped models"),
+    hkMatch: H(P + "vp9-match/", "VP9 Match: Optics Ready models, mounting plates sold separately"),
+    hkVp9lOr: H(P + "vp9l-or-leo/", "VP9L OR"),
+    hkVp9sk: H(P + "vp9sk/", "VP9SK - Discontinued"),
+    hkVp9skNews: H("https://hk-usa.com/2017/04/24/hks-striker-fired-vp9sk-introduced/", "HK's striker fired VP9SK introduced (April 24, 2017)"),
+    hkVpMan: H("https://hk-usa.com/wp-content/uploads/2023/09/VP-Series-Operator-Manual-3_2021.pdf", "VP series operator's manual, 2021 (VP9, VP9 Optic Ready, VP9 Tactical and Tactical OR, VP9L and VP9L OR, VP9SK)"),
+    hkCc9: H(P + "cc9/", "CC9: Optics Ready and Optics Equipped (Vortex Defender CCW, VTX CCW) models"),
+    hkCc9Spec: H("https://hk-usa.com/?p=6705", "CC9 specifications: \"RMSc / 407k footprint\""),
+    hkWsP2: H(WS + "en/" + A + "VP9-Optics-Plate-%232/p/50254262", "HK webshop: Optics Plate #2 for VP9 Optic Ready Models (50254262)"),
+    hkWsP4: H(WS + "en/" + A + "Optics-Plate-%234-for-VP-Optics-Ready-Models/p/50254264", "HK webshop: Optics Plate #4 for VP Optics Ready Models (50254264)"),
+    hkWsP5: H(WS + "de/" + A + "Optics-Plate-%235-for-VP9-Optic-Ready-Models/p/50254265", "HK webshop: Optics Plate #5 for VP9 Optic Ready Models (50254265)"),
+    hkWsK: H(WS + "de/" + A + "Holosun-K-Optics-plate-for-VP9-OR-Models/p/51000381", "HK webshop: Holosun K Optics plate for VP9 OR Models (51000381)"),
+    hkWs509: H(WS + "en/" + A + "509T-Optics-plate-for-VP9-OR-Models/p/51000792", "HK webshop: 509T Optics plate for VP9 OR Models (51000792)"),
+    hkWsMatch: H(WS + "en/Handgun-Parts/c/400?q=:relevance:model:VP9+Match+OR+", "HK webshop: parts for the VP9 Match OR"),
+    mgwHk6: M("50257961", "Heckler and Koch VP9 Optics Ready Mounting Plate #6, Aimpoint ACRO"),
+    mgwHk7: M("50236732", "Heckler and Koch VP9 Optics Ready Mounting Plate #7, Shield RMSc"),
+    holoEpsFull: gsxFitS("https://www.holosun.com/products/pistol-sights/eps/eps-red-2.html", "Holosun", "manufacturer", "EPS (full size), red 2 MOA: direct mount, K footprint", D),
+    arMatch: gsxFitS("https://americanrifleman.org/content/review-heckler-koch-vp9-match", "American Rifleman", "other", "Review: Heckler & Koch VP9 Match (January 2, 2024)", D)
   });
 })();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
@@ -631,6 +663,58 @@ function gsxFitSpringfieldPlates() {
       src: ["chSaHolok"], srcT: ["C&H's page: SAHC-HOLOk, $51.49, 6061 aluminum, MIL-SPEC Type III hard anodized black; for the Springfield Hellcat Pro, Hellcat RDP and Hellcat with the RMSc footprint; Holosun 407K and 507K; mounts them without modifying the slide's recoil posts."] })
   ];
 }
+// Heckler & Koch (12-19). VP9 optics-ready slides (VP9A1 F and K, VP9 Match): HK's own steel plates, each for a
+// footprint, sold separately (HK's VP manual: "Not included with VP Optic Ready"); HK's webshop says each "works with all
+// VP9OR models". Plates 01 (Meopta MeoSight III, EOTech MRDS, Noblex Sight III, Meprolight microRDS) and 03 (C-More STS2)
+// carry no sight in this catalog, so they are left out. HK's VP9A1 manual puts the FastFire 2 / 3 on plate 1, against
+// HK's model pages and webshop (plate 05); those two are followed. Plates 06 and 07 are on HK's model pages but not in
+// its webshop, so they are priced at a retailer. A sight HK does not name is listed when its own maker gives it a named
+// one's footprint; not the Steiner MPS (HK names only the ACRO for plate 06, and C&H makes separate MPS plates for
+// other pistols) or SIG's ROMEO1PRO (SIG: it does not fit every DeltaPoint Pro cut).
+function gsxFitHkPlates() {
+  var G = ["hk-vp9a1-f", "hk-vp9a1-k", "hk-vp9-match"], WS = "HK's webshop", MG = "Midwest Gun Works, a retailer";
+  var pl = function (o) { return gsxFitPlate(Object.assign({ brand: "Heckler & Koch", sys: ["hk-vp9-or"], guns: G, slide: "HK VP9 optics-ready slide (VP9A1 F, VP9A1 K, VP9 Match)", mat: "Steel" }, o)); };
+  var tWs = function (n, pn, what) { return "HK's webshop: " + n + " (" + pn + "), $50.99, steel; \"Plate works with all VP9OR models\"; " + what + "."; };
+  var tA1 = function (t) { return "HK's VP9A1 F page, optic plate options: " + t + "."; };
+  var tMa = "HK's webshop lists this plate among the parts for the VP9 Match OR.";
+  var rmsc = ["gx-shield-rmsc", "gx-sig-r0-elite", "gx-sig-romeox-compact", "gx-olight-osight-se", "gx-vortex-def-ccw"], sR = ["sigR0e", "sigRxc", "olightSe", "at3Dccw"];
+  var tR = ["SIG lists the ROMEOZero Elite on the Shield RMSc footprint.", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint.",
+    "Olight lists the Osight SE with the RMSc footprint.", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint; Vortex's own page names none."];
+  return [
+    pl({ id: "fit-hk-vp9-p2", name: "VP9 OR optics plate 02, for Trijicon RMR, Holosun", short: "HK VP9 plate 02", usd: 50.99, at: WS, fp: "rmr",
+      fits: ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t", "gx-swampfox-kingslayer"],
+      what: "RMR-footprint sights: Trijicon RMR (and SRO, RCR), Holosun 407C, 507C and 508T, Swampfox Kingslayer",
+      blurb: "HK's own steel plate 02 (50254262) for the Trijicon RMR and Holosun's RMR-footprint sights on an optics-ready VP9 slide; the SRO, RCR and Kingslayer share the RMR footprint. HK says it does not take the Holosun 507K or the Trijicon RMRcc.",
+      src: ["hkWsP2", "hkVp9a1F"], srcT: [tWs("Optics Plate #2 for VP9 Optic Ready Models", "50254262", "compatible with the Trijicon RMR and Holosun, not the Holosun 507K or the Trijicon RMRcc"), tA1("Plate 02, Trijicon RMR, Holosun (part no. 50254262)")] }),
+    pl({ id: "fit-hk-vp9-p4", name: "VP9 OR optics plate 04, for Leupold DeltaPoint", short: "HK VP9 plate 04", usd: 50.99, at: WS, fp: "dpp",
+      fits: ["gx-leu-dpp", "gx-vortex-def-st", "gx-sig-romeox-pro"], what: "DeltaPoint Pro-footprint sights: Leupold DeltaPoint Pro, Vortex Defender-ST, SIG ROMEO-X PRO",
+      blurb: "HK's own steel plate 04 (50254264) for the Leupold DeltaPoint on an optics-ready VP9 slide. The Vortex Defender-ST and SIG's ROMEO-X PRO have the DeltaPoint Pro footprint; SIG's ROMEO1PRO is left off (SIG: it does not fit every DeltaPoint Pro cut).",
+      src: ["hkWsP4", "hkVp9a1F", "sigRxp", "swFit"], srcT: [tWs("Optics Plate #4 for VP Optics Ready Models", "50254264", "compatible with the Leupold DeltaPoint"), tA1("Plate 04, Leupold DeltaPoint (part no. 50254264)"),
+        "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DeltaPoint Pro footprint.", "S&W's fitment guide puts the Vortex Defender-ST on the DeltaPoint Pro footprint."] }),
+    pl({ id: "fit-hk-vp9-p5", name: "VP9 OR optics plate 05, for Burris FastFire, Vortex Viper, Venom", short: "HK VP9 plate 05", usd: 50.99, at: WS, fp: "docter",
+      fits: ["gx-burris-ff3", "gx-vortex-venom"], what: "Burris FastFire 2 and 3, Vortex Viper and Venom",
+      blurb: "HK's own steel plate 05 (50254265) for the Burris FastFire 2 and 3 and the Vortex Viper and Venom on an optics-ready VP9 slide.",
+      src: ["hkWsP5", "hkVp9a1F"], srcT: [tWs("Optics Plate #5 for VP9 Optic Ready Models", "50254265", "compatible with the Burris FastFire 2 & 3 and the Vortex Viper & Venom"), tA1("Plate 05, Burris Fastfire 2 & 3, Vortex Viper & Venom (part no. 50254265)")] }),
+    pl({ id: "fit-hk-vp9-p6", name: "VP9 OR optics plate 06, for Aimpoint ACRO", short: "HK VP9 plate 06", usd: 49, at: MG, fp: "acro",
+      fits: ["po-acro"], what: "Aimpoint ACRO",
+      blurb: "HK's own steel plate 06 (50257961) with the Aimpoint ACRO's footprint, for an optics-ready VP9 slide. HK's webshop does not list it; the price is a retailer's.",
+      src: ["mgwHk6", "hkVp9a1F"], srcT: ["Midwest Gun Works (a retailer): Heckler and Koch VP9 Optics Ready Mounting Plate #6, Aimpoint ACRO (50257961), $49.00, steel; it provides an Aimpoint ACRO mounting footprint.", tA1("Plate 06, ACRO (part no. 50257961)")] }),
+    pl({ id: "fit-hk-vp9-p7", name: "VP9 OR optics plate 07, for Shield RMSc", short: "HK VP9 plate 07", usd: 49, at: MG, fp: "rmsc",
+      fits: rmsc, what: "Shield RMSc-footprint sights: Shield RMSc, SIG ROMEOZero Elite and ROMEO-X COMPACT, Olight Osight SE, Vortex Defender-CCW",
+      blurb: "HK's own steel plate 07 (50236732) with the Shield RMSc's footprint, for an optics-ready VP9 slide; the other sights here have the same footprint, by their makers. HK's webshop does not list it; the price is a retailer's.",
+      src: ["mgwHk7", "hkVp9a1F"].concat(sR), srcT: ["Midwest Gun Works (a retailer): Heckler and Koch VP9 Optics Ready Mounting Plate #7, Shield RMSc (50236732), $49.00, steel; it provides a Shield RMSc mounting footprint; sold out on 12-19.", tA1("Plate 07, Shield (part no. 50236732)")].concat(tR) }),
+    pl({ id: "fit-hk-vp9-k", name: "VP9 OR Holosun K plate (EPS plate), for Holosun K sights, Shield RMSc", short: "HK VP9 Holosun K plate", usd: 50.99, at: WS, fp: "k",
+      fits: ["gx-holo-407k", "gx-holo-507k", "po-eps", "gx-holo-eps", "gx-holo-scs-carry"].concat(rmsc),
+      what: "Holosun K-footprint sights (407K, 507K, EPS Carry, EPS, SCS Carry) and Shield RMSc-footprint sights",
+      blurb: "HK's own steel plate (51000381) for Holosun's K-footprint sights on an optics-ready VP9 slide; HK's VP9A1 pages call it the EPS plate. HK says it takes the Shield RMSc too, so the RMSc-footprint sights are listed on it as well.",
+      src: ["hkWsK", "hkVp9a1F", "hkWsMatch", "holoEpsFull", "holoScsCarry"].concat(sR), srcT: [tWs("Holosun K Optics plate for VP9 OR Models", "51000381", "compatible with Holosun K optics and the Shield RMSc"), tA1("EPS Plate, Holosun EPS Carry (part no. 51000381)"), tMa,
+        "Holosun: the full-size EPS mounts directly on the K footprint.", "Holosun gives the SCS Carry the K footprint."].concat(tR) }),
+    pl({ id: "fit-hk-vp9-509", name: "VP9 OR 509T plate, for Holosun 509T", short: "HK VP9 509T plate", usd: 50.99, at: WS, fp: "509t",
+      fits: ["gx-holo-509t"], what: "Holosun 509T",
+      blurb: "HK's own steel plate (51000792) for Holosun's enclosed 509T on an optics-ready VP9 slide.",
+      src: ["hkWs509", "hkVp9a1F", "hkWsMatch"], srcT: [tWs("509T Optics plate for VP9 OR Models", "51000792", "compatible with the Holosun 509T"), tA1("509T Plate, Holosun 509T (part no. 51000792)"), tMa] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, the Ruger MAX-9's or a Springfield Hellcat OSP's, and carries those K-footprint sights.",
@@ -661,7 +745,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -1015,6 +1099,49 @@ Object.assign(GSX_FIT_SYS, {
     }
   });
 })();
+// ---- Heckler & Koch (12-19), each model read on its own HK page. VP9A1 F and K, VP9 Match: HK's optics-ready cut with a
+// cover plate, in place of which the optic sits on one of HK's own plates (gsxFitHkPlates). CC9: HK's spec table gives
+// its optics-ready slide the "RMSc / 407k footprint" and HK sells CC9s with the Vortex Defender-CCW fitted, so Shield
+// RMSc and Holosun K-footprint sights mount directly (not the full-size EPS, Holosun's sight for larger slides).
+(function () {
+  var S = "hkCc9Spec", fp = " which HK lists for the {g}'s optics-ready slide.";
+  var cd = {
+    "gx-shield-rmsc": [S, "HK lists the {g}'s optics-ready footprint as RMSc / 407K; this is the Shield RMSc itself."],
+    "gx-holo-407k": [S, "HK lists the {g}'s optics-ready footprint as RMSc / 407K, and a CC9 sold with the 407K fitted."],
+    "gx-holo-507k": [S, "HK lists the {g}'s optics-ready footprint as RMSc / 407K; the 507K has the 407K's K footprint."],
+    "po-eps": ["holoEpsCarry", "Holosun gives the EPS Carry the K footprint, the 407K's," + fp],
+    "gx-holo-scs-carry": ["holoScsCarry", "Holosun gives the SCS Carry the K footprint, the 407K's," + fp],
+    "gx-sig-r0-elite": ["sigR0e", "SIG lists the ROMEOZero Elite on the Shield RMSc footprint," + fp],
+    "gx-sig-romeox-compact": ["sigRxc", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint," + fp],
+    "gx-olight-osight-se": ["olightSe", "Olight lists the Osight SE with the RMSc footprint," + fp],
+    "gx-vortex-def-ccw": ["hkCc9", "HK sells the {g} optics equipped, with the Vortex Defender-CCW fitted."]
+  };
+  var d = {}, w = {};
+  Object.keys(cd).forEach(function (id) { d[id] = cd[id][0]; w[id] = cd[id][1]; });
+  Object.assign(GSX_FIT_SYS, {
+    "hk-vp9-or": {
+      name: "HK VP9 optics-ready plates", maker: "Heckler & Koch", mSrc: "hkVp9a1F", std: "footprint.hk-vp9-or", cut: null, cutSrc: "hkVp9a1F", slim: 0, cutName: "optics-ready cut",
+      label: "HK VP9 optics ready: every optic sits on one of HK's own plates",
+      cutTxt: "HK's optics-ready VP9 slides (the VP9A1, the VP9 Match and the other OR models) have a machined optics cut with a cover plate. The optic sits on one of HK's steel plates in its place, each for a footprint: 02 for the Trijicon RMR and Holosun, 04 for the Leupold DeltaPoint, 05 for the Burris FastFire and Vortex Viper / Venom, 06 for the Aimpoint ACRO, 07 for the Shield RMSc, and plates for Holosun's K sights and its 509T. HK sells them separately.",
+      noteL: "'s optics-ready slide on the {g} takes every optic on one of HK's own plates, in place of the cover plate. Only optics one of those plates is made for are listed; the plate is fitted for you under Optic plate.",
+      noteS: "Only optics with an HK plate for the {g} are listed. Every optic sits on a plate, fitted for you (Optic plate).",
+      plateL: "Every optic sits on one of HK's steel plates, each for its own footprint, sold separately. Plates 01 (Meopta, EOTech MRDS, Noblex) and 03 (C-More STS2) are not shown: none of their sights is in this catalog. The one your optic needs is fitted for you.",
+      needs: "The {g}'s optics-ready cut takes an optic on the HK plate made for its footprint; the {o} has the {fp} footprint (see Optic plate).",
+      fitted: "HK makes this plate for the {o}'s {fp} footprint on the {g}.",
+      direct: {}, directWhy: {}, plates: ["fit-hk-vp9-p2", "fit-hk-vp9-p4", "fit-hk-vp9-p5", "fit-hk-vp9-p6", "fit-hk-vp9-p7", "fit-hk-vp9-k", "fit-hk-vp9-509"]
+    },
+    "hk-cc9": {
+      name: "HK CC9 optic cut", maker: "Heckler & Koch", mSrc: S, std: "footprint.rmsc", cut: "rmsc", cutSrc: S, slim: 1, cutName: "optics-ready cut",
+      label: "HK CC9: optics ready for Shield RMSc and Holosun K (407K) pattern sights",
+      cutTxt: "HK's spec table gives the CC9's optics-ready slide the RMSc / 407K footprint: Shield RMSc and Holosun K-pattern sights mount straight on, with no plate. HK also sells the CC9 optics equipped, with a Vortex Defender-CCW fitted.",
+      noteL: " cuts the {g} slide for the RMSc / 407K footprint. Only optics with a documented fit are listed; they mount straight on, no plate.",
+      noteS: "Only optics with a documented fit for the {g}'s cut are listed. They mount straight on, no plate.",
+      plateL: "", needs: "", fitted: "",
+      dNote: "HK cuts this slide for the RMSc / 407K footprint: this optic mounts straight on, no plate needed.",
+      direct: d, directWhy: w, plates: []
+    }
+  });
+})();
 // A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
 // COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
 // series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
@@ -1159,6 +1286,16 @@ Object.assign(GSX_FIT_GUNS, {
   "springfield-armory-hellcat-osp": { sys: "spr-micro", name: "Hellcat OSP", src: "sprHcOsp" },
   "springfield-xd-m-elite-4-5-osp-threaded-9mm": { sys: "spr-xd-osp", name: "XD-M Elite 4.5\" OSP Threaded", src: "sprXdmeOspT" },
   "springfield-xd-m-elite-4-5-osp-10mm": { sys: "spr-xd-osp", name: "XD-M Elite 4.5\" OSP 10mm", src: "sprXdmeOsp10" }
+});
+// Heckler & Koch's optic-ready pistols (12-19). Every VP9A1 F and VP9A1 K on HK's pages is Optics Ready or Optics
+// Equipped and every VP9 Match is Optics Ready, so the catalog's are too; so is every CC9 (filed until now as an HK SP5
+// pistol-caliber carbine: fixed in hooks.py). Not here: the VP9, VP9 Tactical and VP9L, which HK's VP manual lists both
+// with and without the optics cut (the catalog's names have no OR), and the VP9SK, which never had one.
+Object.assign(GSX_FIT_GUNS, {
+  "hk-vp9a1-f": { sys: "hk-vp9-or", name: "VP9A1 F", src: "hkVp9a1F" },
+  "hk-vp9a1-k": { sys: "hk-vp9-or", name: "VP9A1 K", src: "hkVp9a1K" },
+  "hk-vp9-match": { sys: "hk-vp9-or", name: "VP9 Match", src: "hkMatch" },
+  "hk-cc9": { sys: "hk-cc9", name: "CC9", src: "hkCc9Spec" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -1409,6 +1546,29 @@ var GSX_FIT_LO = {
     "springfield-armory-xd-s-mod-2-3-3": lo("gx-fr-slim-sub", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim7s", C, TS),
     "springfield-armory-xd-mod-2-service-4": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f16", C, "pf-si-fiber-red"),
     "springfield-armory-xd-mod-2-sub-compact-3": lo("pf-fr-sub-rail", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-s13", C, FB)
+  });
+})();
+// Heckler & Koch (12-19), from HK's pages: VP9A1 F (4.53", 17 rounds; OR models: tritium front, blacked-out serrated
+// rear), VP9A1 K (4.09", 15), VP9 Match (5.51", four 20-round magazines; drift-adjustable three-dot sights, American
+// Rifleman), CC9 (3.32", 10 and 12 rounds, rail; tritium front, serrated rear). With no cut, from HK's VP manual: the VP9
+// (4.09", luminous three-dot sights), VP9 Tactical (4.70" threaded; "either tritium or various high profile sights",
+// drawn tall with white dots), VP9L (about 5": HK's VP9L OR page; fibre-optic front, adjustable rear) and VP9SK (3.39",
+// 10-round compact magazines, rail). Drawn on the nearest slides: 4.5" for 4.53" and 4.70", 5.3" for 5.51", 3.4" for
+// 3.32" and 3.39". Not drawn: HK's own slide and frame shapes, the VP9's paddle magazine release.
+(function () {
+  var C = "gx-tr-factory", W = "gx-si-factory", TS = "gx-si-factory-tfs";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  Object.assign(GSX_FIT_LO, {
+    // optic ready
+    "hk-vp9a1-f": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f17", C, TS),
+    "hk-vp9a1-k": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c15", C, TS),
+    "hk-vp9-match": lo("pf-fr-full", "pf-sl-53", "pf-bbl-53", "gx-mag-f20", C, W),
+    "hk-cc9": lo("gx-fr-slim-sub-rail", "pf-sl-34", "pf-bbl-34", "gx-mag-slim10s", C, TS),
+    // no optic cut
+    "hk-vp9": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f17", C, W),
+    "hk-vp9-tactical": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45t", "gx-mag-f17", C, "gx-si-factory-cwh"),
+    "hk-vp9l": lo("pf-fr-full", "pf-sl-50-plain", "pf-bbl-50", "gx-mag-f17", C, "gx-si-factory-fiber"),
+    "hk-vp9sk": lo("pf-fr-sub-rail", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-s10", C, W)
   });
 })();
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
@@ -1778,7 +1938,9 @@ var GSX_FIT_MAGS = [["gx-mag-s12", "Subcompact", 12, 58], ["gx-mag-c13", "Compac
   ["gx-mag-c10", "Compact", 10, 78], ["gx-mag-c12", "Compact", 12, 78], ["gx-mag-c17", "Compact", 17, 78], ["gx-mag-f22", "Full-size", 22, 94], ["gx-mag-slim15", "Slim compact", 15, 78, 1],
   // Springfield step (12-19): the Hellcat's 11-round flush magazine (slim micro grip), the XD-M Elite 3.8" Compact's 14
   // and the 3" XD Mod.2 Sub-Compact's 13
-  ["gx-mag-slim11s", "Slim micro", 11, 58, 1], ["gx-mag-c14", "Compact", 14, 78], ["gx-mag-s13", "Subcompact", 13, 58]];
+  ["gx-mag-slim11s", "Slim micro", 11, 58, 1], ["gx-mag-c14", "Compact", 14, 78], ["gx-mag-s13", "Subcompact", 13, 58],
+  // HK step (12-19): the VP9SK's 10-round flush magazine (a double-stack subcompact grip)
+  ["gx-mag-s10", "Subcompact", 10, 58]];
 function gsxFitMags() {
   return GSX_FIT_MAGS.map(function (m) {
     var ext = m[3] > 94, r = { id: m[0], brand: "Factory", name: m[1] + " " + m[2] + "-round " + (ext ? "extended " : "") + "magazine", price: 30,
@@ -1789,7 +1951,7 @@ function gsxFitMags() {
     return r;
   });
 }
-var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|s13|c9|c10|c12|c13|c14|c15|c17|f1[0-9]|f2[0-3]|slim7|slim7s|slim8|slim10s|slim11s|slim12|slim15|slim17|slim21)$/;
+var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s10|s12|s13|c9|c10|c12|c13|c14|c15|c17|f1[0-9]|f2[0-3]|slim7|slim7s|slim8|slim10s|slim11s|slim12|slim15|slim17|slim21)$/;
 // Parts made for GLOCK pistols only: by maker, by name, or the base list's GLOCK-pattern parts that say so in their
 // blurbs (ZEV's and Faxon's G19 parts, Ameriglo GL sights, Vickers controls, the triggers with a GLOCK-style safety tab).
 var GSX_FIT_GLOCK_IDS = ["sl-zev", "bb-flush", "bb-threaded", "pt-zev", "pt-apex", "mw-zev", "pm-comp", "ps-supp", "ps-supp-trit", "pf-ctl-vickers-stop", "pf-ctl-vickers-catch", "pf-ctl-ext-both", "pf-tr-curved-red", "pf-tr-flat-gold"];

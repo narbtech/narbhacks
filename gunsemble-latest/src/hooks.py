@@ -263,7 +263,7 @@ hook('gu', 'gsxFitGu')
 # every gun in the fit table opens with its optic interface (so the app picks a slide with the cut), no optic, and the
 # parts its catalog entry lacks (GLOCK 12-18: most MOS and Gen6 models opened on a slide with no optic cut)
 hook('Om', 'gsxFitPrep')
-rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)","footprint.sw-core":"S&W M&P M2.0 C.O.R.E. (plates)","footprint.sig-pro":"SIG PRO optic cut (DeltaPoint Pro footprint)","footprint.sig-loc-compact":"SIG-LOC COMPACT optic cut (also takes Shield RMSc-footprint sights)","footprint.ruger-rxm":"Ruger RXM optic cut (RMR, DeltaPoint Pro and RMSc patterns)","footprint.ruger-57":"Ruger-5.7: drilled and tapped for Ruger optic adapter plates","footprint.cz-p10-or":"CZ P-10 optics-ready cut (cover plate; every optic on an adapter plate)","footprint.taurus-g3-toro":"Taurus G3 T.O.R.O.: four Taurus mounting plates in the box","footprint.taurus-tx22c":"TaurusTX 22 Competition: two Taurus adapter plates in the box","footprint.spr-vis":"Springfield Echelon Variable Interface System (pins; ACRO and Docter sights on a Springfield plate)","footprint.spr-xd-osp":"Springfield XD OSP: four Springfield mounting plates"')
+rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)","footprint.sw-core":"S&W M&P M2.0 C.O.R.E. (plates)","footprint.sig-pro":"SIG PRO optic cut (DeltaPoint Pro footprint)","footprint.sig-loc-compact":"SIG-LOC COMPACT optic cut (also takes Shield RMSc-footprint sights)","footprint.ruger-rxm":"Ruger RXM optic cut (RMR, DeltaPoint Pro and RMSc patterns)","footprint.ruger-57":"Ruger-5.7: drilled and tapped for Ruger optic adapter plates","footprint.cz-p10-or":"CZ P-10 optics-ready cut (cover plate; every optic on an adapter plate)","footprint.taurus-g3-toro":"Taurus G3 T.O.R.O.: four Taurus mounting plates in the box","footprint.taurus-tx22c":"TaurusTX 22 Competition: two Taurus adapter plates in the box","footprint.spr-vis":"Springfield Echelon Variable Interface System (pins; ACRO and Docter sights on a Springfield plate)","footprint.spr-xd-osp":"Springfield XD OSP: four Springfield mounting plates","footprint.hk-vp9-or":"HK VP9 optics ready: every optic on one of HK\'s own plates"')
 hookpost('emt', 'gsxFitReconcile')
 hookpost('amt', 'gsxFitAssemble')
 hook('Da', 'gsxFitDa')
@@ -294,6 +294,9 @@ rep('function gsxMountsFor(o) { return GSX_MOUNTS.filter(function (m) { return m
 rep('  var list = gsxMountsFor(o);\n  var mine = sys && sys.sys ?', '  var list = gsxMountsFor(o), gfd = gsxFitDirectNote(o, sys);\n  var mine = sys && sys.sys ?')
 rep('  return gsxH("div", null,\n    gsxH("p", { className: "gsx-d", style: { marginBottom: "6px" } }, list.length + " plates and mounts fit the "',
     '  return gsxH("div", null, gfd,\n    gsxH("p", { className: "gsx-d", style: { marginBottom: "6px" } }, list.length + " plates and mounts fit the "')
+# HK's CC9 is a striker-fired micro-compact pistol (HK USA: "micro-compact, striker-fired, pistol", 3.32" barrel,
+# optics ready with the "RMSc / 407k footprint"); the catalog filed it as an HK SP5 pistol-caliber carbine (12-19)
+rep('Wr("hk-cc9",yo,"CC9","HK SP5","handgun.large",{variant:"CC9"})', 'Wr("hk-cc9",yo,"CC9","HK CC9","handgun.striker")')
 # Holosun EPS Carry (holosun.com, 12-18): 1.23 oz; red, green or gold; the plate in its box is RMSc-to-K
 rep('{ id: "holo-eps-carry", b: "Holosun", n: "EPS Carry", cat: "pistol", fp: ["k", "eps"], oz: 1.0,',
     '{ id: "holo-eps-carry", b: "Holosun", n: "EPS Carry", cat: "pistol", fp: ["k", "eps"], oz: 1.23,')
