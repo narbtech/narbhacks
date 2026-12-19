@@ -7,7 +7,7 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18), SIG SAUER and Ruger (12-19), each from its own guides and model pages (see their
+// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger and CZ (12-19), each from its own guides and model pages (see their
 // blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
@@ -131,6 +131,46 @@ Object.assign(GSX_FIT_SRC, {
     rug90722: gsxFitS("https://shopruger.com/Ruger-57-Optic-Adapter-Plate-Docter-Meopta-EOTech-Insight-Sights/productinfo/90722/", "Ruger (ShopRuger)", "manufacturer", "Ruger-5.7 optic adapter plate, Docter / Meopta / EOTech / Insight (90722)", D),
     rug90723: gsxFitS("https://shopruger.com/Ruger-57-Optic-Adapter-Plate-JPoint-Sig-Sauer-Shield-Sights/productinfo/90723/", "Ruger (ShopRuger)", "manufacturer", "Ruger-5.7 optic adapter plate, JPoint / SIG SAUER / Shield (90723)", D),
     chRxmK: gsxFitS("https://chpws.com/product/ruger-rxm-to-holosun-407k-507k-ch-edc-edc-enclosed-olight-osight-s-ch-max-hnt-r-max/", "C&H Precision Weapons", "manufacturer", "Ruger RXM to Holosun 407K / 507K (RUG-RXM-RMSc-FIL)", D)
+  });
+})();
+// CZ (read 12-19): CZ's own pages (czfirearms.com: the P-10 series list, the P-10 C OR, P-10 F OR, P-10 S, P-10 F
+// Competition Ready, and CZ's 2020 news post on the P-10 M), CZ-USA's shop for its P-10 parts, a retailer (EuroOptic) for
+// what CZ-USA's three P-10 plates fit and cost, the plate makers' own pages (EGW, Holosun, Aimpoint, C&H; SIG sells C&H's
+// ROMEO-X PRO plate), and two reports on the P-10 F Competition Ready (AmmoLand carries CZ-USA's release; Guns.com).
+(function () {
+  var D = "2026-12-19";
+  var C = function (u, t) { return gsxFitS(u, "CZ (Česká zbrojovka)", "manufacturer", t, D); };
+  var CH = function (u, t) { return gsxFitS(u, "C&H Precision Weapons", "manufacturer", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    czP10: C("https://www.czfirearms.com/en-us/products/pistols/series-cz-p-10", "CZ P-10 series"),
+    czP10cOr: C("https://www.czfirearms.com/en-us/products/pistols/cz-p-10-series/cz-p-10-c-or", "CZ P-10 C OR"),
+    czP10fOr: C("https://www.czfirearms.com/en-us/products/pistols/cz-p-10-series/cz-p-10-f-or", "CZ P-10 F OR"),
+    czP10s: C("https://www.czfirearms.com/en-us/products/pistols/cz-p-10-series/cz-p-10-s", "CZ P-10 S"),
+    czP10fc: C("https://www.czfirearms.com/en-us/products/pistols/cz-p-10-series/cz-p-10-f-competition", "CZ P-10 F Competition Ready"),
+    czP10m: C("https://www.czfirearms.com/en-us/news/cz-p-10-micro-new-level-edc-pistol", "CZ P-10 M: a new level of EDC pistol (March 12, 2020)"),
+    czusaMag19: gsxFitS("https://shop.cz-usa.com/11440.html", "CZ-USA (shop)", "manufacturer", "Magazine CZ P-10 F, P-09, DWX Full 9mm 19 rd (11440)", D),
+    czusaVnm: gsxFitS("https://shop.cz-usa.com/product/czusa-optic-plate-p10-vnm-3/", "CZ-USA (shop)", "manufacturer", "CZUSA Optic Plate P10 VNM 3 (19232)", D),
+    eoCzRmr: gsxFitS("https://www.eurooptic.com/cz-usa-optic-plate-p10-rmr-1-19230", "EuroOptic", "retailer", "CZ-USA Optic Plate P10 RMR 1 (19230)", D),
+    eoCzVnm: gsxFitS("https://www.eurooptic.com/cz-usa-optic-plate-p10-vnm-3-19232", "EuroOptic", "retailer", "CZ-USA Optic Plate P10 VNM 3 (19232), listed with the DDP 2 (19231) and RMR 1 (19230)", D),
+    egwP10: gsxFitS("https://egwguns.com/cz-p-10c-optic-mounts-rmr-407k-507k-eps-carry-509t/", "EGW", "manufacturer", "CZ P-10C optic mounts", D),
+    egwP10k: gsxFitS("https://egwguns.com/holosun-k-series-fits-vortex-defender-series-shield-rmsc-rms-sms-leupold-deltapoint-pro-mount-for-cz-shadow-2-compact-shadow-2-p10c-p10f-p10s-optics-ready/", "EGW", "manufacturer", "CZ Shadow 2 & P-10 Optics Ready Holosun K, EPS, RMSc & DPP mount (49375)", D),
+    hsP10s509: gsxFitS("https://www.holosun.com/products/509plt-czp10", "Holosun", "manufacturer", "509PLT-CZP10 adapter plate", D),
+    hsP10k: gsxFitS("https://www.holosun.com/products/kplt-czp10c", "Holosun", "manufacturer", "KPLT-CZP10C K footprint adapter plate", D),
+    aimP10: gsxFitS("https://aimpoint.us/cz-p10-acro-mount-plate/", "Aimpoint (US store)", "manufacturer", "CZ P10 ACRO mount plate (200522)", D),
+    chCzC: CH("https://chpws.com/firearm-compatibility/cz-p-10-c/", "Plates for the CZ P-10 C"),
+    chCzS: CH("https://chpws.com/firearm-compatibility/cz-p-10-s/", "Plates for the CZ P-10 S"),
+    chCzRsh: CH("https://chpws.com/product/v4-mil-leo-cz-p-10-trijicon-rmr-holosun-407c-407c-v2-507c-507c-v2-508t-and-508t-v2/", "CZ P-10 to Trijicon RMR / SRO / Holosun 407C / 507C / 508T (CZ-RSH)"),
+    chCzRshSt: CH("https://chpws.com/product/cz-p-10-v4-mil-leo-to-trijicon-rmr-sro-rcr-holosun-407c-507c-508c-508t-steel/", "CZ P-10 to Trijicon RMR / SRO / RCR / Holosun 407C / 507C / 508T (steel)"),
+    chCzRxp: CH("https://chpws.com/product/cz-p-10-v4-mil-leo-to-romeo-x-pro/", "CZ P-10 to ROMEO-X PRO (CZ-RXP)"),
+    sigChCz: gsxFitS("https://www.sigsauer.com/c-h-precision-mounting-plate-for-the-romeo-x-pro-fits-cz-p-10-pistols.html", "SIG SAUER", "manufacturer", "C&H Precision mounting plate for the ROMEO-X PRO, fits CZ P-10 pistols (8301432)", D),
+    chCzAcro: CH("https://chpws.com/product/cz-p-10-v4-mil-leo-to-aimpoint-acro-steel/", "CZ P-10 to Aimpoint ACRO (steel)"),
+    chCz509: CH("https://chpws.com/product/cz-p-10-v4-mil-leo-to-holosun-509t-steel/", "CZ P-10 to Holosun 509T (steel)"),
+    chCzMps: CH("https://chpws.com/product/cz-p-10-v4-mil-leo-to-steiner-mps-steel/", "CZ P-10 to Steiner MPS (steel)"),
+    chCzEps: CH("https://chpws.com/product/cz-p-10-v4-mil-leo-to-holosun-eps-eps-carry-scs-carry/", "CZ P-10 to Holosun EPS / EPS Carry / SCS Carry (CZ-EPS)"),
+    chCzK: CH("https://chpws.com/product/cz_507k/", "CZ P-10 to Holosun 407K / 507K (CZ-HOLOk)"),
+    chCzDpp: CH("https://chpws.com/product/cz-v4-mil-leo-leupold-delta-point-pro/", "CZ P-10 to Leupold DeltaPoint Pro and EOTech EFLX"),
+    ammoP10fc: gsxFitS("https://www.ammoland.com/2021/09/cz-expands-striker-pistol-line-with-new-p-10-f-competition-ready", "AmmoLand (CZ-USA's release)", "other", "CZ expands striker pistol line with new P-10 F Competition Ready (September 2021)", D),
+    gunsP10fc: gsxFitS("https://www.guns.com/news/reviews/cz-goes-gold-p-10-f-competition-ready-pistol", "Guns.com", "other", "CZ goes gold: P-10 F Competition Ready pistol (review)", D)
   });
 })();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
@@ -354,6 +394,99 @@ function gsxFitRugerPlates() {
       src: ["chRxmK"], srcT: ["C&H's page for this plate (RUG-RXM-RMSc-FIL): for the Ruger RXM; its title names the Holosun 407K and 507K and the box has screws for both (its fit list shows the 407K); 6061 aluminum; $79.95."] })
   ];
 }
+// CZ (12-19). CZ's optics-ready P-10 slides (CZ: the P-10 C OR "comes with a modified slide for easy attachment of a red
+// dot sight") have a factory cut with a removable cover plate near the rear sight (EGW); every optic sits on an adapter
+// plate in the cover plate's place. Plates, each limited to the P-10s its maker names: CZ-USA's own three (RMR 1, DPP 2,
+// VNM 3; CZ-USA's shop gives names and prices only, EuroOptic's page for the RMR 1 names the P-10 S, C and F and the RMR
+// footprint), Holosun's for its 509 series and K sights, Aimpoint's ACRO plate (the P-10 C OR only), EGW's three
+// ($49.99, 7075 aluminium) and C&H's (C&H's lists: P-10 C, F, F 45, S and V4; SIG sells C&H's ROMEO-X PRO plate). The
+// P-10 F Competition Ready's optics-cut slide takes CZ-USA's and Holosun's plates (made for P-10 optics-ready slides) and
+// EGW's (Guns.com's review names EGW for it); C&H and Aimpoint do not name it. Left out: CZUB's own P-10 plates on
+// CZ-USA's shop (names only: "RMR Holosun", "RTS Razor", "Docter M3 thread", "Shield"), and C&H's plates for sights not
+// in this catalog (509 ACSS, RMRcc, C&H's own).
+var GSX_FIT_CZ_OR = ["cz-p-10-c-optics-ready", "cz-p-10-f-optics-ready", "cz-p-10-s-optics-ready"];
+var GSX_FIT_CZ_ALL = GSX_FIT_CZ_OR.concat(["cz-p-10-f-competition-ready"]);
+function gsxFitCzPlates() {
+  var sl = "CZ P-10 optics-ready slide (C OR, F OR, S OR, F Competition Ready)", slC = "CZ P-10 optics-ready slide (C OR, F OR, S OR; C&H's list)";
+  var P = function (d) { return function (o) { return gsxFitPlate(Object.assign({ sys: ["cz-p10-or"] }, d, o)); }; };
+  var cz = P({ brand: "CZ-USA", guns: GSX_FIT_CZ_ALL, slide: sl, usd: 43.95 }), hs = P({ brand: "Holosun", guns: GSX_FIT_CZ_ALL, slide: sl, usd: 47.05, at: "Holosun" });
+  var egw = P({ brand: "EGW", guns: GSX_FIT_CZ_ALL, slide: sl, usd: 49.99, mat: "7075 aluminum" }), ch = P({ brand: "C&H Precision Weapons", guns: GSX_FIT_CZ_OR, slide: slC });
+  var tEo = "EuroOptic (a retailer) lists CZ-USA's three P-10 plates, RMR 1 (19230), DDP 2 (19231) and VNM 3 (19232), each at $43.95 list.";
+  var tE = "EGW's P-10 page: the C, F and S Optics Ready have a factory cut with a removable cover plate near the rear sight; EGW's P-10 OR plate ($49.99, 7075 aluminum) comes in three versions, for RMR-pattern sights, for Holosun K / EPS Carry / Shield RMS / RMSc sights, and for the Venom, Viper and FastFire 3 / 4.";
+  var tG = "Guns.com's review of the P-10 F Competition Ready: its optics-cut slide takes almost any red dot on the appropriate adapter plate from companies like EGW.";
+  var tCl = "C&H's list of plates for the CZ P-10 C includes this one.", tSl = "C&H's list of plates for the CZ P-10 S includes this one.";
+  var keep = " It takes the place of the factory cover plate on the P-10's optics-ready cut.";
+  var rmr = ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t"];
+  return [
+    // ---- CZ-USA's own plates
+    cz({ id: "fit-cz-p10-rmr", name: "P10 RMR 1 optic plate, for Trijicon RMR-pattern sights", short: "CZ-USA P10 RMR 1 plate", at: "list price, EuroOptic", mat: "Steel", fp: "rmr",
+      fits: rmr.concat(["gx-swampfox-kingslayer"]), what: "RMR-footprint sights: Trijicon RMR, SRO and RCR, Holosun 407C, 507C and 508T, Swampfox Kingslayer",
+      blurb: "CZ-USA's own steel plate (19230) for RMR-footprint sights, made for the P-10's optics-ready slides; the plate screws come with it. EuroOptic's page for it read \"no longer available\" on 12-19.",
+      src: ["eoCzRmr", "eoCzVnm"], srcT: ["EuroOptic's page for 19230: a factory steel mounting plate designed for CZ P-10 Optics Ready pistols (P-10 S, P-10 C and P-10 F), for red dots with the Trijicon RMR footprint, including models from Holosun, ADE, Riton and Swampfox; slide-to-plate screws included; listed as no longer available.", tEo] }),
+    cz({ id: "fit-cz-p10-dpp", name: "P10 DPP 2 optic plate, for Leupold DeltaPoint Pro-pattern sights", short: "CZ-USA P10 DPP 2 plate", at: "list price, EuroOptic", fp: "dpp",
+      fits: ["gx-leu-dpp", "gx-vortex-def-st"], what: "DeltaPoint Pro-pattern sights: Leupold DeltaPoint Pro, Vortex Defender-ST",
+      blurb: "CZ-USA's own plate (19231) for DeltaPoint Pro (DPP) pattern sights on the P-10's optics-ready slides. Only its name and price are published; the footprint is in its name.",
+      src: ["eoCzVnm"], srcT: [tEo + " The DPP 2's page gives no fit list beyond its name."] }),
+    cz({ id: "fit-cz-p10-vnm", name: "P10 VNM 3 optic plate, for the Vortex Venom", short: "CZ-USA P10 VNM 3 plate", at: "CZ-USA", fp: "docter",
+      fits: ["gx-vortex-venom"], what: "Vortex Venom (the open Venom, Docter footprint)",
+      blurb: "CZ-USA's own plate (19232) for the Vortex Venom on the P-10's optics-ready slides. CZ-USA's shop gives only its name and price; the open Venom has the Docter footprint.",
+      src: ["czusaVnm", "eoCzVnm", "egwVenom"], srcT: ["CZ-USA's shop: CZUSA Optic Plate P10 VNM 3, item 19232, $43.95 (no fit list).", tEo, "EGW: the open Vortex Venom has the Docter / Noblex footprint (the 2025 Venom Enclosed has another)."] }),
+    // ---- by the optic's maker
+    hs({ id: "fit-hs-p10-509", name: "509PLT-CZP10 plate, for the Holosun 509 series", short: "Holosun 509PLT-CZP10 plate", mat: "Aluminum", fp: "509t", fits: ["gx-holo-509t"], what: "Holosun 509 series (here the 509T)",
+      blurb: "Holosun's own plate for its enclosed 509 series on factory optics-ready CZ P-10 slides.",
+      src: ["hsP10s509"], srcT: ["Holosun's page: the 509PLT-CZP10 is for factory optics ready CZ P-10 pistol slides and the Holosun 509 series; aluminum; $47.05."] }),
+    hs({ id: "fit-hs-p10-k", name: "KPLT-CZP10C plate, for Holosun 407K, 507K", short: "Holosun KPLT-CZP10C plate", mat: "6061 aluminum", fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], what: "Holosun 407K and 507K (K footprint)",
+      blurb: "Holosun's own plate for its K-footprint 407K and 507K on CZ P-10 optics-ready slides.",
+      src: ["hsP10k"], srcT: ["Holosun's page: the KPLT-CZP10C K footprint adapter plate is for CZ P10 optics-ready pistol slides and the 407K / 507K; 6061 aluminum; $47.05."] }),
+    gsxFitPlate({ id: "fit-aim-p10c-acro", brand: "Aimpoint", name: "CZ P10 ACRO mount plate, for Aimpoint ACRO", short: "Aimpoint CZ P10 ACRO plate", usd: 66, at: "Aimpoint US store", sys: ["cz-p10-or"],
+      guns: ["cz-p-10-c-optics-ready"], slide: "CZ P-10 C OR slide (the only P-10 Aimpoint names)", fp: "acro", fits: ["po-acro"], what: "Aimpoint ACRO P-1 and P-2",
+      blurb: "Aimpoint's own plate (200522) for its ACRO on the P-10 C OR, the only P-10 Aimpoint names for it. Aimpoint recommends installation by a certified gunsmith.",
+      src: ["aimP10"], srcT: ["Aimpoint's US store, item 200522: for mounting ACRO sights on optic ready CZ P-10 C OR handguns; $66.00 online; installation by a certified gunsmith recommended."] }),
+    // ---- EGW
+    egw({ id: "fit-egw-p10-rmr", name: "P-10 OR plate, for Trijicon RMR, SRO, RCR; Holosun 407C, 507C, 508T", short: "EGW P-10 OR RMR plate", fp: "rmr", fits: rmr,
+      what: "Trijicon RMR, SRO and RCR, Holosun 407C, 507C and 508T", blurb: "EGW's aluminium plate for RMR-pattern sights." + keep,
+      src: ["egwP10", "gunsP10fc"], srcT: [tE, tG] }),
+    egw({ id: "fit-egw-p10-k", name: "P-10 OR plate, for Holosun K and EPS sights, Shield RMSc and DeltaPoint Pro patterns", short: "EGW P-10 OR K / RMSc / DPP plate", fp: "k",
+      fits: ["gx-holo-407k", "gx-holo-507k", "gx-holo-eps", "po-eps", "gx-holo-scs-carry", "gx-vortex-def-ccw", "gx-vortex-def-st", "gx-leu-dpp", "gx-shield-rmsc", "gx-sig-r0-elite", "gx-olight-osight-se", "gx-sig-romeox-compact"],
+      what: "Holosun 407K, 507K, EPS, EPS Carry and SCS Carry; Vortex Defender-CCW and -ST; Leupold DeltaPoint Pro; Shield RMSc; SIG ROMEOZero; Olight Osight SE",
+      blurb: "EGW's aluminium plate (49375) for factory optics-ready CZ slides that takes Holosun's K and EPS sights, Shield RMSc-pattern sights and DeltaPoint Pro-pattern sights. EGW notes that this plate has no rear iron sight, that the open Vortex Venom does not fit it, and that it should be installed and checked by a qualified gunsmith.",
+      src: ["egwP10k", "egwP10", "sigR0e", "sigRxc", "gunsP10fc"],
+      srcT: ["EGW's page for 49375 ($49.99, 7075 aluminum): fits factory Optics Ready CZ slides only (Shadow 2 OR, Shadow 2 Compact OR, P-10 C, F and S Optics Ready); names the Holosun 407K, 507K, EPS, EPS Carry and SCS Carry, Vortex Defender CCW and ST, Leupold DeltaPoint Pro, Shield RMS / RMSc, SIG Romeo Zero, OSight SE and other RMSc or DeltaPoint Pro-pattern sights; not the original Vortex Venom; no rear iron sight on the plate.",
+        tE, "SIG lists the ROMEOZero Elite on the Shield RMSc footprint, the ROMEOZero's.", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint.", tG] }),
+    egw({ id: "fit-egw-p10-venom", name: "P-10 OR plate, for Vortex Venom, Viper; Burris FastFire 3, 4", short: "EGW P-10 OR Venom / FastFire plate", fp: "docter", fits: ["gx-vortex-venom", "gx-burris-ff3"],
+      what: "Vortex Venom and Viper, Burris FastFire 3 and 4", blurb: "EGW's aluminium plate for the Vortex Venom and Viper and the Burris FastFire 3 and 4." + keep,
+      src: ["egwP10", "gunsP10fc"], srcT: [tE, tG] }),
+    // ---- C&H Precision (each sold as "CZ P-10 V4 MIL / LEO to ...")
+    ch({ id: "fit-ch-cz-rxp", name: "CZ P-10 plate, for SIG ROMEO-X PRO", short: "C&H P-10 ROMEO-X PRO plate", usd: 79.99, mat: "6061 aluminum", fp: "dpp", fits: ["gx-sig-romeox-pro"], what: "SIG ROMEO-X PRO",
+      blurb: "Aluminium plate with stainless T-nuts that mounts SIG's ROMEO-X PRO on an optics-ready P-10 slide. SIG sells it too.",
+      src: ["sigChCz", "chCzRxp", "chCzC", "chCzS"], srcT: ["SIG's page for this C&H plate (8301432): fits the CZ P-10 C, P-10 F, P-10 F 45, P-10 S and P-10 V4; 6061 aluminum, 416 stainless steel T-nuts; plate and optic screws included; $79.99.", "C&H's page for CZ-RXP: fits the CZ P-10 C, P-10 F, P-10 F 45, P-10 S and P-10 V4; the SIG ROMEO-X PRO; 6061 aluminum; $79.99.", tCl, tSl] }),
+    ch({ id: "fit-ch-cz-rsh", name: "CZ P-10 plate, for Trijicon RMR, SRO; Holosun 407C, 507C, 508T", short: "C&H P-10 RMR plate", usd: 79.99, mat: "6061 aluminum", fp: "rmr",
+      fits: ["po-rmr", "gx-trij-sro", "gx-holo-407c", "po-507c", "gx-holo-508t"], what: "Trijicon RMR and SRO, Holosun 407C, 507C and 508T",
+      blurb: "Aluminium plate (CZ-RSH) for RMR-pattern sights on an optics-ready P-10 slide; the hardware is stainless steel.",
+      src: ["chCzRsh", "chCzC", "chCzS"], srcT: ["C&H's page for CZ-RSH: fits the CZ P-10 C, P-10 F, P-10 F 45, P-10 S and P-10 V4; Trijicon RMR and SRO, Holosun 407C, 507C, 507Comp and 508T; 6061 aluminum; $79.99.", tCl, tSl] }),
+    ch({ id: "fit-ch-cz-rsh-st", name: "CZ P-10 steel plate, for Trijicon RMR, SRO, RCR; Holosun 407C, 507C, 508T", short: "C&H P-10 RMR steel plate", usd: 79.99, mat: "Steel", fp: "rmr", fits: rmr,
+      what: "Trijicon RMR, SRO and RCR, Holosun 407C, 507C and 508T", blurb: "Steel version of C&H's RMR-pattern plate for the P-10; this one also names the Trijicon RCR.",
+      src: ["chCzRshSt", "chCzC", "chCzS"], srcT: ["C&H's product page: CZ P-10 V4 MIL / LEO to Trijicon RMR / SRO / RCR / Holosun 407C / 507C / 507Comp / 508T (and C&H's own sights), steel; $79.99.", tCl, tSl] }),
+    ch({ id: "fit-ch-cz-dpp", name: "CZ P-10 plate, for Leupold DeltaPoint Pro and EOTech EFLX", short: "C&H P-10 DPP plate", usd: 79.99, fp: "dpp", fits: ["gx-leu-dpp"], what: "Leupold DeltaPoint Pro (and EOTech EFLX)",
+      blurb: "C&H's plate for the Leupold DeltaPoint Pro (and EOTech's EFLX) on an optics-ready P-10 slide.",
+      src: ["chCzDpp", "chCzC", "chCzS"], srcT: ["C&H's product page: CZ P-10 V4 MIL / LEO, Leupold DeltaPoint Pro and EOTech EFLX; $79.99.", tCl, tSl] }),
+    ch({ id: "fit-ch-cz-509", name: "CZ P-10 steel plate, for Holosun 509T", short: "C&H P-10 509T plate", usd: 67.99, mat: "Steel", fp: "509t", fits: ["gx-holo-509t"], what: "Holosun 509T",
+      blurb: "Steel plate for the enclosed Holosun 509T on an optics-ready P-10 slide.",
+      src: ["chCz509", "chCzC", "chCzS"], srcT: ["C&H's product page: CZ P-10 V4 MIL / LEO to Holosun 509T, steel; $67.99.", tCl, tSl] }),
+    ch({ id: "fit-ch-cz-eps", name: "CZ P-10 plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H P-10 EPS plate", usd: 79.99, mat: "6061 aluminum", fp: "k", fits: ["gx-holo-eps", "po-eps", "gx-holo-scs-carry"],
+      what: "Holosun EPS, EPS Carry and SCS Carry", blurb: "Aluminium plate (CZ-EPS) for Holosun's enclosed EPS, EPS Carry and SCS Carry on an optics-ready P-10 slide.",
+      src: ["chCzEps", "chCzC", "chCzS"], srcT: ["C&H's page for CZ-EPS: fits the CZ P-10 C, P-10 F, P-10 F 45, P-10 S and P-10 V4; its optic list names the EPS and EPS Carry, its title adds the SCS Carry; 6061 aluminum; $79.99.", tCl, tSl] }),
+    ch({ id: "fit-ch-cz-k", name: "CZ P-10 plate, for Holosun 407K, 507K", short: "C&H P-10 K plate", usd: 79.99, mat: "6061 aluminum", fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], what: "Holosun 407K and 507K",
+      blurb: "Aluminium plate (CZ-HOLOk) for Holosun's K-footprint 407K and 507K on an optics-ready P-10 slide.",
+      src: ["chCzK", "chCzC", "chCzS"], srcT: ["C&H's page for CZ-HOLOk: fits the CZ P-10 C, P-10 F, P-10 F 45, P-10 S and P-10 V4; Holosun 407K and 507K; 6061 aluminum; $79.99.", tCl, tSl] }),
+    ch({ id: "fit-ch-cz-acro", name: "CZ P-10 steel plate, for Aimpoint ACRO", short: "C&H P-10 ACRO plate", usd: 67.99, mat: "Mild steel", fp: "acro", fits: ["po-acro"], what: "Aimpoint ACRO",
+      blurb: "Steel plate (CZ-ACRO-XL-ST) with the clamp rail the Aimpoint ACRO locks onto, for an optics-ready P-10 slide.",
+      src: ["chCzAcro", "chCzC", "chCzS"], srcT: ["C&H's page for CZ-ACRO-XL-ST: fits the CZ P-10 C, P-10 F, P-10 F 45, P-10 S and P-10 V4; Aimpoint ACRO P-1 and P-2; mild steel; $67.99.", tCl, tSl] }),
+    ch({ id: "fit-ch-cz-mps", name: "CZ P-10 steel plate, for Steiner MPS", short: "C&H P-10 MPS plate", usd: 67.49, mat: "Mild steel", fp: "acro", fits: ["gx-steiner-mps"], what: "Steiner MPS",
+      blurb: "Steel plate (CZ-MPS-ST) for the enclosed Steiner MPS on an optics-ready P-10 slide.",
+      src: ["chCzMps", "chCzC", "chCzS"], srcT: ["C&H's page for CZ-MPS-ST: fits the CZ P-10 C, P-10 F, P-10 F 45, P-10 S and P-10 V4; Steiner MPS; mild steel; $67.49.", tCl, tSl] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's or the Ruger MAX-9's, and carries those K-footprint sights.",
@@ -382,7 +515,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -594,6 +727,21 @@ GSX_FIT_SYS["sw-shield-plus"].directWhy["gx-sig-romeox-compact"] = "SIG: the ROM
     }
   });
 })();
+// ---- CZ (12-19): the P-10's optics-ready cut (C OR, F OR, S OR and the F Competition Ready) has a removable cover
+// plate and takes no sight directly: every optic sits on an adapter plate made for its footprint (see gsxFitCzPlates).
+GSX_FIT_SYS["cz-p10-or"] = {
+  name: "CZ P-10 optics-ready cut", maker: "CZ", mSrc: "czP10cOr", std: "footprint.cz-p10-or", cut: null, cutSrc: "egwP10", slim: 0, cutName: "optics-ready cut",
+  label: "CZ P-10 Optics Ready: a cut with a cover plate; every optic sits on an adapter plate",
+  cutTxt: "CZ's optics-ready P-10 slides have a factory cut with a removable cover plate near the rear sight (EGW). The optic sits on an adapter plate in its place: CZ-USA sells plates for RMR, DeltaPoint Pro and Venom sights, and Holosun, Aimpoint, EGW and C&H make others.",
+  noteL: "'s optics-ready slide on the {g} takes every optic on an adapter plate, in place of the cover plate. Only optics with a documented plate for the {g} are listed; the plate is fitted for you under Optic plate, starting with CZ-USA's own.",
+  noteS: "Only optics with a documented plate for the {g} are listed. Every optic sits on a plate, fitted for you (Optic plate).",
+  plateL: "Every optic sits on a plate in the P-10's optics-ready cut, in place of the cover plate. Each card names the plate's maker and the optics it is made for; the one your optic needs is fitted for you.",
+  needs: "The {g}'s optics-ready cut takes an optic on an adapter plate made for its footprint; the {o} has the {fp} footprint (see Optic plate).",
+  fitted: "The {g}'s optics-ready cut takes the {o} on a plate made for its {fp} footprint.",
+  direct: {}, directWhy: {},
+  plates: ["fit-cz-p10-rmr", "fit-cz-p10-dpp", "fit-cz-p10-vnm", "fit-hs-p10-509", "fit-hs-p10-k", "fit-aim-p10c-acro", "fit-egw-p10-rmr", "fit-egw-p10-k", "fit-egw-p10-venom",
+    "fit-ch-cz-rxp", "fit-ch-cz-rsh", "fit-ch-cz-rsh-st", "fit-ch-cz-dpp", "fit-ch-cz-509", "fit-ch-cz-eps", "fit-ch-cz-k", "fit-ch-cz-acro", "fit-ch-cz-mps"]
+};
 // A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
 // COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
 // series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
@@ -699,6 +847,18 @@ Object.assign(GSX_FIT_GUNS, {
   "ruger-rxm": { sys: "ruger-rxm", name: "RXM", src: "rugerRxm" },
   "ruger-max-9": { sys: "ruger-max9", name: "MAX-9", src: "rugerMax9" },
   "ruger-ruger-57": { sys: "ruger-57", name: "Ruger-5.7", src: "ruger57" }
+});
+// CZ's optics-ready P-10s (12-19): CZ's series page lists the P-10 C OR ("Universal, red dot ready pistol"), F OR and
+// S OR; the P-10 C OR's page: "comes with a modified slide for easy attachment of a red dot sight"; the F OR's names "an
+// innovative CZ interface for mounting a red dot sight". The F Competition Ready "comes from the factory with an
+// optics-cut slide" (Guns.com; CZ-USA's release: "milled to accept mounting plates"). Not here: the P-10 C, F and M,
+// which CZ sells without the cut, and the plain P-10 S: its own page names no optic cut (CZ's series list gives it the
+// same "Red dot ready subcompact for EDC" line as the S OR, so it is left plain until CZ's page says otherwise).
+Object.assign(GSX_FIT_GUNS, {
+  "cz-p-10-c-optics-ready": { sys: "cz-p10-or", name: "P-10 C OR", src: "czP10cOr" },
+  "cz-p-10-f-optics-ready": { sys: "cz-p10-or", name: "P-10 F OR", src: "czP10fOr" },
+  "cz-p-10-s-optics-ready": { sys: "cz-p10-or", name: "P-10 S OR", src: "czP10" },
+  "cz-p-10-f-competition-ready": { sys: "cz-p10-or", name: "P-10 F Competition Ready", src: "gunsP10fc" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -854,6 +1014,30 @@ var GSX_FIT_LO = {
     "sr22": lo("pf-fr-sub-rail", "pf-sl-34-plain", "pf-bbl-34", "pf-mag-sub10", C, S)
   };
   Object.keys(rg).forEach(function (k) { GSX_FIT_LO["ruger-" + k] = rg[k]; });
+})();
+// CZ P-10s (12-19): CZ's pages and CZ-USA's shop. P-10 C and C OR: 4" barrel, 15 rounds; F and F OR: full-size frame,
+// 4.5" barrel (the Competition Ready's is "about half an inch longer", 5" per Guns.com), 19-round magazines (CZ-USA:
+// "Mag CZ P-10 F, P-09, DWX Full 9mm 19rd"); S and S OR: 3.5" barrel, "the S holds 12+1 in 9mm", an accessory rail on the frame (Recoil's review; it
+// also calls the optics-ready version an option, not standard); P-10 M (CZ, 2020): 85 mm
+// barrel, 112 mm tall, a 7-round "one and half column" magazine, no backstraps; F Competition Ready: fibre-optic front
+// and fixed serrated rear sight, an HB Industries trigger, gold-coloured trim (not drawn). Nearest made part where no
+// exact one exists: the 3.4" slide and barrel for the 3.5" S and the M's 85 mm barrel, the slim micro grip for the M.
+(function () {
+  var C = "gx-tr-factory", S = "gx-si-factory", Fb = "gx-si-factory-fiber";
+  var lo = function (frame, slide, barrel, magazine, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: C, sights: sights || S }; };
+  var cz = {
+    // optics ready
+    "c-optics-ready": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c15"),
+    "f-optics-ready": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f19"),
+    "s-optics-ready": lo("pf-fr-sub-rail", "pf-sl-34", "pf-bbl-34", "gx-mag-s12"),
+    "f-competition-ready": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f19", Fb),
+    // no optic cut
+    "c": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c15"),
+    "f": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f19"),
+    "s": lo("pf-fr-sub-rail", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-s12"),
+    "m": lo("gx-fr-slim-sub", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim7s")
+  };
+  Object.keys(cz).forEach(function (k) { GSX_FIT_LO["cz-p-10-" + k] = cz[k]; });
 })();
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
 // GLOCK-pattern magazines, no stand-ins): Ruger's RXM announcement, "the RXM is designed to use 9mm magazines compatible
@@ -1206,7 +1390,9 @@ var GSX_FIT_MAGS = [["gx-mag-s12", "Subcompact", 12, 58], ["gx-mag-c13", "Compac
   // SIG step (12-19): the P320's 21-round extended and the .45 Compact's 9; the P322's 20 (.22 LR); the P365 family's
   // slim magazines (12 for the X and XL grip, 17 flush in the XMACRO-size grip, 21 extended)
   ["gx-mag-c9", "Compact", 9, 78], ["gx-mag-f20", "Full-size", 20, 94], ["gx-mag-f21", "Full-size", 21, 110],
-  ["gx-mag-slim12", "Slim compact", 12, 78, 1], ["gx-mag-slim17", "Slim full-length", 17, 90, 1], ["gx-mag-slim21", "Slim full-length", 21, 110, 1]];
+  ["gx-mag-slim12", "Slim compact", 12, 78, 1], ["gx-mag-slim17", "Slim full-length", 17, 90, 1], ["gx-mag-slim21", "Slim full-length", 21, 110, 1],
+  // CZ step (12-19): the P-10 F's 19-round magazine and the P-10 M's flush 7 (a slim micro grip)
+  ["gx-mag-f19", "Full-size", 19, 94], ["gx-mag-slim7s", "Slim micro", 7, 58, 1]];
 function gsxFitMags() {
   return GSX_FIT_MAGS.map(function (m) {
     var ext = m[3] > 94, r = { id: m[0], brand: "Factory", name: m[1] + " " + m[2] + "-round " + (ext ? "extended " : "") + "magazine", price: 30,
@@ -1217,7 +1403,7 @@ function gsxFitMags() {
     return r;
   });
 }
-var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|c9|c13|c15|f1[0-9]|f2[013]|slim7|slim8|slim10s|slim12|slim17|slim21)$/;
+var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|c9|c13|c15|f1[0-9]|f2[013]|slim7|slim7s|slim8|slim10s|slim12|slim17|slim21)$/;
 // Parts made for GLOCK pistols only: by maker, by name, or the base list's GLOCK-pattern parts that say so in their
 // blurbs (ZEV's and Faxon's G19 parts, Ameriglo GL sights, Vickers controls, the triggers with a GLOCK-style safety tab).
 var GSX_FIT_GLOCK_IDS = ["sl-zev", "bb-flush", "bb-threaded", "pt-zev", "pt-apex", "mw-zev", "pm-comp", "ps-supp", "ps-supp-trit", "pf-ctl-vickers-stop", "pf-ctl-vickers-catch", "pf-ctl-ext-both", "pf-tr-curved-red", "pf-tr-flat-gold"];
