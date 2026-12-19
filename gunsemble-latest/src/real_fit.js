@@ -7,7 +7,7 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory, Heckler & Koch and FN (12-19), each
+// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory, Heckler & Koch, FN and Walther (12-19), each
 // from its own guides and model pages (see their blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
@@ -329,6 +329,57 @@ Object.assign(GSX_FIT_SRC, {
     ch57Dpp: C("fn-5-7-to-leupold-dpp-eotech-eflx", "FN 5-7 to Leupold DPP / EOTech EFLX"),
     ch57Acro: C("fn-5-7-to-aimpoint-acro-steel", "FN 5-7 to Aimpoint ACRO (steel)"),
     ch57509: C("fn-5-7-to-holosun-509t-steel", "FN 5-7 to Holosun 509T (steel)")
+  });
+})();
+// Walther (read 12-19). waltherarms.com turns automated readers away, so Walther's model pages could not be read;
+// stored copies of Walther's own shop pages (the PDP's second-generation plates, ZR Tactical's K-Series plate), blog
+// posts (the second-generation plate system; red dots on the PPQ and PPS), plate request page and Steel Frame 4.5" page
+// could. What each model ships with comes from reviews (American Rifleman, Shooting Illustrated, Outdoor Life,
+// Guns.com, Hook & Barrel, GunMag Warehouse, The Firearm Blog), with C&H's list of Walther plates and SIG's C&H plate
+// for its ROMEO-X PRO on the PDP 2.0.
+(function () {
+  var D = "2026-12-19";
+  var W = function (u, t) { return gsxFitS(u, "Walther Arms", "manufacturer", t, D); };
+  var C = function (slug, t) { return gsxFitS("https://chpws.com/product/" + slug + "/", "C&H Precision Weapons", "manufacturer", t, D); };
+  var O = function (u, pub, t) { return gsxFitS(u, pub, "other", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    walGen2: W("https://waltherarms.com/?p=34702", "Walther PDP optic plate mounting system (second generation): on all new PDP models from 2022"),
+    walReq: W("https://waltherarms.com/optic-plate-request", "Walther optic plate request (a promotion to 12/31/2026; Q-Series, PDP G1 and PDP G2 cuts)"),
+    walPpq: W("https://waltherarms.com/?p=31924", "Add a red dot to your PPQ or PPS: standard PPQ and PPS slides are not cut for optics"),
+    walSf: W("https://waltherarms.com/?p=58760", "PDP Full Size Steel Frame 4.5\" (2872285): three 18-round magazines, Performance Duty Trigger"),
+    walRmr: W("https://mail.waltherarms.com/shop/optic-plates/pdp-gen2-aluminum-optic-mounting-plate-footprint-rmr", "PDP Gen2 aluminum optic mounting plate, RMR footprint (5136196)"),
+    walDpp: W("https://mail.waltherarms.com/shop/optic-plates/walther-pdp-gen-2-optic-mounting-plate-footprint-leupold-dpp", "PDP Gen 2 optic mounting plate, Leupold DPP footprint (5136195)"),
+    walAcro: W("https://waltherarms.com/shop/walther-pdp-gen-2-optic-mounting-plate-footprint-aimpoint-acro", "PDP Gen 2 optic mounting plate, Aimpoint ACRO footprint (2870037)"),
+    wal509: W("https://mail.waltherarms.com/shop/optic-plates/walther-pdp-gen-2-optic-mounting-plate-footprint-509t", "PDP Gen 2 optic mounting plate, 509T footprint (2870045)"),
+    walDoc: W("https://waltherarms.com/shop/walther-pdp-gen2-optic-plate-footprint-doctor", "PDP Gen2 optic plate, Docter footprint (5136213)"),
+    walK: W("https://waltherarms.com/shop/k-series-pdp-2-0-plate", "K-Series PDP 2.0 plate (5136849, made by ZR Tactical Solutions)"),
+    arPdpC: O("https://www.americanrifleman.org/content/rifleman-review-walther-arms-pdp-compact", "American Rifleman", "Rifleman Review: Walther Arms PDP Compact"),
+    siPdp: O("https://www.shootingillustrated.com/articles/2021/3/5/review-walther-pdp-handgun-in-9-mm", "Shooting Illustrated", "Review: Walther PDP handgun in 9 mm"),
+    olPdpF: O("https://www.outdoorlife.com/guns/walther-pdp-f-review/", "Outdoor Life", "Walther PDP F review"),
+    siPdpFPro: O("https://www.shootingillustrated.com/content/review-walther-pdp-f-pro-series/", "Shooting Illustrated", "Review: Walther PDP-F Pro Series"),
+    gunsProSd: O("https://www.guns.com/news/reviews/walther-pdp-pro-sd-compact-handgun", "Guns.com", "Walther PDP Pro SD Compact review"),
+    gunsMatch: O("https://www.guns.com/news/reviews/walther-polymer-framed-pdp-match", "Guns.com", "Walther polymer-framed PDP Match review"),
+    hbMatch: O("https://www.hookandbarrel.com/news/walther-pdp-match-pistol-review", "Hook & Barrel", "Walther PDP Match pistol review"),
+    gmwSf: O("https://gunmagwarehouse.com/blog/walther-releases-pdp-steel-frame-pistols/", "GunMag Warehouse", "Walther releases PDP Steel Frame pistols"),
+    siSfm: O("https://www.shootingillustrated.com/content/review-walther-pdp-match-steel-frame-pistol/", "Shooting Illustrated", "Review: Walther PDP Match Steel Frame pistol"),
+    osPdp: gsxFitS("https://www.optics-spot.com/blogs/base/walther-pdp-optics-ready-plates-versions-explained", "Optics Spot", "retailer", "Walther PDP optics ready plates: 1.0 and 2.0 versions explained", D),
+    arWmp: O("https://americanrifleman.org/content/review-walther-wmp", "American Rifleman", "Review: Walther WMP"),
+    tfbWmp: O("https://www.thefirearmblog.com/blog/2022/06/27/rimfire-report-walther-wmp-review/", "The Firearm Blog", "The Rimfire Report: Walther WMP 22WMR pistol review"),
+    siPps: O("https://www.shootingillustrated.com/articles/2018/2/20/new-for-2018-walther-arms-pps-m2-rmsc", "Shooting Illustrated", "New for 2018: Walther Arms PPS M2 RMSc (its slide milled for the Shield RMSc)"),
+    sigRxpPdp: gsxFitS("https://www.sigsauer.com/walther-defense-pdp-2-0-romeo-x-pro-aluminum-sight-plate-assembly-c-h-precision.html", "SIG SAUER", "manufacturer", "C&H Precision mounting plate for the ROMEO-X PRO, Walther PDP 2.0 (8301434)", D),
+    chWal: gsxFitS("https://chpws.com/supported-firearm-brand/walther/", "C&H Precision Weapons", "manufacturer", "C&H plates for Walther pistols", D),
+    chPdpRsh: C("walther-defense-pdp-2-0-to-trijicon-rmr-sro-holosun-407c-507c-508c-508t-steel", "Walther DEFENSE PDP 2.0 to Trijicon RMR / RMR HD / SRO / RCR, Holosun 407C / 507C / 508T (steel)"),
+    chPdpK: C("walther-defense-pdp-2-0-to-holosun-407k-507k-eps-eps-carry-preorder", "Walther DEFENSE PDP 2.0 to Holosun 407K / 507K, C&H EDC, Olight Osight S"),
+    chPdpEps: C("walther-defense-pdp-2-0-to-holosun-eps-eps-carry-scs-carry", "Walther DEFENSE PDP 2.0 to Holosun EPS / EPS Carry / SCS Carry"),
+    chPdpDpp: C("walther-defense-pdp-2-0-to-leupold-dpp-preorder", "Walther DEFENSE PDP 2.0 to Leupold DeltaPoint Pro and EOTech EFLX"),
+    chPdpVen: C("walther-defense-pdp-2-0-to-vortex-viper-venom-preorder", "Walther DEFENSE PDP 2.0 to Vortex Viper / Venom"),
+    chPdpDst: C("walther-defense-pdp-2-0-to-vortex-venom-enclosed-defender-st-defender-st-enclosed-defender-xl", "Walther DEFENSE PDP 2.0 to Vortex Venom Enclosed, Defender-ST, Defender-ST Enclosed, Defender-XL"),
+    chPdpAcro: C("walther-defense-pdp-2-0-to-aimpoint-acro-ch-duty-duty-xl-steel", "Walther DEFENSE PDP 2.0 to Aimpoint ACRO, C&H DUTY / DUTY-XL (steel)"),
+    chPdpMps: C("walther-defense-pdp-2-0-to-steiner-mps-steel", "Walther DEFENSE PDP 2.0 to Steiner MPS (steel)"),
+    chPdp509: C("walther-defense-pdp-2-0-to-holosun-509t-steel", "Walther DEFENSE PDP 2.0 to Holosun 509T (steel)"),
+    chWmpK: C("walther-wmp-to-holosun-407k-507k-vortex-ccw-ch-edc-edc-enclosed", "Walther WMP to Holosun 407K / 507K, Vortex CCW, C&H EDC / EDC Enclosed, Olight Osight S"),
+    chWmpRsh: C("walther-wmp-to-trijicon-rmr-sro-rcr-holosun-407c-507c-507comp-508t-ch-edc-xl-comp", "Walther WMP to Trijicon RMR / SRO / RCR, Holosun 407C / 507C / 507Comp / 508T"),
+    chWmpAcro: C("walther-wmp-aimpoint-acro-ch-duty-duty-xl-steel", "Walther WMP to Aimpoint ACRO, C&H DUTY / DUTY-XL (steel)")
   });
 })();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
@@ -905,6 +956,143 @@ function gsxFitFnPlates() {
       src: ["ch57509", "chFn"], srcT: [tPg, tLst("FN 5-7 To Holosun 509T (STEEL), $67.49")] })
   ];
 }
+// ---- Walther (12-19). PDP: Walther's second-generation optic cut (Walther: on all new PDPs from 2022, with a longer
+// channel and a lug; plates for the first-generation cut of 2021 and 2022 do not fit it and are left out). Walther's own
+// aluminium plates for the RMR, DeltaPoint Pro, ACRO and 509T footprints and its Docter plate; ZR Tactical's K-Series
+// plate, which Walther sells (it names the PDP 2.0 Full Size, Compact and Pro; the F-Series, Steel Frame and Match have
+// the same second-generation cut, by Walther's own plate pages); C&H's PDP 2.0 plates; SIG's C&H plate for its ROMEO-X
+// PRO. No plate in the box: reviewers found a card for one free Walther plate (Walther's plate request runs to the end of
+// 2026). WMP: Walther packs polymer plates for the RMR, Shield and Docter footprints with the pistol (American
+// Rifleman; The Firearm Blog also found a Venom plate); C&H makes WMP plates for others. A plate's pattern takes the
+// other sights of the same footprint, as their makers state (RMR: SRO, RCR, 407C, 507C, 508T, Kingslayer; Shield RMSc:
+// SIG ROMEOZero Elite and ROMEO-X COMPACT, Olight Osight SE, Vortex Defender-CCW). Not the ROMEO1PRO (SIG: it does not
+// fit every DeltaPoint Pro cut; C&H's ROMEO1PRO plate is for the PDP 1.0 cut only).
+var GSX_FIT_WAL_PDP = ["walther-pdp-full-size-4", "walther-pdp-full-size-4-5", "walther-pdp-full-size-5", "walther-pdp-compact-3-5",
+  "walther-pdp-compact-4", "walther-pdp-f-series-pro-3-5", "walther-pdp-f-series-pro-4", "walther-pdp-pro", "walther-pdp-steel-frame",
+  "walther-pdp-match", "walther-pdp-steel-frame-match-full-size-5"];
+function gsxFitWaltherPlates() {
+  var rmr = ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t", "gx-swampfox-kingslayer"];
+  var rmsc = ["gx-shield-rmsc", "gx-sig-r0-elite", "gx-sig-romeox-compact", "gx-olight-osight-se", "gx-vortex-def-ccw"], sR = ["sigR0e", "sigRxc", "olightSe", "at3Dccw"];
+  var tR = ["SIG lists the ROMEOZero Elite on the Shield RMSc footprint.", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint.",
+    "Olight lists the Osight SE with the RMSc footprint.", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint; Vortex's own page names none."];
+  var S2 = "Walther PDP second-generation optic cut (PDPs made from 2022: PDP, F-Series, Pro, Steel Frame, Match)";
+  var wa = function (o) { return gsxFitPlate(Object.assign({ brand: "Walther", sys: ["wal-pdp2"], guns: GSX_FIT_WAL_PDP, slide: S2, at: "Walther" }, o)); };
+  var ch = function (o) { return gsxFitPlate(Object.assign({ brand: "C&H Precision Weapons", sys: ["wal-pdp2"], guns: GSX_FIT_WAL_PDP, usd: 79.99,
+    slide: "Walther PDP 2.0 cut (C&H: the PDP 2.0, F-Series, Pro and Steel Frame; not the PDP 1.0)" }, o)); };
+  var wm = function (o) { return gsxFitPlate(Object.assign({ brand: "Walther", box: "gun", sys: ["wal-wmp"], guns: ["walther-wmp"], mat: "Polymer", slide: "Walther WMP optics-ready slide" }, o)); };
+  var cw = function (o) { return gsxFitPlate(Object.assign({ brand: "C&H Precision Weapons", sys: ["wal-wmp"], guns: ["walther-wmp"], slide: "Walther WMP optics-ready slide (C&H's list)" }, o)); };
+  var tW = function (t) { return "Walther's shop: " + t + "; for the PDP, F-Series and Steel Frame with the Gen 2 optic cut."; };
+  var gen2 = "Walther: the second-generation optic plate system is on all new PDP models from 2022, with a longer optic channel and a lug.";
+  var freeS = ["arPdpC", "siPdpFPro", "walReq"];
+  var freeT = ["American Rifleman's PDP Compact review: Walther includes a free adapter plate of the buyer's choice with purchase.",
+    "Shooting Illustrated's PDP-F Pro review: the box holds a card for one free optic plate from Walther.",
+    "Walther's optic plate request: a promotion to 12/31/2026, by the pistol's serial number, for the Q-Series, PDP G1 or PDP G2 cut."];
+  var free = " No plate comes in the box, but Walther has offered one free plate of the owner's choice with a new PDP.";
+  var tCh = function (t, usd) { return "C&H's list of Walther plates: " + t + ", $" + usd.toFixed(2) + "."; };
+  var tPg = "C&H's page for this plate (its title and price as C&H's Walther list gives them).";
+  var tAr = "American Rifleman's WMP review: the slide has a 2.20\" optic slot with a steel cover plate; three polymer mounting plates come with the pistol, for the Docter, RMR and Shield footprints, with their hardware.";
+  var tTfb = "The Firearm Blog's WMP review: a foam-lined case in the box holds mounting plates for the RMR, Shield, Docter and Vortex Venom footprints, with hardware for different heights.";
+  return [
+    // ---- Walther's own plates for the PDP's second-generation cut
+    wa({ id: "fit-wal-pdp-rmr", name: "PDP Gen 2 optic plate, for Trijicon RMR footprint", short: "Walther PDP RMR plate", usd: 29.99, mat: "Aluminum", fp: "rmr", fits: rmr,
+      what: "RMR-footprint sights: Trijicon RMR (and SRO, RCR), Holosun 407C, 507C and 508T, Swampfox Kingslayer",
+      blurb: "Walther's own aluminium plate (5136196) with the Trijicon RMR's footprint, for the PDP's second-generation cut; the sights here share that footprint." + free,
+      src: ["walRmr", "walGen2"].concat(freeS), srcT: [tW("PDP Gen2 aluminum optic mounting plate, footprint RMR (5136196), $29.99"), gen2].concat(freeT) }),
+    wa({ id: "fit-wal-pdp-dpp", name: "PDP Gen 2 optic plate, for Leupold DeltaPoint Pro footprint", short: "Walther PDP DPP plate", usd: 29.99, mat: "Aluminum", fp: "dpp",
+      fits: ["gx-leu-dpp", "gx-vortex-def-st"], what: "DeltaPoint Pro-footprint sights: Leupold DeltaPoint Pro, Vortex Defender-ST",
+      blurb: "Walther's own aluminium plate (5136195) with the Leupold DeltaPoint Pro's footprint, for the PDP's second-generation cut; the Vortex Defender-ST has the same footprint. SIG's ROMEO-X PRO goes on SIG's own plate for this cut, and the ROMEO1PRO is left off (SIG: it does not fit every DeltaPoint Pro cut)." + free,
+      src: ["walDpp", "walGen2", "swFit"].concat(freeS), srcT: [tW("PDP Gen 2 optic mounting plate, footprint Leupold DPP (5136195), $29.99, machined aluminium"), gen2,
+        "S&W's fitment guide puts the Vortex Defender-ST on the DeltaPoint Pro footprint."].concat(freeT) }),
+    wa({ id: "fit-wal-pdp-acro", name: "PDP Gen 2 optic plate, for Aimpoint ACRO footprint", short: "Walther PDP ACRO plate", usd: 29.99, mat: "Aluminum", fp: "acro",
+      fits: ["po-acro"], what: "Aimpoint ACRO (P-1 and P-2, one footprint)",
+      blurb: "Walther's own aluminium plate (2870037) with the Aimpoint ACRO's footprint, for the PDP's second-generation cut. The ACRO P-2 has the P-1's footprint." + free,
+      src: ["walAcro", "walGen2", "tfbAcroP2"].concat(freeS), srcT: [tW("PDP Gen 2 optic mounting plate, footprint Aimpoint ACRO (2870037), $29.99, aluminium"), gen2,
+        "The Firearm Blog's ACRO P-2 review: the P-2 has the P-1's footprint and interface."].concat(freeT) }),
+    wa({ id: "fit-wal-pdp-509", name: "PDP Gen 2 optic plate, for Holosun 509T footprint", short: "Walther PDP 509T plate", usd: 29.99, mat: "Aluminum", fp: "509t",
+      fits: ["gx-holo-509t"], what: "Holosun 509T",
+      blurb: "Walther's own aluminium plate (2870045) for Holosun's enclosed 509T, for the PDP's second-generation cut." + free,
+      src: ["wal509", "walGen2"].concat(freeS), srcT: [tW("PDP Gen 2 optic mounting plate, footprint 509T (2870045), $29.99, aluminium"), gen2].concat(freeT) }),
+    wa({ id: "fit-wal-pdp-docter", name: "PDP Gen 2 optic plate, for Docter footprint", short: "Walther PDP Docter plate", usd: 69.99, fp: "docter",
+      fits: ["gx-burris-ff3", "gx-vortex-venom"], what: "Docter-footprint sights: Burris FastFire 3, Vortex Venom (the open one)",
+      blurb: "Walther's own plate (5136213) with the Docter footprint, for the PDP's second-generation cut: the open Vortex Venom and the Burris FastFire 3 have that footprint." + free,
+      src: ["walDoc", "walGen2", "egwVenom", "swFit"].concat(freeS), srcT: ["Walther's shop: PDP Gen2 optic plate, footprint Docter (5136213), MSRP $69.99; for the PDP with the Generation 2 optic cut.", gen2,
+        "EGW: the open Vortex Venom has the Docter / Noblex footprint.", "S&W's fitment guide puts the Burris FastFire 2, 3 and 4 on its Docter / Noblex plate."].concat(freeT) }),
+    wa({ id: "fit-wal-pdp-k", brand: "ZR Tactical Solutions", name: "K-Series PDP 2.0 plate, for Holosun K sights, Shield RMSc, SIG ROMEO Zero", short: "ZR Tactical K-Series PDP plate", usd: 49.99,
+      mat: "7075-T6 aluminum", fp: "k", fits: ["gx-holo-407k", "gx-holo-507k", "gx-holo-eps", "po-eps", "gx-holo-scs-carry"].concat(rmsc),
+      what: "Holosun K-footprint sights (407K, 507K, EPS, EPS Carry, SCS Carry) and Shield RMSc-footprint sights",
+      blurb: "ZR Tactical's hard-anodised 7075 aluminium plate (5136849) that Walther sells for the PDP 2.0 cut: Walther names the Holosun 507K, 407K, EPS and EPS Carry, the Shield RMS and RMSc and SIG's ROMEO Zero. The SCS Carry has the K footprint, and the other sights here share the Shield RMSc's. Out of stock at Walther on 12-19.",
+      src: ["walK", "walGen2", "holoScsCarry"].concat(sR), srcT: ["Walther's shop: K-Series PDP 2.0 plate (5136849), $49.99 MSRP, out of stock on 12-19; by ZR Tactical Solutions, hard-anodised 7075-T6 aluminium; for the Holosun 507K, 407K, EPS and EPS Carry, the Shield RMS and RMSc and the SIG ROMEO Zero; PDP 2.0 Full Size, Compact and Pro with the new-style cut, not the PDP 1.0.",
+        gen2, "Holosun gives the SCS Carry the K footprint."].concat(tR) }),
+    // ---- C&H Precision Weapons, for the PDP 2.0 cut
+    ch({ id: "fit-ch-wal-rsh", name: "PDP 2.0 steel plate, for Trijicon RMR, SRO, RCR; Holosun 407C, 507C, 508T", short: "C&H PDP RMR plate", mat: "Steel", fp: "rmr",
+      fits: ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t"], what: "Trijicon RMR, SRO and RCR, Holosun 407C, 507C and 508T",
+      blurb: "C&H's steel plate for RMR-pattern sights on the PDP 2.0 cut.",
+      src: ["chPdpRsh", "chWal"], srcT: [tPg, tCh("Walther DEFENSE PDP 2.0 to Trijicon RMR, RMR HD, SRO, RCR and Holosun's RMR-pattern sights (steel)", 79.99)] }),
+    ch({ id: "fit-ch-wal-k", name: "PDP 2.0 plate, for Holosun 407K, 507K", short: "C&H PDP K plate", fp: "k",
+      fits: ["gx-holo-407k", "gx-holo-507k"], what: "Holosun 407K and 507K",
+      blurb: "C&H's plate for Holosun's K-footprint 407K and 507K on the PDP 2.0 cut.",
+      src: ["chPdpK", "chWal"], srcT: [tPg, tCh("Walther DEFENSE PDP 2.0 to Holosun 407K / 507K, C&H EDC / EDC Enclosed, Olight Osight S", 79.99)] }),
+    ch({ id: "fit-ch-wal-eps", name: "PDP 2.0 plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H PDP EPS plate", mat: "6061 aluminum", fp: "k",
+      fits: ["gx-holo-eps", "po-eps", "gx-holo-scs-carry"], what: "Holosun EPS, EPS Carry and SCS Carry",
+      blurb: "C&H's aluminium plate for Holosun's EPS, EPS Carry and SCS Carry on the PDP 2.0 cut.",
+      src: ["chPdpEps", "chWal"], srcT: ["C&H's page: for the Walther DEFENSE PDP 2.0, PDP F Series, PDP Pro and PDP Steel Frame, not the 1.0; Holosun EPS and EPS Carry, with the SCS Carry in its title; 6061 aluminium; $79.99.", tCh("Walther DEFENSE PDP 2.0 to Holosun EPS / EPS Carry / SCS Carry", 79.99)] }),
+    ch({ id: "fit-ch-wal-dpp", name: "PDP 2.0 plate, for Leupold DeltaPoint Pro and EOTech EFLX", short: "C&H PDP DPP plate", fp: "dpp",
+      fits: ["gx-leu-dpp"], what: "Leupold DeltaPoint Pro (and EOTech EFLX)",
+      blurb: "C&H's plate for the Leupold DeltaPoint Pro (and EOTech's EFLX) on the PDP 2.0 cut.",
+      src: ["chPdpDpp", "chWal"], srcT: [tPg, tCh("Walther DEFENSE PDP 2.0 to Leupold Delta Point Pro and EOTech EFLX", 79.99)] }),
+    ch({ id: "fit-ch-wal-venom", name: "PDP 2.0 plate, for Vortex Viper and Venom", short: "C&H PDP Venom plate", fp: "docter",
+      fits: ["gx-vortex-venom"], what: "Vortex Venom (the open one) and Viper",
+      blurb: "C&H's plate for the open Vortex Venom and the Viper on the PDP 2.0 cut.",
+      src: ["chPdpVen", "chWal"], srcT: [tPg, tCh("Walther DEFENSE PDP 2.0 to Vortex Viper / Venom", 79.99)] }),
+    ch({ id: "fit-ch-wal-dst", name: "PDP 2.0 plate, for Vortex Defender-ST (and Defender-XL, Venom Enclosed)", short: "C&H PDP Defender-ST plate", fp: "dpp",
+      fits: ["gx-vortex-def-st"], what: "Vortex Defender-ST (and Defender-ST Enclosed, Defender-XL, Venom Enclosed)",
+      blurb: "C&H's plate for Vortex's Defender-ST family on the PDP 2.0 cut.",
+      src: ["chPdpDst", "chWal"], srcT: [tPg, tCh("Walther DEFENSE PDP 2.0 to Vortex Venom Enclosed, Defender ST, Defender ST Enclosed and Defender XL", 79.99)] }),
+    ch({ id: "fit-ch-wal-acro", name: "PDP 2.0 steel plate, for Aimpoint ACRO", short: "C&H PDP ACRO plate", usd: 67.49, mat: "Steel", fp: "acro",
+      fits: ["po-acro"], what: "Aimpoint ACRO (and C&H's DUTY sights)",
+      blurb: "C&H's steel plate for the Aimpoint ACRO on the PDP 2.0 cut.",
+      src: ["chPdpAcro", "chWal"], srcT: [tPg, tCh("Walther DEFENSE PDP 2.0 to Aimpoint ACRO, C&H DUTY / DUTY-XL (steel)", 67.49)] }),
+    ch({ id: "fit-ch-wal-mps", name: "PDP 2.0 steel plate, for Steiner MPS", short: "C&H PDP MPS plate", usd: 67.49, mat: "Steel", fp: "acro",
+      fits: ["gx-steiner-mps"], what: "Steiner MPS",
+      blurb: "C&H's steel plate for the Steiner MPS on the PDP 2.0 cut.",
+      src: ["chPdpMps", "chWal"], srcT: [tPg, tCh("Walther DEFENSE PDP 2.0 to Steiner MPS (steel)", 67.49)] }),
+    ch({ id: "fit-ch-wal-509", name: "PDP 2.0 steel plate, for Holosun 509T", short: "C&H PDP 509T plate", usd: 67.99, mat: "Steel", fp: "509t",
+      fits: ["gx-holo-509t"], what: "Holosun 509T",
+      blurb: "C&H's steel plate for Holosun's enclosed 509T on the PDP 2.0 cut.",
+      src: ["chPdp509", "chWal"], srcT: [tPg, tCh("Walther DEFENSE PDP 2.0 to Holosun 509T (steel)", 67.99)] }),
+    // ---- SIG's plate for its ROMEO-X PRO (made by C&H)
+    gsxFitPlate({ id: "fit-sig-wal-rxp", brand: "C&H Precision Weapons", name: "PDP 2.0 plate for the SIG ROMEO-X PRO (SIG 8301434)", short: "SIG / C&H PDP ROMEO-X PRO plate", sys: ["wal-pdp2"], guns: GSX_FIT_WAL_PDP,
+      slide: "Walther PDP 2.0 cut (SIG: not the PDP 1.0)", usd: 79.99, at: "SIG SAUER", mat: "6061 aluminum", fp: "dpp", fits: ["gx-sig-romeox-pro"], what: "SIG ROMEO-X PRO",
+      blurb: "C&H's aluminium plate that SIG sells (8301434) for its ROMEO-X PRO on Walther's PDP 2.0 cut.",
+      src: ["sigRxpPdp", "sigRxp"], srcT: ["SIG's page: C&H Precision mounting plate for the ROMEO-X PRO (8301434), $79.99, 6061 aluminium with stainless T-nuts; for Walther Defense PDP 2.0 optic-ready pistols, not the PDP 1.0.",
+        "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DeltaPoint Pro footprint."] }),
+    // ---- WMP: Walther's polymer plates (in the box) and C&H's WMP plates
+    wm({ id: "fit-wal-wmp-rmr", name: "WMP mounting plate, for Trijicon RMR footprint", short: "Walther WMP RMR plate", fp: "rmr", fits: rmr,
+      what: "RMR-footprint sights: Trijicon RMR (and SRO, RCR), Holosun 407C, 507C and 508T, Swampfox Kingslayer",
+      blurb: "One of the polymer mounting plates Walther packs with the WMP, for the Trijicon RMR's footprint; the sights here share it.",
+      src: ["arWmp", "tfbWmp"], srcT: [tAr, tTfb] }),
+    wm({ id: "fit-wal-wmp-shield", name: "WMP mounting plate, for Shield RMSc footprint", short: "Walther WMP Shield plate", fp: "rmsc", fits: rmsc,
+      what: "Shield RMSc-footprint sights: Shield RMSc, SIG ROMEOZero Elite and ROMEO-X COMPACT, Olight Osight SE, Vortex Defender-CCW",
+      blurb: "One of the polymer mounting plates Walther packs with the WMP, for the Shield footprint; the other sights here share the Shield RMSc's footprint, by their makers.",
+      src: ["arWmp", "tfbWmp"].concat(sR), srcT: [tAr, tTfb].concat(tR) }),
+    wm({ id: "fit-wal-wmp-docter", name: "WMP mounting plate, for Docter footprint (Vortex Venom)", short: "Walther WMP Docter plate", fp: "docter", fits: ["gx-burris-ff3", "gx-vortex-venom"],
+      what: "Docter-footprint sights: Burris FastFire 3, Vortex Venom (the open one)",
+      blurb: "The polymer mounting plates Walther packs with the WMP include the Docter footprint (and, The Firearm Blog found, one for the Vortex Venom); the Burris FastFire 3 has the Docter footprint.",
+      src: ["arWmp", "tfbWmp", "egwVenom", "swFit"], srcT: [tAr, tTfb, "EGW: the open Vortex Venom has the Docter / Noblex footprint.", "S&W's fitment guide puts the Burris FastFire 2, 3 and 4 on its Docter / Noblex plate."] }),
+    cw({ id: "fit-ch-wmp-k", name: "WMP plate, for Holosun 407K, 507K, Vortex Defender-CCW", short: "C&H WMP K plate", usd: 74.49, fp: "k",
+      fits: ["gx-holo-407k", "gx-holo-507k", "gx-vortex-def-ccw"], what: "Holosun 407K and 507K, Vortex Defender-CCW",
+      blurb: "C&H's plate for Holosun's K-footprint 407K and 507K and the Vortex Defender-CCW on the WMP.",
+      src: ["chWmpK", "chWal"], srcT: [tPg, tCh("Walther WMP to Holosun 407K / 507K, Vortex CCW, C&H EDC / EDC Enclosed and Olight Osight S", 74.49)] }),
+    cw({ id: "fit-ch-wmp-rsh", name: "WMP plate, for Trijicon RMR, SRO, RCR; Holosun 407C, 507C, 508T", short: "C&H WMP RMR plate", usd: 79.99, fp: "rmr",
+      fits: ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t"], what: "Trijicon RMR, SRO and RCR, Holosun 407C, 507C and 508T",
+      blurb: "C&H's plate for RMR-pattern sights on the WMP.",
+      src: ["chWmpRsh", "chWal"], srcT: [tPg, tCh("Walther WMP to Trijicon RMR, SRO, RCR, Holosun 407C, 507C, 507Comp and 508T", 79.99)] }),
+    cw({ id: "fit-ch-wmp-acro", name: "WMP steel plate, for Aimpoint ACRO", short: "C&H WMP ACRO plate", usd: 67.99, mat: "Steel", fp: "acro",
+      fits: ["po-acro"], what: "Aimpoint ACRO (and C&H's DUTY sights)",
+      blurb: "C&H's steel plate for the Aimpoint ACRO on the WMP.",
+      src: ["chWmpAcro", "chWal"], srcT: [tPg, tCh("Walther WMP to Aimpoint ACRO, C&H DUTY / DUTY-XL (steel)", 67.99)] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, the Ruger MAX-9's or a Springfield Hellcat OSP's, and carries those K-footprint sights.",
@@ -935,7 +1123,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates(), gsxFitWaltherPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -1392,6 +1580,39 @@ Object.assign(GSX_FIT_SYS, {
     }
   });
 })();
+// ---- Walther (12-19). PDP: every optic on a plate for Walther's second-generation cut (gsxFitWaltherPlates). WMP:
+// Walther's polymer plates in the box (RMR, Shield, Docter) and C&H's WMP plates.
+(function () {
+  var needs = "The {g}'s optics-ready cut takes an optic on a plate made for its footprint; the {o} has the {fp} footprint (see Optic plate).";
+  var noteS = "Only optics with a plate for the {g} are listed. Every optic sits on a plate, fitted for you (Optic plate).";
+  Object.assign(GSX_FIT_SYS, {
+    "wal-pdp2": {
+      name: "Walther PDP optic plate system (second generation)", maker: "Walther", mSrc: "walGen2", std: "footprint.wal-pdp2", cut: null, cutSrc: "walGen2", slim: 0, cutName: "optics-ready cut",
+      label: "Walther PDP optics ready: every optic on a plate made for the second-generation cut",
+      cutTxt: "Walther's PDP slides are optics ready: the optic sits on a plate in the slide's cut. PDPs made from 2022 on have Walther's second-generation cut, with a longer channel and a lug; plates for the first-generation cut (2021 and 2022) do not fit it and are not shown. Walther sells aluminium plates for the Trijicon RMR, Leupold DeltaPoint Pro, Aimpoint ACRO and Holosun 509T footprints, a Docter plate and ZR Tactical's K-Series plate; C&H and SIG make plates for other sights. No plate comes in the box, but reviewers found a card for one free Walther plate of the owner's choice.",
+      noteL: "'s optics-ready slide on the {g} takes every optic on a plate made for its second-generation cut. Only optics with such a plate are listed; the plate is fitted for you under Optic plate.",
+      noteS: noteS,
+      plateL: "No plate comes in the box; Walther has offered one free plate of the owner's choice with a new PDP. Walther's own plates come first, then ZR Tactical's K-Series plate (sold by Walther), C&H's and SIG's. Plates for the first-generation cut are not shown. The one your optic needs is fitted for you.",
+      needs: needs,
+      fitted: "This plate is made for the {o}'s {fp} footprint on the {g}.",
+      direct: {}, directWhy: {},
+      plates: ["fit-wal-pdp-rmr", "fit-wal-pdp-dpp", "fit-wal-pdp-acro", "fit-wal-pdp-509", "fit-wal-pdp-docter", "fit-wal-pdp-k", "fit-ch-wal-rsh", "fit-ch-wal-k",
+        "fit-ch-wal-eps", "fit-ch-wal-dpp", "fit-ch-wal-venom", "fit-ch-wal-dst", "fit-ch-wal-acro", "fit-ch-wal-mps", "fit-ch-wal-509", "fit-sig-wal-rxp"]
+    },
+    "wal-wmp": {
+      name: "Walther WMP optic cut", maker: "Walther", mSrc: "arWmp", std: "footprint.wal-wmp", cut: null, cutSrc: "arWmp", slim: 0, cutName: "optics-ready cut",
+      label: "Walther WMP optics ready: Walther's plates in the box, or one made for the optic",
+      cutTxt: "The WMP's slide has an optics cut, closed by a steel cover plate. Walther packs polymer mounting plates with it for the Trijicon RMR, Shield RMSc and Docter footprints, with their screws (The Firearm Blog found a Vortex Venom plate in the case too). C&H makes WMP plates for other sights, sold separately.",
+      noteL: " packs plates with the {g}, and every optic sits on one of them or on a plate made for it. Only optics with such a plate are listed; the plate is fitted for you under Optic plate.",
+      noteS: noteS,
+      plateL: "Walther's polymer plates for the RMR, Shield and Docter footprints come with the pistol; C&H's plates are sold separately. The one your optic needs is fitted for you.",
+      needs: needs,
+      fitted: "This plate is made for the {o}'s {fp} footprint on the {g}.",
+      direct: {}, directWhy: {},
+      plates: ["fit-wal-wmp-rmr", "fit-wal-wmp-shield", "fit-wal-wmp-docter", "fit-ch-wmp-k", "fit-ch-wmp-rsh", "fit-ch-wmp-acro"]
+    }
+  });
+})();
 // A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
 // COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
 // series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
@@ -1568,6 +1789,25 @@ Object.assign(GSX_FIT_GUNS, {
   "fn-five-seven-mrd": { sys: "fn-57-mrd", name: "Five-seveN MRD", src: "fn57" },
   "fn-reflex-mrd": { sys: "fn-reflex", name: "Reflex MRD", src: "fnReflMrd" },
   "fn-reflex-xl-mrd": { sys: "fn-reflex", name: "Reflex XL MRD", src: "fnReflXl" }
+});
+// Walther's optic-ready pistols (12-19). Every PDP in the catalog is current production with the second-generation cut
+// (Walther: on all new PDPs from 2022). The catalog's PDP Pro, PDP Steel Frame and PDP Match, which name no one model,
+// open as the PDP Pro SD Compact, the PDP Full Size Steel Frame 4.5" and the polymer PDP Match 5" (see GSX_FIT_LO). The
+// WMP is cut and comes with Walther's plates. Not here: the PPS M2 and PPQ M1 and M2 (Walther: standard PPQ and PPS
+// slides are not cut for optics; the PPS M2 RMSc, not in the catalog, is), the P99, CCP M2 and P22, which have no cut.
+Object.assign(GSX_FIT_GUNS, {
+  "walther-pdp-full-size-4": { sys: "wal-pdp2", name: "PDP Full Size 4-inch", src: "siPdp" },
+  "walther-pdp-full-size-4-5": { sys: "wal-pdp2", name: "PDP Full Size 4.5-inch", src: "siPdp" },
+  "walther-pdp-full-size-5": { sys: "wal-pdp2", name: "PDP Full Size 5-inch", src: "siPdp" },
+  "walther-pdp-compact-3-5": { sys: "wal-pdp2", name: "PDP Compact 3.5-inch", src: "arPdpC" },
+  "walther-pdp-compact-4": { sys: "wal-pdp2", name: "PDP Compact 4-inch", src: "arPdpC" },
+  "walther-pdp-f-series-pro-3-5": { sys: "wal-pdp2", name: "PDP F-Series Pro 3.5-inch", src: "siPdpFPro" },
+  "walther-pdp-f-series-pro-4": { sys: "wal-pdp2", name: "PDP F-Series Pro 4-inch", src: "siPdpFPro" },
+  "walther-pdp-pro": { sys: "wal-pdp2", name: "PDP Pro", src: "gunsProSd" },
+  "walther-pdp-steel-frame": { sys: "wal-pdp2", name: "PDP Steel Frame", src: "walSf" },
+  "walther-pdp-match": { sys: "wal-pdp2", name: "PDP Match", src: "gunsMatch" },
+  "walther-pdp-steel-frame-match-full-size-5": { sys: "wal-pdp2", name: "PDP Steel Frame Match 5-inch", src: "siSfm" },
+  "walther-wmp": { sys: "wal-wmp", name: "WMP", src: "arWmp" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -1884,6 +2124,44 @@ var GSX_FIT_LO = {
     "fn-509-midsize": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c15", C, LU),
     "fn-509-compact": lo("pf-fr-sub-rail", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-s12", C, "gx-si-factory-hvb"),
     "fn-reflex": lo("gx-fr-slim-sub-rail", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim11s", C, "gx-si-factory-tor3")
+  });
+})();
+// Walther (12-19): factory parts, from reviews where Walther's own pages could not be read: the PDP Compact's 15-round
+// and the full size's 18-round magazines, and polymer three-dot sights with an adjustable rear (American Rifleman,
+// Shooting Illustrated; Outdoor Life on the F-Series: a curved trigger shoe); the Pro SD Compact's threaded 4.6" barrel,
+// 18-round magazines and flat Dynamic Performance Trigger (Guns.com); the F-Series Pro's 18-round magazines with
+// extended base pads and flat trigger (Shooting Illustrated); the Steel Frame Full Size 4.5" (Walther: three 18-round
+// magazines, Performance Duty Trigger; GunMag Warehouse: three-dot sights); the polymer PDP Match's 5" slide, 18-round
+// magazines, three-dot sights and flat trigger (Guns.com, Hook & Barrel); the Steel Frame Match's 20-round magazines,
+// flat trigger and GLOCK-style sights (Shooting Illustrated); the WMP's 15-round magazines, fibre-optic front and
+// serrated rear (American Rifleman, The Firearm Blog). Nearest made part where no exact one exists: the 3.4" slide
+// for 3.5" barrels, the 4.5" for the Pro SD's 4.6" and the 3.1" for the PPS M2's 3.2". Not drawn: the PDP's slide
+// serrations and the Match's lightening cuts, the steel frames, the WMP's and P22's hammers.
+(function () {
+  var C = "gx-tr-factory", F = "gx-tr-factory-flat", W = "gx-si-factory";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  Object.assign(GSX_FIT_LO, {
+    // optic ready (the PDP's second-generation cut; the WMP's own cut)
+    "walther-pdp-full-size-4": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f18", C, W),
+    "walther-pdp-full-size-4-5": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f18", C, W),
+    "walther-pdp-full-size-5": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f18", C, W),
+    "walther-pdp-compact-3-5": lo("pf-fr-compact", "pf-sl-34", "pf-bbl-34", "gx-mag-c15", C, W),
+    "walther-pdp-compact-4": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c15", C, W),
+    "walther-pdp-f-series-pro-3-5": lo("pf-fr-compact", "pf-sl-34", "pf-bbl-34", "gx-mag-c18", F, W),
+    "walther-pdp-f-series-pro-4": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c18", F, W),
+    "walther-pdp-pro": lo("pf-fr-compact", "pf-sl-45", "pf-bbl-45t", "gx-mag-c18", F, W),
+    "walther-pdp-steel-frame": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f18", C, W),
+    "walther-pdp-match": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f18", F, W),
+    "walther-pdp-steel-frame-match-full-size-5": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f20", F, "gx-si-factory-wud"),
+    "walther-wmp": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f15", C, "gx-si-factory-fiber"),
+    // no optic cut
+    "walther-pps-m2-3-2": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim7", C, W),
+    "walther-pps-m2-8rd": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim8", C, W),
+    "walther-ppq-m1": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c15", C, W),
+    "walther-ppq-m2": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c15", C, W),
+    "walther-p99": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c15", C, W),
+    "walther-ccp-m2": lo("pf-fr-slim", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim8", C, W),
+    "walther-p22": lo("gx-fr-slim-sub", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim10s", C, W)
   });
 })();
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
@@ -2247,7 +2525,10 @@ function gsxFitSights() {
     { id: "gx-si-factory-fcw", brand: "Factory", name: "Factory co-witness sights, fibre-optic front", price: 75, blurb: "Sights the pistol ships with, tall enough to line up with a red dot: a fibre-optic front over a blacked-out rear notch. The maker gives no fibre colour, so it is drawn red.", specs: [["Height", "Co-witness (optic height)"], ["Front", "Fibre optic (colour not given by the maker; drawn red)"], ["Rear", "Blacked-out notch"]], p: { tall: !0, dot: "fiberRed", front: "fiberRed", rear: "serrated" } },
     { id: "gx-si-factory-lumcw", brand: "Factory", name: "Factory co-witness sights, luminescent, adjustable rear", price: 70, blurb: "Raised three-dot sights the pistol ships with, high enough to use through some red dots' windows: luminescent (glow) dots, drawn white, and a rear adjustable for windage and elevation.", specs: [["Height", "Co-witness (optic height)"], ["Dots", "Luminescent (drawn white)"], ["Rear", "Adjustable"]], p: { tall: !0, dot: "white" } },
     { id: "gx-si-factory-tor3", brand: "Factory", name: "Factory sights, tritium front with orange ring", price: 70, blurb: "The three-dot sights the pistol ships with: a tritium front insert in an orange painted ring, over a rear with two dots.", specs: [["Height", "Standard"], ["Front", "Tritium, orange ring"], ["Rear", "Two dots"]], p: { tall: !1, dot: "white", front: "ringAmber", rear: "white" } },
-    { id: "gx-si-factory-torb", brand: "Factory", name: "Factory sights, tritium front with orange ring, black U-notch rear", price: 70, blurb: "The sights the pistol ships with: a tritium front insert in an orange painted ring, over an all-black, squared U-notch rear.", specs: [["Height", "Standard"], ["Front", "Tritium, orange ring"], ["Rear", "All-black U-notch"]], p: { tall: !1, dot: "tritium", front: "ringAmber", rear: "plain" } }
+    { id: "gx-si-factory-torb", brand: "Factory", name: "Factory sights, tritium front with orange ring, black U-notch rear", price: 70, blurb: "The sights the pistol ships with: a tritium front insert in an orange painted ring, over an all-black, squared U-notch rear.", specs: [["Height", "Standard"], ["Front", "Tritium, orange ring"], ["Rear", "All-black U-notch"]], p: { tall: !1, dot: "tritium", front: "ringAmber", rear: "plain" } },
+    // Walther step (12-19): GLOCK-pattern sights like GLOCK's factory ones, a white-dot front over a white U-outline rear
+    // (PDP Steel Frame Match: Shooting Illustrated, "similar to factory Glock G34 sights")
+    { id: "gx-si-factory-wud", brand: "Factory", name: "Factory sights, white-dot front, U-dot rear", price: 40, blurb: "The GLOCK-pattern sights the pistol ships with: a white-dot front over a rear with a white U outline.", specs: [["Height", "Standard"], ["Front", "White dot"], ["Rear", "White U outline"]], p: { tall: !1, dot: "white", front: "white", rear: "u" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
@@ -2267,7 +2548,10 @@ var GSX_FIT_MAGS = [["gx-mag-s12", "Subcompact", 12, 58], ["gx-mag-c13", "Compac
   // and the 3" XD Mod.2 Sub-Compact's 13
   ["gx-mag-slim11s", "Slim micro", 11, 58, 1], ["gx-mag-c14", "Compact", 14, 78], ["gx-mag-s13", "Subcompact", 13, 58],
   // HK step (12-19): the VP9SK's 10-round flush magazine (a double-stack subcompact grip)
-  ["gx-mag-s10", "Subcompact", 10, 58]];
+  ["gx-mag-s10", "Subcompact", 10, 58],
+  // Walther step (12-19): the PDP full size's 18 and the 18 with extended base pads in a compact-length grip (PDP Pro SD
+  // Compact, F-Series Pro)
+  ["gx-mag-f18", "Full-size", 18, 94], ["gx-mag-c18", "Compact", 18, 90]];
 function gsxFitMags() {
   return GSX_FIT_MAGS.map(function (m) {
     var ext = m[3] > 94, r = { id: m[0], brand: "Factory", name: m[1] + " " + m[2] + "-round " + (ext ? "extended " : "") + "magazine", price: 30,
@@ -2278,7 +2562,7 @@ function gsxFitMags() {
     return r;
   });
 }
-var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s10|s12|s13|c9|c10|c12|c13|c14|c15|c17|f1[0-9]|f2[0-3]|slim7|slim7s|slim8|slim10s|slim11s|slim12|slim15|slim17|slim21)$/;
+var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s10|s12|s13|c9|c10|c12|c13|c14|c15|c17|c18|f1[0-9]|f2[0-3]|slim7|slim7s|slim8|slim10s|slim11s|slim12|slim15|slim17|slim21)$/;
 // Parts made for GLOCK pistols only: by maker, by name, or the base list's GLOCK-pattern parts that say so in their
 // blurbs (ZEV's and Faxon's G19 parts, Ameriglo GL sights, Vickers controls, the triggers with a GLOCK-style safety tab).
 var GSX_FIT_GLOCK_IDS = ["sl-zev", "bb-flush", "bb-threaded", "pt-zev", "pt-apex", "mw-zev", "pm-comp", "ps-supp", "ps-supp-trit", "pf-ctl-vickers-stop", "pf-ctl-vickers-catch", "pf-ctl-ext-both", "pf-tr-curved-red", "pf-tr-flat-gold"];
