@@ -7,8 +7,8 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ and Taurus (12-19), each from its own guides and model pages (see their
-// blocks).
+// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus and Springfield Armory (12-19), each from its own guides and
+// model pages (see their blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
 // and drawn by assemble, plate prices, and the mounting panel's plate list (GSX_MOUNTS) made from the same table.
@@ -199,6 +199,40 @@ Object.assign(GSX_FIT_SRC, {
     tauThc: T(P + "taurus-th/taurus-r-thc-matte-black-od-green-9mm-luger-compact-17-rds/", "THc 9mm compact 17 rds (1-TH9C031O)"),
     tauTh: T("https://www.taurususa.com/firearms/pistols/taurus-th/", "Taurus TH pistols (TH 40 S&W full size, 15 rds)"),
     tauG2Man: T("https://www.taurususa.com/wp-content/uploads/2025/06/Taurus_Manual_G2c.pdf", "G2c / G2s instruction manual (specifications)")
+  });
+})();
+// Springfield Armory (read 12-19): each model's page on springfield-armory.com (item numbers: the OSP versions end in OSP,
+// as in HC9319BOSP against the standard Hellcat's HC9319B), Springfield's Echelon fitment chart and VIS plate page, its
+// XD OSP plate page (Plates 1 to 4 with the sights Springfield tested on each), Springfield's releases (Hellcat Pro 2022,
+// HEX optics 2021, XD Mod.2 Service 2015), the XD-S Mod.2 OSP page (what the Springfield Micro footprint is), The Armory
+// Life's VIS article, American Rifleman's report on the 3" XD Mod.2 (2014) and C&H's Hellcat plate.
+(function () {
+  var D = "2026-12-19";
+  var S = function (u, t) { return gsxFitS(u, "Springfield Armory", "manufacturer", t, D); };
+  var W = "https://www.springfield-armory.com/", R = W + "intel/press-releases/", X = W + "xd-series-handguns/", E = W + "echelon-series-handguns/echelon-handguns/";
+  Object.assign(GSX_FIT_SRC, {
+    sprVisChart: S(W + "wp-content/uploads/vis-fitment-chart-2023-08-03.pdf", "Echelon Variable Interface System fitment chart: direct mount optics, VIS ACRO and Docter plates"),
+    sprVisPlate: S("https://store.springfield-armory.com/echelon-variable-interface-system-plate-for-acro-docter-footprint/", "Echelon Variable Interface System plate for ACRO & Docter footprint (EC5077)"),
+    sprVisArt: gsxFitS("https://www.thearmorylife.com/how-does-the-echelon-vis-optic-mount-work/", "The Armory Life (Springfield Armory)", "other", "How does the Echelon Variable Interface System optic mount work? (September 29, 2023)", D),
+    sprEch45: S(E + "echelon-45-9mm-handgun/", "Echelon 4.5F 9mm (EC9459B-U)"),
+    sprEch40: S(E + "echelon-4-compact-9mm-handgun/", "Echelon 4.0C 9mm (EC9409B-U)"),
+    sprEch40c: S(E + "echelon-4-compact-comp-9mm-handgun/", "Echelon 4.0C Comp 9mm (EC9409B-U-COMP)"),
+    sprHcProOsp: S(W + "hellcat-series-handguns/hellcat-pro-handguns/hellcat-pro-osp-9mm-handgun/", "Hellcat Pro OSP 9mm (HCP9379BOSP)"),
+    sprHcProNews: S(R + "springfield-armory-announces-release-of-the-hellcat-pro/", "Springfield Armory announces release of the Hellcat Pro (March 4, 2022)"),
+    sprHcOsp: S(W + "hellcat-series-handguns/hellcat-3-micro-compact-handguns/hellcat-3-micro-compact-osp-9mm-handgun/", "Hellcat 3\" Micro-Compact OSP 9mm (HC9319BOSP)"),
+    sprHc: S(W + "hellcat-series-handguns/hellcat-3-micro-compact-handguns/hellcat-3-micro-compact-9mm-handgun/", "Hellcat 3\" Micro-Compact 9mm (HC9319B, discontinued)"),
+    sprHex: S(R + "announcing-hex-optics-by-springfield-armory/", "Announcing HEX Optics by Springfield Armory (February 23, 2021)"),
+    sprXdsOsp: S(X + "xd-s-mod-2-osp-handguns/", "XD-S Mod.2 OSP handguns (Springfield Micro footprint)"),
+    sprXdPlate: S("https://store.springfield-armory.com/xd-osp-optic-mounting-plate/", "XD OSP optic mounting plate (XD507), Plates 1 to 4"),
+    sprXdmeOsp10: S(X + "xd-m-elite-handguns/xd-m-elite-45-osp-10mm-handgun/", "XD-M Elite 4.5\" OSP 10mm (XDME94510BHCOSP)"),
+    sprXdmeOspT: S(X + "xd-m-elite-handguns/xd-m-elite-45-osp-threaded-9mm-handgun/", "XD-M Elite 4.5\" OSP Threaded 9mm (XDMET9459BHCOSP, discontinued)"),
+    sprXdme38: S(X + "xd-m-elite-handguns/xd-m-elite-38-compact-9mm-handgun/", "XD-M Elite 3.8\" Compact 9mm (XDME9389CBHC, discontinued)"),
+    sprXdme45: S(X + "xd-m-elite-handguns/xd-m-elite-45-9mm-handgun/", "XD-M Elite 4.5\" 9mm (XDME9459BHC, discontinued)"),
+    sprXdme525: S(X + "xd-m-elite-handguns/xd-m-elite-525-precision-9mm-handgun/", "XD-M Elite 5.25\" Precision 9mm (XDME95259BHC, discontinued)"),
+    sprXds33: S(X + "xd-s-mod-2-handguns/xd-s-mod-2-33-single-stack-9mm-handgun-tritium-sight/", "XD-S Mod.2 3.3\" single stack 9mm, tritium sight (XDSG9339BT, discontinued)"),
+    sprXdm2Svc: S(R + "springfield-armory-unveils-latest-xd-mod-2-service-model/", "Springfield Armory unveils latest XD Mod.2 Service Model (September 8, 2015)"),
+    arXdm2Sub: gsxFitS("https://americanrifleman.org/content/springfield-introduces-3-subcompact-xd-mod-2", "American Rifleman", "other", "Springfield introduces 3\" subcompact XD Mod.2 (November 14, 2014)", D),
+    chSaHolok: gsxFitS("https://chpws.com/product/springfield-hellcat-to-holosun-407k-507k-adapter-plate/", "C&H Precision Weapons", "manufacturer", "Springfield Hellcat w/ RMSc footprint to Holosun 407K / 507K (SAHC-HOLOk)", D)
   });
 })();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
@@ -547,14 +581,66 @@ function gsxFitTaurusPlates() {
         "Taurus's TX22 Competition page (1-TX22C151): \"the upgraded, red dot optics-ready slide\"."] })
   ];
 }
+// Springfield Armory (12-19). Echelon: Springfield's VIS plate (EC5077, $29.99, nitrided steel), sold in an ACRO or a
+// Docter footprint, for the sights the Variable Interface System's pins do not take ("require a larger footprint area",
+// The Armory Life). XD-M Elite OSP: Springfield's XD OSP plates (XD507, $25), Plates 1 to 4, each for a footprint, with
+// the sights Springfield tested on it; Springfield's page says to go by a sight's footprint for the rest, so a sight is
+// listed on a plate when its own maker gives it that footprint (the optics guide's sources; the open Vortex Venom's from
+// EGW). The OSP pages do not say which plates come in the box (Springfield's 2019 XD-M OSP 10mm shipped with three), so
+// each is priced as Springfield sells it. Hellcat OSP family: C&H's plate for Holosun's 407K and 507K, which C&H says
+// do not fit the Springfield Micro (RMSc) cut directly; the EPS Carry and SCS Carry sit on Holosun's RMSc-to-K plate.
+function gsxFitSpringfieldPlates() {
+  var SA = "Springfield Armory";
+  var ech = ["springfield-echelon-4-0c-9mm", "springfield-echelon-4-0c-comp-9mm", "springfield-armory-echelon-4-5f"];
+  var xdm = ["springfield-xd-m-elite-4-5-osp-threaded-9mm", "springfield-xd-m-elite-4-5-osp-10mm"];
+  var vis = function (o) { return gsxFitPlate(Object.assign({ brand: SA, usd: 29.99, at: SA, sys: ["spr-echelon-vis"], guns: ech, slide: "Springfield Echelon slide (Variable Interface System)", mat: "Steel, nitride finish" }, o)); };
+  var xd = function (o) { return gsxFitPlate(Object.assign({ brand: SA, usd: 25, at: SA, sys: ["spr-xd-osp"], guns: xdm, slide: "Springfield XD-M Elite OSP slide" }, o)); };
+  var tVis = "Springfield's store: EC5077, the Echelon Variable Interface System plate for ACRO & DOCTER footprint, $29.99, steel with a nitride finish, sold in an ACRO or a Docter footprint (pick one). ";
+  var tXd = "Springfield's store: the XD OSP optic mounting plate (XD507), $25, for the XD-M, XD-M Elite, XD Mod.2 and XD Mod.3 OSP; the chart covers some popular red dots, and for the rest Springfield says to go by the sight's footprint. ";
+  var tVen = "EGW: the open Vortex Venom has the Docter / Noblex footprint (the 2025 Venom Enclosed has another).";
+  return [
+    vis({ id: "fit-spr-vis-acro", name: "Echelon VIS plate, ACRO footprint (EC5077)", short: "Springfield VIS ACRO plate", fp: "acro", fits: ["po-acro", "gx-steiner-mps"],
+      what: "Aimpoint ACRO and Steiner MPS", blurb: "Springfield's own steel plate for the Echelon in the ACRO footprint: ACRO-size sights need a larger footprint area than the slide's pins locate, so they sit on this plate.",
+      src: ["sprVisPlate", "sprVisChart"], srcT: [tVis + "ACRO plate: Aimpoint ACRO, Steiner MPS, Viridian RFX45.", "Springfield's Echelon fitment chart puts the Aimpoint ACRO and Steiner MPS on the VIS ACRO plate."] }),
+    vis({ id: "fit-spr-vis-docter", name: "Echelon VIS plate, Docter footprint (EC5077)", short: "Springfield VIS Docter plate", fp: "docter", fits: ["gx-burris-ff3", "gx-vortex-venom"],
+      what: "Docter-footprint sights: Burris FastFire 3, Vortex Venom", blurb: "Springfield's own steel plate for the Echelon in the Docter footprint. Springfield lists the Burris FastFire 2 and 4 and the Vortex Viper for it; the FastFire 3 and the open Vortex Venom have the same footprint.",
+      src: ["sprVisPlate", "sprXdPlate", "egwVenom"], srcT: [tVis + "Docter plate: Burris FastFire 2 and 4, Vortex Viper, HEX Dragonfly and others.", "Springfield's XD OSP plate page puts the Burris FastFire 2, 3 and 4 on the Docter footprint.", tVen] }),
+    xd({ id: "fit-spr-xd-p1", name: "XD OSP Plate 1, Docter footprint", short: "Springfield XD OSP Plate 1", fp: "docter", fits: ["gx-burris-ff3", "gx-vortex-venom"],
+      what: "Docter-footprint sights: Burris FastFire 3, Vortex Venom", blurb: "Springfield's XD OSP plate for the Docter footprint. Springfield tested the Burris FastFire 2, 3 and 4 and the Vortex Viper on it; the open Vortex Venom has the same footprint.",
+      src: ["sprXdPlate", "egwVenom"], srcT: [tXd + "Plate 1 (Docter footprint): Burris FastFire 2, 3 and 4, Vortex Viper, Crimson Trace CT RAD and others.", tVen] }),
+    xd({ id: "fit-spr-xd-p2", name: "XD OSP Plate 2, Shield / DeltaPoint Pro footprint", short: "Springfield XD OSP Plate 2", fp: "rmsc",
+      fits: ["gx-shield-rmsc", "gx-vortex-def-ccw", "gx-vortex-def-st", "gx-leu-dpp", "gx-sig-r0-elite", "gx-sig-romeox-compact", "gx-olight-osight-se", "gx-sig-romeox-pro"],
+      what: "Shield and DeltaPoint Pro-footprint sights: Shield RMSc, Vortex Defender-CCW and Defender-ST, Leupold DeltaPoint Pro, SIG ROMEOZero Elite, ROMEO-X COMPACT and ROMEO-X PRO, Olight Osight SE",
+      blurb: "Springfield's XD OSP plate for the Shield and DeltaPoint Pro footprints. Springfield tested Shield's RMSc family and Vortex's Defender-CCW and Defender-ST on it; sights with the same footprints, by their makers, are listed too.",
+      src: ["sprXdPlate", "sigR0e", "sigRxc", "sigRxp", "olightSe"], srcT: [tXd + "Plate 2 (Shield / DPP footprint): Shield RMSc, SMSc, SMS2 and RMSX, Vortex Defender ST, Defender XL and Defender CCW, EOTech EFLX and others.",
+        "SIG lists the ROMEOZero Elite on the Shield RMSc footprint.", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint.", "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DeltaPoint Pro footprint.", "Olight lists the Osight SE with the RMSc footprint."] }),
+    xd({ id: "fit-spr-xd-p3", name: "XD OSP Plate 3, Trijicon / Holosun footprint", short: "Springfield XD OSP Plate 3", fp: "rmr",
+      fits: ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t", "gx-holo-509t", "gx-swampfox-kingslayer"],
+      what: "Trijicon and Holosun sights: Trijicon RMR, SRO and RCR, Holosun 407C, 507C, 508T and 509T, Swampfox Kingslayer",
+      blurb: "Springfield's XD OSP plate for the Trijicon / Holosun footprint. Springfield tested the Trijicon RMR and SRO, Holosun's 407C, 507C, 508T and 509T and the Swampfox Kingslayer on it; the Trijicon RCR has the RMR footprint.",
+      src: ["sprXdPlate"], srcT: [tXd + "Plate 3 (Trijicon / Holosun footprint): Holosun 407C-X2, 507C-X2, 508T and 509T, Swampfox Kingslayer, Liberty, Justice and Kraken, Trijicon RMR and SRO and others."] }),
+    xd({ id: "fit-spr-xd-p4", name: "XD OSP Plate 4, Holosun K series footprint", short: "Springfield XD OSP Plate 4", fp: "k",
+      fits: ["gx-holo-407k", "gx-holo-507k", "po-eps", "gx-holo-eps", "gx-holo-scs-carry"],
+      what: "Holosun K-series sights: 407K, 507K, EPS Carry, EPS and SCS Carry",
+      blurb: "Springfield's XD OSP plate for Holosun's K series footprint. Springfield tested the 407K, 507K, EPS Carry and EPS on it; Holosun gives the SCS Carry the K footprint too.",
+      src: ["sprXdPlate", "holoScsCarry"], srcT: [tXd + "Plate 4 (Holosun K series footprint): Holosun 407K, 507K, EPS Carry and EPS.", "Holosun gives the SCS Carry the K footprint."] }),
+    gsxFitPlate({ id: "fit-ch-sa-holok", brand: "C&H Precision Weapons", name: "Springfield Hellcat plate, RMSc cut to Holosun 407K, 507K", short: "C&H Hellcat K plate", usd: 51.49,
+      sys: ["spr-micro"], guns: ["springfield-hellcat-pro", "springfield-armory-hellcat-pro-osp", "springfield-armory-hellcat-osp"], slide: "Springfield Hellcat / Hellcat Pro OSP slide (RMSc cut)",
+      fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], mat: "6061 aluminum, hard anodized black", what: "Holosun 407K and 507K",
+      blurb: "C&H's aluminium plate (SAHC-HOLOk) for the Hellcat's RMSc optic cut: it carries Holosun's 407K and 507K, which the cut's recoil posts do not take as they are.",
+      src: ["chSaHolok"], srcT: ["C&H's page: SAHC-HOLOk, $51.49, 6061 aluminum, MIL-SPEC Type III hard anodized black; for the Springfield Hellcat Pro, Hellcat RDP and Hellcat with the RMSc footprint; Holosun 407K and 507K; mounts them without modifying the slide's recoil posts."] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
-    blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's or the Ruger MAX-9's, and carries those K-footprint sights.",
-    specs: [["Made by", "Holosun"], ["For", "Holosun EPS Carry, SCS Carry"], ["Slide cut", "Shield RMSc (GLOCK 43X / 48 MOS, Ruger MAX-9)"], ["Comes with", "The EPS Carry and the SCS Carry, in the box"], GSX_FIT_THICK],
+    blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, the Ruger MAX-9's or a Springfield Hellcat OSP's, and carries those K-footprint sights.",
+    specs: [["Made by", "Holosun"], ["For", "Holosun EPS Carry, SCS Carry"], ["Slide cut", "Shield RMSc (GLOCK 43X / 48 MOS, Ruger MAX-9, Springfield Hellcat OSP)"], ["Comes with", "The EPS Carry and the SCS Carry, in the box"], GSX_FIT_THICK],
     // Ruger step (12-19): Holosun's page calls it an "RMSc to K Footprint" plate for subcompact carry pistols; the MAX-9's
     // cut is Ruger's JPoint / Shield RMSc pattern, so it sits there too. Not on the RXM: its cut is shared with the RMR and
-    // DeltaPoint Pro patterns, and C&H makes a filler plate for K sights there.
-    p: { gsxPlate: 1, slide: "Shield RMSc-cut slides (GLOCK 43X / 48 MOS, Ruger MAX-9)", gsxInBox: 1, sys: ["mos-slim", "ruger-max9"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry"], mat: null, usd: null, src: ["holoEpsCarry", "holoScsCarry"], srcT: ["Holosun's EPS Carry page lists this plate in the box: \"RMSc to K Footprint\".", "Holosun's SCS Carry page lists the same plate in its box."], what: "Holosun EPS Carry and SCS Carry" } },
+    // DeltaPoint Pro patterns, and C&H makes a filler plate for K sights there. Springfield step (12-19): Springfield gives
+    // its Springfield Micro cut (Hellcat OSP, Hellcat Pro) as the Shield RMSc / SMSc footprint, and C&H's plate for K
+    // sights on that cut says they do not fit it directly, so this plate sits there too.
+    p: { gsxPlate: 1, slide: "Shield RMSc-cut slides (GLOCK 43X / 48 MOS, Ruger MAX-9, Springfield Hellcat OSP)", gsxInBox: 1, sys: ["mos-slim", "ruger-max9", "spr-micro"], fp: "k", fits: ["po-eps", "gx-holo-scs-carry"], mat: null, usd: null, src: ["holoEpsCarry", "holoScsCarry"], srcT: ["Holosun's EPS Carry page lists this plate in the box: \"RMSc to K Footprint\".", "Holosun's SCS Carry page lists the same plate in its box."], what: "Holosun EPS Carry and SCS Carry" } },
   { id: "fit-ch-glx-eps", brand: "C&H Precision Weapons", name: "GLX-EPS plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H GLX-EPS plate", price: 51.99,
     blurb: "Machined plate for the GLOCK 43X and 48 MOS that carries Holosun's EPS, EPS Carry and SCS Carry. C&H sells it as the V4 MIL/LEO adapter.",
     specs: [["Made by", "C&H Precision Weapons"], ["For", "Holosun EPS, EPS Carry, SCS Carry"], ["Slide", "GLOCK 43X, 43X MOS, 48 MOS"], ["Material", "6061 aluminum"], ["Price", "$51.99 (C&H)"], GSX_FIT_THICK],
@@ -575,7 +661,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -855,6 +941,80 @@ Object.assign(GSX_FIT_SYS, {
     direct: {}, directWhy: {}, plates: ["fit-tau-tx22c"]
   }
 });
+// ---- Springfield Armory (12-19), each model read on its own Springfield page. Echelon: the Variable Interface System,
+// pins that locate the optic on the slide. The Armory Life (Springfield's): "designed to work directly with the Trijicon
+// RMR, Leupold DeltaPoint Pro and Shield footprints"; Springfield's chart names the optics it fits directly (adding the
+// Holosun 507K and EPS) and puts ACRO and Docter sights on its VIS plate. An optic the chart does not name is listed
+// when it has the footprint of one it does (by the optic's own maker); not the ROMEO1PRO (SIG warns it does not fit
+// every DeltaPoint Pro cut) or the Holosun 509T (its own footprint, on neither list). Hellcat OSP and Hellcat Pro: the
+// Springfield Micro cut, which Springfield gives as the HEX Wasp's and the Shield RMSc / SMSc's. XD-M Elite OSP: every
+// optic on one of Springfield's XD OSP plates (gsxFitSpringfieldPlates).
+(function () {
+  var C = "sprVisChart", A = "sprVisArt";
+  var ch = function (n) { return "Springfield's Echelon fitment chart lists the " + n + " for direct mounting on the Variable Interface System."; };
+  var vd = {
+    "po-rmr": [C, ch("Trijicon RMR (and RMR HD)")], "gx-trij-sro": [C, ch("Trijicon SRO")], "po-507c": [C, ch("Holosun 507C X2")], "gx-holo-508t": [C, ch("Holosun 508T")],
+    "gx-swampfox-kingslayer": [C, ch("Swampfox Kingslayer")], "gx-leu-dpp": [C, ch("Leupold DeltaPoint Pro")], "gx-shield-rmsc": [C, ch("Shield RMSc")],
+    "gx-holo-507k": [C, ch("Holosun 507K")], "gx-holo-eps": [C, ch("Holosun EPS")],
+    "gx-vortex-def-ccw": [C, "Springfield's Echelon fitment chart lists the Vortex Defender (no version named) and the Shield RMSc for direct mounting; the Defender-CCW has the Shield RMSc footprint (AT3 Tactical, a retailer)."],
+    "gx-vortex-def-st": [C, "Springfield's Echelon fitment chart lists the Vortex Defender (no version named) and the Leupold DeltaPoint Pro for direct mounting; S&W's fitment guide puts the Defender-ST on the DeltaPoint Pro footprint."],
+    "gx-holo-407c": [C, "Springfield's Echelon fitment chart lists the Holosun 507C X2 for direct mounting; the 407C X2 has the same RMR footprint."],
+    "po-rcr": [A, "The Armory Life (Springfield's): the Variable Interface System is designed to work directly with the Trijicon RMR footprint, and the chart lists the RMR and SRO; the RCR has the RMR footprint."],
+    "gx-holo-407k": [C, "Springfield's Echelon fitment chart lists the Holosun 507K for direct mounting; the 407K has the same K footprint."],
+    "po-eps": [C, "Springfield's Echelon fitment chart lists the Holosun 507K for direct mounting; Holosun gives the EPS Carry the same K footprint."],
+    "gx-holo-scs-carry": [C, "Springfield's Echelon fitment chart lists the Holosun 507K for direct mounting; Holosun gives the SCS Carry the same K footprint."],
+    "gx-sig-r0-elite": [A, "The Armory Life (Springfield's): the Variable Interface System is designed to work directly with the Shield footprints, and the chart lists the Shield RMSc; SIG lists the ROMEOZero Elite on the Shield RMSc footprint."],
+    "gx-sig-romeox-compact": [A, "The Armory Life (Springfield's): the Variable Interface System is designed to work directly with the Shield footprints; SIG makes the ROMEO-X COMPACT for all pistols using the Shield RMSc footprint."],
+    "gx-olight-osight-se": [A, "The Armory Life (Springfield's): the Variable Interface System is designed to work directly with the Shield footprints; Olight lists the Osight SE with the RMSc footprint."],
+    "gx-sig-romeox-pro": [A, "The Armory Life (Springfield's): the Variable Interface System is designed to work directly with the Leupold DeltaPoint Pro footprint; SIG makes the ROMEO-X PRO for the DeltaPoint Pro footprint."]
+  };
+  var md = {
+    "gx-shield-rmsc": ["sprXdsOsp", "Springfield: its Springfield Micro footprint is the Shield RMSc / SMSc's (and its HEX Wasp's); this is the Shield RMSc itself."],
+    "gx-sig-r0-elite": ["sigR0e", "SIG lists the ROMEOZero Elite on the Shield RMSc footprint, which Springfield gives as its Springfield Micro."],
+    "gx-sig-romeox-compact": ["sigRxc", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint, which Springfield gives as its Springfield Micro."],
+    "gx-olight-osight-se": ["olightSe", "Olight lists the Osight SE with the RMSc footprint, which Springfield gives as its Springfield Micro."],
+    "gx-vortex-def-ccw": ["at3Dccw", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint, which Springfield gives as its Springfield Micro; Vortex's own page names none."]
+  };
+  var sp = function (m) { var d = {}, w = {}; Object.keys(m).forEach(function (id) { d[id] = m[id][0]; w[id] = m[id][1]; }); return { d: d, w: w }; };
+  var v = sp(vd), m = sp(md);
+  Object.assign(GSX_FIT_SYS, {
+    "spr-echelon-vis": {
+      name: "Springfield Echelon Variable Interface System", maker: "Springfield Armory", mSrc: C, std: "footprint.spr-vis", cut: "rmr", cutSrc: C, slim: 0, cutName: "Variable Interface System",
+      label: "Springfield Echelon: Variable Interface System; most optics mount directly, ACRO and Docter sights on Springfield's plate",
+      cutTxt: "Springfield's Echelon slide has the Variable Interface System: movable pins in the slide locate the optic for a low, direct mount. Springfield's fitment chart lists the sights it takes directly (Trijicon's RMR and SRO, the Leupold DeltaPoint Pro, Shield's RMSc family, Holosun's 507C, 508T, 507K and EPS and others) and puts ACRO and Docter-footprint sights on Springfield's VIS plate ($29.99).",
+      noteL: "'s Variable Interface System on the {g} locates most optics on its pins, straight on the slide. Only optics on Springfield's fitment chart, or with the footprint of one on it, are listed: ACRO and Docter sights sit on Springfield's VIS plate, fitted for you under Optic plate.",
+      noteS: "Only optics on Springfield's fitment chart, or with the same footprint, are listed. Most mount direct; ACRO and Docter sights need Springfield's plate (Optic plate).",
+      plateL: "ACRO and Docter-footprint sights need a larger footprint area than the slide's pins locate, so they sit on Springfield's VIS plate, sold in an ACRO or a Docter version. The one your optic needs is fitted for you.",
+      needs: "The {o} has the {fp} footprint, which the {g}'s Variable Interface System takes only on Springfield's VIS plate made for it (see Optic plate).",
+      fitted: "Springfield makes this VIS plate for the {o}'s {fp} footprint on the {g}.",
+      dNote: "Springfield's Variable Interface System locates this optic on its pins: it mounts straight on, no plate needed.",
+      direct: v.d, directWhy: v.w, plates: ["fit-spr-vis-acro", "fit-spr-vis-docter"]
+    },
+    "spr-micro": {
+      name: "Springfield Micro optic cut", maker: "Springfield Armory", mSrc: "sprXdsOsp", std: "footprint.rmsc", cut: "rmsc", cutSrc: "sprXdsOsp", slim: 1, cutName: "Springfield Micro cut",
+      label: "Springfield Hellcat OSP: Springfield Micro cut (HEX Wasp and Shield RMSc footprint)",
+      cutTxt: "Springfield mills the {g} slide for its Springfield Micro footprint, the HEX Wasp's, which Springfield gives as the Shield RMSc / SMSc footprint: those sights mount straight on, with no plate. Holosun's K-footprint sights need an adapter plate on this cut.",
+      noteL: " mills the {g} slide for the Springfield Micro footprint (HEX Wasp, Shield RMSc). Only optics with a documented fit are listed: RMSc sights mount straight on; Holosun K sights need an adapter plate, fitted for you under Optic plate.",
+      noteS: "Only optics that fit the {g} are listed. RMSc sights mount direct; Holosun K sights need a plate (Optic plate).",
+      plateL: "A plate sits in the slide's Springfield Micro cut and carries a Holosun K-footprint sight. Each card names the plate's maker and the optics it is made for; the one your optic needs is fitted for you.",
+      needs: "The {o} has the {fp} footprint, not the Springfield Micro (Shield RMSc) one the {g} slide is cut for, so it sits on an adapter plate (see Optic plate).",
+      fitted: "The {o} has the {fp} footprint and the {g} slide is cut for the Springfield Micro (Shield RMSc) footprint.",
+      dNote: "Springfield mills this slide for its Springfield Micro footprint (HEX Wasp, Shield RMSc): this optic mounts straight on, no plate needed.",
+      direct: m.d, directWhy: m.w, plates: ["fit-ch-sa-holok", "fit-hs-rmsc-k"]
+    },
+    "spr-xd-osp": {
+      name: "Springfield XD OSP plates", maker: "Springfield Armory", mSrc: "sprXdPlate", std: "footprint.spr-xd-osp", cut: null, cutSrc: "sprXdPlate", slim: 0, cutName: "OSP cut",
+      label: "Springfield XD-M Elite OSP: every optic sits on one of Springfield's four XD OSP plates",
+      cutTxt: "Springfield's OSP slides (XD-M, XD-M Elite, XD Mod.2 and XD Mod.3) take the optic on an XD OSP mounting plate in place of the cover plate: Plate 1 for the Docter footprint, Plate 2 for Shield and DeltaPoint Pro sights, Plate 3 for Trijicon and Holosun, Plate 4 for Holosun's K series. Springfield names the sights it tested on each and says to go by a sight's footprint for the rest.",
+      noteL: "'s OSP slide on the {g} takes every optic on one of its four XD OSP plates. Only optics one of those plates is made for are listed; the plate is fitted for you under Optic plate.",
+      noteS: "Only optics with a Springfield XD OSP plate are listed. Every optic sits on a plate, fitted for you (Optic plate).",
+      plateL: "Every optic sits on one of Springfield's four XD OSP plates, each for its own footprint; each card names the sights Springfield tested on it. The one your optic needs is fitted for you.",
+      needs: "The {g}'s OSP cut takes an optic on the XD OSP plate made for its footprint; the {o} has the {fp} footprint (see Optic plate).",
+      fitted: "Springfield makes this XD OSP plate for the {o}'s {fp} footprint.",
+      direct: {}, directWhy: {}, plates: ["fit-spr-xd-p1", "fit-spr-xd-p2", "fit-spr-xd-p3", "fit-spr-xd-p4"]
+    }
+  });
+})();
 // A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
 // COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
 // series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
@@ -983,6 +1143,22 @@ Object.assign(GSX_FIT_GUNS, {
   "taurus-tx22-compact": { sys: "taurus-tx22-compact", name: "TX22 Compact", src: "tauTx22Cpt" },
   "taurus-g3-tactical": { sys: "taurus-g3-toro", name: "G3 Tactical", src: "tauG3Tac" },
   "taurus-tx22-competition": { sys: "taurus-tx22-comp", name: "TX22 Competition", src: "tauTx22c" }
+});
+// Springfield Armory's optic-ready pistols (12-19). The Hellcat Pro launched as an OSP only (HCP9379BOSP, "milled with the
+// Springfield Micro footprint"), so the catalog's plain Hellcat Pro is one. Not here, each read on its own page: the
+// Hellcat 3" (HC9319B, the standard model; its OSP is the Hellcat OSP), the XD-M Elite 3.8" Compact (XDME9389CBHC),
+// 4.5" 9mm (XDME9459BHC) and 5.25" Precision (XDME95259BHC), the XD-S Mod.2 3.3" tritium (XDSG9339BT), all with no
+// optic text and OSP versions under other item numbers; the XD Mod.2 Service 4" (2015) and 3" Sub-Compact (2014) came
+// before Springfield's OSP models.
+Object.assign(GSX_FIT_GUNS, {
+  "springfield-echelon-4-0c-9mm": { sys: "spr-echelon-vis", name: "Echelon 4.0C", src: "sprEch40" },
+  "springfield-echelon-4-0c-comp-9mm": { sys: "spr-echelon-vis", name: "Echelon 4.0C Comp", src: "sprEch40c" },
+  "springfield-armory-echelon-4-5f": { sys: "spr-echelon-vis", name: "Echelon 4.5F", src: "sprEch45" },
+  "springfield-hellcat-pro": { sys: "spr-micro", name: "Hellcat Pro", src: "sprHcProNews" },
+  "springfield-armory-hellcat-pro-osp": { sys: "spr-micro", name: "Hellcat Pro OSP", src: "sprHcProOsp" },
+  "springfield-armory-hellcat-osp": { sys: "spr-micro", name: "Hellcat OSP", src: "sprHcOsp" },
+  "springfield-xd-m-elite-4-5-osp-threaded-9mm": { sys: "spr-xd-osp", name: "XD-M Elite 4.5\" OSP Threaded", src: "sprXdmeOspT" },
+  "springfield-xd-m-elite-4-5-osp-10mm": { sys: "spr-xd-osp", name: "XD-M Elite 4.5\" OSP 10mm", src: "sprXdmeOsp10" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -1198,6 +1374,42 @@ var GSX_FIT_LO = {
     "g2s": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim7")
   };
   Object.keys(t).forEach(function (k) { GSX_FIT_LO["taurus-" + k] = t[k]; });
+})();
+// Springfield Armory pistols (12-19), from each model's Springfield page, release or report: Echelon 4.0C and 4.0C Comp
+// 4" barrel, 15-round flush and 18-round magazines, small grip module, 5.125" tall; Echelon 4.5F 4.5", 17 and 20 rounds,
+// medium grip module, 5.5" tall (both: tritium / luminescent front, Tactical Rack U-Dot rear, a white U outline);
+// Hellcat 3" and Hellcat OSP 3", 11 and 13 rounds, 4" tall; Hellcat Pro and Pro OSP 3.7", 15 (and 17) rounds, 4.8" tall
+// (tritium / luminescent front, Tactical Rack U-Notch rear); XD-M Elite 4.5" OSP Threaded 5.28" threaded barrel, 22
+// rounds, suppressor-height co-witness sights; 4.5" OSP 10mm 16 rounds; 3.8" Compact 14 rounds, 4.58" tall; 4.5" 9mm 20
+// rounds; 5.25" Precision 22 rounds, fully adjustable target rear (all XD-M Elite: META flat-face trigger, fibre-optic
+// front, no colour given, and Tactical Rack U-Dot rear unless noted); XD-S Mod.2 3.3" 7 and 9 rounds, 4.4" tall, Pro-Glo
+// tritium front and serrated rear; XD Mod.2 Service 4" 16 rounds, red fibre-optic front; XD Mod.2 3" Sub-Compact 13
+// rounds flush, fibre-optic front and low-profile combat rear, 4.75" tall. Nearest made part where no exact one exists:
+// 3.1" slide for 3", 3.4" for 3.3", 3.7" for 3.8", 5.3" for 5.25"; the 4.5" threaded barrel for the 5.28" one. Not drawn:
+// the Echelon Comp's and Hellcat Pro Comp's ports, the XD-M Elite Precision's lightening cut, the XD series' grip safety.
+(function () {
+  var F = "gx-tr-factory-flat", C = "gx-tr-factory";
+  var TF = "gx-si-factory-tf", TU = "gx-si-factory-tud", FU = "gx-si-factory-fud", FB = "gx-si-factory-fiber", TS = "gx-si-factory-tfs";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  Object.assign(GSX_FIT_LO, {
+    // optic ready
+    "springfield-echelon-4-0c-9mm": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c15", C, TU),
+    "springfield-echelon-4-0c-comp-9mm": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c15", C, TU),
+    "springfield-armory-echelon-4-5f": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f17", C, TU),
+    "springfield-hellcat-pro": lo("pf-fr-slim-rail", "pf-sl-37", "pf-bbl-37", "gx-mag-slim15", C, TF),
+    "springfield-armory-hellcat-pro-osp": lo("pf-fr-slim-rail", "pf-sl-37", "pf-bbl-37", "gx-mag-slim15", C, TF),
+    "springfield-armory-hellcat-osp": lo("gx-fr-slim-sub-rail", "pf-sl-31", "pf-bbl-31", "gx-mag-slim11s", C, TF),
+    "springfield-xd-m-elite-4-5-osp-threaded-9mm": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45t", "gx-mag-f22", F, "gx-si-factory-cwh"),
+    "springfield-xd-m-elite-4-5-osp-10mm": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f16", F, FU),
+    // no optic cut
+    "springfield-hellcat-3-micro-compact": lo("gx-fr-slim-sub-rail", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim11s", C, TF),
+    "springfield-xd-m-elite-3-8-compact-9mm": lo("pf-fr-compact", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-c14", F, FU),
+    "springfield-armory-xd-m-elite-4-5-9mm": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f20", F, FU),
+    "springfield-xd-m-elite-5-25-precision-9mm": lo("pf-fr-full", "pf-sl-53-plain", "pf-bbl-53", "gx-mag-f22", F, FB),
+    "springfield-armory-xd-s-mod-2-3-3": lo("gx-fr-slim-sub", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim7s", C, TS),
+    "springfield-armory-xd-mod-2-service-4": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f16", C, "pf-si-fiber-red"),
+    "springfield-armory-xd-mod-2-sub-compact-3": lo("pf-fr-sub-rail", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-s13", C, FB)
+  });
 })();
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
 // GLOCK-pattern magazines, no stand-ins): Ruger's RXM announcement, "the RXM is designed to use 9mm magazines compatible
@@ -1542,7 +1754,13 @@ function gsxFitSights() {
     { id: "gx-si-factory-tf", brand: "Factory", name: "Factory sights, tritium front", price: 60, blurb: "The sights the pistol ships with: a tritium front sight over a plain black rear.", specs: [["Height", "Standard"], ["Front", "Tritium"], ["Rear", "Plain black"]], p: { tall: !1, dot: "tritium", front: "tritium", rear: "plain" } },
     { id: "gx-si-factory-cw", brand: "Factory", name: "Factory co-witness sights, tritium front", price: 90, blurb: "Steel sights the pistol ships with, tall enough to line up in the lower part of a red dot's window: a tritium front over a serrated, notched black rear.", specs: [["Height", "Co-witness (optic height)"], ["Front", "Tritium"], ["Rear", "Serrated black"]], p: { tall: !0, dot: "tritium", front: "tritium", rear: "serrated" } },
     // Taurus step (12-19): the G3 Tactical's "tall co-witness sights" (Taurus gives no dot colours)
-    { id: "gx-si-factory-cwh", brand: "Factory", name: "Factory tall co-witness sights", price: 70, blurb: "Tall steel sights the pistol ships with, high enough to use with a red dot or over a suppressor. The maker's page gives no dot colours, so they are drawn with white dots.", specs: [["Height", "Co-witness (optic / suppressor height)"], ["Dots", "Not given by the maker (drawn white)"]], p: { tall: !0, dot: "white" } }
+    { id: "gx-si-factory-cwh", brand: "Factory", name: "Factory tall co-witness sights", price: 70, blurb: "Tall steel sights the pistol ships with, high enough to use with a red dot or over a suppressor. The maker's page gives no dot colours, so they are drawn with white dots.", specs: [["Height", "Co-witness (optic / suppressor height)"], ["Dots", "Not given by the maker (drawn white)"]], p: { tall: !0, dot: "white" } },
+    // Springfield step (12-19): a tritium front over a rear with a white U outline (Echelon: "Tactical Rack U-Dot"), a
+    // fibre-optic front over the same rear (XD-M Elite; no fibre colour on Springfield's pages) and a tritium front over
+    // a serrated rear (XD-S Mod.2 3.3" tritium)
+    { id: "gx-si-factory-tud", brand: "Factory", name: "Factory sights, tritium front, U-dot rear", price: 60, blurb: "The sights the pistol ships with: a tritium front sight over a rear with a white U outline.", specs: [["Height", "Standard"], ["Front", "Tritium"], ["Rear", "White U outline"]], p: { tall: !1, dot: "tritium", front: "tritium", rear: "u" } },
+    { id: "gx-si-factory-fud", brand: "Factory", name: "Factory sights, fibre-optic front, U-dot rear", price: 60, blurb: "The sights the pistol ships with: a fibre-optic front over a rear with a white U outline. The maker's page gives no fibre colour, so it is drawn red.", specs: [["Height", "Standard"], ["Front", "Fibre optic (colour not given by the maker; drawn red)"], ["Rear", "White U outline"]], p: { tall: !1, dot: "fiberRed", front: "fiberRed", rear: "u" } },
+    { id: "gx-si-factory-tfs", brand: "Factory", name: "Factory sights, tritium front, serrated rear", price: 60, blurb: "The sights the pistol ships with: a tritium front sight over a serrated black rear.", specs: [["Height", "Standard"], ["Front", "Tritium"], ["Rear", "Serrated black"]], p: { tall: !1, dot: "tritium", front: "tritium", rear: "serrated" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
@@ -1557,7 +1775,10 @@ var GSX_FIT_MAGS = [["gx-mag-s12", "Subcompact", 12, 58], ["gx-mag-c13", "Compac
   ["gx-mag-f19", "Full-size", 19, 94], ["gx-mag-slim7s", "Slim micro", 7, 58, 1],
   // Taurus step (12-19): 10, 12 and 17 rounds in a compact grip (G3 and G3X 10-round items, G2c / G3C, THc and G3
   // Tactical), the TaurusTX 22's 22 and the GX4 Carry's slim 15
-  ["gx-mag-c10", "Compact", 10, 78], ["gx-mag-c12", "Compact", 12, 78], ["gx-mag-c17", "Compact", 17, 78], ["gx-mag-f22", "Full-size", 22, 94], ["gx-mag-slim15", "Slim compact", 15, 78, 1]];
+  ["gx-mag-c10", "Compact", 10, 78], ["gx-mag-c12", "Compact", 12, 78], ["gx-mag-c17", "Compact", 17, 78], ["gx-mag-f22", "Full-size", 22, 94], ["gx-mag-slim15", "Slim compact", 15, 78, 1],
+  // Springfield step (12-19): the Hellcat's 11-round flush magazine (slim micro grip), the XD-M Elite 3.8" Compact's 14
+  // and the 3" XD Mod.2 Sub-Compact's 13
+  ["gx-mag-slim11s", "Slim micro", 11, 58, 1], ["gx-mag-c14", "Compact", 14, 78], ["gx-mag-s13", "Subcompact", 13, 58]];
 function gsxFitMags() {
   return GSX_FIT_MAGS.map(function (m) {
     var ext = m[3] > 94, r = { id: m[0], brand: "Factory", name: m[1] + " " + m[2] + "-round " + (ext ? "extended " : "") + "magazine", price: 30,
@@ -1568,7 +1789,7 @@ function gsxFitMags() {
     return r;
   });
 }
-var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|c9|c10|c12|c13|c15|c17|f1[0-9]|f2[0-3]|slim7|slim7s|slim8|slim10s|slim12|slim15|slim17|slim21)$/;
+var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|s13|c9|c10|c12|c13|c14|c15|c17|f1[0-9]|f2[0-3]|slim7|slim7s|slim8|slim10s|slim11s|slim12|slim15|slim17|slim21)$/;
 // Parts made for GLOCK pistols only: by maker, by name, or the base list's GLOCK-pattern parts that say so in their
 // blurbs (ZEV's and Faxon's G19 parts, Ameriglo GL sights, Vickers controls, the triggers with a GLOCK-style safety tab).
 var GSX_FIT_GLOCK_IDS = ["sl-zev", "bb-flush", "bb-threaded", "pt-zev", "pt-apex", "mw-zev", "pm-comp", "ps-supp", "ps-supp-trit", "pf-ctl-vickers-stop", "pf-ctl-vickers-catch", "pf-ctl-ext-both", "pf-tr-curved-red", "pf-tr-flat-gold"];
