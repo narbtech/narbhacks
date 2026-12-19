@@ -7,7 +7,7 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
-// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory, Heckler & Koch, FN and Walther (12-19), each
+// Done next: Smith & Wesson (12-18), SIG SAUER, Ruger, CZ, Taurus, Springfield Armory, Heckler & Koch, FN, Walther and Beretta (12-19), each
 // from its own guides and model pages (see their blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
@@ -380,6 +380,43 @@ Object.assign(GSX_FIT_SRC, {
     chWmpK: C("walther-wmp-to-holosun-407k-507k-vortex-ccw-ch-edc-edc-enclosed", "Walther WMP to Holosun 407K / 507K, Vortex CCW, C&H EDC / EDC Enclosed, Olight Osight S"),
     chWmpRsh: C("walther-wmp-to-trijicon-rmr-sro-rcr-holosun-407c-507c-507comp-508t-ch-edc-xl-comp", "Walther WMP to Trijicon RMR / SRO / RCR, Holosun 407C / 507C / 507Comp / 508T"),
     chWmpAcro: C("walther-wmp-aimpoint-acro-ch-duty-duty-xl-steel", "Walther WMP to Aimpoint ACRO, C&H DUTY / DUTY-XL (steel)")
+  });
+})();
+// Beretta (read 12-19): beretta.com's model pages (APX A1 Full Size, Compact, Compact Tactical, Full Size Tactical,
+// Carry), its optic plates page and the plate kit pages; Midwest Gun Works (a Beretta parts seller) for materials and
+// the Leupold kit Beretta no longer lists; reviews for what ships with each model. C&H's Beretta page could not be read.
+(function () {
+  var D = "2026-12-19";
+  var B = function (u, t) { return gsxFitS(u, "Beretta", "manufacturer", t, D); };
+  var M = function (code, t) { return gsxFitS("https://www.midwestgunworks.com/page/mgwi/prod/" + code, "Midwest Gun Works", "retailer", t, D); };
+  var O = function (u, pub, t) { return gsxFitS(u, pub, "other", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    berFs: B("https://www.beretta.com/en-us/apx-a1-full-size/", "APX A1 Full Size (FA0055): red dot optic-ready slide; plate kits for Leupold, C-More, Aimpoint, Burris & Docter, Trijicon and a blank cover"),
+    berC: B("https://beretta.com/en-us/apx-a1-compact", "APX A1 Compact (FA0053): optic-ready slide, red fibre-optic front and fully serrated rear sight"),
+    berCt: B("https://www.beretta.com/en-us/product/apx-a1-compact-tactical-FA0054", "APX A1 Compact Tactical (FA0054): red dot optic-ready, 1/2x28 threaded barrel, suppressor-height sights"),
+    berFst: B("https://www.beretta.com/en-us/apx-a1-full-size-tactical/", "APX A1 Full Size Tactical (FA0056): red dot optic-ready, 1/2x28 threaded barrel, three 21-round magazines, blacked-out suppressor-height sights"),
+    berCarry: B("https://www.beretta.com/en-us/beretta-apx-a1-carry", "APX A1 Carry (FA0052): red dot optic-ready slide for Burris, C-More, Shield and Holosun plates, sold separately"),
+    berPlates: B("https://www.beretta.com/en-us/gun-accessories/pistol-accessories/optic-plates", "Beretta optic plates: APX A1 kits (Trijicon, Burris & Docter, Aimpoint, blank cover) and APX A1 Carry kits (Holosun K Series, Burris / Vortex / Docter, Shield, C-More)"),
+    berTrij: B("https://beretta.com/en-us/product/beretta-apx-a1-red-dot-optic-plate-kit--trijicon-footprint-E03057", "APX A1 red dot optic plate kit, Trijicon footprint (E03057)"),
+    berAim: B("https://www.beretta.com/en-us/product/beretta-apx-a1-red-dot-optic-plate-kit--aimpoint-footprint-E03059", "APX A1 red dot optic plate kit, Aimpoint footprint (E03059)"),
+    berDoc: B("https://beretta.com/en-us/product/beretta-apx-a1-red-dot-optic-plate-kit--burris-amp-docter-footprint-E03055", "APX A1 red dot optic plate kit, Burris & Docter footprint (E03055)"),
+    berCK: B("https://www.beretta.com/en-us/product/beretta-apx-a1-carry-red-dot-optic-plate-kit--holosun-k-series-footprint-EUS03063", "APX A1 Carry red dot optic plate kit, Holosun K Series footprint (EUS03063)"),
+    berCS: B("https://www.beretta.com/en-us/product/beretta-apx-a1-carry-red-dot-optic-plate-kit--shield-footprint-EUS03062", "APX A1 Carry red dot optic plate kit, Shield footprint (EUS03062)"),
+    mgwTrij: M("e03057", "Beretta APX A1 / APX A1 Compact RDO plate kit, Trijicon (E03057)"),
+    mgwAim: M("e03059", "Beretta APX A1 / APX A1 Compact RDO plate kit, Aimpoint (E03059)"),
+    mgwLeu: M("e03056", "Beretta APX A1 / APX A1 Compact RDO plate kit, Leupold (E03056)"),
+    mgwCK: M("eus03063", "Beretta APX Carry A1 RDO plate kit, Holosun K Series (EUS03063)"),
+    mgwCS: M("eus03062", "Beretta APX Carry A1 RDO plate kit, Shield RMS-C (EUS03062)"),
+    mgwCD: M("eus03061", "Beretta APX Carry A1 RDO plate kit, Burris & Docter (EUS03061)"),
+    eoLeu: gsxFitS("https://www.eurooptic.com/beretta-apx-a1-red-dot-optic-plate-kit-w-leupold-footprint-e03056", "Euro Optic", "retailer", "Beretta APX A1 red dot optic plate kit with Leupold footprint (E03056)", D),
+    osApx: gsxFitS("https://www.optics-spot.com/collections/red-dot-plates-for-beretta-apx-a1", "Optics Spot", "retailer", "Optics ready plates for the Beretta APX A1", D),
+    siFs: O("https://www.shootingillustrated.com/content/beretta-apx-a1-full-size-review-a-new-italian-classic/", "Shooting Illustrated", "Beretta APX A1 Full Size review: a new Italian classic?"),
+    athCt: O("https://athlonoutdoors.com/article/beretta-apx-a1-compact-tactical/", "Athlon Outdoors", "Beretta APX A1 Compact Tactical"),
+    arFst: O("https://www.americanrifleman.org/content/review-beretta-apx-a1-full-size-tactical/", "American Rifleman", "Review: Beretta APX A1 Full Size Tactical"),
+    siFst: O("https://www.shootingillustrated.com/content/first-look-beretta-apx-a1-tactical-pistol", "Shooting Illustrated", "First Look: Beretta APX A1 Tactical pistol"),
+    siCarry: O("https://www.shootingillustrated.com/content/beretta-apx-a1-carry-review", "Shooting Illustrated", "Beretta APX A1 Carry review"),
+    hgCarry: O("https://handgunsmag.com/editorial/beretta-apx-a1-carry-full-review/461592", "Handguns", "Beretta APX A1 Carry: full review"),
+    gunsCarry: O("https://www.guns.com/news/2021/10/05/new-beretta-apx-a1-carry-optics-ready", "Guns.com", "New: Beretta APX A1 Carry, optics ready")
   });
 })();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
@@ -1093,6 +1130,75 @@ function gsxFitWaltherPlates() {
       src: ["chWmpAcro", "chWal"], srcT: [tPg, tCh("Walther WMP to Aimpoint ACRO, C&H DUTY / DUTY-XL (steel)", 67.99)] })
   ];
 }
+// ---- Beretta (12-19). APX A1 (Full Size, Compact and the two Tactical models): a milled optic cut closed by a blank
+// cover; Beretta's plate kits, each a base and its optic screws, go on with the cover's screws. Beretta's kit pages name
+// the APX A1 Full Size and Compact; the Tactical models take the same plates (Athlon on the Compact Tactical: the slide
+// is milled for Trijicon, Leupold, C-More, Aimpoint, Burris and Docter plates; American Rifleman on the Full Size
+// Tactical: Beretta sells adapter plates for the four most common footprints). The Leupold kit (E03056) is still named
+// on Beretta's Full Size page but no longer in its shop. The C-More kit is left out (no C-More sight in the catalog).
+// APX A1 Carry: Beretta's own steel plates for Holosun K, Shield and Burris / Vortex / Docter sights (and C-More, left
+// out); a filler plate that carries the rear sight closes the cut. No plate comes in the box with any APX A1; Beretta
+// has offered one free plate at warranty registration for the Carry. A plate's pattern takes the other sights of the
+// same footprint, as their makers state. Not the ROMEO1PRO (SIG: it does not fit every DeltaPoint Pro cut).
+var GSX_FIT_BER_APX = ["beretta-apx-a1-full-size", "beretta-apx-a1-compact", "beretta-apx-a1-compact-tactical", "beretta-apx-a1-full-size-tactical"];
+function gsxFitBerettaPlates() {
+  var rmr = ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t", "gx-swampfox-kingslayer"];
+  var rmsc = ["gx-shield-rmsc", "gx-sig-r0-elite", "gx-sig-romeox-compact", "gx-olight-osight-se", "gx-vortex-def-ccw"], sR = ["sigR0e", "sigRxc", "olightSe", "at3Dccw"];
+  var tR = ["SIG lists the ROMEOZero Elite on the Shield RMSc footprint.", "SIG: the ROMEO-X COMPACT is designed for all pistols using the Shield RMSc footprint.",
+    "Olight lists the Osight SE with the RMSc footprint.", "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint; Vortex's own page names none."];
+  var S = "Beretta APX A1 optic-ready cut (Beretta: the APX A1 Full Size and Compact; the Compact Tactical and Full Size Tactical take the same plates)";
+  var SC = "Beretta APX A1 Carry optic-ready cut (Carry only)";
+  var ap = function (o) { return gsxFitPlate(Object.assign({ brand: "Beretta", sys: ["ber-apx-a1"], guns: GSX_FIT_BER_APX, slide: S, at: "Beretta" }, o)); };
+  var cp = function (o) { return gsxFitPlate(Object.assign({ brand: "Beretta", sys: ["ber-apx-carry"], guns: ["beretta-apx-a1-carry"], slide: SC, at: "Beretta", usd: 49, mat: "Steel" }, o)); };
+  var noBox = " Sold separately: no plate comes with the pistol.";
+  var tFs = "Shooting Illustrated's APX A1 Full Size review: the slide is cut for red dots at the factory; adapter plates for several footprints are sold separately.";
+  var tFst = "American Rifleman's APX A1 Full Size Tactical review: a cover plate comes off to fit a mounting plate; Beretta sells adapter plates for the four most common footprints.";
+  var tCt = "Athlon's APX A1 Compact Tactical article: the slide is milled for adapter plates for Trijicon, Leupold, C-More, Aimpoint, Burris and Docter sights.";
+  var carryBox = " No plate comes with the pistol; Beretta has offered one free plate when the warranty is registered. With an optic on, the Carry's rear sight comes off with the filler plate it sits in.";
+  var tCarry = ["Guns.com at the Carry's launch: the slide takes Burris, C-More, Shield RMS-C and Holosun K Series sights; owners can pick one plate free when they register the warranty online.",
+    "Handguns' APX A1 Carry review: the rear sight is dovetailed into the cover plate and comes off with it, so the iron sights do not co-witness with an optic."];
+  return [
+    // ---- APX A1: Beretta's plate kits
+    ap({ id: "fit-ber-apx-trij", name: "APX A1 red dot optic plate kit, Trijicon footprint (E03057)", short: "Beretta APX A1 Trijicon plate", usd: 79, mat: "Aluminum", fp: "rmr", fits: rmr,
+      what: "RMR-footprint sights: Trijicon RMR (and SRO, RCR), Holosun 407C, 507C and 508T, Swampfox Kingslayer",
+      blurb: "Beretta's own kit (E03057): a base with the Trijicon RMR's footprint (C5H023) and two optic screws (C9A104), for the APX A1's optic cut; the base goes on with the screws of the slide's blank cover. The sights here share the RMR's footprint." + noBox,
+      src: ["berTrij", "berPlates", "mgwTrij", "siFs", "arFst", "athCt"], srcT: ["Beretta's page: APX A1 red dot optic plate kit, Trijicon footprint (E03057), $79.00; a Trijicon red dot base (C5H023) and two screws (C9A104), for the APX A1 Full Size and Compact (APX pistols with a milled slide); the base is fixed with the blank cover's original screws.",
+        "Beretta's optic plates page lists the kit at $79.00.", "Midwest Gun Works: solid aluminium; buyers report the Holosun 407C, 507C and 508T on it, and the APX A1 Tactical models.", tFs, tFst, tCt] }),
+    ap({ id: "fit-ber-apx-aim", name: "APX A1 red dot optic plate kit, Aimpoint footprint (E03059)", short: "Beretta APX A1 Aimpoint plate", usd: 79, mat: "Aluminum", fp: "acro", fits: ["po-acro"],
+      what: "Aimpoint ACRO (P-1 and P-2, one footprint)",
+      blurb: "Beretta's own kit (E03059): a base for Aimpoint-pattern sights (C5K118) and two optic screws (C9A108), for the APX A1's optic cut. Beretta's page names no model; Optics Spot lists Beretta's APX A1 plate for the Aimpoint ACRO footprint, and the ACRO P-2 has the P-1's footprint." + noBox,
+      src: ["berAim", "berPlates", "mgwAim", "osApx", "tfbAcroP2", "siFs"], srcT: ["Beretta's page: APX A1 red dot optic plate kit, Aimpoint footprint (E03059), $79.00; an Aimpoint-pattern red dot base (C5K118) and two screws (C9A108), for the APX A1 Compact and Full Size; the base is fixed with the blank cover's original screws.",
+        "Beretta's optic plates page lists the kit at $79.00.", "Midwest Gun Works: solid aluminium, for the APX A1 and APX A1 Compact.", "Optics Spot (a retailer) lists Beretta's APX A1 plate line with an Aimpoint ACRO footprint plate.",
+        "The Firearm Blog's ACRO P-2 review: the P-2 has the P-1's footprint and interface.", tFs] }),
+    ap({ id: "fit-ber-apx-doc", name: "APX A1 red dot optic plate kit, Burris & Docter footprint (E03055)", short: "Beretta APX A1 Burris & Docter plate", usd: 79, fp: "docter",
+      fits: ["gx-burris-ff3", "gx-vortex-venom"], what: "Burris and Docter-footprint sights: Burris FastFire 3, Vortex Venom (the open one)",
+      blurb: "Beretta's own kit (E03055): one base for the Burris and Docter patterns (C5H021) with two Burris screws (C9A104) and two Docter screws (C9A105), for the APX A1's optic cut. The open Vortex Venom has the Docter footprint." + noBox,
+      src: ["berDoc", "berPlates", "egwVenom", "siFs"], srcT: ["Beretta's page: APX A1 red dot optic plate kit, Burris & Docter footprint (E03055), $79.00; a Burris & Docter red dot base (C5H021), two screws for Burris (C9A104) and two for Docter (C9A105), for the APX A1 Full Size and Compact; the base is fixed with the blank cover's original screws.",
+        "Beretta's optic plates page lists the kit at $79.00.", "EGW: the open Vortex Venom has the Docter / Noblex footprint.", tFs] }),
+    ap({ id: "fit-ber-apx-leu", name: "APX A1 red dot optic plate kit, Leupold footprint (E03056)", short: "Beretta APX A1 Leupold plate", usd: 35, at: "Midwest Gun Works, sold out", mat: "Aluminum", fp: "dpp",
+      fits: ["gx-leu-dpp", "gx-vortex-def-st", "gx-sig-romeox-pro"], what: "DeltaPoint Pro-footprint sights: Leupold DeltaPoint Pro, Vortex Defender-ST, SIG ROMEO-X PRO",
+      blurb: "Beretta's own kit (E03056) for Leupold-pattern sights on the APX A1's optic cut. Beretta's Full Size page still names a Leupold kit, but Beretta's plate shop no longer lists it: on 12-19 Midwest Gun Works showed it sold out and Euro Optic as no longer available. The Vortex Defender-ST and SIG's ROMEO-X PRO have the DeltaPoint Pro footprint; SIG's ROMEO1PRO is left off (SIG: it does not fit every DeltaPoint Pro cut).",
+      src: ["mgwLeu", "berFs", "eoLeu", "sigRxp", "swFit"], srcT: ["Midwest Gun Works: Beretta APX A1 / APX A1 Compact RDO plate kit, Leupold (E03056), $35.00, solid aluminium, for Leupold-pattern sights; sold out on 12-19 (a buyer reports a DeltaPoint Pro on it).",
+        "Beretta's APX A1 Full Size page lists a Leupold plate kit; Beretta's optic plates page no longer does (12-19).", "Euro Optic: E03056, for Leupold-footprint red dots on APX pistols with a milled slide; no longer available.",
+        "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DeltaPoint Pro footprint.", "S&W's fitment guide puts the Vortex Defender-ST on the DeltaPoint Pro footprint."] }),
+    // ---- APX A1 Carry: Beretta's steel plates
+    cp({ id: "fit-ber-carry-k", name: "APX A1 Carry red dot optic plate kit, Holosun K Series footprint (EUS03063)", short: "Beretta APX A1 Carry K plate", fp: "k",
+      fits: ["gx-holo-407k", "gx-holo-507k", "po-eps", "gx-holo-scs-carry"], what: "Holosun K-footprint sights: 407K, 507K, EPS Carry, SCS Carry",
+      blurb: "Beretta's own steel plate (EUS03063) with the Holosun K Series footprint, for the APX A1 Carry's cut, with two plate-to-slide screws. Holosun gives the EPS Carry and SCS Carry the K footprint." + carryBox,
+      src: ["berCK", "berPlates", "mgwCK", "holoEpsCarry", "holoScsCarry", "gunsCarry", "hgCarry"], srcT: ["Beretta's page: APX A1 Carry red dot optic plate kit, Holosun K Series footprint (EUS03063), $49.00, with two plate-to-slide screws; for the APX A1 Carry only.",
+        "Beretta's optic plates page lists the kit at $49.00.", "Midwest Gun Works: machined from solid steel, for the APX Carry A1; a buyer reports a Holosun EPS Carry on it.", "Holosun gives the EPS Carry the K footprint.", "Holosun gives the SCS Carry the K footprint."].concat(tCarry) }),
+    cp({ id: "fit-ber-carry-shield", name: "APX A1 Carry red dot optic plate kit, Shield footprint (EUS03062)", short: "Beretta APX A1 Carry Shield plate", fp: "rmsc", fits: rmsc,
+      what: "Shield RMSc-footprint sights: Shield RMSc, SIG ROMEOZero Elite and ROMEO-X COMPACT, Olight Osight SE, Vortex Defender-CCW",
+      blurb: "Beretta's own steel plate (EUS03062) with the Shield RMSc footprint, for the APX A1 Carry's cut, with two plate-to-slide screws. The other sights here share the Shield RMSc's footprint, by their makers." + carryBox,
+      src: ["berCS", "berPlates", "mgwCS", "gunsCarry", "hgCarry"].concat(sR), srcT: ["Beretta's page: APX A1 Carry red dot optic plate kit, Shield footprint (EUS03062), $49.00; for the Shield RMS-C footprint, with two plate-to-slide screws; APX A1 Carry.",
+        "Beretta's optic plates page lists the kit at $49.00.", "Midwest Gun Works: solid steel, for the APX Carry A1 series."].concat(tCarry, tR) }),
+    cp({ id: "fit-ber-carry-doc", name: "APX A1 Carry red dot optic plate kit, Burris / Vortex / Docter footprint (EUS03061)", short: "Beretta APX A1 Carry Docter plate", fp: "docter",
+      fits: ["gx-burris-ff3", "gx-vortex-venom"], what: "Burris, Vortex and Docter-footprint sights: Burris FastFire 3, Vortex Venom (the open one)",
+      blurb: "Beretta's own steel plate (EUS03061) for Burris, Vortex and Docter-pattern sights, for the APX A1 Carry's cut. The open Vortex Venom has the Docter footprint." + carryBox,
+      src: ["berPlates", "mgwCD", "egwVenom", "gunsCarry", "hgCarry"], srcT: ["Beretta's optic plates page: APX A1 Carry red dot optic plate kit, Burris / Vortex / Docter footprint (EUS03061), $49.00.",
+        "Midwest Gun Works: solid steel, for Burris and Docter-pattern sights on the APX Carry A1 series.", "EGW: the open Vortex Venom has the Docter / Noblex footprint."].concat(tCarry) })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, the Ruger MAX-9's or a Springfield Hellcat OSP's, and carries those K-footprint sights.",
@@ -1123,7 +1229,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates(), gsxFitWaltherPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates(), gsxFitWaltherPlates(), gsxFitBerettaPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -1613,6 +1719,38 @@ Object.assign(GSX_FIT_SYS, {
     }
   });
 })();
+// ---- Beretta (12-19). APX A1: every optic on one of Beretta's plate kits (gsxFitBerettaPlates). APX A1 Carry: a slim
+// slide with its own cut and Beretta's steel plates.
+(function () {
+  var needs = "The {g}'s optic-ready cut takes an optic on one of Beretta's plates; the {o} has the {fp} footprint (see Optic plate).";
+  var noteS = "Only optics with a Beretta plate for the {g} are listed. Every optic sits on a plate, fitted for you (Optic plate).";
+  Object.assign(GSX_FIT_SYS, {
+    "ber-apx-a1": {
+      name: "Beretta APX A1 optic plate kits", maker: "Beretta", mSrc: "berFs", std: "footprint.ber-apx-a1", cut: null, cutSrc: "berFs", slim: 0, cutName: "optic-ready cut",
+      label: "Beretta APX A1 optic ready: every optic on one of Beretta's plate kits",
+      cutTxt: "Beretta mills the APX A1's slide for red dots, closed by a blank cover. Beretta sells plate kits for the Trijicon, Aimpoint, Burris & Docter and C-More patterns, each a base and its optic screws; the base goes on with the cover's screws. Its Leupold kit is no longer in Beretta's shop. Plates are sold separately. The Compact Tactical and Full Size Tactical take the same plates.",
+      noteL: "'s optic-ready slide on the {g} takes every optic on one of Beretta's plate kits. Only optics with such a plate are listed; the plate is fitted for you under Optic plate.",
+      noteS: noteS,
+      plateL: "No plate comes in the box; Beretta's kits are sold separately. The C-More kit is not shown (no C-More sight is in this catalog), and the Leupold kit is no longer sold by Beretta. The one your optic needs is fitted for you.",
+      needs: needs,
+      fitted: "This Beretta kit is made for the {o}'s {fp} pattern on the {g}.",
+      direct: {}, directWhy: {},
+      plates: ["fit-ber-apx-trij", "fit-ber-apx-aim", "fit-ber-apx-doc", "fit-ber-apx-leu"]
+    },
+    "ber-apx-carry": {
+      name: "Beretta APX A1 Carry optic cut", maker: "Beretta", mSrc: "berCarry", std: "footprint.ber-apx-carry", cut: null, cutSrc: "berCarry", slim: 1, cutName: "optic-ready cut",
+      label: "Beretta APX A1 Carry optic ready: Holosun K, Shield and Burris / Docter sights on Beretta's plates",
+      cutTxt: "Beretta: the APX A1 Carry's slide is red dot optic ready and takes Beretta's plates for Burris, C-More, Shield and Holosun K Series sights, sold separately. A filler plate closes the cut, and the rear sight sits in it: with an optic on, the rear sight comes off with the filler, so the iron sights do not co-witness. Beretta has offered one free plate when the warranty is registered.",
+      noteL: "'s optic-ready slide on the {g} takes every optic on one of Beretta's Carry plates. Only optics with such a plate are listed; the plate is fitted for you under Optic plate.",
+      noteS: noteS,
+      plateL: "No plate comes in the box (a filler plate carrying the rear sight closes the cut); Beretta's steel plates are sold separately, one free at warranty registration. The C-More plate is not shown (no C-More sight is in this catalog). The one your optic needs is fitted for you.",
+      needs: needs,
+      fitted: "This Beretta plate is made for the {o}'s {fp} pattern on the {g}.",
+      direct: {}, directWhy: {}, rearOnCover: 1,
+      plates: ["fit-ber-carry-k", "fit-ber-carry-shield", "fit-ber-carry-doc"]
+    }
+  });
+})();
 // A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
 // COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
 // series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
@@ -1808,6 +1946,15 @@ Object.assign(GSX_FIT_GUNS, {
   "walther-pdp-match": { sys: "wal-pdp2", name: "PDP Match", src: "gunsMatch" },
   "walther-pdp-steel-frame-match-full-size-5": { sys: "wal-pdp2", name: "PDP Steel Frame Match 5-inch", src: "siSfm" },
   "walther-wmp": { sys: "wal-wmp", name: "WMP", src: "arWmp" }
+});
+// Beretta's optic-ready pistols (12-19): the four APX A1 models on Beretta's plate kits and the APX A1 Carry on its own
+// cut. Every other Beretta in the catalog is hammer-fired (92, M9, PX4, 80X and others), a shotgun or a rifle.
+Object.assign(GSX_FIT_GUNS, {
+  "beretta-apx-a1-full-size": { sys: "ber-apx-a1", name: "APX A1 Full Size", src: "berFs" },
+  "beretta-apx-a1-compact": { sys: "ber-apx-a1", name: "APX A1 Compact", src: "berC" },
+  "beretta-apx-a1-compact-tactical": { sys: "ber-apx-a1", name: "APX A1 Compact Tactical", src: "berCt" },
+  "beretta-apx-a1-full-size-tactical": { sys: "ber-apx-a1", name: "APX A1 Full Size Tactical", src: "berFst" },
+  "beretta-apx-a1-carry": { sys: "ber-apx-carry", name: "APX A1 Carry", src: "berCarry" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -2164,6 +2311,26 @@ var GSX_FIT_LO = {
     "walther-p22": lo("gx-fr-slim-sub", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim10s", C, W)
   });
 })();
+// Beretta (12-19): factory parts from Beretta's pages and reviews: APX A1 Full Size 4.25", two 17-round magazines, a
+// tritium front over a black serrated rear (Beretta, Shooting Illustrated); Compact 3.7", 15 rounds, a red fibre-optic
+// front over a fully serrated rear (Beretta); Compact Tactical 4.2" threaded, three 15-round magazines, blacked-out
+// serrated suppressor-height sights (Athlon, Beretta); Full Size Tactical 4.8" threaded, three 21-round magazines,
+// blacked-out suppressor-height sights (Beretta, Shooting Illustrated); Carry 3", 0.9" wide, one 6 and one 8-round
+// single-stack magazine, a white-dot front over a square-notch rear (Handguns, Shooting Illustrated). Nearest made part:
+// the 4" slide for 4.25", the 4" slide and threaded barrel for the Compact Tactical's 4.2", the 4.5" for the Full Size
+// Tactical's 4.8", the 3.1" for the Carry's 3". Not drawn: Beretta's slide and frame shapes, the Carry's rear sight
+// leaving with its filler plate when an optic goes on.
+(function () {
+  var C = "gx-tr-factory", CB = "gx-si-factory-cwb";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  Object.assign(GSX_FIT_LO, {
+    "beretta-apx-a1-full-size": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", C, "gx-si-factory-tfs"),
+    "beretta-apx-a1-compact": lo("pf-fr-compact", "pf-sl-37", "pf-bbl-37", "gx-mag-c15", C, "gx-si-factory-fiber"),
+    "beretta-apx-a1-compact-tactical": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40t", "gx-mag-c15", C, CB),
+    "beretta-apx-a1-full-size-tactical": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45t", "gx-mag-f21", C, CB),
+    "beretta-apx-a1-carry": lo("gx-fr-slim-sub", "pf-sl-31", "pf-bbl-31", "gx-mag-slim6", C, "gx-si-factory-wdn")
+  });
+})();
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
 // GLOCK-pattern magazines, no stand-ins): Ruger's RXM announcement, "the RXM is designed to use 9mm magazines compatible
 // with compact or larger double-stack Glock pistols". Ruger also says "most major components" are designed for Gen 3
@@ -2416,7 +2583,22 @@ function gsxFitAssemble(res, build) {
   var geo = H("gsx/pistol/plate/" + fp + "/" + slim, function () { return gsxFitPlateGeo(fp, slim); });
   optic.at = [optic.at[0], optic.at[1] + T, optic.at[2]];
   res.parts.push({ key: "optic-plate", name: "Optic plate", group: Pne, blurb: plate.blurb, geo: geo, explode: [30, 128, 0], at: [0, 0, 0], slot: "opticPlate", product: plate });
+  // a rear sight that sits in the slide's filler plate (Beretta APX A1 Carry) comes off with it when a plate goes on
+  if (gsxFitNoRear(build)) res.parts = res.parts.filter(function (p) { return p.key !== "rear-sight"; });
   if (res.anchors) res.anchors.opticPlate = [(Ds.DECK_X0 + Ds.DECK_X1) / 2 - 14, Ds.DECK_Y + T * 0.5, Ds.HALF_W * (slim ? GH : 1) + 6];
+  return null;
+}
+
+// A slide whose rear sight sits in the cover (filler) plate of its optic cut (sys.rearOnCover: the Beretta APX A1 Carry,
+// Handguns' review): with an optic plate on there is no rear sight, so the irons cannot co-witness. The slide is drawn
+// without it (gsxFitAssemble) and the co-witness view starts with no iron sights (hook on the base app's
+// gsxIronFromBuild).
+function gsxFitNoRear(build) {
+  var fit = build && build.picks && build.picks.opticPlate ? gsxFitFor(build) : null;
+  return !!(fit && fit.sys && fit.sys.rearOnCover);
+}
+function gsxFitIronFromBuild(plat) {
+  try { if (plat === "pistol" && gsxFitNoRear(ue.getState().build)) return "none"; } catch (e) {}
   return null;
 }
 
@@ -2528,7 +2710,9 @@ function gsxFitSights() {
     { id: "gx-si-factory-torb", brand: "Factory", name: "Factory sights, tritium front with orange ring, black U-notch rear", price: 70, blurb: "The sights the pistol ships with: a tritium front insert in an orange painted ring, over an all-black, squared U-notch rear.", specs: [["Height", "Standard"], ["Front", "Tritium, orange ring"], ["Rear", "All-black U-notch"]], p: { tall: !1, dot: "tritium", front: "ringAmber", rear: "plain" } },
     // Walther step (12-19): GLOCK-pattern sights like GLOCK's factory ones, a white-dot front over a white U-outline rear
     // (PDP Steel Frame Match: Shooting Illustrated, "similar to factory Glock G34 sights")
-    { id: "gx-si-factory-wud", brand: "Factory", name: "Factory sights, white-dot front, U-dot rear", price: 40, blurb: "The GLOCK-pattern sights the pistol ships with: a white-dot front over a rear with a white U outline.", specs: [["Height", "Standard"], ["Front", "White dot"], ["Rear", "White U outline"]], p: { tall: !1, dot: "white", front: "white", rear: "u" } }
+    { id: "gx-si-factory-wud", brand: "Factory", name: "Factory sights, white-dot front, U-dot rear", price: 40, blurb: "The GLOCK-pattern sights the pistol ships with: a white-dot front over a rear with a white U outline.", specs: [["Height", "Standard"], ["Front", "White dot"], ["Rear", "White U outline"]], p: { tall: !1, dot: "white", front: "white", rear: "u" } },
+    // Beretta step (12-19): the APX A1 Carry's white-dot front post over a plain square-notch rear (Handguns)
+    { id: "gx-si-factory-wdn", brand: "Factory", name: "Factory sights, white-dot front, square-notch rear", price: 40, blurb: "The sights the pistol ships with: a white-dot front post over a plain, square-notch rear.", specs: [["Height", "Standard"], ["Front", "White dot"], ["Rear", "Plain square notch"]], p: { tall: !1, dot: "white", front: "white", rear: "plain" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
@@ -2609,4 +2793,4 @@ function gsxFitSigOptSrc() {
 }
 var GSX_FIT_TRIG_BLURB = "Releases the striker. Most striker pistols build a safety into the trigger itself; its form differs by maker, and this drawing is a generic shoe.";
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxFit = { forB: gsxFitFor, optic: function (b, id) { var f = gsxFitFor(b), o = Ko({ picks: { optic: id } }, "optic"); var r = gsxFitOptic(f, o); return r ? { how: r.how, plates: r.plates.map(function (p) { return p.id; }) } : null; }, guns: GSX_FIT_GUNS, gu: gsxFitGu, hide: gsxFitHide, shown: gsxFitShown, plates: GSX_FIT_PLATES, sys: GSX_FIT_SYS, init: gsxFitInit, sysFor: function () { var S = ue.getState(); return gsxSystemFor(S.def, cr(S.build.firearmId)); }, mounts: function (id) { return gsxMountsFor(gsxOptic(id)).map(function (m) { return m.m + " | " + m.n + " | " + m.sys + " | " + (m.usd == null ? "-" : m.usd) + " | " + m.note; }); } }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxFit = { forB: gsxFitFor, optic: function (b, id) { var f = gsxFitFor(b), o = Ko({ picks: { optic: id } }, "optic"); var r = gsxFitOptic(f, o); return r ? { how: r.how, plates: r.plates.map(function (p) { return p.id; }) } : null; }, guns: GSX_FIT_GUNS, gu: gsxFitGu, hide: gsxFitHide, shown: gsxFitShown, plates: GSX_FIT_PLATES, sys: GSX_FIT_SYS, init: gsxFitInit, iron: function () { return gsxIronFromBuild("pistol"); }, noRear: gsxFitNoRear, sysFor: function () { var S = ue.getState(); return gsxSystemFor(S.def, cr(S.build.firearmId)); }, mounts: function (id) { return gsxMountsFor(gsxOptic(id)).map(function (m) { return m.m + " | " + m.n + " | " + m.sys + " | " + (m.usd == null ? "-" : m.usd) + " | " + m.note; }); } }; } catch (e) {}
