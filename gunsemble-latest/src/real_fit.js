@@ -489,6 +489,40 @@ Object.assign(GSX_FIT_SRC, {
     opPmrBur: gsxFitS("https://www.opticsplanet.com/kel-tec-pmr30-burris-fastfire-ii-red-dot-scope-mount-pmr-450bur.html", "OpticsPlanet", "retailer", "Kel-Tec PMR30 Burris FastFire II red dot scope mount (PMR-450BUR)", D)
   });
 })();
+// The last striker pistols (read 12-19): Shadow Systems' MR920 and CR920 pages, its CR920 spacers and Magpul G19
+// magazine page, a retailer's CR920 mounting guide; IWI's Masada plate kits, C&H's Masada plates and two Masada
+// reviews; and the pages behind the notes for models sold with and without an optic cut (Mossberg, Stoeger, Tisas) or
+// that take optics another way (Kel-Tec P15 and CP33, Hi-Point YC9).
+(function () {
+  var D = "2026-12-19";
+  var SS = function (u, t) { return gsxFitS(u, "Shadow Systems", "manufacturer", t, D); };
+  var CH = function (u, t) { return gsxFitS(u, "C&H Precision Weapons", "manufacturer", t, D); };
+  var O = function (u, pub, t) { return gsxFitS(u, pub, "other", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    ssMr: SS("https://shadowsystemscorp.com/mr920/", "MR920: 4-inch barrel, 15+1, optic ready, accessory rail; front tritium sight, blacked-out steel rear, flat-face trigger"),
+    ssMagG19: SS("https://shadowsystemscorp.com/product/magpul-g19-magazine/", "Magpul G19 magazine (15-round): for the Shadow Systems MR918 and MR920 and the GLOCK 19 and 26 (Gen 3-5)"),
+    ssCr: SS("https://shadowsystemscorp.com/cr920/", "CR920: 3.41-inch barrel, 10-round flush and 13-round extended magazines; the optic-ready design supports direct mounting of compatible micro red dots"),
+    ssCrSp: SS("https://shadowsystemscorp.com/product/cr920-optic-mount-spacers", "CR920 optic mount spacers ($1.99): designed to fit Holosun, Shield and Swampfox optics; check the fit of others"),
+    fgCr: gsxFitS("https://freedomgorilla.com/blogs/news/top-4-shadow-systems-cr920-holosun-optics-red-green-dots-how-to-mount", "Freedom Gorilla", "retailer", "Top 4 Shadow Systems CR920 Holosun optics, and how to mount them (10-3-2024)", D),
+    iwiPlates: gsxFitS("https://iwi.us/product/masada-adapter-plate-kits/", "IWI US", "manufacturer", "Masada adapter plate kits: RMR, Delta Point, Romeo and Venom plates, for the standard and Tactical Masada 9mm", D),
+    siMasada: O("https://shootingillustrated.com/content/review-iwi-us-masada-pistol", "Shooting Illustrated", "Review: IWI US Masada pistol"),
+    arMasada: O("https://www.americanrifleman.org/content/iwi-us-launches-masada-optics-ready-pistol", "American Rifleman", "IWI US launches Masada optics-ready pistol"),
+    chIwi: CH("https://chpws.com/supported-firearm-brand/iwi/", "C&H's list of IWI Masada plates"),
+    chMasAcro: CH("https://chpws.com/product/iwi-masada-to-aimpoint-acro-adapter-plate-steel/", "IWI Masada to Aimpoint ACRO adapter plate (steel)"),
+    chMas509: CH("https://chpws.com/product/iwi-masada-holosun-509t-plate-steel/", "IWI Masada Holosun 509T plate (steel)"),
+    chMasRsh: CH("https://chpws.com/product/iwi-masada-to-rmr-sro-holosun-407c-507c-508c-508t/", "IWI Masada to Trijicon RMR / SRO / Holosun 407C / 507C / 507Comp / 508T"),
+    chMasK: CH("https://chpws.com/product/iwi-masada-to-holosun-407k-507k-adapter-plate/", "IWI Masada to Holosun 407K / 507K / C&H EDC / Olight Osight S"),
+    chMasDpp: CH("https://chpws.com/product/iwi-masada-to-leupold-delta-point-pro-dpp-adapter-plate/", "IWI Masada to Leupold DeltaPoint Pro (DPP) and EOTech EFLX"),
+    mossMc2c: gsxFitS("https://resources.mossberg.com/journal/mossberg-adds-optic-ready-mc2c-compact-to-pistol-line", "Mossberg", "manufacturer", "Mossberg adds optic-ready MC2c compact to pistol line", D),
+    arMc2sc: O("https://www.americanrifleman.org/content/review-mossberg-optics-ready-mc2sc-9-mm-pistol", "American Rifleman", "Review: Mossberg optics-ready MC2sc 9 mm pistol"),
+    gaStr9Or: O("https://www.gunsandammo.com/editorial/stoeger-str9-optic-ready-9mm/392959", "Guns & Ammo", "Stoeger STR-9 Optic Ready 9mm (5-28-2021)"),
+    siPx9Or: O("https://shootingillustrated.com/content/review-tisas-px9-gen3-o-r-carry", "Shooting Illustrated", "Review: Tisas PX9 Gen3 O-R Carry"),
+    siP15: O("https://www.shootingillustrated.com/content/review-keltec-p15", "Shooting Illustrated", "Review: KelTec P15 pistol"),
+    siCp33: O("https://www.shootingillustrated.com/content/review-kel-tec-cp33", "Shooting Illustrated", "Review: Kel-Tec CP33"),
+    arYc9: O("https://americanrifleman.org/content/review-hi-point-yc9-yeet-cannon", "American Rifleman", "Review: Hi-Point YC9 YEET Cannon"),
+    hpYc9: gsxFitS("https://www.hi-pointfirearms.com/hi-point-handguns/9mm-handguns/yeet-cannon-9-black-handguns/", "Hi-Point Firearms", "manufacturer", "YEET Cannon 9mm (YC9): rear sight fully adjustable and red dot ready, 1913 accessory rail, threaded barrel", D)
+  });
+})();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
 
 // ---------- adapter plates (pistol slot "opticPlate"). p.fits: the optic options each maker names for the plate.
@@ -1371,7 +1405,7 @@ function gsxFitSsKimKtPlates() {
   var ktW = " Kel-Tec's mount adds weight to the slide, which the listing says may keep it from cycling fully with some ammunition (the PMR30 runs best with high-power loads).";
   return [
     gsxFitPlate({ id: "fit-ch-ss-509t", brand: "C&H Precision Weapons", name: "Shadow Systems MR/XR/DR920 to Holosun 509T plate, steel (CPSHDWSYS-509T-ST)", short: "C&H Shadow Systems 509T plate", usd: 74.95, at: "Freedom Gorilla, sold out", mat: "Steel",
-      sys: ["ss-mips"], guns: ["shadow-systems-dr920", "shadow-systems-xr920-elite"], slide: "Shadow Systems MR920, XR920 and DR920 optic cut", fp: "509t", fits: ["gx-holo-509t"],
+      sys: ["ss-mips"], guns: ["shadow-systems-mr920", "shadow-systems-dr920", "shadow-systems-xr920-elite"], slide: "Shadow Systems MR920, XR920 and DR920 optic cut", fp: "509t", fits: ["gx-holo-509t"],
       what: "Holosun 509T",
       blurb: "C&H's steel plate for the Holosun 509T on Shadow Systems' MR920, XR920 and DR920 optic cut, which takes most other sights straight on. The listing says it does not fit the 509T's ACSS Vulcan version; Freedom Gorilla (a C&H dealer) showed it sold out on 12-19.",
       src: ["fgSs509", "ssTested"], srcT: ["Freedom Gorilla (a C&H dealer): Shadow Systems MR/XR/DR920 to Holosun 509T adapter plate (steel), CPSHDWSYS-509T-ST, $74.95, mild steel with black e-coat and stainless hardware; one plate and two screws; not for the HE509-RD ACSS Vulcan; sold out on 12-19.",
@@ -1392,6 +1426,53 @@ function gsxFitSsKimKtPlates() {
       blurb: "Kel-Tec's anodized aluminium mount for Burris FastFire series sights and other micro red dots that mount with #6-48 screws, on the PMR30's slide. The Burris FastFire 3 is a FastFire; the Trijicon RMR's footprint differs and does not fit it." + ktW,
       src: ["opPmrBur", "swFit", "arPmr"], srcT: ["OpticsPlanet (a retailer): Kel-Tec PMR30 Burris FastFire II red dot scope mount, PMR-450BUR, list $51.57 ($39.49 on 12-19); anodized aluminium, for Burris FastFire series sights and other micro red dots with #6-48 threads; the Burris FastFire and Trijicon RMR footprints differ.",
         "S&W's fitment guide puts the Burris FastFire 2, 3 and 4 on one Docter / Noblex plate.", "American Rifleman's PMR30 review: the slide is optics ready; the rear slide cover is polymer, held by four screws."] })
+  ];
+}
+// IWI Masada (12-19): every Masada sold in the US has an optic cut (Shooting Illustrated), and IWI packs four plates
+// with it, for the Trijicon RMR, Leupold DeltaPoint Pro, Vortex Venom (the old, open one) and SIG ROMEO1 (not in this
+// catalog, so its plate is left out); IWI sells each again for the standard and Tactical Masada 9mm, with Holosun screws
+// for Holosun's RMR-footprint sights. C&H makes Masada plates for the ACRO and 509T (steel), the 407K and 507K, and RMR
+// and DeltaPoint Pro-pattern sights. A plate's pattern takes the other sights of the same footprint, as their makers
+// state; not the ROMEO1PRO (SIG: it does not fit every DeltaPoint Pro cut) and not the Burris FastFire on IWI's Venom
+// plate (IWI names only the Venom, and FastFire sights use other screws).
+function gsxFitRestPlates() {
+  var rmr = ["po-rmr", "gx-trij-sro", "po-rcr", "po-507c", "gx-holo-407c", "gx-holo-508t", "gx-swampfox-kingslayer"], dpp = ["gx-leu-dpp", "gx-vortex-def-st", "gx-sig-romeox-pro"];
+  var G = ["iwi-masada"], S = "IWI Masada optics-ready slide (standard and Tactical 9mm)";
+  var iw = function (o) { return gsxFitPlate(Object.assign({ brand: "IWI", box: "gun", sys: ["iwi-masada"], guns: G, slide: S }, o)); };
+  var ch = function (o) { return gsxFitPlate(Object.assign({ brand: "C&H Precision Weapons", sys: ["iwi-masada"], guns: G, slide: S }, o)); };
+  var tKit = "IWI's plate kits page: RMR, Delta Point, Romeo and Venom plate kits (each one plate, two screws and a Torx key; $1.99 to $19.99), only for the standard and Tactical Masada 9mm.";
+  var tBox = ["American Rifleman: the optics-ready Masada includes interchangeable mounting plates for the Trijicon RMR, Leupold DeltaPoint, SIG ROMEO1 and Vortex Venom.",
+    "Shooting Illustrated: every Masada sold in the US has a slide cut for red dots, closed by a cover plate; plates for the RMR, DeltaPoint, Venom and ROMEO come in the box."];
+  var tPg = "C&H's page for this plate (its title and price as C&H's IWI list gives them).";
+  var tCh = function (t, usd) { return "C&H's list of IWI plates: " + t + ", $" + usd.toFixed(2) + "."; };
+  return [
+    iw({ id: "fit-iwi-mas-rmr", name: "Masada adapter plate, for Trijicon RMR footprint", short: "IWI Masada RMR plate", fp: "rmr", fits: rmr,
+      what: "RMR-footprint sights: Trijicon RMR (and SRO, RCR), Holosun 407C, 507C and 508T, Swampfox Kingslayer",
+      blurb: "One of the four plates IWI packs with the Masada, for the Trijicon RMR's footprint; the other sights here share it, by their makers. IWI sells separate screws for Holosun's RMR-footprint sights.",
+      src: ["iwiPlates", "arMasada", "siMasada"], srcT: [tKit + " IWI's Holosun screws (sold separately) work only with Holosun's RMR-footprint optics."].concat(tBox) }),
+    iw({ id: "fit-iwi-mas-dpp", name: "Masada adapter plate, for Leupold DeltaPoint Pro footprint", short: "IWI Masada DeltaPoint plate", fp: "dpp", fits: dpp,
+      what: "DeltaPoint Pro-footprint sights: Leupold DeltaPoint Pro, Vortex Defender-ST, SIG ROMEO-X PRO",
+      blurb: "One of the four plates IWI packs with the Masada, for the Leupold DeltaPoint Pro (IWI: it also takes Vortex's new enclosed Venom). The Defender-ST and ROMEO-X PRO share the DeltaPoint Pro footprint; SIG's ROMEO1PRO is left off (SIG: it does not fit every DeltaPoint Pro cut).",
+      src: ["iwiPlates", "arMasada", "siMasada", "swFit", "sigRxp"], srcT: [tKit + " The Delta Point Pro plate also works with Vortex's new enclosed Venom."].concat(tBox,
+        ["S&W's fitment guide puts the Vortex Defender-ST on the DeltaPoint Pro footprint.", "SIG: the ROMEO-X PRO is designed for optic-ready pistols with the DeltaPoint Pro footprint."]) }),
+    iw({ id: "fit-iwi-mas-venom", name: "Masada adapter plate, for the Vortex Venom (open)", short: "IWI Masada Venom plate", fp: "docter", fits: ["gx-vortex-venom"],
+      what: "Vortex Venom (the open one, not Vortex's new enclosed Venom)",
+      blurb: "One of the four plates IWI packs with the Masada. IWI: it takes only the old, open Vortex Venom, not Vortex's new enclosed Venom (that one goes on the Delta Point plate).",
+      src: ["iwiPlates", "arMasada", "siMasada"], srcT: [tKit + " The Venom plate is only for the old-style Vortex Venom and does not work with the new enclosed Venom."].concat(tBox) }),
+    ch({ id: "fit-ch-mas-acro", name: "Masada steel plate, for Aimpoint ACRO", short: "C&H Masada ACRO plate", usd: 67.49, mat: "Steel", fp: "acro", fits: ["po-acro"], what: "Aimpoint ACRO",
+      blurb: "C&H's steel plate for the Aimpoint ACRO on the Masada's cut.", src: ["chMasAcro", "chIwi"], srcT: [tPg, tCh("IWI Masada to Aimpoint ACRO adapter plate (steel)", 67.49)] }),
+    ch({ id: "fit-ch-mas-509", name: "Masada steel plate, for Holosun 509T", short: "C&H Masada 509T plate", usd: 67.49, mat: "Steel", fp: "509t", fits: ["gx-holo-509t"], what: "Holosun 509T",
+      blurb: "C&H's steel plate for Holosun's enclosed 509T on the Masada's cut.", src: ["chMas509", "chIwi"], srcT: [tPg, tCh("IWI Masada Holosun 509T plate (steel)", 67.49)] }),
+    ch({ id: "fit-ch-mas-k", name: "Masada plate, for Holosun 407K, 507K", short: "C&H Masada K plate", usd: 79.99, fp: "k", fits: ["gx-holo-407k", "gx-holo-507k"], what: "Holosun 407K and 507K",
+      blurb: "C&H's plate for Holosun's K-footprint 407K and 507K on the Masada (C&H also lists its own EDC sights and the Olight Osight S, which are not in this catalog).",
+      src: ["chMasK", "chIwi"], srcT: [tPg, tCh("IWI Masada to Holosun 407K / 507K / C&H EDC / EDC Enclosed / Olight Osight S", 79.99)] }),
+    ch({ id: "fit-ch-mas-rsh", name: "Masada plate, for Trijicon RMR, SRO; Holosun 407C, 507C, 508T", short: "C&H Masada RMR plate", usd: 79.99, fp: "rmr",
+      fits: ["po-rmr", "gx-trij-sro", "po-507c", "gx-holo-407c", "gx-holo-508t"], what: "Trijicon RMR and SRO, Holosun 407C, 507C and 508T",
+      blurb: "C&H's plate for RMR-pattern sights on the Masada, sold separately (IWI's own RMR plate comes in the box).",
+      src: ["chMasRsh", "chIwi"], srcT: [tPg, tCh("IWI Masada to Trijicon RMR / SRO / Holosun 407C / 507C / 507Comp / 508T / C&H EDC-XL / COMP / COMP MAX / Olight Osight X", 79.99)] }),
+    ch({ id: "fit-ch-mas-dpp", name: "Masada plate, for Leupold DeltaPoint Pro", short: "C&H Masada DPP plate", usd: 79.99, fp: "dpp", fits: ["gx-leu-dpp"], what: "Leupold DeltaPoint Pro (and EOTech EFLX)",
+      blurb: "C&H's plate for the Leupold DeltaPoint Pro on the Masada, sold separately (IWI's own DeltaPoint plate comes in the box).",
+      src: ["chMasDpp", "chIwi"], srcT: [tPg, tCh("IWI Masada to Leupold Delta Point Pro (DPP) and EOTech EFLX adapter plate", 79.99)] })
   ];
 }
 var GSX_FIT_PLATES = [
@@ -1426,7 +1507,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates(), gsxFitWaltherPlates(), gsxFitBerettaPlates(), gsxFitCanikPlates(), gsxFitSsKimKtPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates(), gsxFitRugerPlates(), gsxFitCzPlates(), gsxFitTaurusPlates(), gsxFitSpringfieldPlates(), gsxFitHkPlates(), gsxFitFnPlates(), gsxFitWaltherPlates(), gsxFitBerettaPlates(), gsxFitCanikPlates(), gsxFitSsKimKtPlates(), gsxFitRestPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -2027,7 +2108,7 @@ Object.assign(GSX_FIT_SYS, {
     }
   });
 })();
-// ---- Shadow Systems (12-19): the DR920 and XR920's multi-footprint cut takes most optics straight on, held by the
+// ---- Shadow Systems (12-19): the MR920, DR920 and XR920's multi-footprint cut takes most optics straight on, held by the
 // spacers and screws in the box (Shadow Systems lists the optics it tested; footprint mates by their makers); its EPS / K
 // spacer kit, sold separately, takes Holosun's EPS, EPS Carry and K-Series sights; C&H's plate takes the 509T. Kimber
 // R7 Mako: a Shield RMSc cut. Kel-Tec PMR30: Kel-Tec's own mounts on the slide (the P17 has no optic cut).
@@ -2075,7 +2156,7 @@ Object.assign(GSX_FIT_SYS, {
     "ss-mips": {
       name: "Shadow Systems multi-footprint optic cut", maker: "Shadow Systems", mSrc: T, std: "footprint.ss-mips", cut: null, cutSrc: T, slim: 0, cutName: "optic cut",
       label: "Shadow Systems optic ready: most optics mount straight on the multi-footprint cut, no plates",
-      cutTxt: "Shadow Systems' DR920 and XR920 slides have its patented multi-footprint optic cut: most optics mount straight on, with no plate, held by the spacers and screws in the box. Shadow Systems lists the optics it tested (Holosun 407C, 507C and 508T, Leupold DeltaPoint Pro, Shield RMSc, SIG ROMEO1PRO, Swampfox Kingslayer, Trijicon RMR and SRO, Vortex Viper and others) and sells a spacer kit for Holosun EPS, EPS Carry and K-Series sights. C&H makes a steel plate for the Holosun 509T.",
+      cutTxt: "Shadow Systems' MR920, DR920 and XR920 slides have its patented multi-footprint optic cut: most optics mount straight on, with no plate, held by the spacers and screws in the box. Shadow Systems lists the optics it tested (Holosun 407C, 507C and 508T, Leupold DeltaPoint Pro, Shield RMSc, SIG ROMEO1PRO, Swampfox Kingslayer, Trijicon RMR and SRO, Vortex Viper and others) and sells a spacer kit for Holosun EPS, EPS Carry and K-Series sights. C&H makes a steel plate for the Holosun 509T.",
       noteL: "'s multi-footprint optic cut on the {g} takes most optics straight on, with no plate. Only optics with a documented fit are listed; the Holosun 509T sits on C&H's plate, fitted for you under Optic plate.",
       noteS: "Only optics with a documented fit for the {g}'s cut are listed. Most mount straight on; the 509T needs a plate (Optic plate).",
       plateL: "Shadow Systems' cut needs no plate for the other optics listed; C&H's steel plate carries the Holosun 509T and is fitted for you.",
@@ -2109,6 +2190,50 @@ Object.assign(GSX_FIT_SYS, {
       fitted: "Kel-Tec's mount is made for the {o}'s pattern on the {g}.",
       direct: {}, directWhy: {},
       plates: ["fit-kt-pmr-dr", "fit-kt-pmr-bur"]
+    }
+  });
+})();
+// ---- The last striker pistols (12-19). Shadow Systems CR920: an optic-ready cut that takes compatible micro red dots
+// straight on, with a spacer from the box. Shadow Systems makes its CR920 spacers for Holosun, Shield and Swampfox optics
+// and says to check the fit of others; a retailer's guide gives the cut as a modified RMSc footprint and mounts the
+// 407K, 507K and EPS Carry straight on with the spacer. So: those three, the SCS Carry (Holosun packs it with the EPS
+// Carry's plate) and the Shield RMSc; other RMSc-footprint sights are left off. C&H's CR920 plates are left out (C&H
+// does not say why a plate is needed on a cut that takes those sights straight on). IWI Masada: every optic on one of
+// IWI's plates from the box or a C&H plate (gsxFitRestPlates).
+(function () {
+  var crT = "Freedom Gorilla (a retailer): the CR920's modified RMSc-footprint cut takes the 407K, 507K and EPS Carry straight on, with the spacer that comes with the pistol";
+  var hs = "; Shadow Systems makes its CR920 spacers for Holosun optics.";
+  var cc = {
+    "gx-holo-407k": ["fgCr", crT + hs],
+    "gx-holo-507k": ["fgCr", crT + hs],
+    "po-eps": ["fgCr", crT + "; this is the EPS Carry."],
+    "gx-holo-scs-carry": ["holoScsCarry", "Holosun packs the SCS Carry with the same RMSc-to-K plate as the EPS Carry, which the CR920's cut takes straight on (Freedom Gorilla), and Shadow Systems makes its CR920 spacers for Holosun optics."],
+    "gx-shield-rmsc": ["ssCrSp", "Shadow Systems makes its CR920 spacers for Holosun, Shield and Swampfox optics, and the cut is a modified RMSc footprint (Freedom Gorilla); this is the Shield RMSc."]
+  };
+  var cd = {}, cw = {};
+  Object.keys(cc).forEach(function (id) { cd[id] = cc[id][0]; cw[id] = cc[id][1]; });
+  Object.assign(GSX_FIT_SYS, {
+    "ss-cr920": {
+      name: "Shadow Systems CR920 optic cut", maker: "Shadow Systems", mSrc: "ssCr", std: "footprint.ss-cr920", cut: null, cutSrc: "ssCr", slim: 1, cutName: "optic cut",
+      label: "Shadow Systems CR920 optic ready: Holosun K, EPS Carry and Shield sights mount straight on, no plates",
+      cutTxt: "Shadow Systems' CR920 is optic ready: compatible micro red dots mount straight on the slide, with no plate, on a spacer from the box. Shadow Systems makes its CR920 spacers for Holosun, Shield and Swampfox optics and says to check the fit of any other; Freedom Gorilla (a retailer) gives the cut as a modified RMSc footprint that takes the Holosun 407K, 507K and EPS Carry straight on. Sights Shadow Systems does not name are left off. The CR920X, not in this catalog, has the larger 920 multi-footprint cut.",
+      noteL: "'s optic-ready {g} takes Holosun's 407K, 507K, EPS Carry and SCS Carry and the Shield RMSc straight on, with no plate. Only optics with a documented fit are listed.",
+      noteS: "Only optics with a documented fit for the {g}'s cut are listed. Each mounts straight on, no plate.",
+      plateL: "The CR920's cut needs no plate for the optics listed.", needs: "", fitted: "",
+      dNote: "The CR920's optic cut takes this optic straight on, on a Shadow Systems spacer: no plate needed.",
+      direct: cd, directWhy: cw, plates: []
+    },
+    "iwi-masada": {
+      name: "IWI Masada optics-ready cut", maker: "IWI", mSrc: "iwiPlates", std: "footprint.iwi-masada", cut: null, cutSrc: "siMasada", slim: 0, cutName: "optics-ready cut",
+      label: "IWI Masada optics ready: IWI's plates in the box, or one made for the optic",
+      cutTxt: "Every Masada sold in the US has a slide cut for red dots, closed by a cover plate (Shooting Illustrated). IWI packs four plates with it, for the Trijicon RMR, Leupold DeltaPoint Pro, the open Vortex Venom and SIG's ROMEO1 (not in this catalog), and sells each again for the standard and Tactical Masada 9mm. C&H makes Masada plates for the Aimpoint ACRO and Holosun 509T (steel), Holosun's 407K and 507K, and RMR and DeltaPoint Pro-pattern sights. The iron sights stay on the slide; Shooting Illustrated's test optic sat high enough to hide them.",
+      noteL: " packs four plates with the {g}, and every optic sits on one of them or on a plate made for it. Only optics with such a plate are listed; the plate is fitted for you under Optic plate.",
+      noteS: "Only optics with a plate for the {g} are listed. Every optic sits on a plate, fitted for you (Optic plate).",
+      plateL: "IWI's RMR, DeltaPoint Pro and Venom plates come with the pistol (its ROMEO1 plate too, for a sight not in this catalog); C&H's plates are sold separately. The one your optic needs is fitted for you.",
+      needs: "The {g}'s optics-ready cut takes an optic on a plate made for its footprint; the {o} has the {fp} footprint (see Optic plate).",
+      fitted: "This plate is made for the {o}'s {fp} footprint on the {g}.",
+      direct: {}, directWhy: {},
+      plates: ["fit-iwi-mas-rmr", "fit-iwi-mas-dpp", "fit-iwi-mas-venom", "fit-ch-mas-acro", "fit-ch-mas-509", "fit-ch-mas-k", "fit-ch-mas-rsh", "fit-ch-mas-dpp"]
     }
   });
 })();
@@ -2338,6 +2463,14 @@ Object.assign(GSX_FIT_GUNS, {
   "shadow-systems-xr920-elite": { sys: "ss-mips", name: "XR920 Elite", src: "ssXr" },
   "kimber-r7-mako": { sys: "kim-r7", name: "R7 Mako", src: "gdMako" },
   "keltec-pmr-30": { sys: "kt-pmr30", name: "PMR30", src: "arPmr" }
+});
+// The last striker pistols (12-19): Shadow Systems' MR920 (the same multi-footprint cut as the DR920 and XR920) and
+// CR920, and IWI's Masada. The rest have no optic cut: GSX_FIT_LO gives them a slide without one, and GSX_FIT_NONE says
+// more where the maker sells an optics-ready version or the gun takes optics another way.
+Object.assign(GSX_FIT_GUNS, {
+  "shadow-systems-mr920": { sys: "ss-mips", name: "MR920", src: "ssMr" },
+  "shadow-systems-cr920": { sys: "ss-cr920", name: "CR920", src: "ssCr" },
+  "iwi-masada": { sys: "iwi-masada", name: "Masada", src: "siMasada" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -2760,13 +2893,85 @@ var GSX_FIT_LO = {
     "keltec-pmr-30": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f30", C, FB)
   });
 })();
+// The last striker pistols (12-19): factory parts from the makers' pages and reviews. Shadow Systems MR920 4" with a
+// compact (GLOCK 19-size) grip, 15+1 on Magpul's G19 magazine; CR920 3.41", slim, a 10-round flush magazine; both a
+// front tritium sight over a blacked-out steel rear and a flat-face trigger (Shadow Systems). IWI Masada 4.1", 17+1,
+// white three-dot sights (Shooting Illustrated). Kel-Tec P15 4", 12 flush (15 extended), a one-slot rail, a tritium and
+// fibre front over an adjustable tritium rear (Kel-Tec, Shooting Illustrated); P32 (2.7", .32 ACP, 7), P3AT (.380, 6)
+// and PF9 (9mm, 7) pocket pistols; CP33 5.5" threaded, .22 LR, 33 rounds, fibre sights, no slide. Bersa BP9CC 3.3",
+// 8+1, a Picatinny rail, three-dot sights (American Rifleman). Stoeger STR-9 4.17" (15, three-slot rail, three white
+// dots: Shooting Illustrated), STR-9C 3.8" (13), STR-9SC 3.54" (10). Hi-Point C9 and CF380 3.5" (8), JCP 4.5" (.40,
+// 10), YC9 4.12" threaded (10, a 1913 rail), each with three-dot sights and a fully adjustable rear (Hi-Point). Mossberg
+// MC2c 3.9" (13 flush) and MC2sc 3.4" (11 flush, a rail), flat-profile triggers, white three-dot sights (Mossberg,
+// American Rifleman). Savage Stance 3.2", 7 flush (8 extended), an orange-dot front over a white-dot U-notch rear
+// (American Rifleman). Tisas PX-9 Gen3 (Duty) 4.11", 18, a fibre front over a black rear. Arex Rex Zero 1S 4.25" (17)
+// and 1CP 3.85" (15), hammer-fired double/single action, drawn as this striker pistol until the hammer step. Steyr
+// M9-A2 MF 4", L9-A2 MF 4.5", C9-A2 MF 3.8", 17 rounds, triangle-and-trapezoid sights (Steyr). Diamondback DB9 Gen4
+// 3.1", 6, three-dot sights (Safariland's review). Nearest made part where no exact one exists (3.1" slide for 2.7" to
+// 3.2", 3.4" for 3.5", 3.7" for 3.85", 4" for 4.17", 4.5" for 4.25"); sights not given by a page are the generic white
+// dots. Not drawn: the makers' slide and frame shapes, the Arex and Steyr details, the CP33's receiver and top rail.
+(function () {
+  var C = "gx-tr-factory", F = "gx-tr-factory-flat", S = "gx-si-factory", TF = "gx-si-factory-tf", FB = "gx-si-factory-fiber", A = "gx-si-factory-adj", T = "gx-si-factory-tri";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  Object.assign(GSX_FIT_LO, {
+    "shadow-systems-mr920": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "px-mag-magpul-gl9-15", F, TF),
+    "shadow-systems-cr920": lo("gx-fr-slim-sub-rail", "pf-sl-34", "pf-bbl-34", "gx-mag-slim10s", F, TF),
+    "iwi-masada": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", C, S),
+    "kel-tec-p15": lo("pf-fr-slim-rail", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-slim12", C, "gx-si-factory-tfa"),
+    "kel-tec-p32": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim7s", C, S),
+    "kel-tec-p3at": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim6", C, S),
+    "kel-tec-pf9": lo("gx-fr-slim-sub-rail", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim7s", C, S),
+    "kel-tec-cp33": lo("pf-fr-full", "pf-sl-53-plain", "pf-bbl-53t", "gx-mag-f33", C, FB),
+    "bersa-bp9cc": lo("pf-fr-slim-rail", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim8", C, S),
+    "stoeger-str-9": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f15", C, S),
+    "stoeger-str-9c": lo("pf-fr-compact", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-c13", C, S),
+    "stoeger-str-9sc": lo("pf-fr-sub-rail", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-s10", C, S),
+    "hi-point-c9": lo("pf-fr-slim", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim8", C, A),
+    "hi-point-cf380": lo("pf-fr-slim", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim8", C, A),
+    "hi-point-jcp": lo("pf-fr-slim", "pf-sl-45-plain", "pf-bbl-45", "pf-mag-slim10", C, A),
+    "hi-point-yc9": lo("pf-fr-slim-rail", "pf-sl-40-plain", "pf-bbl-40t", "pf-mag-slim10", C, A),
+    "mossberg-mc2c": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c13", F, S),
+    "mossberg-mc2sc": lo("gx-fr-slim-sub-rail", "pf-sl-34-plain", "pf-bbl-34", "gx-mag-slim11s", F, S),
+    "savage-arms-stance": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim7s", C, "gx-si-factory-oud"),
+    "tisas-px-9-gen3": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f18", C, FB),
+    "arex-rex-zero-1s": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f17", C, S),
+    "arex-rex-zero-1cp": lo("pf-fr-compact", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-c15", C, S),
+    "steyr-m9-a2-mf": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f17", C, T),
+    "steyr-l9-a2-mf": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f17", C, T),
+    "steyr-c9-a2-mf": lo("pf-fr-compact", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-c17", C, T),
+    "diamondback-db9-gen4": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim6", C, S)
+  });
+})();
+// Models with no optic cut where the panel says more than "No optic cut on this model": the maker sells the same
+// pistol with and without a cut, and the catalog entry does not say which (so no optic is listed), or the gun takes
+// optics another way that the app does not draw yet. src: the page the note rests on (linked after the note).
+var GSX_FIT_NONE = (function () {
+  var V = "No optic cut on this version";
+  var s9 = "Stoeger sells STR-9 pistols with and without an optics-ready slide (the optics-ready ones come with four steel mounting plates and a cover plate). This catalog entry does not say it is an optics-ready model, so no optic is listed.";
+  return {
+    "mossberg-mc2c": { label: V, txt: "Mossberg also sells an optic-ready MC2c, whose slide takes Shield RMS-footprint sights straight on, under a removable plate. This catalog entry does not say it is that version, so no optic is listed.", src: "mossMc2c" },
+    "mossberg-mc2sc": { label: V, txt: "Mossberg also sells an optics-ready MC2sc, whose slide takes JPoint and Shield RMSc-footprint sights straight on, just ahead of the rear sight. This catalog entry does not say it is that version, so no optic is listed.", src: "arMc2sc" },
+    "stoeger-str-9": { label: V, txt: s9, src: "gaStr9Or" },
+    "stoeger-str-9c": { label: V, txt: s9, src: "gaStr9Or" },
+    "stoeger-str-9sc": { label: V, txt: s9, src: "gaStr9Or" },
+    "tisas-px-9-gen3": { label: V, txt: "Tisas sells the PX-9 Gen3 with and without an optics-ready (O-R) slide. This catalog entry does not say it is an O-R model, so no optic is listed.", src: "siPx9Or" },
+    "kel-tec-p15": { txt: "Kel-Tec's P15 page names no optic cut. Shooting Illustrated describes rear slide covers drilled for micro red dots (the rear sight comes off with the cover), but no footprint is named, so no optic is listed.", src: "siP15" },
+    "kel-tec-cp33": { label: "No slide to cut: optics go on the top rail", txt: "The CP33 has no slide: a 7.5-inch Picatinny rail on top of the receiver takes red dots and pistol scopes (Shooting Illustrated). Optics on that rail are not drawn on this pistol yet, so none is listed.", src: "siCp33" },
+    "hi-point-yc9": { label: "Red dot ready on Hi-Point's own mounts", txt: "Hi-Point calls the YC9's rear sight red dot ready: American Rifleman found the slide drilled and tapped for Hi-Point's plate for the Crimson Trace CTS-1500, or for a six-slot Picatinny rail, either one in place of the rear sight. The CTS-1500 and rail-mounted sights are not in this catalog yet, so none is listed.", src: "arYc9" }
+  };
+})();
+function gsxFitNoneSrc(sys) {
+  var s = sys && sys.noneSrc; if (!s) return null;
+  return gsxH("span", null, " (", gsxH("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", className: "underline underline-offset-2" }, s.publisher), ")");
+}
 // Guns that take GLOCK-pattern magazines, so the magazine and base-pad lists stay as on a GLOCK (GLOCK's and others'
 // GLOCK-pattern magazines, no stand-ins): Ruger's RXM announcement, "the RXM is designed to use 9mm magazines compatible
 // with compact or larger double-stack Glock pistols". Ruger also says "most major components" are designed for Gen 3
 // GLOCK parts, without saying which, so other GLOCK parts stay off the RXM until each part's maker lists it. Shadow
 // Systems (12-19): its Magpul G17 magazine page says the magazine is "designed for use with Shadow Systems DR920 and
-// XR920 pistols, as well as Glock 17 handguns (Gen 3-5)".
-var GSX_FIT_GLOCK_MAGS = ["ruger-rxm", "shadow-systems-dr920", "shadow-systems-xr920-elite"];
+// XR920 pistols, as well as Glock 17 handguns (Gen 3-5)"; its Magpul G19 magazine page (12-19): "Compatible with Shadow
+// Systems MR918 and MR920 pistols, as well as Glock 19 and Glock 26 handguns (Gen 3-5)".
+var GSX_FIT_GLOCK_MAGS = ["ruger-rxm", "shadow-systems-dr920", "shadow-systems-xr920-elite", "shadow-systems-mr920"];
 var GSX_FIT_GLOCK_MAG_SLOTS = ["magazine", "baseplate"];
 function gsxFitGlockMags(build) { return !!(build && build.firearmId && GSX_FIT_GLOCK_MAGS.indexOf(build.firearmId) >= 0); }
 function gsxFitT(t, fit, o, fp) { return String(t || "").replace(/\{g\}/g, fit ? fit.gun.name : "").replace(/\{o\}/g, o ? gsxFitName(o) : "").replace(/\{fp\}/g, gsxFitFpName(fp)); }
@@ -3069,7 +3274,11 @@ function gsxFitPlateOk(m, o) {
 function gsxFitSysFor(fa) {
   var gun = fa && GSX_FIT_GUNS[fa.id], lo = fa && GSX_FIT_LO[fa.id];
   // another maker's model that S&W's (or its maker's) page shows with no optic cut
-  if (!gun) return lo && !/^glock/.test(fa.id) && /-plain$/.test(lo.slide || "") ? { sys: null, label: "No optic cut on this model", none: true } : null;
+  if (!gun) {
+    if (!lo || /^glock/.test(fa.id) || !/-plain$/.test(lo.slide || "")) return null;
+    var nn = GSX_FIT_NONE[fa.id] || {};
+    return { sys: null, label: nn.label || "No optic cut on this model", none: true, noneTxt: nn.txt || null, noneSrc: nn.src ? GSX_FIT_SRC[nn.src] || null : null };
+  }
   var sys = GSX_FIT_SYS[gun.sys]; if (!sys) return null;
   // the optics that mount straight on, by their optics-guide ids (the panel says so for those only)
   var directG = Object.keys(sys.direct).map(function (id) { var od = typeof gsxOpticFor === "function" ? gsxOpticFor({ id: id }) : null; return od ? od.id : null; }).filter(Boolean);
@@ -3146,7 +3355,15 @@ function gsxFitSights() {
     // (PDP Steel Frame Match: Shooting Illustrated, "similar to factory Glock G34 sights")
     { id: "gx-si-factory-wud", brand: "Factory", name: "Factory sights, white-dot front, U-dot rear", price: 40, blurb: "The GLOCK-pattern sights the pistol ships with: a white-dot front over a rear with a white U outline.", specs: [["Height", "Standard"], ["Front", "White dot"], ["Rear", "White U outline"]], p: { tall: !1, dot: "white", front: "white", rear: "u" } },
     // Beretta step (12-19): the APX A1 Carry's white-dot front post over a plain square-notch rear (Handguns)
-    { id: "gx-si-factory-wdn", brand: "Factory", name: "Factory sights, white-dot front, square-notch rear", price: 40, blurb: "The sights the pistol ships with: a white-dot front post over a plain, square-notch rear.", specs: [["Height", "Standard"], ["Front", "White dot"], ["Rear", "Plain square notch"]], p: { tall: !1, dot: "white", front: "white", rear: "plain" } }
+    { id: "gx-si-factory-wdn", brand: "Factory", name: "Factory sights, white-dot front, square-notch rear", price: 40, blurb: "The sights the pistol ships with: a white-dot front post over a plain, square-notch rear.", specs: [["Height", "Standard"], ["Front", "White dot"], ["Rear", "Plain square notch"]], p: { tall: !1, dot: "white", front: "white", rear: "plain" } },
+    // the last striker pistols (12-19): Steyr's triangle-and-trapezoid sights (Steyr's A2 MF page), the Kel-Tec P15's
+    // tritium and fibre front over an adjustable tritium rear (Kel-Tec, Shooting Illustrated), Hi-Point's three-dot
+    // sights with a fully adjustable rear (its C9, CF380, JCP and YC9 pages) and the Savage Stance's orange-dot front
+    // over a white-dot U-notch rear (American Rifleman)
+    { id: "gx-si-factory-tri", brand: "Factory", name: "Factory triangle-and-trapezoid sights", price: 40, blurb: "Steyr's sights: a triangular front that sits in a trapezoid-shaped rear notch, for a quick sight picture. Drawn here as white-dot sights.", specs: [["Height", "Standard"], ["Front", "Triangle"], ["Rear", "Trapezoid notch"]], p: { tall: !1, dot: "white" } },
+    { id: "gx-si-factory-tfa", brand: "Factory", name: "Factory sights, tritium and fibre front, adjustable tritium rear", price: 90, blurb: "The sights the pistol ships with: a front that combines a fibre-optic light pipe with tritium, over a rear with tritium that adjusts for windage. Drawn as tritium dots.", specs: [["Height", "Standard"], ["Front", "Tritium and fibre optic"], ["Rear", "Tritium, adjustable"]], p: { tall: !1, dot: "tritium" } },
+    { id: "gx-si-factory-adj", brand: "Factory", name: "Factory three-dot sights, adjustable rear", price: 40, blurb: "The three-dot sights the pistol ships with, the rear fully adjustable.", specs: [["Height", "Standard"], ["Dots", "White"], ["Rear", "Fully adjustable"]], p: { tall: !1, dot: "white" } },
+    { id: "gx-si-factory-oud", brand: "Factory", name: "Factory sights, orange-dot front, white-dot U-notch rear", price: 40, blurb: "The sights the pistol ships with: an orange-dot front over a U-notch rear with white dots.", specs: [["Height", "Standard"], ["Front", "Orange dot"], ["Rear", "U notch, white dots"]], p: { tall: !1, dot: "white", front: "ringAmber", rear: "u" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
@@ -3171,7 +3388,9 @@ var GSX_FIT_MAGS = [["gx-mag-s12", "Subcompact", 12, 58], ["gx-mag-c13", "Compac
   // Compact, F-Series Pro)
   ["gx-mag-f18", "Full-size", 18, 94], ["gx-mag-c18", "Compact", 18, 90],
   // Kel-Tec step (12-19): the PMR30's 30-round .22 WMR magazine, flush in its full-length grip
-  ["gx-mag-f30", "Full-size", 30, 94]];
+  ["gx-mag-f30", "Full-size", 30, 94],
+  // the last striker pistols (12-19): the Kel-Tec CP33's 33-round .22 LR magazine
+  ["gx-mag-f33", "Full-size", 33, 94]];
 function gsxFitMags() {
   return GSX_FIT_MAGS.map(function (m) {
     var ext = m[3] > 94, r = { id: m[0], brand: "Factory", name: m[1] + " " + m[2] + "-round " + (ext ? "extended " : "") + "magazine", price: 30,
@@ -3182,7 +3401,7 @@ function gsxFitMags() {
     return r;
   });
 }
-var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s10|s12|s13|c9|c10|c12|c13|c14|c15|c17|c18|f1[0-9]|f2[0-3]|f30|slim7|slim7s|slim8|slim10s|slim11s|slim12|slim15|slim17|slim21)$/;
+var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s10|s12|s13|c9|c10|c12|c13|c14|c15|c17|c18|f1[0-9]|f2[0-3]|f30|f33|slim7|slim7s|slim8|slim10s|slim11s|slim12|slim15|slim17|slim21)$/;
 // Parts made for GLOCK pistols only: by maker, by name, or the base list's GLOCK-pattern parts that say so in their
 // blurbs (ZEV's and Faxon's G19 parts, Ameriglo GL sights, Vickers controls, the triggers with a GLOCK-style safety tab).
 var GSX_FIT_GLOCK_IDS = ["sl-zev", "bb-flush", "bb-threaded", "pt-zev", "pt-apex", "mw-zev", "pm-comp", "ps-supp", "ps-supp-trit", "pf-ctl-vickers-stop", "pf-ctl-vickers-catch", "pf-ctl-ext-both", "pf-tr-curved-red", "pf-tr-flat-gold"];
