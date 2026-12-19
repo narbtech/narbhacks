@@ -46,6 +46,29 @@ var GSX_FIT_SRC = {
   fcdRmr: gsxFitS("https://www.primaryarms.com/forward-controls-design-mounting-plate-for-glock-43x-48-mos-rmr", "Primary Arms", "retailer", "Forward Controls Design mounting plate for Glock 43X/48 MOS, RMR"),
   fcdAcro: gsxFitS("https://www.primaryarms.com/forward-controls-design-adapter-plate-for-glock-43x-48-mos-acro", "Primary Arms", "retailer", "Forward Controls Design adapter plate for Glock 43X/48 MOS, ACRO")
 };
+// Smith & Wesson (read 12-18): S&W's three optic fitment guides (2025, linked from its optic-mounts page) and each
+// model's own page on S&W's site or store; C&H's pages for the plates S&W's guide leaves to a plate made for the optic.
+Object.assign(GSX_FIT_SRC, {
+  swFit: gsxFitS("https://www.smith-wesson.com/swopticmounts", "Smith & Wesson", "manufacturer", "Optic mounting: fitment guides for the M&P M2.0 C.O.R.E. plates, the Shield Plus and the direct-cut models (2025)"),
+  swOrFs: gsxFitS("https://www.smith-wesson.com/product/m-p-9-m2.0-optics-ready-full-size-series", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Optics Ready Full Size"),
+  swOrC: gsxFitS("https://www.smith-wesson.com/product/m-p-9-m2.0-3.6-inch-no-thumb-safety-optics-ready-compact-series", "Smith & Wesson", "manufacturer", "M&P9 M2.0 3.6\" Optics Ready Compact"),
+  swThrOr: gsxFitS("https://shop.smith-wesson.com/m-p-9-m2.0-threaded-barrel-optics-ready-full-size", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Threaded Barrel Optics Ready Full Size"),
+  swMetal: gsxFitS("https://www.smith-wesson.com/product/m-p-9-m2.0-metal", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Metal"),
+  swMetalT: gsxFitS("https://shop.smith-wesson.com/mp-9-metal-with-threaded-barrel", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Metal with Threaded Barrel"),
+  swMetalC: gsxFitS("https://shop.smith-wesson.com/m-p-9-m2-0-4-inch-metal-compact-no-thumb-safety", "Smith & Wesson", "manufacturer", "M&P9 M2.0 4\" Metal Compact"),
+  swSpec: gsxFitS("https://shop.smith-wesson.com/2023-spec-series", "Smith & Wesson", "manufacturer", "2023 Spec Series M&P9 Metal M2.0"),
+  swCc: gsxFitS("https://shop.smith-wesson.com/performance-center-mp9-compact-carry-comp", "Smith & Wesson", "manufacturer", "Performance Center M&P9 M2.0 Compact Carry Comp"),
+  ppCc: gsxFitS("https://www.pewpewtactical.com/smith-wesson-mp-carry-comp-review/", "Pew Pew Tactical", "other", "Review: Smith & Wesson M&P Carry Comp"),
+  swAcro: gsxFitS("https://shop.smith-wesson.com/m-p-9-m2-0-metal-with-aimpoint-acro-cut", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Metal with Aimpoint ACRO cut"),
+  swSpOr: gsxFitS("https://shop.smith-wesson.com/m-p-9-shield-plus-optics-ready", "Smith & Wesson", "manufacturer", "M&P9 Shield Plus Optics Ready"),
+  swCsx31: gsxFitS("https://shop.smith-wesson.com/s-w-csx-e-series-3-1-inch", "Smith & Wesson", "manufacturer", "CSX E-Series 3.1\""),
+  swCsx36: gsxFitS("https://shop.smith-wesson.com/s-w-csx-e-series-3-6-inch", "Smith & Wesson", "manufacturer", "CSX E-Series 3.6\""),
+  chSw509: gsxFitS("https://chpws.com/?p=177477", "C&H Precision Weapons", "manufacturer", "S&W M2.0 C.O.R.E. to Holosun 509T (steel), SWMP-509T-ST"),
+  chSw508: gsxFitS("https://chpws.com/product/sw-m2-0-c-o-r-e-to-holosun-508t/", "C&H Precision Weapons", "manufacturer", "S&W M&P 2.0 C.O.R.E. to Holosun 508T, SWMP-508T"),
+  chSwAcro: gsxFitS("https://chpws.com/?p=155499", "C&H Precision Weapons", "manufacturer", "S&W M2.0 C.O.R.E. to Aimpoint ACRO (steel), SWMP-ACRO-975-ST"),
+  chSwMps: gsxFitS("https://chpws.com/?p=158004", "C&H Precision Weapons", "manufacturer", "S&W M2.0 C.O.R.E. to Steiner MPS (steel), SWMP-MPS-975-ST"),
+  egwVenom: gsxFitS("https://egwguns.com/blog/vortex-venom-new-vs-old-footprint", "EGW", "other", "Old Venom vs. new Venom: the footprint changed")
+});
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
 
 // ---------- adapter plates (pistol slot "opticPlate"). p.fits: the optic options each maker names for the plate.
@@ -138,6 +161,56 @@ function gsxFitGlockPlates() {
       blurb: "Steel plate with the ACRO clamp rail for the Gen6 cut.", slide: "GLOCK Gen6 (not the Gen5 MOS cut)", what: "Aimpoint ACRO", src: ["chG6Acro"] })
   ];
 }
+// ---- Smith & Wesson's C.O.R.E. cut (M&P M2.0 optics-ready slides). S&W's fitment guide names a numbered C.O.R.E. plate
+// for each optic, or a plate made for the optic (509T, 508T, ACRO, MPS). Whether the plates come in the box differs by
+// model: S&W's pages for the polymer Optics Ready models say "Seven mounting plates included" (and a review says the
+// Carry Comp comes with them); the Metal, Metal Compact and Spec Series pages name no plates. So each S&W plate has two
+// records, limited by guns: one that comes with the pistol, one that does not.
+var GSX_FIT_SW_BOX = ["smith-wesson-mp9-m2-full-size-optics-ready", "smith-wesson-mp9-m2-compact-optics-ready", "smith-wesson-mp9-m2-3-6-compact-optics-ready", "smith-wesson-mp9-m2-threaded-full-size", "smith-wesson-mp9-m2-compact-carry-comp"];
+var GSX_FIT_SW_OWN = ["smith-wesson-mp9-m2-metal", "smith-wesson-mp9-m2-metal-threaded", "smith-wesson-mp9-m2-compact-metal", "smith-wesson-mp9-m2-spec-series-metal"];
+function gsxFitSwPlates() {
+  var SW = "Smith & Wesson", CH = "C&H Precision Weapons", S = "S&W M&P M2.0 C.O.R.E. slide", all = GSX_FIT_SW_BOX.concat(GSX_FIT_SW_OWN);
+  var core = [
+    { n: 1, fp: "rmr", fits: ["po-rmr", "gx-trij-sro", "po-rcr", "gx-holo-407c", "po-507c", "gx-swampfox-kingslayer", "gx-holo-eps"],
+      name: "for RMR-footprint sights (RMR, SRO, 407C, 507C)",
+      what: "Trijicon RMR, SRO and RCR, Holosun 407C and 507C, Swamp Fox Kingslayer, and the full-size Holosun EPS (with Holosun's adapter plate on top)",
+      t: "S&W's fitment guide names Plate 1 for the Trijicon RMR, RMR HD, RCR and SRO, the Holosun 407C and 507C and the Swamp Fox Kingslayer; the full-size Holosun EPS goes on Plate 1 with Holosun's adapter plate." },
+    { n: 2, fp: "k", fits: ["gx-holo-407k", "gx-holo-507k", "po-eps", "gx-shield-rmsc", "gx-sig-r0-elite", "gx-vortex-def-ccw"],
+      name: "for RMSc and Holosun K sights (507K, EPS Carry)",
+      what: "Holosun 407K, 507K and EPS Carry, Shield RMSc, SIG ROMEO Zero Elite, Vortex Defender-CCW",
+      t: "S&W's fitment guide names Plate 2 for the Holosun 407K, 507K and EPS Carry, the Shield RMSc family, the SIG ROMEOZero and ROMEOZero Elite and the Vortex Defender-CCW." },
+    { n: 3, fp: "docter", fits: ["gx-burris-ff3", "gx-vortex-venom"], name: "for Docter-footprint sights (FastFire, Venom)",
+      what: "Docter-pattern sights: Burris FastFire 3, Vortex Venom (the open one)",
+      t: "S&W's fitment guide names Plate 3 for Docter / Noblex sights and the Burris FastFire 2, 3 and 4.",
+      s2: "egwVenom", t2: "EGW: the open Vortex Venom has the Docter / Noblex footprint; the Venom Enclosed (2025) has the DeltaPoint Pro one, and S&W's guide puts the Venom on Plate 6." },
+    { n: 6, fp: "dpp", fits: ["gx-leu-dpp", "gx-vortex-def-st"], name: "for DeltaPoint Pro-footprint sights (DPP, Defender-ST)",
+      what: "Leupold DeltaPoint Pro, Vortex Defender-ST (and Defender-XL)",
+      t: "S&W's fitment guide names Plate 6 for the Leupold DeltaPoint Pro, the Vortex Defender-ST, Defender-XL and Venom (Enclosed), the SIG ROMEO2 and the EOTech EFLX." }
+  ];
+  var out = [];
+  core.forEach(function (c) {
+    [1, 0].forEach(function (box) {
+      var src = ["swFit"], srcT = [c.t];
+      if (c.s2) { src.push(c.s2); srcT.push(c.t2); }
+      if (box) { src.push("swOrFs", "ppCc"); srcT.push("S&W's pages for the M&P9 M2.0 Optics Ready models list seven mounting plates in the box.", "Pew Pew Tactical's review of the M&P9 M2.0 Carry Comp: optic adapter plates come with it."); }
+      out.push(gsxFitPlate({ id: "fit-sw-core" + c.n + (box ? "-box" : ""), brand: SW, name: "C.O.R.E. Plate " + c.n + ", " + c.name, short: "S&W C.O.R.E. Plate " + c.n,
+        box: box ? "gun" : null, sold: "No price on S&W's pages", sys: ["sw-core"], guns: box ? GSX_FIT_SW_BOX : GSX_FIT_SW_OWN, fp: c.fp, fits: c.fits,
+        blurb: "S&W's own plate for its C.O.R.E. optic cut: the one its fitment guide names for these sights." + (box ? " The Optics Ready models come with seven plates." : " S&W's page for this model names no plates in the box."),
+        slide: S, what: c.what, src: src, srcT: srcT }));
+    });
+  });
+  var chS = "S&W M&P M2.0 optics-ready (C.O.R.E.) slides, all calibers", chT = "C&H: fits all calibers of S&W M&P M2.0 optics-ready slides.";
+  var their = function (o) { return "S&W's fitment guide: the " + o + " mounts with a plate and screws made for it, not a C.O.R.E. plate."; };
+  out.push(gsxFitPlate({ id: "fit-ch-sw-509", brand: CH, name: "SWMP-509T-ST steel plate, for Holosun 509T", short: "C&H SWMP-509T-ST plate", usd: 67.99, sys: ["sw-core"], guns: all, fp: "509t", fits: ["gx-holo-509t"], mat: "Mild steel",
+    blurb: "Steel plate for the C.O.R.E. cut that carries the enclosed Holosun 509T (not the 509 ACSS Vulcan).", slide: chS, what: "Holosun 509T", src: ["chSw509", "swFit"], srcT: [chT + " Not for the Holosun 509 ACSS Vulcan.", their("Holosun 509T")] }));
+  out.push(gsxFitPlate({ id: "fit-ch-sw-508", brand: CH, name: "SWMP-508T plate, for Holosun 508T", short: "C&H SWMP-508T plate", usd: 62.99, sys: ["sw-core"], guns: all, fp: "rmr", fits: ["gx-holo-508t"], mat: "6061 aluminum, hard anodized",
+    blurb: "Machined plate for the C.O.R.E. cut that carries the Holosun 508T.", slide: chS, what: "Holosun 508T", src: ["chSw508", "swFit"], srcT: [chT, their("Holosun 508T")] }));
+  out.push(gsxFitPlate({ id: "fit-ch-sw-acro", brand: CH, name: "SWMP-ACRO-975-ST steel plate, for Aimpoint ACRO", short: "C&H SWMP-ACRO-975-ST plate", usd: 67.49, sys: ["sw-core"], guns: all, fp: "acro", fits: ["po-acro"], mat: "Mild steel",
+    blurb: "Steel plate with the clamp rail the ACRO locks onto, for the C.O.R.E. cut.", slide: chS, what: "Aimpoint ACRO P-1 and P-2", src: ["chSwAcro", "swFit"], srcT: [chT + " It carries the Aimpoint ACRO, ACRO P-1 and P-2.", their("Aimpoint ACRO")] }));
+  out.push(gsxFitPlate({ id: "fit-ch-sw-mps", brand: CH, name: "SWMP-MPS-975-ST steel plate, for Steiner MPS", short: "C&H SWMP-MPS-975-ST plate", usd: 67.49, sys: ["sw-core"], guns: all, fp: "acro", fits: ["gx-steiner-mps"], mat: "Mild steel",
+    blurb: "Steel plate for the C.O.R.E. cut that carries the Steiner MPS.", slide: chS, what: "Steiner MPS", src: ["chSwMps", "swFit"], srcT: [chT + " It carries the Steiner MPS.", their("Steiner MPS")] }));
+  return out;
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, and carries those K-footprint sights.",
@@ -163,7 +236,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -222,8 +295,50 @@ var GSX_FIT_SYS = {
     fitted: "The {g}'s Gen6 cut takes the {o} through a plate made for its {fp} footprint.",
     direct: {}, directWhy: {},
     plates: ["fit-glk-g6-02", "fit-glk-g6-04", "fit-ch-g6-holok", "fit-ch-g6-eps", "fit-ch-g6-509", "fit-ch-g6-acro"]
+  },
+  // ---- Smith & Wesson (S&W's fitment guides, 2025; each model's own page for its cut)
+  "sw-core": {
+    name: "S&W M&P M2.0 C.O.R.E.", maker: "Smith & Wesson", mSrc: "swFit", std: "footprint.sw-core", cut: null, cutSrc: "swFit", slim: 0, cutName: "C.O.R.E. cut",
+    label: "S&W M&P M2.0 C.O.R.E.: every optic sits on a plate",
+    cutTxt: "S&W's C.O.R.E. cut takes the optic on a plate: S&W's fitment guide names the plate for each optic (Plates 1, 2, 3 and 6 here), and the Holosun 509T and 508T, Aimpoint ACRO and Steiner MPS need a plate made for them.",
+    noteL: "'s C.O.R.E. cut on the {g} takes every optic on a plate. Only optics in S&W's fitment guide are listed; the plate is fitted for you under Optic plate.",
+    noteS: "Only optics in S&W's fitment guide are listed. Every optic sits on a plate, fitted for you (Optic plate).",
+    plateL: "Every optic sits on a plate in the C.O.R.E. cut. S&W's fitment guide names the plate for each optic; each card names the plate's maker and the optics it is made for, and the one your optic needs is fitted for you.",
+    needs: "The {g}'s C.O.R.E. cut takes an optic on the plate S&W's fitment guide names for it; the {o} has the {fp} footprint (see Optic plate).",
+    fitted: "S&W's fitment guide names this plate for the {o} on the {g}'s C.O.R.E. cut.",
+    direct: {}, directWhy: {},
+    plates: ["fit-sw-core1-box", "fit-sw-core1", "fit-sw-core2-box", "fit-sw-core2", "fit-sw-core3-box", "fit-sw-core3", "fit-sw-core6-box", "fit-sw-core6", "fit-ch-sw-509", "fit-ch-sw-508", "fit-ch-sw-acro", "fit-ch-sw-mps"]
+  },
+  "sw-shield-plus": gsxFitSwDirect({
+    name: "S&W Shield Plus optic cut", slim: 1, cut: "rmsc", cutName: "optic cut",
+    label: "S&W M&P9 Shield Plus Optics Ready: cut for compact RMSc and Holosun K sights",
+    cutTxt: "S&W's fitment guide for the Shield Plus lists the optics that mount straight on its slide cut: compact sights of the Shield RMSc and Holosun K size. No plate is used."
+  }, ["po-eps", "gx-holo-407k", "gx-holo-507k", "gx-vortex-def-ccw", "gx-sig-r0-elite", "gx-shield-rmsc"], "the Shield Plus"),
+  "sw-micro": gsxFitSwDirect({
+    name: "S&W CSX E-Series optic cut", slim: 0, cut: "rmsc", cutName: "RMSc / 507K cut",
+    label: "S&W CSX E-Series: cut for a modified RMSc / 507K footprint",
+    cutTxt: "S&W cuts the {g} slide for a modified Shield RMSc / Holosun 507K footprint; its fitment guide lists the optics that mount straight on. No plate is used."
+  }, ["po-eps", "gx-holo-eps", "gx-holo-scs-carry", "gx-holo-407k", "gx-holo-507k", "gx-vortex-def-ccw", "gx-sig-r0-elite", "gx-shield-rmsc"], "the CSX E-Series"),
+  "sw-acro": {
+    name: "S&W M&P9 M2.0 Metal, ACRO cut", maker: "Smith & Wesson", mSrc: "swAcro", std: "footprint.acro", cut: "acro", cutSrc: "swAcro", slim: 0, cutName: "ACRO cut",
+    label: "S&W M&P9 M2.0 Metal: slide cut for the Aimpoint ACRO",
+    cutTxt: "S&W cuts the {g} slide for the Aimpoint ACRO (sold separately) and ships it with a cover for the cut.",
+    noteL: " cuts the {g} slide for the Aimpoint ACRO, so it is the one optic listed; it mounts straight on, with no plate.",
+    noteS: "The {g} slide is cut for the Aimpoint ACRO only. It mounts straight on, no plate.",
+    plateL: "", needs: "", fitted: "",
+    direct: { "po-acro": "swAcro" }, directWhy: { "po-acro": "S&W's page: the slide is cut for the Aimpoint ACRO sight." },
+    plates: []
   }
 };
+// An S&W slide cut that takes its optics straight on, with no plate: the optics S&W's fitment guide marks as fitting.
+function gsxFitSwDirect(o, ids, model) {
+  var d = {}, w = {};
+  ids.forEach(function (id) { d[id] = "swFit"; w[id] = "S&W's fitment guide lists the {o} as fitting " + model + "'s cut."; });
+  return Object.assign({ maker: "Smith & Wesson", mSrc: "swFit", std: "footprint.rmsc", cutSrc: "swFit",
+    noteL: "'s fitment guide lists the optics that mount straight on the {g}'s slide cut. Only those are listed; none needs a plate.",
+    noteS: "Only optics in S&W's fitment guide for the {g} are listed. They mount straight on, no plate.",
+    plateL: "", needs: "", fitted: "", direct: d, directWhy: w, plates: [] }, o);
+}
 // guns: the slide system, the catalog gun's own name for the notes and the maker's page for its cut. Every MOS gun
 // here is a GLOCK MOS model; the slide widths are GLOCK's (25.5 mm for 9mm and .40, 28.5 mm on the G20 V MOS page).
 var GSX_FIT_GUNS = {
@@ -237,6 +352,28 @@ var GSX_FIT_GUNS = {
   "glock-40-gen4-mos": { sys: "mos-wide", name: "G40 Gen4 MOS" }, "glock-20-v-mos": { sys: "mos-wide", name: "G20 V MOS", src: "glock20v" },
   "glock-45-gen6": { sys: "gen6", name: "G45 Gen6", src: "glockOrs" }
 };
+// S&W's optic-ready models, each read on S&W's own page (12-18). C.O.R.E.: the M2.0 Optics Ready polymer models ("Slide
+// cut for optics", "Seven mounting plates included"), the Metal and Metal threaded ("Slide cut for optics"), the Metal
+// Compact ("Slide cut to fit a variety of optical sights using C.O.R.E. system plates"), the 2023 Spec Series ("C.O.R.E.
+// system for mounting red dots") and the Carry Comp ("Optic ready"; its "ClearSight cut" is the porting that keeps gas
+// off the optic; a review mounts its optic on the C.O.R.E. plate from the box). Direct cuts: the Shield Plus Optics Ready
+// and the CSX E-Series ("Optic ready modified RMS-C/507K footprint"), with the optics S&W's guide lists for them; the
+// M2.0 Metal ACRO cut ("Slide is cut for AIMPOINT ACRO sight").
+Object.assign(GSX_FIT_GUNS, {
+  "smith-wesson-mp9-m2-full-size-optics-ready": { sys: "sw-core", name: "M&P9 M2.0 Optics Ready", src: "swOrFs" },
+  "smith-wesson-mp9-m2-compact-optics-ready": { sys: "sw-core", name: "M&P9 M2.0 Compact Optics Ready", src: "swOrC" },
+  "smith-wesson-mp9-m2-3-6-compact-optics-ready": { sys: "sw-core", name: "M&P9 M2.0 Compact Optics Ready", src: "swOrC" },
+  "smith-wesson-mp9-m2-threaded-full-size": { sys: "sw-core", name: "M&P9 M2.0 Optics Ready (threaded)", src: "swThrOr" },
+  "smith-wesson-mp9-m2-compact-carry-comp": { sys: "sw-core", name: "M&P9 M2.0 Compact Carry Comp", src: "swCc" },
+  "smith-wesson-mp9-m2-metal": { sys: "sw-core", name: "M&P9 M2.0 Metal", src: "swMetal" },
+  "smith-wesson-mp9-m2-metal-threaded": { sys: "sw-core", name: "M&P9 M2.0 Metal (threaded)", src: "swMetalT" },
+  "smith-wesson-mp9-m2-compact-metal": { sys: "sw-core", name: "M&P9 M2.0 Metal Compact", src: "swMetalC" },
+  "smith-wesson-mp9-m2-spec-series-metal": { sys: "sw-core", name: "M&P9 Metal M2.0 Spec Series", src: "swSpec" },
+  "smith-wesson-mp9-m2-metal-acro": { sys: "sw-acro", name: "M&P9 M2.0 Metal ACRO", src: "swAcro" },
+  "smith-wesson-mp9-shield-plus-optics-ready": { sys: "sw-shield-plus", name: "M&P9 Shield Plus Optics Ready", src: "swSpOr" },
+  "smith-wesson-csx-e-series-3-1": { sys: "sw-micro", name: "CSX E-Series 3.1", src: "swCsx31" },
+  "smith-wesson-csx-e-series-3-6": { sys: "sw-micro", name: "CSX E-Series 3.6", src: "swCsx36" }
+});
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
 // G34 Gen5, G20 and G21 Gen3 opened on the G19 Gen5 MOS slide, so an optic could go on guns with no cut; the G48
@@ -265,6 +402,56 @@ var GSX_FIT_LO = {
 ["glock-17-gen3", "glock-17-gen4", "glock-22-gen3", "glock-22-gen4", "glock-34-gen3", "glock-35-gen3", "glock-41-gen4", "glock-20-gen4",
   "glock-21-gen4", "glock-20-sf", "glock-21-sf"].forEach(function (id) { GSX_FIT_LO[id] = { frame: "pf-fr-full-fg" }; });
 ["glock-19-gen3", "glock-19-gen4", "glock-23-gen3", "glock-23-gen4", "glock-29-gen4", "glock-30-gen4", "glock-29-sf"].forEach(function (id) { GSX_FIT_LO[id] = { frame: "pf-fr-compact-fg" }; });
+// Smith & Wesson: the base app guessed every S&W from barrel length alone, and most S&W entries have none, so 23 of the
+// 35 opened on a 4" optic-cut slide (an optic could go on guns with no cut), with GLOCK's trigger, sights and
+// magazines. Now each opens with the frame size, slide, barrel, magazine, trigger and sights its S&W page gives
+// (read 12-18; the generic catalog names without "Optics Ready" are the models without a cut). Nearest made part where
+// no exact one exists: the 4" slide for S&W's 4.25" (the M&P9's 7.4" length is a GLOCK 19's), the 5" slide for the Spec
+// Series' 4.8", a half-inch-longer threaded barrel on the 4" and 3.1" slides for the threaded models.
+(function () {
+  var F = "gx-tr-factory-flat", N = "gx-si-factory-night", T = "gx-si-factory-tall";
+  var lo = function (frame, slide, barrel, magazine, x) { return Object.assign({ frame: frame, slide: slide, barrel: barrel, magazine: magazine }, x || {}); };
+  var sw = {
+    // C.O.R.E. (optic cut)
+    "mp9-m2-full-size-optics-ready": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17"),
+    "mp9-m2-compact-optics-ready": lo("pf-fr-compact", "pf-sl-37", "pf-bbl-37", "gx-mag-c15"),
+    "mp9-m2-3-6-compact-optics-ready": lo("pf-fr-compact", "pf-sl-37", "pf-bbl-37", "gx-mag-c15"),
+    "mp9-m2-threaded-full-size": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40t", "gx-mag-f17"),
+    "mp9-m2-compact-carry-comp": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c15", { trigger: F, sights: N }),
+    "mp9-m2-metal": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", { trigger: F }),
+    "mp9-m2-metal-threaded": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40t", "gx-mag-f17", { trigger: F }),
+    "mp9-m2-compact-metal": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c15", { trigger: F }),
+    "mp9-m2-spec-series-metal": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f23", { sights: T }),
+    // direct cuts
+    "mp9-m2-metal-acro": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", { trigger: F, sights: T }),
+    "mp9-shield-plus-optics-ready": lo("pf-fr-slim", "pf-sl-31", "pf-bbl-31", "pf-mag-slim10", { trigger: F, sights: N }),
+    "csx-e-series-3-1": lo("pf-fr-sub", "pf-sl-31", "pf-bbl-31", "gx-mag-s12"),
+    "csx-e-series-3-6": lo("pf-fr-sub", "pf-sl-37", "pf-bbl-37", "gx-mag-s12"),
+    // no optic cut
+    "pc-mp9-m2-competitor-hd": lo("pf-fr-full", "pf-sl-50-plain", "pf-bbl-50", "gx-mag-f17"),
+    "mp9-m2-full-size-5-inch": lo("pf-fr-full", "pf-sl-50-plain", "pf-bbl-50", "gx-mag-f17"),
+    "mp9-m2-compact-3-6": lo("pf-fr-sub-rail", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-s12"),
+    "mp40-m2-compact": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c13"),
+    "mp45-m2": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f10"),
+    "mp10mm-m2": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f15"),
+    "mp9-shield-plus": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
+    "mp9-shield-plus-threaded": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31t", "pf-mag-slim10", { trigger: F }),
+    "mp9-shield-plus-thumb-safety": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
+    "pc-mp9-shield-plus-carry-kit": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
+    "mp-shield-9": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim8"),
+    "mp40-shield": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim7"),
+    "mp9-shield-ez-no-thumb-safety": lo("pf-fr-slim", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-slim8"),
+    "mp380-shield-ez": lo("pf-fr-slim", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-slim8"),
+    "bodyguard-2-0": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim10s"),
+    "bodyguard-2-0-thumb-safety": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim10s"),
+    "pc-bodyguard-2-0-carry-comp": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim10s", { trigger: F, sights: N }),
+    "bodyguard-380": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim6"),
+    "csx-9mm": lo("gx-fr-slim-sub", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim10s"),
+    "sd9-ve": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f16"),
+    "sd40-ve": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f14")
+  };
+  Object.keys(sw).forEach(function (k) { GSX_FIT_LO["smith-wesson-" + k] = sw[k]; });
+})();
 function gsxFitT(t, fit, o, fp) { return String(t || "").replace(/\{g\}/g, fit ? fit.gun.name : "").replace(/\{o\}/g, o ? gsxFitName(o) : "").replace(/\{fp\}/g, gsxFitFpName(fp)); }
 
 var gsxFitPlateById = {};
@@ -343,7 +530,7 @@ function gsxFitGu(def, build, slot, opt) {
   var rr = gsxFitOptic(fit, opt), fp = gsxFitOpticFp(opt);
   var cutR = { code: "gsx.fit.cut", text: gsxFitT(fit.sys.cutTxt, fit), source: gsxFitSrcOf(fit.sys.cutSrc) };
   if (rr.how === "direct")
-    return gsxFitV("CONFIRMED", [{ code: "gsx.fit.direct", text: rr.why + " It mounts straight on, no plate.", source: gsxFitSrcOf(rr.src) }, cutR], "Documented fit: mounts straight on the slide", { how: "direct" });
+    return gsxFitV("CONFIRMED", [{ code: "gsx.fit.direct", text: gsxFitT(rr.why, fit, opt, fp) + " It mounts straight on, no plate.", source: gsxFitSrcOf(rr.src) }, cutR], "Documented fit: mounts straight on the slide", { how: "direct" });
   if (rr.how === "plate") {
     var reasons = [{ code: "gsx.fit.needs", text: gsxFitT(fit.sys.needs, fit, opt, fp), source: gsxFitSrcOf(fit.sys.cutSrc) }];
     rr.plates.forEach(function (p) { reasons.push({ code: "gsx.fit.plate", text: p.short + (p.p.gsxGunBox ? " (comes with the pistol)" : p.p.gsxInBox ? " (in the optic's box)" : p.p.usd ? " ($" + p.p.usd.toFixed(2) + ")" : "") + ": made for the " + p.p.slide + "; carries the " + p.p.what + ".", source: gsxFitSrcOf(p.p.src[0]) }); });
@@ -360,6 +547,8 @@ function gsxFitHide(build, slot, opt) {
   try {
     if (!slot || !opt || !build || build.platform !== "pistol") return false;
     if (slot.id === "opticPlate") { var fitP = gsxFitFor(build); return !fitP || !gsxFitPlateOn(fitP, opt); }
+    // another maker's pistol: no GLOCK-only parts; a GLOCK (or the base GLOCK 19): no stand-ins for other makers
+    if (slot.id !== "optic") { var ng = gsxFitNonGlock(build); if (ng ? gsxFitGlockOnly(opt) : GSX_FIT_STANDIN.test(opt.id)) return true; }
     if (slot.id !== "optic") return false;
     var fit = gsxFitFor(build); if (!fit) return false;
     var r = gsxFitOptic(fit, opt);
@@ -380,9 +569,15 @@ function gsxFitOrder(build, slot, list) {
 // on a gun in the table, and its pin only while a plate is on the build. Other platforms are left as they were.
 function gsxFitShown(def, slot, mode) {
   try {
-    if (!def || def.id !== "pistol" || !slot || slot.id !== "opticPlate") return true;
+    if (!def || def.id !== "pistol" || !slot) return true;
     var b = ue.getState().build;
-    if (!gsxFitFor(b)) return false;
+    if (slot.id !== "opticPlate") {
+      // a slot left with nothing to offer on another maker's pistol (magwells, base pads, controls made for GLOCKs only)
+      if (slot.id === "optic" || !b || !b.picks || b.picks[slot.id] || !gsxFitNonGlock(b)) return true;
+      return slot.options.some(function (o) { return !gsxFitHide(b, slot, o); });
+    }
+    var fit = gsxFitFor(b);
+    if (!fit || !fit.sys.plates.length) return false;
     return mode === "pin" ? !!(b.picks && b.picks.opticPlate) : true;
   } catch (e) { return true; }
 }
@@ -431,8 +626,17 @@ function gsxFitInBox(stacked, className, t) {
 }
 
 // ---------- reconcile (hookpost on the pistol's emt): the plate follows the optic
-function gsxFitReconcile(res) {
+function gsxFitReconcile(res, before) {
   var b = res && res.build; if (!b || !b.picks || !res.changes) return null;
+  // another maker's pistol: a magazine the base app swapped in to fit the grip is a GLOCK one; use the factory one
+  var mg = b.picks.magazine, mgTo = GSX_FIT_MAG_FOR[mg];
+  if (mgTo && !(before && before.picks && before.picks.magazine === mg) && gsxFitNonGlock(b)) {
+    var mgO = Ko(b, "magazine"), mgN = Ko({ picks: { magazine: mgTo } }, "magazine");
+    if (mgO && mgN) {
+      b.picks.magazine = mgTo;
+      for (var ci = 0; ci < res.changes.length; ci++) res.changes[ci] = String(res.changes[ci]).split(mgO.name).join(mgN.name);
+    }
+  }
   var picks = b.picks, plate = picks.opticPlate ? Ko(b, "opticPlate") : null, fit = gsxFitFor(b);
   if (!fit) {
     if (picks.opticPlate) { picks.opticPlate = null; if (plate) res.changes.push(gsxFitName(plate) + " removed: it is made for the " + ((plate.p && plate.p.slide) || "slide its maker names") + "."); }
@@ -477,6 +681,8 @@ function gsxFitPlateGeo(fp, slim) {
   return slim ? Yg(g, rmt) : g;
 }
 function gsxFitAssemble(res, build) {
+  // another maker's pistol: the trigger's note describes GLOCK's tab safety; say what holds for any striker pistol
+  if (res && res.parts && gsxFitNonGlock(build)) { var tr = res.parts.find(function (p) { return p.key === "trigger"; }); if (tr) tr.blurb = GSX_FIT_TRIG_BLURB; }
   if (!res || !res.parts || !build || !build.picks || !build.picks.opticPlate) return null;
   var plate = Ko(build, "opticPlate");
   if (!plate || !plate.p || !plate.p.gsxPlate || !gsxFitFor(build)) return null;
@@ -501,7 +707,8 @@ function gsxFitInit() {
     var sysIds = Object.keys(GSX_FIT_SYS);
     Object.keys(GSX_FIT_SRC).forEach(function (k) { var s = GSX_FIT_SRC[k]; GSX_MOUNT_SRC["fit:" + k] = { t: s.publisher + ": " + s.title + (s.kind === "retailer" ? " (retailer)" : ""), u: s.url }; });
     if (typeof GSX_SYS_LABEL !== "undefined") sysIds.forEach(function (k) { if (!GSX_SYS_LABEL[k]) GSX_SYS_LABEL[k] = GSX_FIT_SYS[k].label; });
-    for (var i = GSX_MOUNTS.length - 1; i >= 0; i--) if (sysIds.indexOf(GSX_MOUNTS[i].sys) >= 0) GSX_MOUNTS.splice(i, 1);
+    // "mp-core": the earlier S&W rows, gathered from a retail guide, give way to S&W's own guide (sw-core)
+    for (var i = GSX_MOUNTS.length - 1; i >= 0; i--) if (sysIds.indexOf(GSX_MOUNTS[i].sys) >= 0 || GSX_MOUNTS[i].sys === "mp-core") GSX_MOUNTS.splice(i, 1);
     GSX_FIT_PLATES.forEach(function (o) {
       var fitsG = [], fps = [];
       o.p.fits.forEach(function (id) { var od = gsxOpticFor({ id: id }); if (od) { fitsG.push(od.id); od.fp.forEach(function (f) { if (fps.indexOf(f) < 0) fps.push(f); }); } });
@@ -520,9 +727,15 @@ function gsxFitPlateOk(m, o) {
 }
 // the mounting system shown for a gun in the table (gsxSystemFor)
 function gsxFitSysFor(fa) {
-  var gun = fa && GSX_FIT_GUNS[fa.id]; if (!gun) return null;
+  var gun = fa && GSX_FIT_GUNS[fa.id], lo = fa && GSX_FIT_LO[fa.id];
+  // another maker's model that S&W's (or its maker's) page shows with no optic cut
+  if (!gun) return lo && !/^glock/.test(fa.id) && /-plain$/.test(lo.slide || "") ? { sys: null, label: "No optic cut on this model", none: true } : null;
   var sys = GSX_FIT_SYS[gun.sys]; if (!sys) return null;
-  return { sys: gun.sys, direct: sys.cut ? [sys.cut] : [], label: sys.label };
+  // the optics that mount straight on, by their optics-guide ids (the panel says so for those only)
+  var directG = Object.keys(sys.direct).map(function (id) { var od = typeof gsxOpticFor === "function" ? gsxOpticFor({ id: id }) : null; return od ? od.id : null; }).filter(Boolean);
+  var dNote = sys.maker === "GLOCK" ? "Mounts straight on this slide's " + gsxFitFpName(sys.cut) + " cut: no plate needed." : sys.maker + "'s fitment guide lists this optic as fitting this slide's cut straight on: no plate needed.";
+  if (gun.sys === "sw-acro") dNote = "Mounts straight on this slide's Aimpoint ACRO cut: no plate needed.";
+  return { sys: gun.sys, direct: [], directG: directG, dNote: dNote, label: sys.label };
 }
 // Before a catalog gun opens (hook on the base app's Om), once per gun: a gun in the fit table gets its optic
 // interface, with the maker's page, so the app picks a slide with the optic cut, and no optic on it, as sold; any gun
@@ -546,8 +759,58 @@ function gsxFitPrep(def, faId) {
   return null;
 }
 function gsxFitDirectNote(o, sys) {
-  if (!o || !sys || !sys.direct || !o.fp || !o.fp.some(function (f) { return sys.direct.indexOf(f) >= 0; })) return null;
-  return gsxH("p", { className: "gsx-d", style: { marginBottom: "6px", color: "#3ddc97" } }, "Mounts straight on this slide's " + gsxFitFpName(sys.direct[0]) + " cut: no plate needed.");
+  if (!o || !sys || !sys.directG || sys.directG.indexOf(o.id) < 0) return null;
+  return gsxH("p", { className: "gsx-d", style: { marginBottom: "6px", color: "#3ddc97" } }, sys.dNote);
 }
+
+// ---------- other makers' pistols on the base app's pistol, which is built on the GLOCK 19 (2026-12-18, S&W step)
+// Factory stand-ins with no GLOCK name, for the parts a non-GLOCK catalog pistol ships with: a trigger (curved, or
+// flat-faced where the maker's page says so), sights (white dot, night, optic height) and magazines by grip size and
+// the gun's own capacity. Drawn with the base app's generic shapes.
+function gsxFitTriggers() {
+  return [
+    { id: "gx-tr-factory", brand: "Factory", name: "Factory trigger", price: 25, blurb: "The trigger the pistol ships with, drawn as a generic curved striker trigger. Each maker builds its trigger safety its own way.", p: { flat: !1, tab: "polymer", shape: "curved" } },
+    { id: "gx-tr-factory-flat", brand: "Factory", name: "Factory flat-face trigger", price: 25, blurb: "The flat-faced trigger the pistol ships with (the maker's page says flat face), drawn as a generic flat striker trigger.", p: { flat: !0, tab: "black", shape: "flat", shoe: "black" } }
+  ];
+}
+function gsxFitSights() {
+  return [
+    { id: "gx-si-factory", brand: "Factory", name: "Factory white-dot sights", price: 40, blurb: "The standard-height white-dot sights the pistol ships with.", specs: [["Height", "Standard"], ["Dots", "White"]], p: { tall: !1, dot: "white" } },
+    { id: "gx-si-factory-night", brand: "Factory", name: "Factory night sights", price: 100, blurb: "The tritium night sights the pistol ships with, at standard height.", specs: [["Height", "Standard"], ["Dots", "Tritium"]], p: { tall: !1, dot: "tritium" } },
+    { id: "gx-si-factory-tall", brand: "Factory", name: "Factory optic-height night sights", price: 120, blurb: "Tall tritium night sights the pistol ships with, high enough to see through or past an optic.", specs: [["Height", "Optic / suppressor height"], ["Dots", "Tritium"]], p: { tall: !0, dot: "tritium" } }
+  ];
+}
+// [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
+var GSX_FIT_MAGS = [["gx-mag-s12", "Subcompact", 12, 58], ["gx-mag-c13", "Compact", 13, 78], ["gx-mag-c15", "Compact", 15, 78], ["gx-mag-f10", "Full-size", 10, 94],
+  ["gx-mag-f14", "Full-size", 14, 94], ["gx-mag-f15", "Full-size", 15, 94], ["gx-mag-f16", "Full-size", 16, 94], ["gx-mag-f17", "Full-size", 17, 94], ["gx-mag-f23", "Full-size", 23, 120],
+  ["gx-mag-slim7", "Single-stack", 7, 78, 1], ["gx-mag-slim8", "Single-stack", 8, 78, 1], ["gx-mag-slim10s", "Slim micro", 10, 58, 1]];
+function gsxFitMags() {
+  return GSX_FIT_MAGS.map(function (m) {
+    var ext = m[3] > 94, r = { id: m[0], brand: "Factory", name: m[1] + " " + m[2] + "-round " + (ext ? "extended " : "") + "magazine", price: 30,
+      blurb: ext ? "Extended magazine that runs below a full-size grip, with the pistol's own capacity." : "Factory magazine for a " + m[1].toLowerCase() + " grip, with the pistol's own capacity.",
+      specs: [["Capacity", String(m[2])]], p: { rounds: m[2], end: m[3] } };
+    if (m[4]) r.p.style = "slim";
+    if (m[2] > 10) { r.regulatory = m[2] > 15 ? ["magazine.over-10", "magazine.over-15"] : ["magazine.over-10"]; r.tags = ["hicap"]; }
+    return r;
+  });
+}
+var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|c13|c15|f1[0-9]|f23|slim7|slim8|slim10s)$/;
+// Parts made for GLOCK pistols only: by maker, by name, or the base list's GLOCK-pattern parts that say so in their
+// blurbs (ZEV's and Faxon's G19 parts, Ameriglo GL sights, Vickers controls, the triggers with a GLOCK-style safety tab).
+var GSX_FIT_GLOCK_IDS = ["sl-zev", "bb-flush", "bb-threaded", "pt-zev", "pt-apex", "mw-zev", "pm-comp", "ps-supp", "ps-supp-trit", "pf-ctl-vickers-stop", "pf-ctl-vickers-catch", "pf-ctl-ext-both", "pf-tr-curved-red", "pf-tr-flat-gold"];
+var GSX_FIT_GLOCK_RE = /glock|\bG(17|19|19X|22|23|26|34|43|45|48)\b|\bGen ?\d\b|\bGL9\b|\bZ19\b|\bOZ9c\b/i;
+function gsxFitGlockOnly(o) { return !!o && (gsxBrandEq(o.brand, "Glock") || GSX_FIT_GLOCK_IDS.indexOf(o.id) >= 0 || GSX_FIT_GLOCK_RE.test(o.name || "")); }
+// a catalog pistol by another maker than GLOCK (the base pistol with no catalog gun is the GLOCK 19 it is built on)
+function gsxFitNonGlock(build) {
+  try { var fa = build && build.firearmId ? cr(build.firearmId) : null; return !!fa && !gsxBrandEq(fa.brand, "Glock"); } catch (e) { return false; }
+}
+// what a non-GLOCK magazine swap gives instead of a GLOCK magazine (the base app's pick by grip, Jpt)
+var GSX_FIT_MAG_FOR = { "pmag-15": "gx-mag-c15", "pmag-17": "gx-mag-f17" };
+// the base app's magazine pick for a catalog gun (z2t): a GLOCK picks among GLOCK's own and the base list, not the stand-ins
+function gsxFitMagOnly(fa) {
+  var gl = !!fa && typeof gsxBrandEq === "function" && gsxBrandEq(fa.brand, "Glock");
+  return gl ? function (o) { return !GSX_FIT_STANDIN.test(o.id); } : void 0;
+}
+var GSX_FIT_TRIG_BLURB = "Releases the striker. Most striker pistols build a safety into the trigger itself; its form differs by maker, and this drawing is a generic shoe.";
 
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxFit = { forB: gsxFitFor, optic: function (b, id) { var f = gsxFitFor(b), o = Ko({ picks: { optic: id } }, "optic"); var r = gsxFitOptic(f, o); return r ? { how: r.how, plates: r.plates.map(function (p) { return p.id; }) } : null; }, guns: GSX_FIT_GUNS, gu: gsxFitGu, hide: gsxFitHide, shown: gsxFitShown, plates: GSX_FIT_PLATES, sys: GSX_FIT_SYS, init: gsxFitInit, sysFor: function () { var S = ue.getState(); return gsxSystemFor(S.def, cr(S.build.firearmId)); }, mounts: function (id) { return gsxMountsFor(gsxOptic(id)).map(function (m) { return m.m + " | " + m.n + " | " + m.sys + " | " + (m.usd == null ? "-" : m.usd) + " | " + m.note; }); } }; } catch (e) {}

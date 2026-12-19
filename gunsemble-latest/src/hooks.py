@@ -263,7 +263,7 @@ hook('gu', 'gsxFitGu')
 # every gun in the fit table opens with its optic interface (so the app picks a slide with the cut), no optic, and the
 # parts its catalog entry lacks (GLOCK 12-18: most MOS and Gen6 models opened on a slide with no optic cut)
 hook('Om', 'gsxFitPrep')
-rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)"')
+rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)","footprint.sw-core":"S&W M&P M2.0 C.O.R.E. (plates)"')
 hookpost('emt', 'gsxFitReconcile')
 hookpost('amt', 'gsxFitAssemble')
 hook('Da', 'gsxFitDa')
@@ -312,4 +312,28 @@ rep('["pf-fr-slim-rail","Slimline compact frame with rail","compact",ff,"short",
     '["gx-fr-slim-sub","Slimline subcompact frame","subcompact",58,"none",{slim:!0},"Single-stack-width short grip, as on the GLOCK 42 and 43: two fingers on the grip, no rail."]]')
 rep('{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}}]',
     '{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}},'
-    '{id:"gx-mag-slim6",brand:"Factory",name:"Single-stack 6-round magazine",price:30,blurb:"The flush 6-round magazine of the single-stack subcompacts (GLOCK 42 in .380, GLOCK 43 in 9mm).",p:{rounds:6,end:58,style:"slim"}}]')
+    '{id:"gx-mag-slim6",brand:"Factory",name:"Single-stack 6-round magazine",price:30,blurb:"The flush 6-round magazine of the single-stack subcompacts (GLOCK 42 in .380, GLOCK 43 in 9mm).",p:{rounds:6,end:58,style:"slim"}},...gsxFitMags()]')
+
+# ---------- other makers' pistols (2026-12-18, S&W step; code in real_fit.js): the base pistol is a GLOCK 19, so a
+# non-GLOCK catalog pistol opened with GLOCK's trigger, sights and magazines and listed GLOCK-only parts. Factory
+# stand-ins with no GLOCK name (trigger, sights, magazines by grip and capacity) go in the lists, and the factory
+# chooser gives them to other makers' guns (gsxFitHide hides GLOCK-only parts on those guns and the stand-ins on GLOCKs).
+rep('{id:"pt-oem",brand:"Glock",name:"Factory trigger",price:25,blurb:"Curved polymer trigger with the Safe Action tab, about 5.5 lb.",p:{flat:!1,tab:"polymer",shape:"curved"}}',
+    '{id:"pt-oem",brand:"Glock",name:"Factory trigger",price:25,blurb:"Curved polymer trigger with the Safe Action tab, about 5.5 lb.",p:{flat:!1,tab:"polymer",shape:"curved"}},...gsxFitTriggers()')
+rep('{id:"ps-oem",brand:"Glock",name:"Steel white-dot sights",price:40,blurb:"Standard-height steel sights with white dots.",specs:[["Height","Standard"],["Dots","White"]],p:{tall:!1,dot:"white"}}',
+    '{id:"ps-oem",brand:"Glock",name:"Steel white-dot sights",price:40,blurb:"Standard-height steel sights with white dots.",specs:[["Height","Standard"],["Dots","White"]],p:{tall:!1,dot:"white"}},...gsxFitSights()')
+rep('    if (slot.id === "trigger") return find("pt-oem");',
+    '    if (slot.id === "trigger") return find(gsxBrandEq(fa.brand, "Glock") ? "pt-oem" : "gx-tr-factory");')
+rep('    if (slot.id === "sights") return find(gsxBrandEq(fa.brand, "Glock") ? "pf-si-polymer" : "ps-oem");',
+    '    if (slot.id === "sights") return find(gsxBrandEq(fa.brand, "Glock") ? "pf-si-polymer" : "gx-si-factory");')
+rep('  if (!best && def.id === "pistol" && slot.id === "trigger") best = slot.options.find(function (o) { return o.id === "pt-oem"; }) || null;',
+    '  if (!best && def.id === "pistol" && slot.id === "trigger") best = slot.options.find(function (o) { return o.id === (gsxBrandEq(fa.brand, "Glock") ? "pt-oem" : "gx-tr-factory"); }) || null;')
+rep('  if (!best && def.id === "pistol" && slot.id === "sights") best = slot.options.find(function (o) { return o.id === (gsxBrandEq(fa.brand, "Glock") ? "pf-si-polymer" : "ps-oem"); }) || null;',
+    '  if (!best && def.id === "pistol" && slot.id === "sights") best = slot.options.find(function (o) { return o.id === (gsxBrandEq(fa.brand, "Glock") ? "pf-si-polymer" : "gx-si-factory"); }) || null;')
+# a 4" factory slide with the optic cut and front serrations (S&W's M2.0 optics-ready slides; the GLOCK 19 Gen5 MOS
+# keeps its own GLOCK slide), and a threaded 3.1" barrel (S&W's Shield Plus with threaded barrel)
+rep('return t!==4&&n.push({id:`pf-sl-${J_(t)}`', 'return n.push({id:`pf-sl-${J_(t)}`')
+rep('return(t===4||t===4.5||t===5.3)&&r.push({id:`pf-bbl-${J_(t)}t`', 'return(t===3.1||t===4||t===4.5||t===5.3)&&r.push({id:`pf-bbl-${J_(t)}t`')
+# the base app picks a catalog gun's magazine by capacity, preferring "Factory" parts: keep the stand-ins for other
+# makers out of a GLOCK's pick (a G17 keeps GLOCK's 17-round magazine)
+rep('for(let f of["magazine","tube","cylinder"])a(f,Zoe(e,f,"rounds",l));', 'for(let f of["magazine","tube","cylinder"])a(f,Zoe(e,f,"rounds",l,{only:gsxFitMagOnly(t)}));')
