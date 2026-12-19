@@ -7,12 +7,13 @@
 // for 25.5 mm slides, 05-08 for 27.5/28.5 mm), Gen6 Optic Ready System (three GLOCK plates in the box). Plates by
 // GLOCK, by the optic's maker (Holosun, Aimpoint, Shield) and by C&H Precision, each limited to the guns its maker
 // names. Pages read on 2026-12-18; a retailer page only where the maker's own gives no figure, named as a retailer.
+// Done next: Smith & Wesson (12-18) and SIG SAUER (12-19), each from its own guides and model pages (see their blocks).
 // Hooks in src/hooks.py ("optic fit"): the catalog gun's interfaces and parts (gsxFitPrep on Om), a pistol "Optic
 // plate" slot, the fit verdicts, the hidden optics, tags and notes on the option lists, the plate fitted by reconcile
 // and drawn by assemble, plate prices, and the mounting panel's plate list (GSX_MOUNTS) made from the same table.
 
 var GSX_FIT_DAY = "2026-12-18";
-function gsxFitS(url, publisher, kind, title) { return { url: url, publisher: publisher, kind: kind, title: title, retrievedAt: GSX_FIT_DAY }; }
+function gsxFitS(url, publisher, kind, title, day) { return { url: url, publisher: publisher, kind: kind, title: title, retrievedAt: day || GSX_FIT_DAY }; }
 var GSX_FIT_SRC = {
   glockMos: gsxFitS("https://us.glock.com/en/about/technology/MOS", "GLOCK", "manufacturer", "MOS: Modular Optic System"),
   glockMosEu: gsxFitS("https://eu.glock.com/en/Products/GLOCK-Options/mos-adapter-plates", "GLOCK", "manufacturer", "GLOCK MOS adapter plates"),
@@ -69,6 +70,52 @@ Object.assign(GSX_FIT_SRC, {
   chSwMps: gsxFitS("https://chpws.com/?p=158004", "C&H Precision Weapons", "manufacturer", "S&W M2.0 C.O.R.E. to Steiner MPS (steel), SWMP-MPS-975-ST"),
   egwVenom: gsxFitS("https://egwguns.com/blog/vortex-venom-new-vs-old-footprint", "EGW", "other", "Old Venom vs. new Venom: the footprint changed")
 });
+// SIG SAUER (read 12-19): SIG's footprint guide (April 2026), each model's own page on sigsauer.com, SIG's optic pages
+// and the ROMEO-X manual, SIG's sealing plate; EGW's measurements of the M17 / P320 cut; C&H's pages for its P320 plates.
+(function () {
+  var D = "2026-12-19";
+  var S = function (u, t) { return gsxFitS(u, "SIG SAUER", "manufacturer", t, D); }, C = function (u, t) { return gsxFitS(u, "C&H Precision Weapons", "manufacturer", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    sigGuide: S("https://www.sigsauer.com/blog/the-definitive-guide-to-sig-sauer-pistol-red-dot-sights", "The definitive guide to SIG SAUER pistol red dot sights (April 2, 2026)"),
+    sigFs: S("https://www.sigsauer.com/p320-full-size.html", "P320 Full-Size"),
+    sigC: S("https://www.sigsauer.com/p320-compact.html", "P320 Compact"),
+    sigXc: S("https://www.sigsauer.com/p320-xcompact.html", "P320 XCompact"),
+    sigXca: S("https://www.sigsauer.com/p320-xcarry.html", "P320 XCarry"),
+    sigXcaL: S("https://www.sigsauer.com/p320-xcarry-legion.html", "P320 XCarry Legion"),
+    sigX5L: S("https://www.sigsauer.com/p320-xfive-legion.html", "P320 XFive Legion"),
+    sigM17: S("https://www.sigsauer.com/p320-m17.html", "P320 M17"),
+    sigM18: S("https://www.sigsauer.com/p320-m18.html", "P320 M18"),
+    sigAxgL: S("https://www.sigsauer.com/p320-axg-legion.html", "P320 AXG Legion"),
+    sigAxgP: S("https://www.sigsauer.com/p320-axg-pro.html", "P320 AXG Pro"),
+    sigXten: S("https://www.sigsauer.com/p320-xten.html", "P320-XTEN"),
+    sigSpec: S("https://www.sigsauer.com/p320-spectre-comp.html", "P320 Spectre Comp"),
+    sigSeal: S("https://www.sigsauer.com/sealing-plate-kit-trijicon-rmr-sro.html", "Sealing plate kit, Trijicon RMR / SRO (1303084-R)"),
+    sig365: S("https://www.sigsauer.com/p365-nitron-micro-compact.html", "P365 micro-compact"),
+    sig365x: S("https://www.sigsauer.com/p365x.html", "P365X"),
+    sig365xl: S("https://www.sigsauer.com/p365-xl.html", "P365-XL"),
+    sig365xm: S("https://www.sigsauer.com/p365-xmacro-1.html", "P365-XMACRO"),
+    sig365xmc: S("https://www.sigsauer.com/p365-xmacro-stainless-comp.html", "P365-XMACRO Comp"),
+    sig365axg: S("https://www.sigsauer.com/p365-axg-legion.html", "P365 AXG Legion"),
+    sig365f: S("https://www.sigsauer.com/p365-fuse.html", "P365-FUSE"),
+    sig365380: S("https://www.sigsauer.com/p365-380.html", "P365-380"),
+    sigP322: S("https://www.sigsauer.com/p322-22-1.html", "P322"),
+    sigXlSpec: S("https://www.sigsauer.com/blog/sig-sauer-custom-works-expands-spectre-series-with-p365xl-spectre-comp", "SIG SAUER Custom Works expands the Spectre series with the P365XL Spectre Comp (February 1, 2022)"),
+    sigXlSpecSl: S("https://www.sigsauer.com/p365-xl-9mm-spectre-3-1-integrated-compensator-slide-assembly-optic-ready-black.html", "P365-XL 9mm Spectre 3.1\" integrated compensator slide assembly, optic ready"),
+    sigR1p: S("https://www.sigsauer.com/romeo1pro-1x30-mm.html", "ROMEO1PRO 1x30mm"),
+    sigRxp: S("https://www.sigsauer.com/romeo-x-pro.html", "ROMEO-X PRO"),
+    sigRxc: S("https://www.sigsauer.com/romeo-x-compact.html", "ROMEO-X COMPACT"),
+    sigRxMan: S("https://www.sigsauer.com/media/sigsauer/resources/OPERATORS-MANUAL-ROMEO-X-PRO-7403919-01-REV10_WEB-FILE.pdf", "ROMEO-X COMPACT and PRO operator's manual"),
+    egwM17: gsxFitS("https://egwguns.com/blog/2021/10/28/sig-m17-p320-cut-dimensions", "EGW", "other", "SIG M17 / P320 optic cut dimensions", D),
+    chSigFs: C("https://chpws.com/firearm-compatibility/sig-p320-rxp-full-size/", "Firearm compatibility: SIG P320 RXP Full Size"),
+    chSigAxgP: C("https://chpws.com/firearm-compatibility/sig-p320-axg-pro/", "Firearm compatibility: SIG P320 AXG Pro"),
+    chSigXcaL: C("https://chpws.com/firearm-compatibility/sig-p320-xcarry-legion/", "Firearm compatibility: SIG P320 XCarry Legion"),
+    chSigXAcro: C("https://chpws.com/product/sig-p320-x-series-legion-w-romeo1pro-dpp-cut-to-aimpoint-acro-steel/", "SIG P320 X-Series / Legion w/ Romeo1Pro / DPP cut to Aimpoint ACRO (steel)"),
+    chSigXMps: C("https://chpws.com/product/sig-p320-x-series-legion-w-romeo1pro-dpp-cut-to-steiner-mps-steel/", "SIG P320 X-Series / Legion w/ Romeo1Pro / DPP cut to Steiner MPS (steel)"),
+    chSigX509: C("https://chpws.com/product/sig-p320-x-five-m17-m18-romeo1pro-dpp-cut-to-holosun-509t-steel/", "SIG P320 X-Five / M17 / M18 Romeo1Pro / DPP cut to Holosun 509T (steel)"),
+    chSigXEps: C("https://chpws.com/product/sig-p320-x-five-m17-m18-romeo1pro-dpp-cut-to-holosun-eps-eps-carry-scs-carry/", "SIG P320 X-Five / M17 / M18 Romeo1Pro / DPP cut to Holosun EPS / EPS Carry / SCS Carry"),
+    chSigXRmr: C("https://chpws.com/product/sig-p320-legion-x-five-m17-m18-w-r1p-dpp-cut-to-rmr-sro-holosun-adapter-plate-w-10-8-rear-sight/", "SIG P320 Legion / X-Five / M17 / M18 w/ R1P / DPP cut to RMR / SRO / Holosun, with 10-8 rear sight")
+  });
+})();
 var GSX_FIT_FP = { rmsc: "Shield RMSc", k: "Holosun K", eps: "Holosun EPS", rmr: "Trijicon RMR", acro: "Aimpoint ACRO", dpp: "Leupold DeltaPoint Pro", docter: "Docter", "509t": "Holosun 509T" };
 
 // ---------- adapter plates (pistol slot "opticPlate"). p.fits: the optic options each maker names for the plate.
@@ -211,6 +258,61 @@ function gsxFitSwPlates() {
     blurb: "Steel plate for the C.O.R.E. cut that carries the Steiner MPS.", slide: chS, what: "Steiner MPS", src: ["chSwMps", "swFit"], srcT: [chT + " It carries the Steiner MPS.", their("Steiner MPS")] }));
   return out;
 }
+// SIG SAUER P320 plates (read 12-19). SIG's own sealing plate adapts the Trijicon RMR and SRO to the X slides whose
+// pages name the RMR. C&H makes two families of P320 plates: one for the RX / Pro-series / AXG slides, whose rear sight
+// stays on the slide (listed on C&H's pages for the P320 RXP Full Size and the AXG Pro), and one for the X-Series,
+// Legion, M17 and M18 slides with the ROMEO1PRO / DPP cut, whose rear sight sits on the cover plate (each product page
+// lists its guns: the ACRO and MPS plates name the X-Series and Legion slides; the 509T, EPS and RMR plates the X-Five,
+// M17 and M18). The XCarry Legion's C&H page lists the second family and the 508T plate of the first.
+var GSX_FIT_SIG_RMR = ["sig-sauer-p320-xcarry-legion", "sig-sauer-p320-axg-legion", "sig-sauer-p320-xten", "sig-sauer-p320-spectre-comp"];
+var GSX_FIT_SIG_A = ["sig-sauer-p320-full-size", "sig-sauer-p320-axg-pro"];
+var GSX_FIT_SIG_B = ["sig-sauer-p320-m17", "sig-sauer-p320-m18", "sig-sauer-p320-xcarry-legion", "sig-sauer-p320-xfive-legion"];
+var GSX_FIT_SIG_BX = GSX_FIT_SIG_B.concat(["sig-sauer-p320-xcarry", "sig-sauer-p320-xcompact"]);
+function gsxFitSigPlates() {
+  var CH = "C&H Precision Weapons";
+  var sA = "SIG P320 RX, Pro-series and AXG Pro slides (the rear sight stays on the slide)", sB = "SIG P320 X-Series, Legion, M17 and M18 slides with the ROMEO1PRO / DPP cut";
+  var tA = "C&H lists this plate for the P320 RX / Pro Series / AXG slides, which keep their rear sight (its page for the P320 RXP Full Size).", tA2 = "C&H's page for the P320 AXG Pro lists the same plate.";
+  var tBX = "C&H's page for this plate lists the M17, M18, XCarry Legion and XFive Legion, and the X-Series and Legion slides with the ROMEO1PRO / DPP cut.";
+  var tB = "C&H's page for this plate lists the X-Five, M17 and M18 slides with the ROMEO1PRO / DPP cut, the XCarry Legion and the XFive Legion.";
+  var a = function (o) { return gsxFitPlate(Object.assign({ brand: CH, sys: ["sig-pro"], guns: GSX_FIT_SIG_A, slide: sA, src: ["chSigFs", "chSigAxgP"], srcT: [tA, tA2] }, o)); };
+  var b = function (o) { return gsxFitPlate(Object.assign({ brand: CH, sys: ["sig-pro"], guns: GSX_FIT_SIG_B, slide: sB }, o)); };
+  var keep = " for P320 slides whose rear sight stays on the slide.", off = " for P320 slides whose rear sight sits on the optic cover plate (X-Series, Legion, M17, M18).";
+  return [
+    gsxFitPlate({ id: "fit-sig-seal-rmr", brand: "SIG SAUER", name: "Sealing plate kit, for Trijicon RMR and SRO", short: "SIG sealing plate (RMR / SRO)", usd: 39.99, sys: ["sig-pro"], guns: GSX_FIT_SIG_RMR,
+      fp: "rmr", fits: ["po-rmr", "gx-trij-sro"], blurb: "SIG's own plate (1303084-R) that adapts the Trijicon RMR and SRO to the P320 X slides drilled for the RMR as well as cut for the PRO footprint.",
+      slide: "SIG P320 X slides drilled for the RMR (XCarry Legion, AXG Legion, XTEN, Spectre Comp)", what: "Trijicon RMR and SRO",
+      src: ["sigSeal", "sigXten", "sigXcaL", "sigAxgL", "sigSpec"],
+      srcT: ["SIG: a sealing plate that adapts the Trijicon RMR / SRO to P320 X slides; $39.99.", "SIG's P320-XTEN page: the slide takes the Trijicon RMR with a sealing plate.",
+        "SIG's P320 XCarry Legion page: the slide fits the ROMEO1PRO, ROMEO2, PRO-footprint sights and the RMR.", "SIG's P320 AXG Legion page: the slide is ready for the ROMEO1PRO, ROMEO2, DeltaPoint Pro and Trijicon RMR.",
+        "SIG's P320 Spectre Comp page: the optic plate cover fits the ROMEO1PRO, PRO-footprint sights and the RMR."] }),
+    a({ id: "fit-ch-sig-acro", name: "P320 RX / Pro / AXG plate, for Aimpoint ACRO", short: "C&H P320 Pro-slide ACRO plate", usd: 67.99, fp: "acro", fits: ["po-acro"], mat: "Steel", what: "Aimpoint ACRO",
+      blurb: "Steel plate with the clamp rail the Aimpoint ACRO locks onto," + keep }),
+    a({ id: "fit-ch-sig-mps", name: "P320 RX / Pro / AXG plate, for Steiner MPS", short: "C&H P320 Pro-slide MPS plate", usd: 67.49, fp: "acro", fits: ["gx-steiner-mps"], mat: "Steel", what: "Steiner MPS",
+      blurb: "Steel plate for the enclosed Steiner MPS," + keep }),
+    a({ id: "fit-ch-sig-509", name: "P320 RX / Pro / AXG plate, for Holosun 509T", short: "C&H P320 Pro-slide 509T plate", usd: 67.99, fp: "509t", fits: ["gx-holo-509t"], mat: "Steel", what: "Holosun 509T",
+      blurb: "Steel plate for the enclosed Holosun 509T," + keep }),
+    a({ id: "fit-ch-sig-eps", name: "P320 RX / Pro / AXG plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H P320 Pro-slide EPS plate", usd: 79.99, fp: "k", fits: ["gx-holo-eps", "po-eps", "gx-holo-scs-carry"],
+      what: "Holosun EPS, EPS Carry and SCS Carry", blurb: "Plate for Holosun's enclosed EPS, EPS Carry and SCS Carry," + keep }),
+    a({ id: "fit-ch-sig-k", name: "P320 RX / Pro / AXG plate, for Holosun 407K, 507K; Vortex Defender-CCW", short: "C&H P320 Pro-slide K plate", usd: 79.99, fp: "k", fits: ["gx-holo-407k", "gx-holo-507k", "gx-vortex-def-ccw"],
+      what: "Holosun 407K and 507K, Vortex Defender-CCW", blurb: "Plate for compact K-footprint sights (Holosun 407K and 507K) and the Vortex Defender-CCW," + keep }),
+    a({ id: "fit-ch-sig-508", name: "P320 RX / Pro / AXG plate, for Holosun 508T", short: "C&H P320 Pro-slide 508T plate", usd: 62.99, fp: "rmr", fits: ["gx-holo-508t"], what: "Holosun 508T",
+      guns: GSX_FIT_SIG_A.concat(["sig-sauer-p320-xcarry-legion"]), slide: "SIG P320 RX, Pro-series and AXG Pro slides, and the XCarry Legion (C&H's lists)", blurb: "Plate for the Holosun 508T," + keep + " C&H lists it for the XCarry Legion too.",
+      src: ["chSigFs", "chSigAxgP", "chSigXcaL"], srcT: [tA, tA2, "C&H's page for the P320 XCarry Legion lists this plate too."] }),
+    b({ id: "fit-ch-sigx-acro", name: "P320 X-Series / Legion plate, for Aimpoint ACRO", short: "C&H P320 X / Legion ACRO plate", usd: 129.99, fp: "acro", fits: ["po-acro"], mat: "Mild steel", what: "Aimpoint ACRO",
+      guns: GSX_FIT_SIG_BX, blurb: "Steel plate with the clamp rail the Aimpoint ACRO locks onto," + off, src: ["chSigXAcro"], srcT: [tBX] }),
+    b({ id: "fit-ch-sigx-mps", name: "P320 X-Series / Legion plate, for Steiner MPS", short: "C&H P320 X / Legion MPS plate", usd: 129.99, fp: "acro", fits: ["gx-steiner-mps"], mat: "Mild steel", what: "Steiner MPS",
+      guns: GSX_FIT_SIG_BX, blurb: "Steel plate for the enclosed Steiner MPS," + off, src: ["chSigXMps"], srcT: [tBX] }),
+    b({ id: "fit-ch-sigx-509", name: "P320 X-Five / M17 / M18 plate, for Holosun 509T", short: "C&H P320 X / Legion 509T plate", usd: 129.95, fp: "509t", fits: ["gx-holo-509t"], mat: "Steel", what: "Holosun 509T",
+      blurb: "Steel plate for the enclosed Holosun 509T (not the 509 ACSS Vulcan)," + off, src: ["chSigX509"], srcT: [tB] }),
+    b({ id: "fit-ch-sigx-eps", name: "P320 X-Five / M17 / M18 plate, for Holosun EPS, EPS Carry, SCS Carry", short: "C&H P320 X / Legion EPS plate", usd: 143.49, fp: "k", fits: ["gx-holo-eps", "po-eps", "gx-holo-scs-carry"],
+      mat: "6061 aluminum", what: "Holosun EPS, EPS Carry and SCS Carry", blurb: "Aluminium plate for Holosun's enclosed EPS, EPS Carry and SCS Carry," + off,
+      src: ["chSigXEps"], srcT: [tB + " Its optic list names the EPS and EPS Carry; its title adds the SCS Carry."] }),
+    b({ id: "fit-ch-sigx-rmr", name: "P320 Legion / X-Five / M17 / M18 plate with 10-8 rear sight, for RMR, SRO, 407C, 507C, 508T", short: "C&H P320 X / Legion RMR plate", usd: 142.99, fp: "rmr",
+      fits: ["po-rmr", "gx-trij-sro", "gx-holo-407c", "po-507c", "gx-holo-508t"], mat: "6061 aluminum", what: "Trijicon RMR and SRO, Holosun 407C, 507C and 508T",
+      blurb: "Aluminium plate for RMR-pattern sights with a 10-8 rear sight on it: on the X-Series, Legion, M17 and M18 slides the rear sight comes off with the optic cover plate.",
+      src: ["chSigXRmr"], srcT: [tB + " The plate carries a 10-8 rear sight and needs the ROMEO1PRO / DPP cut."] })
+  ];
+}
 var GSX_FIT_PLATES = [
   { id: "fit-hs-rmsc-k", brand: "Holosun", name: "RMSc-to-K plate, for EPS Carry and SCS Carry", short: "Holosun RMSc-to-K plate", price: 0,
     blurb: "Holosun packs this plate with the EPS Carry and the SCS Carry. It sits in an RMSc-cut slide, like the G43X MOS's, and carries those K-footprint sights.",
@@ -236,7 +338,7 @@ var GSX_FIT_PLATES = [
     blurb: "Steel plate for the GLOCK 43X and 48 MOS with the clamp rail that the Aimpoint ACRO P-1 and P-2 and the Steiner MPS lock onto.",
     specs: [["Made by", "Forward Controls Design"], ["For", "Aimpoint ACRO P-1, P-2; Steiner MPS"], ["Slide", "GLOCK 43X / 48 MOS"], ["Material", "Heat-treated 4140 steel, black nitride"], ["Weight", "1.64 oz"], ["Price", "$80.75 at Primary Arms"], GSX_FIT_THICK],
     p: { gsxPlate: 1, slide: "GLOCK 43X / 48 MOS slide", sys: ["mos-slim"], fp: "acro", fits: ["po-acro", "gx-steiner-mps"], mat: "4140 steel, black nitride", oz: 1.64, usd: null, src: ["fcdAcro"], what: "Aimpoint ACRO P-1 and P-2, Steiner MPS" } }
-].concat(gsxFitGlockPlates(), gsxFitSwPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
+].concat(gsxFitGlockPlates(), gsxFitSwPlates(), gsxFitSigPlates()).map(function (o) { o.category = "optic.mount"; o.requires = []; o.tags = ["gsx", "gsx-plate"]; return o; });
 
 // ---------- slide cuts. direct: optics that sit straight on the cut, with the page that gives their footprint.
 // Texts: {g} the gun's name, {o} the optic, {fp} its footprint. slim: the system needs GLOCK's slim frame.
@@ -325,11 +427,86 @@ var GSX_FIT_SYS = {
     cutTxt: "S&W cuts the {g} slide for the Aimpoint ACRO (sold separately) and ships it with a cover for the cut.",
     noteL: " cuts the {g} slide for the Aimpoint ACRO, so it is the one optic listed; it mounts straight on, with no plate.",
     noteS: "The {g} slide is cut for the Aimpoint ACRO only. It mounts straight on, no plate.",
-    plateL: "", needs: "", fitted: "",
+    plateL: "", needs: "", fitted: "", dNote: "Mounts straight on this slide's Aimpoint ACRO cut: no plate needed.",
     direct: { "po-acro": "swAcro" }, directWhy: { "po-acro": "S&W's page: the slide is cut for the Aimpoint ACRO sight." },
     plates: []
-  }
+  },
+  // ---- SIG SAUER (SIG's footprint guide, April 2026: PRO is the DeltaPoint Pro footprint, on the P320; COMPACT is the
+  // Shield RMSc footprint, on the P365; SIG-LOC cuts are deeper and also take standard PRO and COMPACT sights)
+  "sig-pro": {
+    name: "SIG P320 PRO cut", maker: "SIG SAUER", mSrc: "sigGuide", std: "footprint.sig-pro", cut: "dpp", cutSrc: "sigGuide", slim: 0, cutName: "PRO cut",
+    label: "SIG P320 optic ready: PRO cut (DeltaPoint Pro footprint)",
+    cutTxt: "SIG cuts the {g} slide for its PRO footprint, the Leupold DeltaPoint Pro's: SIG's PRO sights and the DeltaPoint Pro sit straight on it; other optics need a plate made for this slide.",
+    noteL: "'s footprint guide puts the {g} on its PRO cut, the DeltaPoint Pro footprint. Only optics with a documented fit are listed: PRO sights mount straight on; others need a plate made for this slide, fitted for you under Optic plate.",
+    noteS: "Only optics that fit the {g} are listed. PRO (DeltaPoint Pro) sights mount direct; others need a plate (Optic plate).",
+    plateL: "A plate sits in the slide's PRO cut and carries an optic with another footprint. Each card names the plate's maker and the optics it is made for; the one your optic needs is fitted for you.",
+    needs: "The {o} has the {fp} footprint, not the PRO (DeltaPoint Pro) one the {g} slide is cut for, so it sits on a plate made for this slide (see Optic plate).",
+    fitted: "The {o} has the {fp} footprint and the {g} slide is cut for SIG's PRO (DeltaPoint Pro) footprint.",
+    dNote: "SIG cuts this slide for its PRO footprint, the DeltaPoint Pro's: this optic mounts straight on, no plate needed.",
+    direct: { "gx-sig-romeo1pro": "sigR1p", "gx-sig-romeox-pro": "sigRxp", "gx-leu-dpp": "egwM17" },
+    directWhy: {
+      "gx-sig-romeo1pro": "SIG: the ROMEO1PRO fits every SIG pistol with the PRO footprint.",
+      "gx-sig-romeox-pro": "SIG: the ROMEO-X PRO is made for the PRO (DeltaPoint Pro) footprint and suits the optic-ready P320.",
+      "gx-leu-dpp": "EGW measured the P320's PRO cut: it is milled to take the SIG ROMEO1PRO and the Leupold DeltaPoint Pro directly."
+    },
+    plates: ["fit-sig-seal-rmr", "fit-ch-sig-508", "fit-ch-sig-acro", "fit-ch-sig-mps", "fit-ch-sig-509", "fit-ch-sig-eps", "fit-ch-sig-k", "fit-ch-sigx-acro", "fit-ch-sigx-mps", "fit-ch-sigx-509", "fit-ch-sigx-eps", "fit-ch-sigx-rmr"]
+  },
+  "sig-compact": gsxFitSigDirect({
+    name: "SIG P365 COMPACT cut", label: "SIG P365 optic ready: COMPACT cut (Shield RMSc footprint)",
+    cutTxt: "SIG cuts the {g} slide for its COMPACT footprint, the Shield RMSc's: RMSc sights sit straight on it, and Holosun says its K-footprint sights do too. No plate is used."
+  }, "rmsc k"),
+  "sig-loc-compact": gsxFitSigDirect({
+    name: "SIG P365 SIG-LOC COMPACT cut", std: "footprint.sig-loc-compact", cutName: "SIG-LOC COMPACT cut",
+    label: "SIG P365 SIG-LOC COMPACT cut: also takes standard COMPACT (Shield RMSc) sights",
+    cutTxt: "SIG cuts the {g} slide for SIG-LOC COMPACT, a deeper cut for its SIG-LOC sights that, SIG says, also takes standard COMPACT (Shield RMSc) sights. No plate is used.",
+    noteL: "'s footprint guide: the {g}'s SIG-LOC COMPACT cut also takes standard COMPACT (Shield RMSc) sights. Only optics with a documented fit are listed; they mount straight on, no plate.",
+    dNote: "SIG says its SIG-LOC COMPACT cut also takes standard COMPACT (Shield RMSc) sights: this optic mounts straight on, no plate needed."
+  }, "rmsc k"),
+  "sig-compact-rmsc": gsxFitSigDirect({
+    name: "SIG P365-380 optic cut", label: "SIG P365-380: optic cut for the ROMEO-X COMPACT (Shield RMSc footprint)", mSrc: "sig365380", cutSrc: "sig365380",
+    noteL: "'s page: the {g}'s optic cut takes the ROMEO-X COMPACT or any optic with the same footprint, the Shield RMSc's. Only optics with a documented fit are listed; they mount straight on, no plate.",
+    cutTxt: "SIG's page: the {g} slide's optic cut takes the ROMEO-X COMPACT or any optic with the same footprint, the Shield RMSc's (SIG's COMPACT). No plate is used."
+  }, "rmsc", { "gx-sig-romeox-compact": ["sig365380", "SIG's P365-380 page: the slide's optic cut takes the ROMEO-X COMPACT."] }),
+  "sig-p322": gsxFitSigDirect({
+    name: "SIG P322 optic plate cut", slim: 0, cutName: "optic cut", mSrc: "sigP322", cutSrc: "sigP322",
+    noteL: "'s page gives the {g}'s optic cut as COMPACT, the Shield RMSc footprint. Only optics with a documented fit are listed; they mount straight on, no plate.",
+    label: "SIG P322: optic-ready rear sight plate, COMPACT (Shield RMSc) footprint",
+    cutTxt: "SIG's page: take off the {g}'s rear sight plate and a ROMEOZero mounts with no adapter plate; SIG gives the cut as COMPACT, the Shield RMSc footprint."
+  }, "rmsc", {
+    "gx-sig-r0-elite": ["sigP322", "SIG's P322 page: a ROMEOZero mounts in place of the rear sight plate with no adapter plate; the ROMEOZero Elite has the same Shield RMSc footprint."],
+    "gx-sig-romeox-compact": ["sigRxMan", "SIG's ROMEO-X manual gives the screws and torque for mounting the ROMEO-X COMPACT on the P322."]
+  })
 };
+// The ROMEO-X COMPACT on other makers' slides: SIG's page lists the GLOCK G43X and G48 and the S&W M&P Shield Plus among
+// the non-SIG pistols it mounts on directly, with no adapter.
+GSX_FIT_SYS["mos-slim"].direct["gx-sig-romeox-compact"] = "sigRxc";
+GSX_FIT_SYS["mos-slim"].directWhy["gx-sig-romeox-compact"] = "SIG: the ROMEO-X COMPACT mounts directly on the GLOCK G43X and G48, with no adapter.";
+GSX_FIT_SYS["sw-shield-plus"].direct["gx-sig-romeox-compact"] = "sigRxc";
+GSX_FIT_SYS["sw-shield-plus"].directWhy["gx-sig-romeox-compact"] = "SIG: the ROMEO-X COMPACT mounts directly on the S&W M&P Shield Plus, with no adapter.";
+// A SIG slide cut that takes its optics straight on, with no plate. kinds "rmsc": Shield RMSc-footprint sights (SIG's
+// COMPACT); "rmsc k": also Holosun's K-footprint sights, which Holosun's 507K page says mount directly on SIG's P365
+// series. own: reasons for one gun that replace the general ones ({ optic id: [source, text] }).
+function gsxFitSigDirect(o, kinds, own) {
+  var d = { "gx-sig-romeox-compact": "sigRxc", "gx-sig-r0-elite": "sigR0e", "gx-shield-rmsc": "sigGuide", "gx-vortex-def-ccw": "at3Dccw", "gx-olight-osight-se": "olightSe" };
+  var w = {
+    "gx-sig-romeox-compact": "SIG: the ROMEO-X COMPACT is made for the P365 family and every pistol with the Shield RMSc footprint.",
+    "gx-sig-r0-elite": "SIG lists the ROMEOZero Elite on the Shield RMSc footprint, SIG's COMPACT.",
+    "gx-shield-rmsc": "SIG's footprint guide: COMPACT is the Shield RMSc footprint itself.",
+    "gx-vortex-def-ccw": "AT3 Tactical (a retailer) lists the Defender-CCW with the RMSc footprint, SIG's COMPACT; Vortex's own page names none.",
+    "gx-olight-osight-se": "Olight lists the Osight SE with the RMSc footprint, SIG's COMPACT."
+  };
+  if (/\bk\b/.test(kinds)) {
+    var k = "Holosun's 507K page: its K-footprint sights mount directly on SIG's P365 series";
+    Object.assign(d, { "gx-holo-407k": "holo507k", "gx-holo-507k": "holo507k", "po-eps": "holo507k", "gx-holo-scs-carry": "holo507k" });
+    Object.assign(w, { "gx-holo-407k": k + "; the 407K has the same K footprint.", "gx-holo-507k": k + ".", "po-eps": k + "; the EPS Carry has the K footprint.", "gx-holo-scs-carry": k + "; the SCS Carry has the K footprint." });
+  }
+  Object.keys(own || {}).forEach(function (id) { d[id] = own[id][0]; w[id] = own[id][1]; });
+  return Object.assign({ maker: "SIG SAUER", mSrc: "sigGuide", std: "footprint.rmsc", cut: "rmsc", cutSrc: "sigGuide", slim: 1, cutName: "COMPACT cut",
+    noteL: "'s footprint guide puts the {g} on its COMPACT cut, the Shield RMSc footprint. Only optics with a documented fit are listed; they mount straight on, no plate.",
+    noteS: "Only optics with a documented fit for the {g}'s cut are listed. They mount straight on, no plate.",
+    plateL: "", needs: "", fitted: "", dNote: "SIG cuts this slide for its COMPACT footprint, the Shield RMSc's: this optic mounts straight on, no plate needed.",
+    direct: d, directWhy: w, plates: [] }, o);
+}
 // An S&W slide cut that takes its optics straight on, with no plate: the optics S&W's fitment guide marks as fitting.
 function gsxFitSwDirect(o, ids, model) {
   var d = {}, w = {};
@@ -373,6 +550,35 @@ Object.assign(GSX_FIT_GUNS, {
   "smith-wesson-mp9-shield-plus-optics-ready": { sys: "sw-shield-plus", name: "M&P9 Shield Plus Optics Ready", src: "swSpOr" },
   "smith-wesson-csx-e-series-3-1": { sys: "sw-micro", name: "CSX E-Series 3.1", src: "swCsx31" },
   "smith-wesson-csx-e-series-3-6": { sys: "sw-micro", name: "CSX E-Series 3.6", src: "swCsx36" }
+});
+// SIG SAUER's optic-ready models, each read on SIG's own page (12-19). PRO cut ("RX Footprint: PRO"): every optic-ready
+// P320 here. COMPACT ("COMPACT (Shield RMSc)"): the P365X, P365-XL, P365-XMACRO and P365 AXG Legion, and the P365XL
+// Spectre Comp (SIG's 2022 post: "an optics-ready slide ... featuring an optic plate"; SIG's page for the Spectre comp slide
+// that fits the P365-XL Comp gives COMPACT (Shield RMSc)). SIG-LOC COMPACT: the P365-FUSE and the P365-XMACRO Comp. The
+// P365-380's page names the ROMEO-X COMPACT "or any optic with the same footprint"; the P322's rear sight plate comes off
+// for a ROMEOZero "without the use of adapter plates" (COMPACT). Not here: the P365 and the .45 P320 Compact in the catalog
+// (their pages say "Optic Ready: No"), and the P320 Carry, XFive, Legion and RXP XCarry (no SIG page found for them).
+Object.assign(GSX_FIT_GUNS, {
+  "sig-sauer-p320-full-size": { sys: "sig-pro", name: "P320 Full-Size", src: "sigFs" },
+  "sig-sauer-p320-xcompact": { sys: "sig-pro", name: "P320 XCompact", src: "sigXc" },
+  "sig-sauer-p320-xcarry": { sys: "sig-pro", name: "P320 XCarry", src: "sigXca" },
+  "sig-sauer-p320-xcarry-legion": { sys: "sig-pro", name: "P320 XCarry Legion", src: "sigXcaL" },
+  "sig-sauer-p320-xfive-legion": { sys: "sig-pro", name: "P320 XFive Legion", src: "sigX5L" },
+  "sig-sauer-p320-m17": { sys: "sig-pro", name: "P320 M17", src: "sigM17" },
+  "sig-sauer-p320-m18": { sys: "sig-pro", name: "P320 M18", src: "sigM18" },
+  "sig-sauer-p320-axg-legion": { sys: "sig-pro", name: "P320 AXG Legion", src: "sigAxgL" },
+  "sig-sauer-p320-axg-pro": { sys: "sig-pro", name: "P320 AXG Pro", src: "sigAxgP" },
+  "sig-sauer-p320-xten": { sys: "sig-pro", name: "P320-XTEN", src: "sigXten" },
+  "sig-sauer-p320-spectre-comp": { sys: "sig-pro", name: "P320 Spectre Comp", src: "sigSpec" },
+  "sig-sauer-p365x": { sys: "sig-compact", name: "P365X", src: "sig365x" },
+  "sig-sauer-p365-xl": { sys: "sig-compact", name: "P365-XL", src: "sig365xl" },
+  "sig-sauer-p365-xmacro": { sys: "sig-compact", name: "P365-XMACRO", src: "sig365xm" },
+  "sig-sauer-p365-axg-legion": { sys: "sig-compact", name: "P365 AXG Legion", src: "sig365axg" },
+  "sig-sauer-p365-xl-spectre-comp": { sys: "sig-compact", name: "P365XL Spectre Comp", src: "sigXlSpecSl" },
+  "sig-sauer-p365-fuse": { sys: "sig-loc-compact", name: "P365-FUSE", src: "sig365f" },
+  "sig-sauer-p365-xmacro-comp": { sys: "sig-loc-compact", name: "P365-XMACRO Comp", src: "sig365xmc" },
+  "sig-sauer-p365-380": { sys: "sig-compact-rmsc", name: "P365-380", src: "sig365380" },
+  "sig-sauer-p322": { sys: "sig-p322", name: "P322", src: "sigP322" }
 });
 // The factory parts a catalog gun opens with, where the base app's guess (from barrel length alone) is wrong. Checked
 // 12-18 on GLOCK's US product pages (the catalog entries' sources): without a barrel length on file the G27, G29 Gen5,
@@ -451,6 +657,49 @@ var GSX_FIT_LO = {
     "sd40-ve": lo("pf-fr-full", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-f14")
   };
   Object.keys(sw).forEach(function (k) { GSX_FIT_LO["smith-wesson-" + k] = sw[k]; });
+})();
+// SIG SAUER: every SIG in the catalog opened on the base app's guess from barrel length alone (and capacity for the
+// magazine), so P365s sat on double-stack frames, optic-ready P320s and P365s on slides with no cut, and four SIGs got a
+// GLOCK magazine (Magpul GL9 21). Now each opens with the frame, slide, barrel, magazine, trigger and sights its SIG page
+// gives (read 12-19). Frames: the P320's full-size grip for the 17-round guns (M17, M18 and XCarry use SIG's carry-length
+// grip, still 17 rounds), the slim railed grip for the 12-round P365X and P365-XL, a new slim grip for the 17-round
+// XMACRO family and the FUSE (LXG grip, 5.1 in tall), a new slim railed micro grip for the P365 and P365-380 (SIG's
+// P365-380 page: "SIG Rail"; 10 rounds flush). Nearest made part where no exact one exists: the 4" slide and barrel
+// for SIG's 3.9", 4.5" for the FUSE's 4.3" and the P320 Spectre Comp's 4.6"; the threaded barrel for the XCarry Legion's
+// threaded 4.6". The P320 AXG Legion, XMACRO Comp, P365 AXG Legion and the Spectre Comps have compensated slides: the
+// comp is not drawn. Sights: XRAY3 day/night and SIGLITE night sights as the factory night-sight stand-in, the XFive
+// Legion's, FUSE's and P322's fibre-optic fronts as the fibre stand-in (no colour on SIG's pages; drawn red).
+(function () {
+  var F = "gx-tr-factory-flat", C = "gx-tr-factory", N = "gx-si-factory-night", Fb = "gx-si-factory-fiber";
+  var lo = function (frame, slide, barrel, magazine, trigger, sights) { return { frame: frame, slide: slide, barrel: barrel, magazine: magazine, trigger: trigger, sights: sights }; };
+  var sig = {
+    // P320, PRO cut
+    "p320-full-size": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f17", C, N),
+    "p320-xcompact": lo("pf-fr-compact", "pf-sl-37", "pf-bbl-37", "gx-mag-c15", F, N),
+    "p320-xcarry": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", F, N),
+    "p320-xcarry-legion": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40t", "gx-mag-f17", F, N),
+    "p320-xfive-legion": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f17", F, Fb),
+    "p320-m17": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f17", C, N),
+    "p320-m18": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", C, N),
+    "p320-axg-legion": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f21", F, N),
+    "p320-axg-pro": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f17", F, N),
+    "p320-xten": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f15", F, N),
+    "p320-spectre-comp": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45t", "gx-mag-f21", F, N),
+    // P365 family (COMPACT and SIG-LOC COMPACT cuts) and the P322
+    "p365x": lo("pf-fr-slim-rail", "pf-sl-31", "pf-bbl-31", "gx-mag-slim12", F, N),
+    "p365-xl": lo("pf-fr-slim-rail", "pf-sl-37", "pf-bbl-37", "gx-mag-slim12", F, N),
+    "p365-xl-spectre-comp": lo("pf-fr-slim-rail", "pf-sl-31", "pf-bbl-31", "gx-mag-slim12", F, N),
+    "p365-xmacro": lo("gx-fr-slim-macro", "pf-sl-37", "pf-bbl-37", "gx-mag-slim17", F, N),
+    "p365-xmacro-comp": lo("gx-fr-slim-macro", "pf-sl-31", "pf-bbl-31", "gx-mag-slim17", F, N),
+    "p365-axg-legion": lo("gx-fr-slim-macro", "pf-sl-31", "pf-bbl-31", "gx-mag-slim17", F, N),
+    "p365-fuse": lo("gx-fr-slim-macro", "pf-sl-45", "pf-bbl-45", "gx-mag-slim21", F, Fb),
+    "p365-380": lo("gx-fr-slim-sub-rail", "pf-sl-31", "pf-bbl-31", "gx-mag-slim10s", C, N),
+    "p322": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f20", F, Fb),
+    // no optic cut
+    "p320-compact": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c9", C, N),
+    "p365": lo("gx-fr-slim-sub-rail", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim10s", C, N)
+  };
+  Object.keys(sig).forEach(function (k) { GSX_FIT_LO["sig-sauer-" + k] = sig[k]; });
 })();
 function gsxFitT(t, fit, o, fp) { return String(t || "").replace(/\{g\}/g, fit ? fit.gun.name : "").replace(/\{o\}/g, o ? gsxFitName(o) : "").replace(/\{fp\}/g, gsxFitFpName(fp)); }
 
@@ -733,8 +982,7 @@ function gsxFitSysFor(fa) {
   var sys = GSX_FIT_SYS[gun.sys]; if (!sys) return null;
   // the optics that mount straight on, by their optics-guide ids (the panel says so for those only)
   var directG = Object.keys(sys.direct).map(function (id) { var od = typeof gsxOpticFor === "function" ? gsxOpticFor({ id: id }) : null; return od ? od.id : null; }).filter(Boolean);
-  var dNote = sys.maker === "GLOCK" ? "Mounts straight on this slide's " + gsxFitFpName(sys.cut) + " cut: no plate needed." : sys.maker + "'s fitment guide lists this optic as fitting this slide's cut straight on: no plate needed.";
-  if (gun.sys === "sw-acro") dNote = "Mounts straight on this slide's Aimpoint ACRO cut: no plate needed.";
+  var dNote = sys.dNote || (sys.maker === "GLOCK" ? "Mounts straight on this slide's " + gsxFitFpName(sys.cut) + " cut: no plate needed." : sys.maker + "'s fitment guide lists this optic as fitting this slide's cut straight on: no plate needed.");
   return { sys: gun.sys, direct: [], directG: directG, dNote: dNote, label: sys.label };
 }
 // Before a catalog gun opens (hook on the base app's Om), once per gun: a gun in the fit table gets its optic
@@ -777,13 +1025,18 @@ function gsxFitSights() {
   return [
     { id: "gx-si-factory", brand: "Factory", name: "Factory white-dot sights", price: 40, blurb: "The standard-height white-dot sights the pistol ships with.", specs: [["Height", "Standard"], ["Dots", "White"]], p: { tall: !1, dot: "white" } },
     { id: "gx-si-factory-night", brand: "Factory", name: "Factory night sights", price: 100, blurb: "The tritium night sights the pistol ships with, at standard height.", specs: [["Height", "Standard"], ["Dots", "Tritium"]], p: { tall: !1, dot: "tritium" } },
-    { id: "gx-si-factory-tall", brand: "Factory", name: "Factory optic-height night sights", price: 120, blurb: "Tall tritium night sights the pistol ships with, high enough to see through or past an optic.", specs: [["Height", "Optic / suppressor height"], ["Dots", "Tritium"]], p: { tall: !0, dot: "tritium" } }
+    { id: "gx-si-factory-tall", brand: "Factory", name: "Factory optic-height night sights", price: 120, blurb: "Tall tritium night sights the pistol ships with, high enough to see through or past an optic.", specs: [["Height", "Optic / suppressor height"], ["Dots", "Tritium"]], p: { tall: !0, dot: "tritium" } },
+    { id: "gx-si-factory-fiber", brand: "Factory", name: "Factory fibre-optic front sight", price: 60, blurb: "The sights the pistol ships with: a fibre-optic front over a black rear. The maker's page gives no fibre colour, so it is drawn red.", specs: [["Height", "Standard"], ["Front", "Fibre optic (colour not given by the maker; drawn red)"]], p: { tall: !1, dot: "fiberRed", front: "fiberRed", rear: "serrated" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
 var GSX_FIT_MAGS = [["gx-mag-s12", "Subcompact", 12, 58], ["gx-mag-c13", "Compact", 13, 78], ["gx-mag-c15", "Compact", 15, 78], ["gx-mag-f10", "Full-size", 10, 94],
   ["gx-mag-f14", "Full-size", 14, 94], ["gx-mag-f15", "Full-size", 15, 94], ["gx-mag-f16", "Full-size", 16, 94], ["gx-mag-f17", "Full-size", 17, 94], ["gx-mag-f23", "Full-size", 23, 120],
-  ["gx-mag-slim7", "Single-stack", 7, 78, 1], ["gx-mag-slim8", "Single-stack", 8, 78, 1], ["gx-mag-slim10s", "Slim micro", 10, 58, 1]];
+  ["gx-mag-slim7", "Single-stack", 7, 78, 1], ["gx-mag-slim8", "Single-stack", 8, 78, 1], ["gx-mag-slim10s", "Slim micro", 10, 58, 1],
+  // SIG step (12-19): the P320's 21-round extended and the .45 Compact's 9; the P322's 20 (.22 LR); the P365 family's
+  // slim magazines (12 for the X and XL grip, 17 flush in the XMACRO-size grip, 21 extended)
+  ["gx-mag-c9", "Compact", 9, 78], ["gx-mag-f20", "Full-size", 20, 94], ["gx-mag-f21", "Full-size", 21, 110],
+  ["gx-mag-slim12", "Slim compact", 12, 78, 1], ["gx-mag-slim17", "Slim full-length", 17, 90, 1], ["gx-mag-slim21", "Slim full-length", 21, 110, 1]];
 function gsxFitMags() {
   return GSX_FIT_MAGS.map(function (m) {
     var ext = m[3] > 94, r = { id: m[0], brand: "Factory", name: m[1] + " " + m[2] + "-round " + (ext ? "extended " : "") + "magazine", price: 30,
@@ -794,7 +1047,7 @@ function gsxFitMags() {
     return r;
   });
 }
-var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|c13|c15|f1[0-9]|f23|slim7|slim8|slim10s)$/;
+var GSX_FIT_STANDIN = /^gx-(tr-factory|si-factory)|^gx-mag-(s12|c9|c13|c15|f1[0-9]|f2[013]|slim7|slim8|slim10s|slim12|slim17|slim21)$/;
 // Parts made for GLOCK pistols only: by maker, by name, or the base list's GLOCK-pattern parts that say so in their
 // blurbs (ZEV's and Faxon's G19 parts, Ameriglo GL sights, Vickers controls, the triggers with a GLOCK-style safety tab).
 var GSX_FIT_GLOCK_IDS = ["sl-zev", "bb-flush", "bb-threaded", "pt-zev", "pt-apex", "mw-zev", "pm-comp", "ps-supp", "ps-supp-trit", "pf-ctl-vickers-stop", "pf-ctl-vickers-catch", "pf-ctl-ext-both", "pf-tr-curved-red", "pf-tr-flat-gold"];
@@ -806,10 +1059,37 @@ function gsxFitNonGlock(build) {
 }
 // what a non-GLOCK magazine swap gives instead of a GLOCK magazine (the base app's pick by grip, Jpt)
 var GSX_FIT_MAG_FOR = { "pmag-15": "gx-mag-c15", "pmag-17": "gx-mag-f17" };
-// the base app's magazine pick for a catalog gun (z2t): a GLOCK picks among GLOCK's own and the base list, not the stand-ins
+// the base app's magazine pick for a catalog gun (z2t): a GLOCK picks among GLOCK's own and the base list, not the
+// stand-ins; any other maker's gun never gets a GLOCK magazine (SIG step: four SIGs opened with a Magpul GL9 21)
 function gsxFitMagOnly(fa) {
-  var gl = !!fa && typeof gsxBrandEq === "function" && gsxBrandEq(fa.brand, "Glock");
-  return gl ? function (o) { return !GSX_FIT_STANDIN.test(o.id); } : void 0;
+  if (!fa || typeof gsxBrandEq !== "function") return void 0;
+  return gsxBrandEq(fa.brand, "Glock") ? function (o) { return !GSX_FIT_STANDIN.test(o.id); } : function (o) { return !gsxFitGlockOnly(o); };
+}
+// ---------- SIG's own pistol optics (12-19), added to the optics table (GSX_OPTICS, by a rep in hooks.py) so the app
+// makes them pistol options like the rest. From SIG's pages, its ROMEO-X manual (circle dot 2 MOA dot + 32 MOA circle;
+// COMPACT 1.0 oz, PRO 1.15 oz; up to 20,000 h) and SIG's shop (green versions listed by name). Not in the 2026 top 50.
+function gsxFitSigOptics() {
+  var ret = function () { return [{ id: "d3", n: "3 MOA dot", k: "dot", s: 3 }, { id: "d6", n: "6 MOA dot", k: "dot", s: 6 }, { id: "cd", n: "2 MOA dot + 32 MOA circle", k: "cdot", s: 2, c: 32 }]; };
+  return [
+    { id: "sig-romeo1pro", b: "SIG Sauer", n: "ROMEO1PRO", cat: "pistol", fp: ["dpp"], oz: null, em: "open", batt: "CR1632", life: "20,000+ h", cw: "abs", pop: null,
+      ret: [{ id: "d3", n: "3 MOA dot", k: "dot", s: 3 }, { id: "d6", n: "6 MOA dot", k: "dot", s: 6 }], col: ["red"], tiers: [["Red 3 or 6 MOA dot", "MSRP $349.99 (SIG SAUER)"]], why: [], src: ["sigR1p"],
+      note: "SIG's open red dot for its PRO-cut pistols, with a steel shroud over the aluminium body and a 30 mm lens. SIG: it fits every SIG pistol with the PRO footprint, but not every DeltaPoint Pro cut, because recoil bosses vary." },
+    { id: "sig-romeox-pro", b: "SIG Sauer", n: "ROMEO-X PRO", cat: "pistol", fp: ["dpp"], oz: 1.15, em: "open", batt: "CR1632, side-load", life: "Up to 20,000 h (medium setting, dot only)", cw: "abs", pop: null,
+      ret: ret(), col: ["red", "green"], tiers: [["3 MOA, 6 MOA or circle dot; red or green", "$429.99 to $489.99 (SIG SAUER)"]], why: ["green"], src: ["sigRxp", "sigRxMan", "sigGreen"],
+      note: "SIG's open red dot for the PRO footprint (the DeltaPoint Pro's), in a 7075 aluminium body with a side-loading battery. SIG: suited to the optic-ready P320, P226 and P229." },
+    { id: "sig-romeox-compact", b: "SIG Sauer", n: "ROMEO-X COMPACT", cat: "pistol", fp: ["rmsc"], oz: 1.0, em: "open", batt: "CR1632, side-load", life: "Up to 20,000 h (medium setting, dot only)", cw: "abs", pop: null,
+      ret: ret(), col: ["red", "green"], tiers: [["3 MOA, 6 MOA or circle dot; red or green", "$379.99 to $439.99 (SIG SAUER)"]], why: ["green"], src: ["sigRxc", "sigRxMan", "sigGreen"],
+      note: "SIG's open red dot for the COMPACT footprint (the Shield RMSc's), made for the P365 family. SIG lists it as mounting directly, with no adapter, on the GLOCK G43X and G48, S&W Shield Plus and Equalizer, Springfield Hellcat and Hellcat Pro, Taurus TX22, Canik METE MC9 models and FN Reflex." }
+  ];
+}
+function gsxFitSigOptSrc() {
+  return {
+    sigR1p: { t: "SIG SAUER: ROMEO1PRO 1x30mm", u: "https://www.sigsauer.com/romeo1pro-1x30-mm.html" },
+    sigRxp: { t: "SIG SAUER: ROMEO-X PRO", u: "https://www.sigsauer.com/romeo-x-pro.html" },
+    sigRxc: { t: "SIG SAUER: ROMEO-X COMPACT", u: "https://www.sigsauer.com/romeo-x-compact.html" },
+    sigRxMan: { t: "SIG SAUER: ROMEO-X COMPACT and PRO operator's manual (reticle sizes, weights, screws)", u: "https://www.sigsauer.com/media/sigsauer/resources/OPERATORS-MANUAL-ROMEO-X-PRO-7403919-01-REV10_WEB-FILE.pdf" },
+    sigGreen: { t: "SIG SAUER shop: green-dot ROMEO-X sights", u: "https://www.sigsauer.com/shop/green-circle-dot-reflex-sights" }
+  };
 }
 var GSX_FIT_TRIG_BLURB = "Releases the striker. Most striker pistols build a safety into the trigger itself; its form differs by maker, and this drawing is a generic shoe.";
 

@@ -263,7 +263,7 @@ hook('gu', 'gsxFitGu')
 # every gun in the fit table opens with its optic interface (so the app picks a slide with the cut), no optic, and the
 # parts its catalog entry lacks (GLOCK 12-18: most MOS and Gen6 models opened on a slide with no optic cut)
 hook('Om', 'gsxFitPrep')
-rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)","footprint.sw-core":"S&W M&P M2.0 C.O.R.E. (plates)"')
+rep('"footprint.mos":"Glock MOS adapter-plate system"', '"footprint.mos":"Glock MOS adapter-plate system","footprint.glock-ors":"GLOCK Gen6 Optic Ready System (plates)","footprint.sw-core":"S&W M&P M2.0 C.O.R.E. (plates)","footprint.sig-pro":"SIG PRO optic cut (DeltaPoint Pro footprint)","footprint.sig-loc-compact":"SIG-LOC COMPACT optic cut (also takes Shield RMSc-footprint sights)"')
 hookpost('emt', 'gsxFitReconcile')
 hookpost('amt', 'gsxFitAssemble')
 hook('Da', 'gsxFitDa')
@@ -309,7 +309,9 @@ rep('Ho({id:"glock-43x",model:"G43X",family:"Glock 43X",path:"commercial-firearm
 # a slim frame with the short two-finger grip, and its flush 6-round magazine (GSX_FIT_LO in real_fit.js opens them so)
 rep('["pf-fr-slim-rail","Slimline compact frame with rail","compact",ff,"short",{slim:!0},"The slimline frame with a short rail for the small lights made for it."]]',
     '["pf-fr-slim-rail","Slimline compact frame with rail","compact",ff,"short",{slim:!0},"The slimline frame with a short rail for the small lights made for it."],'
-    '["gx-fr-slim-sub","Slimline subcompact frame","subcompact",58,"none",{slim:!0},"Single-stack-width short grip, as on the GLOCK 42 and 43: two fingers on the grip, no rail."]]')
+    '["gx-fr-slim-sub","Slimline subcompact frame","subcompact",58,"none",{slim:!0},"Single-stack-width short grip, as on the GLOCK 42 and 43: two fingers on the grip, no rail."],'
+    '["gx-fr-slim-sub-rail","Slim micro-compact frame with rail","subcompact",58,"short",{slim:!0},"Slim short grip for a 10-round flush magazine, with a short accessory rail, as on the SIG P365 and P365-380."],'
+    '["gx-fr-slim-macro","Slim full-length frame with rail","compact",90,"short",{slim:!0},"Slim frame with a full-length grip for a 17-round flush magazine and a short rail, as on the SIG P365-XMACRO and the P365-FUSE."]]')
 rep('{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}}]',
     '{id:"pf-mag-slim12",brand:"Factory",name:"Slimline 12-round extended magazine",price:35,blurb:"Longer slimline magazine with a sleeve that gives the little finger somewhere to go.",...QMe(12),p:{rounds:12,end:90,style:"slim"}},'
     '{id:"gx-mag-slim6",brand:"Factory",name:"Single-stack 6-round magazine",price:30,blurb:"The flush 6-round magazine of the single-stack subcompacts (GLOCK 42 in .380, GLOCK 43 in 9mm).",p:{rounds:6,end:58,style:"slim"}},...gsxFitMags()]')
@@ -337,3 +339,9 @@ rep('return(t===4||t===4.5||t===5.3)&&r.push({id:`pf-bbl-${J_(t)}t`', 'return(t=
 # the base app picks a catalog gun's magazine by capacity, preferring "Factory" parts: keep the stand-ins for other
 # makers out of a GLOCK's pick (a G17 keeps GLOCK's 17-round magazine)
 rep('for(let f of["magazine","tube","cylinder"])a(f,Zoe(e,f,"rounds",l));', 'for(let f of["magazine","tube","cylinder"])a(f,Zoe(e,f,"rounds",l,{only:gsxFitMagOnly(t)}));')
+
+# ---------- SIG SAUER (2026-12-19; code in real_fit.js): SIG's own pistol optics (ROMEO1PRO, ROMEO-X PRO, ROMEO-X
+# COMPACT) join the optics table and its sources, and the ROMEO-X COMPACT is drawn at micro size in the aim view.
+rep('  // ---------- rifle red dots / holographic / prism', '  ...gsxFitSigOptics(),\n  // ---------- rifle red dots / holographic / prism')
+rep('var GSX_OPT_SRC = {', 'var GSX_OPT_SRC = {\n  ...gsxFitSigOptSrc(),')
+rep('var micro = /407k|507k|rmsc|r0-elite|', 'var micro = /407k|507k|rmsc|romeox-compact|r0-elite|')
