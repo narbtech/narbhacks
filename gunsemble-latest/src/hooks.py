@@ -502,6 +502,16 @@ rep('n: "PLxC 1-8x24 FFP", cat: "lpvo", fp: ["t34"]', 'n: "PLxC 1-8x24 FFP", cat
 hook('hje', 'gsxHomeHero')
 hook('avt', 'gsxAvtHold')  # builds opened on the landing page are not saved as the user's own build
 rep('(gsxAugment(n),YW.set(t,n)', '(gsxAugment(n),gsxFeatAugment(n),YW.set(t,n)')
+# a light made for the one-slot rail of GLOCK's slimline MOS frames (p.gsxShortRail, real_home_builds.js) fits that
+# rail and no other; every other light stays blocked there, as before
+rep('i==="short"?"The one-slot rail takes small lights made for it, not this one":null}',
+    'i==="short"?(r.p&&r.p.gsxShortRail?null:"The one-slot rail takes small lights made for it, not this one"):r.p&&r.p.gsxShortRail?"Made for the one-slot rail of GLOCK\'s slimline MOS frames":null}')
+# ...and the pistol's 3D assembler, which draws a light only on a full rail, draws that light on the one-slot rail
+rep('M=l==="full"?Ko(t,"light"):void 0', 'M=l==="full"||l==="short"&&Ko(t,"light")?.p?.gsxShortRail?Ko(t,"light"):void 0')
+# a compensator sold only as a set with its own unthreaded barrel (GSX_FEAT_SETS, real_home.js) needs no threaded
+# barrel where that barrel fits (the reconcile then fits it), and while it is on the other barrels are blocked
+rep('Ko(t,"barrel")?.p?.threaded?a&&r.tags?.includes("slideProfile")', '(Ko(t,"barrel")?.p?.threaded||gsxFeatSetFits(t,"muzzle",r,Ko))?a&&r.tags?.includes("slideProfile")')
+rep('case"barrel":{let i=hf(n);return hf(r)!==i?', 'case"barrel":{let i=hf(n),__w=gsxFeatSetBlock(t,"barrel",r);if(__w)return __w;return hf(r)!==i?')
 # prices: a firearm's factory parts are in its price (total = firearm + what differs from how it ships), retailers'
 # listed prices are labelled as such, and the shop does not list the parts that come with the firearm
 hookpost('q1', 'gsxQ1Post')

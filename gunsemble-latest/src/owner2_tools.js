@@ -189,8 +189,10 @@ function gsxThread(def, build, key) {
     if (can || (GSX_SUPP_STYLE[muz.opt.p && muz.opt.p.style])) r.can = { opt: muz.opt, c: can };
     else r.dev = muz.opt;
   }
-  var bp = bar && bar.opt.p || {}, bn = bar ? bar.opt.name + " " + (bp.style || "") : "", barThr = bp.threaded === true || /thread/i.test(bn) && !/choke/i.test(bn);
-  if (bar && !bar.standIn) r.thr = barThr ? true : bp.threaded === false ? false : null;
+  // p.gsxNoThread: a barrel whose own compensator locks on without threads (real_home_builds.js); the text says how
+  var bp = bar && bar.opt.p || {}, bn = bar ? bar.opt.name + " " + (bp.style || "") : "", barThr = !bp.gsxNoThread && (bp.threaded === true || /thread/i.test(bn) && !/choke/i.test(bn));
+  if (bp.gsxNoThread) r.note = bp.gsxNoThread;
+  if (bar && !bar.standIn) r.thr = barThr ? true : bp.threaded === false || bp.gsxNoThread ? false : null;
   else if (bar && bar.standIn) r.thr = tagged ? true : null;
   else r.thr = tagged ? true : null;
   if (!hand && (r.dev || r.can)) r.thr = true; // a rifle's muzzle device or suppressor sits on threads
@@ -282,7 +284,7 @@ function GsxMuzzle(props) {
     gsxH("div", { className: "gsx-card", style: { padding: "6px 12px 12px" } },
       th.thr === true ? gsxRow(th.how === "typical" || !th.p ? "info" : "ok", "Threaded muzzle" + (th.p ? ": " + th.p + (th.how === "typical" ? " (usual for this kind of barrel)" : "") : ""),
         th.how === "typical" ? th.typ.s + " Check the pitch marked on your barrel; makers can differ." : th.p ? "Pitch " + th.how + "." : "The pitch is not named on this build's parts. It is usually marked on the barrel or in the manual.")
-        : gsxRow("info", th.thr === false ? "No threaded muzzle on this barrel" : "No threaded muzzle shown on this build", "A suppressor or muzzle device needs a threaded barrel. Gunsemble only shows what is on this build; it does not suggest changing a barrel."),
+        : gsxRow("info", th.thr === false ? "No threaded muzzle on this barrel" : "No threaded muzzle shown on this build", th.note || "A suppressor or muzzle device needs a threaded barrel. Gunsemble only shows what is on this build; it does not suggest changing a barrel."),
       c ? gsxH(R.Fragment, null,
         gsxRow(rate.lvl, (c.b + " " + c.n) + ": " + rate.t, [rate.d, c.rate.note].filter(Boolean).join(" ") || null),
         gsxRow(mount.lvl, "Mount: " + mount.t, mount.d),
@@ -299,7 +301,7 @@ function gsxHolsterProfile(def, build) {
   var fa = cr(build.firearmId), si = gsxStockInfo(def, build), o = function (s) { var x = gsxReal(def, build, s, si); return x && !x.standIn ? x.opt : null; };
   var light = o("light"), optic = o("optic"), sights = gsxOpt(def, build, "sights"), muz = o("muzzle"), slide = gsxOpt(def, build, "slide"), bar = gsxOpt(def, build, "barrel");
   var sp = sights && sights.p || {}, tall = !!(sp.tall || sp.style === "supp");
-  var thr = !!(bar && bar.p && bar.p.threaded) || (fa && /threaded/i.test(fa.model + " " + (fa.variant || "")));
+  var thr = !!(bar && bar.p && bar.p.threaded && !bar.p.gsxNoThread) || (fa && /threaded/i.test(fa.model + " " + (fa.variant || "")));
   var sl = slide && slide.p && slide.p.lengthIn, bl = bar && bar.p && bar.p.lengthIn;
   var past = sl != null && bl != null && bl - sl > 0.05 ? bl - sl : null;
   var mkind = muz ? (gsxCanFor(muz.id) || GSX_SUPP_STYLE[muz.p && muz.p.style] ? "suppressor" : "comp") : null;

@@ -143,35 +143,41 @@ function gsxSrcNote(lines, base, fa) {
 function gsxFacTag(stacked, className) {
   return gsxH("span", { className: (className ? className + " " : "") + "whitespace-nowrap font-display text-[11px] font-medium text-fog-400", title: "Part of the firearm as it ships, so it is in the firearm's price" }, stacked ? "Included" : "Comes with the firearm");
 }
-// lNe hookpost (shop dialog): parts the firearm ships with are not listed to buy
+// lNe hookpost (shop dialog): parts the firearm ships with are not listed to buy, and neither are parts that come in
+// another part's box (an adapter plate) or only as a set with one (a barrel sold with its compensator)
 function gsxShopSplit(res, lines) {
   try {
     var st = ue.getState(), def = st.def, b = st.build;
-    if (!res || !def || !b || !b.firearmId) return null;
-    var fac = gsxFacPicks(def, b.firearmId); if (!fac) return null;
-    var keep = [], gun = [];
-    res.toBuy.forEach(function (l) { (fac[l.slot.id] === l.product.id ? gun : keep).push(l); });
-    return gun.length ? { toBuy: keep, notListed: res.notListed, withGun: gun } : null;
+    if (!res || !def || !b) return null;
+    var fac = b.firearmId ? gsxFacPicks(def, b.firearmId) : null;
+    var own = function (l) { return !!(fac && fac[l.slot.id] === l.product.id) || gsxBoxed(l.product); };
+    var keep = res.toBuy.filter(function (l) { return !own(l); }), rest = res.notListed.filter(function (l) { return !own(l); });
+    return keep.length === res.toBuy.length && rest.length === res.notListed.length ? null : { toBuy: keep, notListed: rest };
   } catch (e) { return null; }
 }
 function gsxShopWithGun(def, build) {
   try {
-    if (!def || !build || !build.firearmId) return null;
-    var fac = gsxFacPicks(def, build.firearmId); if (!fac) return null;
-    var names = [];
+    if (!def || !build) return null;
+    var fac = build.firearmId ? gsxFacPicks(def, build.firearmId) : null;
+    var names = [], boxed = [];
     def.slots.forEach(function (sl) {
-      var id = build.picks[sl.id]; if (!id || fac[sl.id] !== id) return;
-      var o = sl.options.find(function (x) { return x.id === id; }); if (o) names.push(sl.label.toLowerCase() + " (" + o.name + ")");
+      var id = build.picks[sl.id]; if (!id) return;
+      var o = sl.options.find(function (x) { return x.id === id; }); if (!o) return;
+      if (fac && fac[sl.id] === id) names.push(sl.label.toLowerCase() + " (" + o.name + ")");
+      else if (gsxBoxed(o)) boxed.push(o.name + " (" + (o.p.gsxBoxOf ? "sold as a set with the " + o.p.gsxBoxOf : o.p.gsxGunBox ? "in the firearm's box" : "in the optic's box") + ")");
     });
-    if (!names.length) return null;
-    return gsxH("p", { key: "gsx-with-gun", "data-testid": "shop-with-gun", className: "mt-2 text-xs text-fog-500" }, "Comes with the firearm, so not listed: " + names.join(", ") + ".");
+    if (!names.length && !boxed.length) return null;
+    return gsxH("p", { key: "gsx-with-gun", "data-testid": "shop-with-gun", className: "mt-2 text-xs text-fog-500" },
+      (names.length ? "Comes with the firearm, so not listed: " + names.join(", ") + "." : "") + (names.length && boxed.length ? " " : "") +
+      (boxed.length ? "Comes with another part, so not listed: " + boxed.join(", ") + "." : ""));
   } catch (e) { return null; }
 }
 
 // ---------- featured-only parts and factory parts the catalog had wrong (added when a platform loads)
 // Data for the builds added after the first five (real_home_builds.js fills these):
 // GSX_FEAT_ADD[platform] = [[slot, baseId, id, patch, sameCan], ...]: a copy of a catalog part under a new id (sameCan:
-//   the copy is the same suppressor as its base, for the suppressor planner);
+//   true where the copy is the same suppressor as its base, or the id of a catalog part that is, for the suppressor
+//   planner);
 // GSX_FEAT_FAC[platform][firearmId] = { slot: optionId or null }: the part the firearm ships with in that slot;
 // GSX_FEAT_SUM[firearmId] = the catalog summary, corrected from the maker's or a seller's page;
 // GSX_FEAT_TXT[optionId] = { what, when }: a part's card text, used where a build does not write its own.
@@ -183,18 +189,90 @@ var GSX_FEAT_FAC = {
   ar15: { "bcm-recce-16-mcmr": { muzzle: "af-mz-bcm-comp", grip: "gr-mod3", chargingHandle: "af-ch-bcm-mod4" } },
   bolt: { "ruger-precision-rifle": { stock: "ba-st-folding", barrel: "ba-bbl-me-24t", muzzle: null } },
 };
-// a factory part copied for one firearm (p.gsxOnlyFa) is listed only on that firearm (gsxFitHide, real_fit.js)
+// A part made for one firearm (p.gsxOnlyFa: its id, or a list of ids) is listed only there, and a part sold only as a
+// set with another (p.gsxWith: [slot, id], such as a compensator's own barrel) only while that one is on (gsxFitHide,
+// real_fit.js).
 function gsxFeatOnlyHide(build, opt) {
-  var only = opt && opt.p && opt.p.gsxOnlyFa;
-  return !!(only && (!build || build.firearmId !== only));
+  var p = opt && opt.p; if (!p) return false;
+  var only = p.gsxOnlyFa, w = p.gsxWith;
+  if (only && (!build || (Array.isArray(only) ? only.indexOf(build.firearmId) < 0 : build.firearmId !== only))) return true;
+  return !!(w && (!build || !build.picks || build.picks[w[0]] !== w[1]));
+}
+// how a featured firearm ships, where a build's data says so (it wins over the optic-fit tables' factory parts)
+function gsxFeatFac(def, faId) { var P = def && GSX_FEAT_FAC[def.id]; return (P && faId && P[faId]) || null; }
+// Sets: GSX_FEAT_SETS["muzzle:<compensator id>"] = [{ slot, id, only, name }]: the part (a barrel) that is sold only
+// as a set with that one, the firearms the set is made for, and the short name the rules use for the first part
+// (p.gsxSetName on the copy). Filled by gsxFeatAugment from each copy's p.gsxWith.
+var GSX_FEAT_SETS = {};
+function gsxFeatSetOf(build, slot, opt) {
+  var L = opt && build ? GSX_FEAT_SETS[slot + ":" + opt.id] : null; if (!L) return null;
+  for (var i = 0; i < L.length; i++) {
+    var o = L[i].only;
+    if (!o || (Array.isArray(o) ? o.indexOf(build.firearmId) >= 0 : o === build.firearmId)) return L[i];
+  }
+  return null;
+}
+// pistol fit rules (hooks.py): the set's muzzle device needs no threaded barrel where its own barrel fits the slide...
+function gsxFeatSetFits(build, slot, opt, ko) {
+  try {
+    var set = gsxFeatSetOf(build, slot, opt); if (!set) return false;
+    var o = ko({ picks: (function () { var q = {}; q[set.slot] = set.id; return q; })() }, set.slot), sl = ko(build, "slide");
+    return !!o && (set.slot !== "barrel" || !sl || hf(o) === hf(sl));
+  } catch (e) { return false; }
+}
+// ...and while it is on, the other parts for its partner's slot do not fit
+function gsxFeatSetBlock(build, slot, opt) {
+  try {
+    if (!build || !build.picks || !opt) return null;
+    for (var s in build.picks) {
+      var id = build.picks[s]; if (!id || s === slot) continue;
+      var set = gsxFeatSetOf(build, s, { id: id });
+      if (set && set.slot === slot && set.id !== opt.id) return "The " + set.name + " on this build fits only the " + slot + " it is sold with";
+    }
+  } catch (e) {}
+  return null;
+}
+// The landing page puts a part and its companion on one after the other (GsxHome's toggle); until both are on, the
+// pair is left alone.
+var gsxFeatPairing = 0;
+// Pistol reconcile (gsxFitReconcile, real_fit.js): a muzzle device sold only as a set with its own barrel brings that
+// barrel (or leaves, where the barrel does not fit the slide), and the barrel leaves the build when the device does.
+// It gives way to the pistol's factory barrel, or to a threaded factory barrel while another muzzle device is on.
+function gsxFeatUnpair(res, ko) {
+  try {
+    var b = res && res.build; if (gsxFeatPairing || !b || !b.picks || !res.changes) return;
+    var bar = b.picks.barrel ? ko(b, "barrel") : null;
+    var mz = b.picks.muzzle ? ko(b, "muzzle") : null, set = mz ? gsxFeatSetOf(b, "muzzle", mz) : null;
+    if (set && set.slot === "barrel" && !(bar && bar.id === set.id)) {
+      var sb = ko({ picks: { barrel: set.id } }, "barrel"), sl = ko(b, "slide");
+      if (sb && (!sl || hf(sb) === hf(sl))) {
+        b.picks.barrel = sb.id;
+        res.changes.push((bar ? bar.name + " swapped for the " + sb.name : sb.name + " fitted") + ": the " + set.name + " is sold only as a set with it.");
+      } else {
+        b.picks.muzzle = null;
+        res.changes.push(mz.name + " removed: it fits only the barrel it is sold with, and this slide does not take that barrel.");
+      }
+      return;
+    }
+    var w = bar && bar.p && bar.p.gsxWith;
+    if (!w || b.picks[w[0]] === w[1]) return;
+    var fa = b.firearmId ? cr(b.firearmId) : null, fid = fa && fa.loadout && fa.loadout.barrel;
+    var back = !b.picks.muzzle && fid && fid !== bar.id ? ko({ picks: { barrel: fid } }, "barrel") : null;
+    if (!back) back = eke(hf(ko(b, "slide") || bar), !!b.picks.muzzle);
+    if (!back || back.id === bar.id) return;
+    b.picks.barrel = back.id;
+    res.changes.push(bar.name + " swapped for the " + back.name + ": it is sold only as a set with its " + (bar.p.gsxBoxOf || "companion part") + ".");
+  } catch (e) {}
 }
 function gsxFeatAugment(def) {
   try {
     if (!def || def.__gsxFeat) return;
     def.__gsxFeat = true;
-    // The 3D assemblers look a picked part up in their platform's option index (slot id -> option id -> option),
-    // not in def.slots, so each copy also goes into every index that holds its base part.
+    // The fit rules and the 3D assemblers look a picked part up in their platform's option index (slot id -> option
+    // id -> option), not in def.slots, so each copy also goes into every index that holds its base part: Maps on the
+    // long-gun platforms, plain objects on the four handgun platforms.
     var indexes = typeof gsxOpticIndexes === "function" ? gsxOpticIndexes() : [];
+    var plain = [typeof Fx !== "undefined" ? Fx : null, typeof EV !== "undefined" ? EV : null, typeof aie !== "undefined" ? aie : null, typeof ooe !== "undefined" ? ooe : null];
     var add = function (slotId, baseId, id, patch) {
       var s = def.slots.find(function (x) { return x.id === slotId; });
       if (!s || s.options.some(function (o) { return o.id === id; })) return;
@@ -204,6 +282,11 @@ function gsxFeatAugment(def) {
       indexes.forEach(function (M) {
         try { var ix = M.get(slotId); if (ix && ix.get(baseId) === b) ix.set(id, o); } catch (e) {}
       });
+      plain.forEach(function (M) {
+        try { if (M && M[slotId] && M[slotId][baseId] === b) M[slotId][id] = o; } catch (e) {}
+      });
+      var w = o.p.gsxWith; // sold only as a set with another part (GSX_FEAT_SETS)
+      if (w) (GSX_FEAT_SETS[w[0] + ":" + w[1]] = GSX_FEAT_SETS[w[0] + ":" + w[1]] || []).push({ slot: slotId, id: id, only: o.p.gsxOnlyFa || null, name: o.p.gsxSetName || "part" });
     };
     if (def.id === "ar15") {
       add("muzzle", "mz-can", "fx-mz-rc2-warcomp", { name: "SOCOM556-RC2 suppressor on a WARCOMP mount", price: 1498,
@@ -235,7 +318,8 @@ function gsxFeatAugment(def) {
     (GSX_FEAT_ADD[def.id] || []).forEach(function (a) {
       add(a[0], a[1], a[2], a[3] || {});
       if (a[4]) try {
-        var c = typeof GSX_CANS !== "undefined" ? GSX_CANS.find(function (k) { return k.ids.indexOf(a[1]) >= 0; }) : null;
+        var like = a[4] === true ? a[1] : a[4]; // the suppressor planner's record: its base's, or the named part's
+        var c = typeof GSX_CANS !== "undefined" ? GSX_CANS.find(function (k) { return k.ids.indexOf(like) >= 0; }) : null;
         if (c && c.ids.indexOf(a[2]) < 0) c.ids.push(a[2]);
       } catch (e) {}
     });
@@ -558,7 +642,7 @@ function GsxFeatGun(props) {
       price && price.source && price.source.publisher ? gsxH("span", null, (price.kind === "msrp" ? "from " : "at ") + price.source.publisher) : !fa ? gsxH("span", null, "typical prices; no single seller lists this set") : null),
     gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "What it is"), gsxH("p", { className: "gsxh-txt" }, f.gunWhat)),
     gsxH("div", { className: "gsxh-when" }, gsxH("p", { className: "gsxh-lbl" }, "When it fits"), gsxH("p", { className: "gsxh-txt" }, f.gunWhen)),
-    fa && f.gunBox ? gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "Comes with"), gsxH("p", { className: "gsxh-txt" }, f.gunBox[0] + ". These are in its price."), gsxHomeSrc([f.gunBox[1]]))
+    fa && f.gunBox ? gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "Comes with"), gsxH("p", { className: "gsxh-txt" }, f.gunBox[0] + ". These are in its price."), gsxHomeSrc([].concat(f.gunBox[1])))
       : names.length ? gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "Includes"), gsxH("p", { className: "gsxh-txt" }, names.join(" · "))) : null,
     gsxH("div", { className: "gsxh-chips" }, (f.gunRules || []).map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
       gsxH("span", { className: "gsxh-chip info" }, gsxIcon("maker", 12),
@@ -747,12 +831,21 @@ function GsxHome() {
       st.setPick(q.slot, v ? q.id : gsxFeatOff(f, q, d));
       (q.also || []).forEach(function (a) { st.setPick(a[0], v ? a[1] : gsxFeatOff(f, { slot: a[0] }, d)); });
     };
-    if (on && p.also) (p.also || []).forEach(function (a) { st.setPick(a[0], a[1]); }); // what the part needs goes on first
-    set(p, on);
-    f.parts.forEach(function (q) {
-      if (q !== p && q.tie === p.slot) set(q, on); // rings and magnifier follow their optic
-      if (on && p.tie && q.slot === p.tie && ue.getState().build.picks[q.slot] !== q.id) set(q, true); // and bring it back
-    });
+    gsxFeatPairing++; // a part and what it needs go on one after the other (gsxFeatUnpair)
+    try {
+      if (on && p.also) (p.also || []).forEach(function (a) { st.setPick(a[0], a[1]); }); // what the part needs goes on first
+      // so does the part it rides on: a mount switched on brings its optic back, and the optic goes on before it (the
+      // platform fits its own first mount to an optic, and this build's mount then takes that one's place)
+      if (on && p.tie) f.parts.forEach(function (q) { if (q.slot === p.tie && ue.getState().build.picks[q.slot] !== q.id) set(q, true); });
+      set(p, on);
+      // A mount or plate its optic cannot do without: the platform keeps one on (this one, or its own first choice)
+      // while the optic is there, so the two leave together.
+      if (!on && p.tie && (ue.getState().build.picks[p.slot] || null) !== (gsxFeatOff(f, p, d) || null)) {
+        f.parts.forEach(function (q) { if (q.slot === p.tie) set(q, false); });
+        set(p, false);
+      }
+      f.parts.forEach(function (q) { if (q !== p && q.tie === p.slot) set(q, on); }); // rings and magnifier follow their optic
+    } finally { gsxFeatPairing--; }
     mine.current = ue.getState().code();
   };
   var reset = function () { delete saved.current[f.id]; open(f); };

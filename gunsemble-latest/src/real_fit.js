@@ -3233,13 +3233,16 @@ function gsxFitDa(t) {
 }
 function gsxFitInBox(stacked, className, t) {
   var gun = !!(t && t.p && t.p.gsxGunBox), kind = t && t.p && t.p.gsxRv ? "revolver" : t && t.p && t.p.gsxBolt ? "rifle" : "pistol";
-  return gsxH("span", { className: (className ? className + " " : "") + "whitespace-nowrap font-display text-[11px] font-medium text-fog-400", title: gun ? "Comes in the box with the " + kind + ", so it adds nothing to the total" : "Comes in the box with the optic, so it adds nothing to the total" },
-    gun ? (stacked ? "With the " + kind : "Comes with the " + kind) : (stacked ? "In the box" : "In the optic's box"));
+  var of = t && t.p && t.p.gsxBoxOf; // a part sold as a set with another one (real_home_builds.js): "compensator"
+  return gsxH("span", { className: (className ? className + " " : "") + "whitespace-nowrap font-display text-[11px] font-medium text-fog-400",
+    title: of ? "Sold as a set with the " + of + ", so it adds nothing to the total" : gun ? "Comes in the box with the " + kind + ", so it adds nothing to the total" : "Comes in the box with the optic, so it adds nothing to the total" },
+    of ? (stacked ? "With the " + of : "Sold with the " + of) : gun ? (stacked ? "With the " + kind : "Comes with the " + kind) : (stacked ? "In the box" : "In the optic's box"));
 }
 
 // ---------- reconcile (hookpost on the pistol's emt): the plate follows the optic
 function gsxFitReconcile(res, before) {
   var b = res && res.build; if (!b || !b.picks || !res.changes) return null;
+  if (typeof gsxFeatUnpair === "function") gsxFeatUnpair(res, Ko); // a barrel sold only with its compensator (real_home.js)
   // another maker's pistol: a magazine the base app swapped in to fit the grip is a GLOCK one; use the factory one
   var mg = b.picks.magazine, mgTo = GSX_FIT_MAG_FOR[mg];
   if (mgTo && !(before && before.picks && before.picks.magazine === mg) && gsxFitNonGlock(b) && !gsxFitGlockMags(b)) {
@@ -3404,7 +3407,8 @@ function gsxFitPrep(def, faId) {
       if (!(fa.interfaces.optic || []).length) fa.interfaces.optic = [{ standard: sys.std, source: GSX_FIT_SRC[gun.src || sys.cutSrc] }];
       add.optic = null; add.opticPlate = null;
     }
-    fa.loadout = Object.assign({}, fa.loadout || {}, add);
+    // a featured build's own factory parts (real_home.js) win over this table's
+    fa.loadout = Object.assign({}, fa.loadout || {}, add, (typeof gsxFeatFac === "function" && gsxFeatFac(def, faId)) || {});
   } catch (e) {}
   return null;
 }
