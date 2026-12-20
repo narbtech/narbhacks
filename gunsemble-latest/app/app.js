@@ -8195,6 +8195,26 @@ function GsxFeatLegal(props) {
     gsxH("div", { className: "gsxh-lbox" }, X ? gsxH(GsxLaws, { X: X, oal: oal }) : gsxH("p", { className: "gsxh-sec-s" }, "Loading the state checker…")));
 }
 
+// The first time the landing shows in a session, the build starts broken down and puts itself together once the
+// intro has finished (unless the visitor prefers reduced motion or moves the slider first).
+var GSX_HOME_ASM = "gunsemble:home-assembled";
+function gsxHomeAsmWanted() {
+  try {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (window.sessionStorage.getItem(GSX_HOME_ASM) === "1") return false;
+    window.sessionStorage.setItem(GSX_HOME_ASM, "1");
+    return true;
+  } catch (e) { return false; }
+}
+function gsxHomeAsmPlay() {
+  var go = function () {
+    setTimeout(function () { if (gsxHomeHold && ue.getState().explode > 0.98 && !ue.getState().gsxPlay) gsxPlayExplode(ue); }, 650);
+  };
+  try { (typeof ZHe === "function" ? ZHe() : Promise.resolve()).then(go, go); } catch (e) { go(); }
+}
+// the base app's play button (gsxPlayButton) is written for the JSX runtime; this hands it createElement
+var gsxHomeJsx = { jsx: function (t, p) { var q = {}, k; for (k in p) if (k !== "children") q[k] = p[k]; return gsxH(t, q, p.children); } };
+
 function GsxHome() {
   var R = gsxR(), phone = wj(), nav = Nl();
   var _a = R.useState(0), active = _a[0], setActive = _a[1];
@@ -8204,8 +8224,14 @@ function GsxHome() {
   var saved = R.useRef({}), keep = R.useRef(false), mine = R.useRef(null), hadOwn = R.useRef(true), viewRef = R.useRef(null);
   var visible = iIt(viewRef);
   var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; }), assembly = ue(function (s) { return s.assembly; });
-  var status = ue(function (s) { return s.status; }), explode = ue(function (s) { return s.explode; });
+  var status = ue(function (s) { return s.status; }), explode = ue(function (s) { return s.explode; }), playing = ue(function (s) { return !!s.gsxPlay; });
   var f = GSX_FEAT[active], match = gsxFeatMatch(f, def, build);
+  var asm = R.useRef(null);
+  R.useLayoutEffect(function () {
+    if (asm.current !== null || !mounted || !match || status !== "ready") return;
+    asm.current = gsxHomeAsmWanted();
+    if (asm.current) { ue.getState().setExplode(1); gsxHomeAsmPlay(); }
+  }, [mounted, match, status]);
   var open = function (x, code) {
     setBusy(true);
     return Promise.resolve(ue.getState().openCode(code || gsxFeatCode(x))).then(function () { mine.current = ue.getState().code(); setBusy(false); }, function () { setBusy(false); });
@@ -8229,6 +8255,7 @@ function GsxHome() {
     });
     return function () {
       alive = false; gsxHomeHold = false;
+      try { gsxStopExplode(ue); } catch (e) {}
       try { gsxGlbCredHost = null; gsxGlbCredits(); } catch (e) {}
       tr.setInsets(ins); ue.setState({ spin: false, markers: true, explode: 0 });
       try { var code = ue.getState().code(); if (code && (keep.current || code !== mine.current || !hadOwn.current)) avt(code); } catch (e) {}
@@ -8246,6 +8273,7 @@ function GsxHome() {
     if (i === active) return;
     var st = ue.getState();
     if (gsxFeatMatch(f, st.def, st.build)) saved.current[f.id] = st.code();
+    if (st.gsxPlay) { gsxStopExplode(ue); st.setExplode(0); }
     setActive(i);
     var x = GSX_FEAT[i];
     open(x, saved.current[x.id]);
@@ -8305,6 +8333,7 @@ function GsxHome() {
               gsxH(Na, { className: "shrink-0 bg-ink-900/70" }, "Illustrative model")),
             gsxH("div", { className: "gsxh-vbot" },
               gsxH("label", { htmlFor: "gsxh-explode", className: "gsxh-lbl", style: { whiteSpace: "nowrap" } }, "Break it down"),
+              gsxPlayButton(gsxHomeJsx, ue, explode || 0, playing, true),
               gsxH("input", { id: "gsxh-explode", type: "range", min: 0, max: 100, step: 1, value: Math.round((explode || 0) * 100), className: "gsxh-range",
                 onChange: function (e) { try { if (typeof gsxStopExplode === "function") gsxStopExplode(ue); } catch (x) {} ue.getState().setExplode(Number(e.target.value) / 100); }, "aria-valuetext": Math.round((explode || 0) * 100) + "% exploded" }),
               gsxH("span", { className: "gsxh-pct" }, Math.round((explode || 0) * 100) + "%")),
