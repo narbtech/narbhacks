@@ -36,6 +36,7 @@ function gsxLbSmooth(t) { t = gsxLbClamp(t, 0, 1); return t * t * (3 - 2 * t); }
 var GSX_LB_CSS = [
   ".gsx-lbx{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden;font-family:var(--font-display);--lb-acc:var(--color-accent,#2e9bff)}",
   ".gsx-lbx canvas{position:absolute;left:0;top:0;pointer-events:none}",
+  ".gsx-lb-live [data-keep-tags-clear]{visibility:hidden}",
   ".gsx-lb{position:absolute;left:0;top:0;margin:0;padding:3px 0;border:0;background:none;text-align:left;cursor:pointer;pointer-events:auto;opacity:0;visibility:hidden;will-change:transform,opacity;max-width:var(--lb-w,220px);-webkit-tap-highlight-color:transparent;outline:none;user-select:none;-webkit-user-select:none}",
   ".gsx-lb[data-side=l]{text-align:right}",
   ".gsx-lb-k{display:flex;align-items:baseline;gap:.8em;font:500 var(--lb-k,10px)/1.15 var(--font-mono);letter-spacing:.17em;text-transform:uppercase;color:var(--color-fog-400,#8a97a8);white-space:nowrap;transition:color .2s}",
@@ -81,6 +82,9 @@ var GSX_LB_CSS = [
   ".gsx-lbx[data-compact] .gsx-lbc-b[data-act=play]{right:32px}",
   ".gsx-lbx[data-compact] .gsx-lbc-b[data-act=next]{right:0}",
   ".gsx-lbx[data-compact] .gsx-lbc-bar{position:absolute;left:50%;bottom:1px;width:96px;margin:0 0 0 -48px}",
+  ".gsx-lbx[data-mini] .gsx-lbc{padding:0 0 5px}",
+  ".gsx-lbx[data-mini] .gsx-lbc-n,.gsx-lbx[data-mini] .gsx-lbc-d,.gsx-lbx[data-mini] .gsx-lbc-w,.gsx-lbx[data-mini] .gsx-lbc-k,.gsx-lbx[data-mini] .gsx-lbc-top s{display:none}",
+  ".gsx-lbx[data-mini] .gsx-lbc::before{inset:-10px -8% -6px}",
   "@keyframes gsxLbSwap{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}",
   "@media (pointer:coarse){.gsx-lbc-b{width:40px;height:40px}.gsx-lbx[data-compact] .gsx-lbc-top{min-height:40px;padding:0 86px 0 44px}.gsx-lbx[data-compact] .gsx-lbc-b[data-act=play]{right:42px}}",
   "@media (prefers-reduced-motion:reduce){.gsx-lbc-swap{animation:none}.gsx-lbc[data-run] .gsx-lbc-bar i{animation:none}}"
@@ -134,20 +138,29 @@ function gsxLbOwn(prod, pn, brand) {
   if (!m) return false;
   return b === m || (" " + pn.toLowerCase() + " ").indexOf(" " + m + " ") >= 0;
 }
-function gsxLbText(p, feat) {
+function gsxLbFits(partName, prodName) {
+  // how much of a part's own name the product's name repeats ("Magazine" in "17-round magazine"): where one
+  // product is drawn as several parts, this tells the part the product is named after from the rest
+  var w = String(partName || "").toLowerCase().split(/[^a-z0-9]+/).filter(function (x) { return x.length > 2; });
+  var pn = " " + String(prodName || "").toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ", n = 0;
+  for (var x of w) if (pn.indexOf(" " + x) >= 0) n++;
+  return w.length ? n / w.length : 0;
+}
+function gsxLbText(p, feat, plain) {
+  // plain: the part goes by its own name whatever product it belongs to
   var prod = p.product || null, name = p.name || "", cat = p.group || "", pn = "", f = null;
   if (prod) { try { pn = _r(prod); } catch (e) { pn = prod.name || ""; } }
   if (feat) {
     f = (prod && feat.byId.get(prod.id)) || (p.slot && feat.bySlot.get(p.slot)) || null;
     if (f && f.opt) { try { pn = _r(f.opt) || pn; } catch (e) {} }
   }
-  var named = !!prod && !!pn && (!feat || !feat.fa || !!f || gsxLbOwn(prod, pn, feat.brand));
+  var named = !plain && !!prod && !!pn && (!feat || !feat.fa || !!f || gsxLbOwn(prod, pn, feat.brand));
   if (named && pn.toLowerCase() !== name.toLowerCase()) { cat = name; name = pn; }
   // the caption: what the part does, then a line about this particular one
   var does = p.blurb || "", about = named && prod.blurb ? prod.blurb : "";
-  if (f) return { cat: cat, name: name, desc: f.what || about || does, note: f.when || "", noteK: f.when ? "When it helps" : "", feat: true, fkey: f.key };
-  if (!does || does === about) return { cat: cat, name: name, desc: about || does, note: "", noteK: "", feat: false, fkey: "" };
-  return { cat: cat, name: name, desc: does, note: about, noteK: about ? "This one" : "", feat: false, fkey: "" };
+  if (f && !plain) return { cat: cat, name: name, desc: f.what || about || does, note: f.when || "", noteK: f.when ? "When it helps" : "", feat: true, fkey: f.key, named: named };
+  if (!does || does === about) return { cat: cat, name: name, desc: about || does, note: "", noteK: "", feat: false, fkey: "", named: named };
+  return { cat: cat, name: name, desc: does, note: about, noteK: about ? "This one" : "", feat: false, fkey: "", named: named };
 }
 function gsxLbSize(p) {
   var b = null;
@@ -180,22 +193,46 @@ function gsxLbPts(p) {
   return out;
 }
 function gsxLbBuild(S, parts, st) {
-  for (var old of S.recs) if (old.el && old.el.parentNode) old.el.parentNode.removeChild(old.el);
-  var feat = gsxLbFeat(st), recs = [], seen = new Set(), i = 0;
-  for (var p of parts) {
-    var t = gsxLbText(p, feat), tier = 3, k = 0;
+  // A change to the build (another stock picked) makes the records anew. A label whose words stay the same
+  // keeps its place on screen; only the ones that changed are drawn again.
+  var olds = new Map(), old, was = new Set(S.shown), back = [];
+  for (old of S.recs) olds.set(old.key, old);
+  var feat = gsxLbFeat(st), recs = [], seen = new Set(), i = 0, p, texts = [], main = new Map();
+  // One product is often drawn as several parts (a magazine and its base pad, a sight set's front and rear).
+  // The product's name goes on the part it is named after, or the largest; the others go by their own names.
+  for (p of parts) {
+    var t0 = gsxLbText(p, feat, false); texts.push(t0);
+    if (!t0.named || t0.feat) continue;
+    var sc = gsxLbFits(p.name, t0.name), sz = gsxLbSize(p), m0 = main.get(p.product.id);
+    if (!m0 || sc > m0.sc + 1e-6 || (sc > m0.sc - 1e-6 && sz > m0.sz + 1e-6)) main.set(p.product.id, { p: p, sc: sc, sz: sz });
+  }
+  for (p of parts) {
+    var t = texts[i], tier = 3, k = 0, second = t.named && !t.feat && main.get(p.product.id).p !== p;
+    if (second) t = gsxLbText(p, feat, true);
     if (t.feat) tier = 0;
     else {
       for (k = 0; k < GSX_KEY_NAMES.length; k++) if (GSX_KEY_NAMES[k].test(p.name)) break;
-      if (k < GSX_KEY_NAMES.length) tier = 1; else if (p.product) tier = 2;
+      if (k < GSX_KEY_NAMES.length) tier = 1; else if (p.product && !second) tier = 2;
     }
-    recs.push({ key: p.key, part: p, cat: t.cat, name: t.name, desc: t.desc, note: t.note, noteK: t.noteK, fkey: t.fkey, tier: tier, sub: tier === 1 ? k : 0, size: gsxLbSize(p), dup: false, ord: i++,
+    var rec = { key: p.key, part: p, cat: t.cat, name: t.name, desc: t.desc, note: t.note, noteK: t.noteK, fkey: t.fkey, tier: tier, sub: tier === 1 ? k : 0, size: gsxLbSize(p), dup: false, ord: i++,
       el: null, elI: null, w: 0, h: 0, mid: 0, side: "", n: 0, x: 0, y: 0, tx: 0, ty: 0, t0: 0, tOut: -1, a: 0, ci: 0, ax: 0, ay: 0, sp: [null, null, null], rc: null, vis: false, placed: false,
-      lead: 0, ldx: 0, ltop: false, xe: 0, xt: 0 });
+      lead: 0, ldx: 0, ltop: false, xe: 0, xt: 0 };
+    old = olds.get(p.key);
+    if (old && old.el && old.el.parentNode && old.cat === rec.cat && old.name === rec.name) {
+      for (var f of ["el", "elI", "w", "h", "mid", "side", "n", "x", "y", "tx", "ty", "t0", "ci", "ax", "ay", "placed", "lead", "ldx", "ltop", "xe", "xt", "fs", "gotA"]) rec[f] = old[f];
+      rec.el.setAttribute("aria-label", rec.cat + ": " + rec.name + (rec.desc ? ". " + rec.desc : ""));
+      if (was.has(old)) back.push(rec);
+      old.el = null;
+    }
+    recs.push(rec);
   }
+  for (old of olds.values()) if (old.el && old.el.parentNode) old.el.parentNode.removeChild(old.el);
   recs.sort(function (a, b) { return a.tier - b.tier || (a.tier === 1 ? a.sub - b.sub : 0) || b.size - a.size || a.ord - b.ord; });
   for (var r of recs) { var id = r.fkey ? "f|" + r.fkey : (r.cat + "|" + r.name).toLowerCase(); r.dup = seen.has(id); seen.add(id); }
-  S.recs = recs; S.parts = parts; S.def = st.def; S.build = st.build; S.featFor = feat ? feat.id : ""; S.shown = []; S.gone = []; S.lsig = ""; S.capFor = null; S.ti = 0;
+  var cur = S.shown[S.ti] || null, at = -1;
+  for (i = 0; i < back.length; i++) if (cur && back[i].key === cur.key) at = i;
+  S.recs = recs; S.parts = parts; S.def = st.def; S.build = st.build; S.featFor = feat ? feat.id : ""; S.shown = back; S.gone = []; S.lsig = ""; S.capFor = null; S.ti = at >= 0 ? at : 0;
+  if (at < 0) S.walked = false;
 }
 
 // ---------- the pieces on the page
@@ -274,19 +311,23 @@ function gsxLbMetrics(W, H, taken) {
   // two text columns: as wide as the names need on a wide view, what fits side by side on a narrow one
   M.colW = Math.round(Math.min(118 + 122 * s, (W - taken - 2 * M.mx - 2 * (6 + M.stub) - 28) / 2));
   var cols = M.colW >= 92 && H >= 300;
-  M.mode = cols ? "cols" : "dots";
+  // a narrow, tall view (a phone held upright) has no room beside the gun: the labels stand above and below it
+  var stairs = W - taken < 560 && H >= 440;
+  if (stairs) { cols = false; M.fn = 13; M.fk = 9; }
+  M.mode = stairs ? "stairs" : cols ? "cols" : "dots";
+  M.mini = M.mode === "dots" && H < 330;                // too short for a caption: one label at a time and a pager
   M.gapMin = 5 + 5 * s; M.gapMax = 22 + 26 * s;
   M.main = Math.round(5 + 4 * s);
   M.rowH = M.fk * 1.15 + 2 + M.fn * 1.16 + 6;
   M.compact = H < 620 || W - taken < 700;              // the caption's short form: controls on its top line
-  M.capR = cols ? (M.compact ? 114 : Math.round(124 + 30 * s)) : 142;
+  M.capR = M.mini ? 46 : cols || stairs ? (M.compact ? 114 : Math.round(124 + 30 * s)) : 142;
   // How much of a column the camera keeps clear beside the gun. On a wide view all of it: the labels stand in
   // two columns either side. On a narrow one the gun runs wider and the labels take the corners around it.
   var f = gsxLbClamp((W - taken - 760) / 420, 0, 1), f0 = 0.1 + 0.16 * gsxLbClamp((W - taken - 420) / 260, 0, 1);
   M.side = cols ? Math.round((M.mx + M.colW + 6 + M.stub + 6 + 10 * s) * (f0 + (1 - f0) * f)) : 0;
   M.tops = cols && f < 1;
   M.cn = Math.round((15.5 + 6 * s) * 10) / 10; M.cd = Math.round((12 + 1.5 * s) * 10) / 10; M.ck = Math.round((9 + 1.2 * s) * 10) / 10;
-  if (!cols) { M.fn = 13.5; M.fk = 9; M.colW = Math.round(Math.min(230, W * 0.6)); M.cn = 17; M.cd = 12.5; M.ck = 9; }
+  if (!cols && !stairs) { M.fn = 13.5; M.fk = 9; M.colW = Math.round(Math.min(230, W * 0.6)); M.cn = 17; M.cd = 12.5; M.ck = 9; }
   M.sig = [W, H, taken, M.mode].join("x");
   return M;
 }
@@ -295,10 +336,11 @@ function gsxLbMetrics(W, H, taken) {
 function gsxLbIns(ins) {
   try {
     var S = gsxLbS, st = ue.getState();
-    if (S.dead || !S.ctx || S.skip || st.preview || (typeof gsxAimS !== "undefined" && gsxAimS.on)) return ins;
+    if (S.dead || !S.ctx || S.skip || st.preview || st.isolate || (typeof gsxAimS !== "undefined" && gsxAimS.on)) return ins;
     var k = gsxLbSmooth(((st.explode || 0) - 0.42) / 0.46);
     if (k <= 0 || !(tr.width > 0)) return ins;
     var M = gsxLbMetrics(tr.width, tr.height, S.ctx === "home" ? 0 : (ins.left || 0) + (ins.right || 0));
+    if (st.selected && M.mode !== "cols") return ins;
     return { top: ins.top, right: ins.right + M.side * k, bottom: ins.bottom + M.capR * k, left: ins.left + M.side * k };
   } catch (e) { return ins; }
 }
@@ -388,7 +430,8 @@ function gsxLbMeasure(S, M) {
   b.setProperty("--lbc-n", M.cn + "px"); b.setProperty("--lbc-d", M.cd + "px"); b.setProperty("--lbc-k", M.ck + "px");
   b.setProperty("--lb-dur", GSX_LB.step + "ms");
   if (M.compact) S.box.setAttribute("data-compact", ""); else S.box.removeAttribute("data-compact");
-  for (var r of S.recs) r.w = 0;
+  if (M.mini) S.box.setAttribute("data-mini", ""); else S.box.removeAttribute("data-mini");
+  for (var r of S.recs) { r.w = 0; r.fs = null; if (r.el) { r.el.style.maxWidth = ""; r.el.style.width = ""; } }
   S.lsig = "";
 }
 function gsxLbSizeOf(rec, M) {
@@ -497,6 +540,214 @@ function gsxLbColumn(list, M, G, obst, keep) {
     if (!hit) break;
   }
 }
+// ---------- narrow views: flags
+// Where the view is too narrow for columns beside the gun (a phone held upright), the labels stand above and
+// below it instead, each beside a pole that rises straight from its part: a flag. Flags step away from the gun
+// like stairs, so that no pole ever runs through another label.
+function gsxLbProfile(S, o, W, H) {
+  // the gun's outline seen from above and from below: for every 4 px of width, the highest and the lowest
+  // point any part reaches (from points sampled on the parts' surfaces)
+  var nb = Math.ceil(W / 4) + 1, top = new Float32Array(nb).fill(1e9), bot = new Float32Array(nb).fill(-1e9), v = S.v3, cam = o.cam, g, pos;
+  for (var r of S.recs) {
+    if (!r.vis) continue;
+    var A = o.anchors.get(r.key); if (!A) continue;
+    var tot = 0; for (g of r.part.geo || []) { pos = g.geo.attributes && g.geo.attributes.position; if (pos) tot += pos.count; }
+    var step = Math.max(1, Math.floor(tot / 700)), m = A.group.matrixWorld;
+    for (g of r.part.geo || []) {
+      pos = g.geo.attributes && g.geo.attributes.position; if (!pos) continue;
+      for (var i = 0; i < pos.count; i += step) {
+        v.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(m).project(cam);
+        if (v.z > 1) continue;
+        var b = Math.floor((v.x * 0.5 + 0.5) * W / 4); if (b < 0 || b >= nb) continue;
+        var sy = (-v.y * 0.5 + 0.5) * H; if (sy < top[b]) top[b] = sy; if (sy > bot[b]) bot[b] = sy;
+      }
+    }
+  }
+  return { top: top, bot: bot, nb: nb };
+}
+function gsxLbEdge(P, x0, x1, up) {
+  // the gun's highest (up) or lowest point between x0 and x1; null where there is no gun
+  var a = Math.max(0, Math.floor((x0 - 6) / 4)), b = Math.min(P.nb - 1, Math.floor((x1 + 6) / 4)), e = up ? 1e9 : -1e9;
+  for (var i = a; i <= b; i++) { if (up) { if (P.top[i] < e) e = P.top[i]; } else if (P.bot[i] > e) e = P.bot[i]; }
+  return Math.abs(e) > 1e8 ? null : e;
+}
+function gsxLbFlagSize(S, r, mw) {
+  // a label's size when its text may run mw wide (measured once for each width)
+  if (!r.el) gsxLbEl(S, r);
+  if (!r.n) { r.n = 1; r.side = r.side || "r"; gsxLbHead(r); }
+  var fs = r.fs || (r.fs = {});
+  if (!fs[mw]) {
+    // the width is that of the text itself: a name that wraps leaves its box as wide as it was allowed to be
+    var el = r.el, w = 0;
+    el.style.width = ""; el.style.maxWidth = mw + "px";
+    try {
+      var rg = document.createRange(); rg.selectNodeContents(el.lastChild); w = rg.getBoundingClientRect().width;
+      var kb = el.firstChild.querySelector("b"), ki = el.firstChild.querySelector("i");
+      if (kb && ki) w = Math.max(w, ki.offsetWidth + kb.scrollWidth + 8);
+    } catch (e) { w = 0; }
+    // [width, height, whether the name is cut short at this width (it runs to more than three lines)]
+    fs[mw] = [w > 0 ? Math.min(mw, Math.ceil(w) + 1) : Math.ceil(el.offsetWidth) || 60, Math.ceil(el.offsetHeight) || 30, el.lastChild.scrollHeight > el.lastChild.clientHeight + 8];
+  }
+  return fs[mw];
+}
+function gsxLbPackOne(items, cur, dirY, limU, ui, G) {
+  // One way of turning the flags (cur: each flag's text box). Heights are counted outwards from the gun.
+  var n = items.length, i, q, over = [], lap = [];
+  for (q = 0; q < n; q++) {
+    over.push([]); lap.push([]);
+    for (i = 0; i < n; i++) {
+      // flag q's text lies across flag i's pole: q has to stand farther out than i
+      over[q][i] = q !== i && items[i].x > cur[q].l - 5 && items[i].x < cur[q].r + 5;
+      lap[q][i] = q !== i && cur[q].l < cur[i].r + G.gx && cur[i].l < cur[q].r + G.gx;
+    }
+  }
+  for (q = 0; q < n; q++) for (i = q + 1; i < n; i++) if (over[q][i] && over[i][q]) return null;
+  var done = new Array(n).fill(false), near = new Array(n), far = new Array(n), score = 0;
+  for (var k = 0; k < n; k++) {
+    // nearest to the gun first. A flag is ready once every flag that must stand nearer is in place; the items
+    // come most important first, so where there is a choice that one gets the shorter pole.
+    var nx = -1;
+    for (q = 0; q < n && nx < 0; q++) {
+      if (done[q]) continue;
+      var ready = true;
+      for (i = 0; i < n; i++) if (!done[i] && over[q][i]) { ready = false; break; }
+      if (ready) nx = q;
+    }
+    if (nx < 0) return null;
+    var u = cur[nx].gun;
+    for (i = 0; i < n; i++) if (done[i] && lap[nx][i] && far[i] + G.gy > u) u = far[i] + G.gy;
+    near[nx] = u; far[nx] = u + cur[nx].h; done[nx] = true;
+    if (far[nx] > limU) return null;
+    var y0 = dirY < 0 ? -far[nx] : near[nx], y1 = y0 + cur[nx].h;
+    for (var c of ui) if (c[2] > cur[nx].l && c[0] < cur[nx].r && c[3] > y0 && c[1] < y1) return null;
+    score += far[nx] - dirY * items[nx].ay;
+  }
+  return { score: score, cur: cur.slice(), near: near, far: far };
+}
+function gsxLbPack(items, dirY, limU, P, ui, G) {
+  // Stands a set of flags on one side of the gun (dirY -1 above it, 1 below). Each flag's text runs to the
+  // right or to the left of its pole (item.sz: the sizes it can have either way, where it fits at all). Every way of
+  // turning them is tried; the most compact one that fits comes back, or null where none does.
+  var n = items.length, i, ways = [], best = null;
+  for (i = 0; i < n; i++) {
+    var it = items[i], w = [];
+    for (var d = 1; d >= -1; d -= 2) for (var sz of it.sz[d] || []) {
+      var l = d > 0 ? it.x - 2 : it.x - G.pad - sz[0], rr = d > 0 ? it.x + G.pad + sz[0] : it.x + 2;
+      var e = gsxLbEdge(P, l, rr, dirY < 0); if (e === null) e = it.ay;
+      w.push({ d: d, l: l, r: rr, w: sz[0], h: sz[1], mw: sz[2], gun: dirY * e + G.g0 });
+    }
+    if (!w.length) return null;
+    ways.push(w);
+  }
+  var pick = new Array(n).fill(0), cur = new Array(n);
+  for (;;) {
+    for (i = 0; i < n; i++) cur[i] = ways[i][pick[i]];
+    var res = gsxLbPackOne(items, cur, dirY, limU, ui, G);
+    if (res && (!best || res.score < best.score)) best = res;
+    for (i = 0; i < n; i++) { if (++pick[i] < ways[i].length) break; pick[i] = 0; }
+    if (i === n) break;
+  }
+  return best;
+}
+function gsxLbStairs(S, o, cand, ins, ui, capRc) {
+  // Which parts get a flag, and where. The parts come most important first and each takes the place that costs
+  // least (a short pole that crosses few other parts), above the gun or below it, if one is left. Then every
+  // flag gets the chance to move where the whole set comes out shorter, and parts left out try once more.
+  var W = o.W, H = o.H, t0 = S.trace ? performance.now() : 0, P = gsxLbProfile(S, o, W, H), r, i, k, R, it;
+  var G = { pad: 7, gx: 8, gy: 5, g0: 9 };
+  // a narrow strip of buttons down one side (the phone's toolbar) is no reason to keep its whole height clear
+  var X0 = (ins.left > 90 ? ins.left : 0) + 5, X1 = W - (ins.right > 90 ? ins.right : 0) - 5;
+  var yTop = Math.max(ins.top, 0) + 6, yBot = capRc[1] - 4;
+  var wideW = Math.round(gsxLbClamp((X1 - X0) * 0.5, 120, 190));
+  var want = Math.min(cand.length, o.st.labels ? 24 : 16), perSide = 6;
+  var up = { items: [], pack: { score: 0 }, dirY: -1, lim: -yTop }, dn = { items: [], pack: { score: 0 }, dirY: 1, lim: yBot }, sides = [up, dn];
+  var cheapest = function (r) {
+    // the best place for this part's flag among the three points its pole can stand on, above and below
+    var best = null;
+    for (var j = 0; j < 3; j++) {
+      var p = r.sp[j]; if (!p || p[0] < X0 + 3 || p[0] > X1 - 3) continue;
+      for (var R of sides) {
+        if (R.items.length >= perSide) continue;
+        var e = gsxLbEdge(P, p[0] - 2, p[0] + 2, R === up); if (e === null) continue;
+        // poles keep apart: no two side by side, none through another flag's dot
+        var clash = false;
+        for (var R2 of sides) for (var o2 of R2.items) {
+          if (Math.abs(o2.x - p[0]) >= 11) continue;
+          if (R2 === R) { clash = true; break; }
+          var a0 = Math.min(p[1], e), a1 = Math.max(p[1], e), b0 = Math.min(o2.ay, o2.e), b1 = Math.max(o2.ay, o2.e);
+          if (a1 > b0 - 4 && b1 > a0 - 4) { clash = true; break; }
+        }
+        if (clash) continue;
+        // a pole that would run across much of the gun on its way out points at too many parts to be read
+        var thr = 0; for (var q of S.recs) if (q !== r && q.rc) thr += gsxLbInside(p[0], p[1], p[0], e, q.rc);
+        if (thr > 64) continue;
+        // how wide the text may run either way: to the edge of the view and, where a control stands on this
+        // side of the gun, also the shorter run that stops in front of it
+        var b0y = R === up ? yTop : e, b1y = R === up ? e : yBot, sz = {}, any = false;
+        for (var d = 1; d >= -1; d -= 2) {
+          var edge = d > 0 ? X1 : X0, lim = edge, list = [], last = 0;
+          for (var c of ui) {
+            if (Math.min(c[3], b1y) - Math.max(c[1], b0y) < 8) continue;
+            if (d > 0 && c[0] > p[0] && c[0] - 2 < lim) lim = c[0] - 2;
+            if (d < 0 && c[2] < p[0] && c[2] + 2 > lim) lim = c[2] + 2;
+          }
+          for (var to of [edge, lim]) {
+            var room = d > 0 ? to - p[0] - G.pad : p[0] - G.pad - to;
+            if (room < 84) continue;
+            var mw = room >= wideW ? wideW : Math.floor(room / 8) * 8; if (mw === last) continue;
+            var m = gsxLbFlagSize(S, r, mw); last = mw;
+            if (!m[2]) list.push([m[0], m[1], mw]);                      // a name cut short is no label
+          }
+          if (list.length) { sz[d] = list; any = true; }
+        }
+        if (!any) continue;
+        var item = { rec: r, x: p[0], ay: p[1], e: e, j: j, sz: sz, extra: 0.7 * thr + (j ? 5 : 0) };
+        var res = gsxLbPack(R.items.concat([item]), R.dirY, R.lim, P, ui, G);
+        if (!res) continue;
+        var cost = res.score - R.pack.score + item.extra;
+        if (!best || cost < best.cost) best = { cost: cost, R: R, item: item, res: res };
+      }
+    }
+    return best;
+  };
+  var left = [];
+  for (i = 0; i < want; i++) {
+    var b1 = cheapest(cand[i]);
+    if (b1) { b1.R.items.push(b1.item); b1.R.pack = b1.res; } else left.push(cand[i]);
+  }
+  for (var pass = 0, moved = true; moved && pass < 3; pass++) {
+    moved = false;
+    for (R of sides) for (k = R.items.length - 1; k >= 0; k--) {
+      it = R.items[k];
+      var rest = R.items.slice(0, k).concat(R.items.slice(k + 1)), had = R.items, hadPack = R.pack;
+      var restPack = rest.length ? gsxLbPack(rest, R.dirY, R.lim, P, ui, G) : { score: 0 };
+      if (!restPack) continue;
+      var here = hadPack.score - restPack.score + it.extra;
+      R.items = rest; R.pack = restPack;
+      var alt = cheapest(it.rec);
+      if (alt && alt.cost < here - 6) { alt.R.items.push(alt.item); alt.R.pack = alt.res; moved = true; }
+      else { R.items = had; R.pack = hadPack; }
+    }
+    for (k = 0; k < left.length; k++) {
+      var b2 = cheapest(left[k]);
+      if (b2) { b2.R.items.push(b2.item); b2.R.pack = b2.res; left.splice(k--, 1); moved = true; }
+    }
+  }
+  var shown = [];
+  for (R of sides) {
+    var order = []; for (i = 0; i < R.items.length; i++) order.push(i);
+    order.sort(function (a, b) { return R.items[a].x - R.items[b].x; });
+    for (i of order) {
+      it = R.items[i]; var c = R.pack.cur[i]; r = it.rec;
+      r.side = c.d > 0 ? "r" : "l"; r.w = c.w; r.h = c.h; r.el.style.maxWidth = c.mw + "px"; r.el.style.width = c.w + "px";
+      r.tx = c.d > 0 ? it.x + G.pad : it.x - G.pad - c.w; r.ty = R.dirY < 0 ? -R.pack.far[i] : R.pack.near[i];
+      r.ci = it.j; r.lead = 2; r.ldx = c.d > 0 ? -G.pad : c.w + G.pad; r.ltop = R.dirY > 0; r.xe = r.xt = 0; r.q = [it.x, it.ay]; r.e = [it.x, r.ty];
+      shown.push(r);
+    }
+  }
+  if (S.trace) S.trace.push(sides.map(function (R) { return R.items.map(function (t) { return t.rec.key + "@" + Math.round(t.x) + "/" + t.j; }).join(" "); }).join(" || ") + " left:" + left.map(function (t) { return t.key; }).join(",") + " ms:" + Math.round(performance.now() - t0));
+  return shown.length >= Math.min(3, cand.length) ? shown : null;
+}
 function gsxLbLayout(S, o, now) {
   var M = S.M, st = o.st, W = o.W, H = o.H, ins = o.bare ? { top: 0, right: 0, bottom: 0, left: 0 } : tr.insets;
   var cand = [], r, i, G;
@@ -509,6 +760,15 @@ function gsxLbLayout(S, o, now) {
   }
   var prev = S.shown, shown = [], nLeft = 0, nTop = 0, mode = "dots";
   var midX = (ins.left + W - ins.right) / 2, foot = Math.max(ins.bottom, 0), ui = gsxLbUi(S, o, now);
+  if (M.mode === "stairs" && cand.length) {
+    // the caption takes the widest clear stretch at the foot of the view (beside the help button, not above it)
+    var fl = ins.left + 8, fr = W - 8, fx = midX, fw = 0, fFoot = foot, fc;
+    for (fc of ui) if (fc[3] > H - foot - M.capR * 0.7 && fc[1] < H - foot) { if (fc[0] > midX) fr = Math.min(fr, fc[0]); else if (fc[2] < midX) fl = Math.max(fl, fc[2]); else fw = -1; }
+    if (fw === 0 && fr - fl >= 220) { fw = Math.min(460, fr - fl); fx = gsxLbClamp(midX, fl + fw / 2, fr - fw / 2); }
+    else { var fUp = gsxLbCapFit(ui, midX, gsxLbClamp(W - ins.left - ins.right - 16, 200, 460), H - foot - M.capR, H - foot); fw = fUp[0]; fFoot = foot + fUp[1]; }
+    var flags = gsxLbStairs(S, o, cand, ins, ui, [fx - fw / 2 - 6, H - fFoot - M.capR, fx + fw / 2 + 6, H]);
+    if (flags) { shown = flags; nLeft = shown.length; mode = "cols"; S.capBox = { x: fx, w: fw, b: fFoot + 6 }; }
+  }
   if (M.mode === "cols" && cand.length) {
     var xLt = ins.left + M.mx + M.colW, xRt = W - ins.right - M.mx - M.colW;      // inner edges of the two text blocks
     var xLe = xLt + 6 + M.stub, xRe = xRt - 6 - M.stub;                              // where the leaders bend
@@ -567,7 +827,7 @@ function gsxLbLayout(S, o, now) {
       for (r of S.recs) if (r.rc) obst.push({ rec: r, rc: r.rc, pt: pool.indexOf(r) >= 0 ? r.sp[0] : null });
       for (G of groups) if (G.side === 2) obst.push({ rec: null, top: G, w: 1.5, pt: null, rc: [G.x0 - 3, Math.max(G.span[0], G.span[1] - 12 - rowH * 1.4), G.x0 + G.w + 3, G.span[1] - 6] });
       var unit = Math.max(150, (xRe - xLe) / 2);          // about the longest leader a part in the middle needs
-      var cost = [], wt = [1.5, 1.15, 1, 1], miss = [13 * unit, 2.6 * unit, 1.65 * unit, 1.3 * unit];
+      var cost = [], wt = [1.5, 1.15, 1, 1], miss = [13 * unit, 2.6 * unit, 1.65 * unit, 0.9 * unit];
       for (i = 0; i < nP; i++) {
         r = pool[i]; var row = new Array(nS + nP);
         for (k = 0; k < nS; k++) row[k] = wt[r.tier] * (gsxLbReach(r, slots[k][0], slots[k][1] - r.h / 2, obst, slots[k][2])[0] + (r.placed && r.side !== "lrt".charAt(slots[k][0].side) ? 36 : 0));
@@ -641,7 +901,7 @@ function gsxLbLayout(S, o, now) {
     shown = cand.slice(0, st.labels ? 16 : 10);
     shown.sort(function (a, b) { return a.sp[0][0] - b.sp[0][0] || a.sp[0][1] - b.sp[0][1]; });
     for (r of shown) { r.side = ""; r.ci = 0; }
-    var dw = gsxLbClamp(W - ins.left - ins.right - 16, 200, 460), dUp = gsxLbCapFit(ui, midX, dw, H - foot - M.capR, H - foot);
+    var dw = gsxLbClamp(W - ins.left - ins.right - 16, 200, M.mini ? 230 : 460), dUp = gsxLbCapFit(ui, midX, dw, H - foot - M.capR, H - foot);
     S.capBox = { x: midX, w: dUp[0], b: foot + dUp[1] + 4 };
   }
   S.mode = mode;
@@ -669,13 +929,26 @@ function gsxLbFloat(S, rec, W, H, top, bot) {
   var fl = S.fl, k = fl.firstChild, n = fl.lastChild;
   if (fl.__for !== rec.key) { fl.__for = rec.key; k.textContent = rec.cat; n.textContent = rec.name; fl.__w = 0; }
   if (!fl.__w) { fl.style.visibility = "hidden"; fl.__w = Math.ceil(fl.offsetWidth) || 80; fl.__h = Math.ceil(fl.offsetHeight) || 30; }
-  var w = fl.__w, h = fl.__h, ax = rec.ax, ay = rec.ay, best = null;
-  var D = [[1, -1], [-1, -1], [1, 1], [-1, 1]], Ls = [30, 52, 18];
-  for (var li = 0; li < Ls.length && !best; li++) for (var di = 0; di < 4 && !best; di++) {
+  var w = fl.__w, h = fl.__h, ax = rec.ax, ay = rec.ay, best = null, bestC = 1e18;
+  var D = [[1, -1], [-1, -1], [1, 1], [-1, 1]], Ls = [30, 52, 18, 84];
+  // the corner where the label covers the least of the other parts and of the labels already standing
+  for (var li = 0; li < Ls.length; li++) for (var di = 0; di < 4; di++) {
     var dx = D[di][0], dy = D[di][1], ex = ax + dx * Ls[li] * 0.8, ey = ay + dy * Ls[li] * 0.6;
     var x0 = dx > 0 ? ex + 14 : ex - 14 - w, y0 = ey - h * 0.62;
     if (x0 < 6 || x0 + w > W - 6 || y0 < top + 4 || y0 + h > bot - 4) continue;
-    best = { x: x0, y: y0, ex: ex, ey: ey, tx: dx > 0 ? ex + 10 : ex - 10, side: dx > 0 ? "r" : "l" };
+    var c = li * 40 + di * 6, q, ox, oy;
+    for (q of S.recs) {
+      if (q === rec || !q.rc) continue;
+      ox = Math.min(x0 + w, q.rc[2]) - Math.max(x0, q.rc[0]); oy = Math.min(y0 + h, q.rc[3]) - Math.max(y0, q.rc[1]);
+      if (ox > 0 && oy > 0) c += ox * oy * 0.5;
+    }
+    if (S.mode === "cols") for (q of S.shown) {
+      if (!q.el) continue;
+      ox = Math.min(x0 + w, q.tx + q.w) - Math.max(x0, q.tx); oy = Math.min(y0 + h, q.ty + q.h) - Math.max(y0, q.ty);
+      if (ox > 0 && oy > 0) c += ox * oy;
+      if (q !== rec && q.gotA) c += 1.2 * gsxLbInside(q.ax, q.ay, q.lead ? q.tx + q.ldx : q.xe, q.lead ? (q.ltop ? q.ty : q.ty + q.h) : q.ty + q.mid, [x0 - 3, y0 - 2, x0 + w + 3, y0 + h + 2]);
+    }
+    if (c < bestC) { bestC = c; best = { x: x0, y: y0, ex: ex, ey: ey, tx: dx > 0 ? ex + 10 : ex - 10, side: dx > 0 ? "r" : "l" }; }
   }
   if (!best) best = { x: gsxLbClamp(ax - w / 2, 6, W - 6 - w), y: gsxLbClamp(ay - h - 26, top + 4, bot - h - 4), ex: ax, ey: ay - 22, tx: ax, side: "r" };
   fl.setAttribute("data-side", best.side); fl.setAttribute("data-on", "");
@@ -691,6 +964,11 @@ function gsxLbPin(S, key) {
   // a click (or a tap) on a label: the walk-through goes to that part and waits there; again lets it run on
   var i = -1; for (var j = 0; j < S.shown.length; j++) if (S.shown[j].key === key) i = j;
   if (i < 0) return;
+  try {
+    // with a part selected (its choices are open), the labels pick the part: a click moves the selection
+    var st = ue.getState();
+    if (st.selected && S.ctx === "ov") { if (st.selected !== key) st.select(key); S.ti = i; S.walked = true; lu(); return; }
+  } catch (e) {}
   if (S.ti === i && !S.auto) { S.auto = true; S.userPaused = false; }
   else { S.ti = i; S.auto = false; S.userPaused = true; }
   S.stepT = performance.now(); S.walked = true;
@@ -743,8 +1021,8 @@ function gsxLbTick() {
 }
 function gsxLbActive(S, st, now) {
   var own = st.hovered || null;                                                  // the pointer is on a part in the 3D view
-  var user = own || S.hoverKey, cur = S.shown[S.ti] || null, key = user || (cur && S.settled && now >= S.readyT - 600 ? cur.key : null);
-  var was = S.userOn; S.userOn = !!user;
+  var user = own || S.hoverKey || st.selected || null, cur = S.shown[S.ti] || null, key = user || (cur && S.settled && now >= S.readyT - 600 ? cur.key : null);
+  var was = S.userOn; S.userOn = !!user; S.pointing = !!(own || S.hoverKey);
   if (key !== S.active) {
     var old = S.active; S.active = key; S.pulseT = now;
     for (var r of S.shown) if (r.el) { if (r.key === key) r.el.setAttribute("data-on", ""); else if (r.key === old) r.el.removeAttribute("data-on"); }
@@ -776,7 +1054,7 @@ function gsxLbPaint(S, o, now) {
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; cv.style.width = W + "px"; cv.style.height = H + "px"; }
   var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   var dt = S.lastT ? Math.min(100, now - S.lastT) : 16, kf = reduce ? 1 : 1 - Math.exp(-dt / 95); S.lastT = now;
-  var acc = S.accent, active = S.active, anyUser = S.userOn, r, i;
+  var acc = S.accent, active = S.active, anyUser = S.pointing, r, i;
   var line = function (pts, k, col, lw) {
     // draws the first k (0..1) of a polyline, by length
     var tot = 0, j, seg = [];
@@ -809,14 +1087,14 @@ function gsxLbPaint(S, o, now) {
   for (r of S.shown) {
     var p = reduce ? (now >= r.t0 ? 1 : 0) : gsxLbClamp((now - r.t0) / GSX_LB.draw, 0, 1);
     if (p < 1) busy = true;
-    var on = r.key === active, dim = active && !on ? (anyUser ? 0.5 : 0.74) : 1;
+    var on = r.key === active, dim = active && !on ? (anyUser ? 0.5 : 0.84) : 1;
     var lk = gsxLbEase(p / 0.62), ta = gsxLbClamp((p - 0.38) / 0.62, 0, 1), dk = gsxLbEase(p / 0.3);
     if (!r.gotA) continue;
     if (cols && r.el) {
       if (Math.abs(r.ty - r.y) > 0.4 || Math.abs(r.tx - r.x) > 0.4) { r.y += (r.ty - r.y) * kf; r.x += (r.tx - r.x) * kf; busy = true; } else { r.y = r.ty; r.x = r.tx; }
       var ym = Math.round(r.y + r.mid) + 0.5, slide = (1 - gsxLbEase(ta)) * (r.side === "l" ? 7 : r.side === "t" ? 0 : -7), rise = r.side === "t" ? (1 - gsxLbEase(ta)) * 6 : 0;
       var a = g * dim;
-      line(r.lead ? [[r.ax, r.ay], [r.x + r.ldx, r.ltop ? r.y - 1 : r.y + r.h + 1]] : [[r.ax, r.ay], [r.xe, ym], [r.xt, ym]], lk, on ? "rgba(" + acc[0] + "," + acc[1] + "," + acc[2] + "," + 0.95 * g + ")" : "rgba(226,232,240," + 0.5 * a + ")", on ? 1.3 : 1);
+      line(r.lead === 2 ? [[r.ax, r.ay], [r.x + r.ldx, r.ltop ? r.y + r.h - 3 : r.y + 3]] : r.lead ? [[r.ax, r.ay], [r.x + r.ldx, r.ltop ? r.y - 1 : r.y + r.h + 1]] : [[r.ax, r.ay], [r.xe, ym], [r.xt, ym]], lk, on ? "rgba(" + acc[0] + "," + acc[1] + "," + acc[2] + "," + 0.95 * g + ")" : "rgba(226,232,240," + 0.56 * a + ")", on ? 1.3 : 1);
       dot(r.ax, r.ay, g * (on ? 1 : dim), on, dk);
       var es = r.el.style;
       es.visibility = ta > 0 && g > 0 ? "visible" : "hidden";
@@ -861,11 +1139,14 @@ function gsxLbOpen(S, o, now) {
     try { st.setView(st.view && st.view.name ? st.view.name : "hero"); S.tOn = now + 420; S.spinView = true; } catch (e) {}
   }
   S.readyT = S.tOn + 1500; S.stepT = S.readyT;
+  // the app's chip that names the part under the pointer steps aside: the labels say it, and more
+  try { if (S.live && S.live !== o.root.parentElement) S.live.classList.remove("gsx-lb-live"); S.live = o.root.parentElement; if (S.live) S.live.classList.add("gsx-lb-live"); } catch (e) {}
   if (!S.timer) S.timer = setInterval(gsxLbTick, 250);
 }
 function gsxLbClose(S) {
   try {
     if (S.timer) { clearInterval(S.timer); S.timer = 0; }
+    if (S.live) { S.live.classList.remove("gsx-lb-live"); S.live = null; }
     if (ue.getState().gsxLbOn) ue.setState({ gsxLbOn: null });
     S.hoverKey = null; S.active = null; S.userOn = false;
     if (S.cap) { S.cap.removeAttribute("data-show"); S.cap.removeAttribute("data-run"); }
@@ -881,7 +1162,10 @@ function gsxLbRun(S, o) {
   var st = o.st, W = o.W, H = o.H, now = performance.now(), ex = st.explode || 0;
   S.ctx = o.bare ? "home" : "ov";
   if (S.skip && ex < 0.5) S.skip = false;
-  var ok = st.status === "ready" && !st.preview && !st.selected && !st.isolate && !S.skip && W >= 250 && H >= 220 && !!o.cam && !!o.root && o.root.isConnected &&
+  var M = gsxLbMetrics(W, H, o.bare ? 0 : (tr.insets.left || 0) + (tr.insets.right || 0));
+  // A selected part keeps the labels where they stand in columns: it becomes the part they describe. On a
+  // narrow view the app's sheet of choices takes the room, and the app's own callouts carry on as before.
+  var ok = st.status === "ready" && !st.preview && (!st.selected || M.mode === "cols") && !st.isolate && !S.skip && W >= 250 && H >= 220 && !!o.cam && !!o.root && o.root.isConnected &&
     !(typeof gsxAimS !== "undefined" && gsxAimS.on) && !(st.view && st.view.name === "shooter");
   var want = ok && (S.on ? ex >= GSX_LB.offAt : ex >= GSX_LB.onAt);
   if (want && !S.on) { S.on = true; S.tOff = -1; gsxLbOpen(S, o, now); }
@@ -896,7 +1180,6 @@ function gsxLbRun(S, o) {
   // the records follow the build on screen
   var feat = "";
   if (S.parts !== o.parts || S.def !== st.def || S.build !== st.build) { gsxLbBuild(S, o.parts, st); S.fresh = S.fresh || now - S.tOn < 400; }
-  var M = gsxLbMetrics(W, H, o.bare ? 0 : (tr.insets.left || 0) + (tr.insets.right || 0));
   if (M.sig !== S.msig) { S.M = M; S.msig = M.sig; gsxLbMeasure(S, M); }
   M = S.M;
   // where every part is on screen this frame
