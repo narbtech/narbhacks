@@ -215,12 +215,12 @@ function gsxFeatAugment(def) {
 }
 // factory parts, from the sellers' listings (GSX_HOME_SRC): BCM's RECCE-16 MCMR ships with BCM's Mod 0 compensator,
 // Mod 3 grip and Gunfighter charging handle (Rainier Arms); the RPR has a folding, adjustable stock and a threaded
-// medium-contour barrel (Ruger); the A300 Ultima Patrol has a Picatinny rail on the receiver (American Rifleman).
+// medium-contour barrel (Ruger). The A300 Ultima Patrol's factory Picatinny rail (American Rifleman) is in the shotgun
+// optic fit (real_fit_sg.js), which draws it under the optic as the gun's own rail.
 function gsxFeatLoadouts(def) {
   var P = {
     ar15: { "bcm-recce-16-mcmr": { muzzle: "af-mz-bcm-comp", grip: "gr-mod3", chargingHandle: "af-ch-bcm-mod4" } },
     bolt: { "ruger-precision-rifle": { stock: "ba-st-folding", barrel: "ba-bbl-me-24t", muzzle: null } },
-    shotgun: { "beretta-a300-ultima-patrol": { opticMount: "sg-om-rail" } },
   }[def.id];
   if (!P) return;
   Object.keys(P).forEach(function (id) {

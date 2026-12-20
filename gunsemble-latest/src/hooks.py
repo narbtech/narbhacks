@@ -450,6 +450,13 @@ rep('{id:"magnifier",offers:["picatinny"],label:"Magnifier",section:Xie,options:
     '{id:"opticMount",offers:["picatinny"],label:"Optic mount",section:Xie,options:GSX_LG_MOUNTS,defaultId:null,optional:!0,hint:"Fitted for you when the optic needs one; an optic whose own mount comes in its box needs none."},'
     '{id:"magnifier",offers:["picatinny"],label:"Magnifier",section:Xie,options:nT,defaultId:null,optional:!0,hint:"Flips in behind a red dot or holographic sight."}')
 hookpost('V1t', 'gsxLgReconcile')
+# the shotgun (12-20, data in real_fit_sg.js): its own Optic mount slot also lists Trijicon's MRO mounts and the rails
+# for drilled and tapped receivers; the mount follows the optic (Agt); on a gun with its own rail, the rail drawn under
+# the optic is named as that gun's (Rgt)
+rep('{id:"opticMount",offers:["moss500"],label:"Optic mount",section:yae,options:pgt,defaultId:null,optional:!0,hint:"Empty fits the short rail when an optic is chosen."}',
+    '{id:"opticMount",offers:["moss500"],label:"Optic mount",section:yae,options:pgt.concat(GSX_SG_MOUNTS),defaultId:null,optional:!0,hint:"Fitted for you when the gun or the optic needs one. Left empty, the optic goes on the receiver\'s own rail."}')
+hookpost('Agt', 'gsxLgReconcile')
+hookpost('Rgt', 'gsxSgAssemble')
 rep('  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };',
     '  if (gsxLgIs(def.id)) { var gfsLg = gsxLgSysFor(def, fa); if (gfsLg) return gfsLg; }\n  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };')
 # the co-witness of the MRO's separate mount (gsxLgCwRow) in the mounting panel and the co-witness view
