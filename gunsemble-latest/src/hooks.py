@@ -498,6 +498,21 @@ rep('n: "StrikeFire II", cat: "dot", fp: ["pic"], oz: 7.2, ozNote: "with the inc
     'n: "StrikeFire II", cat: "dot", fp: ["pic"], oz: 7.2, ozNote: "with the included cantilever mount", em: "tube", batt: "CR2", life: "Up to 80,000 h at setting 6", cw: "lower"')
 rep('n: "PLxC 1-8x24 FFP", cat: "lpvo", fp: ["t34"]', 'n: "PLxC 1-8x24 FFP", cat: "lpvo", fp: ["t30"]')
 
+# ---------- part labels for the broken-down view (Dominic, 12-20; code in real_labels.js): two columns of labels
+# with leaders, a caption and a walk-through. The overlay's callouts hand over while the gun is apart; the landing
+# page's figure has no overlay, so its frames go to gsxLbBare; the camera's fit keeps room for the labels; the
+# landing page's turning model holds still while they are up.
+rep('function gsxTags(o) {\n  var st = o.st, W = o.W, H = o.H, now = performance.now(), anchors = o.anchors, cam = o.cam;',
+    'function gsxTags(o) {\n  if (gsxLbFrame(o)) return;\n  var st = o.st, W = o.W, H = o.H, now = performance.now(), anchors = o.anchors, cam = o.cam;')
+rep('function fCt(){return Vc(({camera:t,size:e})=>{tr.camera=t,tr.width=e.width,tr.height=e.height,tr.onFrame?.()}),null}',
+    'function fCt(){return Vc(({camera:t,size:e,gl:g})=>{tr.camera=t,tr.width=e.width,tr.height=e.height,tr.onFrame?tr.onFrame():gsxLbBare(g)}),null}')
+rep('{top:K,bottom:ne,left:ie,right:Me}=tr.insets', '{top:K,bottom:ne,left:ie,right:Me}=gsxLbIns(tr.insets)')
+rep('ue.getState().spin&&!C.currentAction&&(C.azimuthAngle+=T*.28)', 'ue.getState().spin&&!C.currentAction&&!gsxLbHold()&&(C.azimuthAngle+=T*.28)')
+# the part the labels are describing is lit in the 3D view like a selected one (a store key of its own, so
+# the app's own "Pointing at" tooltip stays down)
+rep('n=ue(k=>k.hovered===t.key),a=ue(k=>k.isolate&&', 'n=ue(k=>k.hovered===t.key),gsxLbN=ue(k=>k.gsxLbOn===t.key),a=ue(k=>k.isolate&&')
+rep('let y=r?"selected":n?"hover":"none"', 'let y=r||gsxLbN?"selected":n?"hover":"none"')
+
 # ---------- landing page (Dominic, 12-19; code in real_home.js): the app opens on five fully kitted builds with live totals
 hook('hje', 'gsxHomeHero')
 hook('avt', 'gsxAvtHold')  # builds opened on the landing page are not saved as the user's own build
