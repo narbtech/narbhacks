@@ -408,6 +408,30 @@ rep('if (def.id === "m1911" && fa) { var gfs19 = gsxFitSysFor(fa); if (gfs19) re
 rep('function GsxPlates(props) {\n  var o = props.o, sys = props.sys;\n',
     'function GsxPlates(props) {\n  var o = props.o, sys = props.sys;\n  if (sys && sys.rv) { var __rvp = gsxRvPlates(o, sys); if (__rvp) return __rvp; }\n')
 
+# ---------- hammer-fired optic fit (2026-12-20; code in real_fit_hf.js): an Optic plate slot after the optic, the plate
+# follows the optic (ybt) and is drawn under it (wbt); the mounting panel uses the fit table as on the 1911
+rep('{id:"optic",offers:["footprint.rmr"],label:"Optic",section:z8e,options:w1,defaultId:null,optional:!0,hint:"Needs the optics-ready slide."},',
+    '{id:"optic",offers:["footprint.rmr"],label:"Optic",section:z8e,options:w1,defaultId:null,optional:!0,hint:"Needs the optics-ready slide."},'
+    '{id:"opticPlate",offers:[],label:"Optic plate",section:z8e,options:GSX_FIT_PLATES_HF,defaultId:null,optional:!0,hint:"Sits in the slide\'s optic cut and carries an optic with another footprint."},')
+hookpost('ybt', 'gsxFitReconcileHf')
+hookpost('wbt', 'gsxFitAssembleHf')
+rep('if (def.id === "m1911" && fa) { var gfs19 = gsxFitSysFor(fa); if (gfs19) return gfs19; }',
+    'if ((def.id === "m1911" || def.id === "hammer") && fa) { var gfs19 = gsxFitSysFor(fa); if (gfs19) return gfs19; }')
+rep('"footprint.sig-p211":"SIG P211 SIG-LOC PRO cut (PRO sights mount direct)"', '"footprint.sig-p211":"SIG P211 SIG-LOC PRO cut (PRO sights mount direct)","footprint.ber-90":"Beretta 90 series optic-ready slide (Beretta\'s plates)","footprint.cz-s2-or":"CZ Shadow 2 optics-ready cut (plates; the rear sight is on the cover)","footprint.sig-p2-pro":"SIG Legion PRO cut (PRO sights mount direct)","footprint.sig-p226x5":"SIG P226 XFive SIG-LOC cut (PRO sights direct; the rear sight is on the cover)","footprint.fn-fnx45t":"FN FNX-45 Tactical optic cut (FN\'s plates)"')
+# a 5 inch class optics-ready slide (style "longoptic": the long slide's length and front serrations, the optic pocket
+# and cover, no lightening windows) for the long guns their makers cut for optics: Shadow 2 OR, P226 X-Five, FNX-45 Tactical
+rep('function o8e(t){let e=J5(t==="long")', 'function o8e(t){let e=J5(t==="long"||t==="longoptic")')
+rep('t==="optic"&&o.push(X(fn.DECK_X0,fn.DECK_X1,fn.DECK_Y,20,-20,20)),t==="long"){for(let u=0;u<6;u++)s(c(e-38+u*3.4));for(let u of[128,154])s(q(Ar(u,2.2,24,6),7,14))}',
+    '(t==="optic"||t==="longoptic")&&o.push(X(fn.DECK_X0,fn.DECK_X1,fn.DECK_Y,20,-20,20)),t==="long"||t==="longoptic"){for(let u=0;u<6;u++)s(c(e-38+u*3.4));if(t==="long")for(let u of[128,154])s(q(Ar(u,2.2,24,6),7,14))}')
+rep('y=i.p?.style,w=y==="long",', 'y=i.p?.style,w=y==="long"||y==="longoptic",')
+rep('M=y==="optic"?Bs(t,"optic"):void 0', 'M=y==="optic"||y==="longoptic"?Bs(t,"optic"):void 0')
+rep('else y==="optic"&&n("optic-cover"', 'else (y==="optic"||y==="longoptic")&&n("optic-cover"')
+rep('tags:["long"],p:{style:"long",lengthIn:5}}],{category:"action.part",requires:[]}),U8e=Ee([',
+    'tags:["long"],p:{style:"long",lengthIn:5}},{id:"hf-sl-long-optic",brand:"Factory",name:"Long optics-ready slide, 5 inch class",price:590,blurb:"The longer slide for a 5 inch class barrel, with front serrations and a pocket milled for a red dot, closed by a cover plate. On a gun from the catalog it stands for that maker\'s own cut (see Optic plate).",tags:["optic-ready","long"],p:{style:"longoptic",lengthIn:5}}],{category:"action.part",requires:[]}),U8e=Ee([')
+# the platform's one optics-ready slide stands for each maker's own cut, so it no longer claims the RMR footprint
+rep('name:"Optics-ready service slide, RMR cut",price:430,blurb:"The service slide with a pocket milled ahead of the rear sight for a red dot on the RMR footprint, closed by a cover plate."',
+    'name:"Optics-ready service slide",price:430,blurb:"The service slide with a pocket milled for a red dot, closed by a cover plate. On a gun from the catalog it stands for that maker\'s own cut: some take an optic straight on, others only on a plate (see Optic plate)."')
+
 # ---------- landing page (Dominic, 12-19; code in real_home.js): the app opens on five fully kitted builds with live totals
 hook('hje', 'gsxHomeHero')
 hook('avt', 'gsxAvtHold')  # builds opened on the landing page are not saved as the user's own build

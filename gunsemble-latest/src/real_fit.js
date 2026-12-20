@@ -3000,6 +3000,14 @@ function gsxFitFpName(fp) { return GSX_FIT_FP[fp] || (fp ? fp.toUpperCase() : "i
 function gsxFitFor(build) {
   try {
     if (!build || !build.firearmId) return null;
+    // the hammer-fired pistol (real_fit_hf.js): a gun in the table on one of the platform's own slides
+    if (build.platform === "hammer") {
+      var gH = GSX_FIT_GUNS[build.firearmId], sH = gH && GSX_FIT_SYS[gH.sys];
+      if (!sH || !sH.hammer) return null;
+      var slH = build.picks && build.picks.slide;
+      if (slH && !/^(hf-sl-|gx-hf-sl-)/.test(slH)) return null;
+      return { gun: gH, sys: sH, id: build.firearmId };
+    }
     var m19 = build.platform === "m1911";
     if (build.platform !== "pistol" && !m19) return null;
     var gun = GSX_FIT_GUNS[build.firearmId]; if (!gun) return null;
@@ -3042,7 +3050,7 @@ function gsxFitV(state, reasons, headline, extra) {
 }
 function gsxFitGu(def, build, slot, opt) {
   if (def && def.id === "revolver") return gsxRvGu(def, build, slot, opt); // real_fit_rv.js
-  if (!def || (def.id !== "pistol" && def.id !== "m1911") || !slot || !opt || !build) return null;
+  if (!def || (def.id !== "pistol" && def.id !== "m1911" && def.id !== "hammer") || !slot || !opt || !build) return null;
   if (slot.id !== "optic" && slot.id !== "opticPlate") return null;
   var fit = gsxFitFor(build);
   var cur = build.picks && build.picks[slot.id] === opt.id;
@@ -3090,6 +3098,15 @@ function gsxFitHide(build, slot, opt) {
   try {
     if (!slot || !opt || !build) return false;
     if (build.platform === "revolver") return gsxRvHide(build, slot, opt); // real_fit_rv.js
+    // the hammer-fired pistol: a gun in the table lists its makers' plates and the optics they carry; no plates otherwise
+    if (build.platform === "hammer") {
+      if (slot.id !== "optic" && slot.id !== "opticPlate") return false;
+      var fH = gsxFitFor(build);
+      if (slot.id === "opticPlate") return !fH || !gsxFitPlateOn(fH, opt);
+      if (!fH) return false;
+      var rH = gsxFitOptic(fH, opt);
+      return !!rH && rH.how === "none";
+    }
     // the 1911: a gun in the table lists its own plates and optics; any other keeps the base app's generic plates
     if (build.platform === "m1911") {
       if (slot.id !== "optic" && slot.id !== "opticPlate") return false;
@@ -3130,6 +3147,11 @@ function gsxFitOrder(build, slot, list) {
 function gsxFitShown(def, slot, mode) {
   try {
     if (def && def.id === "revolver") return gsxRvShown(def, slot, mode); // real_fit_rv.js
+    if (def && def.id === "hammer" && slot && slot.id === "opticPlate") {
+      var bH = ue.getState().build, fH = gsxFitFor(bH);
+      if (!fH || !fH.sys.plates.length) return false;
+      return mode === "pin" ? !!(bH.picks && bH.picks.opticPlate) : true;
+    }
     if (def && def.id === "m1911" && slot && slot.id === "opticPlate") {
       var b19 = ue.getState().build, f19 = gsxFitFor(b19);
       if (!f19) return true;
@@ -3173,7 +3195,7 @@ function gsxFitNote(slot, kind) {
   try {
     var stR = ue.getState(); if (stR.def && stR.def.id === "revolver") return gsxRvNote(slot, kind, stR); // real_fit_rv.js
     if (!slot || (slot.id !== "optic" && slot.id !== "opticPlate")) return null;
-    var st = ue.getState(); if (!st.def || (st.def.id !== "pistol" && st.def.id !== "m1911")) return null;
+    var st = ue.getState(); if (!st.def || (st.def.id !== "pistol" && st.def.id !== "m1911" && st.def.id !== "hammer")) return null;
     var fit = gsxFitFor(st.build); if (!fit) return null;
     var cls = kind === 1 ? "px-4 pt-2 text-xs leading-relaxed text-fog-500" : kind === 2 ? "mt-0.5 text-xs leading-relaxed text-fog-400" : "px-1 pb-1 text-xs leading-relaxed text-fog-500";
     var a = gsxH("a", { href: GSX_FIT_SRC[fit.sys.mSrc].url, target: "_blank", rel: "noopener noreferrer", className: "underline underline-offset-2" }, fit.sys.maker);
@@ -3224,7 +3246,9 @@ function gsxFitFollow(res, b, fit, ko) {
   var r = gsxFitOptic(fit, opt);
   if (r.how === "none") {
     picks.optic = null; picks.opticPlate = null;
-    res.changes.push(gsxFitName(opt) + " removed: none of the adapter plates documented for the " + fit.gun.name + "'s " + fit.sys.cutName + " is made for it.");
+    // a cut with no plates at all (it takes its optics straight on) says so instead of naming plates it does not have
+    res.changes.push(gsxFitName(opt) + (fit.sys.plates.length ? " removed: none of the adapter plates documented for the " + fit.gun.name + "'s " + fit.sys.cutName + " is made for it."
+      : " removed: the " + fit.gun.name + "'s " + fit.sys.cutName + " takes only the optics documented for it, straight on, and no plate is documented for it."));
     return null;
   }
   if (r.how === "direct") {
@@ -3241,8 +3265,8 @@ function gsxFitFollow(res, b, fit, ko) {
 }
 
 // ---------- assemble (hookpost on the pistol's amt): the plate in the cut, the optic on top of it
-function gsxFitPlateGeo(fp, slim) {
-  var D = Ds, T = GSX_FIT_PLATE_T, y0 = D.DECK_Y + 0.02, y1 = D.DECK_Y + T, x0 = D.DECK_X0 + 0.4, x1 = D.DECK_X1 - 0.4, cx = (D.DECK_X0 + D.DECK_X1) / 2;
+function gsxFitPlateGeo(fp, slim, Dd) {
+  var D = Dd || Ds, T = GSX_FIT_PLATE_T, y0 = D.DECK_Y + 0.02, y1 = D.DECK_Y + T, x0 = D.DECK_X0 + 0.4, x1 = D.DECK_X1 - 0.4, cx = (D.DECK_X0 + D.DECK_X1) / 2;
   // cross-section inside the slide's top corners (the cut is open at the sides)
   var b = new U().add("black", Pe(N([[-12.3, y0, 0], [12.3, y0, 0], [12.3, y0 + 0.45, 0.2], [10.45, y1, 0.7], [-10.45, y1, 0.7], [-12.3, y0 + 0.45, 0.2]]), x0, x1, 0.3));
   // the two screws that hold the plate to the slide, under the optic
@@ -3276,10 +3300,12 @@ function gsxFitAssemble(res, build) {
 }
 
 // A slide whose rear sight sits in the cover (filler) plate of its optic cut (sys.rearOnCover: the Beretta APX A1 Carry,
-// Handguns' review): with an optic plate on there is no rear sight, so the irons cannot co-witness. The slide is drawn
+// Handguns' review; the CZ Shadow 2 OR on the hammer-fired pistol, American Rifleman): with an optic plate on there is no rear sight, so the irons cannot co-witness. The slide is drawn
 // without it (gsxFitAssemble) and the co-witness view starts with no iron sights (hook on the base app's
 // gsxIronFromBuild).
 function gsxFitNoRear(build) {
+  // sys.rearOnCoverDirect: optics go straight in that cut, so any optic takes the rear sight's place (SIG P226 XFive)
+  if (build && build.picks && build.picks.optic && !build.picks.opticPlate) { var fD = gsxFitFor(build); return !!(fD && fD.sys && fD.sys.rearOnCoverDirect); }
   var fit = build && build.picks && build.picks.opticPlate ? gsxFitFor(build) : null;
   if (!(fit && fit.sys && fit.sys.rearOnCover)) return false;
   // a plate with a rear sight of its own (Canik's #5 and R4C) keeps the irons
@@ -3287,7 +3313,7 @@ function gsxFitNoRear(build) {
   return !(pl && pl.p && pl.p.keepRear);
 }
 function gsxFitIronFromBuild(plat) {
-  try { if ((plat === "pistol" || plat === "m1911") && gsxFitNoRear(ue.getState().build)) return "none"; } catch (e) {}
+  try { if ((plat === "pistol" || plat === "m1911" || plat === "hammer") && gsxFitNoRear(ue.getState().build)) return "none"; } catch (e) {}
   return null;
 }
 
@@ -3304,7 +3330,7 @@ function gsxFitInit() {
     if (typeof GSX_SYS_LABEL !== "undefined") sysIds.forEach(function (k) { if (!GSX_SYS_LABEL[k]) GSX_SYS_LABEL[k] = GSX_FIT_SYS[k].label; });
     // "mp-core": the earlier S&W rows, gathered from a retail guide, give way to S&W's own guide (sw-core)
     for (var i = GSX_MOUNTS.length - 1; i >= 0; i--) if (sysIds.indexOf(GSX_MOUNTS[i].sys) >= 0 || GSX_MOUNTS[i].sys === "mp-core") GSX_MOUNTS.splice(i, 1);
-    GSX_FIT_PLATES.concat(typeof GSX_FIT_PLATES_1911 !== "undefined" ? GSX_FIT_PLATES_1911 : []).forEach(function (o) {
+    GSX_FIT_PLATES.concat(typeof GSX_FIT_PLATES_1911 !== "undefined" ? GSX_FIT_PLATES_1911 : [], typeof GSX_FIT_PLATES_HF !== "undefined" ? GSX_FIT_PLATES_HF : []).forEach(function (o) {
       var fitsG = [], fps = [];
       o.p.fits.forEach(function (id) { var od = gsxOpticFor({ id: id }); if (od) { fitsG.push(od.id); od.fp.forEach(function (f) { if (fps.indexOf(f) < 0) fps.push(f); }); } });
       o.p.sys.forEach(function (sy) {
@@ -3329,7 +3355,9 @@ function gsxFitSysFor(fa) {
   var gun = fa && GSX_FIT_GUNS[fa.id], lo = fa && GSX_FIT_LO[fa.id];
   // another maker's model that S&W's (or its maker's) page shows with no optic cut
   if (!gun) {
-    if (!lo || /^glock/.test(fa.id) || !(/-plain$/.test(lo.slide || "") || /^m19-sl-f-(govt|cmdr|off|long)$/.test(lo.slide || ""))) return null;
+    if (!lo || /^glock/.test(fa.id) || !(/-plain$/.test(lo.slide || "") || /^m19-sl-f-(govt|cmdr|off|long)$/.test(lo.slide || "") || /^hf-sl-(std|long)$/.test(lo.slide || ""))) return null;
+    // a hammer-fired pistol on the base app's optics-ready slide (the owner swapped it in): the base app's own panel
+    if (/^hf-sl-optic$/.test(gsxFitSlideNow(fa) || "")) return null;
     // a 1911 on one of the base app's optic-cut slides (the owner swapped it in): the base app's own plate panel
     if (/^m19-sl-f-.*-oc$/.test(gsxFitSlideNow(fa) || "")) return null;
     var nn = GSX_FIT_NONE[fa.id] || {};
