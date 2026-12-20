@@ -3100,6 +3100,7 @@ function gsxFitKind(k) { var s = GSX_FIT_SRC[k]; return s ? s.kind : null; }
 function gsxFitHide(build, slot, opt) {
   try {
     if (!slot || !opt || !build) return false;
+    if (typeof gsxFeatOnlyHide === "function" && gsxFeatOnlyHide(build, opt)) return true; // one firearm's own factory part (real_home.js)
     if (build.platform === "revolver") return gsxRvHide(build, slot, opt); // real_fit_rv.js
     if (gsxLgIs(build.platform)) return gsxLgHide(build, slot, opt); // real_fit_lg.js (AR-15, bullpup, carbine, shotgun)
     if (build.platform === "ak") return gsxAkHide(build, slot, opt); // real_fit_ak.js
