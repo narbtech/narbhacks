@@ -22,7 +22,9 @@
 // its reconcile V1t). AR-pattern 9 mm carbines and pistols are AR flat-tops; the others carry a Picatinny rail on the
 // receiver or on the fore-end (the folding SUB2000s and the FPC). Three need a rail before any optic, as the Beryl
 // does: the HK SP5 and SP5K-PDW (HK's clamp-on rail), the Henry Homesteader (Talley's rail) and the HK USC (HK's
-// receiver rail). The AK-pattern pistols wait for the AK step (kind "skip": no fit record, the base app's list).
+// receiver rail). The AK-pattern pistols (the AK step): Zastava's ZPAP92 and ZPAP85 need TWS's railed top cover
+// for the M85/M92 first, Century's Dracos TWS's standard one (each fit to check: TWS doesn't name them), and the KP-9
+// and AK-V carry a Picatinny rail on their hinged top cover.
 // The two handguns catalogued here are pistols held at arm's length (sys.pistol): no rifle scope or magnifier (their
 // few inches of eye relief), only optics with their own mount (a low dot on its own low mount). The Desert Eagles'
 // rail is on the barrel and takes single-slot mounts only (Magnum Research), so each optic there is to check; the
@@ -127,7 +129,15 @@
     lgDeMan: M("https://www.magnumresearch.com/wp-content/uploads/2023/01/DE-Manual.pdf", "Magnum Research", "Desert Eagle operating instructions (2019), section 8: a 7/8 in Picatinny-style rail rib on top of the barrel, its cross slots for Weaver-style rings or a red dot; dovetail slots for the front and rear sights"),
     lgDeEgw: M("https://egwguns.com/trijicon-rmr-sro-holosun-407c-507c-mount-for-desert-eagle-post-2017", "EGW (Evolution Gun Works)", "Trijicon RMR / SRO, Holosun 407C / 507C mount for the Desert Eagle post 2017, 49534 ($49.99): 7075 aluminium, matte black hardcoat; replaces the rear sight in its dovetail; also takes the Swampfox Kingslayer and Holosun 508T; the pre-2017 version is 49503"),
     lgP50Si: O("https://www.shootingillustrated.com/articles/2021/7/17/review-kel-tec-p50-57x28-mm-pistol", "Shooting Illustrated", "Review: Kel-Tec P50 5.7x28 mm pistol (July 2021): a full-length Picatinny rail on top, the post front and notch rear sights in the groove down its centre; the reviewer mounted an Aimpoint Micro T-1"),
-    lgEyeRel: O("https://www.americanrifleman.org/content/rifleman-q-a-eye-relief-explanation-application", "American Rifleman", "Rifleman Q&A: eye relief (March 2024): conventional rifle scopes give about 3 in of eye relief; long eye relief scopes, 15 to 21 in, are for handguns held at arm's length")
+    lgEyeRel: O("https://www.americanrifleman.org/content/rifleman-q-a-eye-relief-explanation-application", "American Rifleman", "Rifleman Q&A: eye relief (March 2024): conventional rifle scopes give about 3 in of eye relief; long eye relief scopes, 15 to 21 in, are for handguns held at arm's length"),
+    // the AK-pattern pistols on this platform (12-20, the AK step)
+    lgZp92Gd: O("https://gundigest.com/gun-reviews/military-firearms-reviews/zastava-zpap92-the-serbian-krinkov/amp", "Gun Digest", "Zastava ZPAP92: the Serbian Krinkov (May 2021): unlike the M70, no scope rail on the side of the receiver; the Krinkov-style rear sight is on the hinged dust cover, whose hinge can take aftermarket Yugo-pattern dust covers with Picatinny rails"),
+    lgZpapMan: M("https://zastavaarmsusa.com/wp-content/uploads/2019/06/ZPAP92-ZPAP85-manuals-ZA-USA.pdf", "Zastava Arms USA", "ZPAP92 and ZPAP85 owner's manual: no optics rail described on either pistol"),
+    lgTwsM92: R("https://www.primaryarms.com/tws-dog-leg-scope-rail-gen-3-m85-m92-no-sight-tws33316", "Primary Arms", "TWS Dog Leg Scope Rail Gen 3, M85/M92, No Sight (TWS33316, $165.25): for the Yugo M85 and M92"),
+    lgTwsStd: R("https://www.brownells.com/optics/rings-mounts/scope-bases/standard-gen-3-dog-leg-rail-for-akm-ak-47-ak-74-rifle", "Brownells", "Texas Weapon Systems AKM, AK-47/74 Gen 3 Dog Leg Rail, 33310 ($175.75): fits most AK-pattern rifles, stamped and milled receivers; replaces the dust cover and the rear sight leaf; the Draco pistols are not named"),
+    lgDraco: O("https://www.pewpewtactical.com/century-arms-draco-review/", "Pew Pew Tactical", "Century Arms Draco review: no optics rail, and Century doesn't include a side optic mount"),
+    lgKp9: M("https://kalashnikov-usa.com/product/kp-9-9x19mm-pistol-kalashnikov-usa/", "Kalashnikov USA", "KP-9 9x19mm pistol ($1,072): a hinged top cover with a Picatinny rail"),
+    lgAkv: O("https://gunmagwarehouse.com/blog/the-psa-ak-v-the-pp-19-we-have-at-home/", "GunMag Warehouse", "The PSA AK-V: the PP-19 we have at home: the hinged top cover folds up and is railed for optics; with a Holosun HS510C on it, the cover held zero")
   });
 })();
 
@@ -199,7 +209,14 @@ var GSX_LG_MOUNTS = (function () {
       blurb: "Talley's Picatinny rail made for the Henry Homesteader, whose receiver Henry drills and taps for a scope base. An optic clamps to it with its own mount." },
     { id: "lg-hk-usc-rail", brand: "Heckler & Koch", name: "SL8/USC Picatinny receiver rail (702393)", short: "HK USC Picatinny receiver rail", usd: 69, fits: GSX_LG_BOXED, guns: ["hk-usc"],
       what: "Optics with their own Picatinny mount", h: "On top of the receiver", made: "the HK USC (and the SL8 and UMP), with its mounting screws", mat: "Aluminium", src: ["lgUscRail", "lgUscTfb"],
-      blurb: "HK's own Picatinny rail for the top of the USC's receiver, sold with its mounting screws. TFB's review says HK drills and taps the USC for it but does not include one." }
+      blurb: "HK's own Picatinny rail for the top of the USC's receiver, sold with its mounting screws. TFB's review says HK drills and taps the USC for it but does not include one." },
+    // railed top covers two kinds of AK-pattern pistol need before any optic (12-20)
+    { id: "lg-tws-m85m92", brand: "Texas Weapon Systems", name: "Dog Leg Scope Rail Gen 3, M85/M92, no sight (33316)", short: "TWS Dog Leg Rail Gen 3, M85/M92", usd: 165.25, fits: GSX_LG_BOXED, guns: ["zastava-zpap-m92", "zastava-arms-zpap85"],
+      what: "Optics with their own Picatinny mount", h: "On the top cover, over the receiver", made: "Zastava's M85 and M92, in place of the factory top cover", mat: "Aluminium", src: ["lgTwsM92", "lgZp92Gd"],
+      blurb: "TWS's railed top cover in the version for Zastava's M85 and M92. It takes the place of the factory cover, which carries the rear sight, and is sold without a sight." },
+    { id: "lg-tws-draco", brand: "Texas Weapon Systems", name: "Dog Leg Rail Gen 3, AKM / AK-47 / AK-74 (33310)", short: "TWS Dog Leg Rail Gen 3", usd: 175.75, fits: GSX_LG_BOXED, guns: ["century-arms-mini-draco", "century-arms-micro-draco"],
+      what: "Optics with their own Picatinny mount", h: "On the top cover, over the receiver", made: "most AK-pattern rifles, stamped or milled (TWS does not name the Draco pistols)", mat: "Aluminium", src: ["lgTwsStd", "lgDraco"],
+      blurb: "TWS's standard railed top cover. It takes the place of the dust cover and the rear sight leaf, hinging on the rear sight block and locking at the back." }
   ].map(gsxLgMount);
 })();
 function gsxLgMounts() { return GSX_LG_MOUNTS; }
@@ -285,7 +302,27 @@ var GSX_LG_SYS = {
     noneMsg: "{o} removed: on the {g}'s top rail only optics with their own Picatinny mount are listed.",
     needs: "The {g} carries the {o} on the full-length Picatinny rail along its top.",
     noteS: "Every optic here clamps to the {g}'s top rail with its own mount. Rifle scopes and magnifiers are not listed: it is a pistol.",
-    noteL: "The {g} carries optics on the full-length Picatinny rail along its top, each with the mount it comes with. Rifle scopes and magnifiers are not listed: it is a pistol, held at arm's length, and their eye relief is a few inches. The co-witness heights the optics' makers give are for AR-15 iron sights." }
+    noteL: "The {g} carries optics on the full-length Picatinny rail along its top, each with the mount it comes with. Rifle scopes and magnifiers are not listed: it is a pistol, held at arm's length, and their eye relief is a few inches. The co-witness heights the optics' makers give are for AR-15 iron sights." },
+  // the AK-pattern pistols (12-20, the AK step). akyugop: Zastava's ZPAP92 and ZPAP85 have no optics rail; TWS's railed
+  // top cover for the M85/M92 is fitted before any optic (as the SP5's rail is)
+  akyugop: { label: "TWS's Dog Leg railed top cover for the M85/M92 (sold separately)", ar: 0, rail: "lg-tws-m85m92", railOf: "TWS's Dog Leg railed top cover",
+    needs: "On the {g}, the {o} clamps with its own mount to the rail of TWS's Dog Leg top cover, which takes the place of the factory cover.",
+    noteS: "The {g} takes an optic on a railed top cover. Needs rail: TWS's Dog Leg cover for the M85/M92 is fitted for you, and the optic clamps to it with the mount in its box. Only optics with their own Picatinny mount are listed.",
+    noteL: "The {g} has no optics rail of its own, so an optic goes on a railed top cover in place of the factory one. Texas Weapon Systems makes its Dog Leg cover for Zastava's M85 and M92; it is fitted for you, and the optic clamps to it with the mount in its box. Only optics that come with their own Picatinny mount are listed: no source gives the height a riser or cantilever mount would put an optic at on this cover." },
+  // akdraco: Century's Draco pistols come without an optics rail; TWS's standard railed top cover is fitted, and every
+  // fit on it is to check, since TWS lists most AK-pattern rifles but not the Dracos by name
+  akdraco: { label: "TWS's Dog Leg railed top cover (sold separately; the Dracos are not named by TWS)", ar: 0, rail: "lg-tws-draco", railOf: "TWS's Dog Leg railed top cover",
+    needs: "On the {g}, the {o} clamps with its own mount to the rail of TWS's Dog Leg top cover, which takes the place of the dust cover and the rear sight leaf.",
+    check: { head: "Fits only if TWS's cover fits the {g}", tag: "Draco not listed by TWS", src: "lgTwsStd", row: "Sold separately; check that it fits",
+      fit: "TWS lists it for most AK-pattern rifles, not the Draco pistols by name: check that it fits",
+      why: "TWS says its standard Dog Leg cover fits most AK-pattern rifles with stamped or milled receivers, but it doesn't name the Draco pistols, so check that it fits the {g}." },
+    noteS: "The {g} has no optics rail. Needs rail: TWS's Dog Leg railed top cover is fitted for you, to check on this pistol, and the optic clamps to it with the mount in its box.",
+    noteL: "Century's Draco pistols come without an optics rail or a side optic mount (Pew Pew Tactical's review of the Draco). An optic goes on a railed top cover instead: Texas Weapon Systems' standard Dog Leg, which fits most AK-pattern rifles, stamped or milled, is fitted for you, but TWS doesn't name the Dracos, so each optic says Check fit. Only optics that come with their own Picatinny mount are listed: no source gives the height a riser or cantilever mount would put an optic at on this cover." },
+  // railcover: a Picatinny rail on the gun's own hinged top cover (Kalashnikov USA's KP-9, PSA's AK-V)
+  railcover: { label: "Picatinny rail on the hinged top cover", ar: 0,
+    needs: "The {g} carries the {o} on the Picatinny rail of its hinged top cover.",
+    noteS: "Every optic here goes on the rail of the {g}'s hinged top cover. Mount in box: its own mount sets the height. Needs mount: the mount it needs is fitted for you.",
+    noteL: "The {g}'s hinged top cover carries a Picatinny rail for optics. The optics and mounts are the ones an AR-15 takes, and the mount each one needs is fitted for you; the co-witness heights their makers give are for AR-15 iron sights." }
 };
 var GSX_LG_GUNS = {
   "daniel-defense-ddm4-v7": { kind: "ar", src: "lgDdV7" },
@@ -338,8 +375,17 @@ var GSX_LG_GUNS = {
 });
 GSX_LG_GUNS["kel-tec-p50"] = { kind: "railpistol", src: "lgP50Si",
   note: { txt: "Its post front and notch rear sights sit in the groove down the centre of the rail. Shooting Illustrated's reviewer mounted an Aimpoint Micro T-1 on it.", src: "lgP50Si" } };
-// not done here yet: the AK-pattern pistols (with the AK step); they keep the base app's optics list
-["zastava-zpap-m92", "zastava-arms-zpap85", "century-arms-mini-draco", "century-arms-micro-draco", "kalashnikov-usa-kp-9", "palmetto-state-armory-ak-v"].forEach(function (id) { GSX_LG_GUNS[id] = { kind: "skip" }; });
+// the AK-pattern pistols (12-20, the AK step; the AK rifles are in real_fit_ak.js)
+GSX_LG_GUNS["zastava-zpap-m92"] = { kind: "akyugop", src: "lgTwsM92", srcs: ["lgZp92Gd", "lgTwsM92"],
+  note: { txt: "Gun Digest notes that unlike the M70 rifle, the ZPAP92 has no scope rail on the side of its receiver; its rear sight is on the hinged top cover. TWS sells this cover without a sight, so the factory rear sight goes with the cover it replaces.", src: "lgZp92Gd" } };
+GSX_LG_GUNS["zastava-arms-zpap85"] = { kind: "akyugop", src: "lgTwsM92", srcs: ["lgZpapMan", "lgTwsM92"],
+  note: { txt: "The ZPAP85 is Zastava's 5.56 mm pistol on the M85, and TWS lists this cover for the M85. Zastava's manual for the ZPAP92 and ZPAP85 describes no optics rail on either.", src: "lgZpapMan" } };
+["century-arms-mini-draco", "century-arms-micro-draco"].forEach(function (id) {
+  GSX_LG_GUNS[id] = { kind: "akdraco", src: "lgTwsStd", srcs: ["lgDraco", "lgTwsStd"],
+    note: { txt: "Pew Pew Tactical's review of Century's Draco found no optics rail, and Century doesn't include a side optic mount; the Mini and Micro Draco are its shorter versions.", src: "lgDraco" } };
+});
+GSX_LG_GUNS["kalashnikov-usa-kp-9"] = { kind: "railcover", src: "lgKp9" };
+GSX_LG_GUNS["palmetto-state-armory-ak-v"] = { kind: "railcover", src: "lgAkv", note: { txt: "GunMag Warehouse's reviewer put a Holosun HS510C on the railed cover, and the cover held zero.", src: "lgAkv" } };
 var GSX_LG_CANT = "Barrett cants this rail 27 MOA for long range, so at 100 yards an optic on it starts out shooting about 27 MOA (some 28 in) high and needs that much downward adjustment to zero there.";
 
 // ---- the platforms this file handles, each with the kind a gun not in the table (and the base build) gets, and
@@ -553,7 +599,7 @@ function gsxLgPlates(o, sys) {
     var cur = b.picks.opticMount || null, rows = [];
     if (rr.how === "box" || rr.rail) rows.push({ id: "box-" + opt.id, m: opt.brand, n: "Mount in the box", sys: "In the optic's box", mat: null, oz: null, usd: null, note: "Comes with the " + gsxFitName(opt) + ": " + rr.r.box + ".", s: "fit:" + rr.r.src, cur: rr.how === "box" && !cur });
     rr.mounts.forEach(function (m) {
-      rows.push({ id: m.id, m: m.brand, n: m.name, sys: rr.rail ? (fit.sys.check ? "Sold separately, for a drilled and tapped receiver" : rr.mounts.length > 1 ? "Sold separately, one of these needed" : "Sold separately, needed") : rr.how === "box" ? "Sold separately, in its place" : "Sold separately", mat: m.p.mat || null, h: m.p.h, oz: null, usd: m.p.usd, note: "For " + m.p.made + ". Carries " + (rr.rail ? m.p.what.charAt(0).toLowerCase() + m.p.what.slice(1) : "the " + m.p.what) + ".", s: "fit:" + m.p.src[0], cur: cur === m.id });
+      rows.push({ id: m.id, m: m.brand, n: m.name, sys: rr.rail ? (fit.sys.check ? fit.sys.check.row || "Sold separately, for a drilled and tapped receiver" : rr.mounts.length > 1 ? "Sold separately, one of these needed" : "Sold separately, needed") : rr.how === "box" ? "Sold separately, in its place" : "Sold separately", mat: m.p.mat || null, h: m.p.h, oz: null, usd: m.p.usd, note: "For " + m.p.made + ". Carries " + (rr.rail ? m.p.what.charAt(0).toLowerCase() + m.p.what.slice(1) : "the " + m.p.what) + ".", s: "fit:" + m.p.src[0], cur: cur === m.id });
     });
     var lead = rr.how === "box" ? "The " + gsxFitName(opt) + " comes with its own mount" + (rr.mounts.length ? "; " + rr.mounts.length + (rr.mounts.length === 1 ? " other mount is" : " other mounts are") + " made for it." : ".")
       : rr.how === "mount" && !rr.rail ? rr.mounts.length + (rr.mounts.length === 1 ? " mount carries" : " mounts carry") + " the " + gsxFitName(opt) + " on the " + fit.gun.name + "."

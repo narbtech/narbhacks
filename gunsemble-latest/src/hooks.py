@@ -457,15 +457,25 @@ rep('{id:"opticMount",offers:["moss500"],label:"Optic mount",section:yae,options
     '{id:"opticMount",offers:["moss500"],label:"Optic mount",section:yae,options:pgt.concat(GSX_SG_MOUNTS),defaultId:null,optional:!0,hint:"Fitted for you when the gun or the optic needs one. Left empty, the optic goes on the receiver\'s own rail."}')
 hookpost('Agt', 'gsxLgReconcile')
 hookpost('Rgt', 'gsxSgAssemble')
+# the AK (12-20, code in real_fit_ak.js): the side mounts, gas-tube rails and railed top covers made for each catalogued
+# AK's rail pattern join its Optic mount and Top cover slots (the base AK keeps the base app's lists); after the base
+# reconcile Smt, a part not made for the rifle gives way to the one that is and an optic with nowhere to go gets the
+# side mount for its rail (gsxAkReconcile); the side mount and cover drawn for those parts are named as them (Mmt)
+rep('{id:"dustCover",offers:["ak.akm"],label:"Top cover",section:Une,options:tAe,',
+    '{id:"dustCover",offers:["ak.akm"],label:"Top cover",section:Une,options:tAe.concat(GSX_AK_COVERS),')
+rep('{id:"opticMount",offers:["ak.side-rail"],label:"Optic mount",section:Une,options:vmt,',
+    '{id:"opticMount",offers:["ak.side-rail"],label:"Optic mount",section:Une,options:vmt.concat(GSX_AK_MOUNTS),')
+hookpost('Smt', 'gsxAkReconcile')
+hookpost('Mmt', 'gsxAkAssemble')
 rep('  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };',
-    '  if (gsxLgIs(def.id)) { var gfsLg = gsxLgSysFor(def, fa); if (gfsLg) return gfsLg; }\n  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };')
+    '  if (gsxLgIs(def.id)) { var gfsLg = gsxLgSysFor(def, fa); if (gfsLg) return gfsLg; }\n  if (def.id === "ak") { var gfsAk = gsxAkSysFor(def, fa); if (gfsAk) return gfsAk; }\n  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };')
 # the co-witness of the MRO's separate mount (gsxLgCwRow) in the mounting panel and the co-witness view
 rep('var opt = gsxOpt(def, build, "optic"), od = gsxOpticFor(opt), sys = gsxSystemFor(def, fa);',
     'var opt = gsxOpt(def, build, "optic"), od = gsxLgCwRow(def, build, gsxOpticFor(opt)), sys = gsxSystemFor(def, fa);')
 rep('var cur = def && build ? gsxOpticFor(gsxOpt(def, build, "optic")) : null;',
     'var cur = def && build ? gsxLgCwRow(def, build, gsxOpticFor(gsxOpt(def, build, "optic"))) : null;')
 rep('  if (sys && sys.rv) { var __rvp = gsxRvPlates(o, sys); if (__rvp) return __rvp; }\n',
-    '  if (sys && sys.rv) { var __rvp = gsxRvPlates(o, sys); if (__rvp) return __rvp; }\n  if (sys && sys.lg) { var __lgp = gsxLgPlates(o, sys); if (__lgp) return __lgp; }\n')
+    '  if (sys && sys.rv) { var __rvp = gsxRvPlates(o, sys); if (__rvp) return __rvp; }\n  if (sys && sys.lg) { var __lgp = gsxLgPlates(o, sys); if (__lgp) return __lgp; }\n  if (sys && sys.ak) { var __akp = gsxAkPlates(o, sys); if (__akp) return __akp; }\n')
 # the optics table: Vortex packs the StrikeFire II with a lower 1/3 co-witness mount (vortexoptics.com, 12-20), and
 # Primary Arms gives the PLxC 1-8x24 a 30 mm tube (its page, 12-20)
 rep('n: "StrikeFire II", cat: "dot", fp: ["pic"], oz: 7.2, ozNote: "with the included cantilever mount", em: "tube", batt: "CR2", life: "Up to 80,000 h at setting 6", cw: "abs"',
