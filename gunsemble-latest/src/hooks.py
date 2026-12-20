@@ -476,6 +476,22 @@ rep('var cur = def && build ? gsxOpticFor(gsxOpt(def, build, "optic")) : null;',
     'var cur = def && build ? gsxLgCwRow(def, build, gsxOpticFor(gsxOpt(def, build, "optic"))) : null;')
 rep('  if (sys && sys.rv) { var __rvp = gsxRvPlates(o, sys); if (__rvp) return __rvp; }\n',
     '  if (sys && sys.rv) { var __rvp = gsxRvPlates(o, sys); if (__rvp) return __rvp; }\n  if (sys && sys.lg) { var __lgp = gsxLgPlates(o, sys); if (__lgp) return __lgp; }\n  if (sys && sys.ak) { var __akp = gsxAkPlates(o, sys); if (__akp) return __akp; }\n')
+# bolt-action rifles (12-20, code in real_fit_bolt.js): the scope bases made for each catalogued rifle's receiver, and
+# what the rifle comes with (its own rail, two-piece bases, integral mounts, or a drilled receiver with no base), join
+# the Scope base slot (the base bolt rifle keeps the base app's three); after the base reconcile ngt, the base follows
+# the rifle and the optic (gsxBoltReconcile); the base drawn is named as the rifle's own or the base fitted, and a
+# drilled receiver with no base draws none (agt); Vortex's 34 mm rings are blocked on 1-inch and 30 mm scopes (N2)
+rep('{id:"scopeBase",offers:["rem700.sa"],label:"Scope base",section:aV,options:GAe,',
+    '{id:"scopeBase",offers:["rem700.sa"],label:"Scope base",section:aV,options:GAe.concat(GSX_BOLT_BASES),')
+hookpost('N2', 'gsxBoltBlocked')
+hookpost('ngt', 'gsxBoltReconcile')
+hookpost('agt', 'gsxBoltAssemble')
+# the rifle is the "T3x TAC A1" (Athlon Outdoors' review and EGW's rail pages, read 12-20); the catalog had "TACT A1". The id stays.
+rep('St("Tikka","T3x TACT A1","Tikka T3x",Bn,{variant:"TACT A1"})', 'St("Tikka","T3x TAC A1","Tikka T3x",Bn,{variant:"TAC A1",id:"tikka-t3x-tact-a1"})')
+rep('  if (def.id === "ak") { var gfsAk = gsxAkSysFor(def, fa); if (gfsAk) return gfsAk; }\n',
+    '  if (def.id === "ak") { var gfsAk = gsxAkSysFor(def, fa); if (gfsAk) return gfsAk; }\n  if (def.id === "bolt") { var gfsBo = gsxBoltSysFor(def, fa); if (gfsBo) return gfsBo; }\n')
+rep('  if (sys && sys.ak) { var __akp = gsxAkPlates(o, sys); if (__akp) return __akp; }\n',
+    '  if (sys && sys.ak) { var __akp = gsxAkPlates(o, sys); if (__akp) return __akp; }\n  if (sys && sys.bolt) { var __bop = gsxBoltPlates(o, sys); if (__bop) return __bop; }\n')
 # the optics table: Vortex packs the StrikeFire II with a lower 1/3 co-witness mount (vortexoptics.com, 12-20), and
 # Primary Arms gives the PLxC 1-8x24 a 30 mm tube (its page, 12-20)
 rep('n: "StrikeFire II", cat: "dot", fp: ["pic"], oz: 7.2, ozNote: "with the included cantilever mount", em: "tube", batt: "CR2", life: "Up to 80,000 h at setting 6", cw: "abs"',

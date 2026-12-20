@@ -1424,6 +1424,8 @@ const fs = require('fs');
     });
     const FOOT = 'Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved Winchester XPR builds. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).';
     const VXF = 'Leupold VX-Freedom 3-9x40', PST = 'Vortex Viper PST Gen II 5-25x50 FFP', FMJ = '150 gr FMJ-BT (range)';
+    // the XPR ships drilled and tapped with no base: with a scope on, the first base made for its receiver is fitted (real_fit_bolt.js, 12-20)
+    const XPRBASE = 'EGW Winchester XPR Short Action Picatinny Rail, 0 MOA (42603)';
     const FOLLOW = 'scope, scope base, scope rings, barrel and muzzle device', FOLLOW_OR = 'scope, scope base, scope rings, barrel or muzzle device';
     const SAME = 'The build on screen has the same ' + FOLLOW + ' as when you recorded, and the same load picked on this card.';
     const OPEN = 'YOUR ZERO | Zeroed (sighted in) at the range? Record it here. Gunsemble will then tell you when the ';
@@ -1457,7 +1459,7 @@ const fs = require('fs');
     const r0 = JSON.stringify(r);
     T('the record holds the day, the distance, the load and the parts, on this device, with nothing else kept for the gun',
       r0 === JSON.stringify({ zd: { at: days.today, d: 100, cart: '308win', load: '308-150-fmj', ln: FMJ, hold: [
-        { k: 'sight', l: 'Scope', id: 'o:ba-op-vxf', n: VXF }, { k: 'seat:scopeBase', l: 'Scope base', id: 'ba-base-factory', n: 'One-piece Picatinny base' },
+        { k: 'sight', l: 'Scope', id: 'o:ba-op-vxf', n: VXF }, { k: 'seat:scopeBase', l: 'Scope base', id: 'bo-egw-xpr-0', n: XPRBASE },
         { k: 'seat:rings', l: 'Scope rings', id: 'ba-rg-auto', n: 'Rings matched to the scope' }, { k: 'barrel', l: 'Barrel', id: 'ba-bbl-sp-22', n: 'Sporter contour, 22"' }, { k: 'muzzle', l: 'Muzzle device', id: 'none', n: 'none' }] } }), r);
     await key('#gsx-zd-rec');
     b = (await blk()) || {};
@@ -1552,7 +1554,7 @@ const fs = require('fs');
     const NOTE = 'Gunsemble had not tied this zero record to one gun when this file was made, so it may be for another Winchester XPR.';
     T('the owner file shows the zero on record, and the file it saves lists the setup it was shot with and that the record was shared by unsaved builds',
       of.dlg === 'ZERO ON RECORD | 200 yd, shot ' + nice(days.earlier) + '. Ammunition you zeroed with: not added (you can add it on the zero card). Load picked on the zero card: ' + FMJ + '. It goes into the owner file when you save it.' &&
-      of.row === '200 yd, shot ' + nice(days.earlier) + '. Recorded with: Scope: ' + PST + '; Scope base: One-piece Picatinny base; Scope rings: High Picatinny rings; Barrel: Sporter contour, 22&quot;; Muzzle device: none; Load picked in Gunsemble: ' + FMJ + '. ' + NOTE, of);
+      of.row === '200 yd, shot ' + nice(days.earlier) + '. Recorded with: Scope: ' + PST + '; Scope base: ' + XPRBASE + '; Scope rings: High Picatinny rings; Barrel: Sporter contour, 22&quot;; Muzzle device: none; Load picked in Gunsemble: ' + FMJ + '. ' + NOTE, of);
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     // remove it, from the keyboard
     await zeroCard(); await key('#gsx-zd-rm');
