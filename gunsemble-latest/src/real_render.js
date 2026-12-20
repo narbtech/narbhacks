@@ -346,6 +346,19 @@ var GSX_PR_FPARS = [
   "  if ( q.x > 3.5 ) { vec2 dg = abs( fract( vec2( u, v ) / q.z ) - 0.5 ); return smoothstep( 0.2, 0.3, max( dg.x, dg.y ) ); }",
   "  float r = 0.5 + 0.5 * cos( 6.2832 * v / q.z ); return r * r * ( 3.0 - 2.0 * r );",
   "}",
+  // Types from 6 up are moulded patterns that follow a curved surface, so a vertex carries the pattern's own
+  // coordinates (mm, across and along) where the other types carry an angle and a pitch: 6 square flat-topped
+  // studs 2.2 mm apart, 7 the same with every other column half a pitch along, 8 one channel along the surface at
+  // across = 0. x = height from 0 to 1, y = how open the place is (0 against a stud's foot or in the channel).
+  "vec2 gsxStud( vec2 p, float ty ) {",
+  "  if ( ty > 7.5 ) { float g = smoothstep( 0.32, 0.78, abs( p.x ) ); return vec2( g, g ); }",
+  "  vec2 d;",
+  "  if ( ty > 6.5 ) { float c = floor( p.x / 2.2 + 0.5 ); d = vec2( p.x - c * 2.2, ( fract( p.y / 2.2 - 0.5 * mod( c, 2.0 ) + 0.5 ) - 0.5 ) * 2.2 ); }",
+  "  else d = ( fract( p / 2.2 ) - 0.5 ) * 2.2;",
+  "  d *= d; float m = sqrt( sqrt( d.x * d.x + d.y * d.y ) );",
+  "  float h = 1.0 - smoothstep( 0.3, 0.6, m );",
+  "  return vec2( h, max( h, smoothstep( 0.4, 1.0, m ) ) );",
+  "}",
   // reflections come from panels at a finite distance: a flat face shows a gradient along its length
   "vec3 gsxPrPar( vec3 dir ) { vec3 p = vGsxW - gsxRig.xyz; float b = dot( p, dir ); float c = dot( p, p ) - gsxRig.w * gsxRig.w; float t = - b + sqrt( max( b * b - c, 0.0 ) ); return normalize( p + t * dir ); }",
   // one sharp edge near this fragment: d = distance to it (mm), px = one pixel across it (mm), nb = the face
@@ -421,19 +434,21 @@ var GSX_PR_FBODY = [
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
-  "    float tRes = smoothstep( 1.3, 3.2, tQ.z / tPx );",
-  "    float tDep = tQ.z * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : 0.075 ) ) ) );",
-  "    float tH0; float tHx; float tHy;",
-  "    if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
+  "    bool tOwn = tQ.x > 5.5; float tPit = tOwn ? ( tQ.x > 7.5 ? 3.0 : 2.2 ) : tQ.z;",
+  "    float tRes = smoothstep( 1.3, 3.2, tPit / tPx );",
+  "    float tDep = tOwn ? 0.46 : tQ.z * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : 0.075 ) ) ) );",
+  "    float tH0; float tHx; float tHy; float tOp = 0.0;",
+  "    if ( tOwn ) { vec2 tU = tQ.yz; vec2 tS0 = gsxStud( tU, tQ.x ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tQ.x ).x; tHy = gsxStud( tU + dFdy( tU ), tQ.x ).x; }",
+  "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
   "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
   "    if ( tRes > 0.0 ) {",
   "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
   "      vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
   "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
-  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : 0.35 ) ) );",
+  "      float tAo = tOwn ? mix( 1.0, 0.42 + 0.58 * tOp, tRes * tW ) : mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : 0.35 ) ) );",
   "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
   "    }",
-  "    float tFar = ( 1.0 - tRes ) * tW;",
+  "    float tFar = ( 1.0 - tRes ) * tW * ( tOwn ? 0.55 : 1.0 );",
   "    roughnessFactor += ( tQ.x < 1.5 ? 0.14 : 0.1 ) * tFar + ( tQ.x < 1.5 ? 0.05 : 0.0 ) * tW;",
   "    diffuseColor.rgb *= 1.0 - ( tQ.x < 1.5 ? 0.14 : 0.2 ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
   "  }",
@@ -481,6 +496,13 @@ var GSX_PR_FBODY = [
   "  if ( gsxGlob.z > 1.5 && gsxGlob.z < 2.5 ) { totalEmissiveRadiance = normal * 0.5 + 0.5; diffuseColor.rgb = vec3( 0.0 ); gsxSpecK = 0.0; }",
   "  if ( gsxGlob.z > 2.5 && gsxGlob.z < 3.5 ) { totalEmissiveRadiance = vec3( vGsxE.w < 0.5 ? 1.0 : 0.0, abs( vGsxN0.w ), fract( min( abs( vGsxE.x ), min( abs( vGsxE.y ), abs( vGsxE.z ) ) ) ) ); diffuseColor.rgb = vec3( 0.0 ); gsxSpecK = 0.0; }",
   "#endif",
+  "#else",
+  // the lite tier draws no pattern: a textured zone is a little rougher and darker, a moulded channel a dark line
+  "  if ( vGsxT.x > 0.02 ) {",
+  "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
+  "    float tK = tQ.x > 7.5 ? 2.0 * ( 1.0 - smoothstep( 0.3, 0.8, abs( tQ.y ) ) ) : ( tQ.x > 5.5 ? 0.5 : 1.0 );",
+  "    roughnessFactor += 0.1 * tW * min( tK, 1.0 ); diffuseColor.rgb *= 1.0 - 0.16 * tW * tK; gsxSpecK *= 1.0 - 0.2 * tW * tK;",
+  "  }",
   "#endif",
   "  roughnessFactor = clamp( roughnessFactor, 0.04, 1.0 );",
   "}",
@@ -598,7 +620,7 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr21" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr22" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {

@@ -53,17 +53,51 @@ hook('_6e', 'gsxArTrigger'); hook('D6e', 'gsxArTrigger2'); hook('O6e', 'gsxArHam
 hook('z6e', 'gsxArSelector'); hook('Q6e', 'gsxArSelector2')
 # M-LOK handguard: the clamp section sits nearly flush instead of a 1.5 mm oversize block
 rep('Pe(je(N(fne(n+1.5,8)),N(fne(n-1,8))),e,e+34,.9)', 'Pe(je(N(fne(n+.45,8),1.5),N(fne(n-1,8))),e,e+34,.5,2)')
-# ---------- striker pistol: SDF frame, magazines/base pads/magwells sheared onto the level grip bottom
+# ---------- striker pistol: laid out to a real pistol (see src/real_pistol_slide.js). The app's own layout constants
+# move with it: slide flats 3.3 mm shorter, frame line higher, grip origin 3.7 mm lower and raked 21.1 degrees,
+# the rail moulded into the dust cover, the trigger guard where the real one is.
+rep('Ds={SLIDE_LEN:174,SLIDE_TOP:10.5,SLIDE_BOTTOM:-14.5,HALF_W:12.75,DECK_Y:8,DECK_X0:15,DECK_X1:61,RAIL_Y:-31,RAIL_X0:122,RAIL_X1:166,GUARD_FRONT:110.5,SPRING_Y:-11.2,THREAD_X0:176,THREAD_X1:189,RAKE:20}',
+    'Ds={SLIDE_LEN:174,SLIDE_TOP:10.5,SLIDE_BOTTOM:-11.2,HALF_W:12.75,DECK_Y:8,DECK_X0:17,DECK_X1:63,RAIL_Y:-26.5,RAIL_X0:133.5,RAIL_X1:171.5,GUARD_FRONT:117.5,SPRING_Y:-13.6,THREAD_X0:176,THREAD_X1:189,RAKE:21.1}')
+rep('dT=[66,-38],Rne=[-_5,-D5]', 'dT=[66.4,-41.7],Rne=[-_5,-D5]')
+hook('SMe','gsxPistolSlide')
+hookpost('MMe','gsxPistolPlate'); hookpost('kMe','gsxPistolBackplate'); hook('TMe','gsxPistolExtractor')
+hook('IMe','gsxPistolOpticCover'); hookpost('EMe','gsxPistolRear')
+# compensators carry the slide's real shoulder bevel
+rep('[12.75,r.round?7:8.3,r.round?3:0],[10.6,10.5,r.round?2:0],[-10.6,10.5,r.round?2:0],[-12.75,r.round?7:8.3,r.round?3:0]',
+    '[12.75,r.round?7.4:8.5,r.round?3:0],[9.4,10.5,r.round?2:0],[-9.4,10.5,r.round?2:0],[-12.75,r.round?7.4:8.5,r.round?3:0]')
 hook('zMe','gsxPistolFrame')
 hookpost('qMe','gsxPistolMag'); hookpost('jMe','gsxPistolBottom'); hookpost('YMe','gsxPistolBottom')
+# controls and small parts at their measured places (real_pistol_ctl.js); the trigger bar, the trigger housing and
+# the locking block move up with the frame's top
+hook('GMe','gsxPistolTrigger'); hook('KMe','gsxPistolPins'); hook('VMe','gsxPistolStop'); hook('WMe','gsxPistolLock'); hook('XMe','gsxPistolCatch')
+hookpost('HMe','gsxPistolUp'); hookpost('UMe','gsxPistolUp'); hookpost('FMe','gsxPistolUp')
+# magazine: on the real pistol it stands 5.5 mm further forward in the grip (its top round then lies just behind the
+# chamber) and its top comes up with the frame; the floor plate is as long as the magazine well with a toe under
+# the front strap's lip, and ends short of the heel
+rep('o=-18.5,s=9.4,l=40.6', 'o=-15.2,s=3.9,l=35.1')
+rep('[Mr(e+.5,4.5),Mr(m,3.5),Mr(m,47),Mr(e+.5,46)],2.2)', '[Mr(e+.5,-2.5),Mr(m,-2.9),Mr(m,38.6),Mr(e+.5,37.6)],2.2)')
+rep('let m=e+(d==="ext"?11.5:6.5)', 'let m=e+(d==="ext"?11.5:8.5)')
+rep('[Mr(e+.5,4.5),Mr(m-3,.5),[...Mr(m,-1.6),1],Mr(m,47.5),Mr(e+.5,46)],2)', '[Mr(e+.5,-2.4),Mr(m-3,-3.6),[...Mr(m,-5),1],Mr(m,38.8),Mr(e+.5,37.6)],2)')
+rep('Mr((e+m)/2,22)', 'Mr((e+m)/2,18)')
+rep('[Mr(r+.6,.6),Mr(m,.6),Mr(m,49),Mr(r+.6,49)],3)', '[Mr(r+.6,-2.2),Mr(m,-2.2),Mr(m,50.6),Mr(r+.6,50.6)],3)')
+# base pads replace the floor plate, so they have its footprint
+rep('i=[Mr(n,.8),r.slant?Mr(a-5,.8):Mr(a,r.toe?-2.6:.8),[...Mr(a,48.5),5],Mr(n,48.5)]',
+    'i=[Mr(n,-2.5),r.slant?Mr(a-5,-2.5):Mr(a,r.toe?-5.4:-2.7),[...Mr(a,39),4],Mr(n,38.2)]')
+rep('N([Mr(n+5,12),Mr(a-5,12),Mr(a-5,37),Mr(n+5,37)],2.5)', 'N([Mr(n+5,6),Mr(a-5,6),Mr(a-5,31),Mr(n+5,31)],2.5)')
+rep('N([Mr(l,6),Mr(l+1.4,6),Mr(l+1.4,42),Mr(l,42)])', 'N([Mr(l,1),Mr(l+1.4,1),Mr(l+1.4,35),Mr(l,35)])')
+rep('let[l,c]=Mr(n+5,.4)', 'let[l,c]=Mr(n+5,-2.9)')
+# magwells: the opening follows the magazine
+rep('kpt(12.4,e-22,e+22,6.4,43.6)', 'kpt(12.4,e-22,e+22,0.9,38.1)')
+rep('N([Mr(n+5,10),Mr(a-4,8),Mr(a-4,40),Mr(n+5,40)],2)', 'N([Mr(n+5,5),Mr(a-4,3),Mr(a-4,36),Mr(n+5,36)],2)')
+rep('Mr(d,9),Mr(d+1.4,9),Mr(d+1.4,41),Mr(d,41)', 'Mr(d,4),Mr(d+1.4,4),Mr(d+1.4,37),Mr(d,37)')
+# callout anchors follow the parts
+rep('light:[144+h,-44,0]', 'light:[152+h,-40,0]')
+rep('controls:[62,-17,-26]', 'controls:[55,-15,-26]')
 # textured grip panels: a second frame material that follows the frame finish with a coarse pebble texture
 rep('lvt={receiver:"black",handguard:"black",furniture:"black",slide:"nitride",frame:"black",barrel:"nitride",metal:"blued",grips:"walnut"}',
     'lvt={receiver:"black",handguard:"black",furniture:"black",furnitureCheck:"black",receiverEngr:"black",slide:"nitride",frame:"black",frameTex:"black",barrel:"nitride",metal:"blued",grips:"walnut"}')
 rep('let o=Nm[e[t]]??Nm[r];n=`${t}:${o.id}`,a=fvt(t,o)', 'let o=Nm[e[t==="frameTex"?"frame":t==="furnitureCheck"?"furniture":t==="receiverEngr"?"receiver":t]]??Nm[r];n=`${t}:${o.id}`,a=fvt(t,o)')
 rep('if(cvt.has(t))return gi.polymer(e.color);', 'if(t==="frameTex")return{...gi.polymer(e.color),normal:"pebble",normalScale:.8,roughness:.74,sheen:.12};if(cvt.has(t))return gi.polymer(e.color);')
-# slide serrations: flat-bottomed grooves with chamfered edges instead of saw-tooth fins
-rep('d=b=>Ut(Tr(N([[b,11.35],[b+3.3,12.77],[b+3.3,13.6],[b,13.6]]),-12.4,7.5),u,[b+1.6,-2.5,0])',
-    'd=b=>Ut(Tr(N([[b+.85,11.6],[b+2.45,11.6],[b+2.95,13.6],[b+.35,13.6]]),-12.4,7.5),u,[b+1.6,-2.5,0])')
 # ---------- 1911: laid out to a real pistol (see src/real_m1911.js). The app's own layout constants move with it:
 # slide 190.5 mm, frame line 5.8 mm higher, breech 14 mm further back, grip origin on the real front strap.
 rep('gn={SLIDE_LEN:207,SLIDE_TOP:11.2,SLIDE_BOTTOM:-19.5,BREECH_X:80,DECK_Y:6.6,DECK_X0:20,DECK_X1:64,PLATE_T:2.2,SPRING_Y:-14.2,FRAME_TOP:-20.1,FRAME_FRONT:184,RAIL_Y:-40,RAIL_X0:118,RAIL_X1:182,GUARD_FRONT:114.5,MUZZLE_X:207.4,THREAD_X1:221,RAKE:18,HAMMER_PIVOT:[8,-24.5],SAFETY_PIVOT:[2,-22.8],STOP_PIN:[104,-27],SEAR_PIN:[17,-30],GRIP_END:88,GRIP_END_COMPACT:75},_ae=t=>207+(t-5)*25.4,Dae=t=>Math.min(t,207)-23,',
