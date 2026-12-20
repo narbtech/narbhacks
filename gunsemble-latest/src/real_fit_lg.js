@@ -329,6 +329,7 @@ function gsxLgFitFor(b) {
     if (!b || !gsxLgIs(b.platform)) return null;
     var pl = GSX_LG_PLAT[b.platform], g = (b.firearmId && GSX_LG_GUNS[b.firearmId]) || null, kind = g ? g.kind : pl.kind, sys = GSX_LG_SYS[kind];
     if (!sys) return null; // kind "skip": not done here yet
+    if (g && g.sysx) sys = Object.assign({}, sys, g.sysx); // a gun's own wording of its system's sentences
     if (pl.bypass && pl.bypass(b)) return null; // the shotgun: a cantilever barrel or the XS ShotRail carries the optic
     var srcs = g ? g.srcs || (g.src ? [g.src] : []) : [];
     return { id: b.firearmId || null, plat: b.platform, gun: { name: gsxLgName(b.firearmId, b.platform), kind: kind, src: g && g.src || null, srcs: srcs, cant: g && g.cant || 0, note: g && g.note || null, extra: g && g.extra || null }, sys: sys };
@@ -367,7 +368,19 @@ function gsxLgSrcLinks(keys) {
 function gsxLgMountDrawn(def) { return !(def && gsxLgIs(def.id) && def.id !== "shotgun"); }
 
 // ---- verdicts (from gsxFitGu, the hook on the base app's gu)
+// A "check" gun (sys.check: the shotgun's second pass): its maker's page does not say that its receiver is drilled and
+// tapped, while a rail is made for the drilled receivers of its family; a fit on that rail is "not verified", with
+// the reason first and its own tag (gsxFitTag)
 function gsxLgGu(def, build, slot, opt) {
+  var v = gsxLgGu0(def, build, slot, opt);
+  try {
+    if (!v || v.state !== "CONFIRMED") return v;
+    var fit = gsxLgFitFor(build), c = fit && fit.sys.check; if (!c) return v;
+    return gsxFitV("UNVERIFIED", [{ code: "gsx.fit.check", text: gsxLgT(c.why, fit), source: gsxFitSrcOf(fit.gun.src || c.src) }].concat(v.reasons || []),
+      gsxLgT(c.head || "Fits only if the {g}'s receiver is drilled and tapped", fit), Object.assign({}, v.gsxFit || {}, { check: 1, tag: c.tag || null }));
+  } catch (e) { return v; }
+}
+function gsxLgGu0(def, build, slot, opt) {
   if (!slot || !opt || !build || (slot.id !== "optic" && slot.id !== "opticMount")) return null;
   var fit = gsxLgFitFor(build); if (!fit) return null;
   if (slot.id === "opticMount") {
@@ -395,7 +408,7 @@ function gsxLgGu(def, build, slot, opt) {
   if (!fit.sys.ar && rr2.how !== "none") tail.push({ code: "gsx.fit.note", text: "The co-witness heights its maker gives are for AR-15 iron sights." });
   if (rr2.how === "none" && fit.sys.noneWhy) {
     var rl = gsxLgRails(fit), rm = rl ? GSX_LG_MOUNT_BY_ID[rl[0]] : null;
-    return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: gsxLgT(fit.sys.noneWhy, fit, opt), source: gsxFitSrcOf(fit.sys.none ? fit.gun.src : rm ? rm.p.src[0] : null) }].concat(tail.filter(function (x) { return fit.sys.none && x.code === "gsx.fit.note"; })));
+    return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: gsxLgT(fit.sys.noneWhy, fit, opt), source: gsxFitSrcOf(fit.sys.noneSrc || (fit.sys.none ? fit.gun.src : rm ? rm.p.src[0] : null)) }].concat(tail.filter(function (x) { return fit.sys.none && x.code === "gsx.fit.note"; })));
   }
   if (rr2.how === "none")
     return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: gsxLgT("The {g} takes an optic on " + fit.sys.railOf + ", and only optics that come with their own Picatinny mount are listed for it. The {o} needs a riser or cantilever mount as well, and no source gives the height that would put it at.", fit, opt), source: gsxFitSrcOf(fit.sys.rail && GSX_LG_MOUNT_BY_ID[fit.sys.rail] ? GSX_LG_MOUNT_BY_ID[fit.sys.rail].p.src[0] : null) }]);
@@ -490,7 +503,7 @@ function gsxLgPlates(o, sys) {
     var cur = b.picks.opticMount || null, rows = [];
     if (rr.how === "box" || rr.rail) rows.push({ id: "box-" + opt.id, m: opt.brand, n: "Mount in the box", sys: "In the optic's box", mat: null, oz: null, usd: null, note: "Comes with the " + gsxFitName(opt) + ": " + rr.r.box + ".", s: "fit:" + rr.r.src, cur: rr.how === "box" && !cur });
     rr.mounts.forEach(function (m) {
-      rows.push({ id: m.id, m: m.brand, n: m.name, sys: rr.rail ? (rr.mounts.length > 1 ? "Sold separately, one of these needed" : "Sold separately, needed") : rr.how === "box" ? "Sold separately, in its place" : "Sold separately", mat: m.p.mat || null, h: m.p.h, oz: null, usd: m.p.usd, note: "For " + m.p.made + ". Carries " + (rr.rail ? m.p.what.charAt(0).toLowerCase() + m.p.what.slice(1) : "the " + m.p.what) + ".", s: "fit:" + m.p.src[0], cur: cur === m.id });
+      rows.push({ id: m.id, m: m.brand, n: m.name, sys: rr.rail ? (fit.sys.check ? "Sold separately, for a drilled and tapped receiver" : rr.mounts.length > 1 ? "Sold separately, one of these needed" : "Sold separately, needed") : rr.how === "box" ? "Sold separately, in its place" : "Sold separately", mat: m.p.mat || null, h: m.p.h, oz: null, usd: m.p.usd, note: "For " + m.p.made + ". Carries " + (rr.rail ? m.p.what.charAt(0).toLowerCase() + m.p.what.slice(1) : "the " + m.p.what) + ".", s: "fit:" + m.p.src[0], cur: cur === m.id });
     });
     var lead = rr.how === "box" ? "The " + gsxFitName(opt) + " comes with its own mount" + (rr.mounts.length ? "; " + rr.mounts.length + (rr.mounts.length === 1 ? " other mount is" : " other mounts are") + " made for it." : ".")
       : rr.how === "mount" && !rr.rail ? rr.mounts.length + (rr.mounts.length === 1 ? " mount carries" : " mounts carry") + " the " + gsxFitName(opt) + " on the " + fit.gun.name + "."
@@ -532,7 +545,7 @@ function gsxLgReconcile(res, before) {
     var nm = r.mounts[0]; if (!nm) return null;
     picks.opticMount = nm.id;
     res.changes.push(mount ? gsxFitName(mount) + " swapped for the " + gsxFitName(nm) + (r.rail ? ", a rail made for the " + fit.gun.name + "." : ": the " + gsxFitName(opt) + " needs a mount made for it.")
-      : "Optic mount fitted: the " + gsxFitName(nm) + (r.rail ? ", which the " + fit.gun.name + " needs for any optic." : ", which the " + gsxFitName(opt) + " needs on the rail."));
+      : "Optic mount fitted: the " + gsxFitName(nm) + (r.rail ? ", which the " + fit.gun.name + " needs for any optic" + (fit.sys.check ? " (" + (fit.sys.check.fit || "it fits only a receiver drilled and tapped for it") + ")." : ".") : ", which the " + gsxFitName(opt) + " needs on the rail."));
   } catch (e) {}
   return null;
 }

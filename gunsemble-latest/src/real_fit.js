@@ -3179,7 +3179,10 @@ function gsxFitTagEl(text, c, bd) {
   return gsxH("span", { style: { display: "inline-flex", alignItems: "center", fontSize: "11px", lineHeight: "16px", padding: "0 6px", borderRadius: "999px", border: "1px solid " + bd, color: c, whiteSpace: "nowrap" } }, text);
 }
 function gsxFitTag(v) {
-  var f = v && v.gsxFit; if (!f || v.state !== "CONFIRMED") return null;
+  var f = v && v.gsxFit; if (!f) return null;
+  // the long-gun fit's "check" guns (real_fit_lg.js): a rail made for drilled and tapped receivers of the gun's family
+  if (f.check && v.state === "UNVERIFIED") return gsxFitTagEl(f.tag || "If drilled and tapped", "#e8c46a", "rgba(232,196,106,.45)");
+  if (v.state !== "CONFIRMED") return null;
   if (f.how === "direct") return gsxFitTagEl("Mounts direct", "#3ddc97", "rgba(61,220,151,.45)");
   if (f.how === "plate") return gsxFitTagEl("Needs plate", "#c9d3df", "rgba(180,191,205,.45)");
   // revolvers (real_fit_rv.js): the mount comes in the optic's box, or is sold separately
