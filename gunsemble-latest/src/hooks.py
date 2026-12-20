@@ -439,8 +439,13 @@ rep('{id:"magnifier",offers:["picatinny"],label:"Magnifier",section:yne,options:
     '{id:"opticMount",offers:["picatinny"],label:"Optic mount",section:yne,options:GSX_LG_MOUNTS,defaultId:null,optional:!0,hint:"Fitted for you when the optic needs one; an optic whose own mount comes in its box needs none."},'
     '{id:"magnifier",offers:["picatinny"],label:"Magnifier",section:yne,options:opt,defaultId:null,optional:!0,hint:"Flips in behind a red dot or holographic sight."}')
 hookpost('mpt', 'gsxLgReconcile')
+# the bullpup (12-20): the same Optic mount slot before its magnifier, and the mount follows the optic (Zbt)
+rep('{id:"magnifier",offers:["picatinny"],label:"Magnifier",section:woe,options:nT,defaultId:null,optional:!0,hint:"Flips in behind a red dot or holographic sight."}',
+    '{id:"opticMount",offers:["picatinny"],label:"Optic mount",section:woe,options:GSX_LG_MOUNTS,defaultId:null,optional:!0,hint:"Fitted for you when the optic needs one; an optic whose own mount comes in its box needs none."},'
+    '{id:"magnifier",offers:["picatinny"],label:"Magnifier",section:woe,options:nT,defaultId:null,optional:!0,hint:"Flips in behind a red dot or holographic sight."}')
+hookpost('Zbt', 'gsxLgReconcile')
 rep('  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };',
-    '  if (def.id === "ar15") { var gfsLg = gsxLgSysFor(def, fa); if (gfsLg) return gfsLg; }\n  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };')
+    '  if (gsxLgIs(def.id)) { var gfsLg = gsxLgSysFor(def, fa); if (gfsLg) return gfsLg; }\n  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };')
 # the co-witness of the MRO's separate mount (gsxLgCwRow) in the mounting panel and the co-witness view
 rep('var opt = gsxOpt(def, build, "optic"), od = gsxOpticFor(opt), sys = gsxSystemFor(def, fa);',
     'var opt = gsxOpt(def, build, "optic"), od = gsxLgCwRow(def, build, gsxOpticFor(opt)), sys = gsxSystemFor(def, fa);')
