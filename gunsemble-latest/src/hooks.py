@@ -382,6 +382,32 @@ rep('  // ---------- rifle red dots / holographic / prism', '  ...gsxFitSigOptic
 rep('var GSX_OPT_SRC = {', 'var GSX_OPT_SRC = {\n  ...gsxFitSigOptSrc(),')
 rep('var micro = /407k|507k|rmsc|r0-elite|', 'var micro = /407k|507k|rmsc|romeox-compact|r0-elite|')
 
+# ---------- revolver optic fit (2026-12-20; code in real_fit_rv.js): a revolver in the table lists only the optics a
+# mount its maker (or a mount maker) names for it carries, on that mount; the others get a note on why none fits.
+# The real mounts join the Optic mount slot after the base app's three generic stand-ins.
+rep('p:{mount:"barrel"}}],{category:"optic.mount",requires:["sw.kl-frame"]})',
+    'p:{mount:"barrel"}}].concat(gsxRvMounts()),{category:"optic.mount",requires:["sw.kl-frame"]})')
+# the base rule asks the table first (undefined keeps the base rule: adjustable rear sight, a 4-inch barrel for a rail)
+rep('case"optic":case"opticMount":return Tc(t,"sights")?.p?.rear==="fixed"?',
+    'case"optic":case"opticMount":{let __rv=gsxRvBlocked(t,e,r);if(__rv!==void 0)return __rv}return Tc(t,"sights")?.p?.rear==="fixed"?')
+# a removed optic on a revolver in the table says why in the table's words, not "no screw holes for the rail"
+rep('c==="optic"||c==="opticMount"?e.push(R0t(a)==="fixed"?', 'c==="optic"||c==="opticMount"?e.push(R0t(a)==="fixed"&&!gsxRvFitFor(a)?')
+# the assembler: a mount that does not stand in for the rear sight (the T.O.R.O. plate, a factory rail) is drawn on a
+# fixed-sight revolver too; a table mount is drawn in its system's style; a barrel rail keeps the rear sight
+rep('M=b.p?.rear,T=M==="adjustable"?Tc(t,"opticMount"):void 0,C=M==="adjustable"?Tc(t,"optic"):void 0,E=$g(T,"mount")||(C?"strap":"")',
+    'M=b.p?.rear,gRvA=M==="adjustable"||gsxRvAnyRear(t),T=gRvA?Tc(t,"opticMount"):void 0,C=gRvA?Tc(t,"optic"):void 0,E=gsxRvStyle(t,T)||$g(T,"mount")||(C?"strap":"")')
+rep('}else{let Fe=!!b.p?.outline;u("rear-sight"', '}if(!E||gsxRvKeepRear(t,T)){let Fe=!!b.p?.outline;u("rear-sight"')
+# factory sights the table gives a revolver (the T.O.R.O.'s blade front and top-strap gutter rear), after the base list
+rep('p:{front:"sablade",rear:"fixed",outline:!1}}],{category:"sight.iron",requires:["sw.kl-frame"]})',
+    'p:{front:"sablade",rear:"fixed",outline:!1}}].concat(gsxRvSights()),{category:"sight.iron",requires:["sw.kl-frame"]})')
+hookpost('E0t', 'gsxRvReconcile')
+hookpost('P0t', 'gsxRvAssemble')
+# the mounting panel: the revolver's own system (or why none fits), and the mounts that carry the optic on it
+rep('if (def.id === "m1911" && fa) { var gfs19 = gsxFitSysFor(fa); if (gfs19) return gfs19; }',
+    'if (def.id === "revolver" && fa) { var gfsRv = gsxRvSysFor(def, fa); if (gfsRv) return gfsRv; }\n  if (def.id === "m1911" && fa) { var gfs19 = gsxFitSysFor(fa); if (gfs19) return gfs19; }')
+rep('function GsxPlates(props) {\n  var o = props.o, sys = props.sys;\n',
+    'function GsxPlates(props) {\n  var o = props.o, sys = props.sys;\n  if (sys && sys.rv) { var __rvp = gsxRvPlates(o, sys); if (__rvp) return __rvp; }\n')
+
 # ---------- landing page (Dominic, 12-19; code in real_home.js): the app opens on five fully kitted builds with live totals
 hook('hje', 'gsxHomeHero')
 hook('avt', 'gsxAvtHold')  # builds opened on the landing page are not saved as the user's own build

@@ -3041,6 +3041,7 @@ function gsxFitV(state, reasons, headline, extra) {
   return v;
 }
 function gsxFitGu(def, build, slot, opt) {
+  if (def && def.id === "revolver") return gsxRvGu(def, build, slot, opt); // real_fit_rv.js
   if (!def || (def.id !== "pistol" && def.id !== "m1911") || !slot || !opt || !build) return null;
   if (slot.id !== "optic" && slot.id !== "opticPlate") return null;
   var fit = gsxFitFor(build);
@@ -3088,6 +3089,7 @@ function gsxFitKind(k) { var s = GSX_FIT_SRC[k]; return s ? s.kind : null; }
 function gsxFitHide(build, slot, opt) {
   try {
     if (!slot || !opt || !build) return false;
+    if (build.platform === "revolver") return gsxRvHide(build, slot, opt); // real_fit_rv.js
     // the 1911: a gun in the table lists its own plates and optics; any other keeps the base app's generic plates
     if (build.platform === "m1911") {
       if (slot.id !== "optic" && slot.id !== "opticPlate") return false;
@@ -3117,6 +3119,7 @@ function gsxFitHide(build, slot, opt) {
 function gsxFitOrder(build, slot, list) {
   try {
     if (!slot || slot.id !== "optic" || !list || list.length < 2) return list;
+    if (build && build.platform === "revolver") return gsxRvOrder(build, slot, list); // real_fit_rv.js
     var fit = gsxFitFor(build); if (!fit) return list;
     var rank = function (o) { var r = gsxFitOptic(fit, o); return !r ? 3 : r.how === "direct" ? 0 : r.how === "plate" ? 1 : 2; };
     return list.map(function (o, i) { return { o: o, i: i, r: rank(o) }; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.o; });
@@ -3126,6 +3129,7 @@ function gsxFitOrder(build, slot, list) {
 // on a gun in the table, and its pin only while a plate is on the build. Other platforms are left as they were.
 function gsxFitShown(def, slot, mode) {
   try {
+    if (def && def.id === "revolver") return gsxRvShown(def, slot, mode); // real_fit_rv.js
     if (def && def.id === "m1911" && slot && slot.id === "opticPlate") {
       var b19 = ue.getState().build, f19 = gsxFitFor(b19);
       if (!f19) return true;
@@ -3153,6 +3157,10 @@ function gsxFitTag(v) {
   var f = v && v.gsxFit; if (!f || v.state !== "CONFIRMED") return null;
   if (f.how === "direct") return gsxFitTagEl("Mounts direct", "#3ddc97", "rgba(61,220,151,.45)");
   if (f.how === "plate") return gsxFitTagEl("Needs plate", "#c9d3df", "rgba(180,191,205,.45)");
+  // revolvers (real_fit_rv.js): the mount comes in the optic's box, or is sold separately
+  if (f.how === "gunplate") return gsxFitTagEl("On factory plate", "#3ddc97", "rgba(61,220,151,.45)");
+  if (f.how === "inbox") return gsxFitTagEl("Mount in box", "#3ddc97", "rgba(61,220,151,.45)");
+  if (f.how === "mount") return gsxFitTagEl("Needs mount", "#c9d3df", "rgba(180,191,205,.45)");
   return null;
 }
 // the phone carousel's card: the badge with the tag under it
@@ -3163,6 +3171,7 @@ function gsxFitSw(Sw, v) {
 // kind 0: desktop accordion, 1: phone sheet, 2: slot page
 function gsxFitNote(slot, kind) {
   try {
+    var stR = ue.getState(); if (stR.def && stR.def.id === "revolver") return gsxRvNote(slot, kind, stR); // real_fit_rv.js
     if (!slot || (slot.id !== "optic" && slot.id !== "opticPlate")) return null;
     var st = ue.getState(); if (!st.def || (st.def.id !== "pistol" && st.def.id !== "m1911")) return null;
     var fit = gsxFitFor(st.build); if (!fit) return null;
@@ -3183,9 +3192,9 @@ function gsxFitDa(t) {
   return { amount: p.usd, kind: s && s.kind === "retailer" ? "sample" : "msrp", source: s };
 }
 function gsxFitInBox(stacked, className, t) {
-  var gun = !!(t && t.p && t.p.gsxGunBox);
-  return gsxH("span", { className: (className ? className + " " : "") + "whitespace-nowrap font-display text-[11px] font-medium text-fog-400", title: gun ? "Comes in the box with the pistol, so it adds nothing to the total" : "Comes in the box with the optic, so it adds nothing to the total" },
-    gun ? (stacked ? "With the pistol" : "Comes with the pistol") : (stacked ? "In the box" : "In the optic's box"));
+  var gun = !!(t && t.p && t.p.gsxGunBox), kind = t && t.p && t.p.gsxRv ? "revolver" : "pistol";
+  return gsxH("span", { className: (className ? className + " " : "") + "whitespace-nowrap font-display text-[11px] font-medium text-fog-400", title: gun ? "Comes in the box with the " + kind + ", so it adds nothing to the total" : "Comes in the box with the optic, so it adds nothing to the total" },
+    gun ? (stacked ? "With the " + kind : "Comes with the " + kind) : (stacked ? "In the box" : "In the optic's box"));
 }
 
 // ---------- reconcile (hookpost on the pistol's emt): the plate follows the optic
