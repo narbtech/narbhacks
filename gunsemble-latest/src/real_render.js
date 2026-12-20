@@ -1,0 +1,1002 @@
+// Gunsemble photoreal pass (2026-12-10). Built to the design director's round-0 art direction
+// (design-review/round-0.md): a seven-panel studio in the camera's frame with black between the panels,
+// a backdrop that glows below the gun, one shared surface layer on every material (lot offsets, cloudy
+// mottling, rounded edges, placed wear, dust) and a lens pass. Everything is generated in code.
+// Every name starts gsxPr.
+var GSX_PR = {
+  key: 4.8,        // linear radiance of the key panel; the other panels are ratios of it
+  room: 0.006,     // what is left between the panels, as a ratio of the key
+  env: 1.0,        // scene.environmentIntensity
+  sun: 0.5,        // the shadow-casting light at the key: diffuse only, its highlight comes from the panel
+  wear: 0.2,       // use wear 0..1 (director: default 2 on a 0-10 scale)
+  pitchSign: -1,
+  rigR: 1.05,      // studio radius in gun lengths, for the parallax of reflections
+  sunAt: [-0.15, 0.80, 0.50],   // where the shadow-casting light sits: the middle of the key panel
+  shadowR: 5,
+  fov: 21,         // a longer lens than before (26): flatter, more like a product photograph
+  grain: 0.012,    // lens: luminance grain, about 1.25 levels RMS
+  sharp: 0.22, vignette: 0.12, glare: 0.10
+};
+// Panels: at = centre in gun lengths (x camera right, y up, z toward the camera), size = [along, across],
+// rad = radiance relative to the key, tint = linear RGB, kind picks the falloff.
+var GSX_PR_RIG = [
+  { id: "key",   at: [-0.15, 0.80, 0.50], size: [2.0, 0.55], rad: 1.0,  tint: [1.05, 1.0, 0.93], kind: "key" },
+  { id: "rim",   at: [0, 0.62, -0.80],    size: [2.6, 0.10], rad: 2.5,  tint: [0.97, 1.0, 1.06], kind: "crisp" },
+  { id: "fill",  at: [-0.75, 0.25, 0.90], size: [1.6, 1.3],  rad: 0.12, tint: [1.05, 1.0, 0.93], kind: "radial" },
+  // with reflections at a finite distance the muzzle end of a long gun looks past the fill: a weaker second
+  // fill on the other side keeps its flats from going to nothing, and leaves the fall-off along the gun
+  { id: "fillR", at: [0.85, 0.22, 0.85],  size: [1.5, 1.2],  rad: 0.06, tint: [1.0, 1.0, 1.0], kind: "radial" },
+  { id: "under", at: [0, -0.85, -0.30],   size: [1.8, 0.5],  rad: 0.08, tint: [1.22, 1.0, 0.74], kind: "soft" },
+  { id: "glow",  at: [0, 0.12, -1.20],    size: [2.4, 0.45], rad: 0.10, tint: [1.04, 1.0, 0.94], kind: "soft" },
+  { id: "edgeR", at: [1.00, 0.25, -0.70], size: [0.12, 1.3], rad: 2.0,  tint: [0.97, 1.0, 1.06], kind: "crisp" },
+  { id: "edgeL", at: [-1.00, 0.25, -0.70], size: [0.12, 1.3], rad: 1.2, tint: [0.97, 1.0, 1.06], kind: "crisp" }
+];
+function gsxPrSm(a, b, x) { var t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+// falloff of one panel at (u, v) in -1..1: u runs along the panel's long side towards camera right (or up, for
+// the upright strips), v across it towards the camera (or up)
+function gsxPrPanel(kind, u, v) {
+  var au = Math.abs(u), av = Math.abs(v);
+  if (kind === "key") {
+    // brighter at the camera-left end; hard-ish towards the zenith, long feather towards the camera
+    var ramp = 1 - 0.2 * (u + 1);
+    var across = gsxPrSm(-1, -0.7, v) * (1 - gsxPrSm(0.1, 1, v));
+    return ramp * across * (1 - gsxPrSm(0.72, 1, au));
+  }
+  if (kind === "crisp") return (1 - gsxPrSm(0.8, 1, av)) * (1 - gsxPrSm(0.9, 1, au));
+  if (kind === "radial") { var r = Math.min(1, Math.sqrt(u * u + v * v)); var c = Math.cos(r * Math.PI / 2); return c * c; }
+  return (1 - gsxPrSm(0, 1, au)) * (1 - gsxPrSm(0, 1, av));
+}
+// The studio as a prefiltered environment: replaces the original softbox set (PKe).
+function gsxPrEnv(renderer, size) {
+  var scene = new pt.Scene(), K = GSX_PR.key;
+  scene.background = new pt.Color().setRGB(K * GSX_PR.room, K * GSX_PR.room, K * GSX_PR.room);
+  var owned = [], D = 10;
+  for (var i = 0; i < GSX_PR_RIG.length; i++) {
+    var p = GSX_PR_RIG[i], upright = p.size[1] > p.size[0];
+    var nx = upright ? 6 : 40, ny = upright ? 40 : 12;
+    var geo = new pt.PlaneGeometry(1, 1, nx, ny), mesh = new pt.Mesh(geo);
+    mesh.position.set(p.at[0] * D, p.at[1] * D, p.at[2] * D);
+    mesh.scale.set(p.size[0] * D, p.size[1] * D, 1);
+    mesh.lookAt(0, 0, 0);
+    mesh.updateMatrixWorld(true);
+    // which way the panel's own x and y run in the room, so the falloff is authored in room terms
+    var e = mesh.matrixWorld.elements;
+    var sx = upright ? 1 : (e[0] >= 0 ? 1 : -1);                      // local +x towards camera right
+    var sy = upright ? (e[5] >= 0 ? 1 : -1) : (Math.abs(e[6]) > 0.05 ? (e[6] >= 0 ? 1 : -1) : (e[5] >= 0 ? 1 : -1));
+    var pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+    for (var k = 0; k < pos.count; k++) {
+      var lx = pos.getX(k) * 2, ly = pos.getY(k) * 2;
+      var u = upright ? ly * sy : lx * sx, v = upright ? lx : ly * sy;
+      var f = gsxPrPanel(p.kind, u, v) * p.rad * K, rm = K * GSX_PR.room;
+      col[k * 3] = rm + f * p.tint[0]; col[k * 3 + 1] = rm + f * p.tint[1]; col[k * 3 + 2] = rm + f * p.tint[2];
+    }
+    geo.setAttribute("color", new pt.BufferAttribute(col, 3));
+    var mat = new pt.MeshBasicMaterial({ vertexColors: true, side: pt.DoubleSide, toneMapped: false });
+    mesh.material = mat; owned.push(geo, mat);
+    scene.add(mesh);
+  }
+  var pm = new pt.PMREMGenerator(renderer), target = pm.fromScene(scene, 0, 0.1, 100, { size: size });
+  pm.dispose();
+  for (var j = 0; j < owned.length; j++) owned[j].dispose();
+  return target;
+}
+// The rig follows the camera's heading like a turntable shot; above 20 degrees of elevation it also tilts
+// with the camera, so a raised camera never sits inside the key and turns every flat grey. The one
+// shadow-casting light sits at the key panel and turns with the rig, so the key's shadows stay with the key.
+var gsxPrSun = null, gsxPrFit = { cx: 0, cy: 0, cz: 0, r: 6, len: 10, v: 0 }, gsxPrSeen = [9, 9, -1, null];
+function gsxPrBox(c, u, o) {
+  try {
+    var f = gsxPrFit;
+    f.cx = (c.x - o.x) * xf; f.cy = (c.y - o.y) * xf; f.cz = c.z * xf;
+    f.len = Math.max(u.x, u.y, u.z, 60) * xf;
+    f.r = 0.5 * Math.sqrt(u.x * u.x + u.y * u.y + u.z * u.z) * xf;
+    f.v++;
+    gsxPrGlobals().gsxRig.value.set(f.cx, f.cy, f.cz, GSX_PR.rigR * f.len);
+  } catch (e) { gsxRErr("gsxPrBox", e); }
+}
+function gsxPrEnvRot(scene, cam, gl) {
+  var e = cam.matrixWorld.elements, yaw = Math.atan2(-e[2], e[0]);
+  var el = Math.asin(e[9] > 1 ? 1 : e[9] < -1 ? -1 : e[9]), lim = 0.349;
+  var pitch = el > lim ? el - lim : el < -lim ? el + lim : 0;
+  scene.environmentRotation.set(GSX_PR.pitchSign * pitch, yaw, 0, "XYZ");
+  GSX_PR.yaw = yaw; GSX_PR.pitch = pitch; GSX_PR.scene = scene;
+  var sun = gsxPrSun;
+  if (!sun || sun.parent !== scene) {
+    sun = null;
+    for (var i = 0; i < scene.children.length; i++) if (scene.children[i].isDirectionalLight) { sun = scene.children[i]; break; }
+    gsxPrSun = sun;
+  }
+  if (!sun) return;
+  var S = gsxPrSeen, f = gsxPrFit, ex = 0;
+  try { ex = ue.getState().explode || 0; } catch (err) {}
+  if (Math.abs(S[0] - yaw) < 2e-4 && Math.abs(S[1] - pitch) < 2e-4 && S[2] === f.v && S[3] === sun && S[4] === ex) return;
+  S[0] = yaw; S[1] = pitch; S[2] = f.v; S[3] = sun; S[4] = ex;
+  // rig to world: turn by -pitch about x, then by yaw about y
+  var k = GSX_PR.sunAt, cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+  var y1 = k[1] * cp + k[2] * sp, z1 = -k[1] * sp + k[2] * cp;
+  var x2 = k[0] * cy + z1 * sy, z2 = -k[0] * sy + z1 * cy;
+  var n = Math.sqrt(x2 * x2 + y1 * y1 + z2 * z2) || 1;
+  // pulled apart, the parts travel well outside the assembled gun: open the shadow's box with them
+  var R = f.r * (1.06 + 1.6 * Math.min(1.5, ex)), D = R + 4;
+  sun.position.set(f.cx + x2 / n * D, f.cy + y1 / n * D, f.cz + z2 / n * D);
+  sun.target.position.set(f.cx, f.cy, f.cz);
+  sun.target.updateMatrixWorld();
+  var sh = sun.shadow, c = sh.camera;
+  c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = D - R; c.far = D + R;
+  c.updateProjectionMatrix();
+  var texel = 2 * R / (sh.mapSize.x || 1024);
+  sh.normalBias = Math.max(0.0015, texel * 1.6); sh.bias = -0.00035; sh.radius = GSX_PR.shadowR; sh.intensity = 1;
+  if (gl && gl.shadowMap) gl.shadowMap.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Part 2: materials. gsxPrLook maps every material key and finish to a family from the director's table
+// (coatings are dielectric, bare and polished metals are metallic) and gsxPrMat attaches the shared surface
+// layer: per-part lot offsets, cloudy mottling, micro grain, rounded edges, placed wear and dust.
+//   base: c colour (null keeps the finish colour), m metalness, r roughness, ior, plus look fields to set
+//   lay:  mot [cloud mm, value amp, rough amp, speckle mm], lot [value, hue, rough, speckle amp],
+//         mic [grain mm, grain strength, wave mm, wave strength], edg [convex mm, concave mm, bevel rough, curv],
+//         wrA [r, g, b, colour mix], wrB [metal, rough, amount, width mm], dst amount
+var GSX_PR_FAM = {
+  hardcoat:  { c: "#1e1e21", m: 0, r: 0.5, ior: 1.65, set: { specularIntensity: 1, clearcoat: 0 },
+               lay: { mot: [52, 0.05, 0.05, 3], lot: [0.07, 0.03, 0.04, 0], mic: [0.11, 0.06, 16, 0.014], edg: [1.7, 0.9, 0.22, 1], wrA: [0.42, 0.43, 0.44, 1], wrB: [1, 0.5, 1, 0.3], dst: 1 } },
+  hardcoatM: { c: "#1d1e21", m: 0, r: 0.42, ior: 1.65, set: { specularIntensity: 1, clearcoat: 0 },
+               lay: { mot: [60, 0.04, 0.04, 3], lot: [0.07, 0.03, 0.04, 0], mic: [0.1, 0.05, 0, 0], edg: [0.36, 0.25, 0.2, 1], wrA: [0.42, 0.43, 0.44, 1], wrB: [1, 0.5, 1, 0.3], dst: 1 } },
+  hardcoatC: { c: null, m: 0, r: 0.54, ior: 1.65, set: { specularIntensity: 1, clearcoat: 0 },
+               lay: { mot: [52, 0.05, 0.05, 3], lot: [0.09, 0.05, 0.04, 0], mic: [0.11, 0.06, 16, 0.012], edg: [1.7, 0.9, 0.22, 1], wrA: [0.42, 0.43, 0.44, 1], wrB: [1, 0.5, 1, 0.3], dst: 1 } },
+  cerakote:  { c: null, m: 0, r: 0.5, ior: 1.5, set: { specularIntensity: 1 },
+               lay: { mot: [45, 0.04, 0.04, 3], lot: [0.06, 0.03, 0.04, 0], mic: [0.14, 0.07, 0, 0], edg: [0.5, 0.35, 0.15, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 0.8, 0.5], dst: 1 } },
+  phosphate: { c: "#3a3b39", m: 0, r: 0.8, ior: 1.5, set: { specularIntensity: 1, clearcoat: 0 },
+               lay: { mot: [26, 0.16, 0.07, 3.2], lot: [0.08, 0.02, 0.04, 0.07], mic: [0.09, 0.12, 0, 0], edg: [0.34, 0.25, 0.2, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 1.2, 0.7], dst: 1 } },
+  parker:    { c: "#50544e", m: 0, r: 0.78, ior: 1.5, set: { specularIntensity: 1, clearcoat: 0 },
+               lay: { mot: [26, 0.16, 0.07, 3.2], lot: [0.08, 0.02, 0.04, 0.07], mic: [0.09, 0.12, 0, 0], edg: [0.4, 0.3, 0.2, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 1.3, 0.8], dst: 1 } },
+  nitride:   { c: "#47484c", m: 1, r: 0.34, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
+               lay: { mot: [48, 0.04, 0.045, 3], lot: [0.05, 0.02, 0.03, 0], mic: [0.08, 0.04, 0, 0], edg: [0.5, 0.3, 0.1, 1], wrA: [1.04, 1.04, 1.04, -1], wrB: [1, 0.22, 1, 0.9], dst: 0.6 } },
+  blackox:   { c: "#3a3b3f", m: 1, r: 0.4, ior: 1.5, set: { specularIntensity: 1 },
+               lay: { mot: [30, 0.05, 0.04, 3], lot: [0.06, 0.02, 0.04, 0], mic: [0.08, 0.04, 0, 0], edg: [0.22, 0.2, 0.1, 1], wrA: [1.06, 1.06, 1.06, -1], wrB: [1, 0.24, 1, 0.5], dst: 0.6 } },
+  blued:     { c: "#4a5262", m: 1, r: 0.16, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1, anisotropy: 0.15 },
+               lay: { mot: [40, 0.04, 0.02, 3], lot: [0.04, 0.03, 0.02, 0], mic: [0.05, 0.03, 22, 0.004], edg: [0.6, 0.35, 0.02, 1], wrA: [0.32, 0.34, 0.36, 0.8], wrB: [1, 0.2, 0.9, 1.3], dst: 0.5 } },
+  rustblue:  { c: "#3b3f47", m: 1, r: 0.44, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
+               lay: { mot: [40, 0.05, 0.04, 3], lot: [0.05, 0.03, 0.03, 0], mic: [0.08, 0.06, 0, 0], edg: [0.5, 0.3, 0.1, 1], wrA: [0.32, 0.34, 0.36, 0.8], wrB: [1, 0.3, 0.9, 1.0], dst: 0.6 } },
+  stainB:    { c: "#cbc8c1", m: 1, r: 0.3, ior: 1.5, set: { specularIntensity: 1 },
+               lay: { mot: [45, 0.02, 0.05, 3], lot: [0.03, 0.01, 0.04, 0], mic: [0.06, 0.05, 0, 0], edg: [0.45, 0.3, 0.06, 1], wrA: [1.05, 1.05, 1.05, -1], wrB: [1, 0.2, 0.6, 0.6], dst: 0.5 } },
+  stainS:    { c: "#cbc8c1", m: 1, r: 0.52, ior: 1.5, set: { specularIntensity: 1 },
+               lay: { mot: [45, 0.02, 0.05, 3], lot: [0.03, 0.01, 0.04, 0], mic: [0.1, 0.08, 0, 0], edg: [0.45, 0.3, 0.1, 1], wrA: [1.05, 1.05, 1.05, -1], wrB: [1, 0.3, 0.6, 0.6], dst: 0.5 } },
+  bright:    { c: "#c6c8ca", m: 1, r: 0.27, ior: 1.5, set: { specularIntensity: 1 },
+               lay: { mot: [30, 0.02, 0.04, 3], lot: [0.03, 0.01, 0.04, 0], mic: [0.05, 0.04, 0, 0], edg: [0.2, 0.18, 0.05, 1], wrA: [1, 1, 1, -1], wrB: [1, 0.2, 0, 0.3], dst: 0.4 } },
+  metalC:    { c: null, m: 1, r: null, ior: 1.5, set: { specularIntensity: 1 },
+               lay: { mot: [40, 0.03, 0.04, 3], lot: [0.03, 0.02, 0.03, 0], mic: [0.06, 0.05, 0, 0], edg: [0.35, 0.25, 0.06, 1], wrA: [1.05, 1.05, 1.05, -1], wrB: [1, 0.2, 0.5, 0.6], dst: 0.5 } },
+  brass:     { c: "#e4c680", m: 1, r: 0.24, ior: 1.5, set: { specularIntensity: 1 },
+               lay: { mot: [14, 0.08, 0.04, 2], lot: [0.05, 0.02, 0.03, 0.02], mic: [0.05, 0.03, 0, 0], edg: [0.2, 0.15, 0.04, 1], wrA: [1, 1, 1, -1], wrB: [1, 0.2, 0, 0.3], dst: 0.3 } },
+  bareAl:    { c: "#c9cbcc", m: 1, r: 0.38, ior: 1.5, set: { specularIntensity: 1 },
+               lay: { mot: [40, 0.03, 0.04, 3], lot: [0.03, 0.01, 0.03, 0], mic: [0.1, 0.06, 0, 0], edg: [0.35, 0.25, 0.08, 1], wrA: [1, 1, 1, -1], wrB: [1, 0.25, 0, 0.3], dst: 0.6 } },
+  polymer:   { c: null, m: 0, r: 0.64, ior: 1.5, set: { specularIntensity: 1, sheen: 0.2, sheenRoughness: 0.5, sheenColor: "#9a9a9a" },
+               lay: { mot: [38, 0.07, 0.05, 3], lot: [0.07, 0.02, 0.04, 0], mic: [0.17, 0.16, 0, 0], edg: [1.1, 0.8, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.4, 0.9, 1.4], dst: 1.4 } },
+  rubber:    { c: null, m: 0, r: 0.87, ior: 1.5, set: { specularIntensity: 1, sheen: 0.35, sheenRoughness: 0.6, sheenColor: "#5c5c5e" },
+               lay: { mot: [30, 0.09, 0.04, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.2, 0.14, 0, 0], edg: [2.0, 1.2, 0.2, 1], wrA: [1.1, 1.1, 1.1, -1], wrB: [0, 0.62, 0.7, 2.2], dst: 1.6 } },
+  wood:      { c: null, m: 0, r: null, ior: 1.5, set: {},
+               lay: { mot: [70, 0.05, 0.04, 3], lot: [0.06, 0.03, 0.03, 0], mic: [0, 0, 0, 0], edg: [2.6, 1.5, 0.08, 1], wrA: [1.12, 1.1, 1.06, -1], wrB: [0, 0.4, 0.5, 3], dst: 1 } },
+  plain:     { c: null, m: null, r: null, ior: null, set: {},
+               lay: { mot: [40, 0.03, 0.03, 3], lot: [0.04, 0.02, 0.03, 0], mic: [0, 0, 0, 0], edg: [0.6, 0.4, 0.08, 1], wrA: [1, 1, 1, -1], wrB: [0, 0.4, 0, 1], dst: 0.6 } }
+};
+var GSX_PR_ZONEBASE = { frameTex: "frame", furnitureCheck: "furniture", receiverEngr: "receiver" };
+function gsxPrFamily(key, id, look) {
+  if (!look || look.emissive || look.translucent !== undefined) return null;
+  if (look.glass !== undefined || key === "lensDark") return "glass";
+  var z = GSX_PR_ZONEBASE[key] || key, fin = id.indexOf(":") > 0 ? id.slice(id.indexOf(":") + 1) : null;
+  if (fin) {
+    if (look.albedo === "walnut" || look.albedo === "birch" || look.albedo === "laminate" || /walnut|rosewood|birch|lam/.test(fin)) return "wood";
+    if (fin === "rubber") return "rubber";
+    if (fin === "g10" || fin === "ivory") return "plain";
+    if (z === "furniture" || z === "frame" || z === "grips") return fin === "camo" ? "cerakote" : "polymer";
+    var alloy = z === "receiver" || z === "handguard";
+    if (fin === "black") return alloy ? (z === "handguard" ? "hardcoatM" : "hardcoat") : "cerakote";
+    if (fin === "nitride") return "nitride";
+    if (fin === "stainless") return "stainB";
+    if (fin === "marine") return "stainS";
+    if (fin === "blued") return "blued";
+    if (fin === "matteblue") return "rustblue";
+    if (fin === "parkerized") return "parker";
+    if (fin === "tin" || fin === "copper" || fin === "nickel") return "metalC";
+    return alloy ? "hardcoatC" : "cerakote";
+  }
+  switch (key) {
+    case "black": return "hardcoatM";
+    case "redAnodized": return "hardcoatC";
+    case "steel": case "steelCheck": return "phosphate";
+    case "parkerized": return "parker";
+    case "steelBright": return "bright";
+    case "stainless": return "stainB";
+    case "nickel": case "gold": case "copper": return "metalC";
+    case "aluminum": return "bareAl";
+    case "brass": return "brass";
+    case "blued": return "blued";
+    case "wood": return "wood";
+    case "polymer": return "polymer";
+    case "rubber": return "rubber";
+    default: return look.metalness >= 0.8 ? "metalC" : "plain";
+  }
+}
+// look in, look out: the director's base values for the family; user finish colours are kept
+function gsxPrLook(look, key, id) {
+  var fam = gsxPrFamily(key, id, look);
+  if (!fam) return look;
+  if (fam === "glass") {
+    var gl = Object.assign({}, look);
+    if (look.glass !== undefined) { gl.color = "#030405"; gl.roughness = 0.035; gl.iridescence = 1; gl.iridescenceIOR = 1.8; gl.iridescenceThickness = 230; gl.specularIntensity = 0.55; }
+    return gl;
+  }
+  var F = GSX_PR_FAM[fam], o = Object.assign({}, look, F.set);
+  // the layer carries grain and cloudy sheen in the part's own space: the tiled maps for them go
+  if (F.lay.mic[1] > 0 && (o.normal === "grain" || o.normal === "peel" || o.normal === "phosphate" || o.normal === "stipple")) { o.normal = undefined; o.normalScale = undefined; }
+  if (fam !== "wood" && o.rough === undefined) o.rough = null;
+  if (F.c) o.color = F.c;
+  if (F.m !== null) o.metalness = F.m;
+  if (F.r !== null) o.roughness = F.r;
+  // keys that carry their own texture keep it
+  if (key === "steelCheck") { o.normal = "knurl"; o.normalScale = 1; }
+  if (key === "frameTex") { o.normal = "pebble"; o.normalScale = 0.8; o.roughness = 0.7; }
+  if (GSX_PR_ZONEBASE[key] && look.normal) { o.normal = look.normal; o.normalScale = look.normalScale; if (look.albedo) o.albedo = look.albedo; }
+  if (fam === "phosphate" || fam === "parker") { o.albedo = undefined; }
+  if (fam === "stainB") { o.anisotropy = 0.6; }
+  if (key === "gold") { o.color = "#c9a04a"; o.roughness = 0.25; }
+  if (fam === "polymer" && (id === "polymer" || /:black$/.test(id))) o.color = "#2c2c2e";
+  if (fam === "rubber" && (id === "rubber" || /:rubber$/.test(id) || /:black$/.test(id))) o.color = "#262628";
+  if (fam === "cerakote" && /:black$/.test(id)) { o.color = "#202124"; o.roughness = 0.5; }
+  o.gsxFam = fam;
+  return o;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Part 3: the shared surface layer, added to every gun material's shader.
+var gsxPrU = new WeakMap(), gsxPrNz = null, gsxPrLite = false;
+var GSX_PR_G = { gsxRig: { value: null }, gsxGlob: { value: null }, gsxNz: { value: null } };
+function gsxPrNoise() {
+  if (gsxPrNz) return gsxPrNz;
+  var n = 64, d = new Uint8Array(n * n * n * 4), s = 90210;
+  for (var i = 0; i < d.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; d[i] = s >>> 24; }
+  var t = new pt.Data3DTexture(d, n, n, n);
+  t.format = pt.RGBAFormat; t.type = pt.UnsignedByteType;
+  t.wrapS = t.wrapT = t.wrapR = pt.RepeatWrapping;
+  t.minFilter = pt.LinearMipmapLinearFilter; t.magFilter = pt.LinearFilter; t.generateMipmaps = true;
+  t.unpackAlignment = 1; t.needsUpdate = true;
+  gsxPrNz = t;
+  return t;
+}
+function gsxPrGlobals() {
+  if (!GSX_PR_G.gsxRig.value) {
+    GSX_PR_G.gsxRig.value = new pt.Vector4(0, 0, 0, 9);
+    GSX_PR_G.gsxGlob.value = new pt.Vector4(GSX_PR.wear, 0.01, 0, 0);
+    GSX_PR_G.gsxNz.value = gsxPrNoise();
+  }
+  return GSX_PR_G;
+}
+// the grade curve, as shader text: used by the lens, and by the materials themselves when there is no lens
+var GSX_PR_G1 = [
+  "float gsxG1( float x ) {",
+  "  x *= 255.0;",
+  "  float y = x < 16.0 ? mix( 3.0, 12.0, x / 16.0 ) : x < 32.0 ? mix( 12.0, 27.0, ( x - 16.0 ) / 16.0 ) : x < 64.0 ? mix( 27.0, 64.0, ( x - 32.0 ) / 32.0 ) : x < 128.0 ? mix( 64.0, 140.0, ( x - 64.0 ) / 64.0 ) : x < 192.0 ? mix( 140.0, 208.0, ( x - 128.0 ) / 64.0 ) : x < 235.0 ? mix( 208.0, 243.0, ( x - 192.0 ) / 43.0 ) : mix( 243.0, 252.0, ( x - 235.0 ) / 20.0 );",
+  "  return y / 255.0;",
+  "}"
+].join("\n");
+var GSX_PR_VPARS = [
+  "attribute vec4 gsxE;", "attribute vec4 gsxN0;", "attribute vec4 gsxN1;", "attribute vec4 gsxN2;", "attribute vec4 gsxTx;", "attribute vec2 gsxCv;",
+  "varying vec4 vGsxE;", "varying vec4 vGsxN0;", "varying vec4 vGsxN1;", "varying vec4 vGsxN2;", "varying vec4 vGsxT;",
+  "varying vec3 vGsxP;", "varying vec3 vGsxW;", "varying vec2 vGsxC;", "varying vec3 vGsxAx;", "varying vec3 vGsxAz;", ""
+].join("\n");
+var GSX_PR_VMAIN = [
+  "#include <begin_vertex>",
+  "vGsxE = gsxE; vGsxP = position; vGsxW = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vGsxT = vec4( gsxTx.x, gsxTx.yzw * gsxTx.x ); vGsxC = gsxCv;",
+  "vGsxN0 = vec4( normalMatrix * gsxN0.xyz, gsxN0.w ); vGsxN1 = vec4( normalMatrix * gsxN1.xyz, gsxN1.w ); vGsxN2 = vec4( normalMatrix * gsxN2.xyz, gsxN2.w );",
+  // the part's own length and width axes as the camera sees them: the brushing of a metal part runs along its length
+  "{ vec3 gAx = vec3( 1.0, 0.0, 0.0 ); vec3 gAz = vec3( 0.0, 0.0, 1.0 );",
+  "#ifdef USE_INSTANCING",
+  "  gAx = mat3( instanceMatrix ) * gAx; gAz = mat3( instanceMatrix ) * gAz;",
+  "#endif",
+  "  vGsxAx = normalize( mat3( modelViewMatrix ) * gAx ); vGsxAz = normalize( mat3( modelViewMatrix ) * gAz ); }", ""
+].join("\n");
+var GSX_PR_FPARS = [
+  "varying vec4 vGsxE; varying vec4 vGsxN0; varying vec4 vGsxN1; varying vec4 vGsxN2; varying vec3 vGsxP; varying vec3 vGsxW; varying vec4 vGsxT; varying vec2 vGsxC;",
+  "varying vec3 vGsxAx; varying vec3 vGsxAz;",
+  // The direction of a brushed finish at a point, from the surface normal alone: along the part's length, laid into
+  // the surface. Where the surface faces along the length (an end face) the brushing runs across instead. Taken
+  // from the texture coordinates it would turn sharply wherever a curved surface passes from one side of the box
+  // projection to another, and the stretched highlight of brushed steel would break along that line.
+  "vec3 gsxGrain( vec3 n ) {",
+  "  vec3 ax = normalize( vGsxAx ), az = normalize( vGsxAz );",
+  "  float px = dot( ax, n );",
+  "  vec3 t = ( ax - n * px ) + ( az - n * dot( az, n ) ) * smoothstep( 0.82, 0.985, abs( px ) );",
+  "  return t * inversesqrt( max( dot( t, t ), 1e-8 ) );",
+  "}",
+  "uniform vec4 gsxRig; uniform vec4 gsxGlob; uniform highp sampler3D gsxNz;",
+  "uniform vec4 gsxMot; uniform vec4 gsxLotA; uniform vec4 gsxMic; uniform vec4 gsxEdg; uniform vec4 gsxWrA; uniform vec4 gsxWrB; uniform vec4 gsxDst;",
+  "float gsxS = 1.0; float gsxTop = 1.0; float gsxOccS = 1.0; float gsxOccD = 1.0; float gsxSpecK = 1.0; vec3 gsxLd = vec3( 0.0, 1.0, 0.0 );",
+  "vec3 gsxGlN = vec3( 0.0, 0.0, 1.0 ); vec3 gsxGlD = vec3( 1.0, 0.0, 0.0 ); vec2 gsxGlA = vec2( 0.0 );",
+  "#define GSX_SH_N 10",
+  GSX_PR_G1,
+  // smooth lookup for clouds that are always magnified; p in lattice cells
+  "vec4 gsxNzS( vec3 p ) { vec3 i = floor( p ); vec3 f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return texture( gsxNz, ( i + f + 0.5 ) / 64.0 ); }",
+  "vec4 gsxNzL( vec3 p ) { return texture( gsxNz, p / 64.0 ); }",
+  // moulded and cut textures, as a height from 0 to 1 at a point of the part (mm): q = type, angle, pitch.
+  // 1 stipple, 2 checkering (two sets of grooves leaving diamonds that are long along the angle), 3 ribs (ridges
+  // that run across the angle). The stipple is a dome at a random place in every cell of a lattice one pitch wide;
+  // the surface cuts through the domes, so they come out in different sizes. xyz = slope of the height, w = height.
+  "vec4 gsxStip( vec3 p, float pitch ) {",
+  "  vec3 q = p / pitch; vec3 ci = floor( q - 0.5 ); float best = 0.0; vec3 grad = vec3( 0.0 );",
+  "  for ( int k = 0; k < 8; k ++ ) {",
+  "    vec3 c = ci + vec3( float( k & 1 ), float( ( k >> 1 ) & 1 ), float( ( k >> 2 ) & 1 ) );",
+  "    vec4 r = textureLod( gsxNz, ( c + 0.5 ) / 64.0, 0.0 );",
+  "    vec3 d = q - ( c + 0.5 + ( r.xyz - 0.5 ) * 0.5 ); float rr = 0.5 + 0.25 * r.a; rr *= rr;",
+  "    float h = 1.0 - dot( d, d ) / rr;",
+  "    if ( h > best ) { best = h; grad = - 2.0 * d / rr; }",
+  "  }",
+  "  return vec4( grad / pitch, best );",
+  "}",
+  // the pattern lies in the side plane (x, y); an angle of 10 or 20 more puts it in the end plane (z, y) or the
+  // top plane (x, z) instead, for faces that look along the barrel or up
+  "float gsxTxH( vec3 p, vec3 q ) {",
+  "  vec2 pp = p.xy; float qa = q.y; if ( qa > 15.0 ) { pp = p.xz; qa -= 20.0; } else if ( qa > 5.0 ) { pp = p.zy; qa -= 10.0; }",
+  "  float ca = cos( qa ); float sa = sin( qa ); float u = pp.x * ca + pp.y * sa; float v = pp.y * ca - pp.x * sa;",
+  "  if ( q.x < 2.5 ) { vec2 t = vec2( u * 0.883 - v * 0.469, u * 0.883 + v * 0.469 ) / q.z; t = 1.0 - abs( 2.0 * fract( t ) - 1.0 ); return min( t.x, t.y ); }",
+  // 5 honeycomb: six-sided pockets with walls between them; 4 a square grid of small dimples
+  "  if ( q.x > 4.5 ) {",
+  "    vec2 hp = vec2( u, v ) / q.z; vec2 hr = vec2( 1.0, 1.7320508 ); vec2 ha = mod( hp, hr ) - hr * 0.5; vec2 hb = mod( hp - hr * 0.5, hr ) - hr * 0.5;",
+  "    vec2 hg = dot( ha, ha ) < dot( hb, hb ) ? ha : hb; return smoothstep( 0.36, 0.43, max( abs( hg.x ), abs( hg.x ) * 0.5 + abs( hg.y ) * 0.8660254 ) );",
+  "  }",
+  "  if ( q.x > 3.5 ) { vec2 dg = abs( fract( vec2( u, v ) / q.z ) - 0.5 ); return smoothstep( 0.2, 0.3, max( dg.x, dg.y ) ); }",
+  "  float r = 0.5 + 0.5 * cos( 6.2832 * v / q.z ); return r * r * ( 3.0 - 2.0 * r );",
+  "}",
+  // Types from 6 up are moulded patterns that follow a curved surface, so a vertex carries the pattern's own
+  // coordinates (mm, across and along) where the other types carry an angle and a pitch: 6 square flat-topped
+  // studs 2.2 mm apart, 7 the same with every other column half a pitch along, 8 one channel along the surface at
+  // across = 0. x = height from 0 to 1, y = how open the place is (0 against a stud's foot or in the channel).
+  "vec2 gsxStud( vec2 p, float ty ) {",
+  "  if ( ty > 7.5 ) { float g = smoothstep( 0.32, 0.78, abs( p.x ) ); return vec2( g, g ); }",
+  "  vec2 d;",
+  "  if ( ty > 6.5 ) { float c = floor( p.x / 2.2 + 0.5 ); d = vec2( p.x - c * 2.2, ( fract( p.y / 2.2 - 0.5 * mod( c, 2.0 ) + 0.5 ) - 0.5 ) * 2.2 ); }",
+  "  else d = ( fract( p / 2.2 ) - 0.5 ) * 2.2;",
+  "  d *= d; float m = sqrt( sqrt( d.x * d.x + d.y * d.y ) );",
+  "  float h = 1.0 - smoothstep( 0.3, 0.6, m );",
+  "  return vec2( h, max( h, smoothstep( 0.4, 1.0, m ) ) );",
+  "}",
+  // reflections come from panels at a finite distance: a flat face shows a gradient along its length
+  "vec3 gsxPrPar( vec3 dir ) { vec3 p = vGsxW - gsxRig.xyz; float b = dot( p, dir ); float c = dot( p, p ) - gsxRig.w * gsxRig.w; float t = - b + sqrt( max( b * b - c, 0.0 ) ); return normalize( p + t * dir ); }",
+  // one sharp edge near this fragment: d = distance to it (mm), px = one pixel across it (mm), nb = the face
+  // on the other side (view space) with w +1 for a convex edge and -1 for a concave one. The edge is a
+  // quarter round. Where its bevel is a few pixels wide the normal follows the arc towards the other face:
+  // to the half-way normal when the other face is in view (that face carries its own half), on to the arc's
+  // horizon when the other face is turned away, which is where an edge catches the lights behind it. Where
+  // the bevel is thinner than that, it is drawn as one filtered line instead (gl, glD): see the glint below.
+  "void gsxPrEdge( float d, float px, vec4 nb, vec3 na, vec3 vd, inout vec3 bend, inout float bev, inout vec2 gl, inout vec3 glD, inout float cvx, inout float ccv ) {",
+  "  if ( abs( nb.w ) < 0.004 ) return;",
+  "  float w = clamp( 0.3 * abs( nb.w ) * 12.7, 0.08, nb.w > 0.0 ? gsxEdg.x : gsxEdg.y ); float fw = 1.25 * px;",
+  "  vec3 n2 = normalize( nb.xyz + vec3( 0.0, 0.0, 1e-6 ) );",
+  "  float wp = w / px; float rs = smoothstep( 1.5, 4.0, wp );",
+  "  float b = dot( n2, vd ); float hid = nb.w > 0.0 ? smoothstep( 0.35, 0.0, b ) : 0.0;",
+  "  float g = 1.0;",
+  "  if ( nb.w > 0.0 ) { float a = max( dot( na, vd ), 0.05 ); g = mix( 1.0, min( a / max( - b, 0.08 ), 12.0 ), hid ); }",
+  "  float k = max( 0.0, 1.0 - d / max( w, fw ) );",
+  "  bend += rs * min( k / sqrt( max( 1.0 - k * k, 1e-4 ) ), g ) * n2;",
+  "  bev = max( bev, k * rs );",
+  "  if ( nb.w > 0.0 && rs < 1.0 ) {",
+  // a band at least one pixel wide, box filtered; half a pixel inside the face when nothing is drawn beyond the edge
+  "    float bw = max( wp, 1.0 ); float a0 = 0.5 * hid; float dp = d / px;",
+  "    float cov = clamp( min( dp + 0.5, a0 + bw ) - max( dp - 0.5, a0 ), 0.0, 1.0 ) * min( 1.0, wp / bw ) * ( 1.0 - rs );",
+  "    vec3 t = n2 - dot( n2, na ) * na; float tl = length( t );",
+  "    if ( cov > gl.y && tl > 1e-3 ) { float phi = atan( tl, dot( n2, na ) ); gl = vec2( mix( 0.5 * phi, min( phi, atan( g ) ), hid ), cov ); glD = t / tl; }",
+  "  }",
+  "  if ( nb.w > 0.0 ) cvx = max( cvx, max( 0.0, 1.0 - d / max( gsxWrB.w, fw ) ) ); else ccv = max( ccv, max( 0.0, 1.0 - d / max( 1.6, fw ) ) );",
+  "}",
+  ""
+].join("\n");
+// runs just before the physical material is assembled: colour, roughness, metalness and the normal are still open
+var GSX_PR_FBODY = [
+  "{",
+  "  vec3 gP = vGsxP;",
+  "  float gLot = vGsxE.w < 0.5 ? vGsxE.w * 2.0 : ( vGsxE.w < 0.995 ? ( vGsxE.w - 0.5 ) * 2.0 : 0.37 );",
+  "  vec3 gH = fract( vec3( gLot ) * vec3( 157.31, 311.7, 73.19 ) + vec3( 0.17, 0.53, 0.91 ) ) * 2.0 - 1.0;",
+  "  vec4 gC1 = gsxNzS( gP / gsxMot.x + vec3( 3.7 + gLot * 9.0 ) );",
+  "  vec4 gC2 = gsxNzS( gP / ( gsxMot.x * 0.37 ) + vec3( 11.1 ) );",
+  "  float gMv = ( gC1.r * 0.65 + gC2.r * 0.35 - 0.5 ) * 2.4;",
+  "  float gMr = ( gC1.g * 0.65 + gC2.g * 0.35 - 0.5 ) * 2.4;",
+  "  float gSp = ( gsxNzL( gP / gsxMot.w + vec3( 5.3 ) ).b - 0.5 ) * 2.0;",
+  "  float gVal = 1.0 + gsxMot.y * gMv + gsxLotA.x * gH.x + gsxLotA.w * gSp;",
+  "  diffuseColor.rgb *= gVal * ( 1.0 + gsxLotA.y * gH.z * vec3( 1.0, 0.0, - 1.0 ) );",
+  "  gsxSpecK = gVal;",
+  "  roughnessFactor = roughnessFactor + gsxMot.z * gMr + gsxLotA.z * gH.y;",
+  "#ifndef GSX_PR_LITE",
+  // an oily patch or two: only seen in a highlight
+  "  roughnessFactor -= 0.1 * smoothstep( 0.76, 0.9, gsxNzS( gP / 17.0 + vec3( 71.0 + gLot * 5.0 ) ).g ) * min( 1.0, gsxGlob.x * 5.0 );",
+  // rounded edges: within the bevel's width the normal turns towards the face on the other side of the edge
+  "  vec3 gBend = vec3( 0.0 ); float gCvx = 0.0; float gCcv = 0.0; float gBev = 0.0; vec2 gGl = vec2( 0.0 ); vec3 gGlD = vec3( 1.0, 0.0, 0.0 );",
+  "  if ( vGsxE.w < 0.5 ) {",
+  "    vec3 gD = abs( vGsxE.xyz ); vec3 gDx = dFdx( vGsxE.xyz ); vec3 gDy = dFdy( vGsxE.xyz ); vec3 gFw = sqrt( gDx * gDx + gDy * gDy ) + 1e-5;",
+  "    vec3 gVd = normalize( vViewPosition );",
+  "    gsxPrEdge( gD.x, gFw.x, vGsxN0, nonPerturbedNormal, gVd, gBend, gBev, gGl, gGlD, gCvx, gCcv );",
+  "    gsxPrEdge( gD.y, gFw.y, vGsxN1, nonPerturbedNormal, gVd, gBend, gBev, gGl, gGlD, gCvx, gCcv );",
+  "    gsxPrEdge( gD.z, gFw.z, vGsxN2, nonPerturbedNormal, gVd, gBend, gBev, gGl, gGlD, gCvx, gCcv );",
+  "  }",
+  // smooth meshes: tight convex curvature counts as an edge, concave as a recess. A sculpted piece carries its
+  // curvature at each vertex (gsxCv); other smooth pieces are measured on screen, one value per triangle
+  "  vec3 gDnx = dFdx( nonPerturbedNormal ); vec3 gDny = dFdy( nonPerturbedNormal ); vec3 gDpx = dFdx( vViewPosition ); vec3 gDpy = dFdy( vViewPosition );",
+  "  float gCur = vGsxC.y > 0.5 ? vGsxC.x : - ( dot( gDnx, gDpx ) + dot( gDny, gDpy ) ) / max( dot( gDpx, gDpx ) + dot( gDpy, gDpy ), 1e-12 ) * gsxGlob.y;",
+  "  gCvx = max( gCvx, smoothstep( 0.3, 1.0, gCur ) * gsxEdg.w ); gCcv = max( gCcv, smoothstep( 0.25, 0.9, - gCur ) * gsxEdg.w );",
+  "  if ( gBev > 0.0 ) {",
+  "    normal = normalize( normal + gBend );",
+  "#ifdef USE_CLEARCOAT",
+  "    clearcoatNormal = normalize( clearcoatNormal + gBend );",
+  "#endif",
+  "    roughnessFactor -= gsxEdg.z * smoothstep( 0.0, 0.5, gBev );",
+  "  }",
+  "  gsxGlN = nonPerturbedNormal; gsxGlD = gGlD; gsxGlA = gGl;",
+  // textured zones: the pattern turns the normal while it is a few pixels across, and settles into a rougher,
+  // slightly darker surface when it is too small to draw
+  "  if ( vGsxT.x > 0.02 ) {",
+  "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
+  "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
+  "    bool tOwn = tQ.x > 5.5; float tPit = tOwn ? ( tQ.x > 7.5 ? 3.0 : 2.2 ) : tQ.z;",
+  "    float tRes = smoothstep( 1.3, 3.2, tPit / tPx );",
+  "    float tDep = tOwn ? 0.46 : tQ.z * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : 0.075 ) ) ) );",
+  "    float tH0; float tHx; float tHy; float tOp = 0.0;",
+  "    if ( tOwn ) { vec2 tU = tQ.yz; vec2 tS0 = gsxStud( tU, tQ.x ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tQ.x ).x; tHy = gsxStud( tU + dFdy( tU ), tQ.x ).x; }",
+  "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
+  "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
+  "    if ( tRes > 0.0 ) {",
+  "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
+  "      vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
+  "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
+  "      float tAo = tOwn ? mix( 1.0, 0.42 + 0.58 * tOp, tRes * tW ) : mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : 0.35 ) ) );",
+  "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
+  "    }",
+  "    float tFar = ( 1.0 - tRes ) * tW * ( tOwn ? 0.55 : 1.0 );",
+  "    roughnessFactor += ( tQ.x < 1.5 ? 0.14 : 0.1 ) * tFar + ( tQ.x < 1.5 ? 0.05 : 0.0 ) * tW;",
+  "    diffuseColor.rgb *= 1.0 - ( tQ.x < 1.5 ? 0.14 : 0.2 ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
+  "  }",
+  // micro grain and the slow waviness of forged parts, fixed to the part
+  // (on brushed metal the grain is hairlines along the part's length that tilt the surface across them only)
+  "  if ( gsxMic.y > 0.0 ) {",
+  "#ifdef USE_ANISOTROPY",
+  "    vec3 gPm = vec3( gP.x / 14.0, gP.y, gP.z );",
+  "#else",
+  "    vec3 gPm = gP;",
+  "#endif",
+  "    vec3 gJ = gsxNzL( gPm / gsxMic.x ).xyz + gsxNzL( gPm.zxy / ( gsxMic.x * 1.63 ) + vec3( 7.7 ) ).yzx - 1.0;",
+  "    vec3 gJv = mat3( viewMatrix ) * gJ;",
+  "#ifdef USE_ANISOTROPY",
+  // (seen from far the hairlines are finer than a pixel and would only sparkle: they fade to a third there)
+  "    { vec3 gAxn = normalize( vGsxAx ); gJv -= gAxn * ( dot( gJv, gAxn ) * 0.85 );",
+  "      gJv *= clamp( gsxMic.x * 2.2 / max( length( dFdx( gP ) ) + length( dFdy( gP ) ), 1e-5 ), 0.33, 1.0 ); }",
+  "#endif",
+  "    normal = normalize( normal + gJv * gsxMic.y );",
+  "  }",
+  "  if ( gsxMic.w > 0.0 ) {",
+  "    vec3 gWv3 = gsxNzS( gP / gsxMic.z + vec3( 1.9 ) ).xyz - 0.5;",
+  "    normal = normalize( normal + mat3( viewMatrix ) * gWv3 * gsxMic.w * 2.0 );",
+  "  }",
+  // placed wear: on convex edges only, where handling would reach, broken up at two scales
+  "  float gWear = 0.0;",
+  "  if ( gsxWrB.z > 0.0 && gCvx > 0.0 ) {",
+  "    float gN1 = gsxNzS( gP / 2.3 + vec3( 17.0 + gLot * 31.0 ) ).a; float gN2 = gsxNzL( gP / 0.35 + vec3( 2.2 ) ).a; float gN3 = gsxNzS( gP / 19.0 + vec3( 40.0 + gLot * 13.0 ) ).b;",
+  "    float gT = 0.9 - 0.8 * gsxGlob.x * gsxWrB.z;",
+  "    gWear = smoothstep( gT, gT + 0.16, gN3 * 0.6 + gN1 * 0.4 ) * smoothstep( 0.25, 0.75, gCvx + ( gN2 - 0.5 ) * 0.5 );",
+  "    if ( gsxWrA.a < 0.0 ) diffuseColor.rgb *= mix( vec3( 1.0 ), gsxWrA.rgb, gWear );",
+  "    else { diffuseColor.rgb = mix( diffuseColor.rgb, gsxWrA.rgb, gWear * gsxWrA.a ); metalnessFactor = mix( metalnessFactor, gsxWrB.x, gWear * gsxWrA.a ); }",
+  "    roughnessFactor = mix( roughnessFactor, gsxWrB.y, gWear );",
+  "  }",
+  // dust settles in recesses and a little on upward faces
+  "  if ( gsxDst.a > 0.0 ) {",
+  "    float gUp = max( 0.0, dot( nonPerturbedNormal, normalize( viewMatrix[ 1 ].xyz ) ) );",
+  "    float gDn = gsxNzS( gP / 6.0 + vec3( 23.0 ) ).r;",
+  "    float gDust = clamp( ( gCcv * 0.9 + gUp * gUp * 0.25 ) * ( 0.4 + 1.2 * gDn ), 0.0, 1.0 ) * gsxDst.a * ( 0.05 + 1.25 * gsxGlob.x ) * ( 1.0 - gWear );",
+  "    diffuseColor.rgb = mix( diffuseColor.rgb, gsxDst.rgb, gDust ); metalnessFactor *= 1.0 - gDust; roughnessFactor = mix( roughnessFactor, 0.9, gDust );",
+  "    gsxSpecK *= 1.0 - 0.6 * gDust;",
+  "  }",
+  "#ifdef GSX_PR_DEBUG",
+  "  if ( gsxGlob.z > 0.5 && gsxGlob.z < 1.5 ) { totalEmissiveRadiance = vec3( gBev, gCvx, gCcv ); diffuseColor.rgb = vec3( 0.0 ); gsxSpecK = 0.0; }",
+  "  if ( gsxGlob.z > 1.5 && gsxGlob.z < 2.5 ) { totalEmissiveRadiance = normal * 0.5 + 0.5; diffuseColor.rgb = vec3( 0.0 ); gsxSpecK = 0.0; }",
+  "  if ( gsxGlob.z > 2.5 && gsxGlob.z < 3.5 ) { totalEmissiveRadiance = vec3( vGsxE.w < 0.5 ? 1.0 : 0.0, abs( vGsxN0.w ), fract( min( abs( vGsxE.x ), min( abs( vGsxE.y ), abs( vGsxE.z ) ) ) ) ); diffuseColor.rgb = vec3( 0.0 ); gsxSpecK = 0.0; }",
+  "#endif",
+  "#else",
+  // the lite tier draws no pattern: a textured zone is a little rougher and darker, a moulded channel a dark line
+  "  if ( vGsxT.x > 0.02 ) {",
+  "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
+  "    float tK = tQ.x > 7.5 ? 2.0 * ( 1.0 - smoothstep( 0.3, 0.8, abs( tQ.y ) ) ) : ( tQ.x > 5.5 ? 0.5 : 1.0 );",
+  "    roughnessFactor += 0.1 * tW * min( tK, 1.0 ); diffuseColor.rgb *= 1.0 - 0.16 * tW * tK; gsxSpecK *= 1.0 - 0.2 * tW * tK;",
+  "  }",
+  "#endif",
+  "  roughnessFactor = clamp( roughnessFactor, 0.04, 1.0 );",
+  "}",
+  ""
+].join("\n");
+// after the material is assembled: a coating's reflectance follows its mottling
+var GSX_PR_FAFTER = [
+  "material.specularColor *= gsxSpecK; material.specularColorBlended = mix( material.specularColor, diffuseColor.rgb, metalnessFactor );",
+  ""
+].join("\n");
+// after the lights: what the key's shadow takes away from the studio's reflections and its soft light
+var GSX_PR_FOCC = [
+  "{",
+  "  float gWs = smoothstep( 0.3, 0.85, dot( reflect( - geometryViewDir, geometryNormal ), gsxLd ) );",
+  "  float gWd = smoothstep( 0.05, 0.7, dot( geometryNormal, gsxLd ) );",
+  "  gsxOccS = 1.0 - 0.94 * gWs * ( 1.0 - gsxTop );",
+  "  gsxOccD = 1.0 - 0.8 * gWd * ( 1.0 - gsxTop );",
+  "#ifdef GSX_PR_DEBUG",
+  "  if ( gsxGlob.z > 3.5 && gsxGlob.z < 4.5 ) { totalEmissiveRadiance = vec3( gsxTop, gsxOccS, gsxOccD ); gsxOccS = 0.0; gsxOccD = 0.0; reflectedLight.directDiffuse = vec3( 0.0 ); }",
+  "#endif",
+  "}",
+  ""
+].join("\n");
+// an edge too thin for its bevel to be drawn: the average of what the bevel's arc reflects, as one filtered line
+var GSX_PR_FGLINT = [
+  "#ifndef GSX_PR_LITE",
+  "if ( gsxGlA.y > 0.002 ) {",
+  "  vec3 gAcc = vec3( 0.0 ); float gSum = 0.0;",
+  "  float gRr = max( material.roughness - gsxEdg.z, mix( 0.2, 0.5, min( 1.0, gsxGlA.x / 1.5708 ) ) );",
+  "  for ( int gi = 0; gi < 3; gi ++ ) {",
+  "    float gt = gsxGlA.x * ( 0.1667 + 0.3333 * float( gi ) );",
+  "    vec3 gn = normalize( gsxGlN * cos( gt ) + gsxGlD * sin( gt ) );",
+  "    float gnv = max( dot( gn, geometryViewDir ), 0.0 );",
+  "    vec3 gF = material.specularColorBlended + ( vec3( material.specularF90 ) - material.specularColorBlended ) * pow( 1.0 - gnv, 5.0 );",
+  "    gAcc += gnv * gF * getIBLRadiance( geometryViewDir, gn, gRr ); gSum += gnv;",
+  "  }",
+  "  reflectedLight.indirectSpecular += gsxGlA.y * gsxOccS * gAcc / max( gSum, 1e-3 );",
+  "}",
+  "#endif",
+  ""
+].join("\n");
+// Brushed metal: fine grooves run along the part (the direction gsxGrain gives), so the surface scatters light
+// across them and hardly along them. Its reflection of the studio is the mirror image smeared across the grooves:
+// the average over normals tilted that way, weighted like the groove slopes. (three.js bends the normal once
+// instead, which keeps a panel's edge hard and, on a dome, makes a hard-edged streak.) `bitangent` is the
+// across-groove direction here. The lite tier keeps the single bent normal.
+var GSX_PR_FANISO = [
+  "#ifdef GSX_PR_LITE",
+  "vec3 bentNormal = cross( bitangent, viewDir ); bentNormal = normalize( cross( bentNormal, bitangent ) );",
+  "bentNormal = normalize( mix( bentNormal, normal, pow2( pow2( 1.0 - anisotropy * ( 1.0 - roughness ) ) ) ) );",
+  "return getIBLRadiance( viewDir, bentNormal, roughness );",
+  "#else",
+  "vec3 gAc = bitangent - normal * dot( bitangent, normal ); gAc *= inversesqrt( max( dot( gAc, gAc ), 1e-8 ) );",
+  "float gSp = atan( mix( roughness * roughness, 1.0, anisotropy * anisotropy ) ) * 1.5;",
+  "float gRl = max( roughness, 0.53 * gSp );",
+  "vec3 gAcc = vec3( 0.0 ); float gSum = 0.0;",
+  "for ( int gi = 0; gi < 9; gi ++ ) {",
+  "  float gs = float( gi ) * 0.25 - 1.0; float gth = gs * gSp;",
+  "  vec3 gm = normal * cos( gth ) + gAc * sin( gth );",
+  "  float gw = exp( - 2.25 * gs * gs ) * max( dot( gm, viewDir ), 0.0 );",
+  "  gAcc += gw * getIBLRadiance( viewDir, gm, gRl ); gSum += gw;",
+  "}",
+  "if ( gSum > 1e-4 ) return gAcc / gSum;",
+  "return getIBLRadiance( viewDir, normal, roughness );",
+  "#endif",
+  ""
+].join("\n");
+var gsxPrChunks = null;
+function gsxPrPatch() {
+  if (gsxPrChunks) return gsxPrChunks;
+  var C = pt.ShaderChunk, bad = [];
+  var sw = function (src, a, b, tag) { if (src.indexOf(a) < 0) { bad.push(tag); return src; } return src.split(a).join(b); };
+  var env = sw(C.envmap_physical_pars_fragment,
+    "reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );",
+    "reflectVec = gsxPrPar( transformDirectionByInverseViewMatrix( reflectVec, viewMatrix ) );", "env");
+  var an = /vec3 bentNormal = cross\( bitangent, viewDir \);\s*bentNormal = normalize\( cross\( bentNormal, bitangent \) \);\s*bentNormal = normalize\( mix\( bentNormal, normal, pow2\( pow2\( 1\.0 - anisotropy \* \( 1\.0 - roughness \) \) \) \) \);\s*return getIBLRadiance\( viewDir, bentNormal, roughness \);/;
+  if (an.test(env)) env = env.replace(an, GSX_PR_FANISO); else bad.push("fan");
+  var call = "( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;";
+  var begin = sw(C.lights_fragment_begin, "directLight.color *= " + call,
+    "gsxS = " + call + " gsxTop = min( gsxTop, gsxS ); gsxLd = directLight.direction; directLight.color *= gsxS;", "shadow");
+  // the light at the key only shades and shadows: its highlight is the panel itself, seen in the reflections
+  var di = begin.indexOf("#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )"), re = "RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );";
+  var ri = di < 0 ? -1 : begin.indexOf(re, di);
+  if (ri < 0) bad.push("direct");
+  else begin = begin.slice(0, ri) + "vec3 gsxSp0 = reflectedLight.directSpecular;\n#ifdef USE_CLEARCOAT\nvec3 gsxSp1 = clearcoatSpecularDirect;\n#endif\n" + re + "\nreflectedLight.directSpecular = gsxSp0;\n#ifdef USE_CLEARCOAT\nclearcoatSpecularDirect = gsxSp1;\n#endif\n" + begin.slice(ri + re.length);
+  var maps = sw(C.lights_fragment_maps, "iblIrradiance += getIBLIrradiance( geometryNormal );", "iblIrradiance += getIBLIrradiance( geometryNormal ) * gsxOccD;", "irr");
+  maps = sw(maps, "radiance += iblRadiance;", "radiance += iblRadiance * gsxOccS;\n" + GSX_PR_FGLINT, "rad");
+  maps = sw(maps, "clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );", "clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness ) * gsxOccS;", "ccrad");
+  var sh = C.shadowmap_pars_fragment, s0 = sh.indexOf("shadow = ("), s1 = s0 < 0 ? -1 : sh.indexOf(") * 0.2;", s0);
+  if (s1 < 0 || sh.slice(s0, s1).indexOf("vogelDiskSample( 4, 5, phi )") < 0) bad.push("pcf");
+  else sh = sh.slice(0, s0) + "shadow = 0.0; for ( int gi = 0; gi < GSX_SH_N; gi ++ ) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( gi, GSX_SH_N, phi ) * radius, shadowCoord.z ) ); shadow /= float( GSX_SH_N );" + sh.slice(s1 + 8);
+  var phys = sw(C.lights_physical_fragment,
+    "material.anisotropyT = tbn[ 0 ] * anisotropyV.x + tbn[ 1 ] * anisotropyV.y;\n\tmaterial.anisotropyB = tbn[ 1 ] * anisotropyV.x - tbn[ 0 ] * anisotropyV.y;",
+    "vec3 gsxGt = gsxGrain( normal ); vec3 gsxGb = cross( normal, gsxGt );\n\tmaterial.anisotropyT = gsxGt * anisotropyV.x + gsxGb * anisotropyV.y;\n\tmaterial.anisotropyB = gsxGb * anisotropyV.x - gsxGt * anisotropyV.y;", "aniso");
+  if (bad.length) gsxRErr("gsxPrPatch", new Error("shader anchors missing: " + bad.join(",")));
+  gsxPrChunks = { env: env, begin: begin + "\n" + GSX_PR_FOCC, maps: maps, shadow: sh, phys: phys, bad: bad };
+  return gsxPrChunks;
+}
+function gsxPrCompile(shader) {
+  var U = gsxPrU.get(this);
+  if (!U) return;
+  var G = gsxPrGlobals(), ch = gsxPrPatch();
+  var vs = shader.vertexShader, fs = shader.fragmentShader;
+  if (vs.indexOf("#include <begin_vertex>") < 0 || fs.indexOf("#include <lights_physical_fragment>") < 0 || fs.indexOf("#include <common>") < 0) return;
+  for (var k in G) shader.uniforms[k] = G[k];
+  for (var k2 in U) shader.uniforms[k2] = U[k2];
+  shader.vertexShader = vs.replace("void main() {", GSX_PR_VPARS + "void main() {").replace("#include <begin_vertex>", GSX_PR_VMAIN);
+  fs = fs.replace("#include <common>", "#include <common>\n" + (gsxPrLite ? "#define GSX_PR_LITE\n" : "") + (GSX_PR.debug ? "#define GSX_PR_DEBUG\n" : "") + GSX_PR_FPARS);
+  fs = fs.replace("#include <lights_physical_fragment>", GSX_PR_FBODY + ch.phys + "\n" + GSX_PR_FAFTER);
+  fs = fs.replace("#include <envmap_physical_pars_fragment>", ch.env);
+  fs = fs.replace("#include <lights_fragment_begin>", ch.begin);
+  fs = fs.replace("#include <lights_fragment_maps>", ch.maps);
+  fs = fs.replace("#include <shadowmap_pars_fragment>", ch.shadow);
+  // drawn straight to the screen (no lens pass): the grade curve is applied here instead
+  fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
+  shader.fragmentShader = fs;
+}
+function gsxPrKey() { return "gsxPr22" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
+// attach the layer to a freshly made material
+function gsxPrMat(m, key, id, look) {
+  try {
+    var fam = look && look.gsxFam;
+    if (!fam || !GSX_PR_FAM[fam] || !m || !m.isMeshPhysicalMaterial) return m;
+    var F = GSX_PR_FAM[fam], L = F.lay;
+    if (F.ior) m.ior = F.ior;
+    gsxPrU.set(m, {
+      gsxMot: gsxPrV4(L.mot), gsxLotA: gsxPrV4(L.lot), gsxMic: gsxPrV4([L.mic[0] || 1, L.mic[1], L.mic[2] || 1, L.mic[3]]),
+      gsxEdg: gsxPrV4(L.edg), gsxWrA: gsxPrV4(L.wrA), gsxWrB: gsxPrV4(L.wrB),
+      gsxDst: gsxPrV4([0.26, 0.24, 0.19, 0.07 * L.dst])
+    });
+    m.onBeforeCompile = gsxPrCompile;
+    m.customProgramCacheKey = gsxPrKey;
+  } catch (e) { gsxRErr("gsxPrMat", e); }
+  return m;
+}
+// clones (hover, selected, dimmed) keep the layer of the material they were cloned from
+function gsxPrClone(n, t) {
+  try {
+    var U = gsxPrU.get(t);
+    if (U) { gsxPrU.set(n, U); n.onBeforeCompile = t.onBeforeCompile; n.customProgramCacheKey = t.customProgramCacheKey; }
+  } catch (e) { gsxRErr("gsxPrClone", e); }
+  return n;
+}
+// the lite tier keeps the lot offsets and the clouds and drops the rest of the layer
+function gsxPrDetail(full) {
+  try {
+    var lite = !full;
+    if (lite === gsxPrLite) return;
+    gsxPrLite = lite;
+    for (var m of use.values()) if (gsxPrU.has(m)) m.needsUpdate = true;
+    for (var n of dse.values()) if (gsxPrU.has(n)) n.needsUpdate = true;
+    if (!lite) gsxPrKick();
+  } catch (e) { gsxRErr("gsxPrDetail", e); }
+}
+// every geometry carries its part's lot seed; the per-triangle edge data is added by part 4
+function gsxPrHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+function gsxPrGeo(geo, partKey, matKey) {
+  try {
+    if (!geo || !geo.attributes || geo.attributes.gsxE || !geo.attributes.position) return geo;
+    var lot = gsxPrHash(String(partKey) + "/" + String(matKey));
+    geo.userData.gsxLot = lot;
+    geo.setAttribute("gsxE", new pt.InstancedBufferAttribute(new Float32Array([1e3, 1e3, 1e3, 0.5 + 0.49 * lot]), 4));
+    gsxPrQueue(geo);
+  } catch (e) { gsxRErr("gsxPrGeo", e); }
+  return geo;
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxPr = { PR: GSX_PR, RIG: GSX_PR_RIG, FAM: GSX_PR_FAM, G: GSX_PR_G, fit: gsxPrFit, T: function () { return pt; }, mats: function () { return use; }, U: gsxPrU }; } catch (e) {}
+
+// ---------------------------------------------------------------------------------------------
+// Part 4: edge data. The kit's meshes are flat triangles with hard creases; a real part has no knife edges.
+// For every triangle this finds the sharp edges it owns or touches at a corner (up to three), and stores the
+// distance to each (mm, exact under interpolation), the normal of the face on the other side and whether
+// the edge is convex or concave. The shader rounds the edge off inside the bevel width, so every edge
+// catches a line of light the way a broken edge does. Smooth meshes (the sculpted ones) need none of this.
+var gsxPrQ = [], gsxPrBusy = false, gsxPrEdgeStats = { geos: 0, tris: 0, sharp: 0, open: 0, ms: 0, queued: 0 };
+function gsxPrQueue(geo) {
+  if (geo.index || !geo.attributes.normal || geo.userData.gsxEdged) return;
+  geo.userData.gsxEdged = 1;
+  gsxPrEdgeStats.queued++;
+  gsxPrQ.push(typeof WeakRef !== "undefined" ? new WeakRef(geo) : { deref: function () { return geo; } });
+  gsxPrKick();
+}
+function gsxPrKick() {
+  if (gsxPrBusy || !gsxPrQ.length || gsxPrLite) return;
+  gsxPrBusy = true;
+  setTimeout(function () {
+    gsxPrBusy = false;
+    var t0 = performance.now(), did = false;
+    while (gsxPrQ.length && !gsxPrLite && performance.now() - t0 < 14) {
+      var g = gsxPrQ.shift().deref();
+      if (!g || !g.attributes || !g.attributes.position) continue;
+      try { if (gsxPrEdges(g)) did = true; } catch (e) { gsxRErr("gsxPrEdges", e); }
+    }
+    if (did) { try { lu(); } catch (e) {} }
+    gsxPrKick();
+  }, 30);
+}
+function gsxPrEdges(geo) {
+  var pos = geo.attributes.position, nor = geo.attributes.normal;
+  if (!pos || !nor || geo.index || pos.isInterleavedBufferAttribute || nor.isInterleavedBufferAttribute) return false;
+  var P = pos.array, NV = nor.array, nv = pos.count, nt = (nv / 3) | 0;
+  if (nt < 1 || nt > 600000 || NV.length < nv * 3) return false;
+  var t0 = performance.now(), i, j, t, e, h, m, x, y, z, key, id;
+  var minx = Infinity, miny = Infinity, minz = Infinity, maxx = -Infinity, maxy = -Infinity, maxz = -Infinity;
+  for (i = 0; i < nv; i++) {
+    x = P[i * 3]; y = P[i * 3 + 1]; z = P[i * 3 + 2];
+    if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; if (z < minz) minz = z; if (z > maxz) maxz = z;
+  }
+  var ext = Math.max(maxx - minx, maxy - miny, maxz - minz, 1e-6), inv = 1 / Math.max(0.01, ext / 120000), K = 131072;
+  // weld: corners at the same place share a position id
+  var pid = new Int32Array(nv), map = new Map(), np = 0;
+  for (i = 0; i < nv; i++) {
+    key = (Math.round((P[i * 3] - minx) * inv) * K + Math.round((P[i * 3 + 1] - miny) * inv)) * K + Math.round((P[i * 3 + 2] - minz) * inv);
+    id = map.get(key);
+    if (id === undefined) { id = np++; map.set(key, id); }
+    pid[i] = id;
+  }
+  map = null;
+  var fn = new Float32Array(nt * 3), ok = new Uint8Array(nt), a, l;
+  for (t = 0; t < nt; t++) {
+    a = t * 9;
+    var e1x = P[a + 3] - P[a], e1y = P[a + 4] - P[a + 1], e1z = P[a + 5] - P[a + 2], e2x = P[a + 6] - P[a], e2y = P[a + 7] - P[a + 1], e2z = P[a + 8] - P[a + 2];
+    x = e1y * e2z - e1z * e2y; y = e1z * e2x - e1x * e2z; z = e1x * e2y - e1y * e2x;
+    l = Math.sqrt(x * x + y * y + z * z);
+    if (l > 1e-9) { fn[t * 3] = x / l; fn[t * 3 + 1] = y / l; fn[t * 3 + 2] = z / l; ok[t] = 1; }
+  }
+  // pair the half-edges; half-edge h runs from corner h to the next corner of its triangle
+  var nh = nt * 3, mate = new Int32Array(nh).fill(-1), emap = new Map(), o, pa, pb, open = 0;
+  for (h = 0; h < nh; h++) {
+    t = (h / 3) | 0; e = h - t * 3;
+    if (!ok[t]) continue;
+    pa = pid[h]; pb = pid[t * 3 + (e + 1) % 3];
+    if (pa === pb) continue;
+    key = pa < pb ? pa * np + pb : pb * np + pa;
+    o = emap.get(key);
+    if (o === undefined) emap.set(key, h); else if (o >= 0) { mate[h] = o; mate[o] = h; emap.set(key, -1); }
+  }
+  emap = null;
+  // sharp = the two faces meet at an angle and are shaded apart; convex if the other face falls away
+  var sharp = new Int8Array(nh), ns = 0, t2, cnt = new Int32Array(np + 1), v0, v1, w0, w1, wo, df, d0, d1, s;
+  for (h = 0; h < nh; h++) {
+    m = mate[h];
+    if (m < 0) { open++; continue; }
+    if (m < h) continue;
+    t = (h / 3) | 0; t2 = (m / 3) | 0;
+    df = fn[t * 3] * fn[t2 * 3] + fn[t * 3 + 1] * fn[t2 * 3 + 1] + fn[t * 3 + 2] * fn[t2 * 3 + 2];
+    if (df > 0.9) continue;
+    e = h - t * 3; v0 = h; v1 = t * 3 + (e + 1) % 3; w0 = -1; w1 = -1; wo = -1;
+    for (j = t2 * 3; j < t2 * 3 + 3; j++) { if (pid[j] === pid[v0]) w0 = j; else if (pid[j] === pid[v1]) w1 = j; else wo = j; }
+    if (w0 < 0 || w1 < 0 || wo < 0) continue;
+    d0 = NV[v0 * 3] * NV[w0 * 3] + NV[v0 * 3 + 1] * NV[w0 * 3 + 1] + NV[v0 * 3 + 2] * NV[w0 * 3 + 2];
+    d1 = NV[v1 * 3] * NV[w1 * 3] + NV[v1 * 3 + 1] * NV[w1 * 3 + 1] + NV[v1 * 3 + 2] * NV[w1 * 3 + 2];
+    if (d0 + d1 > 1.94) continue;
+    s = fn[t * 3] * (P[wo * 3] - P[v0 * 3]) + fn[t * 3 + 1] * (P[wo * 3 + 1] - P[v0 * 3 + 1]) + fn[t * 3 + 2] * (P[wo * 3 + 2] - P[v0 * 3 + 2]);
+    if (Math.abs(s) < 1e-6 * ext) continue;
+    // room for the round: how far each face reaches back from the edge
+    var eo = t * 3 + (e + 2) % 3, rx = P[v1 * 3] - P[v0 * 3], ry = P[v1 * 3 + 1] - P[v0 * 3 + 1], rz = P[v1 * 3 + 2] - P[v0 * 3 + 2], rl = Math.sqrt(rx * rx + ry * ry + rz * rz) || 1;
+    rx /= rl; ry /= rl; rz /= rl;
+    var ax = P[eo * 3] - P[v0 * 3], ay = P[eo * 3 + 1] - P[v0 * 3 + 1], az = P[eo * 3 + 2] - P[v0 * 3 + 2], at = ax * rx + ay * ry + az * rz;
+    var bx = P[wo * 3] - P[v0 * 3], by = P[wo * 3 + 1] - P[v0 * 3 + 1], bz = P[wo * 3 + 2] - P[v0 * 3 + 2], bt = bx * rx + by * ry + bz * rz;
+    ax -= at * rx; ay -= at * ry; az -= at * rz; bx -= bt * rx; by -= bt * ry; bz -= bt * rz;
+    var room = Math.min(Math.sqrt(ax * ax + ay * ay + az * az), Math.sqrt(bx * bx + by * by + bz * bz));
+    room = Math.max(1, Math.min(127, Math.round(room * 10)));
+    sharp[h] = sharp[m] = s < 0 ? room : -room; ns++;
+    cnt[pid[v0]] += 2; cnt[pid[v1]] += 2;
+  }
+  // A sharp edge is no edge at all where the same flat face carries on beyond it: two pieces of one part that
+  // butt together (a slide built in two lengths, a boss flush with a plate). Left alone, those draw a bevel
+  // line across a flat face. Faces are filed by their plane; an edge is dropped when, just beyond it, three
+  // points along it all land on another triangle of the same plane.
+  if (ns) {
+    var planes = new Map(), pkey = function (q) {
+      var c0 = fn[q * 3] * P[q * 9] + fn[q * 3 + 1] * P[q * 9 + 1] + fn[q * 3 + 2] * P[q * 9 + 2];
+      return (((Math.round(fn[q * 3] * 400) + 400) * 801 + Math.round(fn[q * 3 + 1] * 400) + 400) * 801 + Math.round(fn[q * 3 + 2] * 400) + 400) * 4000000 + Math.round(c0 * 10) + 2000000;
+    };
+    for (t = 0; t < nt; t++) { if (!ok[t]) continue; key = pkey(t); o = planes.get(key); if (o === undefined) planes.set(key, [t]); else o.push(t); }
+    var cont = function (hh) {
+      var q = (hh / 3) | 0, ee = hh - q * 3, c0 = hh, c1 = q * 3 + (ee + 1) % 3, c2 = q * 3 + (ee + 2) % 3, list = planes.get(pkey(q));
+      if (!list || list.length < 2) return false;
+      var nx = fn[q * 3], ny = fn[q * 3 + 1], nz = fn[q * 3 + 2];
+      var dx = P[c1 * 3] - P[c0 * 3], dy = P[c1 * 3 + 1] - P[c0 * 3 + 1], dz = P[c1 * 3 + 2] - P[c0 * 3 + 2], dl = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (dl < 1e-6) return false;
+      // across the edge, in the face's plane, away from the face
+      var ox = (ny * dz - nz * dy) / dl, oy = (nz * dx - nx * dz) / dl, oz = (nx * dy - ny * dx) / dl;
+      if (ox * (P[c2 * 3] - P[c0 * 3]) + oy * (P[c2 * 3 + 1] - P[c0 * 3 + 1]) + oz * (P[c2 * 3 + 2] - P[c0 * 3 + 2]) > 0) { ox = -ox; oy = -oy; oz = -oz; }
+      for (var si = 0; si < 3; si++) {
+        var f0 = 0.15 + 0.35 * si, qx = P[c0 * 3] + dx * f0 + ox * 0.2, qy = P[c0 * 3 + 1] + dy * f0 + oy * 0.2, qz = P[c0 * 3 + 2] + dz * f0 + oz * 0.2, hit = false;
+        for (var li = 0; li < list.length && !hit; li++) {
+          var r = list[li];
+          if (r === q) continue;
+          var b0 = r * 9, in3 = true;
+          for (var ei = 0; ei < 3 && in3; ei++) {
+            var p0 = b0 + ei * 3, p1 = b0 + ((ei + 1) % 3) * 3;
+            var gx = P[p1] - P[p0], gy = P[p1 + 1] - P[p0 + 1], gz = P[p1 + 2] - P[p0 + 2], hx = qx - P[p0], hy = qy - P[p0 + 1], hz = qz - P[p0 + 2];
+            if ((gy * hz - gz * hy) * nx + (gz * hx - gx * hz) * ny + (gx * hy - gy * hx) * nz < -1e-4) in3 = false;
+          }
+          hit = in3;
+        }
+        if (!hit) return false;
+      }
+      return true;
+    };
+    for (h = 0; h < nh; h++) {
+      m = mate[h];
+      if (m < h || sharp[h] <= 0) continue;
+      if (cont(h) || cont(m)) {
+        t = (h / 3) | 0; e = h - t * 3;
+        sharp[h] = sharp[m] = 0; ns--;
+        cnt[pid[h]] -= 2; cnt[pid[t * 3 + (e + 1) % 3]] -= 2;
+        gsxPrEdgeStats.flush = (gsxPrEdgeStats.flush || 0) + 1;
+      }
+    }
+    planes = null;
+  }
+  var S = gsxPrEdgeStats;
+  S.geos++; S.tris += nt; S.sharp += ns; S.open += open;
+  if (!ns) { geo.userData.gsxEdged = 2; S.ms += performance.now() - t0; return false; }
+  // the sharp half-edges around every position
+  var off = new Int32Array(np + 1), acc = 0;
+  for (i = 0; i < np; i++) { off[i] = acc; acc += cnt[i]; }
+  off[np] = acc;
+  var lst = new Int32Array(acc), fill = off.slice(0, np);
+  for (h = 0; h < nh; h++) {
+    if (!sharp[h]) continue;
+    t = (h / 3) | 0; e = h - t * 3;
+    lst[fill[pid[h]]++] = h; lst[fill[pid[t * 3 + (e + 1) % 3]]++] = h;
+  }
+  var lot = geo.userData.gsxLot || 0, E = new Float32Array(nv * 4), N3 = [new Int8Array(nv * 4), new Int8Array(nv * 4), new Int8Array(nv * 4)];
+  for (i = 0; i < nv; i++) { E[i * 4] = E[i * 4 + 1] = E[i * 4 + 2] = 1000; E[i * 4 + 3] = lot * 0.49; }
+  var put = function (slot, v, d, nx, ny, nz, flag) {
+    E[v * 4 + slot] = d;
+    var A = N3[slot];
+    A[v * 4] = Math.round(nx * 127); A[v * 4 + 1] = Math.round(ny * 127); A[v * 4 + 2] = Math.round(nz * 127); A[v * 4 + 3] = flag;
+  };
+  var Lu = new Float32Array(9), Lp = new Int32Array(3), slots, c, ux, uy, uz, ul, tol = 1e-5 * ext + 1e-4;
+  for (t = 0; t < nt; t++) {
+    if (!ok[t]) continue;
+    slots = 0;
+    var f0 = fn[t * 3], f1 = fn[t * 3 + 1], f2 = fn[t * 3 + 2];
+    // the sharp edges this triangle owns
+    for (e = 0; e < 3; e++) {
+      h = t * 3 + e;
+      if (!sharp[h]) continue;
+      t2 = (mate[h] / 3) | 0;
+      var va = h, vb = t * 3 + (e + 1) % 3, vc = t * 3 + (e + 2) % 3;
+      ux = P[vb * 3] - P[va * 3]; uy = P[vb * 3 + 1] - P[va * 3 + 1]; uz = P[vb * 3 + 2] - P[va * 3 + 2];
+      ul = Math.sqrt(ux * ux + uy * uy + uz * uz);
+      if (ul < 1e-9) continue;
+      ux /= ul; uy /= ul; uz /= ul;
+      var px = P[vc * 3] - P[va * 3], py = P[vc * 3 + 1] - P[va * 3 + 1], pz = P[vc * 3 + 2] - P[va * 3 + 2], tt = px * ux + py * uy + pz * uz;
+      px -= tt * ux; py -= tt * uy; pz -= tt * uz;
+      var wa = -1, wb = -1;
+      for (j = t2 * 3; j < t2 * 3 + 3; j++) { if (pid[j] === pid[va]) wa = j; else if (pid[j] === pid[vb]) wb = j; }
+      if (wa < 0 || wb < 0) continue;
+      put(slots, va, 0, NV[wa * 3], NV[wa * 3 + 1], NV[wa * 3 + 2], sharp[h]);
+      put(slots, vb, 0, NV[wb * 3], NV[wb * 3 + 1], NV[wb * 3 + 2], sharp[h]);
+      put(slots, vc, Math.sqrt(px * px + py * py + pz * pz), fn[t2 * 3], fn[t2 * 3 + 1], fn[t2 * 3 + 2], sharp[h]);
+      Lu[slots * 3] = ux; Lu[slots * 3 + 1] = uy; Lu[slots * 3 + 2] = uz; Lp[slots] = va;
+      slots++;
+    }
+    // sharp edges of the same face that reach this triangle only at a corner
+    for (c = 0; c < 3 && slots < 3; c++) {
+      var vs = t * 3 + c, x1 = t * 3 + (c + 1) % 3, x2 = t * 3 + (c + 2) % 3, ps = pid[vs];
+      for (i = off[ps]; i < off[ps + 1] && slots < 3; i++) {
+        var h2 = lst[i], t3 = (h2 / 3) | 0;
+        if (t3 === t || fn[t3 * 3] * f0 + fn[t3 * 3 + 1] * f1 + fn[t3 * 3 + 2] * f2 < 0.985) continue;
+        var e2 = h2 - t3 * 3, b2 = t3 * 3 + (e2 + 1) % 3, ot = pid[h2] === ps ? b2 : h2;
+        if (pid[ot] === ps) continue;
+        ux = P[ot * 3] - P[vs * 3]; uy = P[ot * 3 + 1] - P[vs * 3 + 1]; uz = P[ot * 3 + 2] - P[vs * 3 + 2];
+        ul = Math.sqrt(ux * ux + uy * uy + uz * uz);
+        if (ul < 1e-9) continue;
+        ux /= ul; uy /= ul; uz /= ul;
+        var dup = false;
+        for (j = 0; j < slots && !dup; j++) {
+          if (Math.abs(ux * Lu[j * 3] + uy * Lu[j * 3 + 1] + uz * Lu[j * 3 + 2]) < 0.966) continue;
+          var qx = P[vs * 3] - P[Lp[j] * 3], qy = P[vs * 3 + 1] - P[Lp[j] * 3 + 1], qz = P[vs * 3 + 2] - P[Lp[j] * 3 + 2], qt = qx * Lu[j * 3] + qy * Lu[j * 3 + 1] + qz * Lu[j * 3 + 2];
+          qx -= qt * Lu[j * 3]; qy -= qt * Lu[j * 3 + 1]; qz -= qt * Lu[j * 3 + 2];
+          if (qx * qx + qy * qy + qz * qz < 0.01 + tol * tol) dup = true;
+        }
+        if (dup) continue;
+        // across the line, in the face's plane
+        var mx = f1 * uz - f2 * uy, my = f2 * ux - f0 * uz, mz = f0 * uy - f1 * ux;
+        var g1x = P[x1 * 3] - P[vs * 3], g1y = P[x1 * 3 + 1] - P[vs * 3 + 1], g1z = P[x1 * 3 + 2] - P[vs * 3 + 2];
+        var g2x = P[x2 * 3] - P[vs * 3], g2y = P[x2 * 3 + 1] - P[vs * 3 + 1], g2z = P[x2 * 3 + 2] - P[vs * 3 + 2];
+        var dA = g1x * mx + g1y * my + g1z * mz, dB = g2x * mx + g2y * my + g2z * mz, tA = g1x * ux + g1y * uy + g1z * uz, tB = g2x * ux + g2y * uy + g2z * uz;
+        if ((dA > tol && dB < -tol) || (dA < -tol && dB > tol)) continue;      // the line would cut through the triangle
+        if (Math.abs(dA) < tol && Math.abs(dB) < tol) continue;
+        if ((tA < 0 && Math.abs(dA) < -0.35 * tA) || (tB < 0 && Math.abs(dB) < -0.35 * tB)) continue;   // lies along the line's far side
+        var t4 = (mate[h2] / 3) | 0, wn = -1;
+        for (j = t4 * 3; j < t4 * 3 + 3; j++) if (pid[j] === ps) wn = j;
+        if (wn < 0) continue;
+        var nx = NV[wn * 3], ny = NV[wn * 3 + 1], nz = NV[wn * 3 + 2];
+        put(slots, vs, 0, nx, ny, nz, sharp[h2]); put(slots, x1, Math.abs(dA), nx, ny, nz, sharp[h2]); put(slots, x2, Math.abs(dB), nx, ny, nz, sharp[h2]);
+        Lu[slots * 3] = ux; Lu[slots * 3 + 1] = uy; Lu[slots * 3 + 2] = uz; Lp[slots] = vs;
+        slots++;
+      }
+    }
+  }
+  var H = new Uint16Array(nv * 4), th = pt.DataUtils.toHalfFloat;
+  for (i = 0; i < nv * 4; i++) H[i] = th(E[i]);
+  geo.setAttribute("gsxE", new pt.Float16BufferAttribute(H, 4));
+  geo.setAttribute("gsxN0", new pt.BufferAttribute(N3[0], 4, true));
+  geo.setAttribute("gsxN1", new pt.BufferAttribute(N3[1], 4, true));
+  geo.setAttribute("gsxN2", new pt.BufferAttribute(N3[2], 4, true));
+  geo.userData.gsxEdged = 3;
+  S.ms += performance.now() - t0;
+  return true;
+}
+try { if (window.__gsxPr) window.__gsxPr.edges = gsxPrEdgeStats; } catch (e) {}
+
+// ---------------------------------------------------------------------------------------------
+// Part 5: the lens. One pass after ambient occlusion, in place of the outline pass, the stock tone mapper and
+// the vignette: a tight glare around anything brighter than white, the same AgX tone mapper, the director's
+// grade curve, a mild contrast-adaptive sharpen, a 12 percent vignette and fine luminance grain that also
+// keeps the dark backdrop from banding. The grain only changes when a frame is drawn, so a still view is still.
+var GSX_PR_CURVE = [[0, 3], [16, 12], [32, 27], [64, 64], [128, 140], [192, 208], [235, 243], [255, 252]];
+function gsxPrGrade(x) {
+  var C = GSX_PR_CURVE;
+  for (var i = 1; i < C.length; i++) if (x <= C[i][0] || i === C.length - 1) return C[i - 1][1] + (C[i][1] - C[i - 1][1]) * (x - C[i - 1][0]) / (C[i][0] - C[i - 1][0]);
+  return x;
+}
+// the backdrop goes through the same lens: undo the grade (and, in l, the tone mapper) so it lands on the levels drawn
+var gsxPrBgL = null;
+function gsxPrBgLut(l) {
+  if (gsxPrBgL || !l) return gsxPrBgL || l;
+  var out = new Uint8ClampedArray(256), j = 0;
+  for (var i = 0; i < 256; i++) {
+    while (j < 255 && gsxPrGrade(j) < i) j++;
+    out[i] = l[j];
+  }
+  gsxPrBgL = out;
+  return out;
+}
+var GSX_PR_LENS = [
+  "#include <tonemapping_pars_fragment>",
+  "uniform vec4 gsxLens; uniform float gsxSeed;",
+  "vec3 gsxOetf( vec3 c ) { return mix( c * 12.92, 1.055 * pow( max( c, vec3( 0.0 ) ), vec3( 0.41666 ) ) - 0.055, step( 0.0031308, c ) ); }",
+  "vec3 gsxEotf( vec3 c ) { return mix( c / 12.92, pow( ( max( c, vec3( 0.0 ) ) + 0.055 ) / 1.055, vec3( 2.4 ) ), step( 0.04045, c ) ); }",
+  // white noise per pixel: a patterned hash would weave a hatch over the dark flats
+  "float gsxHash( uvec2 q ) { uint h = q.x * 1664525u + q.y * 1013904223u + 374761393u; h ^= h >> 16; h *= 2146121005u; h ^= h >> 15; h *= 2221713035u; h ^= h >> 16; return float( h & 65535u ) / 65535.0; }",
+  GSX_PR_G1,
+  // scene light to display values: tone mapper, display encoding, grade, a touch less saturation
+  "vec3 gsxDisp( vec3 hdr ) {",
+  "  vec3 c = gsxOetf( AgXToneMapping( max( hdr, vec3( 0.0 ) ) ) );",
+  "  c = vec3( gsxG1( c.r ), gsxG1( c.g ), gsxG1( c.b ) );",
+  "  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );",
+  "  return mix( vec3( l ), c, 0.95 );",
+  "}",
+  "void mainImage( const in vec4 inputColor, const in vec2 uv, out vec4 outputColor ) {",
+  "  vec3 hdr = inputColor.rgb;",
+  "#ifdef GSX_HI",
+  "  vec3 gl = vec3( 0.0 );",
+  "  for ( int i = 0; i < 6; i ++ ) {",
+  "    float a = float( i ) * 1.0472 + 0.3;",
+  "    vec2 d = vec2( cos( a ), sin( a ) ) * texelSize;",
+  "    gl += max( texture2D( inputBuffer, uv + d * 2.2 ).rgb - 1.0, 0.0 ) + 0.6 * max( texture2D( inputBuffer, uv - d.yx * 5.5 ).rgb - 1.0, 0.0 );",
+  "  }",
+  "  hdr += min( gl, vec3( 24.0 ) ) * ( gsxLens.w / 9.6 );",
+  "#endif",
+  "  vec3 c = gsxDisp( hdr );",
+  "#ifdef GSX_HI",
+  "  if ( gsxLens.y > 0.0 ) {",
+  "    vec3 n = gsxDisp( texture2D( inputBuffer, uv + vec2( 0.0, texelSize.y ) ).rgb ), s = gsxDisp( texture2D( inputBuffer, uv - vec2( 0.0, texelSize.y ) ).rgb );",
+  "    vec3 e = gsxDisp( texture2D( inputBuffer, uv + vec2( texelSize.x, 0.0 ) ).rgb ), w = gsxDisp( texture2D( inputBuffer, uv - vec2( texelSize.x, 0.0 ) ).rgb );",
+  "    vec3 mn = min( c, min( min( n, s ), min( e, w ) ) ), mx = max( c, max( max( n, s ), max( e, w ) ) );",
+  "    vec3 amp = sqrt( clamp( min( mn, 1.0 - mx ) / max( mx, vec3( 1e-4 ) ), 0.0, 1.0 ) );",
+  "    vec3 wgt = amp * ( - 1.0 / mix( 8.0, 5.0, gsxLens.y ) );",
+  "    c = clamp( ( c + ( n + s + e + w ) * wgt ) / ( 1.0 + 4.0 * wgt ), 0.0, 1.0 );",
+  "  }",
+  "#endif",
+  "  vec2 q = uv - 0.5; float vg = smoothstep( 0.16, 0.5, dot( q, q ) );",
+  "  c *= 1.0 - gsxLens.z * vg;",
+  "  uvec2 gq = uvec2( uv * resolution ) + uvec2( uint( gsxSeed ) * 7919u, uint( gsxSeed ) * 104729u );",
+  "  float gr = gsxHash( gq ) + gsxHash( gq + uvec2( 911u, 3571u ) ) - 1.0;",
+  "  c += gr * gsxLens.x * ( 1.0 - smoothstep( 0.55, 0.95, dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ) );",
+  "  outputColor = vec4( gsxEotf( clamp( c, 0.0, 1.0 ) ), inputColor.a );",
+  "}"
+].join("\n");
+var gsxPrLensK = null;
+function gsxPrLensC() {
+  if (gsxPrLensK) return gsxPrLensK;
+  var Fx = class extends qw {
+    constructor(o) {
+      o = o || {};
+      super("GsxLensEffect", GSX_PR_LENS, {
+        blendFunction: Ma.SRC, attributes: Cv.CONVOLUTION,
+        defines: new Map(o.high ? [["GSX_HI", "1"]] : []),
+        uniforms: new Map([["gsxLens", new Sn(new pt.Vector4(GSX_PR.grain, GSX_PR.sharp, GSX_PR.vignette, GSX_PR.glare))], ["gsxSeed", new Sn(0)]])
+      });
+      this.gsxN = 0;
+    }
+    update() { this.gsxN = (this.gsxN + 1) % 997; var u = this.uniforms.get("gsxSeed"); if (u) u.value = this.gsxN; }
+  };
+  gsxPrLensK = jXe(Fx);
+  return gsxPrLensK;
+}

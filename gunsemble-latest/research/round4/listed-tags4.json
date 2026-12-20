@@ -1,0 +1,182 @@
+{
+ "henry-long-ranger": [
+  "firearm.rifle"
+ ],
+ "cz-shadow-2": [
+  "firearm.handgun"
+ ],
+ "cz-ts-2": [
+  "firearm.handgun"
+ ],
+ "cz-ts-2-orange": [
+  "firearm.handgun"
+ ],
+ "beretta-92fs": [
+  "firearm.handgun"
+ ],
+ "kimber-micro-9-rapide": [
+  "firearm.handgun"
+ ],
+ "colt-combat-unit-rail-gun": [
+  "firearm.handgun"
+ ],
+ "winchester-model-1873-carbine": [
+  "firearm.rifle"
+ ],
+ "winchester-model-1873-deluxe-sporting": [
+  "firearm.rifle"
+ ],
+ "winchester-model-1886-saddle-ring-carbine": [
+  "firearm.rifle"
+ ],
+ "winchester-model-1892-carbine": [
+  "firearm.rifle"
+ ],
+ "winchester-model-1892-short-rifle": [
+  "firearm.rifle"
+ ],
+ "winchester-model-70-extreme-weather-mb": [
+  "firearm.rifle"
+ ],
+ "winchester-model-70-extreme-weather-ss": [
+  "firearm.rifle"
+ ],
+ "winchester-sx4-compact": [
+  "firearm.shotgun"
+ ],
+ "winchester-sx4-field-compact": [
+  "firearm.shotgun"
+ ],
+ "winchester-xpr": [
+  "firearm.rifle"
+ ],
+ "browning-x-bolt-2-medallion": [
+  "firearm.rifle"
+ ],
+ "browning-x-bolt-2-speed": [
+  "firearm.rifle"
+ ],
+ "browning-maxus-ii-ultimate": [
+  "firearm.shotgun"
+ ],
+ "browning-citori-white-lightning": [
+  "firearm.shotgun"
+ ],
+ "browning-blr-lightweight": [
+  "firearm.rifle"
+ ],
+ "marlin-model-336-dark-series": [
+  "firearm.rifle"
+ ],
+ "sig-sauer-p320-axg-legion": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p320-axg-pro": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p320-compact": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p320-spectre-comp": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p365-xmacro-comp": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p211-gto": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-1911-we-the-people": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-716i-tread": [
+  "firearm.rifle",
+  "firearm.semi-auto-rifle"
+ ],
+ "sig-sauer-cross": [
+  "firearm.rifle",
+  "firearm.semi-auto-rifle"
+ ],
+ "sig-sauer-p220": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-p226": [
+  "firearm.handgun"
+ ],
+ "sig-sauer-m400-switchblade": [
+  "firearm.rifle",
+  "firearm.semi-auto-rifle"
+ ],
+ "henry-golden-boy-silver": [
+  "firearm.rifle"
+ ],
+ "henry-lever-action-supreme": [
+  "firearm.rifle"
+ ],
+ "henry-classic-lever-action-22": [
+  "firearm.rifle"
+ ],
+ "savage-arms-model-64": [
+  "firearm.rifle"
+ ],
+ "savage-stevens-320": [
+  "firearm.shotgun"
+ ],
+ "ruger-precision-rifle": [
+  "firearm.rifle"
+ ],
+ "ruger-precision-rimfire": [
+  "firearm.rifle"
+ ],
+ "ruger-rxm": [
+  "firearm.handgun"
+ ],
+ "ruger-redhawk": [
+  "firearm.handgun"
+ ],
+ "ruger-no-1": [
+  "firearm.rifle"
+ ],
+ "ruger-sr1911-commander-style": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-m1a-loaded": [
+  "firearm.rifle"
+ ],
+ "springfield-armory-sa-35": [
+  "firearm.handgun"
+ ],
+ "springfield-armory-saint-edge": [
+  "firearm.rifle"
+ ],
+ "springfield-armory-xd-m-elite-4-5-9mm": [
+  "firearm.handgun"
+ ],
+ "taurus-605": [
+  "firearm.handgun"
+ ],
+ "taurus-g3-tactical": [
+  "firearm.handgun"
+ ],
+ "taurus-gx4": [
+  "firearm.handgun"
+ ],
+ "taurus-pt1911": [
+  "firearm.handgun"
+ ],
+ "taurus-pt92": [
+  "firearm.handgun"
+ ],
+ "taurus-tracker-992": [
+  "firearm.handgun"
+ ],
+ "taurus-tx22": [
+  "firearm.handgun"
+ ],
+ "mossberg-940-pro-field": [
+  "firearm.shotgun"
+ ],
+ "mossberg-835-ulti-mag": [
+  "firearm.shotgun"
+ ]
+}

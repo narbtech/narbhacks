@@ -1,0 +1,6 @@
+[
+ {"id":"t1","name":"M&P15 range rifle","code":"ar15;fa=smith-wesson-mp15-sport-iii","firearmId":"smith-wesson-mp15-sport-iii","createdAt":"2026-12-01T00:00:00.000Z","updatedAt":"2026-12-01T00:00:00.000Z","status":"owned"},
+ {"id":"t2","name":"300 BLK suppressor host","code":"ar15;barrel=ax-bbl-faxon-300blk-16-gunner","firearmId":null,"createdAt":"2026-12-01T00:00:00.000Z","updatedAt":"2026-12-01T00:00:00.000Z","status":"owned"},
+ {"id":"t3","name":"Home defense 590","code":"shotgun;fa=mossberg-590a1-9-shot","firearmId":"mossberg-590a1-9-shot","createdAt":"2026-12-01T00:00:00.000Z","updatedAt":"2026-12-01T00:00:00.000Z","status":"owned"},
+ {"id":"t4","name":"Kid's Nova 20","code":"shotgun;fa=benelli-nova-pump-compact-20","firearmId":"benelli-nova-pump-compact-20","createdAt":"2026-12-01T00:00:00.000Z","updatedAt":"2026-12-01T00:00:00.000Z","status":"dream"}
+]

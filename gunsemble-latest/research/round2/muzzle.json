@@ -1,0 +1,702 @@
+{
+ "suppressors": [
+  {
+   "appIds": [
+    "mz-can",
+    "bu-mz-can"
+   ],
+   "brand": "SureFire",
+   "model": "SOCOM556-RC2",
+   "ratedFor": [
+    "5.56 mm / .223 caliber"
+   ],
+   "maxCaliber": "5.56 mm (.223 caliber)",
+   "mounts": [
+    {
+     "kind": "qd",
+     "name": "SureFire Fast-Attach",
+     "needs": "a SureFire Fast-Attach adapter (flash hiders, muzzle brakes, WARCOMPS)",
+     "pitches": []
+    }
+   ],
+   "lengthIn": 6.4,
+   "diameterIn": 1.5,
+   "weightOz": 17.0,
+   "msrpUsd": null,
+   "asStated": "Length 6.4 in, adds 3.8 in to the weapon, actual length varies with adapter; diameter 1.5 in; weight 17.0 oz; for any 5.56 mm/.223 system with a minimum barrel length of 10 inches. Page showed a Black Friday price of $1,329 (promotional, not recorded as MSRP). No direct-thread or pitch options named.",
+   "source": {
+    "url": "https://surefire.com/socom556-rc2",
+    "publisher": "SureFire",
+    "kind": "manufacturer",
+    "title": "SOCOM556-RC2",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "ax-mz-huxwrx-flow-556k"
+   ],
+   "brand": "HUXWRX",
+   "model": "HUXWRX Flow 556K",
+   "ratedFor": [
+    "5.56",
+    "17 HMR",
+    "5.7 platforms"
+   ],
+   "maxCaliber": "not stated",
+   "mounts": [
+    {
+     "kind": "qd",
+     "name": "HUXWRX QD 556 muzzle devices (Flash Hider-QD 556, Muzzle Brake-QD 556)",
+     "needs": "a HUXWRX QD 556 flash hider or muzzle brake",
+     "pitches": [
+      "1/2x28"
+     ]
+    }
+   ],
+   "lengthIn": 5.5,
+   "diameterIn": 1.6,
+   "weightOz": 12.9,
+   "msrpUsd": 1306,
+   "asStated": "Length 5.5 in; diameter 1.6 in; weight 12.9 oz; full-auto rated, compatible on 5.56, 17 HMR and 5.7 platforms. MSRP $1306 is for a kit with one Flow 556k and one Flash Hider QD 556 1/2x28. Only pitch printed is the 1/2x28 on the kit flash hider; no direct-thread options listed. No 'adds' length printed.",
+   "source": {
+    "url": "https://huxwrx.com/flow-556k/",
+    "publisher": "HUXWRX",
+    "kind": "manufacturer",
+    "title": "FLOW 556k",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "af-mz-saker-556"
+   ],
+   "brand": "SilencerCo",
+   "model": "Saker ASR 556 (page lists Saker 556K, SU2256)",
+   "ratedFor": [
+    ".223 Rem",
+    "5.56 NATO"
+   ],
+   "maxCaliber": ".223 Rem / 5.56 NATO",
+   "mounts": [
+    {
+     "kind": "direct-thread",
+     "name": "Saker direct thread mounts",
+     "needs": "",
+     "pitches": [
+      "5/8x24",
+      "1/2x28",
+      "9/16x24",
+      "11/16x24",
+      "3/4x24",
+      "M13x.75",
+      "M18x1",
+      "M18x1.5"
+     ]
+    },
+    {
+     "kind": "qd",
+     "name": "Charlie ASR Mount (AC622)",
+     "needs": "a SilencerCo ASR-compatible muzzle device",
+     "pitches": []
+    }
+   ],
+   "lengthIn": 4.96,
+   "diameterIn": 1.5,
+   "weightOz": 11.8,
+   "msrpUsd": 939,
+   "asStated": "Length 4.96 in; diameter 1.50 in; weight 11.8 oz; MSRP $939 (listed out of stock). Rated .223 REM / 5.56 NATO, lead projectiles not recommended. Page says the direct thread mount shortens overall length versus the ASR mount but gives no figure. The page presents the Saker 556K; whether the app's 'Saker ASR 556' is exactly this model is unconfirmed.",
+   "source": {
+    "url": "https://silencerco.com/silencers/saker-asr/",
+    "publisher": "SilencerCo",
+    "kind": "manufacturer",
+    "title": "SilencerCo Saker ASR Rifle Suppressor",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "af-mz-omega-36m",
+    "pc-mz-omega36m"
+   ],
+   "brand": "SilencerCo",
+   "model": "Omega 36M",
+   "ratedFor": [
+    "5.7x28mm to 9mm",
+    "5.56 NATO to .338 Lapua Magnum",
+    "up to 350 Legend"
+   ],
+   "maxCaliber": ".338 LPM (also 350 Legend)",
+   "mounts": [
+    {
+     "kind": "qd",
+     "name": "Charlie ASR Mount (ships with it)",
+     "needs": "a SilencerCo ASR-compatible muzzle device",
+     "pitches": []
+    },
+    {
+     "kind": "direct-thread",
+     "name": "Charlie direct thread mounts",
+     "needs": "",
+     "pitches": [
+      "1/2x28",
+      "5/8x24",
+      "11/16x24",
+      "3/4x24",
+      "9/16x24",
+      "M13x.75",
+      "M18x1",
+      "M18x1.5"
+     ]
+    },
+    {
+     "kind": "piston",
+     "name": "Charlie piston mount (for pistols)",
+     "needs": "a pistol-caliber setup",
+     "pitches": []
+    }
+   ],
+   "lengthIn": null,
+   "diameterIn": 1.57,
+   "weightOz": null,
+   "msrpUsd": 1169,
+   "asStated": "Length 4.90-6.85 in depending on configuration; diameter 1.57 in; weight 9.8-12.5 oz; MSRP $1,169. Barrel lengths listed: 10 in for .223/5.56, 16 in for .308/7.62, 20 in for .300 WM, 18 in for .338 LM. Mount pitch list (product page also lists 5/8x32, 1/2x36, 9/16x24 LH, M13.5x1 LH, 15x1 RH HK only) is not clearly tied to mount types; the 2024 catalog ties the eight pitches above to Charlie direct-thread mounts. Lead not recommended. No 'adds' figure.",
+   "source": {
+    "url": "https://silencerco.com/silencers/omega-36m/",
+    "publisher": "SilencerCo",
+    "kind": "manufacturer",
+    "title": "SilencerCo Omega 36M",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "pm-can",
+    "cx-mz-omega9k",
+    "hf-mz-omega"
+   ],
+   "brand": "SilencerCo",
+   "model": "Omega 9K",
+   "ratedFor": [
+    "9mm",
+    ".300 BLK (subsonic and supersonic)"
+   ],
+   "maxCaliber": "9mm / .300 BLK; not rated for .45 ACP or 10mm",
+   "mounts": [
+    {
+     "kind": "direct-thread",
+     "name": "Alpha direct thread mount (ships with it)",
+     "needs": "",
+     "pitches": [
+      "5/8x24"
+     ]
+    },
+    {
+     "kind": "direct-thread",
+     "name": "Alpha direct thread mounts (catalog)",
+     "needs": "",
+     "pitches": [
+      "1/2x28",
+      "7/16x28",
+      "1/2x32",
+      "9/16x24",
+      "3/4x24",
+      "M13x.75",
+      "M18x1",
+      "1/2x36",
+      "M13.5x1 LH"
+     ]
+    },
+    {
+     "kind": "qd",
+     "name": "Alpha ASR Mount (AC2632)",
+     "needs": "a SilencerCo ASR-compatible muzzle device",
+     "pitches": []
+    },
+    {
+     "kind": "piston",
+     "name": "Pistons and 3-lug mount",
+     "needs": "a pistol with a suitable barrel",
+     "pitches": []
+    }
+   ],
+   "lengthIn": 4.54,
+   "diameterIn": 1.48,
+   "weightOz": 7.3,
+   "msrpUsd": 749,
+   "asStated": "Length 4.54 in in tech specs (body text says 4.56 in); diameter 1.48 in; weight 7.3 oz; MSRP $749; full-auto rated; not rated for .45 ACP or 10MM. Ships with Alpha direct thread mount 5/8x24, piston spring, retainer cap and 3-lug tool. Extra pitches and ASR/piston/3-lug mounts come from SilencerCo's 2024 catalog (omega-k page does not tie pitches to mount types). No 'adds' figure.",
+   "source": {
+    "url": "https://silencerco.com/silencers/omega-k/",
+    "publisher": "SilencerCo",
+    "kind": "manufacturer",
+    "title": "SilencerCo Omega K Series",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "ak-mz-can"
+   ],
+   "brand": "Dead Air",
+   "model": "Sandman-S",
+   "ratedFor": [
+    "up to .300 RUM"
+   ],
+   "maxCaliber": ".300 RUM (30 caliber bore)",
+   "mounts": [],
+   "lengthIn": 6.8,
+   "diameterIn": 1.5,
+   "weightOz": 17.7,
+   "msrpUsd": 999,
+   "asStated": "Caliber rating up to .300 RUM; energy rating 4200 ft lbs; 30 caliber bore; length 6.8 in; diameter 1.5 in; weight 17.7 oz; MSRP $999; barrel restrictions none; full-auto rated. Page mentions a QD system and detachable R-Series front cap but prints no mount specs or thread pitches; no 'adds' figure.",
+   "source": {
+    "url": "https://deadairsilencers.com/silencers/sandman-s/",
+    "publisher": "Dead Air Silencers",
+    "kind": "manufacturer",
+    "title": "Dead Air Sandman S",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "ba-mz-omega",
+    "cl-mz-omega"
+   ],
+   "brand": "SilencerCo",
+   "model": "Omega 300",
+   "ratedFor": [
+    ".223 Rem / 5.56 NATO to .300 WM"
+   ],
+   "maxCaliber": ".300 WM",
+   "mounts": [
+    {
+     "kind": "qd",
+     "name": "Bravo ASR Mount",
+     "needs": "a SilencerCo ASR-compatible muzzle device",
+     "pitches": []
+    },
+    {
+     "kind": "direct-thread",
+     "name": "Bravo direct thread mounts",
+     "needs": "",
+     "pitches": [
+      "1/2x28",
+      "3/4x24",
+      "5/8x24",
+      ".578x28",
+      "M18x1",
+      "M18x1.5",
+      "M13x.75",
+      "9/16x24",
+      "11/16x24",
+      "M13x1 LH"
+     ]
+    }
+   ],
+   "lengthIn": 6.98,
+   "diameterIn": 1.57,
+   "weightOz": 12.6,
+   "msrpUsd": null,
+   "asStated": "2024 catalog (may be outdated; its $699 price not recorded): .223 REM/5.56 NATO to .300 WM; 6.98 in; 1.57 in; 12.6 oz (SU5400).",
+   "source": {
+    "url": "https://portal.silencerco.com/materials/CATALOG-2024-web%20(2)-65c3b5ee19a72.pdf",
+    "publisher": "SilencerCo",
+    "kind": "manufacturer",
+    "title": "SilencerCo 2024 MAGALOG",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "m19-mz-osprey"
+   ],
+   "brand": "SilencerCo",
+   "model": "Osprey 45",
+   "ratedFor": [
+    "9mm to .45 ACP",
+    ".300 BLK subsonic"
+   ],
+   "maxCaliber": ".45 ACP",
+   "mounts": [
+    {
+     "kind": "piston",
+     "name": "Pistons and fixed barrel spacer",
+     "needs": "a compatible pistol barrel",
+     "pitches": []
+    }
+   ],
+   "lengthIn": null,
+   "diameterIn": null,
+   "weightOz": null,
+   "msrpUsd": null,
+   "asStated": "2024 catalog (may be outdated): 9MM to 45 ACP and 300 BLK subsonic; the catalog's spec table says 8.06 in, 1.30 x 1.75 in, 9.2 oz while the product block says 7.06 in and 8.8 oz, so length and weight are left out as conflicting. No thread pitches listed.",
+   "source": {
+    "url": "https://portal.silencerco.com/materials/CATALOG-2024-web%20(2)-65c3b5ee19a72.pdf",
+    "publisher": "SilencerCo",
+    "kind": "manufacturer",
+    "title": "SilencerCo 2024 MAGALOG",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "rf-mz-sparrow"
+   ],
+   "brand": "SilencerCo",
+   "model": "Sparrow 22",
+   "ratedFor": [
+    ".22 LR",
+    ".17 WSM",
+    ".17 HMR",
+    ".22 WMR",
+    ".22 Hornet",
+    "5.7x28mm"
+   ],
+   "maxCaliber": ".22 Hornet / 5.7x28mm (as listed)",
+   "mounts": [
+    {
+     "kind": "direct-thread",
+     "name": "Delta threaded rifle spacer",
+     "needs": "",
+     "pitches": [
+      "1/2x28"
+     ]
+    },
+    {
+     "kind": "direct-thread",
+     "name": "Delta adapter for FN A3",
+     "needs": "an FN A3 pistol",
+     "pitches": [
+      "1/2x28"
+     ]
+    },
+    {
+     "kind": "direct-thread",
+     "name": "Delta adapters for Walther P22 and M&P 22C",
+     "needs": "those pistols",
+     "pitches": []
+    }
+   ],
+   "lengthIn": 5.08,
+   "diameterIn": 1.07,
+   "weightOz": 6.5,
+   "msrpUsd": null,
+   "asStated": "2024 catalog (may be outdated; prices conflicted $349/$539, not recorded): 5.08 in; 1.07 in; 6.5 oz (SU75).",
+   "source": {
+    "url": "https://portal.silencerco.com/materials/CATALOG-2024-web%20(2)-65c3b5ee19a72.pdf",
+    "publisher": "SilencerCo",
+    "kind": "manufacturer",
+    "title": "SilencerCo 2024 MAGALOG",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "bx-tbac-ultra-9"
+   ],
+   "brand": "Thunder Beast Arms",
+   "model": "Thunder Beast Arms Ultra 9",
+   "ratedFor": [
+    ".30 caliber up to .300 RUM",
+    "6.5 mm caliber up to 6.5 mm / .264"
+   ],
+   "maxCaliber": ".300 RUM",
+   "mounts": [
+    {
+     "kind": "qd",
+     "name": "CB series brake or flash hider",
+     "needs": "a TBAC CB series brake or flash hider",
+     "pitches": [
+      "1/2x28",
+      "5/8x24",
+      "9/16x24",
+      "9/16x28",
+      "3/4x24",
+      "3/4x28",
+      "M15x1",
+      "M18x1",
+      "M18x1.5"
+     ]
+    },
+    {
+     "kind": "direct-thread",
+     "name": "Direct thread",
+     "needs": "",
+     "pitches": [
+      "1/2x28",
+      "5/8x24",
+      "9/16x24",
+      "9/16x28",
+      "3/4x24",
+      "3/4x28",
+      "M15x1",
+      "M18x1",
+      "M18x1.5"
+     ]
+    }
+   ],
+   "lengthIn": 9.0,
+   "diameterIn": 1.5,
+   "weightOz": null,
+   "msrpUsd": 1290,
+   "asStated": "Length 9 in; diameter 1.5 in; weight 10.0 oz with CB mount, 11.8 oz direct thread; $1290 for CB mount version with one brake. Thread list is printed for brake or direct thread; note the 1/2-28 brake has a .223 caliber aperture. No 'adds' figure.",
+   "source": {
+    "url": "https://thunderbeastarms.com/products/ultra-9",
+    "publisher": "Thunder Beast Arms",
+    "kind": "manufacturer",
+    "title": "Ultra 9",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "m19-mz-obsidian"
+   ],
+   "brand": "Rugged Suppressors",
+   "model": "Obsidian 45",
+   "ratedFor": [
+    "pistol calibers up to .45 ACP",
+    "300 BLK subsonic (8 in barrel)",
+    "350 Legend (16 in barrel or longer)",
+    "450 Bushmaster (16 in barrel or longer)"
+   ],
+   "maxCaliber": "450 Bushmaster (largest listed)",
+   "mounts": [
+    {
+     "kind": "piston",
+     "name": ".578x28 piston",
+     "needs": "a .45 pistol with .578x28 threads",
+     "pitches": [
+      ".578x28"
+     ]
+    }
+   ],
+   "lengthIn": 8.6,
+   "diameterIn": 1.37,
+   "weightOz": 12.8,
+   "msrpUsd": 930,
+   "asStated": "Standard config 8.6 in, 12.8 oz; short config 6.7 in, 10.7 oz; diameter 1.37 in; MSRP $930; belt fed rated. Page does not print an 'adds' figure. Obsidian9 fixed mounts, barrel spacers and 3-lug mounts said interchangeable; no other pitches listed.",
+   "source": {
+    "url": "https://www.ruggedsuppressors.com/obsidian45",
+    "publisher": "Rugged Suppressors",
+    "kind": "manufacturer",
+    "title": "Obsidian45 Modular .45 ACP Suppressor",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "pc-mz-obsidian9",
+    "hf-mz-obsidian"
+   ],
+   "brand": "Rugged Suppressors",
+   "model": "Obsidian 9",
+   "ratedFor": [
+    "pistol calibers up to 9mm",
+    "300 BLK subsonic (8 in or longer barrel)",
+    "9x39 subsonic (8 in or longer barrel)",
+    "350 Legend (16 in or longer barrel)"
+   ],
+   "maxCaliber": "350 Legend (largest listed)",
+   "mounts": [
+    {
+     "kind": "piston",
+     "name": "1/2x28 piston (included)",
+     "needs": "a 9mm pistol with 1/2x28 threads",
+     "pitches": [
+      "1/2x28"
+     ]
+    }
+   ],
+   "lengthIn": 7.8,
+   "diameterIn": 1.37,
+   "weightOz": 12.7,
+   "msrpUsd": 842,
+   "asStated": "Standard config 7.8 in, 12.7 oz; short config 4.85 in, 8.7 oz; diameter 1.37 in; MSRP $842; belt fed rated to 9mm. No 'adds' figure; no direct-thread pitches listed.",
+   "source": {
+    "url": "https://www.ruggedsuppressors.com/obsidian9",
+    "publisher": "Rugged Suppressors",
+    "kind": "manufacturer",
+    "title": "Obsidian9 Modular 9mm Suppressor",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "appIds": [
+    "pc-mz-can"
+   ],
+   "brand": "Dead Air",
+   "model": "Wolfman 9 mm",
+   "ratedFor": [
+    "9mm",
+    "5.56",
+    "300 BLK",
+    ".338 ARC",
+    "7.62x39",
+    "350 Legend",
+    ".357 Mag"
+   ],
+   "maxCaliber": "not stated (barrel restrictions: none)",
+   "mounts": [
+    {
+     "kind": "direct-thread",
+     "name": "1/2-28 direct thread mount (included)",
+     "needs": "",
+     "pitches": [
+      "1/2x28"
+     ]
+    }
+   ],
+   "lengthIn": 7.5,
+   "diameterIn": 1.618,
+   "weightOz": 14.4,
+   "msrpUsd": 899,
+   "asStated": "Long config (no mount) 7.5 in, 14.4 oz; short config 5.13 in, 9.8 oz; diameter 1.618 in; MSRP $899; full-auto rated. Only mount listed is the included 1/2-28 direct thread; no 'adds' figure.",
+   "source": {
+    "url": "https://deadairsilencers.com/silencers/wolfman/",
+    "publisher": "Dead Air Silencers",
+    "kind": "manufacturer",
+    "title": "Wolfman: Modular 9mm PCC Suppressor",
+    "retrievedAt": "2026-12-09"
+   }
+  }
+ ],
+ "barrels": [],
+ "devices": [],
+ "firearms": [],
+ "typical": [
+  {
+   "what": "AR-15 barrels in 5.56x45mm NATO / .223 Remington",
+   "pitch": "1/2x28",
+   "statement": "Rugged lists 1/2x28 as a common AR pitch for 5.56; Silencer Shop says AR-15s generally use 1/2x28.",
+   "source": {
+    "url": "https://www.ruggedsuppressors.com/blog/thread-pitch.html",
+    "publisher": "Rugged Suppressors",
+    "kind": "manufacturer",
+    "title": "Thread Pitch Guide",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": "AR-15 barrels in 5.56x45mm NATO / .223 Remington",
+   "pitch": "1/2x28",
+   "statement": "AR-15s generally use 1/2x28 (exceptions H&K M15x1, Steyr AUG M13x1 LH).",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": ".300 BLK",
+   "pitch": "5/8x24",
+   "statement": "Rugged lists 300BLK as 5/8x24 under common thread pitches for AR variants.",
+   "source": {
+    "url": "https://www.ruggedsuppressors.com/blog/thread-pitch.html",
+    "publisher": "Rugged Suppressors",
+    "kind": "manufacturer",
+    "title": "Thread Pitch Guide",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": "AR-10 / .308 rifles",
+   "pitch": "5/8x24",
+   "statement": "Silencer Shop: 5/8x24 is by far the most common threading for 7.62mm/.308 weapons. Rugged lists .30 cal as 5/8x24 (common).",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": "AK-74 5.45x39",
+   "pitch": "M24x1.5",
+   "statement": "M24x1.5 RH is most often found on the gas/front sight block of AK-74 rifles (Silencer Shop). AK-47 7.62x39: source gives no single pitch.",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": "9mm pistols made in the USA (aftermarket barrels)",
+   "pitch": "1/2x28",
+   "statement": "1/2x28 is the most common thread for 9mm weapons (Silencer Shop); Rugged lists 9mm aftermarket barrels as most common 1/2x28.",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": "9mm pistols from Glock / SIG / HK",
+   "pitch": "M13.5x1 LH",
+   "statement": "Both guides list Glock, SIG and H&K 9mm as M13.5x1 LH; Silencer Shop notes SIG P320 uses 1/2x28. Walther not listed.",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": ".45 ACP pistols",
+   "pitch": ".578x28",
+   "statement": ".578x28 is the most common thread for .45 cal weapons (Silencer Shop); Rugged agrees for aftermarket barrels, FNH, S&W, SIG. Glock M16x1 LH, HK M14.5x1 LH (Silencer Shop) / 16x1 LH (Rugged).",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": ".22 LR rimfire",
+   "pitch": "1/2x28",
+   "statement": "The standard thread for rimfire calibers is 1/2x28 (Silencer Shop); Rugged lists Ruger and S&W .22 as 1/2x28.",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": ".308 bolt rifles (Tikka T3x, CZ 557)",
+   "pitch": "5/8x24",
+   "statement": "Rugged lists Tikka T3x and CZ 557 UCS as 5/8x24; Accuracy International 18x1.5M or 5/8x24. 6.5 Creedmoor not listed separately.",
+   "source": {
+    "url": "https://www.ruggedsuppressors.com/blog/thread-pitch.html",
+    "publisher": "Rugged Suppressors",
+    "kind": "manufacturer",
+    "title": "Thread Pitch Guide",
+    "retrievedAt": "2026-12-09"
+   }
+  },
+  {
+   "what": "Ruger Mini-14",
+   "pitch": "9/16x24",
+   "statement": "Silencer Shop lists Ruger Mini-14 as 9/16x24.",
+   "source": {
+    "url": "https://silencershop.com/blog/common-barrel-thread-reference",
+    "publisher": "Silencer Shop",
+    "kind": "retailer",
+    "title": "Common Barrel Thread References",
+    "retrievedAt": "2026-12-09"
+   }
+  }
+ ],
+ "notes": "Wave 2 (muzzle-b): web search quota ran out mid-wave, so these were not researched: Harvester 300, Harvester Big Bore, Mustang 22, Mask HD (no URL seen; harvester-300 shop URL failed), all threadedFirearms, barrels, devices. 6.5 Creedmoor and AK-47 7.62x39 typical pitches still unconfirmed. Wave 1 note: guide pages say to double check pitch with manufacturer. Omega 300, Osprey 45, Sparrow 22 come from SilencerCo's 2024 catalog PDF (older than current pages; prices omitted)."
+}

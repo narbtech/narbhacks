@@ -35,10 +35,12 @@ rep('var s = g.geo.attributes && g.geo.attributes.position ? g.geo.attributes.po
     'var s = g.geo.index ? g.geo.index.count : g.geo.attributes && g.geo.attributes.position ? g.geo.attributes.position.count : 1;')
 
 # ---------- AR-15
-hook('n6e', 'gsxArGrip')
+hook('n6e', 'gsxArGrip2')
 hook('DH', 'gsxArStock')
 hook('j6e', 'gsxArMag')
-hook('I6e', 'gsxArLower')
+hook('I6e', 'gsxArLower2')
+hook('gne', 'gsxArPin'); hook('N6e', 'gsxArFcPins'); hook('U6e', 'gsxArMagCatch'); hook('F6e', 'gsxArBoltCatch')
+hook('P6e', 'gsxArGuard'); hook('$6e', 'gsxArGuardBow')
 
 # ---------- area-weighted crease normals: big flat faces stay flat next to small bevel facets (no more diagonal
 # shading bands across receivers, slides and frames); bevels and curves still blend smoothly
@@ -46,28 +48,100 @@ rep('let o=Math.cos(e),s=(1+1e-10)*100,l=a/3,c=new Float64Array(l*3);', 'let o=M
 rep('c[3*v+0]=ie*oe,c[3*v+1]=Me*oe,c[3*v+2]=me*oe}', 'c[3*v+0]=ie*oe,c[3*v+1]=Me*oe,c[3*v+2]=me*oe,gA[3*v]=ie,gA[3*v+1]=Me,gA[3*v+2]=me}')
 rep('M*K+T*ne+C*ie>o&&(L+=K,O+=ne,B+=ie)', 'M*K+T*ne+C*ie>o&&(L+=gA[j],O+=gA[j+1],B+=gA[j+2])')
 hook('Sht', 'gsxAfg')
-hook('o6e', 'gsxArUpper')
+hook('o6e', 'gsxArUpper2'); hook('s6e', 'gsxArFwdAssist'); hook('l6e', 'gsxArDustCover'); hook('eMe', 'gsxArDustCover')
+hook('_6e', 'gsxArTrigger'); hook('D6e', 'gsxArTrigger2'); hook('O6e', 'gsxArHammer'); hook('B6e', 'gsxArDisconnector')
+hook('z6e', 'gsxArSelector'); hook('Q6e', 'gsxArSelector2')
 # M-LOK handguard: the clamp section sits nearly flush instead of a 1.5 mm oversize block
 rep('Pe(je(N(fne(n+1.5,8)),N(fne(n-1,8))),e,e+34,.9)', 'Pe(je(N(fne(n+.45,8),1.5),N(fne(n-1,8))),e,e+34,.5,2)')
-# ---------- striker pistol: SDF frame, magazines/base pads/magwells sheared onto the level grip bottom
+# ---------- striker pistol: laid out to a real pistol (see src/real_pistol_slide.js). The app's own layout constants
+# move with it: slide flats 3.3 mm shorter, frame line higher, grip origin 3.7 mm lower and raked 21.1 degrees,
+# the rail moulded into the dust cover, the trigger guard where the real one is.
+rep('Ds={SLIDE_LEN:174,SLIDE_TOP:10.5,SLIDE_BOTTOM:-14.5,HALF_W:12.75,DECK_Y:8,DECK_X0:15,DECK_X1:61,RAIL_Y:-31,RAIL_X0:122,RAIL_X1:166,GUARD_FRONT:110.5,SPRING_Y:-11.2,THREAD_X0:176,THREAD_X1:189,RAKE:20}',
+    'Ds={SLIDE_LEN:174,SLIDE_TOP:10.5,SLIDE_BOTTOM:-11.2,HALF_W:12.75,DECK_Y:8,DECK_X0:17,DECK_X1:63,RAIL_Y:-26.5,RAIL_X0:133.5,RAIL_X1:171.5,GUARD_FRONT:117.5,SPRING_Y:-13.6,THREAD_X0:176,THREAD_X1:189,RAKE:21.1}')
+rep('dT=[66,-38],Rne=[-_5,-D5]', 'dT=[66.4,-41.7],Rne=[-_5,-D5]')
+hook('SMe','gsxPistolSlide')
+hookpost('MMe','gsxPistolPlate'); hookpost('kMe','gsxPistolBackplate'); hook('TMe','gsxPistolExtractor')
+hook('IMe','gsxPistolOpticCover'); hookpost('EMe','gsxPistolRear')
+# compensators carry the slide's real shoulder bevel
+rep('[12.75,r.round?7:8.3,r.round?3:0],[10.6,10.5,r.round?2:0],[-10.6,10.5,r.round?2:0],[-12.75,r.round?7:8.3,r.round?3:0]',
+    '[12.75,r.round?7.4:8.5,r.round?3:0],[9.4,10.5,r.round?2:0],[-9.4,10.5,r.round?2:0],[-12.75,r.round?7.4:8.5,r.round?3:0]')
 hook('zMe','gsxPistolFrame')
 hookpost('qMe','gsxPistolMag'); hookpost('jMe','gsxPistolBottom'); hookpost('YMe','gsxPistolBottom')
+# controls and small parts at their measured places (real_pistol_ctl.js); the trigger bar, the trigger housing and
+# the locking block move up with the frame's top
+hook('GMe','gsxPistolTrigger'); hook('KMe','gsxPistolPins'); hook('VMe','gsxPistolStop'); hook('WMe','gsxPistolLock'); hook('XMe','gsxPistolCatch')
+hookpost('HMe','gsxPistolUp'); hookpost('UMe','gsxPistolUp'); hookpost('FMe','gsxPistolUp')
+# magazine: on the real pistol it stands 5.5 mm further forward in the grip (its top round then lies just behind the
+# chamber) and its top comes up with the frame; the floor plate is as long as the magazine well with a toe under
+# the front strap's lip, and ends short of the heel
+rep('o=-18.5,s=9.4,l=40.6', 'o=-15.2,s=3.9,l=35.1')
+rep('[Mr(e+.5,4.5),Mr(m,3.5),Mr(m,47),Mr(e+.5,46)],2.2)', '[Mr(e+.5,-2.5),Mr(m,-2.9),Mr(m,38.6),Mr(e+.5,37.6)],2.2)')
+rep('let m=e+(d==="ext"?11.5:6.5)', 'let m=e+(d==="ext"?11.5:8.5)')
+rep('[Mr(e+.5,4.5),Mr(m-3,.5),[...Mr(m,-1.6),1],Mr(m,47.5),Mr(e+.5,46)],2)', '[Mr(e+.5,-2.4),Mr(m-3,-3.6),[...Mr(m,-5),1],Mr(m,38.8),Mr(e+.5,37.6)],2)')
+rep('Mr((e+m)/2,22)', 'Mr((e+m)/2,18)')
+rep('[Mr(r+.6,.6),Mr(m,.6),Mr(m,49),Mr(r+.6,49)],3)', '[Mr(r+.6,-2.2),Mr(m,-2.2),Mr(m,50.6),Mr(r+.6,50.6)],3)')
+# base pads replace the floor plate, so they have its footprint
+rep('i=[Mr(n,.8),r.slant?Mr(a-5,.8):Mr(a,r.toe?-2.6:.8),[...Mr(a,48.5),5],Mr(n,48.5)]',
+    'i=[Mr(n,-2.5),r.slant?Mr(a-5,-2.5):Mr(a,r.toe?-5.4:-2.7),[...Mr(a,39),4],Mr(n,38.2)]')
+rep('N([Mr(n+5,12),Mr(a-5,12),Mr(a-5,37),Mr(n+5,37)],2.5)', 'N([Mr(n+5,6),Mr(a-5,6),Mr(a-5,31),Mr(n+5,31)],2.5)')
+rep('N([Mr(l,6),Mr(l+1.4,6),Mr(l+1.4,42),Mr(l,42)])', 'N([Mr(l,1),Mr(l+1.4,1),Mr(l+1.4,35),Mr(l,35)])')
+rep('let[l,c]=Mr(n+5,.4)', 'let[l,c]=Mr(n+5,-2.9)')
+# magwells: the opening follows the magazine
+rep('kpt(12.4,e-22,e+22,6.4,43.6)', 'kpt(12.4,e-22,e+22,0.9,38.1)')
+rep('N([Mr(n+5,10),Mr(a-4,8),Mr(a-4,40),Mr(n+5,40)],2)', 'N([Mr(n+5,5),Mr(a-4,3),Mr(a-4,36),Mr(n+5,36)],2)')
+rep('Mr(d,9),Mr(d+1.4,9),Mr(d+1.4,41),Mr(d,41)', 'Mr(d,4),Mr(d+1.4,4),Mr(d+1.4,37),Mr(d,37)')
+# callout anchors follow the parts
+rep('light:[144+h,-44,0]', 'light:[152+h,-40,0]')
+rep('controls:[62,-17,-26]', 'controls:[55,-15,-26]')
 # textured grip panels: a second frame material that follows the frame finish with a coarse pebble texture
 rep('lvt={receiver:"black",handguard:"black",furniture:"black",slide:"nitride",frame:"black",barrel:"nitride",metal:"blued",grips:"walnut"}',
     'lvt={receiver:"black",handguard:"black",furniture:"black",furnitureCheck:"black",receiverEngr:"black",slide:"nitride",frame:"black",frameTex:"black",barrel:"nitride",metal:"blued",grips:"walnut"}')
 rep('let o=Nm[e[t]]??Nm[r];n=`${t}:${o.id}`,a=fvt(t,o)', 'let o=Nm[e[t==="frameTex"?"frame":t==="furnitureCheck"?"furniture":t==="receiverEngr"?"receiver":t]]??Nm[r];n=`${t}:${o.id}`,a=fvt(t,o)')
 rep('if(cvt.has(t))return gi.polymer(e.color);', 'if(t==="frameTex")return{...gi.polymer(e.color),normal:"pebble",normalScale:.8,roughness:.74,sheen:.12};if(cvt.has(t))return gi.polymer(e.color);')
-# slide serrations: flat-bottomed grooves with chamfered edges instead of saw-tooth fins
-rep('d=b=>Ut(Tr(N([[b,11.35],[b+3.3,12.77],[b+3.3,13.6],[b,13.6]]),-12.4,7.5),u,[b+1.6,-2.5,0])',
-    'd=b=>Ut(Tr(N([[b+.85,11.6],[b+2.45,11.6],[b+2.95,13.6],[b+.35,13.6]]),-12.4,7.5),u,[b+1.6,-2.5,0])')
-# ---------- 1911: round-top slide whose nose wraps the spring plug; one-piece SDF frame with a strap trigger guard
+# ---------- 1911: laid out to a real pistol (see src/real_m1911.js). The app's own layout constants move with it:
+# slide 190.5 mm, frame line 5.8 mm higher, breech 14 mm further back, grip origin on the real front strap.
+rep('gn={SLIDE_LEN:207,SLIDE_TOP:11.2,SLIDE_BOTTOM:-19.5,BREECH_X:80,DECK_Y:6.6,DECK_X0:20,DECK_X1:64,PLATE_T:2.2,SPRING_Y:-14.2,FRAME_TOP:-20.1,FRAME_FRONT:184,RAIL_Y:-40,RAIL_X0:118,RAIL_X1:182,GUARD_FRONT:114.5,MUZZLE_X:207.4,THREAD_X1:221,RAKE:18,HAMMER_PIVOT:[8,-24.5],SAFETY_PIVOT:[2,-22.8],STOP_PIN:[104,-27],SEAR_PIN:[17,-30],GRIP_END:88,GRIP_END_COMPACT:75},_ae=t=>207+(t-5)*25.4,Dae=t=>Math.min(t,207)-23,',
+    'gn={SLIDE_LEN:190.5,SLIDE_TOP:11.4,SLIDE_BOTTOM:-14.2,BREECH_X:66,DECK_Y:6.6,DECK_X0:23.5,DECK_X1:65.5,PLATE_T:2.2,SPRING_Y:-18.5,FRAME_TOP:-14.3,FRAME_FRONT:147.5,RAIL_Y:-34.2,RAIL_X0:108,RAIL_X1:176.5,GUARD_FRONT:103.5,MUZZLE_X:194.2,THREAD_X1:207.8,RAKE:17.3,HAMMER_PIVOT:[7.5,-22.6],SAFETY_PIVOT:[-3.2,-26.6],STOP_PIN:[80,-20.5],SEAR_PIN:[9.5,-30.6],GRIP_END:88,GRIP_END_COMPACT:75},_ae=t=>190.5+(t-5)*25.4,Dae=t=>Math.min(t,190.5)-43,')
+rep('w9=[62,-33.5]', 'w9=[54.85,-33.5]')
+# which lights fit which slide length is decided exactly as before (the old numbers); only where the light sits is new
+rep('o=Math.max(i,a);return o+r.span[1]<=Dae(e)-2+8?o:null}',
+    'o=Math.max(i,a);return Math.max(118-r.span[0],116-n)+r.span[1]<=Math.min(e+16.5,207)-17?o:null}')
+# callout anchors follow the parts
+rep('ce=I?k+14:k+.4', 'ce=I?k+17.3:k+3.7')
+rep('hRe=(t,e=gn.SLIDE_LEN)=>e+Lgt[t]', 'hRe=(t,e=gn.SLIDE_LEN)=>e+3.6+Lgt[t]')
+rep('frame:[M-34,-33,12],barrel:[98,10.5,8],', 'frame:[M-20,-22,10],barrel:[80,9,6],')
+rep('recoilSpring:[M-8,-22,13],hammer:[-12,-8,0],trigger:[82,-46,5],gripSafety:[-17,-24,0],thumbSafety:[30,-21,-17],slideStop:[70,-24,-16],',
+    'recoilSpring:[M-8,-21,10],hammer:[-13,-9,0],trigger:[66,-42,5],gripSafety:[-16,-27,0],thumbSafety:[10,-19.5,-14],slideStop:[56,-19,-13],')
+rep('magwell:te(E+6,50),sights:[10,20,0],', 'magwell:te(E+6,50),sights:[18,17,0],')
+rep('light:[Math.min(150,M-34),W?-64:-44,0]', 'light:[Math.min(125,M-20),W?-58:-38,0]')
 hook('$Te','gsxM1911Slide')
 hook('vRe','gsxM1911Frame')
+hook('tRe','gsxM1911FpStop'); hook('rRe','gsxM1911FiringPin'); hook('nRe','gsxM1911Extractor')
+hook('oRe','gsxM1911Rear'); hook('iRe','gsxM1911Front'); hook('JTe','gsxM1911OpticCover')
+hook('sRe','gsxM1911Barrel'); hook('lRe','gsxM1911Bushing'); hook('fRe','gsxM1911Plug')
+hook('cRe','gsxM1911Spring'); hook('uRe','gsxM1911Buffer'); hook('dRe','gsxM1911Guide'); hook('pRe','gsxM1911Muzzle')
+hook('ERe','gsxM1911Trigger'); hook('RRe','gsxM1911Hammer'); hook('CRe','gsxM1911Sear')
+hook('xRe','gsxM1911SlideStop'); hook('SRe','gsxM1911Plunger'); hook('wRe','gsxM1911ThumbSafety'); hook('MRe','gsxM1911MagCatch')
+hook('kRe','gsxM1911GripSafety'); hook('TRe','gsxM1911Msh')
+hook('kV','gsxM1911Grip'); hook('Fae','gsxM1911GripScrews'); hook('IRe','gsxM1911Mag'); hook('LRe','gsxM1911Magwell')
+hook('yRe','gsxM1911FrameDs')
 # ---------- Cerakote-style finishes: real orange peel is fine and subtle (the old map made ~2 mm stone bumps)
 rep('peel:()=>{let t=$2(12,3,15,.45);return Qu(j1(256,Y1(256,t),5),22)}', 'peel:()=>{let t=$2(9,3,15,.5);return Qu(j1(256,Y1(256,t),2.6),6)}')
 rep('ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.3,specularIntensity:.85}', 'ceramic:t=>({color:O7(t,B7),metalness:0,roughness:.5,normal:"peel",normalScale:.2,specularIntensity:.85}')
-# ---------- revolver: SDF double-action frame (round-topped top strap, rounded back, strap trigger guard)
-hook('vCe','gsxRevFrame')
+# ---------- revolver (photoreal pass, real_rev.js): the double-action revolver laid out to a real one's measurements.
+# Constants: cylinder radius, where the frame's front face is and the frame width.
+rep('xr={CYL_Y:-13,CYL_R:20,CYL_X0:0,CYL_X1:42,TOP:13,NOSE_X:58,HALF_W:9,RAIL_X0:2,RAIL_X1:40,RAIL_TOP:19,PLATE_H:5,RAKE:32}',
+    'xr={CYL_Y:-13,CYL_R:19.7,CYL_X0:0,CYL_X1:42,TOP:13,NOSE_X:59.6,HALF_W:9.5,RAIL_X0:2,RAIL_X1:40,RAIL_TOP:19,PLATE_H:5,RAKE:32}')
+hook('vCe','gsxRevFrame'); hook('yCe','gsxRevSidePlate'); hook('pCe','gsxRevCrane'); hook('xCe','gsxRevRelease')
+hook('MCe','gsxRevBarrel')
+hook('lCe','gsxRevCylinder'); hook('ICe','gsxRevTrigger'); hook('TCe','gsxRevFront')
+# the rear sight builder is told when the frame is the single-action one (that one keeps the base sight)
+rep('l(`revolver/rear/${M}/${Fe}`,H(`revolver/rear/${M}/${Fe}`,()=>RCe(M,Fe)))', 'l(`revolver/rear/${M}/${Fe}/${i}`,H(`revolver/rear/${M}/${Fe}/${i}`,()=>RCe(M,Fe,i)))')
+hook('RCe','gsxRevRearA(arguments[2])')
+hook('DCe','gsxRevGrip'); hook('OCe','gsxRevGripScrew')
+# where the front sight sits (the top of the barrel's ramp) and where a barrel rail sits (the rib)
+rep('function DV(t){let e=t===!0?"rib":t===!1?"full":t;return e==="rib"?C9+4:e==="slab"?Cm:e==="full"?C9:kCe[e][1]-.4}', 'function DV(t){return gsxRevSeat(t)}')
+rep('return[r,n,DV(e)+5.5]', 'return[r,n,gsxRevRibTop(e)+5.5]')
 # radiused underlug / shroud fronts instead of straight chamfers
 rep('l=Ut(X(a-14,a+20,up-20,up-2,-12,12),28,[a-2,up-2,0])', 'l=gsxLugNose(a,r==="slab"?up-4:up-qae,12,-15)')
 rep('Ut(X(l-10,l+20,up-20,up-1,-12,12),34,[l-1,up-1,0])', 'gsxLugNose(l,up-6.4,8,-14)')
@@ -137,7 +211,7 @@ hook('zCe','gsxRevSaFrame')
 rep('steelBright:{color:"#a3a7ac",metalness:1,roughness:.24,normal:"brushed",normalScale:.05,anisotropy:.35,anisotropyRotation:lX},stainless:gi.stainless(!1)',
     'steelBright:{color:"#a3a7ac",metalness:1,roughness:.24,normal:"brushed",normalScale:.05,anisotropy:.35,anisotropyRotation:lX},steelCheck:{...gi.phosphate("#484a4a"),normal:"knurl",normalScale:1,roughness:.7},stainless:gi.stainless(!1)')
 rep('var GSX_METAL = { steel: 1, steelBright: 1,', 'var GSX_METAL = { steel: 1, steelCheck: 1, steelBright: 1,')
-hook('ECe','gsxRevHammer')
+hook('ECe','gsxRevHammerAll')
 # ---------- pistol-caliber carbine lower: moulded SDF solid with a slim guard and flared, textured well (real_pcc.js)
 hook('IPe','gsxPccLower')
 # ---------- hammer-fired pistol slide: radiused top corners (5.6 mm) instead of two flat bevels; the optic cover
@@ -150,3 +224,36 @@ rep('Pe(N([[-10.6,t,0],[10.6,t,0],[10.1,10.6,1.6],[7,12.6,2.4],[-7,12.6,2.4],[-1
 rep(':N(n0t()),s=Pe(je(o,Qg(0,0,4.5,28))', ':N(gsxRevLugProfile()),s=Pe(je(o,Qg(0,0,4.5,28))')
 # ---------- lever-action receiver: convex roll-over from the solid top down to the upper tang (real_revolver.js)
 rep('l=N([[0,n,2],[-176+o,n,3],[-183+o,9,2],[s,8.5,1.5],[s,a,3],[-10,a,9],[0,a+10,4]],2)', 'l=N([[0,n,2],...gsxLeverRecTop(n,o),[s,8.5,1.5],[s,a,3],[-10,a,9],[0,a+10,4]],2)')
+
+# ====================================================================================================
+# Photoreal pass (2026-12-10): studio rig, backdrop, surface layer and lens. Code in real_render.js.
+# ---------- the studio: seven panels in the camera's frame instead of the old softbox set
+hook('PKe', 'gsxPrEnv')
+rep('Vc(({camera:o})=>{let s=o.matrixWorld.elements;t.environmentRotation.y=Math.atan2(-s[2],s[0])})',
+    'Vc(({camera:o,gl:g})=>{gsxPrEnvRot(t,o,g)})')
+rep('return t.environment=o.texture,t.environmentIntensity=OKe,', 'return t.environment=o.texture,t.environmentIntensity=GSX_PR.env,')
+rep('(0,Kn.jsx)("directionalLight",{position:[.8,10,1.6],intensity:1.1*OKe,color:"#fff4e8",',
+    '(0,Kn.jsx)("directionalLight",{position:[.8,10,1.6],intensity:GSX_PR.sun,color:"#fff4e8",')
+
+# ---------- the gun's box: where the studio is centred (parallax of reflections, the shadow's box)
+rep('l.union(ffe(e,0));let c=l.getCenter(new G),u=l.getSize(new G);return{y:',
+    'l.union(ffe(e,0));let c=l.getCenter(new G),u=l.getSize(new G);gsxPrBox(c,u,o);return{y:')
+# ---------- materials: the director's family table, and the shared surface layer on every gun material
+rep('i=pvt(a),i.name=n,use.set(n,i)', 'i=pvt(a=gsxPrLook(a,t,n)),i.name=n,gsxPrMat(i,t,n,a),use.set(n,i)')
+rep('n=t.clone(),n.name=r;', 'n=gsxPrClone(t.clone(),t),n.name=r;')
+rep('m = base.clone(); m.transparent = true; m.depthWrite = true;', 'm = gsxPrClone(base.clone(), base); m.transparent = true; m.depthWrite = true;')
+rep('(0,ji.useEffect)(()=>{kDe(r!=="lite")},[r])', '(0,ji.useEffect)(()=>{kDe(r!=="lite"),gsxPrDetail(r!=="lite")},[r])')
+# ---------- geometry: each part's lot seed (and, on the full tiers, its edge data) rides on the geometry
+rep('"mesh",{visible:!d,geometry:k.geo,', '"mesh",{visible:!d,geometry:gsxPrGeo(k.geo,t.key,k.mat),')
+
+# ---------- the lens: glare, tone mapper, grade, sharpen, vignette and grain in one pass; the outline pass goes
+rep('(0,Kn.jsx)(bCt,{strength:1.2}),(0,Kn.jsx)(YXe,{mode:uCt}),(0,Kn.jsx)(ZXe,{offset:.3,darkness:.3})', '(0,Kn.jsx)(gsxPrLensC(),{high:e})')
+# ---------- the backdrop: the glow sits below the gun, darker behind its top edge and in the corners; faint, soft contours
+rep('var cx = W * 0.5, cy = H * (aspect >= 1 ? 0.56 : 0.5), R = Math.max(W, H) * 0.78;', 'var cx = W * 0.5, cy = H * (aspect >= 1 ? 0.6 : 0.54), R = Math.max(W, H) * 0.78;')
+rep('g.fillStyle = "#0a0a0a"; g.fillRect(0, 0, W, H);', 'g.fillStyle = "#090909"; g.fillRect(0, 0, W, H);')
+rep('rg.addColorStop(0, "#363633"); rg.addColorStop(0.16, "#2e2e2c"); rg.addColorStop(0.36, "#20211f");', 'rg.addColorStop(0, "#2a2a28"); rg.addColorStop(0.12, "#262624"); rg.addColorStop(0.32, "#171716");')
+rep('rg.addColorStop(0.62, "#141514"); rg.addColorStop(1, "#0a0b0a");', 'rg.addColorStop(0.6, "#0e0e0d"); rg.addColorStop(1, "#090909");')
+rep('lg.strokeStyle = "rgba(236,230,214,1)"; lg.lineWidth = Math.max(1, W / 1500); lg.stroke();', 'lg.strokeStyle = "rgba(236,230,214,1)"; lg.lineWidth = Math.max(1, W / 1500) * 2.8; lg.globalAlpha = 0.35; lg.stroke(); lg.lineWidth = Math.max(1, W / 1500) * 1.1; lg.globalAlpha = 0.7; lg.stroke(); lg.globalAlpha = 1;')
+rep('mg.addColorStop(0, "rgba(0,0,0,0.115)"); mg.addColorStop(0.35, "rgba(0,0,0,0.085)"); mg.addColorStop(1, "rgba(0,0,0,0.04)");', 'mg.addColorStop(0, "rgba(0,0,0,0.018)"); mg.addColorStop(0.3, "rgba(0,0,0,0.028)"); mg.addColorStop(0.65, "rgba(0,0,0,0.038)"); mg.addColorStop(1, "rgba(0,0,0,0.034)");')
+rep('lut = comp ? gsxAgxInverseLut() : null;', 'lut = comp ? gsxPrBgLut(gsxAgxInverseLut()) : null;')
+rep('camera:{fov:26,near:.05,far:400,position:[6,3,14]}', 'camera:{fov:GSX_PR.fov,near:.05,far:400,position:[6,3,14]}')
