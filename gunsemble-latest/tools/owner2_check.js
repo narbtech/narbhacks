@@ -30,7 +30,7 @@ const SECS = ['Ammo and performance', 'Muzzle threads and suppressors', 'Holster
     const sec = await page.$('section[aria-label="Ammo and performance"]');
     if (sec && await sec.isVisible()) return;
     const bs = await page.$$('button');
-    for (const b of bs) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
+    for (const b of bs) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total|msrp|listed price/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
     await page.waitForTimeout(700);
     const tabs = await page.$$('[role=tab]');
     for (const t of tabs) { const tx = (await t.innerText()).trim(); if (tx === 'Build' && await t.isVisible()) { await t.click(); break; } }

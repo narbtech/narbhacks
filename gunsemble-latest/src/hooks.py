@@ -295,9 +295,9 @@ rep('if (def.id !== "pistol") return { sys: null, label: def.id === "m1911" ? "1
     'if (def.id === "m1911" && fa) { var gfs19 = gsxFitSysFor(fa); if (gfs19) return gfs19; }\n  if (def.id !== "pistol") return { sys: null, label: def.id === "m1911" ? "1911 optic plate (see the Optic plate slot)"')
 # Beretta step (12-19): a rear sight in the optic cut's filler plate leaves with it (APX A1 Carry): no irons in the co-witness view
 rep('function gsxIronFromBuild(plat) {', 'function gsxIronFromBuild(plat) { var __gi = gsxFitIronFromBuild(plat); if (__gi) return __gi;')
-hook('Da', 'gsxFitDa')
+hook('Da', 'gsxPriceDa')  # optic plates (gsxFitDa), then the landing page's checked prices (real_home.js)
 rep('function Vm({product:t,stacked:e,className:r}){let n=Da(t);return Fm(n)?',
-    'function Vm({product:t,stacked:e,className:r}){let n=Da(t);if(t.p&&(t.p.gsxInBox||t.p.gsxGunBox))return gsxFitInBox(e,r,t);return Fm(n)?')
+    'function Vm({product:t,stacked:e,className:r,gsxFac:gf}){let n=Da(t);if(gf)return gsxFacTag(e,r);if(t.p&&(t.p.gsxInBox||t.p.gsxGunBox))return gsxFitInBox(e,r,t);return Fm(n)?')
 # option lists: the slot page, the desktop accordion, the phone carousel
 rep('y=t.options.filter(v=>v.id===m||!a.products.has(v.id)).map(v=>({p:v,v:gu(e,r,t,v)}))',
     'y=gsxFitOrder(r,t,t.options.filter(v=>v.id===m||!a.products.has(v.id)&&!gsxFitHide(r,t,v))).map(v=>({p:v,v:gu(e,r,t,v)}))')
@@ -381,3 +381,31 @@ rep('for(let f of["magazine","tube","cylinder"])a(f,Zoe(e,f,"rounds",l));', 'for
 rep('  // ---------- rifle red dots / holographic / prism', '  ...gsxFitSigOptics(),\n  // ---------- rifle red dots / holographic / prism')
 rep('var GSX_OPT_SRC = {', 'var GSX_OPT_SRC = {\n  ...gsxFitSigOptSrc(),')
 rep('var micro = /407k|507k|rmsc|r0-elite|', 'var micro = /407k|507k|rmsc|romeox-compact|r0-elite|')
+
+# ---------- landing page (Dominic, 12-19; code in real_home.js): the app opens on five fully kitted builds with live totals
+hook('hje', 'gsxHomeHero')
+hook('avt', 'gsxAvtHold')  # builds opened on the landing page are not saved as the user's own build
+rep('(gsxAugment(n),YW.set(t,n)', '(gsxAugment(n),gsxFeatAugment(n),YW.set(t,n)')
+# prices: a firearm's factory parts are in its price (total = firearm + what differs from how it ships), retailers'
+# listed prices are labelled as such, and the shop does not list the parts that come with the firearm
+hookpost('q1', 'gsxQ1Post')
+hookpost('T4', 'gsxT4Post')
+hookpost('lNe', 'gsxShopSplit')
+_a = src.find('n.kind==="msrp"?"text-fog-300":"text-fog-500"),title:')
+_b = src.find('children:n.kind==="msrp"?"MSRP":"sample"})', _a)
+assert _a > 0 and _b > _a
+rep(src[_a:_b + len('children:n.kind==="msrp"?"MSRP":"sample"})')],
+    'n.kind!=="sample"?"text-fog-300":"text-fog-500"),title:gsxKindTitle(n),children:gsxKindLbl(n.kind)})')
+rep('children:d.kind==="msrp"?"MSRP":"sample price"', 'children:gsxKindLbl(d.kind,1)')
+rep('${t.price.kind==="msrp"?"MSRP":"sample price"}', '${gsxKindLbl(t.price.kind,1)}')
+rep('children:t.price.kind==="msrp"?"MSRP":"sample price"', 'children:gsxKindLbl(t.price.kind,1)')
+rep('children:o.kind==="msrp"?"MSRP":"sample"', 'children:gsxKindLbl(o.kind)')
+# builder summary: factory parts say so instead of showing a price; the footnote says what the prices are
+rep('(0,Mn.jsx)(Vm,{product:f})', '(0,Mn.jsx)(Vm,{product:f,gsxFac:gsxIsFacPick(e,r,d.id,f.id)})')
+rep('children:l?"Every line is a manufacturer\'s suggested price.":"Built from sample prices; your retailer sets the real ones."}',
+    'children:l?gsxSrcNote(i,o,a):"Built from sample prices; your retailer sets the real ones."}')
+rep('children:o.allSourced?"Every line is a manufacturer\'s suggested price.":"Built from sample prices; your retailer sets the real ones."',
+    'children:o.allSourced?gsxSrcNote(o.lines,o.base,o.firearm):"Built from sample prices; your retailer sets the real ones."')
+rep('l.length?(0,kr.jsxs)("p",{"data-testid":"shop-not-listed"', 'gsxShopWithGun(a,i),l.length?(0,kr.jsxs)("p",{"data-testid":"shop-not-listed"')
+# summary button: a total that includes a retailer's listed price is not all MSRP (gsxT4Post renames the label)
+rep('c?"MSRP":"estimate"', 'c?(/listed prices/.test(s)?"listed prices":"MSRP"):"estimate"')

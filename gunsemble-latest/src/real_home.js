@@ -1,0 +1,805 @@
+// ==========================================================================
+// Landing page (Dominic, 2026-12-19): the app opens on five popular custom builds (a suppressed 5.56
+// carbine, a 300 Blackout with an 8.5" barrel, a long-range precision rifle, the Beretta Ultima Patrol
+// shotgun and a Glock 45 MOS). Each build loads in the live 3D viewer; every attachment has a card with
+// what it does, a real situation where it helps, its price (maker's MSRP or a retailer's listed
+// price, checked 2026-12-19) and where to buy it. Turning a part off changes the 3D model and the total.
+// The firearm's own factory parts are part of its price, so the build total is firearm + what you add
+// (gsxQ1Post, also used by the builder's summary and shop).
+// Beretta has no "A400 Ultima Patrol": the Ultima Patrol is an A300, so that is the shotgun shown.
+// Nothing here is legal advice: the legal notes cite ATF and point to the app's state-law checker.
+// Every name starts gsx/GSX_/Gsx.
+// ==========================================================================
+
+var GSX_HOME_CHECKED = "2026-12-19";
+
+// ---------- sources (title, url) for prices, factory parts and the legal notes
+var GSX_HOME_SRC = {
+  atfNfa: { t: "ATF: guidance on NFA transfers of short-barreled rifles, short-barreled shotguns, suppressors and certain other firearms (Oct 9, 2026)", u: "https://atf.gov/news/press-releases/atf-issues-guidance-national-firearms-act-transfers-short-barreled-rifles-short-barreled-shotguns-suppressors-and-certain-other-firearms" },
+  nfaTax: { t: "Outdoor Life: Silencer Shop Foundation v. ATF ruling (Aug 2026)", u: "https://www.outdoorlife.com/guns/suppressor-deregulation-ruling.md" },
+  rnrRecce: { t: "Rainier Arms: BCM RECCE-16 MCMR rifle ($1,560; factory parts listed; ships to an FFL)", u: "https://www.rainierarms.com/bcm-recce-16-mcmr-rifle/" },
+  brnRecce: { t: "Brownells: BCM RECCE-16 MCMR 5.56 16\" ($1,660)", u: "https://www.brownells.com/guns/rifles/semi-auto-rifles/recce-16-mcmr-5.56/" },
+  bcmRecce: { t: "BCM: RECCE-16 MCMR carbine", u: "https://shop.bravocompanymfg.com/bcm-recce-16-mcmr-carbine/" },
+  kyG45: { t: "KYGUNCO: GLOCK G45 MOS 9mm, item 141511 ($620; three magazines and MOS adapter plates; ships to an FFL)", u: "https://kygunco.com/product/glock-pa455s203mos-g45-4.02-9mm-171-mos-black" },
+  glkG45: { t: "GLOCK: G45 MOS", u: "https://us.glock.com/en/products/law-enforcement/pistols/g45-mos" },
+  arA300: { t: "American Rifleman: New for 2023, Beretta A300 Ultima Patrol (MSRP $1,099)", u: "https://www.americanrifleman.org/content/new-for-2023-beretta-a300-ultima-patrol" },
+  kyA300: { t: "KYGUNCO: Beretta A300 Ultima Patrol 12 ga, J32CG11 ($1,099)", u: "https://www.kygunco.com/product/beretta-j32cg11-a300-ultima-patrol-12ga-19-3-gray" },
+  berA300: { t: "Beretta: A300 family", u: "https://www.beretta.com/en-us/firearms/by-gun-family/a300-family" },
+  rugRpr: { t: "Ruger: Ruger Precision Rifle models", u: "https://www.ruger.com/products/precisionRifle/models.html" },
+};
+
+// ---------- prices the catalog had no maker price for, and featured-only parts
+// kind "msrp": the maker's own listed price; "retail": a retailer's listed price. Checked 2026-12-19.
+var GSX_PRICE = {
+  "mg-g33": { usd: 645, kind: "retail", pub: "Primary Arms", u: "https://www.primaryarms.com/eotech-g33-gen-iii-magnifier-w-sts-mount-black-g33-sts", t: "EOTech G33.STS magnifier with switch-to-side mount" },
+  "si-mbuspro": { usd: 229.9, kind: "msrp", pub: "Magpul", u: "https://www.magpul.com/mbus-pro-sight-front.html", t: "MBUS Pro front sight $104.95 + rear sight $124.95" },
+  "tr-ssae": { usd: 245, kind: "retail", pub: "Brownells", u: "https://www.brownells.com/gun-parts/rifle-parts/rifle-triggers-parts/ssa-e-super-sem-automatic-enhanced-2-stage-trigger-for-ar-15/", t: "Geissele SSA-E, MFR 05-160" },
+  "fg-vert": { usd: 21, kind: "msrp", pub: "BCM", u: "https://bravocompanyusa.com/bcm-vertical-grip-mod-3-m-lok-compatible-black/", t: "BCM Vertical Grip Mod 3 (M-LOK)" },
+  "af-sl-vcas": { usd: 49.95, kind: "msrp", pub: "Blue Force Gear", u: "https://www.blueforcegear.com/vickers-sling", t: "Vickers Sling (VCAS-125)" },
+  "sg-sl-vickers": { usd: 49.95, kind: "msrp", pub: "Blue Force Gear", u: "https://www.blueforcegear.com/vickers-sling", t: "Vickers Sling (VCAS-125)" },
+  "ba-sl-vickers": { usd: 49.95, kind: "msrp", pub: "Blue Force Gear", u: "https://www.blueforcegear.com/vickers-sling", t: "Vickers Sling (VCAS-125)" },
+  "af-ch-bcm-mod4": { usd: 80, kind: "msrp", pub: "BCM", u: "https://bravocompanyusa.com/bcm-charging-handle-5-56mm-223-w-mod-4b-medium-latch", t: "BCM charging handle with Mod 4B latch (MSRP $80)" },
+  "af-mz-omega-36m": { usd: 1169, kind: "msrp", pub: "SilencerCo", u: "https://silencerco.com/shop/omega-36m/", t: "SilencerCo Omega 36M" },
+  "fx-mz-omega-asr": { usd: 1263, kind: "msrp", pub: "SilencerCo", u: "https://silencerco.com/shop/omega-36m/", t: "Omega 36M $1,169 + ASR flash hider $94 (SilencerCo)" },
+  "fx-mz-asr-fh-30": { usd: 94, kind: "msrp", pub: "SilencerCo", u: "https://silencerco.com/shop/asr-flash-hider/", t: "SilencerCo ASR flash hider" },
+  "fx-mz-rc2-warcomp": { usd: 1498, kind: "msrp", pub: "SureFire", u: "https://www.surefire.com/socom556-rc2/", t: "SOCOM556-RC2 $1,329 + WARCOMP $169 (SureFire)" },
+  "op-t2@ar15": { usd: 1108, kind: "retail", pub: "KYGUNCO", u: "https://www.kygunco.com/product/aimpoint-200198-micro-t-2-ar-15-ready-2-moa-lrp-mount39mm-spacer", t: "Aimpoint Micro T-2 2 MOA, LRP mount with 39 mm spacer (200198)" },
+  "op-t2": { usd: 986, kind: "retail", pub: "KYGUNCO", u: "https://www.kygunco.com/product/aimpoint-200170-micro-t-2-red-dot-reflex-sight-standard-mount", t: "Aimpoint Micro T-2 2 MOA, standard mount (200170)" },
+  "fx-st-b5-bravo": { usd: 62, kind: "msrp", pub: "BCM", u: "https://bravocompanyusa.com/b5-systems-sopmod-bravo-milspec-stock-black/", t: "B5 Systems SOPMOD BRAVO mil-spec stock (MSRP $62)" },
+  "ax-tr-geissele-sd3g": { usd: 250, kind: "retail", pub: "Brownells", u: "https://www.brownells.com/gun-parts/rifle-parts/rifle-triggers-parts/super-dynamic-triggers-for-ar-15/", t: "Geissele SD-3G, MFR 05-166" },
+  "ch-raptor": { usd: 104.95, kind: "retail", pub: "Brownells", u: "https://www.brownells.com/gun-parts/rifle-parts/rifle-charging-handle-parts/ar-15-raptor-charging-handle-5.56", t: "Radian Raptor 5.56 ($104.95 to $139.95 by finish)" },
+  "fx-bbl-faxon-300blk-8-5": { usd: 189, kind: "retail", pub: "Rainier Arms", u: "https://www.rainierarms.com/faxon-firearms-300blk-chrome-lined-4150-5r-barrel-8-5/", t: "Faxon Firearms 300BLK chrome-lined 4150 5R barrel, 8.5\"" },
+  "fx-hg-mi-crm7": { usd: 157.95, kind: "retail", pub: "Primary Arms", u: "https://www.primaryarms.com/midwest-industries-7in-m-lok-combat-rail-ar-15-handguard-black", t: "Midwest Industries Combat Rail M-LOK 7\" (MI-CRM7)" },
+  "bx-tbac-ultra-9": { usd: 1290, kind: "msrp", pub: "Thunder Beast Arms", u: "https://thunderbeastarms.com/products/ultra-9", t: "Thunder Beast Ultra 9 with CB mount and one brake" },
+  "bx-atlas-bt46-lw17": { usd: 354.95, kind: "msrp", pub: "Accu-Shot (B&T Industries)", u: "https://accu-shot.com/?p=854", t: "Atlas BT46-LW17 PSR bipod with ADM-170-S lever" },
+  "fx-rg-vortex-pmr34": { usd: 158.49, kind: "retail", pub: "B&H Photo", u: "https://www.bhphotovideo.com/c/product/999147-REG/vortex_pmr_34_126_precision_matched_rings_34mm.html", t: "Vortex Precision Matched Rings 34 mm, 1.26\" (PMR-34-126)" },
+  "sg-sc-card": { usd: 15.5, kind: "retail", pub: "Atomic Defense", u: "https://www.atomicdefense.com/products/esstac-6rd-shotgun-card-12gauge", t: "Esstac 6-round 12 gauge shotgun card" },
+  "px-si-trijicon-bt-supp-glock": { usd: 101.99, kind: "retail", pub: "EuroOptic", u: "https://www.eurooptic.com/trijicon-bright-and-tough-night-sights", t: "Trijicon Bright & Tough suppressor night sights, standard Glock (list $160)" },
+  "pl-x300": { usd: 379, kind: "msrp", pub: "SureFire", u: "https://surefire.com/x300u-b", t: "SureFire X300U-B" },
+};
+// firearm prices where the catalog has no MSRP
+var GSX_FA_PRICE = {
+  "bcm-recce-16-mcmr": { usd: 1560, kind: "retail", pub: "Rainier Arms", u: "https://www.rainierarms.com/bcm-recce-16-mcmr-rifle/", t: "BCM RECCE-16 MCMR rifle" },
+  "glock-45-mos": { usd: 620, kind: "retail", pub: "KYGUNCO", u: "https://kygunco.com/product/glock-pa455s203mos-g45-4.02-9mm-171-mos-black", t: "GLOCK G45 MOS 9mm" },
+  "beretta-a300-ultima-patrol": { usd: 1099, kind: "msrp", pub: "American Rifleman (Beretta's MSRP)", u: "https://www.americanrifleman.org/content/new-for-2023-beretta-a300-ultima-patrol", t: "Beretta A300 Ultima Patrol" },
+};
+function gsxHomeSrcOf(r) { return r ? { publisher: r.pub, url: r.u, title: r.t, kind: r.kind === "msrp" ? "manufacturer" : "retailer", retrievedAt: GSX_HOME_CHECKED } : null; }
+function gsxHomeDa(t) {
+  if (!t || !t.id) return null;
+  var r = GSX_PRICE[(t.p && t.p.gsxPriceKey) || t.id] || GSX_PRICE[t.id];
+  return r ? { amount: r.usd, kind: r.kind, source: gsxHomeSrcOf(r) } : null;
+}
+// Da hook: optic plates first (real_fit.js), then these prices, else the catalog's own
+function gsxPriceDa(t) { var a = null; try { a = gsxFitDa(t); } catch (e) {} return a || gsxHomeDa(t); }
+function gsxFaPrice(fa) {
+  if (!fa) return null;
+  if (fa.msrpUsd) return { amount: fa.msrpUsd, kind: "msrp", source: (fa.sources && fa.sources[0]) || null };
+  var r = GSX_FA_PRICE[fa.id];
+  return r ? { amount: r.usd, kind: r.kind, source: gsxHomeSrcOf(r) } : null;
+}
+
+// ---------- price labels: MSRP, retail (a retailer's listed price) or sample
+function gsxKindLbl(k, long) { return k === "msrp" ? "MSRP" : k === "retail" ? (long ? "retail price" : "retail") : (long ? "sample price" : "sample"); }
+function gsxKindTitle(n) {
+  if (!n) return "";
+  var pub = n.source && n.source.publisher ? n.source.publisher : "";
+  if (n.kind === "msrp") return "Manufacturer's suggested retail price" + (pub ? ", from " + pub : "");
+  if (n.kind === "retail") return "Listed price at " + (pub || "a retailer") + ", checked " + GSX_HOME_CHECKED + "; prices change";
+  return "Sample price for this demo, not a real quote";
+}
+
+// ---------- factory parts are part of the firearm's price
+var gsxFacCache = new Map();
+function gsxFacPicks(def, faId) {
+  if (!def || !faId) return null;
+  var k = def.id + "|" + faId, c = gsxFacCache.get(k);
+  if (c && c.def === def) return c.picks;
+  var picks = null;
+  try { var fa = cr(faId); if (fa && fa.platform === def.id) picks = Om(def, faId).picks; } catch (e) { picks = null; }
+  gsxFacCache.set(k, { def: def, picks: picks });
+  return picks;
+}
+// an adapter plate that comes in the pistol's box or the optic's box (real_fit.js): it adds nothing to the total
+function gsxBoxed(o) { return !!(o && o.p && (o.p.gsxGunBox || o.p.gsxInBox)); }
+function gsxIsFacPick(def, build, slotId, optId) {
+  var f = build && build.firearmId ? gsxFacPicks(def, build.firearmId) : null;
+  return !!(f && optId && f[slotId] === optId);
+}
+// q1 hookpost: on a firearm build the total is the firearm's price plus only the parts that differ from how it ships
+function gsxQ1Post(res, def, build) {
+  if (!res || !def || !build || !build.firearmId) return null;
+  var fa = cr(build.firearmId); if (!fa) return null;
+  var fac = gsxFacPicks(def, fa.id); if (!fac) return null;
+  var base = res.base || gsxFaPrice(fa);
+  var parts = 0, all = !base || base.kind === "msrp" || base.kind === "retail";
+  def.slots.forEach(function (sl) {
+    var id = build.picks[sl.id]; if (!id || fac[sl.id] === id) return;
+    var o = sl.options.find(function (x) { return x.id === id; }); if (!o) return;
+    if (gsxBoxed(o)) return;
+    var d = Da(o); parts += d.amount || 0;
+    if (d.kind !== "msrp" && d.kind !== "retail") all = false;
+  });
+  return { base: base, partsTotal: parts, total: (base ? base.amount : 0) + parts, allSourced: all, gsxFac: true };
+}
+// T4 hookpost: mark the lines that come with the firearm; say "listed prices" when a retailer's price is in the total
+function gsxT4Post(res, def, build) {
+  if (!res || !res.lines) return null;
+  var fac = build && build.firearmId ? gsxFacPicks(def, build.firearmId) : null, retail = !!(res.base && res.base.kind === "retail");
+  res.lines.forEach(function (l) {
+    l.gsxFac = !!(fac && fac[l.slot.id] === l.product.id);
+    if (!l.gsxFac && Da(l.product).kind === "retail") retail = true;
+  });
+  if (retail && res.allSourced && res.totalLabel) res.totalLabel = res.totalLabel.replace(" at MSRP", " at listed prices");
+  return res;
+}
+function gsxSrcNote(lines, base, fa) {
+  var retail = !!(base && base.kind === "retail");
+  (lines || []).forEach(function (l) { if (!l.gsxFac && Da(l.product).kind === "retail") retail = true; });
+  return (retail ? "Every price is a maker's suggested price or a retailer's listed price." : "Every line is a manufacturer's suggested price.") + (fa ? " Parts the firearm ships with are included in its price." : "");
+}
+function gsxFacTag(stacked, className) {
+  return gsxH("span", { className: (className ? className + " " : "") + "whitespace-nowrap font-display text-[11px] font-medium text-fog-400", title: "Part of the firearm as it ships, so it is in the firearm's price" }, stacked ? "Included" : "Comes with the firearm");
+}
+// lNe hookpost (shop dialog): parts the firearm ships with are not listed to buy
+function gsxShopSplit(res, lines) {
+  try {
+    var st = ue.getState(), def = st.def, b = st.build;
+    if (!res || !def || !b || !b.firearmId) return null;
+    var fac = gsxFacPicks(def, b.firearmId); if (!fac) return null;
+    var keep = [], gun = [];
+    res.toBuy.forEach(function (l) { (fac[l.slot.id] === l.product.id ? gun : keep).push(l); });
+    return gun.length ? { toBuy: keep, notListed: res.notListed, withGun: gun } : null;
+  } catch (e) { return null; }
+}
+function gsxShopWithGun(def, build) {
+  try {
+    if (!def || !build || !build.firearmId) return null;
+    var fac = gsxFacPicks(def, build.firearmId); if (!fac) return null;
+    var names = [];
+    def.slots.forEach(function (sl) {
+      var id = build.picks[sl.id]; if (!id || fac[sl.id] !== id) return;
+      var o = sl.options.find(function (x) { return x.id === id; }); if (o) names.push(sl.label.toLowerCase() + " (" + o.name + ")");
+    });
+    if (!names.length) return null;
+    return gsxH("p", { key: "gsx-with-gun", "data-testid": "shop-with-gun", className: "mt-2 text-xs text-fog-500" }, "Comes with the firearm, so not listed: " + names.join(", ") + ".");
+  } catch (e) { return null; }
+}
+
+// ---------- featured-only parts and factory parts the catalog had wrong (added when a platform loads)
+function gsxFeatAugment(def) {
+  try {
+    if (!def || def.__gsxFeat) return;
+    def.__gsxFeat = true;
+    // The 3D assemblers look a picked part up in their platform's option index (slot id -> option id -> option),
+    // not in def.slots, so each copy also goes into every index that holds its base part.
+    var indexes = typeof gsxOpticIndexes === "function" ? gsxOpticIndexes() : [];
+    var add = function (slotId, baseId, id, patch) {
+      var s = def.slots.find(function (x) { return x.id === slotId; });
+      if (!s || s.options.some(function (o) { return o.id === id; })) return;
+      var b = s.options.find(function (o) { return o.id === baseId; }); if (!b) return;
+      var o = Object.assign({}, b, patch, { id: id, p: Object.assign({}, b.p || {}, patch.p || {}) });
+      s.options.push(o);
+      indexes.forEach(function (M) {
+        try { var ix = M.get(slotId); if (ix && ix.get(baseId) === b) ix.set(id, o); } catch (e) {}
+      });
+    };
+    if (def.id === "ar15") {
+      add("muzzle", "mz-can", "fx-mz-rc2-warcomp", { name: "SOCOM556-RC2 suppressor on a WARCOMP mount", price: 1498,
+        blurb: "SureFire's duty 5.56 suppressor locked onto a WARCOMP flash hider, its fast-attach mount (both included)." });
+      add("muzzle", "mz-prong", "fx-mz-asr-fh-30", { brand: "SilencerCo", name: "ASR flash hider, .30 caliber 5/8x24", price: 94,
+        blurb: "Three-prong flash hider that doubles as the mount for SilencerCo's ASR suppressors." });
+      add("muzzle", "af-mz-omega-36m", "fx-mz-omega-asr", { name: "Omega 36M on an ASR flash hider (.30 cal, 5/8x24)", price: 1263,
+        blurb: "SilencerCo's multi-caliber suppressor on its ASR quick mount, with the ASR flash hider it locks onto." });
+      add("barrel", "ax-bbl-faxon-300blk-7-5-gunner", "fx-bbl-faxon-300blk-8-5", { name: "Faxon 8.5\" .300 BLK barrel, chrome-lined, pistol gas", price: 189,
+        blurb: "Short .300 Blackout barrel, 1:8 twist, 5/8x24 muzzle thread; sold by Rainier Arms.", p: { len: 8.5, lengthIn: 8.5 } });
+      add("handguard", "hg-mlok-9", "fx-hg-mi-crm7", { name: "Combat Rail M-LOK 7\"", price: 157.95,
+        specs: [["Length", "7\""], ["Mounting", "M-LOK"], ["Weight", "6.8 oz installed"]], blurb: "Short free-float rail for 7 to 8.5 inch barrels.", p: { len: 7 } });
+      add("stock", "st-sopmod", "fx-st-b5-bravo", { name: "SOPMOD BRAVO stock, mil-spec", price: 62,
+        blurb: "Lighter, slimmer SOPMOD: the same wide cheek weld and QD sling socket, without the storage tubes." });
+      // the suppressor planner (owner2_data.js): the copies are the same cans and the same ASR flash hider
+      try {
+        if (typeof GSX_CANS !== "undefined") [["mz-can", "fx-mz-rc2-warcomp"], ["af-mz-omega-36m", "fx-mz-omega-asr"]].forEach(function (x) {
+          var c = GSX_CANS.find(function (k) { return k.ids.indexOf(x[0]) >= 0; });
+          if (c && c.ids.indexOf(x[1]) < 0) c.ids.push(x[1]);
+        });
+        if (typeof GSX_CAN_QD !== "undefined" && GSX_CAN_QD.ASR && GSX_CAN_QD.ASR.ids.indexOf("fx-mz-asr-fh-30") < 0) GSX_CAN_QD.ASR.ids.push("fx-mz-asr-fh-30");
+      } catch (e) {}
+      var os = def.slots.find(function (x) { return x.id === "optic"; }), t2 = os && os.options.find(function (o) { return o.id === "op-t2"; });
+      if (t2) t2.p = Object.assign({}, t2.p, { gsxPriceKey: "op-t2@ar15" });
+    }
+    if (def.id === "bolt")
+      add("rings", "ba-rg-auto", "fx-rg-vortex-pmr34", { brand: "Vortex", name: "Precision Matched Rings, 34 mm, 1.26\" high", price: 158.49,
+        blurb: "Matched pair of 34 mm rings, tall enough for a 56 mm objective." });
+    gsxFeatLoadouts(def);
+  } catch (e) { gsxRErr("gsxFeatAugment", e); }
+}
+// factory parts, from the sellers' listings (GSX_HOME_SRC): BCM's RECCE-16 MCMR ships with BCM's Mod 0 compensator,
+// Mod 3 grip and Gunfighter charging handle (Rainier Arms); the RPR has a folding, adjustable stock and a threaded
+// medium-contour barrel (Ruger); the A300 Ultima Patrol has a Picatinny rail on the receiver (American Rifleman).
+function gsxFeatLoadouts(def) {
+  var P = {
+    ar15: { "bcm-recce-16-mcmr": { muzzle: "af-mz-bcm-comp", grip: "gr-mod3", chargingHandle: "af-ch-bcm-mod4" } },
+    bolt: { "ruger-precision-rifle": { stock: "ba-st-folding", barrel: "ba-bbl-me-24t", muzzle: null } },
+    shotgun: { "beretta-a300-ultima-patrol": { opticMount: "sg-om-rail" } },
+  }[def.id];
+  if (!P) return;
+  Object.keys(P).forEach(function (id) {
+    try { var fa = cr(id); if (fa && !fa.__gsxFeatLo) { fa.loadout = Object.assign({}, fa.loadout || {}, P[id]); fa.__gsxFeatLo = 1; } } catch (e) {}
+  });
+  gsxFacCache.clear();
+}
+
+// ---------- the five featured builds
+// Each part: slot, id, what (what it does), when (a real situation where it helps), core (the build needs it, so no switch),
+// off (what the slot takes when the part is switched off; default: the firearm's factory part, else the platform's
+// default for a required slot, else nothing), tie (switches with the part in that slot, e.g. rings with the scope),
+// links ([label, url]; the price's own page is added first). Facts from the makers' and sellers' pages in GSX_PRICE,
+// GSX_FA_PRICE and GSX_HOME_SRC (checked 2026-12-19).
+var GSX_FEAT = [
+  { id: "556", tab: "5.56 carbine", cal: "5.56", plat: "ar15", fa: "bcm-recce-16-mcmr",
+    title: "BCM RECCE-16, fully kitted", gun: "BCM RECCE-16 MCMR · 5.56 NATO · 16\" barrel",
+    blurb: "A do-everything carbine: holographic sight with a flip-to-side magnifier, a SureFire suppressor, a 1,500-lumen light and steel backup sights.",
+    gunWhat: "Bravo Company's 16-inch 5.56 carbine with a 15-inch free-float MCMR rail, BCM's Mod 0 compensator, Mod 3 grip and Gunfighter charging handle.",
+    gunWhen: "One rifle for a carbine class, a 3-gun match, coyotes on a farm or defending your home.",
+    gunBox: ["BCM MCMR-15 M-LOK rail, Mod 0 compensator, Gunfighter charging handle, Mod 3 grip, BCM stock and PNT trigger", "rnrRecce"],
+    gunLinks: [["Rainier Arms", "rnrRecce"], ["Brownells", "brnRecce", "$1,660"], ["BCM", "bcmRecce"]],
+    parts: [
+      { slot: "optic", id: "op-exps3", what: "Holographic sight: a 68 MOA ring around a 1 MOA dot, used with both eyes open. It keeps working through a scratched or partly blocked window.",
+        when: "A carbine class or 3-gun stage with targets from 5 to 100 yards: drop the ring on the close ones fast, use the dot for the far ones." },
+      { slot: "magnifier", id: "mg-g33", tie: "optic", what: "3x magnifier behind the holographic sight. It flips to the side when you want 1x again.",
+        when: "Checking a steel plate at 200 yards for your hit, or making sure of a coyote at the edge of a field before you shoot." },
+      { slot: "muzzle", id: "fx-mz-rc2-warcomp", off: "ax-mz-surefire-warcomp-556", what: "SureFire's duty suppressor, locked onto a WARCOMP flash hider so it comes off in seconds. It cuts blast and flash; it does not make a rifle silent.",
+        when: "A rifle fired indoors can damage your hearing for good. If you ever have to defend your home, a suppressor takes the worst of that blast and flash away.",
+        links: [["SureFire WARCOMP", "https://www.surefire.com/warcomp-flash-hider/"]] },
+      { slot: "light", id: "li-m600", what: "1,500-lumen weapon light on the rail, switched by the support hand without letting go of the rifle.",
+        when: "A noise in the house at 2 a.m.: you have to see and identify who or what it is before anything else." },
+      { slot: "sights", id: "si-mbuspro", what: "All-steel front and rear sights that fold flat under the optic and flip up when you need them.",
+        when: "The optic's battery dies on the second day of a hunt or a training class: flip the backup sights up and keep going." },
+      { slot: "trigger", id: "tr-ssae", what: "Two-stage trigger: a light take-up, then a clean break, about 3.5 lb in all.",
+        when: "A small target far away, such as a prairie dog or a 300-yard steel plate: a clean break keeps you from pulling the shot." },
+      { slot: "foregrip", id: "fg-vert", what: "Short vertical grip, used mostly as an index point so the support hand lands in the same place every time.",
+        when: "Swinging between targets at a match, or bracing the rifle against a barricade or a door frame." },
+      { slot: "sling", id: "af-sl-vcas", what: "Two-point sling with a pull tab that tightens or loosens it in one motion.",
+        when: "Carrying the rifle all day at a class or on a hunt, or letting it hang while you use both hands to open a gate or climb a stand." },
+    ] },
+  { id: "300", tab: "300 Blackout 8.5\"", cal: ".300 BLK", plat: "ar15", fa: null, clear: ["sights"],
+    title: "Suppressed 300 Blackout", gun: "AR-15 build · .300 AAC Blackout · 8.5\" Faxon barrel",
+    blurb: ".300 Blackout was made to run quietly from a short barrel. This one pairs an 8.5-inch Faxon barrel with a SilencerCo Omega, an Aimpoint Micro T-2 and a 7-inch rail.",
+    gunWhat: "Built on an AR-15: the receiver set, bolt carrier group and magazine are the same as on a 5.56 rifle. Only the barrel changes the caliber.",
+    gunWhen: "A short, quiet rifle for hunting hogs, for a truck or a blind, or for home defense, where a 16-inch barrel catches on door frames.",
+    parts: [
+      { slot: "barrel", id: "fx-bbl-faxon-300blk-8-5", core: true, what: "8.5-inch .300 Blackout barrel: chrome-lined, 1:8 twist, pistol-length gas, threaded 5/8x24 for the suppressor mount.",
+        when: ".300 Blackout keeps most of its power from a short barrel, so the rifle stays handy in a truck, a hunting blind or a hallway." },
+      { slot: "handguard", id: "fx-hg-mi-crm7", core: true, what: "Midwest Industries 7-inch free-float M-LOK rail, short enough that the muzzle and the suppressor mount stay clear.",
+        when: "Room for the light and a hand stop on a short gun, and nothing touching the barrel to shift your zero." },
+      { slot: "muzzle", id: "fx-mz-omega-asr", off: "fx-mz-asr-fh-30", what: "SilencerCo Omega 36M on its ASR mount. With subsonic .300 Blackout ammunition there is no supersonic crack, so the rifle is far quieter.",
+        when: "Hunting hogs at night on a farm where suppressors are legal: less noise for the neighbors and the livestock, and less flash in your eyes.",
+        links: [["SilencerCo ASR flash hider", "https://silencerco.com/shop/asr-flash-hider/"]] },
+      { slot: "optic", id: "op-t2", what: "Aimpoint Micro T-2: a 2 MOA red dot that runs for about five years left switched on.",
+        when: "Grab the rifle in the dark and the dot is already on: no button to find, no warm-up.",
+        links: [["Aimpoint", "https://aimpoint.com/products/red-dot-sights/micro-t-2-2-moa-red-dot-reflex-sight"]] },
+      { slot: "light", id: "li-m600", what: "1,500-lumen weapon light on the rail, switched by the support hand.",
+        when: "Seeing what is moving at the edge of a field at night where hunting with a light is legal, or who is in a dark room at home." },
+      { slot: "stock", id: "fx-st-b5-bravo", what: "B5 Systems SOPMOD BRAVO: a wide, comfortable cheek weld and a QD sling socket, lighter than the version with storage tubes.",
+        when: "A short rifle is shot with the stock pulled in close; a solid cheek weld keeps your eye behind the dot shot after shot." },
+      { slot: "grip", id: "ax-gr-magpul-moe-k2-plus", what: "Magpul MOE-K2+: a steeper grip angle with soft rubber on the sides.",
+        when: "With the stock collapsed and your elbows tucked, a more upright grip keeps your wrist straight." },
+      { slot: "trigger", id: "ax-tr-geissele-sd3g", what: "Geissele Super Dynamic 3-Gun: a light single-stage trigger with a short, positive reset and a flat bow.",
+        when: "Fast, accurate follow-up shots on a 3-gun stage, where every split second counts." },
+      { slot: "chargingHandle", id: "ch-raptor", what: "Radian Raptor: ambidextrous charging handle with large latches on both sides.",
+        when: "Clearing a malfunction with either hand, with gloves on, or with a low optic in the way." },
+      { slot: "foregrip", id: "fg-stop", what: "Magpul M-LOK hand stop: a low ridge that keeps the support hand from sliding forward.",
+        when: "On a short barrel the muzzle is close to your hand: the stop keeps your fingers behind it and your grip the same every time." },
+      { slot: "sling", id: "af-sl-ms1-padded", what: "Magpul MS1 Padded: a two-point sling with a wide shoulder pad that adjusts quickly.",
+        when: "Carrying the rifle across a ranch for hours, or keeping it slung while you climb into a stand." },
+    ] },
+  { id: "prs", tab: "Sniper rifle", cal: "6.5 CM", plat: "bolt", fa: "ruger-precision-rifle",
+    title: "Ruger Precision Rifle, match-ready", gun: "Ruger Precision Rifle · 6.5 Creedmoor · 24\" threaded barrel",
+    blurb: "A bolt-action rifle for long-range steel: a Vortex Razor 6-36x scope, a Thunder Beast suppressor and an Atlas bipod.",
+    gunWhat: "Ruger's chassis rifle: a folding, adjustable stock and a threaded 24-inch barrel in 6.5 Creedmoor, a cartridge that drifts little in the wind.",
+    gunWhen: "Steel targets at 1,000 yards, a precision rifle match, or a long-range hunt.",
+    gunBox: ["A folding, adjustable stock and a threaded, medium-contour 24-inch barrel", "rugRpr"],
+    gunLinks: [["Ruger", "rugRpr"]],
+    parts: [
+      { slot: "optic", id: "ba-op-razor56", what: "Vortex Razor HD Gen III 6-36x56, first focal plane: the reticle's holdover marks stay correct at every zoom.",
+        when: "A precision rifle match with steel from 300 to 1,000 yards: dial or hold for each distance and watch your hits." },
+      { slot: "rings", id: "fx-rg-vortex-pmr34", tie: "optic", what: "Vortex Precision Matched Rings, 34 mm and 1.26 inches high, so the 56 mm objective clears the barrel.",
+        when: "Keeping a big scope locked in place through recoil and a bumpy drive to the range, so the zero holds." },
+      { slot: "muzzle", id: "bx-tbac-ultra-9", what: "Thunder Beast Ultra 9: a long precision-rifle suppressor that cuts blast and some recoil.",
+        when: "Shooting prone: less blast kicks up less dust, and the rifle moves less, so you can watch your own bullet hit through the scope." },
+      { slot: "bipod", id: "bx-atlas-bt46-lw17", what: "Atlas BT46 PSR bipod on a quick-detach lever; each leg folds and adjusts on its own, and the head pans and tilts.",
+        when: "Prone on uneven ground at a match or on a hunt: set each leg so the rifle sits level and steady." },
+      { slot: "sling", id: "ba-sl-vickers", what: "Two-point sling that cinches tight or loosens with one pull of its tab.",
+        when: "Walking a mile out to a hunting spot, or carrying the rifle between stages with both hands free." },
+    ] },
+  { id: "a300", tab: "Shotgun", cal: "12 GA", plat: "shotgun", fa: "beretta-a300-ultima-patrol",
+    title: "Beretta A300 Ultima Patrol", gun: "Beretta A300 Ultima Patrol · 12 gauge · 19.1\" barrel · 7+1",
+    blurb: "Beretta's gas-operated 12 gauge set up for the home: a red dot on the factory rail, a weapon light, six spare shells on the receiver and a sling.",
+    gunWhat: "A semi-automatic 12 gauge with a 19.1-inch barrel, 7+1 shells, a Picatinny rail on the receiver, M-LOK slots in the forend and enlarged controls and loading port.",
+    gunWhen: "Home defense, where a shotgun's short range is a plus, or a slug-only deer season.",
+    gunBox: ["A Picatinny rail with wing-protected, adjustable sights; M-LOK slots and three QD sling points on the forend; a 13-inch length of pull", "arA300"],
+    gunLinks: [["KYGUNCO", "kyA300"], ["Beretta", "berA300"]],
+    parts: [
+      { slot: "optic", id: "op-t2", what: "Aimpoint Micro T-2 on the receiver rail: faster than the bead, and it shows where a slug will hit.",
+        when: "Deer season where only slugs are allowed: zero the dot at 50 yards and aim the shotgun like a rifle.",
+        links: [["Aimpoint", "https://aimpoint.com/products/red-dot-sights/micro-t-2-2-moa-red-dot-reflex-sight"]] },
+      { slot: "light", id: "li-m600", what: "1,500-lumen weapon light on the forend, switched without letting go of the gun.",
+        when: "A noise in the house at night: you have to identify who or what it is before anything else." },
+      { slot: "shellCarrier", id: "sg-sc-card", what: "Esstac card: six spare shells on a hook-and-loop card on the side of the receiver.",
+        when: "The tube holds seven; the card keeps six more on the gun, or a slug ready to load for a longer shot." },
+      { slot: "sling", id: "sg-sl-vickers", what: "Two-point sling that cinches tight or loosens with one pull of its tab.",
+        when: "Keeping the shotgun on you while you open doors, carry other gear or climb into a blind." },
+    ] },
+  { id: "g45", tab: "Glock 45 MOS", cal: "9MM", plat: "pistol", fa: "glock-45-mos",
+    title: "GLOCK G45 MOS, duty setup", gun: "GLOCK G45 MOS · 9mm · 4.02\" barrel · 17+1",
+    blurb: "GLOCK's compact slide on a full-size frame, with a Trijicon RMR, night sights tall enough to see through the dot, and a SureFire X300 light.",
+    gunWhat: "GLOCK's crossover: a compact slide on a full-size frame, 17 rounds of 9mm, and a slide cut for an optic (MOS). The seller lists three magazines and the MOS adapter plates in the box.",
+    gunWhen: "A full-size grip that is easy to shoot well, for the home, the range or duty use.",
+    gunBox: ["Three 17-round magazines and GLOCK's MOS adapter plates", "kyG45"],
+    gunLinks: [["KYGUNCO", "kyG45"], ["GLOCK", "glkG45"]],
+    parts: [
+      { slot: "optic", id: "po-rmr", what: "Trijicon RMR Type 2 red dot on the slide. GLOCK's MOS adapter plate for it comes in the pistol's box.",
+        when: "You keep your eyes on the target instead of the front sight: easier for eyes that struggle with irons, and faster at a match." },
+      { slot: "sights", id: "px-si-trijicon-bt-supp-glock", what: "Trijicon Bright & Tough night sights, tall enough to show through the dot's window. The tritium glows without a battery.",
+        when: "Rain or mud on the window, or a dead battery: you still have sights, and they glow at night." },
+      { slot: "light", id: "pl-x300", what: "SureFire X300U-B: 1,000 lumens on the frame rail.",
+        when: "A dark parking lot or a power cut at home: see and identify before anything else. It needs a holster made for a pistol with a light." },
+    ] },
+];
+function gsxFeatCode(f) {
+  var a = [f.plat];
+  if (f.fa) a.push("fa=" + f.fa);
+  (f.clear || []).forEach(function (s) { a.push(s + "=-"); });
+  f.parts.forEach(function (p) { a.push(p.slot + "=" + p.id); });
+  return a.join(";");
+}
+function gsxFeatMatch(f, def, build) { return !!(f && def && build && def.id === f.plat && (build.firearmId || null) === (f.fa || null)); }
+function gsxFeatOpt(def, slotId, id) {
+  var s = def && def.slots.find(function (x) { return x.id === slotId; });
+  return s && id ? s.options.find(function (o) { return o.id === id; }) || null : null;
+}
+function gsxFeatOff(f, p, def) {
+  if (p.off !== undefined) return p.off;
+  var s = def.slots.find(function (x) { return x.id === p.slot; });
+  var fac = f.fa ? gsxFacPicks(def, f.fa) : null;
+  if (fac && fac[p.slot] != null) return fac[p.slot];
+  if (s && !s.optional) return s.defaultId;
+  return null;
+}
+function gsxMoney(n, cents) {
+  if (n == null || !isFinite(n)) return "—";
+  var c = cents === undefined ? Math.round(n * 100) % 100 !== 0 : cents;
+  return "$" + (c ? n.toFixed(2) : String(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+// where to buy: the price's own page first, then the part's other links (makers and licensed sellers)
+function gsxFeatLinks(o, extra) {
+  var out = [], seen = {}, add = function (label, url, note) { if (!url || seen[url]) return; seen[url] = 1; out.push({ label: label, url: url, note: note || "" }); };
+  var d = o ? Da(o) : null;
+  if (d && d.source && d.source.url) add(d.source.publisher || o.brand, d.source.url, d.kind === "sample" ? "" : gsxMoney(d.amount));
+  (extra || []).forEach(function (l) { var s = GSX_HOME_SRC[l[1]]; add(l[0], s ? s.u : l[1]); });
+  return out;
+}
+// legal tags a part carries in the catalog, in plain words
+var GSX_FEAT_RULE = {
+  "nfa.suppressor": "Suppressor: a federal NFA item, banned in some states",
+  "nfa.short-barrel": "With a stock, a barrel under 16\" makes a short-barreled rifle (NFA)",
+  "magazine.over-10": "Holds more than 10 rounds: limited in some states",
+  "stock.folding-or-telescoping": "Folding stock: restricted in a few states",
+};
+
+// ---------- the landing screen
+// While it is on screen, the builds it opens are not saved as the user's own build (avt hook). When it closes, the
+// configurator gets this build if the user asked for it (Open in 3D, Shop), opened another gun from here (search,
+// chat), or had no build of their own yet; otherwise their own last build is still the one saved.
+var gsxHomeHold = false;
+function gsxAvtHold() { return gsxHomeHold ? true : null; }
+function gsxUseCount(v) {
+  var R = gsxR(), _s = R.useState(v), shown = _s[0], set = _s[1], last = R.useRef(v);
+  R.useEffect(function () {
+    var from = last.current, to = v; last.current = v;
+    var still = typeof window === "undefined" || !window.requestAnimationFrame || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (from === to || from == null || to == null || still) { set(to); return; }
+    var t0 = 0, raf = 0;
+    var step = function (t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 520), e = 1 - Math.pow(1 - k, 3); set(from + (to - from) * e); if (k < 1) raf = window.requestAnimationFrame(step); };
+    raf = window.requestAnimationFrame(step);
+    return function () { window.cancelAnimationFrame(raf); };
+  }, [v]);
+  return shown;
+}
+function gsxExtIcon() {
+  return gsxH("svg", { width: 11, height: 11, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+    gsxH("path", { d: "M7 17L17 7M9 7h8v8" }));
+}
+var GSX_FEAT_GROUPS = [
+  ["gun", "Firearm", "#8a97a8"], ["optics", "Optics and sights", "#2e9bff"], ["muzzle", "Suppressor", "#8b7dff"],
+  ["light", "Light", "#f2c46d"], ["other", "Other add-ons", "#3ddc97"],
+];
+function gsxFeatSplit(f, T) {
+  var G = { gun: 0, optics: 0, muzzle: 0, light: 0, other: 0 }, core = {}, mine = {};
+  f.parts.forEach(function (p) { mine[p.slot] = 1; if (p.core) core[p.slot] = 1; });
+  if (!T) return G;
+  G.gun += T.base ? T.base.amount || 0 : 0;
+  T.lines.forEach(function (l) {
+    if (l.gsxFac || gsxBoxed(l.product)) return;
+    var a = Da(l.product).amount || 0, s = l.slot.id;
+    if (!f.fa && (!mine[s] || core[s])) { G.gun += a; return; }
+    G[/^(optic|magnifier|sights|rings|opticPlate|opticMount|scopeBase)$/.test(s) ? "optics" : s === "muzzle" ? "muzzle" : /^(light|laser)$/.test(s) ? "light" : "other"] += a;
+  });
+  return G;
+}
+function gsxFeatNote(T) {
+  if (!T) return "";
+  var sample = T.lines.filter(function (l) { return !l.gsxFac && !gsxBoxed(l.product) && Da(l.product).kind === "sample"; }).length + (T.base && T.base.kind === "sample" ? 1 : 0);
+  var when = new Date(GSX_HOME_CHECKED + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return (sample ? "Makers' suggested prices and retailers' listed prices, checked " + when + ", plus " + sample + (sample === 1 ? " sample price" : " sample prices") + " where no seller lists one."
+    : "Makers' suggested prices and retailers' listed prices, checked " + when + ".") + " Parts the firearm ships with are in its price. Sellers change prices often.";
+}
+
+function GsxFeatCard(props) {
+  var R = gsxR(), p = props.p, o = props.o, on = props.on;
+  var d = o ? Da(o) : null, links = gsxFeatLinks(o, p.links);
+  var rules = ((o && o.regulatory) || []).map(function (r) { return GSX_FEAT_RULE[r]; }).filter(function (r, i, a) { return r && a.indexOf(r) === i; });
+  var nm = o ? o.brand + " " + o.name : p.id, can = !!(o && (o.regulatory || []).indexOf("nfa.suppressor") >= 0);
+  return gsxH("article", { className: "gsxh-card" + (on ? "" : " off"), style: { "--d": props.i * 40 + "ms" }, "data-testid": "home-part", "data-part": p.id, "data-on": on ? "true" : "false" },
+    gsxH("div", { className: "gsxh-ch" },
+      gsxH("div", { style: { minWidth: 0 } },
+        gsxH("p", { className: "gsxh-slot" }, props.slotLabel),
+        gsxH("h3", { className: "gsxh-name" }, o ? gsxH(R.Fragment, null, gsxH("span", { className: "gsxh-brand" }, o.brand, " "), o.name) : p.id)),
+      p.core ? gsxH("span", { className: "gsxh-core", title: "This build needs this part, so it has no switch" }, "Core part")
+        : gsxH("button", { type: "button", role: "switch", "aria-checked": on, "aria-label": nm + (on ? " is on the build" : " is off the build"), className: "gsxh-sw", onClick: function () { props.onToggle(p, !on); } })),
+    d ? gsxH("p", { className: "gsxh-price" }, gsxH("b", null, gsxMoney(d.amount)), gsxH("span", { className: "gsxh-kind " + d.kind, title: gsxKindTitle(d) }, gsxKindLbl(d.kind)),
+      d.source && d.source.publisher ? gsxH("span", null, (d.kind === "msrp" ? "from " : "at ") + d.source.publisher) : null) : null,
+    gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "What it does"), gsxH("p", { className: "gsxh-txt" }, p.what)),
+    gsxH("div", { className: "gsxh-when" }, gsxH("p", { className: "gsxh-lbl" }, "When it helps"), gsxH("p", { className: "gsxh-txt" }, p.when)),
+    rules.length || can ? gsxH("div", { className: "gsxh-chips" }, rules.map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
+      can ? gsxH("span", { className: "gsxh-chip info" }, gsxIcon("maker", 12), "Ships to a licensed dealer (FFL) near you, not to your door") : null) : null,
+    links.length ? gsxH("div", { className: "gsxh-buy" }, gsxH("span", { className: "gsxh-lbl" }, "Buy"),
+      links.map(function (l) { return gsxH("a", { key: l.url, href: l.url, target: "_blank", rel: "noopener noreferrer", title: "Opens " + l.label + " in a new tab" }, l.label, l.note ? gsxH("small", null, l.note) : null, gsxExtIcon()); })) : null);
+}
+
+function GsxFeatGun(props) {
+  var R = gsxR(), f = props.f, def = props.def, build = props.build, T = props.T;
+  var fa = f.fa ? cr(f.fa) : null, mine = {};
+  f.parts.forEach(function (p) { mine[p.slot] = !p.core; });
+  var amount = 0, sample = false, names = [];
+  if (fa) {
+    var b = T && T.base; amount = b ? b.amount : 0; sample = !b || b.kind === "sample";
+  } else {
+    amount = T && T.base ? T.base.amount : 0; sample = !T || !T.base || T.base.kind === "sample";
+    names.push(def.base.label);
+    def.slots.forEach(function (sl) {
+      var id = build.picks[sl.id]; if (!id || mine[sl.id]) return;
+      var o = gsxFeatOpt(def, sl.id, id); if (!o) return;
+      var d = Da(o); amount += d.amount || 0; if (d.kind === "sample") sample = true;
+      names.push(o.brand && o.brand !== "Factory" ? o.brand + " " + o.name : o.name);
+    });
+  }
+  var price = fa ? T && T.base : null, links = [];
+  var seen = {}, add = function (label, url, note) { if (url && !seen[url]) { seen[url] = 1; links.push({ label: label, url: url, note: note }); } };
+  if (price && price.source && price.source.url) add(price.source.publisher, price.source.url, gsxMoney(price.amount));
+  (f.gunLinks || []).forEach(function (l) { var s = GSX_HOME_SRC[l[1]]; if (s) add(l[0], s.u, l[2] || ""); });
+  return gsxH("article", { className: "gsxh-card gun", "data-testid": "home-gun" },
+    gsxH("div", { className: "gsxh-ch" },
+      gsxH("div", { style: { minWidth: 0 } },
+        gsxH("p", { className: "gsxh-slot" }, fa ? "The firearm" : "The base rifle"),
+        gsxH("h3", { className: "gsxh-name" }, fa ? gsxH(R.Fragment, null, gsxH("span", { className: "gsxh-brand" }, fa.brand, " "), fa.model) : "AR-15 receiver set, bolt carrier and small parts"))),
+    gsxH("p", { className: "gsxh-price" }, gsxH("b", null, gsxMoney(amount)),
+      price ? gsxH("span", { className: "gsxh-kind " + price.kind, title: gsxKindTitle(price) }, gsxKindLbl(price.kind)) : gsxH("span", { className: "gsxh-kind " + (sample ? "sample" : "msrp") }, sample ? "sample" : "MSRP"),
+      price && price.source && price.source.publisher ? gsxH("span", null, (price.kind === "msrp" ? "from " : "at ") + price.source.publisher) : !fa ? gsxH("span", null, "typical prices; no single seller lists this set") : null),
+    gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "What it is"), gsxH("p", { className: "gsxh-txt" }, f.gunWhat)),
+    gsxH("div", { className: "gsxh-when" }, gsxH("p", { className: "gsxh-lbl" }, "When it fits"), gsxH("p", { className: "gsxh-txt" }, f.gunWhen)),
+    fa && f.gunBox ? gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "Comes with"), gsxH("p", { className: "gsxh-txt" }, f.gunBox[0] + ". These are in its price."), gsxHomeSrc([f.gunBox[1]]))
+      : names.length ? gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "Includes"), gsxH("p", { className: "gsxh-txt" }, names.join(" · "))) : null,
+    gsxH("div", { className: "gsxh-chips" }, gsxH("span", { className: "gsxh-chip info" }, gsxIcon("maker", 12),
+      fa ? "Ships to a licensed dealer (FFL) near you, not to your door" : "The lower receiver is the firearm: it ships to a licensed dealer (FFL)")),
+    links.length ? gsxH("div", { className: "gsxh-buy" }, gsxH("span", { className: "gsxh-lbl" }, "Buy"),
+      links.map(function (l) { return gsxH("a", { key: l.url, href: l.url, target: "_blank", rel: "noopener noreferrer", title: "Opens " + l.label + " in a new tab" }, l.label, l.note ? gsxH("small", null, l.note) : null, gsxExtIcon()); })) : null);
+}
+
+function gsxHomeSrc(keys) {
+  return gsxH("p", { className: "gsxh-src" }, "Source: ", keys.map(function (k, i) {
+    var s = GSX_HOME_SRC[k]; return s ? gsxH(gsxR().Fragment, { key: k }, i ? " · " : "", gsxH("a", { href: s.u, target: "_blank", rel: "noopener noreferrer" }, s.t)) : null;
+  }));
+}
+function GsxFeatLegal(props) {
+  var R = gsxR(), def = props.def, build = props.build, assembly = props.assembly;
+  gsxStyle();
+  var X = R.useMemo(function () { try { return def && build ? gsxFeatures(def, build) : null; } catch (e) { return null; } }, [def, build]);
+  var oal = R.useMemo(function () { try { var w = gsxWeights(def, build); return w ? gsxBalance(def, build, assembly, w).oal : null; } catch (e) { return null; } }, [def, build, assembly]);
+  var pt = function (icon, t, d, src) { return gsxH("div", { className: "gsxh-pt" }, gsxH("span", { className: "gsxh-pt-i" }, gsxIcon(icon, 15)), gsxH("div", null, gsxH("h4", null, t), gsxH("p", null, d), src ? gsxHomeSrc(src) : null)); };
+  return gsxH("section", { className: "gsxh-legal", "aria-labelledby": "gsxh-legal-h", "data-testid": "home-legal" },
+    gsxH("div", { className: "gsxh-lbox" },
+      gsxH("p", { className: "gsxh-kick" }, "Buying it legally"),
+      gsxH("h2", { id: "gsxh-legal-h", className: "gsxh-sec-t", style: { marginTop: "8px" } }, "How these builds are bought and owned"),
+      pt("maker", "Every firearm goes through a licensed dealer", "Sellers ship a firearm (a suppressor counts as one), or the lower receiver of a rifle you build, only to a federally licensed dealer (FFL) near you. You fill out ATF Form 4473 there, and the dealer runs a background check (NICS, or your state's own system) before you take it home.", ["atfNfa"]),
+      pt("warn", "Suppressors and short barrels are NFA items", "Federal law treats suppressors, and rifles with a barrel under 16 inches, as NFA items. The federal tax on them has been $0 since January 1, 2026. On October 9, 2026 ATF said it will not enforce the NFA's approval, registration and tax-stamp rules for them; dealers still run Form 4473 and the background check, and taking a short-barreled rifle to another state still needs ATF approval on Form 20.", ["atfNfa", "nfaTax"]),
+      pt("ban", "Your state's law still applies", "Suppressors are banned in some states, and some states limit short-barreled rifles, magazines over 10 rounds or certain rifle features. Pick your state on the right to check this build."),
+      pt("sale", "Attachments ship to your door", "Optics, lights, sights, slings and other parts that are not firearms come straight from the makers and retailers linked on each part. Nothing is sold in Gunsemble; each link opens the seller's own site."),
+      gsxH("p", { className: "gsxh-note" }, "This is a guide, not legal advice. Laws change and courts block and reinstate them often; the dealer who transfers the firearm makes the final call.")),
+    gsxH("div", { className: "gsxh-lbox" }, X ? gsxH(GsxLaws, { X: X, oal: oal }) : gsxH("p", { className: "gsxh-sec-s" }, "Loading the state checker…")));
+}
+
+function GsxHome() {
+  var R = gsxR(), phone = wj(), nav = Nl();
+  var _a = R.useState(0), active = _a[0], setActive = _a[1];
+  var _t = R.useState({}), totals = _t[0], setTotals = _t[1];
+  var _m = R.useState(false), mounted = _m[0], setMounted = _m[1];
+  var _b = R.useState(false), busy = _b[0], setBusy = _b[1];
+  var saved = R.useRef({}), keep = R.useRef(false), mine = R.useRef(null), hadOwn = R.useRef(true), viewRef = R.useRef(null);
+  var visible = iIt(viewRef);
+  var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; }), assembly = ue(function (s) { return s.assembly; });
+  var status = ue(function (s) { return s.status; }), explode = ue(function (s) { return s.explode; });
+  var f = GSX_FEAT[active], match = gsxFeatMatch(f, def, build);
+  var open = function (x, code) {
+    setBusy(true);
+    return Promise.resolve(ue.getState().openCode(code || gsxFeatCode(x))).then(function () { mine.current = ue.getState().code(); setBusy(false); }, function () { setBusy(false); });
+  };
+  R.useEffect(function () {
+    setMounted(true);
+    gsxHomeHold = true;
+    try { hadOwn.current = !!window.localStorage.getItem(dDe()); } catch (e) { hadOwn.current = true; }
+    var ins = tr.insets; tr.setInsets({ top: 0, right: 0, bottom: 0, left: 0 });
+    ue.setState({ spin: true, markers: false, labels: false });
+    try { gsxGlbCredHost = viewRef.current; gsxGlbCredits(); } catch (e) {}
+    var alive = true;
+    open(GSX_FEAT[0]);
+    GSX_FEAT.forEach(function (x) {
+      hw(x.plat).then(function (d) {
+        if (!alive) return;
+        var b = X1(gsxFeatCode(x), d); if (!b) return;
+        var q = q1(d, b);
+        setTotals(function (o) { var n = Object.assign({}, o); n[x.id] = q; return n; });
+      }, function () {});
+    });
+    return function () {
+      alive = false; gsxHomeHold = false;
+      try { gsxGlbCredHost = null; gsxGlbCredits(); } catch (e) {}
+      tr.setInsets(ins); ue.setState({ spin: false, markers: true, explode: 0 });
+      try { var code = ue.getState().code(); if (code && (keep.current || code !== mine.current || !hadOwn.current)) avt(code); } catch (e) {}
+    };
+  }, []);
+  var T = R.useMemo(function () { try { return match ? T4(def, build) : null; } catch (e) { gsxRErr("GsxHome.T4", e); return null; } }, [match, def, build]);
+  var defPicks = R.useMemo(function () { try { return match ? X1(gsxFeatCode(f), def).picks : null; } catch (e) { return null; } }, [match, def, f]);
+  var total = T ? T.total : totals[f.id] ? totals[f.id].total : null;
+  var shown = gsxUseCount(total);
+  var G = gsxFeatSplit(f, T), sum = 0;
+  GSX_FEAT_GROUPS.forEach(function (g) { sum += G[g[0]]; });
+  var sw = f.parts.filter(function (p) { return !p.core; }), onN = match ? sw.filter(function (p) { return build.picks[p.slot] === p.id; }).length : sw.length;
+  var changed = !!(match && defPicks && Object.keys(defPicks).some(function (k) { return (defPicks[k] || null) !== (build.picks[k] || null); }));
+  var pickTab = function (i) {
+    if (i === active) return;
+    var st = ue.getState();
+    if (gsxFeatMatch(f, st.def, st.build)) saved.current[f.id] = st.code();
+    setActive(i);
+    var x = GSX_FEAT[i];
+    open(x, saved.current[x.id]);
+  };
+  var toggle = function (p, on) {
+    var st = ue.getState(), d = st.def; if (!d || !gsxFeatMatch(f, d, st.build)) return;
+    var set = function (q, v) { st.setPick(q.slot, v ? q.id : gsxFeatOff(f, q, d)); };
+    set(p, on);
+    f.parts.forEach(function (q) {
+      if (q !== p && q.tie === p.slot) set(q, on); // rings and magnifier follow their optic
+      if (on && p.tie && q.slot === p.tie && ue.getState().build.picks[q.slot] !== q.id) set(q, true); // and bring it back
+    });
+    mine.current = ue.getState().code();
+  };
+  var reset = function () { delete saved.current[f.id]; open(f); };
+  var toBuilder = function (shop) {
+    keep.current = true;
+    nav.go("configurator");
+    if (shop) window.setTimeout(function () { try { Ze.getState().openShop(null); } catch (e) {} }, 0);
+  };
+  var tabKey = function (e) {
+    var k = e.key, n = GSX_FEAT.length, i = k === "ArrowRight" ? (active + 1) % n : k === "ArrowLeft" ? (active + n - 1) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
+    if (i < 0) return; e.preventDefault(); pickTab(i);
+    var b = document.getElementById("gsxh-tab-" + GSX_FEAT[i].id); if (b) b.focus();
+  };
+  var fa = f.fa ? cr(f.fa) : null, name = fa ? fa.brand + " " + fa.model : "AR-15 · .300 Blackout";
+  var when = new Date(GSX_HOME_CHECKED + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  var groups = GSX_FEAT_GROUPS.filter(function (g) { return G[g[0]] > 0; });
+  return gsxH("section", { className: "gsxh", "aria-labelledby": "hero-title" },
+    gsxH(Au, { className: "gsxh-wrap" },
+      gsxH("div", { className: "gsxh-head" },
+        gsxH("div", { style: { minWidth: 0 } },
+          gsxH("p", { className: "gsxh-eyebrow gs-rise" }, gsxH("span", { className: "gsxh-live", "aria-hidden": "true" }), "Featured builds · prices checked " + when),
+          gsxH("h1", { id: "hero-title", className: "gsxh-h1 gs-rise", style: { "--d": "60ms" } }, "Five builds, ", phone ? null : gsxH("br", null), gsxH("em", null, "fully kitted.")),
+          gsxH("p", { className: "gsxh-sub gs-rise", style: { "--d": "140ms" } }, "Pick a build, switch any attachment off or on, and watch the 3D model and the price change. Every part says what it does, when it helps and where to buy it.")),
+        gsxH("div", { className: "gsxh-cta gs-rise", style: { "--d": "200ms" } },
+          gsxH("p", { className: "gsxh-lbl" }, "Or start from any firearm"),
+          gsxH("div", { style: { position: "relative", zIndex: 20 } }, gsxH(Hfe, phone ? { phone: true } : {})),
+          gsxH(pje, { className: phone ? "h-14 w-full text-[17px]" : "w-full" }))),
+      gsxH("div", { className: "gsxh-tabs gs-rise", style: { "--d": "260ms" }, role: "tablist", "aria-label": "Featured builds", onKeyDown: tabKey },
+        GSX_FEAT.map(function (x, i) {
+          var p = i === active && T ? T.total : totals[x.id] ? totals[x.id].total : null;
+          return gsxH("button", { key: x.id, id: "gsxh-tab-" + x.id, type: "button", role: "tab", "aria-selected": i === active, "aria-controls": "gsxh-panel", tabIndex: i === active ? 0 : -1, className: "gsxh-tab", onClick: function () { pickTab(i); } },
+            gsxH("span", { className: "gsxh-tab-k" }, gsxH("span", null, "0" + (i + 1)), gsxH("span", null, x.cal)),
+            gsxH("span", { className: "gsxh-tab-n" }, x.tab),
+            gsxH("span", { className: "gsxh-tab-p" }, p == null ? "…" : gsxMoney(p, false)));
+        })),
+      gsxH("div", { className: "gsxh-stage" },
+        gsxH("section", { className: "gsxh-viewsec", "aria-label": "Interactive 3D model" },
+          gsxH("div", { ref: viewRef, "data-tour": "home-model", className: "gsxh-view gs-grid" },
+            gsxH(rje, null),
+            gsxH("div", { className: "gsxh-canvas" }, mounted && visible ? gsxH(R.Suspense, { fallback: gsxH(fje, { text: "Loading the 3D viewer" }) }, gsxH(eIt, null)) : null),
+            status === "loading" ? gsxH(fje, { text: "Loading " + f.tab }) : null,
+            status === "error" ? gsxH("div", { className: "gsxh-err" }, gsxH("p", null, "This model could not be loaded here. The configurator has the full catalog.")) : null,
+            gsxH("div", { className: "gsxh-vtop" },
+              gsxH("span", { className: "gsxh-fig" }, gsxH("span", { style: { color: "var(--color-fog-500)" } }, "Fig. 0" + (active + 1)), " ", name),
+              gsxH(Na, { className: "shrink-0 bg-ink-900/70" }, "Illustrative model")),
+            gsxH("div", { className: "gsxh-vbot" },
+              gsxH("label", { htmlFor: "gsxh-explode", className: "gsxh-lbl", style: { whiteSpace: "nowrap" } }, "Break it down"),
+              gsxH("input", { id: "gsxh-explode", type: "range", min: 0, max: 100, step: 1, value: Math.round((explode || 0) * 100), className: "gsxh-range",
+                onChange: function (e) { try { if (typeof gsxStopExplode === "function") gsxStopExplode(ue); } catch (x) {} ue.getState().setExplode(Number(e.target.value) / 100); }, "aria-valuetext": Math.round((explode || 0) * 100) + "% exploded" }),
+              gsxH("span", { className: "gsxh-pct" }, Math.round((explode || 0) * 100) + "%")),
+            gsxH("p", { className: "gsxh-drag" }, phone ? "Drag to turn" : "Drag the model to turn it"))),
+        gsxH("div", { className: "gsxh-panel", role: "tabpanel", id: "gsxh-panel", "aria-labelledby": "gsxh-tab-" + f.id, "data-testid": "home-panel" },
+          gsxH("span", { key: "wm-" + f.id, className: "gsxh-wm", "aria-hidden": "true" }, f.cal),
+          gsxH("div", { key: f.id, className: "gsxh-swap" },
+            gsxH("p", { className: "gsxh-kick" }, "Build 0" + (active + 1) + " · " + f.tab),
+            gsxH("h2", { className: "gsxh-title" }, f.title),
+            gsxH("p", { className: "gsxh-gun" }, f.gun),
+            gsxH("p", { className: "gsxh-blurb" }, f.blurb)),
+          gsxH("div", { className: "gsxh-total" },
+            gsxH("div", { className: "gsxh-total-l" }, gsxH("span", null, "Build total"), gsxH("span", null, onN + " of " + sw.length + " add-ons on")),
+            gsxH("p", { className: "gsxh-total-n", "aria-hidden": "true", "data-testid": "home-total" }, shown == null ? "…" : gsxMoney(Math.round(shown), false)),
+            gsxH("span", { className: "sr-only", "aria-live": "polite" }, total == null ? "" : "Build total " + gsxMoney(total)),
+            gsxH("p", { className: "gsxh-total-d" }, (fa ? "Firearm " : "Base rifle ") + gsxMoney(G.gun) + " + add-ons " + gsxMoney(Math.max(0, (total || 0) - G.gun))),
+            gsxH("div", { className: "gsxh-bar", role: "img", "aria-label": "Where the money goes: " + groups.map(function (g) { return g[1] + " " + gsxMoney(G[g[0]]); }).join(", ") },
+              groups.map(function (g) { return gsxH("span", { key: g[0], title: g[1] + " " + gsxMoney(G[g[0]]), style: { flexGrow: sum ? G[g[0]] / sum : 0, background: g[2] } }); })),
+            gsxH("div", { className: "gsxh-leg" }, groups.map(function (g) { return gsxH("span", { key: g[0] }, gsxH("i", { style: { background: g[2] } }), (g[0] === "gun" && !fa ? "Base rifle" : g[1]) + " ", gsxH("b", null, gsxMoney(G[g[0]], false))); })),
+            gsxH("p", { className: "gsxh-note" }, gsxFeatNote(T))),
+          gsxH("div", { className: "gsxh-acts" },
+            gsxH("button", { type: "button", className: "gsxh-btn pri", onClick: function () { toBuilder(false); }, "data-testid": "home-open" }, "Open this build in 3D", gsxH("span", { "aria-hidden": "true" }, "→")),
+            gsxH("div", { className: "gsxh-row2" },
+              gsxH("button", { type: "button", className: "gsxh-btn", onClick: function () { toBuilder(true); } }, "Shop this build"),
+              gsxH("button", { type: "button", className: "gsxh-btn", onClick: reset, disabled: !changed, title: changed ? "Put every part back" : "Nothing changed yet" }, "Reset"))))),
+      gsxH("section", { className: "gsxh-sec", "aria-labelledby": "gsxh-parts-h" },
+        gsxH("div", { className: "gsxh-sec-h" },
+          gsxH("div", null,
+            gsxH("h2", { id: "gsxh-parts-h", className: "gsxh-sec-t" }, "What is on it, and why"),
+            gsxH("p", { className: "gsxh-sec-s" }, "Switch a part off to see the build without it. The 3D model and the total change as you go."))),
+        match ? gsxH("div", { key: f.id, className: "gsxh-grid" },
+          gsxH(GsxFeatGun, { f: f, def: def, build: build, T: T }),
+          f.parts.map(function (p, i) {
+            var o = gsxFeatOpt(def, p.slot, p.id), sl = def.slots.find(function (s) { return s.id === p.slot; });
+            return gsxH(GsxFeatCard, { key: p.slot + p.id, p: p, o: o, i: i + 1, on: build.picks[p.slot] === p.id, slotLabel: sl ? sl.label : p.slot, onToggle: toggle });
+          }))
+          : def && build && !busy && status === "ready" ? gsxH("div", { className: "gsxh-diff" }, gsxH("p", null, "The 3D view now shows a different build."), gsxH("button", { type: "button", className: "gsxh-btn", onClick: reset }, "Back to " + f.tab))
+          : gsxH("p", { className: "gsxh-sec-s", style: { marginTop: "16px" } }, "Loading the parts…")),
+      match ? gsxH(GsxFeatLegal, { def: def, build: build, assembly: assembly }) : null));
+}
+function GsxHomeOld() { return wj() ? gsxH(nIt, null) : gsxH(aIt, null); }
+var GsxHomeBoundaryC = null;
+function gsxHomeBoundary() {
+  if (GsxHomeBoundaryC) return GsxHomeBoundaryC;
+  var R = gsxR();
+  function B(props) { R.Component.call(this, props); this.state = { err: null }; }
+  B.prototype = Object.create(R.Component.prototype);
+  B.prototype.constructor = B;
+  B.getDerivedStateFromError = function (e) { return { err: e }; };
+  B.prototype.componentDidCatch = function (e) { gsxHomeHold = false; gsxRErr("GsxHome", e); };
+  B.prototype.render = function () { return this.state.err ? this.props.fallback : this.props.children; };
+  return (GsxHomeBoundaryC = B);
+}
+// hje (the home page's hero) hook: the landing screen, with the old hero as the fallback if it ever fails
+function gsxHomeHero() { gsxHomeCss(); return gsxH(gsxHomeBoundary(), { fallback: gsxH(GsxHomeOld, null) }, gsxH(GsxHome, null)); }
+
+// ---------- landing screen styles (own classes: the page's utility CSS only has the classes the base app uses)
+var GSX_HOME_CSS = [
+  ".gsxh{position:relative;background:radial-gradient(1200px 520px at 72% -80px,rgba(46,155,255,.13),transparent 70%)}",
+  ".gsxh-wrap{padding-bottom:8px}",
+  ".gsxh-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:32px;align-items:end;padding-top:30px}",
+  ".gsxh-eyebrow{display:flex;align-items:center;gap:9px;font:500 11px/1.3 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--color-fog-400)}",
+  ".gsxh-live{width:7px;height:7px;border-radius:50%;background:var(--color-ok);animation:gsxh-pulse 2.4s infinite}",
+  ".gsxh-h1{margin-top:14px;font-family:var(--font-display);font-weight:600;font-size:clamp(2.6rem,5vw,4.5rem);line-height:.94;letter-spacing:-.012em;color:var(--color-fog-50)}",
+  ".gsxh-h1 em{font-style:normal;color:var(--color-accent)}",
+  ".gsxh-sub{margin-top:16px;max-width:37rem;font-size:16.5px;line-height:1.55;color:var(--color-fog-300)}",
+  ".gsxh-cta{display:flex;flex-direction:column;gap:10px;min-width:0}",
+  ".gsxh-tabs{margin-top:28px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}",
+  ".gsxh-tab{position:relative;display:flex;flex-direction:column;min-width:0;text-align:left;border:1px solid var(--color-ink-600);border-radius:10px;background:var(--color-ink-900);padding:12px 14px 13px;cursor:pointer;overflow:hidden;transition:border-color .2s,background .2s,transform .2s}",
+  ".gsxh-tab:hover{border-color:var(--color-fog-500);transform:translateY(-1px)}",
+  ".gsxh-tab:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}",
+  ".gsxh-tab[aria-selected=true]{border-color:var(--color-accent);background:linear-gradient(180deg,rgba(46,155,255,.16),rgba(46,155,255,.03) 75%)}",
+  ".gsxh-tab[aria-selected=true]::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--color-accent)}",
+  ".gsxh-tab-k{display:flex;justify-content:space-between;gap:8px;font:500 10.5px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--color-fog-400)}",
+  ".gsxh-tab-n{margin-top:9px;font:600 16.5px/1.15 var(--font-display);color:var(--color-fog-50);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+  ".gsxh-tab-p{margin-top:7px;font:500 13.5px/1 var(--font-mono);color:var(--color-accent);font-variant-numeric:tabular-nums}",
+  ".gsxh-stage{margin-top:12px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px;align-items:stretch}",
+  ".gsxh-viewsec{min-width:0}",
+  ".gsxh-view{position:relative;height:100%;min-height:560px;border:1px solid var(--color-ink-600);border-radius:10px;overflow:hidden;background-color:var(--color-ink-950)}",
+  ".gsxh-view::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 48%,rgba(46,155,255,.12),transparent 70%);pointer-events:none}",
+  ".gsxh-panel{position:relative;overflow:hidden;isolation:isolate}.gsxh-panel>:not(.gsxh-wm){position:relative;z-index:1}" +
+  ".gsxh-wm{position:absolute;right:-4px;top:-14px;z-index:0;text-align:right;font:700 clamp(84px,7.5vw,124px)/1 var(--font-display);letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.2px rgba(180,191,205,.075);white-space:nowrap;pointer-events:none;user-select:none;animation:gsxh-fade .6s cubic-bezier(.3,0,.2,1) both}",
+  ".gsxh-canvas{position:absolute;inset:46px 18px 64px;border-radius:6px;overflow:hidden}",
+  ".gsxh-vtop{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;pointer-events:none}",
+  ".gsxh-fig{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 11px/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--color-fog-300)}",
+  ".gsxh-vbot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px 16px 14px;background:linear-gradient(0deg,rgba(6,8,11,.86),rgba(6,8,11,0))}",
+  ".gsxh-range{flex:1;min-width:0;height:28px;accent-color:var(--color-accent);cursor:pointer}",
+  ".gsxh-pct{width:40px;text-align:right;font:500 13px/1 var(--font-mono);color:var(--color-fog-100);font-variant-numeric:tabular-nums}",
+  ".gsxh-drag{position:absolute;right:16px;bottom:52px;font:500 10.5px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--color-fog-500);pointer-events:none}",
+  ".gsxh-view .gsx-credit{position:absolute;top:auto;bottom:52px;left:16px;right:auto;transform:none;max-width:60%;text-align:left;font-size:10.5px;z-index:3}",
+  ".gsxh-err{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center;font-size:14px;color:var(--color-fog-300)}",
+  ".gsxh-panel{min-width:0;display:flex;flex-direction:column;border:1px solid var(--color-ink-600);border-radius:10px;background:linear-gradient(180deg,var(--color-ink-900),var(--color-ink-950));padding:22px}",
+  ".gsxh-swap{animation:gsxh-fade .42s cubic-bezier(.3,0,.2,1) both}",
+  ".gsxh-kick{font:500 11px/1.2 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)}",
+  ".gsxh-title{margin-top:10px;font:600 27px/1.08 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxh-gun{margin-top:7px;font:500 12px/1.45 var(--font-mono);color:var(--color-fog-400)}",
+  ".gsxh-blurb{margin-top:12px;font-size:14.5px;line-height:1.55;color:var(--color-fog-300)}",
+  ".gsxh-total{margin-top:18px;padding-top:16px;border-top:1px solid var(--color-ink-700)}",
+  ".gsxh-total-l{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:500 11px/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--color-fog-400)}",
+  ".gsxh-total-n{margin-top:8px;font:600 52px/1 var(--font-display);letter-spacing:-.01em;color:var(--color-fog-50);font-variant-numeric:tabular-nums}",
+  ".gsxh-total-d{margin-top:7px;font:500 13px/1.4 var(--font-mono);color:var(--color-fog-300);font-variant-numeric:tabular-nums}",
+  ".gsxh-bar{margin-top:14px;display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;background:var(--color-ink-700)}",
+  ".gsxh-bar span{display:block;height:100%;flex-basis:0;transition:flex-grow .5s cubic-bezier(.3,0,.2,1)}",
+  ".gsxh-leg{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;line-height:1.3;color:var(--color-fog-300)}",
+  ".gsxh-leg i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px}",
+  ".gsxh-leg b{font:500 12px/1 var(--font-mono);color:var(--color-fog-100)}",
+  ".gsxh-note{margin-top:12px;font-size:12px;line-height:1.5;color:var(--color-fog-500)}",
+  ".gsxh-acts{margin-top:auto;padding-top:18px;display:grid;gap:8px}",
+  ".gsxh-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}",
+  ".gsxh-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--color-ink-500);background:var(--color-ink-850);color:var(--color-fog-50);font:600 14.5px/1 var(--font-display);letter-spacing:.02em;cursor:pointer;transition:border-color .15s,background .15s,filter .15s}",
+  ".gsxh-btn:hover{border-color:var(--color-fog-400)}",
+  ".gsxh-btn:disabled{opacity:.45;cursor:default}",
+  ".gsxh-btn:focus-visible,.gsxh-sw:focus-visible,.gsxh-buy a:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}",
+  ".gsxh-btn.pri{min-height:50px;background:var(--color-accent);border-color:var(--color-accent);color:#03111e;font-size:16px}",
+  ".gsxh-btn.pri:hover{filter:brightness(1.1)}",
+  ".gsxh-sec{margin-top:40px}",
+  ".gsxh-sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}",
+  ".gsxh-sec-t{font:600 30px/1.08 var(--font-display);letter-spacing:-.005em;color:var(--color-fog-50)}",
+  ".gsxh-sec-s{margin-top:6px;font-size:14.5px;line-height:1.5;color:var(--color-fog-400)}",
+  ".gsxh-grid{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}",
+  ".gsxh-card{position:relative;display:flex;flex-direction:column;gap:11px;min-width:0;border:1px solid var(--color-ink-600);border-radius:10px;background:var(--color-ink-900);padding:16px;transition:opacity .2s,border-color .2s;animation:gsxh-in .45s cubic-bezier(.3,0,.2,1) both;animation-delay:var(--d,0ms)}",
+  ".gsxh-card.off{opacity:.6}",
+  ".gsxh-card.off .gsxh-name{color:var(--color-fog-300)}",
+  ".gsxh-card.gun{border-color:rgba(46,155,255,.45);background:linear-gradient(180deg,rgba(46,155,255,.09),var(--color-ink-900) 55%)}",
+  ".gsxh-ch{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}",
+  ".gsxh-slot{font:500 10.5px/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--color-fog-400)}",
+  ".gsxh-name{margin-top:6px;font:600 17px/1.22 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxh-brand{font-weight:500;color:var(--color-fog-300)}",
+  ".gsxh-sw{position:relative;flex-shrink:0;width:48px;height:28px;border-radius:14px;border:1px solid var(--color-ink-500);background:var(--color-ink-700);cursor:pointer;transition:background .2s,border-color .2s}",
+  ".gsxh-sw::after{content:'';position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--color-fog-400);transition:transform .2s,background .2s}",
+  ".gsxh-sw[aria-checked=true]{background:var(--color-accent);border-color:var(--color-accent)}",
+  ".gsxh-sw[aria-checked=true]::after{transform:translateX(20px);background:#fff}",
+  ".gsxh-core{flex-shrink:0;border:1px solid var(--color-ink-500);border-radius:4px;padding:5px 7px;font:500 10px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--color-fog-400)}",
+  ".gsxh-price{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px;color:var(--color-fog-400)}",
+  ".gsxh-price b{font:600 17px/1 var(--font-mono);color:var(--color-fog-50);font-variant-numeric:tabular-nums}",
+  ".gsxh-kind{border:1px solid var(--color-ink-500);border-radius:3px;padding:3px 5px;font:600 10px/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--color-fog-300)}",
+  ".gsxh-kind.msrp{border-color:rgba(61,220,151,.5);color:var(--color-ok)}",
+  ".gsxh-kind.retail{border-color:rgba(46,155,255,.55);color:var(--color-accent)}",
+  ".gsxh-kind.sample{border-color:rgba(245,185,66,.5);color:var(--color-warn)}",
+  ".gsxh-lbl{font:600 10.5px/1.2 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--color-fog-400)}",
+  ".gsxh-txt{margin-top:5px;font-size:13.5px;line-height:1.55;color:var(--color-fog-300)}",
+  ".gsxh-when{border-left:2px solid var(--color-accent);border-radius:0 6px 6px 0;background:rgba(46,155,255,.07);padding:9px 11px}",
+  ".gsxh-when .gsxh-txt{color:var(--color-fog-100)}",
+  ".gsxh-chips{display:flex;flex-wrap:wrap;gap:6px}",
+  ".gsxh-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(245,185,66,.4);border-radius:5px;padding:4px 8px;font-size:11.5px;line-height:1.35;color:var(--color-warn)}",
+  ".gsxh-chip.info{border-color:var(--color-ink-500);color:var(--color-fog-300)}",
+  ".gsxh-buy{margin-top:auto;padding-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}",
+  ".gsxh-buy a{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--color-ink-500);border-radius:6px;font-size:12.5px;color:var(--color-fog-100);text-decoration:none;transition:border-color .15s,color .15s}",
+  ".gsxh-buy a:hover{border-color:var(--color-accent);color:#fff}",
+  ".gsxh-buy a small{font:500 11px/1 var(--font-mono);color:var(--color-fog-400)}",
+  ".gsxh-diff{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px;color:var(--color-fog-300)}",
+  ".gsxh-legal{margin-top:40px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px;padding-bottom:64px}",
+  ".gsxh-lbox{min-width:0;border:1px solid var(--color-ink-600);border-radius:10px;background:var(--color-ink-900);padding:22px}",
+  ".gsxh-pt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-ink-700)}",
+  ".gsxh-pt-i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:rgba(46,155,255,.1);color:var(--color-accent)}",
+  ".gsxh-pt h4{font:600 15.5px/1.25 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxh-pt p{margin-top:5px;font-size:13.5px;line-height:1.55;color:var(--color-fog-300)}",
+  ".gsxh-src{margin-top:6px!important;font-size:11.5px!important;color:var(--color-fog-500)!important}",
+  ".gsxh-src a{color:var(--color-fog-400);text-decoration:underline;text-underline-offset:2px}",
+  "@keyframes gsxh-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}",
+  "@keyframes gsxh-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
+  "@keyframes gsxh-pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.55)}70%{box-shadow:0 0 0 7px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}",
+  "@media (max-width:1180px){.gsxh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+  "@media (max-width:1023px){.gsxh-stage,.gsxh-legal{grid-template-columns:minmax(0,1fr)}.gsxh-view{min-height:460px}.gsxh-head{grid-template-columns:minmax(0,1fr) minmax(0,340px)}}",
+  "@media (max-width:767px){.gsxh-head{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:18px}.gsxh-h1{font-size:2.45rem}.gsxh-sub{font-size:15px}" +
+    ".gsxh-tabs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:22px -16px 0;padding:2px 16px 6px;scrollbar-width:none}.gsxh-tabs::-webkit-scrollbar{display:none}" +
+    ".gsxh-tab{flex:0 0 auto;min-width:152px;scroll-snap-align:start}.gsxh-tab-n{overflow:visible}.gsxh-tab:hover{transform:none}.gsxh-view{min-height:330px}.gsxh-canvas{inset:40px 6px 58px}.gsxh-wm{font-size:84px}" +
+    ".gsxh-panel{padding:18px}.gsxh-total-n{font-size:42px}.gsxh-grid{grid-template-columns:minmax(0,1fr)}.gsxh-sec{margin-top:30px}.gsxh-sec-t{font-size:24px}.gsxh-legal{margin-top:30px}.gsxh-lbox{padding:18px}.gsxh-drag{display:none}}",
+  "@media (prefers-reduced-motion:reduce){.gsxh *,.gsxh *::after,.gsxh *::before{animation:none!important;transition:none!important}}",
+].join("\n");
+function gsxHomeCss() {
+  if (typeof document === "undefined" || document.getElementById("gsxh-style")) return;
+  var s = document.createElement("style"); s.id = "gsxh-style"; s.textContent = GSX_HOME_CSS; document.head.appendChild(s);
+}

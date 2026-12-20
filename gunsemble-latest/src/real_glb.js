@@ -120,6 +120,8 @@ function gsxGlbAxisY(p) {
 
 // ---------- credit line: title (linked to where the model came from), author, licence (linked), "modified"
 var gsxGlbCredEl = null;
+// where the credit line sits: the page (fixed to the bottom edge), or a host such as the landing page's 3D viewer
+var gsxGlbCredHost = null;
 var GSX_GLB_CSS = ".gsx-credit{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;z-index:4;max-width:calc(100vw - 24px);" +
   "font:11px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:rgba(235,237,240,.5);text-align:center;pointer-events:auto;white-space:normal}" +
   ".gsx-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.gsx-credit a:hover{color:rgba(235,237,240,.85)}" +
@@ -141,6 +143,8 @@ function gsxGlbCredits() {
       gsxGlbCredEl.className = "gsx-credit";
       document.body.appendChild(gsxGlbCredEl);
     }
+    var host = gsxGlbCredHost && gsxGlbCredHost.isConnected ? gsxGlbCredHost : document.body;
+    if (gsxGlbCredEl.parentNode !== host) host.appendChild(gsxGlbCredEl);
     while (gsxGlbCredEl.firstChild) gsxGlbCredEl.removeChild(gsxGlbCredEl.firstChild);
     var link = function (href, text) {
       var a = document.createElement("a");

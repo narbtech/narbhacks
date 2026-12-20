@@ -743,7 +743,7 @@ const fs = require('fs');
   const openSummary = async () => {
     const sec = await page.$('section[aria-label="Ammo and performance"]');
     if (sec && await sec.isVisible()) return;
-    for (const b of await page.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
+    for (const b of await page.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total|msrp|listed price/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
     await page.waitForTimeout(700);
     for (const t of await page.$$('[role=tab]')) { const tx = (await t.innerText()).trim(); if (tx === 'Build' && await t.isVisible()) { await t.click(); break; } }
     await page.waitForTimeout(500);
@@ -2940,7 +2940,7 @@ const fs = require('fs');
     D("saved dates use the owner's calendar day, not UTC's (9:30 pm on 9 December in Los Angeles)", day === '2026-12-09', day);
     // the zero record's day box opens on the owner's day, and takes no later day
     await tp.evaluate(async () => { await window.__gs.ue.getState().openFirearm('winchester-xpr'); }); await tp.waitForTimeout(1600);
-    for (const b of await tp.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
+    for (const b of await tp.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total|msrp|listed price/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
     await tp.waitForTimeout(700);
     for (const t of await tp.$$('[role=tab]')) { const tx = (await t.innerText()).trim(); if (tx === 'Build' && await t.isVisible()) { await t.click(); break; } }
     await tp.waitForTimeout(500);
