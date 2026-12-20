@@ -712,7 +712,10 @@ const fs = require('fs');
           const G = window.__gsxGlb && window.__gsxGlb.G, glb = G && part.product && G[part.product.id];
           const gm = glassMid(part), mid = glb ? glb.axis[1] : gm, od = o.opticFor(op), isScope = (mid != null && Math.abs(mid) < 1) || (op.tags || []).includes('scope');
           mids[gm == null ? 'none' : String(Math.round(gm))] = 1; // the drawn stand-ins' own convention
-          const want = !isScope && od && od.cw === 'abs' ? part.at[1] + 36 : part.at[1] + (mid == null ? 39 : mid);
+          // a separate mount whose maker names its co-witness (the AR-15's two MRO mounts, real_fit_lg.js) decides it
+          const mnt = b.picks.opticMount && slot('opticMount') ? slot('opticMount').options.find(x => x.id === b.picks.opticMount) : null;
+          const cw = (mnt && mnt.p && mnt.p.cw) || (od && od.cw);
+          const want = !isScope && cw === 'abs' ? part.at[1] + 36 : part.at[1] + (mid == null ? 39 : mid);
           if (Math.abs(sh.h * 25.4 - want) > 0.01 || !/\(3D model\)\./.test(sh.how) || isScope !== /to the centre of this scope in its rings|this scope's centre/.test(sh.how))
             offBy.push(pid + ' ' + op.id + ' ' + JSON.stringify(t) + ': card ' + (sh.h * 25.4).toFixed(1) + ' model ' + want.toFixed(1) + ' | ' + sh.how);
         });

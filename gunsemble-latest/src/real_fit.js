@@ -3050,6 +3050,7 @@ function gsxFitV(state, reasons, headline, extra) {
 }
 function gsxFitGu(def, build, slot, opt) {
   if (def && def.id === "revolver") return gsxRvGu(def, build, slot, opt); // real_fit_rv.js
+  if (def && def.id === "ar15") return gsxLgGu(def, build, slot, opt); // real_fit_lg.js
   if (!def || (def.id !== "pistol" && def.id !== "m1911" && def.id !== "hammer") || !slot || !opt || !build) return null;
   if (slot.id !== "optic" && slot.id !== "opticPlate") return null;
   var fit = gsxFitFor(build);
@@ -3098,6 +3099,7 @@ function gsxFitHide(build, slot, opt) {
   try {
     if (!slot || !opt || !build) return false;
     if (build.platform === "revolver") return gsxRvHide(build, slot, opt); // real_fit_rv.js
+    if (build.platform === "ar15") return gsxLgHide(build, slot, opt); // real_fit_lg.js
     // the hammer-fired pistol: a gun in the table lists its makers' plates and the optics they carry; no plates otherwise
     if (build.platform === "hammer") {
       if (slot.id !== "optic" && slot.id !== "opticPlate") return false;
@@ -3147,6 +3149,7 @@ function gsxFitOrder(build, slot, list) {
 function gsxFitShown(def, slot, mode) {
   try {
     if (def && def.id === "revolver") return gsxRvShown(def, slot, mode); // real_fit_rv.js
+    if (def && def.id === "ar15") return gsxLgShown(def, slot, mode); // real_fit_lg.js
     if (def && def.id === "hammer" && slot && slot.id === "opticPlate") {
       var bH = ue.getState().build, fH = gsxFitFor(bH);
       if (!fH || !fH.sys.plates.length) return false;
@@ -3182,7 +3185,7 @@ function gsxFitTag(v) {
   // revolvers (real_fit_rv.js): the mount comes in the optic's box, or is sold separately
   if (f.how === "gunplate") return gsxFitTagEl("On factory plate", "#3ddc97", "rgba(61,220,151,.45)");
   if (f.how === "inbox") return gsxFitTagEl("Mount in box", "#3ddc97", "rgba(61,220,151,.45)");
-  if (f.how === "mount") return gsxFitTagEl("Needs mount", "#c9d3df", "rgba(180,191,205,.45)");
+  if (f.how === "mount") return gsxFitTagEl(f.rail ? "Needs rail" : "Needs mount", "#c9d3df", "rgba(180,191,205,.45)");
   return null;
 }
 // the phone carousel's card: the badge with the tag under it
@@ -3194,6 +3197,7 @@ function gsxFitSw(Sw, v) {
 function gsxFitNote(slot, kind) {
   try {
     var stR = ue.getState(); if (stR.def && stR.def.id === "revolver") return gsxRvNote(slot, kind, stR); // real_fit_rv.js
+    if (stR.def && stR.def.id === "ar15") return gsxLgNote(slot, kind, stR); // real_fit_lg.js
     if (!slot || (slot.id !== "optic" && slot.id !== "opticPlate")) return null;
     var st = ue.getState(); if (!st.def || (st.def.id !== "pistol" && st.def.id !== "m1911" && st.def.id !== "hammer")) return null;
     var fit = gsxFitFor(st.build); if (!fit) return null;
@@ -3211,7 +3215,8 @@ function gsxFitDa(t) {
   var p = t && t.p;
   if (!p || !p.gsxPlate || p.usd == null) return null;
   var s = GSX_FIT_SRC[p.src[0]];
-  return { amount: p.usd, kind: s && s.kind === "retailer" ? "sample" : "msrp", source: s };
+  // a licensed retailer's listed price is a real price (labelled "retail", with the day it was read), not a sample
+  return { amount: p.usd, kind: s && s.kind === "retailer" ? "retail" : "msrp", source: s };
 }
 function gsxFitInBox(stacked, className, t) {
   var gun = !!(t && t.p && t.p.gsxGunBox), kind = t && t.p && t.p.gsxRv ? "revolver" : "pistol";

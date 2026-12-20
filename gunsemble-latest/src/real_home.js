@@ -84,7 +84,7 @@ function gsxKindTitle(n) {
   if (!n) return "";
   var pub = n.source && n.source.publisher ? n.source.publisher : "";
   if (n.kind === "msrp") return "Manufacturer's suggested retail price" + (pub ? ", from " + pub : "");
-  if (n.kind === "retail") return "Listed price at " + (pub || "a retailer") + ", checked " + GSX_HOME_CHECKED + "; prices change";
+  if (n.kind === "retail") return "Listed price at " + (pub || "a retailer") + ", checked " + ((n.source && n.source.retrievedAt) || GSX_HOME_CHECKED) + "; prices change";
   return "Sample price for this demo, not a real quote";
 }
 

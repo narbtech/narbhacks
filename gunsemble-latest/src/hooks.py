@@ -432,6 +432,28 @@ rep('tags:["long"],p:{style:"long",lengthIn:5}}],{category:"action.part",require
 rep('name:"Optics-ready service slide, RMR cut",price:430,blurb:"The service slide with a pocket milled ahead of the rear sight for a red dot on the RMR footprint, closed by a cover plate."',
     'name:"Optics-ready service slide",price:430,blurb:"The service slide with a pocket milled for a red dot, closed by a cover plate. On a gun from the catalog it stands for that maker\'s own cut: some take an optic straight on, others only on a plate (see Optic plate)."')
 
+# ---------- AR-15 optic fit (2026-12-20; code in real_fit_lg.js): an Optic mount slot before the magnifier holds the
+# mount an optic needs on a flat-top (fitted for you, priced; the 3D model draws the mount as part of the optic), the
+# mount follows the optic (mpt), and the mounting panel shows the rifle's rail and the mounts that carry the optic
+rep('{id:"magnifier",offers:["picatinny"],label:"Magnifier",section:yne,options:opt,defaultId:null,optional:!0,hint:"Flips in behind a red dot or holographic sight."}',
+    '{id:"opticMount",offers:["picatinny"],label:"Optic mount",section:yne,options:GSX_LG_MOUNTS,defaultId:null,optional:!0,hint:"Fitted for you when the optic needs one; an optic whose own mount comes in its box needs none."},'
+    '{id:"magnifier",offers:["picatinny"],label:"Magnifier",section:yne,options:opt,defaultId:null,optional:!0,hint:"Flips in behind a red dot or holographic sight."}')
+hookpost('mpt', 'gsxLgReconcile')
+rep('  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };',
+    '  if (def.id === "ar15") { var gfsLg = gsxLgSysFor(def, fa); if (gfsLg) return gfsLg; }\n  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };')
+# the co-witness of the MRO's separate mount (gsxLgCwRow) in the mounting panel and the co-witness view
+rep('var opt = gsxOpt(def, build, "optic"), od = gsxOpticFor(opt), sys = gsxSystemFor(def, fa);',
+    'var opt = gsxOpt(def, build, "optic"), od = gsxLgCwRow(def, build, gsxOpticFor(opt)), sys = gsxSystemFor(def, fa);')
+rep('var cur = def && build ? gsxOpticFor(gsxOpt(def, build, "optic")) : null;',
+    'var cur = def && build ? gsxLgCwRow(def, build, gsxOpticFor(gsxOpt(def, build, "optic"))) : null;')
+rep('  if (sys && sys.rv) { var __rvp = gsxRvPlates(o, sys); if (__rvp) return __rvp; }\n',
+    '  if (sys && sys.rv) { var __rvp = gsxRvPlates(o, sys); if (__rvp) return __rvp; }\n  if (sys && sys.lg) { var __lgp = gsxLgPlates(o, sys); if (__lgp) return __lgp; }\n')
+# the optics table: Vortex packs the StrikeFire II with a lower 1/3 co-witness mount (vortexoptics.com, 12-20), and
+# Primary Arms gives the PLxC 1-8x24 a 30 mm tube (its page, 12-20)
+rep('n: "StrikeFire II", cat: "dot", fp: ["pic"], oz: 7.2, ozNote: "with the included cantilever mount", em: "tube", batt: "CR2", life: "Up to 80,000 h at setting 6", cw: "abs"',
+    'n: "StrikeFire II", cat: "dot", fp: ["pic"], oz: 7.2, ozNote: "with the included cantilever mount", em: "tube", batt: "CR2", life: "Up to 80,000 h at setting 6", cw: "lower"')
+rep('n: "PLxC 1-8x24 FFP", cat: "lpvo", fp: ["t34"]', 'n: "PLxC 1-8x24 FFP", cat: "lpvo", fp: ["t30"]')
+
 # ---------- landing page (Dominic, 12-19; code in real_home.js): the app opens on five fully kitted builds with live totals
 hook('hje', 'gsxHomeHero')
 hook('avt', 'gsxAvtHold')  # builds opened on the landing page are not saved as the user's own build

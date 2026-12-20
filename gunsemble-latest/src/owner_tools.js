@@ -799,6 +799,8 @@ function gsxOpticSeat(def, build, o, asm) {
 var GSX_SCOPE_PLAT = { bolt: 1, lever: 1, rimfire: 1 }, GSX_SCOPE_H = 1.5;
 function gsxSightH(def, build, asm) {
   var o = gsxOpt(def, build, "optic"), od = o ? gsxOpticFor(o) : null, irons = gsxOpt(def, build, "sights");
+  // on the AR-15, a separate mount that sets the co-witness (the MRO's) decides it (real_fit_lg.js)
+  if (od && typeof gsxLgCwRow === "function") od = gsxLgCwRow(def, build, od);
   var builtIn = def.id === "ak"; // AK sights are part of the gun, not a separate part here
   var none = !o && !irons && !builtIn ? " This build has no optic or sights yet, so a typical optic height is used." : "";
   var m3 = ["model3d"], tbl = ["hawksTraj", "wbyChart"];
@@ -807,7 +809,8 @@ function gsxSightH(def, build, asm) {
   if (o || (!irons && !builtIn)) {
     if (!o && GSX_SCOPE_PLAT[def.id]) return { h: GSX_SCOPE_H, table: true, src: tbl, how: "the 1.5 in that Chuck Hawks' and Weatherby's published trajectory tables use for a scoped rifle. This build has no optic or sights yet." };
     var seat = o ? gsxOpticSeat(def, build, o, asm) : null, abs = !!od && od.cw === "abs";
-    var under = gsxOpt(def, build, "opticMount") ? "mount top " : "rail top ";
+    // a mount the 3D model draws as part of the optic (the AR-15's Optic mount slot, real_fit_lg.js) leaves the rail as the base
+    var under = gsxOpt(def, build, "opticMount") && (typeof gsxLgMountDrawn !== "function" || gsxLgMountDrawn(def)) ? "mount top " : "rail top ";
     var scope = !!seat && (seat.rings || (o.tags || []).indexOf("scope") >= 0), pub = scope && GSX_SCOPE_PLAT[def.id];
     if (scope) {
       return { h: seat.cy / 25.4, src: pub ? m3.concat(tbl) : m3, how: (seat.base != null ? under + gsxN2(seat.base / 25.4) + " in above the bore plus " + gsxN2((seat.cy - seat.base) / 25.4) + " in to the centre of this scope in its rings" : "this scope's centre " + gsxN2(seat.cy / 25.4) + " in above the bore in its rings") +

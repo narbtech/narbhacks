@@ -1,0 +1,390 @@
+// ---------- optic fit on the AR-15 platform (2026-12-20, Dominic: every firearm gets only the optics that fit it,
+// with the mounts each one needs, researched maker by maker).
+// The AR-15 platform draws 80 catalog rifles: AR-15 and AR-10 pattern flat-tops, and rifles of other designs with a
+// Picatinny top rail (Barrett, PTR, IWI, CZ, Kel-Tec, FN SCAR, SIG MCX and others). Its 23 optics all clamp to a
+// Picatinny rail, but not all of them at a height you can see through over an AR-15's stock: most red dots and
+// holographic sights come with a mount made for that height (absolute or lower 1/3 co-witness with the iron
+// sights), while the MRO and the ACOG TA31 come without a flat-top mount, the low-mounted dots need a riser, and
+// the magnified scopes ride in a one-piece mount sized for their tube. A new Optic mount slot holds the mount an
+// optic needs (fitted for you, priced, with its maker and height); an optic whose own mount comes in its box needs
+// none, and a few can take a better mount in its place. The 3D model already draws each optic on a riser or
+// cantilever, so the mount is not drawn separately (price and parts list only).
+// The FB Radom Beryl needs FB Radom's own optics rail before any optic goes on, and lists only the optics that
+// come with their own Picatinny mount.
+// Hooks in src/hooks.py ("AR-15 optic fit"): the Optic mount slot joins the AR-15's slots before the magnifier, the
+// mount follows the optic (gsxLgReconcile, hookpost on the AR-15's reconcile mpt), the mounting panel shows the
+// rifle's rail and the mounts that carry the optic (gsxLgSysFor / gsxLgPlates), and the verdicts, hidden options,
+// notes and slot listing come from real_fit.js's hooks, which call the gsxLg* functions here for the AR-15.
+
+// ---- sources (read 12-20)
+(function () {
+  var D = "2026-12-20";
+  var M = function (u, pub, t) { return gsxFitS(u, pub, "manufacturer", t, D); };
+  var R = function (u, pub, t) { return gsxFitS(u, pub, "retailer", t, D); };
+  var O = function (u, pub, t) { return gsxFitS(u, pub, "other", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    // optics whose own mount sets them at AR-15 height
+    lgHolo510: M("https://www.holosun.com/products/hs510c", "Holosun", "HS510C ($364.69): a built-in quick-detach Picatinny mount; 1.41 inch dot height"),
+    lgHolo403: M("https://holosun.com/index/product/detail/id/130", "Holosun", "HS403B: in the box, a lower 1/3 co-witness mount (1.63 in) and a low mount (0.75 in)"),
+    lgExps3: M("https://www.eotechinc.com/products/eotech-hws-exps3", "EOTech", "EXPS3 ($859): a 7 mm raised quick-detach base for a lower 1/3 iron sight co-witness"),
+    lgT2Ar: R("https://www.kygunco.com/product/aimpoint-200198-micro-t-2-ar-15-ready-2-moa-lrp-mount39mm-spacer", "KYGUNCO", "Aimpoint Micro T-2 AR-15 Ready, 2 MOA (200198): an LRP mount with a 39 mm spacer"),
+    lgT2: M("https://www.aimpoint.com/products/red-dot-sights/micro-t-2-2-moa-red-dot-reflex-sight-with-standard-mount-for-weaver-picatinny", "Aimpoint", "Micro T-2 2 MOA with standard mount for Weaver / Picatinny (200170): height of optical axis 20 mm (0.8 in)"),
+    lgRomeo5: M("https://www.sigsauer.com/romeo5-1x20-mm.html", "SIG Sauer", "ROMEO5 1x20 mm (SOR52001, $139.99): includes an M1913 Picatinny low mount riser and a co-witness 1.41 in riser mount"),
+    lgAems: M("https://holosun.com/index/product/detail/id/202", "Holosun", "AEMS (MSRP $470.58, marked discontinued): a lower 1/3 co-witness mount, 1.63 in dot height"),
+    lgAimPro: M("https://aimpoint.com/products/pro-patrol-rifle-optic-2-moa-red-dot-reflex-sight-with-standard-spacer-and-qrp2-mount/", "Aimpoint", "PRO Patrol Rifle Optic (12841): the QRP2 mount with the AR-15 spacer; optical axis 39 mm"),
+    lgAimDuty: M("https://aimpoint.com/products/duty-rds-2-moa-red-dot-reflex-sight-with-39-mm-one-piece-torsion-nut-mount/", "Aimpoint", "Duty RDS (200759): a 39 mm one-piece torsion nut mount, AR-15 ready"),
+    lgXps2: R("https://trex-arms.com/store/eotech-hws-xps2-series/", "T.REX ARMS", "EOTech HWS XPS2: absolute co-witness height"),
+    lg512: R("https://www.bhphotovideo.com/c/product/1179443-REG/eotech_512_a65_512_holographic_sight_2015.html", "B&H", "EOTech Model 512 ($473.99): an integrated mount for Picatinny and Weaver rails"),
+    lg512Gm: O("https://gunmagwarehouse.com/blog/eotech-hws-512-a65-a-review/", "GunMag Warehouse", "EOTech HWS 512.A65: a review: set up to co-witness with iron sights; a cross-bolt mount for 1913 rails"),
+    lgSf2: M("https://vortexoptics.com/vortex-strikefire-2-red-dot.html", "Vortex Optics", "StrikeFire II (MSRP $274.99): a lower 1/3 co-witness cantilever mount, 40 mm"),
+    lgSparc: M("https://vortexoptics.com/vortex-sparc-ar-red-dot.html", "Vortex Optics", "SPARC AR ($259.99, page marked inactive): a multi-height mount, 37 mm for an absolute and 40 mm for a lower 1/3 co-witness"),
+    lgMidten: R("https://reach.dog/shop/midten/products/midten-2moa-red-dot-sight-1x25mm-dot-sight-red-dot-scope", "MidTen store", "MidTen 2 MOA 1x25 red dot ($50.59): a riser mount in the box, with low and lower 1/3 co-witness options"),
+    // optics that need a mount on a flat-top
+    lgMroNm: R("https://www.primaryarms.com/trijicon-mro-red-dot-sight-2-moa", "Primary Arms", "Trijicon MRO 1x25 2 MOA red dot sight, no mount (MRO-C-2200003)"),
+    lgTa31: M("https://www.trijicon.com/products/details/ta31", "Trijicon", "ACOG 4x32 TA31 ($1,637): for the M16 / AR-15 carry handle base, with the TA30 screw kit"),
+    lgRazor16: M("https://vortexoptics.com/razor-hd-gen-2-e-1-6x24-riflescope.html", "Vortex Optics", "Razor HD Gen II-E 1-6x24 riflescope ($2,399.99): a 30 mm tube"),
+    lgSlx: O("https://www.pewpewtactical.com/primary-arms-slx-1-6x24-gen-iv-review.md", "Pew Pew Tactical", "Primary Arms SLx 1-6x24 Gen IV review: a 30 mm tube"),
+    lgPlxc: M("https://www.primaryarms.com/primary-arms-compact-plx-1-8x24mm-ffp-rifle-scope-illuminated-acss-griffin-mil-m8-556-308-reticle", "Primary Arms", "Compact PLxC 1-8x24 FFP: tube diameter 30 mm"),
+    lgRzr110: M("https://vortexoptics.com/vortex-razor-hd-gen-iii-1-10x24-riflescope.html", "Vortex Optics", "Razor HD Gen III 1-10x24 FFP (MSRP $3,999.99): a 34 mm tube"),
+    lgAtacr: R("https://www.silencershop.com/nightforce-atacr-1-8x24mm-f1-fc-dmx-reticle.html", "Silencer Shop", "Nightforce ATACR 1-8x24 F1: a 34 mm tube"),
+    lgTrs25: M("https://www.bushnell.com/content/non_product/support/customer_service/Product%20Manuals%20PDF%27s/Red%20Dots/731303/Bushnell%20TRS-25%20%28731303_731309_AK731303_AR731306_AR731306C%29%20Red%20Dot%20Sight%20Instruction%20Manual.pdf", "Bushnell", "TRS-25 instruction manual (731303, 731309, AR731306, AR731306C): the Hi-Rise riser block, included only with the AR731306 and AR731306C, raises the sight to the right height on AR-15 flat-top receivers"),
+    lgCvlife: R("https://www.walmart.com/ip/2433155705", "Walmart", "CVLIFE 1x22x33 reflex sight ($22.99, out of stock): a 20 mm rail mount, no riser"),
+    lgFey: M("https://feyachi.com/products/reflex-sight-picatinny-mount-rs-30", "Feyachi", "RS-30 reflex sight ($39.99): an integrated low Picatinny mount, no riser"),
+    // the mounts
+    lgLeap01: M("https://scalarworks.com/shop/quick-detach-mounts/leap-01/", "Scalarworks", "LEAP/01 ($159): 1.42 in (absolute co-witness, 43 g), 1.57 in (lower third, 45 g) or 1.93 in (51 g); for the Aimpoint Micro T-2, H-2, T-1, H-1 and CompM5, Holosun 403, 503, 515 and 530, SIG ROMEO4 and ROMEO5 and others; MIL-STD-1913 Picatinny rails"),
+    lgFastMicro: R("https://www.primaryarms.com/unity-tactical-fast-ap-micro-mount-black", "Primary Arms", "Unity Tactical FAST Micro mount ($157.99 on sale, regular $186.00): a 2.26 in optical centreline; for the Aimpoint T1 and T2 and other micro dots with the same footprint"),
+    lgMro68: R("https://palmettostatearmory.com/trijicon-mro-aluminum-full-co-witness-mount-matte-black-ac32068.html", "Palmetto State Armory", "Trijicon MRO aluminium full co-witness mount, matte black, AC32068 ($51.09)"),
+    lgMro69: R("https://www.eurooptic.com/ac32069-trijicon-mro-lower-13-co-witness-mount-ac32069", "EuroOptic", "Trijicon MRO lower 1/3 co-witness Picatinny mount, AC32069 ($48.99, was $67)"),
+    lgTa51: R("https://palmettostatearmory.com/trijicon-acog-flattop-mount-for-mil-std-rails-black-ta51.html", "Palmetto State Armory", "Trijicon ACOG flattop mount for MIL-STD rails, TA51 ($68.99): for the 3.5x35, 4x32 and 5.5x50 ACOG and the 1-6 VCOG"),
+    lgGsp: R("https://www.brownells.com/optics/rings-mounts/scope-mounts/super-precision-ar-15-mounts/", "Brownells", "Geissele Super Precision AR-15 mounts ($335 to $360): 30 mm and 34 mm, 1.54 in high, 0 MOA; optimised for use with an AR-15/M4 upper"),
+    lgGsp30: R("https://palmettostatearmory.com/geissele-super-precision-30mm-05-404b-optic-mount-black.html", "Palmetto State Armory", "Geissele Super Precision 30 mm optic mount, 05-404B ($335.99, out of stock): 7075-T6 aluminium, 0 MOA, for an AR-15/M4 upper"),
+    lgGsp34: R("https://palmettostatearmory.com/geissele-super-precision-34mm-optic-mount-black-05-417b.html", "Palmetto State Armory", "Geissele Super Precision 34 mm optic mount, 05-417B ($335.99): 7075-T6 aluminium, for an AR-15/M4"),
+    lgCm202: R("https://palmettostatearmory.com/vortex-sport-cantilever-30mm-ring-mount-2-inch-offset-cm-202.html", "Palmetto State Armory", "Vortex Sport Cantilever 30 mm mount with a 2 in offset, CM-202 ($119.99 special, regular $179.99): 1.59 in, for flat-top AR-15s"),
+    lgCm534: R("https://www.bhphotovideo.com/c/product/1224871-REG/vortex_cm_534_precision_extended_cantilever_mount.html", "B&H", "Vortex Precision Extended Cantilever mount, 34 mm, CM-534 ($199.49): 1.57 in"),
+    lgUtg: R("https://www.adorama.com/utmtrsx1l.html", "Adorama", "UTG Super Slim Picatinny riser mount, 1 in high, 13 slots, MT-RSX1L ($28.97, list $32.97): 5.5 in long"),
+    lgBerylRail: R("https://armsofamerica.com/fb-radom-poland-1913-picatinny-beryl-optics-rail", "Arms of America", "FB Radom Poland 1913 Picatinny Beryl optics rail ($175.41, regular $194.99, out of stock): for Beryl rear trunnion and rear sight setups; it places the optic above the iron sight picture"),
+    // the rifles
+    lgDdV7: M("https://danieldefense.com/ddm4-v7.html", "Daniel Defense", "DDM4 V7: an uninterrupted 1913 Picatinny rail on top; sights sold separately"),
+    lgB82: M("https://barrett.net/products/firearms/model-82a1/", "Barrett", "Model 82A1: a 23 in M1913 rail with 27 MOA of cant; flip-up iron sights"),
+    lgB107: M("https://barrett.net/products/firearms/m107a1/", "Barrett", "M107A1: a 23 in rail with 27 MOA of cant"),
+    lgPtr: M("https://ptr-us.com/product/gir/", "PTR Industries", "PTR 91 GIR: a welded 7.5 in steel Picatinny rail"),
+    lgWarne: M("https://warnescopemounts.com/blog/scope-mounts-for-a-ptr91-hk91-g3-style-or-cetme-rifle/", "Warne", "Scope mounts for a PTR91, HK91, G3-style or CETME rifle: claw-style mounts; the QDXSKEL and XSKEL raise a scope over the tall rear sight"),
+    lgAce: M("https://iwi.us/?p=90332", "IWI US", "Galil ACE Gen II: a full-length two-piece Picatinny style top rail"),
+    lgCarmel: M("https://iwi.us/product/csr16/", "IWI US", "Carmel: a monolithic aluminium MIL-STD 1913 rail"),
+    lgBren: O("https://www.shootingillustrated.com/content/review-cz-bren-2-ms-carbine", "Shooting Illustrated", "Review: CZ Bren 2 Ms Carbine: the top rail has plenty of room for optics"),
+    lgSu16: O("https://www.americanrifleman.org/content/kel-tec-su-16c-rifle", "American Rifleman", "Kel-Tec SU-16C rifle (March 2010): a Picatinny rail moulded into the top of the upper receiver, which also carries the aperture rear sight")
+  });
+})();
+
+// ---- the mounts (the AR-15's Optic mount slot; added before the magnifier by a rep in hooks.py)
+function gsxLgMount(o) {
+  var specs = [["Made by", o.brand], ["Carries", o.what], ["Height", o.h], ["Made for", o.made]];
+  if (o.mat) specs.push(["Material", o.mat]);
+  return { id: o.id, brand: o.brand, name: o.name, short: o.short, price: o.usd || 0, blurb: o.blurb, specs: specs, category: "optic.mount", requires: ["picatinny"],
+    p: { gsxLg: 1, gsxPlate: 1, gsxInBox: 0, gsxGunBox: 0, fits: o.fits, what: o.what, made: o.made, h: o.h, usd: o.usd != null ? o.usd : null, src: o.src, mat: o.mat || null, guns: o.guns || null, tall: o.tall || 0, cw: o.cw || null } };
+}
+var GSX_LG_T30 = ["op-razor", "gx-pa-slx-16", "gx-pa-plxc-18"];
+var GSX_LG_T34 = ["gx-vortex-razor-110", "gx-nf-atacr-18"];
+var GSX_LG_LOW = ["gx-bushnell-trs25", "gx-cvlife-1x22", "gx-feyachi-rs30"];
+// the optics whose own Picatinny mount comes in the box (the ones listed on the Beryl's rail)
+var GSX_LG_BOXED = ["op-510c", "op-403b", "op-exps3", "op-t2", "gx-sig-romeo5", "gx-holo-aems", "gx-aim-pro", "gx-aim-duty-rds", "gx-eotech-xps2", "gx-eotech-512", "gx-vortex-strikefire2", "gx-vortex-sparc", "gx-midten-1x25"];
+var GSX_LG_MOUNTS = (function () {
+  var flat = "Picatinny rails, made for AR-15 flat-tops";
+  return [
+    { id: "lg-scalar-leap01", brand: "Scalarworks", name: "LEAP/01 quick-detach mount, Aimpoint Micro footprint", short: "Scalarworks LEAP/01", usd: 159, fits: ["op-t2", "op-403b", "gx-sig-romeo5"],
+      what: "Aimpoint Micro T-2, Holosun HS403B, SIG ROMEO5", h: "1.42 in (absolute co-witness), 1.57 in (lower third) or 1.93 in", made: "MIL-STD-1913 Picatinny rails", mat: "Aluminium, 43 to 51 g", src: ["lgLeap01"],
+      blurb: "A light quick-detach mount for Micro-footprint dots, made in three heights: 1.42 in for an absolute co-witness, 1.57 in for a lower-third co-witness, and 1.93 in." },
+    { id: "lg-unity-fast-micro", brand: "Unity Tactical", name: "FAST Micro mount, 2.26 in", short: "Unity FAST Micro", usd: 186, fits: ["op-t2"], tall: 1,
+      what: "Aimpoint Micro T-2", h: "2.26 in optical centreline, above either co-witness height", made: "Picatinny rails", src: ["lgFastMicro"],
+      blurb: "Unity's tall mount for the Aimpoint Micro: it puts the dot 2.26 in over the rail, higher than either co-witness height, so the head sits more upright behind it." },
+    { id: "lg-trij-mro-low13", brand: "Trijicon", name: "MRO lower 1/3 co-witness mount (AC32069)", short: "Trijicon MRO lower 1/3 mount", usd: 48.99, fits: ["op-mro"], cw: "lower",
+      what: "Trijicon MRO", h: "Lower 1/3 co-witness", made: "Picatinny rails", src: ["lgMro69"],
+      blurb: "Trijicon's Picatinny mount for the MRO a little higher, so the iron sights sit in the lower third of the window (lower 1/3 co-witness)." },
+    { id: "lg-trij-mro-full", brand: "Trijicon", name: "MRO full co-witness mount (AC32068)", short: "Trijicon MRO full co-witness mount", usd: 51.09, fits: ["op-mro"], cw: "abs",
+      what: "Trijicon MRO", h: "Full (absolute) co-witness", made: "Picatinny rails", mat: "Aluminium, black anodised", src: ["lgMro68"],
+      blurb: "Trijicon's Picatinny mount for the MRO at the height where the dot sits on top of an AR-15's iron sights (full co-witness)." },
+    { id: "lg-trij-ta51", brand: "Trijicon", name: "ACOG flattop mount for MIL-STD rails (TA51)", short: "Trijicon TA51 flattop mount", usd: 68.99, fits: ["op-acog"],
+      what: "Trijicon ACOG TA31 4x32", h: "Flat-top height for the ACOG", made: "MIL-STD-1913 (Picatinny) rails", src: ["lgTa51"],
+      blurb: "Trijicon's mount that puts a 4x32 ACOG (and the 3.5x35, 5.5x50 and 1-6 VCOG) on a flat-top rail, in place of the base for a carry handle that the TA31 is made for." },
+    { id: "lg-geissele-sp30", brand: "Geissele", name: "Super Precision AR-15 scope mount, 30 mm (05-404B)", short: "Geissele Super Precision 30 mm", usd: 335.99, fits: GSX_LG_T30,
+      what: "30 mm scopes: Vortex Razor HD Gen II-E 1-6x24, Primary Arms SLx 1-6x24 and PLxC 1-8x24", h: "1.54 in", made: "AR-15/M4 uppers", mat: "7075-T6 aluminium", src: ["lgGsp30", "lgGsp"],
+      blurb: "A one-piece mount machined for an AR-15 upper: it spans seven rail slots and holds a 30 mm scope forward at 1.54 in, where the eye sits over the stock." },
+    { id: "lg-geissele-sp34", brand: "Geissele", name: "Super Precision AR-15 scope mount, 34 mm (05-417B)", short: "Geissele Super Precision 34 mm", usd: 335.99, fits: GSX_LG_T34,
+      what: "34 mm scopes: Vortex Razor HD Gen III 1-10x24, Nightforce ATACR 1-8x24", h: "1.54 in", made: "AR-15/M4 uppers", mat: "7075-T6 aluminium", src: ["lgGsp34", "lgGsp"],
+      blurb: "The same one-piece Geissele mount with 34 mm rings, for the larger-tube scopes." },
+    { id: "lg-vortex-cm202", brand: "Vortex Optics", name: "Sport Cantilever 30 mm mount, 2 in offset (CM-202)", short: "Vortex Sport Cantilever 30 mm", usd: 179.99, fits: GSX_LG_T30,
+      what: "30 mm scopes: Vortex Razor HD Gen II-E 1-6x24, Primary Arms SLx 1-6x24 and PLxC 1-8x24", h: "1.59 in", made: flat, src: ["lgCm202"],
+      blurb: "A one-piece cantilever mount for flat-top AR-15s: its 30 mm rings sit 2 in forward of the clamp, which brings the scope's eye relief to where the head is." },
+    { id: "lg-vortex-cm534", brand: "Vortex Optics", name: "Precision Extended Cantilever 34 mm mount (CM-534)", short: "Vortex Precision Cantilever 34 mm", usd: 199.49, fits: GSX_LG_T34,
+      what: "34 mm scopes: Vortex Razor HD Gen III 1-10x24, Nightforce ATACR 1-8x24", h: "1.57 in", made: "Picatinny rails", src: ["lgCm534"],
+      blurb: "Vortex's extended cantilever mount with 34 mm rings, for the larger-tube scopes." },
+    { id: "lg-utg-riser", brand: "UTG (Leapers)", name: "Super Slim Picatinny riser, 1 in, 13 slots (MT-RSX1L)", short: "UTG 1 in Picatinny riser", usd: 28.97, fits: GSX_LG_LOW,
+      what: "Low-mounted dots: Bushnell TRS-25, CVLIFE 1x22x33, Feyachi RS-30", h: "Raises the rail 1 in", made: "Picatinny rails", src: ["lgUtg"],
+      blurb: "A 1 in Picatinny riser, 5.5 in long, that lifts a low-mounted dot up to where the eye sits over an AR-15's stock." },
+    { id: "lg-fbr-beryl", brand: "FB Radom", name: "1913 Picatinny Beryl optics rail", short: "FB Radom Beryl optics rail", usd: 194.99, fits: GSX_LG_BOXED, guns: ["fb-radom-beryl"],
+      what: "Optics with their own Picatinny mount", h: "Above the iron sight picture", made: "the FB Radom Beryl, on its rear trunnion and rear sight", src: ["lgBerylRail"],
+      blurb: "FB Radom's Picatinny rail for the Beryl, made for its rear trunnion and rear sight. It places the optic above the iron sight picture, and the optic clamps on with its own mount." }
+  ].map(gsxLgMount);
+})();
+function gsxLgMounts() { return GSX_LG_MOUNTS; }
+var GSX_LG_MOUNT_BY_ID = {};
+GSX_LG_MOUNTS.forEach(function (m) { GSX_LG_MOUNT_BY_ID[m.id] = m; });
+
+// ---- how each optic goes on an AR-15 flat-top. box: the mount in its box sets it at AR-15 height (alt: mounts
+// sold separately that take that mount's place); mounts: the mounts it needs, the first one fitted for you
+var GSX_LG_OPT = {
+  "op-510c": { box: "its built-in quick-detach Picatinny mount, 1.41 in dot height (absolute co-witness)", src: "lgHolo510" },
+  "op-403b": { box: "a lower 1/3 co-witness mount (1.63 in), with a 0.75 in low mount also in the box", src: "lgHolo403", alt: ["lg-scalar-leap01"] },
+  "op-exps3": { box: "its quick-detach base, raised 7 mm for a lower 1/3 co-witness", src: "lgExps3" },
+  "op-t2": { box: "an LRP mount with a 39 mm spacer (Aimpoint's AR-15 Ready kit, 200198, as priced here)", src: "lgT2Ar", alt: ["lg-scalar-leap01", "lg-unity-fast-micro"],
+    also: { txt: "Aimpoint also sells the T-2 on its standard mount (200170), which puts the optical axis 20 mm (0.8 in) over the rail: too low on an AR-15 without a spacer or a taller mount.", src: "lgT2" } },
+  "gx-sig-romeo5": { box: "a 1.41 in co-witness riser mount, with a low Picatinny mount also in the box", src: "lgRomeo5", alt: ["lg-scalar-leap01"] },
+  "gx-holo-aems": { box: "a lower 1/3 co-witness mount, 1.63 in dot height", src: "lgAems" },
+  "gx-aim-pro": { box: "the QRP2 mount with its AR-15 spacer, 39 mm optical axis", src: "lgAimPro" },
+  "gx-aim-duty-rds": { box: "a 39 mm one-piece torsion nut mount, AR-15 ready", src: "lgAimDuty" },
+  "gx-eotech-xps2": { box: "its built-in cross-bolt mount, at absolute co-witness height", src: "lgXps2" },
+  "gx-eotech-512": { box: "its built-in cross-bolt mount for Picatinny and Weaver rails, set up to co-witness with iron sights", src: "lg512", src2: "lg512Gm" },
+  "gx-vortex-strikefire2": { box: "a lower 1/3 co-witness cantilever mount, 40 mm", src: "lgSf2" },
+  "gx-vortex-sparc": { box: "a multi-height mount: 37 mm for an absolute or 40 mm for a lower 1/3 co-witness", src: "lgSparc" },
+  "gx-midten-1x25": { box: "a riser mount, for a low or lower 1/3 co-witness", src: "lgMidten" },
+  "op-mro": { why: "This MRO is the version sold without a mount, so it needs one of Trijicon's MRO mounts for the rail.", src: "lgMroNm", mounts: ["lg-trij-mro-low13", "lg-trij-mro-full"] },
+  "op-acog": { why: "The TA31 is made for Trijicon's base for an M16 / AR-15 carry handle (with the TA30 screw kit), so a flat-top needs the TA51 flattop mount.", src: "lgTa31", mounts: ["lg-trij-ta51"] },
+  "op-razor": { why: "A 1-6x scope with a 30 mm tube: on an AR-15 it rides in a one-piece mount with 30 mm rings.", src: "lgRazor16", mounts: ["lg-vortex-cm202", "lg-geissele-sp30"] },
+  "gx-pa-slx-16": { why: "A 1-6x scope with a 30 mm tube: on an AR-15 it rides in a one-piece mount with 30 mm rings.", src: "lgSlx", mounts: ["lg-vortex-cm202", "lg-geissele-sp30"] },
+  "gx-pa-plxc-18": { why: "A 1-8x scope with a 30 mm tube: on an AR-15 it rides in a one-piece mount with 30 mm rings.", src: "lgPlxc", mounts: ["lg-vortex-cm202", "lg-geissele-sp30"] },
+  "gx-vortex-razor-110": { why: "A 1-10x scope with a 34 mm tube: on an AR-15 it rides in a one-piece mount with 34 mm rings.", src: "lgRzr110", mounts: ["lg-vortex-cm534", "lg-geissele-sp34"] },
+  "gx-nf-atacr-18": { why: "A 1-8x scope with a 34 mm tube: on an AR-15 it rides in a one-piece mount with 34 mm rings.", src: "lgAtacr", mounts: ["lg-geissele-sp34", "lg-vortex-cm534"] },
+  "gx-bushnell-trs25": { why: "Bushnell says the TRS-25 needs a riser to sit at the right height on an AR-15 flat-top; its own Hi-Rise riser block comes only with the AR731306 versions.", src: "lgTrs25", mounts: ["lg-utg-riser"] },
+  "gx-cvlife-1x22": { why: "Its own mount is a low 20 mm rail clamp with no riser, so on an AR-15 flat-top it sits below where the eye is: a riser lifts it.", src: "lgCvlife", mounts: ["lg-utg-riser"] },
+  "gx-feyachi-rs30": { why: "Its own mount is a low Picatinny clamp with no riser, so on an AR-15 flat-top it sits below where the eye is: a riser lifts it.", src: "lgFey", mounts: ["lg-utg-riser"] }
+};
+
+// ---- the rifles. kind ar: an AR-15 or AR-10 pattern flat-top (every gun on the platform not listed here, and the
+// base build); rail: another design with a Picatinny top rail; beryl: needs FB Radom's optics rail first
+var GSX_LG_SYS = {
+  ar: { label: "AR-15 flat-top: Picatinny rail on the upper receiver", ar: 1,
+    needs: "On an AR-pattern flat-top, the {o} clamps to the Picatinny rail on top of the upper receiver.",
+    noteS: "Every optic here goes on an AR-15 flat-top. Mount in box: its own mount sets the height. Needs mount: the mount it needs is fitted for you.",
+    noteL: "Optics clamp to the Picatinny rail on top of the upper receiver. Most red dots and holographic sights come with a mount that sets them at the height of the iron sights (an absolute or lower 1/3 co-witness). The MRO and the ACOG TA31 here come without a flat-top mount, the low-mounted dots need a riser, and the magnified scopes ride in a one-piece mount sized for their tube: the mount each one needs is fitted for you, with its price." },
+  rail: { label: "Picatinny rail on top of the receiver", ar: 0,
+    needs: "The {g} carries the {o} on the Picatinny rail along the top of its receiver.",
+    noteS: "Every optic here goes on the {g}'s top rail. Mount in box: its own mount sets the height. Needs mount: the mount it needs is fitted for you.",
+    noteL: "The {g} carries optics on the Picatinny rail along the top of its receiver. The optics and mounts are the ones an AR-15 takes, and the mount each one needs is fitted for you; the co-witness heights their makers give are for AR-15 iron sights." },
+  beryl: { label: "FB Radom's Picatinny optics rail for the Beryl (sold separately)", ar: 0, rail: "lg-fbr-beryl",
+    needs: "On the Beryl, the {o} clamps with its own mount to FB Radom's Picatinny optics rail, which places it above the iron sight picture.",
+    noteS: "The Beryl takes an optic on FB Radom's optics rail. Needs rail: the rail is fitted for you, and the optic clamps to it with the mount in its box. Only optics with their own Picatinny mount are listed.",
+    noteL: "The Beryl takes an optic on FB Radom's Picatinny optics rail, made for its rear trunnion and rear sight, which places the optic above the iron sight picture; the rail is fitted for you. Only optics that come with their own Picatinny mount are listed: the rail already raises the optic, and no source gives the height a riser or cantilever mount would put it at." }
+};
+var GSX_LG_GUNS = {
+  "daniel-defense-ddm4-v7": { kind: "ar", src: "lgDdV7" },
+  "barrett-model-82a1-50-bmg": { kind: "rail", src: "lgB82", cant: 27 },
+  "barrett-m107a1-29": { kind: "rail", src: "lgB107", cant: 27 },
+  "barrett-m107a1-20-6": { kind: "rail", src: "lgB107", cant: 27 },
+  "ptr-industries-ptr-91": { kind: "rail", src: "lgPtr", srcs: ["lgPtr", "lgWarne"],
+    note: { txt: "PTR's current PTR 91 GIR has a welded Picatinny rail. Older PTR 91s and HK91-type rifles without one take a claw-style mount on the receiver instead (Warne).", src: "lgWarne" } },
+  "iwi-galil-ace-gen-ii": { kind: "rail", src: "lgAce" },
+  "iwi-carmel": { kind: "rail", src: "lgCarmel" },
+  "cz-bren-2-ms-carbine": { kind: "rail", src: "lgBren" },
+  "kel-tec-su-16c": { kind: "rail", src: "lgSu16", note: { txt: "The rail also carries the SU-16C's aperture rear sight, so the optic shares it.", src: "lgSu16" } },
+  "fb-radom-beryl": { kind: "beryl", src: "lgBerylRail" }
+};
+// other designs with a Picatinny top rail (no page of theirs was read for it: the generic rail text)
+["fn-scar-16s", "fn-scar-17s", "fn-scar-20s", "fn-scar-16s-nrch", "sig-sauer-mcx-spear", "sig-sauer-mcx-spear-lt", "sig-sauer-mcx-spear-lt-762x39-16", "sig-sauer-mcx-regulator"].forEach(function (id) { GSX_LG_GUNS[id] = GSX_LG_GUNS[id] || { kind: "rail" }; });
+var GSX_LG_CANT = "Barrett cants this rail 27 MOA for long range, so at 100 yards an optic on it starts out shooting about 27 MOA (some 28 in) high and needs that much downward adjustment to zero there.";
+
+// ---- lookups
+function gsxLgKo(b, slot) { try { return typeof ei === "function" ? ei(b, slot) || null : null; } catch (e) { return null; } }
+function gsxLgName(id) {
+  try { var f = id && typeof cr === "function" ? cr(id) : null; if (f) return String(f.model || f.name || id); } catch (e) {}
+  return "AR-15";
+}
+// The fit record for a build on the AR-15 platform: the rifle's rail and its sources
+function gsxLgFitFor(b) {
+  try {
+    if (!b || b.platform !== "ar15") return null;
+    var g = (b.firearmId && GSX_LG_GUNS[b.firearmId]) || null, kind = g ? g.kind : "ar", sys = GSX_LG_SYS[kind];
+    var srcs = g ? g.srcs || (g.src ? [g.src] : []) : [];
+    return { id: b.firearmId || null, gun: { name: gsxLgName(b.firearmId), kind: kind, src: g && g.src || null, srcs: srcs, cant: g && g.cant || 0, note: g && g.note || null }, sys: sys };
+  } catch (e) { return null; }
+}
+// How an optic goes on: "box" (its own mount; mounts: the ones that can take that mount's place), "mount" (mounts:
+// the ones it needs, the first fitted for you), or "none" (on the Beryl: an optic that needs its own riser or
+// cantilever). r: the optic's entry (null for an optic not in the table, which keeps the base app's verdicts).
+function gsxLgOptic(fit, opt) {
+  var r = opt ? GSX_LG_OPT[opt.id] || null : null;
+  if (!fit || !r) return { how: "none", r: null, mounts: [] };
+  var by = function (id) { return GSX_LG_MOUNT_BY_ID[id]; };
+  if (fit.sys.rail) return r.box ? { how: "mount", r: r, mounts: [by(fit.sys.rail)], rail: 1 } : { how: "none", r: r, mounts: [] };
+  if (r.box) return { how: "box", r: r, mounts: (r.alt || []).map(by).filter(Boolean) };
+  return { how: "mount", r: r, mounts: (r.mounts || []).map(by).filter(Boolean) };
+}
+function gsxLgT(t, fit, o) { return gsxFitT(t, fit, o); }
+function gsxLgUsd(n) { return n == null ? "" : " ($" + n.toFixed(2) + ")"; }
+function gsxLgSrcLinks(keys) {
+  var ks = (keys || []).filter(function (k, i, a) { return GSX_FIT_SRC[k] && a.indexOf(k) === i; });
+  if (!ks.length) return null;
+  var kids = [" ("];
+  ks.forEach(function (k, i) { var s = GSX_FIT_SRC[k]; if (i) kids.push(", "); kids.push(gsxH("a", { key: k, href: s.url, target: "_blank", rel: "noopener noreferrer", className: "underline underline-offset-2" }, s.publisher)); });
+  kids.push(")");
+  return gsxH.apply(null, ["span", null].concat(kids));
+}
+// A mount is drawn in the 3D model as part of the optic's own shape on this platform, so the owner tools read the
+// optic's height from the rail top, not from a separate mount
+function gsxLgMountDrawn(def) { return !(def && def.id === "ar15"); }
+
+// ---- verdicts (from gsxFitGu, the hook on the base app's gu)
+function gsxLgGu(def, build, slot, opt) {
+  if (!slot || !opt || !build || (slot.id !== "optic" && slot.id !== "opticMount")) return null;
+  var fit = gsxLgFitFor(build); if (!fit) return null;
+  if (slot.id === "opticMount") {
+    var pp = opt.p || {};
+    if (!pp.gsxLg) return null;
+    var srcR = pp.src.map(function (k) { return { code: "gsx.fit.src", text: gsxFitKind(k) === "retailer" ? "A licensed retailer's page for this mount, with its price." : gsxFitKind(k) === "other" ? "A published report on this mount." : "The maker's page for this mount.", source: gsxFitSrcOf(k) }; });
+    if (pp.guns && pp.guns.indexOf(build.firearmId) < 0) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Made for " + pp.made + "." }].concat(srcR));
+    if (fit.sys.rail && opt.id !== fit.sys.rail) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "The Beryl takes an optic on FB Radom's own optics rail; no source gives the height this mount would put it at on that rail." }].concat(srcR));
+    var o = build.picks.optic ? gsxLgKo(build, "optic") : null;
+    var fitsNames = pp.fits.map(function (id) { var x = gsxLgKo({ platform: "ar15", picks: { optic: id } }, "optic"); return x ? gsxFitName(x) : null; }).filter(Boolean);
+    if (!o) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Carries " + (pp.guns ? pp.what.toLowerCase() : "the " + gsxFitList(fitsNames)) + ". This build has no optic yet: pick one first." }].concat(srcR));
+    if (pp.fits.indexOf(o.id) < 0) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Made for " + (pp.guns ? pp.what.toLowerCase() : "the " + gsxFitList(fitsNames)) + ", not the " + gsxFitName(o) + "." }].concat(srcR));
+    var rr = gsxLgOptic(fit, o), box = rr.how === "box";
+    return gsxFitV("CONFIRMED", [{ code: "gsx.fit.plate", text: (box ? "Sold separately, in place of the mount in the " + gsxFitName(o) + "'s box. " : "") + "Made for the " + gsxFitName(o) + ": " + pp.h + "." }].concat(srcR),
+      box ? "Documented fit: another mount made for this optic" : "Documented fit: made for this optic", { how: "plate-ok" });
+  }
+  var rr2 = gsxLgOptic(fit, opt);
+  if (!rr2.r) return null; // an optic not in the table keeps the base app's verdict
+  var gunR = { code: "gsx.fit.needs", text: gsxLgT(fit.sys.needs, fit, opt), source: gsxFitSrcOf(fit.gun.src) };
+  var tail = [];
+  if (fit.gun.note) tail.push({ code: "gsx.fit.note", text: fit.gun.note.txt, source: gsxFitSrcOf(fit.gun.note.src) });
+  if (fit.gun.cant) tail.push({ code: "gsx.fit.note", text: GSX_LG_CANT, source: gsxFitSrcOf(fit.gun.src) });
+  if (!fit.sys.ar && rr2.how !== "none") tail.push({ code: "gsx.fit.note", text: "The co-witness heights its maker gives are for AR-15 iron sights." });
+  if (rr2.how === "none")
+    return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "The Beryl takes an optic on FB Radom's own optics rail, and only optics that come with their own Picatinny mount are listed for it. The " + gsxFitName(opt) + " needs a riser or cantilever mount as well, and no source gives the height that would put it at.", source: gsxFitSrcOf("lgBerylRail") }]);
+  var r = rr2.r, reasons = [gunR];
+  if (rr2.how === "box") {
+    reasons.push({ code: "gsx.fit.direct", text: "In the box: " + r.box + ".", source: gsxFitSrcOf(r.src) });
+    if (r.src2) reasons.push({ code: "gsx.fit.src", text: "A published review of it.", source: gsxFitSrcOf(r.src2) });
+    if (r.also) reasons.push({ code: "gsx.fit.note", text: r.also.txt, source: gsxFitSrcOf(r.also.src) });
+    rr2.mounts.forEach(function (m) { reasons.push({ code: "gsx.fit.plate", text: "Also made for it, sold separately: " + m.short + gsxLgUsd(m.p.usd) + ", " + m.p.h + ".", source: gsxFitSrcOf(m.p.src[0]) }); });
+    return gsxFitV("CONFIRMED", reasons.concat(tail), "Documented fit: the mount comes in the optic's box", { how: "inbox", plates: rr2.mounts.map(function (m) { return m.id; }) });
+  }
+  if (rr2.rail) reasons.push({ code: "gsx.fit.direct", text: "Its own mount, in the box: " + r.box + ".", source: gsxFitSrcOf(r.src) });
+  else reasons.push({ code: "gsx.fit.why", text: r.why, source: gsxFitSrcOf(r.src) });
+  rr2.mounts.forEach(function (m) { reasons.push({ code: "gsx.fit.plate", text: m.short + gsxLgUsd(m.p.usd) + ": " + m.p.h + "; carries the " + m.p.what + ".", source: gsxFitSrcOf(m.p.src[0]) }); });
+  return gsxFitV("CONFIRMED", reasons.concat(tail), rr2.rail ? "Documented fit on FB Radom's optics rail" : "Documented fit with a mount", { how: "mount", rail: rr2.rail ? 1 : 0, plates: rr2.mounts.map(function (m) { return m.id; }) });
+}
+
+// ---- lists: hidden options, whether the Optic mount slot is listed, notes
+function gsxLgHide(build, slot, opt) {
+  try {
+    if (!slot || !opt || (slot.id !== "optic" && slot.id !== "opticMount")) return false;
+    var fit = gsxLgFitFor(build); if (!fit) return false;
+    if (slot.id === "opticMount") {
+      // only the mounts that carry the optic on the build (and the one on it, marked)
+      if (build.picks && build.picks.opticMount === opt.id) return false;
+      var o = build.picks && build.picks.optic ? gsxLgKo(build, "optic") : null;
+      if (!o) return true;
+      var r = gsxLgOptic(fit, o);
+      return !r.mounts.some(function (m) { return m.id === opt.id; });
+    }
+    var rr = gsxLgOptic(fit, opt);
+    return !!rr.r && rr.how === "none" && !(build.picks && build.picks.optic === opt.id);
+  } catch (e) { return false; }
+}
+// the Optic mount slot is listed while the optic on the build takes a mount; it has no pin on the 3D model, which
+// draws the mount as part of the optic
+function gsxLgShown(def, slot, mode) {
+  try {
+    if (!slot || slot.id !== "opticMount") return true;
+    if (mode === "pin") return false;
+    var b = ue.getState().build, fit = gsxLgFitFor(b); if (!fit) return false;
+    if (b.picks && b.picks.opticMount) return true;
+    var o = b.picks && b.picks.optic ? gsxLgKo(b, "optic") : null;
+    return !!o && gsxLgOptic(fit, o).mounts.length > 0;
+  } catch (e) { return true; }
+}
+function gsxLgNote(slot, kind, st) {
+  try {
+    if (!slot || (slot.id !== "optic" && slot.id !== "opticMount")) return null;
+    var fit = gsxLgFitFor(st.build); if (!fit) return null;
+    var cls = kind === 1 ? "px-4 pt-2 text-xs leading-relaxed text-fog-500" : kind === 2 ? "mt-0.5 text-xs leading-relaxed text-fog-400" : "px-1 pb-1 text-xs leading-relaxed text-fog-500";
+    if (slot.id === "opticMount") return gsxH("p", { className: cls }, kind === 1 ? "The mount your optic needs is fitted for you. Each names its maker and height." : "Each mount names its maker, its height and the optics it carries. The one your optic needs is fitted for you.");
+    if (kind === 1) return gsxH("p", { className: cls }, gsxLgT(fit.sys.noteS, fit));
+    return gsxH("p", { className: cls }, gsxLgT(fit.sys.noteL, fit), gsxLgSrcLinks(fit.gun.srcs));
+  } catch (e) { return null; }
+}
+// the optics table row for the build's optic, with the co-witness its separate mount sets where that mount's maker
+// names one (the MRO's full and lower 1/3 co-witness mounts); used by the mounting panel, the co-witness view and
+// the zero card's sight height
+function gsxLgCwRow(def, build, od) {
+  try {
+    if (!od || !def || def.id !== "ar15" || !build || !build.picks || !build.picks.opticMount) return od;
+    var m = gsxLgKo(build, "opticMount");
+    return m && m.p && m.p.cw && m.p.cw !== od.cw ? Object.assign({}, od, { cw: m.p.cw }) : od;
+  } catch (e) { return od; }
+}
+// the mounting panel (gsxSystemFor / GsxPlates): the rifle's rail, and the mount in the optic's box or the mounts
+// that carry it
+function gsxLgSysFor(def, fa) {
+  try {
+    var b = ue.getState().build;
+    if (!b || b.platform !== "ar15" || (fa && b.firearmId !== fa.id)) return null;
+    var fit = gsxLgFitFor(b); if (!fit) return null;
+    return { sys: null, lg: 1, label: fit.sys.label };
+  } catch (e) { return null; }
+}
+function gsxLgPlates(o, sys) {
+  try {
+    gsxFitInit();
+    var b = ue.getState().build, fit = gsxLgFitFor(b), opt = b && b.picks && b.picks.optic ? gsxLgKo(b, "optic") : null;
+    if (!fit || !opt) return null;
+    var rr = gsxLgOptic(fit, opt); if (!rr.r) return null;
+    var cur = b.picks.opticMount || null, rows = [];
+    if (rr.how === "box" || rr.rail) rows.push({ id: "box-" + opt.id, m: opt.brand, n: "Mount in the box", sys: "In the optic's box", mat: null, oz: null, usd: null, note: "Comes with the " + gsxFitName(opt) + ": " + rr.r.box + ".", s: "fit:" + rr.r.src, cur: rr.how === "box" && !cur });
+    rr.mounts.forEach(function (m) {
+      rows.push({ id: m.id, m: m.brand, n: m.name, sys: m.p.guns ? "Sold separately, needed" : rr.how === "box" ? "Sold separately, in its place" : "Sold separately", mat: m.p.mat || null, h: m.p.h, oz: null, usd: m.p.usd, note: "For " + m.p.made + ". Carries the " + m.p.what + ".", s: "fit:" + m.p.src[0], cur: cur === m.id });
+    });
+    var lead = rr.how === "box" ? "The " + gsxFitName(opt) + " comes with its own mount" + (rr.mounts.length ? "; " + rr.mounts.length + (rr.mounts.length === 1 ? " other mount is" : " other mounts are") + " made for it." : ".")
+      : rr.how === "mount" && !rr.rail ? rr.mounts.length + (rr.mounts.length === 1 ? " mount carries" : " mounts carry") + " the " + gsxFitName(opt) + " on the " + fit.gun.name + "."
+      : rr.rail ? "On the Beryl, the " + gsxFitName(opt) + " clamps with its own mount to FB Radom's optics rail." : "No mount listed for the " + fit.gun.name + " carries the " + gsxFitName(opt) + ".";
+    return gsxH("div", null,
+      gsxH("p", { className: "gsx-d", style: { marginBottom: "6px" } }, lead),
+      rows.length ? gsxH("div", { className: "gsx-grid2" }, rows.map(function (m) { return gsxH(GsxPlate, { key: m.id, m: m, cur: !!m.cur }); })) : null);
+  } catch (e) { return null; }
+}
+
+// ---- reconcile (hookpost on the AR-15's mpt): the mount follows the optic
+function gsxLgReconcile(res, before) {
+  try {
+    var b = res && res.build; if (!b || !b.picks || !res.changes) return null;
+    var fit = gsxLgFitFor(b); if (!fit) return null;
+    var picks = b.picks, mount = picks.opticMount ? gsxLgKo(b, "opticMount") : null, opt = picks.optic ? gsxLgKo(b, "optic") : null;
+    if (picks.opticMount && !mount) picks.opticMount = null;
+    if (!opt) {
+      if (mount) { picks.opticMount = null; res.changes.push(gsxFitName(mount) + " removed: there is no optic for it to carry."); }
+      return null;
+    }
+    var r = gsxLgOptic(fit, opt);
+    if (!r.r) {
+      if (mount) { picks.opticMount = null; res.changes.push(gsxFitName(mount) + " removed: it is not made for the " + gsxFitName(opt) + "."); }
+      return null;
+    }
+    if (r.how === "none") {
+      picks.optic = null; picks.opticMount = null;
+      res.changes.push(gsxFitName(opt) + " removed: on the Beryl's optics rail only optics with their own Picatinny mount are listed.");
+      if (picks.magnifier) { picks.magnifier = null; res.changes.push("Magnifier removed: it only works behind a red dot."); }
+      return null;
+    }
+    if (r.how === "box") {
+      if (mount && !r.mounts.some(function (m) { return m.id === mount.id; })) { picks.opticMount = null; res.changes.push(gsxFitName(mount) + " removed: the " + gsxFitName(opt) + " comes with its own mount."); }
+      return null;
+    }
+    if (mount && r.mounts.some(function (m) { return m.id === mount.id; })) return null;
+    var nm = r.mounts[0]; if (!nm) return null;
+    picks.opticMount = nm.id;
+    res.changes.push(mount ? gsxFitName(mount) + " swapped for the " + gsxFitName(nm) + ": the " + gsxFitName(opt) + " needs a mount made for it."
+      : "Optic mount fitted: the " + gsxFitName(nm) + (r.rail ? ", which the Beryl needs for any optic." : ", which the " + gsxFitName(opt) + " needs on the rail."));
+  } catch (e) {}
+  return null;
+}
+
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxLg = { guns: GSX_LG_GUNS, sys: GSX_LG_SYS, opt: GSX_LG_OPT, mounts: GSX_LG_MOUNTS, fitFor: gsxLgFitFor, optic: function (b, id) { var f = gsxLgFitFor(b), o = gsxLgKo({ platform: "ar15", picks: { optic: id } }, "optic"), r = gsxLgOptic(f, o); return { how: r.how, rail: !!r.rail, mounts: r.mounts.map(function (m) { return m.id; }) }; }, hide: gsxLgHide }; } catch (e) {}
