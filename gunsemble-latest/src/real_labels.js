@@ -19,7 +19,7 @@ var gsxLbS = {
   recs: [], parts: null, def: null, featFor: "", shown: [], gone: [],
   on: false, tOn: 0, tOff: -1, g: 0, ctx: null, dead: false, err: "",
   M: null, msig: "", lsig: "", rsig: "", camSig: "", moveT: 0, lastT: 0, fresh: false, relay: false,
-  ti: 0, auto: true, userPaused: false, stepT: 0, timer: 0, hoverKey: null, active: null, capFor: null,
+  ti: 0, auto: true, userPaused: false, stepT: 0, timer: 0, hoverKey: null, active: null, capFor: null, capCat: null,
   skip: false, v3: null, accent: [46, 155, 255], bareCanvas: null, bareHost: null, spinView: false, pulseT: 0, flAt: null
 };
 try {
@@ -29,6 +29,7 @@ try {
 } catch (e) {}
 
 function gsxLbReduce() { try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } }
+function gsxLbCoarse() { try { return !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches); } catch (e) { return false; } }
 function gsxLbClamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function gsxLbEase(t) { t = gsxLbClamp(t, 0, 1); return 1 - (1 - t) * (1 - t) * (1 - t); }
 function gsxLbSmooth(t) { t = gsxLbClamp(t, 0, 1); return t * t * (3 - 2 * t); }
@@ -82,6 +83,9 @@ var GSX_LB_CSS = [
   ".gsx-lbx[data-compact] .gsx-lbc-b[data-act=play]{right:32px}",
   ".gsx-lbx[data-compact] .gsx-lbc-b[data-act=next]{right:0}",
   ".gsx-lbx[data-compact] .gsx-lbc-bar{position:absolute;left:50%;bottom:1px;width:96px;margin:0 0 0 -48px}",
+  ".gsx-lbx[data-tall] .gsx-lbc-top s{display:none}",
+  ".gsx-lbx[data-tall] .gsx-lbc-d{-webkit-line-clamp:4}",
+  ".gsx-lbx[data-tall] .gsx-lbc[data-n2] .gsx-lbc-d{-webkit-line-clamp:3}",
   ".gsx-lbx[data-mini] .gsx-lbc{padding:0 0 5px}",
   ".gsx-lbx[data-mini] .gsx-lbc-n,.gsx-lbx[data-mini] .gsx-lbc-d,.gsx-lbx[data-mini] .gsx-lbc-w,.gsx-lbx[data-mini] .gsx-lbc-k,.gsx-lbx[data-mini] .gsx-lbc-top s{display:none}",
   ".gsx-lbx[data-mini] .gsx-lbc::before{inset:-10px -8% -6px}",
@@ -215,11 +219,11 @@ function gsxLbBuild(S, parts, st) {
       if (k < GSX_KEY_NAMES.length) tier = 1; else if (p.product && !second) tier = 2;
     }
     var rec = { key: p.key, part: p, cat: t.cat, name: t.name, desc: t.desc, note: t.note, noteK: t.noteK, fkey: t.fkey, tier: tier, sub: tier === 1 ? k : 0, size: gsxLbSize(p), dup: false, ord: i++,
-      el: null, elI: null, w: 0, h: 0, mid: 0, side: "", n: 0, x: 0, y: 0, tx: 0, ty: 0, t0: 0, tOut: -1, a: 0, ci: 0, ax: 0, ay: 0, sp: [null, null, null], rc: null, vis: false, placed: false,
+      el: null, elI: null, w: 0, h: 0, mid: 0, side: "", grp: "", catS: "", n: 0, x: 0, y: 0, tx: 0, ty: 0, t0: 0, tOut: -1, a: 0, ci: 0, ax: 0, ay: 0, sp: [null, null, null], rc: null, vis: false, placed: false,
       lead: 0, ldx: 0, ltop: false, xe: 0, xt: 0 };
     old = olds.get(p.key);
     if (old && old.el && old.el.parentNode && old.cat === rec.cat && old.name === rec.name) {
-      for (var f of ["el", "elI", "w", "h", "mid", "side", "n", "x", "y", "tx", "ty", "t0", "ci", "ax", "ay", "placed", "lead", "ldx", "ltop", "xe", "xt", "fs", "gotA"]) rec[f] = old[f];
+      for (var f of ["el", "elI", "w", "h", "mid", "side", "grp", "catS", "n", "x", "y", "tx", "ty", "t0", "ci", "ax", "ay", "placed", "lead", "ldx", "ltop", "xe", "xt", "fs", "gotA"]) rec[f] = old[f];
       rec.el.setAttribute("aria-label", rec.cat + ": " + rec.name + (rec.desc ? ". " + rec.desc : ""));
       if (was.has(old)) back.push(rec);
       old.el = null;
@@ -287,6 +291,30 @@ function gsxLbEl(S, rec) {
   S.list.appendChild(el);
   rec.el = el; rec.elI = null; rec.w = 0;
 }
+function gsxLbFit(b, host, full) {
+  // A category too long for its line first closes up its letter-spacing, then drops a last word that says
+  // nothing ("Lower receiver group"); only where neither is enough is it cut short with an ellipsis.
+  // b: the element that holds the words; host: the one whose letter-spacing it takes. Returns [the spacing,
+  // the words] it settled on.
+  var txt = full, ls = "";
+  host.style.letterSpacing = "";
+  if (b.textContent !== full) b.textContent = full;
+  var squeeze = function () {
+    ls = ""; host.style.letterSpacing = "";
+    for (var step of [".1em", ".04em"]) { if (b.scrollWidth <= b.clientWidth + 1) return true; ls = step; host.style.letterSpacing = ls; }
+    return b.scrollWidth <= b.clientWidth + 1;
+  };
+  if (!squeeze()) {
+    var short = full.replace(/\s+(group|assembly)$/i, "");
+    if (short && short !== full) { txt = short; b.textContent = txt; squeeze(); }
+  }
+  return [ls, txt, b.scrollWidth > b.clientWidth + 1];
+}
+function gsxLbKFit(el, cat) {
+  var k = el.firstChild, b = k.querySelector ? k.querySelector("b") : null;
+  if (!b) { k.style.letterSpacing = ""; return ["", String(cat || ""), false]; }
+  return gsxLbFit(b, k, String(cat || ""));
+}
 function gsxLbHead(rec) {
   // "03  OPTIC" on the right-hand column, "OPTIC  03" on the left: the number sits next to the leader
   var k = rec.el.firstChild, num = (rec.n < 10 ? "0" : "") + rec.n, sig = rec.side + num;
@@ -294,7 +322,7 @@ function gsxLbHead(rec) {
   rec.elI = sig;
   k.textContent = "";
   var i = document.createElement("i"); i.textContent = num;
-  var t = document.createElement("b"); t.textContent = rec.cat;
+  var t = document.createElement("b"); t.textContent = rec.catS || rec.cat;
   if (rec.side === "l") { k.appendChild(t); k.appendChild(i); } else { k.appendChild(i); k.appendChild(t); }
   rec.el.setAttribute("data-side", rec.side);
   rec.el.setAttribute("aria-label", rec.cat + ": " + rec.name + (rec.desc ? ". " + rec.desc : ""));
@@ -312,15 +340,20 @@ function gsxLbMetrics(W, H, taken) {
   M.colW = Math.round(Math.min(118 + 122 * s, (W - taken - 2 * M.mx - 2 * (6 + M.stub) - 28) / 2));
   var cols = M.colW >= 92 && H >= 300;
   // a narrow, tall view (a phone held upright) has no room beside the gun: the labels stand above and below it
-  var stairs = W - taken < 560 && H >= 440;
-  if (stairs) { cols = false; M.fn = 13; M.fk = 9; }
+  // (a tablet held upright has the same shape: much more room above and below the gun than beside it)
+  var stairs = (W - taken < 560 && H >= 440) || (W - taken < 900 && H >= 600 && H > (W - taken) * 1.15);
+  if (stairs) { cols = false; var ts = gsxLbClamp((W - taken - 420) / 380, 0, 1); M.fn = Math.round((13 + 1.8 * ts) * 10) / 10; M.fk = Math.round((9 + 0.9 * ts) * 10) / 10; M.wide = Math.round(190 + 50 * ts); }
   M.mode = stairs ? "stairs" : cols ? "cols" : "dots";
   M.mini = M.mode === "dots" && H < 330;                // too short for a caption: one label at a time and a pager
   M.gapMin = 5 + 5 * s; M.gapMax = 22 + 26 * s;
   M.main = Math.round(5 + 4 * s);
   M.rowH = M.fk * 1.15 + 2 + M.fn * 1.16 + 6;
   M.compact = H < 620 || W - taken < 700;              // the caption's short form: controls on its top line
-  M.capR = M.mini ? 46 : cols || stairs ? (M.compact ? 114 : Math.round(124 + 30 * s)) : 142;
+  // The caption's height. Under a finger its buttons are larger. On a phone held upright the caption is narrow,
+  // so the description may run to four lines there (three under a name that takes two).
+  var coarse = gsxLbCoarse() ? 10 : 0;
+  M.tall = stairs;
+  M.capR = (M.mini ? 46 : stairs ? 134 : cols ? (M.compact ? 114 : Math.round(124 + 30 * s)) : 142) + coarse;
   // How much of a column the camera keeps clear beside the gun. On a wide view all of it: the labels stand in
   // two columns either side. On a narrow one the gun runs wider and the labels take the corners around it.
   var f = gsxLbClamp((W - taken - 760) / 420, 0, 1), f0 = 0.1 + 0.16 * gsxLbClamp((W - taken - 420) / 260, 0, 1);
@@ -328,7 +361,7 @@ function gsxLbMetrics(W, H, taken) {
   M.tops = cols && f < 1;
   M.cn = Math.round((15.5 + 6 * s) * 10) / 10; M.cd = Math.round((12 + 1.5 * s) * 10) / 10; M.ck = Math.round((9 + 1.2 * s) * 10) / 10;
   if (!cols && !stairs) { M.fn = 13.5; M.fk = 9; M.colW = Math.round(Math.min(230, W * 0.6)); M.cn = 17; M.cd = 12.5; M.ck = 9; }
-  M.sig = [W, H, taken, M.mode].join("x");
+  M.sig = [W, H, taken, M.mode, coarse].join("x");
   return M;
 }
 // Room the camera keeps free for the labels: the fit (RKe) asks here for its insets. It grows with the explode
@@ -431,12 +464,14 @@ function gsxLbMeasure(S, M) {
   b.setProperty("--lb-dur", GSX_LB.step + "ms");
   if (M.compact) S.box.setAttribute("data-compact", ""); else S.box.removeAttribute("data-compact");
   if (M.mini) S.box.setAttribute("data-mini", ""); else S.box.removeAttribute("data-mini");
-  for (var r of S.recs) { r.w = 0; r.fs = null; if (r.el) { r.el.style.maxWidth = ""; r.el.style.width = ""; } }
+  if (M.tall) S.box.setAttribute("data-tall", ""); else S.box.removeAttribute("data-tall");
+  for (var r of S.recs) { r.w = 0; r.fs = null; if (r.el) { r.el.style.maxWidth = ""; r.el.style.width = ""; r.el.firstChild.style.letterSpacing = ""; r.catS = ""; r.elI = null; } }
   S.lsig = "";
 }
 function gsxLbSizeOf(rec, M) {
   if (rec.w) return;
   var el = rec.el, n = el.lastChild;
+  rec.catS = gsxLbKFit(el, rec.cat)[1];
   rec.w = Math.ceil(el.offsetWidth) || 60; rec.h = Math.ceil(el.offsetHeight) || 30;
   rec.mid = n.offsetTop + M.fn * 0.58;
 }
@@ -469,6 +504,7 @@ function gsxLbReach(r, G, top, obst, drop) {
       else if (!style) d += 0.6 * Math.max(0, Math.abs(dy) - Math.abs(dx));
       if (obst) for (var o of obst) {
         if (o.rec === r) continue;
+        if (o.seg) { if (gsxLbCross([sx, sy], p, o.seg[0], o.seg[1])) d += o.w; continue; }
         d += (o.w || (tp ? 1 : 0.3)) * gsxLbInside(sx, sy, p[0], p[1], o.rc);
         if (o.pt && L2 > 1) {
           var t = gsxLbClamp(((o.pt[0] - sx) * dx + (o.pt[1] - sy) * dy) / L2, 0, 1);
@@ -477,6 +513,33 @@ function gsxLbReach(r, G, top, obst, drop) {
         }
       }
       if (d < best[0]) best = [d, j, style, sx, sy];
+    }
+  }
+  if (tp && G.stub) {
+    // A part level with the place rather than under it (an optic right at the top of the view): the label
+    // stands beside it as a column label would, its text ending at the place's edge on the part's side.
+    // Styles 2 (part to the right) and 3 (to the left); the sixth value is where the label's top then is.
+    for (j = 0; j < 3; j++) {
+      p = r.sp[j]; if (!p) continue;
+      for (var dir = 1; dir >= -1; dir -= 2) {
+        var bt = dir > 0 ? G.x0 + G.w + 6 : G.x0 - 6, be = bt + dir * G.stub;
+        if (dir > 0 ? p[0] < be + 8 : p[0] > be - 8) continue;
+        var ty = gsxLbClamp(p[1] - r.mid, G.span[0], G.span[1] - 6 - r.h);
+        if (ty < G.span[0] - 0.5) continue;
+        var by0 = ty + r.mid, bx = p[0] - be, by = p[1] - by0, B2 = bx * bx + by * by;
+        var bd = Math.sqrt(B2) + G.stub + 0.6 * Math.max(0, Math.abs(by) - Math.abs(bx)) + 10 + (j ? 3 : 0);
+        if (obst) for (o of obst) {
+          if (o.rec === r) continue;
+          if (o.seg) { if (gsxLbCross([be, by0], p, o.seg[0], o.seg[1])) bd += o.w; continue; }
+          bd += (o.w || 0.3) * gsxLbInside(be, by0, p[0], p[1], o.rc);
+          if (o.pt && B2 > 1) {
+            var bt2 = gsxLbClamp(((o.pt[0] - be) * bx + (o.pt[1] - by0) * by) / B2, 0, 1);
+            var bqx = be + bx * bt2 - o.pt[0], bqy = by0 + by * bt2 - o.pt[1];
+            if (bqx * bqx + bqy * bqy < 90) bd += 46;
+          }
+        }
+        if (bd < best[0]) best = [bd, j, dir > 0 ? 2 : 3, be, by0, ty];
+      }
     }
   }
   return best;
@@ -580,13 +643,15 @@ function gsxLbFlagSize(S, r, mw) {
     // the width is that of the text itself: a name that wraps leaves its box as wide as it was allowed to be
     var el = r.el, w = 0;
     el.style.width = ""; el.style.maxWidth = mw + "px";
+    var kf = gsxLbKFit(el, r.cat);
     try {
       var rg = document.createRange(); rg.selectNodeContents(el.lastChild); w = rg.getBoundingClientRect().width;
       var kb = el.firstChild.querySelector("b"), ki = el.firstChild.querySelector("i");
       if (kb && ki) w = Math.max(w, ki.offsetWidth + kb.scrollWidth + 8);
     } catch (e) { w = 0; }
-    // [width, height, whether the name is cut short at this width (it runs to more than three lines)]
-    fs[mw] = [w > 0 ? Math.min(mw, Math.ceil(w) + 1) : Math.ceil(el.offsetWidth) || 60, Math.ceil(el.offsetHeight) || 30, el.lastChild.scrollHeight > el.lastChild.clientHeight + 8];
+    // [width, height, whether the name is cut short at this width (it runs to more than three lines), the
+    // category's spacing and words at this width, whether the category is still cut short]
+    fs[mw] = [w > 0 ? Math.min(mw, Math.ceil(w) + 1) : Math.ceil(el.offsetWidth) || 60, Math.ceil(el.offsetHeight) || 30, el.lastChild.scrollHeight > el.lastChild.clientHeight + 8, kf[0], kf[1], kf[2]];
   }
   return fs[mw];
 }
@@ -620,7 +685,7 @@ function gsxLbPackOne(items, cur, dirY, limU, ui, G) {
     if (far[nx] > limU) return null;
     var y0 = dirY < 0 ? -far[nx] : near[nx], y1 = y0 + cur[nx].h;
     for (var c of ui) if (c[2] > cur[nx].l && c[0] < cur[nx].r && c[3] > y0 && c[1] < y1) return null;
-    score += far[nx] - dirY * items[nx].ay;
+    score += far[nx] - dirY * items[nx].ay + cur[nx].pen;      // (a turning that cuts the category short costs extra)
   }
   return { score: score, cur: cur.slice(), near: near, far: far };
 }
@@ -634,7 +699,7 @@ function gsxLbPack(items, dirY, limU, P, ui, G) {
     for (var d = 1; d >= -1; d -= 2) for (var sz of it.sz[d] || []) {
       var l = d > 0 ? it.x - 2 : it.x - G.pad - sz[0], rr = d > 0 ? it.x + G.pad + sz[0] : it.x + 2;
       var e = gsxLbEdge(P, l, rr, dirY < 0); if (e === null) e = it.ay;
-      w.push({ d: d, l: l, r: rr, w: sz[0], h: sz[1], mw: sz[2], gun: dirY * e + G.g0 });
+      w.push({ d: d, l: l, r: rr, w: sz[0], h: sz[1], mw: sz[2], pen: sz[3] || 0, gun: dirY * e + G.g0 });
     }
     if (!w.length) return null;
     ways.push(w);
@@ -658,7 +723,7 @@ function gsxLbStairs(S, o, cand, ins, ui, capRc) {
   // a narrow strip of buttons down one side (the phone's toolbar) is no reason to keep its whole height clear
   var X0 = (ins.left > 90 ? ins.left : 0) + 5, X1 = W - (ins.right > 90 ? ins.right : 0) - 5;
   var yTop = Math.max(ins.top, 0) + 6, yBot = capRc[1] - 4;
-  var wideW = Math.round(gsxLbClamp((X1 - X0) * 0.5, 120, 190));
+  var wideW = Math.round(gsxLbClamp((X1 - X0) * 0.5, 120, S.M.wide || 190));
   var want = Math.min(cand.length, o.st.labels ? 24 : 16), perSide = 6;
   var up = { items: [], pack: { score: 0 }, dirY: -1, lim: -yTop }, dn = { items: [], pack: { score: 0 }, dirY: 1, lim: yBot }, sides = [up, dn];
   var cheapest = function (r) {
@@ -696,7 +761,7 @@ function gsxLbStairs(S, o, cand, ins, ui, capRc) {
             if (room < 84) continue;
             var mw = room >= wideW ? wideW : Math.floor(room / 8) * 8; if (mw === last) continue;
             var m = gsxLbFlagSize(S, r, mw); last = mw;
-            if (!m[2]) list.push([m[0], m[1], mw]);                      // a name cut short is no label
+            if (!m[2]) list.push([m[0], m[1], mw, m[5] ? 40 : 0]);                      // a name cut short is no label
           }
           if (list.length) { sz[d] = list; any = true; }
         }
@@ -739,7 +804,8 @@ function gsxLbStairs(S, o, cand, ins, ui, capRc) {
     order.sort(function (a, b) { return R.items[a].x - R.items[b].x; });
     for (i of order) {
       it = R.items[i]; var c = R.pack.cur[i]; r = it.rec;
-      r.side = c.d > 0 ? "r" : "l"; r.w = c.w; r.h = c.h; r.el.style.maxWidth = c.mw + "px"; r.el.style.width = c.w + "px";
+      r.side = c.d > 0 ? "r" : "l"; r.w = c.w; r.h = c.h; r.el.style.maxWidth = c.mw + "px"; r.el.style.width = c.w + "px"; var kf = (r.fs && r.fs[c.mw]) || [], kb = r.el.firstChild.querySelector("b");
+      r.el.firstChild.style.letterSpacing = kf[3] || ""; r.catS = kf[4] || r.cat; if (kb && kb.textContent !== r.catS) kb.textContent = r.catS;
       r.tx = c.d > 0 ? it.x + G.pad : it.x - G.pad - c.w; r.ty = R.dirY < 0 ? -R.pack.far[i] : R.pack.near[i];
       r.ci = it.j; r.lead = 2; r.ldx = c.d > 0 ? -G.pad : c.w + G.pad; r.ltop = R.dirY > 0; r.xe = r.xt = 0; r.q = [it.x, it.ay]; r.e = [it.x, r.ty];
       shown.push(r);
@@ -810,7 +876,7 @@ function gsxLbLayout(S, o, now) {
         for (r of S.recs) if (r.rc && r.rc[2] > tx0 - 6 && r.rc[0] < tx0 + M.colW + 6 && (band = gsxLbBand(S, r, o.anchors.get(r.key), o.cam, W, H, tx0 - 6, tx0 + M.colW + 6))) blkT.push([-1e9, band[0] - 5, 1e9, band[1] + 5]);
         var frT = gsxLbFree(tx0 - 6, tx0 + M.colW + 6, y0, y1, blkT, rowH + 10)[0];
         if (!frT || frT[0] > y0 + 1 || frT[1] > y0 + (y1 - y0) * 0.6) continue;
-        var gt = { side: 2, span: frT, x0: tx0, w: M.colW, xE: 0, xT: 0, list: [] }; groups.push(gt); slots.push([gt, 0, 2]); capT++;
+        var gt = { side: 2, span: frT, x0: tx0, w: M.colW, xE: 0, xT: 0, stub: M.stub, list: [] }; groups.push(gt); slots.push([gt, 0, 2]); capT++;
       }
     }
     if (xRe - xLe >= 20) add(1, xRe - 2, W - ins.right, xRe, blkR);
@@ -822,31 +888,53 @@ function gsxLbLayout(S, o, now) {
       // Leaving a part out has a price that rises with how much the part matters (a listed add-on is all but
       // certain to show, a pin gives way easily), and the parts that matter most get the shortest leaders.
       // A label already up leans towards staying where it is.
-      var pool = cand.slice(0, Math.min(want, room + 6)), nP = pool.length, nS = slots.length, nB = Math.max(0, nS - room);
+      var pool = cand.slice(0, Math.min(want, room + 6));
       var obst = [{ rec: null, rc: capRc, w: 2, pt: null }], k;
       for (r of S.recs) if (r.rc) obst.push({ rec: r, rc: r.rc, pt: pool.indexOf(r) >= 0 ? r.sp[0] : null });
       for (G of groups) if (G.side === 2) obst.push({ rec: null, top: G, w: 1.5, pt: null, rc: [G.x0 - 3, Math.max(G.span[0], G.span[1] - 12 - rowH * 1.4), G.x0 + G.w + 3, G.span[1] - 6] });
       var unit = Math.max(150, (xRe - xLe) / 2);          // about the longest leader a part in the middle needs
-      var cost = [], wt = [1.5, 1.15, 1, 1], miss = [13 * unit, 2.6 * unit, 1.65 * unit, 0.9 * unit];
-      for (i = 0; i < nP; i++) {
-        r = pool[i]; var row = new Array(nS + nP);
-        for (k = 0; k < nS; k++) row[k] = wt[r.tier] * (gsxLbReach(r, slots[k][0], slots[k][1] - r.h / 2, obst, slots[k][2])[0] + (r.placed && r.side !== "lrt".charAt(slots[k][0].side) ? 36 : 0));
-        for (k = 0; k < nP; k++) row[nS + k] = k === i ? miss[r.tier] * (r.placed ? 1.25 : 1) : 1e9;
-        cost.push(row);
-      }
-      // rows beyond the number of labels this view is meant to carry are taken out of play (the least useful ones)
-      for (i = 0; i < nB; i++) { var rowB = new Array(nS + nP); for (k = 0; k < nS + nP; k++) rowB[k] = k < nS ? 0 : 1e9; cost.push(rowB); }
-      var at = gsxLbAssign(cost);
-      for (i = 0; i < nP; i++) if (at[i] >= 0 && at[i] < nS && cost[i][at[i]] < 1e8) slots[at[i]][0].list.push(pool[i]);
+      var wt = [1.5, 1.15, 1, 1], miss = [13 * unit, 2.6 * unit, 1.65 * unit, 0.9 * unit];
+      var pair = function (pl, sl, rm) {
+        // pairs the parts in pl with the places in sl or with "not shown"; rm: how many labels there may be
+        var nP = pl.length, nS = sl.length, nB = Math.max(0, nS - rm), cost = [], a, b, q;
+        for (a = 0; a < nP; a++) {
+          q = pl[a]; var row = new Array(nS + nP);
+          for (b = 0; b < nS; b++) row[b] = wt[q.tier] * (gsxLbReach(q, sl[b][0], sl[b][1] - q.h / 2, obst, sl[b][2])[0] + (q.placed && (q.grp || q.side) !== "lrt".charAt(sl[b][0].side) ? 36 : 0));
+          for (b = 0; b < nP; b++) row[nS + b] = b === a ? miss[q.tier] * (q.placed ? 1.25 : 1) : 1e9;
+          cost.push(row);
+        }
+        // rows beyond the number of labels this view is meant to carry are taken out of play (the least useful ones)
+        for (a = 0; a < nB; a++) { var rowB = new Array(nS + nP); for (b = 0; b < nS + nP; b++) rowB[b] = b < nS ? 0 : 1e9; cost.push(rowB); }
+        var at = gsxLbAssign(cost), out = [];
+        for (a = 0; a < nP; a++) out.push(at[a] >= 0 && at[a] < nS && cost[a][at[a]] < 1e8 ? sl[at[a]] : null);
+        if (S.trace) S.trace.push("slots " + sl.map(function (x, n) { return n + ":" + "LRT".charAt(x[0].side) + Math.round(x[1]) + "/" + x[2] + "[" + Math.round(x[0].span[0]) + "-" + Math.round(x[0].span[1]) + "]"; }).join(" ") + " room " + rm + " | " + pl.map(function (x, n) { return x.name.slice(0, 14) + "(t" + x.tier + (x.placed ? x.grp || x.side : "") + ")>" + at[n] + ": " + cost[n].slice(0, nS).map(function (v) { return v > 1e9 ? "-" : Math.round(v); }).join(",") + " miss " + Math.round(cost[n][nS + n]); }).join(" | "));
+        return out;
+      };
+      var got = pair(pool, slots, room), tops = [];
+      for (i = 0; i < pool.length; i++) if (got[i] && got[i][0].side === 2) { got[i][0].list.push(pool[i]); tops.push(pool[i]); }
       shown = [];
-      // the top row first: where its labels stand is then something the columns' leaders keep off
+      // The top row first. Where its labels and their leaders stand is then something the columns keep off:
+      // the parts that are left are paired with the columns' rows once more, this time around the top row.
       obst = obst.filter(function (ob) { return !ob.top; });
       for (G of groups) if (G.side === 2) for (r of G.list) {
         var ct = gsxLbReach(r, G, 0, obst, 2);
-        r.side = "t"; r.tx = G.x0 + (G.w - r.w) / 2; r.ty = Math.max(G.span[0], G.span[1] - 10 - r.h);
-        r.ci = ct[1]; r.lead = 1; r.e = [ct[3], ct[4]]; r.q = r.sp[r.ci]; r.ldx = ct[3] - r.tx; r.ltop = false; r.xe = r.xt = 0;
+        if (ct[2] >= 2) {
+          var bd = ct[2] === 2 ? 1 : -1;
+          r.side = bd > 0 ? "l" : "r"; r.tx = bd > 0 ? G.x0 + G.w - r.w : G.x0; r.ty = ct[5];
+          r.lead = 0; r.xt = bd > 0 ? G.x0 + G.w + 6 : G.x0 - 6; r.xe = ct[3]; r.ldx = 0;
+        } else {
+          r.side = "t"; r.tx = G.x0 + (G.w - r.w) / 2; r.ty = Math.max(G.span[0], G.span[1] - 10 - r.h);
+          r.lead = 1; r.ldx = ct[3] - r.tx; r.xe = r.xt = 0;
+        }
+        r.grp = "t"; r.ci = ct[1]; r.e = [ct[3], ct[4]]; r.q = r.sp[r.ci]; r.ltop = false;
         obst.push({ rec: r, w: 3, pt: null, rc: [r.tx - 4, r.ty - 3, r.tx + r.w + 4, r.ty + r.h + 3] });
+        obst.push({ rec: r, seg: [r.e, r.q], w: 140 });
       }
+      if (tops.length) {
+        pool = pool.filter(function (x) { return tops.indexOf(x) < 0; });
+        got = pair(pool, slots.filter(function (x) { return x[0].side !== 2; }), room - tops.length);
+      }
+      for (i = 0; i < pool.length; i++) if (got[i] && got[i][0].side !== 2) got[i][0].list.push(pool[i]);
       for (G of groups) {
         var list = G.list;
         if (G.side === 2) continue;
@@ -890,6 +978,7 @@ function gsxLbLayout(S, o, now) {
         for (r of G.list) {
           if (G.side) { r.side = "r"; r.tx = xRt; r.xt = xRt - 6; r.xe = xRe; }
           else { r.side = "l"; r.tx = xLt - r.w; r.xt = xLt + 6; r.xe = xLe; }
+          r.grp = r.side;
         }
       }
       for (G of groups) for (r of G.list) { shown.push(r); if (G.side === 2) nTop++; else if (!G.side) nLeft++; }
@@ -921,7 +1010,11 @@ function gsxLbLayout(S, o, now) {
   var ni = cur && S.walked ? shown.indexOf(cur) : -1;
   S.ti = ni >= 0 ? ni : S.walked ? Math.min(S.ti, Math.max(0, shown.length - 1)) : 0;
   var cs = S.cap.style, cb = S.capBox;
-  if (cb) { cs.width = Math.round(cb.w) + "px"; cs.left = Math.round(cb.x - cb.w / 2) + "px"; cs.bottom = Math.round(cb.b) + "px"; }
+  if (cb) {
+    var cwNow = Math.round(cb.w) + "px", cwNew = cs.width !== cwNow;
+    cs.width = cwNow; cs.left = Math.round(cb.x - cb.w / 2) + "px"; cs.bottom = Math.round(cb.b) + "px";
+    if (cwNew) gsxLbCapTune(S);
+  }
 }
 // A label beside a part, for the part being described where the columns do not carry it (narrow views, or a
 // small part that has no label of its own): tries the corners around the part and takes the first clear one.
@@ -996,12 +1089,20 @@ function gsxLbCapRun(S) {
   cap.removeAttribute("data-run");
   if (run) { void cap.offsetWidth; cap.setAttribute("data-run", ""); }
 }
+function gsxLbCapTune(S) {
+  // what hangs on the caption's width: whether its category fits, and whether its name takes two lines
+  var cap = S.cap; if (!cap || S.capCat == null) return;
+  var ck = cap.querySelector(".gsx-lbc-k"), nm = cap.querySelector(".gsx-lbc-n");
+  if (ck) gsxLbFit(ck, ck, S.capCat);
+  if (nm) { if (nm.offsetHeight > (S.M ? S.M.cn : 17) * 1.7) cap.setAttribute("data-n2", ""); else cap.removeAttribute("data-n2"); }
+}
 function gsxLbCaption(S, rec) {
   var cap = S.cap; if (!cap) return;
   var q = function (c) { return cap.querySelector(c); }, n = S.shown.length, i = S.shown.indexOf(rec);
   q(".gsx-lbc-i").textContent = i >= 0 ? (i < 9 ? "0" : "") + (i + 1) + " / " + (n < 10 ? "0" : "") + n : "\u2022";
-  q(".gsx-lbc-k").textContent = rec.cat;
+  S.capCat = String(rec.cat || ""); q(".gsx-lbc-k").textContent = S.capCat;
   gsxLbName(q(".gsx-lbc-n"), rec.name);
+  gsxLbCapTune(S);
   q(".gsx-lbc-d").textContent = rec.desc;
   var w = q(".gsx-lbc-w"); w.textContent = "";
   if (rec.note) { var b = document.createElement("b"); b.textContent = rec.noteK; w.appendChild(b); w.appendChild(document.createTextNode(rec.note)); }
