@@ -3050,7 +3050,7 @@ function gsxFitV(state, reasons, headline, extra) {
 }
 function gsxFitGu(def, build, slot, opt) {
   if (def && def.id === "revolver") return gsxRvGu(def, build, slot, opt); // real_fit_rv.js
-  if (def && gsxLgIs(def.id)) return gsxLgGu(def, build, slot, opt); // real_fit_lg.js (AR-15, bullpup)
+  if (def && gsxLgIs(def.id)) return gsxLgGu(def, build, slot, opt); // real_fit_lg.js (AR-15, bullpup, carbine)
   if (!def || (def.id !== "pistol" && def.id !== "m1911" && def.id !== "hammer") || !slot || !opt || !build) return null;
   if (slot.id !== "optic" && slot.id !== "opticPlate") return null;
   var fit = gsxFitFor(build);
@@ -3099,7 +3099,7 @@ function gsxFitHide(build, slot, opt) {
   try {
     if (!slot || !opt || !build) return false;
     if (build.platform === "revolver") return gsxRvHide(build, slot, opt); // real_fit_rv.js
-    if (gsxLgIs(build.platform)) return gsxLgHide(build, slot, opt); // real_fit_lg.js (AR-15, bullpup)
+    if (gsxLgIs(build.platform)) return gsxLgHide(build, slot, opt); // real_fit_lg.js (AR-15, bullpup, carbine)
     // the hammer-fired pistol: a gun in the table lists its makers' plates and the optics they carry; no plates otherwise
     if (build.platform === "hammer") {
       if (slot.id !== "optic" && slot.id !== "opticPlate") return false;
@@ -3149,7 +3149,7 @@ function gsxFitOrder(build, slot, list) {
 function gsxFitShown(def, slot, mode) {
   try {
     if (def && def.id === "revolver") return gsxRvShown(def, slot, mode); // real_fit_rv.js
-    if (def && gsxLgIs(def.id)) return gsxLgShown(def, slot, mode); // real_fit_lg.js (AR-15, bullpup)
+    if (def && gsxLgIs(def.id)) return gsxLgShown(def, slot, mode); // real_fit_lg.js (AR-15, bullpup, carbine)
     if (def && def.id === "hammer" && slot && slot.id === "opticPlate") {
       var bH = ue.getState().build, fH = gsxFitFor(bH);
       if (!fH || !fH.sys.plates.length) return false;
@@ -3197,7 +3197,7 @@ function gsxFitSw(Sw, v) {
 function gsxFitNote(slot, kind) {
   try {
     var stR = ue.getState(); if (stR.def && stR.def.id === "revolver") return gsxRvNote(slot, kind, stR); // real_fit_rv.js
-    if (stR.def && gsxLgIs(stR.def.id)) return gsxLgNote(slot, kind, stR); // real_fit_lg.js (AR-15, bullpup)
+    if (stR.def && gsxLgIs(stR.def.id)) return gsxLgNote(slot, kind, stR); // real_fit_lg.js (AR-15, bullpup, carbine)
     if (!slot || (slot.id !== "optic" && slot.id !== "opticPlate")) return null;
     var st = ue.getState(); if (!st.def || (st.def.id !== "pistol" && st.def.id !== "m1911" && st.def.id !== "hammer")) return null;
     var fit = gsxFitFor(st.build); if (!fit) return null;

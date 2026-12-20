@@ -18,6 +18,12 @@
 // Bullpups (12-20): the same optics, mounts and rules on the bullpup platform (an Optic mount slot before its
 // magnifier, hookpost on its reconcile Zbt), with each bullpup's own rail, sights and, on the FN PS90, the
 // low-profile mounts HB Industries makes in place of its rail (GSX_LG_GUNS extra).
+// Pistol-calibre carbines (12-20): the same on the pcc platform (an Optic mount slot before its magnifier, hookpost on
+// its reconcile V1t). AR-pattern 9 mm carbines and pistols are AR flat-tops; the others carry a Picatinny rail on the
+// receiver or on the fore-end (the folding SUB2000s and the FPC). Three need a rail before any optic, as the Beryl
+// does: the HK SP5 and SP5K-PDW (HK's clamp-on rail), the Henry Homesteader (Talley's rail) and the HK USC (HK's
+// receiver rail). The AK-pattern pistols wait for the AK step, and the Desert Eagles and the Kel-Tec P50 (handguns
+// catalogued here) keep the base app's list for now (kind "skip": no fit record).
 
 // ---- sources (read 12-20)
 (function () {
@@ -88,7 +94,25 @@
     lgHbiAr: O("https://www.americanrifleman.org/content/preview-hb-industries-fn-p90-ps90-low-profile-optic-mount", "American Rifleman", "Preview: HB Industries FN P90/PS90 low profile optic mount ($104 MSRP): replaces the top M1913 rail and lowers the optic over the bore"),
     lgRdb: O("https://www.gunsamerica.com/blog/kel-tec-rdb-review", "GunsAmerica", "Kel-Tec RDB review: ships without sights, with ample rail for an optic"),
     lgRdbC: O("https://www.gunsandammo.com/editorial/review-kel-tec-rdb-c-5-56-nato/247559", "Guns & Ammo", "Review: Kel-Tec RDB-C 5.56 NATO: sights, none"),
-    lgMdrx: O("https://www.americanrifleman.org/articles/2021/3/12/nra-gun-of-the-week-desert-tech-mdrx", "American Rifleman", "NRA Gun of the Week: Desert Tech MDRX: sights, none; a Picatinny rail covers its top")
+    lgMdrx: O("https://www.americanrifleman.org/articles/2021/3/12/nra-gun-of-the-week-desert-tech-mdrx", "American Rifleman", "NRA Gun of the Week: Desert Tech MDRX: sights, none; a Picatinny rail covers its top"),
+    // the pistol-calibre carbines
+    lgRugerPc: M("https://ruger.com/products/pcCarbine/specSheets/19102.html", "Ruger", "PC Carbine 19102 ($799 suggested retail): optics and optic mounts that extend more than .275 in below the top of the rail may not fit; adjustable ghost ring rear sight, protected blade front"),
+    lgSaintV9: M("https://www.springfield-armory.com/ar-series/saint-victor-ar-15-rifles/saint-victor-9mm-carbine/", "Springfield Armory", "SAINT Victor 9mm Carbine, STV91609B ($1,327): low-profile spring-loaded adjustable flip-up sights come standard"),
+    lgCx4: O("https://www.americanrifleman.org/content/beretta-cx4-storm-a-space-age-pistol-caliber-carbine", "American Rifleman", "Beretta Cx4 Storm: a space-age pistol caliber carbine (December 2021; $899 in 9 mm): a full-length aluminium rail on top for an optic; post front and aperture rear sights protected by polymer wings"),
+    lgHiPt: O("https://www.pewpewtactical.com/hi-point-model-995ts-review/", "Pew Pew Tactical", "Hi-Point 995TS review: multiple Picatinny rails; the rear peep sight sits a bit low; a red dot recommended"),
+    lgSub2g2: O("https://www.gunsamerica.com/blog/folding-9mm-carbine-kel-tecs-new-sub-2000-gen-ii-9mm", "GunsAmerica", "Folding 9mm carbine: Kel-Tec's new SUB-2000 Gen II (July 2016): an optic on the top rail without an offset mount keeps the carbine from folding all the way"),
+    lgSub2g3: O("https://www.americanrifleman.org/content/wringing-out-the-keltec-sub2000-gen3-folding-pcc", "American Rifleman", "Wringing out the KelTec SUB2000 Gen3 folding PCC (November 2024; $499 suggested retail): a 12.75 in Picatinny rail moulded into the rotating fore-end, so it folds with an optic installed; no iron sights"),
+    lgFpc: O("https://www.americanrifleman.org/content/the-smith-wesson-m-p-fpc-a-low-profile-pcc", "American Rifleman", "The Smith & Wesson M&P FPC: a low-profile PCC (October 2023): an M1913 rail on top of the handguard, which folds to the side with the barrel, so the optic stays on and kept a repeatable zero; not supplied with sights"),
+    lgPtr9: R("https://www.classicfirearms.com/ptr-601-9ct-9mm-blowback-pistol/", "Classic Firearms", "PTR 601 9CT 9mm blowback pistol ($1,899.99): a precision-welded top rail for an optic, or the traditional iron sights"),
+    lgAp5: O("https://www.thefirearmblog.com/blog/2022/02/24/tfb-review-century-arms-ap5/", "TFB (The Firearm Blog)", "TFB review: the Century Arms AP5 (February 2022; $1,999.99 MSRP): comes with a Picatinny rail mount for optics, which held zero for seven months"),
+    lgSp5Hk: M("https://hk-usa.com/product/sp5/", "Heckler & Koch USA", "SP5 ($3,679): HK lists the SP5/SP5K Picatinny rail, 50226207, as an accessory at $369 MSRP"),
+    lgSp5Ar: O("https://www.americanrifleman.org/articles/2021/1/18/still-rollin-heckler-kochs-sp5-pistol", "American Rifleman", "Still rollin': Heckler & Koch's SP5 pistol (January 2021): no built-in optics mounting; a clamp-on Picatinny rail or HK's claw mount; HK does not supply the SP5 with a rail; drum rear sight, hooded post front"),
+    lgSp5kSi: O("https://www.shootingillustrated.com/articles/2020/12/14/review-heckler-koch-sp5k-pdw", "Shooting Illustrated", "Review: Heckler & Koch SP5K-PDW (December 2020; $2,799): clamp-on rails that engage four small tabs on the receiver; with the HK or MFI rail on, the iron sights can still be used"),
+    lgSp5Rail: R("https://www.eurooptic.com/hk-sp5-sp5k-picatinny-rail-50226207", "EuroOptic", "HK SP5/SP5K Picatinny rail, 50226207 ($293.99, was $354.99)"),
+    lgHenryH27: M("https://www.henryusa.com/firearm/h27-homesteader-carbine/", "Henry Repeating Arms", "Homesteader 9mm carbine (H027-H9 $928; H027-H9G, H027-H9S and H027N-H9G $959): the receiver is drilled and tapped for a Weaver 63B base; adjustable aperture rear sight, screw-on post front"),
+    lgTalleyH27: R("https://www.eurooptic.com/talley-picatinny-rail-for-henry-homesteader-h024-h023-model-x-hush-crusr-marlin-p00252336", "EuroOptic", "Talley Picatinny rail for the Henry Homesteader (also listed for other Henry and Marlin models), P00252336 ($69.95)"),
+    lgUscTfb: O("https://cdn-fastly.thefirearmblog.com/blog/tfb-review-the-hk-usc-carbine-44816548", "TFB (The Firearm Blog)", "TFB review: the HK USC carbine: HK drills and taps the USC for Picatinny rails on the top and the handguard, and does not include them"),
+    lgUscRail: R("https://midwestgunworks.com/page/mgwi/prod/702393", "Midwest Gun Works", "Heckler & Koch SL8/USC Picatinny receiver rail, 702393 ($69.00): fits the HK USC, SL8 and UMP; aluminium; mounting screws included")
   });
 })();
 
@@ -149,7 +173,18 @@ var GSX_LG_MOUNTS = (function () {
       blurb: "The same HB Industries mount cut for the Trijicon MRO, which then needs no Picatinny mount of its own." },
     { id: "lg-hbi-ps90-aems", brand: "HB Industries", name: "FN P90/PS90 low profile optic mount, Holosun AEMS footprint", short: "HB Industries PS90 low mount, AEMS", usd: 104, fits: ["gx-holo-aems"], guns: ["fn-ps90"],
       what: "Holosun AEMS", h: "lower over the bore than on the factory rail", made: "the FN PS90, in place of its top rail", mat: "6061-T6 aluminium", src: ["lgHbi", "lgHbiAr"],
-      blurb: "The same HB Industries mount cut for the Holosun AEMS, in place of the mount in its box." }
+      blurb: "The same HB Industries mount cut for the Holosun AEMS, in place of the mount in its box." },
+    // rails three carbines need before any optic goes on (as the Beryl's does): they carry the optics that come with
+    // their own Picatinny mount
+    { id: "lg-hk-sp5-rail", brand: "Heckler & Koch", name: "SP5/SP5K Picatinny rail (50226207)", short: "HK SP5/SP5K Picatinny rail", usd: 369, fits: GSX_LG_BOXED, guns: ["hk-sp5", "hk-sp5k-pdw"],
+      what: "Optics with their own Picatinny mount", h: "Above the receiver; the iron sights stay usable", made: "the HK SP5 and SP5K, clamped to the tabs on top of the receiver", mat: "Aluminium", src: ["lgSp5Hk", "lgSp5Rail", "lgSp5kSi"],
+      blurb: "HK's own Picatinny rail for the SP5 and SP5K. It clamps to four small tabs on top of the receiver, and the iron sights can still be used with it on." },
+    { id: "lg-talley-homesteader", brand: "Talley", name: "Picatinny rail for the Henry Homesteader (P00252336)", short: "Talley Homesteader Picatinny rail", usd: 69.95, fits: GSX_LG_BOXED, guns: ["henry-homesteader-9mm"],
+      what: "Optics with their own Picatinny mount", h: "On top of the receiver", made: "the Henry Homesteader, on its receiver", src: ["lgTalleyH27", "lgHenryH27"],
+      blurb: "Talley's Picatinny rail made for the Henry Homesteader, whose receiver Henry drills and taps for a scope base. An optic clamps to it with its own mount." },
+    { id: "lg-hk-usc-rail", brand: "Heckler & Koch", name: "SL8/USC Picatinny receiver rail (702393)", short: "HK USC Picatinny receiver rail", usd: 69, fits: GSX_LG_BOXED, guns: ["hk-usc"],
+      what: "Optics with their own Picatinny mount", h: "On top of the receiver", made: "the HK USC (and the SL8 and UMP), with its mounting screws", mat: "Aluminium", src: ["lgUscRail", "lgUscTfb"],
+      blurb: "HK's own Picatinny rail for the top of the USC's receiver, sold with its mounting screws. TFB's review says HK drills and taps the USC for it but does not include one." }
   ].map(gsxLgMount);
 })();
 function gsxLgMounts() { return GSX_LG_MOUNTS; }
@@ -196,7 +231,24 @@ var GSX_LG_SYS = {
     needs: "The {g} carries the {o} on the Picatinny rail along the top of its receiver.",
     noteS: "Every optic here goes on the {g}'s top rail. Mount in box: its own mount sets the height. Needs mount: the mount it needs is fitted for you.",
     noteL: "The {g} carries optics on the Picatinny rail along the top of its receiver. The optics and mounts are the ones an AR-15 takes, and the mount each one needs is fitted for you; the co-witness heights their makers give are for AR-15 iron sights." },
-  beryl: { label: "FB Radom's Picatinny optics rail for the Beryl (sold separately)", ar: 0, rail: "lg-fbr-beryl",
+  railfore: { label: "Picatinny rail on top of the fore-end", ar: 0,
+    needs: "The {g} carries the {o} on the Picatinny rail along the top of its fore-end.",
+    noteS: "Every optic here goes on the {g}'s fore-end rail. Mount in box: its own mount sets the height. Needs mount: the mount it needs is fitted for you.",
+    noteL: "The {g} carries optics on the Picatinny rail along the top of its fore-end. The optics and mounts are the ones an AR-15 takes, and the mount each one needs is fitted for you; the co-witness heights their makers give are for AR-15 iron sights." },
+  // needs a rail first: rail = the mount id fitted for every optic, railOf = the rail as the sentences name it
+  hksp5: { label: "HK's SP5/SP5K Picatinny rail, clamped to the receiver (sold separately)", ar: 0, rail: "lg-hk-sp5-rail", railOf: "HK's SP5/SP5K Picatinny rail",
+    needs: "On the {g}, the {o} clamps with its own mount to HK's Picatinny rail, which grips the top of the receiver.",
+    noteS: "The {g} takes an optic on HK's clamp-on Picatinny rail. Needs rail: the rail is fitted for you, and the optic clamps to it with the mount in its box. Only optics with their own Picatinny mount are listed.",
+    noteL: "The {g} has no optics mount of its own: an optic goes on a clamp-on Picatinny rail such as HK's, which grips the top of the receiver (HK's claw mount is the other way). HK's rail is fitted for you, and the optic clamps to it with the mount in its box. Only optics that come with their own Picatinny mount are listed: on the raised rail, no source gives the height a riser or cantilever mount would put an optic at." },
+  homesteader: { label: "Talley's Picatinny rail on the receiver (sold separately)", ar: 0, rail: "lg-talley-homesteader", railOf: "Talley's Picatinny rail",
+    needs: "On the {g}, the {o} clamps with its own mount to Talley's Picatinny rail on top of the receiver.",
+    noteS: "The {g} takes an optic on a rail on its receiver. Needs rail: Talley's Picatinny rail is fitted for you, and the optic clamps to it with the mount in its box. Only optics with their own Picatinny mount are listed.",
+    noteL: "Henry drills and taps the {g}'s receiver for a Weaver 63B base. Talley makes a Picatinny rail for the Homesteader, fitted for you, and the optic clamps to it with the mount in its box. Only optics that come with their own Picatinny mount are listed: no source gives the height a riser or cantilever mount would put an optic at on this carbine." },
+  usc: { label: "HK's Picatinny receiver rail (sold separately)", ar: 0, rail: "lg-hk-usc-rail", railOf: "HK's receiver rail",
+    needs: "On the {g}, the {o} clamps with its own mount to HK's Picatinny rail on top of the receiver.",
+    noteS: "The {g} takes an optic on a rail screwed to its receiver. Needs rail: HK's receiver rail is fitted for you, and the optic clamps to it with the mount in its box. Only optics with their own Picatinny mount are listed.",
+    noteL: "The {g} takes a Picatinny rail screwed to the top of its receiver; HK's own receiver rail is fitted for you, and the optic clamps to it with the mount in its box. Only optics that come with their own Picatinny mount are listed: no source gives the height a riser or cantilever mount would put an optic at on this carbine." },
+  beryl: { label: "FB Radom's Picatinny optics rail for the Beryl (sold separately)", ar: 0, rail: "lg-fbr-beryl", railOf: "FB Radom's optics rail",
     needs: "On the Beryl, the {o} clamps with its own mount to FB Radom's Picatinny optics rail, which places it above the iron sight picture.",
     noteS: "The Beryl takes an optic on FB Radom's optics rail. Needs rail: the rail is fitted for you, and the optic clamps to it with the mount in its box. Only optics with their own Picatinny mount are listed.",
     noteL: "The Beryl takes an optic on FB Radom's Picatinny optics rail, made for its rear trunnion and rear sight, which places the optic above the iron sight picture; the rail is fitted for you. Only optics that come with their own Picatinny mount are listed: the rail already raises the optic, and no source gives the height a riser or cantilever mount would put it at." }
@@ -224,15 +276,35 @@ var GSX_LG_GUNS = {
     note: { txt: "FN fits a MIL-STD 1913 rail with a backup iron sight. HB Industries makes low-profile mounts that take that rail's place and hold an Aimpoint Micro-footprint dot, an MRO or an AEMS lower over the bore.", src: "lgHbiAr" } },
   "keltec-rdb-223": { kind: "rail", src: "lgRdb", note: { txt: "It ships without sights, so the rail is for the optic or sights you add.", src: "lgRdb" } },
   "kel-tec-rdb-c": { kind: "rail", src: "lgRdbC", note: { txt: "It ships without sights, so the rail is for the optic or sights you add.", src: "lgRdbC" } },
-  "desert-tech-mdrx": { kind: "rail", src: "lgMdrx", note: { txt: "No sights come with it: a Picatinny rail covers its top for the optic or sights you add.", src: "lgMdrx" } }
+  "desert-tech-mdrx": { kind: "rail", src: "lgMdrx", note: { txt: "No sights come with it: a Picatinny rail covers its top for the optic or sights you add.", src: "lgMdrx" } },
+  // pistol-calibre carbines (the pcc platform): a gun not listed gets the platform's rail on top of the receiver
+  "springfield-saint-victor-9mm": { kind: "ar", src: "lgSaintV9", note: { txt: "Springfield fits it with low-profile, spring-loaded flip-up sights as standard.", src: "lgSaintV9" } },
+  "ruger-pc-carbine-19102": { kind: "rail", src: "lgRugerPc", note: { txt: "Ruger notes that optics and optic mounts that reach more than 0.275 in below the top of the rail may not fit the PC Carbine. Its own sights are an adjustable ghost-ring rear and a protected blade front.", src: "lgRugerPc" } },
+  "beretta-cx4-storm": { kind: "rail", src: "lgCx4", note: { txt: "Its iron sights, a post front and an aperture rear, adjust for windage and elevation and are protected by polymer wings.", src: "lgCx4" } },
+  "hi-point-995ts-carbine": { kind: "rail", src: "lgHiPt", note: { txt: "Pew Pew Tactical's reviewer found the rear peep sight a bit low and had to crunch down on the stock; with a red dot, which they recommend, that no longer matters.", src: "lgHiPt" } },
+  "kel-tec-sub2000-gen2": { kind: "railfore", src: "lgSub2g2", note: { txt: "An optic on its top rail keeps it from folding all the way unless the optic sits on an offset mount.", src: "lgSub2g2" } },
+  "keltec-sub2000-gen3": { kind: "railfore", src: "lgSub2g3", note: { txt: "Its 12.75 in rail is moulded into the fore-end, which turns as the carbine folds, so it folds in half with the optic still on. This version has no iron sights.", src: "lgSub2g3" } },
+  "smith-wesson-mp-fpc": { kind: "railfore", src: "lgFpc", note: { txt: "The rail is on top of the handguard, which folds to the side with the barrel, so the optic stays on when it folds; in American Rifleman's test it kept a repeatable zero. It comes without sights.", src: "lgFpc" } },
+  "ptr-industries-ptr-9ct": { kind: "rail", src: "lgPtr9", note: { txt: "Its precision-welded top rail takes an optic, and it keeps the traditional iron sights.", src: "lgPtr9" } },
+  "century-arms-ap5": { kind: "rail", src: "lgAp5", note: { txt: "Century includes a Picatinny rail mount for optics; TFB's reviewer kept an optic on it for seven months and it held zero.", src: "lgAp5" } },
+  "hk-sp5": { kind: "hksp5", src: "lgSp5Ar", srcs: ["lgSp5Ar", "lgSp5Hk"], note: { txt: "HK does not supply the SP5 with a rail: an optic goes on a clamp-on Picatinny rail such as HK's, or on HK's quick-detach claw mount. Its own sights are a drum rear and a hooded post front.", src: "lgSp5Ar" } },
+  "hk-sp5k-pdw": { kind: "hksp5", src: "lgSp5kSi", srcs: ["lgSp5kSi", "lgSp5Hk"], note: { txt: "Its only optics mounts are clamp-on rails that grip four small tabs on the receiver; with HK's rail on, the iron sights can still be used.", src: "lgSp5kSi" } },
+  "henry-homesteader-9mm": { kind: "homesteader", src: "lgHenryH27", srcs: ["lgHenryH27", "lgTalleyH27"], note: { txt: "Henry fits an adjustable aperture rear sight and a screw-on post front.", src: "lgHenryH27" } },
+  "hk-usc": { kind: "usc", src: "lgUscTfb", srcs: ["lgUscTfb", "lgUscRail"], note: { txt: "TFB's review says HK drills and taps the USC for Picatinny rails on the top and the handguard but does not include them.", src: "lgUscTfb" } }
 };
 // other designs with a Picatinny top rail (no page of theirs was read for it: the generic rail text)
 ["fn-scar-16s", "fn-scar-17s", "fn-scar-20s", "fn-scar-16s-nrch", "sig-sauer-mcx-spear", "sig-sauer-mcx-spear-lt", "sig-sauer-mcx-spear-lt-762x39-16", "sig-sauer-mcx-regulator"].forEach(function (id) { GSX_LG_GUNS[id] = GSX_LG_GUNS[id] || { kind: "rail" }; });
+// AR-pattern carbines and pistols on the pcc platform, no page of theirs read for the rail (the AR flat-top text)
+["psa-ar-v-16-9mm", "smith-wesson-mp15-pistol", "hk-mr556-a4-pistol-11", "cmmg-banshee"].forEach(function (id) { GSX_LG_GUNS[id] = GSX_LG_GUNS[id] || { kind: "ar" }; });
+// not done here yet: the AK-pattern pistols (with the AK step) and the handguns catalogued on the pcc platform (the
+// Desert Eagles, the Kel-Tec P50); they keep the base app's optics list
+["zastava-zpap-m92", "zastava-arms-zpap85", "century-arms-mini-draco", "century-arms-micro-draco", "kalashnikov-usa-kp-9", "palmetto-state-armory-ak-v",
+ "magnum-research-desert-eagle-mark-xix-50ae", "magnum-research-desert-eagle-mark-xix-44mag", "magnum-research-desert-eagle-mark-xix-357", "kel-tec-p50"].forEach(function (id) { GSX_LG_GUNS[id] = { kind: "skip" }; });
 var GSX_LG_CANT = "Barrett cants this rail 27 MOA for long range, so at 100 yards an optic on it starts out shooting about 27 MOA (some 28 in) high and needs that much downward adjustment to zero there.";
 
 // ---- the platforms this file handles, each with the kind a gun not in the table (and the base build) gets, and
 // the name the base build goes by
-var GSX_LG_PLAT = { ar15: { kind: "ar", name: "AR-15" }, bullpup: { kind: "rail", name: "bullpup" } };
+var GSX_LG_PLAT = { ar15: { kind: "ar", name: "AR-15" }, bullpup: { kind: "rail", name: "bullpup" }, pcc: { kind: "rail", name: "carbine" } };
 function gsxLgIs(id) { return !!(id && GSX_LG_PLAT[id]); }
 
 // ---- lookups
@@ -246,6 +318,7 @@ function gsxLgFitFor(b) {
   try {
     if (!b || !gsxLgIs(b.platform)) return null;
     var g = (b.firearmId && GSX_LG_GUNS[b.firearmId]) || null, kind = g ? g.kind : GSX_LG_PLAT[b.platform].kind, sys = GSX_LG_SYS[kind];
+    if (!sys) return null; // kind "skip": not done here yet
     var srcs = g ? g.srcs || (g.src ? [g.src] : []) : [];
     return { id: b.firearmId || null, plat: b.platform, gun: { name: gsxLgName(b.firearmId, b.platform), kind: kind, src: g && g.src || null, srcs: srcs, cant: g && g.cant || 0, note: g && g.note || null, extra: g && g.extra || null }, sys: sys };
   } catch (e) { return null; }
@@ -285,12 +358,13 @@ function gsxLgGu(def, build, slot, opt) {
     if (!pp.gsxLg) return null;
     var srcR = pp.src.map(function (k) { return { code: "gsx.fit.src", text: gsxFitKind(k) === "retailer" ? "A licensed retailer's page for this mount, with its price." : gsxFitKind(k) === "other" ? "A published report on this mount." : "The maker's page for this mount.", source: gsxFitSrcOf(k) }; });
     if (pp.guns && pp.guns.indexOf(build.firearmId) < 0) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Made for " + pp.made + "." }].concat(srcR));
-    if (fit.sys.rail && opt.id !== fit.sys.rail) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "The Beryl takes an optic on FB Radom's own optics rail; no source gives the height this mount would put it at on that rail." }].concat(srcR));
+    if (fit.sys.rail && opt.id !== fit.sys.rail) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: gsxLgT("The {g} takes an optic on " + fit.sys.railOf + "; no source gives the height this mount would put it at on that rail.", fit) }].concat(srcR));
     var o = build.picks.optic ? gsxLgKo(build, "optic") : null;
     var fitsNames = pp.fits.map(function (id) { var x = gsxLgKo({ platform: build.platform, picks: { optic: id } }, "optic"); return x ? gsxFitName(x) : null; }).filter(Boolean);
     if (!o) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Carries " + (pp.guns ? pp.what.toLowerCase() : "the " + gsxFitList(fitsNames)) + ". This build has no optic yet: pick one first." }].concat(srcR));
     if (pp.fits.indexOf(o.id) < 0) return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "Made for " + (pp.guns ? pp.what.toLowerCase() : "the " + gsxFitList(fitsNames)) + ", not the " + gsxFitName(o) + "." }].concat(srcR));
-    var rr = gsxLgOptic(fit, o), box = rr.how === "box";
+    var rr = gsxLgOptic(fit, o), box = rr.how === "box", railM = !!fit.sys.rail && opt.id === fit.sys.rail;
+    if (railM) return gsxFitV("CONFIRMED", [{ code: "gsx.fit.plate", text: "Made for " + pp.made + ". The " + gsxFitName(o) + " clamps to it with its own mount." }].concat(srcR), "Documented fit: the rail the " + fit.gun.name + " needs", { how: "plate-ok" });
     return gsxFitV("CONFIRMED", [{ code: "gsx.fit.plate", text: (box ? "Sold separately, in place of the mount in the " + gsxFitName(o) + "'s box. " : "") + "Made for the " + gsxFitName(o) + ": " + pp.h + "." }].concat(srcR),
       box ? "Documented fit: another mount made for this optic" : "Documented fit: made for this optic", { how: "plate-ok" });
   }
@@ -302,7 +376,7 @@ function gsxLgGu(def, build, slot, opt) {
   if (fit.gun.cant) tail.push({ code: "gsx.fit.note", text: GSX_LG_CANT, source: gsxFitSrcOf(fit.gun.src) });
   if (!fit.sys.ar && rr2.how !== "none") tail.push({ code: "gsx.fit.note", text: "The co-witness heights its maker gives are for AR-15 iron sights." });
   if (rr2.how === "none")
-    return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: "The Beryl takes an optic on FB Radom's own optics rail, and only optics that come with their own Picatinny mount are listed for it. The " + gsxFitName(opt) + " needs a riser or cantilever mount as well, and no source gives the height that would put it at.", source: gsxFitSrcOf("lgBerylRail") }]);
+    return gsxFitV("INCOMPATIBLE", [{ code: "gsx.fit.incompatible", text: gsxLgT("The {g} takes an optic on " + fit.sys.railOf + ", and only optics that come with their own Picatinny mount are listed for it. The {o} needs a riser or cantilever mount as well, and no source gives the height that would put it at.", fit, opt), source: gsxFitSrcOf(fit.sys.rail && GSX_LG_MOUNT_BY_ID[fit.sys.rail] ? GSX_LG_MOUNT_BY_ID[fit.sys.rail].p.src[0] : null) }]);
   var r = rr2.r, reasons = [gunR];
   if (rr2.how === "box") {
     reasons.push({ code: "gsx.fit.direct", text: "In the box: " + r.box + ".", source: gsxFitSrcOf(r.src) });
@@ -314,14 +388,16 @@ function gsxLgGu(def, build, slot, opt) {
   if (rr2.rail) reasons.push({ code: "gsx.fit.direct", text: "Its own mount, in the box: " + r.box + ".", source: gsxFitSrcOf(r.src) });
   else reasons.push({ code: "gsx.fit.why", text: gsxLgT(r.why, fit, opt), source: gsxFitSrcOf(r.src) });
   rr2.mounts.forEach(function (m) { reasons.push({ code: "gsx.fit.plate", text: m.short + gsxLgUsd(m.p.usd) + ": " + m.p.h + "; carries the " + m.p.what + ".", source: gsxFitSrcOf(m.p.src[0]) }); });
-  return gsxFitV("CONFIRMED", reasons.concat(tail), rr2.rail ? "Documented fit on FB Radom's optics rail" : "Documented fit with a mount", { how: "mount", rail: rr2.rail ? 1 : 0, plates: rr2.mounts.map(function (m) { return m.id; }) });
+  return gsxFitV("CONFIRMED", reasons.concat(tail), rr2.rail ? "Documented fit on " + fit.sys.railOf : "Documented fit with a mount", { how: "mount", rail: rr2.rail ? 1 : 0, plates: rr2.mounts.map(function (m) { return m.id; }) });
 }
 
 // ---- lists: hidden options, whether the Optic mount slot is listed, notes
 function gsxLgHide(build, slot, opt) {
   try {
     if (!slot || !opt || (slot.id !== "optic" && slot.id !== "opticMount")) return false;
-    var fit = gsxLgFitFor(build); if (!fit) return false;
+    var fit = gsxLgFitFor(build);
+    // a gun not done yet (kind "skip") keeps the base app's optics and lists no mounts
+    if (!fit) return slot.id === "opticMount" && !(build && build.picks && build.picks.opticMount === opt.id);
     if (slot.id === "opticMount") {
       // only the mounts that carry the optic on the build (and the one on it, marked)
       if (build.picks && build.picks.opticMount === opt.id) return false;
@@ -385,11 +461,11 @@ function gsxLgPlates(o, sys) {
     var cur = b.picks.opticMount || null, rows = [];
     if (rr.how === "box" || rr.rail) rows.push({ id: "box-" + opt.id, m: opt.brand, n: "Mount in the box", sys: "In the optic's box", mat: null, oz: null, usd: null, note: "Comes with the " + gsxFitName(opt) + ": " + rr.r.box + ".", s: "fit:" + rr.r.src, cur: rr.how === "box" && !cur });
     rr.mounts.forEach(function (m) {
-      rows.push({ id: m.id, m: m.brand, n: m.name, sys: rr.rail ? "Sold separately, needed" : rr.how === "box" ? "Sold separately, in its place" : "Sold separately", mat: m.p.mat || null, h: m.p.h, oz: null, usd: m.p.usd, note: "For " + m.p.made + ". Carries the " + m.p.what + ".", s: "fit:" + m.p.src[0], cur: cur === m.id });
+      rows.push({ id: m.id, m: m.brand, n: m.name, sys: rr.rail ? "Sold separately, needed" : rr.how === "box" ? "Sold separately, in its place" : "Sold separately", mat: m.p.mat || null, h: m.p.h, oz: null, usd: m.p.usd, note: "For " + m.p.made + ". Carries " + (rr.rail ? m.p.what.charAt(0).toLowerCase() + m.p.what.slice(1) : "the " + m.p.what) + ".", s: "fit:" + m.p.src[0], cur: cur === m.id });
     });
     var lead = rr.how === "box" ? "The " + gsxFitName(opt) + " comes with its own mount" + (rr.mounts.length ? "; " + rr.mounts.length + (rr.mounts.length === 1 ? " other mount is" : " other mounts are") + " made for it." : ".")
       : rr.how === "mount" && !rr.rail ? rr.mounts.length + (rr.mounts.length === 1 ? " mount carries" : " mounts carry") + " the " + gsxFitName(opt) + " on the " + fit.gun.name + "."
-      : rr.rail ? "On the Beryl, the " + gsxFitName(opt) + " clamps with its own mount to FB Radom's optics rail." : "No mount listed for the " + fit.gun.name + " carries the " + gsxFitName(opt) + ".";
+      : rr.rail ? "On the " + fit.gun.name + ", the " + gsxFitName(opt) + " clamps with its own mount to " + fit.sys.railOf + "." : "No mount listed for the " + fit.gun.name + " carries the " + gsxFitName(opt) + ".";
     return gsxH("div", null,
       gsxH("p", { className: "gsx-d", style: { marginBottom: "6px" } }, lead),
       rows.length ? gsxH("div", { className: "gsx-grid2" }, rows.map(function (m) { return gsxH(GsxPlate, { key: m.id, m: m, cur: !!m.cur }); })) : null);
@@ -414,7 +490,7 @@ function gsxLgReconcile(res, before) {
     }
     if (r.how === "none") {
       picks.optic = null; picks.opticMount = null;
-      res.changes.push(gsxFitName(opt) + " removed: on the Beryl's optics rail only optics with their own Picatinny mount are listed.");
+      res.changes.push(gsxFitName(opt) + " removed: on " + fit.sys.railOf + " only optics with their own Picatinny mount are listed.");
       if (picks.magnifier) { picks.magnifier = null; res.changes.push("Magnifier removed: it only works behind a red dot."); }
       return null;
     }
@@ -426,7 +502,7 @@ function gsxLgReconcile(res, before) {
     var nm = r.mounts[0]; if (!nm) return null;
     picks.opticMount = nm.id;
     res.changes.push(mount ? gsxFitName(mount) + " swapped for the " + gsxFitName(nm) + ": the " + gsxFitName(opt) + " needs a mount made for it."
-      : "Optic mount fitted: the " + gsxFitName(nm) + (r.rail ? ", which the Beryl needs for any optic." : ", which the " + gsxFitName(opt) + " needs on the rail."));
+      : "Optic mount fitted: the " + gsxFitName(nm) + (r.rail ? ", which the " + fit.gun.name + " needs for any optic." : ", which the " + gsxFitName(opt) + " needs on the rail."));
   } catch (e) {}
   return null;
 }
