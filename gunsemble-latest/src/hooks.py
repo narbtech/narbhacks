@@ -632,3 +632,15 @@ rep('else if(e==="decel")o.add("polymer",Zu([i(-2.4,.1),i(0,.1)],44)),o.add("whi
     'else if(e==="solid")o.add("polymer",Zu([i(-2.4,.1),i(0,.1)],44)),o.add("rubber",Zu([i(-25,-4),i(-21,-.9),i(-12,.5),i(-2.4,.25)],44));else if(e==="decel")o.add("polymer",Zu([i(-2.4,.1),i(0,.1)],44)),o.add("white"')
 rep('jLe={thin:12,vent:26,decel:25,leather:18,adjustable:24}', 'jLe={thin:12,vent:26,decel:25,solid:25,leather:18,adjustable:24}')
 hookpost('zbt', 'gsxBaAssemble')
+
+# 1911 lights (12-21): the base app finds too little rail for any light on a Commander-length frame. The Staccato P,
+# drawn on the Commander frame, has a 4.4" barrel and a rail that takes a SureFire X300U (Safariland makes duty holsters
+# for the P with one): gsxM19RailOk (real_fit_1911.js) lists such pistols. The 3D assembler already places the light at
+# the rail's start when the base finds no room.
+rep('case"light":return qgt(t)?$Re(r,_ae(RV(t)))===null?"Too little rail on this short dust cover":null:"Needs a rail frame"',
+    'case"light":return qgt(t)?$Re(r,_ae(RV(t)))===null&&!gsxM19RailOk(t)?"Too little rail on this short dust cover":null:"Needs a rail frame"')
+
+# California roster note (12-21): the base note read "Only Gen 3 Glocks are on it", which on a Staccato or Dan Wesson
+# build sounds as if no other handgun is listed. Same facts, said of GLOCK's pistols only.
+rep('Only Gen 3 Glocks are on it; the new Glock V models were not yet listed as of May 2026.',
+    'Of GLOCK\'s pistols, only Gen 3 models are on it; the new GLOCK V models were not yet listed as of May 2026.')
