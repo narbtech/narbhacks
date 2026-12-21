@@ -11943,6 +11943,11 @@ function gsxFeatNote(T) {
     : "Makers' suggested prices and retailers' listed prices, checked " + when + ".") + " Parts the firearm ships with are in its price. Sellers change prices often.";
 }
 
+// a state-law flag on a card (gsxPartFlags): red when banned, amber when restricted or to check
+function gsxLawChip(F, on) {
+  if (!F) return null;
+  return gsxH("span", { key: "law", className: "gsxh-chip law-" + F.level, "data-testid": "home-lawflag", "data-level": F.level }, gsxIcon(F.level === "bad" ? "bad" : "warn", 12), (on ? "" : "If added: ") + F.t);
+}
 function GsxFeatCard(props) {
   var R = gsxR(), p = props.p, o = props.o, on = props.on, txt = GSX_FEAT_TXT[p.id] || {};
   var d = o ? Da(o) : null, links = gsxFeatLinks(o, p.links || txt.links);
@@ -11959,7 +11964,7 @@ function GsxFeatCard(props) {
       d.source && d.source.publisher ? gsxH("span", null, (d.kind === "msrp" ? "from " : "at ") + d.source.publisher) : null) : null,
     gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "What it does"), gsxH("p", { className: "gsxh-txt" }, p.what || txt.what)),
     gsxH("div", { className: "gsxh-when" }, gsxH("p", { className: "gsxh-lbl" }, "When it helps"), gsxH("p", { className: "gsxh-txt" }, p.when || txt.when)),
-    rules.length || can ? gsxH("div", { className: "gsxh-chips" }, rules.map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
+    rules.length || can || props.flag ? gsxH("div", { className: "gsxh-chips" }, gsxLawChip(props.flag, on), rules.map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
       can ? gsxH("span", { className: "gsxh-chip info" }, gsxIcon("maker", 12), "Ships to a licensed dealer (FFL) near you, not to your door") : null) : null,
     gsxBuyBlock(o ? gsxBuyKey(o) : p.id, links));
 }
@@ -11997,7 +12002,7 @@ function GsxFeatGun(props) {
     gsxH("div", { className: "gsxh-when" }, gsxH("p", { className: "gsxh-lbl" }, "When it fits"), gsxH("p", { className: "gsxh-txt" }, f.gunWhen)),
     fa && f.gunBox ? gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "Comes with"), gsxH("p", { className: "gsxh-txt" }, f.gunBox[0] + ". These are in its price."), gsxHomeSrc([].concat(f.gunBox[1])))
       : names.length ? gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "Includes"), gsxH("p", { className: "gsxh-txt" }, names.join(" · "))) : null,
-    gsxH("div", { className: "gsxh-chips" }, (f.gunRules || []).map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
+    gsxH("div", { className: "gsxh-chips" }, gsxLawChip(props.flag, true), (f.gunRules || []).map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
       gsxH("span", { className: "gsxh-chip info" }, gsxIcon("maker", 12),
       fa ? "Ships to a licensed dealer (FFL) near you, not to your door" : f.ffl || "The lower receiver is the firearm: it ships to a licensed dealer (FFL)")),
     gsxBuyBlock(fa ? "fa:" + fa.id : "", links));
@@ -12008,22 +12013,19 @@ function gsxHomeSrc(keys) {
     var s = GSX_HOME_SRC[k]; return s ? gsxH(gsxR().Fragment, { key: k }, i ? " · " : "", gsxH("a", { href: s.u, target: "_blank", rel: "noopener noreferrer" }, s.t)) : null;
   }));
 }
-function GsxFeatLegal(props) {
-  var R = gsxR(), def = props.def, build = props.build, assembly = props.assembly;
+function GsxFeatLegal() {
   gsxStyle();
-  var X = R.useMemo(function () { try { return def && build ? gsxFeatures(def, build) : null; } catch (e) { return null; } }, [def, build]);
-  var oal = R.useMemo(function () { try { var w = gsxWeights(def, build); return w ? gsxBalance(def, build, assembly, w).oal : null; } catch (e) { return null; } }, [def, build, assembly]);
   var pt = function (icon, t, d, src) { return gsxH("div", { className: "gsxh-pt" }, gsxH("span", { className: "gsxh-pt-i" }, gsxIcon(icon, 15)), gsxH("div", null, gsxH("h4", null, t), gsxH("p", null, d), src ? gsxHomeSrc(src) : null)); };
-  return gsxH("section", { className: "gsxh-legal", "aria-labelledby": "gsxh-legal-h", "data-testid": "home-legal" },
+  return gsxH("section", { className: "gsxh-legal one", "aria-labelledby": "gsxh-legal-h", "data-testid": "home-legal" },
     gsxH("div", { className: "gsxh-lbox" },
       gsxH("p", { className: "gsxh-kick" }, "Buying it legally"),
       gsxH("h2", { id: "gsxh-legal-h", className: "gsxh-sec-t", style: { marginTop: "8px" } }, "How these builds are bought and owned"),
-      pt("maker", "Every firearm goes through a licensed dealer", "Sellers ship a firearm (a suppressor counts as one), or the lower receiver of a rifle you build, only to a federally licensed dealer (FFL) near you. You fill out ATF Form 4473 there, and the dealer runs a background check (NICS, or your state's own system) before you take it home.", ["atfNfa"]),
-      pt("warn", "Suppressors and short barrels are NFA items", "Federal law treats suppressors, and rifles with a barrel under 16 inches, as NFA items. The federal tax on them has been $0 since January 1, 2026. On October 9, 2026 ATF said it will not enforce the NFA's approval, registration and tax-stamp rules for them; dealers still run Form 4473 and the background check, and taking a short-barreled rifle to another state still needs ATF approval on Form 20.", ["atfNfa", "nfaTax"]),
-      pt("ban", "Your state's law still applies", "Suppressors are banned in some states, and some states limit short-barreled rifles, magazines over 10 rounds or certain rifle features. Pick your state on the right to check this build."),
-      pt("sale", "Attachments ship to your door", "Optics, lights, sights, slings and other parts that are not firearms come straight from the makers and retailers linked on each part. Nothing is sold in Gunsemble; each link opens the seller's own site."),
-      gsxH("p", { className: "gsxh-note" }, "This is a guide, not legal advice. Laws change and courts block and reinstate them often; the dealer who transfers the firearm makes the final call.")),
-    gsxH("div", { className: "gsxh-lbox" }, X ? gsxH(GsxLaws, { X: X, oal: oal }) : gsxH("p", { className: "gsxh-sec-s" }, "Loading the state checker…")));
+      gsxH("div", { className: "gsxh-pts" },
+        pt("maker", "Every firearm goes through a licensed dealer", "Sellers ship a firearm (a suppressor counts as one), or the lower receiver of a rifle you build, only to a federally licensed dealer (FFL) near you. You fill out ATF Form 4473 there, and the dealer runs a background check (NICS, or your state's own system) before you take it home.", ["atfNfa"]),
+        pt("warn", "Suppressors and short barrels are NFA items", "Federal law treats suppressors, and rifles with a barrel under 16 inches, as NFA items. The federal tax on them has been $0 since January 1, 2026. On October 9, 2026 ATF said it will not enforce the NFA's approval, registration and tax-stamp rules for them; dealers still run Form 4473 and the background check, and taking a short-barreled rifle to another state still needs ATF approval on Form 20.", ["atfNfa", "nfaTax"]),
+        pt("ban", "Your state's law still applies", "Suppressors are banned in some states, and some states limit short-barreled rifles, magazines over 10 rounds, certain rifle features or rapid-fire triggers. Choose your state under Gun laws near you: the parts on your build that are banned or restricted there get a red or amber flag."),
+        pt("sale", "Attachments ship to your door", "Optics, lights, sights, slings and other parts that are not firearms come straight from the makers and retailers linked on each part. Nothing is sold in Gunsemble; each link opens the seller's own site.")),
+      gsxH("p", { className: "gsxh-note" }, "This is a guide, not legal advice. Laws change and courts block and reinstate them often; the dealer who transfers the firearm makes the final call.")));
 }
 
 // The first time the landing shows in a session, the build starts broken down and puts itself together once the
@@ -12045,54 +12047,77 @@ function gsxHomeAsmPlay() {
 }
 // the base app's play button (gsxPlayButton) is written for the JSX runtime; this hands it createElement
 var gsxHomeJsx = { jsx: function (t, p) { var q = {}, k; for (k in p) if (k !== "children") q[k] = p[k]; return gsxH(t, q, p.children); } };
-// the build the visitor last looked at in this session comes back when they return to the landing page
-var GSX_HOME_LAST = "gunsemble:home-build";
-function gsxHomeLast(L) {
-  try { var id = window.sessionStorage.getItem(GSX_HOME_LAST); if (id && L.ids[id]) return id; } catch (e) {}
-  return L.all[0].id;
+// Where the visitor was in this session: the key on screen ("f:<build id>" for a popular build, "p:<platform>" for
+// their own build of a type) and, per key, the build as they left it
+var GSX_HOME_KEY = "gunsemble:home-key", GSX_HOME_CODES = "gunsemble:home-codes";
+function gsxHomeGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+function gsxHomePut(k, v) { try { if (v == null) window.sessionStorage.removeItem(k); else window.sessionStorage.setItem(k, v); } catch (e) {} }
+function gsxHomeCodes() { try { return JSON.parse(gsxHomeGet(GSX_HOME_CODES) || "{}") || {}; } catch (e) { return {}; } }
+function gsxHomeStart(L) {
+  var k = gsxHomeGet(GSX_HOME_KEY);
+  if (k && /^f:/.test(k) && L.ids[k.slice(2)]) return k;
+  if (k && /^p:/.test(k) && GSX_QUICK[k.slice(2)]) return k;
+  return "f:" + L.all[0].id; // first visit: the 5.56 rifle, kitted out (Dominic, 2026-12-19)
 }
 
-// every build on one screen: a column per firearm type, calibers inside it
-function GsxFeatIndex(props) {
-  var L = props.L, totals = props.totals;
-  return gsxH("section", { className: "gsxh-sec", "aria-labelledby": "gsxh-ix-h", "data-testid": "home-index" },
-    gsxH("div", { className: "gsxh-sec-h" },
-      gsxH("div", null,
-        gsxH("h2", { id: "gsxh-ix-h", className: "gsxh-sec-t" }, "All " + L.all.length + " builds"),
-        gsxH("p", { className: "gsxh-sec-s" }, "By firearm type, then caliber. Pick one and it loads in the 3D view above."))),
-    gsxH("div", { className: "gsxh-ix" }, L.types.map(function (t) {
-      return gsxH("div", { key: t.id, className: "gsxh-ix-col" },
-        gsxH("h3", { className: "gsxh-ix-t" }, t.label, gsxH("span", null, t.list.length)),
-        t.cals.map(function (c) {
-          return gsxH("div", { key: c.cal, className: "gsxh-ix-g" },
-            gsxH("p", { className: "gsxh-ix-c" }, c.label),
-            t.list.filter(function (x) { return x.cal === c.cal; }).map(function (x) {
-              var q = totals[x.id], on = x.id === props.active;
-              return gsxH("button", { key: x.id, type: "button", className: "gsxh-ix-b", "aria-current": on ? "true" : undefined, "data-build": x.id, onClick: function () { props.onPick(x.id); } },
-                gsxH("span", { className: "gsxh-ix-n" }, gsxNo(x.n)),
-                gsxH("span", { className: "gsxh-ix-m" }, gsxH("b", null, x.tab), gsxH("small", null, x.role)),
-                gsxH("span", { className: "gsxh-ix-p" }, q ? gsxMoney(q.total, false) : "…"));
-            }));
-        }));
-    })));
+// Step 1: a picture tile for each firearm type, in three groups
+function GsxTypeTiles(props) {
+  var pop = {};
+  gsxFeatList().all.forEach(function (x) { pop[x.plat] = (pop[x.plat] || 0) + 1; });
+  return gsxH("div", { className: "gsxq-groups" }, GSX_HOME_GROUPS.map(function (g) {
+    return gsxH("div", { key: g[0], className: "gsxq-group", role: "group", "aria-label": g[1] },
+      gsxH("p", { className: "gsxq-gl" }, g[1]),
+      gsxH("div", { className: "gsxq-tiles" }, GSX_HOME_TYPES.filter(function (t) { return t[1] === g[0]; }).map(function (t) {
+        var on = t[0] === props.plat;
+        return gsxH("button", { key: t[0], type: "button", className: "gsxq-tile", "aria-pressed": on, "data-type": t[0], title: t[3], onClick: function () { props.onPick(t[0]); } },
+          gsxH("span", { className: "gsxq-img" }, gsxH("img", { src: "thumbs/" + t[0] + ".jpg", alt: "", loading: "lazy", decoding: "async", width: 240, height: 109 })),
+          gsxH("span", { className: "gsxq-tn" }, t[2]),
+          pop[t[0]] ? gsxH("span", { className: "gsxq-tp" }, pop[t[0]] + (pop[t[0]] > 1 ? " popular builds" : " popular build")) : null);
+      })));
+  }));
+}
+
+// Popular builds of the type on screen, and the types that have others
+function GsxPopular(props) {
+  var L = props.L, mine = L.all.filter(function (x) { return x.plat === props.plat; }), totals = props.totals;
+  var others = {};
+  L.all.forEach(function (x) { if (x.plat !== props.plat) others[x.plat] = (others[x.plat] || 0) + 1; });
+  var T = gsxHomeType(props.plat);
+  return gsxH("section", { id: "popular", className: "gsxh-sec gsxq-pop", "aria-labelledby": "gsxq-pop-h", "data-testid": "home-popular" },
+    gsxH("div", { className: "gsxh-sec-h" }, gsxH("div", null,
+      gsxH("h2", { id: "gsxq-pop-h", className: "gsxh-sec-t" }, mine.length ? "Popular " + T.name + " builds" : "Popular builds"),
+      gsxH("p", { className: "gsxh-sec-s" }, mine.length ? "Fully kitted builds to start from. Pick one and it loads above, with what every part does and where to buy it." : "No popular " + T.name + " builds yet. These types have some:"))),
+    mine.length ? gsxH("div", { className: "gsxq-pcards" }, mine.map(function (x) {
+      var on = x.id === props.active, q = totals[x.id];
+      return gsxH("button", { key: x.id, type: "button", className: "gsxq-pcard", "aria-pressed": on, "data-build": x.id, onClick: function () { props.onPick(x.id); } },
+        gsxH("span", { className: "gsxq-pk" }, gsxFeatCal(x.cal)),
+        gsxH("span", { className: "gsxq-pn" }, x.tab),
+        gsxH("span", { className: "gsxq-pr" }, x.role),
+        gsxH("span", { className: "gsxq-pp" }, q ? gsxMoney(q.total, false) : "…", gsxH("em", null, on ? "On screen" : "View build")));
+    })) : null,
+    Object.keys(others).length ? gsxH("div", { className: "gsxq-pmore" }, gsxH("span", null, mine.length ? "More popular builds:" : ""),
+      GSX_HOME_TYPES.filter(function (t) { return others[t[0]]; }).map(function (t) {
+        return gsxH("button", { key: t[0], type: "button", className: "gsxq-plink", onClick: function () { props.onType(t[0], true); } }, t[2], gsxH("b", null, others[t[0]]));
+      })) : null);
 }
 
 function GsxHome() {
   var R = gsxR(), phone = wj(), nav = Nl(), L = gsxFeatList();
-  var _a = R.useState(function () { return gsxHomeLast(L); }), activeId = _a[0], setActive = _a[1];
-  var _c = R.useState(null), cal = _c[0], setCal = _c[1];
+  var _k = R.useState(function () { return gsxHomeStart(L); }), key = _k[0], setKey = _k[1];
   var _l = R.useState(null), loaded = _l[0], setLoaded = _l[1];
   var _t = R.useState({}), totals = _t[0], setTotals = _t[1];
   var _m = R.useState(false), mounted = _m[0], setMounted = _m[1];
   var _b = R.useState(false), busy = _b[0], setBusy = _b[1];
-  var saved = R.useRef({}), keep = R.useRef(false), mine = R.useRef(null), hadOwn = R.useRef(true), viewRef = R.useRef(null);
-  var lastOf = R.useRef({}), seq = R.useRef(0), chain = R.useRef(Promise.resolve()), browseRef = R.useRef(null);
+  var _n = R.useState(""), note = _n[0], setNote = _n[1];
+  var _d = R.useState(function () { return !!gsxHomeCodes()[gsxHomeStart(L)]; }), dirty = _d[0], setDirty = _d[1];
+  var keep = R.useRef(false), touched = R.useRef(false), mine = R.useRef(null), hadOwn = R.useRef(true), viewRef = R.useRef(null), stageRef = R.useRef(null);
+  var seq = R.useRef(0), chain = R.useRef(Promise.resolve());
   var visible = iIt(viewRef);
   var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; }), assembly = ue(function (s) { return s.assembly; });
   var status = ue(function (s) { return s.status; }), explode = ue(function (s) { return s.explode; }), playing = ue(function (s) { return !!s.gsxPlay; });
-  var f = L.ids[activeId] || L.all[0], TY = L.by[f.type];
-  // the store holds this build once its own open() has finished: two builds can share a platform and a firearm
-  var match = loaded === f.id && gsxFeatMatch(f, def, build);
+  var f = /^f:/.test(key) ? L.ids[key.slice(2)] || null : null, plat = f ? f.plat : key.slice(2), TYP = gsxHomeType(plat);
+  // the store holds this key's build once its own open() has finished (two builds can share a platform and a firearm)
+  var match = loaded === key && !!def && !!build && (f ? gsxFeatMatch(f, def, build) : def.id === plat);
   var asm = R.useRef(null);
   R.useLayoutEffect(function () {
     if (asm.current !== null || !mounted || !match || status !== "ready") return;
@@ -12100,17 +12125,27 @@ function GsxHome() {
     if (asm.current) { ue.getState().setExplode(1); gsxHomeAsmPlay(); }
   }, [mounted, match, status]);
   // builds open one after another, and only the last one asked for is loaded
-  var open = function (x, code) {
+  var open = function (k, code) {
     var my = ++seq.current;
     setBusy(true);
     var run = function () {
       if (my !== seq.current) return null;
-      return Promise.resolve(ue.getState().openCode(code || gsxFeatCode(x))).then(function () {
+      var st = ue.getState(), x = /^f:/.test(k) ? L.ids[k.slice(2)] : null;
+      var p = code ? st.openCode(code) : x ? st.openCode(gsxFeatCode(x)) : st.openPlatform(k.slice(2));
+      return Promise.resolve(p).then(function () {
         if (my !== seq.current) return;
-        mine.current = ue.getState().code(); setLoaded(x.id); setBusy(false);
+        mine.current = ue.getState().code(); setLoaded(k); setBusy(false);
       });
     };
     return (chain.current = chain.current.then(run).then(null, function () { if (my === seq.current) setBusy(false); }));
+  };
+  // the visitor's build for the key on screen is kept for this session (a popular build only once it was changed)
+  var keepCode = function () {
+    var st = ue.getState(); if (loaded !== key || !st.def || !st.build) return;
+    if (f ? !gsxFeatMatch(f, st.def, st.build) : st.def.id !== plat) return;
+    var C = gsxHomeCodes(), c = st.code();
+    if (dirty && c) C[key] = c; else delete C[key];
+    gsxHomePut(GSX_HOME_CODES, JSON.stringify(C));
   };
   R.useEffect(function () {
     setMounted(true);
@@ -12121,8 +12156,8 @@ function GsxHome() {
     ue.setState({ spin: true, markers: false, labels: false });
     try { gsxGlbCredHost = viewRef.current; gsxGlbCredits(); } catch (e) {}
     var alive = true, plats = {};
-    open(f);
-    // every build's total, one platform at a time
+    open(key, gsxHomeCodes()[key]);
+    // every popular build's total, one platform at a time
     L.all.forEach(function (x) { (plats[x.plat] = plats[x.plat] || []).push(x); });
     Object.keys(plats).forEach(function (pl) {
       hw(pl).then(function (d) {
@@ -12138,49 +12173,50 @@ function GsxHome() {
       try { gsxGlbCredHost = null; gsxGlbCredits(); } catch (e) {}
       tr.setInsets(ins); ue.setState({ spin: false, markers: true, explode: 0 });
       if (gsxHomeOpened) gsxHomeOpened = null; // a saved build opened from the account page: it is already kept
-      else try { var code = ue.getState().code(); if (code && (keep.current || code !== mine.current || !hadOwn.current)) avt(code); } catch (e) {}
+      // the configurator gets this build when the visitor asked for it, did something here, or had no build yet;
+      // otherwise their own last build is still the one it opens
+      else try { var code = ue.getState().code(); if (code && (keep.current || touched.current || code !== mine.current || !hadOwn.current)) avt(code); } catch (e) {}
     };
   }, []);
+  R.useEffect(function () { if (match) keepCode(); }, [build]);
   var T = R.useMemo(function () { try { return match ? T4(def, build) : null; } catch (e) { gsxRErr("GsxHome.T4", e); return null; } }, [match, def, build]);
-  var defPicks = R.useMemo(function () { try { return match ? X1(gsxFeatCode(f), def).picks : null; } catch (e) { return null; } }, [match, def, f]);
-  var total = T ? T.total : totals[f.id] ? totals[f.id].total : null;
+  var rows = R.useMemo(function () { try { return match ? gsxQuickModel(def, build) : []; } catch (e) { gsxRErr("GsxHome.quick", e); return []; } }, [match, def, build]);
+  var lawState = gsxStore()(function (s) { return s.lawState; });
+  var law = R.useMemo(function () { try { return match && lawState && typeof gsxQuickLaw === "function" ? gsxQuickLaw(lawState, def, build, rows) : {}; } catch (e) { gsxRErr("GsxHome.law", e); return {}; } }, [match, def, build, rows, lawState]);
+  var flags = R.useMemo(function () { try { return match && lawState && f && typeof gsxPartFlags === "function" ? gsxPartFlags(lawState, def, build, f) : {}; } catch (e) { gsxRErr("GsxHome.flags", e); return {}; } }, [match, def, build, lawState, f]);
+  var total = T ? T.total : f && totals[f.id] ? totals[f.id].total : null;
   var shown = gsxUseCount(total);
-  var G = gsxFeatSplit(f, T), sum = 0;
-  GSX_FEAT_GROUPS.forEach(function (g) { sum += G[g[0]]; });
-  var sw = f.parts.filter(function (p) { return !p.core; }), onN = match ? sw.filter(function (p) { return build.picks[p.slot] === p.id; }).length : sw.length;
-  var changed = !!(match && defPicks && Object.keys(defPicks).some(function (k) { return (defPicks[k] || null) !== (build.picks[k] || null); }));
-  var tabs = cal ? TY.list.filter(function (x) { return x.cal === cal; }) : TY.list;
-  if (tabs.indexOf(f) < 0) tabs = TY.list;
-  var pickBuild = function (id, scroll) {
-    var x = L.ids[id]; if (!x) return;
-    if (scroll) try {
-      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (browseRef.current) browseRef.current.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  var G = f ? gsxFeatSplit(f, T) : null;
+  var scrollStage = function () {
+    try {
+      var el = stageRef.current; if (!el) return;
+      var r = el.getBoundingClientRect(), still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (r.top < 70 || r.top > window.innerHeight * 0.45) el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
     } catch (e) {}
-    if (x.id === f.id) return;
+  };
+  var go = function (k, scroll) {
+    if (k === key) { if (scroll) scrollStage(); return; }
+    keepCode();
     var st = ue.getState();
-    if (loaded === f.id && gsxFeatMatch(f, st.def, st.build)) saved.current[f.id] = st.code();
     if (st.gsxPlay) { gsxStopExplode(ue); st.setExplode(0); }
-    if (x.type !== f.type || (cal && x.cal !== cal)) setCal(null);
-    lastOf.current[x.type] = x.id;
-    try { window.sessionStorage.setItem(GSX_HOME_LAST, x.id); } catch (e) {}
-    setActive(x.id);
-    open(x, saved.current[x.id]);
+    touched.current = true;
+    var code = gsxHomeCodes()[k];
+    setKey(k); gsxHomePut(GSX_HOME_KEY, k); setNote(""); setDirty(!!code);
+    open(k, code);
+    if (scroll) scrollStage();
   };
-  var pickType = function (t) {
-    if (t === f.type) { if (cal) setCal(null); return; }
-    var last = L.ids[lastOf.current[t]];
-    pickBuild(last && last.type === t ? last.id : L.by[t].list[0].id);
+  var pickType = function (t, scroll) { go("p:" + t, scroll !== false); };
+  var pickFeat = function (id) { go("f:" + id, true); };
+  var quick = function (row, chip) {
+    var st = ue.getState(); if (!match || !st.def || !st.build) return;
+    var said = "";
+    try { said = gsxQuickApply(st.def, st.build, row, chip); } catch (e) { gsxRErr("GsxHome.apply", e); }
+    setNote(said || ""); setDirty(true);
+    touched.current = true; mine.current = ue.getState().code();
   };
-  var pickCal = function (c) {
-    setCal(c);
-    if (c && f.cal !== c) {
-      var first = TY.list.filter(function (x) { return x.cal === c; })[0];
-      if (first) { pickBuild(first.id); setCal(c); }
-    }
-  };
+  var finish = function (zone, id) { var st = ue.getState(); if (!match) return; st.setFinish(zone, id); setDirty(true); touched.current = true; mine.current = ue.getState().code(); };
   var toggle = function (p, on) {
-    var st = ue.getState(), d = st.def; if (!d || loaded !== f.id || !gsxFeatMatch(f, d, st.build)) return;
+    var st = ue.getState(), d = st.def; if (!f || !d || loaded !== key || !gsxFeatMatch(f, d, st.build)) return;
     var set = function (q, v) {
       st.setPick(q.slot, v ? q.id : gsxFeatOff(f, q, d));
       (q.also || []).forEach(function (a) { st.setPick(a[0], v ? a[1] : gsxFeatOff(f, { slot: a[0] }, d)); });
@@ -12200,110 +12236,87 @@ function GsxHome() {
       }
       f.parts.forEach(function (q) { if (q !== p && q.tie === p.slot) set(q, on); }); // rings and magnifier follow their optic
     } finally { gsxFeatPairing--; }
-    mine.current = ue.getState().code();
+    setDirty(true); touched.current = true; mine.current = ue.getState().code();
   };
-  var reset = function () { delete saved.current[f.id]; open(f); };
+  var reset = function () {
+    var C = gsxHomeCodes(); delete C[key]; gsxHomePut(GSX_HOME_CODES, JSON.stringify(C));
+    setDirty(false); setNote(""); open(key);
+  };
   var toBuilder = function (shop) {
     keep.current = true;
     nav.go("configurator");
     if (shop) window.setTimeout(function () { try { Ze.getState().openShop(null); } catch (e) {} }, 0);
   };
-  var tabKey = function (e) {
-    var k = e.key, n = tabs.length, at = tabs.indexOf(f), i = k === "ArrowRight" ? (at + 1) % n : k === "ArrowLeft" ? (at + n - 1) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
-    if (i < 0) return; e.preventDefault(); pickBuild(tabs[i].id);
-    var b = document.getElementById("gsxh-tab-" + tabs[i].id); if (b) b.focus();
-  };
-  var fa = f.fa ? cr(f.fa) : null, name = fa ? fa.brand + " " + fa.model : f.gunName || f.tab;
-  var when = gsxHomeWhen();
-  var groups = GSX_FEAT_GROUPS.filter(function (g) { return G[g[0]] > 0; });
-  var isCan = !!(match && gsxFeatIsCan(def, build.picks.muzzle));
-  var gLbl = function (g) { return g[0] === "gun" && !fa ? "Base firearm" : g[0] === "muzzle" && match && !isCan ? "Muzzle device" : g[1]; };
-  var chip = function (label, c, n) {
-    return gsxH("button", { key: c || "all", type: "button", className: "gsxh-cal", "aria-pressed": (cal || null) === c, "data-cal": c || "all", onClick: function () { pickCal(c); } }, label, gsxH("span", null, n));
-  };
+  var fa = f && f.fa ? cr(f.fa) : null, name = f ? (fa ? fa.brand + " " + fa.model : f.gunName || f.tab) : "Your " + TYP.name;
+  var who = f ? (fa ? "Firearm " : "Base firearm ") + gsxMoney(G.gun) + " + add-ons " + gsxMoney(Math.max(0, (total || 0) - G.gun)) : "The " + TYP.name + " and every part on it";
+  var panel = gsxH("div", { className: "gsxh-panel gsxq-panel", "data-testid": "home-panel", "data-key": key, "data-build": f ? f.id : "" },
+    gsxH("div", { key: key, className: "gsxh-swap" },
+      gsxH("p", { className: "gsxh-kick" }, f ? "Popular build · " + gsxFeatCal(f.cal) : "Your build"),
+      gsxH("h3", { className: "gsxh-title gsxq-title" }, f ? f.title : TYP.name),
+      gsxH("p", { className: "gsxh-gun" }, f ? f.gun : TYP.line)),
+    match ? gsxH("div", { className: "gsxq-rows", "data-testid": "home-quick" }, rows.map(function (r) {
+      return gsxH(GsxQuickRow, { key: r.key, row: r, law: law, onPick: quick, onFinish: finish });
+    })) : gsxH("p", { className: "gsxh-sec-s", style: { margin: "14px 0" } }, status === "error" ? "This model could not be loaded here." : "Loading the choices…"),
+    note ? gsxH("p", { className: "gsxq-said", role: "status" }, note) : null,
+    gsxH("div", { className: "gsxh-total gsxq-total" },
+      gsxH("div", { className: "gsxh-total-l" }, gsxH("span", null, "Build total"), f ? gsxH("span", null, f.parts.filter(function (p) { return !p.core && match && build.picks[p.slot] === p.id; }).length + " of " + f.parts.filter(function (p) { return !p.core; }).length + " add-ons on") : null),
+      gsxH("p", { className: "gsxh-total-n", "aria-hidden": "true", "data-testid": "home-total" }, shown == null ? "…" : gsxMoney(Math.round(shown), false)),
+      gsxH("span", { className: "sr-only", "aria-live": "polite" }, total == null ? "" : "Build total " + gsxMoney(total)),
+      gsxH("p", { className: "gsxh-total-d" }, who),
+      gsxH("p", { className: "gsxh-note" }, gsxFeatNote(T))),
+    match && typeof GsxLawCheck === "function" ? gsxH(GsxLawCheck, { def: def, build: build, assembly: assembly }) : null,
+    gsxH("div", { className: "gsxh-acts" },
+      gsxH("button", { type: "button", className: "gsxh-btn pri", onClick: function () { toBuilder(false); }, "data-testid": "home-open" }, "Customize every part", gsxH("span", { "aria-hidden": "true" }, "→")),
+      gsxH("div", { className: "gsxh-row2" },
+        gsxH("button", { type: "button", className: "gsxh-btn", onClick: function () { toBuilder(true); } }, "Shop this build"),
+        gsxH("button", { type: "button", className: "gsxh-btn", onClick: reset, disabled: !dirty, title: dirty ? "Put every part back" : "Nothing changed yet" }, "Start over"))));
   return gsxH("section", { className: "gsxh", "aria-labelledby": "hero-title" },
     gsxH(Au, { className: "gsxh-wrap" },
-      gsxH("div", { className: "gsxh-head" },
+      gsxH("div", { className: "gsxq-head" },
         gsxH("div", { style: { minWidth: 0 } },
-          gsxH("p", { className: "gsxh-eyebrow gs-rise" }, gsxH("span", { className: "gsxh-live", "aria-hidden": "true" }), L.all.length + " featured builds · prices checked " + when),
-          gsxH("h1", { id: "hero-title", className: "gsxh-h1 gs-rise", style: { "--d": "60ms" } }, "Popular builds, ", gsxH("em", null, "fully kitted.")),
-          gsxH("p", { className: "gsxh-sub gs-rise", style: { "--d": "140ms" } }, "Pick a firearm type, a caliber and a build. Switch any attachment off or on, and watch the 3D model and the price change. Every part says what it does, when it helps and where to buy it.")),
-        gsxH("div", { className: "gsxh-cta gs-rise", style: { "--d": "200ms" } },
-          gsxH("p", { className: "gsxh-lbl" }, "Or start from any firearm"),
-          gsxH("div", { style: { position: "relative", zIndex: 20 } }, gsxH(Hfe, phone ? { phone: true } : {})),
-          gsxH(pje, { className: phone ? "h-14 w-full text-[17px]" : "w-full" }))),
-      gsxH("div", { ref: browseRef, className: "gsxh-browse gs-rise", style: { "--d": "260ms" }, "data-testid": "home-browse" },
-        gsxH("div", { className: "gsxh-types", role: "group", "aria-label": "Firearm type" },
-          L.types.map(function (t) {
-            return gsxH("button", { key: t.id, type: "button", className: "gsxh-type", "aria-pressed": t.id === f.type, "data-type": t.id, onClick: function () { pickType(t.id); } },
-              t.label, gsxH("span", null, t.list.length));
-          })),
-        gsxH("div", { className: "gsxh-cals", role: "group", "aria-label": "Caliber" },
-          gsxH("span", { className: "gsxh-lbl" }, "Caliber"),
-          TY.cals.length > 1 ? chip("All", null, TY.list.length) : null,
-          TY.cals.map(function (c) { return chip(c.label, TY.cals.length > 1 ? c.cal : null, c.n); })),
-        gsxH("div", { className: "gsxh-tabs", role: "tablist", "aria-label": TY.label + (cal ? ", " + gsxFeatCal(cal) : ""), onKeyDown: tabKey },
-          tabs.map(function (x) {
-            var on = x.id === f.id, p = on && T ? T.total : totals[x.id] ? totals[x.id].total : null;
-            return gsxH("button", { key: x.id, id: "gsxh-tab-" + x.id, type: "button", role: "tab", "aria-selected": on, "aria-controls": "gsxh-panel", tabIndex: on ? 0 : -1, className: "gsxh-tab", "data-build": x.id, onClick: function () { pickBuild(x.id); } },
-              gsxH("span", { className: "gsxh-tab-k" }, gsxH("span", null, gsxNo(x.n)), gsxH("span", null, gsxFeatCal(x.cal))),
-              gsxH("span", { className: "gsxh-tab-n" }, x.tab),
-              gsxH("span", { className: "gsxh-tab-r" }, x.role),
-              gsxH("span", { className: "gsxh-tab-p" }, p == null ? "…" : gsxMoney(p, false)));
-          }))),
-      gsxH("div", { className: "gsxh-stage" },
-        gsxH("section", { className: "gsxh-viewsec", "aria-label": "Interactive 3D model" },
-          gsxH("div", { ref: viewRef, "data-tour": "home-model", className: "gsxh-view gs-grid" },
-            gsxH(rje, null),
-            gsxH("div", { className: "gsxh-canvas" }, mounted && visible ? gsxH(R.Suspense, { fallback: gsxH(fje, { text: "Loading the 3D viewer" }) }, gsxH(eIt, null)) : null),
-            status === "loading" ? gsxH(fje, { text: "Loading " + f.tab }) : null,
-            status === "error" ? gsxH("div", { className: "gsxh-err" }, gsxH("p", null, "This model could not be loaded here. The configurator has the full catalog.")) : null,
-            gsxH("div", { className: "gsxh-vtop" },
-              gsxH("span", { className: "gsxh-fig" }, gsxH("span", { style: { color: "var(--color-fog-500)" } }, "Fig. " + gsxNo(f.n)), " ", name),
-              gsxH(Na, { className: "shrink-0 bg-ink-900/70" }, "Illustrative model")),
-            gsxH("div", { className: "gsxh-vbot" },
-              gsxH("label", { htmlFor: "gsxh-explode", className: "gsxh-lbl", style: { whiteSpace: "nowrap" } }, "Break it down"),
-              gsxPlayButton(gsxHomeJsx, ue, explode || 0, playing, true),
-              gsxH("input", { id: "gsxh-explode", type: "range", min: 0, max: 100, step: 1, value: Math.round((explode || 0) * 100), className: "gsxh-range",
-                onChange: function (e) { try { if (typeof gsxStopExplode === "function") gsxStopExplode(ue); } catch (x) {} ue.getState().setExplode(Number(e.target.value) / 100); }, "aria-valuetext": Math.round((explode || 0) * 100) + "% exploded" }),
-              gsxH("span", { className: "gsxh-pct" }, Math.round((explode || 0) * 100) + "%")),
-            gsxH("p", { className: "gsxh-drag" }, phone ? "Drag to turn" : "Drag the model to turn it"))),
-        gsxH("div", { className: "gsxh-panel", role: "tabpanel", id: "gsxh-panel", "aria-labelledby": "gsxh-tab-" + f.id, "data-testid": "home-panel", "data-build": f.id },
-          gsxH("span", { key: "wm-" + f.id, className: "gsxh-wm", "aria-hidden": "true" }, f.cal),
-          gsxH("div", { key: f.id, className: "gsxh-swap" },
-            gsxH("p", { className: "gsxh-kick" }, "Build " + gsxNo(f.n) + " · " + TY.one + " · " + gsxFeatCal(f.cal)),
-            gsxH("h2", { className: "gsxh-title" }, f.title),
-            gsxH("p", { className: "gsxh-gun" }, f.gun),
-            gsxH("p", { className: "gsxh-blurb" }, f.blurb)),
-          gsxH("div", { className: "gsxh-total" },
-            gsxH("div", { className: "gsxh-total-l" }, gsxH("span", null, "Build total"), gsxH("span", null, onN + " of " + sw.length + " add-ons on")),
-            gsxH("p", { className: "gsxh-total-n", "aria-hidden": "true", "data-testid": "home-total" }, shown == null ? "…" : gsxMoney(Math.round(shown), false)),
-            gsxH("span", { className: "sr-only", "aria-live": "polite" }, total == null ? "" : "Build total " + gsxMoney(total)),
-            gsxH("p", { className: "gsxh-total-d" }, (fa ? "Firearm " : "Base firearm ") + gsxMoney(G.gun) + " + add-ons " + gsxMoney(Math.max(0, (total || 0) - G.gun))),
-            gsxH("div", { className: "gsxh-bar", role: "img", "aria-label": "Where the money goes: " + groups.map(function (g) { return gLbl(g) + " " + gsxMoney(G[g[0]]); }).join(", ") },
-              groups.map(function (g) { return gsxH("span", { key: g[0], title: gLbl(g) + " " + gsxMoney(G[g[0]]), style: { flexGrow: sum ? G[g[0]] / sum : 0, background: g[2] } }); })),
-            gsxH("div", { className: "gsxh-leg" }, groups.map(function (g) { return gsxH("span", { key: g[0] }, gsxH("i", { style: { background: g[2] } }), gLbl(g) + " ", gsxH("b", null, gsxMoney(G[g[0]], false))); })),
-            gsxH("p", { className: "gsxh-note" }, gsxFeatNote(T))),
-          gsxH("div", { className: "gsxh-acts" },
-            gsxH("button", { type: "button", className: "gsxh-btn pri", onClick: function () { toBuilder(false); }, "data-testid": "home-open" }, "Open this build in 3D", gsxH("span", { "aria-hidden": "true" }, "→")),
-            gsxH("div", { className: "gsxh-row2" },
-              gsxH("button", { type: "button", className: "gsxh-btn", onClick: function () { toBuilder(true); } }, "Shop this build"),
-              gsxH("button", { type: "button", className: "gsxh-btn", onClick: reset, disabled: !changed, title: changed ? "Put every part back" : "Nothing changed yet" }, "Reset"))))),
-      gsxH("section", { className: "gsxh-sec", "aria-labelledby": "gsxh-parts-h" },
+          gsxH("h1", { id: "hero-title", className: "gsxq-h1 gs-rise" }, "Build a firearm in 3D, ", gsxH("em", null, "one choice at a time.")),
+          gsxH("p", { className: "gsxq-lead gs-rise", style: { "--d": "80ms" } }, "Pick a type, then the barrel, stock, sights and color. The price updates as you go, and every part links to a store that sells it.")),
+        gsxH("div", { className: "gsxq-search gs-rise", style: { "--d": "120ms" } },
+          gsxH("p", { className: "gsxh-lbl" }, "Know the model? Search it"),
+          gsxH("div", { style: { position: "relative", zIndex: 20 } }, gsxH(Hfe, phone ? { phone: true } : {})))),
+      gsxH("section", { id: "build", className: "gsxq-step", "aria-labelledby": "gsxq-s1", "data-testid": "home-types" },
+        gsxH("h2", { id: "gsxq-s1", className: "gsxq-step-t" }, gsxH("span", { className: "gsxq-num" }, "1"), "Choose a firearm type"),
+        gsxH(GsxTypeTiles, { plat: plat, onPick: pickType })),
+      gsxH("section", { ref: stageRef, className: "gsxq-step gsxq-s2", "aria-labelledby": "gsxq-s2" },
+        gsxH("h2", { id: "gsxq-s2", className: "gsxq-step-t" }, gsxH("span", { className: "gsxq-num" }, "2"), "Make it yours"),
+        gsxH("div", { className: "gsxh-stage gsxq-stage" },
+          gsxH("section", { className: "gsxh-viewsec", "aria-label": "Interactive 3D model" },
+            gsxH("div", { ref: viewRef, "data-tour": "home-model", className: "gsxh-view gs-grid" },
+              gsxH(rje, null),
+              gsxH("div", { className: "gsxh-canvas" }, mounted && visible ? gsxH(R.Suspense, { fallback: gsxH(fje, { text: "Loading the 3D viewer" }) }, gsxH(eIt, null)) : null),
+              status === "loading" || (busy && !match) ? gsxH(fje, { text: "Loading " + (f ? f.tab : TYP.name) }) : null,
+              status === "error" ? gsxH("div", { className: "gsxh-err" }, gsxH("p", null, "This model could not be loaded here. The full builder has the whole catalog.")) : null,
+              gsxH("div", { className: "gsxh-vtop" },
+                gsxH("span", { className: "gsxh-fig" }, f ? gsxH("span", { style: { color: "var(--color-fog-500)" } }, "Fig. " + gsxNo(f.n) + " ") : null, name),
+                gsxH(Na, { className: "shrink-0 bg-ink-900/70" }, "Illustrative model")),
+              gsxH("div", { className: "gsxh-vbot" },
+                gsxH("label", { htmlFor: "gsxh-explode", className: "gsxh-lbl", style: { whiteSpace: "nowrap" } }, "Break it down"),
+                gsxPlayButton(gsxHomeJsx, ue, explode || 0, playing, true),
+                gsxH("input", { id: "gsxh-explode", type: "range", min: 0, max: 100, step: 1, value: Math.round((explode || 0) * 100), className: "gsxh-range",
+                  onChange: function (e) { try { if (typeof gsxStopExplode === "function") gsxStopExplode(ue); } catch (x) {} ue.getState().setExplode(Number(e.target.value) / 100); }, "aria-valuetext": Math.round((explode || 0) * 100) + "% exploded" }),
+                gsxH("span", { className: "gsxh-pct" }, Math.round((explode || 0) * 100) + "%")),
+              gsxH("p", { className: "gsxh-drag" }, phone ? "Drag to turn" : "Drag the model to turn it"))),
+          panel)),
+      gsxH(GsxPopular, { L: L, plat: plat, totals: totals, active: f ? f.id : null, onPick: pickFeat, onType: pickType }),
+      f ? gsxH("section", { className: "gsxh-sec", "aria-labelledby": "gsxh-parts-h" },
         gsxH("div", { className: "gsxh-sec-h" },
           gsxH("div", null,
             gsxH("h2", { id: "gsxh-parts-h", className: "gsxh-sec-t" }, "What is on it, and why"),
-            gsxH("p", { className: "gsxh-sec-s" }, "Switch a part off to see the build without it. The 3D model and the total change as you go."))),
+            gsxH("p", { className: "gsxh-sec-s" }, f.blurb + " Switch a part off to see the build without it."))),
         match ? gsxH("div", { key: f.id, className: "gsxh-grid" },
-          gsxH(GsxFeatGun, { f: f, def: def, build: build, T: T }),
+          gsxH(GsxFeatGun, { f: f, def: def, build: build, T: T, flag: flags.gun || null }),
           f.parts.map(function (p, i) {
             var o = gsxFeatOpt(def, p.slot, p.id), sl = def.slots.find(function (s) { return s.id === p.slot; });
-            return gsxH(GsxFeatCard, { key: p.slot + p.id, p: p, o: o, i: i + 1, on: build.picks[p.slot] === p.id, slotLabel: p.label || (sl ? sl.label : p.slot), onToggle: toggle });
+            return gsxH(GsxFeatCard, { key: p.slot + p.id, p: p, o: o, i: i + 1, on: build.picks[p.slot] === p.id, slotLabel: p.label || (sl ? sl.label : p.slot), onToggle: toggle, flag: flags[p.slot + ":" + p.id] || null });
           }))
-          : def && build && !busy && status === "ready" ? gsxH("div", { className: "gsxh-diff" }, gsxH("p", null, "The 3D view now shows a different build."), gsxH("button", { type: "button", className: "gsxh-btn", onClick: reset }, "Back to " + f.tab))
-          : gsxH("p", { className: "gsxh-sec-s", style: { marginTop: "16px" } }, "Loading the parts…")),
-      gsxH(GsxFeatIndex, { L: L, totals: totals, active: f.id, onPick: function (id) { pickBuild(id, true); } }),
-      match ? gsxH(GsxFeatLegal, { def: def, build: build, assembly: assembly }) : null));
+          : gsxH("p", { className: "gsxh-sec-s", style: { marginTop: "16px" } }, "Loading the parts…")) : null,
+      typeof GsxLawsNear === "function" ? gsxH(GsxLawsNear, { onPlan: scrollStage }) : null,
+      gsxH(GsxFeatLegal, null)));
 }
 function GsxHomeOld() { return wj() ? gsxH(nIt, null) : gsxH(aIt, null); }
 var GsxHomeBoundaryC = null;
@@ -12456,6 +12469,9 @@ var GSX_HOME_CSS = [
   ".gsxh-ix-p{font:500 12.5px/1 var(--font-mono);color:var(--color-accent);font-variant-numeric:tabular-nums}",
   ".gsxh-diff{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px;color:var(--color-fog-300)}",
   ".gsxh-legal{margin-top:40px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px;padding-bottom:64px}",
+  ".gsxh-legal.one{grid-template-columns:minmax(0,1fr)}",
+  ".gsxh-pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}",
+  "@media (max-width:767px){.gsxh-pts{grid-template-columns:minmax(0,1fr)}}",
   ".gsxh-lbox{min-width:0;border:1px solid var(--color-ink-600);border-radius:10px;background:var(--color-ink-900);padding:22px}",
   ".gsxh-pt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-ink-700)}",
   ".gsxh-pt-i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:rgba(46,155,255,.1);color:var(--color-accent)}",
@@ -12478,7 +12494,7 @@ var GSX_HOME_CSS = [
 ].join("\n");
 function gsxHomeCss() {
   if (typeof document === "undefined" || document.getElementById("gsxh-style")) return;
-  var s = document.createElement("style"); s.id = "gsxh-style"; s.textContent = GSX_HOME_CSS; document.head.appendChild(s);
+  var s = document.createElement("style"); s.id = "gsxh-style"; s.textContent = GSX_HOME_CSS + (typeof GSX_QUICK_CSS === "string" ? "\n" + GSX_QUICK_CSS : ""); document.head.appendChild(s);
 }
 
 // ==========================================================================
@@ -12939,6 +12955,990 @@ GSX_FEAT.push(
         when: "Loading a revolver one round at a time is slow. A speedloader in a pocket is a second full cylinder, ready in a few seconds." },
     ] }
 );
+
+// ---------- The home page made simple (Dominic, 2026-12-20): "i want it to be able to choose which firearms the type
+// and then once you click on it you can then choose barrel length etc. ... i dont want the user to have to click around
+// a lot and look for stuff ... most of the users wont be tech savvy."
+// Step 1 is a picture tile for each firearm type. Step 2 is a short list of the choices that matter most (barrel
+// length, stock, optic, muzzle, light, colors), each a row of plain-language buttons beside the 3D model; everything
+// else is one button away in the full builder. The pictures are renders of each type's default build
+// (tools/thumbs.js, tools/thumbs.py -> app/thumbs/<platform>.jpg).
+
+// [platform, group, name, one line]
+var GSX_HOME_TYPES = [
+  ["ar15", "rifle", "AR-15", "The most popular rifle in the US. Nearly every part swaps."],
+  ["ak", "rifle", "AK", "Simple and rugged. Known for running in any weather."],
+  ["bolt", "rifle", "Bolt action", "Hunting and long range. You work the bolt by hand."],
+  ["lever", "rifle", "Lever action", "The classic cowboy rifle, now with rails and suppressors."],
+  ["classic", "rifle", "Classic semi-auto", "M1A, Mini-14 and M1 Carbine style rifles."],
+  ["pcc", "rifle", "9mm carbine", "A rifle that fires pistol ammo: soft recoil, cheap to shoot."],
+  ["bullpup", "rifle", "Bullpup", "The action sits behind the grip: a full barrel in a short rifle."],
+  ["rimfire", "rifle", ".22 rifle", "Cheap ammo and almost no recoil. Many people's first rifle."],
+  ["pistol", "handgun", "Striker pistol", "Glock-style: light, simple, the most common handgun."],
+  ["hammer", "handgun", "Hammer-fired pistol", "SIG P226, HK USP and CZ Shadow style, with a visible hammer."],
+  ["m1911", "handgun", "1911", "The all-steel classic with a crisp single-action trigger."],
+  ["revolver", "handgun", "Revolver", "A turning cylinder and no magazine: simple to load and use."],
+  ["shotgun", "shotgun", "Pump or semi-auto", "12 gauge for home defense, birds and clays."],
+  ["breakaction", "shotgun", "Over/under", "Two barrels that hinge open, for clays and bird hunting."],
+];
+var GSX_HOME_GROUPS = [["rifle", "Rifles"], ["handgun", "Handguns"], ["shotgun", "Shotguns"]];
+function gsxHomeType(id) {
+  var t = GSX_HOME_TYPES.find(function (x) { return x[0] === id; });
+  return t ? { id: t[0], group: t[1], name: t[2], line: t[3] } : { id: id, group: "rifle", name: id, line: "" };
+}
+
+// Per firearm type: the slot whose length is the first choice (a barrel, or a pistol's slide), and the rows after it.
+// A row is [slot, label, [[option id or null, button text, caliber it goes with], ...]]. lenNames name the lengths;
+// lenFrame is the frame that goes with each pistol size; keep are slots a fix (gsxQuickFix) may not change.
+var GSX_QUICK = {
+  ar15: { len: "barrel", cal: true, rows: [
+    ["stock", "Stock", [["st-ctr", "Adjustable"], ["st-m4", "Basic adjustable"], ["af-st-a2", "Fixed"], ["st-prs", "Precision"]]],
+    ["optic", "Optic", [[null, "Iron sights"], ["op-510c", "Red dot"], ["op-exps3", "Holographic"], ["op-acog", "4x prism"], ["op-razor", "1-6x scope"]]],
+    // a .300 Blackout bore needs .30 caliber muzzle devices: a 5.56 flash hider or suppressor is too tight for its bullet
+    ["muzzle", "Muzzle", [["mz-a2", "Flash hider", "556"], ["mz-brake", "Muzzle brake", "556"], ["mz-can", "Suppressor", "556"],
+      ["fx-mz-asr-fh-30", "Flash hider", "300blk"], ["fx-mz-omega-asr", "Suppressor", "300blk"]]],
+    ["light", "Light", [[null, "None"], ["fx-li-m640df", "SureFire"], ["li-protac", "Streamlight"]]],
+    // the parts several states rule on (Dominic, 2026-12-20: "frt trigger ... vertical foregrip")
+    ["foregrip", "Foregrip", [[null, "None"], ["fg-afg", "Angled"], ["fg-vert", "Vertical"], ["fg-stop", "Hand stop"]]],
+    ["trigger", "Trigger", [["tr-milspec", "Mil-spec"], ["tr-ssae", "Two-stage"], ["tr-flat", "Flat"], ["fx-tr-binary-ess", "Binary"], ["fx-tr-frt15l3", "Forced reset"]]],
+    ["magazine", "Magazine", [["mag-pmag10", "10 rounds"], ["mag-pmag20", "20 rounds"], ["mag-pmag30", "30 rounds"], ["mag-pmag40", "40 rounds"]]],
+  ] },
+  ak: { len: "barrel", rows: [
+    ["stock", "Stock", [["ak-st-wood", "Wood"], ["ak-st-moe", "Polymer"], ["ak-st-zhukov", "Folding"], ["ak-st-under", "Underfolder"]]],
+    ["handguard", "Handguard", [["ak-hg-wood", "Wood"], ["ak-hg-moe", "Polymer"], ["ak-hg-mlok", "M-LOK rail"], ["ak-hg-quad", "Quad rail"]]],
+    ["optic", "Optic", [[null, "Iron sights"], ["op-510c", "Red dot"], ["op-exps3", "Holographic"]]],
+    ["muzzle", "Muzzle", [["ak-mz-slant", "Slant brake"], ["ak-mz-74", "AK-74 brake"], ["ak-mz-flash", "Flash hider"], ["ak-mz-can", "Suppressor"]]],
+    ["light", "Light", [[null, "None"], ["fx-li-m640df", "SureFire"], ["li-protac", "Streamlight"]]],
+  ] },
+  bolt: { len: "barrel", rows: [
+    ["stock", "Stock", [["ba-st-hogue", "Synthetic"], ["ba-st-boyds", "Walnut"], ["ba-st-hunter", "Hunter"], ["ba-st-krg", "Chassis"], ["ba-st-thumbhole", "Thumbhole"]]],
+    ["optic", "Scope", [["ba-op-vxf27", "2-7x"], ["ba-op-vxf", "3-9x"], ["ba-op-dbt", "4-16x"], ["ba-op-pst", "5-25x"], ["ba-op-razor56", "6-36x"]]],
+    ["muzzle", "Muzzle", [[null, "None"], ["ba-mz-m11", "Muzzle brake"], ["ba-mz-omega", "Suppressor"]]],
+  ] },
+  lever: { len: "barrel", rows: [
+    ["stock", "Stock", [["lv-st-pistol", "Pistol grip"], ["lv-st-straight", "Straight grip"], ["lv-st-synth", "Synthetic"], ["lv-st-lam", "Laminated"]]],
+    ["forend", "Forend", [["lv-fe-wood", "Walnut"], ["lv-fe-synth", "Synthetic"], ["lv-fe-mi", "M-LOK rail"]]],
+    ["optic", "Optic", [[null, "Iron sights"], ["op-510c", "Red dot"], ["gx-pa-slx-16", "1-6x scope"]]],
+    ["muzzle", "Muzzle", [[null, "None"], ["lv-mz-brake", "Muzzle brake"], ["lv-mz-can", "Suppressor"]]],
+    ["light", "Light", [[null, "None"], ["li-protac", "Streamlight"]]],
+  ] },
+  classic: { len: "barrel", rows: [
+    ["stock", "Stock", [["cl-st-walnut", "Walnut"], ["cl-st-synthetic", "Fiberglass"], ["cl-st-target", "Target"], ["cl-st-chassis", "Chassis"]]],
+    ["optic", "Optic", [[null, "Iron sights"], ["op-510c", "Red dot"], ["gx-pa-slx-16", "1-6x scope"]]],
+    ["muzzle", "Muzzle", [["cl-mz-fs", "Flash hider"], ["cl-mz-goodiron", "Muzzle brake"], ["cl-mz-omega", "Suppressor"]]],
+  ] },
+  pcc: { len: "barrel", rows: [
+    ["stock", "Stock", [["pc-st-fold", "Folding"], ["pc-st-rod", "Telescoping"], ["pc-st-fixed", "Fixed"], ["pc-st-brace-fold", "Pistol brace"], ["pc-st-none", "No stock"]]],
+    ["optic", "Optic", [[null, "Iron sights"], ["op-510c", "Red dot"], ["op-exps3", "Holographic"]]],
+    ["muzzle", "Muzzle", [["pc-mz-prong", "Flash hider"], ["pc-mz-comp", "Compensator"], ["pc-mz-can", "Suppressor"]]],
+    ["light", "Light", [[null, "None"], ["fx-li-m640df", "SureFire"], ["li-protac", "Streamlight"]]],
+  ] },
+  bullpup: { len: "barrel", rows: [
+    ["optic", "Optic", [[null, "Iron sights"], ["op-510c", "Red dot"], ["op-exps3", "Holographic"], ["op-acog", "4x prism"], ["op-razor", "1-6x scope"]]],
+    ["muzzle", "Muzzle", [["bu-mz-cage", "Flash hider"], ["bu-mz-brake", "Muzzle brake"], ["bu-mz-can", "Suppressor"]]],
+    ["forend", "Forend", [["bu-fe-std", "Polymer"], ["bu-fe-mlok", "M-LOK rail"]]],
+    ["light", "Light", [[null, "None"], ["fx-li-m640df", "SureFire"], ["li-protac", "Streamlight"]]],
+  ] },
+  rimfire: { len: "barrel", rows: [
+    ["stock", "Stock", [["rf-st-hardwood", "Hardwood"], ["rf-st-synthetic", "Synthetic"], ["rf-st-hunterx22", "Hunter X-22"], ["rf-st-thumbhole", "Thumbhole"], ["rf-st-chassis", "Chassis"]]],
+    ["optic", "Optic", [[null, "Iron sights"], ["gx-sig-romeo5", "Red dot"], ["rf-op-cf27", "2-7x scope"], ["rf-op-vxf39", "3-9x scope"]]],
+    ["muzzle", "Muzzle", [[null, "None"], ["rf-mz-sparrow", "Suppressor"]]],
+  ] },
+  pistol: { len: "slide", keep: ["frame"],
+    lenNames: { "3.1": "Micro", "3.4": "Subcompact", "3.7": "Carry", "4": "Compact", "4.5": "Full size", "5": "5 inch", "5.3": "Long slide" },
+    // the frame that goes with each size (the magazine follows the frame)
+    lenFrame: { "3.1": "gx-fr-slim-sub-rail", "3.4": "pf-fr-sub-rail", "3.7": "pf-fr-slim-rail", "4": "pf-fr-compact", "4.5": "pf-fr-full", "5": "pf-fr-full", "5.3": "pf-fr-full" },
+    rows: [
+      ["optic", "Optic", [[null, "Iron sights"], ["po-507c", "Open red dot"], ["po-eps", "Enclosed red dot"], ["po-rmr", "Trijicon RMR"], ["po-acro", "Aimpoint ACRO"]]],
+      ["light", "Light", [[null, "None"], ["pl-tlr7", "Compact light"], ["pl-x300", "Full-size light"]]],
+      ["muzzle", "Muzzle", [[null, "None"], ["pm-comp", "Compensator"], ["pm-can", "Suppressor"]]],
+    ] },
+  hammer: { len: "slide", lenNames: { "4.4": "Service", "5": "Competition" }, rows: [
+    ["grips", "Grips", [["hf-gr-poly", "Polymer"], ["hf-gr-g10", "G10"], ["hf-gr-walnut", "Walnut"], ["hf-gr-alu", "Aluminum"]]],
+    ["optic", "Optic", [[null, "Iron sights"], ["po-507c", "Red dot"], ["po-rmr", "Trijicon RMR"]]],
+    ["light", "Light", [[null, "None"], ["pl-tlr7", "Compact light"], ["pl-x300", "Full-size light"]]],
+    ["muzzle", "Muzzle", [[null, "None"], ["hf-mz-omega", "Suppressor"]]],
+  ] },
+  m1911: { len: "slide", keep: ["frame"], lenNames: { "3.5": "Officer", "4.25": "Commander", "5": "Government", "6": "Long slide" },
+    // the Officer slide goes on the short Officer frame; the others on a full-size frame
+    lenFrame: { "3.5": "m19-fr-off" }, lenFrameElse: "m19-fr-std",
+    rows: [
+      ["grips", "Grips", [["m19-gr-wood", "Walnut"], ["m19-gr-g10", "G10"], ["m19-gr-wrap", "Rubber"], ["m19-gr-ivory", "Ivory look"], ["m19-gr-pearl", "Pearl look"]]],
+      ["optic", "Optic", [[null, "Iron sights"], ["po-507c", "Red dot"], ["po-rmr", "Trijicon RMR"]]],
+      ["light", "Light", [[null, "None"], ["pl-tlr7", "Compact light"]]],
+      ["muzzle", "Muzzle", [[null, "None"], ["m19-mz-comp", "Compensator"], ["m19-mz-osprey", "Suppressor"]]],
+    ] },
+  revolver: { len: "barrel", rows: [
+    ["grips", "Grips", [["rv-grip-mono", "Rubber"], ["rv-grip-target", "Wood"], ["rv-grip-g10", "G10"], ["rv-grip-boot", "Small (boot)"]]],
+    ["cylinder", "Cylinder", [["rv-cyl-6f", "6 shots"], ["rv-cyl-7f", "7 shots"], ["rv-cyl-6u", "6 shots, smooth"]]],
+    ["optic", "Optic", [[null, "Iron sights"], ["po-507c", "Red dot"]]],
+  ] },
+  shotgun: { len: "barrel", rows: [
+    ["stock", "Stock", [["sg-st-field", "Synthetic"], ["sg-st-walnut", "Walnut"], ["sg-st-sga", "Magpul SGA"], ["sg-st-leo", "Adjustable"], ["sg-st-cruiser", "Pistol grip only"]]],
+    ["forend", "Forend", [["sg-fe-corncob", "Corncob"], ["sg-fe-moe", "M-LOK"], ["sg-fe-wood", "Walnut"], ["sg-fe-dsf", "With a light"]]],
+    ["optic", "Optic", [[null, "Bead only"], ["op-510c", "Red dot"], ["op-t2", "Micro red dot"]]],
+  ] },
+  breakaction: { len: "barrels", rows: [
+    ["stock", "Stock", [["ou-st-pistol", "Pistol grip"], ["ou-st-english", "Straight grip"], ["ou-st-adj", "Adjustable comb"], ["ou-st-synth", "Synthetic"]]],
+    ["forend", "Forend", [["ou-fe-schnabel", "Schnabel"], ["ou-fe-round", "Rounded"], ["ou-fe-beaver", "Beavertail"]]],
+    ["chokes", "Chokes", [["ou-ck-flush", "Flush"], ["ou-ck-carlson", "Sporting"], ["ou-ck-ported", "Ported"]]],
+  ] },
+};
+var GSX_QUICK_CAL = [["556", "5.56 NATO"], ["300blk", ".300 Blackout"]];
+// the flash hider that goes on a barrel of each caliber when the caliber changes
+var GSX_QUICK_CAL_MUZZLE = { "556": "mz-a2", "300blk": "fx-mz-asr-fh-30" };
+
+function gsxQuickSlot(def, id) { return def && def.slots.find(function (s) { return s.id === id; }) || null; }
+function gsxQuickOpt(def, slotId, id) { var s = gsxQuickSlot(def, slotId); return s && id ? s.options.find(function (o) { return o.id === id; }) || null : null; }
+function gsxQuickLen(o) { var p = o && o.p; var v = p ? (p.len != null ? p.len : p.lengthIn != null ? p.lengthIn : null) : null; return v == null ? null : Number(v); }
+function gsxQuickCal(o) { return o && o.p && o.p.cal === "300blk" ? "300blk" : "556"; }
+function gsxQuickLenText(v) { return (Math.round(v * 100) / 100) + '"'; }
+// A part made for one factory gun shows only on that gun (gsxFeatOnlyHide in real_home.js)
+function gsxQuickHidden(build, o) { try { return !!gsxFeatOnlyHide(build, o); } catch (e) { return false; } }
+function gsxQuickBlocked(def, build, slotId, o) {
+  if (!o || build.picks[slotId] === o.id) return null;
+  try { return def.blocked(build, slotId, o) || null; } catch (e) { return null; }
+}
+function gsxQuickWith(build, slotId, id) { var p = Object.assign({}, build.picks); if (id == null) delete p[slotId]; else p[slotId] = id; return Object.assign({}, build, { picks: p }); }
+// how alike two options are: the same maker and the same name apart from its numbers (a 22" sporter barrel and a
+// 24" sporter barrel), threaded or not
+function gsxQuickLike(a, b) {
+  if (!a || !b) return 0;
+  var strip = function (o) { return ((o.brand || "") + " " + (o.name || "")).toLowerCase().replace(/[\d.]+\s*("|-inch| inch|in\b)?/g, "").replace(/\s+/g, " ").trim(); };
+  var thr = function (o) { return /thread/i.test(o.name || "") || !!(o.p && o.p.threaded); };
+  return (a.brand === b.brand ? 2 : 0) + (strip(a) === strip(b) ? 3 : 0) + (thr(a) === thr(b) ? 1 : 0);
+}
+// One more part change that lets an option go on: a threaded barrel of the same length for a suppressor, the
+// optic-cut slide for a red dot, the rail frame for a light, a scope mount. Returns null when the option fits as it
+// is, [slot, id] for the change, or false.
+function gsxQuickFix(def, build, slotId, o, Q) {
+  if (!gsxQuickBlocked(def, build, slotId, o)) return null;
+  var best = null, bestScore = -1, keep = (Q && Q.keep) || [];
+  def.slots.forEach(function (s) {
+    if (s.id === slotId || keep.indexOf(s.id) >= 0) return;
+    var curId = build.picks[s.id], cur = gsxQuickOpt(def, s.id, curId), curLen = gsxQuickLen(cur);
+    s.options.forEach(function (c, i) {
+      if (c.id === curId || gsxQuickHidden(build, c)) return;
+      if (Q && s.id === Q.len && curLen != null && gsxQuickLen(c) !== curLen) return; // the size stays
+      if (Q && Q.cal && s.id === Q.len && gsxQuickCal(c) !== gsxQuickCal(cur)) return; // and the caliber
+      if (gsxQuickBlocked(def, build, s.id, c)) return;
+      var b2 = gsxQuickWith(build, s.id, c.id);
+      if (gsxQuickBlocked(def, b2, slotId, o)) return;
+      var score = 100 + gsxQuickLike(cur, c) * 10 - i * 0.01;
+      if (score > bestScore) { bestScore = score; best = [s.id, c.id]; }
+    });
+  });
+  return best || false;
+}
+
+// The rows for the build on screen: [{ key, slot, label, kind: "len" | "cal" | "pick" | "finish", chips, note }].
+// A chip: { id, label, sub, on, fix, why }.
+function gsxQuickModel(def, build) {
+  var Q = def && GSX_QUICK[def.id];
+  if (!Q || !build) return [];
+  var rows = [], lenSlot = gsxQuickSlot(def, Q.len), curLenOpt = lenSlot ? gsxQuickOpt(def, Q.len, build.picks[Q.len]) : null;
+  var cal = Q.cal ? gsxQuickCal(curLenOpt) : null;
+  var name = function (o) { return o ? (o.brand && o.brand !== "Factory" && o.brand !== "Gunsemble" ? o.brand + " " : "") + o.name : ""; };
+  var priced = function (o) { var d = o ? Da(o) : null; return d && d.amount ? gsxMoney(d.amount) : ""; };
+  // caliber (the AR-15): the barrel decides it
+  if (Q.cal && lenSlot) {
+    rows.push({ key: "cal", slot: Q.len, label: "Caliber", kind: "cal", chips: GSX_QUICK_CAL.map(function (c) {
+      return { id: c[0], label: c[1], on: cal === c[0], sub: "" };
+    }) });
+  }
+  // length: one button per length the build can take, each standing for the option most like the one on it
+  if (lenSlot) {
+    var byLen = {};
+    lenSlot.options.forEach(function (o, i) {
+      var L = gsxQuickLen(o); if (L == null) return;
+      if (o.id !== build.picks[Q.len] && (gsxQuickHidden(build, o) || gsxQuickBlocked(def, build, Q.len, o))) return;
+      if (Q.cal && gsxQuickCal(o) !== cal) return;
+      var k = String(L), sc = (o.id === build.picks[Q.len] ? 1000 : 0) + gsxQuickLike(curLenOpt, o) * 10 - i * 0.01;
+      if (!byLen[k] || sc > byLen[k].sc) byLen[k] = { o: o, sc: sc, L: L };
+    });
+    var lens = Object.keys(byLen).map(function (k) { return byLen[k]; }).sort(function (a, b) { return a.L - b.L; });
+    var lenLabel = /^(slide)$/.test(Q.len) ? "Size" : "Barrel length";
+    var X0 = null; try { X0 = gsxFeatures(def, build); } catch (e) {}
+    rows.push({ key: "len", slot: Q.len, label: lenLabel, kind: "len", chips: lens.map(function (x) {
+      var nm = Q.lenNames && Q.lenNames[String(x.L)], nfa = false;
+      try { var Xc = gsxFeatures(def, gsxQuickWith(build, Q.len, x.o.id)); nfa = !!(Xc.sbr || Xc.sbs); } catch (e) {}
+      return { id: x.o.id, label: gsxQuickLenText(x.L), small: nm || (nfa ? "NFA" : ""), nfa: nfa, on: x.o.id === build.picks[Q.len], sub: name(x.o) + (priced(x.o) ? " · " + priced(x.o) : "") };
+    }), note: X0 && X0.sbr ? "A barrel under 16\" on a rifle with a stock makes a short-barreled rifle: a federal NFA item, and banned or limited in some states."
+      : X0 && X0.sbs ? "A barrel under 18\" makes a short-barreled shotgun: a federal NFA item, banned in many states." : "" });
+  }
+  (Q.rows || []).forEach(function (r) {
+    var s = gsxQuickSlot(def, r[0]); if (!s) return;
+    var cur = build.picks[r[0]] || null, chips = [];
+    r[2].forEach(function (c) {
+      if (c[2] && cal && c[2] !== cal) return;
+      if (c[0] === null) { if (s.optional) chips.push({ id: null, label: c[1], on: !cur, sub: "" }); return; }
+      var o = gsxQuickOpt(def, r[0], c[0]); if (!o || gsxQuickHidden(build, o)) return;
+      var why = gsxQuickBlocked(def, build, r[0], o), fix = why ? gsxQuickFix(def, build, r[0], o, Q) : null;
+      chips.push({ id: o.id, label: c[1], on: cur === o.id, sub: name(o) + (priced(o) ? " · " + priced(o) : ""), why: fix === false ? why : null, fix: fix || null });
+    });
+    // the part on the build when it is none of the buttons (a popular build's own part): shown first, as it is
+    if (cur && !chips.some(function (c) { return c.id === cur; })) {
+      var co = gsxQuickOpt(def, r[0], cur);
+      if (co) chips.unshift({ id: cur, label: "As built", on: true, sub: name(co) + (priced(co) ? " · " + priced(co) : "") });
+    }
+    if (chips.length > 1) rows.push({ key: r[0], slot: r[0], label: r[1], kind: "pick", chips: chips });
+  });
+  // colors: one row per finish zone
+  var zones = (def.finishZones || []).filter(function (z) { return (z.options || []).length > 1; });
+  if (zones.length) rows.push({ key: "finish", label: zones.length > 1 ? "Colors" : "Color", kind: "finish", zones: zones.map(function (z) {
+    var curF = (build.finishes && build.finishes[z.id]) || z.defaultId;
+    return { id: z.id, label: z.label, chips: z.options.map(function (f) { var F = Nm[f]; return F ? { id: f, label: F.label, color: F.color, on: curF === f } : null; }).filter(Boolean) };
+  }) });
+  return rows;
+}
+
+// Puts a choice on the build. Returns a sentence for anything else that changed with it, or "".
+function gsxQuickApply(def, build, row, chip) {
+  var Q = GSX_QUICK[def.id] || {}, st = ue.getState(), said = [];
+  var nm = function (slotId, id) { var o = gsxQuickOpt(def, slotId, id); return o ? (o.brand && o.brand !== "Factory" ? o.brand + " " : "") + o.name : ""; };
+  if (row.kind === "cal") {
+    // the barrel of the new caliber nearest in length to the one on the build, and a flash hider made for it
+    var curO = gsxQuickOpt(def, Q.len, build.picks[Q.len]), L = gsxQuickLen(curO) || 16, best = null, bd = 1e9;
+    gsxQuickSlot(def, Q.len).options.forEach(function (o) {
+      if (gsxQuickCal(o) !== chip.id || gsxQuickHidden(build, o) || gsxQuickBlocked(def, build, Q.len, o)) return;
+      var d = Math.abs((gsxQuickLen(o) || 0) - L) - gsxQuickLike(curO, o) * 0.01;
+      if (d < bd) { bd = d; best = o; }
+    });
+    if (!best) return "";
+    st.setPick(Q.len, best.id);
+    var mz = GSX_QUICK_CAL_MUZZLE[chip.id], cm = ue.getState().build.picks.muzzle;
+    if (mz && gsxQuickOpt(def, "muzzle", mz) && cm !== mz) { st.setPick("muzzle", mz); said.push("the muzzle device changed to one made for " + (chip.id === "300blk" ? ".30 caliber" : "5.56") + " (" + nm("muzzle", mz) + ")"); }
+    return "Barrel: " + nm(Q.len, best.id) + (said.length ? "; " + said.join("; ") : "") + ".";
+  }
+  if (row.kind === "len") {
+    var to = gsxQuickOpt(def, Q.len, chip.id), toL = String(gsxQuickLen(to));
+    st.setPick(Q.len, chip.id);
+    var fr = null;
+    if (Q.lenFrame) {
+      if (Q.lenFrame[toL]) fr = Q.lenFrame[toL];
+      else if (Q.lenFrameElse && Object.keys(Q.lenFrame).some(function (k) { return Q.lenFrame[k] === build.picks.frame; })) fr = Q.lenFrameElse;
+    }
+    if (fr && gsxQuickOpt(def, "frame", fr) && ue.getState().build.picks.frame !== fr) { st.setPick("frame", fr); said.push("the frame to match (" + nm("frame", fr) + ")"); }
+    return said.length ? "Changed " + said.join(" and ") + "." : "";
+  }
+  if (row.kind === "pick") {
+    if (chip.fix) { st.setPick(chip.fix[0], chip.fix[1]); said.push(nm(chip.fix[0], chip.fix[1])); }
+    st.setPick(row.slot, chip.id);
+    return said.length ? "To fit, this also changed: " + said.join(", ") + "." : "";
+  }
+  return "";
+}
+
+// One row of buttons
+function GsxQuickRow(props) {
+  var R = gsxR(), r = props.row, law = props.law || {};
+  if (r.kind === "finish") {
+    return gsxH("div", { className: "gsxq-row", "data-row": "finish" },
+      gsxH("p", { className: "gsxq-lbl" }, r.label),
+      r.zones.map(function (z) {
+        var on = z.chips.find(function (c) { return c.on; });
+        return gsxH("div", { key: z.id, className: "gsxq-zone" },
+          gsxH("span", { className: "gsxq-zl" }, z.label, on ? gsxH("b", null, on.label) : null),
+          gsxH("div", { className: "gsxq-sw", role: "group", "aria-label": z.label + " color" }, z.chips.map(function (c) {
+            return gsxH("button", { key: c.id, type: "button", className: "gsxq-dot", title: c.label, "aria-label": c.label, "aria-pressed": c.on, onClick: function () { props.onFinish(z.id, c.id); } },
+              gsxH("span", { style: { background: c.color } }));
+          })));
+      }));
+  }
+  var on = r.chips.find(function (c) { return c.on; });
+  return gsxH("div", { className: "gsxq-row", "data-row": r.key },
+    gsxH("p", { className: "gsxq-lbl" }, r.label),
+    gsxH("div", { className: "gsxq-chips", role: "group", "aria-label": r.label }, r.chips.map(function (c) {
+      var L = law[r.key + ":" + c.id];
+      return gsxH("button", { key: String(c.id), type: "button", className: "gsxq-chip" + (c.small ? " two" : "") + (L ? " law-" + L.level : ""), "aria-pressed": c.on, disabled: !!c.why,
+        title: c.why ? c.why : L ? L.t : c.sub || c.label, "data-id": c.id == null ? "none" : c.id, onClick: function () { if (!c.on) props.onPick(r, c); } },
+        gsxH("span", { className: "gsxq-cl" }, c.label),
+        c.small ? gsxH("small", { className: c.nfa ? "nfa" : "" }, c.small) : null,
+        L ? gsxH("i", { className: "gsxq-flag", "aria-label": L.t }) : null);
+    })),
+    on && on.sub ? gsxH("p", { className: "gsxq-sub" }, on.sub) : null,
+    on && law[r.key + ":" + on.id] ? gsxH("p", { className: "gsxq-law gsx-lvl-" + law[r.key + ":" + on.id].level, "data-testid": "home-lawflag" }, gsxIcon(law[r.key + ":" + on.id].level === "bad" ? "bad" : "warn", 13), law[r.key + ":" + on.id].t) : null,
+    r.note ? gsxH("p", { className: "gsxq-note" }, gsxIcon("warn", 12), r.note) : null);
+}
+
+// ---------- the top bar on the home page: Build, Popular builds, Gun laws, the account menu and the full builder
+function gsxHomeScroll(id) {
+  try {
+    var el = document.getElementById(id); if (!el) return false;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    return true;
+  } catch (e) { return false; }
+}
+function GsxHomeHeader() {
+  var phone = wj();
+  var link = function (id, label) {
+    return gsxH("li", { key: id }, gsxH("a", { href: "#" + id, className: "gsxq-nav", onClick: function (e) { if (gsxHomeScroll(id)) e.preventDefault(); } }, label));
+  };
+  return gsxH("header", { className: "sticky top-0 z-40 border-b border-ink-700/80 bg-ink-950" },
+    gsxH(Au, { className: "flex h-16 items-center justify-between gap-3" },
+      gsxH(Hs, { to: "home", "aria-label": "Home", className: "inline-flex min-h-11 shrink-0 items-center rounded" }, gsxH(Fw, null)),
+      gsxH("nav", { "aria-label": "On this page", className: "hidden md:block" },
+        gsxH("ul", { className: "flex items-center gap-1" }, link("build", "Build"), link("popular", "Popular builds"), link("laws", "Gun laws"))),
+      gsxH("div", { className: "flex items-center gap-2" },
+        gsxH($e, { asChild: true, variant: "primary", className: "h-11" },
+          gsxH(Hs, { to: "configurator" },
+            gsxH("span", { className: "sm:hidden" }, "Builder"), gsxH("span", { className: "hidden sm:inline" }, "Open the full builder"), gsxH(zh, { size: 16, "aria-hidden": "true" }))),
+        gsxH(Sv, { compact: phone }))));
+}
+
+// ---------- the page: the builder, then the store-owner sections folded away under one heading
+function GsxHomeMore() {
+  return gsxH("section", { className: "gsxq-more", "aria-label": "For gun stores and brands" },
+    gsxH("details", null,
+      gsxH("summary", null, gsxH(Au, { className: "gsxq-more-s" }, gsxH("span", null, "For gun stores and brands"), gsxH("small", null, "How Gunsemble works inside a store's website, and how to ask for a demo"))),
+      gsxH(vje, null), gsxH(gje, null), gsxH(aje, null), gsxH(lje, null), gsxH(cje, null), gsxH(oje, null)));
+}
+function gsxHomePage() {
+  var t = Uw();
+  return gsxH("div", { className: "gs-site min-h-dvh overflow-x-clip bg-ink-950 pb-20", style: t },
+    gsxH(wje, null), gsxH(GsxHomeHeader, null),
+    gsxH("main", null, gsxH(hje, null), gsxH(GsxHomeMore, null)),
+    gsxH(xje, null));
+}
+
+// ---------- look (added to the home page's style by gsxHomeCss)
+var GSX_QUICK_CSS = [
+  ".gsxq-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:28px;align-items:end;padding-top:28px}",
+  ".gsxq-h1{font-family:var(--font-display);font-weight:600;font-size:clamp(2rem,3.3vw,3rem);line-height:1.02;letter-spacing:-.01em;color:var(--color-fog-50)}",
+  ".gsxq-h1 em{font-style:normal;color:var(--color-accent)}",
+  ".gsxq-lead{margin-top:12px;max-width:44rem;font-size:16px;line-height:1.55;color:var(--color-fog-300)}",
+  ".gsxq-search{min-width:0}.gsxq-search .gsxh-lbl{margin-bottom:6px}",
+  ".gsxq-step{margin-top:28px;scroll-margin-top:84px}",
+  ".gsxq-step-t{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:600 21px/1.2 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxq-num{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--color-accent);color:#03111e;font:700 15px/1 var(--font-display)}",
+  ".gsxq-groups{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px 18px}",
+  ".gsxq-group:first-child{grid-column:1/-1}",
+  ".gsxq-gl{margin-bottom:8px;font:500 11px/1.2 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--color-fog-400)}",
+  ".gsxq-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}",
+  ".gsxq-tile{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:7px 7px 10px;border:1px solid var(--color-ink-600);border-radius:10px;background:var(--color-ink-900);color:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}",
+  ".gsxq-tile:hover{border-color:var(--color-fog-500);transform:translateY(-1px)}",
+  ".gsxq-tile[aria-pressed=true]{border-color:var(--color-accent);background:rgba(46,155,255,.1);box-shadow:inset 0 0 0 1px var(--color-accent)}",
+  ".gsxq-img{display:block;aspect-ratio:480/218;border-radius:6px;overflow:hidden;background:#06080b}",
+  ".gsxq-img img{display:block;width:100%;height:100%;object-fit:cover}",
+  ".gsxq-tn{margin:8px 3px 0;font:600 14.5px/1.2 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxq-tp{margin:3px 3px 0;font-size:11.5px;line-height:1.3;color:var(--color-fog-400)}",
+  ".gsxq-tile[aria-pressed=true] .gsxq-tp{color:var(--color-accent)}",
+  ".gsxq-stage{align-items:start}",
+  "@media (min-width:1024px){.gsxq-stage .gsxh-viewsec{position:sticky;top:80px}.gsxq-stage .gsxh-view{height:min(640px,calc(100dvh - 100px));min-height:440px}}",
+  ".gsxq-title{font-size:25px}",
+  ".gsxq-rows{margin-top:12px}",
+  ".gsxq-row{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--color-ink-700)}",
+  ".gsxq-row:first-child{border-top:0}",
+  ".gsxq-row>*:not(.gsxq-lbl){grid-column:2}",
+  ".gsxq-lbl{grid-column:1;grid-row:1/span 4;padding-top:11px;font:600 10.5px/1.25 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--color-fog-400)}",
+  ".gsxq-chips{display:flex;flex-wrap:wrap;gap:6px}",
+  ".gsxq-chip{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:38px;padding:6px 12px;border:1px solid var(--color-ink-500);border-radius:8px;background:var(--color-ink-850);color:var(--color-fog-100);font:500 13.5px/1.15 var(--font-sans);cursor:pointer;transition:border-color .15s,background .15s}",
+  ".gsxq-chip:hover:not(:disabled){border-color:var(--color-fog-500)}",
+  ".gsxq-chip[aria-pressed=true]{border-color:var(--color-accent);background:rgba(46,155,255,.16);color:#fff;box-shadow:inset 0 0 0 1px var(--color-accent)}",
+  ".gsxq-chip:disabled{opacity:.42;cursor:not-allowed}",
+  ".gsxq-chip small{margin-top:2px;font:500 10.5px/1 var(--font-mono);color:var(--color-fog-400)}",
+  ".gsxq-chip small.nfa{color:var(--color-warn)}",
+  ".gsxq-sub{margin-top:6px;font:500 12px/1.4 var(--font-mono);color:var(--color-fog-400)}",
+  ".gsxq-note{margin-top:6px;display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.4;color:var(--color-warn)}",
+  ".gsxq-note svg{margin-top:2px}",
+  ".gsxq-zone{padding:3px 0 5px}",
+  ".gsxq-zl{display:block;font-size:13px;color:var(--color-fog-300)}",
+  ".gsxq-zl b{margin-left:6px;font-weight:500;color:var(--color-fog-50)}",
+  ".gsxq-sw{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px}",
+  ".gsxq-dot{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--color-ink-500);border-radius:50%;background:var(--color-ink-950);cursor:pointer}",
+  ".gsxq-dot span{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 1px 2px rgba(255,255,255,.25),inset 0 -2px 3px rgba(0,0,0,.35)}",
+  ".gsxq-dot:hover{border-color:var(--color-fog-500)}",
+  ".gsxq-dot[aria-pressed=true]{border-color:var(--color-accent);box-shadow:0 0 0 2px rgba(46,155,255,.4)}",
+  ".gsxq-said{margin-top:10px;padding:8px 10px;border:1px solid rgba(46,155,255,.3);border-radius:8px;background:rgba(46,155,255,.08);font-size:12.5px;line-height:1.45;color:var(--color-fog-100)}",
+  ".gsxq-total{margin-top:12px;padding-top:14px}",
+  ".gsxq-total .gsxh-total-n{font-size:44px}",
+  ".gsxq-pop{scroll-margin-top:84px}",
+  ".gsxq-pcards{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}",
+  ".gsxq-pcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:124px;padding:14px;border:1px solid var(--color-ink-600);border-radius:10px;background:var(--color-ink-900);color:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}",
+  ".gsxq-pcard:hover{border-color:var(--color-fog-500);transform:translateY(-1px)}",
+  ".gsxq-pcard[aria-pressed=true]{border-color:var(--color-accent);background:rgba(46,155,255,.08);box-shadow:inset 0 0 0 1px var(--color-accent)}",
+  ".gsxq-pk{font:500 10.5px/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent)}",
+  ".gsxq-pn{font:600 16px/1.2 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxq-pr{font-size:12.5px;line-height:1.4;color:var(--color-fog-400)}",
+  ".gsxq-pp{margin-top:auto;padding-top:8px;display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:8px;font:600 17px/1 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxq-pp em{font:500 12px/1 var(--font-sans);font-style:normal;color:var(--color-accent)}",
+  ".gsxq-pmore{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--color-fog-400)}",
+  ".gsxq-plink{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border:1px solid var(--color-ink-500);border-radius:999px;background:none;color:var(--color-fog-100);font-size:13px;cursor:pointer}",
+  ".gsxq-plink:hover{border-color:var(--color-fog-500)}",
+  ".gsxq-plink b{font:600 11px/1 var(--font-mono);color:var(--color-fog-400)}",
+  ".gsxq-nav{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;font-size:14px;color:var(--color-fog-300)}",
+  ".gsxq-nav:hover{color:var(--color-fog-50);background:var(--color-ink-850)}",
+  ".gsxq-more{margin-top:56px;border-top:1px solid var(--color-ink-700)}",
+  ".gsxq-more summary{list-style:none;cursor:pointer}",
+  ".gsxq-more summary::-webkit-details-marker{display:none}",
+  ".gsxq-more-s{display:flex;flex-direction:column;gap:4px;padding-top:18px;padding-bottom:18px}",
+  ".gsxq-more-s span{font:600 16px/1.2 var(--font-display);color:var(--color-fog-100)}",
+  ".gsxq-more-s span::after{content:' \\25BE';color:var(--color-fog-500)}",
+  ".gsxq-more details[open] .gsxq-more-s span::after{content:' \\25B4'}",
+  ".gsxq-more-s small{font-size:13px;color:var(--color-fog-500)}",
+  "@media (max-width:767px){.gsxq-head{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:18px}.gsxq-h1{font-size:2rem}.gsxq-lead{font-size:15px}" +
+    ".gsxq-step-t{font-size:19px}.gsxq-groups{grid-template-columns:minmax(0,1fr);gap:12px}.gsxq-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}" +
+    ".gsxq-tile{padding:5px 5px 8px}.gsxq-tn{font-size:13px;margin:6px 2px 0}.gsxq-tp{display:none}" +
+    ".gsxq-row{grid-template-columns:minmax(0,1fr)}.gsxq-row>*:not(.gsxq-lbl){grid-column:1}.gsxq-lbl{grid-row:auto;padding-top:0;margin-bottom:7px}" +
+    ".gsxq-chip{min-height:42px}.gsxq-pcards{grid-template-columns:minmax(0,1fr)}.gsxq-pcard{min-height:0}}"
+].join("\n");
+
+// ==========================================================================
+// Gunsemble: state gun laws on the home page (Dominic, 2026-12-20)
+// "Gun laws near you" in the layout of his reference: the visitor's state with five rows (assault weapons,
+// magazines, suppressors, forced reset triggers, carry), the states around it and all 50 states; forced reset and
+// binary trigger laws for every state; the two triggers in the AR-15 parts; and a flag on each part of the build
+// that is banned or restricted in the chosen state. The rules come from the app's state data (GSX_STATES and
+// GSX_STATE_GEN, checked 2026-11-30) and the trigger research below (read 2026-12-20), each with its source.
+// The state is kept on this device only (localStorage); nothing looks up where the visitor is.
+// Every name starts gsx/GSX_/Gsx.
+// ==========================================================================
+
+var GSX_RF_DAY = "2026-12-20";
+var GSX_LAW_KEY = "gunsemble:law-state";
+var GSX_RF_SRC = {
+  rfCovered: { t: "New Jersey v. Blanche, notice of dismissal naming the states ATF will not return forced reset triggers to (D. Md., April 23, 2026)", u: "https://attorneygeneral.delaware.gov/wp-content/uploads/sites/50/2026/04/2026-0423.-NJ-v-Blanche-Voluntary-Dismissal-file-stamped.pdf" },
+  rfRareBreed: { t: "Rare Breed Triggers, FRT-15L3 (MIL): the states it does not ship to (read Dec 20, 2026)", u: "https://rarebreedtriggers.com/product/frt-15l3-mil/" },
+  rfRareBreedFaq: { t: "Rare Breed Triggers FAQ: federal status after the 2025 settlement", u: "https://rarebreedtriggers.com/?p=201418" },
+  rfFranklin: { t: "Franklin Armory, Binary AR-Essential: the states it is not sold to civilians in", u: "https://franklinarmory.com/shop/binary-triggers/binary-ar-essential/" },
+  rfBump: { t: "Giffords Law Center, bump stocks and rapid-fire devices by state (updated March 9, 2026)", u: "https://giffords.org/lawcenter/gun-laws/policy-areas/hardware-ammunition/bump-stocks/" },
+  rfCaAg: { t: "California Attorney General on forced reset triggers (April 23, 2026)", u: "https://oag.ca.gov/news/press-releases/attorney-general-bonta-secures-protections-against-forced-reset-trigger-returns" },
+  rfCaG: { t: "Giffords, machine guns and multiburst trigger activators in California", u: "https://giffords.org/lawcenter/state-laws/machine-guns-automatic-firearms-in-california/" },
+  rfCo: { t: "Colorado SB25-003 (rapid-fire devices)", u: "https://leg.colorado.gov/bills/SB25-003" },
+  rfCt: { t: "Connecticut Public Act 26-41, section 2 (rate of fire enhancements, from Oct 1, 2026)", u: "https://prdext2.cga.ct.gov/2026/act/Pa/pdf/2026PA-00041-R00HB-05043-PA.PDF" },
+  rfDe: { t: "Giffords, rapid fire devices in Delaware (11 Del. C. 1444)", u: "https://giffords.org/lawcenter/state-laws/machine-guns-automatic-firearms-in-delaware/" },
+  rfDc: { t: "Giffords, machine guns and conversion parts in Washington, DC", u: "https://giffords.org/lawcenter/state-laws/machine-guns-automatic-firearms-in-washington-dc/" },
+  rfFl: { t: "NRA-ILA on Florida's bump-fire stock law and the Attorney General's opinion (Nov 23, 2026)", u: "https://www.nraila.org/articles/20261123/a-significant-victory-in-florida-but-unfinished-business-remains-with-bump-stocks" },
+  rfHi: { t: "Giffords, multiburst trigger activators in Hawaii (HRS 134-8.5)", u: "https://giffords.org/lawcenter/state-laws/machine-guns-automatic-firearms-in-hawaii/" },
+  rfIa: { t: "Iowa Code 724.29 (selling trigger activating devices)", u: "https://www.legis.iowa.gov/docs/code/2025/724.29.pdf" },
+  rfIl: { t: "Illinois Attorney General: forced reset triggers are banned in Illinois", u: "https://illinoisattorneygeneral.gov/news/story/attorney-general-raoul-files-lawsuit-against-trump-administration-reminds-illinoisans-forced-reset-triggers-are-banned-in-illinois" },
+  rfMa: { t: "Massachusetts General Laws ch. 140 s. 121 (rapid-fire trigger activators, trigger modifiers)", u: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXX/Chapter140/Section121" },
+  rfMd: { t: "Giffords, rapid fire trigger activators in Maryland (Crim. Law 4-305.1)", u: "https://giffords.org/lawcenter/state-laws/machine-guns-automatic-firearms-in-maryland/" },
+  rfMi: { t: "Michigan Attorney General on forced reset triggers (June 9, 2025)", u: "https://www.michigan.gov/ag/news/press-releases/2025/06/09/attorney-general-nessel-sues-trump-administration-to-prevent-efforts" },
+  rfMn: { t: "Minnesota Statutes 609.67 (trigger activators)", u: "https://www.revisor.mn.gov/statutes/cite/609.67" },
+  rfMnMpr: { t: "MPR News: the appeals court keeps Minnesota's binary trigger ban blocked (May 26, 2026)", u: "https://www.mprnews.org/story/2026/05/26/state-appeals-court-wont-reverse-decision-to-stop-binary-trigger-gun-devices-in-minnesota" },
+  rfNj: { t: "New Jersey P.L.2025 c.363 (machine gun conversion devices)", u: "https://pub.njleg.state.nj.us/Bills/2024/PL25/363_.HTM" },
+  rfNv: { t: "Nevada NRS 202.274", u: "https://nevada.public.law/statutes/nrs_202.274" },
+  rfNy: { t: "Giffords, rapid-fire modification devices in New York (Penal Law 265.00(26))", u: "https://giffords.org/lawcenter/state-laws/machine-guns-automatic-firearms-in-new-york/" },
+  rfOr: { t: "Oregon ORS 166.352 (rapid fire activators)", u: "https://oregon.public.law/statutes/ors_166.352" },
+  rfRi: { t: "Rhode Island General Laws 11-47-8", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47/11-47-8.htm" },
+  rfVa: { t: "Virginia Code 18.2-308.5:1 (trigger activators, auto sears)", u: "https://codes.findlaw.com/va/title-18-2-crimes-and-offenses-generally/va-code-sect-18-2-308-5-1/" },
+  bruen: { t: "New York State Rifle & Pistol Assn. v. Bruen (U.S. Supreme Court, 2022)", u: "https://www.supremecourt.gov/opinions/21pdf/20-843_7j80.pdf" }
+};
+
+// Forced reset triggers (FRT) and binary triggers, per state: [frt, note, sources, binary, note, sources].
+// banned: a statute names them or covers any device that raises a semi-automatic's rate of fire.
+// restricted: no statute names them, but the state treats them as illegal, selling them is a crime, a statute on the
+// books covers them while the state will not defend it, or the maker will not sell them there.
+// none: no state ban found. States not listed here: none for both.
+var GSX_RF = {
+  CA: ["banned", "Penal Code 16930 and 32900 ban multiburst trigger activators (making, selling and owning them). In April 2026 the Attorney General said forced reset triggers remain illegal in California.", ["rfCaG", "rfCaAg", "rfRareBreed"],
+    "banned", "Covered by the same multiburst trigger activator ban.", ["rfCaG", "rfFranklin"]],
+  CO: ["banned", "Owning a rapid-fire device (any device that raises a semi-automatic's rate of fire) is a crime (C.R.S. 18-12-102, as amended by SB25-003).", ["rfCo", "rfBump", "rfRareBreed"],
+    "banned", "Covered by the same rapid-fire device ban.", ["rfCo", "rfBump", "rfFranklin"]],
+  CT: ["banned", "Since October 1, 2026, Connecticut's ban on rate of fire enhancements names forced reset triggers (Public Act 26-41).", ["rfCt", "rfRareBreed"],
+    "banned", "The same act names binary trigger systems.", ["rfCt", "rfFranklin"]],
+  DE: ["banned", "11 Del. C. 1444 bans rapid fire devices: any part that raises a semi-automatic's rate of fire to mimic a machine gun (making, selling, buying and owning).", ["rfDe", "rfCovered", "rfRareBreed"],
+    "banned", "Covered by the same rapid fire device ban.", ["rfDe", "rfFranklin"]],
+  HI: ["banned", "HRS 134-8.5 bans multiburst trigger activators and other trigger activators that simulate automatic fire.", ["rfHi", "rfCovered", "rfRareBreed"],
+    "banned", "Devices that fire on both the pull and the release are covered.", ["rfHi", "rfFranklin"]],
+  IL: ["banned", "720 ILCS 5/24-1(a)(14) bans devices that raise the rate of fire, and the Attorney General says forced reset triggers are banned in Illinois.", ["rfIl", "rfBump", "rfRareBreed"],
+    "banned", "Covered by the same rate-of-fire ban.", ["rfBump", "rfFranklin"]],
+  MD: ["banned", "Rapid fire trigger activators, including binary and burst triggers or a similar device, are banned: bringing one in, making, owning, selling, buying (Crim. Law 4-305.1).", ["rfMd", "rfCovered", "rfRareBreed"],
+    "banned", "Binary trigger systems are named in the ban.", ["rfMd", "rfFranklin"]],
+  MA: ["banned", "Ch. 140 s. 121 covers any device that raises a semi-automatic's rate of fire. Voters kept the 2024 law on November 3, 2026.", ["rfMa", "rfCovered", "rfRareBreed"],
+    "banned", "Binary triggers are named as trigger modifiers.", ["rfMa", "rfFranklin"]],
+  NY: ["banned", "Rapid-fire modification devices, including any device that speeds up the rate of fire, are banned (Penal Law 265.00(26)).", ["rfNy", "rfRareBreed"],
+    "banned", "Binary and burst trigger systems are named.", ["rfNy", "rfFranklin"]],
+  OR: ["banned", "ORS 166.352 names forced reset triggers as rapid fire activators (since September 26, 2025): making or selling one is a felony, owning one a misdemeanor.", ["rfOr", "rfRareBreed"],
+    "banned", "Binary trigger systems are named in the same law.", ["rfOr", "rfFranklin"]],
+  MI: ["restricted", "No Michigan statute names them, but the Attorney General says state law prohibits them, and ATF agreed in April 2026 not to send them back into Michigan.", ["rfMi", "rfCovered"],
+    "none", "", []],
+  MN: ["restricted", "609.67 bans devices that harness recoil so the trigger resets and keeps firing. Minnesota is one of the states ATF agreed in April 2026 not to send them back into.", ["rfMn", "rfCovered"],
+    "none", "The binary trigger part of 609.67 was struck down, and the Court of Appeals kept it blocked on May 26, 2026, so it is not in force.", ["rfMnMpr", "rfMn"]],
+  NV: ["restricted", "NRS 202.274 bans devices that remove the need for a separate movement for each trigger function and raise the rate of fire. It does not name forced reset triggers; Nevada is one of the states ATF agreed in April 2026 not to send them back into.", ["rfNv", "rfCovered"],
+    "none", "", []],
+  NJ: ["restricted", "New Jersey bans machine gun conversion devices (P.L.2025 c.363). Forced reset triggers are not named, but ATF agreed in April 2026 not to send them back into New Jersey, and the maker does not ship there.", ["rfNj", "rfCovered", "rfRareBreed"],
+    "restricted", "Not named in a statute, and the maker does not sell them to civilians in New Jersey.", ["rfNj", "rfFranklin"]],
+  RI: ["restricted", "11-47-8 bans binary triggers, trigger cranks and any device that lets a semi-automatic fire fully automatically. Forced reset triggers are not named; Rhode Island is one of the states ATF agreed in April 2026 not to send them back into, and the maker does not ship there.", ["rfRi", "rfCovered", "rfRareBreed"],
+    "banned", "Named in 11-47-8: owning one carries 1 to 10 years in prison.", ["rfRi", "rfFranklin"]],
+  WA: ["restricted", "No Washington statute names them (bump-fire stocks are banned). ATF agreed in April 2026 not to send them back into Washington, and the maker does not ship there.", ["rfCovered", "rfRareBreed", "rfBump"],
+    "restricted", "Not named in a statute, and the maker does not sell them to civilians in Washington.", ["rfFranklin", "rfBump"]],
+  DC: ["restricted", "DC bans machine guns, parts designed to convert a firearm into one, and bump stocks. Forced reset triggers are not named; ATF agreed in April 2026 not to send them back into DC, and the maker does not ship there.", ["rfDc", "rfCovered", "rfRareBreed"],
+    "restricted", "Not named, and the maker does not sell them to civilians in DC.", ["rfDc", "rfFranklin"]],
+  FL: ["restricted", "Statute 790.222 bans any device that lets a semi-automatic fire faster than a person can unassisted. In November 2026 the Attorney General called it unconstitutional and said his office will not defend convictions, but it is still law.", ["rfFl", "rfBump"],
+    "restricted", "Covered by the same statute, which is still law, and the maker does not sell them to civilians in Florida.", ["rfFl", "rfFranklin"]],
+  IA: ["restricted", "Selling, or offering to sell, a trigger activating device that raises the rate of fire is a crime in Iowa (724.29). Owning one is not.", ["rfIa"],
+    "restricted", "Selling one is a crime under the same law; owning one is not.", ["rfIa"]],
+  ME: ["none", "No Maine statute names them. Maine joined the 2025 lawsuit but is not one of the states ATF agreed not to send them back into.", ["rfCovered"],
+    "none", "", []],
+  VT: ["none", "Vermont's law covers bump-fire stocks only (13 V.S.A. 4022); no statute names these triggers.", ["rfBump"],
+    "restricted", "No statute names them, but the maker does not sell them to civilians in Vermont.", ["rfFranklin", "rfBump"]],
+  VA: ["none", "Virginia bans bump-stock style trigger activators and auto sears (18.2-308.5:1). Forced reset triggers are not named.", ["rfVa"],
+    "none", "Not named in Virginia's trigger activator law.", ["rfVa"]]
+};
+
+// Bordering states (no neighbours for Alaska and Hawaii)
+var GSX_NEIGHBORS = {
+  AL: "FL GA MS TN", AK: "", AZ: "CA NV UT NM", AR: "LA MS MO OK TN TX", CA: "AZ NV OR", CO: "KS NE NM OK UT WY", CT: "MA NY RI",
+  DE: "MD NJ PA", DC: "MD VA", FL: "AL GA", GA: "AL FL NC SC TN", HI: "", ID: "MT NV OR UT WA WY", IL: "IN IA KY MO WI",
+  IN: "IL KY MI OH", IA: "IL MN MO NE SD WI", KS: "CO MO NE OK", KY: "IL IN MO OH TN VA WV", LA: "AR MS TX", ME: "NH",
+  MD: "DE PA VA WV DC", MA: "CT NH NY RI VT", MI: "IN OH WI", MN: "IA ND SD WI", MS: "AL AR LA TN", MO: "AR IL IA KS KY NE OK TN",
+  MT: "ID ND SD WY", NE: "CO IA KS MO SD WY", NV: "AZ CA ID OR UT", NH: "ME MA VT", NJ: "DE NY PA", NM: "AZ CO OK TX",
+  NY: "CT MA NJ PA VT", NC: "GA SC TN VA", ND: "MN MT SD", OH: "IN KY MI PA WV", OK: "AR CO KS MO NM TX", OR: "CA ID NV WA",
+  PA: "DE MD NJ NY OH WV", RI: "CT MA", SC: "GA NC", SD: "IA MN MT NE ND WY", TN: "AL AR GA KY MS MO NC VA", TX: "AR LA NM OK",
+  UT: "AZ CO ID NV WY", VT: "MA NH NY", VA: "KY MD NC TN WV DC", WA: "ID OR", WV: "KY MD OH PA VA", WI: "IL IA MI MN", WY: "CO ID MT NE SD UT"
+};
+
+// ---------- the two triggers, in the AR-15's trigger slot (prices and shipping rules read on the makers' own pages)
+gsxBuildCopy("ar15", "trigger", "tr-milspec", "fx-tr-frt15l3", { brand: "Rare Breed Triggers", name: "FRT-15L3 (MIL) forced reset trigger", price: 450,
+  blurb: "Forced reset trigger: after each shot the bolt carrier pushes the trigger forward to reset it, for much faster follow-up shots, still one shot per pull. Rare Breed says it needs a full-auto-compatible bolt carrier group, and it does not ship to 13 states and DC.",
+  p: { gsxTrig: "frt" } });
+gsxBuildPrice("fx-tr-frt15l3", 450, "msrp", "Rare Breed Triggers", "https://rarebreedtriggers.com/product/frt-15l3-mil/", "Rare Breed Triggers FRT-15L3 (MIL), FRT-15L3-MIL: trigger, two hammer and trigger pins, 3-position selector");
+gsxBuildCopy("ar15", "trigger", "tr-milspec", "fx-tr-binary-ess", { brand: "Franklin Armory", name: "Binary AR-Essential trigger", price: 299.99,
+  blurb: "Binary trigger: in its third selector position it fires one shot when pulled and one when released. Franklin Armory does not sell it to civilians in 15 states and DC.",
+  p: { gsxTrig: "binary" } });
+gsxBuildPrice("fx-tr-binary-ess", 299.99, "msrp", "Franklin Armory", "https://franklinarmory.com/shop/binary-triggers/binary-ar-essential/", "Franklin Armory BINARY AR-ESSENTIAL (00-50633-BLK)", "2026-10-18");
+GSX_BUY["fx-tr-frt15l3"] = [["Rare Breed Triggers", "https://rarebreedtriggers.com/product/frt-15l3-mil/", 450]];
+GSX_BUY["fx-tr-binary-ess"] = [["Franklin Armory", "https://franklinarmory.com/shop/binary-triggers/binary-ar-essential/", 299.99]];
+
+// ---------- the law engine's additions (base app: gsxFeatures, gsxEvalState, GsxStateFacts; wired in hooks.py)
+var gsxRfReady = false;
+function gsxRfInit() {
+  if (gsxRfReady) return;
+  try {
+    if (typeof GSX_LAW_SRC === "undefined" || !GSX_LAW_SRC) return;
+    Object.keys(GSX_RF_SRC).forEach(function (k) { if (!GSX_LAW_SRC[k]) GSX_LAW_SRC[k] = GSX_RF_SRC[k]; });
+    if (typeof GSX_FEATURE_LABEL !== "undefined" && GSX_FEATURE_LABEL) { GSX_FEATURE_LABEL.frt = GSX_FEATURE_LABEL.frt || "Forced reset trigger"; GSX_FEATURE_LABEL.binary = GSX_FEATURE_LABEL.binary || "Binary trigger"; }
+    gsxRfReady = true;
+  } catch (e) {}
+}
+function gsxRfRow(code) {
+  var r = GSX_RF[code] || ["none", "", [], "none", "", []];
+  return { frt: r[0], fn: r[1], fs: r[2], bin: r[3], bn: r[4], bs: r[5] };
+}
+function gsxRfWord(st) { return st === "banned" ? "Banned" : st === "restricted" ? "Restricted" : "No state ban"; }
+function gsxRfLvl(st) { return st === "banned" ? "bad" : st === "restricted" ? "warn" : "ok"; }
+// gsxFeatures post-step: a forced reset or binary trigger on the build
+function gsxRfFeat(def, build, X) {
+  if (!X || !X.f || !def || !build) return X;
+  var t = gsxOpt(def, build, "trigger"), k = t && t.p && t.p.gsxTrig;
+  if (!k && t) { var n = ((t.name || "") + " " + t.id).toLowerCase(); k = /forced[- ]reset|\bfrt\b/.test(n) ? "frt" : /\bbinary\b/.test(n) ? "binary" : null; }
+  if (k === "frt") X.f.frt = true;
+  if (k === "binary") X.f.binary = true;
+  return X;
+}
+// gsxEvalState post-step: the trigger rules for the state
+function gsxRfEval(code, X, ev) {
+  gsxRfInit();
+  if (!ev || !X || !X.f || !(X.f.frt || X.f.binary) || typeof GSX_STATES === "undefined" || !GSX_STATES[code]) return ev;
+  var R = gsxRfRow(code);
+  var add = function (st, note, src, name, k) {
+    if (st === "none") { ev.items.push({ level: "info", t: name + ": no state ban found", d: note || "No law on file in this state names it. Federal law treats it as a lawful trigger.", src: src || [], k: k }); return; }
+    ev.items.push({ level: st === "banned" ? "bad" : "warn", t: name + (st === "banned" ? ": banned in this state" : ": restricted in this state"), d: note, src: src, k: k });
+  };
+  if (X.f.frt) add(R.frt, R.fn, R.fs, "Forced reset trigger", "frt");
+  if (X.f.binary) add(R.bin, R.bn, R.bs, "Binary trigger", "bin");
+  ev.level = ev.items.some(function (i) { return i.level === "bad"; }) ? "bad" : ev.items.some(function (i) { return i.level === "warn"; }) ? "warn" : "ok";
+  return ev;
+}
+// two rows in a state's facts (GsxStateFacts' add(label, value, detail, sources))
+function gsxRfFacts(code, add) {
+  gsxRfInit();
+  var R = gsxRfRow(code);
+  add("Forced reset triggers (FRT)", gsxRfWord(R.frt), R.fn || "No state law on file names them.", R.fs.length ? R.fs : null);
+  add("Binary triggers", gsxRfWord(R.bin), R.bn || "No state law on file names them.", R.bs.length ? R.bs : null);
+}
+function gsxRfSrcKeys() { gsxRfInit(); return ["rfCovered", "rfRareBreed", "rfFranklin", "rfBump"]; }
+
+// ---------- the chosen state: shared with the builder's "State laws" (gsxStore lawState) and kept on this device
+var gsxLawSub = false;
+function gsxLawSaved() { try { var c = window.localStorage.getItem(GSX_LAW_KEY); return c && GSX_STATES[c] ? c : null; } catch (e) { return null; } }
+function gsxLawSet(c) {
+  c = c && typeof GSX_STATES !== "undefined" && GSX_STATES[c] ? c : null;
+  try { if (c) window.localStorage.setItem(GSX_LAW_KEY, c); else window.localStorage.removeItem(GSX_LAW_KEY); } catch (e) {}
+  gsxStore().getState().setLawState(c);
+}
+function gsxLawUse() {
+  var R = gsxR(), st = gsxStore(), code = st(function (s) { return s.lawState; });
+  R.useEffect(function () {
+    gsxRfInit();
+    if (!st.getState().lawState) { var c = gsxLawSaved(); if (c) st.getState().setLawState(c); }
+    // a state chosen anywhere (the builder's State laws, the all-states table) is kept too
+    if (!gsxLawSub && typeof st.subscribe === "function") {
+      gsxLawSub = true;
+      st.subscribe(function (s, prev) {
+        if (!prev || s.lawState === prev.lawState) return;
+        try { if (s.lawState) window.localStorage.setItem(GSX_LAW_KEY, s.lawState); else window.localStorage.removeItem(GSX_LAW_KEY); } catch (e) {}
+      });
+    }
+  }, []);
+  return code && GSX_STATES[code] ? code : null;
+}
+
+// ---------- what a state's rules say about a build, and which part brings each rule in
+function gsxLawKey(it) {
+  if (it.k) return it.k;
+  var t = it.t || "";
+  if (/^Magazine over/.test(t)) return "mag";
+  if (/assault-weapon (definition|sale ban)/.test(t)) return "aw";
+  if (/listed feature/.test(t)) return "awf";
+  if (/^Extra purchase step/.test(t)) return "awx";
+  if (/^Suppressor/.test(t)) return "supp";
+  if (/^Short-barreled rifle/.test(t)) return "sbr";
+  if (/^Short-barreled shotgun/.test(t)) return "sbs";
+  if (/Glock-pattern/.test(t)) return "conv";
+  if (/roster/i.test(t)) return "roster";
+  return null;
+}
+var GSX_LAW_RANK = { bad: 2, warn: 1 };
+var GSX_LAW_ORDER = ["aw", "roster", "conv", "sbr", "sbs", "supp", "frt", "bin", "mag", "awf", "awx"];
+// the rules a firearm brings with it (the rest belong to parts: suppressors, triggers)
+var GSX_LAW_GUN = { aw: 1, roster: 1, conv: 1, sbr: 1, sbs: 1, mag: 1, awf: 1, awx: 1 };
+function gsxLawIssues(code, def, build, oal) {
+  var X = gsxFeatures(def, build), ev = gsxEvalState(code, X, oal == null ? null : oal), out = {};
+  ev.items.forEach(function (it) {
+    if (!GSX_LAW_RANK[it.level]) return;
+    var k = gsxLawKey(it); if (!k) return;
+    if (!out[k] || GSX_LAW_RANK[it.level] > GSX_LAW_RANK[out[k].level]) out[k] = it;
+  });
+  return { X: X, items: out, ev: ev };
+}
+// the state's assault-weapon features for this kind of firearm ([] when its test does not apply)
+function gsxLawAwList(code, X) {
+  var L = GSX_STATES[code], a = L && L.aw;
+  if (!a || !X || !X.semi || (a.centerfire && X.rimfire)) return [];
+  if (X.isRifle && a.rifle && a.kind !== "pistols") return a.rifle;
+  if (X.handgun && a.pistol) return a.pistol;
+  if (X.shotgun && a.shotgun && X.type === "shotgun.semi") return a.shotgun;
+  return [];
+}
+function gsxLawListed(list, f) {
+  return list.filter(function (k) { return f[k] || (k === "foldTele" && f.folding); });
+}
+function gsxLawPhrase(code, k, it, X, part) {
+  var n = GSX_STATES[code].n, bad = it.level === "bad";
+  if (k === "supp") return "Suppressors are " + (bad ? "banned" : "restricted") + " in " + n;
+  if (k === "sbr") return "Short-barreled rifles are " + (bad ? "banned" : "restricted") + " in " + n;
+  if (k === "sbs") return "Short-barreled shotguns are " + (bad ? "banned" : "restricted") + " in " + n;
+  if (k === "mag") { var m = /over (\d+)/.exec(it.t || ""); return "Over " + n + "'s " + (m ? m[1] + "-round " : "") + "magazine limit"; }
+  if (k === "aw") {
+    if (part) return "Makes it an assault weapon in " + n;
+    if (/named in the state's list/.test(it.d || "")) return (X && X.platform === "ak" ? "AK" : "AR-15") + " rifles are banned by name in " + n;
+    return "An assault weapon under " + n + " law";
+  }
+  if (k === "awf") return "Counts toward " + n + "'s assault-weapon test";
+  if (k === "awx") return "Extra step to buy it in " + n;
+  if (k === "conv") return n + "'s Glock-pattern pistol rule";
+  if (k === "roster") return bad ? "Not on " + n + "'s handgun roster" : "Check " + n + "'s handgun roster";
+  if (k === "frt") return "Forced reset triggers are " + (bad ? "banned" : "restricted") + " in " + n;
+  if (k === "bin") return "Binary triggers are " + (bad ? "banned" : "restricted") + " in " + n;
+  return it.t;
+}
+// One flag per choice among alternatives (the buttons of a row, or a part on and off): what this choice brings in
+// that the others do not (a rule, or a listed assault-weapon feature). alts: [{ X, items }]; i: the choice.
+function gsxLawFlag(code, alts, i) {
+  var me = alts[i], found = [];
+  var everywhere = function (k) { return alts.every(function (a) { return !!a.items[k]; }); };
+  Object.keys(me.items).forEach(function (k) {
+    if (everywhere(k)) return;
+    var it = me.items[k];
+    found.push({ level: it.level, t: gsxLawPhrase(code, k, it, me.X, true), k: k });
+  });
+  // a listed assault-weapon feature that this choice adds, even when the firearm already meets the definition
+  var list = gsxLawAwList(code, me.X);
+  if (list.length && !found.some(function (x) { return x.k === "aw"; })) {
+    var mine = gsxLawListed(list, me.X.f).filter(function (k) { return !alts.every(function (a) { return gsxLawListed([k], a.X.f).length; }); });
+    if (mine.length) {
+      var label = (typeof GSX_FEATURE_LABEL !== "undefined" && GSX_FEATURE_LABEL[mine[0]]) || "feature";
+      label = label.charAt(0).toUpperCase() + label.slice(1);
+      found.push(me.items.aw ? { level: "bad", t: label + ": a listed assault-weapon feature in " + GSX_STATES[code].n, k: "awl" }
+        : { level: "warn", t: label + ": counts toward " + GSX_STATES[code].n + "'s assault-weapon test", k: "awl" });
+    }
+  }
+  if (!found.length) return null;
+  found.sort(function (a, b) { return GSX_LAW_RANK[b.level] - GSX_LAW_RANK[a.level]; });
+  return { level: found[0].level, t: found.map(function (x) { return x.t; }).slice(0, 2).join(". "), all: found };
+}
+// flags for the home page's quick buttons: { "<row key>:<chip id>": { level, t } }
+function gsxQuickLaw(code, def, build, rows) {
+  if (!code || !GSX_STATES[code] || !def || !build) return {};
+  gsxRfInit();
+  var out = {};
+  (rows || []).forEach(function (r) {
+    if (r.kind !== "pick" && r.kind !== "len") return;
+    var alts = r.chips.map(function (c) {
+      try { var b = c.on ? build : gsxQuickWith(build, r.slot, c.id); if (c.fix && !c.on) b = gsxQuickWith(b, c.fix[0], c.fix[1]); return gsxLawIssues(code, def, b); } catch (e) { return null; }
+    });
+    if (alts.some(function (a) { return !a; })) return;
+    r.chips.forEach(function (c, i) { var F = gsxLawFlag(code, alts, i); if (F) out[r.key + ":" + c.id] = F; });
+  });
+  return out;
+}
+// flags for a popular build's cards: { "<slot>:<id>": flag, gun: flag } (a part against the build without it; the
+// firearm by what is left with every add-on off)
+function gsxPartFlags(code, def, build, f) {
+  if (!code || !GSX_STATES[code] || !def || !build || !f) return {};
+  gsxRfInit();
+  var out = {}, now = gsxLawIssues(code, def, build), bare = build;
+  f.parts.forEach(function (p) {
+    if (p.core) return;
+    try {
+      var on = build.picks[p.slot] === p.id;
+      var other = gsxLawIssues(code, def, gsxQuickWith(build, p.slot, on ? gsxFeatOff(f, p, def) : p.id));
+      var F = on ? gsxLawFlag(code, [now, other], 0) : gsxLawFlag(code, [other, now], 0);
+      if (F) out[p.slot + ":" + p.id] = F;
+      if (on) bare = gsxQuickWith(bare, p.slot, gsxFeatOff(f, p, def));
+    } catch (e) {}
+  });
+  try {
+    // the firearm's own: the most serious first (an assault-weapon ban before a magazine limit), two at most
+    var B = gsxLawIssues(code, def, bare), ks = Object.keys(B.items).filter(function (k) { return GSX_LAW_GUN[k]; }).sort(function (a, b) {
+      return GSX_LAW_RANK[B.items[b].level] - GSX_LAW_RANK[B.items[a].level] || GSX_LAW_ORDER.indexOf(a) - GSX_LAW_ORDER.indexOf(b);
+    });
+    if (ks.length) out.gun = { level: B.items[ks[0]].level, t: ks.slice(0, 2).map(function (k) { return gsxLawPhrase(code, k, B.items[k], B.X, false); }).join(". ") };
+  } catch (e) {}
+  return out;
+}
+
+// ---------- the five rows of his layout, the tier and the five-step meter
+function gsxLawSoft(st) { return !!st && /enjoin|not in effect|unconstitutional/.test(st); }
+function gsxLawSoftWord(st) { return /enjoin/.test(st) ? "blocked" : /unconstitutional/.test(st) ? "struck down" : "not in effect"; }
+function gsxLawRows(code) {
+  var L = GSX_STATES[code], G = GSX_STATE_GEN[code] || {}, R = gsxRfRow(code), n = L.nfa || {}, rows = [];
+  var a = L.aw, m = L.mag;
+  rows.push(["Assault weapons", !a ? ["ok", "No ban"] : gsxLawSoft(a.status) ? ["warn", (a.kind === "sale" ? "Sale ban, " : "Ban, ") + gsxLawSoftWord(a.status)]
+    : a.kind === "ban" ? ["bad", "Ban"] : a.kind === "sale" ? ["bad", "Sale ban"] : a.kind === "pistols" ? ["warn", "Pistols only"] : ["warn", "Extra step to buy"], gsxAwSummary(L)]);
+  rows.push(["Magazines", !m ? ["ok", "No limit"] : gsxLawSoft(m.status) ? ["warn", m.max + " round limit, " + gsxLawSoftWord(m.status)]
+    : ["bad", (m.longMax ? m.longMax + " round limit (" + m.max + " handguns)" : m.max + " round limit") + (m.handgunOnly ? " on handguns" : "")], gsxMagSummary(L)]);
+  rows.push(["Suppressors", n.supp === "banned" ? ["bad", "Banned"] : n.supp === "restricted" ? ["warn", "Restricted"] : ["ok", "Legal"], n.note || ""]);
+  rows.push(["FRTs", [gsxRfLvl(R.frt), gsxRfWord(R.frt)], R.fn]);
+  rows.push(["Carry", G.c === "free" ? ["ok", "Permitless"] : G.c === "permit" ? ["warn", "Shall issue"] : ["info", "Check"], G.cd || ""]);
+  return rows;
+}
+var GSX_LAW_TIER = { strict: ["Strict", "bad"], moderate: ["Moderate", "warn"], permissive: ["Permissive", "ok"] };
+// how strict, 1 to 5: the state's tier sets the range (permissive 1, moderate 2-3, strict 4-5), its rules the step
+function gsxLawScore(code) {
+  var L = GSX_STATES[code], G = GSX_STATE_GEN[code] || {}, R = gsxRfRow(code), n = L.nfa || {}, s = 0;
+  if (L.aw) s += gsxLawSoft(L.aw.status) ? 1 : L.aw.kind === "ban" || L.aw.kind === "sale" ? 3 : 1.5;
+  if (L.mag) s += gsxLawSoft(L.mag.status) ? 0.5 : L.mag.max <= 10 || L.mag.longMax <= 10 ? 2 : 1.5;
+  s += n.supp === "banned" ? 2 : n.supp === "restricted" ? 1 : 0;
+  s += n.sbr === "banned" ? 1 : n.sbr === "restricted" ? 0.5 : 0;
+  if (G.c === "permit") s += 1;
+  if (G.p && !/^None/.test(G.p)) s += 1.5;
+  if (G.u && !/^Not required/.test(G.u)) s += 1;
+  if (G.w && !/^None/.test(G.w)) s += 0.5;
+  if (G.r && /^Yes/.test(G.r)) s += 0.5;
+  s += R.frt === "banned" ? 0.5 : R.frt === "restricted" ? 0.25 : 0;
+  if (L.hg && L.hg.roster) s += 1;
+  return s;
+}
+function gsxLawTier(code) {
+  var L = GSX_STATES[code], T = GSX_LAW_TIER[L.tier] || GSX_LAW_TIER.moderate, s = gsxLawScore(code);
+  var steps = L.tier === "strict" ? (s >= 13 ? 5 : 4) : L.tier === "moderate" ? (s >= 5.5 ? 3 : 2) : 1;
+  return { word: T[0], lvl: T[1], steps: steps };
+}
+function gsxLawDate(iso) {
+  var M = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return p ? M[+p[2] - 1] + " " + +p[3] + ", " + p[1] : iso;
+}
+
+// ---------- components
+function GsxLawSelect(props) {
+  var code = props.code;
+  return gsxH("select", { className: "gsxl-select" + (props.big ? " big" : ""), "aria-label": props.label || "Your state", value: code || "", "data-testid": props.testid || null,
+    onChange: function (e) { gsxLawSet(e.target.value || null); } },
+    gsxH("option", { value: "" }, props.big ? "Choose your state" : "Your state"),
+    GSX_STATE_ORDER.map(function (k) { return gsxH("option", { key: k, value: k }, GSX_STATES[k].n); }));
+}
+function GsxLawBadge(props) {
+  var T = gsxLawTier(props.code);
+  return gsxH("span", { className: "gsxl-badge " + T.lvl + (props.small ? " sm" : ""), "aria-hidden": "true" }, props.code);
+}
+function GsxLawMeter(props) {
+  var T = gsxLawTier(props.code), dots = [];
+  for (var i = 0; i < 5; i++) dots.push(gsxH("i", { key: i, className: i < T.steps ? "on" : "" }));
+  return gsxH("span", { className: "gsxl-meter " + T.lvl, role: "img", "aria-label": T.word + ": " + T.steps + " of 5 for strictness" }, dots);
+}
+// the panel's line under the build total: the chosen state's verdict on this build, opened to show every rule
+function GsxLawCheck(props) {
+  var R = gsxR(), def = props.def, build = props.build, assembly = props.assembly, code = gsxLawUse();
+  var _o = R.useState(false), open = _o[0], setOpen = _o[1];
+  gsxLawsCss();
+  var oal = R.useMemo(function () { try { var w = gsxWeights(def, build); return w ? gsxBalance(def, build, assembly, w).oal : null; } catch (e) { return null; } }, [def, build, assembly]);
+  var ev = R.useMemo(function () { try { return code ? gsxEvalState(code, gsxFeatures(def, build), oal) : null; } catch (e) { gsxRErr("GsxLawCheck", e); return null; } }, [code, def, build, oal]);
+  if (!code) return gsxH("div", { className: "gsxl-check none", "data-testid": "home-lawcheck" },
+    gsxH("span", { className: "gsxl-ci" }, gsxIcon("info", 15)),
+    gsxH("p", null, gsxH("b", null, "Check your state's laws."), " Parts that are banned or restricted there get a flag."),
+    gsxH(GsxLawSelect, { code: null, label: "Your state, to check this build" }));
+  var L = GSX_STATES[code], items = ev ? ev.items.filter(function (i) { return GSX_LAW_RANK[i.level]; }) : [];
+  var nb = items.filter(function (i) { return i.level === "bad"; }).length, lvl = nb ? "bad" : items.length ? "warn" : "ok";
+  var head = !items.length ? "No flags for this build in " + L.n : (nb ? nb + (nb > 1 ? " rules" : " rule") + " this build breaks in " + L.n : items.length + (items.length > 1 ? " things" : " thing") + " to check in " + L.n);
+  return gsxH("div", { className: "gsxl-check " + lvl, "data-testid": "home-lawcheck", "data-level": lvl },
+    gsxH("div", { className: "gsxl-ch" },
+      gsxH("span", { className: "gsxl-ci gsx-lvl-" + lvl }, gsxIcon(lvl === "ok" ? "ok" : lvl, 16)),
+      gsxH("p", { className: "gsxl-cv" }, head),
+      gsxH(GsxLawSelect, { code: code, label: "State to check this build in" })),
+    items.length ? gsxH("button", { type: "button", className: "gsxl-more", "aria-expanded": open, onClick: function () { setOpen(!open); } }, open ? "Hide the details" : "Why, and the law behind it", gsxH("span", { "aria-hidden": "true" }, open ? "▴" : "▾")) : null,
+    open && items.length ? gsxH("div", { className: "gsxl-items" }, gsxH(GsxLawItems, { items: items }),
+      gsxH("p", { className: "gsxl-fine" }, "Checked " + gsxLawDate(GSX_LAW_VERIFIED) + " (trigger rules " + gsxLawDate(GSX_RF_DAY) + "). Not legal advice; the dealer makes the final call.")) : null);
+}
+// a state's whole summary, in a dialog
+function GsxLawModal(props) {
+  var R = gsxR(), code = props.code, L = GSX_STATES[code], closeRef = R.useRef(null);
+  R.useEffect(function () {
+    var f = function (e) { if (e.key === "Escape") props.onClose(); };
+    window.addEventListener("keydown", f);
+    try { closeRef.current && closeRef.current.focus(); } catch (e) {}
+    return function () { window.removeEventListener("keydown", f); };
+  }, [code]);
+  gsxRfInit();
+  return gsxH("div", { className: "gsx-modal gsxl-modal", role: "dialog", "aria-modal": "true", "aria-label": L.n + " gun laws", onClick: function (e) { if (e.target === e.currentTarget) props.onClose(); } },
+    gsxH("div", { className: "gsx-dlg gsxl-dlg" },
+      gsxH("div", { className: "gsx-hd" },
+        gsxH(GsxLawBadge, { code: code, small: true }),
+        gsxH("h2", null, L.n + " gun laws"),
+        props.mine ? null : gsxH("button", { type: "button", className: "gsx-btn", onClick: function () { gsxLawSet(code); props.onClose(); } }, "Make this my state"),
+        gsxH("button", { type: "button", ref: closeRef, className: "gsx-btn ghost", "aria-label": "Close", onClick: props.onClose }, gsxIcon("x", 18))),
+      gsxH("div", { className: "gsx-body gsxl-mbody" },
+        gsxH("p", { className: "gsx-d", style: { marginBottom: "10px" } }, "Every rule on file for " + L.n + ", with its source. State rules checked " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + "."),
+        gsxH(GsxStateFacts, { L: L, code: code }),
+        gsxH("div", { className: "gsx-card", style: { marginTop: "10px", padding: "10px 12px" } },
+          gsxH("p", { className: "gsx-k" }, "Federal law"),
+          gsxH("p", { className: "gsx-d" }, "Federally, forced reset triggers for the AR-15 are lawful to own since the 2025 settlement between the Justice Department and Rare Breed; binary triggers are too. Machine guns made after May 19, 1986 stay banned for civilians."),
+          gsxSrcList(GSX_LAW_SRC, ["rfRareBreedFaq", "rfCovered"])),
+        gsxH("p", { className: "gsxl-fine", style: { marginTop: "12px" } }, "A guide, not legal advice. Laws change and courts block and reinstate them often. Check your state statute before you buy; the dealer who transfers the firearm makes the final call."))));
+}
+// "Gun laws near you": the visitor's state, its five rows and its neighbours, in the layout of Dominic's reference
+function GsxLawsNear(props) {
+  var R = gsxR(), code = gsxLawUse();
+  var _m = R.useState(null), modal = _m[0], setModal = _m[1];
+  gsxLawsCss(); gsxRfInit();
+  var L = code ? GSX_STATES[code] : null, T = code ? gsxLawTier(code) : null;
+  var near = code ? (GSX_NEIGHBORS[code] || "").split(" ").filter(function (k) { return GSX_STATES[k]; }) : [];
+  var reviewed = "What you can build and carry, state by state. Reviewed " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + ".";
+  return gsxH("section", { id: "laws", className: "gsxh-sec gsxl", "aria-labelledby": "gsxl-h", "data-testid": "home-laws" },
+    gsxH("div", { className: "gsxl-top" },
+      gsxH("div", null, gsxH("h2", { id: "gsxl-h", className: "gsxh-sec-t" }, "Gun laws near you"), gsxH("p", { className: "gsxh-sec-s" }, reviewed)),
+      gsxH("button", { type: "button", className: "gsxl-all", onClick: function () { gsxStore().getState().open("states"); } }, "All 50 states", gsxH("span", { "aria-hidden": "true" }, "→"))),
+    gsxH("div", { className: "gsxl-card" + (L ? "" : " empty") },
+      gsxH("div", { className: "gsxl-me" },
+        L ? gsxH(GsxLawBadge, { code: code }) : gsxH("span", { className: "gsxl-badge none", "aria-hidden": "true" }, "?"),
+        gsxH("div", { className: "gsxl-who" },
+          gsxH("p", { className: "gsxl-k" }, "Your state"),
+          gsxH(GsxLawSelect, { code: code, big: true, testid: "home-law-state" }),
+          L ? gsxH("p", { className: "gsxl-tier gsx-lvl-" + T.lvl }, T.word) : gsxH("p", { className: "gsxl-hint" }, "Kept on this device only.")),
+        L ? gsxH("div", { className: "gsxl-btns" },
+          gsxH("button", { type: "button", className: "gsxh-btn pri", onClick: function () { setModal(code); } }, L.n + " gun laws"),
+          gsxH("button", { type: "button", className: "gsxh-btn", onClick: function () { if (props.onPlan) props.onPlan(); } }, "Plan a legal build")) : null),
+      L ? gsxH("ul", { className: "gsxl-rows" }, gsxLawRows(code).map(function (r) {
+        return gsxH("li", { key: r[0], className: "gsxl-row", title: r[2] || "" },
+          gsxH("span", { className: "gsxl-dot " + r[1][0], "aria-hidden": "true" }),
+          gsxH("span", { className: "gsxl-rl" }, r[0]),
+          gsxH("span", { className: "gsxl-rv gsx-lvl-" + r[1][0] }, r[1][1]));
+      }))
+        : gsxH("div", { className: "gsxl-pick" },
+          gsxH("p", { className: "gsxl-pt" }, "Choose your state to see:"),
+          gsxH("ul", null, ["Its rules on assault weapons, magazines, suppressors, forced reset triggers and carry", "Which parts of the build on screen are banned or restricted there, flagged on the parts", "The states around it, to compare"].map(function (t) { return gsxH("li", { key: t }, gsxIcon("ok", 13), t); })))),
+    near.length ? gsxH("div", { className: "gsxl-near" },
+      gsxH("h3", { className: "gsxl-nh" }, "States around you"),
+      gsxH("div", { className: "gsxl-ncards" }, near.map(function (k) {
+        var t = gsxLawTier(k);
+        return gsxH("button", { key: k, type: "button", className: "gsxl-ncard", onClick: function () { setModal(k); }, "aria-label": GSX_STATES[k].n + ", " + t.word + ". Open its gun laws" },
+          gsxH(GsxLawBadge, { code: k, small: true }),
+          gsxH("span", { className: "gsxl-nn" }, GSX_STATES[k].n),
+          gsxH("span", { className: "gsxl-nt gsx-lvl-" + t.lvl }, t.word),
+          gsxH(GsxLawMeter, { code: k }));
+      }))) : code ? gsxH("p", { className: "gsxh-sec-s", style: { marginTop: "14px" } }, L.n + " borders no other state.") : null,
+    gsxH("p", { className: "gsxl-foot" }, gsxIcon("info", 13), "Not legal advice. Check your state statute before you buy; the dealer who transfers the firearm makes the final call."),
+    modal ? gsxH(GsxLawModal, { code: modal, mine: modal === code, onClose: function () { setModal(null); } }) : null);
+}
+
+// ---------- look
+var GSX_LAWS_CSS = [
+  ".gsxl{scroll-margin-top:84px}",
+  ".gsxl-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}",
+  ".gsxl-all{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--color-accent);font:600 15px/1 var(--font-display);letter-spacing:.02em;cursor:pointer;white-space:nowrap}",
+  ".gsxl-all:hover{text-decoration:underline}",
+  ".gsxl-card{margin-top:16px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:1px solid var(--color-ink-600);border-radius:12px;background:linear-gradient(180deg,var(--color-ink-900),var(--color-ink-950));overflow:hidden}",
+  ".gsxl-me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 18px;align-items:center;align-content:center;padding:24px;border-right:1px solid var(--color-ink-700)}",
+  ".gsxl-badge{display:grid;place-items:center;width:86px;height:86px;border-radius:18px;font:700 30px/1 var(--font-display);letter-spacing:.04em;border:1px solid}",
+  ".gsxl-badge.sm{width:38px;height:38px;border-radius:9px;font-size:14px}",
+  ".gsxl-badge.bad{color:#ff8a8a;border-color:rgba(255,107,107,.55);background:rgba(255,107,107,.12)}",
+  ".gsxl-badge.warn{color:#f7c766;border-color:rgba(245,185,66,.5);background:rgba(245,185,66,.1)}",
+  ".gsxl-badge.ok{color:#5be3a7;border-color:rgba(61,220,151,.5);background:rgba(61,220,151,.1)}",
+  ".gsxl-badge.none{color:var(--color-fog-400);border-color:var(--color-ink-500);background:var(--color-ink-850)}",
+  ".gsxl-who{min-width:0}",
+  ".gsxl-k{font:500 11px/1.2 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--color-fog-400)}",
+  ".gsxl-select{max-width:100%;min-height:40px;margin-top:6px;padding:4px 30px 4px 10px;border:1px solid var(--color-ink-500);border-radius:8px;background:var(--color-ink-950) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a97a8' stroke-width='1.6'/%3E%3C/svg%3E\") no-repeat right 10px center;color:var(--color-fog-50);font:500 14px/1.2 var(--font-sans);-webkit-appearance:none;appearance:none;cursor:pointer}",
+  ".gsxl-select:hover{border-color:var(--color-fog-500)}",
+  ".gsxl-select.big{min-height:48px;font:600 26px/1.1 var(--font-display);padding:2px 36px 2px 10px;margin-left:-10px;border-color:transparent;background-color:transparent}",
+  ".gsxl-select.big:hover,.gsxl-select.big:focus-visible{border-color:var(--color-ink-500);background-color:var(--color-ink-950)}",
+  ".gsxl-select option{background:var(--color-ink-900);color:var(--color-fog-50);font:400 14px var(--font-sans)}",
+  ".gsxl-tier{margin-top:4px;font:600 15px/1.2 var(--font-display);letter-spacing:.03em}",
+  ".gsxl-hint{margin-top:4px;font-size:12.5px;color:var(--color-fog-500)}",
+  ".gsxl-btns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}",
+  ".gsxl-btns .gsxh-btn.pri{min-height:46px;font-size:15px}",
+  ".gsxl-rows{display:flex;flex-direction:column;justify-content:center;padding:10px 24px}",
+  ".gsxl-row{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:54px;border-bottom:1px solid var(--color-ink-700)}",
+  ".gsxl-row:last-child{border-bottom:0}",
+  ".gsxl-dot{width:9px;height:9px;border-radius:50%;background:var(--color-fog-500)}",
+  ".gsxl-dot.bad{background:#ff6b6b;box-shadow:0 0 8px rgba(255,107,107,.6)}.gsxl-dot.warn{background:#f5b942;box-shadow:0 0 8px rgba(245,185,66,.5)}.gsxl-dot.ok{background:#3ddc97;box-shadow:0 0 8px rgba(61,220,151,.5)}",
+  ".gsxl-rl{font-size:15.5px;color:var(--color-fog-100)}",
+  ".gsxl-rv{font:600 15px/1.2 var(--font-display);letter-spacing:.02em;text-align:right}",
+  ".gsxl-pick{padding:24px}",
+  ".gsxl-pt{font:600 16px/1.3 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxl-pick ul{margin-top:10px;display:flex;flex-direction:column;gap:9px}",
+  ".gsxl-pick li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.45;color:var(--color-fog-300)}",
+  ".gsxl-pick li svg{margin-top:3px;color:var(--color-ok)}",
+  ".gsxl-near{margin-top:22px}",
+  ".gsxl-nh{font:600 18px/1.2 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxl-ncards{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}",
+  ".gsxl-ncard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;row-gap:3px;align-items:center;padding:14px;border:1px solid var(--color-ink-600);border-radius:10px;background:var(--color-ink-900);color:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}",
+  ".gsxl-ncard:hover{border-color:var(--color-fog-500);transform:translateY(-1px)}",
+  ".gsxl-ncard .gsxl-badge{grid-row:1/3}",
+  ".gsxl-nn{font:600 15px/1.2 var(--font-display);color:var(--color-fog-50);min-width:0;overflow-wrap:anywhere}",
+  ".gsxl-nt{font-size:13px;font-weight:600}",
+  ".gsxl-meter{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}",
+  ".gsxl-meter i{height:4px;border-radius:2px;background:var(--color-ink-600)}",
+  ".gsxl-meter.bad i.on{background:#ff6b6b}.gsxl-meter.warn i.on{background:#f5b942}.gsxl-meter.ok i.on{background:#3ddc97}",
+  ".gsxl-foot{margin-top:16px;display:flex;gap:7px;align-items:center;font-size:13px;color:var(--color-fog-400)}",
+  ".gsxl-check{margin-top:12px;border:1px solid var(--color-ink-600);border-radius:9px;background:var(--color-ink-950);padding:10px 12px}",
+  ".gsxl-check.bad{border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.06)}",
+  ".gsxl-check.warn{border-color:rgba(245,185,66,.45);background:rgba(245,185,66,.05)}",
+  ".gsxl-check.ok{border-color:rgba(61,220,151,.4)}",
+  ".gsxl-check.none{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px;align-items:start}",
+  ".gsxl-check.none p{font-size:13px;line-height:1.45;color:var(--color-fog-300)}.gsxl-check.none p b{color:var(--color-fog-50)}",
+  ".gsxl-check.none .gsxl-select{grid-column:2;margin-top:2px;width:100%}",
+  ".gsxl-ch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center}",
+  ".gsxl-ci{display:grid;place-items:center;color:var(--color-fog-400)}",
+  ".gsxl-cv{font:600 14px/1.3 var(--font-display);color:var(--color-fog-50)}",
+  ".gsxl-ch .gsxl-select{margin-top:0;min-height:36px;max-width:150px;font-size:13px}",
+  ".gsxl-more{margin-top:6px;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;padding:0 2px;border:0;background:none;color:var(--color-fog-300);font-size:13px;cursor:pointer}",
+  ".gsxl-more:hover{color:var(--color-fog-50)}",
+  ".gsxl-items{margin-top:4px}",
+  ".gsxl-fine{margin-top:8px;font-size:11.5px;line-height:1.45;color:var(--color-fog-500)}",
+  ".gsx-dlg.gsxl-dlg{width:min(760px,100vw);height:auto;max-height:min(880px,100dvh)}",
+  ".gsx-dlg.gsxl-dlg .gsx-hd h2{text-transform:none;letter-spacing:.01em;font-size:18px}",
+  ".gsxl-mbody{padding:14px}",
+  // the law flags on the quick buttons and on the part cards
+  ".gsxq-chip.law-bad{border-color:rgba(255,107,107,.6)}.gsxq-chip.law-warn{border-color:rgba(245,185,66,.55)}",
+  ".gsxq-flag{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--color-ink-900)}",
+  ".gsxq-chip.law-bad .gsxq-flag{background:#ff6b6b}.gsxq-chip.law-warn .gsxq-flag{background:#f5b942}",
+  ".gsxq-law{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:12.5px;line-height:1.4}",
+  ".gsxq-law svg{margin-top:1px}",
+  ".gsxh-chip.law-bad{border-color:rgba(255,107,107,.55);color:#ff8a8a;background:rgba(255,107,107,.07)}",
+  ".gsxh-chip.law-warn{border-color:rgba(245,185,66,.5);color:var(--color-warn);background:rgba(245,185,66,.06)}",
+  "@media (max-width:1023px){.gsxl-card{grid-template-columns:minmax(0,1fr)}.gsxl-me{border-right:0;border-bottom:1px solid var(--color-ink-700)}}",
+  "@media (max-width:767px){.gsxl-top{flex-direction:column;align-items:flex-start;gap:4px}.gsxl-me{padding:18px;gap:14px}.gsxl-badge{width:64px;height:64px;font-size:22px;border-radius:14px}" +
+    ".gsxl-select.big{font-size:22px}.gsxl-btns{grid-template-columns:minmax(0,1fr)}.gsxl-rows{padding:4px 18px}.gsxl-row{min-height:50px}.gsxl-rl{font-size:14.5px}.gsxl-rv{font-size:14px}" +
+    ".gsxl-ncards{grid-template-columns:repeat(2,minmax(0,1fr))}.gsxl-ncard{padding:12px}.gsxl-ch{grid-template-columns:auto minmax(0,1fr)}.gsxl-ch .gsxl-select{grid-column:1/-1;max-width:none;width:100%}}"
+].join("\n");
+function gsxLawsCss() {
+  if (typeof document === "undefined" || document.getElementById("gsxl-style")) return;
+  var s = document.createElement("style"); s.id = "gsxl-style"; s.textContent = GSX_LAWS_CSS; document.head.appendChild(s);
+}
 
 // Gunsemble photoreal pass, 1911: laid out to a real pistol.
 // The base app drew the 1911 with a slide 16.5 mm too long and 5 mm too tall over a grip that was too small for
@@ -20981,7 +21981,8 @@ var GSX_FOLD_STYLE = { zhukov: 1, triangle: 1, under: 1, leftfold: 1, folder: 1,
 var GSX_PG_STOCK = { chassis: 1, precision: 1, m4fixed: 1, cruiser: 1, urbino: 1, sga: 1 };
 var GSX_NAMED = { MD: 1, MA: 1, NJ: 1, CT: 1, DE: 1, IL: 1, WA: 1, DC: 1 };
 var GSX_STATE_ORDER = Object.keys(GSX_STATES).sort(function (a, b) { return GSX_STATES[a].n.localeCompare(GSX_STATES[b].n); });
-function gsxFeatures(def, build) {
+function gsxFeatures(def, build) { var __x = gsxFeatures0(def, build); try { gsxRfFeat(def, build, __x); } catch (__e) { gsxRErr("gsxFeatures", __e); } return __x; }
+function gsxFeatures0(def, build) {
   var fa = cr(build.firearmId), type = gsxType(def, fa), f = {}, notes = [];
   var cal = (fa && fa.caliber) || "", act = ((fa && fa.action) || "").toLowerCase(), model = ((fa && fa.brand + " " + fa.model) || "").toLowerCase();
   var o = function (s) { return gsxOpt(def, build, s); };
@@ -21043,7 +22044,8 @@ function gsxFeatures(def, build) {
   var glockPattern = def.id === "pistol" && (gsxBrandEq(fa && fa.brand, "Glock") || /dagger|shadow systems|lone wolf|polymer80|zev oz9|faxon fx-19|rost martin/.test(model));
   return { type: type, fa: fa, f: f, notes: notes, semi: semi, rimfire: rimfire, detachable: detachable, rounds: rounds, tubeRounds: tubeRounds, handgun: handgun, large: large, shotgun: shotgun, isRifle: isRifle, supp: supp, sbr: sbr, sbs: sbs, bl: bl, glockPattern: glockPattern, platform: def.id };
 }
-function gsxEvalState(code, X, oal) {
+function gsxEvalState(code, X, oal) { var __v = gsxEvalState0(code, X, oal); try { gsxRfEval(code, X, __v); } catch (__e) { gsxRErr("gsxEvalState", __e); } return __v; }
+function gsxEvalState0(code, X, oal) {
   var L = GSX_STATES[code], out = [];
   if (!L) return { level: "ok", items: out };
   var push = function (level, t, d, src) { out.push({ level: level, t: t, d: d, src: src || [] }); };
@@ -21266,6 +22268,7 @@ function GsxStateFacts(props) {
   add("Suppressors, short rifles and shotguns", "Suppressors: " + (GSX_NFA_WORD[n.supp] || "Check") + " · Short-barreled rifles: " + (GSX_NFA_WORD[n.sbr] || "Check") + (n.sbs ? " · Short-barreled shotguns: " + (GSX_NFA_WORD[n.sbs] || n.sbs) : ""), n.note || "", null);
   if (L.hg) add("Handgun roster", "Roster state", L.hg.note, L.hg.src);
   if (L.conv) add("Glock-pattern pistol rule", "Status: " + L.conv.status + (L.conv.from ? " (from " + L.conv.from + ")" : ""), L.conv.note, L.conv.src);
+  try { gsxRfFacts(props.code, add); } catch (e) {}
   var G = GSX_STATE_GEN[props.code];
   if (G) {
     add("Carrying a handgun", G.c === "free" ? "Permitless carry" : "Permit needed", G.cd, G.cs || ["wikiCarry", "boiseCarry"]);
@@ -21286,7 +22289,7 @@ function GsxStateFacts(props) {
 function GsxLaws(props) {
   var R = gsxR(), X = props.X, oal = props.oal;
   var ship = xw(function (s) { return s.shipToState; });
-  var pick = gsxStore()(function (s) { return s.lawState; });
+  var pick = gsxLawUse();
   var code = pick || (ship && GSX_STATES[ship] ? ship : "");
   var _o = R.useState(false), facts = _o[0], setFacts = _o[1];
   var _f = R.useState(false), fed = _f[0], setFed = _f[1];
@@ -21698,7 +22701,7 @@ function GsxStates() {
       gsxH("p", { className: "gsx-d", style: { padding: "8px 14px", borderBottom: "1px solid #1a212a" } }, "The last column checks your current build. Choose a row to open that state's full summary. Checked " + GSX_LAW_VERIFIED + "; a guide, not legal advice."),
       gsxH("div", { className: "gsx-body" },
         gsxH("table", { className: "gsx-tbl" },
-          gsxH("thead", null, gsxH("tr", null, ["State", "Magazine limit", "Assault weapons", "Suppressors", "Short-barreled rifles", "Carry", "Private-sale checks", "Waiting period", "Red flag law", "Glock-pattern rule", "This build"].map(function (h) { return gsxH("th", { key: h, scope: "col" }, h); }))),
+          gsxH("thead", null, gsxH("tr", null, ["State", "Magazine limit", "Assault weapons", "Suppressors", "Short-barreled rifles", "Carry", "Private-sale checks", "Waiting period", "Red flag law", "Glock-pattern rule", "Forced reset triggers", "Binary triggers", "This build"].map(function (h) { return gsxH("th", { key: h, scope: "col" }, h); }))),
           gsxH("tbody", null, GSX_STATE_ORDER.map(function (k) {
             var L = GSX_STATES[k], G = GSX_STATE_GEN[k], ev = X ? gsxEvalState(k, X, oal) : null, n = L.nfa || {};
             return gsxH("tr", { key: k, className: "click" + (k === cur ? " cur" : ""), tabIndex: 0, onClick: function () { st.getState().setLawState(k); st.getState().close(); }, onKeyDown: function (e) { if (e.key === "Enter") { st.getState().setLawState(k); st.getState().close(); } } },
@@ -21712,9 +22715,10 @@ function GsxStates() {
               gsxH("td", null, G ? G.w.replace(/\. .*$/, "").replace(/ \(.*$/, "") : "—"),
               gsxH("td", null, G ? (/^Yes/.test(G.r) ? "Yes" : /^Banned/.test(G.r) ? "Banned" : /^None\./.test(G.r) ? "No (local ones barred)" : "No") : "—"),
               gsxH("td", null, L.conv ? L.conv.status : "—"),
+              (function (r) { return [gsxH("td", { key: "frt", className: "gsx-lvl-" + gsxRfLvl(r.frt) }, gsxRfWord(r.frt)), gsxH("td", { key: "bin", className: "gsx-lvl-" + gsxRfLvl(r.bin) }, gsxRfWord(r.bin))]; })(gsxRfRow(k)),
               gsxH("td", { className: "gsx-lvl-" + (ev ? ev.level : "info"), style: { whiteSpace: "nowrap" } }, ev ? (ev.level === "bad" ? "Flags" : ev.level === "warn" ? "Check" : "No flags") : "—"));
           })))),
-      gsxH("div", { style: { padding: "8px 14px", borderTop: "1px solid #1a212a" } }, gsxSrcList(GSX_LAW_SRC, ["gLcm", "gAw", "rcSupp", "rcSbr"].concat(GSX_GEN_SRC)))));
+      gsxH("div", { style: { padding: "8px 14px", borderTop: "1px solid #1a212a" } }, gsxSrcList(GSX_LAW_SRC, ["gLcm", "gAw", "rcSupp", "rcSbr"].concat(GSX_GEN_SRC).concat(gsxRfSrcKeys())))));
 }
 function gsxRoot() {
   gsxStyle();
@@ -28238,4 +29242,4 @@ This step runs in code, not in a model. It accepts a firearm record only when it
   .gs-site .gs-sweep, .gs-site .gs-live { animation: none !important; }
   .gs-site *, .gs-site *::before, .gs-site *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
-`;function wje(){return(0,Sje.jsx)("style",{children:lIt})}var bh=Z(Se());function Vfe(){let t=Uw();return(0,bh.jsxs)("div",{className:"gs-site min-h-dvh overflow-x-clip bg-ink-950 pb-20",style:t,children:[(0,bh.jsx)(wje,{}),(0,bh.jsx)(yje,{}),(0,bh.jsxs)("main",{children:[(0,bh.jsx)(hje,{}),(0,bh.jsx)(vje,{}),(0,bh.jsx)(gje,{}),(0,bh.jsx)(aje,{}),(0,bh.jsx)(lje,{}),(0,bh.jsx)(cje,{}),(0,bh.jsx)(oje,{})]}),(0,bh.jsx)(xje,{})]})}Gn();var sYe=Z(_e());Dm();var Yc=Z(_e());Jr();al();Go();_m();gw();var zv=12,PO=6,Cje="What are you looking for?";function gl(t,e={}){return{text:t,notices:[],replies:[],cards:[],actions:[],state:{},...e}}var wi=(t,e={})=>({label:t,...e}),Gv=t=>ws.find(e=>e.types.some(r=>r.id===t))?.id??"",Eje=new Map(ws.flatMap(t=>t.types.map(e=>[e.id,e.label]))),Ije=new Map(ws.map(t=>[t.id,t.label])),cIt={ar15:"AR-style rifles",pistol:"striker-fired pistols",ak:"AK-style rifles",bolt:"bolt-action rifles",shotgun:"pump and semi-automatic shotguns",m1911:"1911 pistols",revolver:"revolvers",lever:"lever-action rifles",rimfire:"rimfire rifles",pcc:"pistol-caliber carbines and large pistols",hammer:"hammer-fired pistols",breakaction:"over/under and side-by-side shotguns",bullpup:"bullpup rifles",classic:"classic semi-automatic rifles"},Pje=t=>cIt[t]??t,ZC=t=>t.status==="listed";function uIt(t){return ZC(t)?`${$1(t)} \xB7 Not yet researched`:t.caliber?`${$1(t)} \xB7 ${t.caliber}`:$1(t)}function QC(t){return{kind:"firearm",id:t.id,title:`${t.brand} ${t.model}`,subtitle:uIt(t),researched:!ZC(t)}}var Rj=t=>`${t.brand}|${Us(t)}`;function Fv(t){let e=new Map;for(let a of t){let i=e.get(Rj(a))??{key:Rj(a),members:[]};i.members.push(a),e.set(i.key,i)}let r=a=>a.members.filter(i=>i.status==="researched").length,n=[...e.values()];for(let a of n)a.members.sort((i,o)=>+(o.status==="researched")-+(i.status==="researched")||i.model.localeCompare(o.model));return n.sort((a,i)=>+(r(i)>0)-+(r(a)>0)||a.key.localeCompare(i.key))}function Tj(t){let e=t.members[0];if(t.members.length===1)return QC(e);let r=t.members.filter(n=>n.status==="researched").length;return{kind:"family",firearmId:e.id,title:Us(e),subtitle:r===0?`${t.members.length} variants \xB7 Not yet researched`:r<t.members.length?`${t.members.length} variants \xB7 ${r} researched`:`${t.members.length} variants`,count:t.members.length,researched:r>0}}var dIt=new Set("a an the i me my we you your want need looking look for find show give get something some anything please to buy in on with of that this like would are is am do does any good best nice new one ones kind type thing things what whats which have has about around it its and or but if so just really sort can could should recommend suggest help also too very gun guns firearm firearms s there them these those at as be by from into out up i'm i'd id im ive".split(" ")),fIt=new Set("home defense defence protection hunting hunt hunter target competition carry concealed ccw edc plinking range duty beginner beginners clays skeet varmint deer hog".split(" ")),hIt={compact:"short",subcompact:"short",short:"short",small:"short",mini:"short",micro:"short",long:"long",large:"long",big:"long",full:"long",mid:"mid"},pIt=/^(any|anything|either|skip|all|whatever|no preference|not sure|dont care|doesnt matter|any maker|any caliber|any size|any kind|any type|show me what you have|show what you have|show me everything|show everything)\b/,mIt=/^(show me what you have|show what you have|show me everything|show everything|show them|show results)\b/,Mje=["handgun.revolver","handgun.sa-revolver"],gIt=[{words:"pistol caliber carbine",types:["rifle.pcc"]},{words:"pistol caliber carbines",types:["rifle.pcc"]},{words:"modern sporting rifle",types:["rifle.ar"]},{words:"black rifle",types:["rifle.ar"]},{words:"over under",types:["shotgun.break"]},{words:"side by side",types:["shotgun.break"]},{words:"break action",types:["shotgun.break"]},{words:"double barrel",types:["shotgun.break"]},{words:"striker fired",types:["handgun.striker"]},{words:"hammer fired",types:["handgun.hammer"]},{words:"single action revolver",types:["handgun.sa-revolver"]},{words:"bolt action",types:["rifle.bolt"]},{words:"lever action",types:["rifle.lever"]},{words:"pump action",types:["shotgun.pump"]},{words:"ar 10",types:["rifle.ar10"]},{words:"ar 15",types:["rifle.ar"]},{words:"ak 47",types:["rifle.ak"]},{words:"ak 74",types:["rifle.ak"]},{words:"semi automatic",only:"shotguns",types:["shotgun.semi"]},{words:"semi auto",only:"shotguns",types:["shotgun.semi"]},{words:"ar",types:["rifle.ar"]},{words:"ak",types:["rifle.ak"]},{words:"msr",types:["rifle.ar"]},{words:"pcc",types:["rifle.pcc"]},{words:"bullpup",types:["rifle.bullpup"]},{words:"rimfire",types:["rifle.rimfire"]},{words:"bolt",types:["rifle.bolt"]},{words:"lever",types:["rifle.lever"]},{words:"pump",types:["shotgun.pump"]},{words:"1911",types:["handgun.1911"]},{words:"m1911",types:["handgun.1911"]},{words:"striker",types:["handgun.striker"]},{words:"revolver",types:["handgun.revolver","handgun.sa-revolver"]},{words:"revolvers",types:["handgun.revolver","handgun.sa-revolver"]},{words:"wheelgun",types:["handgun.revolver","handgun.sa-revolver"]},{words:"pistol",cls:"handguns",exclude:Mje},{words:"pistols",cls:"handguns",exclude:Mje},{words:"handgun",cls:"handguns"},{words:"handguns",cls:"handguns"},{words:"sidearm",cls:"handguns"},{words:"rifle",cls:"rifles"},{words:"rifles",cls:"rifles"},{words:"carbine",cls:"rifles"},{words:"shotgun",cls:"shotguns"},{words:"shotguns",cls:"shotguns"},{words:"scattergun",cls:"shotguns"}],Lje=[{id:"optic",label:"optics",words:["optic","optics","red dot","red dots","reddot","scope","scopes","sight","sights","holographic","prism","lpvo","magnifier","reflex"],queries:["red dot","scope","prism","holographic","magnifier"]},{id:"light",label:"lights",words:["light","lights","flashlight","weaponlight"],queries:["light"]},{id:"laser",label:"lasers",words:["laser","lasers"],queries:["laser"]},{id:"magazine",label:"magazines",words:["magazine","magazines","mag","mags"],queries:["magazine"]},{id:"stock",label:"stocks",words:["stock","stocks","brace"],queries:["stock"]},{id:"grip",label:"grips",words:["grip","grips","foregrip"],queries:["grip"]},{id:"handguard",label:"handguards",words:["handguard","handguards","forend","foregrip rail"],queries:["handguard"]},{id:"trigger",label:"triggers",words:["trigger","triggers"],queries:["trigger"]},{id:"muzzle",label:"muzzle devices",words:["muzzle","brake","compensator","suppressor","silencer","flash hider"],queries:["muzzle","suppressor"]},{id:"sling",label:"slings",words:["sling","slings"],queries:["sling"]},{id:"bipod",label:"bipods",words:["bipod","bipods"],queries:["bipod"]}],bIt=["ammo","ammunition","rounds","cartridges","bullets"],Wfe=new Map;function vIt(){let t=new Set(Xr.filter(e=>e.caliber).map(e=>e.caliber));for(let e of Do)e.caliber&&t.add(e.caliber);for(let e of t)Wfe.has(e)||Wfe.set(e,ja(e));return Wfe}var yIt=(t,e)=>e.length>0&&e.length<=t.length&&e.every((r,n)=>t[n]===r);function jC(t,e,r){if(r.length===0)return-1;for(let n=0;n+r.length<=t.length;n++){let a=!0;for(let i=0;i<r.length;i++)if(e[n+i]||t[n+i]!==r[i]){a=!1;break}if(a)return n}return-1}function a6(t,e,r){for(let n=0;n<r;n++)t[e+n]=!0}function xIt(t){let e=Rw(t).map(a=>a.brand),r=new Map;for(let a of e){let i=ja(a)[0]??"";r.set(i,(r.get(i)??0)+1)}let n=new Map;for(let a of e){let i=ja(a),o=[i],s=i[0]??"";i.length>1&&s.length>=5&&r.get(s)===1&&o.push([s]);for(let[l,c]of Object.entries(Dle))for(let u of c)ja(u).join(" ")===i.join(" ")&&o.push(ja(l));n.set(a,o)}return n}function wIt(t,e,r){let n=vIt(),a=new Set,i;for(let o=3;o>=1;o--)for(let s=0;s+o<=t.length;s++){if(e.slice(s,s+o).some(Boolean))continue;let l=t.slice(s,s+o),c=l.join(" "),u=[l],d=Ole[c];if(d)for(let h of d)u.push(ja(h));let f=!1;for(let h of u){let m=h.length===1&&/^\d+$/.test(h[0]??"");if(h.some(w=>/\d/.test(w))&&!(m&&!r)&&!(h.length===1&&(h[0]??"").length<2))for(let[w,b]of n)yIt(b,h)&&(a.add(w),f=!0)}f&&(a6(e,s,o),i=i??l.join(" "))}return{calibers:[...a],label:i}}function SIt(t,e){let r=ja(t),n=r.join(" "),a=r.map(()=>!1),i={calibers:[],types:[],exclude:[],makerTokens:[],ammo:!1,skip:pIt.test(n),showAll:mIt.test(n),remainder:[],found:!1},o=wIt(r,a,e.allowBare||/(^|\s)(in|a|chambered)\s+\d{2,3}\b/.test(t.toLowerCase())||/\.\d/.test(t));o.calibers.length&&(i.calibers=o.calibers,i.caliberLabel=o.calibers.length===1?o.calibers[0]:o.label??void 0);let s=ws.flatMap(f=>f.types.map(h=>({label:ja(h.label),id:h.id}))).sort((f,h)=>h.label.length-f.label.length);for(let f of s){let h=jC(r,a,f.label);h>=0&&(a6(a,h,f.label.length),i.types.push(f.id))}for(let f of ws){let h=ja(f.label),m=jC(r,a,h);m>=0&&(a6(a,m,h.length),i.cls=f.id)}let l=i.cls==="shotguns"||r.some(f=>f==="shotgun"||f==="shotguns");for(let f of gIt){if(f.only==="shotguns"&&!l)continue;let h=ja(f.words),m=jC(r,a,h);if(!(m<0)){if(a6(a,m,h.length),f.types)for(let y of f.types)i.types.includes(y)||i.types.push(y);f.cls&&!i.cls&&(i.cls=f.cls),f.exclude&&(i.exclude=f.exclude)}}if(i.types.length&&!i.cls&&(i.cls=Gv(i.types[0])),i.cls&&i.types.length){let f=i.types.filter(h=>Gv(h)===i.cls);i.types=f.length?f:i.types}let c=xIt(e.hidden),u;for(let[f,h]of c)for(let m of h){let y=jC(r,a,m);y>=0&&(!u||m.length>u.len)&&(u={brand:f,at:y,len:m.length})}u&&(i.maker=u.brand,i.makerTokens=r.slice(u.at,u.at+u.len),a6(a,u.at,u.len));for(let f of Lje)for(let h of f.words){let m=ja(h),y=jC(r,a,m);y>=0&&(a6(a,y,m.length),i.part??(i.part=f))}for(let f of bIt){let h=jC(r,a,[f]);h>=0&&(a6(a,h,1),i.ammo=!0)}let d=[];return r.forEach((f,h)=>{if(a[h])return;let m=hIt[f];m?(i.size??(i.size=m),a[h]=!0,f==="full"&&r[h+1]==="size"&&(a[h+1]=!0)):fIt.has(f)?(d.push(f),a[h]=!0):(dIt.has(f)||f==="size"||f==="model"||f==="models")&&(a[h]=!0)}),d.length&&(i.use=d.join(" ")),i.remainder=r.filter((f,h)=>!a[h]),i.found=i.calibers.length>0||i.types.length>0||!!i.cls||!!i.maker||!!i.size||!!i.use||!!i.part||i.ammo||i.skip,i}var MIt=[{test:/\b(researched|listed)\b.*\b(researched|listed|mean|difference)\b|\bnot yet researched\b|difference between researched/,text:"Researched means we read a source for that firearm and show its specifications with the source. Listed means the model is on file by name only: no specifications, and every fit is unverified. Either way the 3D model is the illustrative one for that kind of firearm.",replies:["Show me researched pistols","How do I zoom?"]},{test:/\b(zoom|rotate|spin|orbit|pan|look around|move around|turn the model|move the model)\b/,text:"In the 3D view, drag to turn the model and scroll or pinch to zoom. The view controls next to the model have zoom buttons and preset angles, and the model's parts can be tapped to select them."},{test:/(what|explain|mean|difference).*(documented fit|fit not verified|unverified|does not fit|fit label|compatibility)|(documented fit|unverified).*(mean|label)/,text:"There are three fit states. Documented fit: a source says the part works on that firearm. Fit not verified: no source says either way, so check with the maker. Does not fit: a rule or a source says it will not work. We never guess."},{test:/\b(accurate|accuracy|exact|to scale|real model|realistic|illustrative)\b/,text:"The 3D models are illustrative: drawn to plausible proportions for a kind of firearm, not exact copies of one product. Specifications on a researched firearm come from its listed sources, not from the model."},{test:/\b(sample price|real price|price.*(real|accurate|true)|is the price|prices real)\b/,text:"A price marked MSRP comes with a source. A price marked sample is a placeholder so a build can be added up; it is not a quote."},{test:/\b(save|share)\b.*\b(build|config\w*|loadout)\b|how (do|can) i (save|share)/,text:"In the configurator, Save build keeps your build in this browser, and Share gives you a link that reopens it. Nothing is sent anywhere until you share the link."},{test:/\b(where|how)\b.*\b(buy|purchase|order)\b|\bcheckout\b|\bffl\b/,text:"Gunsemble is for building and viewing. Where a seller is on file, a firearm's or part's details link out to it, and any shipping rule shown there names its source. Check the seller for stock, price and transfer steps."},{test:/^(hi|hello|hey|help|what can you do|what do you do|how does this work|how do i use this)\b/,text:"I can help you find a firearm, a model line or a part, and open it in 3D. Tell me what you want in a few words, or pick one below."}];function kIt(t){for(let e of MIt)if(e.test.test(t))return gl(e.text,{replies:(e.replies??IO()).map(r=>wi(r))})}function IO(){return["A pistol","A rifle","A shotgun","An optic for my firearm"]}function YC(t){return gl(Cje,{replies:[wi("A pistol"),wi("A rifle"),wi("A shotgun"),wi(t?.firearm?"An optic for this":"A red dot for my Glock")]})}var Qfe={handguns:[4.25],rifles:[16,20],shotguns:[20]};function Yfe(t){if(t.barrelLengthIn===void 0)return;let e=Qfe[Gv(t.type)]??[],r=e.findIndex(n=>t.barrelLengthIn<=n);return r<0?e.length:r}function AIt(t,e){let r=(Qfe[t]?.length??1)+1;return e==="short"?0:e==="long"?r-1:Math.min(1,r-1)}function Xfe(t,e){return Xr.filter(r=>{if(e.has(r.id)||t.types?.length&&!t.types.includes(r.type)||t.exclude?.includes(r.type)||t.cls&&Gv(r.type)!==t.cls||t.calibers?.length&&!t.calibers.includes(r.caliber)||t.maker&&r.brand!==t.maker)return!1;if(t.size){let n=Yfe(r);if(n===void 0||n!==AIt(Gv(r.type),t.size))return!1}return!0})}function kj(t){let e=[];return t.maker&&e.push(t.maker),t.size&&e.push({short:"shorter-barrel",mid:"mid-length",long:"longer-barrel"}[t.size]),t.caliberLabel&&e.push(t.caliberLabel),t.types?.length===1?e.push((Eje.get(t.types[0])??"firearms").toLowerCase()):t.cls==="handguns"&&t.exclude?.length?e.push("pistols"):t.cls?e.push((Ije.get(t.cls)??"firearms").toLowerCase()):e.push("firearms"),e.join(" ")}var Uv=(t,e,r=`${e}s`)=>`${t} ${t===1?e:r}`;function Kfe(t,e){return[...t.entries()].sort((r,n)=>n[1]-r[1]||String(r[0]).localeCompare(String(n[0]))).slice(0,e)}function TIt(t,e){let r=Fv(e).length,n=c=>!t.skipped.includes(c),a=c=>wi(c,{text:"Any"}),i=new Map;for(let c of e)i.set(Gv(c.type),(i.get(Gv(c.type))??0)+1);if(!t.cls&&!t.types?.length&&n("class")&&i.size>1){let c=[...i.entries()].map(([u])=>({id:u,count:Fv(e.filter(d=>Gv(d.type)===u)).length}));return{dim:"class",text:`${Uv(r,"model line")} so far. What kind of firearm?`,replies:[...c.map(u=>wi(Ije.get(u.id)??u.id,{count:u.count})),a("Any kind")]}}let o=new Map;for(let c of e)o.set(c.type,(o.get(c.type)??0)+1);if(!t.types?.length&&n("type")&&o.size>1&&i.size===1){let c=Eje;return{dim:"type",text:`${Uv(r,"model line")} so far. Which kind?`,replies:[...Kfe(o,6).map(([u])=>wi(c.get(u)??u,{count:Fv(e.filter(d=>d.type===u)).length})),a("Any kind")]}}let s=new Map;for(let c of e)c.caliber&&s.set(c.caliber,(s.get(c.caliber)??0)+1);if(!t.calibers?.length&&n("caliber")&&s.size>1)return{dim:"caliber",text:`${Uv(r,"model line")} so far. Which caliber? (Models on file by name only list none.)`,replies:[...Kfe(s,6).map(([c])=>wi(c,{count:Fv(e.filter(u=>u.caliber===c)).length})),a("Any caliber")]};let l=new Map;for(let c of e)l.set(c.brand,(l.get(c.brand)??0)+1);if(!t.maker&&n("maker")&&l.size>1)return{dim:"maker",text:`${Uv(r,"model line")} so far. Which maker?`,replies:[...Kfe(l,8).map(([c])=>wi(c,{count:Fv(e.filter(u=>u.brand===c)).length})),a("Any maker")]};if(!t.size&&n("size")&&i.size===1){let c=[...i.keys()][0],u=Qfe[c]??[],d=new Map;for(let f of e){let h=Yfe(f);h!==void 0&&d.set(h,(d.get(h)??0)+1)}if(d.size>1){let f=u.length===2?["short","mid","long"]:["short","long"],h=y=>{let w=u[y-1],b=u[y];return y===0?`Barrel ${b} in or less`:b===void 0?`Barrel over ${w} in`:`Barrel ${w} to ${b} in`},m={short:"Short barrel",mid:"Mid-length barrel",long:"Long barrel"};return{dim:"size",text:`${Uv(r,"model line")} so far. What barrel length? (Models with none on file are left out.)`,replies:[...[...d.keys()].sort((y,w)=>y-w).map(y=>{let w=f[y];return wi(h(y),{text:m[w],count:Fv(e.filter(b=>Yfe(b)===y)).length})}),a("Any length")]}}}}function Zfe(t,e,r=[],n=!1){let a=Xfe(t,e),i=[...r];t.use&&i.push("The catalog does not rate firearms by purpose, so I can narrow by kind, caliber, maker and barrel length instead.");let o=Fv(a);if(o.length===0){let l=["size","maker","calibers","types","cls"],c={...t},u=[];for(let f of l)if(c[f]!==void 0&&(delete c[f],f==="calibers"&&delete c.caliberLabel,u.push({size:"barrel length",maker:"maker",calibers:"caliber",types:"kind",cls:"kind"}[f]),Xfe(c,e).length>0))break;let d=Fv(Xfe(c,e));return d.length===0?gl(`I found nothing for ${kj(t)}. Try another kind.`,{notices:i,replies:IO().map(f=>wi(f)),state:{}}):gl(`Nothing on file matches all of that. These are the closest, without ${[...new Set(u)].join(" and ")}.`,{notices:i,cards:d.slice(0,PO).map(Tj),replies:[wi("Start over",{command:{kind:"restart"}})],state:{filter:c}})}if(o.length<=zv||n){let l=o.slice(0,zv),c=o.length<=zv?`${Uv(o.length,"match","matches")} for ${kj(t)}.`:`${Uv(o.length,"model line")} for ${kj(t)}. Here are the first ${zv}; add a model name to narrow it down.`;return a.some(ZC)&&i.push("Models marked Not yet researched are on file by name only: no specifications, and fit is not verified."),gl(c,{notices:i,cards:l.map(Tj),replies:[wi("Start over",{command:{kind:"restart"}})],state:{filter:t}})}let s=TIt(t,a);if(!s){let l=o.slice(0,zv);return a.some(ZC)&&i.push("Models marked Not yet researched are on file by name only: no specifications, and fit is not verified."),gl(`${Uv(o.length,"model line")} for ${kj(t)}. Here are the first ${zv}; add a model name to narrow it down.`,{notices:i,cards:l.map(Tj),replies:[wi("Start over",{command:{kind:"restart"}})],state:{filter:t}})}return gl(s.text,{notices:i,replies:s.replies,state:{filter:t,asking:s.dim}})}function RIt(t){return{cls:t.cls,types:t.types.length?t.types:void 0,exclude:t.exclude.length&&!t.types.length?t.exclude:void 0,calibers:t.calibers.length?t.calibers:void 0,caliberLabel:t.caliberLabel,maker:t.maker,size:t.size,use:t.use,skipped:[]}}function CIt(t,e,r){let n={...t,skipped:[...t.skipped]};return e.cls?(n.cls=e.cls,e.types.length?n.types=e.types:n.types?.some(a=>Gv(a)!==e.cls)&&(n.types=void 0)):e.types.length&&(n.types=e.types),e.types.length?n.exclude=void 0:e.exclude.length&&!n.types?.length&&(n.exclude=e.exclude),e.calibers.length&&(n.calibers=e.calibers,n.caliberLabel=e.caliberLabel),e.maker&&(n.maker=e.maker),e.size&&(n.size=e.size),e.use&&(n.use=e.use),e.skip&&r&&r!=="model"&&!n.skipped.includes(r)&&n.skipped.push(r),n}function $fe(t,e){let r=Do.find(n=>n.id===t);if(r)return{kind:"supply",itemId:t,title:_r(r),subtitle:r.caliber??r.category,msrpUsd:r.msrpUsd,fit:e}}function Jfe(t){let e=[],r=new Set;for(let n of t){if(e.length>=PO)break;if(n.kind==="family"&&n.firearm){let a=yD(n.firearm);r.add(Rj(n.firearm)),e.push(Tj({key:Rj(n.firearm),members:a}))}else if(n.kind==="firearm"&&n.firearm)e.push(QC(n.firearm));else if(n.kind==="supply"&&n.item){let a=$fe(n.item.id);a&&e.push(a)}}return e}function qfe(t,e){let r=ja(t),n=tK(t,3),i=r.length>=2||r.some(s=>/\d/.test(s))?[{kind:"lookup",query:t,label:"Ask the lookup agent"}]:[],o=n.length?Bd(n[0],{limit:4,kinds:["firearm","family"],hiddenFirearms:[...e]}):[];return gl(n.length?`I found nothing for "${t}". These may be what you meant.`:`I found nothing for "${t}". Check the spelling, or tell me a kind, a caliber or a maker.`,{cards:Jfe(o),replies:n.length?n.map(s=>wi(s)):IO().map(s=>wi(s)),actions:i})}function kje(t,e,r=""){let n=Bd(t,{limit:12,hiddenFirearms:[...e]});if(n.length===0)return;let a=n[0];if(a.kind==="maker"&&a.brand)return Zfe({maker:a.brand,skipped:[]},e);let i=Jfe(n);if(i.length===0)return;let o=[];n.some(l=>l.status==="listed")&&o.push("Models marked Not yet researched are on file by name only: no specifications, and fit is not verified.");let s=i.length===1?"this is the closest match":"these are the closest matches";return gl(`${r}For "${t}", ${s}.`,{cards:i,notices:o,replies:[wi("Start over",{command:{kind:"restart"}})]})}function EIt(t,e,r,n){try{if(!h4(e))return;let a=f4(e),i=a.slots.find(l=>l.id===r),o=i?.options.find(l=>l.id===n);if(!i||!o)return;let s=gu(a,Om(a,t.id),i,o);return{state:s.state,headline:s.headline,reason:s.reasons[0]?.text}}catch{return}}async function IIt(t,e,r){let n=new Map;for(let a of t.queries){let i=await eK(a,{limit:40,hiddenProducts:[...e]});for(let o of i){if(r&&!(o.platforms??[]).includes(r))continue;let s=n.get(o.id);(!s||s.score<o.score)&&n.set(o.id,o)}}return[...n.values()].sort((a,i)=>i.score-a.score)}function PIt(t,e){if(!t.product||!t.slot)return;let r=e.platformId??t.platform;if(!r)return;let n=Da(t.product),a=e.firearm?EIt(e.firearm,r,t.slot,t.product.id):void 0;return{kind:"part",productId:t.product.id,platform:r,slotId:t.slot,slotLabel:t.subtitle.split(" \xB7 ")[0]??t.slot,title:t.title,price:{amount:n.amount,kind:n.kind},fit:a,forKind:Pje(r),onOpenFirearm:e.openPlatform===r,firearmId:e.firearm?.id}}function Aje(t){let e=Cw().slice(0,4);return gl(`Which firearm are the ${t.label} for?`,{replies:[...e.map(r=>wi(r)),wi("Any firearm",{text:"Any"})],state:{part:t.id,asking:"model"}})}function LIt(t,e,r){let n=vD(e,[...r]).filter(a=>a.firearms.length>0).sort((a,i)=>i.firearms.length-a.firearms.length).slice(0,6);return gl(`Which ${e} are the ${t.label} for?`,{replies:n.map(a=>wi(a.family)),state:{part:t.id,asking:"model"}})}var _It=t=>Lje.find(e=>e.id===t);async function Aj(t,e,r){let n=r.hiddenProductIds??[],a=r.firearm?.platform,i=await IIt(t,n,e?.platform);if(e&&i.length===0)return gl(`I found no ${t.label} on file for the ${e.brand} ${e.model}.`,{cards:[QC(e)],replies:[wi("Start over",{command:{kind:"restart"}})]});let o={CONFIRMED:0,UNVERIFIED:1,INCOMPATIBLE:2},s=i.slice(0,30).map(c=>PIt(c,{firearm:e,openPlatform:a})).filter(c=>!!c).sort((c,u)=>(c.kind==="part"&&c.fit?o[c.fit.state]:1)-(u.kind==="part"&&u.fit?o[u.fit.state]:1)).slice(0,PO),l=[];return e?ZC(e)?l.push("This firearm is on file by name only (Not yet researched), so every fit below is unverified."):l.push("Fit comes from the compatibility check. Fit not verified means no source says either way."):l.push("Each part is drawn for one kind of firearm. Tell me your firearm and I will check the fit."),gl(e?`These are ${t.label} for the ${e.brand} ${e.model}.`:`These are ${t.label} on file. I have not checked them against a firearm yet.`,{cards:e?[QC(e),...s]:s,notices:l,replies:e?[wi("Start over",{command:{kind:"restart"}})]:Cw().slice(0,3).map(c=>wi(c)),state:e?{}:{part:t.id,asking:"model"}})}function jfe(t,e){let r=[],n=e.firearm?.platform;for(let i of t.products.slice(0,PO)){let o=e.assistant?.().platform?.id;if(!o)continue;let s=Da(i.product);r.push({kind:"part",productId:i.product.id,platform:o,slotId:i.slotId,slotLabel:i.slotLabel,title:_r(i.product),price:{amount:s.amount,kind:s.kind},fit:{state:i.verdict.state,headline:i.verdict.headline,reason:i.verdict.reasons[0]?.text},forKind:Pje(o),onOpenFirearm:n===o||!e.firearm})}for(let i of t.items.slice(0,3)){let o=$fe(i.id);o&&r.push(o)}let a=[];return r.some(i=>i.kind==="part"&&i.fit?.state==="UNVERIFIED")&&a.push("Fit not verified: no source documents this part on your firearm."),gl(t.text,{cards:r,notices:a,replies:t.suggestions.slice(0,3).map(i=>wi(i))})}var DIt=()=>gl("Open a firearm in 3D first, then ask me again: fit is always checked against the firearm that is open. Or tell me which one you mean.",{replies:Cw().slice(0,3).map(t=>wi(t))}),OIt=/\b(compatib\w*|fit|fits|fitment|fitting|work with|works with|documented|verified|unverified|how much|price|prices|cost|finish|finishes|colou?r|colours|cerakote|compare|tell me about|barrel length|weigh\w*|msrp|saved builds?|cheaper|cheapest)\b/,_je=/^("|in\b|inch|mm\b|cm\b|lbs?\b|oz\b|ounces?|pounds?|rounds?|rds?\b|shots?)/;function Tje(t){if(/\$\s?\d/.test(t)||/\bbudget\b/.test(t))return!0;let e=t.match(/\b(?:under|below|less than|at most|up to)\s+[\d,]+(?:\.\d+)?\s*(\S*)/);return e?!_je.test(e[1]??""):!1}function BIt(t){return t.replace(/\b(?:under|below|less than|cheaper than|at most|up to|within)\s+(\$?)\s*[\d,]+(?:\.\d+)?\s*(\S*)/gi,(e,r,n)=>!r&&_je.test(n.toLowerCase())?e:` ${n}`).replace(/\b(?:my |a )?budget(?: is| of)?\s+\$?\s*[\d,]+(?:\.\d+)?/gi," ").replace(/\$\s*[\d,]+(?:\.\d+)?(?:\s+or (?:less|under))?/g," ").replace(/\s+/g," ").trim()}var NIt=/^(start over|reset|new search|begin again|never mind|nevermind|clear)\b/;function zIt(t){for(let e=t.length-1;e>=0;e--){let r=t[e];if(r.from==="bot"&&r.turn)return r.turn.state}return{}}async function Dje(t,e,r){let n=new Set(r.hiddenFirearmIds??[]),a=zIt(t);if(e.command?.kind==="restart")return YC(r);if(e.command?.kind==="variants"){let y=cr(e.command.firearmId);if(!y)return YC(r);let w=yD(y).filter(v=>!n.has(v.id)),b=Fv(w)[0]?.members??w,S=b.slice(0,zv),x=[];return b.some(ZC)&&x.push("Models marked Not yet researched are on file by name only: no specifications, and fit is not verified."),gl(b.length>zv?`The ${Us(y)} line has ${b.length} variants. Here are the first ${zv}.`:`The ${Us(y)} line has ${Uv(b.length,"variant")}.`,{cards:S.map(QC),notices:x,replies:[wi("Start over",{command:{kind:"restart"}})],state:a})}let i=e.text.trim().slice(0,300);if(!i)return YC(r);let o=ja(i).join(" "),s=i.toLowerCase();if(NIt.test(o))return YC(r);let l=kIt(s.replace(/[?!.]+$/,"").replace(/\s+/g," "));if(l)return l;let c=Tje(s)?BIt(i):i,u=SIt(c,{allowBare:a.asking==="caliber",hidden:[...n]}),d=a.part&&a.asking==="model"?_It(a.part):void 0,f=u.part??d;if(Tje(s)&&!d&&!u.types.length){let y=r.assistant?.();if(y?.platform){let w=v4(i,y);if(w.intent==="budget")return jfe(w,r)}}if(OIt.test(s)&&!d){let y=r.assistant?.();if(y?.platform){let w=v4(i,y);if(w.intent!=="help")return jfe(w,r)}else{let w=u.remainder.length||u.maker?kje([...u.makerTokens,...u.remainder].join(" "),n,"Open it in 3D, then ask again and I will check the fit. "):void 0;return w||DIt()}}if(d&&!u.part){if(u.skip&&!u.remainder.length&&!u.maker)return Aj(d,void 0,r);let y=[...u.makerTokens,...u.remainder].join(" ")||c,w=Rje(y,n);return w?Aj(d,w,r):Aje(d)}if(f){let y=[...u.makerTokens,...u.remainder].join(" "),w=r.assistant?.(),b=r.firearm?.brand,S=y!==""&&!(u.maker&&u.maker===b&&!u.remainder.length);if(w?.platform&&!S){let x=v4(i,w);return x.intent!=="help"&&(x.products.length||x.items.length)?jfe(x,r):Aj(f,r.firearm,r)}if(S){if(u.maker&&!u.remainder.length)return LIt(f,u.maker,n);let x=Rje(y,n);return x?Aj(f,x,r):qfe(y,n)}return Aje(f)}if(u.ammo){let y=r.firearm,b=Do.filter(S=>S.category==="ammunition"&&(u.calibers.length?u.calibers.includes(S.caliber??""):y?.caliber?S.caliber===y.caliber:!0)).slice(0,PO).map(S=>$fe(S.id)).filter(S=>!!S);return b.length===0?gl("I have no ammunition on file for that.",{replies:IO().map(S=>wi(S))}):gl(`Ammunition on file${u.calibers.length||y?.caliber?` for ${u.caliberLabel??y?.caliber}`:""}. It has no 3D preview.`,{cards:b,replies:[wi("Start over",{command:{kind:"restart"}})]})}if(a.filter&&(u.found||u.skip)&&u.remainder.length===0&&!(u.cls&&a.filter.cls&&u.cls!==a.filter.cls)&&a.filter){let y=CIt(a.filter,u,a.asking);return Zfe(y,n,[],u.showAll)}let m=u.calibers.length>0||u.types.length>0||!!u.cls||!!u.size||!!u.use;if(u.remainder.length>0&&(!m||u.maker)){let y=kje(c,n);if(y)return y;if(!m)return qfe(i,n)}if(u.found){let y=u.remainder.length>0?[`I could not use these words to filter: ${u.remainder.join(" ")}.`]:[];return Zfe(RIt(u),n,y,u.showAll)}return u.remainder.length===0?gl(`Tell me the kind of firearm, a caliber, a maker or a part. ${Cje}`,{replies:IO().map(y=>wi(y))}):qfe(i,n)}function Rje(t,e){return Bd(t,{limit:6,kinds:["firearm","family"],hiddenFirearms:[...e]})[0]?.firearm}function Oje(t){if(t.firearm&&t.status!=="unavailable"&&t.status!=="not-found")return gl(t.message,{cards:[QC(t.firearm)],notices:t.status==="found-live"?["Researched just now: the sources are listed on the firearm's details."]:[]});let e=Jfe(t.alternatives);return gl(t.status==="unavailable"?`${t.message} Nothing was researched.`:t.message,{cards:e,replies:[wi("Start over",{command:{kind:"restart"}})],notices:e.length?["These are the closest matches already in the catalog."]:[]})}function LO(t,e=[]){return gl(t,{replies:e.map(r=>wi(r))})}Jr();Gn();var Hv=Z(_e());var Nje=Z(_e());Jr();var fr=Z(Se()),Cj="rounded-md border border-ink-600 bg-ink-850 p-2.5";function zje(){return(0,fr.jsxs)("p",{className:"mt-2 flex gap-1.5 text-xs leading-snug text-fog-400",children:[(0,fr.jsx)(jl,{size:13,className:"mt-px shrink-0","aria-hidden":"true"}),"Not yet researched: on file by name only, with no specifications. Fit is not verified."]})}function FIt({card:t,h:e}){return(0,fr.jsxs)("li",{className:Cj,children:[(0,fr.jsx)("p",{className:"gs-eyebrow !text-[0.65rem]",children:"Firearm"}),(0,fr.jsx)("p",{className:"mt-0.5 font-display text-sm font-semibold text-fog-50",children:t.title}),(0,fr.jsx)("p",{className:"text-xs text-fog-400",children:t.subtitle}),t.researched?null:(0,fr.jsx)(zje,{}),(0,fr.jsxs)($e,{size:"sm",variant:"outline",className:"mt-2 min-h-10",disabled:e.disabled,onClick:()=>e.openFirearm(t.id),children:[(0,fr.jsx)(q0,{size:14,"aria-hidden":"true"}),"Open in 3D"]})]})}function UIt({card:t,h:e}){return(0,fr.jsxs)("li",{className:Cj,children:[(0,fr.jsx)("p",{className:"gs-eyebrow !text-[0.65rem]",children:"Model line"}),(0,fr.jsx)("p",{className:"mt-0.5 font-display text-sm font-semibold text-fog-50",children:t.title}),(0,fr.jsx)("p",{className:"text-xs text-fog-400",children:t.subtitle}),t.researched?null:(0,fr.jsx)(zje,{}),(0,fr.jsxs)("div",{className:"mt-2 flex flex-wrap gap-2",children:[(0,fr.jsxs)($e,{size:"sm",variant:"outline",className:"min-h-10",disabled:e.disabled,onClick:()=>e.showVariants(t.firearmId),children:[(0,fr.jsx)(Vf,{size:14,"aria-hidden":"true"}),"See the ",t.count," variants"]}),(0,fr.jsxs)($e,{size:"sm",variant:"ghost",className:"min-h-10",disabled:e.disabled,onClick:()=>e.openFirearm(t.firearmId),children:[(0,fr.jsx)(q0,{size:14,"aria-hidden":"true"}),"Open the first in 3D"]})]})]})}function GIt({card:t,h:e}){let r=t.onOpenFirearm||!!t.firearmId;return(0,fr.jsxs)("li",{className:Cj,children:[(0,fr.jsx)("p",{className:"gs-eyebrow !text-[0.65rem]",children:t.slotLabel}),(0,fr.jsxs)("div",{className:"mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3",children:[(0,fr.jsx)("span",{className:"font-display text-sm font-semibold text-fog-50",children:t.title}),Fm(t.price)?(0,fr.jsx)("span",{className:"text-[11px] text-fog-400",children:"No price on file"}):(0,fr.jsxs)("span",{className:"gs-num text-sm text-fog-100",children:[va(t.price.amount),(0,fr.jsx)("span",{className:"ml-1 text-[11px] font-normal text-fog-500",children:gsxKindLbl(t.price.kind,1)})]})]}),(0,fr.jsxs)("div",{className:"mt-2 flex flex-wrap items-center gap-2",children:[t.fit?(0,fr.jsx)(Cc,{state:t.fit.state}):(0,fr.jsx)(Na,{children:"Fit not checked"}),(0,fr.jsxs)("span",{className:"text-xs text-fog-400",children:["For ",t.forKind]})]}),t.fit?.state==="UNVERIFIED"?(0,fr.jsx)("p",{className:"mt-2 text-xs text-warn",children:"Fit is not verified: no source documents this part on this firearm."}):null,t.fit?.state==="INCOMPATIBLE"?(0,fr.jsx)("p",{className:"mt-2 text-xs text-bad",children:t.fit.reason??t.fit.headline}):null,(0,fr.jsxs)($e,{size:"sm",variant:"outline",className:"mt-2 min-h-10 whitespace-normal text-left",disabled:e.disabled,onClick:()=>e.showPart(t),children:[(0,fr.jsx)(q0,{size:14,"aria-hidden":"true"}),r?"Show it in its slot":"Open a model that takes it"]})]})}function HIt({card:t}){let[e,r]=(0,Nje.useState)(!1),n=Do.find(a=>a.id===t.itemId);return(0,fr.jsxs)("li",{className:Cj,children:[(0,fr.jsx)("p",{className:"gs-eyebrow !text-[0.65rem]",children:"Supply"}),(0,fr.jsxs)("div",{className:"mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3",children:[(0,fr.jsx)("span",{className:"font-display text-sm font-semibold text-fog-50",children:t.title}),t.msrpUsd?(0,fr.jsxs)("span",{className:"gs-num text-sm text-fog-100",children:[va(t.msrpUsd),(0,fr.jsx)("span",{className:"ml-1 text-[11px] font-normal text-fog-500",children:"MSRP"})]}):null]}),(0,fr.jsx)("p",{className:"text-xs text-fog-400",children:t.subtitle}),(0,fr.jsxs)("div",{className:"mt-2 flex flex-wrap items-center gap-2",children:[(0,fr.jsx)(Na,{children:"No 3D preview"}),t.fit?(0,fr.jsx)(Cc,{state:t.fit.state}):null]}),n?(0,fr.jsxs)(fr.Fragment,{children:[(0,fr.jsxs)($e,{size:"sm",variant:"ghost",className:"mt-2 min-h-10","aria-expanded":e,onClick:()=>r(a=>!a),children:[(0,fr.jsx)(rs,{size:14,"aria-hidden":"true",className:xe("transition-transform motion-reduce:transition-none",e&&"rotate-180")}),e?"Hide details":"Show details"]}),e?(0,fr.jsxs)("div",{className:"mt-1 space-y-2 border-t border-ink-600 pt-2 text-xs text-fog-300",children:[(0,fr.jsx)("p",{children:n.summary}),n.specs.length>0?(0,fr.jsx)("dl",{className:"grid grid-cols-[auto_1fr] gap-x-3 gap-y-1",children:n.specs.map(a=>(0,fr.jsxs)("div",{className:"contents",children:[(0,fr.jsx)("dt",{className:"text-fog-500",children:a.label}),(0,fr.jsx)("dd",{className:"text-fog-200",children:a.value})]},a.label))}):null,(0,fr.jsx)("ul",{className:"space-y-1",children:n.sources.map(a=>(0,fr.jsx)("li",{children:(0,fr.jsxs)("a",{href:a.url,target:"_blank",rel:"noopener noreferrer",className:"inline-flex items-center gap-1 text-accent hover:underline",children:[a.publisher,(0,fr.jsx)(Fh,{size:12,"aria-hidden":"true"})]})},a.url))})]}):null]}):null]})}var Bje=t=>t.kind==="part"||t.kind==="supply";function Fje({cards:t,handlers:e}){let r=ac(s=>s.sort);if(t.length===0)return null;let n=t.filter(Bje),a=ed(n,r,s=>({name:s.title,price:s.kind==="part"?s.price.amount:s.msrpUsd??null})),i=0,o=t.map(s=>Bje(s)?a[i++]:s);return(0,fr.jsxs)(fr.Fragment,{children:[n.length>1?(0,fr.jsx)("div",{className:"mt-2.5 flex justify-end",children:(0,fr.jsx)(oh,{})}):null,(0,fr.jsx)("ul",{className:"mt-2.5 flex flex-col gap-2",children:o.map(s=>{if(!s)return null;switch(s.kind){case"firearm":return(0,fr.jsx)(FIt,{card:s,h:e},`f:${s.id}`);case"family":return(0,fr.jsx)(UIt,{card:s,h:e},`l:${s.firearmId}`);case"part":return(0,fr.jsx)(GIt,{card:s,h:e},`p:${s.productId}:${s.platform}:${s.firearmId??""}`);case"supply":return(0,fr.jsx)(HIt,{card:s},`s:${s.itemId}`)}})})]})}var ii=Z(Se());function Uje({id:t,messages:e,busy:r,formRef:n,handlers:a,onSend:i,onQuick:o,onAction:s,onClose:l}){let[c,u]=(0,Hv.useState)(""),[d,f]=(0,Hv.useState)(!1),h=(0,Hv.useRef)(null),m=(0,Hv.useRef)(null),y=e[e.length-1];return(0,Hv.useEffect)(()=>{let w=requestAnimationFrame(()=>f(!0));return()=>cancelAnimationFrame(w)},[]),(0,Hv.useEffect)(()=>{let b=!window.matchMedia("(prefers-reduced-motion: reduce)").matches?"smooth":"auto";y?.from==="bot"&&e.length>1?h.current?.scrollIntoView({block:"start",behavior:b}):m.current?.scrollIntoView({block:"end",behavior:b})},[e.length,r]),(0,ii.jsxs)("section",{id:t,role:"dialog","aria-label":"Find a firearm or part",className:xe("gs-glass fixed z-[700] flex flex-col overflow-hidden bg-ink-900/[0.97] shadow-panel","transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",d?"translate-y-0 opacity-100":"translate-y-2 opacity-0","inset-x-0 bottom-0 h-[min(540px,66dvh)] rounded-b-none rounded-t-xl pb-[env(safe-area-inset-bottom,0px)]","sm:inset-x-auto sm:right-[calc(var(--gs-right-panel,0px)+1.5rem)] sm:bottom-[calc(var(--gs-bottom-bar,env(safe-area-inset-bottom,0px))+var(--gs-chat-lift,0px)+68px)] sm:h-[min(560px,70vh)] sm:w-[380px] sm:rounded-[var(--radius-panel)] sm:pb-0"),children:[(0,ii.jsxs)("header",{className:"flex items-start justify-between gap-3 border-b border-ink-600 px-4 py-3",children:[(0,ii.jsxs)("div",{className:"min-w-0",children:[(0,ii.jsx)("p",{className:"gs-eyebrow !text-accent",children:"Find it"}),(0,ii.jsxs)("p",{className:"mt-0.5 flex items-start gap-1.5 text-[11px] leading-snug text-fog-500",children:[(0,ii.jsx)(jl,{size:12,className:"mt-px shrink-0","aria-hidden":"true"}),"Guided search of this catalog. No AI model, and nothing here claims a fit the catalog does not show."]})]}),(0,ii.jsx)(vv,{children:(0,ii.jsx)(Su,{label:"Close chat",children:(0,ii.jsx)($e,{variant:"ghost",size:"icon",className:"-mr-2 -mt-1.5 shrink-0","aria-label":"Close chat",onClick:l,children:(0,ii.jsx)(Sl,{size:18,"aria-hidden":"true"})})})})]}),(0,ii.jsxs)("div",{role:"log","aria-live":"polite","aria-relevant":"additions","aria-label":"Conversation",className:"gs-scroll min-h-0 flex-1 space-y-3 px-4 py-3 text-sm",children:[e.map(w=>w.from==="user"?(0,ii.jsx)("div",{className:"ml-auto w-fit max-w-[85%] rounded-lg rounded-br-sm bg-accent/15 px-3 py-2 text-fog-100",children:w.text},w.id):(0,ii.jsxs)("div",{ref:w===y?h:void 0,className:"max-w-full scroll-mt-2 rounded-lg rounded-bl-sm border border-ink-600 bg-ink-900/70 p-3",children:[(0,ii.jsx)("p",{className:"whitespace-pre-line text-fog-100",children:w.text}),w.turn?.notices.map(b=>(0,ii.jsxs)("p",{className:"mt-2 flex gap-1.5 text-xs leading-snug text-fog-400",children:[(0,ii.jsx)(jl,{size:13,className:"mt-px shrink-0","aria-hidden":"true"}),b]},b)),w.turn?(0,ii.jsx)(Fje,{cards:w.turn.cards,handlers:a}):null,w.turn&&w.turn.actions.length>0&&w===y?(0,ii.jsx)("div",{className:"mt-2.5 flex flex-wrap gap-2",children:w.turn.actions.map(b=>(0,ii.jsxs)($e,{size:"sm",variant:"outline",className:"min-h-10",disabled:r,onClick:()=>s(b),children:[(0,ii.jsx)(Ys,{size:14,"aria-hidden":"true"}),b.label]},b.query))}):null,w===y&&w.turn&&w.turn.replies.length>0&&!r?(0,ii.jsx)("div",{className:"mt-3 flex flex-wrap gap-2 border-t border-ink-600 pt-3",children:w.turn.replies.map(b=>(0,ii.jsxs)("button",{type:"button",onClick:()=>o(b),className:"min-h-10 rounded-full border border-ink-500 px-3 py-1.5 text-left text-xs text-fog-200 transition-colors hover:border-accent hover:text-accent motion-reduce:transition-none",children:[b.label,b.count!==void 0?(0,ii.jsx)("span",{className:"gs-num ml-1.5 text-fog-500",children:b.count}):null]},b.label))}):null]},w.id)),r?(0,ii.jsxs)("p",{className:"flex items-center gap-2 text-xs text-fog-500",children:[(0,ii.jsx)(Ui,{size:14,className:"animate-spin motion-reduce:animate-none","aria-hidden":"true"}),"Looking..."]}):null,(0,ii.jsx)("div",{ref:m})]}),(0,ii.jsxs)("form",{ref:n,className:"flex gap-2 border-t border-ink-600 p-3",onSubmit:w=>{w.preventDefault();let b=c.trim();!b||r||(u(""),i(b))},children:[(0,ii.jsx)(To,{value:c,onChange:w=>u(w.target.value),placeholder:"Type what you want, like glock 19","aria-label":"Tell me what you are looking for",maxLength:300,autoComplete:"off",enterKeyHint:"send",className:"h-11 text-base sm:h-10 sm:text-sm"}),(0,ii.jsx)(vv,{children:(0,ii.jsx)(Su,{label:"Send",children:(0,ii.jsx)($e,{type:"submit",variant:"primary",size:"icon",className:"h-11 w-11 shrink-0 sm:h-10 sm:w-10","aria-label":"Send",disabled:!c.trim()||r,children:(0,ii.jsx)(jb,{size:16,"aria-hidden":"true"})})})})]})]})}Hh();var Gje="gunsemble:chat:v1",VIt=8;function WIt(){let t=YC();return{id:0,from:"bot",text:t.text,turn:t}}var XIt=t=>!!t&&typeof t=="object"&&Array.isArray(t.cards)&&Array.isArray(t.replies)&&Array.isArray(t.notices)&&Array.isArray(t.actions)&&typeof t.state=="object";function KIt(){try{let t=window.sessionStorage.getItem(Gje);if(!t)return null;let e=JSON.parse(t);if(!Array.isArray(e))return null;let r=[];for(let n of e){if(!n||typeof n!="object")continue;let{id:a,from:i,text:o,turn:s}=n;typeof a!="number"||typeof o!="string"||i!=="user"&&i!=="bot"||r.push({id:a,from:i,text:o,...XIt(s)?{turn:s}:{}})}return r.length?r:null}catch{return null}}function qIt(t){try{window.sessionStorage.setItem(Gje,JSON.stringify(t.slice(-VIt)))}catch{}}var ehe=1,Pp=ns((t,e)=>({open:!1,messages:[WIt()],busy:!1,hydrated:!1,setOpen:r=>t({open:r}),setBusy:r=>t({busy:r}),push(r){let n=[...e().messages,{...r,id:ehe++}];t({messages:n}),qIt(n)},hydrate(){if(e().hydrated)return;let r=KIt();r&&(ehe=Math.max(ehe,...r.map(n=>n.id))+1,e().messages.length<=1&&t({messages:r})),t({hydrated:!0})}}));Jr();_m();gw();Gn();function jIt(){let t=ue.getState(),{def:e,build:r,assembly:n}=t,a=cr(r?.firearmId),i=Sf.getState().builds.map(l=>{let c=a0(l.code),u=cr(l.firearmId),d=0;if(c&&h4(c.platform))try{let f=f4(c.platform),h=X1(l.code,f);h&&(d=q1(f,h).total)}catch{d=0}return{id:l.id,name:l.name,summary:u?`${u.brand} ${u.model}`:c?.platform??"Build",totalUsd:d}}),o=t.selected?n.parts.find(l=>l.key===t.selected):void 0,s=o?.slot&&o.product?{slotId:o.slot,productId:o.product.id}:void 0;return{platform:e,build:r,firearm:a,savedBuilds:i,hiddenProductIds:Ao.getState().tenant.hiddenProductIds,selected:s,verdictFor:(l,c)=>{let u=e?.slots.find(d=>d.id===l);return!e||!r||!u?{state:"UNVERIFIED",headline:"Fit not verified",reasons:[],evidence:[]}:gu(e,r,u,c)}}}function Hje(t){let e=ue.getState(),r=Ao.getState().tenant,n=t==="configurator"&&e.status==="ready"&&!!e.def;return{screen:t,firearm:n?cr(e.build?.firearmId):void 0,assistant:n?jIt:void 0,hiddenFirearmIds:r.hiddenFirearmIds,hiddenProductIds:r.hiddenProductIds}}var bb=Z(Se());function Vje(){let t=Nl(),e=(0,Yc.useRef)(t);e.current=t;let r=Pp(b=>b.open),n=Pp(b=>b.messages),a=Pp(b=>b.busy),i=(0,Yc.useId)(),o=(0,Yc.useRef)(null),s=(0,Yc.useRef)(null),l=(0,Yc.useRef)(!0);(0,Yc.useEffect)(()=>{Pp.getState().hydrate()},[]);let c=(0,Yc.useCallback)((b=!0)=>{l.current=b,Pp.getState().setOpen(!1)},[]),u=(0,Yc.useRef)(!1);(0,Yc.useEffect)(()=>{r?s.current?.querySelector("input")?.focus():u.current&&l.current&&o.current?.focus(),u.current=r,r&&(l.current=!0)},[r]),(0,Yc.useEffect)(()=>{if(!r)return;let b=S=>{S.key!=="Escape"||S.defaultPrevented||document.querySelector("[role='dialog'][data-state='open']")||c()};return document.addEventListener("keydown",b),()=>document.removeEventListener("keydown",b)},[r,c]);let d=(0,Yc.useCallback)(b=>{Pp.getState().push({from:"bot",text:b.text,turn:b})},[]),f=(0,Yc.useCallback)(async(b,S,x)=>{let v=Pp.getState();if(!v.busy){v.push({from:"user",text:x??b}),v.setBusy(!0);try{let k=await Dje(Pp.getState().messages,{text:b,command:S},Hje(e.current.current));d(k)}catch{d(LO("I could not answer that. Try rephrasing it.",["A pistol","A rifle","A shotgun"]))}finally{Pp.getState().setBusy(!1)}}},[d]),h=(0,Yc.useCallback)(b=>void f(b.text??b.label,b.command,b.label),[f]),m=(0,Yc.useCallback)(async b=>{let S=Pp.getState();if(!S.busy){S.setBusy(!0);try{let x=await nK(b.query);d(Oje(x))}catch{d(LO("The lookup could not run. Nothing was researched."))}finally{Pp.getState().setBusy(!1)}}},[d]),y=(0,Yc.useCallback)(()=>{e.current.current!=="configurator"&&e.current.go("configurator"),c(!1)},[c]),w={disabled:a,openFirearm:b=>{let S=cr(b);S&&(s0(b).then(()=>{d(LO(`Opened the ${S.brand} ${S.model} in 3D. The model is illustrative.`,S.status==="researched"?["An optic for this","What fits this?"]:[]))}),y())},showVariants:b=>void f("",{kind:"variants",firearmId:b},`Show the variants of ${cr(b)?.family??"this line"}`),showPart:b=>{(async()=>(b.firearmId?(await ue.getState().openFirearm(b.firearmId),rv(b.slotId,b.productId)):await q7(b.platform,b.slotId,b.productId),d(LO(`Showing ${b.title} in the ${b.slotLabel} slot. The model is illustrative.`))))(),y()}};return(0,bb.jsxs)(bb.Fragment,{children:[(0,bb.jsxs)("button",{ref:o,type:"button",...Va("chat"),"aria-label":"What are you looking for? Open the chat","aria-expanded":r,"aria-controls":r?i:void 0,onClick:()=>r?c():Pp.getState().setOpen(!0),className:xe("gs-chat-tab gs-glass fixed right-4 z-[700] inline-flex min-h-11 items-center gap-2 px-3 py-2 text-fog-100 shadow-panel sm:right-[calc(var(--gs-right-panel,0px)+1.5rem)]","bottom-[calc(var(--gs-bottom-bar,env(safe-area-inset-bottom,0px))+var(--gs-chat-lift,0px)+12px)]","transition-colors hover:border-accent hover:text-accent motion-reduce:transition-none",r&&"!border-accent text-accent"),children:[(0,bb.jsx)(iP,{size:16,className:"text-accent","aria-hidden":"true"}),(0,bb.jsx)("span",{className:"font-display text-[12px] font-semibold uppercase tracking-[0.08em] sm:hidden",children:"Ask"}),(0,bb.jsx)("span",{className:"hidden font-display text-[12px] font-semibold uppercase tracking-[0.08em] sm:inline",children:"Looking for something?"})]}),r?(0,bb.jsx)(Uje,{id:i,messages:n,busy:a,formRef:s,handlers:w,onSend:b=>void f(b),onQuick:h,onAction:b=>void m(b),onClose:()=>c()}):null]})}var Wv=Z(_e());Dm();Gn();var Vv=Z(_e());Jr();Dm();RR();Gn();var Dt=Z(Se()),Ej="z-[800]",$C="gs-eyebrow mb-2 mt-5 first:mt-0",DO="flex min-h-14 items-center gap-3 rounded-md border border-ink-600 bg-ink-900/50 p-2.5",_O="rounded-md border border-dashed border-ink-600 p-4 text-sm text-fog-400",YIt=t=>{let e=cr(t);return e?`${e.brand} ${e.model}`:null},Wje=t=>{let e=new Date(t);return Number.isNaN(e.getTime())?"":e.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};function ZIt(t){return t?`${t.name}'s builds`:"Guest builds"}function QIt(){let t=$r(l=>l.profiles),e=$r(l=>l.activeId),r=$r(l=>l.rev),n=mo(l=>l.close),a=mo(l=>l.say),i=mo(l=>l.open),o=(0,Vv.useMemo)(()=>{let l=new Map;l.set(null,mp(null).length);for(let c of t)l.set(c.id,mp(c.id).length);return l},[t,r]),s=l=>`${l} saved ${l===1?"build":"builds"}`;return(0,Dt.jsxs)("div",{className:"flex flex-col gap-2",children:[t.map(l=>(0,Dt.jsxs)("button",{type:"button","aria-pressed":l.id===e,onClick:()=>{$r.getState().switchTo(l.id),n(),a(`Switched to ${l.name}.`)},className:`${DO} text-left hover:border-fog-500 aria-pressed:border-accent/60`,children:[(0,Dt.jsx)(xv,{profile:l,size:36}),(0,Dt.jsxs)("span",{className:"min-w-0 flex-1",children:[(0,Dt.jsx)("span",{className:"block break-words font-display text-base font-semibold",children:l.name}),(0,Dt.jsx)("span",{className:"block text-xs text-fog-400",children:s(o.get(l.id)??0)})]}),l.id===e?(0,Dt.jsxs)("span",{className:"flex items-center gap-1 font-display text-xs uppercase tracking-[0.1em] text-accent",children:[(0,Dt.jsx)(Fi,{size:14})," Active"]}):null]},l.id)),(0,Dt.jsxs)("button",{type:"button","aria-pressed":e===null,onClick:()=>{$r.getState().signOut(),n(),a("You are browsing as a guest.")},className:`${DO} text-left hover:border-fog-500 aria-pressed:border-accent/60`,children:[(0,Dt.jsx)(xv,{profile:null,size:36}),(0,Dt.jsxs)("span",{className:"min-w-0 flex-1",children:[(0,Dt.jsx)("span",{className:"block font-display text-base font-semibold",children:"Guest"}),(0,Dt.jsxs)("span",{className:"block text-xs text-fog-400",children:["No profile. ",s(o.get(null)??0),"."]})]}),e===null?(0,Dt.jsxs)("span",{className:"flex items-center gap-1 font-display text-xs uppercase tracking-[0.1em] text-accent",children:[(0,Dt.jsx)(Fi,{size:14})," Active"]}):null]}),(0,Dt.jsxs)("div",{className:"mt-3 flex flex-wrap items-center justify-between gap-2",children:[(0,Dt.jsx)("p",{className:"text-xs text-fog-500",children:"All of these are saved on this device only."}),(0,Dt.jsxs)($e,{variant:"outline",onClick:()=>i("create"),children:[(0,Dt.jsx)($S,{size:16})," New profile"]})]})]})}function $It({build:t,onOpen:e}){let r=t.firearmId?YIt(t.firearmId):null;return(0,Dt.jsxs)("li",{className:DO,children:[(0,Dt.jsx)("span",{className:"grid h-12 w-16 shrink-0 place-items-center overflow-hidden rounded bg-ink-800 text-fog-500",children:t.thumbnail?(0,Dt.jsx)("img",{src:t.thumbnail,alt:"",className:"h-full w-full object-cover"}):(0,Dt.jsx)(GS,{size:18})}),(0,Dt.jsxs)("span",{className:"min-w-0 flex-1",children:[(0,Dt.jsx)("span",{className:"block break-words font-display text-base font-semibold",children:t.name}),(0,Dt.jsx)(tq,{status:t.status,className:"my-0.5"}),(0,Dt.jsx)("span",{className:"block break-words text-xs text-fog-400",children:r??"Custom platform"}),Wje(t.updatedAt)?(0,Dt.jsxs)("span",{className:"block text-xs text-fog-500",children:["Saved ",Wje(t.updatedAt)]}):null]}),(0,Dt.jsx)($e,{variant:"outline",size:"md",onClick:e,className:"shrink-0",children:"Open in 3D"})]})}function JIt(){let t=$r(Dd),e=Sf(s=>s.builds),r=Nl(),n=mo(s=>s.close),a=mo(s=>s.open),i=wv(s=>s.filter),o=pX(e,i);return(0,Dt.jsxs)("div",{children:[(0,Dt.jsxs)("p",{className:$C,children:[ZIt(t)," \xB7 saved on this device"]}),(0,Dt.jsx)(rq,{builds:e,className:"mb-3"}),e.length===0?(0,Dt.jsx)("p",{className:_O,children:"Nothing saved yet. Save a build from the configurator and it will be here next time."}):o.length===0?(0,Dt.jsx)("p",{className:_O,children:i==="dream"?"No dream builds yet. Mark a saved build as a dream build in the configurator.":"Nothing marked as owned yet."}):(0,Dt.jsx)("ul",{className:"m-0 flex list-none flex-col gap-2 p-0",children:o.map(s=>(0,Dt.jsx)($It,{build:s,onOpen:()=>{typeof gsxLinkPick==="function"&&gsxLinkPick(s.id),typeof gsxAvtOpen==="function"?gsxAvtOpen(s.code):avt(s.code),n(),r.go("configurator",s.code)}},s.id))}),t===null&&e.length>0?(0,Dt.jsxs)("p",{className:"mt-4 text-sm text-fog-400",children:["These belong to no profile."," ",(0,Dt.jsx)("button",{type:"button",onClick:()=>a("create"),className:"text-accent underline underline-offset-2",children:"Keep them under a name"})]}):null]})}function ePt(){let t=$r(rX),e=Nl(),r=mo(o=>o.close),n=async o=>{await ue.getState().openFirearm(o),r(),e.current!=="configurator"&&e.go("configurator")},a=o=>{Ze.getState().browse({by:"maker",maker:o,family:null}),r(),e.current!=="configurator"&&e.go("configurator")},i=o=>{let s=cr(o);return(0,Dt.jsxs)("li",{className:DO,children:[(0,Dt.jsxs)("span",{className:"min-w-0 flex-1",children:[(0,Dt.jsx)("span",{className:"block break-words font-display text-base font-semibold",children:s?`${s.brand} ${s.model}`:o}),(0,Dt.jsx)("span",{className:"block break-words text-xs text-fog-400",children:s?s.caliber||"Caliber not listed":"Not in the catalog on this device"})]}),(0,Dt.jsx)(H4,{firearmId:o}),s?(0,Dt.jsx)($e,{variant:"outline",onClick:()=>void n(o),className:"shrink-0",children:"Open in 3D"}):null]},o)};return(0,Dt.jsxs)("div",{children:[(0,Dt.jsx)("h3",{className:$C,children:"Favourite firearms"}),t.favouriteFirearms.length===0?(0,Dt.jsx)("p",{className:_O,children:"Star a firearm and it will be listed here."}):(0,Dt.jsx)("ul",{className:"m-0 flex list-none flex-col gap-2 p-0",children:t.favouriteFirearms.map(i)}),(0,Dt.jsx)("h3",{className:$C,children:"Favourite makers"}),t.favouriteMakers.length===0?(0,Dt.jsx)("p",{className:_O,children:"Star a maker and it will be listed here."}):(0,Dt.jsx)("ul",{className:"m-0 flex list-none flex-col gap-2 p-0",children:t.favouriteMakers.map(o=>(0,Dt.jsxs)("li",{className:DO,children:[(0,Dt.jsx)("span",{className:"min-w-0 flex-1 break-words font-display text-base font-semibold",children:o}),(0,Dt.jsx)(H4,{maker:o}),(0,Dt.jsx)($e,{variant:"outline",onClick:()=>a(o),className:"shrink-0",children:"Show their firearms"})]},o))}),(0,Dt.jsx)("h3",{className:$C,children:"Recently opened"}),t.recent.length===0?(0,Dt.jsx)("p",{className:_O,children:"Firearms you open will be listed here, newest first."}):(0,Dt.jsx)("ul",{className:"m-0 flex list-none flex-col gap-2 p-0",children:t.recent.map(i)})]})}function tPt(){let t=$r(Dd),e=$r(u=>u.storageOk),r=mo(u=>u.say),[n,a]=(0,Vv.useState)(null),[i,o]=(0,Vv.useState)(null),s=(0,Vv.useId)();(0,Vv.useEffect)(()=>{let u=i?.url;return()=>{u&&URL.revokeObjectURL(u)}},[i?.url]);let l=async()=>{let u=$r.getState().exportData(),d=JSON.stringify(u,null,2),f=new Blob([d],{type:"application/json"}),m=`gunsemble-${(t?.name??"guest").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"profile"}-${new Date().toISOString().slice(0,10)}.json`;o({name:m,url:URL.createObjectURL(f),json:d});let y=await rj(m,f);a(y==="saved"?{tone:"ok",text:"File saved. If nothing downloaded, use the link below."}:y==="declined"?{tone:"info",text:"Saving was cancelled. You can still save it by hand below."}:{tone:"info",text:"This page could not start a download. Save it by hand below."})},c=async u=>{if(!u)return;let d=await u.text().catch(()=>""),f=$r.getState().importData(d);if(!f.ok){a({tone:"bad",text:f.error});return}let h=f.name?`Imported ${f.name} with ${f.builds} saved ${f.builds===1?"build":"builds"}. It is now the active profile.`:`Added ${f.builds} saved ${f.builds===1?"build":"builds"} from the file.`;a({tone:"ok",text:h}),r(h)};return(0,Dt.jsxs)("div",{className:"flex flex-col gap-5",children:[(0,Dt.jsx)("p",{className:"text-sm leading-relaxed text-fog-300",children:"Profiles and saved builds live in this browser on this device. Nothing is backed up, and nothing follows you to another device. To keep a copy or move to another device, export a file here and import it there."}),e?null:(0,Dt.jsx)("output",{className:"rounded-md border border-warn/50 p-3 text-sm text-warn",children:"This browser is blocking storage, so nothing is being kept between visits. Export a file before you close the page."}),(0,Dt.jsxs)("section",{children:[(0,Dt.jsx)("h3",{className:$C,children:"Export"}),(0,Dt.jsx)("p",{className:"mb-3 text-sm text-fog-400",children:t?`${t.name}'s profile, favourites and saved builds as one file.`:"The guest's saved builds and favourites as one file."}),(0,Dt.jsxs)($e,{variant:"primary",onClick:()=>void l(),children:[(0,Dt.jsx)(XI,{size:16})," Export file"]}),i?(0,Dt.jsxs)("div",{className:"mt-3 flex flex-col gap-2 text-sm",children:[(0,Dt.jsxs)("a",{href:i.url,download:i.name,className:"w-fit text-accent underline underline-offset-2",children:["Save ",i.name]}),(0,Dt.jsxs)("details",{className:"text-fog-400",children:[(0,Dt.jsx)("summary",{className:"min-h-10 cursor-pointer py-2",children:"Copy as text instead"}),(0,Dt.jsx)("textarea",{readOnly:!0,value:i.json,"aria-label":"Exported profile as text",onFocus:u=>u.currentTarget.select(),className:"mt-1 h-32 w-full rounded-md border border-ink-500 bg-ink-900 p-2 font-mono text-xs text-fog-200"})]})]}):null]}),(0,Dt.jsxs)("section",{children:[(0,Dt.jsx)("h3",{className:$C,children:"Import"}),(0,Dt.jsx)("p",{className:"mb-3 text-sm text-fog-400",children:"Choose a file you exported before. A profile file is added as a new profile; a guest file adds its builds to whoever is active now."}),(0,Dt.jsxs)("label",{htmlFor:s,className:"inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-ink-500 px-4 text-sm font-medium text-fog-100 hover:border-accent hover:text-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",children:[(0,Dt.jsx)(qI,{size:16})," Choose a file",(0,Dt.jsx)("input",{id:s,type:"file",accept:"application/json,.json",className:"sr-only",onChange:u=>{c(u.target.files?.[0]),u.target.value=""}})]})]}),n?(0,Dt.jsx)("output",{className:`text-sm ${n.tone==="ok"?"text-ok":n.tone==="bad"?"text-bad":"text-fog-300"}`,children:n.text}):null]})}function Xje(){let t=mo(n=>n.dialog),e=mo(n=>n.close),r=n=>!n&&e();return(0,Dt.jsxs)(Dt.Fragment,{children:[(0,Dt.jsx)(oc,{open:t==="switch",onOpenChange:r,title:"Switch profile",description:"Each profile keeps its own builds and favourites.",className:`${Ej} sm:w-[min(92vw,480px)]`,children:t==="switch"?(0,Dt.jsx)(QIt,{}):null}),(0,Dt.jsx)(oc,{open:t==="builds",onOpenChange:r,title:"My builds",className:`${Ej} sm:w-[min(92vw,560px)]`,children:t==="builds"?(0,Dt.jsx)(JIt,{}):null}),(0,Dt.jsx)(oc,{open:t==="favourites",onOpenChange:r,title:"Favourites and recent",description:"Starred firearms and makers, and the last 12 firearms you opened.",className:`${Ej} sm:w-[min(92vw,560px)]`,children:t==="favourites"?(0,Dt.jsx)(ePt,{}):null}),(0,Dt.jsx)(oc,{open:t==="data",onOpenChange:r,title:"Export and import",className:`${Ej} sm:w-[min(92vw,520px)]`,children:t==="data"?(0,Dt.jsx)(tPt,{}):null})]})}var Zc=Z(_e());m4();Dm();RR();var Yt=Z(Se()),i6="gs-eyebrow mb-1.5 block",Kje="mt-1.5 text-xs leading-relaxed text-fog-500";function qje({value:t,onChange:e,name:r}){let n=C7.find(a=>a.value===t);return(0,Yt.jsxs)("fieldset",{className:"m-0 border-0 p-0",children:[(0,Yt.jsxs)("legend",{className:i6,children:["Colour",n?(0,Yt.jsx)("span",{className:"ml-2 text-fog-300 normal-case tracking-normal",children:n.name}):null]}),(0,Yt.jsx)("div",{className:"flex flex-wrap gap-2",children:C7.map(a=>(0,Yt.jsxs)("label",{title:a.name,className:"relative grid h-10 w-10 cursor-pointer place-items-center rounded-full has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",children:[(0,Yt.jsx)("input",{type:"radio",name:r,value:a.value,checked:t===a.value,onChange:()=>e(a.value),"aria-label":a.name,className:"peer sr-only"}),(0,Yt.jsx)("span",{style:{background:a.value},className:"grid h-7 w-7 place-items-center rounded-full ring-offset-2 ring-offset-ink-850 peer-checked:ring-2 peer-checked:ring-fog-100",children:t===a.value?(0,Yt.jsx)(Fi,{size:14,className:"text-ink-950",strokeWidth:3}):null})]},a.value))})]})}function jje({value:t,onChange:e,id:r}){return(0,Yt.jsxs)("div",{children:[(0,Yt.jsxs)("label",{htmlFor:r,className:i6,children:["Home state"," ",(0,Yt.jsx)("span",{className:"normal-case tracking-normal text-fog-500",children:"(optional)"})]}),(0,Yt.jsxs)(Ju,{id:r,value:t,onChange:n=>e(n.target.value),children:[(0,Yt.jsx)("option",{value:"",children:"Not set"}),yf.map(n=>(0,Yt.jsx)("option",{value:n.code,children:n.name},n.code))]}),(0,Yt.jsx)("p",{className:Kje,children:"Pre-fills the ship-to check. It does not change what is shown as legal anywhere."})]})}var Yje="Saved on this device only. This is not an account: there is no password, nothing is sent anywhere, and your builds do not follow you to another device. Export a file to move them.";function rPt(){let t=mo(b=>b.close),e=mo(b=>b.say),r=$r(b=>b.guest),n=$r(b=>b.rev),a=(0,Zc.useMemo)(()=>mp(null).length,[n]),i=a>0||r.favouriteFirearms.length+r.favouriteMakers.length>0,[o,s]=(0,Zc.useState)(""),[l,c]=(0,Zc.useState)(C7[0].value),[u,d]=(0,Zc.useState)(""),[f,h]=(0,Zc.useState)(!0),m=(0,Zc.useId)(),y=$r(b=>b.profiles.length)>=12,w=()=>{let b=$r.getState().create({name:o,color:l,homeState:u||null,adoptGuest:i&&f});b&&(t(),e(`Profile ${b.name} is ready on this device.`))};return(0,Yt.jsxs)("form",{className:"flex flex-col gap-5",onSubmit:b=>{b.preventDefault(),w()},children:[(0,Yt.jsxs)("div",{className:"flex items-center gap-3",children:[(0,Yt.jsx)(xv,{profile:{name:o||"?",color:l},size:48}),(0,Yt.jsxs)("div",{className:"min-w-0 flex-1",children:[(0,Yt.jsx)("label",{htmlFor:`${m}-name`,className:i6,children:"Name"}),(0,Yt.jsx)(To,{id:`${m}-name`,value:o,maxLength:40,autoFocus:!0,autoComplete:"off",placeholder:"What should we call you?",onChange:b=>s(b.target.value)})]})]}),(0,Yt.jsx)(qje,{value:l,onChange:c,name:`${m}-color`}),(0,Yt.jsx)(jje,{id:`${m}-state`,value:u,onChange:d}),i?(0,Yt.jsxs)("label",{className:"flex min-h-10 cursor-pointer items-start gap-3 rounded-md border border-ink-600 bg-ink-900/60 p-3 text-sm",children:[(0,Yt.jsx)("input",{type:"checkbox",checked:f,onChange:b=>h(b.target.checked),className:"mt-0.5 h-4 w-4 accent-[var(--color-accent)]"}),(0,Yt.jsxs)("span",{children:["Keep what I have so far in this profile",(0,Yt.jsxs)("span",{className:"block text-xs text-fog-500",children:[a," saved ",a===1?"build":"builds"," and your starred firearms move over from the guest set."]})]})]}):null,(0,Yt.jsx)("p",{className:"text-xs leading-relaxed text-fog-400",children:Yje}),y?(0,Yt.jsx)("p",{className:"text-sm text-warn",children:"This device already has 12 profiles. Delete one to make room."}):null,(0,Yt.jsxs)("div",{className:"flex justify-end gap-2",children:[(0,Yt.jsx)($e,{variant:"ghost",onClick:t,children:"Cancel"}),(0,Yt.jsx)($e,{type:"submit",variant:"primary",disabled:!o.trim()||y,children:"Create profile"})]})]})}function nPt({profile:t}){let e=mo(M=>M.close),r=mo(M=>M.say),[n,a]=(0,Zc.useState)(t.name),[i,o]=(0,Zc.useState)(t.color),[s,l]=(0,Zc.useState)(t.homeState??""),[c,u]=(0,Zc.useState)(t.email??""),[d,f]=(0,Zc.useState)(t.prefs.view),[h,m]=(0,Zc.useState)(t.prefs.units),[y,w]=(0,Zc.useState)(t.prefs.replayTutorial),[b,S]=(0,Zc.useState)(!1),x=(0,Zc.useId)(),v=(0,Zc.useMemo)(()=>mp(t.id).length,[t.id]),k=()=>{n.trim()&&($r.getState().update(t.id,{name:n,color:i,homeState:s||null,email:c,prefs:{view:d,units:h,replayTutorial:y}}),e(),r("Profile updated."))};return b?(0,Yt.jsxs)("div",{className:"flex flex-col gap-4",role:"alertdialog","aria-labelledby":`${x}-del`,children:[(0,Yt.jsxs)("p",{id:`${x}-del`,className:"font-display text-lg font-semibold",children:["Delete ",t.name,"?"]}),(0,Yt.jsxs)("p",{className:"text-sm leading-relaxed text-fog-300",children:["This removes the profile and its ",v," saved"," ",v===1?"build":"builds"," from this device. Nothing else is touched, and there is no copy anywhere else. Export the profile first if you may want it back."]}),(0,Yt.jsxs)("div",{className:"flex flex-wrap justify-end gap-2",children:[(0,Yt.jsx)($e,{variant:"ghost",onClick:()=>S(!1),children:"Keep this profile"}),(0,Yt.jsxs)($e,{variant:"danger",onClick:()=>{$r.getState().remove(t.id),e(),r(`Deleted ${t.name}. You are browsing as a guest.`)},children:[(0,Yt.jsx)(Yb,{size:16})," Delete profile"]})]})]}):(0,Yt.jsxs)("form",{className:"flex flex-col gap-5",onSubmit:M=>{M.preventDefault(),k()},children:[(0,Yt.jsxs)("div",{className:"flex items-center gap-3",children:[(0,Yt.jsx)(xv,{profile:{name:n||"?",color:i},size:48}),(0,Yt.jsxs)("div",{className:"min-w-0 flex-1",children:[(0,Yt.jsx)("label",{htmlFor:`${x}-name`,className:i6,children:"Name"}),(0,Yt.jsx)(To,{id:`${x}-name`,value:n,maxLength:40,autoComplete:"off",onChange:M=>a(M.target.value)})]})]}),(0,Yt.jsx)(qje,{value:i,onChange:o,name:`${x}-color`}),(0,Yt.jsx)(jje,{id:`${x}-state`,value:s,onChange:l}),(0,Yt.jsxs)("div",{className:"grid gap-4 sm:grid-cols-2",children:[(0,Yt.jsxs)("div",{children:[(0,Yt.jsx)("label",{htmlFor:`${x}-view`,className:i6,children:"Preferred view"}),(0,Yt.jsxs)(Ju,{id:`${x}-view`,value:d,onChange:M=>f(M.target.value==="detailed"?"detailed":"simple"),children:[(0,Yt.jsx)("option",{value:"simple",children:"Simple"}),(0,Yt.jsx)("option",{value:"detailed",children:"Detailed"})]})]}),(0,Yt.jsxs)("div",{children:[(0,Yt.jsx)("label",{htmlFor:`${x}-units`,className:i6,children:"Units"}),(0,Yt.jsxs)(Ju,{id:`${x}-units`,value:h,onChange:M=>m(M.target.value==="metric"?"metric":"imperial"),children:[(0,Yt.jsx)("option",{value:"imperial",children:"Inches and ounces"}),(0,Yt.jsx)("option",{value:"metric",children:"Millimetres and grams"})]})]})]}),(0,Yt.jsxs)("div",{className:"flex min-h-10 items-center justify-between gap-4",children:[(0,Yt.jsx)("label",{htmlFor:`${x}-replay`,className:"text-sm",children:"Show the tutorial again next time"}),(0,Yt.jsx)(dh,{id:`${x}-replay`,checked:y,onCheckedChange:w})]}),(0,Yt.jsxs)("div",{children:[(0,Yt.jsxs)("label",{htmlFor:`${x}-email`,className:i6,children:["Email"," ",(0,Yt.jsx)("span",{className:"normal-case tracking-normal text-fog-500",children:"(optional)"})]}),(0,Yt.jsx)(To,{id:`${x}-email`,type:"email",value:c,maxLength:120,autoComplete:"off",onChange:M=>u(M.target.value)}),(0,Yt.jsx)("p",{className:Kje,children:"Stored only on this device and used for nothing. Leave it empty if you like."})]}),(0,Yt.jsx)("p",{className:"text-xs leading-relaxed text-fog-400",children:Yje}),(0,Yt.jsxs)("div",{className:"flex flex-wrap items-center justify-between gap-2",children:[(0,Yt.jsxs)($e,{variant:"danger",onClick:()=>S(!0),children:[(0,Yt.jsx)(Yb,{size:16})," Delete profile"]}),(0,Yt.jsxs)("div",{className:"flex gap-2",children:[(0,Yt.jsx)($e,{variant:"ghost",onClick:e,children:"Cancel"}),(0,Yt.jsx)($e,{type:"submit",variant:"primary",disabled:!n.trim(),children:"Save changes"})]})]})]})}function Zje(){let t=mo(n=>n.dialog),e=mo(n=>n.close),r=$r(Dd);return(0,Yt.jsxs)(Yt.Fragment,{children:[(0,Yt.jsx)(oc,{open:t==="create",onOpenChange:n=>!n&&e(),title:"Create a profile",description:"A name for your builds and favourites on this device.",className:xe("z-[800] sm:w-[min(92vw,480px)]"),children:t==="create"?(0,Yt.jsx)(rPt,{}):null}),(0,Yt.jsx)(oc,{open:t==="edit"&&r!==null,onOpenChange:n=>!n&&e(),title:"Edit profile",description:"Saved on this device.",className:"z-[800] sm:w-[min(92vw,520px)]",children:t==="edit"&&r?(0,Yt.jsx)(nPt,{profile:r},r.id):null})]})}var ld=Z(Se()),Qje=!1;function aPt(){let t=mo(r=>r.toast),e=mo(r=>r.dismissToast);return(0,Wv.useEffect)(()=>{if(!t)return;let r=window.setTimeout(e,4500);return()=>window.clearTimeout(r)},[t,e]),t?(0,ld.jsx)("div",{className:"pointer-events-none fixed inset-x-0 top-3 z-[800] flex justify-center px-4",children:(0,ld.jsx)("output",{className:"gs-root gs-glass pointer-events-auto max-w-md bg-ink-850/95 px-4 py-2.5 text-sm text-fog-100 shadow-panel",children:t.text},t.id)}):null}function iPt(){let t=mo(n=>n.offer),e=Ze(n=>n.dialog!==null);return!t||e?null:(0,ld.jsxs)("section",{"aria-label":"Keep your builds under a name",className:"gs-root gs-glass fixed bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] left-3 right-3 z-[800] bg-ink-850/95 p-4 shadow-panel sm:bottom-5 sm:left-5 sm:right-auto sm:w-80",children:[(0,ld.jsx)("p",{className:"font-display text-base font-semibold",children:"Keep your builds under a name on this device?"}),(0,ld.jsx)("p",{className:"mt-1 text-sm text-fog-400",children:"A profile keeps your builds and favourites together here. It is not an account, and you do not need one to keep building."}),(0,ld.jsxs)("div",{className:"mt-3 flex gap-2",children:[(0,ld.jsx)($e,{variant:"primary",onClick:()=>mo.getState().open("create"),children:"Create profile"}),(0,ld.jsx)($e,{variant:"ghost",onClick:()=>{$r.getState().dismissOffer(),mo.getState().setOffer(!1)},children:"Not now"})]})]})}function $je(){let t=$r(i=>i.hydrated),e=$r(Dd),r=e?.id??null,n=e?.homeState??null,a=e?.prefs.view??null;return(0,Wv.useEffect)(()=>{$r.getState().hydrate()},[]),(0,Wv.useEffect)(()=>{if(!t||Qje)return;Qje=!0;let i=Dd($r.getState());i&&mo.getState().say(`Welcome back, ${i.name}.`)},[t]),(0,Wv.useEffect)(()=>{r&&n&&xw.getState().setShipToState(n)},[r,n]),(0,Wv.useEffect)(()=>{a&&Ze.getState().layout!==a&&Ze.getState().setLayout(a)},[a]),(0,Wv.useEffect)(()=>Ze.subscribe((i,o)=>{if(i.layout===o.layout)return;let s=Dd($r.getState());s&&s.prefs.view!==i.layout&&$r.getState().update(s.id,{prefs:{view:i.layout}})}),[]),(0,Wv.useEffect)(()=>{if(!t)return;let i=o=>{o&&$r.getState().noteRecent(o)};return i(ue.getState().build?.firearmId),ue.subscribe((o,s)=>{o.build?.firearmId!==s.build?.firearmId&&i(o.build?.firearmId)})},[t]),(0,Wv.useEffect)(()=>{if(!t)return;let i=Sf.getState().builds.length;return Sf.subscribe(o=>{let s=o.builds.length>i;i=o.builds.length;let l=$r.getState();s&&l.activeId===null&&l.profiles.length===0&&!l.offerDismissed&&mo.getState().setOffer(!0)})},[t]),(0,ld.jsxs)(ld.Fragment,{children:[(0,ld.jsx)(aPt,{}),(0,ld.jsx)(iPt,{}),(0,ld.jsx)(Zje,{}),(0,ld.jsx)(Xje,{})]})}var Za=Z(_e()),aYe=Z(Ch());Gn();var vb=Z(Se()),oPt=[{state:"CONFIRMED",text:"A source says it fits this firearm."},{state:"UNVERIFIED",text:"Also called Check fit. No source confirms it yet, so ask before you buy."},{state:"INCOMPATIBLE",text:"A source says it will not fit."}],sPt=[{id:"home-search",anchors:["home-search"],selectors:['form[aria-label="Search firearms"]'],title:"Find any firearm",body:()=>"Type a make or model, such as Glock 19 or Benelli M4, then pick it from the list to open it.",scroll:!0,prefer:["below","right","above","left"]},{id:"home-model",anchors:["home-model"],selectors:['section[aria-label="Interactive 3D model"]'],title:"Turn the model",body:t=>t?"This 3D model is live. Drag a finger across it to turn it. It is an illustration, not a photo.":"This 3D model is live. Click and drag it to turn it. It is an illustration, not a photo.",interactive:!0,scroll:!0,prefer:["left","right","below","above"]},{id:"home-launch",anchors:["home-launch"],selectors:['a[href$="/configurator"]'],title:"Open the configurator",body:()=>"This opens the full builder, where you can change parts and see what is documented to fit.",scroll:!0,prefer:["below","right","above","left"]}],lPt=[{id:"stage",anchors:["stage"],selectors:["canvas"],title:"Move the model",body:t=>t?"Drag one finger to turn it. Pinch to zoom, and drag with two fingers to slide it. Try it now.":"Drag to turn it. Scroll to zoom, and right-drag to slide it. Try it now.",interactive:!0,prefer:["right","left","below","above"]},{id:"find",anchors:["search","firearm-name"],selectors:['[aria-label="Search firearms, parts, makers"]','[aria-label$="Choose another firearm"]','[aria-label="Choose a firearm"]'],title:"Find a firearm",body:t=>t?"Search for a firearm, a part or a maker. Or tap the firearm's name to switch to another one.":"Search for a firearm, a part or a maker. Or click the firearm's name to switch to another one.",prefer:["below","right","left","above"]},{id:"parts",anchors:["categories"],selectors:['[aria-label="Parts by category"]'],title:"Change a part",body:t=>t?"Open Parts, pick a category such as optics or grips, then tap a part to try it on the model.":"Pick a category here, such as optics or grips, then choose a part to try it on the model.",prefer:["below","right","above","left"]},{id:"fit",anchors:[],title:"What the fit labels mean",body:()=>(0,vb.jsxs)(vb.Fragment,{children:[(0,vb.jsx)("ul",{className:"mt-2 space-y-2",children:oPt.map(t=>(0,vb.jsxs)("li",{className:"flex flex-col items-start gap-1",children:[(0,vb.jsx)(Cc,{state:t.state}),(0,vb.jsx)("span",{className:"text-[13px] leading-snug text-fog-300",children:t.text})]},t.state))}),(0,vb.jsx)("p",{className:"mt-3 text-[13px] leading-snug text-fog-200",children:"The 3D model is illustrative. The retailer or maker confirms how a part physically fits."})]})},{id:"summary",anchors:["summary"],selectors:['[aria-label^="Your build:"]'],title:"Your build so far",body:()=>"See the parts you added, the estimated total, and how many parts still need a fit check.",prefer:["left","below","right","above"]},{id:"save",anchors:["save","share","more"],selectors:['[aria-label="More"]'],title:"Save and share",body:()=>"Save keeps this build so you can open it again. Share gives you a link and a picture to send.",prefer:["below","left","right","above"]},{id:"chat",anchors:["chat"],title:"Ask what you are looking for",body:()=>"Open the chat tab and say what you need, like a red dot sight for a Glock 19.",prefer:["above","left","right","below"]},{id:"profile",anchors:["profile"],title:"Your profile",body:()=>"Your profile and preferences are here, and you can replay this tour from the same menu.",prefer:["below","left","right","above"]}],Jje={home:sPt,configurator:lPt};var Ni=Z(Se()),Ij=6,mc=12,tS=14,the=340,cPt=640,uPt=1500,eYe=t=>new Promise(e=>setTimeout(e,t)),rhe=t=>t.anchors.length>0||!!t.selectors;function iYe(t,e){if(!t.isConnected||t.closest("[inert]"))return!1;let r=t.getBoundingClientRect();if(r.width<2||r.height<2)return!1;let n=getComputedStyle(t);return!(n.visibility==="hidden"||n.display==="none"||e&&(r.right<=0||r.bottom<=0||r.left>=window.innerWidth||r.top>=window.innerHeight))}function tYe(t){let e=!t.scroll,r=[...t.anchors.map(n=>`[data-tour="${n}"]`),...t.selectors??[]];for(let n of r){let a;try{a=document.querySelectorAll(n)}catch{continue}for(let i of a)if(iYe(i,e))return i}return null}function dPt(t){let e=window.innerWidth,r=window.innerHeight,n=Math.max(0,t.left-Ij),a=Math.max(0,t.top-Ij),i=Math.min(e,t.right+Ij),o=Math.min(r,t.bottom+Ij);return{x:n,y:a,w:Math.max(0,i-n),h:Math.max(0,o-a)}}var fPt=(t,e)=>!!t&&Math.abs(t.x-e.x)<.5&&Math.abs(t.y-e.y)<.5&&Math.abs(t.w-e.w)<.5&&Math.abs(t.h-e.h)<.5;function hPt(t,e){let r=Math.min(t.x+t.w,e.x+e.w)-Math.max(t.x,e.x),n=Math.min(t.y+t.h,e.y+e.h)-Math.max(t.y,e.y);return r>0&&n>0?r*n:0}function pPt(t,e,r,n,a){let i=d=>Math.min(Math.max(mc,d),Math.max(mc,r-e.w-mc)),o=d=>Math.min(Math.max(mc,d),Math.max(mc,n-e.h-mc)),s={right:{left:t.x+t.w+tS,top:o(t.y+t.h/2-e.h/2),fits:t.x+t.w+tS+e.w<=r-mc},left:{left:t.x-tS-e.w,top:o(t.y+t.h/2-e.h/2),fits:t.x-tS-e.w>=mc},below:{left:i(t.x+t.w/2-e.w/2),top:t.y+t.h+tS,fits:t.y+t.h+tS+e.h<=n-mc},above:{left:i(t.x+t.w/2-e.w/2),top:t.y-tS-e.h,fits:t.y-tS-e.h>=mc}};for(let d of a)if(s[d].fits)return s[d];let l=[{left:i(r),top:o(n)},{left:mc,top:o(n)},{left:i(r),top:mc},{left:mc,top:mc},...a.map(d=>({left:i(s[d].left),top:o(s[d].top)}))],c=l[0],u=Number.POSITIVE_INFINITY;for(let d of l){let f=hPt(t,{x:d.left,y:d.top,w:e.w,h:e.h});f<u&&(c=d,u=f)}return c}function mPt(){let t=document.createElement("div");return t.setAttribute("aria-hidden","true"),t.style.cssText="position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:var(--gs-bottom-bar, 0px)",document.body.appendChild(t),t}function rYe(t){let[e,r]=(0,Za.useState)(!1);return(0,Za.useEffect)(()=>{if(typeof window.matchMedia!="function")return;let n=window.matchMedia(t),a=()=>r(n.matches);return a(),n.addEventListener?.("change",a),window.addEventListener("resize",a),()=>{n.removeEventListener?.("change",a),window.removeEventListener("resize",a)}},[t]),e}var nYe=t=>t==="home"?"home":t==="configurator"?"configurator":null;function oYe(){let t=Nl(),e=(0,Za.useRef)(t);e.current=t;let r=Uw(),n=rYe("(pointer: coarse)"),a=rYe("(prefers-reduced-motion: reduce)"),[i,o]=(0,Za.useState)(null),[s,l]=(0,Za.useState)(0),[c,u]=(0,Za.useState)(null),[d,f]=(0,Za.useState)(0),[h,m]=(0,Za.useState)({w:1280,h:800}),[y,w]=(0,Za.useState)({w:the,h:220}),[b,S]=(0,Za.useState)(!1),x=(0,Za.useRef)(0),v=(0,Za.useRef)(null),k=(0,Za.useRef)(1),M=(0,Za.useRef)(null),T=(0,Za.useRef)(null),C=(0,Za.useRef)(null),E=(0,Za.useId)(),I=(0,Za.useId)(),P=(0,Za.useCallback)(()=>{o(null),u(null),S(!1);let Y=T.current;T.current=null,Y!==null&&Math.abs(window.scrollY-Y)>1&&window.scrollTo(0,Y);let te=M.current;M.current=null,te?.isConnected&&te.focus({preventScroll:!0})},[]),L=(0,Za.useCallback)(async(Y,te)=>{let ce=++x.current,Ae=()=>x.current===ce;if(te||await ZHe(),!Ae())return;let pe=Date.now(),ve=Y==="configurator"?25e3:6e3;for(;Ae()&&ue.getState().status!=="ready";){if(Date.now()-pe>ve){if(Y==="configurator")return;break}await eYe(150)}if(!Ae()||(await eYe(400),!Ae())||!te&&sue(Y))return;let Ve=Jje[Y].filter(Je=>!rhe(Je)||tYe(Je));Ve.some(rhe)&&(nVe(Y),M.current=document.activeElement instanceof HTMLElement?document.activeElement:null,T.current=window.scrollY,k.current=1,S(!1),u(null),l(0),o({id:Y,steps:Ve}))},[]),O=t.current;(0,Za.useEffect)(()=>{o(null);let Y=nYe(O);if(!Y)return;let te=v.current===Y;if(te)v.current=null;else if(sue(Y))return;return L(Y,te),()=>{x.current++}},[O,L]),(0,Za.useEffect)(()=>aVe(Y=>{let te=nYe(e.current.current),ce=Y.which??te;if(ce){if(ce!==te){v.current=ce,e.current.go(ce);return}o(null),L(ce,!0)}}),[L]);let B=i?.steps??[],F=!!i&&s>=B.length,V=i&&!F?B[s]:null,W=!!V&&rhe(V),j=(0,Za.useCallback)(()=>{l(Y=>{let te=k.current<0?Y-1:Y+1;return te<0?(k.current=1,Y+1):te})},[]),K=B.length,ne=(0,Za.useCallback)(()=>{k.current=1,s>=K?P():l(s+1)},[s,K,P]),ie=(0,Za.useCallback)(()=>{k.current=-1,l(Math.max(0,s-1))},[s]);(0,Za.useEffect)(()=>{if(!i)return;let Y=()=>m(Je=>Je.w===window.innerWidth&&Je.h===window.innerHeight?Je:{w:window.innerWidth,h:window.innerHeight});if(Y(),!V||!W)return u(null),window.addEventListener("resize",Y),()=>window.removeEventListener("resize",Y);let te=mPt(),ce=null,Ae=!1,pe=performance.now();u(null);let ve=()=>{if(Y(),(!ce||!iYe(ce,!V.scroll))&&(ce=tYe(V),ce&&V.scroll&&!Ae&&(Ae=!0,ce.scrollIntoView({block:"center",inline:"nearest"}))),!ce){performance.now()-pe>uPt&&j();return}pe=performance.now();let Je=dPt(ce.getBoundingClientRect());u(wt=>fPt(wt,Je)?wt:Je),f(te.offsetHeight)};ve();let Ve=window.setInterval(ve,100);return window.addEventListener("resize",ve),window.addEventListener("scroll",ve,!0),window.visualViewport?.addEventListener("resize",ve),()=>{window.clearInterval(Ve),te.remove(),window.removeEventListener("resize",ve),window.removeEventListener("scroll",ve,!0),window.visualViewport?.removeEventListener("resize",ve)}},[i,V,W,j]);let Me=!!i&&(!W||c!==null);if((0,Za.useEffect)(()=>{if(!Me)return;let Y=requestAnimationFrame(()=>S(!0));return()=>cancelAnimationFrame(Y)},[Me]),(0,Za.useEffect)(()=>{let Y=C.current;if(!Y||!Me)return;let te=()=>w(Ae=>Math.abs(Ae.w-Y.offsetWidth)<1&&Math.abs(Ae.h-Y.offsetHeight)<1?Ae:{w:Y.offsetWidth,h:Y.offsetHeight});if(te(),typeof ResizeObserver>"u")return;let ce=new ResizeObserver(te);return ce.observe(Y),()=>ce.disconnect()},[Me]),(0,Za.useEffect)(()=>{if(!Me)return;let Y=requestAnimationFrame(()=>C.current?.focus({preventScroll:!0}));return()=>cancelAnimationFrame(Y)},[Me,s]),(0,Za.useEffect)(()=>{if(!i)return;let Y=te=>{if(te.defaultPrevented||te.altKey||te.ctrlKey||te.metaKey)return;if(te.key==="Escape"){te.preventDefault(),P();return}let ce=te.target instanceof Element?te.target:null,Ae=!!ce&&!!C.current?.contains(ce),pe=!ce||ce===document.body||ce===document.documentElement;if(!(Ae||pe))return;let ve=!!ce?.closest("button, a");te.key==="ArrowRight"||te.key==="Enter"&&!ve?(te.preventDefault(),ne()):te.key==="ArrowLeft"&&(te.preventDefault(),ie())};return window.addEventListener("keydown",Y,!0),()=>window.removeEventListener("keydown",Y,!0)},[i,ne,ie,P]),!i||typeof document>"u")return null;let me=h.w<cPt,oe=b&&!a,ge="220ms cubic-bezier(0.2, 0, 0, 1)",Ie=Y=>oe?{transition:Y.split(",").map(te=>`${te} ${ge}`).join(", ")}:{},Le="pointer-events-auto absolute bg-ink-950/70",Te=Y=>`${Math.max(0,Y)}px`,Ne=c?[{l:0,t:0,w:h.w,h:c.y},{l:0,t:c.y+c.h,w:h.w,h:h.h-c.y-c.h},{l:0,t:c.y,w:c.x,h:c.h},{l:c.x+c.w,t:c.y,w:h.w-c.x-c.w,h:c.h}]:[{l:0,t:0,w:h.w,h:h.h}],st=!me&&c!==null&&!F,Ge=me&&c!==null&&!F,Fe;if(st&&c&&V){let Y=pPt(c,y,h.w,h.h,V.prefer??["right","left","below","above"]);Fe={left:Y.left,top:Y.top,width:`min(${the}px, calc(100vw - ${mc*2}px))`,...Ie("left,top")}}else if(Ge&&c){let Y=c.y,te=h.h-(c.y+c.h)-d,ce=Y>te;Fe={left:mc,right:mc,marginInline:"auto",maxWidth:440,...ce?{top:"max(12px, env(safe-area-inset-top))"}:{bottom:`calc(${d}px + max(12px, env(safe-area-inset-bottom)))`}}}else Fe={left:mc,right:mc,top:"50%",transform:"translateY(-50%)",marginInline:"auto",width:`min(${the+40}px, calc(100vw - ${mc*2}px))`};let he=F?"That is the tour":V?.title??"",ae=F?"Tour complete":`Step ${s+1} of ${K}`;return(0,aYe.createPortal)((0,Ni.jsxs)("div",{className:"gs-tour fixed inset-0 z-[900] font-sans",style:{...r,pointerEvents:"none"},"data-tutorial":"host",children:[(0,Ni.jsx)("div",{className:"sr-only","aria-live":"polite","aria-atomic":"true",children:Me?`${ae}: ${he}`:""}),Ne.map((Y,te)=>(0,Ni.jsx)("div",{"aria-hidden":"true",className:Le,style:{left:Te(Y.l),top:Te(Y.t),width:Te(Y.w),height:Te(Y.h),...Ie("left,top,width,height")}},te)),c?(0,Ni.jsxs)(Ni.Fragment,{children:[(0,Ni.jsx)("div",{"aria-hidden":"true",className:"pointer-events-none absolute rounded-[10px] border-2 border-accent",style:{left:c.x,top:c.y,width:c.w,height:c.h,...Ie("left,top,width,height")}}),V?.interactive?null:(0,Ni.jsx)("div",{"aria-hidden":"true",className:"pointer-events-auto absolute",style:{left:c.x,top:c.y,width:c.w,height:c.h}})]}):null,Me?(0,Ni.jsxs)("div",{ref:C,role:"dialog","aria-labelledby":E,"aria-describedby":I,tabIndex:-1,className:xe("pointer-events-auto absolute max-h-[calc(100dvh-24px)] overflow-y-auto rounded-panel border border-ink-500 bg-ink-850 p-4 shadow-panel outline-none"),style:Fe,children:[(0,Ni.jsxs)("div",{className:"flex items-center justify-between gap-3",children:[(0,Ni.jsx)("p",{className:"gs-eyebrow",children:F?ae:(0,Ni.jsxs)(Ni.Fragment,{children:["Step ",(0,Ni.jsx)("span",{className:"gs-num text-accent",children:s+1})," ","of ",(0,Ni.jsx)("span",{className:"gs-num",children:K})]})}),F?null:(0,Ni.jsx)("div",{className:"flex min-w-0 flex-1 justify-end gap-1","aria-hidden":"true",children:B.map((Y,te)=>(0,Ni.jsx)("span",{className:xe("h-1 w-4 max-w-full rounded-full",te<=s?"bg-accent":"bg-ink-600")},Y.id))})]}),(0,Ni.jsx)("h2",{id:E,className:"mt-2 font-display text-xl font-semibold leading-tight text-fog-50",children:he}),(0,Ni.jsx)("div",{id:I,className:"mt-1.5 text-[14px] leading-relaxed text-fog-300",children:F?(0,Ni.jsx)("p",{children:"You can replay this tour any time from the More menu or your profile menu."}):V?V.id==="fit"?V.body(n):(0,Ni.jsx)("p",{children:V.body(n)}):null}),(0,Ni.jsxs)("div",{className:"mt-4 flex items-center justify-between gap-2",children:[F?(0,Ni.jsx)("span",{}):(0,Ni.jsx)($e,{variant:"ghost",onClick:P,children:"Skip tour"}),(0,Ni.jsxs)("div",{className:"flex items-center gap-2",children:[s>0?(0,Ni.jsxs)($e,{variant:"secondary",onClick:ie,children:[(0,Ni.jsx)(Zd,{size:16,"aria-hidden":"true"}),"Back"]}):null,(0,Ni.jsxs)($e,{variant:"primary",onClick:ne,children:[F?"Done":"Next",F?null:(0,Ni.jsx)(zh,{size:16,"aria-hidden":"true"})]})]})]})]}):null]}),document.body)}var Xv=Z(Se());function lYe(){return(0,sYe.useEffect)(()=>{$r.getState().consumeTutorialReplay()&&lue()},[]),(0,Xv.jsxs)(Xv.Fragment,{children:[(0,Xv.jsx)($je,{}),(0,Xv.jsx)(Vje,{}),(0,Xv.jsx)(oYe,{}),(0,Xv.jsx)(tVe,{})]})}var rS=Z(Se()),gPt=["home","configurator","dashboard"];function nhe(){let t=window.location.hash.replace(/^#/,"");return gPt.includes(t)?t:"home"}function bPt(){let[t,e]=(0,JC.useState)(nhe);(0,JC.useEffect)(()=>{let n=()=>e(nhe());return window.addEventListener("hashchange",n),()=>window.removeEventListener("hashchange",n)},[]);let r=(0,JC.useMemo)(()=>({href:n=>`#${n}`,go(n,a){a&&ue.getState().openCode(a),nhe()!==n&&(window.location.hash=n),e(n),window.scrollTo(0,0)},shareUrl:()=>null,current:t}),[t]);return(0,rS.jsxs)(KHe,{nav:r,children:[t==="configurator"?(0,rS.jsx)(Ife,{}):t==="dashboard"?(0,rS.jsx)(Lfe,{}):(0,rS.jsx)(Vfe,{}),(0,rS.jsx)(lYe,{}),(0,rS.jsx)(gsxRoot,{})]})}var cYe=document.getElementById("gunsemble");cYe&&(0,uYe.createRoot)(cYe).render((0,rS.jsx)(bPt,{}));})();
+`;function wje(){return(0,Sje.jsx)("style",{children:lIt})}var bh=Z(Se());function Vfe(){try{let __g=gsxHomePage();if(__g)return __g}catch(__e){gsxRErr("Vfe",__e)}let t=Uw();return(0,bh.jsxs)("div",{className:"gs-site min-h-dvh overflow-x-clip bg-ink-950 pb-20",style:t,children:[(0,bh.jsx)(wje,{}),(0,bh.jsx)(yje,{}),(0,bh.jsxs)("main",{children:[(0,bh.jsx)(hje,{}),(0,bh.jsx)(vje,{}),(0,bh.jsx)(gje,{}),(0,bh.jsx)(aje,{}),(0,bh.jsx)(lje,{}),(0,bh.jsx)(cje,{}),(0,bh.jsx)(oje,{})]}),(0,bh.jsx)(xje,{})]})}Gn();var sYe=Z(_e());Dm();var Yc=Z(_e());Jr();al();Go();_m();gw();var zv=12,PO=6,Cje="What are you looking for?";function gl(t,e={}){return{text:t,notices:[],replies:[],cards:[],actions:[],state:{},...e}}var wi=(t,e={})=>({label:t,...e}),Gv=t=>ws.find(e=>e.types.some(r=>r.id===t))?.id??"",Eje=new Map(ws.flatMap(t=>t.types.map(e=>[e.id,e.label]))),Ije=new Map(ws.map(t=>[t.id,t.label])),cIt={ar15:"AR-style rifles",pistol:"striker-fired pistols",ak:"AK-style rifles",bolt:"bolt-action rifles",shotgun:"pump and semi-automatic shotguns",m1911:"1911 pistols",revolver:"revolvers",lever:"lever-action rifles",rimfire:"rimfire rifles",pcc:"pistol-caliber carbines and large pistols",hammer:"hammer-fired pistols",breakaction:"over/under and side-by-side shotguns",bullpup:"bullpup rifles",classic:"classic semi-automatic rifles"},Pje=t=>cIt[t]??t,ZC=t=>t.status==="listed";function uIt(t){return ZC(t)?`${$1(t)} \xB7 Not yet researched`:t.caliber?`${$1(t)} \xB7 ${t.caliber}`:$1(t)}function QC(t){return{kind:"firearm",id:t.id,title:`${t.brand} ${t.model}`,subtitle:uIt(t),researched:!ZC(t)}}var Rj=t=>`${t.brand}|${Us(t)}`;function Fv(t){let e=new Map;for(let a of t){let i=e.get(Rj(a))??{key:Rj(a),members:[]};i.members.push(a),e.set(i.key,i)}let r=a=>a.members.filter(i=>i.status==="researched").length,n=[...e.values()];for(let a of n)a.members.sort((i,o)=>+(o.status==="researched")-+(i.status==="researched")||i.model.localeCompare(o.model));return n.sort((a,i)=>+(r(i)>0)-+(r(a)>0)||a.key.localeCompare(i.key))}function Tj(t){let e=t.members[0];if(t.members.length===1)return QC(e);let r=t.members.filter(n=>n.status==="researched").length;return{kind:"family",firearmId:e.id,title:Us(e),subtitle:r===0?`${t.members.length} variants \xB7 Not yet researched`:r<t.members.length?`${t.members.length} variants \xB7 ${r} researched`:`${t.members.length} variants`,count:t.members.length,researched:r>0}}var dIt=new Set("a an the i me my we you your want need looking look for find show give get something some anything please to buy in on with of that this like would are is am do does any good best nice new one ones kind type thing things what whats which have has about around it its and or but if so just really sort can could should recommend suggest help also too very gun guns firearm firearms s there them these those at as be by from into out up i'm i'd id im ive".split(" ")),fIt=new Set("home defense defence protection hunting hunt hunter target competition carry concealed ccw edc plinking range duty beginner beginners clays skeet varmint deer hog".split(" ")),hIt={compact:"short",subcompact:"short",short:"short",small:"short",mini:"short",micro:"short",long:"long",large:"long",big:"long",full:"long",mid:"mid"},pIt=/^(any|anything|either|skip|all|whatever|no preference|not sure|dont care|doesnt matter|any maker|any caliber|any size|any kind|any type|show me what you have|show what you have|show me everything|show everything)\b/,mIt=/^(show me what you have|show what you have|show me everything|show everything|show them|show results)\b/,Mje=["handgun.revolver","handgun.sa-revolver"],gIt=[{words:"pistol caliber carbine",types:["rifle.pcc"]},{words:"pistol caliber carbines",types:["rifle.pcc"]},{words:"modern sporting rifle",types:["rifle.ar"]},{words:"black rifle",types:["rifle.ar"]},{words:"over under",types:["shotgun.break"]},{words:"side by side",types:["shotgun.break"]},{words:"break action",types:["shotgun.break"]},{words:"double barrel",types:["shotgun.break"]},{words:"striker fired",types:["handgun.striker"]},{words:"hammer fired",types:["handgun.hammer"]},{words:"single action revolver",types:["handgun.sa-revolver"]},{words:"bolt action",types:["rifle.bolt"]},{words:"lever action",types:["rifle.lever"]},{words:"pump action",types:["shotgun.pump"]},{words:"ar 10",types:["rifle.ar10"]},{words:"ar 15",types:["rifle.ar"]},{words:"ak 47",types:["rifle.ak"]},{words:"ak 74",types:["rifle.ak"]},{words:"semi automatic",only:"shotguns",types:["shotgun.semi"]},{words:"semi auto",only:"shotguns",types:["shotgun.semi"]},{words:"ar",types:["rifle.ar"]},{words:"ak",types:["rifle.ak"]},{words:"msr",types:["rifle.ar"]},{words:"pcc",types:["rifle.pcc"]},{words:"bullpup",types:["rifle.bullpup"]},{words:"rimfire",types:["rifle.rimfire"]},{words:"bolt",types:["rifle.bolt"]},{words:"lever",types:["rifle.lever"]},{words:"pump",types:["shotgun.pump"]},{words:"1911",types:["handgun.1911"]},{words:"m1911",types:["handgun.1911"]},{words:"striker",types:["handgun.striker"]},{words:"revolver",types:["handgun.revolver","handgun.sa-revolver"]},{words:"revolvers",types:["handgun.revolver","handgun.sa-revolver"]},{words:"wheelgun",types:["handgun.revolver","handgun.sa-revolver"]},{words:"pistol",cls:"handguns",exclude:Mje},{words:"pistols",cls:"handguns",exclude:Mje},{words:"handgun",cls:"handguns"},{words:"handguns",cls:"handguns"},{words:"sidearm",cls:"handguns"},{words:"rifle",cls:"rifles"},{words:"rifles",cls:"rifles"},{words:"carbine",cls:"rifles"},{words:"shotgun",cls:"shotguns"},{words:"shotguns",cls:"shotguns"},{words:"scattergun",cls:"shotguns"}],Lje=[{id:"optic",label:"optics",words:["optic","optics","red dot","red dots","reddot","scope","scopes","sight","sights","holographic","prism","lpvo","magnifier","reflex"],queries:["red dot","scope","prism","holographic","magnifier"]},{id:"light",label:"lights",words:["light","lights","flashlight","weaponlight"],queries:["light"]},{id:"laser",label:"lasers",words:["laser","lasers"],queries:["laser"]},{id:"magazine",label:"magazines",words:["magazine","magazines","mag","mags"],queries:["magazine"]},{id:"stock",label:"stocks",words:["stock","stocks","brace"],queries:["stock"]},{id:"grip",label:"grips",words:["grip","grips","foregrip"],queries:["grip"]},{id:"handguard",label:"handguards",words:["handguard","handguards","forend","foregrip rail"],queries:["handguard"]},{id:"trigger",label:"triggers",words:["trigger","triggers"],queries:["trigger"]},{id:"muzzle",label:"muzzle devices",words:["muzzle","brake","compensator","suppressor","silencer","flash hider"],queries:["muzzle","suppressor"]},{id:"sling",label:"slings",words:["sling","slings"],queries:["sling"]},{id:"bipod",label:"bipods",words:["bipod","bipods"],queries:["bipod"]}],bIt=["ammo","ammunition","rounds","cartridges","bullets"],Wfe=new Map;function vIt(){let t=new Set(Xr.filter(e=>e.caliber).map(e=>e.caliber));for(let e of Do)e.caliber&&t.add(e.caliber);for(let e of t)Wfe.has(e)||Wfe.set(e,ja(e));return Wfe}var yIt=(t,e)=>e.length>0&&e.length<=t.length&&e.every((r,n)=>t[n]===r);function jC(t,e,r){if(r.length===0)return-1;for(let n=0;n+r.length<=t.length;n++){let a=!0;for(let i=0;i<r.length;i++)if(e[n+i]||t[n+i]!==r[i]){a=!1;break}if(a)return n}return-1}function a6(t,e,r){for(let n=0;n<r;n++)t[e+n]=!0}function xIt(t){let e=Rw(t).map(a=>a.brand),r=new Map;for(let a of e){let i=ja(a)[0]??"";r.set(i,(r.get(i)??0)+1)}let n=new Map;for(let a of e){let i=ja(a),o=[i],s=i[0]??"";i.length>1&&s.length>=5&&r.get(s)===1&&o.push([s]);for(let[l,c]of Object.entries(Dle))for(let u of c)ja(u).join(" ")===i.join(" ")&&o.push(ja(l));n.set(a,o)}return n}function wIt(t,e,r){let n=vIt(),a=new Set,i;for(let o=3;o>=1;o--)for(let s=0;s+o<=t.length;s++){if(e.slice(s,s+o).some(Boolean))continue;let l=t.slice(s,s+o),c=l.join(" "),u=[l],d=Ole[c];if(d)for(let h of d)u.push(ja(h));let f=!1;for(let h of u){let m=h.length===1&&/^\d+$/.test(h[0]??"");if(h.some(w=>/\d/.test(w))&&!(m&&!r)&&!(h.length===1&&(h[0]??"").length<2))for(let[w,b]of n)yIt(b,h)&&(a.add(w),f=!0)}f&&(a6(e,s,o),i=i??l.join(" "))}return{calibers:[...a],label:i}}function SIt(t,e){let r=ja(t),n=r.join(" "),a=r.map(()=>!1),i={calibers:[],types:[],exclude:[],makerTokens:[],ammo:!1,skip:pIt.test(n),showAll:mIt.test(n),remainder:[],found:!1},o=wIt(r,a,e.allowBare||/(^|\s)(in|a|chambered)\s+\d{2,3}\b/.test(t.toLowerCase())||/\.\d/.test(t));o.calibers.length&&(i.calibers=o.calibers,i.caliberLabel=o.calibers.length===1?o.calibers[0]:o.label??void 0);let s=ws.flatMap(f=>f.types.map(h=>({label:ja(h.label),id:h.id}))).sort((f,h)=>h.label.length-f.label.length);for(let f of s){let h=jC(r,a,f.label);h>=0&&(a6(a,h,f.label.length),i.types.push(f.id))}for(let f of ws){let h=ja(f.label),m=jC(r,a,h);m>=0&&(a6(a,m,h.length),i.cls=f.id)}let l=i.cls==="shotguns"||r.some(f=>f==="shotgun"||f==="shotguns");for(let f of gIt){if(f.only==="shotguns"&&!l)continue;let h=ja(f.words),m=jC(r,a,h);if(!(m<0)){if(a6(a,m,h.length),f.types)for(let y of f.types)i.types.includes(y)||i.types.push(y);f.cls&&!i.cls&&(i.cls=f.cls),f.exclude&&(i.exclude=f.exclude)}}if(i.types.length&&!i.cls&&(i.cls=Gv(i.types[0])),i.cls&&i.types.length){let f=i.types.filter(h=>Gv(h)===i.cls);i.types=f.length?f:i.types}let c=xIt(e.hidden),u;for(let[f,h]of c)for(let m of h){let y=jC(r,a,m);y>=0&&(!u||m.length>u.len)&&(u={brand:f,at:y,len:m.length})}u&&(i.maker=u.brand,i.makerTokens=r.slice(u.at,u.at+u.len),a6(a,u.at,u.len));for(let f of Lje)for(let h of f.words){let m=ja(h),y=jC(r,a,m);y>=0&&(a6(a,y,m.length),i.part??(i.part=f))}for(let f of bIt){let h=jC(r,a,[f]);h>=0&&(a6(a,h,1),i.ammo=!0)}let d=[];return r.forEach((f,h)=>{if(a[h])return;let m=hIt[f];m?(i.size??(i.size=m),a[h]=!0,f==="full"&&r[h+1]==="size"&&(a[h+1]=!0)):fIt.has(f)?(d.push(f),a[h]=!0):(dIt.has(f)||f==="size"||f==="model"||f==="models")&&(a[h]=!0)}),d.length&&(i.use=d.join(" ")),i.remainder=r.filter((f,h)=>!a[h]),i.found=i.calibers.length>0||i.types.length>0||!!i.cls||!!i.maker||!!i.size||!!i.use||!!i.part||i.ammo||i.skip,i}var MIt=[{test:/\b(researched|listed)\b.*\b(researched|listed|mean|difference)\b|\bnot yet researched\b|difference between researched/,text:"Researched means we read a source for that firearm and show its specifications with the source. Listed means the model is on file by name only: no specifications, and every fit is unverified. Either way the 3D model is the illustrative one for that kind of firearm.",replies:["Show me researched pistols","How do I zoom?"]},{test:/\b(zoom|rotate|spin|orbit|pan|look around|move around|turn the model|move the model)\b/,text:"In the 3D view, drag to turn the model and scroll or pinch to zoom. The view controls next to the model have zoom buttons and preset angles, and the model's parts can be tapped to select them."},{test:/(what|explain|mean|difference).*(documented fit|fit not verified|unverified|does not fit|fit label|compatibility)|(documented fit|unverified).*(mean|label)/,text:"There are three fit states. Documented fit: a source says the part works on that firearm. Fit not verified: no source says either way, so check with the maker. Does not fit: a rule or a source says it will not work. We never guess."},{test:/\b(accurate|accuracy|exact|to scale|real model|realistic|illustrative)\b/,text:"The 3D models are illustrative: drawn to plausible proportions for a kind of firearm, not exact copies of one product. Specifications on a researched firearm come from its listed sources, not from the model."},{test:/\b(sample price|real price|price.*(real|accurate|true)|is the price|prices real)\b/,text:"A price marked MSRP comes with a source. A price marked sample is a placeholder so a build can be added up; it is not a quote."},{test:/\b(save|share)\b.*\b(build|config\w*|loadout)\b|how (do|can) i (save|share)/,text:"In the configurator, Save build keeps your build in this browser, and Share gives you a link that reopens it. Nothing is sent anywhere until you share the link."},{test:/\b(where|how)\b.*\b(buy|purchase|order)\b|\bcheckout\b|\bffl\b/,text:"Gunsemble is for building and viewing. Where a seller is on file, a firearm's or part's details link out to it, and any shipping rule shown there names its source. Check the seller for stock, price and transfer steps."},{test:/^(hi|hello|hey|help|what can you do|what do you do|how does this work|how do i use this)\b/,text:"I can help you find a firearm, a model line or a part, and open it in 3D. Tell me what you want in a few words, or pick one below."}];function kIt(t){for(let e of MIt)if(e.test.test(t))return gl(e.text,{replies:(e.replies??IO()).map(r=>wi(r))})}function IO(){return["A pistol","A rifle","A shotgun","An optic for my firearm"]}function YC(t){return gl(Cje,{replies:[wi("A pistol"),wi("A rifle"),wi("A shotgun"),wi(t?.firearm?"An optic for this":"A red dot for my Glock")]})}var Qfe={handguns:[4.25],rifles:[16,20],shotguns:[20]};function Yfe(t){if(t.barrelLengthIn===void 0)return;let e=Qfe[Gv(t.type)]??[],r=e.findIndex(n=>t.barrelLengthIn<=n);return r<0?e.length:r}function AIt(t,e){let r=(Qfe[t]?.length??1)+1;return e==="short"?0:e==="long"?r-1:Math.min(1,r-1)}function Xfe(t,e){return Xr.filter(r=>{if(e.has(r.id)||t.types?.length&&!t.types.includes(r.type)||t.exclude?.includes(r.type)||t.cls&&Gv(r.type)!==t.cls||t.calibers?.length&&!t.calibers.includes(r.caliber)||t.maker&&r.brand!==t.maker)return!1;if(t.size){let n=Yfe(r);if(n===void 0||n!==AIt(Gv(r.type),t.size))return!1}return!0})}function kj(t){let e=[];return t.maker&&e.push(t.maker),t.size&&e.push({short:"shorter-barrel",mid:"mid-length",long:"longer-barrel"}[t.size]),t.caliberLabel&&e.push(t.caliberLabel),t.types?.length===1?e.push((Eje.get(t.types[0])??"firearms").toLowerCase()):t.cls==="handguns"&&t.exclude?.length?e.push("pistols"):t.cls?e.push((Ije.get(t.cls)??"firearms").toLowerCase()):e.push("firearms"),e.join(" ")}var Uv=(t,e,r=`${e}s`)=>`${t} ${t===1?e:r}`;function Kfe(t,e){return[...t.entries()].sort((r,n)=>n[1]-r[1]||String(r[0]).localeCompare(String(n[0]))).slice(0,e)}function TIt(t,e){let r=Fv(e).length,n=c=>!t.skipped.includes(c),a=c=>wi(c,{text:"Any"}),i=new Map;for(let c of e)i.set(Gv(c.type),(i.get(Gv(c.type))??0)+1);if(!t.cls&&!t.types?.length&&n("class")&&i.size>1){let c=[...i.entries()].map(([u])=>({id:u,count:Fv(e.filter(d=>Gv(d.type)===u)).length}));return{dim:"class",text:`${Uv(r,"model line")} so far. What kind of firearm?`,replies:[...c.map(u=>wi(Ije.get(u.id)??u.id,{count:u.count})),a("Any kind")]}}let o=new Map;for(let c of e)o.set(c.type,(o.get(c.type)??0)+1);if(!t.types?.length&&n("type")&&o.size>1&&i.size===1){let c=Eje;return{dim:"type",text:`${Uv(r,"model line")} so far. Which kind?`,replies:[...Kfe(o,6).map(([u])=>wi(c.get(u)??u,{count:Fv(e.filter(d=>d.type===u)).length})),a("Any kind")]}}let s=new Map;for(let c of e)c.caliber&&s.set(c.caliber,(s.get(c.caliber)??0)+1);if(!t.calibers?.length&&n("caliber")&&s.size>1)return{dim:"caliber",text:`${Uv(r,"model line")} so far. Which caliber? (Models on file by name only list none.)`,replies:[...Kfe(s,6).map(([c])=>wi(c,{count:Fv(e.filter(u=>u.caliber===c)).length})),a("Any caliber")]};let l=new Map;for(let c of e)l.set(c.brand,(l.get(c.brand)??0)+1);if(!t.maker&&n("maker")&&l.size>1)return{dim:"maker",text:`${Uv(r,"model line")} so far. Which maker?`,replies:[...Kfe(l,8).map(([c])=>wi(c,{count:Fv(e.filter(u=>u.brand===c)).length})),a("Any maker")]};if(!t.size&&n("size")&&i.size===1){let c=[...i.keys()][0],u=Qfe[c]??[],d=new Map;for(let f of e){let h=Yfe(f);h!==void 0&&d.set(h,(d.get(h)??0)+1)}if(d.size>1){let f=u.length===2?["short","mid","long"]:["short","long"],h=y=>{let w=u[y-1],b=u[y];return y===0?`Barrel ${b} in or less`:b===void 0?`Barrel over ${w} in`:`Barrel ${w} to ${b} in`},m={short:"Short barrel",mid:"Mid-length barrel",long:"Long barrel"};return{dim:"size",text:`${Uv(r,"model line")} so far. What barrel length? (Models with none on file are left out.)`,replies:[...[...d.keys()].sort((y,w)=>y-w).map(y=>{let w=f[y];return wi(h(y),{text:m[w],count:Fv(e.filter(b=>Yfe(b)===y)).length})}),a("Any length")]}}}}function Zfe(t,e,r=[],n=!1){let a=Xfe(t,e),i=[...r];t.use&&i.push("The catalog does not rate firearms by purpose, so I can narrow by kind, caliber, maker and barrel length instead.");let o=Fv(a);if(o.length===0){let l=["size","maker","calibers","types","cls"],c={...t},u=[];for(let f of l)if(c[f]!==void 0&&(delete c[f],f==="calibers"&&delete c.caliberLabel,u.push({size:"barrel length",maker:"maker",calibers:"caliber",types:"kind",cls:"kind"}[f]),Xfe(c,e).length>0))break;let d=Fv(Xfe(c,e));return d.length===0?gl(`I found nothing for ${kj(t)}. Try another kind.`,{notices:i,replies:IO().map(f=>wi(f)),state:{}}):gl(`Nothing on file matches all of that. These are the closest, without ${[...new Set(u)].join(" and ")}.`,{notices:i,cards:d.slice(0,PO).map(Tj),replies:[wi("Start over",{command:{kind:"restart"}})],state:{filter:c}})}if(o.length<=zv||n){let l=o.slice(0,zv),c=o.length<=zv?`${Uv(o.length,"match","matches")} for ${kj(t)}.`:`${Uv(o.length,"model line")} for ${kj(t)}. Here are the first ${zv}; add a model name to narrow it down.`;return a.some(ZC)&&i.push("Models marked Not yet researched are on file by name only: no specifications, and fit is not verified."),gl(c,{notices:i,cards:l.map(Tj),replies:[wi("Start over",{command:{kind:"restart"}})],state:{filter:t}})}let s=TIt(t,a);if(!s){let l=o.slice(0,zv);return a.some(ZC)&&i.push("Models marked Not yet researched are on file by name only: no specifications, and fit is not verified."),gl(`${Uv(o.length,"model line")} for ${kj(t)}. Here are the first ${zv}; add a model name to narrow it down.`,{notices:i,cards:l.map(Tj),replies:[wi("Start over",{command:{kind:"restart"}})],state:{filter:t}})}return gl(s.text,{notices:i,replies:s.replies,state:{filter:t,asking:s.dim}})}function RIt(t){return{cls:t.cls,types:t.types.length?t.types:void 0,exclude:t.exclude.length&&!t.types.length?t.exclude:void 0,calibers:t.calibers.length?t.calibers:void 0,caliberLabel:t.caliberLabel,maker:t.maker,size:t.size,use:t.use,skipped:[]}}function CIt(t,e,r){let n={...t,skipped:[...t.skipped]};return e.cls?(n.cls=e.cls,e.types.length?n.types=e.types:n.types?.some(a=>Gv(a)!==e.cls)&&(n.types=void 0)):e.types.length&&(n.types=e.types),e.types.length?n.exclude=void 0:e.exclude.length&&!n.types?.length&&(n.exclude=e.exclude),e.calibers.length&&(n.calibers=e.calibers,n.caliberLabel=e.caliberLabel),e.maker&&(n.maker=e.maker),e.size&&(n.size=e.size),e.use&&(n.use=e.use),e.skip&&r&&r!=="model"&&!n.skipped.includes(r)&&n.skipped.push(r),n}function $fe(t,e){let r=Do.find(n=>n.id===t);if(r)return{kind:"supply",itemId:t,title:_r(r),subtitle:r.caliber??r.category,msrpUsd:r.msrpUsd,fit:e}}function Jfe(t){let e=[],r=new Set;for(let n of t){if(e.length>=PO)break;if(n.kind==="family"&&n.firearm){let a=yD(n.firearm);r.add(Rj(n.firearm)),e.push(Tj({key:Rj(n.firearm),members:a}))}else if(n.kind==="firearm"&&n.firearm)e.push(QC(n.firearm));else if(n.kind==="supply"&&n.item){let a=$fe(n.item.id);a&&e.push(a)}}return e}function qfe(t,e){let r=ja(t),n=tK(t,3),i=r.length>=2||r.some(s=>/\d/.test(s))?[{kind:"lookup",query:t,label:"Ask the lookup agent"}]:[],o=n.length?Bd(n[0],{limit:4,kinds:["firearm","family"],hiddenFirearms:[...e]}):[];return gl(n.length?`I found nothing for "${t}". These may be what you meant.`:`I found nothing for "${t}". Check the spelling, or tell me a kind, a caliber or a maker.`,{cards:Jfe(o),replies:n.length?n.map(s=>wi(s)):IO().map(s=>wi(s)),actions:i})}function kje(t,e,r=""){let n=Bd(t,{limit:12,hiddenFirearms:[...e]});if(n.length===0)return;let a=n[0];if(a.kind==="maker"&&a.brand)return Zfe({maker:a.brand,skipped:[]},e);let i=Jfe(n);if(i.length===0)return;let o=[];n.some(l=>l.status==="listed")&&o.push("Models marked Not yet researched are on file by name only: no specifications, and fit is not verified.");let s=i.length===1?"this is the closest match":"these are the closest matches";return gl(`${r}For "${t}", ${s}.`,{cards:i,notices:o,replies:[wi("Start over",{command:{kind:"restart"}})]})}function EIt(t,e,r,n){try{if(!h4(e))return;let a=f4(e),i=a.slots.find(l=>l.id===r),o=i?.options.find(l=>l.id===n);if(!i||!o)return;let s=gu(a,Om(a,t.id),i,o);return{state:s.state,headline:s.headline,reason:s.reasons[0]?.text}}catch{return}}async function IIt(t,e,r){let n=new Map;for(let a of t.queries){let i=await eK(a,{limit:40,hiddenProducts:[...e]});for(let o of i){if(r&&!(o.platforms??[]).includes(r))continue;let s=n.get(o.id);(!s||s.score<o.score)&&n.set(o.id,o)}}return[...n.values()].sort((a,i)=>i.score-a.score)}function PIt(t,e){if(!t.product||!t.slot)return;let r=e.platformId??t.platform;if(!r)return;let n=Da(t.product),a=e.firearm?EIt(e.firearm,r,t.slot,t.product.id):void 0;return{kind:"part",productId:t.product.id,platform:r,slotId:t.slot,slotLabel:t.subtitle.split(" \xB7 ")[0]??t.slot,title:t.title,price:{amount:n.amount,kind:n.kind},fit:a,forKind:Pje(r),onOpenFirearm:e.openPlatform===r,firearmId:e.firearm?.id}}function Aje(t){let e=Cw().slice(0,4);return gl(`Which firearm are the ${t.label} for?`,{replies:[...e.map(r=>wi(r)),wi("Any firearm",{text:"Any"})],state:{part:t.id,asking:"model"}})}function LIt(t,e,r){let n=vD(e,[...r]).filter(a=>a.firearms.length>0).sort((a,i)=>i.firearms.length-a.firearms.length).slice(0,6);return gl(`Which ${e} are the ${t.label} for?`,{replies:n.map(a=>wi(a.family)),state:{part:t.id,asking:"model"}})}var _It=t=>Lje.find(e=>e.id===t);async function Aj(t,e,r){let n=r.hiddenProductIds??[],a=r.firearm?.platform,i=await IIt(t,n,e?.platform);if(e&&i.length===0)return gl(`I found no ${t.label} on file for the ${e.brand} ${e.model}.`,{cards:[QC(e)],replies:[wi("Start over",{command:{kind:"restart"}})]});let o={CONFIRMED:0,UNVERIFIED:1,INCOMPATIBLE:2},s=i.slice(0,30).map(c=>PIt(c,{firearm:e,openPlatform:a})).filter(c=>!!c).sort((c,u)=>(c.kind==="part"&&c.fit?o[c.fit.state]:1)-(u.kind==="part"&&u.fit?o[u.fit.state]:1)).slice(0,PO),l=[];return e?ZC(e)?l.push("This firearm is on file by name only (Not yet researched), so every fit below is unverified."):l.push("Fit comes from the compatibility check. Fit not verified means no source says either way."):l.push("Each part is drawn for one kind of firearm. Tell me your firearm and I will check the fit."),gl(e?`These are ${t.label} for the ${e.brand} ${e.model}.`:`These are ${t.label} on file. I have not checked them against a firearm yet.`,{cards:e?[QC(e),...s]:s,notices:l,replies:e?[wi("Start over",{command:{kind:"restart"}})]:Cw().slice(0,3).map(c=>wi(c)),state:e?{}:{part:t.id,asking:"model"}})}function jfe(t,e){let r=[],n=e.firearm?.platform;for(let i of t.products.slice(0,PO)){let o=e.assistant?.().platform?.id;if(!o)continue;let s=Da(i.product);r.push({kind:"part",productId:i.product.id,platform:o,slotId:i.slotId,slotLabel:i.slotLabel,title:_r(i.product),price:{amount:s.amount,kind:s.kind},fit:{state:i.verdict.state,headline:i.verdict.headline,reason:i.verdict.reasons[0]?.text},forKind:Pje(o),onOpenFirearm:n===o||!e.firearm})}for(let i of t.items.slice(0,3)){let o=$fe(i.id);o&&r.push(o)}let a=[];return r.some(i=>i.kind==="part"&&i.fit?.state==="UNVERIFIED")&&a.push("Fit not verified: no source documents this part on your firearm."),gl(t.text,{cards:r,notices:a,replies:t.suggestions.slice(0,3).map(i=>wi(i))})}var DIt=()=>gl("Open a firearm in 3D first, then ask me again: fit is always checked against the firearm that is open. Or tell me which one you mean.",{replies:Cw().slice(0,3).map(t=>wi(t))}),OIt=/\b(compatib\w*|fit|fits|fitment|fitting|work with|works with|documented|verified|unverified|how much|price|prices|cost|finish|finishes|colou?r|colours|cerakote|compare|tell me about|barrel length|weigh\w*|msrp|saved builds?|cheaper|cheapest)\b/,_je=/^("|in\b|inch|mm\b|cm\b|lbs?\b|oz\b|ounces?|pounds?|rounds?|rds?\b|shots?)/;function Tje(t){if(/\$\s?\d/.test(t)||/\bbudget\b/.test(t))return!0;let e=t.match(/\b(?:under|below|less than|at most|up to)\s+[\d,]+(?:\.\d+)?\s*(\S*)/);return e?!_je.test(e[1]??""):!1}function BIt(t){return t.replace(/\b(?:under|below|less than|cheaper than|at most|up to|within)\s+(\$?)\s*[\d,]+(?:\.\d+)?\s*(\S*)/gi,(e,r,n)=>!r&&_je.test(n.toLowerCase())?e:` ${n}`).replace(/\b(?:my |a )?budget(?: is| of)?\s+\$?\s*[\d,]+(?:\.\d+)?/gi," ").replace(/\$\s*[\d,]+(?:\.\d+)?(?:\s+or (?:less|under))?/g," ").replace(/\s+/g," ").trim()}var NIt=/^(start over|reset|new search|begin again|never mind|nevermind|clear)\b/;function zIt(t){for(let e=t.length-1;e>=0;e--){let r=t[e];if(r.from==="bot"&&r.turn)return r.turn.state}return{}}async function Dje(t,e,r){let n=new Set(r.hiddenFirearmIds??[]),a=zIt(t);if(e.command?.kind==="restart")return YC(r);if(e.command?.kind==="variants"){let y=cr(e.command.firearmId);if(!y)return YC(r);let w=yD(y).filter(v=>!n.has(v.id)),b=Fv(w)[0]?.members??w,S=b.slice(0,zv),x=[];return b.some(ZC)&&x.push("Models marked Not yet researched are on file by name only: no specifications, and fit is not verified."),gl(b.length>zv?`The ${Us(y)} line has ${b.length} variants. Here are the first ${zv}.`:`The ${Us(y)} line has ${Uv(b.length,"variant")}.`,{cards:S.map(QC),notices:x,replies:[wi("Start over",{command:{kind:"restart"}})],state:a})}let i=e.text.trim().slice(0,300);if(!i)return YC(r);let o=ja(i).join(" "),s=i.toLowerCase();if(NIt.test(o))return YC(r);let l=kIt(s.replace(/[?!.]+$/,"").replace(/\s+/g," "));if(l)return l;let c=Tje(s)?BIt(i):i,u=SIt(c,{allowBare:a.asking==="caliber",hidden:[...n]}),d=a.part&&a.asking==="model"?_It(a.part):void 0,f=u.part??d;if(Tje(s)&&!d&&!u.types.length){let y=r.assistant?.();if(y?.platform){let w=v4(i,y);if(w.intent==="budget")return jfe(w,r)}}if(OIt.test(s)&&!d){let y=r.assistant?.();if(y?.platform){let w=v4(i,y);if(w.intent!=="help")return jfe(w,r)}else{let w=u.remainder.length||u.maker?kje([...u.makerTokens,...u.remainder].join(" "),n,"Open it in 3D, then ask again and I will check the fit. "):void 0;return w||DIt()}}if(d&&!u.part){if(u.skip&&!u.remainder.length&&!u.maker)return Aj(d,void 0,r);let y=[...u.makerTokens,...u.remainder].join(" ")||c,w=Rje(y,n);return w?Aj(d,w,r):Aje(d)}if(f){let y=[...u.makerTokens,...u.remainder].join(" "),w=r.assistant?.(),b=r.firearm?.brand,S=y!==""&&!(u.maker&&u.maker===b&&!u.remainder.length);if(w?.platform&&!S){let x=v4(i,w);return x.intent!=="help"&&(x.products.length||x.items.length)?jfe(x,r):Aj(f,r.firearm,r)}if(S){if(u.maker&&!u.remainder.length)return LIt(f,u.maker,n);let x=Rje(y,n);return x?Aj(f,x,r):qfe(y,n)}return Aje(f)}if(u.ammo){let y=r.firearm,b=Do.filter(S=>S.category==="ammunition"&&(u.calibers.length?u.calibers.includes(S.caliber??""):y?.caliber?S.caliber===y.caliber:!0)).slice(0,PO).map(S=>$fe(S.id)).filter(S=>!!S);return b.length===0?gl("I have no ammunition on file for that.",{replies:IO().map(S=>wi(S))}):gl(`Ammunition on file${u.calibers.length||y?.caliber?` for ${u.caliberLabel??y?.caliber}`:""}. It has no 3D preview.`,{cards:b,replies:[wi("Start over",{command:{kind:"restart"}})]})}if(a.filter&&(u.found||u.skip)&&u.remainder.length===0&&!(u.cls&&a.filter.cls&&u.cls!==a.filter.cls)&&a.filter){let y=CIt(a.filter,u,a.asking);return Zfe(y,n,[],u.showAll)}let m=u.calibers.length>0||u.types.length>0||!!u.cls||!!u.size||!!u.use;if(u.remainder.length>0&&(!m||u.maker)){let y=kje(c,n);if(y)return y;if(!m)return qfe(i,n)}if(u.found){let y=u.remainder.length>0?[`I could not use these words to filter: ${u.remainder.join(" ")}.`]:[];return Zfe(RIt(u),n,y,u.showAll)}return u.remainder.length===0?gl(`Tell me the kind of firearm, a caliber, a maker or a part. ${Cje}`,{replies:IO().map(y=>wi(y))}):qfe(i,n)}function Rje(t,e){return Bd(t,{limit:6,kinds:["firearm","family"],hiddenFirearms:[...e]})[0]?.firearm}function Oje(t){if(t.firearm&&t.status!=="unavailable"&&t.status!=="not-found")return gl(t.message,{cards:[QC(t.firearm)],notices:t.status==="found-live"?["Researched just now: the sources are listed on the firearm's details."]:[]});let e=Jfe(t.alternatives);return gl(t.status==="unavailable"?`${t.message} Nothing was researched.`:t.message,{cards:e,replies:[wi("Start over",{command:{kind:"restart"}})],notices:e.length?["These are the closest matches already in the catalog."]:[]})}function LO(t,e=[]){return gl(t,{replies:e.map(r=>wi(r))})}Jr();Gn();var Hv=Z(_e());var Nje=Z(_e());Jr();var fr=Z(Se()),Cj="rounded-md border border-ink-600 bg-ink-850 p-2.5";function zje(){return(0,fr.jsxs)("p",{className:"mt-2 flex gap-1.5 text-xs leading-snug text-fog-400",children:[(0,fr.jsx)(jl,{size:13,className:"mt-px shrink-0","aria-hidden":"true"}),"Not yet researched: on file by name only, with no specifications. Fit is not verified."]})}function FIt({card:t,h:e}){return(0,fr.jsxs)("li",{className:Cj,children:[(0,fr.jsx)("p",{className:"gs-eyebrow !text-[0.65rem]",children:"Firearm"}),(0,fr.jsx)("p",{className:"mt-0.5 font-display text-sm font-semibold text-fog-50",children:t.title}),(0,fr.jsx)("p",{className:"text-xs text-fog-400",children:t.subtitle}),t.researched?null:(0,fr.jsx)(zje,{}),(0,fr.jsxs)($e,{size:"sm",variant:"outline",className:"mt-2 min-h-10",disabled:e.disabled,onClick:()=>e.openFirearm(t.id),children:[(0,fr.jsx)(q0,{size:14,"aria-hidden":"true"}),"Open in 3D"]})]})}function UIt({card:t,h:e}){return(0,fr.jsxs)("li",{className:Cj,children:[(0,fr.jsx)("p",{className:"gs-eyebrow !text-[0.65rem]",children:"Model line"}),(0,fr.jsx)("p",{className:"mt-0.5 font-display text-sm font-semibold text-fog-50",children:t.title}),(0,fr.jsx)("p",{className:"text-xs text-fog-400",children:t.subtitle}),t.researched?null:(0,fr.jsx)(zje,{}),(0,fr.jsxs)("div",{className:"mt-2 flex flex-wrap gap-2",children:[(0,fr.jsxs)($e,{size:"sm",variant:"outline",className:"min-h-10",disabled:e.disabled,onClick:()=>e.showVariants(t.firearmId),children:[(0,fr.jsx)(Vf,{size:14,"aria-hidden":"true"}),"See the ",t.count," variants"]}),(0,fr.jsxs)($e,{size:"sm",variant:"ghost",className:"min-h-10",disabled:e.disabled,onClick:()=>e.openFirearm(t.firearmId),children:[(0,fr.jsx)(q0,{size:14,"aria-hidden":"true"}),"Open the first in 3D"]})]})]})}function GIt({card:t,h:e}){let r=t.onOpenFirearm||!!t.firearmId;return(0,fr.jsxs)("li",{className:Cj,children:[(0,fr.jsx)("p",{className:"gs-eyebrow !text-[0.65rem]",children:t.slotLabel}),(0,fr.jsxs)("div",{className:"mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3",children:[(0,fr.jsx)("span",{className:"font-display text-sm font-semibold text-fog-50",children:t.title}),Fm(t.price)?(0,fr.jsx)("span",{className:"text-[11px] text-fog-400",children:"No price on file"}):(0,fr.jsxs)("span",{className:"gs-num text-sm text-fog-100",children:[va(t.price.amount),(0,fr.jsx)("span",{className:"ml-1 text-[11px] font-normal text-fog-500",children:gsxKindLbl(t.price.kind,1)})]})]}),(0,fr.jsxs)("div",{className:"mt-2 flex flex-wrap items-center gap-2",children:[t.fit?(0,fr.jsx)(Cc,{state:t.fit.state}):(0,fr.jsx)(Na,{children:"Fit not checked"}),(0,fr.jsxs)("span",{className:"text-xs text-fog-400",children:["For ",t.forKind]})]}),t.fit?.state==="UNVERIFIED"?(0,fr.jsx)("p",{className:"mt-2 text-xs text-warn",children:"Fit is not verified: no source documents this part on this firearm."}):null,t.fit?.state==="INCOMPATIBLE"?(0,fr.jsx)("p",{className:"mt-2 text-xs text-bad",children:t.fit.reason??t.fit.headline}):null,(0,fr.jsxs)($e,{size:"sm",variant:"outline",className:"mt-2 min-h-10 whitespace-normal text-left",disabled:e.disabled,onClick:()=>e.showPart(t),children:[(0,fr.jsx)(q0,{size:14,"aria-hidden":"true"}),r?"Show it in its slot":"Open a model that takes it"]})]})}function HIt({card:t}){let[e,r]=(0,Nje.useState)(!1),n=Do.find(a=>a.id===t.itemId);return(0,fr.jsxs)("li",{className:Cj,children:[(0,fr.jsx)("p",{className:"gs-eyebrow !text-[0.65rem]",children:"Supply"}),(0,fr.jsxs)("div",{className:"mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3",children:[(0,fr.jsx)("span",{className:"font-display text-sm font-semibold text-fog-50",children:t.title}),t.msrpUsd?(0,fr.jsxs)("span",{className:"gs-num text-sm text-fog-100",children:[va(t.msrpUsd),(0,fr.jsx)("span",{className:"ml-1 text-[11px] font-normal text-fog-500",children:"MSRP"})]}):null]}),(0,fr.jsx)("p",{className:"text-xs text-fog-400",children:t.subtitle}),(0,fr.jsxs)("div",{className:"mt-2 flex flex-wrap items-center gap-2",children:[(0,fr.jsx)(Na,{children:"No 3D preview"}),t.fit?(0,fr.jsx)(Cc,{state:t.fit.state}):null]}),n?(0,fr.jsxs)(fr.Fragment,{children:[(0,fr.jsxs)($e,{size:"sm",variant:"ghost",className:"mt-2 min-h-10","aria-expanded":e,onClick:()=>r(a=>!a),children:[(0,fr.jsx)(rs,{size:14,"aria-hidden":"true",className:xe("transition-transform motion-reduce:transition-none",e&&"rotate-180")}),e?"Hide details":"Show details"]}),e?(0,fr.jsxs)("div",{className:"mt-1 space-y-2 border-t border-ink-600 pt-2 text-xs text-fog-300",children:[(0,fr.jsx)("p",{children:n.summary}),n.specs.length>0?(0,fr.jsx)("dl",{className:"grid grid-cols-[auto_1fr] gap-x-3 gap-y-1",children:n.specs.map(a=>(0,fr.jsxs)("div",{className:"contents",children:[(0,fr.jsx)("dt",{className:"text-fog-500",children:a.label}),(0,fr.jsx)("dd",{className:"text-fog-200",children:a.value})]},a.label))}):null,(0,fr.jsx)("ul",{className:"space-y-1",children:n.sources.map(a=>(0,fr.jsx)("li",{children:(0,fr.jsxs)("a",{href:a.url,target:"_blank",rel:"noopener noreferrer",className:"inline-flex items-center gap-1 text-accent hover:underline",children:[a.publisher,(0,fr.jsx)(Fh,{size:12,"aria-hidden":"true"})]})},a.url))})]}):null]}):null]})}var Bje=t=>t.kind==="part"||t.kind==="supply";function Fje({cards:t,handlers:e}){let r=ac(s=>s.sort);if(t.length===0)return null;let n=t.filter(Bje),a=ed(n,r,s=>({name:s.title,price:s.kind==="part"?s.price.amount:s.msrpUsd??null})),i=0,o=t.map(s=>Bje(s)?a[i++]:s);return(0,fr.jsxs)(fr.Fragment,{children:[n.length>1?(0,fr.jsx)("div",{className:"mt-2.5 flex justify-end",children:(0,fr.jsx)(oh,{})}):null,(0,fr.jsx)("ul",{className:"mt-2.5 flex flex-col gap-2",children:o.map(s=>{if(!s)return null;switch(s.kind){case"firearm":return(0,fr.jsx)(FIt,{card:s,h:e},`f:${s.id}`);case"family":return(0,fr.jsx)(UIt,{card:s,h:e},`l:${s.firearmId}`);case"part":return(0,fr.jsx)(GIt,{card:s,h:e},`p:${s.productId}:${s.platform}:${s.firearmId??""}`);case"supply":return(0,fr.jsx)(HIt,{card:s},`s:${s.itemId}`)}})})]})}var ii=Z(Se());function Uje({id:t,messages:e,busy:r,formRef:n,handlers:a,onSend:i,onQuick:o,onAction:s,onClose:l}){let[c,u]=(0,Hv.useState)(""),[d,f]=(0,Hv.useState)(!1),h=(0,Hv.useRef)(null),m=(0,Hv.useRef)(null),y=e[e.length-1];return(0,Hv.useEffect)(()=>{let w=requestAnimationFrame(()=>f(!0));return()=>cancelAnimationFrame(w)},[]),(0,Hv.useEffect)(()=>{let b=!window.matchMedia("(prefers-reduced-motion: reduce)").matches?"smooth":"auto";y?.from==="bot"&&e.length>1?h.current?.scrollIntoView({block:"start",behavior:b}):m.current?.scrollIntoView({block:"end",behavior:b})},[e.length,r]),(0,ii.jsxs)("section",{id:t,role:"dialog","aria-label":"Find a firearm or part",className:xe("gs-glass fixed z-[700] flex flex-col overflow-hidden bg-ink-900/[0.97] shadow-panel","transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none",d?"translate-y-0 opacity-100":"translate-y-2 opacity-0","inset-x-0 bottom-0 h-[min(540px,66dvh)] rounded-b-none rounded-t-xl pb-[env(safe-area-inset-bottom,0px)]","sm:inset-x-auto sm:right-[calc(var(--gs-right-panel,0px)+1.5rem)] sm:bottom-[calc(var(--gs-bottom-bar,env(safe-area-inset-bottom,0px))+var(--gs-chat-lift,0px)+68px)] sm:h-[min(560px,70vh)] sm:w-[380px] sm:rounded-[var(--radius-panel)] sm:pb-0"),children:[(0,ii.jsxs)("header",{className:"flex items-start justify-between gap-3 border-b border-ink-600 px-4 py-3",children:[(0,ii.jsxs)("div",{className:"min-w-0",children:[(0,ii.jsx)("p",{className:"gs-eyebrow !text-accent",children:"Find it"}),(0,ii.jsxs)("p",{className:"mt-0.5 flex items-start gap-1.5 text-[11px] leading-snug text-fog-500",children:[(0,ii.jsx)(jl,{size:12,className:"mt-px shrink-0","aria-hidden":"true"}),"Guided search of this catalog. No AI model, and nothing here claims a fit the catalog does not show."]})]}),(0,ii.jsx)(vv,{children:(0,ii.jsx)(Su,{label:"Close chat",children:(0,ii.jsx)($e,{variant:"ghost",size:"icon",className:"-mr-2 -mt-1.5 shrink-0","aria-label":"Close chat",onClick:l,children:(0,ii.jsx)(Sl,{size:18,"aria-hidden":"true"})})})})]}),(0,ii.jsxs)("div",{role:"log","aria-live":"polite","aria-relevant":"additions","aria-label":"Conversation",className:"gs-scroll min-h-0 flex-1 space-y-3 px-4 py-3 text-sm",children:[e.map(w=>w.from==="user"?(0,ii.jsx)("div",{className:"ml-auto w-fit max-w-[85%] rounded-lg rounded-br-sm bg-accent/15 px-3 py-2 text-fog-100",children:w.text},w.id):(0,ii.jsxs)("div",{ref:w===y?h:void 0,className:"max-w-full scroll-mt-2 rounded-lg rounded-bl-sm border border-ink-600 bg-ink-900/70 p-3",children:[(0,ii.jsx)("p",{className:"whitespace-pre-line text-fog-100",children:w.text}),w.turn?.notices.map(b=>(0,ii.jsxs)("p",{className:"mt-2 flex gap-1.5 text-xs leading-snug text-fog-400",children:[(0,ii.jsx)(jl,{size:13,className:"mt-px shrink-0","aria-hidden":"true"}),b]},b)),w.turn?(0,ii.jsx)(Fje,{cards:w.turn.cards,handlers:a}):null,w.turn&&w.turn.actions.length>0&&w===y?(0,ii.jsx)("div",{className:"mt-2.5 flex flex-wrap gap-2",children:w.turn.actions.map(b=>(0,ii.jsxs)($e,{size:"sm",variant:"outline",className:"min-h-10",disabled:r,onClick:()=>s(b),children:[(0,ii.jsx)(Ys,{size:14,"aria-hidden":"true"}),b.label]},b.query))}):null,w===y&&w.turn&&w.turn.replies.length>0&&!r?(0,ii.jsx)("div",{className:"mt-3 flex flex-wrap gap-2 border-t border-ink-600 pt-3",children:w.turn.replies.map(b=>(0,ii.jsxs)("button",{type:"button",onClick:()=>o(b),className:"min-h-10 rounded-full border border-ink-500 px-3 py-1.5 text-left text-xs text-fog-200 transition-colors hover:border-accent hover:text-accent motion-reduce:transition-none",children:[b.label,b.count!==void 0?(0,ii.jsx)("span",{className:"gs-num ml-1.5 text-fog-500",children:b.count}):null]},b.label))}):null]},w.id)),r?(0,ii.jsxs)("p",{className:"flex items-center gap-2 text-xs text-fog-500",children:[(0,ii.jsx)(Ui,{size:14,className:"animate-spin motion-reduce:animate-none","aria-hidden":"true"}),"Looking..."]}):null,(0,ii.jsx)("div",{ref:m})]}),(0,ii.jsxs)("form",{ref:n,className:"flex gap-2 border-t border-ink-600 p-3",onSubmit:w=>{w.preventDefault();let b=c.trim();!b||r||(u(""),i(b))},children:[(0,ii.jsx)(To,{value:c,onChange:w=>u(w.target.value),placeholder:"Type what you want, like glock 19","aria-label":"Tell me what you are looking for",maxLength:300,autoComplete:"off",enterKeyHint:"send",className:"h-11 text-base sm:h-10 sm:text-sm"}),(0,ii.jsx)(vv,{children:(0,ii.jsx)(Su,{label:"Send",children:(0,ii.jsx)($e,{type:"submit",variant:"primary",size:"icon",className:"h-11 w-11 shrink-0 sm:h-10 sm:w-10","aria-label":"Send",disabled:!c.trim()||r,children:(0,ii.jsx)(jb,{size:16,"aria-hidden":"true"})})})})]})]})}Hh();var Gje="gunsemble:chat:v1",VIt=8;function WIt(){let t=YC();return{id:0,from:"bot",text:t.text,turn:t}}var XIt=t=>!!t&&typeof t=="object"&&Array.isArray(t.cards)&&Array.isArray(t.replies)&&Array.isArray(t.notices)&&Array.isArray(t.actions)&&typeof t.state=="object";function KIt(){try{let t=window.sessionStorage.getItem(Gje);if(!t)return null;let e=JSON.parse(t);if(!Array.isArray(e))return null;let r=[];for(let n of e){if(!n||typeof n!="object")continue;let{id:a,from:i,text:o,turn:s}=n;typeof a!="number"||typeof o!="string"||i!=="user"&&i!=="bot"||r.push({id:a,from:i,text:o,...XIt(s)?{turn:s}:{}})}return r.length?r:null}catch{return null}}function qIt(t){try{window.sessionStorage.setItem(Gje,JSON.stringify(t.slice(-VIt)))}catch{}}var ehe=1,Pp=ns((t,e)=>({open:!1,messages:[WIt()],busy:!1,hydrated:!1,setOpen:r=>t({open:r}),setBusy:r=>t({busy:r}),push(r){let n=[...e().messages,{...r,id:ehe++}];t({messages:n}),qIt(n)},hydrate(){if(e().hydrated)return;let r=KIt();r&&(ehe=Math.max(ehe,...r.map(n=>n.id))+1,e().messages.length<=1&&t({messages:r})),t({hydrated:!0})}}));Jr();_m();gw();Gn();function jIt(){let t=ue.getState(),{def:e,build:r,assembly:n}=t,a=cr(r?.firearmId),i=Sf.getState().builds.map(l=>{let c=a0(l.code),u=cr(l.firearmId),d=0;if(c&&h4(c.platform))try{let f=f4(c.platform),h=X1(l.code,f);h&&(d=q1(f,h).total)}catch{d=0}return{id:l.id,name:l.name,summary:u?`${u.brand} ${u.model}`:c?.platform??"Build",totalUsd:d}}),o=t.selected?n.parts.find(l=>l.key===t.selected):void 0,s=o?.slot&&o.product?{slotId:o.slot,productId:o.product.id}:void 0;return{platform:e,build:r,firearm:a,savedBuilds:i,hiddenProductIds:Ao.getState().tenant.hiddenProductIds,selected:s,verdictFor:(l,c)=>{let u=e?.slots.find(d=>d.id===l);return!e||!r||!u?{state:"UNVERIFIED",headline:"Fit not verified",reasons:[],evidence:[]}:gu(e,r,u,c)}}}function Hje(t){let e=ue.getState(),r=Ao.getState().tenant,n=t==="configurator"&&e.status==="ready"&&!!e.def;return{screen:t,firearm:n?cr(e.build?.firearmId):void 0,assistant:n?jIt:void 0,hiddenFirearmIds:r.hiddenFirearmIds,hiddenProductIds:r.hiddenProductIds}}var bb=Z(Se());function Vje(){let t=Nl(),e=(0,Yc.useRef)(t);e.current=t;let r=Pp(b=>b.open),n=Pp(b=>b.messages),a=Pp(b=>b.busy),i=(0,Yc.useId)(),o=(0,Yc.useRef)(null),s=(0,Yc.useRef)(null),l=(0,Yc.useRef)(!0);(0,Yc.useEffect)(()=>{Pp.getState().hydrate()},[]);let c=(0,Yc.useCallback)((b=!0)=>{l.current=b,Pp.getState().setOpen(!1)},[]),u=(0,Yc.useRef)(!1);(0,Yc.useEffect)(()=>{r?s.current?.querySelector("input")?.focus():u.current&&l.current&&o.current?.focus(),u.current=r,r&&(l.current=!0)},[r]),(0,Yc.useEffect)(()=>{if(!r)return;let b=S=>{S.key!=="Escape"||S.defaultPrevented||document.querySelector("[role='dialog'][data-state='open']")||c()};return document.addEventListener("keydown",b),()=>document.removeEventListener("keydown",b)},[r,c]);let d=(0,Yc.useCallback)(b=>{Pp.getState().push({from:"bot",text:b.text,turn:b})},[]),f=(0,Yc.useCallback)(async(b,S,x)=>{let v=Pp.getState();if(!v.busy){v.push({from:"user",text:x??b}),v.setBusy(!0);try{let k=await Dje(Pp.getState().messages,{text:b,command:S},Hje(e.current.current));d(k)}catch{d(LO("I could not answer that. Try rephrasing it.",["A pistol","A rifle","A shotgun"]))}finally{Pp.getState().setBusy(!1)}}},[d]),h=(0,Yc.useCallback)(b=>void f(b.text??b.label,b.command,b.label),[f]),m=(0,Yc.useCallback)(async b=>{let S=Pp.getState();if(!S.busy){S.setBusy(!0);try{let x=await nK(b.query);d(Oje(x))}catch{d(LO("The lookup could not run. Nothing was researched."))}finally{Pp.getState().setBusy(!1)}}},[d]),y=(0,Yc.useCallback)(()=>{e.current.current!=="configurator"&&e.current.go("configurator"),c(!1)},[c]),w={disabled:a,openFirearm:b=>{let S=cr(b);S&&(s0(b).then(()=>{d(LO(`Opened the ${S.brand} ${S.model} in 3D. The model is illustrative.`,S.status==="researched"?["An optic for this","What fits this?"]:[]))}),y())},showVariants:b=>void f("",{kind:"variants",firearmId:b},`Show the variants of ${cr(b)?.family??"this line"}`),showPart:b=>{(async()=>(b.firearmId?(await ue.getState().openFirearm(b.firearmId),rv(b.slotId,b.productId)):await q7(b.platform,b.slotId,b.productId),d(LO(`Showing ${b.title} in the ${b.slotLabel} slot. The model is illustrative.`))))(),y()}};return(0,bb.jsxs)(bb.Fragment,{children:[(0,bb.jsxs)("button",{ref:o,type:"button",...Va("chat"),"aria-label":"What are you looking for? Open the chat","aria-expanded":r,"aria-controls":r?i:void 0,onClick:()=>r?c():Pp.getState().setOpen(!0),className:xe("gs-chat-tab gs-glass fixed right-4 z-[700] inline-flex min-h-11 items-center gap-2 px-3 py-2 text-fog-100 shadow-panel sm:right-[calc(var(--gs-right-panel,0px)+1.5rem)]","bottom-[calc(var(--gs-bottom-bar,env(safe-area-inset-bottom,0px))+var(--gs-chat-lift,0px)+12px)]","transition-colors hover:border-accent hover:text-accent motion-reduce:transition-none",r&&"!border-accent text-accent"),children:[(0,bb.jsx)(iP,{size:16,className:"text-accent","aria-hidden":"true"}),(0,bb.jsx)("span",{className:"font-display text-[12px] font-semibold uppercase tracking-[0.08em] sm:hidden",children:"Ask"}),(0,bb.jsx)("span",{className:"hidden font-display text-[12px] font-semibold uppercase tracking-[0.08em] sm:inline",children:"Looking for something?"})]}),r?(0,bb.jsx)(Uje,{id:i,messages:n,busy:a,formRef:s,handlers:w,onSend:b=>void f(b),onQuick:h,onAction:b=>void m(b),onClose:()=>c()}):null]})}var Wv=Z(_e());Dm();Gn();var Vv=Z(_e());Jr();Dm();RR();Gn();var Dt=Z(Se()),Ej="z-[800]",$C="gs-eyebrow mb-2 mt-5 first:mt-0",DO="flex min-h-14 items-center gap-3 rounded-md border border-ink-600 bg-ink-900/50 p-2.5",_O="rounded-md border border-dashed border-ink-600 p-4 text-sm text-fog-400",YIt=t=>{let e=cr(t);return e?`${e.brand} ${e.model}`:null},Wje=t=>{let e=new Date(t);return Number.isNaN(e.getTime())?"":e.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};function ZIt(t){return t?`${t.name}'s builds`:"Guest builds"}function QIt(){let t=$r(l=>l.profiles),e=$r(l=>l.activeId),r=$r(l=>l.rev),n=mo(l=>l.close),a=mo(l=>l.say),i=mo(l=>l.open),o=(0,Vv.useMemo)(()=>{let l=new Map;l.set(null,mp(null).length);for(let c of t)l.set(c.id,mp(c.id).length);return l},[t,r]),s=l=>`${l} saved ${l===1?"build":"builds"}`;return(0,Dt.jsxs)("div",{className:"flex flex-col gap-2",children:[t.map(l=>(0,Dt.jsxs)("button",{type:"button","aria-pressed":l.id===e,onClick:()=>{$r.getState().switchTo(l.id),n(),a(`Switched to ${l.name}.`)},className:`${DO} text-left hover:border-fog-500 aria-pressed:border-accent/60`,children:[(0,Dt.jsx)(xv,{profile:l,size:36}),(0,Dt.jsxs)("span",{className:"min-w-0 flex-1",children:[(0,Dt.jsx)("span",{className:"block break-words font-display text-base font-semibold",children:l.name}),(0,Dt.jsx)("span",{className:"block text-xs text-fog-400",children:s(o.get(l.id)??0)})]}),l.id===e?(0,Dt.jsxs)("span",{className:"flex items-center gap-1 font-display text-xs uppercase tracking-[0.1em] text-accent",children:[(0,Dt.jsx)(Fi,{size:14})," Active"]}):null]},l.id)),(0,Dt.jsxs)("button",{type:"button","aria-pressed":e===null,onClick:()=>{$r.getState().signOut(),n(),a("You are browsing as a guest.")},className:`${DO} text-left hover:border-fog-500 aria-pressed:border-accent/60`,children:[(0,Dt.jsx)(xv,{profile:null,size:36}),(0,Dt.jsxs)("span",{className:"min-w-0 flex-1",children:[(0,Dt.jsx)("span",{className:"block font-display text-base font-semibold",children:"Guest"}),(0,Dt.jsxs)("span",{className:"block text-xs text-fog-400",children:["No profile. ",s(o.get(null)??0),"."]})]}),e===null?(0,Dt.jsxs)("span",{className:"flex items-center gap-1 font-display text-xs uppercase tracking-[0.1em] text-accent",children:[(0,Dt.jsx)(Fi,{size:14})," Active"]}):null]}),(0,Dt.jsxs)("div",{className:"mt-3 flex flex-wrap items-center justify-between gap-2",children:[(0,Dt.jsx)("p",{className:"text-xs text-fog-500",children:"All of these are saved on this device only."}),(0,Dt.jsxs)($e,{variant:"outline",onClick:()=>i("create"),children:[(0,Dt.jsx)($S,{size:16})," New profile"]})]})]})}function $It({build:t,onOpen:e}){let r=t.firearmId?YIt(t.firearmId):null;return(0,Dt.jsxs)("li",{className:DO,children:[(0,Dt.jsx)("span",{className:"grid h-12 w-16 shrink-0 place-items-center overflow-hidden rounded bg-ink-800 text-fog-500",children:t.thumbnail?(0,Dt.jsx)("img",{src:t.thumbnail,alt:"",className:"h-full w-full object-cover"}):(0,Dt.jsx)(GS,{size:18})}),(0,Dt.jsxs)("span",{className:"min-w-0 flex-1",children:[(0,Dt.jsx)("span",{className:"block break-words font-display text-base font-semibold",children:t.name}),(0,Dt.jsx)(tq,{status:t.status,className:"my-0.5"}),(0,Dt.jsx)("span",{className:"block break-words text-xs text-fog-400",children:r??"Custom platform"}),Wje(t.updatedAt)?(0,Dt.jsxs)("span",{className:"block text-xs text-fog-500",children:["Saved ",Wje(t.updatedAt)]}):null]}),(0,Dt.jsx)($e,{variant:"outline",size:"md",onClick:e,className:"shrink-0",children:"Open in 3D"})]})}function JIt(){let t=$r(Dd),e=Sf(s=>s.builds),r=Nl(),n=mo(s=>s.close),a=mo(s=>s.open),i=wv(s=>s.filter),o=pX(e,i);return(0,Dt.jsxs)("div",{children:[(0,Dt.jsxs)("p",{className:$C,children:[ZIt(t)," \xB7 saved on this device"]}),(0,Dt.jsx)(rq,{builds:e,className:"mb-3"}),e.length===0?(0,Dt.jsx)("p",{className:_O,children:"Nothing saved yet. Save a build from the configurator and it will be here next time."}):o.length===0?(0,Dt.jsx)("p",{className:_O,children:i==="dream"?"No dream builds yet. Mark a saved build as a dream build in the configurator.":"Nothing marked as owned yet."}):(0,Dt.jsx)("ul",{className:"m-0 flex list-none flex-col gap-2 p-0",children:o.map(s=>(0,Dt.jsx)($It,{build:s,onOpen:()=>{typeof gsxLinkPick==="function"&&gsxLinkPick(s.id),typeof gsxAvtOpen==="function"?gsxAvtOpen(s.code):avt(s.code),n(),r.go("configurator",s.code)}},s.id))}),t===null&&e.length>0?(0,Dt.jsxs)("p",{className:"mt-4 text-sm text-fog-400",children:["These belong to no profile."," ",(0,Dt.jsx)("button",{type:"button",onClick:()=>a("create"),className:"text-accent underline underline-offset-2",children:"Keep them under a name"})]}):null]})}function ePt(){let t=$r(rX),e=Nl(),r=mo(o=>o.close),n=async o=>{await ue.getState().openFirearm(o),r(),e.current!=="configurator"&&e.go("configurator")},a=o=>{Ze.getState().browse({by:"maker",maker:o,family:null}),r(),e.current!=="configurator"&&e.go("configurator")},i=o=>{let s=cr(o);return(0,Dt.jsxs)("li",{className:DO,children:[(0,Dt.jsxs)("span",{className:"min-w-0 flex-1",children:[(0,Dt.jsx)("span",{className:"block break-words font-display text-base font-semibold",children:s?`${s.brand} ${s.model}`:o}),(0,Dt.jsx)("span",{className:"block break-words text-xs text-fog-400",children:s?s.caliber||"Caliber not listed":"Not in the catalog on this device"})]}),(0,Dt.jsx)(H4,{firearmId:o}),s?(0,Dt.jsx)($e,{variant:"outline",onClick:()=>void n(o),className:"shrink-0",children:"Open in 3D"}):null]},o)};return(0,Dt.jsxs)("div",{children:[(0,Dt.jsx)("h3",{className:$C,children:"Favourite firearms"}),t.favouriteFirearms.length===0?(0,Dt.jsx)("p",{className:_O,children:"Star a firearm and it will be listed here."}):(0,Dt.jsx)("ul",{className:"m-0 flex list-none flex-col gap-2 p-0",children:t.favouriteFirearms.map(i)}),(0,Dt.jsx)("h3",{className:$C,children:"Favourite makers"}),t.favouriteMakers.length===0?(0,Dt.jsx)("p",{className:_O,children:"Star a maker and it will be listed here."}):(0,Dt.jsx)("ul",{className:"m-0 flex list-none flex-col gap-2 p-0",children:t.favouriteMakers.map(o=>(0,Dt.jsxs)("li",{className:DO,children:[(0,Dt.jsx)("span",{className:"min-w-0 flex-1 break-words font-display text-base font-semibold",children:o}),(0,Dt.jsx)(H4,{maker:o}),(0,Dt.jsx)($e,{variant:"outline",onClick:()=>a(o),className:"shrink-0",children:"Show their firearms"})]},o))}),(0,Dt.jsx)("h3",{className:$C,children:"Recently opened"}),t.recent.length===0?(0,Dt.jsx)("p",{className:_O,children:"Firearms you open will be listed here, newest first."}):(0,Dt.jsx)("ul",{className:"m-0 flex list-none flex-col gap-2 p-0",children:t.recent.map(i)})]})}function tPt(){let t=$r(Dd),e=$r(u=>u.storageOk),r=mo(u=>u.say),[n,a]=(0,Vv.useState)(null),[i,o]=(0,Vv.useState)(null),s=(0,Vv.useId)();(0,Vv.useEffect)(()=>{let u=i?.url;return()=>{u&&URL.revokeObjectURL(u)}},[i?.url]);let l=async()=>{let u=$r.getState().exportData(),d=JSON.stringify(u,null,2),f=new Blob([d],{type:"application/json"}),m=`gunsemble-${(t?.name??"guest").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"profile"}-${new Date().toISOString().slice(0,10)}.json`;o({name:m,url:URL.createObjectURL(f),json:d});let y=await rj(m,f);a(y==="saved"?{tone:"ok",text:"File saved. If nothing downloaded, use the link below."}:y==="declined"?{tone:"info",text:"Saving was cancelled. You can still save it by hand below."}:{tone:"info",text:"This page could not start a download. Save it by hand below."})},c=async u=>{if(!u)return;let d=await u.text().catch(()=>""),f=$r.getState().importData(d);if(!f.ok){a({tone:"bad",text:f.error});return}let h=f.name?`Imported ${f.name} with ${f.builds} saved ${f.builds===1?"build":"builds"}. It is now the active profile.`:`Added ${f.builds} saved ${f.builds===1?"build":"builds"} from the file.`;a({tone:"ok",text:h}),r(h)};return(0,Dt.jsxs)("div",{className:"flex flex-col gap-5",children:[(0,Dt.jsx)("p",{className:"text-sm leading-relaxed text-fog-300",children:"Profiles and saved builds live in this browser on this device. Nothing is backed up, and nothing follows you to another device. To keep a copy or move to another device, export a file here and import it there."}),e?null:(0,Dt.jsx)("output",{className:"rounded-md border border-warn/50 p-3 text-sm text-warn",children:"This browser is blocking storage, so nothing is being kept between visits. Export a file before you close the page."}),(0,Dt.jsxs)("section",{children:[(0,Dt.jsx)("h3",{className:$C,children:"Export"}),(0,Dt.jsx)("p",{className:"mb-3 text-sm text-fog-400",children:t?`${t.name}'s profile, favourites and saved builds as one file.`:"The guest's saved builds and favourites as one file."}),(0,Dt.jsxs)($e,{variant:"primary",onClick:()=>void l(),children:[(0,Dt.jsx)(XI,{size:16})," Export file"]}),i?(0,Dt.jsxs)("div",{className:"mt-3 flex flex-col gap-2 text-sm",children:[(0,Dt.jsxs)("a",{href:i.url,download:i.name,className:"w-fit text-accent underline underline-offset-2",children:["Save ",i.name]}),(0,Dt.jsxs)("details",{className:"text-fog-400",children:[(0,Dt.jsx)("summary",{className:"min-h-10 cursor-pointer py-2",children:"Copy as text instead"}),(0,Dt.jsx)("textarea",{readOnly:!0,value:i.json,"aria-label":"Exported profile as text",onFocus:u=>u.currentTarget.select(),className:"mt-1 h-32 w-full rounded-md border border-ink-500 bg-ink-900 p-2 font-mono text-xs text-fog-200"})]})]}):null]}),(0,Dt.jsxs)("section",{children:[(0,Dt.jsx)("h3",{className:$C,children:"Import"}),(0,Dt.jsx)("p",{className:"mb-3 text-sm text-fog-400",children:"Choose a file you exported before. A profile file is added as a new profile; a guest file adds its builds to whoever is active now."}),(0,Dt.jsxs)("label",{htmlFor:s,className:"inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-ink-500 px-4 text-sm font-medium text-fog-100 hover:border-accent hover:text-accent has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",children:[(0,Dt.jsx)(qI,{size:16})," Choose a file",(0,Dt.jsx)("input",{id:s,type:"file",accept:"application/json,.json",className:"sr-only",onChange:u=>{c(u.target.files?.[0]),u.target.value=""}})]})]}),n?(0,Dt.jsx)("output",{className:`text-sm ${n.tone==="ok"?"text-ok":n.tone==="bad"?"text-bad":"text-fog-300"}`,children:n.text}):null]})}function Xje(){let t=mo(n=>n.dialog),e=mo(n=>n.close),r=n=>!n&&e();return(0,Dt.jsxs)(Dt.Fragment,{children:[(0,Dt.jsx)(oc,{open:t==="switch",onOpenChange:r,title:"Switch profile",description:"Each profile keeps its own builds and favourites.",className:`${Ej} sm:w-[min(92vw,480px)]`,children:t==="switch"?(0,Dt.jsx)(QIt,{}):null}),(0,Dt.jsx)(oc,{open:t==="builds",onOpenChange:r,title:"My builds",className:`${Ej} sm:w-[min(92vw,560px)]`,children:t==="builds"?(0,Dt.jsx)(JIt,{}):null}),(0,Dt.jsx)(oc,{open:t==="favourites",onOpenChange:r,title:"Favourites and recent",description:"Starred firearms and makers, and the last 12 firearms you opened.",className:`${Ej} sm:w-[min(92vw,560px)]`,children:t==="favourites"?(0,Dt.jsx)(ePt,{}):null}),(0,Dt.jsx)(oc,{open:t==="data",onOpenChange:r,title:"Export and import",className:`${Ej} sm:w-[min(92vw,520px)]`,children:t==="data"?(0,Dt.jsx)(tPt,{}):null})]})}var Zc=Z(_e());m4();Dm();RR();var Yt=Z(Se()),i6="gs-eyebrow mb-1.5 block",Kje="mt-1.5 text-xs leading-relaxed text-fog-500";function qje({value:t,onChange:e,name:r}){let n=C7.find(a=>a.value===t);return(0,Yt.jsxs)("fieldset",{className:"m-0 border-0 p-0",children:[(0,Yt.jsxs)("legend",{className:i6,children:["Colour",n?(0,Yt.jsx)("span",{className:"ml-2 text-fog-300 normal-case tracking-normal",children:n.name}):null]}),(0,Yt.jsx)("div",{className:"flex flex-wrap gap-2",children:C7.map(a=>(0,Yt.jsxs)("label",{title:a.name,className:"relative grid h-10 w-10 cursor-pointer place-items-center rounded-full has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",children:[(0,Yt.jsx)("input",{type:"radio",name:r,value:a.value,checked:t===a.value,onChange:()=>e(a.value),"aria-label":a.name,className:"peer sr-only"}),(0,Yt.jsx)("span",{style:{background:a.value},className:"grid h-7 w-7 place-items-center rounded-full ring-offset-2 ring-offset-ink-850 peer-checked:ring-2 peer-checked:ring-fog-100",children:t===a.value?(0,Yt.jsx)(Fi,{size:14,className:"text-ink-950",strokeWidth:3}):null})]},a.value))})]})}function jje({value:t,onChange:e,id:r}){return(0,Yt.jsxs)("div",{children:[(0,Yt.jsxs)("label",{htmlFor:r,className:i6,children:["Home state"," ",(0,Yt.jsx)("span",{className:"normal-case tracking-normal text-fog-500",children:"(optional)"})]}),(0,Yt.jsxs)(Ju,{id:r,value:t,onChange:n=>e(n.target.value),children:[(0,Yt.jsx)("option",{value:"",children:"Not set"}),yf.map(n=>(0,Yt.jsx)("option",{value:n.code,children:n.name},n.code))]}),(0,Yt.jsx)("p",{className:Kje,children:"Pre-fills the ship-to check. It does not change what is shown as legal anywhere."})]})}var Yje="Saved on this device only. This is not an account: there is no password, nothing is sent anywhere, and your builds do not follow you to another device. Export a file to move them.";function rPt(){let t=mo(b=>b.close),e=mo(b=>b.say),r=$r(b=>b.guest),n=$r(b=>b.rev),a=(0,Zc.useMemo)(()=>mp(null).length,[n]),i=a>0||r.favouriteFirearms.length+r.favouriteMakers.length>0,[o,s]=(0,Zc.useState)(""),[l,c]=(0,Zc.useState)(C7[0].value),[u,d]=(0,Zc.useState)(""),[f,h]=(0,Zc.useState)(!0),m=(0,Zc.useId)(),y=$r(b=>b.profiles.length)>=12,w=()=>{let b=$r.getState().create({name:o,color:l,homeState:u||null,adoptGuest:i&&f});b&&(t(),e(`Profile ${b.name} is ready on this device.`))};return(0,Yt.jsxs)("form",{className:"flex flex-col gap-5",onSubmit:b=>{b.preventDefault(),w()},children:[(0,Yt.jsxs)("div",{className:"flex items-center gap-3",children:[(0,Yt.jsx)(xv,{profile:{name:o||"?",color:l},size:48}),(0,Yt.jsxs)("div",{className:"min-w-0 flex-1",children:[(0,Yt.jsx)("label",{htmlFor:`${m}-name`,className:i6,children:"Name"}),(0,Yt.jsx)(To,{id:`${m}-name`,value:o,maxLength:40,autoFocus:!0,autoComplete:"off",placeholder:"What should we call you?",onChange:b=>s(b.target.value)})]})]}),(0,Yt.jsx)(qje,{value:l,onChange:c,name:`${m}-color`}),(0,Yt.jsx)(jje,{id:`${m}-state`,value:u,onChange:d}),i?(0,Yt.jsxs)("label",{className:"flex min-h-10 cursor-pointer items-start gap-3 rounded-md border border-ink-600 bg-ink-900/60 p-3 text-sm",children:[(0,Yt.jsx)("input",{type:"checkbox",checked:f,onChange:b=>h(b.target.checked),className:"mt-0.5 h-4 w-4 accent-[var(--color-accent)]"}),(0,Yt.jsxs)("span",{children:["Keep what I have so far in this profile",(0,Yt.jsxs)("span",{className:"block text-xs text-fog-500",children:[a," saved ",a===1?"build":"builds"," and your starred firearms move over from the guest set."]})]})]}):null,(0,Yt.jsx)("p",{className:"text-xs leading-relaxed text-fog-400",children:Yje}),y?(0,Yt.jsx)("p",{className:"text-sm text-warn",children:"This device already has 12 profiles. Delete one to make room."}):null,(0,Yt.jsxs)("div",{className:"flex justify-end gap-2",children:[(0,Yt.jsx)($e,{variant:"ghost",onClick:t,children:"Cancel"}),(0,Yt.jsx)($e,{type:"submit",variant:"primary",disabled:!o.trim()||y,children:"Create profile"})]})]})}function nPt({profile:t}){let e=mo(M=>M.close),r=mo(M=>M.say),[n,a]=(0,Zc.useState)(t.name),[i,o]=(0,Zc.useState)(t.color),[s,l]=(0,Zc.useState)(t.homeState??""),[c,u]=(0,Zc.useState)(t.email??""),[d,f]=(0,Zc.useState)(t.prefs.view),[h,m]=(0,Zc.useState)(t.prefs.units),[y,w]=(0,Zc.useState)(t.prefs.replayTutorial),[b,S]=(0,Zc.useState)(!1),x=(0,Zc.useId)(),v=(0,Zc.useMemo)(()=>mp(t.id).length,[t.id]),k=()=>{n.trim()&&($r.getState().update(t.id,{name:n,color:i,homeState:s||null,email:c,prefs:{view:d,units:h,replayTutorial:y}}),e(),r("Profile updated."))};return b?(0,Yt.jsxs)("div",{className:"flex flex-col gap-4",role:"alertdialog","aria-labelledby":`${x}-del`,children:[(0,Yt.jsxs)("p",{id:`${x}-del`,className:"font-display text-lg font-semibold",children:["Delete ",t.name,"?"]}),(0,Yt.jsxs)("p",{className:"text-sm leading-relaxed text-fog-300",children:["This removes the profile and its ",v," saved"," ",v===1?"build":"builds"," from this device. Nothing else is touched, and there is no copy anywhere else. Export the profile first if you may want it back."]}),(0,Yt.jsxs)("div",{className:"flex flex-wrap justify-end gap-2",children:[(0,Yt.jsx)($e,{variant:"ghost",onClick:()=>S(!1),children:"Keep this profile"}),(0,Yt.jsxs)($e,{variant:"danger",onClick:()=>{$r.getState().remove(t.id),e(),r(`Deleted ${t.name}. You are browsing as a guest.`)},children:[(0,Yt.jsx)(Yb,{size:16})," Delete profile"]})]})]}):(0,Yt.jsxs)("form",{className:"flex flex-col gap-5",onSubmit:M=>{M.preventDefault(),k()},children:[(0,Yt.jsxs)("div",{className:"flex items-center gap-3",children:[(0,Yt.jsx)(xv,{profile:{name:n||"?",color:i},size:48}),(0,Yt.jsxs)("div",{className:"min-w-0 flex-1",children:[(0,Yt.jsx)("label",{htmlFor:`${x}-name`,className:i6,children:"Name"}),(0,Yt.jsx)(To,{id:`${x}-name`,value:n,maxLength:40,autoComplete:"off",onChange:M=>a(M.target.value)})]})]}),(0,Yt.jsx)(qje,{value:i,onChange:o,name:`${x}-color`}),(0,Yt.jsx)(jje,{id:`${x}-state`,value:s,onChange:l}),(0,Yt.jsxs)("div",{className:"grid gap-4 sm:grid-cols-2",children:[(0,Yt.jsxs)("div",{children:[(0,Yt.jsx)("label",{htmlFor:`${x}-view`,className:i6,children:"Preferred view"}),(0,Yt.jsxs)(Ju,{id:`${x}-view`,value:d,onChange:M=>f(M.target.value==="detailed"?"detailed":"simple"),children:[(0,Yt.jsx)("option",{value:"simple",children:"Simple"}),(0,Yt.jsx)("option",{value:"detailed",children:"Detailed"})]})]}),(0,Yt.jsxs)("div",{children:[(0,Yt.jsx)("label",{htmlFor:`${x}-units`,className:i6,children:"Units"}),(0,Yt.jsxs)(Ju,{id:`${x}-units`,value:h,onChange:M=>m(M.target.value==="metric"?"metric":"imperial"),children:[(0,Yt.jsx)("option",{value:"imperial",children:"Inches and ounces"}),(0,Yt.jsx)("option",{value:"metric",children:"Millimetres and grams"})]})]})]}),(0,Yt.jsxs)("div",{className:"flex min-h-10 items-center justify-between gap-4",children:[(0,Yt.jsx)("label",{htmlFor:`${x}-replay`,className:"text-sm",children:"Show the tutorial again next time"}),(0,Yt.jsx)(dh,{id:`${x}-replay`,checked:y,onCheckedChange:w})]}),(0,Yt.jsxs)("div",{children:[(0,Yt.jsxs)("label",{htmlFor:`${x}-email`,className:i6,children:["Email"," ",(0,Yt.jsx)("span",{className:"normal-case tracking-normal text-fog-500",children:"(optional)"})]}),(0,Yt.jsx)(To,{id:`${x}-email`,type:"email",value:c,maxLength:120,autoComplete:"off",onChange:M=>u(M.target.value)}),(0,Yt.jsx)("p",{className:Kje,children:"Stored only on this device and used for nothing. Leave it empty if you like."})]}),(0,Yt.jsx)("p",{className:"text-xs leading-relaxed text-fog-400",children:Yje}),(0,Yt.jsxs)("div",{className:"flex flex-wrap items-center justify-between gap-2",children:[(0,Yt.jsxs)($e,{variant:"danger",onClick:()=>S(!0),children:[(0,Yt.jsx)(Yb,{size:16})," Delete profile"]}),(0,Yt.jsxs)("div",{className:"flex gap-2",children:[(0,Yt.jsx)($e,{variant:"ghost",onClick:e,children:"Cancel"}),(0,Yt.jsx)($e,{type:"submit",variant:"primary",disabled:!n.trim(),children:"Save changes"})]})]})]})}function Zje(){let t=mo(n=>n.dialog),e=mo(n=>n.close),r=$r(Dd);return(0,Yt.jsxs)(Yt.Fragment,{children:[(0,Yt.jsx)(oc,{open:t==="create",onOpenChange:n=>!n&&e(),title:"Create a profile",description:"A name for your builds and favourites on this device.",className:xe("z-[800] sm:w-[min(92vw,480px)]"),children:t==="create"?(0,Yt.jsx)(rPt,{}):null}),(0,Yt.jsx)(oc,{open:t==="edit"&&r!==null,onOpenChange:n=>!n&&e(),title:"Edit profile",description:"Saved on this device.",className:"z-[800] sm:w-[min(92vw,520px)]",children:t==="edit"&&r?(0,Yt.jsx)(nPt,{profile:r},r.id):null})]})}var ld=Z(Se()),Qje=!1;function aPt(){let t=mo(r=>r.toast),e=mo(r=>r.dismissToast);return(0,Wv.useEffect)(()=>{if(!t)return;let r=window.setTimeout(e,4500);return()=>window.clearTimeout(r)},[t,e]),t?(0,ld.jsx)("div",{className:"pointer-events-none fixed inset-x-0 top-3 z-[800] flex justify-center px-4",children:(0,ld.jsx)("output",{className:"gs-root gs-glass pointer-events-auto max-w-md bg-ink-850/95 px-4 py-2.5 text-sm text-fog-100 shadow-panel",children:t.text},t.id)}):null}function iPt(){let t=mo(n=>n.offer),e=Ze(n=>n.dialog!==null);return!t||e?null:(0,ld.jsxs)("section",{"aria-label":"Keep your builds under a name",className:"gs-root gs-glass fixed bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] left-3 right-3 z-[800] bg-ink-850/95 p-4 shadow-panel sm:bottom-5 sm:left-5 sm:right-auto sm:w-80",children:[(0,ld.jsx)("p",{className:"font-display text-base font-semibold",children:"Keep your builds under a name on this device?"}),(0,ld.jsx)("p",{className:"mt-1 text-sm text-fog-400",children:"A profile keeps your builds and favourites together here. It is not an account, and you do not need one to keep building."}),(0,ld.jsxs)("div",{className:"mt-3 flex gap-2",children:[(0,ld.jsx)($e,{variant:"primary",onClick:()=>mo.getState().open("create"),children:"Create profile"}),(0,ld.jsx)($e,{variant:"ghost",onClick:()=>{$r.getState().dismissOffer(),mo.getState().setOffer(!1)},children:"Not now"})]})]})}function $je(){let t=$r(i=>i.hydrated),e=$r(Dd),r=e?.id??null,n=e?.homeState??null,a=e?.prefs.view??null;return(0,Wv.useEffect)(()=>{$r.getState().hydrate()},[]),(0,Wv.useEffect)(()=>{if(!t||Qje)return;Qje=!0;let i=Dd($r.getState());i&&mo.getState().say(`Welcome back, ${i.name}.`)},[t]),(0,Wv.useEffect)(()=>{r&&n&&xw.getState().setShipToState(n)},[r,n]),(0,Wv.useEffect)(()=>{a&&Ze.getState().layout!==a&&Ze.getState().setLayout(a)},[a]),(0,Wv.useEffect)(()=>Ze.subscribe((i,o)=>{if(i.layout===o.layout)return;let s=Dd($r.getState());s&&s.prefs.view!==i.layout&&$r.getState().update(s.id,{prefs:{view:i.layout}})}),[]),(0,Wv.useEffect)(()=>{if(!t)return;let i=o=>{o&&$r.getState().noteRecent(o)};return i(ue.getState().build?.firearmId),ue.subscribe((o,s)=>{o.build?.firearmId!==s.build?.firearmId&&i(o.build?.firearmId)})},[t]),(0,Wv.useEffect)(()=>{if(!t)return;let i=Sf.getState().builds.length;return Sf.subscribe(o=>{let s=o.builds.length>i;i=o.builds.length;let l=$r.getState();s&&l.activeId===null&&l.profiles.length===0&&!l.offerDismissed&&mo.getState().setOffer(!0)})},[t]),(0,ld.jsxs)(ld.Fragment,{children:[(0,ld.jsx)(aPt,{}),(0,ld.jsx)(iPt,{}),(0,ld.jsx)(Zje,{}),(0,ld.jsx)(Xje,{})]})}var Za=Z(_e()),aYe=Z(Ch());Gn();var vb=Z(Se()),oPt=[{state:"CONFIRMED",text:"A source says it fits this firearm."},{state:"UNVERIFIED",text:"Also called Check fit. No source confirms it yet, so ask before you buy."},{state:"INCOMPATIBLE",text:"A source says it will not fit."}],sPt=[{id:"home-search",anchors:["home-search"],selectors:['form[aria-label="Search firearms"]'],title:"Find any firearm",body:()=>"Type a make or model, such as Glock 19 or Benelli M4, then pick it from the list to open it.",scroll:!0,prefer:["below","right","above","left"]},{id:"home-model",anchors:["home-model"],selectors:['section[aria-label="Interactive 3D model"]'],title:"Turn the model",body:t=>t?"This 3D model is live. Drag a finger across it to turn it. It is an illustration, not a photo.":"This 3D model is live. Click and drag it to turn it. It is an illustration, not a photo.",interactive:!0,scroll:!0,prefer:["left","right","below","above"]},{id:"home-launch",anchors:["home-launch"],selectors:['a[href$="/configurator"]'],title:"Open the configurator",body:()=>"This opens the full builder, where you can change parts and see what is documented to fit.",scroll:!0,prefer:["below","right","above","left"]}],lPt=[{id:"stage",anchors:["stage"],selectors:["canvas"],title:"Move the model",body:t=>t?"Drag one finger to turn it. Pinch to zoom, and drag with two fingers to slide it. Try it now.":"Drag to turn it. Scroll to zoom, and right-drag to slide it. Try it now.",interactive:!0,prefer:["right","left","below","above"]},{id:"find",anchors:["search","firearm-name"],selectors:['[aria-label="Search firearms, parts, makers"]','[aria-label$="Choose another firearm"]','[aria-label="Choose a firearm"]'],title:"Find a firearm",body:t=>t?"Search for a firearm, a part or a maker. Or tap the firearm's name to switch to another one.":"Search for a firearm, a part or a maker. Or click the firearm's name to switch to another one.",prefer:["below","right","left","above"]},{id:"parts",anchors:["categories"],selectors:['[aria-label="Parts by category"]'],title:"Change a part",body:t=>t?"Open Parts, pick a category such as optics or grips, then tap a part to try it on the model.":"Pick a category here, such as optics or grips, then choose a part to try it on the model.",prefer:["below","right","above","left"]},{id:"fit",anchors:[],title:"What the fit labels mean",body:()=>(0,vb.jsxs)(vb.Fragment,{children:[(0,vb.jsx)("ul",{className:"mt-2 space-y-2",children:oPt.map(t=>(0,vb.jsxs)("li",{className:"flex flex-col items-start gap-1",children:[(0,vb.jsx)(Cc,{state:t.state}),(0,vb.jsx)("span",{className:"text-[13px] leading-snug text-fog-300",children:t.text})]},t.state))}),(0,vb.jsx)("p",{className:"mt-3 text-[13px] leading-snug text-fog-200",children:"The 3D model is illustrative. The retailer or maker confirms how a part physically fits."})]})},{id:"summary",anchors:["summary"],selectors:['[aria-label^="Your build:"]'],title:"Your build so far",body:()=>"See the parts you added, the estimated total, and how many parts still need a fit check.",prefer:["left","below","right","above"]},{id:"save",anchors:["save","share","more"],selectors:['[aria-label="More"]'],title:"Save and share",body:()=>"Save keeps this build so you can open it again. Share gives you a link and a picture to send.",prefer:["below","left","right","above"]},{id:"chat",anchors:["chat"],title:"Ask what you are looking for",body:()=>"Open the chat tab and say what you need, like a red dot sight for a Glock 19.",prefer:["above","left","right","below"]},{id:"profile",anchors:["profile"],title:"Your profile",body:()=>"Your profile and preferences are here, and you can replay this tour from the same menu.",prefer:["below","left","right","above"]}],Jje={home:sPt,configurator:lPt};var Ni=Z(Se()),Ij=6,mc=12,tS=14,the=340,cPt=640,uPt=1500,eYe=t=>new Promise(e=>setTimeout(e,t)),rhe=t=>t.anchors.length>0||!!t.selectors;function iYe(t,e){if(!t.isConnected||t.closest("[inert]"))return!1;let r=t.getBoundingClientRect();if(r.width<2||r.height<2)return!1;let n=getComputedStyle(t);return!(n.visibility==="hidden"||n.display==="none"||e&&(r.right<=0||r.bottom<=0||r.left>=window.innerWidth||r.top>=window.innerHeight))}function tYe(t){let e=!t.scroll,r=[...t.anchors.map(n=>`[data-tour="${n}"]`),...t.selectors??[]];for(let n of r){let a;try{a=document.querySelectorAll(n)}catch{continue}for(let i of a)if(iYe(i,e))return i}return null}function dPt(t){let e=window.innerWidth,r=window.innerHeight,n=Math.max(0,t.left-Ij),a=Math.max(0,t.top-Ij),i=Math.min(e,t.right+Ij),o=Math.min(r,t.bottom+Ij);return{x:n,y:a,w:Math.max(0,i-n),h:Math.max(0,o-a)}}var fPt=(t,e)=>!!t&&Math.abs(t.x-e.x)<.5&&Math.abs(t.y-e.y)<.5&&Math.abs(t.w-e.w)<.5&&Math.abs(t.h-e.h)<.5;function hPt(t,e){let r=Math.min(t.x+t.w,e.x+e.w)-Math.max(t.x,e.x),n=Math.min(t.y+t.h,e.y+e.h)-Math.max(t.y,e.y);return r>0&&n>0?r*n:0}function pPt(t,e,r,n,a){let i=d=>Math.min(Math.max(mc,d),Math.max(mc,r-e.w-mc)),o=d=>Math.min(Math.max(mc,d),Math.max(mc,n-e.h-mc)),s={right:{left:t.x+t.w+tS,top:o(t.y+t.h/2-e.h/2),fits:t.x+t.w+tS+e.w<=r-mc},left:{left:t.x-tS-e.w,top:o(t.y+t.h/2-e.h/2),fits:t.x-tS-e.w>=mc},below:{left:i(t.x+t.w/2-e.w/2),top:t.y+t.h+tS,fits:t.y+t.h+tS+e.h<=n-mc},above:{left:i(t.x+t.w/2-e.w/2),top:t.y-tS-e.h,fits:t.y-tS-e.h>=mc}};for(let d of a)if(s[d].fits)return s[d];let l=[{left:i(r),top:o(n)},{left:mc,top:o(n)},{left:i(r),top:mc},{left:mc,top:mc},...a.map(d=>({left:i(s[d].left),top:o(s[d].top)}))],c=l[0],u=Number.POSITIVE_INFINITY;for(let d of l){let f=hPt(t,{x:d.left,y:d.top,w:e.w,h:e.h});f<u&&(c=d,u=f)}return c}function mPt(){let t=document.createElement("div");return t.setAttribute("aria-hidden","true"),t.style.cssText="position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:var(--gs-bottom-bar, 0px)",document.body.appendChild(t),t}function rYe(t){let[e,r]=(0,Za.useState)(!1);return(0,Za.useEffect)(()=>{if(typeof window.matchMedia!="function")return;let n=window.matchMedia(t),a=()=>r(n.matches);return a(),n.addEventListener?.("change",a),window.addEventListener("resize",a),()=>{n.removeEventListener?.("change",a),window.removeEventListener("resize",a)}},[t]),e}var nYe=t=>t==="home"?"home":t==="configurator"?"configurator":null;function oYe(){let t=Nl(),e=(0,Za.useRef)(t);e.current=t;let r=Uw(),n=rYe("(pointer: coarse)"),a=rYe("(prefers-reduced-motion: reduce)"),[i,o]=(0,Za.useState)(null),[s,l]=(0,Za.useState)(0),[c,u]=(0,Za.useState)(null),[d,f]=(0,Za.useState)(0),[h,m]=(0,Za.useState)({w:1280,h:800}),[y,w]=(0,Za.useState)({w:the,h:220}),[b,S]=(0,Za.useState)(!1),x=(0,Za.useRef)(0),v=(0,Za.useRef)(null),k=(0,Za.useRef)(1),M=(0,Za.useRef)(null),T=(0,Za.useRef)(null),C=(0,Za.useRef)(null),E=(0,Za.useId)(),I=(0,Za.useId)(),P=(0,Za.useCallback)(()=>{o(null),u(null),S(!1);let Y=T.current;T.current=null,Y!==null&&Math.abs(window.scrollY-Y)>1&&window.scrollTo(0,Y);let te=M.current;M.current=null,te?.isConnected&&te.focus({preventScroll:!0})},[]),L=(0,Za.useCallback)(async(Y,te)=>{let ce=++x.current,Ae=()=>x.current===ce;if(te||await ZHe(),!Ae())return;let pe=Date.now(),ve=Y==="configurator"?25e3:6e3;for(;Ae()&&ue.getState().status!=="ready";){if(Date.now()-pe>ve){if(Y==="configurator")return;break}await eYe(150)}if(!Ae()||(await eYe(400),!Ae())||!te&&sue(Y))return;let Ve=Jje[Y].filter(Je=>!rhe(Je)||tYe(Je));Ve.some(rhe)&&(nVe(Y),M.current=document.activeElement instanceof HTMLElement?document.activeElement:null,T.current=window.scrollY,k.current=1,S(!1),u(null),l(0),o({id:Y,steps:Ve}))},[]),O=t.current;(0,Za.useEffect)(()=>{o(null);let Y=nYe(O);if(!Y)return;let te=v.current===Y;if(te)v.current=null;else if(sue(Y))return;return L(Y,te),()=>{x.current++}},[O,L]),(0,Za.useEffect)(()=>aVe(Y=>{let te=nYe(e.current.current),ce=Y.which??te;if(ce){if(ce!==te){v.current=ce,e.current.go(ce);return}o(null),L(ce,!0)}}),[L]);let B=i?.steps??[],F=!!i&&s>=B.length,V=i&&!F?B[s]:null,W=!!V&&rhe(V),j=(0,Za.useCallback)(()=>{l(Y=>{let te=k.current<0?Y-1:Y+1;return te<0?(k.current=1,Y+1):te})},[]),K=B.length,ne=(0,Za.useCallback)(()=>{k.current=1,s>=K?P():l(s+1)},[s,K,P]),ie=(0,Za.useCallback)(()=>{k.current=-1,l(Math.max(0,s-1))},[s]);(0,Za.useEffect)(()=>{if(!i)return;let Y=()=>m(Je=>Je.w===window.innerWidth&&Je.h===window.innerHeight?Je:{w:window.innerWidth,h:window.innerHeight});if(Y(),!V||!W)return u(null),window.addEventListener("resize",Y),()=>window.removeEventListener("resize",Y);let te=mPt(),ce=null,Ae=!1,pe=performance.now();u(null);let ve=()=>{if(Y(),(!ce||!iYe(ce,!V.scroll))&&(ce=tYe(V),ce&&V.scroll&&!Ae&&(Ae=!0,ce.scrollIntoView({block:"center",inline:"nearest"}))),!ce){performance.now()-pe>uPt&&j();return}pe=performance.now();let Je=dPt(ce.getBoundingClientRect());u(wt=>fPt(wt,Je)?wt:Je),f(te.offsetHeight)};ve();let Ve=window.setInterval(ve,100);return window.addEventListener("resize",ve),window.addEventListener("scroll",ve,!0),window.visualViewport?.addEventListener("resize",ve),()=>{window.clearInterval(Ve),te.remove(),window.removeEventListener("resize",ve),window.removeEventListener("scroll",ve,!0),window.visualViewport?.removeEventListener("resize",ve)}},[i,V,W,j]);let Me=!!i&&(!W||c!==null);if((0,Za.useEffect)(()=>{if(!Me)return;let Y=requestAnimationFrame(()=>S(!0));return()=>cancelAnimationFrame(Y)},[Me]),(0,Za.useEffect)(()=>{let Y=C.current;if(!Y||!Me)return;let te=()=>w(Ae=>Math.abs(Ae.w-Y.offsetWidth)<1&&Math.abs(Ae.h-Y.offsetHeight)<1?Ae:{w:Y.offsetWidth,h:Y.offsetHeight});if(te(),typeof ResizeObserver>"u")return;let ce=new ResizeObserver(te);return ce.observe(Y),()=>ce.disconnect()},[Me]),(0,Za.useEffect)(()=>{if(!Me)return;let Y=requestAnimationFrame(()=>C.current?.focus({preventScroll:!0}));return()=>cancelAnimationFrame(Y)},[Me,s]),(0,Za.useEffect)(()=>{if(!i)return;let Y=te=>{if(te.defaultPrevented||te.altKey||te.ctrlKey||te.metaKey)return;if(te.key==="Escape"){te.preventDefault(),P();return}let ce=te.target instanceof Element?te.target:null,Ae=!!ce&&!!C.current?.contains(ce),pe=!ce||ce===document.body||ce===document.documentElement;if(!(Ae||pe))return;let ve=!!ce?.closest("button, a");te.key==="ArrowRight"||te.key==="Enter"&&!ve?(te.preventDefault(),ne()):te.key==="ArrowLeft"&&(te.preventDefault(),ie())};return window.addEventListener("keydown",Y,!0),()=>window.removeEventListener("keydown",Y,!0)},[i,ne,ie,P]),!i||typeof document>"u")return null;let me=h.w<cPt,oe=b&&!a,ge="220ms cubic-bezier(0.2, 0, 0, 1)",Ie=Y=>oe?{transition:Y.split(",").map(te=>`${te} ${ge}`).join(", ")}:{},Le="pointer-events-auto absolute bg-ink-950/70",Te=Y=>`${Math.max(0,Y)}px`,Ne=c?[{l:0,t:0,w:h.w,h:c.y},{l:0,t:c.y+c.h,w:h.w,h:h.h-c.y-c.h},{l:0,t:c.y,w:c.x,h:c.h},{l:c.x+c.w,t:c.y,w:h.w-c.x-c.w,h:c.h}]:[{l:0,t:0,w:h.w,h:h.h}],st=!me&&c!==null&&!F,Ge=me&&c!==null&&!F,Fe;if(st&&c&&V){let Y=pPt(c,y,h.w,h.h,V.prefer??["right","left","below","above"]);Fe={left:Y.left,top:Y.top,width:`min(${the}px, calc(100vw - ${mc*2}px))`,...Ie("left,top")}}else if(Ge&&c){let Y=c.y,te=h.h-(c.y+c.h)-d,ce=Y>te;Fe={left:mc,right:mc,marginInline:"auto",maxWidth:440,...ce?{top:"max(12px, env(safe-area-inset-top))"}:{bottom:`calc(${d}px + max(12px, env(safe-area-inset-bottom)))`}}}else Fe={left:mc,right:mc,top:"50%",transform:"translateY(-50%)",marginInline:"auto",width:`min(${the+40}px, calc(100vw - ${mc*2}px))`};let he=F?"That is the tour":V?.title??"",ae=F?"Tour complete":`Step ${s+1} of ${K}`;return(0,aYe.createPortal)((0,Ni.jsxs)("div",{className:"gs-tour fixed inset-0 z-[900] font-sans",style:{...r,pointerEvents:"none"},"data-tutorial":"host",children:[(0,Ni.jsx)("div",{className:"sr-only","aria-live":"polite","aria-atomic":"true",children:Me?`${ae}: ${he}`:""}),Ne.map((Y,te)=>(0,Ni.jsx)("div",{"aria-hidden":"true",className:Le,style:{left:Te(Y.l),top:Te(Y.t),width:Te(Y.w),height:Te(Y.h),...Ie("left,top,width,height")}},te)),c?(0,Ni.jsxs)(Ni.Fragment,{children:[(0,Ni.jsx)("div",{"aria-hidden":"true",className:"pointer-events-none absolute rounded-[10px] border-2 border-accent",style:{left:c.x,top:c.y,width:c.w,height:c.h,...Ie("left,top,width,height")}}),V?.interactive?null:(0,Ni.jsx)("div",{"aria-hidden":"true",className:"pointer-events-auto absolute",style:{left:c.x,top:c.y,width:c.w,height:c.h}})]}):null,Me?(0,Ni.jsxs)("div",{ref:C,role:"dialog","aria-labelledby":E,"aria-describedby":I,tabIndex:-1,className:xe("pointer-events-auto absolute max-h-[calc(100dvh-24px)] overflow-y-auto rounded-panel border border-ink-500 bg-ink-850 p-4 shadow-panel outline-none"),style:Fe,children:[(0,Ni.jsxs)("div",{className:"flex items-center justify-between gap-3",children:[(0,Ni.jsx)("p",{className:"gs-eyebrow",children:F?ae:(0,Ni.jsxs)(Ni.Fragment,{children:["Step ",(0,Ni.jsx)("span",{className:"gs-num text-accent",children:s+1})," ","of ",(0,Ni.jsx)("span",{className:"gs-num",children:K})]})}),F?null:(0,Ni.jsx)("div",{className:"flex min-w-0 flex-1 justify-end gap-1","aria-hidden":"true",children:B.map((Y,te)=>(0,Ni.jsx)("span",{className:xe("h-1 w-4 max-w-full rounded-full",te<=s?"bg-accent":"bg-ink-600")},Y.id))})]}),(0,Ni.jsx)("h2",{id:E,className:"mt-2 font-display text-xl font-semibold leading-tight text-fog-50",children:he}),(0,Ni.jsx)("div",{id:I,className:"mt-1.5 text-[14px] leading-relaxed text-fog-300",children:F?(0,Ni.jsx)("p",{children:"You can replay this tour any time from the More menu or your profile menu."}):V?V.id==="fit"?V.body(n):(0,Ni.jsx)("p",{children:V.body(n)}):null}),(0,Ni.jsxs)("div",{className:"mt-4 flex items-center justify-between gap-2",children:[F?(0,Ni.jsx)("span",{}):(0,Ni.jsx)($e,{variant:"ghost",onClick:P,children:"Skip tour"}),(0,Ni.jsxs)("div",{className:"flex items-center gap-2",children:[s>0?(0,Ni.jsxs)($e,{variant:"secondary",onClick:ie,children:[(0,Ni.jsx)(Zd,{size:16,"aria-hidden":"true"}),"Back"]}):null,(0,Ni.jsxs)($e,{variant:"primary",onClick:ne,children:[F?"Done":"Next",F?null:(0,Ni.jsx)(zh,{size:16,"aria-hidden":"true"})]})]})]})]}):null]}),document.body)}var Xv=Z(Se());function lYe(){return(0,sYe.useEffect)(()=>{$r.getState().consumeTutorialReplay()&&lue()},[]),(0,Xv.jsxs)(Xv.Fragment,{children:[(0,Xv.jsx)($je,{}),(0,Xv.jsx)(Vje,{}),(0,Xv.jsx)(oYe,{}),(0,Xv.jsx)(tVe,{})]})}var rS=Z(Se()),gPt=["home","configurator","dashboard"];function nhe(){let t=window.location.hash.replace(/^#/,"");return gPt.includes(t)?t:"home"}function bPt(){let[t,e]=(0,JC.useState)(nhe);(0,JC.useEffect)(()=>{let n=()=>e(nhe());return window.addEventListener("hashchange",n),()=>window.removeEventListener("hashchange",n)},[]);let r=(0,JC.useMemo)(()=>({href:n=>`#${n}`,go(n,a){a&&ue.getState().openCode(a),nhe()!==n&&(window.location.hash=n),e(n),window.scrollTo(0,0)},shareUrl:()=>null,current:t}),[t]);return(0,rS.jsxs)(KHe,{nav:r,children:[t==="configurator"?(0,rS.jsx)(Ife,{}):t==="dashboard"?(0,rS.jsx)(Lfe,{}):(0,rS.jsx)(Vfe,{}),(0,rS.jsx)(lYe,{}),(0,rS.jsx)(gsxRoot,{})]})}var cYe=document.getElementById("gunsemble");cYe&&(0,uYe.createRoot)(cYe).render((0,rS.jsx)(bPt,{}));})();
