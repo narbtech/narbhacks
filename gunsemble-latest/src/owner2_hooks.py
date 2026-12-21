@@ -2,7 +2,8 @@
 # 1) catalog: add the researched records for listed guns (a researched record replaces the listed one with the same id)
 #    and add magazine tags the stated capacity calls for (gsxFaFix only adds, never removes)
 rep('Xr=lk("firearms",zP,[...ove,...hve,...dve,...Pve,...nve,...Ove,...eve,...zve,...cve,...mve],t=>t.id,(t,e)=>t.status==="researched"&&e.status==="listed"),',
-    'Xr=gsxFaFix(lk("firearms",zP,[...ove,...hve,...dve,...Pve,...nve,...Ove,...eve,...zve,...cve,...mve,...GSX_SPEC_RECS],t=>t.id,(t,e)=>t.status==="researched"&&e.status==="listed")),')
+    'Xr=gsxFaFix(lk("firearms",zP,[...ove,...hve,...dve,...Pve,...nve,...Ove,...eve,...zve,...cve,...mve,...GSX_SPEC_RECS,...(typeof GSX_FA_ADD!=="undefined"?GSX_FA_ADD:[])],t=>t.id,(t,e)=>t.status==="researched"&&e.status==="listed")),')
+#    (and GSX_FA_ADD, real_home_builds.js: firearms the landing page's builds needed that the catalog did not have)
 # 2) balance: also report the build's height and thickness from the same 3D bounds (for the case-fit check)
 rep('    return { inches: inches, oal: oal, fromRear: Math.abs(cg - rear) / upi, trigFromRear: Math.abs(trig - rear) / upi };',
     '    return { inches: inches, oal: oal, hgt: (all.max.y - all.min.y) / upi, wid: (all.max.z - all.min.z) / upi, fromRear: Math.abs(cg - rear) / upi, trigFromRear: Math.abs(trig - rear) / upi };')
@@ -70,3 +71,12 @@ rep('onOpen:()=>{n(),r.go("configurator",s.code)}',
 #    A share link is put back by the page's first start-up only (gsxShareFirst), not on every return to the configurator.
 rep('let c=new URLSearchParams(window.location.search).get("build");c&&s.push(c);',
     'let c=new URLSearchParams(window.location.search).get("build");typeof gsxShareFirst==="function"&&(c=gsxShareFirst(c));c&&s.push(c);')
+
+# 7) rimfire (12-21): Ruger's Precision Rimfire is a bolt action that "Accepts all 10/22 magazines" (Ruger), but the
+#    base app's receiver check lets only "bolt"-tagged magazines on a bolt-action, so it refused the 10/22's and its
+#    reconcile swapped them for a CZ magazine. gsxRfMagOk (real_fit_parts.js) lets them stay on the rifles that take them.
+rep('if(!dPe(e,r,i))return', 'if(!dPe(e,r,i)&&!(typeof gsxRfMagOk==="function"&&gsxRfMagOk(t,e,r)))return')
+rep('let y=No(a,m);if(!y||dPe(m,y,i))continue;', 'let y=No(a,m);if(!y||dPe(m,y,i)||typeof gsxRfMagOk==="function"&&gsxRfMagOk(a,m,y))continue;')
+#    The reconcile also sets the stock's color from its style (a varmint stock comes in grey laminate or laminate). A
+#    factory stock copy can name its own colors (p.gsxFurn): CZ's 457 Varmint MTR has a walnut target stock.
+rep('let d=o?.p?.style,f=d?M1t[d]:void 0,', 'let d=o?.p?.style,f=o?.p?.gsxFurn||(d?M1t[d]:void 0),')
