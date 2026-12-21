@@ -22,6 +22,8 @@ rep('case"parkerized":return gi.phosphate("#4b4e4b")', 'case"parkerized":return 
 # black polymer and rubber
 rep('polymer:gi.polymer("#3b3c3f")', 'polymer:gi.polymer("#2c2d30")')
 rep('rubber:gi.rubber("#333336")', 'rubber:gi.rubber("#252527")')
+# nylon webbing for slings (src/real_sling.js); the photoreal family of the same name takes it from here
+rep('leather:{color:"#5b3922",metalness:0,roughness:.6,normal:"leather"', 'webbing:{color:"#252528",metalness:0,roughness:.8,rough:null,sheen:.55,sheenRoughness:.45,sheenColor:"#5a5a5e"},leather:{color:"#5b3922",metalness:0,roughness:.6,normal:"leather"')
 rep('polymer:t=>({color:O7(t,B7),metalness:0,roughness:.58,normal:"stipple",normalScale:.3,specularIntensity:.75,sheen:.25,sheenRoughness:.55,sheenColor:"#6b6e73"})',
     'polymer:t=>({color:O7(t,B7),metalness:0,roughness:.6,normal:"stipple",normalScale:.34,specularIntensity:.7,sheen:.22,sheenRoughness:.6,sheenColor:"#62656a"})')
 # wood: real grain texture and an oil finish
@@ -42,6 +44,8 @@ hook('I6e', 'gsxArLower2')
 hook('gne', 'gsxArPin'); hook('N6e', 'gsxArFcPins'); hook('U6e', 'gsxArMagCatch'); hook('F6e', 'gsxArBoltCatch')
 hook('P6e', 'gsxArGuard'); hook('$6e', 'gsxArGuardBow')
 
+# ---------- slings: one smooth strap of woven webbing with sewn folds, swivels, adjuster, tab or pad (src/real_sling.js)
+rep('()=>rMe(hr,Vt,gt)', '()=>gsxSlingAR(hr,Vt,gt)')
 # ---------- area-weighted crease normals: big flat faces stay flat next to small bevel facets (no more diagonal
 # shading bands across receivers, slides and frames); bevels and curves still blend smoothly
 rep('let o=Math.cos(e),s=(1+1e-10)*100,l=a/3,c=new Float64Array(l*3);', 'let o=Math.cos(e),s=(1+1e-10)*100,l=a/3,c=new Float64Array(l*3),gA=new Float64Array(l*3);')

@@ -234,6 +234,9 @@ var GSX_PR_FAM = {
                lay: { mot: [38, 0.07, 0.05, 3], lot: [0.07, 0.02, 0.04, 0], mic: [0.17, 0.16, 0, 0], edg: [1.1, 0.8, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.4, 0.9, 1.4], dst: 1.4 } },
   rubber:    { c: null, m: 0, r: 0.87, ior: 1.5, set: { specularIntensity: 1, sheen: 0.35, sheenRoughness: 0.6, sheenColor: "#5c5c5e" },
                lay: { mot: [30, 0.09, 0.04, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.2, 0.14, 0, 0], edg: [2.0, 1.2, 0.2, 1], wrA: [1.1, 1.1, 1.1, -1], wrB: [0, 0.62, 0.7, 2.2], dst: 1.6 } },
+  // nylon webbing (slings): matte, with the soft grey sheen woven nylon shows towards the light
+  webbing:   { c: "#333337", m: 0, r: 0.74, ior: 1.5, set: { specularIntensity: 0.85, sheen: 0.7, sheenRoughness: 0.5, sheenColor: "#6e6e74" },
+               lay: { mot: [24, 0.08, 0.05, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.2, 0.12, 0, 0], edg: [2.0, 1.2, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.5, 0.8, 2.0], dst: 2.0 } },
   wood:      { c: null, m: 0, r: null, ior: 1.5, set: {},
                lay: { mot: [70, 0.05, 0.04, 3], lot: [0.06, 0.03, 0.03, 0], mic: [0, 0, 0, 0], edg: [2.6, 1.5, 0.08, 1], wrA: [1.12, 1.1, 1.06, -1], wrB: [0, 0.4, 0.5, 3], dst: 1 } },
   plain:     { c: null, m: null, r: null, ior: null, set: {},
@@ -274,6 +277,7 @@ function gsxPrFamily(key, id, look) {
     case "wood": return "wood";
     case "polymer": return "polymer";
     case "rubber": return "rubber";
+    case "webbing": return "webbing";
     default: return look.metalness >= 0.8 ? "metalC" : "plain";
   }
 }
@@ -406,6 +410,18 @@ var GSX_PR_FPARS = [
   "  if ( q.x > 3.5 ) { vec2 dg = abs( fract( vec2( u, v ) / q.z ) - 0.5 ); return smoothstep( 0.2, 0.3, max( dg.x, dg.y ) ); }",
   "  float r = 0.5 + 0.5 * cos( 6.2832 * v / q.z ); return r * r * ( 3.0 - 2.0 * r );",
   "}",
+  // 6 woven webbing (slings): a 2/2 twill of round yarns. p = (along, across) the strap in mm, carried by the zone
+  // itself, so the weave follows the strap round its curve. Warp yarns run along the strap 0.8 mm apart; each floats
+  // over two picks (0.62 mm each) and the float steps one pick per yarn, so the floats line up in diagonal ribs
+  "float gsxWeave( vec2 p ) {",
+  "  float y = p.y / 0.8; float yi = floor( y ); float yf = fract( y ) * 2.0 - 1.0;",
+  "  float x = p.x / 0.62 + yi; float k = fract( x * 0.25 ) * 4.0;",
+  "  float up = smoothstep( 0.0, 0.35, k ) * smoothstep( 2.35, 2.0, k );",
+  "  float hw = sqrt( max( 1.0 - yf * yf, 0.0 ) ) * ( 0.75 + 0.25 * sin( 3.14159 * clamp( k * 0.5, 0.0, 1.0 ) ) );",
+  "  float xf = fract( x ) * 2.0 - 1.0; float hf = 0.6 * sqrt( max( 1.0 - xf * xf, 0.0 ) );",
+  "  float j = fract( sin( dot( vec2( yi, floor( x ) ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );",
+  "  return mix( hf, hw, up ) * ( 0.86 + 0.14 * j );",
+  "}",
   // reflections come from panels at a finite distance: a flat face shows a gradient along its length
   "vec3 gsxPrPar( vec3 dir ) { vec3 p = vGsxW - gsxRig.xyz; float b = dot( p, dir ); float c = dot( p, p ) - gsxRig.w * gsxRig.w; float t = - b + sqrt( max( b * b - c, 0.0 ) ); return normalize( p + t * dir ); }",
   // one sharp edge near this fragment: d = distance to it (mm), px = one pixel across it (mm), nb = the face
@@ -481,21 +497,23 @@ var GSX_PR_FBODY = [
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
-  "    float tRes = smoothstep( 1.3, 3.2, tQ.z / tPx );",
-  "    float tDep = tQ.z * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : 0.075 ) ) ) );",
+  "    bool tWv = tQ.x > 5.5; float tPit = tWv ? 0.62 : tQ.z;",
+  "    float tRes = smoothstep( 1.3, 3.2, tPit / tPx );",
+  "    float tDep = tPit * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : 0.075 ) ) ) ) );",
   "    float tH0; float tHx; float tHy;",
-  "    if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
+  "    if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
+  "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
   "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
   "    if ( tRes > 0.0 ) {",
   "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
   "      vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
   "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
-  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : 0.35 ) ) );",
+  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tWv ? 0.8 : ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : 0.35 ) ) ) );",
   "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
   "    }",
   "    float tFar = ( 1.0 - tRes ) * tW;",
   "    roughnessFactor += ( tQ.x < 1.5 ? 0.14 : 0.1 ) * tFar + ( tQ.x < 1.5 ? 0.05 : 0.0 ) * tW;",
-  "    diffuseColor.rgb *= 1.0 - ( tQ.x < 1.5 ? 0.14 : 0.2 ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
+  "    diffuseColor.rgb *= 1.0 - ( tWv ? 0.06 : ( tQ.x < 1.5 ? 0.14 : 0.2 ) ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
   "  }",
   // micro grain and the slow waviness of forged parts, fixed to the part
   // (on brushed metal the grain is hairlines along the part's length that tilt the surface across them only)
@@ -658,7 +676,7 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr21" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr22" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {
