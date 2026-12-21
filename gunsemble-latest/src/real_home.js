@@ -650,6 +650,11 @@ function gsxFeatNote(T) {
     : "Makers' suggested prices and retailers' listed prices, checked " + when + ".") + " Parts the firearm ships with are in its price. Sellers change prices often.";
 }
 
+// a state-law flag on a card (gsxPartFlags): red when banned, amber when restricted or to check
+function gsxLawChip(F, on) {
+  if (!F) return null;
+  return gsxH("span", { key: "law", className: "gsxh-chip law-" + F.level, "data-testid": "home-lawflag", "data-level": F.level }, gsxIcon(F.level === "bad" ? "bad" : "warn", 12), (on ? "" : "If added: ") + F.t);
+}
 function GsxFeatCard(props) {
   var R = gsxR(), p = props.p, o = props.o, on = props.on, txt = GSX_FEAT_TXT[p.id] || {};
   var d = o ? Da(o) : null, links = gsxFeatLinks(o, p.links || txt.links);
@@ -666,7 +671,7 @@ function GsxFeatCard(props) {
       d.source && d.source.publisher ? gsxH("span", null, (d.kind === "msrp" ? "from " : "at ") + d.source.publisher) : null) : null,
     gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "What it does"), gsxH("p", { className: "gsxh-txt" }, p.what || txt.what)),
     gsxH("div", { className: "gsxh-when" }, gsxH("p", { className: "gsxh-lbl" }, "When it helps"), gsxH("p", { className: "gsxh-txt" }, p.when || txt.when)),
-    rules.length || can ? gsxH("div", { className: "gsxh-chips" }, rules.map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
+    rules.length || can || props.flag ? gsxH("div", { className: "gsxh-chips" }, gsxLawChip(props.flag, on), rules.map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
       can ? gsxH("span", { className: "gsxh-chip info" }, gsxIcon("maker", 12), "Ships to a licensed dealer (FFL) near you, not to your door") : null) : null,
     gsxBuyBlock(o ? gsxBuyKey(o) : p.id, links));
 }
@@ -704,7 +709,7 @@ function GsxFeatGun(props) {
     gsxH("div", { className: "gsxh-when" }, gsxH("p", { className: "gsxh-lbl" }, "When it fits"), gsxH("p", { className: "gsxh-txt" }, f.gunWhen)),
     fa && f.gunBox ? gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "Comes with"), gsxH("p", { className: "gsxh-txt" }, f.gunBox[0] + ". These are in its price."), gsxHomeSrc([].concat(f.gunBox[1])))
       : names.length ? gsxH("div", null, gsxH("p", { className: "gsxh-lbl" }, "Includes"), gsxH("p", { className: "gsxh-txt" }, names.join(" · "))) : null,
-    gsxH("div", { className: "gsxh-chips" }, (f.gunRules || []).map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
+    gsxH("div", { className: "gsxh-chips" }, gsxLawChip(props.flag, true), (f.gunRules || []).map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
       gsxH("span", { className: "gsxh-chip info" }, gsxIcon("maker", 12),
       fa ? "Ships to a licensed dealer (FFL) near you, not to your door" : f.ffl || "The lower receiver is the firearm: it ships to a licensed dealer (FFL)")),
     gsxBuyBlock(fa ? "fa:" + fa.id : "", links));
@@ -715,22 +720,19 @@ function gsxHomeSrc(keys) {
     var s = GSX_HOME_SRC[k]; return s ? gsxH(gsxR().Fragment, { key: k }, i ? " · " : "", gsxH("a", { href: s.u, target: "_blank", rel: "noopener noreferrer" }, s.t)) : null;
   }));
 }
-function GsxFeatLegal(props) {
-  var R = gsxR(), def = props.def, build = props.build, assembly = props.assembly;
+function GsxFeatLegal() {
   gsxStyle();
-  var X = R.useMemo(function () { try { return def && build ? gsxFeatures(def, build) : null; } catch (e) { return null; } }, [def, build]);
-  var oal = R.useMemo(function () { try { var w = gsxWeights(def, build); return w ? gsxBalance(def, build, assembly, w).oal : null; } catch (e) { return null; } }, [def, build, assembly]);
   var pt = function (icon, t, d, src) { return gsxH("div", { className: "gsxh-pt" }, gsxH("span", { className: "gsxh-pt-i" }, gsxIcon(icon, 15)), gsxH("div", null, gsxH("h4", null, t), gsxH("p", null, d), src ? gsxHomeSrc(src) : null)); };
-  return gsxH("section", { className: "gsxh-legal", "aria-labelledby": "gsxh-legal-h", "data-testid": "home-legal" },
+  return gsxH("section", { className: "gsxh-legal one", "aria-labelledby": "gsxh-legal-h", "data-testid": "home-legal" },
     gsxH("div", { className: "gsxh-lbox" },
       gsxH("p", { className: "gsxh-kick" }, "Buying it legally"),
       gsxH("h2", { id: "gsxh-legal-h", className: "gsxh-sec-t", style: { marginTop: "8px" } }, "How these builds are bought and owned"),
-      pt("maker", "Every firearm goes through a licensed dealer", "Sellers ship a firearm (a suppressor counts as one), or the lower receiver of a rifle you build, only to a federally licensed dealer (FFL) near you. You fill out ATF Form 4473 there, and the dealer runs a background check (NICS, or your state's own system) before you take it home.", ["atfNfa"]),
-      pt("warn", "Suppressors and short barrels are NFA items", "Federal law treats suppressors, and rifles with a barrel under 16 inches, as NFA items. The federal tax on them has been $0 since January 1, 2026. On October 9, 2026 ATF said it will not enforce the NFA's approval, registration and tax-stamp rules for them; dealers still run Form 4473 and the background check, and taking a short-barreled rifle to another state still needs ATF approval on Form 20.", ["atfNfa", "nfaTax"]),
-      pt("ban", "Your state's law still applies", "Suppressors are banned in some states, and some states limit short-barreled rifles, magazines over 10 rounds or certain rifle features. Pick your state on the right to check this build."),
-      pt("sale", "Attachments ship to your door", "Optics, lights, sights, slings and other parts that are not firearms come straight from the makers and retailers linked on each part. Nothing is sold in Gunsemble; each link opens the seller's own site."),
-      gsxH("p", { className: "gsxh-note" }, "This is a guide, not legal advice. Laws change and courts block and reinstate them often; the dealer who transfers the firearm makes the final call.")),
-    gsxH("div", { className: "gsxh-lbox" }, X ? gsxH(GsxLaws, { X: X, oal: oal }) : gsxH("p", { className: "gsxh-sec-s" }, "Loading the state checker…")));
+      gsxH("div", { className: "gsxh-pts" },
+        pt("maker", "Every firearm goes through a licensed dealer", "Sellers ship a firearm (a suppressor counts as one), or the lower receiver of a rifle you build, only to a federally licensed dealer (FFL) near you. You fill out ATF Form 4473 there, and the dealer runs a background check (NICS, or your state's own system) before you take it home.", ["atfNfa"]),
+        pt("warn", "Suppressors and short barrels are NFA items", "Federal law treats suppressors, and rifles with a barrel under 16 inches, as NFA items. The federal tax on them has been $0 since January 1, 2026. On October 9, 2026 ATF said it will not enforce the NFA's approval, registration and tax-stamp rules for them; dealers still run Form 4473 and the background check, and taking a short-barreled rifle to another state still needs ATF approval on Form 20.", ["atfNfa", "nfaTax"]),
+        pt("ban", "Your state's law still applies", "Suppressors are banned in some states, and some states limit short-barreled rifles, magazines over 10 rounds, certain rifle features or rapid-fire triggers. Choose your state under Gun laws near you: the parts on your build that are banned or restricted there get a red or amber flag."),
+        pt("sale", "Attachments ship to your door", "Optics, lights, sights, slings and other parts that are not firearms come straight from the makers and retailers linked on each part. Nothing is sold in Gunsemble; each link opens the seller's own site.")),
+      gsxH("p", { className: "gsxh-note" }, "This is a guide, not legal advice. Laws change and courts block and reinstate them often; the dealer who transfers the firearm makes the final call.")));
 }
 
 // The first time the landing shows in a session, the build starts broken down and puts itself together once the
@@ -752,54 +754,77 @@ function gsxHomeAsmPlay() {
 }
 // the base app's play button (gsxPlayButton) is written for the JSX runtime; this hands it createElement
 var gsxHomeJsx = { jsx: function (t, p) { var q = {}, k; for (k in p) if (k !== "children") q[k] = p[k]; return gsxH(t, q, p.children); } };
-// the build the visitor last looked at in this session comes back when they return to the landing page
-var GSX_HOME_LAST = "gunsemble:home-build";
-function gsxHomeLast(L) {
-  try { var id = window.sessionStorage.getItem(GSX_HOME_LAST); if (id && L.ids[id]) return id; } catch (e) {}
-  return L.all[0].id;
+// Where the visitor was in this session: the key on screen ("f:<build id>" for a popular build, "p:<platform>" for
+// their own build of a type) and, per key, the build as they left it
+var GSX_HOME_KEY = "gunsemble:home-key", GSX_HOME_CODES = "gunsemble:home-codes";
+function gsxHomeGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+function gsxHomePut(k, v) { try { if (v == null) window.sessionStorage.removeItem(k); else window.sessionStorage.setItem(k, v); } catch (e) {} }
+function gsxHomeCodes() { try { return JSON.parse(gsxHomeGet(GSX_HOME_CODES) || "{}") || {}; } catch (e) { return {}; } }
+function gsxHomeStart(L) {
+  var k = gsxHomeGet(GSX_HOME_KEY);
+  if (k && /^f:/.test(k) && L.ids[k.slice(2)]) return k;
+  if (k && /^p:/.test(k) && GSX_QUICK[k.slice(2)]) return k;
+  return "f:" + L.all[0].id; // first visit: the 5.56 rifle, kitted out (Dominic, 2026-12-19)
 }
 
-// every build on one screen: a column per firearm type, calibers inside it
-function GsxFeatIndex(props) {
-  var L = props.L, totals = props.totals;
-  return gsxH("section", { className: "gsxh-sec", "aria-labelledby": "gsxh-ix-h", "data-testid": "home-index" },
-    gsxH("div", { className: "gsxh-sec-h" },
-      gsxH("div", null,
-        gsxH("h2", { id: "gsxh-ix-h", className: "gsxh-sec-t" }, "All " + L.all.length + " builds"),
-        gsxH("p", { className: "gsxh-sec-s" }, "By firearm type, then caliber. Pick one and it loads in the 3D view above."))),
-    gsxH("div", { className: "gsxh-ix" }, L.types.map(function (t) {
-      return gsxH("div", { key: t.id, className: "gsxh-ix-col" },
-        gsxH("h3", { className: "gsxh-ix-t" }, t.label, gsxH("span", null, t.list.length)),
-        t.cals.map(function (c) {
-          return gsxH("div", { key: c.cal, className: "gsxh-ix-g" },
-            gsxH("p", { className: "gsxh-ix-c" }, c.label),
-            t.list.filter(function (x) { return x.cal === c.cal; }).map(function (x) {
-              var q = totals[x.id], on = x.id === props.active;
-              return gsxH("button", { key: x.id, type: "button", className: "gsxh-ix-b", "aria-current": on ? "true" : undefined, "data-build": x.id, onClick: function () { props.onPick(x.id); } },
-                gsxH("span", { className: "gsxh-ix-n" }, gsxNo(x.n)),
-                gsxH("span", { className: "gsxh-ix-m" }, gsxH("b", null, x.tab), gsxH("small", null, x.role)),
-                gsxH("span", { className: "gsxh-ix-p" }, q ? gsxMoney(q.total, false) : "…"));
-            }));
-        }));
-    })));
+// Step 1: a picture tile for each firearm type, in three groups
+function GsxTypeTiles(props) {
+  var pop = {};
+  gsxFeatList().all.forEach(function (x) { pop[x.plat] = (pop[x.plat] || 0) + 1; });
+  return gsxH("div", { className: "gsxq-groups" }, GSX_HOME_GROUPS.map(function (g) {
+    return gsxH("div", { key: g[0], className: "gsxq-group", role: "group", "aria-label": g[1] },
+      gsxH("p", { className: "gsxq-gl" }, g[1]),
+      gsxH("div", { className: "gsxq-tiles" }, GSX_HOME_TYPES.filter(function (t) { return t[1] === g[0]; }).map(function (t) {
+        var on = t[0] === props.plat;
+        return gsxH("button", { key: t[0], type: "button", className: "gsxq-tile", "aria-pressed": on, "data-type": t[0], title: t[3], onClick: function () { props.onPick(t[0]); } },
+          gsxH("span", { className: "gsxq-img" }, gsxH("img", { src: "thumbs/" + t[0] + ".jpg", alt: "", loading: "lazy", decoding: "async", width: 240, height: 109 })),
+          gsxH("span", { className: "gsxq-tn" }, t[2]),
+          pop[t[0]] ? gsxH("span", { className: "gsxq-tp" }, pop[t[0]] + (pop[t[0]] > 1 ? " popular builds" : " popular build")) : null);
+      })));
+  }));
+}
+
+// Popular builds of the type on screen, and the types that have others
+function GsxPopular(props) {
+  var L = props.L, mine = L.all.filter(function (x) { return x.plat === props.plat; }), totals = props.totals;
+  var others = {};
+  L.all.forEach(function (x) { if (x.plat !== props.plat) others[x.plat] = (others[x.plat] || 0) + 1; });
+  var T = gsxHomeType(props.plat);
+  return gsxH("section", { id: "popular", className: "gsxh-sec gsxq-pop", "aria-labelledby": "gsxq-pop-h", "data-testid": "home-popular" },
+    gsxH("div", { className: "gsxh-sec-h" }, gsxH("div", null,
+      gsxH("h2", { id: "gsxq-pop-h", className: "gsxh-sec-t" }, mine.length ? "Popular " + T.name + " builds" : "Popular builds"),
+      gsxH("p", { className: "gsxh-sec-s" }, mine.length ? "Fully kitted builds to start from. Pick one and it loads above, with what every part does and where to buy it." : "No popular " + T.name + " builds yet. These types have some:"))),
+    mine.length ? gsxH("div", { className: "gsxq-pcards" }, mine.map(function (x) {
+      var on = x.id === props.active, q = totals[x.id];
+      return gsxH("button", { key: x.id, type: "button", className: "gsxq-pcard", "aria-pressed": on, "data-build": x.id, onClick: function () { props.onPick(x.id); } },
+        gsxH("span", { className: "gsxq-pk" }, gsxFeatCal(x.cal)),
+        gsxH("span", { className: "gsxq-pn" }, x.tab),
+        gsxH("span", { className: "gsxq-pr" }, x.role),
+        gsxH("span", { className: "gsxq-pp" }, q ? gsxMoney(q.total, false) : "…", gsxH("em", null, on ? "On screen" : "View build")));
+    })) : null,
+    Object.keys(others).length ? gsxH("div", { className: "gsxq-pmore" }, gsxH("span", null, mine.length ? "More popular builds:" : ""),
+      GSX_HOME_TYPES.filter(function (t) { return others[t[0]]; }).map(function (t) {
+        return gsxH("button", { key: t[0], type: "button", className: "gsxq-plink", onClick: function () { props.onType(t[0], true); } }, t[2], gsxH("b", null, others[t[0]]));
+      })) : null);
 }
 
 function GsxHome() {
   var R = gsxR(), phone = wj(), nav = Nl(), L = gsxFeatList();
-  var _a = R.useState(function () { return gsxHomeLast(L); }), activeId = _a[0], setActive = _a[1];
-  var _c = R.useState(null), cal = _c[0], setCal = _c[1];
+  var _k = R.useState(function () { return gsxHomeStart(L); }), key = _k[0], setKey = _k[1];
   var _l = R.useState(null), loaded = _l[0], setLoaded = _l[1];
   var _t = R.useState({}), totals = _t[0], setTotals = _t[1];
   var _m = R.useState(false), mounted = _m[0], setMounted = _m[1];
   var _b = R.useState(false), busy = _b[0], setBusy = _b[1];
-  var saved = R.useRef({}), keep = R.useRef(false), mine = R.useRef(null), hadOwn = R.useRef(true), viewRef = R.useRef(null);
-  var lastOf = R.useRef({}), seq = R.useRef(0), chain = R.useRef(Promise.resolve()), browseRef = R.useRef(null);
+  var _n = R.useState(""), note = _n[0], setNote = _n[1];
+  var _d = R.useState(function () { return !!gsxHomeCodes()[gsxHomeStart(L)]; }), dirty = _d[0], setDirty = _d[1];
+  var keep = R.useRef(false), touched = R.useRef(false), mine = R.useRef(null), hadOwn = R.useRef(true), viewRef = R.useRef(null), stageRef = R.useRef(null);
+  var seq = R.useRef(0), chain = R.useRef(Promise.resolve());
   var visible = iIt(viewRef);
   var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; }), assembly = ue(function (s) { return s.assembly; });
   var status = ue(function (s) { return s.status; }), explode = ue(function (s) { return s.explode; }), playing = ue(function (s) { return !!s.gsxPlay; });
-  var f = L.ids[activeId] || L.all[0], TY = L.by[f.type];
-  // the store holds this build once its own open() has finished: two builds can share a platform and a firearm
-  var match = loaded === f.id && gsxFeatMatch(f, def, build);
+  var f = /^f:/.test(key) ? L.ids[key.slice(2)] || null : null, plat = f ? f.plat : key.slice(2), TYP = gsxHomeType(plat);
+  // the store holds this key's build once its own open() has finished (two builds can share a platform and a firearm)
+  var match = loaded === key && !!def && !!build && (f ? gsxFeatMatch(f, def, build) : def.id === plat);
   var asm = R.useRef(null);
   R.useLayoutEffect(function () {
     if (asm.current !== null || !mounted || !match || status !== "ready") return;
@@ -807,17 +832,27 @@ function GsxHome() {
     if (asm.current) { ue.getState().setExplode(1); gsxHomeAsmPlay(); }
   }, [mounted, match, status]);
   // builds open one after another, and only the last one asked for is loaded
-  var open = function (x, code) {
+  var open = function (k, code) {
     var my = ++seq.current;
     setBusy(true);
     var run = function () {
       if (my !== seq.current) return null;
-      return Promise.resolve(ue.getState().openCode(code || gsxFeatCode(x))).then(function () {
+      var st = ue.getState(), x = /^f:/.test(k) ? L.ids[k.slice(2)] : null;
+      var p = code ? st.openCode(code) : x ? st.openCode(gsxFeatCode(x)) : st.openPlatform(k.slice(2));
+      return Promise.resolve(p).then(function () {
         if (my !== seq.current) return;
-        mine.current = ue.getState().code(); setLoaded(x.id); setBusy(false);
+        mine.current = ue.getState().code(); setLoaded(k); setBusy(false);
       });
     };
     return (chain.current = chain.current.then(run).then(null, function () { if (my === seq.current) setBusy(false); }));
+  };
+  // the visitor's build for the key on screen is kept for this session (a popular build only once it was changed)
+  var keepCode = function () {
+    var st = ue.getState(); if (loaded !== key || !st.def || !st.build) return;
+    if (f ? !gsxFeatMatch(f, st.def, st.build) : st.def.id !== plat) return;
+    var C = gsxHomeCodes(), c = st.code();
+    if (dirty && c) C[key] = c; else delete C[key];
+    gsxHomePut(GSX_HOME_CODES, JSON.stringify(C));
   };
   R.useEffect(function () {
     setMounted(true);
@@ -828,8 +863,8 @@ function GsxHome() {
     ue.setState({ spin: true, markers: false, labels: false });
     try { gsxGlbCredHost = viewRef.current; gsxGlbCredits(); } catch (e) {}
     var alive = true, plats = {};
-    open(f);
-    // every build's total, one platform at a time
+    open(key, gsxHomeCodes()[key]);
+    // every popular build's total, one platform at a time
     L.all.forEach(function (x) { (plats[x.plat] = plats[x.plat] || []).push(x); });
     Object.keys(plats).forEach(function (pl) {
       hw(pl).then(function (d) {
@@ -845,49 +880,50 @@ function GsxHome() {
       try { gsxGlbCredHost = null; gsxGlbCredits(); } catch (e) {}
       tr.setInsets(ins); ue.setState({ spin: false, markers: true, explode: 0 });
       if (gsxHomeOpened) gsxHomeOpened = null; // a saved build opened from the account page: it is already kept
-      else try { var code = ue.getState().code(); if (code && (keep.current || code !== mine.current || !hadOwn.current)) avt(code); } catch (e) {}
+      // the configurator gets this build when the visitor asked for it, did something here, or had no build yet;
+      // otherwise their own last build is still the one it opens
+      else try { var code = ue.getState().code(); if (code && (keep.current || touched.current || code !== mine.current || !hadOwn.current)) avt(code); } catch (e) {}
     };
   }, []);
+  R.useEffect(function () { if (match) keepCode(); }, [build]);
   var T = R.useMemo(function () { try { return match ? T4(def, build) : null; } catch (e) { gsxRErr("GsxHome.T4", e); return null; } }, [match, def, build]);
-  var defPicks = R.useMemo(function () { try { return match ? X1(gsxFeatCode(f), def).picks : null; } catch (e) { return null; } }, [match, def, f]);
-  var total = T ? T.total : totals[f.id] ? totals[f.id].total : null;
+  var rows = R.useMemo(function () { try { return match ? gsxQuickModel(def, build) : []; } catch (e) { gsxRErr("GsxHome.quick", e); return []; } }, [match, def, build]);
+  var lawState = gsxStore()(function (s) { return s.lawState; });
+  var law = R.useMemo(function () { try { return match && lawState && typeof gsxQuickLaw === "function" ? gsxQuickLaw(lawState, def, build, rows) : {}; } catch (e) { gsxRErr("GsxHome.law", e); return {}; } }, [match, def, build, rows, lawState]);
+  var flags = R.useMemo(function () { try { return match && lawState && f && typeof gsxPartFlags === "function" ? gsxPartFlags(lawState, def, build, f) : {}; } catch (e) { gsxRErr("GsxHome.flags", e); return {}; } }, [match, def, build, lawState, f]);
+  var total = T ? T.total : f && totals[f.id] ? totals[f.id].total : null;
   var shown = gsxUseCount(total);
-  var G = gsxFeatSplit(f, T), sum = 0;
-  GSX_FEAT_GROUPS.forEach(function (g) { sum += G[g[0]]; });
-  var sw = f.parts.filter(function (p) { return !p.core; }), onN = match ? sw.filter(function (p) { return build.picks[p.slot] === p.id; }).length : sw.length;
-  var changed = !!(match && defPicks && Object.keys(defPicks).some(function (k) { return (defPicks[k] || null) !== (build.picks[k] || null); }));
-  var tabs = cal ? TY.list.filter(function (x) { return x.cal === cal; }) : TY.list;
-  if (tabs.indexOf(f) < 0) tabs = TY.list;
-  var pickBuild = function (id, scroll) {
-    var x = L.ids[id]; if (!x) return;
-    if (scroll) try {
-      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (browseRef.current) browseRef.current.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  var G = f ? gsxFeatSplit(f, T) : null;
+  var scrollStage = function () {
+    try {
+      var el = stageRef.current; if (!el) return;
+      var r = el.getBoundingClientRect(), still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (r.top < 70 || r.top > window.innerHeight * 0.45) el.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
     } catch (e) {}
-    if (x.id === f.id) return;
+  };
+  var go = function (k, scroll) {
+    if (k === key) { if (scroll) scrollStage(); return; }
+    keepCode();
     var st = ue.getState();
-    if (loaded === f.id && gsxFeatMatch(f, st.def, st.build)) saved.current[f.id] = st.code();
     if (st.gsxPlay) { gsxStopExplode(ue); st.setExplode(0); }
-    if (x.type !== f.type || (cal && x.cal !== cal)) setCal(null);
-    lastOf.current[x.type] = x.id;
-    try { window.sessionStorage.setItem(GSX_HOME_LAST, x.id); } catch (e) {}
-    setActive(x.id);
-    open(x, saved.current[x.id]);
+    touched.current = true;
+    var code = gsxHomeCodes()[k];
+    setKey(k); gsxHomePut(GSX_HOME_KEY, k); setNote(""); setDirty(!!code);
+    open(k, code);
+    if (scroll) scrollStage();
   };
-  var pickType = function (t) {
-    if (t === f.type) { if (cal) setCal(null); return; }
-    var last = L.ids[lastOf.current[t]];
-    pickBuild(last && last.type === t ? last.id : L.by[t].list[0].id);
+  var pickType = function (t, scroll) { go("p:" + t, scroll !== false); };
+  var pickFeat = function (id) { go("f:" + id, true); };
+  var quick = function (row, chip) {
+    var st = ue.getState(); if (!match || !st.def || !st.build) return;
+    var said = "";
+    try { said = gsxQuickApply(st.def, st.build, row, chip); } catch (e) { gsxRErr("GsxHome.apply", e); }
+    setNote(said || ""); setDirty(true);
+    touched.current = true; mine.current = ue.getState().code();
   };
-  var pickCal = function (c) {
-    setCal(c);
-    if (c && f.cal !== c) {
-      var first = TY.list.filter(function (x) { return x.cal === c; })[0];
-      if (first) { pickBuild(first.id); setCal(c); }
-    }
-  };
+  var finish = function (zone, id) { var st = ue.getState(); if (!match) return; st.setFinish(zone, id); setDirty(true); touched.current = true; mine.current = ue.getState().code(); };
   var toggle = function (p, on) {
-    var st = ue.getState(), d = st.def; if (!d || loaded !== f.id || !gsxFeatMatch(f, d, st.build)) return;
+    var st = ue.getState(), d = st.def; if (!f || !d || loaded !== key || !gsxFeatMatch(f, d, st.build)) return;
     var set = function (q, v) {
       st.setPick(q.slot, v ? q.id : gsxFeatOff(f, q, d));
       (q.also || []).forEach(function (a) { st.setPick(a[0], v ? a[1] : gsxFeatOff(f, { slot: a[0] }, d)); });
@@ -907,110 +943,87 @@ function GsxHome() {
       }
       f.parts.forEach(function (q) { if (q !== p && q.tie === p.slot) set(q, on); }); // rings and magnifier follow their optic
     } finally { gsxFeatPairing--; }
-    mine.current = ue.getState().code();
+    setDirty(true); touched.current = true; mine.current = ue.getState().code();
   };
-  var reset = function () { delete saved.current[f.id]; open(f); };
+  var reset = function () {
+    var C = gsxHomeCodes(); delete C[key]; gsxHomePut(GSX_HOME_CODES, JSON.stringify(C));
+    setDirty(false); setNote(""); open(key);
+  };
   var toBuilder = function (shop) {
     keep.current = true;
     nav.go("configurator");
     if (shop) window.setTimeout(function () { try { Ze.getState().openShop(null); } catch (e) {} }, 0);
   };
-  var tabKey = function (e) {
-    var k = e.key, n = tabs.length, at = tabs.indexOf(f), i = k === "ArrowRight" ? (at + 1) % n : k === "ArrowLeft" ? (at + n - 1) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
-    if (i < 0) return; e.preventDefault(); pickBuild(tabs[i].id);
-    var b = document.getElementById("gsxh-tab-" + tabs[i].id); if (b) b.focus();
-  };
-  var fa = f.fa ? cr(f.fa) : null, name = fa ? fa.brand + " " + fa.model : f.gunName || f.tab;
-  var when = gsxHomeWhen();
-  var groups = GSX_FEAT_GROUPS.filter(function (g) { return G[g[0]] > 0; });
-  var isCan = !!(match && gsxFeatIsCan(def, build.picks.muzzle));
-  var gLbl = function (g) { return g[0] === "gun" && !fa ? "Base firearm" : g[0] === "muzzle" && match && !isCan ? "Muzzle device" : g[1]; };
-  var chip = function (label, c, n) {
-    return gsxH("button", { key: c || "all", type: "button", className: "gsxh-cal", "aria-pressed": (cal || null) === c, "data-cal": c || "all", onClick: function () { pickCal(c); } }, label, gsxH("span", null, n));
-  };
+  var fa = f && f.fa ? cr(f.fa) : null, name = f ? (fa ? fa.brand + " " + fa.model : f.gunName || f.tab) : "Your " + TYP.name;
+  var who = f ? (fa ? "Firearm " : "Base firearm ") + gsxMoney(G.gun) + " + add-ons " + gsxMoney(Math.max(0, (total || 0) - G.gun)) : "The " + TYP.name + " and every part on it";
+  var panel = gsxH("div", { className: "gsxh-panel gsxq-panel", "data-testid": "home-panel", "data-key": key, "data-build": f ? f.id : "" },
+    gsxH("div", { key: key, className: "gsxh-swap" },
+      gsxH("p", { className: "gsxh-kick" }, f ? "Popular build · " + gsxFeatCal(f.cal) : "Your build"),
+      gsxH("h3", { className: "gsxh-title gsxq-title" }, f ? f.title : TYP.name),
+      gsxH("p", { className: "gsxh-gun" }, f ? f.gun : TYP.line)),
+    match ? gsxH("div", { className: "gsxq-rows", "data-testid": "home-quick" }, rows.map(function (r) {
+      return gsxH(GsxQuickRow, { key: r.key, row: r, law: law, onPick: quick, onFinish: finish });
+    })) : gsxH("p", { className: "gsxh-sec-s", style: { margin: "14px 0" } }, status === "error" ? "This model could not be loaded here." : "Loading the choices…"),
+    note ? gsxH("p", { className: "gsxq-said", role: "status" }, note) : null,
+    gsxH("div", { className: "gsxh-total gsxq-total" },
+      gsxH("div", { className: "gsxh-total-l" }, gsxH("span", null, "Build total"), f ? gsxH("span", null, f.parts.filter(function (p) { return !p.core && match && build.picks[p.slot] === p.id; }).length + " of " + f.parts.filter(function (p) { return !p.core; }).length + " add-ons on") : null),
+      gsxH("p", { className: "gsxh-total-n", "aria-hidden": "true", "data-testid": "home-total" }, shown == null ? "…" : gsxMoney(Math.round(shown), false)),
+      gsxH("span", { className: "sr-only", "aria-live": "polite" }, total == null ? "" : "Build total " + gsxMoney(total)),
+      gsxH("p", { className: "gsxh-total-d" }, who),
+      gsxH("p", { className: "gsxh-note" }, gsxFeatNote(T))),
+    match && typeof GsxLawCheck === "function" ? gsxH(GsxLawCheck, { def: def, build: build, assembly: assembly }) : null,
+    gsxH("div", { className: "gsxh-acts" },
+      gsxH("button", { type: "button", className: "gsxh-btn pri", onClick: function () { toBuilder(false); }, "data-testid": "home-open" }, "Customize every part", gsxH("span", { "aria-hidden": "true" }, "→")),
+      gsxH("div", { className: "gsxh-row2" },
+        gsxH("button", { type: "button", className: "gsxh-btn", onClick: function () { toBuilder(true); } }, "Shop this build"),
+        gsxH("button", { type: "button", className: "gsxh-btn", onClick: reset, disabled: !dirty, title: dirty ? "Put every part back" : "Nothing changed yet" }, "Start over"))));
   return gsxH("section", { className: "gsxh", "aria-labelledby": "hero-title" },
     gsxH(Au, { className: "gsxh-wrap" },
-      gsxH("div", { className: "gsxh-head" },
+      gsxH("div", { className: "gsxq-head" },
         gsxH("div", { style: { minWidth: 0 } },
-          gsxH("p", { className: "gsxh-eyebrow gs-rise" }, gsxH("span", { className: "gsxh-live", "aria-hidden": "true" }), L.all.length + " featured builds · prices checked " + when),
-          gsxH("h1", { id: "hero-title", className: "gsxh-h1 gs-rise", style: { "--d": "60ms" } }, "Popular builds, ", gsxH("em", null, "fully kitted.")),
-          gsxH("p", { className: "gsxh-sub gs-rise", style: { "--d": "140ms" } }, "Pick a firearm type, a caliber and a build. Switch any attachment off or on, and watch the 3D model and the price change. Every part says what it does, when it helps and where to buy it.")),
-        gsxH("div", { className: "gsxh-cta gs-rise", style: { "--d": "200ms" } },
-          gsxH("p", { className: "gsxh-lbl" }, "Or start from any firearm"),
-          gsxH("div", { style: { position: "relative", zIndex: 20 } }, gsxH(Hfe, phone ? { phone: true } : {})),
-          gsxH(pje, { className: phone ? "h-14 w-full text-[17px]" : "w-full" }))),
-      gsxH("div", { ref: browseRef, className: "gsxh-browse gs-rise", style: { "--d": "260ms" }, "data-testid": "home-browse" },
-        gsxH("div", { className: "gsxh-types", role: "group", "aria-label": "Firearm type" },
-          L.types.map(function (t) {
-            return gsxH("button", { key: t.id, type: "button", className: "gsxh-type", "aria-pressed": t.id === f.type, "data-type": t.id, onClick: function () { pickType(t.id); } },
-              t.label, gsxH("span", null, t.list.length));
-          })),
-        gsxH("div", { className: "gsxh-cals", role: "group", "aria-label": "Caliber" },
-          gsxH("span", { className: "gsxh-lbl" }, "Caliber"),
-          TY.cals.length > 1 ? chip("All", null, TY.list.length) : null,
-          TY.cals.map(function (c) { return chip(c.label, TY.cals.length > 1 ? c.cal : null, c.n); })),
-        gsxH("div", { className: "gsxh-tabs", role: "tablist", "aria-label": TY.label + (cal ? ", " + gsxFeatCal(cal) : ""), onKeyDown: tabKey },
-          tabs.map(function (x) {
-            var on = x.id === f.id, p = on && T ? T.total : totals[x.id] ? totals[x.id].total : null;
-            return gsxH("button", { key: x.id, id: "gsxh-tab-" + x.id, type: "button", role: "tab", "aria-selected": on, "aria-controls": "gsxh-panel", tabIndex: on ? 0 : -1, className: "gsxh-tab", "data-build": x.id, onClick: function () { pickBuild(x.id); } },
-              gsxH("span", { className: "gsxh-tab-k" }, gsxH("span", null, gsxNo(x.n)), gsxH("span", null, gsxFeatCal(x.cal))),
-              gsxH("span", { className: "gsxh-tab-n" }, x.tab),
-              gsxH("span", { className: "gsxh-tab-r" }, x.role),
-              gsxH("span", { className: "gsxh-tab-p" }, p == null ? "…" : gsxMoney(p, false)));
-          }))),
-      gsxH("div", { className: "gsxh-stage" },
-        gsxH("section", { className: "gsxh-viewsec", "aria-label": "Interactive 3D model" },
-          gsxH("div", { ref: viewRef, "data-tour": "home-model", className: "gsxh-view gs-grid" },
-            gsxH(rje, null),
-            gsxH("div", { className: "gsxh-canvas" }, mounted && visible ? gsxH(R.Suspense, { fallback: gsxH(fje, { text: "Loading the 3D viewer" }) }, gsxH(eIt, null)) : null),
-            status === "loading" ? gsxH(fje, { text: "Loading " + f.tab }) : null,
-            status === "error" ? gsxH("div", { className: "gsxh-err" }, gsxH("p", null, "This model could not be loaded here. The configurator has the full catalog.")) : null,
-            gsxH("div", { className: "gsxh-vtop" },
-              gsxH("span", { className: "gsxh-fig" }, gsxH("span", { style: { color: "var(--color-fog-500)" } }, "Fig. " + gsxNo(f.n)), " ", name),
-              gsxH(Na, { className: "shrink-0 bg-ink-900/70" }, "Illustrative model")),
-            gsxH("div", { className: "gsxh-vbot" },
-              gsxH("label", { htmlFor: "gsxh-explode", className: "gsxh-lbl", style: { whiteSpace: "nowrap" } }, "Break it down"),
-              gsxPlayButton(gsxHomeJsx, ue, explode || 0, playing, true),
-              gsxH("input", { id: "gsxh-explode", type: "range", min: 0, max: 100, step: 1, value: Math.round((explode || 0) * 100), className: "gsxh-range",
-                onChange: function (e) { try { if (typeof gsxStopExplode === "function") gsxStopExplode(ue); } catch (x) {} ue.getState().setExplode(Number(e.target.value) / 100); }, "aria-valuetext": Math.round((explode || 0) * 100) + "% exploded" }),
-              gsxH("span", { className: "gsxh-pct" }, Math.round((explode || 0) * 100) + "%")),
-            gsxH("p", { className: "gsxh-drag" }, phone ? "Drag to turn" : "Drag the model to turn it"))),
-        gsxH("div", { className: "gsxh-panel", role: "tabpanel", id: "gsxh-panel", "aria-labelledby": "gsxh-tab-" + f.id, "data-testid": "home-panel", "data-build": f.id },
-          gsxH("span", { key: "wm-" + f.id, className: "gsxh-wm", "aria-hidden": "true" }, f.cal),
-          gsxH("div", { key: f.id, className: "gsxh-swap" },
-            gsxH("p", { className: "gsxh-kick" }, "Build " + gsxNo(f.n) + " · " + TY.one + " · " + gsxFeatCal(f.cal)),
-            gsxH("h2", { className: "gsxh-title" }, f.title),
-            gsxH("p", { className: "gsxh-gun" }, f.gun),
-            gsxH("p", { className: "gsxh-blurb" }, f.blurb)),
-          gsxH("div", { className: "gsxh-total" },
-            gsxH("div", { className: "gsxh-total-l" }, gsxH("span", null, "Build total"), gsxH("span", null, onN + " of " + sw.length + " add-ons on")),
-            gsxH("p", { className: "gsxh-total-n", "aria-hidden": "true", "data-testid": "home-total" }, shown == null ? "…" : gsxMoney(Math.round(shown), false)),
-            gsxH("span", { className: "sr-only", "aria-live": "polite" }, total == null ? "" : "Build total " + gsxMoney(total)),
-            gsxH("p", { className: "gsxh-total-d" }, (fa ? "Firearm " : "Base firearm ") + gsxMoney(G.gun) + " + add-ons " + gsxMoney(Math.max(0, (total || 0) - G.gun))),
-            gsxH("div", { className: "gsxh-bar", role: "img", "aria-label": "Where the money goes: " + groups.map(function (g) { return gLbl(g) + " " + gsxMoney(G[g[0]]); }).join(", ") },
-              groups.map(function (g) { return gsxH("span", { key: g[0], title: gLbl(g) + " " + gsxMoney(G[g[0]]), style: { flexGrow: sum ? G[g[0]] / sum : 0, background: g[2] } }); })),
-            gsxH("div", { className: "gsxh-leg" }, groups.map(function (g) { return gsxH("span", { key: g[0] }, gsxH("i", { style: { background: g[2] } }), gLbl(g) + " ", gsxH("b", null, gsxMoney(G[g[0]], false))); })),
-            gsxH("p", { className: "gsxh-note" }, gsxFeatNote(T))),
-          gsxH("div", { className: "gsxh-acts" },
-            gsxH("button", { type: "button", className: "gsxh-btn pri", onClick: function () { toBuilder(false); }, "data-testid": "home-open" }, "Open this build in 3D", gsxH("span", { "aria-hidden": "true" }, "→")),
-            gsxH("div", { className: "gsxh-row2" },
-              gsxH("button", { type: "button", className: "gsxh-btn", onClick: function () { toBuilder(true); } }, "Shop this build"),
-              gsxH("button", { type: "button", className: "gsxh-btn", onClick: reset, disabled: !changed, title: changed ? "Put every part back" : "Nothing changed yet" }, "Reset"))))),
-      gsxH("section", { className: "gsxh-sec", "aria-labelledby": "gsxh-parts-h" },
+          gsxH("h1", { id: "hero-title", className: "gsxq-h1 gs-rise" }, "Build a firearm in 3D, ", gsxH("em", null, "one choice at a time.")),
+          gsxH("p", { className: "gsxq-lead gs-rise", style: { "--d": "80ms" } }, "Pick a type, then the barrel, stock, sights and color. The price updates as you go, and every part links to a store that sells it.")),
+        gsxH("div", { className: "gsxq-search gs-rise", style: { "--d": "120ms" } },
+          gsxH("p", { className: "gsxh-lbl" }, "Know the model? Search it"),
+          gsxH("div", { style: { position: "relative", zIndex: 20 } }, gsxH(Hfe, phone ? { phone: true } : {})))),
+      gsxH("section", { id: "build", className: "gsxq-step", "aria-labelledby": "gsxq-s1", "data-testid": "home-types" },
+        gsxH("h2", { id: "gsxq-s1", className: "gsxq-step-t" }, gsxH("span", { className: "gsxq-num" }, "1"), "Choose a firearm type"),
+        gsxH(GsxTypeTiles, { plat: plat, onPick: pickType })),
+      gsxH("section", { ref: stageRef, className: "gsxq-step gsxq-s2", "aria-labelledby": "gsxq-s2" },
+        gsxH("h2", { id: "gsxq-s2", className: "gsxq-step-t" }, gsxH("span", { className: "gsxq-num" }, "2"), "Make it yours"),
+        gsxH("div", { className: "gsxh-stage gsxq-stage" },
+          gsxH("section", { className: "gsxh-viewsec", "aria-label": "Interactive 3D model" },
+            gsxH("div", { ref: viewRef, "data-tour": "home-model", className: "gsxh-view gs-grid" },
+              gsxH(rje, null),
+              gsxH("div", { className: "gsxh-canvas" }, mounted && visible ? gsxH(R.Suspense, { fallback: gsxH(fje, { text: "Loading the 3D viewer" }) }, gsxH(eIt, null)) : null),
+              status === "loading" || (busy && !match) ? gsxH(fje, { text: "Loading " + (f ? f.tab : TYP.name) }) : null,
+              status === "error" ? gsxH("div", { className: "gsxh-err" }, gsxH("p", null, "This model could not be loaded here. The full builder has the whole catalog.")) : null,
+              gsxH("div", { className: "gsxh-vtop" },
+                gsxH("span", { className: "gsxh-fig" }, f ? gsxH("span", { style: { color: "var(--color-fog-500)" } }, "Fig. " + gsxNo(f.n) + " ") : null, name),
+                gsxH(Na, { className: "shrink-0 bg-ink-900/70" }, "Illustrative model")),
+              gsxH("div", { className: "gsxh-vbot" },
+                gsxH("label", { htmlFor: "gsxh-explode", className: "gsxh-lbl", style: { whiteSpace: "nowrap" } }, "Break it down"),
+                gsxPlayButton(gsxHomeJsx, ue, explode || 0, playing, true),
+                gsxH("input", { id: "gsxh-explode", type: "range", min: 0, max: 100, step: 1, value: Math.round((explode || 0) * 100), className: "gsxh-range",
+                  onChange: function (e) { try { if (typeof gsxStopExplode === "function") gsxStopExplode(ue); } catch (x) {} ue.getState().setExplode(Number(e.target.value) / 100); }, "aria-valuetext": Math.round((explode || 0) * 100) + "% exploded" }),
+                gsxH("span", { className: "gsxh-pct" }, Math.round((explode || 0) * 100) + "%")),
+              gsxH("p", { className: "gsxh-drag" }, phone ? "Drag to turn" : "Drag the model to turn it"))),
+          panel)),
+      gsxH(GsxPopular, { L: L, plat: plat, totals: totals, active: f ? f.id : null, onPick: pickFeat, onType: pickType }),
+      f ? gsxH("section", { className: "gsxh-sec", "aria-labelledby": "gsxh-parts-h" },
         gsxH("div", { className: "gsxh-sec-h" },
           gsxH("div", null,
             gsxH("h2", { id: "gsxh-parts-h", className: "gsxh-sec-t" }, "What is on it, and why"),
-            gsxH("p", { className: "gsxh-sec-s" }, "Switch a part off to see the build without it. The 3D model and the total change as you go."))),
+            gsxH("p", { className: "gsxh-sec-s" }, f.blurb + " Switch a part off to see the build without it."))),
         match ? gsxH("div", { key: f.id, className: "gsxh-grid" },
-          gsxH(GsxFeatGun, { f: f, def: def, build: build, T: T }),
+          gsxH(GsxFeatGun, { f: f, def: def, build: build, T: T, flag: flags.gun || null }),
           f.parts.map(function (p, i) {
             var o = gsxFeatOpt(def, p.slot, p.id), sl = def.slots.find(function (s) { return s.id === p.slot; });
-            return gsxH(GsxFeatCard, { key: p.slot + p.id, p: p, o: o, i: i + 1, on: build.picks[p.slot] === p.id, slotLabel: p.label || (sl ? sl.label : p.slot), onToggle: toggle });
+            return gsxH(GsxFeatCard, { key: p.slot + p.id, p: p, o: o, i: i + 1, on: build.picks[p.slot] === p.id, slotLabel: p.label || (sl ? sl.label : p.slot), onToggle: toggle, flag: flags[p.slot + ":" + p.id] || null });
           }))
-          : def && build && !busy && status === "ready" ? gsxH("div", { className: "gsxh-diff" }, gsxH("p", null, "The 3D view now shows a different build."), gsxH("button", { type: "button", className: "gsxh-btn", onClick: reset }, "Back to " + f.tab))
-          : gsxH("p", { className: "gsxh-sec-s", style: { marginTop: "16px" } }, "Loading the parts…")),
-      gsxH(GsxFeatIndex, { L: L, totals: totals, active: f.id, onPick: function (id) { pickBuild(id, true); } }),
-      match ? gsxH(GsxFeatLegal, { def: def, build: build, assembly: assembly }) : null));
+          : gsxH("p", { className: "gsxh-sec-s", style: { marginTop: "16px" } }, "Loading the parts…")) : null,
+      typeof GsxLawsNear === "function" ? gsxH(GsxLawsNear, { onPlan: scrollStage }) : null,
+      gsxH(GsxFeatLegal, null)));
 }
 function GsxHomeOld() { return wj() ? gsxH(nIt, null) : gsxH(aIt, null); }
 var GsxHomeBoundaryC = null;
@@ -1163,6 +1176,9 @@ var GSX_HOME_CSS = [
   ".gsxh-ix-p{font:500 12.5px/1 var(--font-mono);color:var(--color-accent);font-variant-numeric:tabular-nums}",
   ".gsxh-diff{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px;color:var(--color-fog-300)}",
   ".gsxh-legal{margin-top:40px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px;padding-bottom:64px}",
+  ".gsxh-legal.one{grid-template-columns:minmax(0,1fr)}",
+  ".gsxh-pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}",
+  "@media (max-width:767px){.gsxh-pts{grid-template-columns:minmax(0,1fr)}}",
   ".gsxh-lbox{min-width:0;border:1px solid var(--color-ink-600);border-radius:10px;background:var(--color-ink-900);padding:22px}",
   ".gsxh-pt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-ink-700)}",
   ".gsxh-pt-i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:rgba(46,155,255,.1);color:var(--color-accent)}",
@@ -1185,5 +1201,5 @@ var GSX_HOME_CSS = [
 ].join("\n");
 function gsxHomeCss() {
   if (typeof document === "undefined" || document.getElementById("gsxh-style")) return;
-  var s = document.createElement("style"); s.id = "gsxh-style"; s.textContent = GSX_HOME_CSS; document.head.appendChild(s);
+  var s = document.createElement("style"); s.id = "gsxh-style"; s.textContent = GSX_HOME_CSS + (typeof GSX_QUICK_CSS === "string" ? "\n" + GSX_QUICK_CSS : ""); document.head.appendChild(s);
 }
