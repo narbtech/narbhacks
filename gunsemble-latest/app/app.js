@@ -10127,7 +10127,8 @@ try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxL
 // muzzle, forend, magazine, grip, charging handle and trigger slots, and the lever-action's barrel, receiver, lever,
 // forend, stock, rail, muzzle, optic and cuff slots, and the rimfire rifle's action, stock, barrel, magazine, rail and
 // optic slots, and the classic semi-automatic's stock, barrel, muzzle, handguard, magazine, trigger, sights and optic
-// mount slots, and the break-action shotgun's barrels, chokes, stock, forend and optic slots.
+// mount slots, and the break-action shotgun's barrels, chokes, stock, forend and optic slots, and the revolver's barrel
+// and cylinder slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -10439,6 +10440,37 @@ function gsxPartsClassic(build, slotId, o, fa, gun, rq) {
 }
 function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.suppressor") >= 0 || /^(suppressor|can)/.test(o.p && o.p.style || "")); }
 
+// ---- revolvers (12-21): the featured Colt Python, S&W 642 and Ruger Super Blackhawk, by catalog id. The platform
+// offered every revolver's barrel and cylinder on each, so the Python's barrel-length buttons were Smith & Wesson 686
+// barrels and its cylinder buttons S&W's six and seven-shot cylinders. A revolver's barrel length comes with the model
+// (the makers sell each length as its own model) and its cylinder is the maker's own (Ruger fits replacement cylinders
+// at the factory), so own: the factory barrel and cylinder are the only ones offered there.
+(function () {
+  var D = "2026-12-21";
+  var M = function (u, pub, t) { return gsxFitS(u, pub, "manufacturer", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    ptColtPy: M("https://www.colt.com/detail-page/colt-python-425", "Colt", "Python: offered with 3, 4.25, 5, 6 and 8-inch barrels and as the 2.5-inch Classic Python; a vented barrel with a full-length lug; a polished stainless steel frame"),
+    ptSw642: M("https://shop.smith-wesson.com/j-frame-103810/", "Smith & Wesson", "Model 642 No Internal Lock, 103810: 1.88-inch barrel, five shots, small (J) frame, aluminum frame, stainless steel barrel and cylinder, rated for continuous +P use"),
+    ptRgSbh: M("https://www.ruger.com/products/newModelSuperBlackhawkStandard/models.html", "Ruger", "New Model Super Blackhawk models: 0802 and 0804 with 7.50-inch barrels, 0806 and 0807 with 10.50-inch, 0810 and 0811 with 5.50-inch, 0813 and 0814 with 4.62-inch; all .44 Rem Mag, six shots"),
+    ptRgFit: M("https://ruger.com/service/partsService.html", "Ruger", "Parts and service: Ruger fits new cylinders to single and double-action revolvers, $50 per cylinder; parts restricted to factory installation are not sold")
+  });
+})();
+var GSX_PARTS_RV = {
+  "colt-python-4-25": { own: {
+    barrel: { text: "Colt makes the Python with a 3, 4.25, 5, 6 or 8-inch barrel, each its own model, so the barrel's length comes with the model.", src: ["ptColtPy"] },
+    cylinder: { text: "Colt builds the Python with its own six-shot stainless cylinder, so a cylinder made for another revolver does not fit it.", src: ["ptColtPy"] } } },
+  "smith-wesson-642-no-lock": { own: {
+    barrel: { text: "Smith & Wesson builds this 642 with a 1.88-inch barrel, so the barrel's length comes with the model.", src: ["ptSw642"] },
+    cylinder: { text: "Smith & Wesson builds the 642 with its own five-shot stainless steel cylinder, rated for continuous +P use, so a cylinder made for another revolver does not fit it.", src: ["ptSw642"] } } },
+  "ruger-super-blackhawk": { own: {
+    barrel: { text: "Ruger sells the Super Blackhawk with a 4.62, 5.5, 7.5 or 10.5-inch barrel, each its own model (this is the 7.5-inch 0802), so the barrel's length comes with the model.", src: ["ptRgSbh"] },
+    cylinder: { text: "The Super Blackhawk's unfluted six-shot cylinder is Ruger's own, and Ruger fits replacement cylinders at the factory, so a cylinder made for another revolver does not fit it.", src: ["ptRgSbh", "ptRgFit"] } } }
+};
+function gsxPartsRv(build, slotId, o, fa, gun) {
+  var V = GSX_PARTS_RV[fa.id], w = V && V.own ? V.own[slotId] : null;
+  return w ? { text: w.text, src: w.src } : null;
+}
+
 // a loaded platform's definition (the base app's f4 throws for one not loaded yet)
 function gsxPlatDef(id) { try { return typeof f4 === "function" ? f4(id) : null; } catch (e) { return null; } }
 function gsxPartsReq(o) { return (o && o.requires || []).map(function (x) { return typeof x === "string" ? x : x && x.standard; }); }
@@ -10450,7 +10482,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction" && plat !== "revolver") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -10486,6 +10518,7 @@ function gsxPartsNo(build, slotId, o, def) {
     if (plat === "rimfire") return gsxPartsRimfire(build, slotId, o, fa, gun, def);
     if (plat === "classic") return gsxPartsClassic(build, slotId, o, fa, gun, rq);
     if (plat === "breakaction") return gsxPartsBreak(build, slotId, o, fa, gun);
+    if (plat === "revolver") return gsxPartsRv(build, slotId, o, fa, gun);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -10522,7 +10555,8 @@ function gsxPartsGu(def, build, slot, opt) {
     def.id === "lever" ? !/^(barrel|receiver|lever|forend|stock|rail|muzzle|optic|cuff)$/.test(slot.id) :
     def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) :
     def.id === "classic" ? !/^(stock|barrel|muzzle|handguard|magazine|trigger|sights|opticMount)$/.test(slot.id) :
-    def.id === "breakaction" ? !/^(barrels|chokes|stock|forend|optic)$/.test(slot.id) : true) return null;
+    def.id === "breakaction" ? !/^(barrels|chokes|stock|forend|optic)$/.test(slot.id) :
+    def.id === "revolver" ? !/^(barrel|cylinder)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
@@ -10530,7 +10564,7 @@ function gsxPartsGu(def, build, slot, opt) {
   return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1, tag: no.tag || "See the reason" }) : gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, rv: GSX_PARTS_RV, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
 
 // ---------- optic fit on the revolver platform (2026-12-20, Dominic: every firearm gets only the optics that fit it,
 // with the mounts or plates each one needs, researched maker by maker).
@@ -10780,7 +10814,9 @@ var GSX_RV_NONE_TXT = {
 var GSX_RV_NONE = {};
 (function () {
   var add = function (k, fr, ids) { ids.forEach(function (id) { GSX_RV_NONE[id] = { k: k, fr: "rv-frame-" + fr }; }); };
-  add("swFrame", "small", ["smith-wesson-642-no-lock", "smith-wesson-model-442"]);
+  // the 642 opens on the enclosed-hammer frame, as it ships (its factory parts are in real_home_builds.js)
+  add("swFrame", "small-enc", ["smith-wesson-642-no-lock"]);
+  add("swFrame", "small", ["smith-wesson-model-442"]);
   add("swFrame", "medium", ["smith-wesson-bodyguard-38-2-0", "smith-wesson-model-60", "smith-wesson-model-637"]);
   add("swFrame", "large", ["smith-wesson-governor"]);
   add("sw10", "medium", ["smith-wesson-model-10-classic"]);
@@ -14905,6 +14941,156 @@ GSX_FEAT.push(
     ] }
 );
 
+// ==========================================================================
+// More revolvers (12-21), after the S&W 686 Plus: Colt Python (.357), S&W 642 (.38 Special), Ruger Super Blackhawk
+// (.44 Magnum). Every page below was read 2026-12-21.
+GSX_FEAT_CALS[".38 SPL"] = ".38 Special";
+GSX_FEAT_CALS[".44 MAG"] = ".44 Magnum";
+
+gsxBuildFaPrice("colt-python-4-25", 1448.99, "retail", "Palmetto State Armory", "https://palmettostatearmory.com/colt-colt-python-4-25-357-mag-revolver-stainless-python-sp4wts.html", "Colt Python .357 Mag revolver 4.25\", stainless (PYTHON-SP4WTS)", "2026-12-21");
+gsxBuildFaPrice("smith-wesson-642-no-lock", 469, "retail", "Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/103810", "Smith & Wesson 642 .38 Special +P revolver, no internal lock (103810)", "2026-12-21");
+gsxBuildFaPrice("ruger-super-blackhawk", 819.99, "retail", "Primary Arms", "https://www.primaryarms.com/ruger-super-blackhawk-44-magnum-revolver-6-round-7-5in", "Ruger Super Blackhawk .44 Magnum / .44 Special revolver, 7.5\", blued, 6 round (0802)", "2026-12-21");
+gsxBuildPrice("rv-colt-pa", 79, "retail", "Colt", "https://www.colt.com/?p=6912", "Python / Anaconda RMSc plate (SP301699)", "2026-12-21");
+gsxBuildPrice("rv-sl-hks-36a", 11.29, "retail", "Palmetto State Armory", "https://palmettostatearmory.com/hks-revolver-speedloader-36a.html", "HKS revolver speedloader 36A", "2026-12-21");
+gsxBuildPrice("fx-gr-ct-lg105", 186.99, "retail", "Palmetto State Armory", "https://palmettostatearmory.com/crimson-trace-s-w-j-frame-round-butt-defender-series-lasergrip-front-activation-lg-105.html", "Crimson Trace round butt red Lasergrip for S&W J-frame (LG-105)", "2026-12-21");
+gsxBuildPrice("fx-sl-hks-pya", 11.29, "retail", "Palmetto State Armory", "https://palmettostatearmory.com/hks-a-series-colt-python-38-spl-357-mag-polymer-speedloader-smooth-black-pya.html", "HKS A-Series Colt Python .38 Spl / .357 Mag polymer speedloader (PYA)", "2026-12-21");
+
+// ---------- sources
+gsxBuildSrc("psaPy", "Palmetto State Armory: Colt Python .357 Mag revolver 4.25\", stainless (PYTHON-SP4WTS), $1,448.99 (in stock online when read 12-21): 6 rounds; stainless barrel and frame; blade front and adjustable rear sights; walnut target grips; 42 oz; 9-3/4\" long", "https://palmettostatearmory.com/colt-colt-python-4-25-357-mag-revolver-stainless-python-sp4wts.html");
+gsxBuildSrc("coltPy", "Colt: Python ($1,699.00 MSRP when read 12-21; 3\", 4.25\", 6\", 5\" and 8\" barrels and the 2.5\" Classic Python): .357 Magnum; a polished stainless steel frame; double-diamond checkered walnut grips; a vented barrel with a full-length lug; a stainless spurred hammer with the Colt medallion; a transfer bar", "https://www.colt.com/detail-page/colt-python-425");
+gsxBuildSrc("arPy", "American Rifleman: Colt Python Review, Wiley Clapp, March 23, 2020: built almost entirely from stainless steel; a replaceable front sight and a recessed crown; about 30 percent more steel at the top strap; the hammer spur is serrated, not checkered; single-action pull just under 3 lb with a clean break, double action smooth with no stacking", "https://www.americanrifleman.org/content/colt-python-review/");
+gsxBuildSrc("pptPy", "Pew Pew Tactical: Colt Python blued revolver review, Wyatt Sloan, August 15, 2024: a red ramped front sight; walnut grips with the Colt medallion; HKS's PYA Python speedloader among the accessories it recommends", "https://www.pewpewtactical.com/colt-python-blued-revolver-review/");
+gsxBuildSrc("coltPlateX", "Colt: PYTHON / ANACONDA RMSc PLATE, SP301699, $79.00 when read 12-21: for the Colt Python or Anaconda; Shield RMSc and Holosun 507K footprints; attaches with the rear sight hole and screws", "https://www.colt.com/?p=6912");
+gsxBuildSrc("eoColtPlate", "EuroOptic: Colt Python/Anaconda RMSc black oxide revolver optics plate SP301699, $82.99 (out of stock, can be ordered, when read 12-21): Shield RMSc footprint, such as the Holosun 507K and 407K; installs in the factory rear sight channel with the screws included, without drilling or tapping the frame; matte black oxide", "https://www.eurooptic.com/colt-python-anaconda-rmsc-black-oxide-revolver-optics-plate-sp301699");
+gsxBuildSrc("psaPya", "Palmetto State Armory: HKS A-Series Colt Python .38 Spl / .357 Mag polymer speedloader, smooth black (PYA), $11.29 (in stock online when read 12-21): for use with the Colt Python revolver", "https://palmettostatearmory.com/hks-a-series-colt-python-38-spl-357-mag-polymer-speedloader-smooth-black-pya.html");
+gsxBuildSrc("sw642", "Smith & Wesson: Model 642 No Internal Lock, SKU 103810 ($569.00 when read 12-21; the page sends you to dealers): .38 S&W Special, 5 rounds, 1.88\" barrel, double action only, small (J) frame, aluminum frame, synthetic grip, integral sights, silver; stainless steel barrel and cylinder; rated for continuous +P use; \"our latest innovation of the historic Model 42 Centennial Airweight\"", "https://shop.smith-wesson.com/j-frame-103810/");
+gsxBuildSrc("mgw642", "Midwest Gun Works: Smith & Wesson 642 .38 Special +P revolver, no internal lock (103810), $469.00 (in stock when read 12-21): aluminum alloy frame, matte silver; integral front sight, fixed rear sight; synthetic grip", "https://www.midwestgunworks.com/page/mgwi/prod/103810");
+gsxBuildSrc("ky642", "KYGUNCO: Smith & Wesson Model 642 Airweight .38 Spl +P 1-7/8\" 5rd no lock (103810), $494.99 (\"only a few left\" when read 12-21): 14.6 oz; 6.3\" long; aluminum alloy frame, matte silver; stainless barrel and cylinder; integral front, fixed rear sight; synthetic grip", "https://www.kygunco.com/product/smith-wesson-103810-model-642-airweight-38-spl-p-1-7-8-5rd-no-lock");
+gsxBuildSrc("psa642", "Palmetto State Armory: Smith & Wesson 642 .38 Special +P revolver hammerless (103810), $519.99 (in stock online when read 12-21): aluminum alloy frame, stainless cylinder, integral front and fixed rear sights, black synthetic grip, 14.6 oz", "https://palmettostatearmory.com/smith-wesson-642-38spl-no-lock-103810.html");
+gsxBuildSrc("ctLg105", "Crimson Trace: LG-105 Lasergrips for Smith & Wesson J-Frame Round Butt (polymer grip), $219.99 (in stock when read 12-21): 5 mW peak, 633 nm, Class 3R red laser; about a 0.5\" dot at 50 ft; front \"Instinctive Activation\" button; replaces the grip; hard polymer; fits S&W Airlight, Airweight, Bodyguard (not the polymer-framed models), Chief's Special, Centennial, LadySmith and other J-frames, round butt only", "https://www.crimsontrace.com/products/laser-sights/lasergrips/lg-105-lasergrips-for-smith-wesson-j-frame-round-butt-polymer-grip/01-1870.html");
+gsxBuildSrc("ctLg105Spec", "Crimson Trace: Smith & Wesson J-frame round butt product specifications (LG-105): two #2032 lithium batteries; over four hours of illumination; 5 mW peak, 633 nm, Class 3R laser", "https://www.crimsontrace.com/on/demandware.static/-/Sites-crimsontrace-master/default/dw36ca6b01/manuals/01-1870/LG-105-installation.pdf");
+gsxBuildSrc("psaLg105", "Palmetto State Armory: Crimson Trace round butt red Lasergrip for S&W J-frame (LG-105), $186.99 (in stock online when read 12-21): two 2032 batteries, 5 mW, 0.5\" dot at 50 ft, pressure activated, more than 4 hours, adjustable, polymer", "https://palmettostatearmory.com/crimson-trace-s-w-j-frame-round-butt-defender-series-lasergrip-front-activation-lg-105.html");
+gsxBuildSrc("psaHks36", "Palmetto State Armory: HKS revolver speedloader 36A, $11.29 (regular $12.99; in stock online when read 12-21): fits S&W 36, 37, 38, 40, 42, 49, 60, 340 and 360, Charter Arms, Taurus 85, 605, 651 and 851, Rossi 68 and Ruger SP101", "https://palmettostatearmory.com/hks-revolver-speedloader-36a.html");
+gsxBuildSrc("rgSbh", "Ruger: New Model Super Blackhawk, model 0802 ($1,099.00 suggested retail when read 12-21): .44 Rem Mag, 6 rounds, 7.50\" barrel, alloy steel, blued, ramp front sight, adjustable rear sight, hardwood grips, 1:20\" RH twist, 6 grooves, 13.38\" long, 48 oz; a cold hammer-forged barrel; a transfer bar and loading gate interlock; accepts .44 Special", "https://www.ruger.com/products/newModelSuperBlackhawkStandard/specSheets/0802.html");
+gsxBuildSrc("hgSbh", "Handguns: Handgun Beauties: Ruger Super Blackhawk, Stan Trzoniec, August 27, 2018: the cylinder is not fluted, which sets it apart from most Blackhawks; a Dragoon-style trigger guard; a steel grip frame; a wide, serrated target-style hammer", "https://www.handgunsmag.com/editorial/handgun-beauties-ruger-super-blackhawk/139155");
+gsxBuildSrc("paSbh", "Primary Arms: Ruger Super Blackhawk .44 Magnum / .44 Special revolver, 7.5\", blued, 6 round (0802), $819.99 (out of stock when read 12-21): wood grips, adjustable rear sight, 3 lb", "https://www.primaryarms.com/ruger-super-blackhawk-44-magnum-revolver-6-round-7-5in");
+gsxBuildSrc("kySbh", "KYGUNCO: Ruger Super Blackhawk 44 Rem Mag 7.5\" (0802), $843.99 when read 12-21: blued alloy steel, hardwood grips, ramp front and adjustable rear sights, 48 oz", "https://www.kygunco.com/product/ruger-0802-super-blackhawk-44-rem-mag-7.5");
+gsxBuildSrc("egwRgX", "EGW: Trijicon RMR / SRO, Holosun 407C / 507C mount for Ruger revolvers, 49520, $49.99 (in stock when read 12-21): 7075 aluminum, matte black hard coat; takes the place of the factory rear sight, which can be put back; fits the Blackhawk, Super Blackhawk, Super Wrangler, Redhawk, GP100 with an adjustable rear sight, GP100 Match Champion, Security-Six and Single-Six, not Flattops or the Super Redhawk; for the Trijicon RMR and SRO, Holosun 407C and 507C (HS and HE) and Swampfox Kingslayer, Liberty and Justice", "https://egwguns.com/trijicon-rmr-sro-holosun-407c-507c-mount-for-ruger-revolver");
+
+// ---------- parts the catalog lacks: Crimson Trace's J-frame Lasergrips (the catalog's LG-307 and LG-308 are for K and L
+// frames) and HKS's speedloader for the Colt Python (the 586-A is for S&W L-frames and others). Each is listed only on
+// the revolvers its maker or seller names that are in the catalog and open on a frame it fits.
+gsxBuildCopy("revolver", "grips", "vx-gr-ct-lg308", "fx-gr-ct-lg105", { name: "LG-105 Lasergrips, J-frame round butt", price: 186.99,
+  blurb: "Hard polymer grip with a red laser built in; a button on its front edge turns the laser on as you take hold.",
+  specs: [["Laser", "5 mW peak, 633 nm, red"], ["Batteries", "Two 2032, over 4 hours"]],
+  p: { frames: "small", gsxOnlyFa: ["smith-wesson-642-no-lock", "smith-wesson-model-442"] } });
+gsxBuildCopy("revolver", "speedloader", "vx-sl-hks-586a", "fx-sl-hks-pya", { name: "PYA Speedloader, Colt Python .38/.357", price: 11.29,
+  blurb: "Six rounds in a ring, made for the Colt Python; twist the knob and they drop into the cylinder together.",
+  p: { rounds: 6, gsxOnlyFa: ["colt-python-4-25", "colt-python-6-inch"] } });
+
+// ---------- how each revolver ships. The frames stay the platform's own (the optic fit in real_fit_rv.js knows a gun by
+// the frame it opens with).
+gsxBuildFactory("revolver", "colt-python-4-25", "python", {
+  frame: "rv-frame-medium",
+  barrel: ["rv-bbl-6", "Colt", "4.25\" barrel, full-length underlug and vented rib", "Stainless steel, with the full-length lug under it and the ventilated rib on top that mark a Python, and a recessed crown.", { inches: 4.25, lengthIn: 4.25 }],
+  cylinder: ["rv-cyl-6f", "Colt", "Six-shot fluted cylinder", "Stainless steel; six chambers for .357 Magnum or .38 Special."],
+  hammer: ["rv-ham-spur", "Colt", "Spur hammer", "Stainless, with the spur serrated rather than checkered."],
+  sights: ["rv-sight-red", "Colt", "Red-ramp front sight, adjustable rear sight", "The front sight can be replaced; the rear adjusts for windage and elevation.", { outline: false }],
+  grips: ["rv-grip-target", "Colt", "Checkered walnut grips, Colt medallions", "Walnut target grips with double-diamond checkering and the Colt medallion."],
+});
+gsxBuildFactory("revolver", "smith-wesson-642-no-lock", "sw642", {
+  frame: "rv-frame-small-enc", hammer: "rv-ham-enc",
+  barrel: ["rv-bbl-1875", "Smith & Wesson", "1.875\" stainless steel barrel", "Stainless steel, with the front sight formed on it."],
+  cylinder: ["rv-cyl-5f", "Smith & Wesson", "Five-shot stainless steel cylinder", "Stainless steel, rated for continuous +P use."],
+  sights: ["rv-sight-fixed", "Smith & Wesson", "Integral sights", "A front ramp on the barrel and a fixed rear notch on the frame; nothing to adjust."],
+  grips: ["rv-grip-boot", "Smith & Wesson", "Synthetic grip", "The black synthetic grip the revolver ships with."],
+});
+gsxBuildFactory("revolver", "ruger-super-blackhawk", "sbh", {
+  frame: "rv-frame-sa", trigger: "rv-trig-sa",
+  // gsxOal: the revolver's overall length with this barrel (Ruger's 0802 spec sheet), for California's single-action
+  // roster exemption (gsxCaSa, real_laws_home.js)
+  barrel: ["rv-bbl-sa-75", "Ruger", "7.5\" cold hammer-forged barrel", "Alloy steel, blued; 1:20 right-hand twist, six grooves.", { gsxOal: 13.38 }],
+  cylinder: ["rv-cyl-sa-u", "Ruger", "Six-shot unfluted cylinder", "Not fluted, which sets the Super Blackhawk apart from most Blackhawks."],
+  hammer: ["rv-ham-sa", "Ruger", "Wide target-style hammer", "A wide hammer with a serrated spur."],
+  sights: ["rv-sight-fo", "Ruger", "Ramp front sight, adjustable rear sight", "A fixed ramp front; the rear adjusts for windage and elevation.", { front: "ramp" }],
+  grips: ["rv-grip-sa-walnut", "Ruger", "Hardwood grip panels", "Traditional western-style grip panels in hardwood."],
+}, "Ruger's six-shot single-action .44 Magnum: the blued Standard model (0802) with a 7.5-inch cold hammer-forged barrel, an unfluted cylinder, hardwood grips and an adjustable rear sight.");
+GSX_FEAT_FIN["colt-python-4-25"] = { metal: "stainless", grips: "walnut" };
+GSX_FEAT_FIN["smith-wesson-642-no-lock"] = { metal: "stainless", grips: "rubber" };
+GSX_FEAT_FIN["ruger-super-blackhawk"] = { metal: "blued", grips: "rosewood" };
+
+// ---------- where to buy (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:colt-python-4-25": [["Palmetto State Armory", "https://palmettostatearmory.com/colt-colt-python-4-25-357-mag-revolver-stainless-python-sp4wts.html", 1448.99],
+    ["Colt", "https://www.colt.com/detail-page/colt-python-425", 1699, "maker"]],
+  "fa:smith-wesson-642-no-lock": [["Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/103810", 469],
+    ["KYGUNCO", "https://www.kygunco.com/product/smith-wesson-103810-model-642-airweight-38-spl-p-1-7-8-5rd-no-lock", 494.99],
+    ["Palmetto State Armory", "https://palmettostatearmory.com/smith-wesson-642-38spl-no-lock-103810.html", 519.99],
+    ["Smith & Wesson", "https://shop.smith-wesson.com/j-frame-103810/", 569, "maker"]],
+  "fa:ruger-super-blackhawk": [["Primary Arms", "https://www.primaryarms.com/ruger-super-blackhawk-44-magnum-revolver-6-round-7-5in", 819.99],
+    ["KYGUNCO", "https://www.kygunco.com/product/ruger-0802-super-blackhawk-44-rem-mag-7.5", 843.99],
+    ["Ruger", "https://www.ruger.com/products/newModelSuperBlackhawkStandard/specSheets/0802.html", 1099, "maker"]],
+  "rv-colt-pa": [["Colt", "https://www.colt.com/?p=6912", 79],
+    ["KYGUNCO", "https://www.kygunco.com/product/colt-colt-python-anaconda-revolver-optics-plate-black", 79.99],
+    ["EuroOptic", "https://www.eurooptic.com/colt-python-anaconda-rmsc-black-oxide-revolver-optics-plate-sp301699", 82.99]],
+  "fx-sl-hks-pya": [["Palmetto State Armory", "https://palmettostatearmory.com/hks-a-series-colt-python-38-spl-357-mag-polymer-speedloader-smooth-black-pya.html", 11.29]],
+  "fx-gr-ct-lg105": [["Palmetto State Armory", "https://palmettostatearmory.com/crimson-trace-s-w-j-frame-round-butt-defender-series-lasergrip-front-activation-lg-105.html", 186.99],
+    ["Crimson Trace", "https://www.crimsontrace.com/products/laser-sights/lasergrips/lg-105-lasergrips-for-smith-wesson-j-frame-round-butt-polymer-grip/01-1870.html", 219.99]],
+  "rv-sl-hks-36a": [["Palmetto State Armory", "https://palmettostatearmory.com/hks-revolver-speedloader-36a.html", 11.29]],
+  "rv-egw-rg-rmr": [["EGW", "https://egwguns.com/trijicon-rmr-sro-holosun-407c-507c-mount-for-ruger-revolver", 49.99]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "python", type: "handgun", tab: "Colt Python", role: "Classic .357 with a dot", cal: ".357", plat: "revolver", fa: "colt-python-4-25",
+    title: "Colt Python with Colt's own optic plate", gun: "Colt Python (PYTHON-SP4WTS) · .357 Magnum · 4.25\" barrel · 6 shots",
+    blurb: "The Python Colt brought back in 2020, almost all polished stainless steel: Colt's own plate takes the rear sight's place under a Holosun 507K, and an HKS speedloader made for the Python carries six more rounds.",
+    gunWhat: "A double-action .357 Magnum revolver built almost entirely from stainless steel, polished: six shots, a 4.25-inch barrel with a full-length underlug and a ventilated rib, a replaceable red-ramp front sight, an adjustable rear sight and checkered walnut grips with Colt medallions. Colt put about 30 percent more steel into the top strap than the original had. It fires .38 Special too.",
+    gunWhen: "Long sessions at the range with .38 Special, a day after small game, or a revolver to keep for decades: American Rifleman found its single-action pull just under 3 pounds with a clean break, and the double-action pull smooth all the way through.",
+    gunBox: ["A red-ramp front sight, an adjustable rear sight and walnut grips", ["coltPy", "psaPy"]],
+    gunLinks: [["Palmetto State Armory", "psaPy", "$1,448.99"], ["Colt", "coltPy", "$1,699 MSRP"], ["American Rifleman: Colt Python review", "arPy"]],
+    parts: [
+      { slot: "optic", id: "gx-holo-507k", what: "Holosun 507K X2: a 2 MOA dot inside a 32 MOA circle, in a housing that weighs about an ounce. The 507K is one of the two footprints Colt names for its plate.",
+        when: "Small targets at 25 yards, or eyes that no longer keep a front sight sharp: the dot sits on the target, so the Python's accuracy is easier to use.",
+        links: [["Primary Arms: Holosun 507K X2", "paK507"]] },
+      { slot: "opticMount", id: "rv-colt-pa", tie: "optic", what: "Colt's own optic plate for the Python and Anaconda (SP301699), cut for the Shield RMSc and Holosun 507K footprints. It takes the rear sight's place and fastens through the rear sight's hole.",
+        when: "The Python has no optic cut. This plate puts a dot on the top strap without drilling the frame, and the rear sight can go back on later.",
+        links: [["Colt: Python / Anaconda RMSc plate", "coltPlateX"], ["EuroOptic: the same plate", "eoColtPlate"]] },
+      { slot: "speedloader", id: "fx-sl-hks-pya", what: "HKS PYA: six .38 Special or .357 Magnum cartridges in a ring, made for the Colt Python. Line it up with the chambers, twist the knob and all six drop in.",
+        when: "Loading a revolver one round at a time is slow. With a speedloader in a pocket, the next six are in the cylinder in a few seconds.",
+        links: [["Palmetto State Armory: HKS PYA", "psaPya"], ["Pew Pew Tactical: Python review", "pptPy"]] },
+    ] },
+  { id: "sw642", type: "handgun", tab: "S&W 642", role: "Pocket carry snub", cal: ".38 SPL", plat: "revolver", fa: "smith-wesson-642-no-lock",
+    title: "S&W 642 with Crimson Trace Lasergrips", gun: "Smith & Wesson Model 642 No Internal Lock (103810) · .38 Special +P · 1.875\" barrel · 5 shots",
+    blurb: "The classic pocket revolver: 14.6 ounces, five shots and a hammer enclosed in the frame, so nothing catches on the way out of a pocket. Crimson Trace's Lasergrips add a red laser, and an HKS speedloader carries five more rounds.",
+    gunWhat: "A J-frame Centennial Airweight, S&W's current version of its Model 42: an aluminum-alloy frame in matte silver, a stainless steel barrel and cylinder, five rounds of .38 Special rated for continuous +P use, a double-action-only trigger and no internal lock. Its sights are integral: a ramp on the barrel and a fixed notch on the frame.",
+    gunWhen: "Carried every day in a front pocket or an ankle holster, on days a larger pistol stays home: there is no slide to rack, no magazine to seat and no safety to find.",
+    gunBox: ["Integral sights and a synthetic grip", ["sw642", "mgw642"]],
+    gunLinks: [["Midwest Gun Works", "mgw642", "$469.00"], ["KYGUNCO", "ky642", "$494.99"], ["Palmetto State Armory", "psa642", "$519.99"], ["Smith & Wesson", "sw642", "$569.00"]],
+    parts: [
+      { slot: "grips", id: "fx-gr-ct-lg105", what: "Crimson Trace LG-105 Lasergrips: a hard polymer grip with a 5 mW red laser built in, for S&W's J-frame round-butt revolvers such as the Centennial and Airweight. The button on the grip's front edge, under your middle finger, turns the laser on as you take hold. It runs on two 2032 batteries.",
+        when: "Shooting from an awkward position, or in dim light where the 642's small fixed sights are hard to see: the red dot shows where the barrel points.",
+        links: [["Crimson Trace: LG-105", "ctLg105"], ["Crimson Trace: product specifications", "ctLg105Spec"], ["Palmetto State Armory: LG-105", "psaLg105"]] },
+      { slot: "speedloader", id: "rv-sl-hks-36a", what: "HKS 36-A: five cartridges in a ring for small five-shot revolvers. HKS lists S&W's Model 42, and S&W calls the 642 the latest version of it. Line it up, twist the knob and all five drop in.",
+        when: "Five shots go quickly. A speedloader in the other pocket is the fastest way back to a full cylinder.",
+        links: [["Palmetto State Armory: HKS 36A", "psaHks36"]] },
+    ] },
+  { id: "sbh44", type: "handgun", tab: "Ruger Super Blackhawk", role: "Single-action .44 for hunting", cal: ".44 MAG", plat: "revolver", fa: "ruger-super-blackhawk",
+    title: "Ruger Super Blackhawk with a red dot", gun: "Ruger New Model Super Blackhawk (0802) · .44 Magnum · 7.5\" barrel · 6 shots",
+    blurb: "Ruger's big single-action .44 Magnum, set up for hunting: EGW's mount takes the rear sight's place and carries a Holosun 507C red dot.",
+    gunWhat: "A blued steel single-action revolver: six shots of .44 Magnum (it fires .44 Special too), a 7.5-inch cold hammer-forged barrel, an unfluted cylinder, a Dragoon-style trigger guard, a wide target hammer, hardwood grips, a ramp front sight and an adjustable rear. You cock the hammer for each shot, and load and unload one chamber at a time through the loading gate. It weighs 48 ounces.",
+    gunWhen: "Deer or hogs at handgun range, from a stand or a ground blind: 48 ounces of steel take up much of the .44 Magnum's recoil, and a single-action trigger breaks light and clean.",
+    gunBox: ["Hardwood grips, a ramp front sight and an adjustable rear sight", ["rgSbh"]],
+    gunLinks: [["Primary Arms", "paSbh", "$819.99"], ["KYGUNCO", "kySbh", "$843.99"], ["Ruger", "rgSbh", "$1,099 MSRP"], ["Handguns: Ruger Super Blackhawk", "hgSbh"]],
+    parts: [
+      { slot: "optic", id: "po-507c", what: "Holosun HS507C X2: a red dot with a 2 MOA dot, a 32 MOA circle or both, a solar cell as backup and a battery tray on the side. It sits on EGW's mount, where the rear sight was.",
+        when: "Dawn and dusk, when deer move and iron sights fade to grey: a lit dot shows up on the animal, and the circle is quick to find." },
+      { slot: "opticMount", id: "rv-egw-rg-rmr", tie: "optic", what: "EGW's mount for Ruger revolvers (49520), cut for the Trijicon RMR footprint the 507C shares: 7075 aluminum, hard-coat black. It takes the place of the adjustable rear sight on the Blackhawk, Super Blackhawk and other Rugers, and the rear sight can be put back.",
+        when: "The Super Blackhawk has no rail and no optic cut. This mount is what puts a red dot on it.",
+        links: [["EGW: Ruger revolver RMR mount", "egwRgX"]] },
+    ] }
+);
+
 // ---------- The home page made simple (Dominic, 2026-12-20): "i want it to be able to choose which firearms the type
 // and then once you click on it you can then choose barrel length etc. ... i dont want the user to have to click around
 // a lot and look for stuff ... most of the users wont be tech savvy."
@@ -15019,7 +15205,9 @@ var GSX_QUICK = {
       ["light", "Light", [[null, "None"], ["pl-tlr7", "Compact light"]]],
       ["muzzle", "Muzzle", [[null, "None"], ["m19-mz-comp", "Compensator"], ["m19-mz-osprey", "Suppressor"]]],
     ] },
-  revolver: { len: "barrel", rows: [
+  // keep: a quick button never changes the frame (a grip or cylinder made for another frame size would turn a J-frame
+  // into an L-frame, or a single-action into a double-action, under the button)
+  revolver: { len: "barrel", keep: ["frame"], rows: [
     ["grips", "Grips", [["rv-grip-mono", "Rubber"], ["rv-grip-target", "Wood"], ["rv-grip-g10", "G10"], ["rv-grip-boot", "Small (boot)"]]],
     ["cylinder", "Cylinder", [["rv-cyl-6f", "6 shots"], ["rv-cyl-7f", "7 shots"], ["rv-cyl-6u", "6 shots, smooth"]]],
     ["optic", "Optic", [[null, "Iron sights"], ["po-507c", "Red dot"]]],
@@ -16756,6 +16944,7 @@ var GSX_RF_SRC = {
   sgNy: { t: "New York Penal Law 265.00(22)(b) (assault weapon: semi-automatic shotguns)", u: "https://www.nysenate.gov/legislation/laws/PEN/265.00" },
   sgRi: { t: "Rhode Island General Laws 11-47.2-1(9) (prohibited firearm, from July 1, 2026)", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47.2/11-47.2-1.htm" },
   sgRiSale: { t: "Rhode Island General Laws 11-47.2-2 (making, selling, transferring or buying a prohibited firearm)", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47.2/11-47.2-2.htm" },
+  caSa: { t: "California Penal Code 32100(a): the roster articles do not apply to a single-action revolver that holds at least five cartridges, has a barrel of not less than three inches and is at least 7.5 inches long overall (read Dec 21, 2026)", u: "https://california.public.law/codes/penal_code_section_32100" },
   sgRiGov: { t: "Rhode Island Governor's office: the law bans sale, not possession (June 26, 2025)", u: "https://governor.ri.gov/press-releases/governor-mckee-signs-bill-banning-sale-assault-weapons" },
   sgVa: { t: "Virginia SB 749 (2026, Chapter 1107): Code 18.2-308.2:2, 'assault firearm' (chaptered text)", u: "https://legiscan.com/VA/text/SB749/2026" },
   sgWa: { t: "Washington RCW 9.41.010(2)(a)(vii) (assault weapon: semi-automatic shotguns)", u: "https://app.leg.wa.gov/RCW/default.aspx?cite=9.41.010" },
@@ -17005,6 +17194,7 @@ function gsxRfFeat(def, build, X) {
   gsxRfInit();
   if (X.shotgun) gsxSgFeat(def, build, X);
   gsxRimThr(def, build, X);
+  gsxRvSa(def, build, X);
   if (X.isRifle && (X.f.flashHider || X.f.threaded)) X.f.fhThr = true; // one feature in New Jersey's rifle test
   var t = gsxOpt(def, build, "trigger"), k = t && t.p && t.p.gsxTrig;
   if (!k && t) { var n = ((t.name || "") + " " + t.id).toLowerCase(); k = /forced[- ]reset|\bfrt\b/.test(n) ? "frt" : /\bbinary\b/.test(n) ? "binary" : null; }
@@ -17018,6 +17208,7 @@ function gsxRfEval(code, X, ev) {
   if (!ev || !X || !X.f || typeof GSX_STATES === "undefined" || !GSX_STATES[code]) return ev;
   var sg = gsxSgEval(code, X, ev);
   if (gsxCoRim(code, X, ev)) sg = true;
+  if (gsxCaSa(code, X, ev)) sg = true;
   if (!(X.f.frt || X.f.binary)) {
     if (sg) ev.level = ev.items.some(function (i) { return i.level === "bad"; }) ? "bad" : ev.items.some(function (i) { return i.level === "warn"; }) ? "warn" : "ok";
     return ev;
@@ -17065,6 +17256,37 @@ function gsxCoRim(code, X, ev) {
   if (i < 0) return false;
   ev.items.splice(i, 1, { level: "info", t: "No extra purchase step for this .22", k: "co22",
     d: "Colorado's eligibility card and safety course (SB25-003) cover semi-automatic rifles that take a detachable magazine, but the act leaves out a firearm made to fire only .22 or smaller rimfire ammunition, unless it has a separate upper and lower receiver.", src: ["coSb3"] });
+  return true;
+}
+// California's handgun roster (Penal Code 32000 and on) does not apply to "a single-action revolver that has at least a
+// five-cartridge capacity with a barrel length of not less than three inches" that is also at least 7.5 inches long
+// overall (Penal Code 32100(a), read 2026-12-21). gsxRvSa notes a revolver's action (the frame's class), shots, barrel
+// and overall length (p.gsxOal on a factory barrel copy, from the maker's spec sheet). gsxCaSa then changes California's
+// roster check for a single-action revolver: no check when all three tests pass, the check with the exemption named when
+// the length is not on file, and the check with the reason when the barrel or the cylinder falls short. Double-action
+// revolvers keep the check. true when changed.
+function gsxRvSa(def, build, X) {
+  if (!def || def.id !== "revolver") return;
+  var fr = gsxOpt(def, build, "frame"), cy = gsxOpt(def, build, "cylinder"), b = gsxOpt(def, build, "barrel");
+  var cp = (cy && cy.p) || {};
+  X.rv = { sa: !!(fr && fr.p && fr.p.cls === "sa"), shots: cp.shots || cp.rounds || 0, bl: gsxLen(b), oal: (b && b.p && b.p.gsxOal) || null };
+}
+function gsxCaSa(code, X, ev) {
+  if (code !== "CA" || !X || !X.rv || !X.rv.sa || !ev || !ev.items) return false;
+  var i = -1;
+  ev.items.forEach(function (it, j) { if (i < 0 && /^Handgun roster state/.test(it.t || "")) i = j; });
+  if (i < 0) return false;
+  var R = X.rv, ok5 = R.shots >= 5, ok3 = R.bl != null && R.bl >= 3, it = ev.items[i];
+  var n = function (v) { return String(Math.round(v * 100) / 100); };
+  var rule = "California's roster rules leave out a single-action revolver that holds at least five rounds, has a barrel of at least 3 inches and is at least 7.5 inches long overall (Penal Code 32100(a)).";
+  var src = (it.src || []).concat(["caSa"]);
+  if (ok5 && ok3 && R.oal != null && R.oal >= 7.5)
+    ev.items.splice(i, 1, { level: "info", t: "The handgun roster does not apply to this single-action revolver", k: "casa", src: ["caSa"],
+      d: rule + " This one holds " + R.shots + ", has a " + n(R.bl) + "\" barrel and is " + n(R.oal) + "\" long. Only the roster is left out; the state's other purchase rules still apply." });
+  else if (ok5 && ok3)
+    ev.items[i] = Object.assign({}, it, { src: src, d: (it.d || "") + " " + rule + " This one holds " + R.shots + " and has a " + n(R.bl) + "\" barrel; check its overall length." });
+  else
+    ev.items[i] = Object.assign({}, it, { src: src, d: (it.d || "") + " " + rule + " This one " + (ok3 ? "holds fewer than five rounds" : "has a barrel under 3 inches") + ", so it must be on the roster." });
   return true;
 }
 // two rows in a state's facts (GsxStateFacts' add(label, value, detail, sources))
@@ -17119,6 +17341,9 @@ function gsxLawKey(it) {
   return null;
 }
 var GSX_LAW_RANK = { bad: 2, warn: 1 };
+// info lines that say why a rule leaves this firearm out (Colorado's .22 rimfire carve-out, California's single-action
+// revolver exemption): the home check lists them under its details
+var GSX_LAW_WHY = { co22: 1, casa: 1 };
 var GSX_LAW_ORDER = ["aw", "roster", "conv", "sbr", "sbs", "supp", "frt", "bin", "mag", "awf", "awx"];
 // the rules a firearm brings with it (the rest belong to parts: suppressors, triggers)
 var GSX_LAW_GUN = { aw: 1, roster: 1, conv: 1, sbr: 1, sbs: 1, mag: 1, awf: 1, awx: 1 };
@@ -17302,6 +17527,8 @@ function GsxLawCheck(props) {
     gsxH("p", null, gsxH("b", null, "Check your state's laws."), " Parts that are banned or restricted there get a flag."),
     gsxH(GsxLawSelect, { code: null, label: "Your state, to check this build" }));
   var L = GSX_STATES[code], items = ev ? ev.items.filter(function (i) { return GSX_LAW_RANK[i.level]; }) : [];
+  // a rule that would flag this kind of firearm but leaves this one out (GSX_LAW_WHY) is listed under the details too
+  var why = ev ? ev.items.filter(function (i) { return i.level === "info" && GSX_LAW_WHY[i.k]; }) : [];
   var nb = items.filter(function (i) { return i.level === "bad"; }).length, lvl = nb ? "bad" : items.length ? "warn" : "ok";
   var head = !items.length ? "No flags for this build in " + L.n : (nb ? nb + (nb > 1 ? " rules" : " rule") + " this build breaks in " + L.n : items.length + (items.length > 1 ? " things" : " thing") + " to check in " + L.n);
   return gsxH("div", { className: "gsxl-check " + lvl, "data-testid": "home-lawcheck", "data-level": lvl },
@@ -17309,8 +17536,8 @@ function GsxLawCheck(props) {
       gsxH("span", { className: "gsxl-ci gsx-lvl-" + lvl }, gsxIcon(lvl === "ok" ? "ok" : lvl, 16)),
       gsxH("p", { className: "gsxl-cv" }, head),
       gsxH(GsxLawSelect, { code: code, label: "State to check this build in" })),
-    items.length ? gsxH("button", { type: "button", className: "gsxl-more", "aria-expanded": open, onClick: function () { setOpen(!open); } }, open ? "Hide the details" : "Why, and the law behind it", gsxH("span", { "aria-hidden": "true" }, open ? "▴" : "▾")) : null,
-    open && items.length ? gsxH("div", { className: "gsxl-items" }, gsxH(GsxLawItems, { items: items }),
+    items.length || why.length ? gsxH("button", { type: "button", className: "gsxl-more", "aria-expanded": open, onClick: function () { setOpen(!open); } }, open ? "Hide the details" : "Why, and the law behind it", gsxH("span", { "aria-hidden": "true" }, open ? "▴" : "▾")) : null,
+    open && (items.length || why.length) ? gsxH("div", { className: "gsxl-items" }, gsxH(GsxLawItems, { items: items.concat(why) }),
       gsxH("p", { className: "gsxl-fine" }, "Checked " + gsxLawDate(GSX_LAW_VERIFIED) + " (trigger rules " + gsxLawDate(GSX_RF_DAY) + ", shotgun rules " + gsxLawDate(GSX_SG_DAY) + "). Not legal advice; the dealer makes the final call.")) : null);
 }
 // a state's whole summary, in a dialog
