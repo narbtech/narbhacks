@@ -483,6 +483,7 @@ gsxBuildSrc("berHmr", "Bergara: B-14 HMR", "https://www.bergara.online/us/rifles
 gsxBuildSrc("ktpSps", "Kittery Trading Post: RemArms Model 700 SPS .308 Win 24\" ($799.99; hammer-forged matte blued barrel, 4-round magazine, X-Mark Pro trigger, synthetic stock with overmolded grip panels)", "https://www.kitterytradingpost.com/remarms-700-sps-308-win");
 gsxBuildSrc("remSps", "RemArms: Model 700 SPS (4-round magazine with a hinged floorplate; receiver drilled and tapped, no base)", "https://www.remarms.com/rifles/bolt-action/model-700/model-700-sps");
 gsxBuildSrc("kyRag2", "KYGUNCO: Ruger American Gen II .308, 46902 ($609.99; radial-port muzzle brake, one 3-round magazine, Picatinny scope base; ships to an FFL)", "https://www.kygunco.com/product/ruger-46902-american-308-win-20-threaded-3rd-gun-metal-gray");
+gsxBuildSrc("paRpr", "Primary Arms: Ruger Precision Rifle, 6.5 Creedmoor, 24\", 18095 ($1,649.99, out of stock when read 2026-12-21; smoked bronze Cerakote, two 10-round Magpul PMAGs, hybrid muzzle brake, Magpul MOE-K2-XL grip)", "https://www.primaryarms.com/ruger-precision-rifle-6-5-creedmoor-bolt-action-rifle-24in-10");
 gsxBuildSrc("rugRag2", "Ruger: American Rifle Generation II, 46902 (MSRP $769; 20\" spiral-fluted barrel threaded 5/8\"-24 with a factory radial-port brake, one AI-style 3-round magazine, Marksman Adjustable trigger 3 to 5 lb, one-piece Picatinny base, steel sling swivel studs, 6.4 lb)", "https://ruger.com/products/americanRifleGenII/specSheets/46902.html");
 
 // ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
@@ -508,8 +509,16 @@ gsxBuildCopy("bolt", "magazine", "ba-mag-aics5", "fx-mag-pmag5-well", { name: "P
   blurb: "Five-round AICS-pattern polymer magazine for .308 Winchester, in the box with Magpul's magazine well.",
   p: { gsxInBox: 1, gsxBoxOf: "magazine well", gsxSetName: "Bolt Action Magazine Well", gsxOnlyFa: ["remington-700-sps-308"] } });
 
-// ---------- how each rifle ships (makers' and sellers' pages above). The base bolt rifle's factory parts are
-// Remington's (X-Mark Pro trigger, round knob) and a Hogue stock: the Bergara and the Ruger get their own.
+// ---------- how each rifle ships (makers' and sellers' pages above). The base bolt rifle is a Remington 700, and three of
+// its factory parts carried Remington's name on every maker's rifle: "Remington X-Mark Pro trigger", "Remington Factory
+// round knob" and "Remington BDL internal magazine". They become generic factory parts like the platform's other
+// stand-ins (GSX_FEAT_REN), and each featured rifle names its maker's own: the Model 700 SPS keeps the X-Mark Pro
+// (Kittery Trading Post's listing), the Bergara and the Rugers get theirs.
+GSX_FEAT_REN.bolt = {
+  trigger: { "ba-tr-factory": { brand: "Factory", name: "Factory trigger", blurb: "The trigger the rifle ships with." } },
+  boltKnob: { "ba-bk-std": { brand: "Factory", name: "Factory bolt knob", blurb: "The knob that comes on the bolt handle." } },
+  magazine: { "ba-mag-flush": { brand: "Factory", name: "Internal magazine, hinged floorplate" } }
+};
 gsxBuildFactory("bolt", "bergara-b14-hmr-65cm", "hmr", {
   stock: ["ba-st-hunter", "Bergara", "HMR molded stock with mini-chassis", "Molded synthetic stock with an integrated mini-chassis, an adjustable cheekpiece, length-of-pull spacers, a near-vertical grip and QD flush cups for a sling."],
   barrel: ["ba-bbl-me-24t", "Bergara", "22\" #6-contour barrel, 1:8 twist, threaded 5/8x24", "4140 chromoly steel, free-floated, with a thread protector on the muzzle.", { len: 22, lengthIn: 22 }],
@@ -520,6 +529,8 @@ gsxBuildFactory("bolt", "bergara-b14-hmr-65cm", "hmr", {
 gsxBuildFactory("bolt", "remington-700-sps-308", "sps", {
   stock: ["ba-st-hogue", "Remington", "SPS synthetic stock, overmolded grip panels", "Matte black synthetic stock with overmolded grip panels."],
   barrel: ["ba-bbl-sp-24", "Remington", "24\" hammer-forged barrel, matte blued", "Carbon steel, 1:10 twist. Not threaded."],
+  trigger: ["ba-tr-factory", "Remington", "X-Mark Pro trigger", "Remington's factory trigger: a curved blade and a pull the owner can adjust."],
+  boltKnob: ["ba-bk-std", "Remington", "Factory round knob", "The standard ball knob on the Model 700's bolt handle."],
 }, "RemArms' Model 700 SPS: a 24-inch hammer-forged barrel, a 4-round internal magazine with a hinged floorplate and a black synthetic stock with overmolded grip panels. The receiver is drilled and tapped for a scope base.");
 gsxBuildFactory("bolt", "ruger-american-gen2-308", "rag2", {
   stock: ["ba-st-hogue", "Ruger", "American Gen II stock, gray splatter", "Synthetic stock: a removable spacer sets the length of pull at 13.75 or 12 inches, and the low comb fitted at the factory comes off.", null, { tags: ["aics"] }],
@@ -529,6 +540,18 @@ gsxBuildFactory("bolt", "ruger-american-gen2-308", "rag2", {
   trigger: ["ba-tr-factory", "Ruger", "Marksman Adjustable trigger", "Ruger's factory trigger: the pull adjusts from 3 to 5 lb."],
   boltKnob: ["ba-bk-std", "Ruger", "Oversized bolt handle", "Ruger's oversized handle, threaded 5/16-24 so its knob can be replaced."],
 }, "Ruger's second-generation American: a 20-inch spiral-fluted barrel with a radial-port brake, a 3-round AI-style magazine, a one-piece Picatinny base on the receiver, and a stock whose length of pull and comb height change with a spacer and a removable comb.");
+// The Ruger Precision Rifle (one of the first five builds, real_home.js) as Ruger ships model 18095 (spec sheet read
+// 2026-12-21): the Marksman Adjustable trigger (2.25 to 5 lb), two 10-round Magpul PMAGs, a 24-inch heavy-contour barrel
+// (.850 inch at the muzzle, 5/8-24, 1:8) with Ruger's muzzle brake, and an oversized bolt handle threaded 5/16-24. The
+// rifle had opened with the base's Remington trigger, a steel AICS magazine, a medium-contour barrel and no brake.
+gsxBuildFactory("bolt", "ruger-precision-rifle", "rpr", {
+  stock: ["ba-st-folding", "Ruger", "Ruger Precision Rifle folding, adjustable stock", "The stock folds on its hinge for a shorter rifle; length of pull (12 to 15.5 inches), comb height and buttpad height adjust. Magpul MOE-K2-XL grip."],
+  barrel: ["ba-bbl-he-24t", "Ruger", "24\" heavy-contour barrel, 1:8 twist, threaded 5/8-24", "Cold hammer-forged chrome-moly steel with 5R rifling, .850 inch across at the muzzle, with Ruger's muzzle brake fitted."],
+  muzzle: ["ba-mz-lb", "Ruger", "Ruger Precision Rifle muzzle brake", "The brake Ruger fits at the factory on the barrel's 5/8-24 thread: it takes out some of the recoil while keeping the blast to the sides down."],
+  magazine: "ba-mag-aics10",
+  trigger: ["ba-tr-factory", "Ruger", "Marksman Adjustable trigger", "Ruger's factory trigger: the pull adjusts from 2.25 to 5 lb from outside the rifle, with the wrench kept in the bolt shroud."],
+  boltKnob: ["ba-bk-std", "Ruger", "Oversized bolt handle", "Ruger's oversized handle, threaded 5/16-24 so its knob can be replaced."],
+}, "Ruger's chassis rifle in 6.5 Creedmoor: a 24-inch heavy-contour barrel with Ruger's muzzle brake, a Marksman Adjustable trigger, two 10-round Magpul PMAGs, a 15-inch M-LOK handguard and a folding, adjustable stock.");
 
 // ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-20
 Object.assign(GSX_BUY, {
@@ -2102,7 +2125,9 @@ gsxBuildFactory("hammer", "cz-shadow-2-optics-ready", "s2or", {
   barrel: ["hf-bb-std", "CZ", "4.89\" cold-hammer-forged barrel", "Blued and not threaded."],
   trigger: ["hf-tr-da", "CZ", "Double-action/single-action trigger, 10.3 lb and 3.3 lb", "CZ's figures: a 10.3-pound double-action pull for the first shot, then a 3.3-pound single action."],
   controls: ["hf-ct-ambi", "CZ", "Ambidextrous manual safety", "A thumb safety on each side of the frame."],
-  grips: ["hf-gr-alu", "CZ", "Thin blue aluminum grips", "Checkered aluminum panels, thinner than polymer ones."],
+  // gsxAlu: the blue anodized look the realism work draws for these grips (it keeps the "alu" style; without that
+  // work merged the field does nothing)
+  grips: ["hf-gr-alu", "CZ", "Thin blue aluminum grips", "Checkered aluminum panels, thinner than polymer ones.", { gsxAlu: "czBlue" }],
   magazine: ["hf-mag-20", "CZ", "19-round magazine", "One of the three 19-round magazines Primary Arms lists in the box.", { rounds: 19 }],
   sights: ["hf-ps-fiber", "CZ", "Red fiber-optic front, adjustable HAJO rear", "The rear clicks for elevation and drifts for windage. It sits on the cover plate an optic plate replaces."],
 }, "CZ's all-steel Shadow 2 in its optics-ready version: a 4.89-inch cold-hammer-forged barrel, a 3.3-pound single-action pull, ambidextrous thumb safeties, blue aluminum grips and 19-round magazines, made for IPSC's Production Optics division.");
