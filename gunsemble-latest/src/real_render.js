@@ -237,6 +237,10 @@ var GSX_PR_FAM = {
   // nylon webbing (slings): matte, with the soft grey sheen woven nylon shows towards the light
   webbing:   { c: "#333337", m: 0, r: 0.74, ior: 1.5, set: { specularIntensity: 0.85, sheen: 0.7, sheenRoughness: 0.5, sheenColor: "#6e6e74" },
                lay: { mot: [24, 0.08, 0.05, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.2, 0.12, 0, 0], edg: [2.0, 1.2, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.5, 0.8, 2.0], dst: 2.0 } },
+  // oiled leather (slings, straps): deep brown with a satin sheen, tone that wanders over a few centimetres, a fine
+  // pebble grain, edges darker and glossier where hands rub them
+  leather:   { c: "#4a2c1a", m: 0, r: 0.52, ior: 1.5, set: { specularIntensity: 0.9, sheen: 0.45, sheenRoughness: 0.55, sheenColor: "#7a5a44", clearcoat: 0.12, clearcoatRoughness: 0.45 },
+               lay: { mot: [16, 0.1, 0.08, 2], lot: [0.08, 0.04, 0.04, 0.03], mic: [0.3, 0.16, 0, 0], edg: [1.6, 1.0, 0.12, 1], wrA: [0.74, 0.7, 0.66, -1], wrB: [0, 0.36, 0.9, 1.5], dst: 0.8 } },
   wood:      { c: null, m: 0, r: null, ior: 1.5, set: {},
                lay: { mot: [70, 0.05, 0.04, 3], lot: [0.06, 0.03, 0.03, 0], mic: [0, 0, 0, 0], edg: [2.6, 1.5, 0.08, 1], wrA: [1.12, 1.1, 1.06, -1], wrB: [0, 0.4, 0.5, 3], dst: 1 } },
   plain:     { c: null, m: null, r: null, ior: null, set: {},
@@ -278,6 +282,7 @@ function gsxPrFamily(key, id, look) {
     case "polymer": return "polymer";
     case "rubber": return "rubber";
     case "webbing": return "webbing";
+    case "leather": return "leather";
     default: return look.metalness >= 0.8 ? "metalC" : "plain";
   }
 }

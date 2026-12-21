@@ -199,10 +199,10 @@ function gsxSlFrames(H, s0, s1, off, step) {
   return F;
 }
 
-// the webbing folded round a swivel's bar at sb: from the main layer (off -rw) round the bar to the tail (off +rw).
+// the strap folded round a swivel's bar at sb: from the main layer (off -rw) round the bar to the tail (off +rw).
 // dir -1: the swivel is towards the front end (smaller s), +1 towards the back.
-function gsxSlFold(M, H, sb, dir, ring) {
-  var f = H.at(sb), rw = GSX_SL.wire + GSX_SL.b, F = [];
+function gsxSlFold(M, H, sb, dir, ring, rw) {
+  var f = H.at(sb), F = [];
   for (var k = 0; k <= 14; k++) {
     var ph = Math.PI * k / 14, sp = Math.sin(ph), cp = Math.cos(ph);
     var u = [dir * f.T[0] * sp - f.d[0] * cp, dir * f.T[1] * sp - f.d[1] * cp, dir * f.T[2] * sp - f.d[2] * cp];
@@ -211,82 +211,125 @@ function gsxSlFold(M, H, sb, dir, ring) {
   gsxSlSweep(M, F, function () { return ring; }, []);
 }
 
-// a push-button swivel at the sling point o, its loop reaching along the strap to the bar at H.at(sb)
-function gsxSlSwivel(M, H, o, sb, face) {
-  var fb = H.at(sb), T = gsxN3([fb.p[0] - o[0], fb.p[1] - o[1], fb.p[2] - o[2]]), Lb = Math.hypot(fb.p[0] - o[0], fb.p[1] - o[1], fb.p[2] - o[2]);
-  var W = gsxN3(gsxX3(face, T)), ax = face, R = GSX_SL.body;
-  // body: a short drum with a chamfered face, a groove, the stem into the socket and the push button outside
-  gsxSlLathe(M, [[0, -6.1], [2.6, -6.1], [3.3, -5.5], [3.3, -4.7], [6.9, -4.7], [R, -4.0], [R, 0.6], [R - 0.7, 1.1], [R - 0.7, 2.1], [R, 2.6], [R, 4.6], [R - 0.6, 5.2], [5.0, 5.2], [5.0, 8.0], [0, 8.0]], 32, o, ax, T);
-  // loop: round wire from pivots in the drum's sides out round the strap's width to the bar
-  var y = GSX_SL.half + 1.3 + GSX_SL.wire, P = function (x, yy) { return [o[0] + T[0] * x + W[0] * yy, o[1] + T[1] * x + W[1] * yy, o[2] + T[2] * x + W[2] * yy]; };
-  gsxSlWire(M, [P(0.5, 6.2), P(6.5, 8.2), P(Math.max(10, Lb - 8), y), P(Lb, y), P(Lb, -y), P(Math.max(10, Lb - 8), -y), P(6.5, -8.2), P(0.5, -6.2)], GSX_SL.wire, 3.0, ax);
+// the round-wire loop of a swivel from o along the strap to the bar at fb, wide enough for a strap of half width A;
+// its legs start at +-y0 inside the swivel's body
+function gsxSlLoop(M, o, fb, face, A, y0) {
+  var T = gsxN3([fb.p[0] - o[0], fb.p[1] - o[1], fb.p[2] - o[2]]), Lb = Math.hypot(fb.p[0] - o[0], fb.p[1] - o[1], fb.p[2] - o[2]);
+  var W = gsxN3(gsxX3(face, T)), y = A + 1.3 + GSX_SL.wire;
+  var P = function (x, yy) { return [o[0] + T[0] * x + W[0] * yy, o[1] + T[1] * x + W[1] * yy, o[2] + T[2] * x + W[2] * yy]; };
+  gsxSlWire(M, [P(0.5, y0), P(6.5, y0 + 2), P(Math.max(10, Lb - 8), y), P(Lb, y), P(Lb, -y), P(Math.max(10, Lb - 8), -y), P(6.5, -y0 - 2), P(0.5, -y0)], GSX_SL.wire, 3.0, face);
+  return T;
+}
+// a push-button swivel at the sling point o: a drum in the gun's QD cup (axis along face), its loop reaching along
+// the strap to the bar at H.at(sb)
+function gsxSlSwivel(M, H, o, sb, face, A) {
+  var T = gsxSlLoop(M, o, H.at(sb), face, A, 6.2), R = GSX_SL.body;
+  // drum with a chamfered face, a groove, the stem into the socket and the push button outside
+  gsxSlLathe(M, [[0, -6.1], [2.6, -6.1], [3.3, -5.5], [3.3, -4.7], [6.9, -4.7], [R, -4.0], [R, 0.6], [R - 0.7, 1.1], [R - 0.7, 2.1], [R, 2.6], [R, 4.6], [R - 0.6, 5.2], [5.0, 5.2], [5.0, 8.0], [0, 8.0]], 32, o, face, T);
+}
+// a stud swivel under a stock: the stud comes down from the wood (along -up) to an eye at o, a cross pin through the
+// eye, and the loop swinging on it out to the bar
+function gsxSlStudSwivel(M, H, o, sb, face, up, A) {
+  var T = gsxSlLoop(M, o, H.at(sb), face, A, 3.2);
+  gsxSlLathe(M, [[0, -3.6], [3.6, -3.6], [4.5, -2.7], [4.5, 2.7], [3.6, 3.6], [0, 3.6]], 24, o, face, T);
+  gsxSlLathe(M, [[0, 4.0], [3.1, 4.0], [3.1, 9.4], [4.6, 10.4], [4.6, 12.5], [0, 12.5]], 20, o, up, T);
+  gsxSlLathe(M, [[0, -5.2], [2.0, -5.2], [2.0, 5.2], [0, 5.2]], 12, o, face, T);
 }
 
 // stitches on the outer face of a layer (off through the strap) between path positions: a box with an X
-function gsxSlBoxX(M, H, s0, s1, off, half) {
-  var top = off + gsxSlTop(GSX_SL.half, GSX_SL.b, GSX_SL.cr, half) - 0.02;
+function gsxSlBoxX(M, H, s0, s1, off, half, Sp) {
+  var top = off + gsxSlTop(Sp.A, Sp.B, Sp.cr, half) - 0.02;
   var pt = function (s, w) { var f = H.at(s); return [f.p[0] + f.w[0] * w + f.d[0] * top, f.p[1] + f.w[1] * w + f.d[1] * top, f.p[2] + f.w[2] * w + f.d[2] * top]; };
   var n = H.at((s0 + s1) / 2).d;
-  gsxSlStitches(M, pt(s0, -half), pt(s1, -half), n, 3.1);
-  gsxSlStitches(M, pt(s0, half), pt(s1, half), n, 3.1);
-  gsxSlStitches(M, pt(s0, -half), pt(s0, half), n, 3.1);
-  gsxSlStitches(M, pt(s1, -half), pt(s1, half), n, 3.1);
-  gsxSlStitches(M, pt(s0, -half), pt(s1, half), n, 3.1);
-  gsxSlStitches(M, pt(s0, half), pt(s1, -half), n, 3.1);
+  [[s0, -half, s1, -half], [s0, half, s1, half], [s0, -half, s0, half], [s1, -half, s1, half], [s0, -half, s1, half], [s0, half, s1, -half]].forEach(function (l) {
+    gsxSlStitches(M, pt(l[0], l[1]), pt(l[2], l[3]), n, 3.1);
+  });
 }
 
-// a whole sling along fn (front end at m 0, back end at m 1). opt: adj (m of the adjuster), hw (its material), tab
-// (a pull tab on the adjuster's tail), pad ([m0, m1] of a shoulder pad)
+// a whole sling along fn (front end at m 0, back end at m 1); the strap's faces look along `face`.
+// opt: half (strap half width, mm), b (half thickness), mat (strap material: webbing is woven, leather and rubber
+// are not), swivel ("qd" drums in side cups, "stud" swivels under a stock, with up pointing into the stock),
+// adj (m of the adjuster; null: the front end is sewn like the back), hw (adjuster material), tab (pull tab),
+// pad ([m0, m1] of a shoulder pad), padHalf, padB, padMat, buckle (a metal buckle's material instead of a slider),
+// edge (stitched edges)
 function gsxSlBuild(fn, face, opt) {
-  var H = gsxSlPath(fn, face), L = H.L, rw = GSX_SL.wire + GSX_SL.b, Lb = GSX_SL.bar, A = GSX_SL.half, B = GSX_SL.b;
-  var web = gsxSlMesh(), thr = gsxSlMesh(), met = gsxSlMesh(), kit = new U(), ring = gsxSlRing(A, B, GSX_SL.cr, 3, 6);
+  var H = gsxSlPath(fn, face), L = H.L, Lb = GSX_SL.bar;
+  var A = opt.half || GSX_SL.half, B = opt.b || GSX_SL.b, mat = opt.mat || "webbing", woven = mat === "webbing";
+  var cr = woven ? GSX_SL.cr : 0.08, rw = GSX_SL.wire + B, Sp = { A: A, B: B, cr: cr };
+  var web = gsxSlMesh(), thr = gsxSlMesh(), met = gsxSlMesh(), kit = new U(), ring = gsxSlRing(A, B, cr, 3, 6);
   var R1 = function () { return ring; };
   var sF = Lb, sR = L - Lb;
   // the main layer, end to end
   gsxSlSweep(web, gsxSlFrames(H, sF, sR, -rw), R1, []);
-  // the back end: folded round the swivel and sewn down with a box-X
-  gsxSlFold(web, H, sR, 1, ring);
-  var tailR = 52;
-  gsxSlSweep(web, gsxSlFrames(H, sR, sR - tailR, rw), R1, [gsxSlFrames(H, sR, sR - tailR, rw).length - 1]);
-  gsxSlBoxX(thr, H, sR - tailR + 8, sR - 12, rw, A - 3.4);
-  // the front end runs through its swivel and back to the adjuster
-  gsxSlFold(web, H, sF, -1, ring);
-  var sA = Math.max(sF + 40, H.sOf(opt.adj || 0.18)), tailF = sA + (opt.tab ? 36 : 30);
-  var FT = gsxSlFrames(H, sF, tailF, rw);
-  gsxSlSweep(web, FT, R1, [FT.length - 1]);
-  // the tail's end is folded under and sewn: a bar tack across it (under the pull tab when there is one)
-  if (!opt.tab) {
-    var fe = H.at(tailF - 6), topT = rw + gsxSlTop(A, B, GSX_SL.cr, 0) - 0.02;
-    gsxSlStitches(thr, gsxV3(gsxV3(fe.p, fe.d, topT), fe.w, -(A - 4)), gsxV3(gsxV3(fe.p, fe.d, topT), fe.w, A - 4), fe.d, 2.2);
+  // a sewn end: folded round the swivel's bar and sewn down with a box-X
+  var sewn = function (sb, dir) {
+    gsxSlFold(web, H, sb, dir, ring, rw);
+    var tl = 52, FT = gsxSlFrames(H, sb, sb - dir * tl, rw);
+    gsxSlSweep(web, FT, R1, [FT.length - 1]);
+    var a = sb - dir * (tl - 8), b = sb - dir * 12;
+    gsxSlBoxX(thr, H, Math.min(a, b), Math.max(a, b), rw, A - 3.4, Sp);
+  };
+  sewn(sR, 1);
+  // a leather strap's edges are sewn through: a row of stitches 3 mm in from each edge, on both faces
+  if (opt.edge) {
+    var eT = gsxSlTop(A, B, cr, A - 3) - 0.02;
+    for (var eg = -1; eg <= 1; eg += 2) for (var ef = -1; ef <= 1; ef += 2) {
+      for (var es = sF + 4; es < sR - 5; es += 24) {
+        var ee = Math.min(es + 24, sR - 4), fa0 = H.at(es), fa1 = H.at(ee);
+        gsxSlStitches(thr, gsxV3(gsxV3(fa0.p, fa0.w, eg * (A - 3)), fa0.d, -rw + ef * eT), gsxV3(gsxV3(fa1.p, fa1.w, eg * (A - 3)), fa1.d, -rw + ef * eT), [fa0.d[0] * ef, fa0.d[1] * ef, fa0.d[2] * ef], 3.4);
+      }
+    }
   }
-  // adjuster: a moulded slider round both layers, two bars across each face
-  var fa = H.at(sA), hs = rw + B + 0.25, yo = A + 3.9, yi = A + 0.4, z0 = hs, z1 = hs + 2.7;
-  var adj = [
-    z(-10.5, -3.4, -yo, yo, z0, z1, 1.2), z(3.4, 10.5, -yo, yo, z0, z1, 1.2),
-    z(-10.5, -3.4, -yo, yo, -z1, -z0, 1.2), z(3.4, 10.5, -yo, yo, -z1, -z0, 1.2),
-    z(-1.5, 1.5, -yo, yo, z0 - 0.1, z1 - 0.6, 0.7),
-    z(-10.5, 10.5, yi, yo, -z1, z1, 1.4), z(-10.5, 10.5, -yo, -yi, -z1, z1, 1.4)
-  ];
-  adj.forEach(function (g) { gsxSlPut(g, fa); });
-  kit.add(opt.hw || "polymer", adj);
-  // pull tab: a moulded tab on the end of the tail, ribbed for the fingers
-  if (opt.tab) {
-    var ft = H.at(tailF - 2), tz = rw;
-    var tab = [z(-14, 16, -13, 13, tz - 2.4, tz + 2.6, 2.2)];
-    for (var r = 0; r < 4; r++) tab.push(z(-6 + r * 5.5, -4 + r * 5.5, -10.5, 10.5, tz + 2.2, tz + 3.4, 0.6));
-    tab.forEach(function (g) { gsxSlPut(g, ft); });
-    kit.add("rubber", tab);
+  if (opt.adj == null) sewn(sF, -1);
+  else {
+    // the front end runs through its swivel and back to the adjuster
+    gsxSlFold(web, H, sF, -1, ring, rw);
+    var sA = Math.max(sF + 40, H.sOf(opt.adj)), tailF = sA + (opt.tab ? 36 : 30);
+    var FT = gsxSlFrames(H, sF, tailF, rw);
+    gsxSlSweep(web, FT, R1, [FT.length - 1]);
+    // the tail's end is folded under and sewn: a bar tack across it (under the pull tab when there is one)
+    if (!opt.tab) {
+      var fe = H.at(tailF - 6), topT = rw + gsxSlTop(A, B, cr, 0) - 0.02;
+      gsxSlStitches(thr, gsxV3(gsxV3(fe.p, fe.d, topT), fe.w, -(A - 4)), gsxV3(gsxV3(fe.p, fe.d, topT), fe.w, A - 4), fe.d, 2.2);
+    }
+    var fa = H.at(sA), hs = rw + B + 0.25, yo = A + 3.9, yi = A + 0.4, z0 = hs, z1 = hs + 2.7, adj;
+    if (opt.buckle) {
+      // a cast buckle: frame and centre bar, thinner and with smaller radii than a moulded slider
+      yo = A + 2.8; z1 = hs + 1.8;
+      adj = [z(-8.5, -5.3, -yo, yo, -z1, z1, 0.8), z(5.3, 8.5, -yo, yo, -z1, z1, 0.8), z(-1.1, 1.1, -yo, yo, z0 - 0.2, z1, 0.5),
+        z(-8.5, 8.5, yi, yo, -z1, z1, 0.8), z(-8.5, 8.5, -yo, -yi, -z1, z1, 0.8)];
+    } else {
+      // a moulded slider round both layers, two bars across each face
+      adj = [
+        z(-10.5, -3.4, -yo, yo, z0, z1, 1.2), z(3.4, 10.5, -yo, yo, z0, z1, 1.2),
+        z(-10.5, -3.4, -yo, yo, -z1, -z0, 1.2), z(3.4, 10.5, -yo, yo, -z1, -z0, 1.2),
+        z(-1.5, 1.5, -yo, yo, z0 - 0.1, z1 - 0.6, 0.7),
+        z(-10.5, 10.5, yi, yo, -z1, z1, 1.4), z(-10.5, 10.5, -yo, -yi, -z1, z1, 1.4)
+      ];
+    }
+    adj.forEach(function (g) { gsxSlPut(g, fa); });
+    kit.add(opt.buckle || opt.hw || "polymer", adj);
+    // pull tab: a moulded tab on the end of the tail, ribbed for the fingers
+    if (opt.tab) {
+      var ft = H.at(tailF - 2), tz = rw, th = Math.min(13, A - 2.9);
+      var tab = [z(-14, 16, -th, th, tz - 2.4, tz + 2.6, 2.2)];
+      for (var r = 0; r < 4; r++) tab.push(z(-6 + r * 5.5, -4 + r * 5.5, -(th - 2.5), th - 2.5, tz + 2.2, tz + 3.4, 0.6));
+      tab.forEach(function (g) { gsxSlPut(g, ft); });
+      kit.add("rubber", tab);
+    }
   }
-  // shoulder pad: the webbing widens round a foam core, tapering into the strap at both ends, sewn across and
-  // along its edges
+  // shoulder pad: wider and thicker round a foam core, tapering into the strap at both ends, sewn across and along
+  // its edges
   if (opt.pad) {
+    var ph = opt.padHalf || GSX_SL.padHalf, pb = opt.padB || GSX_SL.padB, pmat = opt.padMat || mat, pcr = pmat === "webbing" ? 1.3 : 0.9;
     var p0 = H.sOf(opt.pad[0]), p1 = H.sOf(opt.pad[1]), FP = gsxSlFrames(H, p0, p1, -rw), tp = 24;
     var rings = FP.map(function (f) {
       var e = gsxSm(Math.min(f.s - p0, p1 - f.s) / tp);
-      return gsxSlRing(A + 0.5 + (GSX_SL.padHalf - A - 0.5) * e, B + 0.3 + (GSX_SL.padB - B - 0.3) * e, 0.2 + 1.1 * e, 3, 6);
+      return gsxSlRing(A + 0.5 + (ph - A - 0.5) * e, B + 0.3 + (pb - B - 0.3) * e, 0.2 + (pcr - 0.2) * e, 3, 6);
     });
-    gsxSlSweep(web, FP, function (i) { return rings[i]; }, [0, FP.length - 1]);
-    var ph = GSX_SL.padHalf, pb = GSX_SL.padB, pcr = 1.3, pt = function (s, w) { var f = H.at(s), d = -rw + gsxSlTop(ph, pb, pcr, w) - 0.05; return gsxV3(gsxV3(f.p, f.w, w), f.d, d); };
+    var pm = pmat === mat ? web : gsxSlMesh();
+    gsxSlSweep(pm, FP, function (i) { return rings[i]; }, [0, FP.length - 1]);
+    var pt = function (s, w) { var f = H.at(s), d = -rw + gsxSlTop(ph, pb, pcr, w) - 0.05; return gsxV3(gsxV3(f.p, f.w, w), f.d, d); };
     var nP = H.at((p0 + p1) / 2).d;
     [p0 + tp + 4, p1 - tp - 4].forEach(function (s) { gsxSlStitches(thr, pt(s, -(ph - 3)), pt(s, ph - 3), nP, 3.1); });
     for (var sgn = -1; sgn <= 1; sgn += 2) {
@@ -294,9 +337,13 @@ function gsxSlBuild(fn, face, opt) {
     }
   }
   // swivels at both sling points
-  gsxSlSwivel(met, H, H.at(0).p, sF, face);
-  gsxSlSwivel(met, H, H.at(L).p, sR, face);
-  var out = [{ geo: web.out(true), mat: "webbing" }, { geo: thr.out(false), mat: "webbing" }, { geo: met.out(false), mat: "steel" }].filter(function (q) { return q.geo; });
+  [[H.at(0).p, sF], [H.at(L).p, sR]].forEach(function (q) {
+    if (opt.swivel === "stud") gsxSlStudSwivel(met, H, q[0], q[1], face, opt.up || [0, 1, 0], A);
+    else gsxSlSwivel(met, H, q[0], q[1], face, A);
+  });
+  var out = [{ geo: web.out(woven), mat: mat }, { geo: thr.out(false), mat: mat }, { geo: met.out(false), mat: "steel" }];
+  if (opt.pad && pm !== web) out.push({ geo: pm.out(false), mat: pmat });
+  out = out.filter(function (q) { return q.geo; });
   kit.build().forEach(function (q) { out.push(q); });
   return gsxByMat(out);
 }
@@ -317,4 +364,31 @@ function gsxSlingAR(t, e, r) {
     var fn = function (m) { return [t[0] + (e[0] - t[0]) * m, t[1] + (e[1] - t[1]) * m - n * 4 * m * (1 - m), t[2] + (e[2] - t[2]) * m]; };
     return gsxSlBuild(fn, [0, 0, 1], { adj: 0.18, hw: "polymer", tab: r === "vickers", pad: r === "ms1" ? [0.32, 0.68] : null });
   } catch (err) { gsxRErr("gsxSlingAR", err); return rMe(t, e, r); }
+}
+// bolt rifles: the base's hang (80 mm sag) from swivel studs under the stock. Vickers 1.25 in with slider and tab;
+// Magpul RLS 1 in with its slider; oiled leather 28 mm, sewn at both ends, a steel buckle; Butler Creek Comfort
+// Stretch: a wide neoprene pad
+function gsxSlingBolt(t, e, r) {
+  try {
+    var fn = function (m) { return [e[0] + (r[0] - e[0]) * m, e[1] + (r[1] - e[1]) * m - 80 * Math.sin(Math.PI * m), 0]; };
+    var o = { swivel: "stud", adj: 0.3, hw: "polymer" };
+    if (t === "vickers") o.tab = true;
+    else if (t === "rls") o.half = 12.7;
+    else if (t === "leather") { o.half = 14; o.b = 1.7; o.mat = "leather"; o.adj = null; o.edge = true; }
+    else if (t === "comfort") { o.half = 12.7; o.pad = [0.25, 0.75]; o.padHalf = 30; o.padB = 3.5; o.padMat = "rubber"; }
+    return gsxSlBuild(fn, [0, 0, 1], o);
+  } catch (err) { gsxRErr("gsxSlingBolt", err); return DAe(t, e, r); }
+}
+// shotguns: the base's hang (12% sag, at most 110 mm) from the magazine-tube cap to the stock. Vickers with tab, MS1
+// with its pad, a leather carry strap with a brass buckle
+function gsxSlingSG(t, e, r) {
+  try {
+    var o0 = Math.min(110, Math.hypot(r[0] - e[0], r[1] - e[1]) * 0.12);
+    var fn = function (m) { return [e[0] + (r[0] - e[0]) * m, e[1] + (r[1] - e[1]) * m - o0 * 4 * m * (1 - m), 0]; };
+    var o = { swivel: "stud", adj: 0.25, hw: "polymer" };
+    if (t === "vickers") o.tab = true;
+    else if (t === "ms1") o.pad = [0.32, 0.68];
+    else if (t === "leather") { o.half = 17; o.b = 1.7; o.mat = "leather"; o.buckle = "brass"; o.edge = true; }
+    return gsxSlBuild(fn, [0, 0, 1], o);
+  } catch (err) { gsxRErr("gsxSlingSG", err); return NTe(t, e, r); }
 }
