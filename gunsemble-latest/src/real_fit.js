@@ -3049,6 +3049,7 @@ function gsxFitV(state, reasons, headline, extra) {
   return v;
 }
 function gsxFitGu(def, build, slot, opt) {
+  var pv = gsxPartsGu(def, build, slot, opt); if (pv) return pv; // real_fit_parts.js: AK furniture and threads, shotgun families
   if (def && def.id === "revolver") return gsxRvGu(def, build, slot, opt); // real_fit_rv.js
   if (def && gsxLgIs(def.id)) return gsxLgGu(def, build, slot, opt); // real_fit_lg.js (AR-15, bullpup, carbine, shotgun)
   if (def && def.id === "ak") return gsxAkGu(def, build, slot, opt); // real_fit_ak.js

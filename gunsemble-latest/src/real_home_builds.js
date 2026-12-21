@@ -616,6 +616,8 @@ GSX_FEAT.push(
 // ==========================================================================
 // Shotguns, after the Beretta A300 Ultima Patrol in real_home.js: two more semi-automatics and two pumps
 // ==========================================================================
+// prices from here on were read 2026-12-21
+GSX_BUILDS_CHECKED = "2026-12-21";
 
 // ---------- prices read 2026-12-21 (an older day at the end: the seller's page was a copy stored that day)
 gsxBuildPrice("op-510c", 309.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/red-dots/holosun-510-1x-open-reflex-sight/p/1507686", "Holosun HS510C open reflex sight, 2 MOA dot and 65 MOA circle, black");
@@ -641,12 +643,17 @@ gsxBuildSrc("mosMav", "Mossberg: Maverick 88 Security, 31023 ($290; 18.5\" cylin
 // ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
 // Midwest Industries' aluminium handguard takes the place of the M4's factory forend; its M-LOK slots are what the
 // shotgun fit rule needs before a light goes on ("Needs an M-LOK forend").
-gsxBuildCopy("shotgun", "forend", "sg-fe-940mlok", "fx-fe-mi-m4", { brand: "Midwest Industries", name: "Benelli M4 M-LOK handguard", price: 183.95,
+// Each is listed only on the guns its maker names (p.gsxOnlyFa): the M4 parts on the three catalogued M4s, Mesa's
+// Mossberg carrier on the 500s, 590A1s and Maverick 88s.
+var GSX_BUILD_M4S = ["benelli-m4-tactical", "benelli-m4-tactical-pistol-grip", "benelli-m4-h2o-tactical"];
+var GSX_BUILD_MOSS_SC = ["mossberg-500-all-purpose-field", "mossberg-500-persuader", "mossberg-500-tactical", "mossberg-500-cruiser",
+  "mossberg-590a1-9-shot", "mossberg-590a1-7-shot", "mossberg-590a1-m-lok", "maverick-88-security-18-5", "mossberg-maverick-88"];
+gsxBuildCopy("shotgun", "forend", "sg-fe-940mlok", "fx-fe-mi-m4", { brand: "Midwest Industries", name: "Benelli M4 M-LOK handguard", price: 183.95, p: { gsxOnlyFa: GSX_BUILD_M4S },
   blurb: "A 12-inch aluminium handguard for the Benelli M4 with M-LOK slots; a 5-slot polymer M-LOK rail section comes with it.",
   specs: [["Length", "12\""], ["Weight", "8.7 oz"], ["Material", "6061 aluminium, hardcoat anodized"], ["In the box", "5-slot polymer M-LOK rail section"]] });
-gsxBuildCopy("shotgun", "shellCarrier", "sg-sc-sureshell", "fx-sc-mesa-m4", { brand: "Mesa Tactical", name: "SureShell carrier and rail for the Benelli M4, 6 shells", price: 119.99,
+gsxBuildCopy("shotgun", "shellCarrier", "sg-sc-sureshell", "fx-sc-mesa-m4", { brand: "Mesa Tactical", name: "SureShell carrier and rail for the Benelli M4, 6 shells", price: 119.99, p: { gsxOnlyFa: GSX_BUILD_M4S },
   blurb: "Aluminium side carrier for six 12 gauge shells, with a 5.5-inch Picatinny rail across the top of the receiver." });
-gsxBuildCopy("shotgun", "shellCarrier", "sg-sc-sureshell", "fx-sc-mesa-moss", { brand: "Mesa Tactical", name: "SureShell carrier for the Mossberg 500, 590A1 and Maverick 88, 6 shells", price: 87.99,
+gsxBuildCopy("shotgun", "shellCarrier", "sg-sc-sureshell", "fx-sc-mesa-moss", { brand: "Mesa Tactical", name: "SureShell carrier for the Mossberg 500, 590A1 and Maverick 88, 6 shells", price: 87.99, p: { gsxOnlyFa: GSX_BUILD_MOSS_SC },
   blurb: "Aluminium side carrier for six 12 gauge shells, held to the receiver by a bracket made for these guns." });
 
 // ---------- how each shotgun ships (makers' and sellers' pages above). The base shotgun's factory parts are a
@@ -666,6 +673,17 @@ gsxBuildFactory("shotgun", "beretta-1301-tactical-mod-2", "b1301", {
   stock: ["sg-st-m4fixed", "Beretta", "Pistol-grip stock", "Synthetic stock with a pistol grip and a 13-inch length of pull."],
   sights: ["sg-si-ghost", "Beretta", "Ghost-ring rear sight, blade front", "Ghost-ring rear and blade front sights, with a Picatinny rail on the receiver for an optic."],
 }, "Beretta's 1301 Tactical Mod. 2: a gas-operated 12 gauge with the B-Link gas system, an 18.5-inch barrel, 7+1 shells, ghost-ring sights over a Picatinny rail, an M-LOK forend and a pistol-grip stock.");
+// The A300 Ultima Patrol (one of the first five builds, real_home.js) shipped as the base shotgun's Mossberg stand-ins
+// until the shotgun fit rule (real_fit_parts.js) showed them for what they are; its own parts, from its build's
+// sources (American Rifleman, Beretta): a 19.1-inch barrel, 7+1, adjustable ghost-ring sights on a Picatinny rail, an
+// M-LOK forend with QD sling points and a 13-inch length of pull.
+gsxBuildFactory("shotgun", "beretta-a300-ultima-patrol", "a300", {
+  barrel: ["sg-bbl-185", "Beretta", "19.1\" barrel", "19.1-inch barrel.", { len: 19.1, lengthIn: 19.1 }],
+  tube: ["sg-tube-7", "Beretta", "7-round magazine tube", "Holds seven shells, plus one in the chamber."],
+  forend: ["sg-fe-940mlok", "Beretta", "Forend with M-LOK slots and QD sling points", "Synthetic forend with M-LOK slots for a light and three QD sling points."],
+  stock: ["sg-st-field", "Beretta", "Synthetic stock, 13\" length of pull", "Synthetic stock with a 13-inch length of pull."],
+  sights: ["sg-si-ghost", "Beretta", "Adjustable ghost-ring sights", "Adjustable ghost-ring rear sight with protective wings, on the Picatinny rail on the receiver."]
+}, "Beretta's A300 Ultima Patrol: a gas-operated 12 gauge with a 19.1-inch barrel, 7+1 shells, a Picatinny rail with adjustable ghost-ring sights, an M-LOK forend and enlarged controls and loading port.");
 gsxBuildFactory("shotgun", "mossberg-590a1-m-lok", "m590", {
   barrel: ["sg-bbl-185", "Mossberg", "20\" heavy-walled barrel, cylinder bore", "Parkerized, heavy-walled, cylinder bore, with a bayonet lug.", { len: 20, lengthIn: 20 }],
   tube: "sg-tube-8",
@@ -754,5 +772,143 @@ GSX_FEAT.push(
         when: "A shorter stock lets a smaller shooter, or anyone in a winter coat, mount the gun quickly and work the pump with the elbow tucked in." },
       { slot: "shellCarrier", id: "fx-sc-mesa-moss", what: "Mesa Tactical SureShell: six spare shells in an aluminium carrier on the receiver, made for the Maverick 88.",
         when: "The tube holds five: six more on the side, so a reload is always on the gun." },
+    ] }
+);
+
+// ==========================================================================
+// AK rifles: a classic Yugoslav AK, a 5.45x39 AK-74 and a milled Bulgarian side-folder
+// ==========================================================================
+GSX_FEAT_CALS["5.45x39"] = "5.45x39mm";
+
+// ---------- prices read 2026-12-21 (an older day at the end: the seller's page was a copy stored that day)
+gsxBuildPrice("fx-st-zhukov-yugo", 104.45, "retail", "Primary Arms", "https://www.primaryarms.com/magpul-zhukov-s-adjustable-ak-stock-yugo-black", "Magpul ZHUKOV-S stock, Yugo, black (MAG552-BLK)");
+gsxBuildPrice("fx-st-zhukov-plum", 104.45, "retail", "Primary Arms", "https://www.primaryarms.com/magpul-zhukov-s-adjustable-ak-stock-plum-mag585-plm", "Magpul ZHUKOV-S AK stock, plum (MAG585-PLM)");
+gsxBuildPrice("ak-zas-zsrm70", 109.99, "retail", "Primary Arms", "https://www.primaryarms.com/zastava-m70-scope-mount", "Zastava M70 scope mount (ZSRM70)");
+gsxBuildPrice("ak-mi-sm", 125.95, "retail", "Primary Arms", "https://www.primaryarms.com/midwest-industries-ak-side-railed-scope-mount-mi-aksm", "Midwest Industries AK side railed scope mount (MI-AKSM)");
+gsxBuildPrice("ak-ars-sm23", 171.69, "msrp", "Arsenal", "https://www.arsenalinc.com/usa/sm-23", "Arsenal SM-23 scope mount for AK variant rifles, black");
+gsxBuildPrice("kx-mag-pmag30-genm3", 29.95, "msrp", "Magpul", "https://magpul.com/pmag-30-ak-akm-gen-m3.html", "Magpul PMAG 30 AK/AKM GEN M3, 7.62x39 (MAG573)", "2026-10-19");
+gsxBuildFaPrice("zastava-zpap-m70", 1273.99, "retail", "KYGUNCO", "https://www.kygunco.com/product/zastava-zr7762sr-zpapm70-7.62x39-16.3-30rd-blued", "Zastava ZPAPM70, 7.62x39, 16.3\", Serbian red wood, black (ZR7762SR)");
+gsxBuildFaPrice("palmetto-state-armory-ak-74", 999.99, "retail", "Palmetto State Armory", "https://palmettostatearmory.com/psak-74-classic-polymer-rifle-with-toolcraft-trunnion-bolt-and-carrier.html", "PSAK-74 Classic Polymer rifle with Toolcraft trunnion, bolt and carrier, plum (51655115783)");
+gsxBuildFaPrice("arsenal-sam7sf", 2020.20, "retail", "KYGUNCO", "https://kygunco.com/product/arsenal-sam7sf-84e-7.62x39-16.33-10rd-black-steel-tb", "Arsenal SAM7SF-84E, 7.62x39, 16.3\", 10 rounds, black");
+
+// ---------- sources for how each rifle ships
+gsxBuildSrc("kyZpap", "KYGUNCO: Zastava ZPAPM70, Serbian red wood, ZR7762SR ($1,273.99; 16.3\" barrel, AK slant muzzle brake, fixed Serbian red wood stock, 30-round capacity; ships to an FFL)", "https://www.kygunco.com/product/zastava-zr7762sr-zpapm70-7.62x39-16.3-30rd-blued");
+gsxBuildSrc("arZpap", "American Rifleman: Zastava ZPAP M70, an authentic AK for the US market (16.31\" chrome-lined barrel, 1.5 mm stamped receiver, the RPK's bulged front trunnion, a Yugo-pattern side mount base, M14x1 left-hand muzzle threads, one 30-round magazine; MSRP $929.99 in 2020)", "https://www.americanrifleman.org/articles/2020/12/10/zastava-zpap-m70-an-authentic-ak-for-the-us-market/");
+gsxBuildSrc("psaAk74", "Palmetto State Armory: PSAK-74 Classic Polymer rifle, plum ($999.99; 16.3\" nitrided 4150 barrel, 1:6.5 twist, 24x1.5 right-hand threads with an AK-74 muzzle brake, Toolcraft hammer-forged trunnion, bolt and carrier, plum polymer stock, handguard and grip, single-hook trigger, one 30-round magazine)", "https://palmettostatearmory.com/psak-74-classic-polymer-rifle-with-toolcraft-trunnion-bolt-and-carrier.html");
+gsxBuildSrc("kySam7", "KYGUNCO: Arsenal SAM7SF-84E, 7.62x39, 16.3\", 10 rounds, black ($2,020.20; one-piece muzzle brake on 24x1.5 right-hand threads, right-side folding tubular stock, black polymer handguards and grip, enhanced fire control group, side scope rail, one 10-round magazine, 8.5 lb; ships to an FFL)", "https://kygunco.com/product/arsenal-sam7sf-84e-7.62x39-16.33-10rd-black-steel-tb");
+gsxBuildSrc("arsSam7", "Arsenal: SAM7SF-84E ($1,969.99; receiver milled from a hot-die hammer-forged blank, chrome-lined hammer-forged barrel, FIME FM-922EUS enhanced fire control group with a single-hook trigger, stainless heat shield, one 10-round magazine)", "https://www.arsenalinc.com/usa/sam7sf.html");
+
+// ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
+// Listed only on the rifles they are made for (p.gsxOnlyFa): the Yugo stock on the three ZPAP M70s; the plum stock,
+// for stamped fixed-stock AKMs and AK-74s, on the PSA AK-74 (the base Zhukov-S in black stays listed on the others).
+gsxBuildCopy("ak", "stock", "ak-st-zhukov", "fx-st-zhukov-yugo", { brand: "Magpul", name: "ZHUKOV-S stock, Yugo (MAG552)", price: 104.45,
+  p: { mat: "polymer", gsxOnlyFa: ["zastava-zpap-m70", "zastava-arms-zpap-m70-zr7762qr", "zastava-arms-zpap-m70-zr7762mlb"] },
+  blurb: "Magpul's folding, collapsible stock made for stamped Zastava M70-pattern rifles with a fixed stock. Magpul says it does not fit standard AKM-pattern rifles or Yugo underfolders.",
+  specs: [["Adjustment", "5 positions, 2.6\" of travel"], ["Folds", "To the right, clear of a left-side optic mount"], ["Weight", "15.0 oz"]] });
+gsxBuildCopy("ak", "stock", "ak-st-zhukov", "fx-st-zhukov-plum", { brand: "Magpul", name: "ZHUKOV-S AK stock, plum (MAG585-PLM)", price: 104.45,
+  blurb: "Magpul's folding, collapsible stock for stamped AK-47, AKM and AK-74 receivers with a fixed-stock, single-tang rear trunnion, in plum. Not for Yugo-pattern or milled receivers.",
+  specs: [["Adjustment", "5 positions"], ["Folds", "To the right, clear of a left-side optic mount"]], p: { mat: "bakelite", gsxOnlyFa: ["palmetto-state-armory-ak-74"] } });
+
+// ---------- how each rifle ships (makers' and sellers' pages above). The base AK's factory parts are generic: each
+// rifle gets its own under the maker's name, except the top cover: real_fit_ak.js swaps any cover other than the
+// stamped one (ak-dc-std) or the railed cover made for the rifle, so each keeps the stamped cover itself.
+gsxBuildFactory("ak", "zastava-zpap-m70", "zpap", {
+  handguard: ["ak-hg-wood", "Zastava", "Serbian red wood handguard", "Upper and lower handguards in Serbian red wood."],
+  stock: ["ak-st-wood", "Zastava", "Serbian red wood fixed stock", "The M70's fixed stock in Serbian red wood."],
+  grip: ["ak-gr-wood", "Zastava", "Serbian red wood pistol grip", "Pistol grip in Serbian red wood."],
+  muzzle: ["ak-mz-slant", "Zastava", "Slant muzzle brake, M14x1 LH", "AKM-style slant brake on the barrel's M14x1 left-hand threads."],
+  magazine: ["ak-mag-steel30", "Zastava", "30-round steel magazine", "One steel 30-round magazine comes with the rifle."],
+  barrel: ["ak-bbl-163", "Zastava", "16.3\" chrome-lined barrel", "Cold-hammer-forged, chrome-lined 16.3-inch barrel."],
+  dustCover: "ak-dc-std",
+  trigger: ["ak-tr-std", "Zastava", "Factory trigger", "The trigger group the rifle ships with."],
+  safety: ["ak-sf-std", "Zastava", "Safety lever", "The standard AK safety lever."]
+}, "Zastava's ZPAP M70: a Serbian AK with a 1.5 mm stamped receiver, the RPK's bulged front trunnion, a chrome-lined 16.3-inch barrel, Yugo-pattern side rail and Serbian red wood furniture.");
+gsxBuildFactory("ak", "palmetto-state-armory-ak-74", "psa74", {
+  handguard: ["ak-hg-plum", "PSA", "Classic polymer handguard set, plum", "AKM-style upper and lower handguards in plum polymer."],
+  stock: ["ak-st-wood", "PSA", "Classic polymer buttstock, plum", "Fixed AKM-style buttstock in plum polymer.", { mat: "bakelite" }],
+  grip: ["ak-gr-bakelite", "PSA", "Classic polymer pistol grip, plum", "AKM-style pistol grip in plum polymer."],
+  muzzle: ["ak-mz-74", "PSA", "AK-74 muzzle brake, 24x1.5 RH", "The traditional AK-74 muzzle brake on 24x1.5 mm right-hand threads."],
+  magazine: ["ak-mag-545", "PSA", "30-round AK-74 magazine", "One 30-round 5.45x39 magazine comes with the rifle."],
+  barrel: ["ak-bbl-163", "PSA", "16.3\" nitrided barrel, 1:6.5 twist", "4150 steel, nitrided, with a 1:6.5 twist for 5.45x39."],
+  dustCover: "ak-dc-std",
+  trigger: ["ak-tr-std", "PSA", "Single-hook trigger", "Single-stage, single-hook trigger."],
+  safety: ["ak-sf-std", "PSA", "Safety lever", "The standard AK safety lever."]
+}, "Palmetto State Armory's AK-74 in 5.45x39: a Toolcraft hammer-forged trunnion, bolt and carrier, a 16.3-inch nitrided barrel with the AK-74's muzzle brake, a side rail for an optic mount and classic plum polymer furniture.");
+gsxBuildFactory("ak", "arsenal-sam7sf", "sam7", {
+  handguard: ["ak-hg-wood", "Arsenal", "Black polymer handguards with heat shield", "Bulgarian black polymer handguards with a stainless steel heat shield.", { mat: "furniture" }],
+  stock: ["ak-st-triangle", "Arsenal", "Right-side folding tubular buttstock", "Bulgarian tubular buttstock that folds to the right side of the receiver."],
+  grip: ["ak-gr-wood", "Arsenal", "Black polymer pistol grip", "Black polymer pistol grip.", { mat: "furniture" }],
+  muzzle: ["ak-mz-74", "Arsenal", "Muzzle brake, 24x1.5 RH", "Removable one-piece muzzle brake on 24x1.5 mm right-hand threads."],
+  magazine: ["ak-mag-steel10", "Arsenal", "10-round magazine", "One 10-round magazine comes with the rifle."],
+  barrel: ["ak-bbl-163", "Arsenal", "16.3\" chrome-lined, hammer-forged barrel", "Chrome-lined, hammer-forged 16.3-inch barrel."],
+  dustCover: "ak-dc-std",
+  trigger: ["ak-tr-std", "Arsenal", "FIME enhanced fire control group", "FIME FM-922EUS enhanced fire control group with a single-hook trigger."],
+  safety: ["ak-sf-std", "Arsenal", "Safety lever", "The standard AK safety lever."]
+}, "Arsenal's SAM7SF: a Bulgarian AK with a receiver milled from a hammer-forged blank, a chrome-lined 16.3-inch barrel, an enhanced trigger group, a side scope rail and a tubular stock that folds to the right.");
+// The colors each rifle ships in (the base starts every AK in brown laminate): the ZPAP's Serbian red wood (a finish
+// added for it in hooks.py) and the SAM7SF's black polymer furniture and black finish (KYGUNCO's listing). PSA's plum
+// parts are drawn in their own plum material, so the AK-74 keeps the default.
+GSX_FEAT_FIN["zastava-zpap-m70"] = { furniture: "serbred" };
+GSX_FEAT_FIN["arsenal-sam7sf"] = { furniture: "black", metal: "black" };
+
+// ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-21 (the PMAG's a copy of 10-19)
+Object.assign(GSX_BUY, {
+  "fa:zastava-zpap-m70": [["KYGUNCO", "https://www.kygunco.com/product/zastava-zr7762sr-zpapm70-7.62x39-16.3-30rd-blued", 1273.99]],
+  "fa:palmetto-state-armory-ak-74": [["Palmetto State Armory", "https://palmettostatearmory.com/psak-74-classic-polymer-rifle-with-toolcraft-trunnion-bolt-and-carrier.html", 999.99]],
+  "fa:arsenal-sam7sf": [["KYGUNCO", "https://kygunco.com/product/arsenal-sam7sf-84e-7.62x39-16.33-10rd-black-steel-tb", 2020.20], ["Arsenal", "https://www.arsenalinc.com/usa/sam7sf.html", 1969.99, "maker"]],
+  "fx-st-zhukov-yugo": [["Primary Arms", "https://www.primaryarms.com/magpul-zhukov-s-adjustable-ak-stock-yugo-black", 104.45], ["Magpul", "https://magpul.com/zhukov-s-stock-yugo-m70.html", 109.95]],
+  "fx-st-zhukov-plum": [["Primary Arms", "https://www.primaryarms.com/magpul-zhukov-s-adjustable-ak-stock-plum-mag585-plm", 104.45]],
+  "ak-zas-zsrm70": [["Primary Arms", "https://www.primaryarms.com/zastava-m70-scope-mount", 109.99]],
+  "ak-mi-sm": [["Primary Arms", "https://www.primaryarms.com/midwest-industries-ak-side-railed-scope-mount-mi-aksm", 125.95]],
+  "ak-ars-sm23": [["Arsenal", "https://www.arsenalinc.com/usa/sm-23", 171.69]],
+  "kx-mag-pmag30-genm3": [["Magpul", "https://magpul.com/pmag-30-ak-akm-gen-m3.html", 29.95]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "zpap", type: "ak", tab: "Zastava ZPAP M70", role: "Classic AK, modernized", cal: "7.62x39", plat: "ak", fa: "zastava-zpap-m70",
+    title: "Zastava ZPAP M70 with a folding stock and a red dot", gun: "Zastava ZPAP M70 · 7.62x39 · 16.3\" barrel",
+    blurb: "A Serbian AK built heavy where it matters, given a Magpul folding stock made for Yugo rifles and Zastava's own quick-release optic mount with a Holosun reflex sight.",
+    gunWhat: "Zastava's ZPAP M70: a 1.5 mm stamped receiver (thicker than the usual 1 mm), the RPK's bulged front trunnion, a chrome-lined 16.3-inch barrel and Serbian red wood furniture. Its side rail is the Yugo pattern, so mounts and stocks for standard AKMs do not fit it.",
+    gunWhen: "A first AK for someone who wants a sturdy, traditionally built rifle in 7.62x39, an inexpensive round that hits hard at the distances most rifles are shot.",
+    gunBox: ["One 30-round steel magazine", "arZpap"],
+    gunLinks: [["KYGUNCO", "kyZpap", "$1,273.99"], ["American Rifleman", "arZpap"]],
+    parts: [
+      { slot: "stock", id: "fx-st-zhukov-yugo", what: "Magpul ZHUKOV-S, made for Yugo M70-pattern rifles, in place of the wood stock: it collapses through five positions and folds to the right, away from the optic mount.",
+        when: "Collapse it for a shooter in a coat or body armor; fold it to fit the rifle in a shorter case or behind a truck seat." },
+      { slot: "opticMount", id: "ak-zas-zsrm70", what: "Zastava's own M70 scope mount: it clamps to the rifle's Yugo-pattern side rail with a quick-release lever and holds a Picatinny rail over the receiver. A V cut in the rail leaves the iron sights usable.",
+        when: "An AK's top cover is not fixed tightly enough to hold a zero, so optics go on the side rail; this one comes off without tools." },
+      { slot: "optic", id: "op-510c", tie: "opticMount", what: "Holosun HS510C open reflex sight on the mount: a 65 MOA circle around a 2 MOA dot, with a solar panel that backs up the battery.",
+        when: "Both eyes open, from 25 to 200 yards: the circle is quick up close, the dot is precise farther out." }
+    ] },
+  { id: "psa74", type: "ak", tab: "PSA AK-74", role: "5.45x39, classic plum", cal: "5.45x39", plat: "ak", fa: "palmetto-state-armory-ak-74",
+    title: "PSA AK-74 in plum, with a red dot and a folding stock", gun: "PSA AK-74 · 5.45x39 · 16.3\" barrel",
+    blurb: "The AK-74's light, fast 5.45x39 round and famous muzzle brake, in plum furniture, with a matching Magpul folding stock and a SIG red dot on a Midwest Industries side mount.",
+    gunWhat: "Palmetto State Armory's US-made AK-74: a Toolcraft hammer-forged front trunnion, bolt and carrier, a 16.3-inch nitrided barrel with a 1:6.5 twist, and the AK-74 muzzle brake that keeps the muzzle flat. 5.45x39 recoils less than 7.62x39 and shoots flatter.",
+    gunWhen: "Fast strings on steel at the range, or anyone who wants an AK that is easy to keep on target shot after shot.",
+    gunBox: ["One 30-round 5.45x39 magazine", "psaAk74"],
+    gunLinks: [["Palmetto State Armory", "psaAk74", "$999.99"]],
+    parts: [
+      { slot: "stock", id: "fx-st-zhukov-plum", what: "Magpul ZHUKOV-S in plum to match the rifle: five length positions, and it folds to the right, clear of the optic mount.",
+        when: "Set the length of pull for your arms and gear, and fold it to carry the rifle in a shorter case." },
+      { slot: "opticMount", id: "ak-mi-sm", what: "Midwest Industries side mount: 6.75 inches of Picatinny rail over the receiver, clamped to the rifle's AK side rail.",
+        when: "An AK's top cover is not fixed tightly enough to hold a zero, so the optic rides on the side rail instead." },
+      { slot: "optic", id: "gx-sig-romeo5", tie: "opticMount", what: "SIG ROMEO5: a 2 MOA red dot that switches itself on when the rifle moves and off when it rests. Its low mount is in the box.",
+        when: "Faster than the AK's rear-sight notch for any shot inside 200 yards, and the battery lasts because the dot sleeps in the safe." }
+    ] },
+  { id: "sam7", type: "ak", tab: "Arsenal SAM7SF", role: "Milled side-folder", cal: "7.62x39", plat: "ak", fa: "arsenal-sam7sf",
+    title: "Arsenal SAM7SF milled side-folder with an EOTech", gun: "Arsenal SAM7SF-84E · 7.62x39 · 16.3\" barrel",
+    blurb: "A Bulgarian AK with a milled receiver and an enhanced trigger, given Arsenal's own low side mount, an EOTech holographic sight and 30-round Magpul magazines.",
+    gunWhat: "Arsenal's SAM7SF: the receiver is milled from a hammer-forged blank instead of stamped from sheet steel, the barrel is chrome-lined and hammer-forged, the FIME fire control group has what Arsenal calls a shorter, lighter pull, and the tubular stock folds to the right. It ships with a 10-round magazine.",
+    gunWhen: "Someone who wants a top-tier AK: as a truck gun with the stock folded, or for carbine classes where a clean trigger helps.",
+    gunBox: ["One 10-round magazine", "kySam7"],
+    gunLinks: [["KYGUNCO", "kySam7", "$2,020.20"], ["Arsenal", "arsSam7", "$1,969.99"]],
+    parts: [
+      { slot: "opticMount", id: "ak-ars-sm23", what: "Arsenal's SM-23: a low-profile aluminium side mount with a 19-slot Picatinny rail, cut at the back to clear folding-stock rifles, made for AK-pattern rifles with a side scope rail.",
+        when: "The maker's own mount for its own rail; a low mount keeps the optic close to the bore line." },
+      { slot: "optic", id: "op-exps3", tie: "opticMount", what: "EOTech EXPS3-0 holographic sight: a 68 MOA ring around a 1 MOA dot, with a quick-release lever for the mount's rail.",
+        when: "Close and fast with both eyes open: the ring for quick shots, the dot for steel at 100 yards and beyond." },
+      { slot: "magazine", id: "kx-mag-pmag30-genm3", what: "Magpul PMAG 30 AK/AKM GEN M3: a 30-round polymer magazine in place of the 10-rounder the rifle ships with.",
+        when: "Fewer reloads on a range day or in a class. Where a state limits magazines, the 10-round magazine stays." }
     ] }
 );
