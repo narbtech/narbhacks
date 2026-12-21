@@ -602,3 +602,8 @@ rep('gsxH("td", null, L.conv ? L.conv.status : "—"),',
 rep('["gLcm", "gAw", "rcSupp", "rcSbr"].concat(GSX_GEN_SRC)', '["gLcm", "gAw", "rcSupp", "rcSbr"].concat(GSX_GEN_SRC).concat(gsxRfSrcKeys())')
 # the builder's State laws use the state chosen on the home page, kept on this device
 rep('var pick = gsxStore()(function (s) { return s.lawState; });', 'var pick = gsxLawUse();')
+# a part copied for one firearm (p.gsxOnlyFa) is never another firearm's factory part (gsxFacOnlyOther, real_home.js)
+rep('if (!gsxAllowedBrand(fa, o.brand) || ol == null || L == null || !!p.threaded !== thr || Math.abs(ol - L) > tol) return;',
+    'if (!gsxAllowedBrand(fa, o.brand) || ol == null || L == null || !!p.threaded !== thr || Math.abs(ol - L) > tol || gsxFacOnlyOther(fa, o)) return;')
+rep('    if (!gsxAllowedBrand(fa, o.brand) || o.id === (cur && cur.id)) return;',
+    '    if (!gsxAllowedBrand(fa, o.brand) || o.id === (cur && cur.id) || gsxFacOnlyOther(fa, o)) return;')

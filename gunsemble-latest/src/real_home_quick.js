@@ -181,7 +181,12 @@ function gsxQuickModel(def, build) {
   var rows = [], lenSlot = gsxQuickSlot(def, Q.len), curLenOpt = lenSlot ? gsxQuickOpt(def, Q.len, build.picks[Q.len]) : null;
   var cal = Q.cal ? gsxQuickCal(curLenOpt) : null;
   var name = function (o) { return o ? (o.brand && o.brand !== "Factory" && o.brand !== "Gunsemble" ? o.brand + " " : "") + o.name : ""; };
-  var priced = function (o) { var d = o ? Da(o) : null; return d && d.amount ? gsxMoney(d.amount) : ""; };
+  // a part the firearm ships with is in the firearm's price, so its button says so rather than showing a price the
+  // total does not add (gsxQ1Post)
+  var priced = function (o, slotId) {
+    if (o && slotId && gsxIsFacPick(def, build, slotId, o.id)) return "comes with the firearm";
+    var d = o ? Da(o) : null; return d && d.amount ? gsxMoney(d.amount) : "";
+  };
   // caliber (the AR-15): the barrel decides it
   if (Q.cal && lenSlot) {
     rows.push({ key: "cal", slot: Q.len, label: "Caliber", kind: "cal", chips: GSX_QUICK_CAL.map(function (c) {
@@ -204,7 +209,7 @@ function gsxQuickModel(def, build) {
     rows.push({ key: "len", slot: Q.len, label: lenLabel, kind: "len", chips: lens.map(function (x) {
       var nm = Q.lenNames && Q.lenNames[String(x.L)], nfa = false;
       try { var Xc = gsxFeatures(def, gsxQuickWith(build, Q.len, x.o.id)); nfa = !!(Xc.sbr || Xc.sbs); } catch (e) {}
-      return { id: x.o.id, label: gsxQuickLenText(x.L), small: nm || (nfa ? "NFA" : ""), nfa: nfa, on: x.o.id === build.picks[Q.len], sub: name(x.o) + (priced(x.o) ? " · " + priced(x.o) : "") };
+      return { id: x.o.id, label: gsxQuickLenText(x.L), small: nm || (nfa ? "NFA" : ""), nfa: nfa, on: x.o.id === build.picks[Q.len], sub: name(x.o) + (priced(x.o, Q.len) ? " · " + priced(x.o, Q.len) : "") };
     }), note: X0 && X0.sbr ? "A barrel under 16\" on a rifle with a stock makes a short-barreled rifle: a federal NFA item, and banned or limited in some states."
       : X0 && X0.sbs ? "A barrel under 18\" makes a short-barreled shotgun: a federal NFA item, banned in many states." : "" });
   }
@@ -216,12 +221,12 @@ function gsxQuickModel(def, build) {
       if (c[0] === null) { if (s.optional) chips.push({ id: null, label: c[1], on: !cur, sub: "" }); return; }
       var o = gsxQuickOpt(def, r[0], c[0]); if (!o || gsxQuickHidden(build, o)) return;
       var why = gsxQuickBlocked(def, build, r[0], o), fix = why ? gsxQuickFix(def, build, r[0], o, Q) : null;
-      chips.push({ id: o.id, label: c[1], on: cur === o.id, sub: name(o) + (priced(o) ? " · " + priced(o) : ""), why: fix === false ? why : null, fix: fix || null });
+      chips.push({ id: o.id, label: c[1], on: cur === o.id, sub: name(o) + (priced(o, r[0]) ? " · " + priced(o, r[0]) : ""), why: fix === false ? why : null, fix: fix || null });
     });
     // the part on the build when it is none of the buttons (a popular build's own part): shown first, as it is
     if (cur && !chips.some(function (c) { return c.id === cur; })) {
       var co = gsxQuickOpt(def, r[0], cur);
-      if (co) chips.unshift({ id: cur, label: "As built", on: true, sub: name(co) + (priced(co) ? " · " + priced(co) : "") });
+      if (co) chips.unshift({ id: cur, label: "As built", on: true, sub: name(co) + (priced(co, r[0]) ? " · " + priced(co, r[0]) : "") });
     }
     if (chips.length > 1) rows.push({ key: r[0], slot: r[0], label: r[1], kind: "pick", chips: chips });
   });
