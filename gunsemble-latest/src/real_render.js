@@ -30,8 +30,10 @@ var GSX_PR = {
   // ambient occlusion (the N8AO pass): strength, radius in world units (1 = 100 mm), distance falloff. With the
   // brighter room the crevices need it stronger than before (2.6) to stay dark.
   ao: { i: 4.5, r: 0.16, f: 0.6 },
-  // backdrop colours [corners, centre, 0.12, 0.32, 0.6 of the glow]; null = the dark studio drawn in hooks.py
-  bg: null
+  // backdrop colours [corners, centre, 0.12, 0.32, 0.6 of the glow]; null = the dark studio drawn in hooks.py.
+  // Dominic chose the light grey studio (2026-12-21) from dark, mid grey, light grey and colour per build: black
+  // parts read as black against it, as in his reference reels
+  bg: ["#3d3d3c", "#8e8e8b", "#858583", "#6e6e6c", "#545453"]
 };
 // Test runs only (webdriver): other tent and occlusion values from the page address, to compare looks without a
 // rebuild: ?gsxdome=top,front,back,floor,lr[,card half width,half height,depth] (gsxdome=0 turns the tent off)

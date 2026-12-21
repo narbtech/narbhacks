@@ -184,9 +184,17 @@ function gsxSlPath(fn, face) {
     var f = (s - S[lo]) / Math.max(S[hi] - S[lo], 1e-9);
     return [P[lo][0] + (P[hi][0] - P[lo][0]) * f, P[lo][1] + (P[hi][1] - P[lo][1]) * f, P[lo][2] + (P[hi][2] - P[lo][2]) * f];
   };
+  var tw = !Array.isArray(face);
   var at = function (s) {
     var p = pos(s), a = pos(Math.max(0, s - 1.5)), b = pos(Math.min(L, s + 1.5));
-    var T = gsxN3([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), w = gsxN3(gsxX3(face, T));
+    var T = gsxN3([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), w;
+    if (tw) {
+      // "twist": swivels under the gun take the strap with its width across the gun (z); it turns a quarter turn
+      // over the first and last stretch (face.ends of the length) so that it hangs face out in between
+      var m = s / Math.max(L, 1e-6), e = face.ends || 0.14, S = Math.PI / 2 * gsxSm(m / e) * gsxSm((1 - m) / e);
+      var wr = gsxN3(gsxV3([0, 0, 1], T, -T[2])), wf = gsxN3(gsxX3([0, 0, 1], T));
+      w = gsxN3([wr[0] * Math.cos(S) + wf[0] * Math.sin(S), wr[1] * Math.cos(S) + wf[1] * Math.sin(S), wr[2] * Math.cos(S) + wf[2] * Math.sin(S)]);
+    } else w = gsxN3(gsxX3(face, T));
     return { p: p, T: T, w: w, d: gsxX3(T, w), s: s };
   };
   return { L: L, at: at, sOf: function (m) { return S[Math.max(0, Math.min(n, Math.round(m * n)))]; } };
@@ -215,15 +223,17 @@ function gsxSlFold(M, H, sb, dir, ring, rw) {
 // its legs start at +-y0 inside the swivel's body
 function gsxSlLoop(M, o, fb, face, A, y0) {
   var T = gsxN3([fb.p[0] - o[0], fb.p[1] - o[1], fb.p[2] - o[2]]), Lb = Math.hypot(fb.p[0] - o[0], fb.p[1] - o[1], fb.p[2] - o[2]);
-  var W = gsxN3(gsxX3(face, T)), y = A + 1.3 + GSX_SL.wire;
+  // the bar lies along the strap's width where it folds round it
+  var W = Array.isArray(face) ? gsxN3(gsxX3(face, T)) : gsxN3(gsxV3(fb.w, T, -gsxD3(fb.w, T))), y = A + 1.3 + GSX_SL.wire;
   var P = function (x, yy) { return [o[0] + T[0] * x + W[0] * yy, o[1] + T[1] * x + W[1] * yy, o[2] + T[2] * x + W[2] * yy]; };
-  gsxSlWire(M, [P(0.5, y0), P(6.5, y0 + 2), P(Math.max(10, Lb - 8), y), P(Lb, y), P(Lb, -y), P(Math.max(10, Lb - 8), -y), P(6.5, -y0 - 2), P(0.5, -y0)], GSX_SL.wire, 3.0, face);
+  gsxSlWire(M, [P(0.5, y0), P(6.5, y0 + 2), P(Math.max(10, Lb - 8), y), P(Lb, y), P(Lb, -y), P(Math.max(10, Lb - 8), -y), P(6.5, -y0 - 2), P(0.5, -y0)], GSX_SL.wire, 3.0, Array.isArray(face) ? face : gsxN3(gsxX3(T, W)));
   return T;
 }
 // a push-button swivel at the sling point o: a drum in the gun's QD cup (axis along face), its loop reaching along
 // the strap to the bar at H.at(sb)
 function gsxSlSwivel(M, H, o, sb, face, A) {
   var T = gsxSlLoop(M, o, H.at(sb), face, A, 6.2), R = GSX_SL.body;
+  if (!Array.isArray(face)) face = [0, 0, 1];
   // drum with a chamfered face, a groove, the stem into the socket and the push button outside
   gsxSlLathe(M, [[0, -6.1], [2.6, -6.1], [3.3, -5.5], [3.3, -4.7], [6.9, -4.7], [R, -4.0], [R, 0.6], [R - 0.7, 1.1], [R - 0.7, 2.1], [R, 2.6], [R, 4.6], [R - 0.6, 5.2], [5.0, 5.2], [5.0, 8.0], [0, 8.0]], 32, o, face, T);
 }
@@ -231,6 +241,7 @@ function gsxSlSwivel(M, H, o, sb, face, A) {
 // eye, and the loop swinging on it out to the bar
 function gsxSlStudSwivel(M, H, o, sb, face, up, A) {
   var T = gsxSlLoop(M, o, H.at(sb), face, A, 3.2);
+  if (!Array.isArray(face)) face = [0, 0, 1];
   gsxSlLathe(M, [[0, -3.6], [3.6, -3.6], [4.5, -2.7], [4.5, 2.7], [3.6, 3.6], [0, 3.6]], 24, o, face, T);
   gsxSlLathe(M, [[0, 4.0], [3.1, 4.0], [3.1, 9.4], [4.6, 10.4], [4.6, 12.5], [0, 12.5]], 20, o, up, T);
   gsxSlLathe(M, [[0, -5.2], [2.0, -5.2], [2.0, 5.2], [0, 5.2]], 12, o, face, T);

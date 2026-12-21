@@ -13460,6 +13460,12 @@ var GSX_LB_CSS = [
   "@keyframes gsxLbBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}",
   ".gsx-lbc-swap{animation:gsxLbSwap .32s ease both}",
   ".gsx-lbx[data-compact] .gsx-lbc{padding:0 0 10px}",
+  ".gsx-lbx[data-bg=light]{--lb-acc:#74bcff}",
+  ".gsx-lbx[data-bg=light] .gsx-lb-k{color:#e1e7ee;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.5)}",
+  ".gsx-lbx[data-bg=light] .gsx-lb-k i{color:#bcc5d0}",
+  ".gsx-lbx[data-bg=light] .gsx-lb-n{color:#f4f6f9;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.5)}",
+  ".gsx-lbx[data-bg=light] .gsx-lbc::before{inset:-10px -16px -6px;background:rgba(13,16,20,.76);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.2)}",
+  ".gsx-lbx[data-bg=light][data-compact] .gsx-lbc::before{inset:-8px -10px -4px}",
   ".gsx-lbx[data-compact] .gsx-lbc-top{min-height:30px;padding:0 66px 0 34px;gap:8px}",
   ".gsx-lbx[data-compact] .gsx-lbc-top s{width:10px}",
   ".gsx-lbx[data-compact] .gsx-lbc-n{margin-top:1px}",
@@ -13628,11 +13634,22 @@ function gsxLbBuild(S, parts, st) {
 }
 
 // ---------- the pieces on the page
+// the light grey studio (Dominic's pick, 2026-12-21): the labels sit where the backdrop is mid grey, so they keep
+// white names but get a firmer shadow and brighter categories, and the caption a dark card instead of a shade
+function gsxLbBgLight() {
+  try {
+    var c = typeof GSX_PR !== "undefined" && GSX_PR.bg && GSX_PR.bg[1];
+    if (!c) return false;
+    var n = parseInt(c.slice(1), 16);
+    return (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255 > 0.35;
+  } catch (e) { return false; }
+}
 function gsxLbIcon(d) { return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
 function gsxLbDom(S, root) {
   gsxLbCss();
   if (S.box && S.box.parentNode) S.box.parentNode.removeChild(S.box);
   var box = document.createElement("div"); box.className = "gsx-lbx"; box.style.display = "none";
+  if (gsxLbBgLight()) box.setAttribute("data-bg", "light");
   var cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true"); box.appendChild(cv);
   var list = document.createElement("div"); list.setAttribute("role", "group"); list.setAttribute("aria-label", "Parts of this firearm"); box.appendChild(list);
   var fl = document.createElement("div"); fl.className = "gsx-lb gsx-lb-fl"; fl.setAttribute("aria-hidden", "true");
@@ -16158,8 +16175,10 @@ var GSX_PR = {
   // ambient occlusion (the N8AO pass): strength, radius in world units (1 = 100 mm), distance falloff. With the
   // brighter room the crevices need it stronger than before (2.6) to stay dark.
   ao: { i: 4.5, r: 0.16, f: 0.6 },
-  // backdrop colours [corners, centre, 0.12, 0.32, 0.6 of the glow]; null = the dark studio drawn in hooks.py
-  bg: null
+  // backdrop colours [corners, centre, 0.12, 0.32, 0.6 of the glow]; null = the dark studio drawn in hooks.py.
+  // Dominic chose the light grey studio (2026-12-21) from dark, mid grey, light grey and colour per build: black
+  // parts read as black against it, as in his reference reels
+  bg: ["#3d3d3c", "#8e8e8b", "#858583", "#6e6e6c", "#545453"]
 };
 // Test runs only (webdriver): other tent and occlusion values from the page address, to compare looks without a
 // rebuild: ?gsxdome=top,front,back,floor,lr[,card half width,half height,depth] (gsxdome=0 turns the tent off)
@@ -18120,9 +18139,17 @@ function gsxSlPath(fn, face) {
     var f = (s - S[lo]) / Math.max(S[hi] - S[lo], 1e-9);
     return [P[lo][0] + (P[hi][0] - P[lo][0]) * f, P[lo][1] + (P[hi][1] - P[lo][1]) * f, P[lo][2] + (P[hi][2] - P[lo][2]) * f];
   };
+  var tw = !Array.isArray(face);
   var at = function (s) {
     var p = pos(s), a = pos(Math.max(0, s - 1.5)), b = pos(Math.min(L, s + 1.5));
-    var T = gsxN3([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), w = gsxN3(gsxX3(face, T));
+    var T = gsxN3([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), w;
+    if (tw) {
+      // "twist": swivels under the gun take the strap with its width across the gun (z); it turns a quarter turn
+      // over the first and last stretch (face.ends of the length) so that it hangs face out in between
+      var m = s / Math.max(L, 1e-6), e = face.ends || 0.14, S = Math.PI / 2 * gsxSm(m / e) * gsxSm((1 - m) / e);
+      var wr = gsxN3(gsxV3([0, 0, 1], T, -T[2])), wf = gsxN3(gsxX3([0, 0, 1], T));
+      w = gsxN3([wr[0] * Math.cos(S) + wf[0] * Math.sin(S), wr[1] * Math.cos(S) + wf[1] * Math.sin(S), wr[2] * Math.cos(S) + wf[2] * Math.sin(S)]);
+    } else w = gsxN3(gsxX3(face, T));
     return { p: p, T: T, w: w, d: gsxX3(T, w), s: s };
   };
   return { L: L, at: at, sOf: function (m) { return S[Math.max(0, Math.min(n, Math.round(m * n)))]; } };
@@ -18151,15 +18178,17 @@ function gsxSlFold(M, H, sb, dir, ring, rw) {
 // its legs start at +-y0 inside the swivel's body
 function gsxSlLoop(M, o, fb, face, A, y0) {
   var T = gsxN3([fb.p[0] - o[0], fb.p[1] - o[1], fb.p[2] - o[2]]), Lb = Math.hypot(fb.p[0] - o[0], fb.p[1] - o[1], fb.p[2] - o[2]);
-  var W = gsxN3(gsxX3(face, T)), y = A + 1.3 + GSX_SL.wire;
+  // the bar lies along the strap's width where it folds round it
+  var W = Array.isArray(face) ? gsxN3(gsxX3(face, T)) : gsxN3(gsxV3(fb.w, T, -gsxD3(fb.w, T))), y = A + 1.3 + GSX_SL.wire;
   var P = function (x, yy) { return [o[0] + T[0] * x + W[0] * yy, o[1] + T[1] * x + W[1] * yy, o[2] + T[2] * x + W[2] * yy]; };
-  gsxSlWire(M, [P(0.5, y0), P(6.5, y0 + 2), P(Math.max(10, Lb - 8), y), P(Lb, y), P(Lb, -y), P(Math.max(10, Lb - 8), -y), P(6.5, -y0 - 2), P(0.5, -y0)], GSX_SL.wire, 3.0, face);
+  gsxSlWire(M, [P(0.5, y0), P(6.5, y0 + 2), P(Math.max(10, Lb - 8), y), P(Lb, y), P(Lb, -y), P(Math.max(10, Lb - 8), -y), P(6.5, -y0 - 2), P(0.5, -y0)], GSX_SL.wire, 3.0, Array.isArray(face) ? face : gsxN3(gsxX3(T, W)));
   return T;
 }
 // a push-button swivel at the sling point o: a drum in the gun's QD cup (axis along face), its loop reaching along
 // the strap to the bar at H.at(sb)
 function gsxSlSwivel(M, H, o, sb, face, A) {
   var T = gsxSlLoop(M, o, H.at(sb), face, A, 6.2), R = GSX_SL.body;
+  if (!Array.isArray(face)) face = [0, 0, 1];
   // drum with a chamfered face, a groove, the stem into the socket and the push button outside
   gsxSlLathe(M, [[0, -6.1], [2.6, -6.1], [3.3, -5.5], [3.3, -4.7], [6.9, -4.7], [R, -4.0], [R, 0.6], [R - 0.7, 1.1], [R - 0.7, 2.1], [R, 2.6], [R, 4.6], [R - 0.6, 5.2], [5.0, 5.2], [5.0, 8.0], [0, 8.0]], 32, o, face, T);
 }
@@ -18167,6 +18196,7 @@ function gsxSlSwivel(M, H, o, sb, face, A) {
 // eye, and the loop swinging on it out to the bar
 function gsxSlStudSwivel(M, H, o, sb, face, up, A) {
   var T = gsxSlLoop(M, o, H.at(sb), face, A, 3.2);
+  if (!Array.isArray(face)) face = [0, 0, 1];
   gsxSlLathe(M, [[0, -3.6], [3.6, -3.6], [4.5, -2.7], [4.5, 2.7], [3.6, 3.6], [0, 3.6]], 24, o, face, T);
   gsxSlLathe(M, [[0, 4.0], [3.1, 4.0], [3.1, 9.4], [4.6, 10.4], [4.6, 12.5], [0, 12.5]], 20, o, up, T);
   gsxSlLathe(M, [[0, -5.2], [2.0, -5.2], [2.0, 5.2], [0, 5.2]], 12, o, face, T);
