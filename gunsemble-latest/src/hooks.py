@@ -79,6 +79,10 @@ hook('Sht', 'gsxAfg')
 hook('Rht', 'gsxHs510c')
 hook('x6e', 'gsxArMlok'); hook('R6e', 'gsxArMlokCovers')
 hook('_x', 'gsxMbus'); hook('E6e', 'gsxArA2'); hook('L6e', 'gsxArGrip')
+# SureFire M600DF on its M75 (src/real_ar.js): the mount sits 40.8 mm from the tail, so the light's origin (the
+# mount's middle, on its M-LOK rail section) moves 30 mm back; the bezel ends 4 mm ahead of where the old one did
+hook('vht', 'gsxArM600')
+rep('p:{model:"surefire-m600",seat:-62}', 'p:{model:"surefire-m600",seat:-92}')
 hook('o6e', 'gsxArUpper2'); hook('s6e', 'gsxArFwdAssist'); hook('l6e', 'gsxArDustCover'); hook('eMe', 'gsxArDustCover')
 hook('_6e', 'gsxArTrigger'); hook('D6e', 'gsxArTrigger2'); hook('O6e', 'gsxArHammer'); hook('B6e', 'gsxArDisconnector')
 hook('z6e', 'gsxArSelector'); hook('Q6e', 'gsxArSelector2')

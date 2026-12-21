@@ -519,9 +519,19 @@ var GSX_PR_FPARS = [
   "  float gw = max( 0.06, 0.9 * gsxTxPx / pit );",
   "  return smoothstep( 0.0, gw, ed ) * ( 0.78 + 0.22 * hc ) - 0.18 * dot( mr, mr );",
   "}",
+  // 8, 9 diamond knurl on a round part: two sets of helical grooves crossing, a whole number of diamonds round the
+  // part so the pattern closes on itself. 8: axis along x through (y = q.y, z = 0); 9: axis along z through
+  // (x = 0, y = q.y). q.z packs the count round the part (thousands) and the pitch along it (mm)
+  "float gsxKnurl( vec3 p, vec3 q ) {",
+  "  vec2 c = q.x < 8.5 ? vec2( p.y - q.y, p.z ) : vec2( p.y - q.y, p.x ); float s = q.x < 8.5 ? p.x : p.z;",
+  "  float n = floor( q.z / 1000.0 ); float pit = q.z - n * 1000.0;",
+  "  float th = atan( c.y, c.x ) * n / 6.2831853; vec2 g = abs( fract( vec2( s / pit + th, s / pit - th ) ) - 0.5 ) * 2.0;",
+  "  return 1.0 - max( g.x, g.y );",
+  "}",
   // the pattern lies in the side plane (x, y); an angle of 10 or 20 more puts it in the end plane (z, y) or the
   // top plane (x, z) instead, for faces that look along the barrel or up
   "float gsxTxH( vec3 p, vec3 q ) {",
+  "  if ( q.x > 7.5 ) return gsxKnurl( p, q );",
   "  vec2 pp = p.xy; float qa = q.y; if ( qa > 15.0 ) { pp = p.xz; qa -= 20.0; } else if ( qa > 5.0 ) { pp = p.zy; qa -= 10.0; }",
   "  float ca = cos( qa ); float sa = sin( qa ); float u = pp.x * ca + pp.y * sa; float v = pp.y * ca - pp.x * sa;",
   "  if ( q.x < 2.5 ) { vec2 t = vec2( u * 0.883 - v * 0.469, u * 0.883 + v * 0.469 ) / q.z; t = 1.0 - abs( 2.0 * fract( t ) - 1.0 ); return min( t.x, t.y ); }",
@@ -629,9 +639,9 @@ var GSX_PR_FBODY = [
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
-  "    bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5; float tPit = tWv ? 0.62 : tQ.z; gsxTxPx = tPx;",
+  "    bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5; float tPit = tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ); gsxTxPx = tPx;",
   "    float tRes = tSn ? smoothstep( 5.0, 11.0, tPit / tPx ) : smoothstep( 1.3, 3.2, tPit / tPx );",
-  "    float tDep = tPit * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : 0.075 ) ) ) ) ) );",
+  "    float tDep = tPit * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
   "    float tH0; float tHx; float tHy;",
   "    if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
   "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
@@ -640,7 +650,7 @@ var GSX_PR_FBODY = [
   "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
   "      vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
   "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
-  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tWv ? 0.8 : ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : ( tSn ? 0.8 : 0.35 ) ) ) ) );",
+  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tWv ? 0.8 : ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : ( tSn ? 0.8 : ( tKn ? 0.75 : 0.35 ) ) ) ) ) );",
   "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
   "    }",
   "    float tFar = ( 1.0 - tRes ) * tW;",
@@ -815,19 +825,20 @@ function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; 
 // Lens coatings (2026-12-21). Scope objectives keep the green reflection that turns blue toward the rim (230 nm
 // film); a red-dot window's dichroic coating reflects amber from the front. Both are the "glass" material, so a
 // window says which it is by a gsxAmb vertex value of GSX_PR_AMBF (anything else, a missing attribute's 0 too,
-// reads as scope glass) and the shader thins the film to 110 nm there (the director's round-0 lens table).
+// reads as scope glass) and the shader thins the film to 110 nm there (the director's round-0 lens table). A weapon
+// light's window and optic are clear, uncoated: GSX_PR_CLRF turns the film off, so they reflect the studio untinted.
 // Glass seen exactly edge-on is dropped: such a face is a sliver under a pixel wide, and the rasteriser's depth
 // for a sliver can land millimetres off, so a lens's edge 5 mm inside a housing drew dotted lines through the
 // housing's side in exact side views. Nothing is lost: a pane at under 1.2 degrees shows no surface.
-var GSX_PR_AMBF = 7, GSX_PR_AMBT = 110, GSX_PR_GRAZE = 0.02;
+var GSX_PR_AMBF = 7, GSX_PR_AMBT = 110, GSX_PR_CLRF = 9, GSX_PR_GRAZE = 0.02;
 function gsxPrGlassCompile(shader) {
   shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute float gsxAmb;\nvarying float vGsxAmb;")
-    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGsxAmb = abs(gsxAmb - " + GSX_PR_AMBF.toFixed(1) + ") < 0.5 ? 1.0 : 0.0;");
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGsxAmb = abs(gsxAmb - " + GSX_PR_AMBF.toFixed(1) + ") < 0.5 ? 1.0 : (abs(gsxAmb - " + GSX_PR_CLRF.toFixed(1) + ") < 0.5 ? 2.0 : 0.0);");
   var ch = pt.ShaderChunk.lights_physical_fragment, line = "material.iridescenceThickness = iridescenceThicknessMaximum;";
   if (ch.indexOf(line) < 0) return;
   shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vGsxAmb;")
     .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nif (!isOrthographic && abs(dot(normalize(vNormal), normalize(vViewPosition))) < " + GSX_PR_GRAZE.toFixed(3) + ") discard;")
-    .replace("#include <lights_physical_fragment>", ch.replace(line, "material.iridescenceThickness = mix(iridescenceThicknessMaximum, " + GSX_PR_AMBT.toFixed(1) + ", vGsxAmb);"));
+    .replace("#include <lights_physical_fragment>", ch.replace(line, "material.iridescenceThickness = mix(iridescenceThicknessMaximum, " + GSX_PR_AMBT.toFixed(1) + ", min(vGsxAmb, 1.0));\nif (vGsxAmb > 1.5) material.iridescence = 0.0;"));
 }
 function gsxPrGlassKey() { return "gsxGlassA"; }
 // attach the layer to a freshly made material

@@ -862,3 +862,128 @@ function gsxArGrip(t) {
   return gsxPart().sdf("furniture", solid, M.h, { tex: tex, lip: 1.6 }).out();
 }
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxArGrip = gsxArGrip; } catch (e) {}
+
+// ---------- SureFire M600DF Scout Light on its M75 thumbscrew mount (catalog model "surefire-m600")
+// SureFire's figures: 5.56 in long, 1.125 in across the bezel, M75 thumbscrew mount, Z68 click tailcap in a
+// protective shroud. The rest is measured on SureFire's product photos (front and rear three-quarter views, black and
+// tan): silhouette widths taken square to the light's axis, corrected for the camera's perspective (the bezel end sat
+// about 11 % nearer the lens than the tail; the body tube's two edges meet at the axis's vanishing point), scaled by
+// the bezel's 28.6 mm across and the 141.2 mm length. From the tail: the Z68's shroud, a cup 24.9 mm across with a
+// hole drilled across it and the rubber button sunk inside; a cone to the tailcap's diamond knurl (20.3 mm across);
+// the body's tail end rising to two bands 24.5 mm across, the M75 clamped round the body in the 7 mm gap between them;
+// the body tube, 21.4 mm across; an O-ring; the head's bead-blasted band (27.1 then 28.4 mm across); a ring with eight
+// flats; the bezel, its front rim cut into eight scallops, a clear window over a TIR optic. The M75: a block that
+// cradles the bands, ears round the body in the gap, the rail clamp's jaws, a knurled thumbscrew on the right, two
+// socket screws and the cross bolt's end on the left. No markings (the SureFire and Scout Light logos and the shroud's
+// lettering are left off). Light coordinates in mm: x forward from the mount's middle, y up from the rail's top, z to
+// the light's right; the axis at y = YA. The catalog seat moves 30 mm back with this drawing (hooks.py): the mount
+// sits on the M-LOK rail section under it and the bezel ends 4 mm ahead of where the old drawing's did. The window and
+// the optic's lens are uncoated (gsxAmb = GSX_PR_CLRF): no scope-glass tint in their reflections.
+var GSX_M600 = {
+  U0: 40.8,          // the mount's middle (the gap between the bands), from the tail's rim
+  YA: 17.5,          // the axis over the rail's top
+  F: 141.2,          // the bezel's front (its scallops' peaks), from the tail's rim
+  // outlines along the light [from the tail's rim, radius, fillet] (mm)
+  cup: [[4.6, 0], [4.6, 11.25, 0.5], [0, 11.25, 0.3], [0, 12.45, 0.45], [7.3, 12.45, 0.5], [11.7, 10.45, 0.5], [13.0, 10.45], [13.0, 0]],
+  hole: [3.3, 1.4],                          // the hole drilled across the shroud: from the rim, radius
+  btn: [[4.7, 0], [4.7, 8.9], [4.25, 8.9, 0.5], [3.4, 7.6, 1.6], [2.75, 4.5, 2.5], [2.55, 0]],
+  knurl: [13.0, 20.6, 10.15, 26, 1.9],       // tailcap knurl: from, to, radius, diamonds round, pitch along
+  body: [[20.6, 10.15], [20.6, 10.32, 0.08], [21.15, 10.32, 0.08], [21.15, 9.95], [21.45, 9.95], [21.45, 10.55, 0.1],
+    [22.4, 10.65, 0.6], [25.3, 12.27, 0.9], [34.0, 12.3, 0.9], [37.1, 10.72, 0.7], [44.5, 10.72, 0.7], [47.6, 12.3, 0.9],
+    [57.2, 12.3, 0.9], [60.4, 10.72, 0.7], [86.9, 10.72, 0.2], [87.05, 10.25], [87.05, 0]],
+  oring: [87.3, 10.55, 0.45],
+  head: [[87.5, 10.2], [87.5, 10.5], [88.0, 11.35], [88.5, 11.9], [89.0, 12.32], [89.6, 12.72], [90.3, 13.1], [91.0, 13.38],
+    [91.8, 13.55], [97.6, 13.6, 0.8], [100.3, 14.22, 0.8], [109.4, 14.22], [109.4, 12.0]],
+  ring: [[109.4, 12.0], [109.4, 14.22, 0.1], [112.3, 14.95, 0.6], [119.4, 14.95, 0.6], [121.4, 14.32, 0.1], [121.4, 12.0], [109.4, 12.0]],
+  flat: 14.15,                               // the eight flats' distance from the axis
+  bezel: [[121.5, 12.75], [121.5, 14.3, 0.15], [141.2, 14.3, 0.7], [141.2, 12.75, 0.35], [121.5, 12.75]],
+  scallop: [11.2, 1.5],                      // the rim's scallops: the cutter's radius, depth at the middle
+  base: [16, 12.5, 11.0],                    // the M75's block: half length on top, half length at the jaws, top of its walls
+  knob: [0, -2.2]                            // the thumbscrew's axis (x, y), square to the light, on the cross bolt
+};
+function gsxM6Lathe(prof, segs) {
+  var M = GSX_M600;
+  return fe(GSXS.fillet(prof).map(function (p) { return [p[0] - M.U0, Math.max(p[1], 1e-4)]; }), M.YA, 0, segs);
+}
+// stretch x by s(y) = 1 - k (top - y): the block's end faces lean in towards the rail; normals follow (J^-T n)
+function gsxM6Lean(g, top, k) {
+  var P = g.attributes.position.array, N = g.attributes.normal.array;
+  for (var i = 0; i < P.length; i += 3) {
+    var x = P[i], y = P[i + 1], s = 1 - k * (top - y), ds = k;
+    P[i] = x * s;
+    var nx = N[i] / s, ny = N[i + 1] - x * ds / s * N[i], nz = N[i + 2], l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    N[i] = nx / l; N[i + 1] = ny / l; N[i + 2] = nz / l;
+  }
+  g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
+  return g;
+}
+function gsxArM600() {
+  var M = GSX_M600, U0 = M.U0, YA = M.YA, P = gsxPart(), lite = gsxRes(1) > 1.5, sg = lite ? 40 : 64, piv = [0, YA, 0];
+  var L = function (prof, n) { return gsxM6Lathe(prof, n || sg); };
+  // the shroud with its cross hole, the rubber button (fine diamond texture), the knurled grip
+  P.kit("black", Qe(L(M.cup), Q(M.hole[1], -15, 15, M.hole[0] - U0, YA, 20)));
+  P.tex("rubber", [2, 10, 0.8], L(M.btn, sg / 2));
+  var K = M.knurl;
+  P.tex("black", [8, YA, K[3] * 1000 + K[4]], L([[K[0], K[2]], [K[1], K[2]]]));
+  // body, bands, tube; the O-ring; the head's bead-blasted band
+  P.kit("black", L(M.body));
+  var o = M.oring, tor = [];
+  for (var i = 0; i <= 16; i++) { var a = i / 16 * 2 * Math.PI; tor.push([o[0] + o[2] * Math.cos(a), o[1] + o[2] * Math.sin(a)]); }
+  P.kit("rubber", fe(tor.map(function (p) { return [p[0] - U0, p[1]]; }), YA, 0, sg));
+  P.tex("black", [1, 0, 0.35], L(M.head));
+  // the ring with eight flats (two passes of four boxes that never touch each other)
+  var flats = function (k0) {
+    var b = [];
+    for (var k = k0; k < 8; k += 2) b.push(Ft(X(108.4 - U0, 122.4 - U0, YA + M.flat, YA + 20, -10, 10), k * 45, piv));
+    return bt(b);
+  };
+  P.kit("black", Qe(L(M.ring), flats(0), flats(1)));
+  // the bezel: its rim cut into eight scallops by a cutter square to the axis (again two passes of four)
+  var Rs = M.scallop[0], xc = M.F - U0 + Rs - M.scallop[1];
+  var scal = function (k0) {
+    var b = [];
+    for (var k = k0; k < 8; k += 2) b.push(Ft(de(Rs, YA + 10.5, YA + 16.5, xc, 0, sg), 22.5 + k * 45, piv));
+    return bt(b);
+  };
+  P.kit("black", Qe(L(M.bezel), scal(0), scal(1)));
+  // inside the bezel: a dark retaining ring, the clear window, the TIR optic (its walls catch the light like a
+  // reflector), the optic's centre lens, the LED
+  P.kit("rubber", L([[138.85, 12.15], [139.3, 12.15], [139.3, 12.8], [138.85, 12.8], [138.85, 12.15]], 48));
+  P.kit("glass", le(12.45, 138.05 - U0, 138.85 - U0, YA, 0, sg));
+  P.kit("steelBright", L([[131.2, 3.4], [132.6, 6.0], [134.4, 8.6], [136.3, 10.7], [137.95, 12.3], [137.95, 12.7], [131.0, 3.75], [131.2, 3.4]], 64));
+  P.kit("glass", L([[131.25, 0], [131.25, 3.4], [132.3, 3.2, 0.5], [133.3, 2.0, 0.8], [133.7, 0]], 32));
+  P.kit("amber", le(1.9, 130.9 - U0, 131.3 - U0, YA, 0, 24));
+  // the M75: the block (cross-section of the clamp jaws as the base drew them, walls up the bands' sides), its end
+  // faces leaning in towards the rail, the cradle cut by the bands, counterbores for the two socket screws on the left
+  var B = M.base, top = B[2];
+  var blk = Pe(N([[-12.2, top], [12.2, top], [13.2, top - 1.0], [13.2, -4.6], [10.9, -6.2], [10.9, -3.4], [11.4, -0.4],
+    [-11.4, -0.4], [-10.9, -3.4], [-10.9, -6.2], [-13.2, -4.6], [-13.2, top - 1.0]], 0.5), -B[0], B[0], 0.6, 2);
+  gsxM6Lean(blk, top, (1 - B[1] / B[0]) / (top + 6.2));
+  var sx = [-11.0, 11.0], sy = 3.2;
+  P.kit("black", Qe(blk, le(12.45, -B[0] - 2, B[0] + 2, YA, 0, sg), Q(2.9, -15, -12.0, sx[0], sy, 32), Q(2.9, -15, -12.0, sx[1], sy, 32)));
+  // ears round the body in the gap between the bands
+  P.kit("black", Qe(z(-3.3, 3.3, 4.0, YA + 2.2, -12.6, 12.6, 0.6, 2), le(10.8, -4.5, 4.5, YA, 0, sg)));
+  // left: the socket screws (black oxide, a dark six-lobe socket) and the cross bolt's round end
+  sx.forEach(function (x) {
+    P.kit("blued", Q(2.45, -12.85, -12.0, x, sy, 28));
+    P.kit("black", Oo(1.05, -12.92, -12.82, 6, x, sy));
+  });
+  P.kit("black", Q(3.0, -13.75, -13.0, M.knob[0], M.knob[1], 28));
+  // right: the thumbscrew, a knurled knob on the cross bolt (lathed along z: drawn along x, then turned)
+  var kn = function (prof, n) {
+    var g = fe(GSXS.fillet(prof).map(function (p) { return [p[0], Math.max(p[1], 1e-4)]; }), 0, 0, n || 64);
+    g.rotateY(-Math.PI / 2); g.translate(M.knob[0], M.knob[1], 0);
+    return g;
+  };
+  P.kit("black", kn([[13.0, 0], [13.0, 4.3], [14.1, 4.3, 0.2], [14.1, 7.8, 0.25], [14.45, 8.45]]));
+  P.tex("black", [9, M.knob[1], 40 * 1000 + 1.3], kn([[14.45, 8.45], [19.35, 8.45]], 80));
+  P.kit("black", kn([[19.35, 8.45], [19.95, 7.85, 0.2], [19.95, 6.8, 0.25], [19.35, 6.2, 0.2], [19.35, 3.1, 0.2], [19.75, 2.8, 0.2], [19.75, 0]]));
+  P.kit("black", Oo(1.25, 19.6, 19.86, 6, M.knob[0], M.knob[1]));
+  // the window and the optic's lens are clear and uncoated (src/real_render.js reads this flag; scope glass is green)
+  var out = P.out();
+  out.forEach(function (o) {
+    if (o.mat === "glass") o.geo.setAttribute("gsxAmb", new pt.BufferAttribute(new Float32Array(o.geo.attributes.position.count).fill(GSX_PR_CLRF), 1));
+  });
+  return { geo: out, span: [-14, 14], emitters: [{ kind: "light", color: "#fff1d0", at: [M.F - U0 + 0.5, YA, 0] }] };
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxArM600 = gsxArM600; } catch (e) {}
