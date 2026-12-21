@@ -239,6 +239,10 @@ rep('camera:{fov:26,near:.05,far:400,position:[6,3,14]}', 'camera:{fov:GSX_PR.fo
 # Code in real_aim.js.
 rep('y.current={parts:t,hidden:c,origin:e};', 'y.current={parts:t,hidden:c,origin:e};gsxAimRig.r=r;gsxAimRig.y=y;')
 rep('Vc(({camera:o,gl:g})=>{gsxPrEnvRot(t,o,g)})', 'Vc(({camera:o,gl:g})=>{gsxAimFrame(t,o,g);gsxPrEnvRot(t,o,g)})')
+# ---------- the camera fit while the model spins (2026-12-21): a refit after a build change used the angle the spin had
+# reached, so a long rifle fitted end-on overflowed the view once it turned side-on. While spinning, the fit takes the
+# distance needed at every angle around the model (gsxSpinFit in real_home.js).
+rep('let Fe=2*st*Le/oe;return O.addScaledVector(j,(K-ne)/2*Fe)', 'st=gsxSpinFit(st,P,O,F,B,Ne,Te);let Fe=2*st*Le/oe;return O.addScaledVector(j,(K-ne)/2*Fe)')
 # ---------- aim view in 3D: an "Aim in 3D" button in the co-witness panel, and its own bar while aiming
 rep('gsxH("button", { type: "button", className: "gsx-btn ghost", onClick: function () { st.setState({ cwMin: true }); try { ue.getState().setView("shooter"); } catch (e) {} } }, gsxIcon("min", 15), "See the 3D model"),',
     'gsxH("button", { type: "button", className: "gsx-btn p", onClick: function () { gsxAimFromCw(s); } }, gsxIcon("cw", 15), "Aim in 3D"),'
