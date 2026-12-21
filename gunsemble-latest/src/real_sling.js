@@ -236,6 +236,18 @@ function gsxSlStudSwivel(M, H, o, sb, face, up, A) {
   gsxSlLathe(M, [[0, -5.2], [2.0, -5.2], [2.0, 5.2], [0, 5.2]], 12, o, face, T);
 }
 
+// a loop fixed to the gun's side (the AK's sling loops): a round-wire staple whose bar the strap folds round at
+// H.at(sb), its legs running straight to the gun's surface at z = zs, peened over a small plate there
+function gsxSlStaple(M, kit, H, sb, zs, A) {
+  var f = H.at(sb), y = A + 1.3 + GSX_SL.wire, sg = zs > f.p[2] ? 1 : -1, Z = [0, 0, sg], L = Math.abs(zs + 0.4 * sg - f.p[2]);
+  var b1 = gsxV3(f.p, f.w, y), b2 = gsxV3(f.p, f.w, -y), e1 = gsxV3(b1, Z, L), e2 = gsxV3(b2, Z, L);
+  gsxSlWire(M, [e1, b1, b2, e2], GSX_SL.wire, 3.0, f.T);
+  // the plate on the surface (into the gun by 0.6, standing 1.6 proud) and the peened heads of the legs on it
+  var Tp = gsxN3([f.T[0], f.T[1], 0]), Wp = gsxN3(gsxX3([0, 0, 1], Tp)), fr = { p: [f.p[0], f.p[1], zs], T: Tp, w: Wp, d: [0, 0, sg] };
+  kit.add("steel", gsxSlPut(z(-5.5, 5.5, -(y + 4.5), y + 4.5, -1.6, 0.6, 1.1), fr));
+  [e1, e2].forEach(function (e) { gsxSlLathe(M, [[0, 0], [2.7, 0], [2.4, 0.7], [1.5, 1.2], [0, 1.4]], 16, [e[0], e[1], zs - 1.6 * sg], [0, 0, -sg], Tp); });
+}
+
 // stitches on the outer face of a layer (off through the strap) between path positions: a box with an X
 function gsxSlBoxX(M, H, s0, s1, off, half, Sp) {
   var top = off + gsxSlTop(Sp.A, Sp.B, Sp.cr, half) - 0.02;
@@ -247,14 +259,16 @@ function gsxSlBoxX(M, H, s0, s1, off, half, Sp) {
 }
 
 // a whole sling along fn (front end at m 0, back end at m 1); the strap's faces look along `face`.
-// opt: half (strap half width, mm), b (half thickness), mat (strap material: webbing is woven, leather and rubber
-// are not), swivel ("qd" drums in side cups, "stud" swivels under a stock, with up pointing into the stock),
+// opt: half (strap half width, mm), b (half thickness), mat (strap material: webbing and canvas are woven, leather
+// and rubber are not), swivel ("qd" drums in side cups, "stud" swivels under a stock, with up pointing into the
+// stock, "staple" loops fixed to the gun's side, its surface at z = zs [front, back]), bar (mm from a sling point to
+// the bar the strap folds round),
 // adj (m of the adjuster; null: the front end is sewn like the back), hw (adjuster material), tab (pull tab),
 // pad ([m0, m1] of a shoulder pad), padHalf, padB, padMat, buckle (a metal buckle's material instead of a slider),
 // edge (stitched edges)
 function gsxSlBuild(fn, face, opt) {
-  var H = gsxSlPath(fn, face), L = H.L, Lb = GSX_SL.bar;
-  var A = opt.half || GSX_SL.half, B = opt.b || GSX_SL.b, mat = opt.mat || "webbing", woven = mat === "webbing";
+  var H = gsxSlPath(fn, face), L = H.L, Lb = opt.bar || GSX_SL.bar;
+  var A = opt.half || GSX_SL.half, B = opt.b || GSX_SL.b, mat = opt.mat || "webbing", woven = mat === "webbing" || mat === "canvas";
   var cr = woven ? GSX_SL.cr : 0.08, rw = GSX_SL.wire + B, Sp = { A: A, B: B, cr: cr };
   var web = gsxSlMesh(), thr = gsxSlMesh(), met = gsxSlMesh(), kit = new U(), ring = gsxSlRing(A, B, cr, 3, 6);
   var R1 = function () { return ring; };
@@ -338,7 +352,8 @@ function gsxSlBuild(fn, face, opt) {
   }
   // swivels at both sling points
   [[H.at(0).p, sF], [H.at(L).p, sR]].forEach(function (q) {
-    if (opt.swivel === "stud") gsxSlStudSwivel(met, H, q[0], q[1], face, opt.up || [0, 1, 0], A);
+    if (opt.swivel === "staple") gsxSlStaple(met, kit, H, q[1], q[1] < L / 2 ? opt.zs[0] : opt.zs[1], A);
+    else if (opt.swivel === "stud") gsxSlStudSwivel(met, H, q[0], q[1], face, opt.up || [0, 1, 0], A);
     else gsxSlSwivel(met, H, q[0], q[1], face, A);
   });
   var out = [{ geo: web.out(woven), mat: mat }, { geo: thr.out(false), mat: mat }, { geo: met.out(false), mat: "steel" }];
@@ -378,6 +393,21 @@ function gsxSlingBolt(t, e, r) {
     else if (t === "comfort") { o.half = 12.7; o.pad = [0.25, 0.75]; o.padHalf = 30; o.padB = 3.5; o.padMat = "rubber"; }
     return gsxSlBuild(fn, [0, 0, 1], o);
   } catch (err) { gsxRErr("gsxSlingBolt", err); return DAe(t, e, r); }
+}
+// AK: the base's hang (a curve from the gas block's loop to the stock's, 150 mm below the higher one, on the left
+// side 10 mm off the receiver), round the gun's own loops. Factory canvas 35 mm (Arsenal: 1.38 in) with a steel
+// buckle; Magpul MS1 with its pad; Vickers with slider and pull tab
+function gsxSlingAK(t, e, r, n, a) {
+  try {
+    var hw = typeof sr !== "undefined" && sr.HALF ? sr.HALF : 15.5, zc = -hw - 10, cx = (e + n) / 2 - 40, cy = Math.max(r, a) - 150;
+    var fn = function (m) { var u = 1 - m; return [u * u * e + 2 * u * m * cx + m * m * n, u * u * r + 2 * u * m * cy + m * m * a, zc]; };
+    // the surfaces under the loops (probed in the drawn gun): gas block -11.5, stock -15.1, receiver -15.5
+    var o = { swivel: "staple", zs: [-11.5, n > -250 ? -hw : -15.1], bar: GSX_SL.wire + 2.2, adj: 0.2, hw: "polymer" };
+    if (t === "canvas") { o.half = 17.5; o.mat = "canvas"; o.buckle = "steel"; o.adj = 0.26; }
+    else if (t === "ms1") o.pad = [0.34, 0.7];
+    else o.tab = true;
+    return gsxSlBuild(fn, [0, 0, 1], o);
+  } catch (err) { gsxRErr("gsxSlingAK", err); return Kke(t, e, r, n, a); }
 }
 // shotguns: the base's hang (12% sag, at most 110 mm) from the magazine-tube cap to the stock. Vickers with tab, MS1
 // with its pad, a leather carry strap with a brass buckle

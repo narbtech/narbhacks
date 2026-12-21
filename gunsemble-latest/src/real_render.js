@@ -237,6 +237,9 @@ var GSX_PR_FAM = {
   // nylon webbing (slings): matte, with the soft grey sheen woven nylon shows towards the light
   webbing:   { c: "#333337", m: 0, r: 0.74, ior: 1.5, set: { specularIntensity: 0.85, sheen: 0.7, sheenRoughness: 0.5, sheenColor: "#6e6e74" },
                lay: { mot: [24, 0.08, 0.05, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.2, 0.12, 0, 0], edg: [2.0, 1.2, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.5, 0.8, 2.0], dst: 2.0 } },
+  // cotton canvas (the AK's factory sling): flatter than nylon, the sheen dull, the dye a little uneven
+  canvas:    { c: "#2c2c2a", m: 0, r: 0.86, ior: 1.5, set: { specularIntensity: 0.6, sheen: 0.55, sheenRoughness: 0.7, sheenColor: "#5e5e5a" },
+               lay: { mot: [20, 0.1, 0.06, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.24, 0.12, 0, 0], edg: [2.0, 1.2, 0.15, 1], wrA: [1.14, 1.14, 1.12, -1], wrB: [0, 0.6, 0.9, 2.0], dst: 2.2 } },
   // oiled leather (slings, straps): deep brown with a satin sheen, tone that wanders over a few centimetres, a fine
   // pebble grain, edges darker and glossier where hands rub them
   leather:   { c: "#4a2c1a", m: 0, r: 0.52, ior: 1.5, set: { specularIntensity: 0.9, sheen: 0.45, sheenRoughness: 0.55, sheenColor: "#7a5a44", clearcoat: 0.12, clearcoatRoughness: 0.45 },
@@ -283,6 +286,7 @@ function gsxPrFamily(key, id, look) {
     case "rubber": return "rubber";
     case "webbing": return "webbing";
     case "leather": return "leather";
+    case "canvas": return "canvas";
     default: return look.metalness >= 0.8 ? "metalC" : "plain";
   }
 }

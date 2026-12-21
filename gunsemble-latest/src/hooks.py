@@ -23,7 +23,7 @@ rep('case"parkerized":return gi.phosphate("#4b4e4b")', 'case"parkerized":return 
 rep('polymer:gi.polymer("#3b3c3f")', 'polymer:gi.polymer("#2c2d30")')
 rep('rubber:gi.rubber("#333336")', 'rubber:gi.rubber("#252527")')
 # nylon webbing for slings (src/real_sling.js); the photoreal family of the same name takes it from here
-rep('leather:{color:"#5b3922",metalness:0,roughness:.6,normal:"leather"', 'webbing:{color:"#252528",metalness:0,roughness:.8,rough:null,sheen:.55,sheenRoughness:.45,sheenColor:"#5a5a5e"},leather:{color:"#5b3922",metalness:0,roughness:.6,normal:"leather"')
+rep('leather:{color:"#5b3922",metalness:0,roughness:.6,normal:"leather"', 'webbing:{color:"#252528",metalness:0,roughness:.8,rough:null,sheen:.55,sheenRoughness:.45,sheenColor:"#5a5a5e"},canvas:{color:"#2a2a28",metalness:0,roughness:.88,rough:null,sheen:.5,sheenRoughness:.6,sheenColor:"#56564f"},leather:{color:"#5b3922",metalness:0,roughness:.6,normal:"leather"')
 rep('polymer:t=>({color:O7(t,B7),metalness:0,roughness:.58,normal:"stipple",normalScale:.3,specularIntensity:.75,sheen:.25,sheenRoughness:.55,sheenColor:"#6b6e73"})',
     'polymer:t=>({color:O7(t,B7),metalness:0,roughness:.6,normal:"stipple",normalScale:.34,specularIntensity:.7,sheen:.22,sheenRoughness:.6,sheenColor:"#62656a"})')
 # wood: real grain texture and an oil finish
@@ -48,6 +48,7 @@ hook('P6e', 'gsxArGuard'); hook('$6e', 'gsxArGuardBow')
 rep('()=>rMe(hr,Vt,gt)', '()=>gsxSlingAR(hr,Vt,gt)')
 rep('()=>DAe(Y,te,ce)', '()=>gsxSlingBolt(Y,te,ce)')
 rep('()=>NTe(ce,he,ae)', '()=>gsxSlingSG(ce,he,ae)')
+rep('()=>Kke(he,Te[0],Te[1],Ne[0],Ne[1])', '()=>gsxSlingAK(he,Te[0],Te[1],Ne[0],Ne[1])')
 # the back sling point sat 34 mm under the buffer tube, which on skeleton stocks (BCM Gunfighter, STR) is the open
 # window: the swivel hung in mid-air. Now it goes into the QD cup each stock draws (src/real_sling.js gsxSlRearPt)
 rep('[Te?-420:-330,Te?-40:-34,-(be+5)]', 'gsxSlRearPt(Le,Te,be)')
