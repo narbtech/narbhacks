@@ -183,3 +183,171 @@ function gsxAfg() {
   return { geo: P.out(), span: [-68, 68] };
 }
 
+
+// ---------------------------------------------------------------------------------------------------------
+// Holosun HS510C red dot (2026-12-21). The base drew a box with a frame on top, a solar strip on the hood and the
+// QD lever on the left. Drawn now to Holosun's published size (body 3.3 x 1.68 x 1.78 in, window 0.91 x 1.26 in,
+// dot 1.41 in = 35.8 mm above the rail for an absolute co-witness) and its product photos (left, right, front and
+// three-quarter views): a hood with a rounded crown, the lens leaning back about 11.5 deg in a thick frame with a
+// raised lip, a plain panel under it, the solar window through the body behind the hood, the elevation knob on
+// top, the windage knob and the battery tray on the right, the +/- buttons on the left, and the QD base with its
+// lever and nut on the right. No logos or markings. Same frame as the base: x along the gun (front +x), y up from
+// the rail top, +z the gun's right side. The window glass is centred on the dot height, so the aim view centres
+// on 35.8 mm (the base's glass box gave 37.3).
+var GSX_510 = {
+  X0: 41.9,
+  // right-side outline: distance from the rear face, height above the rail top, fillet radius (side photo, 9.7 px/mm)
+  side: [[0.4, 4.4, 1.0], [0, 28.7, 2.6], [20.5, 28.7, 0.5], [30.9, 28.9, 0], [32.0, 29.4], [33.0, 29.9], [34.0, 30.4],
+    [35.1, 31.0], [36.1, 31.6], [37.1, 32.4], [38.1, 33.2], [39.2, 34.0], [40.2, 34.8], [41.2, 35.9], [42.3, 37.0],
+    [43.3, 38.1], [44.3, 39.5], [45.4, 40.9], [46.4, 42.6], [47.4, 44.4], [48.5, 46.8], [49.5, 49.5], [50.5, 53.1],
+    [51.5, 54.0, 1.2], [76.6, 54.0, 2.2], [83.5, 20.1, 0.9], [83.8, 7.1, 0.8], [12.4, 7.1, 0.5], [11.9, 4.4, 0.5]],
+  // the hood's crown: half width at each height, centre out (front photo, 13.6 px/mm)
+  crown: [[0, 54.0], [4, 53.9], [7.75, 53.5], [11.3, 52.7], [13.9, 52.0], [15.7, 51.3], [17.1, 50.5], [18.1, 49.8],
+    [18.9, 49.0], [19.5, 48.3], [20.0, 47.6], [20.3, 46.8], [20.95, 44.6], [21.2, 42.4], [21.3, 41.0]],
+  dotY: 35.8, win: [32, 23.1]
+};
+function gsxCatmull(pts, n) {
+  var out = [], L = pts.length;
+  for (var i = 0; i < L - 1; i++) {
+    var p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(L - 1, i + 2)];
+    for (var k = 0; k < n; k++) {
+      var t = k / n, t2 = t * t, t3 = t2 * t, q = [];
+      for (var c = 0; c < 2; c++) q.push(0.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t3));
+      out.push(q);
+    }
+  }
+  out.push([pts[L - 1][0], pts[L - 1][1]]);
+  return out;
+}
+// a flat ring (r0 > 0) or disc in the plane x = 0 that only shows from behind (-x): the reticle's dot and
+// circle, so they read through the window from the shooter's side and not from the front of the optic
+function gsxBackDisc(r0, r1, seg) {
+  var P = [], N = [], i, a0, a1;
+  function v(r, a) { return [0, r * Math.cos(a), r * Math.sin(a)]; }
+  function tri(p, q, r) { P.push.apply(P, p.concat(q, r)); N.push(-1, 0, 0, -1, 0, 0, -1, 0, 0); }
+  for (i = 0; i < seg; i++) {
+    a0 = 2 * Math.PI * i / seg; a1 = 2 * Math.PI * (i + 1) / seg;
+    // (p, q1, q0) turns clockwise seen from +x, so the face looks down -x
+    if (r0 > 0) { tri(v(r0, a0), v(r1, a1), v(r1, a0)); tri(v(r0, a0), v(r0, a1), v(r1, a1)); }
+    else tri([0, 0, 0], v(r1, a1), v(r1, a0));
+  }
+  var g = new pt.BufferGeometry();
+  g.setAttribute("position", new pt.Float32BufferAttribute(P, 3));
+  g.setAttribute("normal", new pt.Float32BufferAttribute(N, 3));
+  return g;
+}
+function gsxHs510c() {
+  var A = GSX_510, X0 = A.X0, S = GSXS, abs = Math.abs, max = Math.max, sqrt = Math.sqrt;
+  var sideS = S.shape([S.fillet(A.side.map(function (p) { return [p[0] - X0, p[1], p.length > 2 ? p[2] : 0]; }))], 0.2);
+  // cross-section (z, y): flat sides 42.6 mm apart and the crown on top
+  var cr = A.crown, full = [];
+  for (var i = cr.length - 1; i > 0; i--) full.push([cr[i][0], cr[i][1]]);
+  for (var j = 0; j < cr.length; j++) full.push([-cr[j][0], cr[j][1]]);
+  // the sides and crown come from this section and the outline from the side shape, met with rounded edges (about
+  // 1 mm): two surfaces never run side by side, so the hood has no crease where the crown turns into the side
+  var crossS = S.shape([[[21.3, -12]].concat(gsxCatmull(full, 4), [[-21.3, -12]])], 0.2);
+  var crossE = { f: function (x, y, z) { return crossS.d(z, y); }, b: [-43, -13, -22, 43, 56, 22] };
+  var body = S.inter(S.extrude(sideS, 30, 0), crossE, 1.2);
+  // the lens face: a plane through the hood's front edge, leaning back; glass centred on the dot height 2.5 mm behind it
+  var F1 = [76.6 - X0, 54.0], F2 = [83.5 - X0, 20.1], dx = F2[0] - F1[0], dy = F2[1] - F1[1], dl = sqrt(dx * dx + dy * dy);
+  var nx = -dy / dl, ny = dx / dl;            // outward normal (forward and up)
+  if (nx < 0) { nx = -nx; ny = -ny; }
+  var cF = nx * F1[0] + ny * F1[1], th = Math.atan2(ny, nx);
+  var Gy = A.dotY, Gx = (cF - 2.5 - ny * Gy) / nx;
+  var uG = function (x, y) { return nx * (x - Gx) + ny * (y - Gy); }, vG = function (x, y) { return -ny * (x - Gx) + nx * (y - Gy); };
+  var rr2 = function (a, b, ha, hb, r) {
+    var qa = abs(a) - ha + r, qb = abs(b) - hb + r, oa = max(qa, 0), ob = max(qb, 0);
+    return sqrt(oa * oa + ob * ob) + Math.min(max(qa, qb), 0) - r;
+  };
+  var cuts = [
+    // the solar window: a slot right through the body between the rear block and the hood, under the hood's lip
+    S.box(20.5 - X0, 31.4 - X0, 19.5, 40, -30, 30, 0), S.box(30.4 - X0, 37.7 - X0, 19.5, 27.9, -30, 30, 0),
+    // inside the hood, from the rear block to the back of the glass; crown and walls 3.4 mm thick
+    { f: function (x, y, z) { return max(crossS.d(z, y) + 3.4, 22.5 - y, 20.5 - X0 - x, uG(x, y) + 0.3); },
+      b: [20.5 - X0, 22.5, -18, 42, 51, 18] },
+    // the plain panel under the window (where the maker's name is moulded on the real one)
+    S.box(41.15, 46, 9.6, 18.2, -17.2, 17.2, 0.5),
+    // the battery tray's slot on the right, the windage knob's counterbore, the elevation knob's on top
+    S.box(-7.4, 27.6, 8.6, 15.8, 20.5, 25, 0.5),
+    S.cyl("z", 20.3, 25, 9.5 - X0, 12.2, 4.5, 0), S.cyl("y", 27.7, 32, 6.7 - X0, 8.5, 4.3, 0)
+  ];
+  // two grooves along each side of the rear block
+  [22.8, 25.4].forEach(function (h) { cuts.push(S.box(-44, 20.5 - X0, h - 0.35, h + 0.35, 20.9, 23, 0.15), S.box(-44, 20.5 - X0, h - 0.35, h + 0.35, -23, -20.9, 0.15)); });
+  // counterbores for the four through screws
+  var thr = [31.0 - X0, 76.5 - X0];
+  thr.forEach(function (x) { cuts.push(S.cyl("z", 20.5, 25, x, 10.7, 3.0, 0), S.cyl("z", -25, -20.5, x, 10.7, 3.0, 0)); });
+  var housing = S.sub(body, 0.5, ...cuts);
+  // the window in the frame, square to the leaning face (31 x 22.1; the glass, 32 x 23.1, sits behind its edges),
+  // and the frame's face sunk 0.8 mm inside a 2.3 mm raised lip; cut with rounder edges, since a leaning edge
+  // drawn sharp comes out stepped
+  housing = S.sub(housing, 1.0,
+    { f: function (x, y, z) { var u = uG(x, y); return max(rr2(vG(x, y), z, 11.05, 15.5, 3), -0.32 - u, u - 10); },
+      b: [26, 20, -16, 50, 52, 16] });
+  housing = S.sub(housing, 0.6,
+    { f: function (x, y, z) { return max(crossS.d(z, y) + 2.3, 22.0 - y, -0.8 - (nx * x + ny * y - cF)); },
+      b: [30, 21, -19.5, 45, 55, 19.5] });
+  // the button plate on the left (chamfered ends) and the battery tray's bar on the right
+  var bar = S.capsule(-5.2, 12.2, 20.1, 25.4, 12.2, 20.1, 2.35);
+  housing = S.union(housing, bar);
+  var P = gsxPart().sdf("black", housing, 0.42, { lip: 1.3 });
+  // the button plate on the left, a separate part standing 1 mm proud with chamfered ends, meshed finer
+  var plateS = S.shape([S.fillet([[-7.3, 7.6, 0.8], [28.1, 7.6, 0.8], [25.1, 16.6, 0.8], [-4.3, 16.6, 0.8]])], 0.12);
+  P.sdf("black", S.extrude(plateS, 0.75, 0.5, -21.55), 0.22, { lip: 1.3 });
+  // the QD base: rail clamp jaws as the base drew them, the body 34.2 mm wide, a sloped front and a square back
+  var crossM = S.shape([S.fillet([[-17.1, 7.3], [17.1, 7.3], [17.1, 0.2, 0.5], [13.2, -1.2, 0.4], [13.2, -4.6, 0.3], [10.9, -6.2, 0.2],
+    [10.9, -3.4, 0.2], [11.4, -0.4, 0.2], [-11.4, -0.4, 0.2], [-10.9, -3.4, 0.2], [-10.9, -6.2, 0.2], [-13.2, -4.6, 0.3],
+    [-13.2, -1.2, 0.4], [-17.1, 0.2, 0.5]])], 0.15);
+  var sideM = S.shape([S.fillet([[11.9 - X0, 7.3, 0], [80.8 - X0, 7.3, 0.4], [73.4 - X0, -6.3, 0.8], [11.9 - X0, -6.3, 0.6]])], 0.2);
+  var mount = S.inter(S.extrude(sideM, 18, 0.6), { f: function (x, y, z) { return crossM.d(z, y); }, b: [-31, -7, -18, 40, 8, 18] }, 0.4);
+  P.sdf("black", mount, 0.4, { lip: 1.3 });
+  // the QD lever along the right of the base: pivot at the cross bolt, arm reaching back, ribbed thumb end and tab
+  var bx = 47.0 - X0, by = -2.2;
+  var lever = S.blend(0.6, S.box(8.6 - X0, bx, -5.0, 1.0, 17.2, 19.8, 0.8), S.cyl("z", 17.2, 19.8, bx, by, 4.4, 0.7),
+    S.box(8.6 - X0, 11.3 - X0, -4.6, 0.6, 19.0, 21.4, 0.7));
+  var rib = function (x, y, z) {
+    if (z < 19.3) return 0;
+    var s = (x - (12.4 - X0)) / 1.3, k = Math.round(s);
+    if (k < 0 || k > 8) return 0;
+    return 0.3 * gsxSm((0.36 - abs(s - k) * 1.3) / 0.3) * gsxSm((2.5 - abs(y + 2)) / 0.6);
+  };
+  P.sdf("black", S.displace(lever, function (x, y, z) { return -rib(x, y, z); }, 0.4), 0.25, { lip: 1.3 });
+  // slotted knobs: elevation on top, windage on the right
+  var kE = [6.7 - X0, 8.5], kW = [9.5 - X0, 12.2];
+  P.sdf("black", S.sub(S.cyl("y", 27.6, 28.45, kE[0], kE[1], 3.6, 0.3), 0.1, S.box(kE[0] - 4, kE[0] + 4, 28.1, 29, kE[1] - 0.45, kE[1] + 0.45, 0)), 0.18, { lip: 1.3 });
+  P.sdf("black", S.sub(S.cyl("z", 20.2, 21.05, kW[0], kW[1], 3.8, 0.3), 0.1, S.box(kW[0] - 0.45, kW[0] + 0.45, kW[1] - 4, kW[1] + 4, 20.7, 22, 0)), 0.18, { lip: 1.3 });
+  // the lens (leaning with the face) and the reticle just behind it, both centred on the dot height
+  var glass = X(-0.35, 0.35, -A.win[1] / 2, A.win[1] / 2, -A.win[0] / 2, A.win[0] / 2);
+  glass.rotateZ(th); glass.translate(Gx, Gy, 0);
+  // the reticle only shows to the shooter, as the real one does: flat rings facing back, unseen from the front
+  var rx = Gx - 0.6 * nx, ry = Gy - 0.6 * ny, dot = gsxBackDisc(0.05, 0.8, 20), ring = gsxBackDisc(4.05, 4.6, 48);
+  [dot, ring].forEach(function (g) { g.rotateZ(th); g.translate(rx, ry, 0); });
+  P.kit("glass", glass);
+  P.kit("red", dot, ring);
+  // the solar cell, seen through the slot from both sides and from above
+  P.kit("blued", z(21.3 - X0, 37.0 - X0, 19.5, 27.4, -19.6, 19.6, 0.4));
+  // screws: four through the body (socket heads in counterbores), two on the battery tray, the cross bolt with its
+  // head on the left and its hex nut outside the lever on the right
+  var heads = [], socks = [];
+  thr.forEach(function (x) {
+    heads.push(Q(2.55, 20.55, 21.15, x, 10.7, 20), Q(2.55, -21.15, -20.55, x, 10.7, 20));
+    socks.push(Oo(1.0, 21.1, 21.2, 6, x, 10.7), Oo(1.0, -21.2, -21.1, 6, x, 10.7));
+  });
+  [-3.4, 23.6].forEach(function (x) { heads.push(Q(1.9, 22.2, 22.72, x, 12.2, 18)); socks.push(Oo(0.85, 22.68, 22.78, 6, x, 12.2)); });
+  heads.push(Q(2.6, -17.0, 17.0, bx, by, 16), Q(4.4, -18.9, -17.0, bx, by, 28), Oo(4.2, 19.8, 22.6, 6, bx, by));
+  socks.push(Oo(1.7, -19.0, -18.8, 6, bx, by));
+  P.kit("steel", ...heads);
+  P.kit("black", ...socks);
+  // the + and - buttons on the plate, rubber domes with the marks cut into them
+  [[19.3, 1], [5.0, 0]].forEach(function (b) {
+    var cut = [S.box(b[0] - 2.1, b[0] + 2.1, 11.82, 12.38, -24, -22.75, 0)];
+    if (b[1]) cut.push(S.box(b[0] - 0.28, b[0] + 0.28, 10.0, 14.2, -24, -22.75, 0));
+    P.sdf("rubber", S.sub(S.cyl("z", -23.0, -21.9, b[0], 12.1, 3.7, 0.4), 0.12, ...cut), 0.15, { lip: 1.3 });
+  });
+  var out = P.out();
+  // the window's dichroic coating reflects amber from the front (src/real_render.js reads this flag; scope glass
+  // stays green). Set on the finished mesh: the kit keeps only positions and normals.
+  out.forEach(function (o) {
+    if (o.mat === "glass") o.geo.setAttribute("gsxAmb", new pt.BufferAttribute(new Float32Array(o.geo.attributes.position.count).fill(GSX_PR_AMBF), 1));
+  });
+  return { geo: out, span: [-32, 32] };
+}
