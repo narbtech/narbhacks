@@ -132,7 +132,9 @@ function gsxAkRcv() {
     cuts.push(Zr(c));
   });
   i = Qe.apply(null, [i].concat(cuts));
-  var o = new U().add("metal", i, X(-36, 0, e + n, r - 1.2, -t + n, t - n), X(sr.REAR, -214, e + n, r - 1.2, -t + n, t - n), X(-170, -160, e + n, -24, -t + n, t - n));
+  // the trunnions inside stand clear of the walls (flush with them, their edges drew lines on the outside)
+  var tz = t - n - 0.8;
+  var o = new U().add("metal", i, X(-36, 0, e + n, r - 1.2, -tz, tz), X(sr.REAR, -214, e + n, r - 1.2, -tz, tz), X(-170, -160, e + n, -24, -tz, tz));
   [[-8, -28], [-21, -28], [-31, -28], [-14, -13], [-160, -30], [-172, -30], [-224, -28], [-236, -28], [-236, -12]].forEach(function (p) { o.add("metal", gsxAkRivet(p[0], p[1], t)); });
   // the selector's stop below its blade
   o.add("metal", z(-134, -127, -16.5, -12, t - 0.3, t + 1.3, 0.9, 2));
@@ -209,4 +211,82 @@ function gsxAkKnob(res) {
   var dx = GSX_AK.handleX + 118;
   (res || []).forEach(function (p) { p.geo.translate(dx, 0, 0); p.geo.computeBoundingBox(); p.geo.computeBoundingSphere(); });
   return res;
+}
+
+// ---------- the top cover (mke): pressed ribs instead of square bands
+// The base cover carried three 7 mm bands 0.7 mm proud with square edges: their bevels caught the light as thin
+// bright lines, the look of a drawing. The AKM's cover is thinner sheet "reinforced with both longitudinal and
+// latitudinal ribs" (Wikipedia, AKM) pressed into it: smooth bumps that rise out of the sheet. The reference photo
+// shows the longitudinal one low on the side at the rear. The cover keeps the base outline, caps, edge strips and
+// rail; only the ribs change. The railed TWS cover is left to the base.
+
+// a grid surface from a function f(i, j) -> [x, y, z] and its outward direction o(i, j) -> [x, y, z];
+// position and normal only (the kit keeps those two), faces turned to look out
+function gsxAkSurf(ni, nj, f, o) {
+  var P = [], N = [], I = [], i, j, e = 1e-3;
+  for (i = 0; i <= ni; i++) for (j = 0; j <= nj; j++) {
+    var p = f(i, j), a = f(i + e, j), b = f(i, j + e), n = o(i, j);
+    var u = [a[0] - p[0], a[1] - p[1], a[2] - p[2]], v = [b[0] - p[0], b[1] - p[1], b[2] - p[2]];
+    var c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    var l = Math.hypot(c[0], c[1], c[2]) || 1, s = (c[0] * n[0] + c[1] * n[1] + c[2] * n[2]) < 0 ? -1 : 1;
+    P.push(p[0], p[1], p[2]); N.push(s * c[0] / l, s * c[1] / l, s * c[2] / l);
+  }
+  var k = function (i, j) { return i * (nj + 1) + j; };
+  // winding from the first cell: (a, b, c) must turn the same way as the outward normal there
+  var p0 = f(0, 0), p1 = f(0, 1), p2 = f(1, 0), n0 = o(0, 0);
+  var g1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], g2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+  var cr = [g1[1] * g2[2] - g1[2] * g2[1], g1[2] * g2[0] - g1[0] * g2[2], g1[0] * g2[1] - g1[1] * g2[0]];
+  var flip = (cr[0] * n0[0] + cr[1] * n0[1] + cr[2] * n0[2]) < 0;
+  for (i = 0; i < ni; i++) for (j = 0; j < nj; j++) {
+    var q0 = k(i, j), q1 = k(i, j + 1), q2 = k(i + 1, j), q3 = k(i + 1, j + 1);
+    if (!flip) I.push(q0, q1, q2, q1, q3, q2); else I.push(q0, q2, q1, q1, q2, q3);
+  }
+  var g = new Cr();
+  g.setAttribute("position", new pn(new Float32Array(P), 3));
+  g.setAttribute("normal", new pn(new Float32Array(N), 3));
+  g.setIndex(new pn(new Uint32Array(I), 1));
+  return g;
+}
+
+// a pressed rib across the cover at x = xc: a smooth bump 2w wide and H high that follows the arch (the cover's
+// outer profile: sides at z = +-16.4 up to y 15, then a half ellipse to COVER_TOP) and dies out on the shoulders.
+// Its edges start d0 under the sheet so the rib rises out of the surface with no seam.
+function gsxAkRibX(xc) {
+  var R = 16.4, B = sr.COVER_TOP - 15, w = 4.2, H = 0.85, d0 = 0.3, o0 = 0.1 * Math.PI, o1 = 0.9 * Math.PI, no = 64, nx = 18;
+  var ang = function (i) { return o0 + (o1 - o0) * i / no; };
+  var nrm = function (o) { var a = B * Math.cos(o), b = R * Math.sin(o), l = Math.hypot(a, b); return [a / l, b / l]; };
+  var fade = function (o) { return gsxSs(o0, o0 + 0.42, o) * gsxSs(o1, o1 - 0.42, o); };
+  var f = function (i, j) {
+    var o = ang(i), dx = -w + 2 * w * j / nx, n = nrm(o), bump = 0.5 + 0.5 * Math.cos(Math.PI * dx / w);
+    var h = -d0 + (H + d0) * bump * bump * (3 - 2 * bump) * fade(o);
+    return [xc + dx, 15 + B * Math.sin(o) + n[1] * h, R * Math.cos(o) + n[0] * h];
+  };
+  var out = function (i, j) { var n = nrm(ang(i)); return [0, n[1], n[0]]; };
+  return gsxAkSurf(no, nx, f, out);
+}
+
+// the longitudinal rib low on the cover's side at the rear, from x0 to x1 at height yc, on the side sg (+1 right)
+function gsxAkRibL(sg) {
+  var x0 = -236, x1 = -170, yc = 10.4, w = 2.3, H = 0.75, d0 = 0.3, nx = 72, ny = 14, R = 16.4;
+  var f = function (i, j) {
+    var x = x0 + (x1 - x0) * i / nx, e = gsxSs(x0, x0 + 7, x) * gsxSs(x1, x1 - 9, x), ww = w * (0.55 + 0.45 * e);
+    var dy = -1 + 2 * j / ny, bump = 0.5 + 0.5 * Math.cos(Math.PI * dy);
+    var h = -d0 + (H + d0) * bump * bump * (3 - 2 * bump) * e;
+    return [x, yc + dy * ww, sg * (R + h)];
+  };
+  return gsxAkSurf(nx, ny, f, function () { return [0, 0, sg]; });
+}
+
+function gsxAkCover(t) {
+  if (t === "tws") return null;
+  var e = new U().add("metal", Pe(Nne(0, 1), -237.5, -2, 0.3));
+  [-196, -146, -96].forEach(function (a) { e.add("metal", gsxAkRibX(a + 3.5)); });
+  e.add("metal", gsxAkRibL(1), gsxAkRibL(-1));
+  e.add("metal", Pe(je(ar(-7.5, 7.5, 6.5, 17, 2.5), jt(0, 12, 4)), -243.5, -238.5, 0.5));
+  var r = X(-236, -4, 5.2, 7, 16.3, 17.1);
+  e.add("metal", r, Ur(r));
+  if (t === "rail") e.add("black", Gr(-222, -14, QH.rail, { phase: 0, neck: 9 }));
+  var n = N([[16.4, 5.5]].concat(n9(16.4, 15, sr.COVER_TOP), [[-16.4, 5.5]]));
+  e.add("metal", Pe(je(n, jt(0, 12, 4.2)), -238.5, -236.5, 0.3));
+  return e.build();
 }

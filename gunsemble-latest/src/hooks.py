@@ -51,6 +51,9 @@ hook('Uke', 'gsxAkMag')
 # the receiver's right side as on a real AKM: no CAD panels, pressed magazine dimple, selector with boss, arm and blade,
 # domed pin heads, the charging handle at the port's front end (carrier and handle extensions moved with it)
 hook('pke', 'gsxAkRcv'); hook('Oke', 'gsxAkSel'); hook('Dke', 'gsxAkPins'); hook('bke', 'gsxAkCarrier'); hookpost('Bke', 'gsxAkKnob')
+# the top cover with pressed ribs (smooth bumps rising out of the sheet, across the top and along the rear of the
+# sides) instead of square bands whose bevels drew bright lines; the railed TWS cover stays the base's
+hook('mke', 'gsxAkCover')
 
 # ---------- slings: one smooth strap of woven webbing with sewn folds, swivels, adjuster, tab or pad (src/real_sling.js)
 rep('()=>rMe(hr,Vt,gt)', '()=>gsxSlingAR(hr,Vt,gt)')
