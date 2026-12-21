@@ -798,3 +798,10 @@ function gsxFitAssemble1911(res, build) {
   if (gsxFitNoRear(build)) res.parts = res.parts.filter(function (p) { return p.key !== "rear-sight"; });
   return null;
 }
+
+// Pistols whose dust-cover rail takes a full-size weapon light although the 1911 platform draws them on a
+// Commander-length frame, where the base app finds too little rail for one (hooks.py, the light rule in Vae). Primary
+// Arms lists Safariland's 6390RDS duty holster as "Compatible with STI International Staccato P with 4.4\" Barrel and
+// SureFire X300U" (read 2026-12-21): https://www.primaryarms.com/safariland-6390rds-mid-ride-level-i-holster-fits-sti-staccato-p-4-4in-x300u-right-hand-multicam
+var GSX_M19_RAIL_OK = { "staccato-p": 1 };
+function gsxM19RailOk(build) { try { return !!(build && build.firearmId && GSX_M19_RAIL_OK[build.firearmId]); } catch (e) { return false; } }

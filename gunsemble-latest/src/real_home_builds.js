@@ -1768,3 +1768,145 @@ GSX_FEAT.push(
         links: [["Palmetto State Armory: FastFire 3, 8 MOA", "psaFf3"], ["Burris: FastFire 3", "brFf3"]] }
     ] }
 );
+
+// ==========================================================================
+// More 1911-pattern pistols (12-21): Staccato's P (a 2011 for duty and matches), Dan Wesson's Kodiak (a long-slide
+// 10mm for the woods) and Kimber's KDS9c (a double-stack carry pistol). The 1911 platform's optic systems
+// (real_fit_1911.js) already hold each slide's cut and the plates made for it; these builds use those plates.
+// Prices on the 1911 slide optics below are retailers' prices for the same sights everywhere in the app.
+
+// ---------- prices read 2026-12-21; stock is not recorded (real_buy.js)
+gsxBuildFaPrice("staccato-p", 2499, "msrp", "Staccato", "https://staccato2011.com/products/staccato-p", "Staccato P, optic ready, standard sights (starting at $2,499.00 on Staccato's store)", "2026-12-21");
+gsxBuildFaPrice("dan-wesson-kodiak", 3099, "retail", "Primary Arms", "https://www.primaryarms.com/cz-usa-dan-wesson-kodiak-black-10mm-optic-ready-1911-pistol-8rd-6-bull-barrel", "Dan Wesson Kodiak optic ready 10mm 1911, 6\", grey, 2x 8rd mags (01792)", "2026-12-21");
+gsxBuildFaPrice("kimber-kds9c-black", 1093.99, "retail", "KYGUNCO", "https://www.kygunco.com/product/kimber-3100010-kds9c-9mm-4-15rd-or-black", "Kimber KDS9c 9mm 4\" 15rd optic ready, black (3100010)", "2026-12-21");
+gsxBuildPrice("gx-trij-sro", 629.99, "retail", "Primary Arms", "https://www.primaryarms.com/trijicon-sro-sight-adjustable-led-2.5-moa-red-dot", "Trijicon SRO pistol red dot sight, 2.5 MOA (SRO2-C-2500002)", "2026-12-21");
+gsxBuildPrice("gx-leu-dpp", 449.99, "retail", "Palmetto State Armory", "https://palmettostatearmory.com/leupold-deltapoint-pro-reflex-sight-119688.html", "Leupold DeltaPoint Pro reflex sight, 2.5 MOA dot (119688)", "2026-12-21");
+gsxBuildPrice("gx-holo-507k", 260.47, "retail", "Primary Arms", "https://www.primaryarms.com/holosun-hs507k-x2-compact-pistol-red-dot-sight-2-moa", "Holosun 507K X2 compact pistol red dot sight, multi-reticle (HS507K-X2)", "2026-12-21");
+
+// ---------- sources for how each pistol ships, and for the parts
+gsxBuildSrc("stcPx", "Staccato: Staccato P, Optic Ready with standard sights (starting at $2,499.00 when read 12-21): 4.4\" bull barrel, stainless or DLC; 17+1 or 20+1, comes with 2 x 17-round magazines; 4140 steel frame; 33 oz (steel); 8.1\" long, 1.3\" wide at the grip; Tac Texture grip; 4 to 4.5 lb trigger; tool-less Dawson Precision recoil system; free optic mounting", "https://staccato2011.com/products/staccato-p");
+gsxBuildSrc("arStcPx", "American Rifleman: Review: Staccato 2011 P Optic Ready, Andrew Butts, April 30, 2022: the fixed rear sight is mounted in its own plate on the slide, and the plate and rear sight come off for slide-mounted optics, with adapter plates from Dawson Precision and CHPWS sold through Staccato; a steel upper frame machined from billet with a 1913 accessory rail and a polymer grip section screwed to it; 4.4\" bull barrel, 1:16 twist, no removable bushing; ambidextrous safety with extended levers; 33 oz", "https://www.americanrifleman.org/content/review-staccato-2011-p-optic-ready/");
+gsxBuildSrc("paSro", "Primary Arms: Trijicon SRO pistol red dot sight, 2.5 MOA (SRO2-C-2500002), $629.99 when read 12-21 (in stock): top-loading CR2032 battery, 3 years at setting 4; 1.6 oz; the RMR's mounting footprint; toolless windage and elevation, 1 MOA per click; forged 7075-T6 aluminum", "https://www.primaryarms.com/trijicon-sro-sight-adjustable-led-2.5-moa-red-dot");
+gsxBuildSrc("stcKitRmrX", "Staccato: Dawson Precision Patented DPO Trijicon RMR / RMRHD / SRO Eco Mounting Kit, $129.95 (sold out when read 12-21): a Trijicon adapter plate with a black rear sight, .400\" tall with a .135\" notch, and screws; for the Staccato CS, C, C2, P, XC and XL (V2 and V3), not the HD C3.6, C4X, P4 or P4.5; it will not co-witness with Staccato's older Carry Height front sights", "https://staccato2011.com/products/dawson-precision-patented-dpo-trijicon-rmr-rmrhd-sro-eco-mounting-kit");
+gsxBuildSrc("mgwStcKit", "Midwest Gun Works: Staccato 2011 Dawson Precision Trijicon RMR / SRO Mounting Kit, 225-03050032-SP, $129.95 (sold out when read 12-21): an aluminum plate with the RMR footprint and a .400\" x .135\" notch black rear sight; Staccato CS, C2, C, P, XL, XC", "https://www.midwestgunworks.com/page/mgwi/prod/225-03050032-sp");
+gsxBuildSrc("pa6390Stc", "Primary Arms: Safariland 6390RDS ALS Mid-Ride Level I duty holster for the STI Staccato P 4.4\" with RDS / X300 ($211.40 when read 12-21): \"Compatible with STI International Staccato P with 4.4\" Barrel and SureFire X300U\"", "https://www.primaryarms.com/safariland-6390rds-mid-ride-level-i-holster-fits-sti-staccato-p-4-4in-x300u-right-hand-multicam");
+gsxBuildSrc("dwKodX", "Dan Wesson: Kodiak, SKU 01792 ($3,699.00 when read 12-21): 10mm, 8+1; a 6\" bushing-less barrel; long slide, which Dan Wesson says reduces felt recoil and muzzle rise; optics ready; PVD slide; stainless frame with a nitride finish and a railed dust cover; fiber-optic front and fully adjustable rear sights; ambidextrous safety; G10 grips; tri-tone matte gray Duty finish; 47.1 oz; 9.7\"", "https://danwessonfirearms.com/product/kodiak/");
+gsxBuildSrc("paKod", "Primary Arms: Dan Wesson Kodiak Optic Ready 10mm 1911 Pistol, 6.0\", grey, 2x 8rd mags (01792), $3,099.00 (out of stock when read 12-21): 6.0\" bull barrel, two 8-round magazines, fiber-optic front sight, 47.1 oz", "https://www.primaryarms.com/cz-usa-dan-wesson-kodiak-black-10mm-optic-ready-1911-pistol-8rd-6-bull-barrel");
+gsxBuildSrc("mgwKod", "Midwest Gun Works: Dan Wesson Kodiak OR 10mm, 6\" 8rd tri-tone, 01792, $3,099.00 (sold out when read 12-21): 2 magazines, fiber-optic sights, stainless steel frame in black, grey slide, G10 grips, ambidextrous safety", "https://www.midwestgunworks.com/page/mgwi/prod/01792-145097");
+gsxBuildSrc("psaKod", "Palmetto State Armory: Dan Wesson Kodiak 10mm 6\" 8rds pistol, 01792, $3,099.99 (out of stock online when read 12-21): stainless bull barrel, optics-ready serrated slide, rail on the dust cover, ambidextrous safety", "https://palmettostatearmory.com/dan-wesson-kodiak-10mm-6-8rds-pistol-black-01792.html");
+gsxBuildSrc("fsKodX", "Field & Stream: Dan Wesson Kodiak review: the adjustable rear sight is dovetailed into the optic cut's cover plate, held by two screws; green fiber-optic front", "https://fieldandstream.com/outdoor-gear/guns-gear/handguns-gear/dan-wesson-kodiak-handgun-review");
+gsxBuildSrc("psaDpp", "Palmetto State Armory: Leupold DeltaPoint Pro reflex sight, 2.5 MOA dot (119688), $449.99 when read 12-21 (in stock online): CR2032 battery in a compartment that needs no re-zero; 1,600, 1,000 and 300 hours on low, medium and high; 2 oz; aircraft-grade aluminum housing; tested to 33 feet under water", "https://palmettostatearmory.com/leupold-deltapoint-pro-reflex-sight-119688.html");
+gsxBuildSrc("eoDwP2x", "EuroOptic: CZ-USA Dan Wesson Optic Plate Adapter, Plate 2, DPP, RMS (19272), $73.99 (list $74.95) when read 12-21: for DPP and RMS footprint optics on Dan Wesson's optics-ready slides", "https://www.eurooptic.com/cz-usa-dan-wesson-optic-plate-adapter-plate-2-dpp-rms-19272");
+gsxBuildSrc("tfbDwOrX", "The Firearm Blog: TFB Review: Dan Wesson Specialist Optics Ready 1911 (2023): the plates take the standard Novak-style rear sight from the cover plate, or a rear sight of your choice", "https://www.thefirearmblog.com/blog/2023/07/21/tfb-review-dan-wesson-specialist-optics-ready-1911/");
+gsxBuildSrc("kimKdsX", "Kimber: KDS9c (Black), item 3100010 ($1,345.00 MSRP when read 12-21): 9mm, 15 rounds, two magazines; 4.09\" stainless barrel with a 20° flush-cut deep crown; 7075 aluminum frame and stainless slide in KimPro Black; green fiber-optic front, proprietary serrated adjustable rear; optic ready with a removable cover plate, micro optic (RMSc / Holosun K) mounting plates available; gray and black G10 Crosshatch grips; 3.5 to 4.5 lb trigger; 25.3 oz; 7.75\"", "https://www.kimberamerica.com/kds9c-black-9mm");
+gsxBuildSrc("kyKds", "KYGUNCO: Kimber KDS9c 9mm 4\" 15rd Optic Ready Pistol, Black (KMB-3100010), $1,093.99 when read 12-21 (\"Almost gone\"): two 15-round magazines; 4.09\" barrel, fully fluted, crowned and ramped; hi-viz green front, serrated adjustable rear; 7075 aluminum frame, stainless slide", "https://www.kygunco.com/product/kimber-3100010-kds9c-9mm-4-15rd-or-black");
+gsxBuildSrc("arKdsX", "American Rifleman: Rifleman Review: Kimber KDS9c: the slide is milled for Shield RMSc-footprint red dots; a 4.06-inch barrel whose hood locks into the ejection port, with no bushing; 15-round magazines", "https://www.americanrifleman.org/content/rifleman-review-kimber-kds9c/");
+gsxBuildSrc("siKdsRail", "Shooting Illustrated: First Look: Kimber KDS9c Rail, Jan 31, 2024: a version of the KDS9c with a short length of Picatinny rail on the dust cover and an ambidextrous safety; Kimber's Everett Deger: \"the most requested addition was for a rail and ambidextrous safety\"", "https://www.shootingillustrated.com/content/first-look-kimber-kds9c-rail");
+gsxBuildSrc("paK507", "Primary Arms: Holosun 507K X2 compact pistol red dot sight, multi-reticle (HS507K-X2), $260.47 (list $295.99) when read 12-21 (in stock): 2 MOA dot and 32 MOA circle, red; CR1632 battery, 50,000 hours; 1 oz; modified RMSc footprint; 7075-T6 aluminum; Shake Awake", "https://www.primaryarms.com/holosun-hs507k-x2-compact-pistol-red-dot-sight-2-moa");
+gsxBuildSrc("chKdsKx", "C&H Precision Weapons: Kimber KDS9c to Holosun 407K / 507K / EPS / Vortex Defender CCW, with built-in rear sight (KMBR-KDS9-RMSc-RSR), $142.95 (in stock when read 12-21): 6061 aluminum, Mil-Spec Type III hard anodized black, stainless hardware; four plate screws and optic screws for each sight", "https://chpws.com/?p=293848");
+
+// ---------- how each pistol ships, on the 1911 platform's parts (real_fit_1911.js has each slide's cut). The drawn
+// slides are the platform's own lengths (Commander 4.25" for the P's 4.4" and the KDS9c's 4.09", long slide 6").
+GSX_BUILD_1911.push("staccato-p", "dan-wesson-kodiak", "kimber-kds9c-black");
+gsxBuildFactory("m1911", "staccato-p", "stcp", {
+  hammer: "ff-19-hammer", trigger: "ff-19-trigger", thumbSafety: "m19-ts-f-ambi",
+  barrel: ["m19-bb-f-cmdr-bull", "Staccato", "4.4\" bull barrel", "Staccato's 4.4-inch bull barrel, 1:16 twist, with an integral feed ramp and no removable bushing.", null,
+    { specs: [["Length", "4.4\""], ["Profile", "Bull, no bushing"], ["Twist", "1:16"]] }],
+  magazine: ["m19-mag-f-ds17", "Staccato", "17-round magazine", "Two 17-round magazines come with the pistol; Staccato sells 20-round ones too.", null, { specs: [["Capacity", "17"]] }],
+  sights: ["m19-ps-plain", "Staccato", "Standard sights", "Staccato's standard sights. The rear sits in its own plate on the slide, which comes off when an optic plate goes on."],
+  grips: ["m19-gr-g10", "Staccato", "Tac Texture grip module", "Staccato's polymer grip section with its Tac Texture, screwed to the steel upper frame."],
+}, "Staccato's P, optic ready with standard sights: a 2011 with a steel upper frame and a polymer grip section, a 4.4-inch bull barrel, two 17-round magazines, an ambidextrous safety, a rail on the dust cover and a slide whose rear sight sits in a removable plate for optic plates.");
+gsxBuildFactory("m1911", "dan-wesson-kodiak", "kodiak", {
+  hammer: "ff-19-hammer", trigger: "ff-19-trigger", thumbSafety: "m19-ts-f-ambi", guideRod: "m19-gd-f-full",
+  barrel: ["m19-bb-f-long", "Dan Wesson", "6\" bushing-less bull barrel", "Dan Wesson's 6-inch bushing-less barrel, in a bull profile.", { bull: true, mat: "stainless" },
+    { specs: [["Length", "6\""], ["Profile", "Bull, no bushing"]] }],
+  magazine: ["m19-mag-f-8", "Dan Wesson", "8-round 10mm magazine", "Two 8-round 10mm magazines come with the pistol.", null, { specs: [["Capacity", "8"]] }],
+  sights: ["m19-ps-f-fadj", "Dan Wesson", "Fiber-optic front, adjustable rear", "A green fiber-optic front sight and a fully adjustable rear sight, dovetailed into the plate over the optic cut."],
+  grips: ["m19-gr-g10", "Dan Wesson", "G10 grips", "Dan Wesson's G10 grip panels."],
+}, "Dan Wesson's Kodiak (01792), 10mm Auto, 8+1: a long slide over a 6-inch bushing-less barrel, an optics-ready slide, a stainless frame with a railed dust cover, an ambidextrous safety, G10 grips, a fiber-optic front and an adjustable rear sight, in a tri-tone matte gray Duty finish.");
+// The KDS9c has no rail: Kimber added one (and an ambidextrous safety) in the later KDS9c Rail, "the most requested
+// addition" (Shooting Illustrated), so its frame copy is drawn and judged without one.
+gsxBuildFactory("m1911", "kimber-kds9c-black", "kds9c", {
+  hammer: "ff-19-hammer", trigger: "ff-19-trigger",
+  frame: ["m19-fr-ds", "Kimber", "7075 aluminum frame, KimPro Black", "Kimber's 7075 aluminum frame in KimPro Black, with no accessory rail on the dust cover. It is the serialised part.", { railed: false }],
+  barrel: ["m19-bb-f-cmdr-bull", "Kimber", "4.09\" fluted stainless barrel", "Kimber's 4.09-inch stainless barrel, fully fluted, with a 20° flush-cut deep crown; it has no bushing.", null,
+    { specs: [["Length", "4.09\""], ["Crown", "20° flush-cut, deep"]] }],
+  magazine: ["m19-mag-f-ds15", "Kimber", "15-round magazine", "Two 15-round magazines come with the pistol.", null, { specs: [["Capacity", "15"]] }],
+  sights: ["m19-ps-f-fadj", "Kimber", "Green fiber-optic front, serrated adjustable rear", "A green fiber-optic front sight and Kimber's serrated adjustable rear sight, on the cover plate over the optic cut."],
+  grips: ["m19-gr-g10", "Kimber", "Gray and black G10 Crosshatch grips", "Kimber's G10 grip panels in gray and black, with a crosshatch texture."],
+}, "Kimber's KDS9c (3100010), 9mm, 15 rounds: a 7075 aluminum frame and stainless slide in KimPro Black, a 4.09-inch fluted barrel, gray and black G10 grips, a green fiber-optic front and a serrated adjustable rear sight, and an optics-ready slide under a removable cover plate; two 15-round magazines.");
+GSX_FEAT_FIN["staccato-p"] = { slide: "nitride", metal: "nitride", grips: "rubber" };
+GSX_FEAT_FIN["dan-wesson-kodiak"] = { slide: "tungsten", metal: "nitride", grips: "g10" };
+GSX_FEAT_FIN["kimber-kds9c-black"] = { slide: "nitride", metal: "nitride", grips: "g10" };
+
+// ---------- where to buy each part and gun (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:staccato-p": [["Staccato", "https://staccato2011.com/products/staccato-p", 2499]],
+  "fa:dan-wesson-kodiak": [["Primary Arms", "https://www.primaryarms.com/cz-usa-dan-wesson-kodiak-black-10mm-optic-ready-1911-pistol-8rd-6-bull-barrel", 3099],
+    ["Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/01792-145097", 3099],
+    ["Palmetto State Armory", "https://palmettostatearmory.com/dan-wesson-kodiak-10mm-6-8rds-pistol-black-01792.html", 3099.99],
+    ["Dan Wesson", "https://danwessonfirearms.com/product/kodiak/", 3699, "maker"]],
+  "fa:kimber-kds9c-black": [["KYGUNCO", "https://www.kygunco.com/product/kimber-3100010-kds9c-9mm-4-15rd-or-black", 1093.99],
+    ["Kimber", "https://www.kimberamerica.com/kds9c-black-9mm", 1345, "maker"]],
+  "gx-trij-sro": [["Primary Arms", "https://www.primaryarms.com/trijicon-sro-sight-adjustable-led-2.5-moa-red-dot", 629.99]],
+  "gx-leu-dpp": [["Palmetto State Armory", "https://palmettostatearmory.com/leupold-deltapoint-pro-reflex-sight-119688.html", 449.99]],
+  "gx-holo-507k": [["Primary Arms", "https://www.primaryarms.com/holosun-hs507k-x2-compact-pistol-red-dot-sight-2-moa", 260.47]],
+  "fit-stc-dpo-rmr": [["Staccato", "https://staccato2011.com/products/dawson-precision-patented-dpo-trijicon-rmr-rmrhd-sro-eco-mounting-kit", 129.95],
+    ["Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/225-03050032-sp", 129.95]],
+  "fit-dw-p2": [["EuroOptic", "https://www.eurooptic.com/cz-usa-dan-wesson-optic-plate-adapter-plate-2-dpp-rms-19272", 73.99]],
+  "fit-ch-kds-k": [["C&H Precision Weapons", "https://chpws.com/?p=293848", 142.95]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "staccatop", type: "handgun", tab: "Staccato P", role: "2011 for duty and matches", cal: "9MM", plat: "m1911", fa: "staccato-p",
+    title: "Staccato P with a Trijicon SRO and a SureFire X300", gun: "Staccato P, optic ready · 9mm · 4.4\" bull barrel · 17+1",
+    blurb: "A 2011: a 1911-style single-action trigger over 17 rounds of 9mm. Trijicon's big-window SRO sits on Dawson Precision's plate, which keeps a rear sight behind it, and a SureFire X300 rides on the steel dust cover.",
+    gunWhat: "Staccato's P is a 2011: a steel upper frame machined from billet, with a light rail on its dust cover, and a polymer grip section screwed to it that holds 17 rounds of 9mm (20 in Staccato's extended magazine). The 4.4-inch bull barrel has no bushing, the safety is ambidextrous and the single-action trigger breaks at 4 to 4.5 pounds. It weighs 33 ounces. The slide is optic ready: its rear sight sits in its own plate, which comes off for an optic plate.",
+    gunWhen: "A duty holster, a USPSA Carry Optics match or the nightstand: the same short, light trigger every shot, with a dot to put on the target.",
+    gunBox: ["Two 17-round magazines", ["stcPx", "arStcPx"]],
+    gunLinks: [["Staccato", "stcPx", "$2,499.00"], ["American Rifleman: Staccato P review", "arStcPx"]],
+    parts: [
+      { slot: "optic", id: "gx-trij-sro", what: "Trijicon SRO with a 2.5 MOA red dot: a large round window, a CR2032 battery loaded from the top so the sight stays on the slide, and windage and elevation set by hand in 1 MOA clicks. Primary Arms lists 3 years of battery life at setting 4. It shares the RMR's footprint.",
+        when: "A Carry Optics stage on a timer, or fast shots up close: the big window keeps the dot in view as the gun moves in recoil, so you find it again sooner.",
+        links: [["Primary Arms: Trijicon SRO 2.5 MOA", "paSro"]] },
+      { slot: "opticPlate", id: "fit-stc-dpo-rmr", tie: "optic", what: "Dawson Precision's DPO Eco kit for the Trijicon RMR, RMR HD and SRO, sold by Staccato: an aluminum plate with the RMR footprint, a black rear sight .400 inch tall with a .135-inch notch, and screws. Staccato's page says it won't co-witness with its older Carry Height front sights.",
+        when: "The P ships with a plate that only holds its rear sight. This kit takes its place, so the SRO sits on the slide with a rear sight still behind it if the dot ever goes dark.",
+        links: [["Staccato: DPO Eco kit for RMR / SRO", "stcKitRmrX"], ["Midwest Gun Works: the same kit", "mgwStcKit"]] },
+      { slot: "light", id: "pl-x300", what: "SureFire X300U-B: 1,000 lumens on the rail machined into the P's steel dust cover. Safariland makes duty holsters for the P with an X300U on it.",
+        when: "A noise in the house at night, or a dim stage at a match: see and identify who or what is there before anything else.",
+        links: [["Primary Arms: Safariland 6390RDS for the Staccato P with an X300U", "pa6390Stc"]] },
+    ] },
+  { id: "kodiak", type: "handgun", tab: "Dan Wesson Kodiak", role: "Long-slide 10mm for the woods", cal: "10MM", plat: "m1911", fa: "dan-wesson-kodiak",
+    title: "Dan Wesson Kodiak with a DeltaPoint Pro and a TLR-1 HL", gun: "Dan Wesson Kodiak (01792) · 10mm Auto · 6\" bushing-less barrel · 8+1",
+    blurb: "A long-slide 10mm 1911 for hunting and bear country: Leupold's DeltaPoint Pro on Dan Wesson's own plate, and a 1,000-lumen Streamlight on the railed dust cover.",
+    gunWhat: "Dan Wesson's Kodiak is a long-slide 1911 in 10mm Auto: a 6-inch bushing-less bull barrel under a long slide, which Dan Wesson says cuts felt recoil and muzzle rise, an optics-ready slide, a stainless frame with a railed dust cover, an ambidextrous safety, G10 grips, a green fiber-optic front sight and a fully adjustable rear. It holds 8+1, weighs 47.1 ounces and is 9.7 inches long, in Dan Wesson's tri-tone matte gray Duty finish: a gray PVD slide on a black nitrided frame.",
+    gunWhen: "Hunting deer or hogs with a handgun, or carrying a sidearm in bear country, where 10mm Auto's power and the long slide's sight radius both count.",
+    gunBox: ["Two 8-round magazines", ["dwKodX", "paKod", "mgwKod"]],
+    gunLinks: [["Primary Arms", "paKod", "$3,099.00"], ["Midwest Gun Works", "mgwKod", "$3,099.00"], ["Palmetto State Armory", "psaKod", "$3,099.99"], ["Dan Wesson", "dwKodX", "$3,699.00"], ["Field & Stream: Kodiak review", "fsKodX"]],
+    parts: [
+      { slot: "optic", id: "gx-leu-dpp", what: "Leupold DeltaPoint Pro with a 2.5 MOA dot: a large window in a housing forged from aircraft-grade aluminum, tested to 33 feet under water, and a CR2032 battery that changes without losing zero. PSA lists 1,000 hours on the medium setting.",
+        when: "A hog at last light, or a deer at 40 yards: a dot on a long-slide 10mm is quicker and more precise than iron sights when the light is going.",
+        links: [["Palmetto State Armory: DeltaPoint Pro 2.5 MOA", "psaDpp"]] },
+      { slot: "opticPlate", id: "fit-dw-p2", tie: "optic", what: "Dan Wesson's optic plate 2 (19272), made by CZ-USA for DeltaPoint Pro and Shield RMS-footprint sights on Dan Wesson's optics-ready slides.",
+        when: "On the Kodiak, a plate over the optic cut carries the adjustable rear sight. For a dot that plate comes off and this one goes on; TFB found Dan Wesson's plates take the rear sight from the cover.",
+        links: [["EuroOptic: Dan Wesson plate 2", "eoDwP2x"], ["TFB: Dan Wesson optics-ready plates", "tfbDwOrX"]] },
+      { slot: "light", id: "pl-tlr1", what: "Streamlight TLR-1 HL: 1,000 lumens and 20,000 candela from two CR123A batteries, on the Kodiak's railed dust cover, with a paddle switch either hand can reach.",
+        when: "Tracking a hog after dark, or something moving around camp at night: see what it is, and how far away, before anything else." },
+    ] },
+  { id: "kds9c", type: "handgun", tab: "Kimber KDS9c", role: "Double-stack carry 1911", cal: "9MM", plat: "m1911", fa: "kimber-kds9c-black",
+    title: "Kimber KDS9c with a Holosun 507K on a C&H plate", gun: "Kimber KDS9c (3100010) · 9mm · 4.09\" barrel · 15+1",
+    blurb: "Kimber's double-stack carry pistol: a 1911-style trigger and 15 rounds of 9mm in 25.3 ounces, with a Holosun 507K on C&H's plate, which has a rear sight built in.",
+    gunWhat: "The KDS9c is Kimber's compact double-stack 9mm with a 1911-style single-action trigger: a 7075 aluminum frame and a stainless slide in KimPro Black, a 4.09-inch fluted stainless barrel with a 20° flush-cut deep crown and no bushing, gray and black G10 grips, a green fiber-optic front sight and a serrated adjustable rear. The trigger is set at 3.5 to 4.5 pounds; it weighs 25.3 ounces with an empty magazine and is 7.75 inches long. The slide is optic ready under a removable cover plate. It has no light rail; Kimber sells that as the KDS9c Rail.",
+    gunWhen: "Carrying it every day: a short, crisp 1911-style trigger with 15 rounds, in a size and weight you can wear from morning to night.",
+    gunBox: ["Two 15-round magazines", ["kimKdsX", "kyKds"]],
+    gunLinks: [["KYGUNCO", "kyKds", "$1,093.99"], ["Kimber", "kimKdsX", "$1,345 MSRP"], ["American Rifleman: KDS9c review", "arKdsX"], ["Shooting Illustrated: the later KDS9c Rail", "siKdsRail"]],
+    parts: [
+      { slot: "optic", id: "gx-holo-507k", what: "Holosun 507K X2: a 2 MOA dot inside a 32 MOA circle, in a 7075-T6 aluminum housing that weighs about an ounce. Shake Awake turns it on when the pistol moves, and the CR1632 battery is rated for 50,000 hours.",
+        when: "Carry: a small open dot that adds little height to the slide, and the circle is quick to find on a fast draw.",
+        links: [["Primary Arms: Holosun 507K X2", "paK507"]] },
+      { slot: "opticPlate", id: "fit-ch-kds-k", tie: "optic", what: "C&H Precision's plate for the KDS9c: 6061 aluminum, hard anodized black, made for Holosun's 407K, 507K and EPS and the Vortex Defender-CCW, with a rear sight built in and the screws for each sight.",
+        when: "The KDS9c's rear sight is on the cover plate that comes off for a dot. C&H's plate brings its own, so you still have iron sights if the dot goes dark.",
+        links: [["C&H Precision Weapons: KDS9c K plate", "chKdsKx"]] },
+    ] }
+);
