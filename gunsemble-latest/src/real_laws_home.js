@@ -53,6 +53,7 @@ var GSX_RF_SRC = {
   sgNy: { t: "New York Penal Law 265.00(22)(b) (assault weapon: semi-automatic shotguns)", u: "https://www.nysenate.gov/legislation/laws/PEN/265.00" },
   sgRi: { t: "Rhode Island General Laws 11-47.2-1(9) (prohibited firearm, from July 1, 2026)", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47.2/11-47.2-1.htm" },
   sgRiSale: { t: "Rhode Island General Laws 11-47.2-2 (making, selling, transferring or buying a prohibited firearm)", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47.2/11-47.2-2.htm" },
+  caSa: { t: "California Penal Code 32100(a): the roster articles do not apply to a single-action revolver that holds at least five cartridges, has a barrel of not less than three inches and is at least 7.5 inches long overall (read Dec 21, 2026)", u: "https://california.public.law/codes/penal_code_section_32100" },
   sgRiGov: { t: "Rhode Island Governor's office: the law bans sale, not possession (June 26, 2025)", u: "https://governor.ri.gov/press-releases/governor-mckee-signs-bill-banning-sale-assault-weapons" },
   sgVa: { t: "Virginia SB 749 (2026, Chapter 1107): Code 18.2-308.2:2, 'assault firearm' (chaptered text)", u: "https://legiscan.com/VA/text/SB749/2026" },
   sgWa: { t: "Washington RCW 9.41.010(2)(a)(vii) (assault weapon: semi-automatic shotguns)", u: "https://app.leg.wa.gov/RCW/default.aspx?cite=9.41.010" },
@@ -302,6 +303,7 @@ function gsxRfFeat(def, build, X) {
   gsxRfInit();
   if (X.shotgun) gsxSgFeat(def, build, X);
   gsxRimThr(def, build, X);
+  gsxRvSa(def, build, X);
   if (X.isRifle && (X.f.flashHider || X.f.threaded)) X.f.fhThr = true; // one feature in New Jersey's rifle test
   var t = gsxOpt(def, build, "trigger"), k = t && t.p && t.p.gsxTrig;
   if (!k && t) { var n = ((t.name || "") + " " + t.id).toLowerCase(); k = /forced[- ]reset|\bfrt\b/.test(n) ? "frt" : /\bbinary\b/.test(n) ? "binary" : null; }
@@ -315,6 +317,7 @@ function gsxRfEval(code, X, ev) {
   if (!ev || !X || !X.f || typeof GSX_STATES === "undefined" || !GSX_STATES[code]) return ev;
   var sg = gsxSgEval(code, X, ev);
   if (gsxCoRim(code, X, ev)) sg = true;
+  if (gsxCaSa(code, X, ev)) sg = true;
   if (!(X.f.frt || X.f.binary)) {
     if (sg) ev.level = ev.items.some(function (i) { return i.level === "bad"; }) ? "bad" : ev.items.some(function (i) { return i.level === "warn"; }) ? "warn" : "ok";
     return ev;
@@ -362,6 +365,37 @@ function gsxCoRim(code, X, ev) {
   if (i < 0) return false;
   ev.items.splice(i, 1, { level: "info", t: "No extra purchase step for this .22", k: "co22",
     d: "Colorado's eligibility card and safety course (SB25-003) cover semi-automatic rifles that take a detachable magazine, but the act leaves out a firearm made to fire only .22 or smaller rimfire ammunition, unless it has a separate upper and lower receiver.", src: ["coSb3"] });
+  return true;
+}
+// California's handgun roster (Penal Code 32000 and on) does not apply to "a single-action revolver that has at least a
+// five-cartridge capacity with a barrel length of not less than three inches" that is also at least 7.5 inches long
+// overall (Penal Code 32100(a), read 2026-12-21). gsxRvSa notes a revolver's action (the frame's class), shots, barrel
+// and overall length (p.gsxOal on a factory barrel copy, from the maker's spec sheet). gsxCaSa then changes California's
+// roster check for a single-action revolver: no check when all three tests pass, the check with the exemption named when
+// the length is not on file, and the check with the reason when the barrel or the cylinder falls short. Double-action
+// revolvers keep the check. true when changed.
+function gsxRvSa(def, build, X) {
+  if (!def || def.id !== "revolver") return;
+  var fr = gsxOpt(def, build, "frame"), cy = gsxOpt(def, build, "cylinder"), b = gsxOpt(def, build, "barrel");
+  var cp = (cy && cy.p) || {};
+  X.rv = { sa: !!(fr && fr.p && fr.p.cls === "sa"), shots: cp.shots || cp.rounds || 0, bl: gsxLen(b), oal: (b && b.p && b.p.gsxOal) || null };
+}
+function gsxCaSa(code, X, ev) {
+  if (code !== "CA" || !X || !X.rv || !X.rv.sa || !ev || !ev.items) return false;
+  var i = -1;
+  ev.items.forEach(function (it, j) { if (i < 0 && /^Handgun roster state/.test(it.t || "")) i = j; });
+  if (i < 0) return false;
+  var R = X.rv, ok5 = R.shots >= 5, ok3 = R.bl != null && R.bl >= 3, it = ev.items[i];
+  var n = function (v) { return String(Math.round(v * 100) / 100); };
+  var rule = "California's roster rules leave out a single-action revolver that holds at least five rounds, has a barrel of at least 3 inches and is at least 7.5 inches long overall (Penal Code 32100(a)).";
+  var src = (it.src || []).concat(["caSa"]);
+  if (ok5 && ok3 && R.oal != null && R.oal >= 7.5)
+    ev.items.splice(i, 1, { level: "info", t: "The handgun roster does not apply to this single-action revolver", k: "casa", src: ["caSa"],
+      d: rule + " This one holds " + R.shots + ", has a " + n(R.bl) + "\" barrel and is " + n(R.oal) + "\" long. Only the roster is left out; the state's other purchase rules still apply." });
+  else if (ok5 && ok3)
+    ev.items[i] = Object.assign({}, it, { src: src, d: (it.d || "") + " " + rule + " This one holds " + R.shots + " and has a " + n(R.bl) + "\" barrel; check its overall length." });
+  else
+    ev.items[i] = Object.assign({}, it, { src: src, d: (it.d || "") + " " + rule + " This one " + (ok3 ? "holds fewer than five rounds" : "has a barrel under 3 inches") + ", so it must be on the roster." });
   return true;
 }
 // two rows in a state's facts (GsxStateFacts' add(label, value, detail, sources))
@@ -416,6 +450,9 @@ function gsxLawKey(it) {
   return null;
 }
 var GSX_LAW_RANK = { bad: 2, warn: 1 };
+// info lines that say why a rule leaves this firearm out (Colorado's .22 rimfire carve-out, California's single-action
+// revolver exemption): the home check lists them under its details
+var GSX_LAW_WHY = { co22: 1, casa: 1 };
 var GSX_LAW_ORDER = ["aw", "roster", "conv", "sbr", "sbs", "supp", "frt", "bin", "mag", "awf", "awx"];
 // the rules a firearm brings with it (the rest belong to parts: suppressors, triggers)
 var GSX_LAW_GUN = { aw: 1, roster: 1, conv: 1, sbr: 1, sbs: 1, mag: 1, awf: 1, awx: 1 };
@@ -599,6 +636,8 @@ function GsxLawCheck(props) {
     gsxH("p", null, gsxH("b", null, "Check your state's laws."), " Parts that are banned or restricted there get a flag."),
     gsxH(GsxLawSelect, { code: null, label: "Your state, to check this build" }));
   var L = GSX_STATES[code], items = ev ? ev.items.filter(function (i) { return GSX_LAW_RANK[i.level]; }) : [];
+  // a rule that would flag this kind of firearm but leaves this one out (GSX_LAW_WHY) is listed under the details too
+  var why = ev ? ev.items.filter(function (i) { return i.level === "info" && GSX_LAW_WHY[i.k]; }) : [];
   var nb = items.filter(function (i) { return i.level === "bad"; }).length, lvl = nb ? "bad" : items.length ? "warn" : "ok";
   var head = !items.length ? "No flags for this build in " + L.n : (nb ? nb + (nb > 1 ? " rules" : " rule") + " this build breaks in " + L.n : items.length + (items.length > 1 ? " things" : " thing") + " to check in " + L.n);
   return gsxH("div", { className: "gsxl-check " + lvl, "data-testid": "home-lawcheck", "data-level": lvl },
@@ -606,8 +645,8 @@ function GsxLawCheck(props) {
       gsxH("span", { className: "gsxl-ci gsx-lvl-" + lvl }, gsxIcon(lvl === "ok" ? "ok" : lvl, 16)),
       gsxH("p", { className: "gsxl-cv" }, head),
       gsxH(GsxLawSelect, { code: code, label: "State to check this build in" })),
-    items.length ? gsxH("button", { type: "button", className: "gsxl-more", "aria-expanded": open, onClick: function () { setOpen(!open); } }, open ? "Hide the details" : "Why, and the law behind it", gsxH("span", { "aria-hidden": "true" }, open ? "▴" : "▾")) : null,
-    open && items.length ? gsxH("div", { className: "gsxl-items" }, gsxH(GsxLawItems, { items: items }),
+    items.length || why.length ? gsxH("button", { type: "button", className: "gsxl-more", "aria-expanded": open, onClick: function () { setOpen(!open); } }, open ? "Hide the details" : "Why, and the law behind it", gsxH("span", { "aria-hidden": "true" }, open ? "▴" : "▾")) : null,
+    open && (items.length || why.length) ? gsxH("div", { className: "gsxl-items" }, gsxH(GsxLawItems, { items: items.concat(why) }),
       gsxH("p", { className: "gsxl-fine" }, "Checked " + gsxLawDate(GSX_LAW_VERIFIED) + " (trigger rules " + gsxLawDate(GSX_RF_DAY) + ", shotgun rules " + gsxLawDate(GSX_SG_DAY) + "). Not legal advice; the dealer makes the final call.")) : null);
 }
 // a state's whole summary, in a dialog

@@ -112,7 +112,9 @@ var GSX_QUICK = {
       ["light", "Light", [[null, "None"], ["pl-tlr7", "Compact light"]]],
       ["muzzle", "Muzzle", [[null, "None"], ["m19-mz-comp", "Compensator"], ["m19-mz-osprey", "Suppressor"]]],
     ] },
-  revolver: { len: "barrel", rows: [
+  // keep: a quick button never changes the frame (a grip or cylinder made for another frame size would turn a J-frame
+  // into an L-frame, or a single-action into a double-action, under the button)
+  revolver: { len: "barrel", keep: ["frame"], rows: [
     ["grips", "Grips", [["rv-grip-mono", "Rubber"], ["rv-grip-target", "Wood"], ["rv-grip-g10", "G10"], ["rv-grip-boot", "Small (boot)"]]],
     ["cylinder", "Cylinder", [["rv-cyl-6f", "6 shots"], ["rv-cyl-7f", "7 shots"], ["rv-cyl-6u", "6 shots, smooth"]]],
     ["optic", "Optic", [[null, "Iron sights"], ["po-507c", "Red dot"]]],
