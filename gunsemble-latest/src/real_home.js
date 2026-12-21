@@ -378,10 +378,15 @@ function gsxFeatAugment(def) {
         blurb: "Matched pair of 34 mm rings, tall enough for a 56 mm objective." });
     (GSX_FEAT_ADD[def.id] || []).forEach(function (a) {
       add(a[0], a[1], a[2], a[3] || {});
-      if (a[4]) try {
-        var like = a[4] === true ? a[1] : a[4]; // the suppressor planner's record: its base's, or the named part's
-        var c = typeof GSX_CANS !== "undefined" ? GSX_CANS.find(function (k) { return k.ids.indexOf(like) >= 0; }) : null;
-        if (c && c.ids.indexOf(a[2]) < 0) c.ids.push(a[2]);
+      if (a[4] && typeof GSX_CANS !== "undefined") try {
+        // the suppressor planner's record: the can's own (an object, from its maker's page), its base's, or the named part's
+        if (typeof a[4] === "object") {
+          if (!GSX_CANS.some(function (k) { return k.ids.indexOf(a[2]) >= 0; })) GSX_CANS.push(Object.assign({}, a[4], { ids: [a[2]] }));
+        } else {
+          var like = a[4] === true ? a[1] : a[4];
+          var c = GSX_CANS.find(function (k) { return k.ids.indexOf(like) >= 0; });
+          if (c && c.ids.indexOf(a[2]) < 0) c.ids.push(a[2]);
+        }
       } catch (e) {}
     });
     gsxFeatLoadouts(def);
