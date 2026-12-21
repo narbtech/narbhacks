@@ -1622,3 +1622,149 @@ GSX_FEAT.push(
         when: "A coyote trotting along a fence line at 100 yards: put the dot on it with both eyes open, quicker than lining up the ghost ring and front blade." }
     ] }
 );
+
+// =====================================================================================================================
+// Over/under shotguns (12-21): Browning's Citori CXS White (sporting clays) and Citori 725 Feather (upland), and
+// Stoeger's Double Defense (home defense). The base app draws every break-action gun on one boxlock over/under, and
+// its parts are generic styles; the fit rules (real_fit_parts.js, GSX_PARTS_BREAK) keep Browning's two choke systems
+// apart (Invector-Plus on the CXS, Invector-DS on the 725) and the Double Defense on its own barrels, fixed chokes and
+// furniture. Extended tubes are drawn in their makers' finishes and the drawn parts take the build's names (hooks.py).
+
+// ---------- prices read 2026-12-21; stock is not recorded (real_buy.js)
+gsxBuildFaPrice("browning-citori-cxs", 2679.99, "retail", "Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/018148303", "Browning Citori CXS White, 12 ga, 3\", 30\" vent rib, blued / walnut (018148303)");
+gsxBuildFaPrice("browning-citori-725-feather", 2649.99, "retail", "Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/0182093004", "Browning Citori 725 Feather, Grade II/III, 12 ga, 3\", 28\" barrels (0182093004)");
+gsxBuildFaPrice("stoeger-double-defense-over-under", 599, "retail", "Bud's Gun Shop", "https://www.budsgunshop.com/product_info.php/products_id/411549357", "Stoeger Double Defense over/under, 12 ga, 20\", matte black (31089)");
+gsxBuildPrice("fx-ba-midas-sklm", 80.5, "retail", "KYGUNCO", "https://kygunco.com/product/browning-1130193-invectorplus-midas-12ga-skeet-ext-ss-black", "Browning Midas Grade extended Invector-Plus 12 ga tubes: Skeet (1130193) $40.25 + Light Modified (1130133) $40.25 at KYGUNCO");
+gsxBuildPrice("fx-ba-dsx-sklm", 92, "retail", "KYGUNCO", "https://kygunco.com/product/browning-1134293-invectords-12ga-skeet-extended-ss-chrome", "Browning extended Invector-DS 12 ga tubes, chrome: Skeet (1134293) $46 + Light Modified (1134233) $46 at KYGUNCO");
+gsxBuildPrice("fx-ba-ff3-8", 240.99, "retail", "Palmetto State Armory", "https://palmettostatearmory.com/burris-fastfire-3-1x21x15mm-red-dot-sight-w-picatinny-mount-8-moa-dot-300236.html", "Burris FastFire 3, 8 MOA dot, with Picatinny mount (300236)");
+
+// ---------- sources for how each gun ships, and for the parts
+gsxBuildSrc("brCxs", "Browning: Citori CXS White, 12 ga, 30\" (018148303; $3,069.99 MSRP; current production): silver nitride steel receiver; Total Barrel Dynamics: back-bored barrels with lengthened Vector Pro forcing cones and Invector-Plus chokes; wide floating rib, 3/8\" to 1/2\", ivory front bead and mid-bead; gold-plated three-position trigger with one trigger shoe; Grade III/IV black walnut with a palm swell, gloss finish; Inflex 2 recoil pad, large; three extended Midas Grade tubes (Full, Modified, Improved Cylinder) and a wrench; 3\" chambers; 8 lb 2 oz; 47 1/2\"; 14 3/4\" length of pull; drop 1 1/2\" at comb, 2 1/4\" at heel", "https://www.browning.com/products/firearms/shotguns/citori/citori-cxs-white.html");
+gsxBuildSrc("mgwCxs", "Midwest Gun Works: Browning Citori CXS White 12ga, 3\" 30\" VR, blued / walnut, 018148303 ($2,679.99 when read; sold out that day)", "https://www.midwestgunworks.com/page/mgwi/prod/018148303");
+gsxBuildSrc("stgCxs", "Shooting Times: Review: Browning Citori CXS Over/Under, Steve Gash, Sept 10, 2018: a restrained Schnabel forearm with a Deeley-type latch; a slight palm swell on the right of the pistol grip; an inertia trigger; the rib is flat and ventilated, 0.502\" wide over the chambers and 0.392\" near the muzzles", "https://www.shootingtimes.com/editorial/review-browning-citori-cxs-over-under/172659");
+gsxBuildSrc("br725", "Browning: Citori 725 Feather, 12 ga, 28\" (0182093004; $3,319.99 MSRP; current production): aluminum alloy receiver with a steel breech face and hinge pin, satin nickel, accented engraving; polished blued steel barrels with chrome-plated chambers, back-bored, Vector Pro lengthened forcing cones; 1/4\" rib, ivory bead front sight; Fire Lite mechanical trigger, gold plated; Grade II/III black walnut, gloss oil finish, cut 20 LPI checkering; Inflex 2 recoil pad, large; Invector-DS flush tubes (Full, Modified, Improved Cylinder) and a T-wrench; 3\" chambers; 6 lb 9 oz; 45 3/4\"; 14 1/4\" length of pull; drop 1 5/8\" at comb, 2 1/2\" at heel", "https://www.browning.com/products/firearms/shotguns/citori-725/citori-725-feather.html");
+gsxBuildSrc("mgw725", "Midwest Gun Works: Browning Citori 725 Feather GRII/III 12ga. 3\", 28\" barrels, 0182093004 ($2,649.99 when read; in stock)", "https://www.midwestgunworks.com/page/mgwi/prod/0182093004");
+gsxBuildSrc("psa725", "Palmetto State Armory: Browning Citori 725 Feather 28\" 12 gauge, 182093004 ($3,175.99 when read; in stock online)", "https://palmettostatearmory.com/browning-citori-725-feather-28-12-gauge-shotgun-3-over-under-182093004.html");
+gsxBuildSrc("ah725", "American Hunter: Browning Citori 725 Feather, Phil Bourjaily, Dec 17, 2013: an alloy receiver with a steel hinge pin and a steel plate reinforcing the breech face; a pistol-gripped stock and a Schnabel fore-end; the Fire Lite trigger is mechanical, 4 lb pulls", "https://www.americanhunter.org/content/browning-citori-725-feather");
+gsxBuildSrc("stDd", "Stoeger: Double Defense over/under, item 31089 ($649 MSRP): 12 ga; 20\" blued barrels; fixed IC and IC chokes; 2 3/4\" and 3\" chambers; two Picatinny rails for sighting aids and optics, the bottom rail factory-installed and also for accessories; optic ready, drilled and tapped (optic not included); fiber-optic front sight; black synthetic stock, 14 1/2\" length of pull; single trigger; tang-mounted automatic safety; 7.1 lb; 36.5\"", "https://stoegerindustries.com/node/195");
+gsxBuildSrc("budsDd", "Bud's Gun Shop: Stoeger Double Defense Over Under 12 Gauge Matte Black, SKU 31089 ($599.00 when read; green fiber-optic front sight; its stores showed out of stock)", "https://www.budsgunshop.com/product_info.php/products_id/411549357");
+gsxBuildSrc("schDd", "Scheels: Stoeger Double Defense 12 Gauge Over-Under, 37084-31089 ($599.99 when read; no stock status shown)", "https://scheels.com/p/03708431089/");
+gsxBuildSrc("brCkFaq", "Browning: Shotgun choke tubes FAQ: none of the choke tube systems produced by Browning are interchangeable; Invector-DS tubes only fit Browning shotguns with Invector-DS marked on the barrel(s)", "https://www.browning.com/support/faq/shotgun-choke-tubes.html");
+gsxBuildSrc("brMidas", "Browning: 12 Gauge Midas Grade Extended Invector-Plus choke tubes: \"Fits 12 gauge Invector-Plus choke system ONLY\", not for Standard Invector or Invector-DS barrels; stainless steel with a black oxide finish and a laser-etched gold band; the flat choke tube wrench does not fit them", "https://www.browning.com/products/shooting-accessories/choke-tubes/invector-plus/12-gauge-midas-grade-extended-invector-plus-choke-tubes.html");
+gsxBuildSrc("kyMidSk", "KYGUNCO: Browning Invector-Plus Midas 12 ga Skeet, extended, black, 1130193 ($40.25 when read; \"Selling fast\")", "https://kygunco.com/product/browning-1130193-invectorplus-midas-12ga-skeet-ext-ss-black");
+gsxBuildSrc("kyMidLm", "KYGUNCO: Browning Invector-Plus Midas 12 ga Light Modified, extended, black, 1130133 ($40.25 when read; \"Almost gone\")", "https://kygunco.com/product/browning-1130133-invectorplus-midas-12ga-light-modified-ext-ss-blk");
+gsxBuildSrc("brDsx", "Browning: 12 Gauge Extended Invector-DS choke tubes ($79.99 MSRP each, Skeet to Full): for Browning shotguns with Invector-DS barrels only, not for barrels marked Invector-Plus or Standard Invector; each tube extends beyond the end of the barrel for easy removal", "https://browning.com/products/shooting-accessories/choke-tubes/invector-ds/12-gauge-extended-invector-ds-choke-tubes.html");
+gsxBuildSrc("kyDsSk", "KYGUNCO: Browning Invector-DS 12 ga Skeet, extended, stainless chrome, 1134293 ($46 when read; in stock)", "https://kygunco.com/product/browning-1134293-invectords-12ga-skeet-extended-ss-chrome");
+gsxBuildSrc("kyDsLm", "KYGUNCO: Browning Invector-DS 12 ga Light Modified, extended, 1134233 ($46 when read; \"Almost gone\")", "https://www.kygunco.com/product/browning-firearms-1134233-invector-ds-choke-12-lmod-ext");
+gsxBuildSrc("brFf3", "Burris: FastFire 3 (300234 with a 3 MOA dot, 300236 with an 8 MOA dot; $288 MSRP each), with a detachable Picatinny mount in the box: automatic brightness and 3 manual settings; shuts off after 8 hours; CR1632 battery changed from the top; 1.5 oz; Burris says the 8 MOA dot suits close range and handguns and shotguns, the 3 MOA finer aiming", "https://burrisoptics.com/node/153");
+gsxBuildSrc("psaFf3", "Palmetto State Armory: Burris FastFire 3 1x21x15mm red dot with Picatinny mount, 8 MOA dot, 300236 ($240.99 when read; in stock online)", "https://palmettostatearmory.com/burris-fastfire-3-1x21x15mm-red-dot-sight-w-picatinny-mount-8-moa-dot-300236.html");
+
+// ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
+gsxBuildCopy("breakaction", "chokes", "ou-ck-carlson", "fx-ba-midas-sklm", { brand: "Browning", name: "Midas Grade extended Invector-Plus tubes, Skeet and Light Modified", price: 80.5,
+  blurb: "Two extended Midas Grade tubes for Browning's Invector-Plus barrels: black-oxide stainless steel with a laser-etched gold band.",
+  p: { style: "midas", gsxCk: "plus", gsxCkNames: ["Skeet", "Light Modified"] },
+  specs: [["System", "Browning Invector-Plus, 12 gauge only"], ["Constrictions", "Skeet, Light Modified"], ["Finish", "Black oxide, gold band"], ["Wrench", "Not the flat choke tube wrench"]] });
+gsxBuildCopy("breakaction", "chokes", "ou-ck-briley", "fx-ba-dsx-sklm", { brand: "Browning", name: "Extended Invector-DS tubes, Skeet and Light Modified", price: 92,
+  blurb: "Two chrome extended tubes for Browning's Invector-DS barrels; they reach past the muzzles so they come out easily.",
+  p: { style: "dsx", gsxCk: "ds", gsxCkNames: ["Skeet", "Light Modified"] },
+  specs: [["System", "Browning Invector-DS, 12 gauge only"], ["Constrictions", "Skeet, Light Modified"], ["Finish", "Stainless steel, chrome"]] });
+gsxBuildCopy("breakaction", "optic", "gx-burris-ff3", "fx-ba-ff3-8", { name: "FastFire 3, 8 MOA, with Picatinny mount", price: 240.99,
+  blurb: "Burris's open reflex sight with an 8 MOA dot, on the detachable Picatinny mount that comes with it.",
+  p: { gsxPic: true },
+  specs: [["Dot", "8 MOA"], ["Mount", "Detachable Picatinny, in the box"], ["Brightness", "Automatic, or 3 manual settings"], ["Battery", "CR1632, changed from the top"], ["Shut-off", "After 8 hours"], ["Weight", "1.5 oz"]] });
+
+// ---------- how each gun ships (makers' pages and reviews above), on the base parts' shapes
+gsxBuildFactory("breakaction", "browning-citori-cxs", "cxs", {
+  action: "ou-act-closed",
+  barrels: ["ou-bbl-30", "Browning", "30\" back-bored barrels, wide floating rib", "Browning's Total Barrel Dynamics: back-bored barrels with lengthened Vector Pro forcing cones and Invector-Plus choke threads, under a wide floating rib (3/8 to 1/2 inch).", { sport: false }],
+  chokes: ["ou-ck-carlson", "Browning", "Midas Grade extended tubes: Full, Modified, Improved Cylinder", "Three extended Midas Grade Invector-Plus tubes come with the gun, with a wrench.", { style: "midas", gsxCk: "plus" }],
+  trigger: ["ou-tr-adjgold", "Browning", "Gold-plated three-position trigger", "One gold-plated trigger shoe that sets in three positions.", { gsxTrig: "Browning's gold-plated trigger: one shoe that sets in three positions for the reach to it, on an inertia trigger that shifts to the second barrel on the first shot's recoil." }],
+  stock: ["ou-st-pistol", "Browning", "Grade III/IV black walnut stock, palm swell", "Browning's Grade III/IV black walnut stock with a gloss finish and a palm swell on the right of the pistol grip; a 14 3/4-inch length of pull."],
+  forend: ["ou-fe-schnabel", "Browning", "Black walnut Schnabel forearm", "The CXS forearm, with a restrained Schnabel at its tip and the latch in its center."],
+  recoilPad: ["ou-pad-decel", "Browning", "Inflex 2 recoil pad, large", "Browning's Inflex 2 recoil pad, in the large size.", { style: "solid" }],
+  sights: ["ou-si-mid", "Browning", "Ivory front bead and mid-bead", "An ivory bead at the muzzle end of the rib and a mid-bead halfway along it."],
+  optic: null, shellCarrier: null
+}, "Browning's Citori CXS White (018148303), 12 gauge with 3-inch chambers: a silver nitride receiver, 30-inch back-bored barrels with Vector Pro forcing cones and Invector-Plus chokes, a wide floating rib with an ivory front bead and mid-bead, a gold-plated three-position trigger, Grade III/IV black walnut with a palm swell and an Inflex 2 pad, and three extended Midas Grade tubes (Full, Modified, Improved Cylinder).");
+gsxBuildFactory("breakaction", "browning-citori-725-feather", "725f", {
+  action: "ou-act-closed",
+  barrels: ["ou-bbl-28", "Browning", "28\" polished blued barrels, chrome-plated chambers", "Back-bored steel barrels with chrome-plated chambers, Vector Pro lengthened forcing cones and Invector-DS choke threads, under a 1/4-inch rib."],
+  chokes: ["ou-ck-flush", "Browning", "Invector-DS flush tubes: Full, Modified, Improved Cylinder", "Three flush Invector-DS tubes and a T-wrench come with the gun.", { gsxCk: "ds" }],
+  trigger: ["ou-tr-sst", "Browning", "Fire Lite mechanical trigger, gold plated", "Browning's Fire Lite single trigger with a gold-plated blade.", { blade: "gold", gsxTrig: "Browning's Fire Lite trigger with a gold-plated blade: it is mechanical, so it shifts to the second barrel without needing the first shot's recoil." }],
+  stock: ["ou-st-pistol", "Browning", "Grade II/III black walnut stock", "Browning's Grade II/III black walnut stock with a pistol grip, a gloss oil finish and cut checkering at 20 lines per inch; a 14 1/4-inch length of pull."],
+  forend: ["ou-fe-schnabel", "Browning", "Black walnut Schnabel forearm", "The 725's checkered walnut forearm, with a Schnabel tip."],
+  recoilPad: ["ou-pad-decel", "Browning", "Inflex 2 recoil pad, large", "Browning's Inflex 2 recoil pad, in the large size.", { style: "solid" }],
+  sights: ["ou-si-mid", "Browning", "Ivory front bead", "An ivory bead at the muzzle end of the rib.", { mid: false }],
+  optic: null, shellCarrier: null
+}, "Browning's Citori 725 Feather (0182093004), 12 gauge with 3-inch chambers: an aluminum alloy receiver with a steel breech face and hinge pin, 28-inch polished blued barrels with chrome-plated chambers, Vector Pro forcing cones and Invector-DS chokes, a 1/4-inch rib with an ivory bead, the gold-plated Fire Lite mechanical trigger, Grade II/III black walnut with an Inflex 2 pad, and three flush Invector-DS tubes (Full, Modified, Improved Cylinder); 6 pounds 9 ounces.");
+gsxBuildFactory("breakaction", "stoeger-double-defense-over-under", "ddou", {
+  action: "ou-act-closed",
+  barrels: ["ou-bbl-26", "Stoeger", "20\" blued barrels", "Stoeger's 20-inch blued barrels, chambered for 2 3/4- and 3-inch shells, with fixed Improved Cylinder chokes.", { len: 20, lengthIn: 20, sport: false }],
+  chokes: ["ou-ck-flush", "Stoeger", "Fixed Improved Cylinder chokes, both barrels", "Bored into the barrels at the factory: there are no tubes to change.", { style: "fixed", gsxFixed: true, gsxCkNames: ["Improved Cylinder", "Improved Cylinder"] }, { price: 0 }],
+  trigger: ["ou-tr-sst", "Stoeger", "Single trigger", "Stoeger's single trigger.", { gsxTrig: "Stoeger's single trigger: it fires one barrel, then the other." }],
+  stock: ["ou-st-synth", "Stoeger", "Black synthetic stock", "Stoeger's black synthetic stock, with a 14 1/2-inch length of pull."],
+  forend: ["ou-fe-round", "Stoeger", "Black synthetic forend", "Stoeger's black synthetic forend."],
+  recoilPad: ["ou-pad-decel", "Stoeger", "Butt pad", "The pad on Stoeger's synthetic stock.", { style: "solid" }],
+  sights: ["ou-si-hiviz", "Stoeger", "Green fiber-optic front sight", "A green fiber-optic front sight."],
+  optic: null, shellCarrier: null
+}, "Stoeger's Double Defense over/under (31089), 12 gauge with 3-inch chambers: 20-inch blued barrels with fixed Improved Cylinder chokes, two Picatinny rails for optics and accessories, a green fiber-optic front sight, a single trigger, a tang-mounted automatic safety and a black synthetic stock; optic ready, drilled and tapped (optic not included).");
+GSX_FEAT_FIN["browning-citori-cxs"] = { receiver: "nickel", metal: "blued", furniture: "walnut" };
+GSX_FEAT_FIN["browning-citori-725-feather"] = { receiver: "nickel", metal: "blued", furniture: "walnut" };
+GSX_FEAT_FIN["stoeger-double-defense-over-under"] = { receiver: "matteblue", metal: "matteblue", furniture: "black" };
+
+// ---------- where to buy each part and gun (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:browning-citori-cxs": [["Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/018148303", 2679.99],
+    ["Browning", "https://www.browning.com/products/firearms/shotguns/citori/citori-cxs-white.html", 3069.99, "maker"]],
+  "fa:browning-citori-725-feather": [["Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/0182093004", 2649.99],
+    ["Palmetto State Armory", "https://palmettostatearmory.com/browning-citori-725-feather-28-12-gauge-shotgun-3-over-under-182093004.html", 3175.99],
+    ["Browning", "https://www.browning.com/products/firearms/shotguns/citori-725/citori-725-feather.html", 3319.99, "maker"]],
+  "fa:stoeger-double-defense-over-under": [["Bud's Gun Shop", "https://www.budsgunshop.com/product_info.php/products_id/411549357", 599],
+    ["Scheels", "https://scheels.com/p/03708431089/", 599.99],
+    ["Stoeger", "https://stoegerindustries.com/node/195", 649, "maker"]],
+  "fx-ba-midas-sklm": [["KYGUNCO", "https://kygunco.com/product/browning-1130193-invectorplus-midas-12ga-skeet-ext-ss-black", 40.25, "", "Skeet"],
+    ["KYGUNCO", "https://kygunco.com/product/browning-1130133-invectorplus-midas-12ga-light-modified-ext-ss-blk", 40.25, "", "Light Modified"]],
+  "fx-ba-dsx-sklm": [["KYGUNCO", "https://kygunco.com/product/browning-1134293-invectords-12ga-skeet-extended-ss-chrome", 46, "", "Skeet"],
+    ["KYGUNCO", "https://www.kygunco.com/product/browning-firearms-1134233-invector-ds-choke-12-lmod-ext", 46, "", "Light Modified"]],
+  "fx-ba-ff3-8": [["Palmetto State Armory", "https://palmettostatearmory.com/burris-fastfire-3-1x21x15mm-red-dot-sight-w-picatinny-mount-8-moa-dot-300236.html", 240.99],
+    ["Burris", "https://burrisoptics.com/node/153", 288, "maker"]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "citoricxs", type: "ou", tab: "Browning Citori CXS", role: "Sporting clays gun with five chokes", cal: "12 GA", plat: "breakaction", fa: "browning-citori-cxs",
+    title: "Browning Citori CXS White with five Midas Grade chokes", gun: "Browning Citori CXS White (018148303) · 12 gauge · 30\" barrels",
+    blurb: "Browning's sporting clays Citori: back-bored 30-inch barrels under a wide floating rib, with two more Midas Grade tubes so it carries five chokes from Skeet to Full.",
+    gunWhat: "Browning's Citori CXS White is a sporting clays over/under with a silver nitride steel receiver and 30-inch barrels built on Browning's Total Barrel Dynamics: back-bored, with lengthened Vector Pro forcing cones and Invector-Plus choke threads. A wide floating rib (3/8 to 1/2 inch) carries an ivory front bead and a mid-bead, and the gold-plated trigger shoe sets in three positions. The Grade III/IV black walnut stock has a palm swell on the grip, a gloss finish and an Inflex 2 recoil pad, with a 14 3/4-inch length of pull, and the forearm ends in a restrained Schnabel. It weighs 8 pounds 2 ounces, is 47 1/2 inches long, has 3-inch chambers, and comes with three extended Midas Grade tubes (Full, Modified, Improved Cylinder) and a wrench.",
+    gunWhen: "A round of sporting clays, where every station throws something different: crossers, rabbits, springing teal and incomers, some close and some far. The long, heavier barrels keep the swing moving through the shot.",
+    gunBox: ["Three extended Midas Grade tubes (Full, Modified, Improved Cylinder) and a wrench", ["brCxs", "mgwCxs"]],
+    gunLinks: [["Midwest Gun Works", "mgwCxs", "$2,679.99"], ["Browning", "brCxs", "$3,069.99 MSRP"], ["Shooting Times: Citori CXS review", "stgCxs"], ["Browning: choke tube systems", "brCkFaq"]],
+    parts: [
+      { slot: "chokes", id: "fx-ba-midas-sklm", what: "Two more Browning Midas Grade extended tubes for Invector-Plus, Skeet and Light Modified, in black-oxide stainless steel with a laser-etched gold band. With the Full, Modified and Improved Cylinder from the box, the gun carries five constrictions from Skeet to Full. Browning's flat choke wrench doesn't fit them.",
+        when: "A station with a close incomer and a longer crosser: Skeet in the barrel that fires first for the near target, Light Modified in the other for the far one. They fit only Invector-Plus barrels like the CXS's, not a 725's Invector-DS.",
+        links: [["KYGUNCO: Midas Grade Skeet", "kyMidSk"], ["KYGUNCO: Midas Grade Light Modified", "kyMidLm"], ["Browning: Midas Grade extended tubes", "brMidas"]] }
+    ] },
+  { id: "citori725f", type: "ou", tab: "Browning Citori 725 Feather", role: "Light upland gun with open chokes", cal: "12 GA", plat: "breakaction", fa: "browning-citori-725-feather",
+    title: "Browning Citori 725 Feather with extended Skeet and Light Modified tubes", gun: "Browning Citori 725 Feather (0182093004) · 12 gauge · 28\" barrels",
+    blurb: "The light 725: an alloy receiver brings this 12 gauge down to 6 pounds 9 ounces for carrying all day, with extended Invector-DS tubes for close-flushing birds.",
+    gunWhat: "The Citori 725 Feather is the light version of Browning's 725: its receiver is aluminum alloy, with a steel breech face and hinge pin, in satin nickel with accented engraving, which brings a 12 gauge with 28-inch barrels down to 6 pounds 9 ounces. The polished blued barrels have chrome-plated chambers, back-boring, Vector Pro lengthened forcing cones and Invector-DS choke threads, under a 1/4-inch rib with an ivory bead. The gold-plated Fire Lite trigger is mechanical, and the Grade II/III black walnut stock has a pistol grip, a gloss oil finish, cut checkering at 20 lines per inch and an Inflex 2 pad, with a 14 1/4-inch length of pull, and a Schnabel forearm. It is 45 3/4 inches long, has 3-inch chambers, and comes with three flush Invector-DS tubes (Full, Modified, Improved Cylinder) and a T-wrench.",
+    gunWhen: "Walking up pheasants, grouse or quail all day: a light gun is easy to carry for miles and quick to the shoulder when a bird flushes.",
+    gunBox: ["Three flush Invector-DS tubes (Full, Modified, Improved Cylinder) and a T-wrench", ["br725", "mgw725"]],
+    gunLinks: [["Midwest Gun Works", "mgw725", "$2,649.99"], ["Palmetto State Armory", "psa725", "$3,175.99"], ["Browning", "br725", "$3,319.99 MSRP"], ["American Hunter: 725 Feather review", "ah725"]],
+    parts: [
+      { slot: "chokes", id: "fx-ba-dsx-sklm", what: "Browning's extended Invector-DS tubes in chrome, Skeet and Light Modified, in place of the flush tubes from the box. Each reaches past the muzzle, so it comes out easily, and they fit only Browning barrels made for Invector-DS.",
+        when: "Grouse or quail flushing close in thick cover: Skeet in the barrel that fires first for the near bird, Light Modified for the second shot as it gets farther away. The CXS's Invector-Plus tubes don't fit the 725, and these don't fit the CXS.",
+        links: [["KYGUNCO: Invector-DS Skeet, extended", "kyDsSk"], ["KYGUNCO: Invector-DS Light Modified, extended", "kyDsLm"], ["Browning: extended Invector-DS tubes", "brDsx"]] }
+    ] },
+  { id: "ddou", type: "ou", tab: "Stoeger Double Defense", role: "20-inch O/U for the house, with a dot", cal: "12 GA", plat: "breakaction", fa: "stoeger-double-defense-over-under",
+    title: "Stoeger Double Defense with a Burris FastFire 3 on its rail", gun: "Stoeger Double Defense over/under (31089) · 12 gauge · 20\" barrels",
+    blurb: "A short black over/under made for the house: fixed Improved Cylinder chokes, a green fiber-optic front sight, two Picatinny rails and an 8 MOA Burris dot on top.",
+    gunWhat: "Stoeger's Double Defense is an over/under built for home defense rather than birds: 20-inch blued barrels with fixed Improved Cylinder chokes in both, chambered for 2 3/4- and 3-inch shells, a single trigger and a tang-mounted automatic safety, a green fiber-optic front sight and a black synthetic stock with a 14 1/2-inch length of pull. Stoeger fits two Picatinny rails for sighting aids and optics; the bottom one, under the barrels, also takes accessories such as a light. It weighs 7.1 pounds and is 36.5 inches long. Stoeger lists it as optic ready, drilled and tapped, with no optic included.",
+    gunWhen: "The house, not the field: a short shotgun with two shots ready and nothing to work between them, open chokes for short distances, and a big dot that is quick to see in dim light.",
+    gunBox: ["Two Picatinny rails; no optic", ["stDd", "budsDd"]],
+    gunLinks: [["Bud's Gun Shop", "budsDd", "$599.00"], ["Scheels", "schDd", "$599.99"], ["Stoeger", "stDd", "$649 MSRP"]],
+    parts: [
+      { slot: "optic", id: "fx-ba-ff3-8", what: "Burris FastFire 3 with the 8 MOA dot, on its detachable Picatinny mount on Stoeger's top rail: an open reflex sight that sets its own brightness (or takes one of 3 manual settings), shuts itself off after 8 hours and takes a CR1632 battery from the top.",
+        when: "A dark hallway at night: both eyes open, the big dot on the target and the room around it in view. Burris suggests the 8 MOA dot for close range and shotguns, and the 3 MOA one for finer aiming.",
+        links: [["Palmetto State Armory: FastFire 3, 8 MOA", "psaFf3"], ["Burris: FastFire 3", "brFf3"]] }
+    ] }
+);
