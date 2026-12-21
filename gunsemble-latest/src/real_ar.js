@@ -601,3 +601,119 @@ function gsxHs510c() {
   });
   return { geo: out, span: [-32, 32] };
 }
+
+// ---------- Magpul MBUS flip-up sights (MAG247 front, MAG248 rear)
+// Drawn from Magpul's photos (front, rear, side and three-quarter views, standing and folded) and figures: stowed
+// height about 0.51 in, standing length 1.5 in, stowed length 2.6 in, the rear aperture's centre 1.42 in over the
+// rail. Both sights stand at the REAR end of their base and fold rearward, away from it, which is why a folded sight
+// is longer than a standing one. Each leaf is a deep moulding (about 12 mm front to back) hinged on a pin between the
+// base's two ears: the rear carries a dual aperture over a windage screw and a windage drum on its right side, cored
+// pockets and four ribs on its back; the front an A2 post on a detent drum between two horns, cored pockets and a
+// window over the hinge spring on its front. On the base: a ribbed release button, a raised front block with a cross
+// pin, the rail clamp with the cross bolt's round head on the right and its hex nut on the left. No markings: the
+// logo, MBUS, UP and arrow mouldings are left off. Sight coordinates in mm: x forward, y up from the rail's top, z to
+// the right. Only the polymer MBUS is drawn here; the steel MBUS Pro keeps the base drawing.
+var GSX_MBUS = {
+  L: 18.5, W: 13.2,                  // half the base's length (the placement keeps the old span) and half its width
+  xr: -18.5, xf: -6.5,               // leaf: back and front faces at the foot (12 deep)
+  px: -12.5, py: 6.5, kr: 6.0,       // hinge pin and the leaf's round knuckle on it (bottom 0.5 over the rail)
+  ear: 11.1, foot: 10.9,             // the base's ears stand outside |z| 11.1, the leaf's foot inside 10.9
+  bolt: 6.0, boltY: -2.2,            // cross bolt, in the rail's slot
+  fpin: [11.0, 8.0],                 // the front block's cross pin
+  drum: [-13.2, 26.9],               // rear: windage drum centre on the right side
+  post: -12.5                        // front: the A2 post's axis
+};
+// the leaf standing, in its own outline: side profile (x, y) extruded across, met with the front outline (z, y)
+function gsxMbusLeaf(rear) {
+  var M = GSX_MBUS, S = GSXS, sx = function (p) { return p.concat(p.slice().reverse().map(function (q) { return [-q[0], q[1], q[2]]; })); };
+  var side = rear ? [[M.xr, M.py, 0], [M.xr, 40.3, 1.0], [-10.5, 40.3, 1.8], [M.xf, 24.0, 6.0], [M.xf, M.py, 0]]
+    : [[M.xr, M.py, 0], [M.xr, 37.9, 1.0], [M.xf, 37.9, 3.0], [M.xf, M.py, 0]];
+  var sideS = S.shape([S.fillet(side)], 0.15);
+  // front outlines, right half from the foot up; the left is its mirror
+  var out = rear
+    ? [[M.foot, -2, 0], [M.foot, 12.6, 1.5], [12.4, 17.0, 2.0], [12.4, 23.6, 3.0], [10.8, 30.5, 4.0], [10.1, 40.3, 1.2], [7.2, 40.3, 0.6], [7.0, 26.6, 1.4]]
+    : [[M.foot, -2, 0], [M.foot, 12.6, 1.5], [12.6, 17.0, 1.2], [12.6, 20.6, 0.8], [11.0, 23.0, 1.5], [11.0, 30.7, 3.0], [9.4, 37.9, 1.6], [5.1, 37.9, 0.6], [6.9, 32.4, 1.2], [6.9, 30.7, 1.4]];
+  var frontS = S.shape([S.fillet(sx(out))], 0.12);
+  var body = S.inter(S.union(S.extrude(sideS, 14, 0), S.cyl("z", -14, 14, M.px, M.py, M.kr, 0)),
+    { f: function (x, y, z) { return frontS.d(z, y); }, b: [-20, -1, -14, -4, 42, 14] }, 0.5);
+  var cuts = [];
+  if (rear) {
+    // cored pockets in the back either side of a V rib, the front panel left 2.5 mm thick
+    var pk = S.shape([S.fillet([[-9.3, 13.6, 0.6], [-1.4, 13.6, 0.5], [-1.4, 16.0, 0.8], [-4.8, 22.0, 0.6], [-9.3, 22.0, 0.6]]),
+      S.fillet([[9.3, 13.6, 0.6], [9.3, 22.0, 0.6], [4.8, 22.0, 0.6], [1.4, 16.0, 0.8], [1.4, 13.6, 0.5]])], 0.1);
+    cuts.push({ f: function (x, y, z) { return Math.max(pk.d(z, y), x + 9.0, -20 - x); }, b: [-20, 13, -10, -9, 23, 10] });
+    // four short ribs between them and the aperture: grooves either side
+    [-2.8, -1.4, 0, 1.4, 2.8].forEach(function (c) { cuts.push(S.box(-19.5, -17.9, 22.8, 25.9, c - 0.32, c + 0.32, 0)); });
+  } else {
+    // cored pockets in the front: two either side of an X of ribs, a channel for the post's threaded stem and a window
+    // over the hinge spring
+    var fk = S.shape([S.fillet([[-9.8, 15.8, 0.6], [-4.5, 19.8, 0.6], [-7.3, 26.4, 0.6], [-9.8, 25.2, 0.6]]),
+      S.fillet([[9.8, 15.8, 0.6], [9.8, 25.2, 0.6], [7.3, 26.4, 0.6], [4.5, 19.8, 0.6]]),
+      S.fillet([[0, 17.5, 0.8], [4.6, 15.4, 0.6], [4.6, 7.6, 0], [-4.6, 7.6, 0], [-4.6, 15.4, 0.6]])], 0.1);
+    cuts.push({ f: function (x, y, z) { return Math.max(fk.d(z, y), -13.5 - x, x - 0); }, b: [-13.5, 7, -10, 0, 27, 10] });
+    cuts.push(S.box(-14.5, 0, 24.2, 32, -2.8, 2.8, 0.4));
+    // the post's drum sits in a cup in the notch's floor
+    cuts.push(S.cyl("y", 29.4, 33, M.post, 0, 3.9, 0.3));
+  }
+  return S.sub(body, 0.3, ...cuts);
+}
+function gsxMbus(t, e, r) {
+  if (t !== "mbus") return null;
+  var M = GSX_MBUS, S = GSXS, rear = e === "rear", fold = !!r, P = gsxPart();
+  var xf = fold ? function (g) { g.translate(-M.px, -M.py, 0); g.rotateZ(Math.PI / 2); g.translate(M.px, M.py, 0); return g; } : null;
+  var kf = function (g) { return fold ? Ut(g, 90, [M.px, M.py, 0]) : g; };
+  // ---- base: side profile (ears round over the pin, the button's slope, the raised front block) met with the rail
+  // clamp's section, the slot between the ears and the button's pocket cut out
+  var baseS = S.shape([S.fillet([[-M.L, -6.5, 0], [-M.L, 7.0, 2.0], [-15.0, 10.6, 2.5], [-9.0, 10.6, 2.5], [-6.1, 8.6, 1.0], [3.6, 10.2, 1.0],
+    [5.0, 10.4, 1.0], [7.8, 12.2, 1.5], [13.0, 12.2, 3.5], [M.L, 7.6, 2.5], [M.L, -6.5, 0]])], 0.12);
+  var crossS = S.shape([S.fillet([[M.W, 14, 0], [M.W, -4.6, 0.3], [10.9, -6.2, 0.2], [10.9, -3.4, 0.2], [11.4, -0.4, 0.2],
+    [-11.4, -0.4, 0.2], [-10.9, -3.4, 0.2], [-10.9, -6.2, 0.2], [-M.W, -4.6, 0.3], [-M.W, 14, 0]])], 0.12);
+  var base = S.inter(S.extrude(baseS, M.W + 1, 0), { f: function (x, y, z) { return crossS.d(z, y); }, b: [-20, -7, -14, 20, 14, 14] }, 0.6);
+  base = S.sub(base, 0, S.box(-M.L - 1, -6.1, 0.2, 16, -M.ear, M.ear, 0), S.box(-5.6, 4.2, 7.0, 14, -9.0, 9.0, 0.3));
+  P.sdf("polymer", base, 0.36, { lip: 1.3 });
+  // the release button: a pad in that pocket, flush with the slope, with ten raised ribs across it
+  var sl = (10.2 - 8.6) / (3.6 + 6.1), nl = Math.sqrt(1 + sl * sl);
+  var pad = S.inter(S.box(-5.2, 3.8, 6.0, 12, -8.6, 8.6, 0.5), S.plane(-sl / nl, 1 / nl, 0, (8.6 + 6.1 * sl) / nl, [-6, 5.5, -9, 4.5, 12, 9]), 0.4);
+  var rib = function (x, y, z) {
+    var s = (x + 4.3) / 0.85, k = Math.round(s);
+    if (k < 0 || k > 9) return 0;
+    return 0.42 * gsxSm((0.3 - Math.abs(s - k) * 0.85) / 0.2) * gsxSm((7.8 - Math.abs(z)) / 0.5);
+  };
+  P.sdf("polymer", S.displace(pad, rib, 0.45), 0.24, { lip: 1.3 });
+  // ---- the leaf, and what rides on it
+  P.sdf("polymer", gsxMbusLeaf(rear), 0.3, { lip: 1.3 }, xf);
+  if (rear) {
+    // dual aperture: the small one standing (a raised ring round it at the back), the large one on the forward leg
+    var ap = S.blend(0.35, S.box(-17.6, -15.6, 26.8, 40.0, -3.9, 3.9, 0.7), S.cyl("x", -18.1, -17.0, 36.0, 0, 2.0, 0.4),
+      S.box(-15.9, -8.4, 27.4, 29.6, -3.4, 3.4, 0.6), S.cyl("y", 29.0, 31.2, -10.6, 0, 2.6, 0.5));
+    ap = S.sub(ap, 0.12, S.cyl("x", -20, -14, 36.0, 0, 0.8, 0), S.cyl("y", 26, 33, -10.6, 0, 1.25, 0));
+    P.sdf("black", ap, 0.18, { lip: 1.3 }, xf);
+    // windage drum on the right: scalloped rim, a hub with an index mark
+    var dx = M.drum[0], dy = M.drum[1], sc = [];
+    for (var i = 0; i < 10; i++) { var a = i * Math.PI / 5 + 0.3; sc.push(S.cyl("z", 11.8, 17, dx + 5.95 * Math.cos(a), dy + 5.95 * Math.sin(a), 1.05, 0)); }
+    sc.push(S.cyl("z", 15.5, 17, dx + 1.3, dy + 0.5, 0.55, 0));
+    P.sdf("polymer", S.sub(S.blend(0.35, S.cyl("z", 10.4, 15.4, dx, dy, 5.4, 0.7), S.cyl("z", 14.9, 16.0, dx, dy, 2.5, 0.4)), 0.2, ...sc), 0.22, { lip: 1.3 }, xf);
+    // the windage screw across the notch, under the aperture
+    P.kit("blued", kf(Q(1.1, -7.1, 7.1, -14.0, 27.4, 16)));
+  } else {
+    // A2 post: detent drum with five notches in its cup, a collar, the square post; the threaded stem in its channel
+    var xp = M.post, nt = [];
+    for (var j = 0; j < 5; j++) { var b = j * 2 * Math.PI / 5; nt.push(S.box(xp + 3.0 * Math.cos(b) - 0.45, xp + 3.0 * Math.cos(b) + 0.45, 30.3, 31.4, 3.0 * Math.sin(b) - 0.45, 3.0 * Math.sin(b) + 0.45, 0)); }
+    P.sdf("blued", S.sub(S.cyl("y", 29.6, 31.0, xp, 0, 3.4, 0.3), 0.1, ...nt), 0.16, { lip: 1.3 }, xf);
+    var stem = [de(1.45, 24.4, 29.7, xp, 0, 16), de(1.45, 31.0, 31.6, xp, 0, 16), X(xp - 0.8, xp + 0.8, 31.5, 36.0, -0.8, 0.8)];
+    for (var y = 24.9; y < 29.4; y += 0.75) stem.push(de(1.7, y, y + 0.32, xp, 0, 16));
+    P.kit("blued", ...stem.map(kf));
+    // the hinge's coil spring, seen through the window in the front
+    var sp = [];
+    for (var c = -3.6; c <= 3.7; c += 1.2) { var tor = new pt.TorusGeometry(3.3, 0.5, 6, 20); tor.translate(M.px, M.py, c); sp.push(tor); }
+    P.kit("blued", ...sp.map(kf));
+  }
+  // ---- hardware: hinge pin, the front block's pin, the cross bolt (round head right, hex nut left)
+  var bx = M.bolt, by = M.boltY;
+  P.kit("blued", Q(1.15, -M.W - 0.3, M.W + 0.3, M.px, M.py, 16), Q(1.25, -M.W - 0.25, M.W + 0.25, M.fpin[0], M.fpin[1], 16),
+    Q(4.0, M.W, M.W + 1.7, bx, by, 28), Q(3.6, M.W + 1.7, M.W + 2.0, bx, by, 28), Oo(4.2, -M.W - 2.6, -M.W, 6, bx, by),
+    Q(2.6, -M.W - 3.4, M.W + 1, bx, by, 14));
+  P.kit("black", Oo(1.5, M.W + 1.96, M.W + 2.06, 6, bx, by));
+  return { geo: P.out(), span: [-M.L, M.L] };
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMbus = gsxMbus; } catch (e) {}
