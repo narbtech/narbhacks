@@ -12,7 +12,8 @@
 // muzzle, forend, magazine, grip, charging handle and trigger slots, and the lever-action's barrel, receiver, lever,
 // forend, stock, rail, muzzle, optic and cuff slots, and the rimfire rifle's action, stock, barrel, magazine, rail and
 // optic slots, and the classic semi-automatic's stock, barrel, muzzle, handguard, magazine, trigger, sights and optic
-// mount slots, and the break-action shotgun's barrels, chokes, stock, forend and optic slots.
+// mount slots, and the break-action shotgun's barrels, chokes, stock, forend and optic slots, and the revolver's barrel
+// and cylinder slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -324,6 +325,37 @@ function gsxPartsClassic(build, slotId, o, fa, gun, rq) {
 }
 function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.suppressor") >= 0 || /^(suppressor|can)/.test(o.p && o.p.style || "")); }
 
+// ---- revolvers (12-21): the featured Colt Python, S&W 642 and Ruger Super Blackhawk, by catalog id. The platform
+// offered every revolver's barrel and cylinder on each, so the Python's barrel-length buttons were Smith & Wesson 686
+// barrels and its cylinder buttons S&W's six and seven-shot cylinders. A revolver's barrel length comes with the model
+// (the makers sell each length as its own model) and its cylinder is the maker's own (Ruger fits replacement cylinders
+// at the factory), so own: the factory barrel and cylinder are the only ones offered there.
+(function () {
+  var D = "2026-12-21";
+  var M = function (u, pub, t) { return gsxFitS(u, pub, "manufacturer", t, D); };
+  Object.assign(GSX_FIT_SRC, {
+    ptColtPy: M("https://www.colt.com/detail-page/colt-python-425", "Colt", "Python: offered with 3, 4.25, 5, 6 and 8-inch barrels and as the 2.5-inch Classic Python; a vented barrel with a full-length lug; a polished stainless steel frame"),
+    ptSw642: M("https://shop.smith-wesson.com/j-frame-103810/", "Smith & Wesson", "Model 642 No Internal Lock, 103810: 1.88-inch barrel, five shots, small (J) frame, aluminum frame, stainless steel barrel and cylinder, rated for continuous +P use"),
+    ptRgSbh: M("https://www.ruger.com/products/newModelSuperBlackhawkStandard/models.html", "Ruger", "New Model Super Blackhawk models: 0802 and 0804 with 7.50-inch barrels, 0806 and 0807 with 10.50-inch, 0810 and 0811 with 5.50-inch, 0813 and 0814 with 4.62-inch; all .44 Rem Mag, six shots"),
+    ptRgFit: M("https://ruger.com/service/partsService.html", "Ruger", "Parts and service: Ruger fits new cylinders to single and double-action revolvers, $50 per cylinder; parts restricted to factory installation are not sold")
+  });
+})();
+var GSX_PARTS_RV = {
+  "colt-python-4-25": { own: {
+    barrel: { text: "Colt makes the Python with a 3, 4.25, 5, 6 or 8-inch barrel, each its own model, so the barrel's length comes with the model.", src: ["ptColtPy"] },
+    cylinder: { text: "Colt builds the Python with its own six-shot stainless cylinder, so a cylinder made for another revolver does not fit it.", src: ["ptColtPy"] } } },
+  "smith-wesson-642-no-lock": { own: {
+    barrel: { text: "Smith & Wesson builds this 642 with a 1.88-inch barrel, so the barrel's length comes with the model.", src: ["ptSw642"] },
+    cylinder: { text: "Smith & Wesson builds the 642 with its own five-shot stainless steel cylinder, rated for continuous +P use, so a cylinder made for another revolver does not fit it.", src: ["ptSw642"] } } },
+  "ruger-super-blackhawk": { own: {
+    barrel: { text: "Ruger sells the Super Blackhawk with a 4.62, 5.5, 7.5 or 10.5-inch barrel, each its own model (this is the 7.5-inch 0802), so the barrel's length comes with the model.", src: ["ptRgSbh"] },
+    cylinder: { text: "The Super Blackhawk's unfluted six-shot cylinder is Ruger's own, and Ruger fits replacement cylinders at the factory, so a cylinder made for another revolver does not fit it.", src: ["ptRgSbh", "ptRgFit"] } } }
+};
+function gsxPartsRv(build, slotId, o, fa, gun) {
+  var V = GSX_PARTS_RV[fa.id], w = V && V.own ? V.own[slotId] : null;
+  return w ? { text: w.text, src: w.src } : null;
+}
+
 // a loaded platform's definition (the base app's f4 throws for one not loaded yet)
 function gsxPlatDef(id) { try { return typeof f4 === "function" ? f4(id) : null; } catch (e) { return null; } }
 function gsxPartsReq(o) { return (o && o.requires || []).map(function (x) { return typeof x === "string" ? x : x && x.standard; }); }
@@ -335,7 +367,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction" && plat !== "revolver") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -371,6 +403,7 @@ function gsxPartsNo(build, slotId, o, def) {
     if (plat === "rimfire") return gsxPartsRimfire(build, slotId, o, fa, gun, def);
     if (plat === "classic") return gsxPartsClassic(build, slotId, o, fa, gun, rq);
     if (plat === "breakaction") return gsxPartsBreak(build, slotId, o, fa, gun);
+    if (plat === "revolver") return gsxPartsRv(build, slotId, o, fa, gun);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -407,7 +440,8 @@ function gsxPartsGu(def, build, slot, opt) {
     def.id === "lever" ? !/^(barrel|receiver|lever|forend|stock|rail|muzzle|optic|cuff)$/.test(slot.id) :
     def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) :
     def.id === "classic" ? !/^(stock|barrel|muzzle|handguard|magazine|trigger|sights|opticMount)$/.test(slot.id) :
-    def.id === "breakaction" ? !/^(barrels|chokes|stock|forend|optic)$/.test(slot.id) : true) return null;
+    def.id === "breakaction" ? !/^(barrels|chokes|stock|forend|optic)$/.test(slot.id) :
+    def.id === "revolver" ? !/^(barrel|cylinder)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
@@ -415,4 +449,4 @@ function gsxPartsGu(def, build, slot, opt) {
   return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1, tag: no.tag || "See the reason" }) : gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, rv: GSX_PARTS_RV, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}

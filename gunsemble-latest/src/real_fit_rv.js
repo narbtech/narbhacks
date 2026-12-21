@@ -246,7 +246,9 @@ var GSX_RV_NONE_TXT = {
 var GSX_RV_NONE = {};
 (function () {
   var add = function (k, fr, ids) { ids.forEach(function (id) { GSX_RV_NONE[id] = { k: k, fr: "rv-frame-" + fr }; }); };
-  add("swFrame", "small", ["smith-wesson-642-no-lock", "smith-wesson-model-442"]);
+  // the 642 opens on the enclosed-hammer frame, as it ships (its factory parts are in real_home_builds.js)
+  add("swFrame", "small-enc", ["smith-wesson-642-no-lock"]);
+  add("swFrame", "small", ["smith-wesson-model-442"]);
   add("swFrame", "medium", ["smith-wesson-bodyguard-38-2-0", "smith-wesson-model-60", "smith-wesson-model-637"]);
   add("swFrame", "large", ["smith-wesson-governor"]);
   add("sw10", "medium", ["smith-wesson-model-10-classic"]);
