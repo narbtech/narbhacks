@@ -232,8 +232,10 @@ function gsxShopWithGun(def, build) {
 //   planner);
 // GSX_FEAT_FAC[platform][firearmId] = { slot: optionId or null }: the part the firearm ships with in that slot;
 // GSX_FEAT_SUM[firearmId] = the catalog summary, corrected from the maker's or a seller's page;
-// GSX_FEAT_TXT[optionId] = { what, when }: a part's card text, used where a build does not write its own.
-var GSX_FEAT_ADD = {}, GSX_FEAT_SUM = {}, GSX_FEAT_TXT = {};
+// GSX_FEAT_TXT[optionId] = { what, when }: a part's card text, used where a build does not write its own;
+// GSX_FEAT_FIN[firearmId] = { finish zone: finish id }: the colors the firearm ships in (the base starts every rifle of
+//   a platform in the platform's default colors, e.g. every AK in brown laminate).
+var GSX_FEAT_ADD = {}, GSX_FEAT_SUM = {}, GSX_FEAT_TXT = {}, GSX_FEAT_FIN = {};
 // BCM's RECCE-16 MCMR ships with BCM's Mod 0 compensator, Mod 3 grip and Gunfighter charging handle (Rainier Arms);
 // the RPR has a folding, adjustable stock and a threaded medium-contour barrel (Ruger). The A300 Ultima Patrol's
 // factory Picatinny rail (American Rifleman) is in the shotgun optic fit (real_fit_sg.js).
@@ -394,6 +396,7 @@ function gsxFeatLoadouts(def) {
       var fa = cr(id); if (!fa || fa.__gsxFeatLo) return;
       fa.loadout = Object.assign({}, fa.loadout || {}, P[id]); fa.__gsxFeatLo = 1;
       if (GSX_FEAT_SUM[id]) fa.summary = GSX_FEAT_SUM[id];
+      if (GSX_FEAT_FIN[id]) fa.finishes = Object.assign({}, fa.finishes || {}, GSX_FEAT_FIN[id]);
     } catch (e) {}
   });
   gsxFacCache.clear();
