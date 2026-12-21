@@ -224,6 +224,8 @@ rep('"mesh",{visible:!d,geometry:k.geo,', '"mesh",{visible:!d,geometry:gsxPrGeo(
 
 # ---------- the lens: glare, tone mapper, grade, sharpen, vignette and grain in one pass; the outline pass goes
 rep('(0,Kn.jsx)(bCt,{strength:1.2}),(0,Kn.jsx)(YXe,{mode:uCt}),(0,Kn.jsx)(ZXe,{offset:.3,darkness:.3})', '(0,Kn.jsx)(gsxPrLensC(),{high:e})')
+# ---------- ambient occlusion: its strength and radius come from GSX_PR.ao (tuned with the light tent, 2026-12-21)
+rep('(0,Kn.jsx)(QXe,{aoRadius:.16,distanceFalloff:.6,intensity:2.6,', '(0,Kn.jsx)(QXe,{aoRadius:GSX_PR.ao.r,distanceFalloff:GSX_PR.ao.f,intensity:GSX_PR.ao.i,')
 # ---------- the backdrop: the glow sits below the gun, darker behind its top edge and in the corners; faint, soft contours
 rep('var cx = W * 0.5, cy = H * (aspect >= 1 ? 0.56 : 0.5), R = Math.max(W, H) * 0.78;', 'var cx = W * 0.5, cy = H * (aspect >= 1 ? 0.6 : 0.54), R = Math.max(W, H) * 0.78;')
 rep('g.fillStyle = "#0a0a0a"; g.fillRect(0, 0, W, H);', 'g.fillStyle = "#090909"; g.fillRect(0, 0, W, H);')

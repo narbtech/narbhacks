@@ -15,8 +15,29 @@ var GSX_PR = {
   shadowR: 5,
   fov: 21,         // a longer lens than before (26): flatter, more like a product photograph
   grain: 0.012,    // lens: luminance grain, about 1.25 levels RMS
-  sharp: 0.22, vignette: 0.12, glare: 0.10
+  sharp: 0.22, vignette: 0.12, glare: 0.10,
+  // The room (2026-12-20). Dominic's two reference reels show a black receiver as a dark grey, about 80 of 255,
+  // with every edge and pocket readable; with black between the panels ours sat near 27 and its details drowned.
+  // A soft field of light all round the gun, as in a photographer's light tent: radiance as ratios of the key,
+  // overhead, behind the camera (what a face turned to the camera reflects), behind the gun and from the floor,
+  // lr = how much brighter the camera-left half is than the right (the key's side).
+  // (Tried on the AR-15 at 2026-12-21: at 0.42/0.22 every part read as grey clay; at 0.25/0.13 a black receiver
+  // reads about 66 of 255 with every pin and edge visible, close to the reels, and still black.)
+  dome: { top: 0.25, front: 0.13, back: 0.06, floor: 0.02, lr: 0.35 },
+  // ambient occlusion (the N8AO pass): strength, radius in world units (1 = 100 mm), distance falloff. With the
+  // brighter room the crevices need it stronger than before (2.6) to stay dark.
+  ao: { i: 4.5, r: 0.16, f: 0.6 }
 };
+// Test runs only (webdriver): other tent and occlusion values from the page address, to compare looks without a
+// rebuild: ?gsxdome=top,front,back,floor,lr (gsxdome=0 turns the tent off) and ?gsxao=strength,radius,falloff
+(function gsxPrTry() {
+  try {
+    if (typeof navigator === "undefined" || !navigator.webdriver || typeof location === "undefined") return;
+    var q = new URLSearchParams(location.search), d = q.get("gsxdome"), a = q.get("gsxao");
+    if (d) { var v = d.split(",").map(Number); GSX_PR.dome = v[0] > 0 ? { top: v[0], front: v[1], back: v[2], floor: v[3], lr: v[4] } : null; }
+    if (a) { var w = a.split(",").map(Number); GSX_PR.ao = { i: w[0], r: w[1] || GSX_PR.ao.r, f: w[2] || GSX_PR.ao.f }; }
+  } catch (e) {}
+})();
 // Panels: at = centre in gun lengths (x camera right, y up, z toward the camera), size = [along, across],
 // rad = radiance relative to the key, tint = linear RGB, kind picks the falloff.
 var GSX_PR_RIG = [
@@ -49,7 +70,9 @@ function gsxPrPanel(kind, u, v) {
 // The studio as a prefiltered environment: replaces the original softbox set (PKe).
 function gsxPrEnv(renderer, size) {
   var scene = new pt.Scene(), K = GSX_PR.key;
-  scene.background = new pt.Color().setRGB(K * GSX_PR.room, K * GSX_PR.room, K * GSX_PR.room);
+  // with the tent on, the panels add their light to it (a panel's feathered edge must not cut a dark frame into it)
+  var tent = !!GSX_PR.dome, room = tent ? 0 : K * GSX_PR.room;
+  scene.background = new pt.Color().setRGB(room, room, room);
   var owned = [], D = 10;
   for (var i = 0; i < GSX_PR_RIG.length; i++) {
     var p = GSX_PR_RIG[i], upright = p.size[1] > p.size[0];
@@ -67,13 +90,33 @@ function gsxPrEnv(renderer, size) {
     for (var k = 0; k < pos.count; k++) {
       var lx = pos.getX(k) * 2, ly = pos.getY(k) * 2;
       var u = upright ? ly * sy : lx * sx, v = upright ? lx : ly * sy;
-      var f = gsxPrPanel(p.kind, u, v) * p.rad * K, rm = K * GSX_PR.room;
+      var f = gsxPrPanel(p.kind, u, v) * p.rad * K, rm = room;
       col[k * 3] = rm + f * p.tint[0]; col[k * 3 + 1] = rm + f * p.tint[1]; col[k * 3 + 2] = rm + f * p.tint[2];
     }
     geo.setAttribute("color", new pt.BufferAttribute(col, 3));
     var mat = new pt.MeshBasicMaterial({ vertexColors: true, side: pt.DoubleSide, toneMapped: false });
+    if (tent) { mat.blending = pt.AdditiveBlending; mat.transparent = true; mat.depthWrite = false; mat.depthTest = false; }
     mesh.material = mat; owned.push(geo, mat);
     scene.add(mesh);
+  }
+  var dm = GSX_PR.dome;
+  if (dm) {
+    // the tent: smooth in every direction, brightest overhead, dark below the horizon so undersides stay dark
+    var dgeo = new pt.SphereGeometry(4 * D, 64, 40), dpos = dgeo.attributes.position, dcol = new Float32Array(dpos.count * 3);
+    for (var q = 0; q < dpos.count; q++) {
+      var dx = dpos.getX(q), dy = dpos.getY(q), dz = dpos.getZ(q), dl = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+      dx /= dl; dy /= dl; dz /= dl;
+      var hz = Math.sqrt(dx * dx + dz * dz), fz = hz > 1e-4 ? 0.5 + 0.5 * dz / hz : 0.5;
+      var wall = dm.back + (dm.front - dm.back) * gsxPrSm(0, 1, fz);
+      wall *= 1 - dm.lr * 0.5 * (hz > 1e-4 ? dx / hz : 0) * hz;
+      var val = dy >= 0 ? wall + (dm.top - wall) * gsxPrSm(0.05, 0.95, dy) : wall + (dm.floor - wall) * gsxPrSm(0, 0.42, -dy);
+      val *= K;
+      dcol[q * 3] = val * 1.01; dcol[q * 3 + 1] = val; dcol[q * 3 + 2] = val * 0.985;
+    }
+    dgeo.setAttribute("color", new pt.BufferAttribute(dcol, 3));
+    var dmat = new pt.MeshBasicMaterial({ vertexColors: true, side: pt.BackSide, toneMapped: false, depthWrite: false });
+    var dmesh = new pt.Mesh(dgeo, dmat); dmesh.renderOrder = -1;
+    owned.push(dgeo, dmat); scene.add(dmesh);
   }
   var pm = new pt.PMREMGenerator(renderer), target = pm.fromScene(scene, 0, 0.1, 100, { size: size });
   pm.dispose();
@@ -137,6 +180,10 @@ function gsxPrEnvRot(scene, cam, gl) {
 //   lay:  mot [cloud mm, value amp, rough amp, speckle mm], lot [value, hue, rough, speckle amp],
 //         mic [grain mm, grain strength, wave mm, wave strength], edg [convex mm, concave mm, bevel rough, curv],
 //         wrA [r, g, b, colour mix], wrB [metal, rough, amount, width mm], dst amount
+// (2026-12-21, with the light tent: the dark metal finishes were set for the old black room. Under the tent a
+// metal shows its own colour on every face, so blued steel read as slate blue and nitride as grey. Measured against
+// a real Glock 17 slide photographed on white (side about 41 of 255, sheen to 74) they are darker now. Blued steel
+// is blue-black, not navy: its blue is kept to about half of what it was, so it shows mostly in the sheen.)
 var GSX_PR_FAM = {
   hardcoat:  { c: "#1e1e21", m: 0, r: 0.5, ior: 1.65, set: { specularIntensity: 1, clearcoat: 0 },
                lay: { mot: [52, 0.05, 0.05, 3], lot: [0.07, 0.03, 0.04, 0], mic: [0.11, 0.06, 16, 0.014], edg: [1.7, 0.9, 0.22, 1], wrA: [0.42, 0.43, 0.44, 1], wrB: [1, 0.5, 1, 0.3], dst: 1 } },
@@ -150,13 +197,13 @@ var GSX_PR_FAM = {
                lay: { mot: [26, 0.16, 0.07, 3.2], lot: [0.08, 0.02, 0.04, 0.07], mic: [0.09, 0.12, 0, 0], edg: [0.34, 0.25, 0.2, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 1.2, 0.7], dst: 1 } },
   parker:    { c: "#50544e", m: 0, r: 0.78, ior: 1.5, set: { specularIntensity: 1, clearcoat: 0 },
                lay: { mot: [26, 0.16, 0.07, 3.2], lot: [0.08, 0.02, 0.04, 0.07], mic: [0.09, 0.12, 0, 0], edg: [0.4, 0.3, 0.2, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 1.3, 0.8], dst: 1 } },
-  nitride:   { c: "#47484c", m: 1, r: 0.34, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
+  nitride:   { c: "#343539", m: 1, r: 0.32, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
                lay: { mot: [48, 0.04, 0.045, 3], lot: [0.05, 0.02, 0.03, 0], mic: [0.08, 0.04, 0, 0], edg: [0.5, 0.3, 0.1, 1], wrA: [1.04, 1.04, 1.04, -1], wrB: [1, 0.22, 1, 0.9], dst: 0.6 } },
-  blackox:   { c: "#3a3b3f", m: 1, r: 0.4, ior: 1.5, set: { specularIntensity: 1 },
+  blackox:   { c: "#2d2e31", m: 1, r: 0.38, ior: 1.5, set: { specularIntensity: 1 },
                lay: { mot: [30, 0.05, 0.04, 3], lot: [0.06, 0.02, 0.04, 0], mic: [0.08, 0.04, 0, 0], edg: [0.22, 0.2, 0.1, 1], wrA: [1.06, 1.06, 1.06, -1], wrB: [1, 0.24, 1, 0.5], dst: 0.6 } },
-  blued:     { c: "#4a5262", m: 1, r: 0.16, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1, anisotropy: 0.15 },
+  blued:     { c: "#2d3138", m: 1, r: 0.16, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1, anisotropy: 0.15 },
                lay: { mot: [40, 0.04, 0.02, 3], lot: [0.04, 0.03, 0.02, 0], mic: [0.05, 0.03, 22, 0.004], edg: [0.6, 0.35, 0.02, 1], wrA: [0.32, 0.34, 0.36, 0.8], wrB: [1, 0.2, 0.9, 1.3], dst: 0.5 } },
-  rustblue:  { c: "#3b3f47", m: 1, r: 0.44, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
+  rustblue:  { c: "#2c2f35", m: 1, r: 0.42, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
                lay: { mot: [40, 0.05, 0.04, 3], lot: [0.05, 0.03, 0.03, 0], mic: [0.08, 0.06, 0, 0], edg: [0.5, 0.3, 0.1, 1], wrA: [0.32, 0.34, 0.36, 0.8], wrB: [1, 0.3, 0.9, 1.0], dst: 0.6 } },
   stainB:    { c: "#cbc8c1", m: 1, r: 0.3, ior: 1.5, set: { specularIntensity: 1 },
                lay: { mot: [45, 0.02, 0.05, 3], lot: [0.03, 0.01, 0.04, 0], mic: [0.06, 0.05, 0, 0], edg: [0.45, 0.3, 0.06, 1], wrA: [1.05, 1.05, 1.05, -1], wrB: [1, 0.2, 0.6, 0.6], dst: 0.5 } },
