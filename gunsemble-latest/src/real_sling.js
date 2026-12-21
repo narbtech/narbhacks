@@ -260,12 +260,12 @@ function gsxSlBuild(fn, face, opt) {
     gsxSlStitches(thr, gsxV3(gsxV3(fe.p, fe.d, topT), fe.w, -(A - 4)), gsxV3(gsxV3(fe.p, fe.d, topT), fe.w, A - 4), fe.d, 2.2);
   }
   // adjuster: a moulded slider round both layers, two bars across each face
-  var fa = H.at(sA), hs = rw + B + 0.25, yo = A + 3.4, yi = A + 0.5, z0 = hs, z1 = hs + 2.3;
+  var fa = H.at(sA), hs = rw + B + 0.25, yo = A + 3.9, yi = A + 0.4, z0 = hs, z1 = hs + 2.7;
   var adj = [
-    z(-9, -4.8, -yo, yo, z0, z1, 0.9), z(4.8, 9, -yo, yo, z0, z1, 0.9),
-    z(-9, -4.8, -yo, yo, -z1, -z0, 0.9), z(4.8, 9, -yo, yo, -z1, -z0, 0.9),
-    z(-1.4, 1.4, -yo, yo, z0 - 0.1, z1 - 0.5, 0.6),
-    z(-9, 9, yi, yo, -z1, z1, 1.1), z(-9, 9, -yo, -yi, -z1, z1, 1.1)
+    z(-10.5, -3.4, -yo, yo, z0, z1, 1.2), z(3.4, 10.5, -yo, yo, z0, z1, 1.2),
+    z(-10.5, -3.4, -yo, yo, -z1, -z0, 1.2), z(3.4, 10.5, -yo, yo, -z1, -z0, 1.2),
+    z(-1.5, 1.5, -yo, yo, z0 - 0.1, z1 - 0.6, 0.7),
+    z(-10.5, 10.5, yi, yo, -z1, z1, 1.4), z(-10.5, 10.5, -yo, -yi, -z1, z1, 1.4)
   ];
   adj.forEach(function (g) { gsxSlPut(g, fa); });
   kit.add(opt.hw || "polymer", adj);
