@@ -44,6 +44,12 @@ hook('I6e', 'gsxArLower2')
 hook('gne', 'gsxArPin'); hook('N6e', 'gsxArFcPins'); hook('U6e', 'gsxArMagCatch'); hook('F6e', 'gsxArBoltCatch')
 hook('P6e', 'gsxArGuard'); hook('$6e', 'gsxArGuardBow')
 
+# ---------- AK (src/real_ak.js): the steel magazine as pressed sheet steel
+hook('Uke', 'gsxAkMag')
+# the receiver's right side as on a real AKM: no CAD panels, pressed magazine dimple, selector with boss, arm and blade,
+# domed pin heads, the charging handle at the port's front end (carrier and handle extensions moved with it)
+hook('pke', 'gsxAkRcv'); hook('Oke', 'gsxAkSel'); hook('Dke', 'gsxAkPins'); hook('bke', 'gsxAkCarrier'); hookpost('Bke', 'gsxAkKnob')
+
 # ---------- slings: one smooth strap of woven webbing with sewn folds, swivels, adjuster, tab or pad (src/real_sling.js)
 rep('()=>rMe(hr,Vt,gt)', '()=>gsxSlingAR(hr,Vt,gt)')
 rep('()=>DAe(Y,te,ce)', '()=>gsxSlingBolt(Y,te,ce)')
