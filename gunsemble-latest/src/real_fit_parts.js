@@ -9,7 +9,8 @@
 // and a part copied for one firearm (p.gsxOnlyFa: it is listed only on the guns it was made for).
 // Routed from gsxFitGu (real_fit.js) for the AK's stock, handguard and muzzle slots, the shotgun's barrel, stock and
 // forend slots, the pistol-caliber carbine's stock, handguard, magazine and muzzle slots, and the bullpup's barrel,
-// muzzle, forend, magazine, grip, charging handle and trigger slots.
+// muzzle, forend, magazine, grip, charging handle and trigger slots, and the lever-action's barrel, receiver, lever,
+// forend, stock, rail, muzzle, optic and cuff slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -33,7 +34,18 @@
     ptFpcAr: O("https://www.americanrifleman.org/content/the-smith-wesson-m-p-fpc-a-low-profile-pcc", "American Rifleman", "The Smith & Wesson M&P FPC, a low-profile PCC: barrel threaded 1/2x28 with a thread protector; polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top; barrel and handguard fold to the left; the buttstock holds two spare magazines; takes M&P pistol magazines (one 17-round and two 23-round in the box); no sights supplied"),
     ptPs90: M("https://fnamerica.com/products/rifles/fn-ps90-standard", "FN America", "PS90 Standard: 5.7x28mm; hammer-forged, chrome-lined 16\" barrel with an integrated ported muzzle brake; translucent polymer magazine, 10 or 30 rounds; ambidextrous charging handles, safety and magazine release; synthetic thumbhole bullpup stock with a forward handstop"),
     ptPs90Sco: O("https://silencerco.com/blog/arsenal-blog-007-ps90/", "SilencerCo", "Arsenal Blog 007, the PS90 (2017): the flash hider is pinned and welded, so threading the barrel for a suppressor is a gunsmith's job"),
-    ptSabra: R("https://www.brownells.com/gun-parts/rifle-parts/rifle-triggers-parts/tavor-super-sabra-trigger/", "Brownells", "Geissele Automatics Super Sabra 2-stage trigger pack for the IWI Tavor SAR and X95 (05-267, $360): fits the Tavor SAR and X95")
+    ptSabra: R("https://www.brownells.com/gun-parts/rifle-parts/rifle-triggers-parts/tavor-super-sabra-trigger/", "Brownells", "Geissele Automatics Super Sabra 2-stage trigger pack for the IWI Tavor SAR and X95 (05-267, $360): fits the Tavor SAR and X95"),
+    ptM1895Sbl: M("https://www.marlinfirearms.com/s/model_70478/", "Marlin", "1895 SBL, model 70478: .45-70 Govt; 19.1\" cold-hammer-forged stainless barrel threaded 11/16\"-24 with a factory-installed thread protector; 6-round tube magazine with a receiver loading gate; Picatinny rail for scope rings and optics; gray laminate stock and forend"),
+    ptM336Dark: M("https://www.marlinfirearms.com/s/model_70902/", "Marlin", "Dark Series Model 336, model 70902: .30-30 Win; 16.17\" cold-hammer-forged barrel threaded 5/8\"-24 with a factory-installed radial muzzle brake; 5-round tube magazine with a receiver loading gate; Picatinny rail for scope rings and optics; polymer stock and anodized aluminum handguard with M-LOK slots"),
+    ptHenryX: M("https://www.henryusa.com/firearm/h12-x-model/", "Henry", "Big Boy X Model, H012CX in .45 Colt: 17.4\" round blued steel barrel threaded 5/8x24 with a screw-on thread protector; 7-round removable tube and a side loading gate; fiber-optic sights; receiver drilled and tapped, scope mount BB-RSM; black synthetic stock and forend with Picatinny and M-LOK accessory slots"),
+    ptXsRail: M("https://xssights.com/products/marlin-optic-mounts-no-sights-included.html", "XS Sights", "Marlin Optic Mounts: one mount for the Marlin 1895 (.45-70, .450 and .444), another for the Marlin 336 and 308MX, another for the Marlin 1894; each matches the existing screw holes of the models it is listed for"),
+    ptMiHg: M("https://midwestindustriesinc.com/marlin-m-lok-handguard/", "Midwest Industries", "Marlin M-LOK Handguard, MI-MARMR: designed for Marlin 1895/1894 rifles with a handguard cap; fits the Marlin 1895 and 1894 (not the CB models) and the Marlin 336 with a forward handguard cap; not rifles with a forward barrel band"),
+    ptMiSight: M("https://midwestindustriesinc.com/marlin-1895-extended-m-lok-sight-system/", "Midwest Industries", "Marlin 1895 Extended M-LOK Sight System, MARLIN1895EX: fits Marlin 1895 variants with a forward handguard cap (not the CB model); not compatible with barrel band rifles, the XS Lever Scout Mount or 336Y models"),
+    ptRppGuide: M("https://rangerpointstore.com/marlin-parts-guide/", "Ranger Point Precision", "Marlin Lever Action Parts guide: Marlin parts are not universal across models; fit depends on receiver size, caliber, grip style, barrel band configuration and production era (JM, Remington-era and Ruger-made Marlins differ)"),
+    ptMarlinCuff: M("https://shopruger.com/Marlin-Buttstock-Cartridge-Cuff-45-Cal/productinfo/88827/", "ShopRuger (Marlin)", "Marlin Buttstock Cartridge Cuff, .45 Cal., item 88827: five loops; fits .45-70 Govt rifle rounds only; fits straight-comb, standard adult-sized buttstocks on Marlin rifles (no big cheek swells)"),
+    ptOmega300: M("https://silencerco.com/silencers/omega/", "SilencerCo", "Omega 300 DT: rated from .223 Rem / 5.56 NATO to .300 Win Mag; ships with a 5/8x24 Bravo direct-thread mount"),
+    ptHenryRsmp: R("https://www.kygunco.com/product/henry-bb-rsmp-receiver-scope-mount-big-boy-picatinny-2nd-gen", "KYGUNCO", "Henry Big Boy 1-piece receiver Picatinny scope mount, BB-RSMP: fits second-generation brass Big Boys and all steel Big Boy rifles"),
+    ptHenryRsmpOp: R("https://www.opticsplanet.com/henry-repeating-arms-co-receiver-scope-mount-for-big-boy-rifles-bb-rsmp.html", "OpticsPlanet", "Henry receiver Picatinny-style scope mount for Big Boy 2nd Gen rifles, BB-RSMP: all H012 series guns are second generation")
   });
 })();
 
@@ -84,6 +96,54 @@ var GSX_PARTS_BULLPUP = {
     grip: "The PS90's thumbhole grip is part of FN's synthetic stock, so a grip made for another bullpup does not fit it.",
     chargingHandle: "FN builds the PS90 with a charging handle on each side, so a charging handle made for another bullpup does not fit it." } }
 };
+// ---- lever-actions (12-21): each lever gun read so far, by catalog id: its maker and model, the thread its barrel is
+// cut with, its cartridge and bullet diameter, and whether it ships with a rail for an optic. The base app lists every
+// lever part for the Marlin 1895 and every muzzle device for 11/16-24 threads (its muzzle slot: "Screws onto the
+// 11/16-24 thread of a threaded barrel"), so on a 336 or a Henry those are judged here, from the makers' pages:
+// XS Sights' mounts and Midwest Industries' handguards by the models they list, parts named for one Marlin model on
+// another (Ranger Point Precision: Marlin parts are not universal across models), Marlin parts on a Henry. own: the
+// barrel each maker builds the model with (a lever gun's barrel length comes with the model).
+var GSX_PARTS_LEVER = {
+  "marlin-1895-sbl-4570": { make: "Marlin", model: "1895", thread: "11/16x24", cal: ".45-70 Government", bore: 0.458, rail: true, src: "ptM1895Sbl",
+    own: { barrel: "Marlin builds the 1895 SBL only with its 19.1-inch cold-hammer-forged stainless barrel, threaded 11/16-24, so the barrel's length comes with the model." } },
+  "marlin-model-336-dark-series": { make: "Marlin", model: "336", thread: "5/8x24", cal: ".30-30 Winchester", bore: 0.308, rail: true, src: "ptM336Dark",
+    own: { barrel: "Marlin builds the 336 Dark Series only with its 16.17-inch cold-hammer-forged barrel, threaded 5/8-24, so the barrel's length comes with the model." } },
+  "henry-big-boy-x-model-45colt": { make: "Henry", model: "Big Boy", thread: "5/8x24", cal: ".45 Colt", bore: 0.452, rail: false, src: "ptHenryX",
+    own: { barrel: "Henry builds the Big Boy X Model only with its 17.4-inch round blued barrel, threaded 5/8x24, so the barrel's length comes with the model." } }
+};
+var GSX_PARTS_LV_THREAD = { "11/16x24": "11/16-24", "5/8x24": "5/8-24" };
+// why a part does not fit a lever gun read so far, or null (gsxPartsNo)
+function gsxPartsLever(build, slotId, o, fa, rq, gun) {
+  var L = GSX_PARTS_LEVER[fa.id]; if (!L) return null;
+  var p = o.p || {}, nm = o.name || "";
+  if (slotId === "muzzle") {
+    var can = gsxPartsIsCan(o);
+    if (can && p.gsxMaxBore && L.bore > p.gsxMaxBore + 0.001) return { text: (p.gsxRated || "Made for smaller calibers.") + " The " + gun + " fires " + L.cal + ", a wider bullet than its bore is made for.", src: [p.gsxRatedSrc || L.src, L.src] };
+    var th = p.gsxThread || (rq.indexOf("thread.11/16x24") >= 0 ? "11/16x24" : null);
+    if (th && L.thread && th !== L.thread) return { text: (can ? "Ships with a mount for " : "Threaded ") + GSX_PARTS_LV_THREAD[th] + ". The " + gun + "'s barrel is threaded " + GSX_PARTS_LV_THREAD[L.thread] + ".", src: [L.src] };
+    return null;
+  }
+  if (slotId === "cuff") return p.gsxCal && p.gsxCal !== L.cal ? { text: (p.gsxCalText || "Made for " + p.gsxCal + ".") + " The " + gun + " fires " + L.cal + ".", src: [p.gsxCalSrc || L.src] } : null;
+  if (slotId === "optic") {
+    if (build.picks && build.picks.rail) return null;
+    return { text: L.rail ? "Sits on the Picatinny rail " + L.make + " ships on the " + gun + ": put the rail back first." : "The " + gun + "'s receiver is drilled and tapped for a scope mount, so an optic needs a mount there first.", src: [L.src] };
+  }
+  if (p.gsxMake && (p.gsxMake !== L.make || (p.gsxModel && p.gsxModel !== L.model))) return { text: (p.gsxMakeText || "Made for " + p.gsxMake + " rifles.") + " The " + gun + " is not one of them.", src: p.gsxMakeSrc ? [p.gsxMakeSrc, "ptHenryRsmpOp"] : [L.src] };
+  if (/^lx-xs-lever-rail-(1895|336)$/.test(o.id)) {
+    var xs = /1895$/.test(o.id) ? "1895" : "336";
+    if (L.make === "Marlin" && L.model === xs) return null;
+    return { text: "XS Sights lists this mount for the Marlin " + (xs === "1895" ? "1895 (.45-70, .450 and .444)" : "336 and 308MX") + (L.make === "Marlin" ? " and sells a different one for the " + L.model : ", not for " + L.make + " rifles") + ".", src: ["ptXsRail"] };
+  }
+  if (o.id === "lv-fe-mi") return L.make === "Marlin" ? null : { text: "Midwest Industries lists this handguard for Marlin's 1895, 1894 and 336 with a forward handguard cap, not for " + L.make + " rifles.", src: ["ptMiHg"] };
+  if (o.id === "lx-midwest-1895-sight-system") return L.make === "Marlin" && L.model === "1895" ? null : { text: "Midwest Industries makes it for Marlin 1895 rifles with a forward handguard cap" + (L.make === "Marlin" ? ", not the " + L.model : ", not for " + L.make + " rifles") + ".", src: ["ptMiSight"] };
+  if (/^(barrel|receiver|lever|forend|stock|rail)$/.test(slotId)) {
+    var named = /\b1895\b/.test(nm) ? "1895" : /\b336\b/.test(nm) ? "336" : /\b1894\b/.test(nm) ? "1894" : null;
+    if ((o.brand === "Marlin" || /\bMarlin\b/.test(nm) || named) && L.make !== "Marlin") return { text: "A part made for Marlin's rifles" + (named ? " (the " + named + ")" : "") + ". Ranger Point Precision, which makes Marlin parts, says they are not universal even across Marlin's own models; the " + gun + " is a " + L.make + ".", src: ["ptRppGuide", L.src] };
+    if (named && L.make === "Marlin" && named !== L.model) return { text: "Made for the Marlin " + named + ". Ranger Point Precision, which makes Marlin parts, says they are not universal across models: fit depends on receiver size, caliber, grip style and production era.", src: ["ptRppGuide"] };
+  }
+  var w = L.own && L.own[slotId];
+  return w ? { text: w, src: [L.src] } : null;
+}
 function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.suppressor") >= 0 || /^(suppressor|can)/.test(o.p && o.p.style || "")); }
 
 // a loaded platform's definition (the base app's f4 throws for one not loaded yet)
@@ -97,7 +157,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -129,6 +189,7 @@ function gsxPartsNo(build, slotId, o, def) {
       if (C.own && C.own[slotId]) return { text: C.own[slotId], src: [C.src] };
       return null;
     }
+    if (plat === "lever") return gsxPartsLever(build, slotId, o, fa, rq, gun);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -161,11 +222,12 @@ function gsxPartsGu(def, build, slot, opt) {
   if (!def || !slot || !opt || !build) return null;
   if (def.id === "ak" ? !/^(stock|handguard|muzzle)$/.test(slot.id) : def.id === "shotgun" ? !/^(barrel|stock|forend)$/.test(slot.id) :
     def.id === "pcc" ? !/^(barrel|stock|handguard|magazine|muzzle)$/.test(slot.id) :
-    def.id === "bullpup" ? !/^(barrel|muzzle|forend|magazine|grip|chargingHandle|trigger)$/.test(slot.id) : true) return null;
+    def.id === "bullpup" ? !/^(barrel|muzzle|forend|magazine|grip|chargingHandle|trigger)$/.test(slot.id) :
+    def.id === "lever" ? !/^(barrel|receiver|lever|forend|stock|rail|muzzle|optic|cuff)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
   return gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, fam: gsxPartsSgFam }; } catch (e) {}

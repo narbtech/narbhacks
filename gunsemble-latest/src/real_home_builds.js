@@ -1148,7 +1148,7 @@ GSX_FEAT.push(
         when: "A noise at night: you have to see and identify before anything else." }
     ] },
   { id: "ps90", type: "bullpup", tab: "FN PS90", role: "5.7x28, light and soft-shooting", cal: "5.7x28", plat: "bullpup", fa: "fn-ps90",
-    title: "FN PS90 with a SIG red dot on a low mount", gun: "FN PS90 Standard (3848950460) · 5.7x28mm · 16\" barrel",
+    title: "FN PS90 with a SIG red dot on a low mount", gun: "FN PS90 Standard (3848950460) · 5.7x28mm · 16.04\" barrel",
     blurb: "FN's space-age carbine: 5.7x28 from a magazine on top, empty cases out the bottom, and a SIG ROMEO5 on HB Industries' low mount in place of the factory rail.",
     gunWhat: "FN's PS90, the civilian carbine of the P90: a bullpup that fires 5.7x28mm from a closed bolt by blowback. Its translucent magazine rides on top of the receiver with the cartridges lying sideways; each one turns 90 degrees as it feeds. Empty cases drop out of the bottom, so it works the same for left- and right-handed shooters, and the charging handles, safety and magazine release are all ambidextrous. The 16-inch hammer-forged, chrome-lined barrel ships with a muzzle brake that is pinned and welded on, so it takes no other muzzle device as it ships.",
     gunWhen: "Plinking and home defense with very light recoil: a 6.28-pound carbine that smaller or recoil-shy shooters handle easily.",
@@ -1160,5 +1160,159 @@ GSX_FEAT.push(
         links: [["Bauer Precision: HB Industries mount", "bauerHbi"], ["American Rifleman", "arHbi"]] },
       { slot: "optic", id: "gx-sig-romeo5", tie: "opticMount", what: "SIG ROMEO5 straight on the mount's Micro footprint: a 2 MOA red dot that switches on when the carbine moves and off when it sits still.",
         when: "Fast shots with both eyes open, at the range or at home: 5.7x28 barely moves the dot, so the next shot is quick." }
+    ] }
+);
+
+// ==========================================================================
+// Lever-actions: Marlin's 1895 SBL with a scout scope, Marlin's 336 Dark Series suppressed, and Henry's Big Boy X Model
+// with a red dot and a light. Every lever gun is drawn on the app's one 3D lever-action (a Marlin 1895 pattern).
+// ==========================================================================
+GSX_FEAT_CALS[".45-70"] = ".45-70 Government";
+GSX_FEAT_CALS[".30-30"] = ".30-30 Winchester";
+GSX_FEAT_CALS[".45 Colt"] = ".45 Colt";
+
+// ---------- prices read 2026-12-21. Most lever guns were out of stock at most sellers that day; stock is not recorded
+// (real_buy.js), so each gun's price is the listed price of one licensed seller's page for exactly that model.
+gsxBuildFaPrice("marlin-1895-sbl-4570", 1223.99, "retail", "KYGUNCO", "https://www.kygunco.com/product/marlin-70478-1895sbl-big-bore-18.5-.45-70-gov-6rd-ss-gray", "Marlin 1895 SBL, .45-70 Govt, 19\", 6 rounds, stainless / gray laminate (70478)");
+gsxBuildFaPrice("marlin-model-336-dark-series", 1179.99, "retail", "Primary Arms", "https://www.primaryarms.com/marlin-336-dark-series-30-30-winchester-lever-action-rifle-16-inch", "Marlin 336 Dark Series, .30-30 Winchester, 16.17\" (70902)");
+gsxBuildFaPrice("henry-big-boy-x-model-45colt", 949.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/henry-big-boy-x-model-45-long-colt-bluedblack-lever-action-rifle-174in/p/1638584", "Henry Big Boy X Model, .45 Colt, 17.4\", blued / black (H012CX)");
+gsxBuildPrice("fx-lv-vxf-scout", 409.98, "retail", "Leupold", "https://www.leupold.com/scopes/rifle-scopes/vx-freedom-scout-1-5-4x28", "Leupold VX-Freedom 1.5-4x28 IER Scout Duplex (175074) $349.99 at Leupold + Leupold Open Range Cross-Slot rings, 1\", low (180943) $59.99 at Sportsman's Warehouse");
+gsxBuildPrice("fx-lv-cuff-marlin45", 69.95, "msrp", "ShopRuger", "https://shopruger.com/Marlin-Buttstock-Cartridge-Cuff-45-Cal/productinfo/88827/", "Marlin Buttstock Cartridge Cuff, .45 Cal. (88827)");
+gsxBuildPrice("fx-lv-omega300-dt", 594.15, "retail", "Primary Arms", "https://www.primaryarms.com/silencerco-omega-300-dt-30-cal-suppressor", "SilencerCo Omega 300 DT (SU5400), with its 5/8x24 direct-thread mount");
+gsxBuildPrice("fx-lv-henry-rsmp", 36.99, "retail", "KYGUNCO", "https://www.kygunco.com/product/henry-bb-rsmp-receiver-scope-mount-big-boy-picatinny-2nd-gen", "Henry Big Boy 1-piece receiver Picatinny scope mount, black (BB-RSMP)");
+
+// ---------- sources for how each rifle ships
+gsxBuildSrc("mSbl", "Marlin: 1895 SBL, model 70478 ($1,619 MSRP; .45-70 Govt; 19.1\" cold-hammer-forged stainless barrel, 1:20 twist, six grooves, threaded 11/16\"-24 with a factory-installed thread protector; 6-round tube magazine with a loading gate on the receiver; Picatinny rail for scope rings and optics; adjustable ghost ring rear sight and fiber-optic front sight with a tritium ring; gray laminate stock and forend with a soft rubber butt pad; oversized lever loop for heavy gloves; push-button cross-bolt safety and half-cock hammer; sling swivel studs; 37.25\", 7.3 lb, 13.38\" length of pull)", "https://www.marlinfirearms.com/s/model_70478/");
+gsxBuildSrc("kySbl", "KYGUNCO: Marlin 1895 SBL .45-70 Govt 19\" 6rd, stainless / gray laminate, MRL-70478 (Item 65824; $1,223.99; 11/16\" x 24 threads with a thread cap; ships to an FFL)", "https://www.kygunco.com/product/marlin-70478-1895sbl-big-bore-18.5-.45-70-gov-6rd-ss-gray");
+gsxBuildSrc("arSbl", "American Rifleman: Review: Ruger's Marlin Model 1895 SBL (Jan. 20, 2022): an extended optics rail permits conventional or long-eye-relief scopes, or a red dot; 11/16x24 threads at the muzzle allow a suppressor; black-and-gray laminate, the fore-end slimmed down considerably; big-loop lever", "https://www.americanrifleman.org/content/review-ruger-s-marlin-model-1895-sbl/");
+gsxBuildSrc("mDark", "Marlin: Dark Series Model 336, model 70902 ($1,519 MSRP; .30-30 Win; 16.17\" cold-hammer-forged barrel, 1:11 twist, threaded 5/8\"-24 with a factory-installed radial muzzle brake; 5-round tube magazine with a loading gate on the receiver; Picatinny rail for scope rings and optics; adjustable ghost ring rear sight and fiber-optic front sight with a tritium ring; nylon-reinforced polymer stock with a recoil pad and cheek riser; anodized aluminum handguard; M-LOK slots on the stock and the handguard; flush cups for QD sling swivels at the butt and the front of the handguard; Graphite Black Cerakote, nitrided bolt and lever; mid-size lever with a flared bottom; 35.5\", 6.9 lb)", "https://www.marlinfirearms.com/s/model_70902/");
+gsxBuildSrc("paDark", "Primary Arms: Marlin 336 Dark Series .30-30 Winchester, 16.17\", 70902 ($1,179.99; factory-installed radial muzzle brake and a thread protector, Picatinny rail, removable cheek riser, M-LOK slots on the stock and the anodized aluminum handguard; ships to an FFL)", "https://www.primaryarms.com/marlin-336-dark-series-30-30-winchester-lever-action-rifle-16-inch");
+gsxBuildSrc("hX", "Henry: Big Boy X Model, H012CX in .45 Colt ($1,129 MSRP; 17.4\" round blued steel barrel, 1:16 twist, threaded 5/8x24 with a screw-on thread protector; a 7-round removable tube magazine (the spec table says 8) and a side loading gate; fully adjustable fiber-optic rear and fiber-optic front sights; blued steel receiver drilled and tapped, scope mount BB-RSM; black synthetic pistol-grip stock with a solid rubber recoil pad and 14\" length of pull; Picatinny and M-LOK accessory slots on the forend; swivel studs; 36.3\", 7.3 lb)", "https://www.henryusa.com/firearm/h12-x-model/");
+gsxBuildSrc("smX", "Sportsman's Warehouse: Henry Big Boy X Model .45 (Long) Colt, blued / black, 17.4\", H012CX ($949.99; 7+1; 5/8-24 muzzle threads; drilled and tapped for an optics rail; ships to a store or an FFL)", "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/henry-big-boy-x-model-45-long-colt-bluedblack-lever-action-rifle-174in/p/1638584");
+gsxBuildSrc("arX", "American Rifleman: Review: Henry Big Boy X Model .357 Mag. (Oct. 7, 2021): the synthetic fore-end carries a 1.85\" four-slot Picatinny accessory rail for lights, lasers or a bipod, and two M-LOK slots; a sling swivel mount behind the rail and another on the stock; the receiver is drilled and tapped for Weaver or Picatinny mounts; 5/8x24 threads under a knurled thread protector; a right-side loading gate", "https://www.americanrifleman.org/content/review-henry-big-boy-x-model-357-mag/");
+gsxBuildSrc("lpScout", "Leupold: VX-Freedom 1.5-4x28 IER Scout Duplex, 175074 ($349.99; 1\" main tube; eye relief 6.9\" at 1.5x and 6\" at 4x; 11.1\" long, 9.6 oz; 1/4 MOA clicks; built for Jeff Cooper's scout-rifle concept)", "https://www.leupold.com/scopes/rifle-scopes/vx-freedom-scout-1-5-4x28");
+gsxBuildSrc("smRings1", "Sportsman's Warehouse: Leupold Open Range Cross-Slot rings, 1\", low, matte (180943; $59.99; for Picatinny or Weaver bases)", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/leupold-open-range-cross-slot-rings-1in-low-matte-black/p/1692437");
+gsxBuildSrc("srCuff", "ShopRuger: Marlin Buttstock Cartridge Cuff, .45 Cal., item 88827 ($69.95; top-grain leather in Havana brown with five loops; fits .45-70 Govt rifle rounds only; fits straight-comb, standard adult-sized buttstocks on Marlin rifles, no big cheek swells; laced on through six metal-reinforced eyelets, with a rear strap)", "https://shopruger.com/Marlin-Buttstock-Cartridge-Cuff-45-Cal/productinfo/88827/");
+gsxBuildSrc("scoOmega", "SilencerCo: Omega 300 DT ($699 MSRP; rated from .223 Rem / 5.56 NATO to .300 Win Mag; ships with a 5/8x24 Bravo direct-thread mount; 6.98\", 12.6 oz)", "https://silencerco.com/silencers/omega/");
+gsxBuildSrc("kyRsmp", "KYGUNCO: Henry Big Boy 1-piece receiver Picatinny scope mount, HNR-BB-RSMP (Item 60209; $36.99; fits second-generation brass Big Boys and all steel Big Boy rifles; takes 1\" Weaver-style rings)", "https://www.kygunco.com/product/henry-bb-rsmp-receiver-scope-mount-big-boy-picatinny-2nd-gen");
+gsxBuildSrc("opRsmp", "OpticsPlanet: Henry receiver Picatinny-style scope mount for Big Boy 2nd Gen rifles, BB-RSMP: all H012 series guns are second generation; the store's gear expert answered that it should work with the Henry X Model", "https://www.opticsplanet.com/henry-repeating-arms-co-receiver-scope-mount-for-big-boy-rifles-bb-rsmp.html");
+
+// ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
+// The scout scope comes as a card of two items, the scope and its rings, as the suppressors and their mounts do.
+gsxBuildCopy("lever", "optic", "op-razor", "fx-lv-vxf-scout", { brand: "Leupold", name: "VX-Freedom 1.5-4x28 IER Scout in Open Range 1\" low rings", price: 409.98,
+  blurb: "A long-eye-relief scout scope that sits out ahead of the receiver, in Leupold's low 1-inch rings for a Picatinny rail.",
+  specs: [["Magnification", "1.5-4x"], ["Eye relief", "6.9\" at 1.5x, 6\" at 4x"], ["Tube", "1\""], ["Reticle", "Duplex, second focal plane"], ["Length", "11.1\""], ["Weight", "9.6 oz (scope)"]] });
+// Marlin's own leather cuff. p.gsxCal: the fit rules (real_fit_parts.js) keep it off rifles of other cartridges.
+gsxBuildCopy("lever", "cuff", "lv-cuff-hunter", "fx-lv-cuff-marlin45", { brand: "Marlin", name: "Buttstock Cartridge Cuff, .45 Cal.", price: 69.95,
+  blurb: "Top-grain leather in Havana brown, laced onto the buttstock, with five loops for .45-70 Government rounds.",
+  p: { rounds: 5, gsxCal: ".45-70 Government", gsxCalText: "Marlin's cuff holds .45-70 Government rounds only.", gsxCalSrc: "ptMarlinCuff" } });
+// The bolt builds' Omega 300 DT, on the lever-actions: its thread and its bore for the fit rules.
+gsxBuildCopy("lever", "muzzle", "lv-mz-can", "fx-lv-omega300-dt", { brand: "SilencerCo", name: "Omega 300 DT suppressor", price: 594.15,
+  blurb: "SilencerCo's .30-caliber suppressor, rated from 5.56 NATO to .300 Win Mag. Its box holds a 5/8x24 direct-thread mount.",
+  specs: [["Length", "6.98\""], ["Weight", "12.6 oz"], ["Rated", ".223 Rem / 5.56 NATO to .300 Win Mag"], ["In the box", "5/8x24 direct-thread mount"]],
+  p: { gsxThread: "5/8x24", gsxMaxBore: 0.308, gsxRated: "SilencerCo rates the Omega 300 for cartridges from 5.56 NATO up to .300 Win Mag, through a .30-caliber bore.", gsxRatedSrc: "ptOmega300" } }, "ba-mz-omega");
+// Henry's receiver mount: p.gsxMake / gsxModel keep it on Henry's Big Boy rifles (real_fit_parts.js).
+gsxBuildCopy("lever", "rail", "lv-rail-std", "fx-lv-henry-rsmp", { brand: "Henry", name: "Big Boy one-piece receiver Picatinny scope mount (BB-RSMP)", price: 36.99,
+  blurb: "Henry's steel one-piece Picatinny mount for the drilled and tapped receivers of second-generation and steel Big Boy rifles.",
+  p: { gsxMake: "Henry", gsxModel: "Big Boy", gsxMakeText: "Henry makes this mount for its second-generation and steel Big Boy rifles.", gsxMakeSrc: "ptHenryRsmp" } });
+
+// ---------- how each rifle ships (makers' and sellers' pages above), on the base parts' shapes
+gsxBuildFactory("lever", "marlin-1895-sbl-4570", "sbl", {
+  barrel: ["lv-bbl-185t", "Marlin", "19.1\" stainless barrel, 11/16-24 threads", "Cold-hammer-forged stainless steel with a 1:20 twist, threaded 11/16-24 under a thread protector fitted at the factory.", { len: 19.1, lengthIn: 19.1, threaded: true, rounds: 6 }],
+  receiver: ["lv-rcv-large", "Marlin", "Stainless receiver with a side loading gate", "A CNC-machined stainless steel forging. The six-round tube loads through the gate on its right side."],
+  lever: ["lv-lev-big", "Marlin", "Oversized stainless lever loop", "A lever loop big enough to work with heavy gloves on."],
+  forend: ["lv-fe-wood", "Marlin", "Gray laminate forend", "Black-and-gray wood laminate, slimmer than the forend of earlier SBLs."],
+  stock: ["lv-st-pistol", "Marlin", "Gray laminate pistol-grip stock", "Black-and-gray laminate with a soft rubber butt pad and sling swivel studs; 13.38-inch length of pull."],
+  sights: ["lv-si-xs", "Marlin", "Ghost ring rear, tritium fiber-optic front", "An adjustable ghost-ring rear sight and a fiber-optic front sight with a tritium ring."],
+  rail: ["lv-rail-std", "Marlin", "Extended Picatinny rail", "Marlin's Picatinny rail over the receiver, long enough for a scope in rings, a long-eye-relief scout scope or a red dot."],
+  muzzle: null, optic: null, light: null, cuff: null, sling: null, saddleRing: null
+}, "Marlin's 1895 SBL, built by Ruger: a stainless .45-70 lever-action with a 19.1-inch cold-hammer-forged barrel threaded 11/16-24 under a thread protector, a six-round tube magazine loaded through a side gate, gray laminate furniture, an oversized lever loop, and an extended Picatinny rail with an adjustable ghost-ring sight.");
+gsxBuildFactory("lever", "marlin-model-336-dark-series", "dark336", {
+  barrel: ["lv-bbl-161t", "Marlin", "16.17\" barrel, 5/8-24 threads", "Cold-hammer-forged alloy steel with a 1:11 twist, threaded 5/8-24, in Graphite Black Cerakote.", { len: 16.17, lengthIn: 16.17, threaded: true, rounds: 5 }],
+  receiver: ["lv-rcv-large", "Marlin", "Black receiver with a side loading gate", "CNC-machined alloy steel in Graphite Black Cerakote. The five-round tube loads through the gate on its right side."],
+  lever: ["lv-lev-med", "Marlin", "Mid-size lever with a flared bottom", "A nitrided lever loop sized between the standard and the big loop, flared at the bottom."],
+  muzzle: ["lv-mz-brake", "Marlin", "Radial muzzle brake", "The match-polished radial brake Marlin installs on the 5/8-24 threads. A thread protector comes in the box."],
+  forend: ["lv-fe-rpp", "Marlin", "Aluminum M-LOK handguard", "Anodized aluminum with M-LOK slots and a flush cup for a QD sling swivel at the front."],
+  stock: ["lv-st-synth", "Marlin", "Polymer stock with a cheek riser", "Nylon-reinforced polymer with M-LOK slots, a removable cheek riser, a recoil pad and a flush cup for a QD sling swivel."],
+  sights: ["lv-si-xs", "Marlin", "Ghost ring rear, tritium fiber-optic front", "An adjustable ghost-ring rear sight and a fiber-optic front sight with a tritium ring."],
+  rail: ["lv-rail-std", "Marlin", "Picatinny rail", "Marlin's Picatinny rail over the receiver, for scope rings or an optic."],
+  optic: null, light: null, cuff: null, sling: null, saddleRing: null
+}, "Marlin's 336 Dark Series: the .30-30 Model 336 with a 16.17-inch barrel threaded 5/8-24 and a radial brake, a five-round tube, a polymer stock and an aluminum handguard with M-LOK slots, a Picatinny rail with a ghost-ring sight, and Graphite Black Cerakote with a nitrided bolt and lever.");
+gsxBuildFactory("lever", "henry-big-boy-x-model-45colt", "henryx", {
+  barrel: ["lv-bbl-185t", "Henry", "17.4\" round blued barrel, 5/8x24 threads", "Round blued steel with a 1:16 twist, threaded 5/8x24 under a knurled thread protector.", { len: 17.4, lengthIn: 17.4, threaded: true, rounds: 7 }],
+  receiver: ["lv-rcv-large", "Henry", "Blued steel receiver with a side loading gate", "Drilled and tapped on top for a scope mount. It loads through the gate on the right side or through the removable tube."],
+  lever: ["lv-lev-std", "Henry", "Standard lever loop", "Henry's blued lever with a standard loop."],
+  forend: ["lv-fe-synth", "Henry", "Synthetic forend with Picatinny and M-LOK slots", "Black synthetic, longer than the walnut forend of other Big Boys, with a short four-slot Picatinny rail and two M-LOK slots."],
+  stock: ["lv-st-synth", "Henry", "Black synthetic pistol-grip stock", "Black synthetic with a solid rubber recoil pad and a 14-inch length of pull."],
+  sights: ["lv-si-fiber", "Henry", "Fiber-optic sights front and rear", "A fully adjustable fiber-optic rear sight and a fiber-optic front sight."],
+  muzzle: null, rail: null, optic: null, light: null, cuff: null, sling: null, saddleRing: null
+}, "Henry's Big Boy X Model in .45 Colt: a 17.4-inch round blued barrel threaded 5/8x24 under a thread protector, a seven-round removable tube and a side loading gate, fiber-optic sights, a receiver drilled and tapped for a scope mount, and black synthetic furniture with Picatinny and M-LOK slots on the forend.");
+GSX_FEAT_FIN["marlin-1895-sbl-4570"] = { metal: "stainless", furniture: "greylam" };
+GSX_FEAT_FIN["marlin-model-336-dark-series"] = { metal: "black", furniture: "black" };
+GSX_FEAT_FIN["henry-big-boy-x-model-45colt"] = { metal: "blued", furniture: "black" };
+
+// ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:marlin-1895-sbl-4570": [["KYGUNCO", "https://www.kygunco.com/product/marlin-70478-1895sbl-big-bore-18.5-.45-70-gov-6rd-ss-gray", 1223.99],
+    ["Marlin", "https://www.marlinfirearms.com/s/model_70478/", 1619, "maker"]],
+  "fa:marlin-model-336-dark-series": [["Primary Arms", "https://www.primaryarms.com/marlin-336-dark-series-30-30-winchester-lever-action-rifle-16-inch", 1179.99],
+    ["Marlin", "https://www.marlinfirearms.com/s/model_70902/", 1519, "maker"]],
+  "fa:henry-big-boy-x-model-45colt": [["Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/henry-big-boy-x-model-45-long-colt-bluedblack-lever-action-rifle-174in/p/1638584", 949.99],
+    ["Henry", "https://www.henryusa.com/firearm/h12-x-model/", 1129, "maker"]],
+  "fx-lv-vxf-scout": [["Leupold", "https://www.leupold.com/scopes/rifle-scopes/vx-freedom-scout-1-5-4x28", 349.99, "", "scope"],
+    ["Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/leupold-open-range-cross-slot-rings-1in-low-matte-black/p/1692437", 59.99, "", "rings"]],
+  "fx-lv-cuff-marlin45": [["ShopRuger", "https://shopruger.com/Marlin-Buttstock-Cartridge-Cuff-45-Cal/productinfo/88827/", 69.95]],
+  "fx-lv-omega300-dt": "fx-mz-omega300-dt",
+  "fx-lv-henry-rsmp": [["KYGUNCO", "https://www.kygunco.com/product/henry-bb-rsmp-receiver-scope-mount-big-boy-picatinny-2nd-gen", 36.99]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "sbl", type: "lever", tab: "Marlin 1895 SBL", role: "Scout scope for big game", cal: ".45-70", plat: "lever", fa: "marlin-1895-sbl-4570",
+    title: "Marlin 1895 SBL with a scout scope and a cartridge cuff", gun: "Marlin 1895 SBL (70478) · .45-70 Government · 19.1\" barrel",
+    blurb: "Marlin's stainless big-bore lever gun, with a Leupold scout scope out on its extended rail and five spare .45-70 rounds in Marlin's own leather cuff.",
+    gunWhat: "Marlin's 1895 SBL, built by Ruger: a stainless lever-action in .45-70 Government with a 19.1-inch cold-hammer-forged barrel (1:20 twist), threaded 11/16-24 for a suppressor or a brake and shipped under a thread protector. Six rounds go into the tube magazine through the loading gate on the right side of the receiver. It has gray laminate furniture with a slimmed-down forend, an oversized lever loop you can work with gloves on, and an extended Picatinny rail with an adjustable ghost-ring rear sight, ahead of a fiber-optic front sight with a tritium ring.",
+    gunWhen: "Big game in thick timber, or a rifle to carry where there are bears: .45-70's heavy bullets at the short ranges of brush country, in a stainless rifle 37.25 inches long that shrugs off rain.",
+    gunBox: ["A thread protector on the muzzle, and sling swivel studs", ["mSbl", "kySbl"]],
+    gunLinks: [["KYGUNCO", "kySbl", "$1,223.99"], ["Marlin", "mSbl", "$1,619 MSRP"], ["American Rifleman", "arSbl"]],
+    parts: [
+      { slot: "optic", id: "fx-lv-vxf-scout", what: "Leupold VX-Freedom 1.5-4x28 IER Scout in Leupold's low 1-inch Open Range rings, out ahead of the receiver on the extended rail. Its 6 to 6.9 inches of eye relief are what let it sit that far forward, with both eyes open and the action clear for loading.",
+        when: "Still-hunting or sitting a stand in the timber: 1.5x for an animal that steps out at 30 yards, 4x to be sure of a shot at 150.",
+        links: [["Leupold: VX-Freedom Scout", "lpScout"], ["Sportsman's Warehouse: Leupold rings", "smRings1"], ["American Rifleman: the SBL's rail", "arSbl"]] },
+      { slot: "cuff", id: "fx-lv-cuff-marlin45", what: "Marlin's own leather cartridge cuff, laced onto the buttstock: five loops of top-grain leather sized for .45-70 Government.",
+        when: "The tube holds six. The cuff keeps five more where your hand finds them without looking, on a long walk or after a missed first shot.",
+        links: [["ShopRuger: Marlin cartridge cuff", "srCuff"]] }
+    ] },
+  { id: "dark336", type: "lever", tab: "Marlin 336 Dark", role: "Suppressed, red dot and light", cal: ".30-30", plat: "lever", fa: "marlin-model-336-dark-series",
+    title: "Marlin 336 Dark Series, suppressed, with a red dot and a light", gun: "Marlin Dark Series Model 336 (70902) · .30-30 Winchester · 16.17\" barrel",
+    blurb: "The black lever gun: Marlin's 336 Dark Series in .30-30 with a Holosun red dot on its rail, a SureFire light on the M-LOK handguard and a SilencerCo suppressor in place of the factory brake.",
+    gunWhat: "Marlin's 336 Dark Series is the classic .30-30 deer rifle in modern clothes. Its 16.17-inch cold-hammer-forged barrel (1:11 twist) is threaded 5/8-24 and ships with a radial muzzle brake on it and a thread protector in the box. The nylon-reinforced polymer stock has a removable cheek riser, and both the stock and the anodized aluminum handguard have M-LOK slots and flush cups for QD sling swivels. A Picatinny rail carries an adjustable ghost-ring rear sight, with a fiber-optic front sight with a tritium ring. Major parts are Graphite Black Cerakote, the bolt and lever nitrided, and five rounds go into the tube through the side gate.",
+    gunWhen: "A short, quick rifle for deer in the woods, or for the truck and the ranch: 35.5 inches and 6.9 pounds.",
+    gunBox: ["A thread protector (the radial brake comes installed) and a removable cheek riser", ["mDark", "paDark"]],
+    gunLinks: [["Primary Arms", "paDark", "$1,179.99"], ["Marlin", "mDark", "$1,519 MSRP"]],
+    parts: [
+      { slot: "optic", id: "op-510c", what: "Holosun HS510C on the receiver's Picatinny rail: an open reflex sight with a 65 MOA circle around a 2 MOA dot, a solar panel that backs up the battery and a quick-release mount.",
+        when: "A deer moving through the timber: both eyes open, the circle for a close and fast shot, the dot for a careful one." },
+      { slot: "light", id: "fx-li-m640df", what: "SureFire M640DF Scout Light Pro on the handguard's M-LOK slots: 1,500 lumens, switched by the support hand without letting go of the rifle.",
+        when: "Checking on livestock or a noise outside at night: you have to see and identify before anything else." },
+      { slot: "muzzle", id: "fx-lv-omega300-dt", what: "SilencerCo Omega 300 DT threaded straight onto the barrel with the 5/8x24 mount in its box, in place of the factory radial brake. SilencerCo rates it from 5.56 NATO up to .300 Win Mag, which takes in .30-30.",
+        when: "Shooting on your own land: every rifle shot is loud enough to damage hearing, and a suppressor takes the worst of the blast away. It does not make a rifle silent.",
+        links: [["SilencerCo: Omega 300 DT", "scoOmega"]] }
+    ] },
+  { id: "henryx", type: "lever", tab: "Henry Big Boy X", role: "Red dot and light, .45 Colt", cal: ".45 Colt", plat: "lever", fa: "henry-big-boy-x-model-45colt",
+    title: "Henry Big Boy X Model with a red dot and a light", gun: "Henry Big Boy X Model (H012CX) · .45 Colt · 17.4\" barrel",
+    blurb: "Henry's black lever gun in .45 Colt, the cartridge of a revolver on your belt: Henry's own Picatinny mount on the receiver with a SIG ROMEO5, and a Streamlight on the forend's rail.",
+    gunWhat: "Henry's X Model is its Big Boy lever-action in black. The 17.4-inch round blued barrel is threaded 5/8x24 under a knurled thread protector; the sights are fiber-optic, front and rear; the stock and forend are black synthetic, and the forend carries a short four-slot Picatinny rail and two M-LOK slots. It loads through a gate on the right side or through the removable tube, which holds seven rounds of .45 Colt, and the receiver is drilled and tapped for a scope mount.",
+    gunWhen: "A carbine that shares its cartridge with a .45 Colt revolver: one box of ammunition for both, at the ranch, on a trail or at home.",
+    gunBox: ["A thread protector on the muzzle", ["hX", "smX"]],
+    gunLinks: [["Sportsman's Warehouse", "smX", "$949.99"], ["Henry", "hX", "$1,129 MSRP"], ["American Rifleman", "arX"]],
+    parts: [
+      { slot: "rail", id: "fx-lv-henry-rsmp", what: "Henry's own one-piece Picatinny mount, screwed into the receiver's drilled and tapped holes. Henry makes it for second-generation and steel Big Boys, and every H012 is second generation.",
+        when: "The receiver is drilled for it at the factory, so an optic sits low over the action without changing the rifle.",
+        links: [["KYGUNCO: Henry BB-RSMP", "kyRsmp"], ["OpticsPlanet: which Big Boys it fits", "opRsmp"]] },
+      { slot: "optic", id: "gx-sig-romeo5", tie: "rail", what: "SIG ROMEO5 on Henry's mount, on its low mount: a 2 MOA red dot that switches on when the rifle moves and off when it sits still.",
+        when: "Fast shots with both eyes open, from the porch or the truck: the dot is on before you need it." },
+      { slot: "light", id: "li-protac", what: "Streamlight ProTac Rail Mount HL-X on the forend's short Picatinny rail: 1,000 lumens, with a tail switch and a pressure switch in the box.",
+        when: "A noise at the barn or the back door at night: see what it is before anything else." }
     ] }
 );
