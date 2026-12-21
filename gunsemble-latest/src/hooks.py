@@ -614,3 +614,21 @@ rep('if (!gsxAllowedBrand(fa, o.brand) || ol == null || L == null || !!p.threade
     'if (!gsxAllowedBrand(fa, o.brand) || ol == null || L == null || !!p.threaded !== thr || Math.abs(ol - L) > tol || gsxFacOnlyOther(fa, o)) return;')
 rep('    if (!gsxAllowedBrand(fa, o.brand) || o.id === (cur && cur.id)) return;',
     '    if (!gsxAllowedBrand(fa, o.brand) || o.id === (cur && cur.id) || gsxFacOnlyOther(fa, o)) return;')
+# ---------- break-action shotguns (12-21; fit rules and gsxBaAssemble in real_fit_parts.js, the featured over/unders in
+# real_home_builds.js). Choke tubes drawn as their makers make them: Browning's Midas Grade extended tubes in black
+# oxide with a gold band ("midas"), Browning's extended Invector-DS tubes in chrome ("dsx"), and chokes bored into the
+# barrels with no tube at all ("fixed", Stoeger's Double Defense); a gold-plated blade on a single trigger (Browning's
+# Fire Lite on the 725); a solid recoil pad with no vents and no white line ("solid", Browning's Inflex 2); and the
+# drawn parts named for what the build carries (gsxBaAssemble)
+rep('goe={flush:0,briley:22,carlson:15,ported:38}', 'goe={flush:0,briley:22,carlson:15,ported:38,midas:18,dsx:13,fixed:0}')
+rep('if(u.add("steel",it(r4,c,s-62,s+.4,i,o,32)),n==="flush"){for(let b of[0,180])',
+    'if(u.add("steel",it(r4,c,s-62,s+.4,i,o,32)),n==="flush"||n==="fixed"){if(n==="fixed")return u.build();for(let b of[0,180])')
+rep('f=n==="carlson"?"black":"steel",h=n==="ported"?"gold":n==="carlson"?"aluminum":r===0?"redAnodized":"gold"',
+    'f=n==="carlson"||n==="midas"?"black":n==="dsx"?"steelBright":"steel",h=n==="ported"?"gold":n==="carlson"?"aluminum":n==="midas"?"black":n==="dsx"?"steelBright":r===0?"redAnodized":"gold"')
+rep('u.add(h,fe([...w,[y+10.2,d-1.5],[y,d-1.5]],i,o,36)),u.build()}',
+    'u.add(h,fe([...w,[y+10.2,d-1.5],[y,d-1.5]],i,o,36)),n==="midas"&&u.add("gold",fe([[y-2.6,d-.3],[y-2.6,d+.12],[y-1.2,d+.12],[y-1.2,d-.3]],i,o,36)),u.build()}')
+rep('e==="sst"?i(0,27,2.6,"blued")', 'e==="sst"?i(0,27,2.6,r==="gold"?"gold":"blued")')
+rep('else if(e==="decel")o.add("polymer",Zu([i(-2.4,.1),i(0,.1)],44)),o.add("white"',
+    'else if(e==="solid")o.add("polymer",Zu([i(-2.4,.1),i(0,.1)],44)),o.add("rubber",Zu([i(-25,-4),i(-21,-.9),i(-12,.5),i(-2.4,.25)],44));else if(e==="decel")o.add("polymer",Zu([i(-2.4,.1),i(0,.1)],44)),o.add("white"')
+rep('jLe={thin:12,vent:26,decel:25,leather:18,adjustable:24}', 'jLe={thin:12,vent:26,decel:25,solid:25,leather:18,adjustable:24}')
+hookpost('zbt', 'gsxBaAssemble')

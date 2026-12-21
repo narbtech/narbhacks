@@ -12,7 +12,7 @@
 // muzzle, forend, magazine, grip, charging handle and trigger slots, and the lever-action's barrel, receiver, lever,
 // forend, stock, rail, muzzle, optic and cuff slots, and the rimfire rifle's action, stock, barrel, magazine, rail and
 // optic slots, and the classic semi-automatic's stock, barrel, muzzle, handguard, magazine, trigger, sights and optic
-// mount slots.
+// mount slots, and the break-action shotgun's barrels, chokes, stock, forend and optic slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -59,7 +59,15 @@
     ptSaSocom: M("https://www.springfield-armory.com/m1a-series-rifles/m1a-socom-16-rifles/m1a-socom-16-308-rifle/", "Springfield Armory", "M1A SOCOM 16, AA9626 ($2,129 MSRP): 16.25\" carbon steel barrel, 1:11; proprietary muzzle brake; forward scout-style Picatinny rail for an optic; XS tritium front post, ghost ring rear; black composite stock; one 10-round magazine"),
     ptMini5817: M("https://ruger.com/products/mini14RanchRifle/specSheets/5817.html", "Ruger", "Mini-14 Ranch Rifle, model 5817: 18.50\" cold hammer-forged barrel, 1:9\", no muzzle thread listed; two 20-round magazines; protected blade front sight and adjustable ghost ring rear; integral scope mounts on the receiver for the scope rings in the box, and drilled and tapped for the Picatinny rail in the box; black synthetic stock"),
     ptSaGuide: O("https://www.thearmorylife.com/m1a-scope-mounting-guide/", "The Armory Life (Springfield Armory)", "M1A Scope Mounting Guide, Steve Horsman: the aluminum mount replaces the receiver's stripper clip guide and is screwed and hammered against the side of the receiver; the irons stay usable with the scope off; the author uses the aluminum mount on his SOCOM 16 and Scout M1As"),
-    ptSaCqbSup: O("https://www.thearmorylife.com/suppressing-the-m1a-socom-16-cqb/", "The Armory Life (Springfield Armory)", "Suppressing the M1A SOCOM 16 CQB, Jeremy Tremp, Aug 24, 2025: the muzzle threads are not standard 5/8x24; a muzzle adapter made for the rifle registers on the barrel's threads and shoulder and is held by a set screw, and an adjustable gas plug replaces the factory one")
+    ptSaCqbSup: O("https://www.thearmorylife.com/suppressing-the-m1a-socom-16-cqb/", "The Armory Life (Springfield Armory)", "Suppressing the M1A SOCOM 16 CQB, Jeremy Tremp, Aug 24, 2025: the muzzle threads are not standard 5/8x24; a muzzle adapter made for the rifle registers on the barrel's threads and shoulder and is held by a set screw, and an adjustable gas plug replaces the factory one"),
+    // break-action shotguns
+    ptBrCkFaq: M("https://www.browning.com/support/faq/shotgun-choke-tubes.html", "Browning", "Shotgun choke tubes FAQ: none of the choke tube systems produced by Browning are interchangeable; Invector-DS tubes only fit Browning shotguns with Invector-DS marked on the barrel(s)"),
+    ptBrMidas: M("https://www.browning.com/products/shooting-accessories/choke-tubes/invector-plus/12-gauge-midas-grade-extended-invector-plus-choke-tubes.html", "Browning", "12 Gauge Midas Grade Extended Invector-Plus choke tubes: \"Fits 12 gauge Invector-Plus choke system ONLY\", not for shotguns marked Standard Invector or Invector-DS; the flat choke tube wrench does not fit them"),
+    ptBrDsx: M("https://browning.com/products/shooting-accessories/choke-tubes/invector-ds/12-gauge-extended-invector-ds-choke-tubes.html", "Browning", "12 Gauge Extended Invector-DS choke tubes: for Browning shotguns with Invector-DS barrels only, not for barrels marked Invector-Plus or Standard Invector"),
+    ptBrCxs: M("https://www.browning.com/products/firearms/shotguns/citori/citori-cxs-white.html", "Browning", "Citori CXS White: 12 ga with 28\", 30\" or 32\" barrels (018148304, 018148303, 018148302), 20 ga with 28\" or 30\"; Total Barrel Dynamics (Vector Pro forcing cones, back-boring, Invector-Plus chokes); three extended Midas Grade tubes (Full, Modified, Improved Cylinder) in the box"),
+    ptBr725: M("https://www.browning.com/products/firearms/shotguns/citori-725/citori-725-feather.html", "Browning", "Citori 725 Feather: 12 ga with 26\" or 28\" barrels (0182093005, 0182093004), 20 ga with 26\" or 28\"; Invector-DS flush tubes (Full, Modified, Improved Cylinder) and a T-wrench in the box"),
+    ptStDd: M("https://stoegerindustries.com/node/195", "Stoeger", "Double Defense over/under, item 31089: 20\" barrels, fixed IC and IC chokes; two Picatinny rails for sighting aids and optics; optic ready, drilled and tapped (optic not included); black synthetic stock"),
+    ptBrFf3: M("https://burrisoptics.com/node/153", "Burris", "FastFire 3 (300234, 300236): comes with a detachable Picatinny mount")
   });
 })();
 
@@ -213,6 +221,78 @@ function gsxPartsRimfire(build, slotId, o, fa, gun, def) {
   var w = L.own && L.own[slotId];
   return w ? (typeof w === "string" ? { text: w, src: [L.src] } : { text: w.text, src: w.src }) : null;
 }
+// ---- break-action shotguns (12-21). Only the featured over/unders, and the choke tubes and dot copied for them, are
+// judged. ck: the choke system in the gun's barrels ("plus" Browning Invector-Plus, "ds" Invector-DS, "fixed" chokes
+// bored into the barrels). Browning: none of its choke tube systems are interchangeable, Invector-DS tubes fit only
+// barrels marked Invector-DS, and its Midas Grade extended tubes fit 12 gauge Invector-Plus only. A tube copied for
+// the builds names its system (p.gsxCk); the base list's tubes name none, so on a featured Browning they get a "check"
+// verdict. rail: Stoeger fits Picatinny rails for an optic, so a dot sits on one on its own Picatinny mount (p.gsxPic).
+// lens: the barrel lengths the maker lists for the model (12 gauge); a side-by-side set never goes on an over/under.
+// own: what a featured gun keeps (slot: text).
+var GSX_PARTS_BREAK = {
+  "browning-citori-cxs": { ck: "plus", src: "ptBrCxs", lens: [28, 30, 32], short: "Citori CXS White", lensTxt: "Browning lists the Citori CXS White in 12 gauge with 28-, 30- and 32-inch barrels." },
+  "browning-citori-725-feather": { ck: "ds", src: "ptBr725", lens: [26, 28], short: "725 Feather", lensTxt: "Browning lists the Citori 725 Feather in 12 gauge with 26- and 28-inch barrels." },
+  "stoeger-double-defense-over-under": { ck: "fixed", src: "ptStDd", rail: true, own: {
+    barrels: "Stoeger makes the Double Defense over/under with 20-inch barrels only, with fixed Improved Cylinder chokes; a barrel set is fitted to its receiver at the factory.",
+    stock: "Stoeger lists the Double Defense with its black synthetic stock (a 14 1/2-inch length of pull); the stocks on this list are other over/unders' stocks.",
+    forend: "The Double Defense keeps Stoeger's black synthetic forend; the forends on this list are other over/unders' forends." } }
+};
+var GSX_PARTS_CK = { plus: "Invector-Plus", ds: "Invector-DS" };
+// why a part does not fit a break-action shotgun, or null (gsxPartsNo); check: true asks the owner to check it
+function gsxPartsBreak(build, slotId, o, fa, gun) {
+  var L = GSX_PARTS_BREAK[fa.id], p = o.p || {};
+  if (slotId === "chokes") {
+    if (L && L.ck === "fixed") return { text: "Stoeger lists fixed Improved Cylinder chokes in both barrels of the " + gun + ": they are bored into the barrels, so there is no thread for a tube.", src: [L.src] };
+    var sys = p.gsxCk;
+    if (sys) {
+      var nm = GSX_PARTS_CK[sys], tsrc = sys === "plus" ? "ptBrMidas" : "ptBrDsx";
+      if (L && L.ck) return L.ck === sys ? null : { text: "A Browning " + nm + " tube. The " + gun + "'s barrels take " + GSX_PARTS_CK[L.ck] + " tubes, and Browning says none of its choke tube systems are interchangeable.", src: [tsrc, "ptBrCkFaq", L.src] };
+      if (fa.brand === "Browning") return { check: true, head: "Check fit: Browning's choke systems don't swap", tag: "Check the barrel marking",
+        text: "A Browning " + nm + " tube. Browning makes barrels for Invector-Plus, Invector-DS and Standard Invector tubes, and says none of its choke tube systems are interchangeable: the system is marked on the barrels.", src: ["ptBrCkFaq", tsrc] };
+      return { text: "Browning makes this tube for its own " + nm + " barrels only. The " + gun + " is a " + fa.brand + ".", src: [tsrc] };
+    }
+    if (L && L.ck) return { check: true, head: "Check fit: no choke system named", tag: "Choke system not named",
+      text: "This listing names no choke system. The " + gun + " takes Browning " + GSX_PARTS_CK[L.ck] + " tubes, and Browning says none of its choke tube systems are interchangeable.", src: ["ptBrCkFaq", L.src] };
+    return null;
+  }
+  if (slotId === "optic") {
+    if (L && L.rail) return p.gsxPic ? null : { check: true, head: "Check fit: needs a Picatinny mount", tag: "Needs a Picatinny mount",
+      text: "Stoeger fits the " + gun + " with Picatinny rails for an optic. A dot made for a pistol slide needs a Picatinny mount first, and this listing doesn't include one.", src: [L.src] };
+    if (p.gsxPic) return { check: true, head: "Check fit: needs a Picatinny rail", tag: "Needs a Picatinny rail",
+      text: "This dot comes on a Picatinny mount: check that the " + gun + " has a Picatinny rail, or needs a rib mount with one first (not part of this listing).", src: ["ptBrFf3"] };
+    return null;
+  }
+  if (slotId === "barrels" && L && !(L.own && L.own.barrels)) {
+    if (p.layout === "sxs") return { text: "A side-by-side barrel set, which comes on its own receiver. The " + gun + " is an over/under.", src: [L.src] };
+    if (L.lens && p.len && L.lens.indexOf(p.len) < 0) return { text: L.lensTxt + " There is no " + p.len + "-inch " + L.short + ".", src: [L.src] };
+  }
+  var w = L && L.own && L.own[slotId];
+  return w ? { text: w, src: [L.src] } : null;
+}
+// The drawn parts of a break-action shotgun named for what the build carries (hookpost on the base assemble, zbt, in
+// hooks.py): a tube's constrictions (p.gsxCkNames, under or right barrel first), fixed chokes bored into the barrels
+// (p.gsxFixed), a trigger that describes itself (p.gsxTrig), and on a gun with Picatinny rails (GSX_PARTS_BREAK rail)
+// the rail under the dot instead of a plate clamped to the rib.
+function gsxBaAssemble(res, build) {
+  try {
+    if (!res || !res.parts || !build || !build.picks) return null;
+    var def = gsxPlatDef("breakaction"); if (!def) return null;
+    var opt = function (sid) { var s = def.slots.find(function (x) { return x.id === sid; }), id = build.picks[sid]; return s && id ? s.options.find(function (x) { return x.id === id; }) || null : null; };
+    var ck = opt("chokes"), cp = ck && ck.p || {}, tr = opt("trigger"), tp = tr && tr.p || {};
+    var fa = build.firearmId && typeof cr === "function" ? cr(build.firearmId) : null, L = fa ? GSX_PARTS_BREAK[fa.id] : null;
+    res.parts.forEach(function (p) {
+      var m = /^choke-(under|over|right|left)$/.exec(p.key || "");
+      if (m && (cp.gsxCkNames || cp.gsxFixed)) {
+        var k = m[1] === "under" || m[1] === "right" ? 0 : 1, nm = cp.gsxCkNames ? cp.gsxCkNames[k] : "Improved Cylinder";
+        if (cp.gsxFixed) { p.name = "Fixed choke (" + m[1] + ")"; p.blurb = nm + " choke bored into the " + m[1] + " barrel itself: there is no tube to unscrew or change."; }
+        else p.blurb = nm + " tube in the " + m[1] + " barrel: the constriction that sets how tight the pattern holds.";
+      }
+      if (p.key === "trigger" && tp.gsxTrig) p.blurb = tp.gsxTrig;
+      if (p.key === "optic-plate" && L && L.rail) { p.name = "Top Picatinny rail"; p.blurb = "Stoeger's Picatinny rail on top of the " + fa.model + ", where an optic goes: the dot clamps to it on a Picatinny mount."; }
+    });
+  } catch (e) {}
+  return null;
+}
 // ---- classic semi-automatics (12-21): the M1A, Ruger's Mini-14 and Mini Thirty, the M1 Carbine and others share one
 // platform "in the M1A tradition", whose parts are M1A / M14 parts. Only the featured rifles are judged. own: what a
 // featured rifle keeps (slot: text). thread: the barrel's muzzle thread is not 5/8x24 (Springfield's own blog), so the
@@ -235,7 +315,7 @@ var GSX_PARTS_CLASSIC = {
 function gsxPartsClassic(build, slotId, o, fa, gun, rq) {
   var L = GSX_PARTS_CLASSIC[fa.id]; if (!L) return null;
   if (slotId === "opticMount" && L.saMount && o.id === "cl-om-sa")
-    return { check: true, head: "Check fit: Springfield doesn't recommend it for the SOCOM 16",
+    return { check: true, head: "Check fit: Springfield doesn't recommend it for the SOCOM 16", tag: "Sources disagree",
       text: "Springfield's store lists its 4th Gen aluminum scope mount as \"Not recommended for SOCOM & TANKER models\", though the author of Springfield's own M1A mounting guide uses its aluminum mount on his SOCOM 16. The " + gun + " already has a forward scout-style Picatinny rail for an optic.", src: ["ptSaMount", "ptSaGuide", "ptSaSocom"] };
   if (slotId === "muzzle" && L.thread && rq.indexOf("thread.5/8x24") >= 0)
     return { text: (gsxPartsIsCan(o) ? "A suppressor for 5/8x24 threads. " : "Threaded 5/8x24. ") + "Springfield's own blog, fitting a suppressor to the SOCOM 16 CQB (the same 16.25-inch barrel and short gas system), found its muzzle threads are not standard 5/8x24 and used an adapter made for the rifle, held by a set screw, with an adjustable gas plug.", src: ["ptSaCqbSup", "ptSaSocom"] };
@@ -255,7 +335,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -290,6 +370,7 @@ function gsxPartsNo(build, slotId, o, def) {
     if (plat === "lever") return gsxPartsLever(build, slotId, o, fa, rq, gun);
     if (plat === "rimfire") return gsxPartsRimfire(build, slotId, o, fa, gun, def);
     if (plat === "classic") return gsxPartsClassic(build, slotId, o, fa, gun, rq);
+    if (plat === "breakaction") return gsxPartsBreak(build, slotId, o, fa, gun);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -325,11 +406,13 @@ function gsxPartsGu(def, build, slot, opt) {
     def.id === "bullpup" ? !/^(barrel|muzzle|forend|magazine|grip|chargingHandle|trigger)$/.test(slot.id) :
     def.id === "lever" ? !/^(barrel|receiver|lever|forend|stock|rail|muzzle|optic|cuff)$/.test(slot.id) :
     def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) :
-    def.id === "classic" ? !/^(stock|barrel|muzzle|handguard|magazine|trigger|sights|opticMount)$/.test(slot.id) : true) return null;
+    def.id === "classic" ? !/^(stock|barrel|muzzle|handguard|magazine|trigger|sights|opticMount)$/.test(slot.id) :
+    def.id === "breakaction" ? !/^(barrels|chokes|stock|forend|optic)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
-  return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1 }) : gsxFitV("INCOMPATIBLE", reasons);
+  // a "check" carries its own tag: without one the list would show the long-gun rail tag "If drilled and tapped"
+  return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1, tag: no.tag || "See the reason" }) : gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
