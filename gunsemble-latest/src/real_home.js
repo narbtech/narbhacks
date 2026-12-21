@@ -239,13 +239,16 @@ function gsxShopWithGun(def, build) {
 //   ships in (the hammer-fired platform had no flat dark earth for the Beretta M9A4's slide and frame).
 // GSX_FEAT_LEN[firearmId] = [inches, name]: a firearm drawn on the platform's nearest slide (the hammer-fired pistol's
 //   4.4 and 5 inch slides, the 1911's four) shows its own barrel length and slide on its size button (gsxQuickModel).
-var GSX_FEAT_ADD = {}, GSX_FEAT_SUM = {}, GSX_FEAT_TXT = {}, GSX_FEAT_FIN = {}, GSX_FEAT_ZONES = {}, GSX_FEAT_LEN = {};
+// GSX_FEAT_REN[platform] = { slot: { optionId: patch } }: a catalog part's name or brand corrected where it stands for
+//   every firearm's factory part (the bolt rifle's trigger was "Remington X-Mark Pro" on every maker's rifle).
+var GSX_FEAT_ADD = {}, GSX_FEAT_SUM = {}, GSX_FEAT_TXT = {}, GSX_FEAT_FIN = {}, GSX_FEAT_ZONES = {}, GSX_FEAT_LEN = {}, GSX_FEAT_REN = {};
 // BCM's RECCE-16 MCMR ships with BCM's Mod 0 compensator, Mod 3 grip and Gunfighter charging handle (Rainier Arms);
-// the RPR has a folding, adjustable stock and a threaded medium-contour barrel (Ruger). The A300 Ultima Patrol's
-// factory Picatinny rail (American Rifleman) is in the shotgun optic fit (real_fit_sg.js).
+// the RPR has a folding, adjustable stock and a threaded heavy-contour barrel (Ruger, model 18095; real_home_builds.js
+// names Ruger's own parts with gsxBuildFactory "rpr"). The A300 Ultima Patrol's factory Picatinny rail (American
+// Rifleman) is in the shotgun optic fit (real_fit_sg.js).
 var GSX_FEAT_FAC = {
   ar15: { "bcm-recce-16-mcmr": { muzzle: "af-mz-bcm-comp", grip: "gr-mod3", chargingHandle: "af-ch-bcm-mod4" } },
-  bolt: { "ruger-precision-rifle": { stock: "ba-st-folding", barrel: "ba-bbl-me-24t", muzzle: null } },
+  bolt: { "ruger-precision-rifle": { stock: "ba-st-folding", barrel: "ba-bbl-he-24t" } },
 };
 // A part made for one firearm (p.gsxOnlyFa: its id, or a list of ids) is listed only there, and a part sold only as a
 // set with another (p.gsxWith: [slot, id], such as a compensator's own barrel) only while that one is on (gsxFitHide,
@@ -380,6 +383,11 @@ function gsxFeatAugment(def) {
     if (def.id === "bolt")
       add("rings", "ba-rg-auto", "fx-rg-vortex-pmr34", { brand: "Vortex", name: "Precision Matched Rings, 34 mm, 1.26\" high", price: 158.49,
         blurb: "Matched pair of 34 mm rings, tall enough for a 56 mm objective." });
+    var R = GSX_FEAT_REN[def.id]; // in place, so every index holding the part sees it
+    if (R) Object.keys(R).forEach(function (slotId) {
+      var s = def.slots.find(function (x) { return x.id === slotId; }); if (!s) return;
+      Object.keys(R[slotId]).forEach(function (id) { var o = s.options.find(function (x) { return x.id === id; }); if (o) Object.assign(o, R[slotId][id]); });
+    });
     var Z = GSX_FEAT_ZONES[def.id];
     if (Z) (def.finishZones || []).forEach(function (z) { (Z[z.id] || []).forEach(function (f) { if (z.options.indexOf(f) < 0) z.options.push(f); }); });
     (GSX_FEAT_ADD[def.id] || []).forEach(function (a) {
@@ -483,10 +491,10 @@ var GSX_FEAT = [
   { id: "prs", type: "sniper", tab: "Ruger Precision Rifle", role: "Long-range match rifle", cal: "6.5 CM", plat: "bolt", fa: "ruger-precision-rifle",
     title: "Ruger Precision Rifle, match-ready", gun: "Ruger Precision Rifle · 6.5 Creedmoor · 24\" threaded barrel",
     blurb: "A bolt-action rifle for long-range steel: a Vortex Razor 6-36x scope, a Thunder Beast suppressor and an Atlas bipod.",
-    gunWhat: "Ruger's chassis rifle: a folding, adjustable stock and a threaded 24-inch barrel in 6.5 Creedmoor, a cartridge that drifts little in the wind.",
+    gunWhat: "Ruger's chassis rifle in 6.5 Creedmoor, a cartridge that drifts little in the wind: a heavy-contour 24-inch barrel threaded 5/8-24 with Ruger's muzzle brake, a Marksman Adjustable trigger (2.25 to 5 lb), a 15-inch M-LOK handguard and a folding stock that adjusts for length of pull and comb height. It weighs 12.5 pounds bare.",
     gunWhen: "Steel targets at 1,000 yards, a precision rifle match, or a long-range hunt.",
-    gunBox: ["A folding, adjustable stock and a threaded, medium-contour 24-inch barrel", "rugRpr"],
-    gunLinks: [["Ruger", "rugRpr"]],
+    gunBox: ["Two 10-round Magpul PMAG magazines, Ruger's muzzle brake on the barrel and a 20 MOA Picatinny rail, already fitted", "rugRpr"],
+    gunLinks: [["Primary Arms", "paRpr", "$1,649.99"], ["Ruger", "rugRpr"]],
     parts: [
       { slot: "optic", id: "ba-op-razor56", what: "Vortex Razor HD Gen III 6-36x56, first focal plane: the reticle's holdover marks stay correct at every zoom.",
         when: "A precision rifle match with steel from 300 to 1,000 yards: dial or hold for each distance and watch your hits." },
@@ -704,11 +712,18 @@ function gsxLawChip(F, on) {
   if (!F) return null;
   return gsxH("span", { key: "law", className: "gsxh-chip law-" + F.level, "data-testid": "home-lawflag", "data-level": F.level }, gsxIcon(F.level === "bad" ? "bad" : "warn", 12), (on ? "" : "If added: ") + F.t);
 }
+// a part's maker and name, the maker left out where the name already starts with it ("Thunder Beast Arms Ultra 9
+// suppressor (Gen2)", not "Thunder Beast Arms Thunder Beast Arms ..."), and where it is "Factory" unless keepFactory
+function gsxFeatPartName(o, keepFactory) {
+  if (!o) return "";
+  var b = o.brand && (keepFactory || o.brand !== "Factory") ? String(o.brand) : "";
+  return (b && String(o.name || "").toLowerCase().indexOf(b.toLowerCase()) !== 0 ? b + " " : "") + (o.name || "");
+}
 function GsxFeatCard(props) {
   var R = gsxR(), p = props.p, o = props.o, on = props.on, txt = GSX_FEAT_TXT[p.id] || {};
   var d = o ? Da(o) : null, links = gsxFeatLinks(o, p.links || txt.links);
   var rules = ((o && o.regulatory) || []).map(function (r) { return GSX_FEAT_RULE[r]; }).filter(function (r, i, a) { return r && a.indexOf(r) === i; });
-  var nm = o ? o.brand + " " + o.name : p.id, can = !!(o && (o.regulatory || []).indexOf("nfa.suppressor") >= 0);
+  var nm = o ? gsxFeatPartName(o, true) : p.id, can = !!(o && (o.regulatory || []).indexOf("nfa.suppressor") >= 0);
   return gsxH("article", { className: "gsxh-card" + (on ? "" : " off"), style: { "--d": props.i * 40 + "ms" }, "data-testid": "home-part", "data-part": p.id, "data-on": on ? "true" : "false" },
     gsxH("div", { className: "gsxh-ch" },
       gsxH("div", { style: { minWidth: 0 } },
@@ -739,7 +754,7 @@ function GsxFeatGun(props) {
       var id = build.picks[sl.id]; if (!id || mine[sl.id]) return;
       var o = gsxFeatOpt(def, sl.id, id); if (!o) return;
       var d = Da(o); amount += d.amount || 0; if (d.kind === "sample") sample = true;
-      names.push(o.brand && o.brand !== "Factory" ? o.brand + " " + o.name : o.name);
+      names.push(gsxFeatPartName(o));
     });
   }
   var price = fa ? T && T.base : null, links = [];

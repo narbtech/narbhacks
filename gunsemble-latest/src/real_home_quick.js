@@ -172,7 +172,9 @@ function gsxQuickLike(a, b) {
   if (!a || !b) return 0;
   var strip = function (o) { return ((o.brand || "") + " " + (o.name || "")).toLowerCase().replace(/[\d.]+\s*("|-inch| inch|in\b)?/g, "").replace(/\s+/g, " ").trim(); };
   var thr = function (o) { return /thread/i.test(o.name || "") || !!(o.p && o.p.threaded); };
-  return (a.brand === b.brand ? 2 : 0) + (strip(a) === strip(b) ? 3 : 0) + (thr(a) === thr(b) ? 1 : 0);
+  // the same barrel contour breaks a tie (a maker's own heavy barrel is most like the platform's heavy ones)
+  var con = a.p && b.p && a.p.contour && a.p.contour === b.p.contour ? 0.5 : 0;
+  return (a.brand === b.brand ? 2 : 0) + (strip(a) === strip(b) ? 3 : 0) + (thr(a) === thr(b) ? 1 : 0) + con;
 }
 // One more part change that lets an option go on: a threaded barrel of the same length for a suppressor, the
 // optic-cut slide for a red dot, the rail frame for a light, a scope mount. Returns null when the option fits as it
@@ -204,7 +206,12 @@ function gsxQuickModel(def, build) {
   if (!Q || !build) return [];
   var rows = [], lenSlot = gsxQuickSlot(def, Q.len), curLenOpt = lenSlot ? gsxQuickOpt(def, Q.len, build.picks[Q.len]) : null;
   var cal = Q.cal ? gsxQuickCal(curLenOpt) : null;
-  var name = function (o) { return o ? (o.brand && o.brand !== "Factory" && o.brand !== "Gunsemble" ? o.brand + " " : "") + o.name : ""; };
+  // the maker's name in front, unless the part's name starts with it ("Thunder Beast Arms Ultra 9 suppressor")
+  var name = function (o) {
+    if (!o) return "";
+    var b = o.brand && o.brand !== "Factory" && o.brand !== "Gunsemble" ? o.brand : "";
+    return (b && String(o.name || "").toLowerCase().indexOf(b.toLowerCase()) !== 0 ? b + " " : "") + o.name;
+  };
   // a part the firearm ships with is in the firearm's price, so its button says so rather than showing a price the
   // total does not add (gsxQ1Post)
   var priced = function (o, slotId) {
