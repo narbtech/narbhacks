@@ -49,6 +49,13 @@ rep('()=>rMe(hr,Vt,gt)', '()=>gsxSlingAR(hr,Vt,gt)')
 rep('()=>DAe(Y,te,ce)', '()=>gsxSlingBolt(Y,te,ce)')
 rep('()=>NTe(ce,he,ae)', '()=>gsxSlingSG(ce,he,ae)')
 rep('()=>Kke(he,Te[0],Te[1],Ne[0],Ne[1])', '()=>gsxSlingAK(he,Te[0],Te[1],Ne[0],Ne[1])')
+rep('()=>XEe(te,ce,Y)', '()=>gsxSlingLever(te,ce,Y,me)')
+rep('()=>JIe(te,he,ae)', '()=>gsxSlingRF(te,he,ae)')
+rep('()=>K9e(Y,he,ae)', '()=>gsxSlingClassic(Y,he,ae,!!x)')
+rep('()=>WPe(he,ae)', '()=>gsxSlingPCC(he,ae)')
+# the classic's swivels were 27.8 mm inside, too narrow for the 1.25 in M1907 sling: redrawn in round wire
+rep('H("classic/fswivel",b9e)', 'H("classic/fswivel",gsxClSwivelF)')
+rep('H("classic/rswivel",H9e)', 'H("classic/rswivel",gsxClSwivelR)')
 # the back sling point sat 34 mm under the buffer tube, which on skeleton stocks (BCM Gunfighter, STR) is the open
 # window: the swivel hung in mid-air. Now it goes into the QD cup each stock draws (src/real_sling.js gsxSlRearPt)
 rep('[Te?-420:-330,Te?-40:-34,-(be+5)]', 'gsxSlRearPt(Le,Te,be)')
