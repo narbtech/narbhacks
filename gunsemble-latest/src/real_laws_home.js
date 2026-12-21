@@ -333,13 +333,16 @@ function gsxRfEval(code, X, ev) {
 // "threaded barrel designed to accommodate a flash suppressor, muzzle break, or muzzle compensator"), Rhode Island (H 5436
 // Sub A, (iv): "A threaded barrel", read 2026-12-21) and New Jersey's two-feature guideline name it for any semi-automatic
 // rifle that takes a detachable magazine, and the only rimfire guns they leave out are tube-fed .22s. So a semi-automatic
-// rimfire rifle's threaded barrel counts too. States whose feature test says centerfire (California, Washington: RCW
+// rimfire rifle's threaded barrel counts too, and so does a classic semi-automatic's (the M1A's 16.25" barrel threaded
+// 5/8x24, a threaded Mini Thirty). States whose feature test says centerfire (California, Washington: RCW
 // 9.41.010(2)(a)(iv) "semiautomatic, center fire rifle", read 2026-12-21) still skip rimfire guns. A stand-in barrel on an
 // unchanged factory build counts only when the maker's listing says the barrel is threaded, as in the base test.
+// p.gsxLawThreaded: a barrel threaded at the muzzle for its own device but not to a common pitch, which the fit rules and
+// the drawing treat as unthreaded (the SOCOM 16: Springfield's blog says its muzzle threads are not 5/8x24).
 function gsxRimThr(def, build, X) {
-  if (X.type !== "rifle.rimfire" || !X.semi || X.f.threaded) return;
+  if ((X.type !== "rifle.rimfire" && X.type !== "rifle.classic") || !X.semi || X.f.threaded) return;
   var b = gsxOpt(def, build, "barrel"), p = (b && b.p) || {};
-  if (!b || p.threaded === false || !(p.threaded === true || (b.tags || []).indexOf("threaded") >= 0)) return;
+  if (!b || (!p.gsxLawThreaded && (p.threaded === false || !(p.threaded === true || (b.tags || []).indexOf("threaded") >= 0)))) return;
   var si = null;
   try { si = gsxStock(def, build); } catch (e) {}
   var stand = !!(si && si.standIn.barrel && build.picks && build.picks.barrel === si.stock.picks.barrel);

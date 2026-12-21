@@ -145,8 +145,8 @@ function gsxQuickLen(o) { var p = o && o.p; var v = p ? (p.len != null ? p.len :
 function gsxQuickCal(o) { return o && o.p && o.p.cal === "300blk" ? "300blk" : "556"; }
 function gsxQuickLenText(v) { return (Math.round(v * 100) / 100) + '"'; }
 // A part made for one factory gun shows only on that gun (gsxFeatOnlyHide in real_home.js), and a part that does not fit
-// the firearm on the build (gsxPartsNo, real_fit_parts.js) is not offered at all
-function gsxQuickHidden(build, o, slotId, def) { try { return !!gsxFeatOnlyHide(build, o) || !!(slotId && gsxPartsNo(build, slotId, o, def)); } catch (e) { return false; } }
+// the firearm on the build (gsxPartsNo, real_fit_parts.js) is not offered at all; a "check" verdict keeps its button
+function gsxQuickHidden(build, o, slotId, def) { try { if (gsxFeatOnlyHide(build, o)) return true; var no = slotId && gsxPartsNo(build, slotId, o, def); return !!(no && !no.check); } catch (e) { return false; } }
 function gsxQuickBlocked(def, build, slotId, o) {
   if (!o || build.picks[slotId] === o.id) return null;
   try { return def.blocked(build, slotId, o) || null; } catch (e) { return null; }

@@ -529,7 +529,8 @@ var GSX_FEAT = [
 ];
 // ---------- browsing: firearm type first, then caliber (Dominic, 2026-12-20). A type with no builds is not shown.
 var GSX_FEAT_TYPES = [["ar", "AR rifles", "AR rifle"], ["handgun", "Handguns", "Handgun"], ["sniper", "Sniper rifles", "Sniper rifle"], ["shotgun", "Shotguns", "Shotgun"],
-  ["ak", "AK rifles", "AK rifle"], ["pcc", "Pistol-caliber carbines", "Pistol-caliber carbine"], ["bullpup", "Bullpups", "Bullpup"], ["lever", "Lever-actions", "Lever-action"], ["rimfire", "Rimfire", "Rimfire"]];
+  ["ak", "AK rifles", "AK rifle"], ["pcc", "Pistol-caliber carbines", "Pistol-caliber carbine"], ["bullpup", "Bullpups", "Bullpup"], ["lever", "Lever-actions", "Lever-action"], ["rimfire", "Rimfire", "Rimfire"],
+  ["classic", "Classic semi-autos", "Classic semi-auto"]];
 // a build's cal is the short code (also the watermark behind the total); this is the name on the caliber chips
 var GSX_FEAT_CALS = { "5.56": "5.56 NATO", ".300 BLK": ".300 Blackout", ".308": ".308 Winchester", "6.5 CM": "6.5 Creedmoor", "12 GA": "12 gauge", "9MM": "9mm", ".45": ".45 ACP",
   "10MM": "10mm Auto", ".357": ".357 Magnum", "7.62x39": "7.62x39mm", ".22 LR": ".22 LR" };
