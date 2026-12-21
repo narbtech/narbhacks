@@ -629,3 +629,7 @@ rep('case"light":return qgt(t)?$Re(r,_ae(RV(t)))===null?"Too little rail on this
 # build sounds as if no other handgun is listed. Same facts, said of GLOCK's pistols only.
 rep('Only Gen 3 Glocks are on it; the new Glock V models were not yet listed as of May 2026.',
     'Of GLOCK\'s pistols, only Gen 3 models are on it; the new GLOCK V models were not yet listed as of May 2026.')
+
+# Assault-weapon line (12-21): the base wrote "This build has threaded barrel."; gsxLawWords (real_laws_home.js) gives
+# each listed feature its article: "This build has a threaded barrel."
+rep('"This build has " + labels.join(", ") + (need > 1', '"This build has " + gsxLawWords(labels) + (need > 1')
