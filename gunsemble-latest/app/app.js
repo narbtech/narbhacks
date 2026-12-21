@@ -2791,6 +2791,9 @@ function gsxArStock(t) {
       .sdf("rubber", gsxButtPad(-399, -96, 18.5, 16, 12), 0.75, { lip: 1.3 })
       .kit("steel", le(4, -400, -390, -20, 0, 12), le(4, -400, -390, -70, 0, 12), Q(9, -21.5, 21.5, -306, 3, 20), Q(9, -21.5, 21.5, -352, 3, 20)).out();
   }
+  if (t === "ctr") {
+    try { var ctr = gsxCtrStock(); if (ctr) return ctr; } catch (e) { gsxRErr("gsxCtrStock", e); }
+  }
   var st = GSX_AR_STOCKS[t] || (K6e[t] ? { outline: K6e[t].outline, windows: K6e[t].windows, half: K6e[t].half, butt: K6e[t].butt, toe: K6e[t].toe, latch: K6e[t].latch, tubes: K6e[t].tubes, riser: K6e[t].riser } : null);
   if (!st) return null;
   var P = gsxPart().sdf("furniture", gsxStockBody(st), 1.05, { lip: 1.6 });
@@ -2814,6 +2817,140 @@ function gsxArStock(t) {
   if (st.riser) P.sdf("furniture", GSXS.extrude(gsxShape([[-282, 20], [-282, 28], [-290, 32], [-372, 32], [-380, 28], [-380, 20]], 4), 15, 5), 0.8);
   if (t === "sopmod") P.kit("steel", it(6.5, 4.4, 0, 1).rotateY(Math.PI / 2).translate(-300, -12, st.half - 0.2), it(6.5, 4.4, 0, 1).rotateY(-Math.PI / 2).translate(-300, -12, -st.half + 0.2));
   else if (GSX_AR_STOCKS[t] == null) P.kit("steel", Q(4.5, st.half - 1, st.half + 0.4, -312, -24, 16), Q(4.5, -st.half - 0.4, -st.half + 1, -312, -24, 16));
+  return P.out();
+}
+
+// ---------- Magpul CTR carbine stock (MAG310), drawn to the real stock: the side profile traced from a side photo of
+// it (primaryarms MAG310-BLK_00.jpg, 7.733 px/mm, which matches Magpul's 7.0 in length and 5.2 in height) and
+// Magpul's figures (1.7 in wide at most, a 0.30 in rubber butt pad). x forward, y up, the buffer tube's axis at y = 0
+// with the housing's top 19.5 above it and the front face at x -246, where the base put its stock. The housing round
+// the tube is full width (19 a side at the front, 20.2 at the back) down to a ledge 15 under the axis; below it the
+// frame is an I-beam (a rim round every edge, the web 3 mm in) with the A-frame window, a slot in the rear column, one
+// in the diagonal strut and the toe's lanyard hole. Two long slots and a short one open the housing into the tube
+// channel, with a plain panel between them (no markings). The QD sling boss sits at the window's top rear corner with
+// a steel cup through it; the friction-lock lever hangs under the housing from a pin at its front, its tail ribbed
+// underneath; the release latch fills the front under the housing (a pivot screw near its front, finger ridges along
+// its lower edge, a small pin behind its chamfer); the rubber pad's front is toothed against the frame, its back ribbed.
+var GSX_CTR = {
+  // frame outline without the pad: [x, y, fillet]
+  body: [[-246.7, 19.5, 4], [-246.0, 3.0], [-246.3, -12.0], [-247.3, -25.0], [-248.3, -32.7, 2.5], [-262.0, -32.4], [-275.4, -31.6, 4],
+    [-310.5, -54.4, 1], [-378.9, -101.5, 4], [-382.6, -108.6, 5], [-388.5, -112.2, 4], [-400.9, -112.3, 1.5],
+    [-401.8, -101.9], [-403.0, -85.4], [-404.8, -67.4], [-407.0, -49.7], [-408.7, -38.0], [-410.7, -25.4], [-413.2, -12.1], [-414.6, -3.0],
+    [-414.9, 2.0], [-414.8, 19.0, 1], [-414.0, 20.6, 1], [-412.4, 20.9, 1], [-410.0, 20.8, 1], [-408.2, 19.5, 1.5]],
+  // the housing round the tube: the frame's outline down to the ledge 15.5 under the axis
+  house: [[-246.7, 19.5, 4], [-246.0, 3.0], [-246.3, -12.0], [-246.6, -15.5, 1.5], [-412.6, -15.5, 1], [-413.2, -12.1], [-414.6, -3.0], [-414.9, 2.0],
+    [-414.8, 19.0, 1], [-414.0, 20.6, 1], [-412.4, 20.9, 1], [-410.0, 20.8, 1], [-408.2, 19.5, 1.5]],
+  // the A-frame window: top edge under the housing, front edge at the latch, the diagonal strut, the rear column and
+  // round the QD boss (9.3 from its centre)
+  win: [[-366.5, -23.2, 2.5], [-320.6, -23.4, 3], [-316.9, -28.5], [-317.1, -31.8, 2], [-319.2, -35.1, 3], [-386.3, -85.9, 4.5], [-390.8, -44.0, 3],
+    [-389.0, -38.7], [-386.4, -38.7], [-383.9, -38.1], [-381.7, -36.8], [-379.9, -35.0], [-378.7, -32.7, 1.5]],
+  // through slots: [ax, ay, bx, by, r]
+  holes: [[-398.9, -39.0, -395.6, -66.1, 2.5], [-366.8, -81.6, -343.2, -64.0, 2.0], [-394.2, -102.4, -390.5, -102.4, 2.5]],
+  // the frame's back edge (the pad's joint) and the pad's back, by height
+  joint: [[19, -414.8], [2, -414.9], [-3, -414.6], [-12.1, -413.2], [-25.4, -410.7], [-38, -408.7], [-49.7, -407.0], [-67.4, -404.8], [-85.4, -403.0], [-101.9, -401.8], [-112.3, -400.9]],
+  back: [[11.7, -423.7], [0.9, -423.7], [-6.8, -422.9], [-15.4, -421.4], [-22.9, -419.9], [-35.1, -417.9], [-46.7, -416.0], [-58.6, -414.5], [-72.1, -412.9], [-85.4, -411.6], [-101.9, -410.6], [-106.5, -410.1]],
+  pad: [[-416.0, 19.0, 0.8], [-424.0, 19.0, 6], [-423.7, 0.9], [-422.9, -6.8], [-421.4, -15.4], [-419.9, -22.9], [-417.9, -35.1], [-416.0, -46.7], [-414.5, -58.6],
+    [-412.9, -72.1], [-411.6, -85.4], [-410.6, -101.9], [-409.6, -111.5, 5], [-402.1, -111.5, 0.8], [-403.0, -101.9], [-404.2, -85.4], [-406.0, -67.4],
+    [-408.2, -49.7], [-409.9, -38.0], [-411.9, -25.4], [-414.4, -12.1], [-415.8, -3.0], [-416.1, 2.0]],
+  qd: [-387.4, -29.5], qdR: 7.8, qdHalf: 12.6, cupR: 6.0, boreR: 4.85,
+  lever: [[-319.6, -16.5, 1.5], [-319.6, -26.6, 1.8], [-329.0, -27.8, 4], [-363.0, -37.6, 1.5], [-366.4, -36.8, 1.5], [-366.7, -30.4, 1.5], [-363.8, -28.4, 1],
+    [-351.7, -23.0, 2], [-335.0, -16.5, 2]],
+  pin: [-326.7, -20.5],
+  latch: [[-305.5, -29.8, 1], [-292.2, -15.9, 1], [-251.2, -15.9, 2.5], [-251.2, -32.1, 2.5], [-274.8, -32.1, 4], [-305.5, -52.0, 1.5]],
+  screw: [-254.4, -26.0], pin2: [-305.2, -22.9]
+};
+// x at height y from a [y, x] table running down
+function gsxYTab(T, y) {
+  if (y >= T[0][0]) return T[0][1];
+  for (var i = 1; i < T.length; i++) if (y >= T[i][0]) { var a = T[i - 1], b = T[i]; return b[1] + (a[1] - b[1]) * (y - b[0]) / (a[0] - b[0]); }
+  return T[T.length - 1][1];
+}
+// closed outline of a slot of radius r between the centres a and b
+function gsxStadium(ax, ay, bx, by, r, n) {
+  var a0 = Math.atan2(by - ay, bx - ax), out = [], i;
+  n = n || 8;
+  for (i = 0; i <= n; i++) { var t = a0 - Math.PI / 2 + Math.PI * i / n; out.push([bx + r * Math.cos(t), by + r * Math.sin(t)]); }
+  for (i = 0; i <= n; i++) { var u = a0 + Math.PI / 2 + Math.PI * i / n; out.push([ax + r * Math.cos(u), ay + r * Math.sin(u)]); }
+  return out;
+}
+// a rounded slot [x0, x1] x [y0, y1] (corner radius r) cut in from each side down to |z| = zIn (a number or fn(x))
+function gsxSideSlot(x0, x1, y0, y1, r, zIn) {
+  var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = (x1 - x0) / 2 - r, hy = (y1 - y0) / 2 - r;
+  return { f: function (x, y, z) {
+    var qx = Math.abs(x - cx) - hx, qy = Math.abs(y - cy) - hy, ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+    return Math.max(Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(qx, qy), 0) - r, (typeof zIn === "function" ? zIn(x) : zIn) - Math.abs(z));
+  }, b: [x0, y0, -30, x1, y1, 30] };
+}
+// grooves across a straight edge: from a along the unit direction u, n the edge's outward normal; grooves every p
+// (centred on whole multiples of p) for s in [s0, s1], gw wide, dp deep into the face, across |z| < zh
+function gsxEdgeGrooves(ax, ay, ux, uy, nx, ny, s0, s1, p, gw, dp, zh) {
+  var xs = [], ys = [];
+  [s0, s1].forEach(function (s) { [-dp - 0.5, 3].forEach(function (d) { xs.push(ax + ux * s + nx * d); ys.push(ay + uy * s + ny * d); }); });
+  return { f: function (x, y, z) {
+    var px = x - ax, py = y - ay, s = px * ux + py * uy, dn = px * nx + py * ny, m = s - p * Math.round(s / p);
+    return Math.max(Math.abs(m) - gw / 2, -dn - dp, dn - 3, s0 - s, s - s1, Math.abs(z) - zh);
+  }, b: [Math.min.apply(null, xs) - gw, Math.min.apply(null, ys) - gw, -zh, Math.max.apply(null, xs) + gw, Math.max.apply(null, ys) + gw, zh] };
+}
+function gsxCtrStock() {
+  var C = GSX_CTR;
+  var H = function (x) { return 19.0 + 1.2 * gsxSm((-255 - x) / 140); };
+  var PW = function (y) { return 20.6 - 4.6 * gsxSm((-15 - y) / 90); };
+  var loops = [GSXS.fillet(C.body), GSXS.fillet(C.win)];
+  C.holes.forEach(function (h) { loops.push(gsxStadium(h[0], h[1], h[2], h[3], h[4], 8)); });
+  var S = GSXS.shape(loops, 0.35), jx = function (y) { return gsxYTab(C.joint, y); };
+  // the frame 11.5 a side with its edges rounded; webs 3 mm in (8.6 a side) wherever a point is over 2.6 from every
+  // edge: down the struts, the toe and the rear column (below the window's top, and up to the housing behind the
+  // boss), never in the strip round the lever's pin, the latch's pocket or the ridge along the pad
+  var frame = GSXS.extrude(S, 11.5, 1.8);
+  var web = function (yTop, xEnd) {
+    return { f: function (x, y, z) { return Math.max(S.d(x, y) + 2.6, y - yTop, x - xEnd, jx(y) + 5.5 - x, 8.6 - Math.abs(z)); }, b: [-412, -112, -14, xEnd, yTop, 14] };
+  };
+  frame = GSXS.sub(frame, 1.2, web(-25.5, -313.0), web(-17.5, -392.5));
+  // the housing round the tube (19 a side at the front, 20.2 at the back) down to the ledge; its top edges rounded 5
+  // (the sloping cheek weld), its lower edges 2.2
+  var house = GSXS.extrude(gsxShape(C.house, 0, 0.35), function (x) { return H(x); }, function (x, y) { return 2.2 + 2.8 * gsxSm((y - 6) / 10) + 0.8 * gsxSm((x + 252) / 3); });
+  // the ridge along the pad's joint, as wide as the pad; the front wall that frames the latch
+  var rp = C.joint.map(function (p) { return [p[1], p[0]]; }).concat(C.joint.slice().reverse().map(function (p) { return [p[1] + 5.5, p[0]]; }));
+  var ridge = GSXS.extrude(gsxShape(rp, 0, 0.3), function (x, y) { return PW(y) - 0.2; }, 2.0);
+  var body = GSXS.blend(1.0, frame, house, ridge, GSXS.box(-251.8, -248.1, -32.4, -14.0, -13.6, 13.6, 1.2),
+    GSXS.cyl("z", -C.qdHalf, C.qdHalf, C.qd[0], C.qd[1], C.qdR, 0.8));
+  body = GSXS.sub(body, 0.6,
+    GSXS.cyl("x", -404, -240, 0, 0, 15.3, 0),                                      // the tube channel
+    GSXS.cyl("z", -30, 30, C.qd[0], C.qd[1], C.cupR, 0),                            // the QD cup's seat
+    gsxSideSlot(-391.2, -362.0, -10.2, -4.9, 2.65, 12), gsxSideSlot(-300.8, -271.6, -10.2, -4.9, 2.65, 12),
+    gsxSideSlot(-402.3, -398.1, -11.0, -4.6, 1.4, 12));
+  var P = gsxPart().sdf("furniture", body, 1.05, { lip: 1.6 });
+  // the plain panel between the slots carries Magpul's lettering on the real stock: left plain here (no markings)
+  // friction-lock lever: pin at the front, the tail's underside ribbed
+  var lev = GSXS.extrude(gsxShape(C.lever, 0, 0.25), 10.5, 1.5);
+  lev = GSXS.sub(lev, 0.25, gsxEdgeGrooves(-329.0, -27.8, -0.961, -0.277, 0.277, -0.961, 22, 33.5, 1.9, 0.8, 0.6, 12));
+  P.sdf("furniture", lev, 0.5, { lip: 1.2 });
+  // release latch: finger ridges along its lower edge
+  var lat = GSXS.extrude(gsxShape(C.latch, 0, 0.25), 13.2, 2.0);
+  lat = GSXS.sub(lat, 0.3, gsxEdgeGrooves(-305.5, -52.0, 0.839, 0.544, 0.544, -0.839, 1.5, 24, 2.7, 1.1, 0.8, 15));
+  P.sdf("furniture", lat, 0.55, { lip: 1.2 });
+  // rubber pad: back ribbed (fading at the edges), teeth along the front against the frame's joint
+  var pad = GSXS.extrude(gsxShape(C.pad, 0, 0.25), function (x, y) { return PW(y); }, 3.0);
+  pad = GSXS.displace(pad, function (x, y, z) {
+    if (y > 11 || y < -106) return 0;
+    var xb = gsxYTab(C.back, y), k = gsxSm((xb + 2.5 - x) / 1.5) * (1 - gsxSm((Math.abs(z) - (PW(y) - 2.6)) / 1.2)) * gsxSm((11 - y) / 3) * gsxSm((y + 106) / 3);
+    return k * 0.3 * Math.cos(y * Math.PI * 2 / 2.6);
+  }, 0.35);
+  P.sdf("rubber", pad, 0.7, { lip: 1.3 });
+  // the pad's teeth in the joint below the housing (2.2 mm pitch, 0.9 high), seen from the sides: a zigzag band
+  // following the joint and the pad's width
+  var tz = [], tb = [];
+  for (var k = 0, yy = -11; yy > -108.9; k++, yy -= 1.1) { var xf = jx(yy) - 1.2; tz.push([xf + (k % 2 ? 0.95 : 0.05), yy]); tb.push([xf - 0.5, yy]); }
+  var tg = q(N(tz.concat(tb.reverse())), 0, 1), tp = tg.attributes.position;
+  for (var i2 = 0; i2 < tp.count; i2++) tp.setZ(i2, PW(tp.getY(i2)) - 2.6 + tp.getZ(i2) * 1.9);
+  tp.needsUpdate = true; tg.computeVertexNormals();
+  P.kit("rubber", tg, Ur(tg));
+  // steel QD cup through the boss; the lever's pin, the latch's pivot screw (hex socket) and the small pin
+  var c = C.cupR, qc = C.qd, s = C.screw;
+  P.kit("steel", it(c, C.boreR, -C.qdHalf + 0.3, C.qdHalf - 0.3, 0, 0, 32).rotateY(Math.PI / 2).translate(qc[0], qc[1], 0));
+  P.kit("blued", Q(3.3, -11.9, 11.9, C.pin[0], C.pin[1], 24), Q(1.7, 11.7, 12.4, C.pin2[0], C.pin2[1], 16), Q(1.7, -12.4, -11.7, C.pin2[0], C.pin2[1], 16),
+    Q(2.3, 12.9, 13.8, s[0], s[1], 20), Q(2.3, -13.8, -12.9, s[0], s[1], 20));
+  P.kit("black", Q(1.05, 13.74, 13.86, s[0], s[1], 6), Q(1.05, -13.86, -13.74, s[0], s[1], 6));
   return P.out();
 }
 
@@ -20461,6 +20598,8 @@ function gsxSlBuild(fn, face, opt) {
 function gsxSlRearPt(st, fixed, half) {
   if (fixed) return [-420, -40, -(half + 5)];
   if (st === "sopmod") return [-300, -12, -(half + 5)];
+  // the Magpul CTR as drawn to the real stock: its QD cup at the window's top rear corner (src/real_ar.js GSX_CTR)
+  if (st === "ctr" && typeof GSX_CTR !== "undefined") return [GSX_CTR.qd[0], GSX_CTR.qd[1], -(GSX_CTR.qdHalf + 5)];
   if (typeof K6e !== "undefined" && K6e[st] && !(typeof GSX_AR_STOCKS !== "undefined" && GSX_AR_STOCKS[st])) return [-312, -24, -(half + 5)];
   return [-330, -21, -(half + 5)];
 }
