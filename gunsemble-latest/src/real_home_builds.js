@@ -1034,3 +1034,131 @@ GSX_FEAT.push(
         links: [["Rugged fixed barrel spacer", "rugSpacer"], ["Rugged Obsidian9", "rugObs9"]] }
     ] }
 );
+
+// ==========================================================================
+// Bullpups: a suppressed Tavor X95, a Springfield Hellion with a red dot and magnifier, and FN's 5.7x28 PS90
+// ==========================================================================
+GSX_FEAT_CALS["5.7x28"] = "5.7x28mm";
+
+// ---------- prices read 2026-12-21 (KYGUNCO shows the PS90's price only in the cart, so its total is FN's MSRP)
+gsxBuildFaPrice("iwi-tavor-x95-16-5", 1749.99, "retail", "KYGUNCO", "https://www.kygunco.com/product/iwi-israel-weapon-industries-xb16-tavor-x95-16.5-5.56-301-flattop-black", "IWI Tavor X95 XB16, 5.56 NATO, 16.5\", flat-top, black, 30 rounds");
+gsxBuildFaPrice("springfield-armory-hellion", 1713.99, "retail", "KYGUNCO", "https://www.kygunco.com/product/springfield-armory-hl916556b-hellion-5.56-16-30rd", "Springfield Armory Hellion, 5.56, 16\", 30 rounds (HL916556B)");
+gsxBuildFaPrice("fn-ps90", 2330, "msrp", "FN America", "https://fnamerica.com/products/rifles/fn-ps90-standard", "FN PS90 Standard, matte black, 30 rounds (3848950460)");
+gsxBuildPrice("mg-hm3x", 209.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/red-dots/holosun-3x-magnifier/p/1532006", "Holosun HM3X 3x magnifier (HM3X)");
+gsxBuildPrice("lg-hbi-ps90-micro", 104, "retail", "Bauer Precision", "https://www.bauer-precision.com/hb-industries-fn-p90-ps90-low-profile-optic-mounts", "HB Industries FN P90 / PS90 low profile optic mount, Aimpoint Micro footprint");
+gsxBuildPrice("fx-bu-rc2-warcomp", 1498, "msrp", "SureFire", "https://www.surefire.com/socom556-rc2/", "SOCOM556-RC2 $1,329 + WARCOMP $169 (SureFire)");
+
+// ---------- sources for how each rifle ships
+gsxBuildSrc("iwiX95", "IWI US: Tavor X95 ($1,999 MSRP for the 5.56 16.5\" models XB16, XFD16 and XG16; long-stroke gas piston and closed rotating bolt; cold-hammer-forged, chrome-lined CrMoV barrel with a 1:7 twist; A2-style flash hider on 1/2x28 threads; folding front blade sight with a tritium insert and an aperture rear sight; Picatinny rails at 3, 6 and 9 o'clock under removable covers; a pistol grip that swaps between the cutlass and traditional styles; one 30-round polymer NATO STANAG magazine; 7.9 lb, 26.125\")", "https://iwi.us/firearms/tavor-x95/");
+gsxBuildSrc("kyX95", "KYGUNCO: IWI Tavor X95 XB16, 5.56 NATO, 16.5\", flat-top, black, 30 rounds (Item 116464; $1,749.99; ships to an FFL)", "https://www.kygunco.com/product/iwi-israel-weapon-industries-xb16-tavor-x95-16.5-5.56-301-flattop-black");
+gsxBuildSrc("siX95", "Shooting Illustrated: IWI US Tavor X95 Rifle (2016): the iron sights fold into the top rail; the Tavor-style grip with its full trigger guard ships on the rifle, and IWI US sells a grip with a traditional trigger guard ($29.99); rail covers at 3, 6 and 9 o'clock", "https://www.shootingillustrated.com/articles/2016/7/25/iwi-us-tavor-x95-rifle/");
+gsxBuildSrc("sfHellion", "Springfield Armory: Hellion 5.56 rifle, HL916556B ($2,040 MSRP; 16\" CMV barrel with a Melonite finish, 1:7 twist, four-prong flash hider; integrated flip-up front sight adjustable for elevation and rear sight with five apertures, adjustable for windage; polymer M-LOK handguard; two-position gas block; ambidextrous non-reciprocating charging handle and ambidextrous safety; BCMGUNFIGHTER Mod 3 grip; five-position stock with a cheek riser; one 30-round Magpul PMAG Gen M3; padded case; 8 lb; 28.25\" to 29.75\")", "https://www.springfield-armory.com/hellion-series/hellion-rifles/hellion-556-rifle/");
+gsxBuildSrc("kyHellion", "KYGUNCO: Springfield Armory Hellion 5.56, 16\", 30 rounds, SPR-HL916556B (Item 203569; $1,713.99; one PMAG; ships to an FFL)", "https://www.kygunco.com/product/springfield-armory-hl916556b-hellion-5.56-16-30rd");
+gsxBuildSrc("alHellion", "The Armory Life (Springfield Armory): Springfield Hellion review: a full-length Picatinny rail on top, with the pop-up sights at its two ends", "https://www.thearmorylife.com/springfield-hellion-review/");
+gsxBuildSrc("fnPs90", "FN America: PS90 Standard ($2,330 MSRP; 5.7x28mm, closed bolt, blowback; hammer-forged, chrome-lined 16\" barrel (16.04\" in the description) with an integrated ported muzzle brake; bottom ejection port; MIL-STD 1913 accessory rail and back-up iron sight; translucent polymer magazine of 10 or 30 rounds; ambidextrous charging handles, safety and magazine release; synthetic thumbhole bullpup stock with a forward handstop; 6.28 lb, 26.23\"; 3848950460 is the black 30-round model)", "https://fnamerica.com/products/rifles/fn-ps90-standard");
+gsxBuildSrc("kyPs90", "KYGUNCO: FN America PS90 Standard 16\" 5.7x28mm, 30 rounds, matte black, FNM-3848950460 (Item 50736; price shown in the cart; one 30-round translucent magazine; ships to an FFL)", "https://kygunco.com/product/fnh-usa-3848950460-ps90-standard-16-5.7x28mm-matte-black");
+gsxBuildSrc("arPs90", "American Rifleman: FN PS90, the space-age bullpup carbine (2021): the magazine rides on top, its cartridges lie sideways and turn 90 degrees to feed; bottom ejection; the 16\" barrel ships with a muzzle brake; a rail on top and a back-up iron sight", "https://www.americanrifleman.org/content/fn-ps90-the-space-age-bullpup-carbine");
+gsxBuildSrc("scoPs90", "SilencerCo: Arsenal Blog 007, the PS90 (2017): the flash hider is pinned and welded, so threading the barrel for a suppressor is a gunsmith's job", "https://silencerco.com/blog/arsenal-blog-007-ps90/");
+gsxBuildSrc("bauerHbi", "Bauer Precision: HB Industries FN P90 / PS90 low profile optic mounts ($104; billet 6061-T6 aluminum; a direct fit on the PS90's factory top mounting interface; footprints include the Aimpoint Micro, Trijicon MRO and Holosun AEMS)", "https://www.bauer-precision.com/hb-industries-fn-p90-ps90-low-profile-optic-mounts");
+gsxBuildSrc("arHbi", "American Rifleman: Preview: HB Industries FN P90/PS90 low profile optic mount ($104 MSRP): replaces the top M1913 rail and lowers the optic over the bore", "https://www.americanrifleman.org/content/preview-hb-industries-fn-p90-ps90-low-profile-optic-mount");
+gsxBuildSrc("smHm3x", "Sportsman's Warehouse: Holosun HM3X 3x magnifier ($209.99; flip-to-side quick-detach mount with a spacer for absolute and lower 1/3 co-witness heights; 9.8 oz; 4.03\")", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/red-dots/holosun-3x-magnifier/p/1532006");
+
+// ---------- the suppressor on the X95: the same SOCOM556-RC2 on a WARCOMP as the AR builds, on the bullpup
+gsxBuildCopy("bullpup", "muzzle", "bu-mz-can", "fx-bu-rc2-warcomp", { name: "SOCOM556-RC2 suppressor on a WARCOMP mount", price: 1498,
+  blurb: "SureFire's duty 5.56 suppressor locked onto a WARCOMP flash hider, its fast-attach mount (both included)." }, true);
+
+// ---------- how each rifle ships (makers' and sellers' pages above). Every bullpup is drawn on the app's one 3D
+// bullpup, so these copies carry the makers' names and facts on the base parts' shapes.
+// The PS90's barrel is not threaded: its brake is pinned and welded on (SilencerCo), so threaded: false keeps the law
+// checks from counting a threaded barrel.
+gsxBuildFactory("bullpup", "iwi-tavor-x95-16-5", "x95", {
+  barrel: ["bu-bbl-165", "IWI", "16.5\" chrome-lined barrel, 1/2x28 threads", "Cold-hammer-forged, chrome-lined 16.5-inch barrel with a 1:7 twist, threaded 1/2x28."],
+  muzzle: "bu-mz-cage",
+  forend: ["bu-fe-std", "IWI", "Polymer forend with three short rails", "Reinforced polymer forend with short Picatinny rails at 3, 6 and 9 o'clock under removable covers."],
+  magazine: ["bu-mag-p30", "IWI", "30-round polymer STANAG magazine", "One 30-round polymer magazine of the NATO STANAG pattern comes with the rifle; it takes AR-15 magazines."],
+  grip: ["bu-gr-full", "IWI", "Grip with a full trigger guard", "The Tavor-style grip whose guard covers the whole firing hand. IWI also sells a grip with a traditional trigger guard."],
+  sights: ["si-mbus", "IWI", "Folding sights in the top rail", "A folding front blade with a tritium insert and an aperture rear sight, both folding into the top rail."],
+  optic: null, opticMount: null, magnifier: null, light: null
+}, "IWI's Tavor X95 in 5.56 with a 16.5-inch cold-hammer-forged, chrome-lined barrel: a long-stroke gas piston bullpup 26.125 inches long, with folding sights in the top rail, short Picatinny rails at 3, 6 and 9 o'clock under covers, and AR-15 (STANAG) magazines.");
+gsxBuildFactory("bullpup", "springfield-armory-hellion", "hel", {
+  barrel: ["bu-bbl-165", "Springfield Armory", "16\" CMV barrel, Melonite finish", "16-inch chrome-moly-vanadium barrel with a Melonite finish and a 1:7 twist.", { len: 16, lengthIn: 16 }],
+  muzzle: ["bu-mz-prong", "Springfield Armory", "Four-prong flash hider", "The four-prong flash hider the Hellion ships with."],
+  forend: ["bu-fe-mlok", "Springfield Armory", "Polymer M-LOK handguard", "Polymer handguard with M-LOK slots for a light, a grip or a hand stop."],
+  magazine: "bu-mag-p30",
+  grip: ["bu-gr-conv", "BCM", "BCMGUNFIGHTER Mod 3 grip", "Bravo Company's Mod 3 pistol grip, fitted by Springfield."],
+  chargingHandle: ["bu-ch-ambi", "Springfield Armory", "Ambidextrous non-reciprocating charging handle", "A charging handle that works from either side and stays still while the rifle fires."],
+  sights: ["si-mbus", "Springfield Armory", "Flip-up front and rear sights", "Flip-up sights at the two ends of the top rail: the front adjusts for elevation, the rear has five apertures and adjusts for windage."],
+  optic: null, opticMount: null, magnifier: null, light: null
+}, "Springfield's Hellion: a 5.56 bullpup with a 16-inch barrel and a four-prong flash hider, a two-position gas block, flip-up sights at both ends of the top rail, a polymer M-LOK handguard, ambidextrous controls, a five-position buttstock with a cheek riser, and AR-15 magazines (one Magpul PMAG Gen M3 in the box).");
+gsxBuildFactory("bullpup", "fn-ps90", "ps90", {
+  barrel: ["bu-bbl-165", "FN", "16\" barrel with a built-on muzzle brake", "Hammer-forged, chrome-lined 5.7x28mm barrel, 16.04 inches with the ported muzzle brake FN builds onto it.", { len: 16.04, lengthIn: 16.04, threaded: false }],
+  muzzle: ["bu-mz-brake", "FN", "Integrated ported muzzle brake", "The ported muzzle brake on the PS90's barrel. It is pinned and welded on, so it does not come off."],
+  forend: ["bu-fe-std", "FN", "Thumbhole stock with a forward handstop", "The front of FN's synthetic thumbhole stock, with a handstop that keeps the support hand back from the muzzle."],
+  magazine: ["bu-mag-l5", "FN", "30-round translucent 5.7x28mm magazine", "One 30-round magazine with a translucent polymer body comes with the rifle. It rides on top of the receiver with the cartridges lying sideways.", { rounds: 30 }],
+  grip: ["bu-gr-full", "FN", "Thumbhole grip with an enlarged trigger guard", "The grip is part of FN's synthetic thumbhole stock; the ambidextrous safety sits inside the enlarged trigger guard."],
+  chargingHandle: ["bu-ch-ambi", "FN", "Ambidextrous charging handles", "A charging handle on each side of the receiver."],
+  sights: null, optic: null, opticMount: null, magnifier: null, light: null
+}, "FN's PS90: a 5.7x28mm bullpup carbine that fires from a closed bolt by blowback, with a 16-inch hammer-forged barrel and a muzzle brake built on, a translucent magazine on top of the receiver, a bottom ejection port, and ambidextrous controls in a synthetic thumbhole stock.");
+
+// ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:iwi-tavor-x95-16-5": [["KYGUNCO", "https://www.kygunco.com/product/iwi-israel-weapon-industries-xb16-tavor-x95-16.5-5.56-301-flattop-black", 1749.99],
+    ["IWI US", "https://iwi.us/firearms/tavor-x95/", 1999, "maker"]],
+  "fa:springfield-armory-hellion": [["KYGUNCO", "https://www.kygunco.com/product/springfield-armory-hl916556b-hellion-5.56-16-30rd", 1713.99],
+    ["Springfield Armory", "https://www.springfield-armory.com/hellion-series/hellion-rifles/hellion-556-rifle/", 2040, "maker"]],
+  "fa:fn-ps90": [["KYGUNCO", "https://kygunco.com/product/fnh-usa-3848950460-ps90-standard-16-5.7x28mm-matte-black"],
+    ["FN America", "https://fnamerica.com/products/rifles/fn-ps90-standard", 2330, "maker"]],
+  "fx-bu-rc2-warcomp": "fx-mz-rc2-warcomp",
+  "mg-hm3x": [["Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/red-dots/holosun-3x-magnifier/p/1532006", 209.99]],
+  "lg-hbi-ps90-micro": [["Bauer Precision", "https://www.bauer-precision.com/hb-industries-fn-p90-ps90-low-profile-optic-mounts", 104]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "x95", type: "bullpup", tab: "IWI Tavor X95", role: "Suppressed, full-length barrel", cal: "5.56", plat: "bullpup", fa: "iwi-tavor-x95-16-5",
+    title: "IWI Tavor X95 with an EOTech, a light and a suppressor", gun: "IWI Tavor X95 (XB16) · 5.56 NATO · 16.5\" barrel",
+    blurb: "A 16.5-inch barrel in a rifle 26 inches long: IWI's X95 with an EOTech EXPS3, a Streamlight on its side rail and a SureFire suppressor on a quick-detach mount.",
+    gunWhat: "IWI's Tavor X95 is a bullpup: the action and magazine sit behind the grip, so a 16.5-inch barrel fits in a rifle 26.125 inches long. A long-stroke gas piston drives a closed rotating bolt; the cold-hammer-forged, chrome-lined barrel has a 1:7 twist and an A2-style flash hider on 1/2x28 threads. The iron sights fold into the top rail, with a tritium front blade, and the forend has short Picatinny rails at 3, 6 and 9 o'clock under covers. It takes AR-15 (STANAG) magazines.",
+    gunWhen: "Home defense or a truck rifle where length matters: the full-length barrel keeps 5.56's velocity in a rifle short enough to move through doorways.",
+    gunBox: ["One 30-round polymer STANAG magazine", ["iwiX95", "kyX95"]],
+    gunLinks: [["KYGUNCO", "kyX95", "$1,749.99"], ["IWI US", "iwiX95", "$1,999 MSRP"], ["Shooting Illustrated", "siX95"]],
+    parts: [
+      { slot: "optic", id: "op-exps3", what: "EOTech EXPS3-0 on the top rail: a holographic 68 MOA ring around a 1 MOA dot, with night-vision settings and a quick-detach lever. The X95's own folding sights stay on the rail as a backup.",
+        when: "Both eyes open in a house or around a vehicle: drop the ring on a close target fast, use the dot for the far ones." },
+      { slot: "light", id: "li-protac", what: "Streamlight ProTac Rail Mount HL-X on the forend's 3 o'clock rail, with that rail's cover off: 1,000 lumens, with a tail switch and a pressure switch in the box.",
+        when: "A noise at night: you have to see and identify before anything else, with both hands on the rifle." },
+      { slot: "muzzle", id: "fx-bu-rc2-warcomp", what: "SureFire SOCOM556-RC2 locked onto a WARCOMP flash hider, which takes the A2-style flash hider's place on the 1/2x28 threads. The suppressor comes off in seconds and the WARCOMP stays on as a flash hider.",
+        when: "Shooting at home or on your own land: 5.56 is loud enough to damage hearing with every shot, and a suppressor takes the worst of the blast away. It does not make a rifle silent.",
+        links: [["SureFire SOCOM556-RC2", "https://www.surefire.com/socom556-rc2/"], ["SureFire WARCOMP", "https://www.surefire.com/warcomp-flash-hider/"]] }
+    ] },
+  { id: "hellion", type: "bullpup", tab: "Springfield Hellion", role: "Red dot and 3x magnifier", cal: "5.56", plat: "bullpup", fa: "springfield-armory-hellion",
+    title: "Springfield Hellion with a red dot, a magnifier and a light", gun: "Springfield Armory Hellion (HL916556B) · 5.56 NATO · 16\" barrel",
+    blurb: "Springfield's 5.56 bullpup, the one whose stock still adjusts: a Holosun dot with a 3x magnifier behind it and a SureFire light on the M-LOK handguard.",
+    gunWhat: "Springfield's Hellion: a 5.56 bullpup whose buttstock adjusts in five positions, with a cheek riser, so the length of pull fits different shooters or a shooter in body armor. It has a two-position gas block, a 16-inch barrel with a four-prong flash hider, flip-up sights at the two ends of the full-length top rail, a polymer M-LOK handguard and ambidextrous controls, including a charging handle that does not move while it fires. It takes AR-15 magazines, and the grip is BCM's Mod 3.",
+    gunWhen: "A short 5.56 rifle shared by people of different sizes in one house, or worn over body armor: shorten the stock instead of buying a second rifle.",
+    gunBox: ["One 30-round Magpul PMAG Gen M3 and a padded case", ["sfHellion", "kyHellion"]],
+    gunLinks: [["KYGUNCO", "kyHellion", "$1,713.99"], ["Springfield Armory", "sfHellion", "$2,040 MSRP"], ["The Armory Life", "alHellion"]],
+    parts: [
+      { slot: "optic", id: "op-510c", what: "Holosun HS510C on the top rail between the flip-up sights: an open reflex sight with a 65 MOA circle around a 2 MOA dot, a solar panel that backs up the battery and a quick-release mount.",
+        when: "Both eyes open from 5 to 200 yards: the circle for close targets, the dot for the far ones." },
+      { slot: "magnifier", id: "mg-hm3x", tie: "optic", what: "Holosun HM3X behind the dot: 3x magnification on a quick-detach mount that flips it to the side when you want 1x again.",
+        when: "Checking your hits on steel at 200 yards, or making sure of what is at the edge of a field before you shoot.",
+        links: [["Sportsman's Warehouse: Holosun HM3X", "smHm3x"]] },
+      { slot: "light", id: "fx-li-m640df", what: "SureFire M640DF Scout Light Pro on the handguard's M-LOK slots: 1,500 lumens, switched by the support hand without letting go of the rifle.",
+        when: "A noise at night: you have to see and identify before anything else." }
+    ] },
+  { id: "ps90", type: "bullpup", tab: "FN PS90", role: "5.7x28, light and soft-shooting", cal: "5.7x28", plat: "bullpup", fa: "fn-ps90",
+    title: "FN PS90 with a SIG red dot on a low mount", gun: "FN PS90 Standard (3848950460) · 5.7x28mm · 16\" barrel",
+    blurb: "FN's space-age carbine: 5.7x28 from a magazine on top, empty cases out the bottom, and a SIG ROMEO5 on HB Industries' low mount in place of the factory rail.",
+    gunWhat: "FN's PS90, the civilian carbine of the P90: a bullpup that fires 5.7x28mm from a closed bolt by blowback. Its translucent magazine rides on top of the receiver with the cartridges lying sideways; each one turns 90 degrees as it feeds. Empty cases drop out of the bottom, so it works the same for left- and right-handed shooters, and the charging handles, safety and magazine release are all ambidextrous. The 16-inch hammer-forged, chrome-lined barrel ships with a muzzle brake that is pinned and welded on, so it takes no other muzzle device as it ships.",
+    gunWhen: "Plinking and home defense with very light recoil: a 6.28-pound carbine that smaller or recoil-shy shooters handle easily.",
+    gunBox: ["One 30-round translucent magazine", ["fnPs90", "kyPs90"]],
+    gunLinks: [["KYGUNCO", "kyPs90", "price in cart"], ["FN America", "fnPs90", "$2,330 MSRP"], ["American Rifleman", "arPs90"], ["SilencerCo", "scoPs90"]],
+    parts: [
+      { slot: "opticMount", id: "lg-hbi-ps90-micro", what: "HB Industries' low-profile mount in place of the PS90's factory top rail: billet aluminum, cut for an Aimpoint Micro footprint, so the dot sits lower over the bore.",
+        when: "With the dot lower, your cheek stays down on the stock and the dot is there as soon as you shoulder the carbine.",
+        links: [["Bauer Precision: HB Industries mount", "bauerHbi"], ["American Rifleman", "arHbi"]] },
+      { slot: "optic", id: "gx-sig-romeo5", tie: "opticMount", what: "SIG ROMEO5 straight on the mount's Micro footprint: a 2 MOA red dot that switches on when the carbine moves and off when it sits still.",
+        when: "Fast shots with both eyes open, at the range or at home: 5.7x28 barely moves the dot, so the next shot is quick." }
+    ] }
+);

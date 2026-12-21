@@ -8,7 +8,8 @@
 // covered keeps the base app's verdict. Never judged here: the firearm's own factory parts (gsxIsFacPick, real_home.js)
 // and a part copied for one firearm (p.gsxOnlyFa: it is listed only on the guns it was made for).
 // Routed from gsxFitGu (real_fit.js) for the AK's stock, handguard and muzzle slots, the shotgun's barrel, stock and
-// forend slots, and the pistol-caliber carbine's stock, handguard, magazine and muzzle slots.
+// forend slots, the pistol-caliber carbine's stock, handguard, magazine and muzzle slots, and the bullpup's barrel,
+// muzzle, forend, magazine, grip, charging handle and trigger slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -29,7 +30,10 @@
     ptMav88: M("https://resources.mossberg.com/journal/series-overview-maverick-88", "Mossberg", "Series overview, Maverick 88: fully interchangeable with Mossberg 500 barrels (within gauge and capacity)"),
     ptRugerPc: M("https://www.ruger.com/products/pcCarbine/", "Ruger", "PC Carbine: interchangeable magazine wells for Ruger and GLOCK magazines (an SR-Series/Security-9 well installed, a GLOCK well in the box); models with a black synthetic stock, with an aluminum free-float handguard, with a chassis, or with Magpul's PC Backpacker stock; easy takedown separates the barrel/forend assembly from the action"),
     ptMpxThread: R("https://www.primaryarms.com/sig-sauer-mpx-9mm-pcc-with-timney-trigger-folding-stock-35-round-16", "Primary Arms", "SIG Sauer MPX 9mm PCC (RMPX-16B-9-35): thread pattern M13.5 x 1 LH, 3-chamber compensator, one 35-round polymer MPX magazine"),
-    ptFpcAr: O("https://www.americanrifleman.org/content/the-smith-wesson-m-p-fpc-a-low-profile-pcc", "American Rifleman", "The Smith & Wesson M&P FPC, a low-profile PCC: barrel threaded 1/2x28 with a thread protector; polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top; barrel and handguard fold to the left; the buttstock holds two spare magazines; takes M&P pistol magazines (one 17-round and two 23-round in the box); no sights supplied")
+    ptFpcAr: O("https://www.americanrifleman.org/content/the-smith-wesson-m-p-fpc-a-low-profile-pcc", "American Rifleman", "The Smith & Wesson M&P FPC, a low-profile PCC: barrel threaded 1/2x28 with a thread protector; polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top; barrel and handguard fold to the left; the buttstock holds two spare magazines; takes M&P pistol magazines (one 17-round and two 23-round in the box); no sights supplied"),
+    ptPs90: M("https://fnamerica.com/products/rifles/fn-ps90-standard", "FN America", "PS90 Standard: 5.7x28mm; hammer-forged, chrome-lined 16\" barrel with an integrated ported muzzle brake; translucent polymer magazine, 10 or 30 rounds; ambidextrous charging handles, safety and magazine release; synthetic thumbhole bullpup stock with a forward handstop"),
+    ptPs90Sco: O("https://silencerco.com/blog/arsenal-blog-007-ps90/", "SilencerCo", "Arsenal Blog 007, the PS90 (2017): the flash hider is pinned and welded, so threading the barrel for a suppressor is a gunsmith's job"),
+    ptSabra: R("https://www.brownells.com/gun-parts/rifle-parts/rifle-triggers-parts/tavor-super-sabra-trigger/", "Brownells", "Geissele Automatics Super Sabra 2-stage trigger pack for the IWI Tavor SAR and X95 (05-267, $360): fits the Tavor SAR and X95")
   });
 })();
 
@@ -68,6 +72,18 @@ var GSX_PARTS_PCC = {
     handguard: "The FPC's polymer handguard is part of the barrel assembly that folds, so a handguard made for another carbine does not fit it." } }
 };
 var GSX_PARTS_PCC_MAG = { ruger: "Ruger SR-Series and Security-9 magazines, or GLOCK magazines in the GLOCK magazine well that comes with it", mpx: "SIG's own MPX magazines", mp: "M&P9 pistol magazines" };
+// ---- bullpups (12-21): parts FN builds into the PS90, by slot (a string: the reason, sourced to the rifle's maker; an
+// object: { text, src }). Only the bullpups read so far; Geissele's Super Sabra (made for the Tavor SAR and X95) is
+// judged on every bullpup.
+var GSX_PARTS_BULLPUP = {
+  "fn-ps90": { src: "ptPs90", own: {
+    barrel: { text: "The PS90 fires 5.7x28mm and its barrel is FN's own, with the muzzle brake pinned and welded on, so a 5.56 barrel does not fit it.", src: ["ptPs90", "ptPs90Sco"] },
+    muzzle: { text: "FN's ported muzzle brake is pinned and welded to the PS90's barrel, so no other muzzle device or suppressor fits it as it ships.", src: ["ptPs90", "ptPs90Sco"] },
+    magazine: "The PS90 feeds from FN's own translucent 5.7x28mm magazines, so a 5.56 magazine does not fit it.",
+    forend: "The front of the PS90 is part of FN's synthetic thumbhole stock, with its forward handstop, so a forend made for another bullpup has nothing to attach to.",
+    grip: "The PS90's thumbhole grip is part of FN's synthetic stock, so a grip made for another bullpup does not fit it.",
+    chargingHandle: "FN builds the PS90 with a charging handle on each side, so a charging handle made for another bullpup does not fit it." } }
+};
 function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.suppressor") >= 0 || /^(suppressor|can)/.test(o.p && o.p.style || "")); }
 
 // a loaded platform's definition (the base app's f4 throws for one not loaded yet)
@@ -81,7 +97,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -113,6 +129,12 @@ function gsxPartsNo(build, slotId, o, def) {
       if (C.own && C.own[slotId]) return { text: C.own[slotId], src: [C.src] };
       return null;
     }
+    if (plat === "bullpup") {
+      if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
+        return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
+      var B = GSX_PARTS_BULLPUP[fa.id], w = B && B.own ? B.own[slotId] : null; if (!w) return null;
+      return typeof w === "string" ? { text: w, src: [B.src] } : { text: w.text, src: w.src };
+    }
     // shotguns
     if (slotId !== "barrel" && slotId !== "stock" && slotId !== "forend") return null;
     var fam = gsxPartsSgFam(fa), semi = fa.type === "shotgun.semi", act = o.p && o.p.action;
@@ -138,11 +160,12 @@ function gsxPartsNo(build, slotId, o, def) {
 function gsxPartsGu(def, build, slot, opt) {
   if (!def || !slot || !opt || !build) return null;
   if (def.id === "ak" ? !/^(stock|handguard|muzzle)$/.test(slot.id) : def.id === "shotgun" ? !/^(barrel|stock|forend)$/.test(slot.id) :
-    def.id === "pcc" ? !/^(barrel|stock|handguard|magazine|muzzle)$/.test(slot.id) : true) return null;
+    def.id === "pcc" ? !/^(barrel|stock|handguard|magazine|muzzle)$/.test(slot.id) :
+    def.id === "bullpup" ? !/^(barrel|muzzle|forend|magazine|grip|chargingHandle|trigger)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
   return gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, fam: gsxPartsSgFam }; } catch (e) {}
