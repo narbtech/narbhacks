@@ -250,6 +250,15 @@ function gsxFeatOnlyHide(build, opt) {
   if (only && (!build || (Array.isArray(only) ? only.indexOf(build.firearmId) < 0 : build.firearmId !== only))) return true;
   return !!(w && (!build || !build.picks || build.picks[w[0]] !== w[1]));
 }
+// Nor, when it carries its maker's name, is it another firearm's factory part: the base app's gsxFactoryCandidate
+// (hooks.py) swaps a stand-in for a part of the firearm's own brand, and without this every Ruger bolt rifle would
+// take the Ruger American's trigger, every Springfield 1911 the Prodigy's polymer grip module, every S&W revolver the
+// 686's grip. The plain "Factory" stand-ins (a 30-round magazine, a bolt carrier group) stay open to all, as before.
+function gsxFacOnlyOther(fa, o) {
+  var only = o && o.p && o.p.gsxOnlyFa; if (!only || !fa) return false;
+  if (o.brand === "Factory" || o.brand === "Mil-spec" || o.brand === "Gunsemble") return false;
+  return Array.isArray(only) ? only.indexOf(fa.id) < 0 : only !== fa.id;
+}
 // how a featured firearm ships, where a build's data says so (it wins over the optic-fit tables' factory parts)
 function gsxFeatFac(def, faId) { var P = def && GSX_FEAT_FAC[def.id]; return (P && faId && P[faId]) || null; }
 // Sets: GSX_FEAT_SETS["muzzle:<compensator id>"] = [{ slot, id, only, name }]: the part (a barrel) that is sold only

@@ -8288,7 +8288,8 @@ try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxA
 // its own rail (comes with it, adds nothing), or the bases made for its receiver (priced, maker named, what each
 // fits; a drilled rifle starts with no base, and the first one listed is fitted for you when you pick an optic), and
 // "check" verdicts where the maker doesn't say enough (action length, lug count, receiver type).
-// Rings must match the scope's tube: Vortex's 34 mm rings are blocked on 1 inch and 30 mm scopes on every bolt build.
+// Rings must match the scope's tube: Vortex's 34 mm rings, and the 30 mm and 1-inch rings real_home_builds.js adds
+// (p.gsxTube), are blocked on a scope with another tube on every bolt build.
 // Optics: scopes and low-power scopes ride in rings; red dots and holographic sights clamp on with the mount in their
 // box; the MRO and the ACOG TA31 here come without a mount for a flat rail, so they are not listed on a catalogued
 // rifle. Hooks in src/hooks.py ("bolt-action optic fit"): the parts join the Scope base slot, gsxBoltReconcile follows
@@ -8522,6 +8523,12 @@ var GSX_BOLT_BASES = GSX_BOLT_PARTS;
 var GSX_BOLT_PART_BY_ID = {};
 GSX_BOLT_PARTS.forEach(function (o) { GSX_BOLT_PART_BY_ID[o.id] = o; });
 var GSX_BOLT_RING34 = "fx-rg-vortex-pmr34";
+// the tube a pair of rings is made for (25.4, 30 or 34 mm), or 0 for rings shown at the scope's own size (ba-rg-auto)
+function gsxBoltRingTube(opt) {
+  if (!opt) return 0;
+  if (opt.id === GSX_BOLT_RING34) return 34;
+  return (opt.p && opt.p.gsxTube) || 0;
+}
 
 // ---- the receivers' patterns: the bases made for each, by action length (sa, la) or for every length (all)
 var GSX_BOLT_PAT = {
@@ -8799,7 +8806,8 @@ function gsxBoltGuRings(fit, build, opt) {
     if (opt.id !== "ba-rg-auto") return null;
     return gsxFitV("CONFIRMED", [{ code: "gsx.fit.plate", text: "No rings go on: the " + gsxFitName(o) + " clamps to " + on + " with its own mount." }], "No rings: the optic has its own mount", { how: "plate-ok" });
   }
-  var tubeTxt = opt.id === GSX_BOLT_RING34 ? (oo.how === "rings" && oo.tube === 34 ? " Made for 34 mm tubes, like the " + gsxFitName(o) + "'s." : " Made for 34 mm scope tubes.") : opt.id === "ba-rg-auto" ? " Shown at the height each scope comes at." : "";
+  var rt = gsxBoltRingTube(opt), rtN = rt ? GSX_BOLT_TUBE[rt] : "";
+  var tubeTxt = rt ? (oo.how === "rings" && oo.tube === rt ? " Made for " + rtN + " tubes, like the " + gsxFitName(o) + "'s." : " Made for " + rtN + " scope tubes.") : opt.id === "ba-rg-auto" ? " Shown at the height each scope comes at." : "";
   var rs = [{ code: "gsx.fit.plate", text: "Picatinny rings: they clamp to " + on + "." + tubeTxt }];
   if (gun.check && gun.kind === "own") return gsxFitV("UNVERIFIED", [{ code: "gsx.fit.check", text: gun.check.why, source: gsxFitSrcOf(gun.check.src) }].concat(rs), gun.check.head, { check: 1, tag: gun.check.tag });
   if (gun.kind === "two" && gun.weaver && base && base.id === "bo-own-bases")
@@ -8924,7 +8932,11 @@ function gsxBoltRingMsg(res, before) {
     if (!was || was === "ba-rg-auto" || b.picks.rings !== "ba-rg-auto") return;
     var o = gsxBoltKo(b, "optic"), oo = gsxBoltOptic(o), txt = null;
     if (o && !gsxBoltScoped(o)) txt = gsxFitName(gsxBoltKo(before, "rings")) + " taken off: the " + gsxFitName(o) + " clamps to the rail with its own mount, not in rings.";
-    else if (was === GSX_BOLT_RING34 && oo.how === "rings" && oo.tube && oo.tube !== 34) txt = "Vortex's 34 mm rings set back to the scope's own: the " + gsxFitName(o) + " has a " + GSX_BOLT_TUBE[oo.tube] + " tube.";
+    else {
+      var wo = gsxBoltKo(before, "rings"), wt = gsxBoltRingTube(wo);
+      if (wt && oo.how === "rings" && oo.tube && oo.tube !== wt)
+        txt = (was === GSX_BOLT_RING34 ? "Vortex's 34 mm rings" : gsxFitName(wo)) + " set back to the scope's own: the " + gsxFitName(o) + " has a " + GSX_BOLT_TUBE[oo.tube] + " tube.";
+    }
     if (!txt) return;
     var i = res.changes.indexOf("Rings set back to the scope's own height.");
     if (i >= 0) res.changes[i] = txt; else res.changes.push(txt);
@@ -8967,15 +8979,16 @@ function gsxBoltReconcile(res, before) {
   } catch (e) {}
   return null;
 }
-// the ring rules (hookpost on N2, the bolt rifle's blocked rules, every bolt build): Vortex's 34 mm rings only on a
-// scope with a 34 mm tube
+// the ring rules (hookpost on N2, the bolt rifle's blocked rules, every bolt build): rings made for one tube size
+// (Vortex's 34 mm rings, the 30 mm and 1-inch copies) only on a scope with that tube
 function gsxBoltBlocked(res, t, slotId, opt) {
   try {
-    if (res || slotId !== "rings" || !opt || opt.id !== GSX_BOLT_RING34) return null;
+    if (res || slotId !== "rings" || !opt) return null;
+    var rt = gsxBoltRingTube(opt); if (!rt) return null;
     var o = gsxBoltKo(t, "optic"), oo = gsxBoltOptic(o);
     if (!gsxBoltScoped(o)) return "Fit a scope first"; // as the base app's other rings
-    if (oo.how !== "rings" || !oo.tube || oo.tube === 34) return null;
-    return "Made for 34 mm scope tubes; the " + gsxFitName(o) + " has a " + GSX_BOLT_TUBE[oo.tube] + " tube";
+    if (oo.how !== "rings" || !oo.tube || oo.tube === rt) return null;
+    return "Made for " + GSX_BOLT_TUBE[rt] + " scope tubes; the " + gsxFitName(o) + " has a " + GSX_BOLT_TUBE[oo.tube] + " tube";
   } catch (e) { return null; }
 }
 
@@ -11543,6 +11556,15 @@ function gsxFeatOnlyHide(build, opt) {
   if (only && (!build || (Array.isArray(only) ? only.indexOf(build.firearmId) < 0 : build.firearmId !== only))) return true;
   return !!(w && (!build || !build.picks || build.picks[w[0]] !== w[1]));
 }
+// Nor, when it carries its maker's name, is it another firearm's factory part: the base app's gsxFactoryCandidate
+// (hooks.py) swaps a stand-in for a part of the firearm's own brand, and without this every Ruger bolt rifle would
+// take the Ruger American's trigger, every Springfield 1911 the Prodigy's polymer grip module, every S&W revolver the
+// 686's grip. The plain "Factory" stand-ins (a 30-round magazine, a bolt carrier group) stay open to all, as before.
+function gsxFacOnlyOther(fa, o) {
+  var only = o && o.p && o.p.gsxOnlyFa; if (!only || !fa) return false;
+  if (o.brand === "Factory" || o.brand === "Mil-spec" || o.brand === "Gunsemble") return false;
+  return Array.isArray(only) ? only.indexOf(fa.id) < 0 : only !== fa.id;
+}
 // how a featured firearm ships, where a build's data says so (it wins over the optic-fit tables' factory parts)
 function gsxFeatFac(def, faId) { var P = def && GSX_FEAT_FAC[def.id]; return (P && faId && P[faId]) || null; }
 // Sets: GSX_FEAT_SETS["muzzle:<compensator id>"] = [{ slot, id, only, name }]: the part (a barrel) that is sold only
@@ -12956,6 +12978,162 @@ GSX_FEAT.push(
     ] }
 );
 
+// ==========================================================================
+// Sniper rifles (bolt-action), after the Ruger Precision Rifle in real_home.js
+// ==========================================================================
+
+// ---------- prices read 2026-12-20 (an older day at the end: the seller's page was a copy stored that day)
+gsxBuildPrice("ba-op-pst", 999.99, "retail", "Primary Arms", "https://www.primaryarms.com/vortex-optics-viper-pst-gen-ii-5-25x50-ffp-ebr-7c-moa-riflescope_3", "Vortex Viper PST Gen II 5-25x50 FFP, EBR-7C MOA reticle (PST-5256)", "2026-12-14");
+gsxBuildPrice("ba-op-dbt", 399.99, "retail", "Primary Arms", "https://www.primaryarms.com/vortex-optics-diamondback-tactical-4-16x44-ffp-rifle-scope-mrad", "Vortex Diamondback Tactical 4-16x44 FFP, EBR-2C MRAD reticle (DBK-10027)", "2026-12-18");
+gsxBuildPrice("ba-op-vxf", 399.99, "retail", "Adorama", "https://www.adorama.com/leupold-vx-freedom-3-9-x-40-riflescope/p/ld174182", "Leupold VX-Freedom 3-9x40 CDS, Duplex reticle (174182)");
+gsxBuildPrice("bp-harris", 124.99, "retail", "Primary Arms", "https://www.primaryarms.com/harris-bipod-6-9-inch-notched-legs-swivel", "Harris S-BRM 6-9\" bipod: notched legs, swivel head", "2026-12-19");
+gsxBuildPrice("fx-rg-vortex-pmr30", 135.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/vortex-30mm-precision-matched-rings-126in-height/p/1623804", "Vortex Precision Matched Rings, 30 mm, 1.26\" (PMR-30-126; list $159.99)");
+gsxBuildPrice("fx-rg-vortex-pro30m", 79, "retail", "EuroOptic", "https://www.eurooptic.com/vortex-pro-30mm-medium-100-scope-rings-pr30-m", "Vortex Pro Series rings, 30 mm, medium 1.00\" (PR30-M; list $119.99)");
+gsxBuildPrice("fx-rg-leupold-or1l", 59.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/leupold-open-range-cross-slot-rings-1in-low-matte-black/p/1692437", "Leupold Open Range Cross-Slot rings, 1\", low, matte (180943)");
+gsxBuildPrice("fx-mz-omega300-dt", 594.15, "retail", "Primary Arms", "https://www.primaryarms.com/silencerco-omega-300-dt-30-cal-suppressor", "SilencerCo Omega 300 DT (SU5400), with its direct-thread mount and Anchor brake", "2026-12-19");
+gsxBuildPrice("fx-bm-magpul-well700", 69.95, "msrp", "Magpul", "https://magpul.com/bolt-action-magazine-well-hunter-700-stock.html", "Magpul Bolt Action Magazine Well for the Hunter 700 stock (MAG497), with one PMAG 5 7.62 AC");
+gsxBuildFaPrice("bergara-b14-hmr-65cm", 1099.99, "retail", "Bass Pro Shops", "https://www.basspro.com/shop/en/bergara-b-14-hmr-bolt-action-rifle-3653081", "Bergara B-14 HMR, 6.5 Creedmoor, 22\", graphite black Cerakote (B14S352C)");
+gsxBuildFaPrice("remington-700-sps-308", 799.99, "retail", "Kittery Trading Post", "https://www.kitterytradingpost.com/remarms-700-sps-308-win", "RemArms Model 700 SPS, .308 Winchester, 24\"");
+gsxBuildFaPrice("ruger-american-gen2-308", 609.99, "retail", "KYGUNCO", "https://www.kygunco.com/product/ruger-46902-american-308-win-20-threaded-3rd-gun-metal-gray", "Ruger American Gen II, .308 Winchester, 20\" threaded (46902)");
+
+// ---------- sources for how each rifle ships
+gsxBuildSrc("bpHmr", "Bass Pro Shops: Bergara B-14 HMR, 6.5 Creedmoor, 22\", B14S352C ($1,099.99; #6-contour threaded barrel, curved trigger set at 3 lb, a 5-round AICS magazine, drilled and tapped for Remington 700-style bases; firearms ship to a store)", "https://www.basspro.com/shop/en/bergara-b-14-hmr-bolt-action-rifle-3653081");
+gsxBuildSrc("hoHmr", "Hinterland Outfitters: Bergara B14S352C (22\" #6-contour barrel, 1:8 twist, threaded 5/8x24 with a thread protector; AICS-type magazine included, 5+1)", "https://www.hinterlandoutfitters.com/bergara-b14s352c-174127.html");
+gsxBuildSrc("berHmr", "Bergara: B-14 HMR", "https://www.bergara.online/us/rifles/b14/hmr-rifle/");
+gsxBuildSrc("ktpSps", "Kittery Trading Post: RemArms Model 700 SPS .308 Win 24\" ($799.99; hammer-forged matte blued barrel, 4-round magazine, X-Mark Pro trigger, synthetic stock with overmolded grip panels)", "https://www.kitterytradingpost.com/remarms-700-sps-308-win");
+gsxBuildSrc("remSps", "RemArms: Model 700 SPS (4-round magazine with a hinged floorplate; receiver drilled and tapped, no base)", "https://www.remarms.com/rifles/bolt-action/model-700/model-700-sps");
+gsxBuildSrc("kyRag2", "KYGUNCO: Ruger American Gen II .308, 46902 ($609.99; radial-port muzzle brake, one 3-round magazine, Picatinny scope base; ships to an FFL)", "https://www.kygunco.com/product/ruger-46902-american-308-win-20-threaded-3rd-gun-metal-gray");
+gsxBuildSrc("rugRag2", "Ruger: American Rifle Generation II, 46902 (MSRP $769; 20\" spiral-fluted barrel threaded 5/8\"-24 with a factory radial-port brake, one AI-style 3-round magazine, Marksman Adjustable trigger 3 to 5 lb, one-piece Picatinny base, steel sling swivel studs, 6.4 lb)", "https://ruger.com/products/americanRifleGenII/specSheets/46902.html");
+
+// ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
+// Rings for 30 mm and 1-inch tubes. p.gsxTube: the bolt fit rules block them on a scope with another tube
+// (gsxBoltRingTube in real_fit_bolt.js), as they do Vortex's 34 mm rings.
+gsxBuildCopy("bolt", "rings", "ba-rg-auto", "fx-rg-vortex-pmr30", { brand: "Vortex", name: "Precision Matched Rings, 30 mm, 1.26\" high", price: 135.99,
+  blurb: "Matched pair of 30 mm rings, tall enough for a 50 mm objective.", p: { gsxTube: 30 } });
+gsxBuildCopy("bolt", "rings", "ba-rg-auto", "fx-rg-vortex-pro30m", { brand: "Vortex", name: "Pro Series rings, 30 mm, medium (1.00\")", price: 79,
+  blurb: "Aluminium 30 mm rings for Picatinny or Weaver bases, medium height.", p: { gsxTube: 30 } });
+gsxBuildCopy("bolt", "rings", "ba-rg-auto", "fx-rg-leupold-or1l", { brand: "Leupold", name: "Open Range Cross-Slot rings, 1\", low (0.77\")", price: 59.99,
+  blurb: "Aluminium 1-inch rings for Picatinny or Weaver bases, 0.77 inches high.", p: { gsxTube: 25.4 } });
+// SilencerCo sells the Omega 300 today as the Omega 300 DT (SU5400), with a direct-thread mount; Silencer Shop lists the
+// earlier Omega 300 package (ASR mount and brake) as discontinued. The suppressor planner's Omega 300 record applies.
+gsxBuildCopy("bolt", "muzzle", "ba-mz-omega", "fx-mz-omega300-dt", { name: "Omega 300 DT suppressor", price: 594.15,
+  blurb: "SilencerCo's .30-caliber suppressor, rated from 5.56 NATO to .300 Win Mag. Its box holds a 5/8x24 direct-thread mount and a .30-cal Anchor brake.",
+  specs: [["Length", "6.98\""], ["Weight", "12.6 oz"], ["Rated", ".223 Rem / 5.56 NATO to .300 Win Mag"], ["In the box", "5/8x24 direct-thread mount, .30-cal Anchor brake, tools"]] }, true);
+// Magpul's magazine well for the Hunter 700 stock takes the place of the factory bottom metal so the rifle feeds from
+// AICS-pattern magazines (the stock alone keeps the hinged floorplate). Its box holds one PMAG 5 7.62 AC: on the build
+// that magazine goes on and off with the well (also) and adds nothing to the total (gsxBoxOf).
+gsxBuildCopy("bolt", "bottomMetal", "ba-bm-factory", "fx-bm-magpul-well700", { brand: "Magpul", name: "Bolt Action Magazine Well, Hunter 700 stock", price: 69.95,
+  blurb: "Polymer magazine well and trigger guard for the Hunter 700 short-action stock. It takes AICS-pattern short-action magazines, and one PMAG 5 7.62 AC comes with it." });
+gsxBuildCopy("bolt", "magazine", "ba-mag-aics5", "fx-mag-pmag5-well", { name: "PMAG 5 7.62 AC (comes with the magazine well)", price: 0,
+  blurb: "Five-round AICS-pattern polymer magazine for .308 Winchester, in the box with Magpul's magazine well.",
+  p: { gsxInBox: 1, gsxBoxOf: "magazine well", gsxSetName: "Bolt Action Magazine Well", gsxOnlyFa: ["remington-700-sps-308"] } });
+
+// ---------- how each rifle ships (makers' and sellers' pages above). The base bolt rifle's factory parts are
+// Remington's (X-Mark Pro trigger, round knob) and a Hogue stock: the Bergara and the Ruger get their own.
+gsxBuildFactory("bolt", "bergara-b14-hmr-65cm", "hmr", {
+  stock: ["ba-st-hunter", "Bergara", "HMR molded stock with mini-chassis", "Molded synthetic stock with an integrated mini-chassis, an adjustable cheekpiece, length-of-pull spacers, a near-vertical grip and QD flush cups for a sling."],
+  barrel: ["ba-bbl-me-24t", "Bergara", "22\" #6-contour barrel, 1:8 twist, threaded 5/8x24", "4140 chromoly steel, free-floated, with a thread protector on the muzzle.", { len: 22, lengthIn: 22 }],
+  magazine: ["ba-mag-fd5", "Bergara", "5-round AICS-pattern magazine", "The detachable magazine the rifle ships with."],
+  trigger: ["ba-tr-factory", "Bergara", "Curved trigger, set at 3 lb", "The trigger the rifle ships with, set at 3 lb."],
+  boltKnob: ["ba-bk-std", "Bergara", "Factory bolt knob", "The knob that comes on the bolt handle."],
+}, "Bergara's Hunting & Match Rifle: a 22-inch #6-contour barrel threaded 5/8x24, a 5-round AICS-pattern detachable magazine, and a molded stock with an integrated mini-chassis, an adjustable cheekpiece and QD flush cups.");
+gsxBuildFactory("bolt", "remington-700-sps-308", "sps", {
+  stock: ["ba-st-hogue", "Remington", "SPS synthetic stock, overmolded grip panels", "Matte black synthetic stock with overmolded grip panels."],
+  barrel: ["ba-bbl-sp-24", "Remington", "24\" hammer-forged barrel, matte blued", "Carbon steel, 1:10 twist. Not threaded."],
+}, "RemArms' Model 700 SPS: a 24-inch hammer-forged barrel, a 4-round internal magazine with a hinged floorplate and a black synthetic stock with overmolded grip panels. The receiver is drilled and tapped for a scope base.");
+gsxBuildFactory("bolt", "ruger-american-gen2-308", "rag2", {
+  stock: ["ba-st-hogue", "Ruger", "American Gen II stock, gray splatter", "Synthetic stock: a removable spacer sets the length of pull at 13.75 or 12 inches, and the low comb fitted at the factory comes off.", null, { tags: ["aics"] }],
+  barrel: ["ba-bbl-me-20t", "Ruger", "20\" spiral-fluted barrel, threaded 5/8-24", "Cold hammer-forged, medium contour, Cerakote gun metal gray, with Ruger's radial-port brake fitted."],
+  muzzle: ["ba-mz-lb", "Ruger", "Radial-port muzzle brake", "The brake Ruger fits at the factory, on the barrel's 5/8-24 thread."],
+  magazine: ["ba-mag-fd5", "Ruger", "3-round AI-style magazine", "The detachable magazine the rifle ships with.", { rounds: 3 }],
+  trigger: ["ba-tr-factory", "Ruger", "Marksman Adjustable trigger", "Ruger's factory trigger: the pull adjusts from 3 to 5 lb."],
+  boltKnob: ["ba-bk-std", "Ruger", "Oversized bolt handle", "Ruger's oversized handle, threaded 5/16-24 so its knob can be replaced."],
+}, "Ruger's second-generation American: a 20-inch spiral-fluted barrel with a radial-port brake, a 3-round AI-style magazine, a one-piece Picatinny base on the receiver, and a stock whose length of pull and comb height change with a spacer and a removable comb.");
+
+// ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-20
+Object.assign(GSX_BUY, {
+  "fa:bergara-b14-hmr-65cm": [["Bass Pro Shops", "https://www.basspro.com/shop/en/bergara-b-14-hmr-bolt-action-rifle-3653081", 1099.99]],
+  "fa:remington-700-sps-308": [["Kittery Trading Post", "https://www.kitterytradingpost.com/remarms-700-sps-308-win", 799.99]],
+  "fa:ruger-american-gen2-308": [["KYGUNCO", "https://www.kygunco.com/product/ruger-46902-american-308-win-20-threaded-3rd-gun-metal-gray", 609.99]],
+  "ba-op-pst": [["Primary Arms", "https://www.primaryarms.com/vortex-optics-viper-pst-gen-ii-5-25x50-ffp-ebr-7c-moa-riflescope_3", 999.99]],
+  "ba-op-dbt": [["Primary Arms", "https://www.primaryarms.com/vortex-optics-diamondback-tactical-4-16x44-ffp-rifle-scope-mrad", 399.99]],
+  "ba-op-vxf": [["Adorama", "https://www.adorama.com/leupold-vx-freedom-3-9-x-40-riflescope/p/ld174182", 399.99],
+    ["Leupold", "https://www.leupold.com/vx-freedom-3-9x40-cds-duplex-riflescope", 399.99, "maker"]],
+  "bo-egw-r700-sa-20": [["EGW", "https://egwguns.com/remington-700-picatinny-rails-all-egw-options/", 39.99]],
+  "bo-egw-r700-sa-0": [["EGW", "https://egwguns.com/remington-700-picatinny-rails-all-egw-options/", 39.99]],
+  "fx-rg-vortex-pmr30": [["Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/vortex-30mm-precision-matched-rings-126in-height/p/1623804", 135.99]],
+  "fx-rg-vortex-pro30m": [["EuroOptic", "https://www.eurooptic.com/vortex-pro-30mm-medium-100-scope-rings-pr30-m", 79]],
+  "fx-rg-leupold-or1l": [["Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/leupold-open-range-cross-slot-rings-1in-low-matte-black/p/1692437", 59.99],
+    ["Leupold", "https://www.leupold.com/open-range-cross-slot-rings-1-low-matte", 49.99, "maker"]],
+  "fx-mz-omega300-dt": [["Primary Arms", "https://www.primaryarms.com/silencerco-omega-300-dt-30-cal-suppressor", 594.15],
+    ["SilencerCo", "https://silencerco.com/silencers/omega/", 699, "maker"]],
+  "bp-harris": [["Primary Arms", "https://www.primaryarms.com/harris-bipod-6-9-inch-notched-legs-swivel", 124.99]],
+  "ba-st-hunter": [["Magpul", "https://magpul.com/hunter-700-stock-remington-700-short-action.html", 269.95]],
+  "fx-bm-magpul-well700": [["Magpul", "https://magpul.com/bolt-action-magazine-well-hunter-700-stock.html", 69.95]],
+  "ba-sl-rls": [["Magpul", "https://magpul.com/rls-sling.html", 32.95]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "hmr", type: "sniper", tab: "Bergara B-14 HMR", role: "Hunting and match rifle", cal: "6.5 CM", plat: "bolt", fa: "bergara-b14-hmr-65cm",
+    title: "Bergara B-14 HMR, set up for distance", gun: "Bergara B-14 HMR · 6.5 Creedmoor · 22\" threaded barrel",
+    blurb: "One rifle for long shots at a match or on a hunt: a Vortex Viper PST Gen II 5-25x scope on a 20 MOA rail, a SilencerCo Omega 300 DT and a Harris bipod.",
+    gunWhat: "Bergara's Hunting & Match Rifle: a 22-inch #6-contour barrel threaded 5/8x24, a detachable AICS-pattern magazine and a molded stock with an integrated mini-chassis, an adjustable cheekpiece and length-of-pull spacers. It weighs 9.6 pounds bare.",
+    gunWhen: "Steel at a precision match, or elk and antelope across open country, with the same rifle.",
+    gunBox: ["One 5-round AICS-pattern magazine, and a thread protector on the muzzle", "hoHmr"],
+    gunLinks: [["Bass Pro Shops", "bpHmr", "$1,099.99"], ["Hinterland Outfitters", "hoHmr"], ["Bergara", "berHmr"]],
+    parts: [
+      { slot: "optic", id: "ba-op-pst", what: "Vortex Viper PST Gen II 5-25x50, first focal plane: the reticle's holdover marks stay true at every power, and the reticle lights up red for dawn and dusk.",
+        when: "A 10-inch plate at 700 yards: dial the distance or hold on the reticle, then correct your second shot by what you saw through the scope." },
+      { slot: "scopeBase", id: "bo-egw-r700-sa-20", tie: "optic", what: "EGW's one-piece Picatinny rail for Remington 700-pattern short actions, with 20 MOA of tilt built in. The B-14 takes Remington 700 bases.",
+        when: "At long range the bullet drops so far that a scope can run short of elevation; the 20 MOA tilt leaves more of the turret for those shots." },
+      { slot: "rings", id: "fx-rg-vortex-pmr30", tie: "optic", what: "Vortex Precision Matched Rings, 30 mm and 1.26 inches high, so the scope's 50 mm objective clears the barrel.",
+        when: "Recoil and a rough truck ride to the range: rings that hold tight keep the scope, and your zero, where you left them." },
+      { slot: "muzzle", id: "fx-mz-omega300-dt", what: "SilencerCo Omega 300 DT: a 7-inch suppressor rated up to .300 Win Mag, threaded straight onto the barrel with the mount in its box. It cuts blast and recoil; it does not make the rifle silent.",
+        when: "Prone on the bipod: with less blast and recoil you stay on the scope and see your own hits, and the people next to you are spared the worst of the noise.",
+        links: [["SilencerCo", "https://silencerco.com/silencers/omega/"]] },
+      { slot: "bipod", id: "bp-harris", what: "Harris S-BRM: a bipod that clamps to the front sling swivel stud, with notched legs from 6 to 9 inches and a swivel head that lets the rifle tilt level.",
+        when: "Lying on a slope above a valley: level the crosshair on uneven ground without moving the legs, then settle in for the shot." },
+    ] },
+  { id: "sps", type: "sniper", tab: "Remington 700 SPS", role: "Classic .308, upgraded", cal: ".308", plat: "bolt", fa: "remington-700-sps-308",
+    title: "Remington 700 SPS in a Magpul stock", gun: "Remington 700 SPS · .308 Winchester · 24\" barrel",
+    blurb: "The Model 700, made since 1962, set up for precision: a Magpul Hunter 700 stock with a detachable-magazine well, a Vortex Diamondback Tactical 4-16x scope and a Magpul bipod.",
+    gunWhat: "RemArms' Model 700 SPS: a 24-inch hammer-forged barrel, a 4-round internal magazine with a hinged floorplate, an X-Mark Pro trigger and a black synthetic stock with overmolded grip panels. The receiver is drilled and tapped; no base comes with it.",
+    gunWhen: "Deer and hogs out to a few hundred yards, then steel at the range. So many stocks, triggers and bases are made for the Model 700 that it can grow with you.",
+    gunBox: ["A 4-round internal magazine with a hinged floorplate. No scope base", "remSps"],
+    gunLinks: [["Kittery Trading Post", "ktpSps", "$799.99"], ["RemArms", "remSps"]],
+    parts: [
+      { slot: "optic", id: "ba-op-dbt", what: "Vortex Diamondback Tactical 4-16x44, first focal plane, with the EBR-2C MRAD reticle: marks for holdover and wind that stay true at every power.",
+        when: "A buck at the far end of a bean field: hold the mark for the drop at that distance instead of guessing how high to aim." },
+      { slot: "scopeBase", id: "bo-egw-r700-sa-0", tie: "optic", what: "EGW's one-piece Picatinny rail for Remington 700 short actions, flat (0 MOA). One piece keeps both rings in line.",
+        when: "For hunting distances a flat rail is all you need, and its slots let you slide the scope to the right eye relief." },
+      { slot: "rings", id: "fx-rg-vortex-pro30m", tie: "optic", what: "Vortex Pro Series rings, 30 mm, medium height (1.00 inch): aluminium rings that clamp to the Picatinny rail.",
+        when: "Medium rings keep a 44 mm scope low over the barrel, so your cheek rests on the stock and the scope is in front of your eye when you shoulder the rifle." },
+      { slot: "stock", id: "ba-st-hunter", what: "Magpul Hunter 700: reinforced polymer with an aluminium bedding block, a near-vertical grip, length-of-pull spacers and M-LOK slots in the forend. It drops in on the SPS's short action.",
+        when: "A steadier hold from a bench or a blind: the grip keeps your wrist straight, and the bipod mounts straight to the forend." },
+      { slot: "bottomMetal", id: "fx-bm-magpul-well700", tie: "stock", also: [["magazine", "fx-mag-pmag5-well"]],
+        what: "Magpul's magazine well for the Hunter 700: it takes the place of the hinged floorplate, so the rifle feeds from AICS-pattern detachable magazines. One 5-round PMAG comes with it.",
+        when: "Unloading at the truck: drop the magazine instead of emptying the floorplate into your hand, and carry a spare loaded." },
+      { slot: "bipod", id: "bp-magpul", what: "Magpul Bipod for M-LOK: it mounts straight to the Hunter 700's M-LOK slots; the legs extend from 6.8 to 10.3 inches and the head tilts and pans.",
+        when: "Prone at the range or over a pack on the ground: steady enough to see where each shot lands." },
+    ] },
+  { id: "rag2", type: "sniper", tab: "Ruger American Gen II", role: "First deer rifle on a budget", cal: ".308", plat: "bolt", fa: "ruger-american-gen2-308",
+    title: "Ruger American Gen II, ready to hunt", gun: "Ruger American Gen II · .308 Winchester · 20\" threaded barrel",
+    blurb: "An affordable rifle that is ready for deer season: a Leupold VX-Freedom 3-9x40 in Leupold rings on the factory rail, and a Magpul sling.",
+    gunWhat: "Ruger's second-generation American: a 20-inch spiral-fluted barrel with a radial-port muzzle brake, a 3-round AI-style magazine, a Picatinny base already on the receiver and a stock that adjusts with a spacer and a removable comb. It weighs 6.4 pounds bare.",
+    gunWhen: "Whitetail from a stand or a blind at 50 to 300 yards: light to carry all day, and the brake takes some of the .308's kick out for a new shooter.",
+    gunBox: ["One 3-round magazine, the radial-port muzzle brake and a one-piece Picatinny scope base, already fitted", "rugRag2"],
+    gunLinks: [["KYGUNCO", "kyRag2", "$609.99"], ["Ruger", "rugRag2"]],
+    parts: [
+      { slot: "optic", id: "ba-op-vxf", what: "Leupold VX-Freedom 3-9x40 with the plain Duplex crosshair, and Leupold's CDS elevation knob, which takes a dial made for your ammunition.",
+        when: "Dawn at the edge of a food plot: on 3x the whole deer and what is around it fit in the scope; on 9x you can pick the spot behind the shoulder." },
+      { slot: "rings", id: "fx-rg-leupold-or1l", tie: "optic", what: "Leupold Open Range Cross-Slot rings: 1-inch aluminium rings, 0.77 inches high, that clamp to the rifle's own Picatinny base.",
+        when: "Low rings keep the scope close to the bore, so your cheek rests on the stock and the crosshair is there as soon as the rifle comes up." },
+      { slot: "sling", id: "ba-sl-rls", what: "Magpul RLS: a plain two-point sling with an adjustable front loop. It connects to standard sling swivels (sold separately) on the rifle's studs.",
+        when: "Walking to the stand before dawn with both hands free. When the deer steps out, wrap your arm in the loop to hold the rifle steadier sitting or kneeling." },
+    ] }
+);
+
 // ---------- The home page made simple (Dominic, 2026-12-20): "i want it to be able to choose which firearms the type
 // and then once you click on it you can then choose barrel length etc. ... i dont want the user to have to click around
 // a lot and look for stuff ... most of the users wont be tech savvy."
@@ -13139,7 +13317,12 @@ function gsxQuickModel(def, build) {
   var rows = [], lenSlot = gsxQuickSlot(def, Q.len), curLenOpt = lenSlot ? gsxQuickOpt(def, Q.len, build.picks[Q.len]) : null;
   var cal = Q.cal ? gsxQuickCal(curLenOpt) : null;
   var name = function (o) { return o ? (o.brand && o.brand !== "Factory" && o.brand !== "Gunsemble" ? o.brand + " " : "") + o.name : ""; };
-  var priced = function (o) { var d = o ? Da(o) : null; return d && d.amount ? gsxMoney(d.amount) : ""; };
+  // a part the firearm ships with is in the firearm's price, so its button says so rather than showing a price the
+  // total does not add (gsxQ1Post)
+  var priced = function (o, slotId) {
+    if (o && slotId && gsxIsFacPick(def, build, slotId, o.id)) return "comes with the firearm";
+    var d = o ? Da(o) : null; return d && d.amount ? gsxMoney(d.amount) : "";
+  };
   // caliber (the AR-15): the barrel decides it
   if (Q.cal && lenSlot) {
     rows.push({ key: "cal", slot: Q.len, label: "Caliber", kind: "cal", chips: GSX_QUICK_CAL.map(function (c) {
@@ -13162,7 +13345,7 @@ function gsxQuickModel(def, build) {
     rows.push({ key: "len", slot: Q.len, label: lenLabel, kind: "len", chips: lens.map(function (x) {
       var nm = Q.lenNames && Q.lenNames[String(x.L)], nfa = false;
       try { var Xc = gsxFeatures(def, gsxQuickWith(build, Q.len, x.o.id)); nfa = !!(Xc.sbr || Xc.sbs); } catch (e) {}
-      return { id: x.o.id, label: gsxQuickLenText(x.L), small: nm || (nfa ? "NFA" : ""), nfa: nfa, on: x.o.id === build.picks[Q.len], sub: name(x.o) + (priced(x.o) ? " · " + priced(x.o) : "") };
+      return { id: x.o.id, label: gsxQuickLenText(x.L), small: nm || (nfa ? "NFA" : ""), nfa: nfa, on: x.o.id === build.picks[Q.len], sub: name(x.o) + (priced(x.o, Q.len) ? " · " + priced(x.o, Q.len) : "") };
     }), note: X0 && X0.sbr ? "A barrel under 16\" on a rifle with a stock makes a short-barreled rifle: a federal NFA item, and banned or limited in some states."
       : X0 && X0.sbs ? "A barrel under 18\" makes a short-barreled shotgun: a federal NFA item, banned in many states." : "" });
   }
@@ -13174,12 +13357,12 @@ function gsxQuickModel(def, build) {
       if (c[0] === null) { if (s.optional) chips.push({ id: null, label: c[1], on: !cur, sub: "" }); return; }
       var o = gsxQuickOpt(def, r[0], c[0]); if (!o || gsxQuickHidden(build, o)) return;
       var why = gsxQuickBlocked(def, build, r[0], o), fix = why ? gsxQuickFix(def, build, r[0], o, Q) : null;
-      chips.push({ id: o.id, label: c[1], on: cur === o.id, sub: name(o) + (priced(o) ? " · " + priced(o) : ""), why: fix === false ? why : null, fix: fix || null });
+      chips.push({ id: o.id, label: c[1], on: cur === o.id, sub: name(o) + (priced(o, r[0]) ? " · " + priced(o, r[0]) : ""), why: fix === false ? why : null, fix: fix || null });
     });
     // the part on the build when it is none of the buttons (a popular build's own part): shown first, as it is
     if (cur && !chips.some(function (c) { return c.id === cur; })) {
       var co = gsxQuickOpt(def, r[0], cur);
-      if (co) chips.unshift({ id: cur, label: "As built", on: true, sub: name(co) + (priced(co) ? " · " + priced(co) : "") });
+      if (co) chips.unshift({ id: cur, label: "As built", on: true, sub: name(co) + (priced(co, r[0]) ? " · " + priced(co, r[0]) : "") });
     }
     if (chips.length > 1) rows.push({ key: r[0], slot: r[0], label: r[1], kind: "pick", chips: chips });
   });
@@ -23025,7 +23208,7 @@ function gsxFactoryCandidate(def, fa, slot, cur, build) {
       var thr = (fa.regulatory || []).indexOf("barrel.threaded") >= 0, L = gsxLen(cur) || fa.barrelLengthIn;
       slot.options.forEach(function (o) {
         var p = o.p || {}, ol = gsxLen(o);
-        if (!gsxAllowedBrand(fa, o.brand) || ol == null || L == null || !!p.threaded !== thr || Math.abs(ol - L) > tol) return;
+        if (!gsxAllowedBrand(fa, o.brand) || ol == null || L == null || !!p.threaded !== thr || Math.abs(ol - L) > tol || gsxFacOnlyOther(fa, o)) return;
         var sc = Math.abs(ol - L) + (gsxBrandEq(o.brand, fa.brand) ? -1 : 0);
         if (sc < bestScore) { best = o; bestScore = sc; }
       });
@@ -23033,7 +23216,7 @@ function gsxFactoryCandidate(def, fa, slot, cur, build) {
     }
   }
   slot.options.forEach(function (o) {
-    if (!gsxAllowedBrand(fa, o.brand) || o.id === (cur && cur.id)) return;
+    if (!gsxAllowedBrand(fa, o.brand) || o.id === (cur && cur.id) || gsxFacOnlyOther(fa, o)) return;
     var own = gsxBrandEq(o.brand, fa.brand);
     var pen = gsxShapeScore(cur && cur.p, o.p, tol, own);
     if (pen < 0) return;
