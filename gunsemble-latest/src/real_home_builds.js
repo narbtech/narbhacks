@@ -15,7 +15,8 @@ function gsxBuildPrice(id, usd, kind, pub, u, t, day) { GSX_PRICE[id] = { usd: u
 function gsxBuildFaPrice(id, usd, kind, pub, u, t, day) { GSX_FA_PRICE[id] = { usd: usd, kind: kind, pub: pub, u: u, t: t, d: day || GSX_BUILDS_CHECKED }; }
 function gsxBuildSrc(k, t, u) { GSX_HOME_SRC[k] = { t: t, u: u }; }
 // A copy of a catalog part under a new id (drawn with the base part's shape). sameCan: true where the copy is the same
-// suppressor as its base, or the id of the catalog part it is the same suppressor as (for the suppressor planner).
+// suppressor as its base, or the id of the catalog part it is the same suppressor as (for the suppressor planner), or,
+// for a suppressor the planner has no record for, its own record (fields as in owner2_data.js GSX_CANS, without ids).
 function gsxBuildCopy(plat, slot, baseId, id, patch, sameCan) { (GSX_FEAT_ADD[plat] = GSX_FEAT_ADD[plat] || []).push([slot, baseId, id, patch, sameCan || false]); }
 // How one firearm ships. parts: { slot: a catalog part's id | null (nothing in that slot) | [baseId, brand, name, blurb,
 // p, more] }, where the array is a copy of a catalog part under the maker's own name, listed only on this firearm
@@ -1314,5 +1315,190 @@ GSX_FEAT.push(
         when: "Fast shots with both eyes open, from the porch or the truck: the dot is on before you need it." },
       { slot: "light", id: "li-protac", what: "Streamlight ProTac Rail Mount HL-X on the forend's short Picatinny rail: 1,000 lumens, with a tail switch and a pressure switch in the box.",
         when: "A noise at the barn or the back door at night: see what it is before anything else." }
+    ] }
+);
+
+// ==========================================================================
+// Rimfire: Ruger's 10/22 Carbon Fiber Takedown with a red dot and Ruger's RXD22Ti suppressor, the Ruger Precision
+// Rimfire set up for NRL22's Base division, and CZ's walnut 457 Varmint MTR with a Leupold scope on EGW's rail. Every
+// rimfire rifle is drawn on the app's one 3D rimfire (a 10/22 pattern, with a bolt-action receiver for bolt guns).
+// ==========================================================================
+
+// ---------- a rifle the catalog did not have: Ruger's 2026 10/22 Carbon Fiber Takedown, from Ruger's spec sheet. It
+// joins the firearm list next to GSX_SPEC_RECS (owner2_hooks.py), so the base app's checks apply to it.
+var GSX_FA_ADD = [(function () {
+  var S = { url: "https://ruger.com/products/1022CarbonFiber/specSheets/32034.html", publisher: "Ruger", kind: "manufacturer", title: "Ruger 10/22 Carbon Fiber, Takedown, Model 32034", retrievedAt: "2026-12-21" };
+  return { id: "ruger-1022-cf-takedown-32034", brand: "Ruger", model: "10/22 Carbon Fiber Takedown (32034)", family: "Ruger 10/22", variant: "Carbon Fiber, Takedown",
+    type: "rifle.rimfire", platform: "rimfire", status: "researched", caliber: ".22 LR", action: "Blowback semi-automatic", capacity: "10",
+    barrelLengthIn: 16.1, weightOz: 62.4, msrpUsd: 729,
+    summary: "A 10/22 Takedown with a stainless barrel tensioned in a carbon fiber sleeve, threaded 1/2-28, in Magpul's X-22 Backpacker stock.",
+    regulatory: ["firearm.rifle", "firearm.semi-auto-rifle", "barrel.threaded"],
+    specs: [{ label: "Barrel", value: "16.10\", cold-hammer-forged stainless steel tensioned in a carbon fiber sleeve, clear satin, 1:16\" RH twist, 6 grooves", source: S },
+      { label: "Muzzle", value: "Threaded 1/2\"-28, with a removable thread cap", source: S },
+      { label: "Sights", value: "None; a one-piece aluminum scope rail, and a plate for RMR, RMSc and DPP-pattern red dots mounted on the barrel", source: S },
+      { label: "Trigger", value: "BX-Trigger, 2.5-3 lb pull", source: S },
+      { label: "Stock", value: "Magpul Hunter X-22 Backpacker, textured white speckle black", source: S },
+      { label: "Magazines", value: "Four 10-round BX-1", source: S },
+      { label: "Overall length", value: "34.10\"", source: S },
+      { label: "Length of pull", value: "13.50\"", source: S }],
+    sources: [S],
+    listings: [{ retailerId: "ruger", kind: "manufacturer-page", url: S.url, title: S.title, foundBy: "firearms", checkedAt: "2026-12-21" }],
+    lastVerified: "2026-12-21" };
+})()];
+
+// ---------- prices read 2026-12-21; stock is not recorded (real_buy.js)
+gsxBuildFaPrice("ruger-1022-cf-takedown-32034", 599.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/ruger-1022-carbon-fiber-takedown-22-long-rifle-clear-satintextured-white-speckle-black-semi-auto-rifle-161in/p/1989874", "Ruger 10/22 Carbon Fiber Takedown, .22 LR, 16.1\", clear satin / textured white speckle black (32034)");
+gsxBuildFaPrice("ruger-precision-rimfire", 498.99, "retail", "KYGUNCO", "https://kygunco.com/product/ruger-8400-precision-rimfire-22-lr-18-black-151", "Ruger Precision Rimfire, .22 LR, 18\", 15 rounds, black (8400)");
+gsxBuildFaPrice("cz-457-varmint-mtr", 871.2, "retail", "Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/02409", "CZ 457 Varmint MTR, .22 LR, 20.5\", 5 rounds, walnut, threaded (02409)");
+gsxBuildPrice("fx-rf-rxd22ti", 469, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/gun-parts-accessories/gun-parts-magazines/suppressor-accessories/dead-air-rxd22ti-22-cal-rimfire-suppressor-with-12-x-28-xeno-rimfire-muzzle-brake-black-cerakote/p/1985940", "RXD22Ti suppressor, black, with the 1/2\"-28 XRF muzzle brake (RXD22TiBLK)");
+gsxBuildPrice("rf-mz-mustang", 392, "retail", "Primary Arms", "https://www.primaryarms.com/rugged-suppressors-mustang22-rimfire-suppressor", "Rugged Suppressors Mustang22 rimfire .22 LR suppressor, 1/2x28, titanium");
+gsxBuildPrice("fx-rf-dbt416", 467.98, "retail", "Primary Arms", "https://www.primaryarms.com/vortex-optics-diamondback-tactical-4-16x44-ffp-rifle-scope-mrad", "Vortex Diamondback Tactical 4-16x44 FFP, EBR-2C MRAD (DBK-10027) $399.99 at Primary Arms + Vortex Pro Series 30 mm rings, medium (PR30-M) $67.99 at Sportsman's Warehouse");
+gsxBuildPrice("fx-rf-egw457", 89.99, "msrp", "EGW", "https://egwguns.com/hd-cz-457-picatinny-rail-mount-20-moa", "EGW HD CZ 457 Picatinny rail, 20 MOA (80932)");
+gsxBuildPrice("fx-rf-vxf39-or", 459.98, "retail", "Leupold", "https://www.leupold.com/vx-freedom-3-9x40-rimfire-moa-riflescope", "Leupold VX-Freedom 3-9x40 Rimfire MOA (174181) $399.99 at Leupold + Leupold Open Range Cross-Slot rings, 1\", low (180943) $59.99 at Sportsman's Warehouse");
+
+// ---------- sources for how each rifle ships, and for the parts
+gsxBuildSrc("rCf", "Ruger: 10/22 Carbon Fiber, Takedown, model 32034 ($729 suggested retail; .22 LR; 16.10\" cold-hammer-forged stainless steel barrel tensioned with a carbon fiber sleeve, clear satin, 1:16\" RH twist, 6 grooves, threaded 1/2\"-28 with a removable thread cap; no sights; factory-installed one-piece aluminum scope rail, and an optic plate for RMR, RMSc and DPP-pattern red dots mounted directly to the barrel to maintain zero when reassembled; BX-Trigger, 2.5-3 lb pull; match bolt release; extended magazine release; push-button cross-bolt safety; four 10-round BX-1 magazines; textured white speckle black Magpul Hunter X-22 Backpacker stock with a hinged compartment for up to three spare 10-round magazines, a grip storage compartment, and a locking interface that holds the barrel assembly to the receiver for transport; 3.9 lb, 34.10\", 13.50\" length of pull)", "https://ruger.com/products/1022CarbonFiber/specSheets/32034.html");
+gsxBuildSrc("smCf", "Sportsman's Warehouse: Ruger 10/22 Carbon Fiber Takedown .22 Long Rifle, clear satin / textured white speckle black, 16.1\" ($599.99 when read; out of stock that day)", "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/ruger-1022-carbon-fiber-takedown-22-long-rifle-clear-satintextured-white-speckle-black-semi-auto-rifle-161in/p/1989874");
+gsxBuildSrc("arTd", "American Rifleman: Ruger 10/22 Takedown (July 17, 2012): a spring-loaded locking plunger in the barrel and fore-end section locks into a stainless-steel clamp on the face of the receiver; a knob in the receiver adjusts the fit", "https://www.americanrifleman.org/articles/2012/7/17/ruger-1022-takedown/");
+gsxBuildSrc("rRxd", "Ruger: RXD22Ti suppressor, RXD Series by Dead Air Silencers and Ruger ($499 MSRP; 6AL4V titanium; 5.6\" x 1.1\"; 5.6 oz with the XRF muzzle device, 4.6 oz without; RXD674 1/2\"-28 XRF muzzle brake; rated for .22 LR full-auto, and .17 HMR and .22 WSM semi-auto; for 10/22 rifles, Ruger American Rimfire rifles, Mark-Series pistols and the SR22 pistol; black: RXD22TiBLK)", "https://ruger.com/micros/RXD/rxd22ti.html");
+gsxBuildSrc("smRxd", "Sportsman's Warehouse: Dead Air RXD22Ti .22 cal rimfire suppressor with 1/2 x 28 XENO rimfire muzzle brake, black Cerakote, RXD22TIBLK ($469.00 when read)", "https://www.sportsmans.com/shooting-gear-gun-supplies/gun-parts-accessories/gun-parts-magazines/suppressor-accessories/dead-air-rxd22ti-22-cal-rimfire-suppressor-with-12-x-28-xeno-rimfire-muzzle-brake-black-cerakote/p/1985940");
+gsxBuildSrc("rRpr", "Ruger: Ruger Precision Rimfire, model 8400 ($629 suggested retail; .22 LR; 18\" target barrel cold hammer-forged from 1137 alloy steel, 1:16\" RH twist, threaded 1/2\"-28 with a factory-installed thread protector; no sights, rail installed: an anodized Picatinny base with 30 MOA elevation; molded one-piece glass-filled nylon chassis with a flat Picatinny bag rider and a QD sling pocket; Quick-Fit buttstock, length of pull 12\" to 15.50\", comb height adjustable; AR-pattern grip; 45-degree reversible safety selector; 15\" aluminum free-float handguard with M-LOK slots on all four sides; Ruger Marksman Adjustable trigger, 2.25 to 5 pounds, wrench stored in the buttstock; Big-Gun bolt throw adjustment from a 1-1/2\" rimfire throw to a 3\" short-action centerfire throw; oversized bolt handle, the same as the Ruger Precision Rifle's; accepts all 10/22 magazines, one 15-round BX-15 included; 6.8 lb, 38.63\")", "https://www.ruger.com/products/precisionRimfire/specSheets/8400.html");
+gsxBuildSrc("kyRpr", "KYGUNCO: Ruger 8400 Precision Rimfire .22 LR 18\", black, RGR-08400 (Item 128678; $498.99 when read; out of stock that day)", "https://kygunco.com/product/ruger-8400-precision-rimfire-22-lr-18-black-151");
+gsxBuildSrc("nrl22Rules", "NRL22: 2027 NRL22 Rules, section 5.B.3, the Base division: \"This $1650 USD combined MSRP price is the limit for the sum of the rifle's MSRP and the scope's MSRP\"; scope rings and bases, bipods, suppressors, magazines and bolt handles allowed (5.B.3.a); barrel tuners prohibited, thread protectors and suppressors allowed (5.B.3.c); aftermarket triggers prohibited (5.B.3.d); rifles stay in their factory stock or chassis (5.B.3.g). Read as a copy stored 2026-10-15", "https://nrl22.com/rules/nrl22/");
+gsxBuildSrc("nrl22Price", "NRL22: Base division rifle and scope list, 2027 season, threshold $1,650.00 (rifle + scope MSRP; the page says it does not override the official rules)", "https://nrl22.com/rules");
+gsxBuildSrc("vxDbt", "Vortex: Diamondback Tactical 4-16x44 FFP riflescope, DBK-TT-4-16X44-FFP ($579.99 MSRP; 30 mm tube; EBR-2C MOA or MRAD reticle). Read as a copy stored 2026-10-24", "https://vortexoptics.com/vortex-diamondback-tactical-4-16x44-ffp-riflescope.html");
+gsxBuildSrc("paDbt", "Primary Arms: Vortex Diamondback Tactical 4-16x44 FFP, EBR-2C MRAD reticle, DBK-10027 ($399.99; in stock when read; 30 mm tube; first focal plane; 0.1 mil clicks; 25 mil of elevation and of windage; side parallax adjustment; 3.80\" eye relief; 14.1\" long; 23.1 oz)", "https://www.primaryarms.com/vortex-optics-diamondback-tactical-4-16x44-ffp-rifle-scope-mrad");
+gsxBuildSrc("smPr30", "Sportsman's Warehouse: Vortex Optics 30mm Pro Series rings, medium, PR30-M ($67.99 on sale when read, regularly $79.99)", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/vortex-optics-30mm-pro-series-ring-medium/p/1623811");
+gsxBuildSrc("paMustang", "Primary Arms: Rugged Suppressors Mustang22 rimfire .22 LR suppressor, 1/2x28, titanium ($392.00; out of stock when read)", "https://www.primaryarms.com/rugged-suppressors-mustang22-rimfire-suppressor");
+gsxBuildSrc("ssMustang", "Silencer Shop: Rugged Mustang22 (as low as $392.00; 5.3\" and 3.3 oz, or 3.4\" and 2.4 oz in its short setup; 1.06\" diameter; 1/2x28 direct thread; titanium and 7075 aluminum; rated for .22 LR full-auto)", "https://silencershop.com/rugged-mustang-22.html");
+gsxBuildSrc("czMtr", "CZ: CZ 457 MTR (from $999 MSRP): heavy, cold-hammer-forged match-grade barrel with a match chamber; fully adjustable trigger, 1.8 to 3.4 lbf; 1 MOA guarantee, 15 mm groups at 50 m; user-swappable barrels and calibers; premium walnut stock", "https://www.czfirearms.com/en-us/products/rimfire-rifles/cz-457-series-457-varmint-mtr");
+gsxBuildSrc("mgwMtr", "Midwest Gun Works: CZ 457 Varmint MTR 22LR 20.5\", 5rd, walnut, threaded, 02409 ($871.20; in stock when read; 1:16 twist; threaded 1/2x28; nitride finish; walnut stock with checkering, a recoil pad and swivel studs; 11 mm dovetail for a scope mount, no sights; detachable 5-round magazine; ships only to an FFL)", "https://www.midwestgunworks.com/page/mgwi/prod/02409");
+gsxBuildSrc("stMtr", "Shooting Times: CZ 457 Varmint MTR review (June 24, 2024): oil-finished Turkish walnut target stock with a straight comb, a large, steep grip and a beavertail forend; 20.5\" heavy cold-hammer-forged barrel, 1:16; 11 mm integral dovetail; black nitride; 5-round detachable magazine; 7 lb 8 oz without a scope, 38\" long, 13.75\" length of pull (the rifle reviewed was not threaded)", "https://www.shootingtimes.com/editorial/cz-457-varmint-mtr-rifle-review/500174");
+gsxBuildSrc("czChart", "CZ: barrels and stocks compatibility chart for the CZ 457 (which of CZ's 457 barrels fit which of its 457 stocks)", "https://czubpimstorage.blob.core.windows.net/strapi-pim/assets/Barrels_and_stocks_compatibily_CZ_457_ed2f283c04.pdf");
+gsxBuildSrc("egw457", "EGW: HD CZ 457 Picatinny rail mount, 20 MOA, SKU 80932 ($89.99; in stock when read; fits the CZ 457, all models; one piece of 7075 aluminum; 6.276\" long, 0.540\" tall, 4.6 oz; screws to the factory drilled and tapped receiver of the CZ 457)", "https://egwguns.com/hd-cz-457-picatinny-rail-mount-20-moa");
+gsxBuildSrc("lpVxf39", "Leupold: VX-Freedom 3-9x40 Rimfire MOA riflescope, 174181 ($399.99; 1\" tube; second focal plane; parallax set at 60 yd; 1/4 MOA clicks; 12.49\" long; 12.2 oz)", "https://www.leupold.com/vx-freedom-3-9x40-rimfire-moa-riflescope");
+
+// ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
+gsxBuildCopy("rimfire", "muzzle", "rf-mz-maskhd", "fx-rf-rxd22ti", { brand: "Ruger and Dead Air", name: "RXD22Ti suppressor", price: 469,
+  blurb: "A titanium .22 suppressor from the RXD Series that Dead Air and Ruger make together. It threads onto the 1/2-28 XRF muzzle brake in its box.",
+  specs: [["Size", "5.6\" x 1.1\""], ["Weight", "5.6 oz with the brake, 4.6 oz without"], ["Material", "6AL4V titanium; nitrided 17-4 PH stainless brake"], ["Rated", ".22 LR full-auto; .17 HMR and .22 WSM semi-auto"], ["In the box", "RXD674 1/2\"-28 XRF muzzle brake"]] },
+  // the suppressor planner's record, from Ruger's page (read 2026-12-21; its M10x1 thread is not a pitch the planner knows)
+  { b: "Ruger and Dead Air", n: "RXD22Ti", rated: [".22 LR (full-auto)", ".22 Mag", ".17 HMR", ".22 WSM (semi-auto)", "5.7x28"],
+    rate: { l: ["22lr", "22wmr", "17hmr", "57x28"], note: "Ruger's page adds that some platform and ammunition combinations may affect accuracy or damage the suppressor." },
+    mounts: [{ k: "direct-thread", n: "1/2\"-28 XRF muzzle brake (RXD674, in the box)", needs: "", p: ["1/2x28"], qd: null }],
+    len: 5.6, dia: 1.1, oz: 5.6, adds: null,
+    said: "Caliber Rating .22 LR, .22 Mag, .17 HMR, .17 WMR, 5.7x28 (some platform and ammunition combinations may affect accuracy or damage the suppressor); Rated .22 LR (full-auto), .17 HMR, .22 WSM (semiauto); 1/2\"-28 and M10x1 muzzle threads; 5.6\" x 1.1\"; 5.6 oz with the XRF muzzle device, 4.6 oz without; 6AL4V titanium; $499 MSRP. No 'adds' figure and no minimum barrel length stated.",
+    src: { t: "RXD22Ti", p: "Ruger", u: "https://ruger.com/micros/RXD/rxd22ti.html" }, alt: "with the XRF muzzle brake; 4.6 oz without it" });
+// The scopes come as a card of two items, the scope and its rings, as on the lever-action builds.
+gsxBuildCopy("rimfire", "optic", "rf-op-vxf39", "fx-rf-dbt416", { brand: "Vortex", name: "Diamondback Tactical 4-16x44 FFP in Pro Series 30 mm rings", price: 467.98,
+  blurb: "A first-focal-plane scope with a mil reticle and 0.1-mil turrets, in Vortex's medium 30 mm Pro Series rings for a Picatinny rail. Drawn with the app's 3-9x40 scope's shape.",
+  specs: [["Magnification", "4-16x"], ["Reticle", "EBR-2C MRAD, first focal plane"], ["Tube", "30 mm"], ["Clicks", "0.1 mil"], ["Travel", "25 mil elevation, 25 mil windage"], ["Parallax", "Side adjustment"], ["Eye relief", "3.80\""], ["Length", "14.1\""], ["Weight", "23.1 oz (scope)"]] });
+gsxBuildCopy("rimfire", "optic", "rf-op-vxf39", "fx-rf-vxf39-or", { brand: "Leupold", name: "VX-Freedom 3-9x40 Rimfire in Open Range 1\" low rings", price: 459.98,
+  blurb: "Leupold's rimfire hunting scope, its parallax set at 60 yards, in Leupold's low 1-inch rings for a Picatinny rail.",
+  specs: [["Magnification", "3-9x"], ["Reticle", "Rimfire MOA, second focal plane"], ["Tube", "1\""], ["Parallax", "Set at 60 yd"], ["Clicks", "1/4 MOA"], ["Length", "12.49\""], ["Weight", "12.2 oz (scope)"]] });
+// EGW's rail for the CZ 457: p.gsxMake / gsxModel keep it off other rifles (real_fit_parts.js).
+gsxBuildCopy("rimfire", "rail", "rf-rl-20moa", "fx-rf-egw457", { brand: "EGW", name: "HD CZ 457 Picatinny rail, 20 MOA", price: 89.99,
+  blurb: "One piece of 7075 aluminum made for the CZ 457, screwed to the receiver's factory drilled and tapped holes, canted 20 MOA nose-down.",
+  specs: [["Cant", "20 MOA"], ["Length", "6.276\""], ["Height", "0.540\""], ["Weight", "4.6 oz"], ["Material", "7075 aluminum"]],
+  p: { gsxMake: "CZ", gsxModel: "457", gsxMakeText: "EGW makes this rail for the CZ 457 (all models), screwed to the 457's factory drilled and tapped receiver.", gsxMakeSrc: "ptEgw457" } });
+
+// ---------- how each rifle ships (makers' and sellers' pages above), on the base parts' shapes
+gsxBuildFactory("rimfire", "ruger-1022-cf-takedown-32034", "cf1022td", {
+  action: "rf-act-takedown",
+  stock: ["rx-magpul-x22-backpacker", "Magpul", "Hunter X-22 Backpacker stock, textured white speckle black", "Magpul's stock for the 10/22 Takedown: a hinged compartment holds up to three spare 10-round magazines, the grip has a storage compartment, and a locking interface holds the barrel assembly to the receiver for transport."],
+  barrel: ["rf-bbl-vqcarbon", "Ruger", "16.10\" carbon fiber tensioned barrel, 1/2-28 threads", "Cold-hammer-forged stainless steel tensioned in a carbon fiber sleeve with a clear satin finish, 1:16 twist, threaded 1/2-28 under a removable thread cap. A plate for RMR, RMSc and DPP-pattern red dots is mounted on the barrel.", { len: 16.1, lengthIn: 16.1 }, { tags: ["bull", "threaded", "takedown-only"] }],
+  trigger: "rf-tr-bx", boltHandle: "rf-bh-factory", magazine: "rf-mag-bx1",
+  rail: ["rf-rl-factory", "Ruger", "One-piece aluminum scope rail", "Ruger's factory-installed one-piece aluminum Picatinny rail on the receiver."],
+  muzzle: null, optic: null, sights: null, bipod: null, sling: null
+}, "Ruger's 10/22 Carbon Fiber Takedown (model 32034): a 16.10-inch stainless barrel tensioned in a carbon fiber sleeve and threaded 1/2-28 under a thread cap, which comes off the receiver with its forend; Magpul's X-22 Backpacker stock with room for three spare magazines; the BX-Trigger; no iron sights, but a one-piece scope rail on the receiver and a red-dot plate on the barrel.");
+gsxBuildFactory("rimfire", "ruger-precision-rimfire", "rpr22", {
+  action: ["rf-act-bolt", "Ruger", "Bolt action with Big-Gun bolt throw adjustment", "The bolt's travel adjusts from a 1-1/2-inch rimfire throw to the 3-inch throw of a short-action centerfire rifle."],
+  stock: ["rf-st-chassis", "Ruger", "Glass-filled nylon chassis, Quick-Fit buttstock", "One molded glass-filled nylon chassis with an AR-pattern grip, a 45-degree reversible safety, a 15-inch free-float aluminum M-LOK handguard and a Picatinny bag rider; the buttstock adjusts for length of pull (12 to 15.5 inches) and comb height."],
+  barrel: ["rf-bbl-f18bullt", "Ruger", "18\" cold-hammer-forged target barrel, 1/2-28 threads", "Cold-hammer-forged 1137 alloy steel, 1:16 twist, threaded 1/2-28 under a thread protector fitted at the factory."],
+  trigger: ["rf-tr-bolt", "Ruger", "Marksman Adjustable trigger, 2.25-5 lb", "Ruger's Marksman Adjustable trigger: the pull adjusts from 2.25 to 5 pounds, with the wrench stored in the buttstock."],
+  boltHandle: ["rf-bh-tacknob", "Ruger", "Oversized bolt handle", "The same oversized bolt handle as the centerfire Ruger Precision Rifle's."],
+  magazine: ["rf-mag-bx15", "Ruger", "BX-15 15-round magazine", "Ruger's 15-round 10/22 magazine. The Precision Rimfire accepts all 10/22 magazines."],
+  rail: ["rf-rl-30moa", "Ruger", "30 MOA Picatinny scope base", "An anodized Picatinny base with 30 MOA of elevation built in."],
+  muzzle: null, optic: null, sights: null, bipod: null, sling: null
+}, "Ruger's Precision Rimfire (model 8400) in .22 LR: a bolt action in a glass-filled nylon chassis with a Quick-Fit buttstock and a 15-inch free-float M-LOK handguard, an 18-inch cold-hammer-forged barrel threaded 1/2-28, a 30 MOA Picatinny base, the Marksman Adjustable trigger, a bolt throw that adjusts from 1-1/2 to 3 inches, and it accepts all 10/22 magazines.");
+gsxBuildFactory("rimfire", "cz-457-varmint-mtr", "cz457mtr", {
+  action: ["rf-act-bolt", "CZ", "457 bolt action", "CZ's 457 action, made so the owner can swap barrels and calibers."],
+  stock: ["rf-st-varmint", "CZ", "Turkish walnut target stock", "Oil-finished Turkish walnut with a straight comb, a large, steep grip and a beavertail forend; checkered, with a recoil pad and sling swivel studs.", { gsxFurn: ["walnut"] }, { tags: ["wood", "bolt", "bull"] }],
+  barrel: ["rf-bbl-f18bullt", "CZ", "20.5\" heavy match barrel, 1/2x28 threads", "Heavy-contour, cold-hammer-forged and match-grade, with a match chamber and a 1:16 twist; threaded 1/2x28 on this model.", { len: 20.5, lengthIn: 20.5 }],
+  trigger: ["rf-tr-bolt", "CZ", "Fully adjustable trigger, 1.8-3.4 lb", "CZ's fully adjustable trigger, set between 1.8 and 3.4 pounds."],
+  boltHandle: "rf-bh-bolt", magazine: "rf-mag-cz5",
+  rail: ["rf-rl-factory", "CZ", "11 mm dovetail on the receiver", "The 457's receiver has an 11 mm dovetail for rimfire scope rings and is drilled and tapped for a rail; there are no iron sights.", { gsxDovetail: true }],
+  muzzle: null, optic: null, sights: null, bipod: null, sling: null
+}, "CZ's 457 Varmint MTR, threaded (02409): a 20.5-inch heavy, cold-hammer-forged match barrel with a match chamber, threaded 1/2x28; a Turkish walnut target stock; a fully adjustable trigger (1.8 to 3.4 pounds); an 11 mm dovetail and no iron sights; and a five-round magazine.");
+GSX_FEAT_FIN["ruger-1022-cf-takedown-32034"] = { metal: "black", furniture: "black" };
+GSX_FEAT_FIN["ruger-precision-rimfire"] = { metal: "black", furniture: "black" };
+GSX_FEAT_FIN["cz-457-varmint-mtr"] = { metal: "black", furniture: "walnut" };
+
+// ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:ruger-1022-cf-takedown-32034": [["Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/rifles/ruger-1022-carbon-fiber-takedown-22-long-rifle-clear-satintextured-white-speckle-black-semi-auto-rifle-161in/p/1989874", 599.99],
+    ["Ruger", "https://ruger.com/products/1022CarbonFiber/specSheets/32034.html", 729, "maker"]],
+  "fa:ruger-precision-rimfire": [["KYGUNCO", "https://kygunco.com/product/ruger-8400-precision-rimfire-22-lr-18-black-151", 498.99],
+    ["Ruger", "https://www.ruger.com/products/precisionRimfire/specSheets/8400.html", 629, "maker"]],
+  "fa:cz-457-varmint-mtr": [["Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/02409", 871.2],
+    ["CZ", "https://www.czfirearms.com/en-us/products/rimfire-rifles/cz-457-series-457-varmint-mtr", 999, "maker"]],
+  "fx-rf-rxd22ti": [["Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/gun-parts-accessories/gun-parts-magazines/suppressor-accessories/dead-air-rxd22ti-22-cal-rimfire-suppressor-with-12-x-28-xeno-rimfire-muzzle-brake-black-cerakote/p/1985940", 469],
+    ["Ruger", "https://ruger.com/micros/RXD/rxd22ti.html", 499, "maker"]],
+  "rf-mz-mustang": [["Primary Arms", "https://www.primaryarms.com/rugged-suppressors-mustang22-rimfire-suppressor", 392],
+    ["Silencer Shop", "https://silencershop.com/rugged-mustang-22.html", 392]],
+  "fx-rf-dbt416": [["Primary Arms", "https://www.primaryarms.com/vortex-optics-diamondback-tactical-4-16x44-ffp-rifle-scope-mrad", 399.99, "", "scope"],
+    ["Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/vortex-optics-30mm-pro-series-ring-medium/p/1623811", 67.99, "", "rings"]],
+  "fx-rf-egw457": [["EGW", "https://egwguns.com/hd-cz-457-picatinny-rail-mount-20-moa", 89.99]],
+  "fx-rf-vxf39-or": [["Leupold", "https://www.leupold.com/vx-freedom-3-9x40-rimfire-moa-riflescope", 399.99, "", "scope"],
+    ["Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/leupold-open-range-cross-slot-rings-1in-low-matte-black/p/1692437", 59.99, "", "rings"]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "cf1022td", type: "rimfire", tab: "Ruger 10/22 CF Takedown", role: "Packs in two halves, suppressed", cal: ".22 LR", plat: "rimfire", fa: "ruger-1022-cf-takedown-32034",
+    title: "Ruger 10/22 Carbon Fiber Takedown, suppressed, with a red dot", gun: "Ruger 10/22 Carbon Fiber Takedown (32034) · .22 LR · 16.10\" barrel",
+    blurb: "Ruger's newest 10/22 Takedown, light enough for a backpack: a SIG ROMEO5 on its rail and the titanium RXD22Ti suppressor that Ruger makes with Dead Air.",
+    gunWhat: "Ruger's 10/22 Carbon Fiber Takedown weighs 3.9 pounds. Its 16.10-inch cold-hammer-forged stainless barrel is held under tension inside a carbon fiber sleeve and threaded 1/2-28 under a thread cap, and the barrel and forend come off the receiver as one piece, which the Magpul X-22 Backpacker stock holds against the receiver for transport. The stock's hinged compartment holds up to three spare 10-round magazines. It has no iron sights: a one-piece aluminum scope rail sits on the receiver, and a plate on the barrel takes RMR, RMSc and DeltaPoint Pro-pattern red dots, mounted there so they keep their zero when the rifle is put back together. The BX-Trigger breaks at 2.5 to 3 pounds, with a match bolt release and an extended magazine release.",
+    gunWhen: "In a backpack on a hike or a canoe trip, behind a truck seat or at a cabin: small game, pests and plinking, with the rifle in two halves until you need it.",
+    gunBox: ["Four 10-round BX-1 magazines and a thread cap on the muzzle", ["rCf", "smCf"]],
+    gunLinks: [["Sportsman's Warehouse", "smCf", "$599.99"], ["Ruger", "rCf", "$729 MSRP"], ["American Rifleman: how the Takedown locks", "arTd"]],
+    parts: [
+      { slot: "optic", id: "gx-sig-romeo5", what: "SIG ROMEO5 on the factory rail over the receiver, on the low mount from its box: a 2 MOA red dot that switches on when the rifle moves and off when it sits still.",
+        when: "A squirrel in the branches or cans on a log: a dot is faster than iron sights, and this rifle ships with none. The rail stays with the receiver when the rifle comes apart, so check zero after you put it back together; Ruger's barrel plate is for micro dots that stay on the barrel." },
+      { slot: "muzzle", id: "fx-rf-rxd22ti", what: "RXD22Ti from the RXD Series that Dead Air and Ruger make together: titanium, 5.6 inches long and 5.6 ounces with the XRF muzzle brake from its box, which threads onto the barrel's 1/2-28 threads. Ruger lists it for the 10/22.",
+        when: "Pests around the barn, or teaching a new shooter: it takes most of the crack out of a .22 for everyone nearby. It does not make the rifle silent, and it is an NFA item that transfers through a licensed dealer.",
+        links: [["Ruger: RXD22Ti", "rRxd"]] }
+    ] },
+  { id: "rpr22", type: "rimfire", tab: "Ruger Precision Rimfire", role: "NRL22 Base-division match rifle", cal: ".22 LR", plat: "rimfire", fa: "ruger-precision-rimfire",
+    title: "Ruger Precision Rimfire, set up for NRL22's Base division", gun: "Ruger Precision Rimfire (8400) · .22 LR · 18\" barrel",
+    blurb: "A .22 bolt gun laid out like a centerfire precision rifle, with a first-focal-plane Vortex scope, a Magpul bipod and a Rugged suppressor. The rifle and scope together come in under NRL22's Base-division price cap.",
+    gunWhat: "Ruger's Precision Rimfire is a .22 LR bolt action laid out like Ruger's centerfire Precision Rifle: a molded glass-filled nylon chassis with an AR-pattern grip, a 45-degree reversible safety, a 15-inch free-float aluminum handguard with M-LOK slots on all four sides, and a Quick-Fit buttstock that adjusts for length of pull (12 to 15.5 inches) and comb height. The 18-inch cold-hammer-forged 1137 alloy barrel (1:16 twist) is threaded 1/2-28 under a thread protector, a 30 MOA Picatinny base comes installed, and the Marksman Adjustable trigger sets from 2.25 to 5 pounds. Its bolt throw adjusts from a 1-1/2-inch rimfire stroke to the 3-inch stroke of a short-action centerfire rifle, and it accepts all 10/22 magazines.",
+    gunWhen: "NRL22 matches, and practice for centerfire precision shooting at a fraction of the ammunition cost: the same chassis, positions and bolt stroke, with .22 LR.",
+    gunBox: ["One BX-15 magazine, a thread protector, and the trigger wrench stored in the buttstock", ["rRpr", "kyRpr"]],
+    gunLinks: [["KYGUNCO", "kyRpr", "$498.99"], ["Ruger", "rRpr", "$629 MSRP"], ["NRL22: 2027 rules", "nrl22Rules"]],
+    parts: [
+      { slot: "optic", id: "fx-rf-dbt416", what: "Vortex Diamondback Tactical 4-16x44 FFP in Vortex's medium 30 mm Pro Series rings on the 30 MOA base: the EBR-2C reticle sits in the first focal plane, so its mil marks measure the same at every magnification, and the turrets click in 0.1 mil.",
+        when: "An NRL22 stage: several targets at different distances against the clock, held over in mils. Its $579.99 MSRP plus the rifle's $629 is $1,208.99, under the $1,650 limit NRL22's Base division sets on rifle and scope MSRP for 2027.",
+        links: [["Vortex: Diamondback Tactical", "vxDbt"], ["Sportsman's Warehouse: Vortex rings", "smPr30"], ["NRL22: Base division", "nrl22Rules"], ["NRL22: 2027 price list", "nrl22Price"]] },
+      { slot: "bipod", id: "bp-magpul", what: "Magpul Bipod for M-LOK, straight on the handguard's M-LOK slots: legs from 6.8 to 10.3 inches, with 50 degrees of tilt and 40 of pan.",
+        when: "Prone stages: the rifle settles on its legs the same way every shot. NRL22's Base division allows bipods." },
+      { slot: "muzzle", id: "rf-mz-mustang", what: "Rugged Mustang22 on the barrel's 1/2-28 threads: titanium and 7075 aluminum, 5.3 inches and 3.3 ounces, or 3.4 inches and 2.4 ounces in its short setup.",
+        when: "A long range day: it saves the ears of everyone on the line, and NRL22's Base division allows suppressors. It is an NFA item that transfers through a licensed dealer.",
+        links: [["Silencer Shop: Mustang22", "ssMustang"]] }
+    ] },
+  { id: "cz457mtr", type: "rimfire", tab: "CZ 457 Varmint MTR", role: "Walnut target rifle with a scope", cal: ".22 LR", plat: "rimfire", fa: "cz-457-varmint-mtr",
+    title: "CZ 457 Varmint MTR with a Leupold scope on EGW's rail", gun: "CZ 457 Varmint MTR (02409) · .22 LR · 20.5\" barrel",
+    blurb: "CZ's walnut match-training rifle, with EGW's 20 MOA rail made for the 457 and a Leupold rimfire scope with its parallax set for rimfire distances.",
+    gunWhat: "CZ's 457 Varmint MTR is a target .22 in oil-finished Turkish walnut: a straight comb, a large, steep grip and a beavertail forend that sits flat on a bag. Its 20.5-inch heavy, cold-hammer-forged match-grade barrel has a match chamber and a 1:16 twist, and this model (02409) is threaded 1/2x28. The fully adjustable trigger sets from 1.8 to 3.4 pounds, CZ guarantees 1 MOA (15 mm groups at 50 m), and the owner can swap the barrel for another CZ 457 barrel or caliber. The receiver has an 11 mm dovetail and no iron sights, and the magazine holds five.",
+    gunWhen: "Squirrels and rabbits, 50-meter target practice and club matches: a heavy rifle, about 7.5 pounds before the scope, that holds still on a bag.",
+    gunBox: ["A five-round magazine", ["mgwMtr", "stMtr"]],
+    gunLinks: [["Midwest Gun Works", "mgwMtr", "$871.20"], ["CZ", "czMtr", "from $999 MSRP"], ["Shooting Times review", "stMtr"]],
+    parts: [
+      { slot: "rail", id: "fx-rf-egw457", what: "EGW's HD rail made for the CZ 457: one piece of 7075 aluminum screwed to the receiver's factory drilled and tapped holes, canted 20 MOA nose-down.",
+        when: "A .22 LR bullet drops steeply past 100 yards: the cant leaves more of the scope's elevation for those shots.",
+        links: [["EGW: HD CZ 457 rail", "egw457"]] },
+      { slot: "optic", id: "fx-rf-vxf39-or", tie: "rail", what: "Leupold VX-Freedom 3-9x40 Rimfire in Leupold's low 1-inch Open Range rings on the EGW rail: its parallax is set at 60 yards, where rimfire shots are taken, and it clicks in 1/4 MOA.",
+        when: "A squirrel at 40 yards or a 50-meter target: 9x to see exactly where the shot will go.",
+        links: [["Leupold: VX-Freedom 3-9x40 Rimfire", "lpVxf39"], ["Sportsman's Warehouse: Leupold rings", "smRings1"]] }
     ] }
 );

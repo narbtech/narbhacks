@@ -589,6 +589,10 @@ hook('Vfe', 'gsxHomePage')
 # forced reset and binary triggers: a feature of the build, and a rule per state
 rep('function gsxFeatures(def, build) {',
     'function gsxFeatures(def, build) { var __x = gsxFeatures0(def, build); try { gsxRfFeat(def, build, __x); } catch (__e) { gsxRErr("gsxFeatures", __e); } return __x; }\nfunction gsxFeatures0(def, build) {')
+# a rimfire build is one in a rimfire cartridge: the base engine's test (/\.22|\.17/) also caught .223 Remington, .22-250
+# and .22 Creedmoor, so a semi-automatic .223 (Kel-Tec's RDB) skipped the states whose rifle test is for centerfire only
+rep('var rimfire = /\\.22|\\.17|22 lr|22 wmr/i.test(cal) || type === "rifle.rimfire";',
+    'var rimfire = /\\.22 ?(lr|long rifle|wmr|wsm|magnum|short)\\b|\\.17 ?(hmr|hm2|wsm|mach)|\\b22 ?(lr|wmr|wsm)\\b|rimfire/i.test(cal) || type === "rifle.rimfire";')
 rep('function gsxEvalState(code, X, oal) {',
     'function gsxEvalState(code, X, oal) { var __v = gsxEvalState0(code, X, oal); try { gsxRfEval(code, X, __v); } catch (__e) { gsxRErr("gsxEvalState", __e); } return __v; }\nfunction gsxEvalState0(code, X, oal) {')
 # the shotgun tests and Rhode Island's sale ban (gsxRfInit) are in place before a state's facts or summary is drawn

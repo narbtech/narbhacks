@@ -20,6 +20,7 @@ var GSX_RF_SRC = {
   rfCaAg: { t: "California Attorney General on forced reset triggers (April 23, 2026)", u: "https://oag.ca.gov/news/press-releases/attorney-general-bonta-secures-protections-against-forced-reset-trigger-returns" },
   rfCaG: { t: "Giffords, machine guns and multiburst trigger activators in California", u: "https://giffords.org/lawcenter/state-laws/machine-guns-automatic-firearms-in-california/" },
   rfCo: { t: "Colorado SB25-003 (rapid-fire devices)", u: "https://leg.colorado.gov/bills/SB25-003" },
+  coSb3: { t: "Colorado SB25-003 as signed, C.R.S. 18-12-116(1)(d)(II)(A): a firearm designed to accept, and capable of operating only with, .22 or lower caliber rimfire ammunition is not a specified semiautomatic firearm, unless it has a separate upper and lower receiver (read Dec 21, 2026)", u: "https://leg.colorado.gov/bills/SB25-003" },
   rfCt: { t: "Connecticut Public Act 26-41, section 2 (rate of fire enhancements, from Oct 1, 2026)", u: "https://prdext2.cga.ct.gov/2026/act/Pa/pdf/2026PA-00041-R00HB-05043-PA.PDF" },
   rfDe: { t: "Giffords, rapid fire devices in Delaware (11 Del. C. 1444)", u: "https://giffords.org/lawcenter/state-laws/machine-guns-automatic-firearms-in-delaware/" },
   rfDc: { t: "Giffords, machine guns and conversion parts in Washington, DC", u: "https://giffords.org/lawcenter/state-laws/machine-guns-automatic-firearms-in-washington-dc/" },
@@ -295,11 +296,12 @@ function gsxRfRow(code) {
 }
 function gsxRfWord(st) { return st === "banned" ? "Banned" : st === "restricted" ? "Restricted" : "No state ban"; }
 function gsxRfLvl(st) { return st === "banned" ? "bad" : st === "restricted" ? "warn" : "ok"; }
-// gsxFeatures post-step: a forced reset or binary trigger on the build
+// gsxFeatures post-step: a semi-automatic rimfire rifle's threaded barrel, then a forced reset or binary trigger on the build
 function gsxRfFeat(def, build, X) {
   if (!X || !X.f || !def || !build) return X;
   gsxRfInit();
   if (X.shotgun) gsxSgFeat(def, build, X);
+  gsxRimThr(def, build, X);
   if (X.isRifle && (X.f.flashHider || X.f.threaded)) X.f.fhThr = true; // one feature in New Jersey's rifle test
   var t = gsxOpt(def, build, "trigger"), k = t && t.p && t.p.gsxTrig;
   if (!k && t) { var n = ((t.name || "") + " " + t.id).toLowerCase(); k = /forced[- ]reset|\bfrt\b/.test(n) ? "frt" : /\bbinary\b/.test(n) ? "binary" : null; }
@@ -312,6 +314,7 @@ function gsxRfEval(code, X, ev) {
   gsxRfInit();
   if (!ev || !X || !X.f || typeof GSX_STATES === "undefined" || !GSX_STATES[code]) return ev;
   var sg = gsxSgEval(code, X, ev);
+  if (gsxCoRim(code, X, ev)) sg = true;
   if (!(X.f.frt || X.f.binary)) {
     if (sg) ev.level = ev.items.some(function (i) { return i.level === "bad"; }) ? "bad" : ev.items.some(function (i) { return i.level === "warn"; }) ? "warn" : "ok";
     return ev;
@@ -325,6 +328,38 @@ function gsxRfEval(code, X, ev) {
   if (X.f.binary) add(R.bin, R.bn, R.bs, "Binary trigger", "bin");
   ev.level = ev.items.some(function (i) { return i.level === "bad"; }) ? "bad" : ev.items.some(function (i) { return i.level === "warn"; }) ? "warn" : "ok";
   return ev;
+}
+// The base test counts a threaded barrel only on AR, AK, carbine and bullpup types. New York (Penal Law 265.00(22)(a)(vi):
+// "threaded barrel designed to accommodate a flash suppressor, muzzle break, or muzzle compensator"), Rhode Island (H 5436
+// Sub A, (iv): "A threaded barrel", read 2026-12-21) and New Jersey's two-feature guideline name it for any semi-automatic
+// rifle that takes a detachable magazine, and the only rimfire guns they leave out are tube-fed .22s. So a semi-automatic
+// rimfire rifle's threaded barrel counts too. States whose feature test says centerfire (California, Washington: RCW
+// 9.41.010(2)(a)(iv) "semiautomatic, center fire rifle", read 2026-12-21) still skip rimfire guns. A stand-in barrel on an
+// unchanged factory build counts only when the maker's listing says the barrel is threaded, as in the base test.
+function gsxRimThr(def, build, X) {
+  if (X.type !== "rifle.rimfire" || !X.semi || X.f.threaded) return;
+  var b = gsxOpt(def, build, "barrel"), p = (b && b.p) || {};
+  if (!b || p.threaded === false || !(p.threaded === true || (b.tags || []).indexOf("threaded") >= 0)) return;
+  var si = null;
+  try { si = gsxStock(def, build); } catch (e) {}
+  var stand = !!(si && si.standIn.barrel && build.picks && build.picks.barrel === si.stock.picks.barrel);
+  if (stand && ((X.fa && X.fa.regulatory) || []).indexOf("barrel.threaded") < 0) return;
+  X.f.threaded = true;
+}
+// Colorado's purchase step for semi-automatics (SB25-003; the base engine's "Extra purchase step") leaves out "a firearm
+// designed to accept, and capable of operating only with, .22 or lower caliber rimfire ammunition, unless the firearm
+// has a separate upper and lower receiver" (C.R.S. 18-12-116(1)(d)(II)(A), the signed act, read 2026-12-21). An
+// AR-pattern .22 (the S&W M&P15-22) has a separate upper and lower receiver, so it keeps the step. true when changed.
+function gsxCoRim(code, X, ev) {
+  if (code !== "CO" || !X || !X.rimfire || !ev || !ev.items) return false;
+  var fa = X.fa || {}, nm = ((fa.brand || "") + " " + (fa.model || "") + " " + (fa.family || "")).toLowerCase();
+  if (X.platform === "ar15" || /15-22|\bar-?(15|22)\b|\bm4-?22\b/.test(nm)) return false;
+  var i = -1;
+  ev.items.forEach(function (it, j) { if (i < 0 && /^Extra purchase step/.test(it.t || "")) i = j; });
+  if (i < 0) return false;
+  ev.items.splice(i, 1, { level: "info", t: "No extra purchase step for this .22", k: "co22",
+    d: "Colorado's eligibility card and safety course (SB25-003) cover semi-automatic rifles that take a detachable magazine, but the act leaves out a firearm made to fire only .22 or smaller rimfire ammunition, unless it has a separate upper and lower receiver.", src: ["coSb3"] });
+  return true;
 }
 // two rows in a state's facts (GsxStateFacts' add(label, value, detail, sources))
 function gsxRfFacts(code, add) {

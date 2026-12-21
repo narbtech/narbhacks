@@ -10,7 +10,8 @@
 // Routed from gsxFitGu (real_fit.js) for the AK's stock, handguard and muzzle slots, the shotgun's barrel, stock and
 // forend slots, the pistol-caliber carbine's stock, handguard, magazine and muzzle slots, and the bullpup's barrel,
 // muzzle, forend, magazine, grip, charging handle and trigger slots, and the lever-action's barrel, receiver, lever,
-// forend, stock, rail, muzzle, optic and cuff slots.
+// forend, stock, rail, muzzle, optic and cuff slots, and the rimfire rifle's action, stock, barrel, magazine, rail and
+// optic slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -45,7 +46,14 @@
     ptMarlinCuff: M("https://shopruger.com/Marlin-Buttstock-Cartridge-Cuff-45-Cal/productinfo/88827/", "ShopRuger (Marlin)", "Marlin Buttstock Cartridge Cuff, .45 Cal., item 88827: five loops; fits .45-70 Govt rifle rounds only; fits straight-comb, standard adult-sized buttstocks on Marlin rifles (no big cheek swells)"),
     ptOmega300: M("https://silencerco.com/silencers/omega/", "SilencerCo", "Omega 300 DT: rated from .223 Rem / 5.56 NATO to .300 Win Mag; ships with a 5/8x24 Bravo direct-thread mount"),
     ptHenryRsmp: R("https://www.kygunco.com/product/henry-bb-rsmp-receiver-scope-mount-big-boy-picatinny-2nd-gen", "KYGUNCO", "Henry Big Boy 1-piece receiver Picatinny scope mount, BB-RSMP: fits second-generation brass Big Boys and all steel Big Boy rifles"),
-    ptHenryRsmpOp: R("https://www.opticsplanet.com/henry-repeating-arms-co-receiver-scope-mount-for-big-boy-rifles-bb-rsmp.html", "OpticsPlanet", "Henry receiver Picatinny-style scope mount for Big Boy 2nd Gen rifles, BB-RSMP: all H012 series guns are second generation")
+    ptHenryRsmpOp: R("https://www.opticsplanet.com/henry-repeating-arms-co-receiver-scope-mount-for-big-boy-rifles-bb-rsmp.html", "OpticsPlanet", "Henry receiver Picatinny-style scope mount for Big Boy 2nd Gen rifles, BB-RSMP: all H012 series guns are second generation"),
+    ptR32034: M("https://ruger.com/products/1022CarbonFiber/specSheets/32034.html", "Ruger", "10/22 Carbon Fiber, Takedown, model 32034: BX-1 10-round rotary magazines (four in the box); 16.10\" barrel tensioned in a carbon fiber sleeve, threaded 1/2\"-28; Magpul Hunter X-22 Backpacker stock"),
+    ptRpr: M("https://www.ruger.com/products/precisionRimfire/specSheets/8400.html", "Ruger", "Ruger Precision Rimfire, model 8400: accepts all 10/22 magazines (one BX-15 included); molded one-piece glass-filled nylon chassis with the Quick-Fit buttstock and a 15\" free-float M-LOK handguard; 18\" barrel cold hammer-forged from 1137 alloy steel, threaded 1/2\"-28"),
+    ptCzMtr: M("https://www.czfirearms.com/en-us/products/rimfire-rifles/cz-457-series-457-varmint-mtr", "CZ", "CZ 457 MTR: heavy, cold-hammer-forged match-grade barrel; user-swappable barrels and calibers; premium walnut stock"),
+    ptCzChart: M("https://czubpimstorage.blob.core.windows.net/strapi-pim/assets/Barrels_and_stocks_compatibily_CZ_457_ed2f283c04.pdf", "CZ", "CZ 457 barrels and stocks compatibility chart: which of CZ's 457 barrels fit which of its 457 stocks"),
+    ptStMtr: O("https://www.shootingtimes.com/editorial/cz-457-varmint-mtr-rifle-review/500174", "Shooting Times", "CZ 457 Varmint MTR review (June 24, 2024): 11 mm integral dovetail; 5-round detachable magazine, which also works with CZ 455 magazines"),
+    ptMgwMtr: R("https://www.midwestgunworks.com/page/mgwi/prod/02409", "Midwest Gun Works", "CZ 457 Varmint MTR 22LR 20.5\", 5rd, walnut, threaded, 02409: 11 mm dovetail groove for a scope mount, no sights; threaded 1/2x28"),
+    ptEgw457: M("https://egwguns.com/hd-cz-457-picatinny-rail-mount-20-moa", "EGW", "HD CZ 457 Picatinny rail mount, 20 MOA (80932): fits the CZ 457, all models; screws to the factory drilled and tapped receiver of the CZ 457")
   });
 })();
 
@@ -144,6 +152,61 @@ function gsxPartsLever(build, slotId, o, fa, rq, gun) {
   var w = L.own && L.own[slotId];
   return w ? { text: w, src: [L.src] } : null;
 }
+// ---- rimfire (12-21): the three featured rimfire rifles, by catalog id. The base app lists every rimfire part for the
+// Ruger 10/22 (each "requires" ruger.1022) and sorts stocks, magazines, triggers and bolt handles by receiver with tags
+// ("semi", "takedown", "bolt"), so on a bolt-action it offered CZ's magazines to Ruger's Precision Rimfire, which takes
+// 10/22 magazines (Ruger: it "Accepts all 10/22 magazines"), and refused the 10/22 magazines. Here: the magazines each
+// rifle takes (mag), the CZ's 11 mm dovetail (an optic needs a rail or dovetail rings first), and what each maker
+// builds into the rifle (own: a part listed for the 10/22 has nothing to attach to there); the receiver (action) is
+// never swapped on these rifles, as it is the serialized firearm. A part made for one maker's
+// model (p.gsxMake / gsxModel: EGW's CZ 457 rail) is judged on every rimfire rifle.
+var GSX_PARTS_RIMFIRE = {
+  "ruger-1022-cf-takedown-32034": { make: "Ruger", model: "10/22", mag: "1022", src: "ptR32034" },
+  "ruger-precision-rimfire": { make: "Ruger", model: "Precision Rimfire", mag: "1022", src: "ptRpr", own: {
+    stock: "The Precision Rimfire is built on Ruger's own molded glass-filled nylon chassis, with its Quick-Fit buttstock and a 15-inch free-float M-LOK handguard, so a stock listed for the Ruger 10/22 has nothing to attach to.",
+    barrel: "Ruger builds the Precision Rimfire with its own 18-inch barrel, cold hammer-forged from 1137 alloy steel and threaded 1/2-28; the barrels listed here are made for the Ruger 10/22." } },
+  "cz-457-varmint-mtr": { make: "CZ", model: "457", mag: "cz", dovetail: true, src: "ptCzMtr", own: {
+    stock: { text: "The 457's action sits in stocks made for it: CZ's compatibility chart lists its own 457 stocks and the barrels each one takes. The stocks listed here are made for the Ruger 10/22.", src: ["ptCzChart", "ptCzMtr"] },
+    barrel: { text: "CZ makes the 457's barrels so the owner can swap them, between CZ 457 barrels and calibers (CZ's compatibility chart lists them). The barrels listed here are made for the Ruger 10/22.", src: ["ptCzMtr", "ptCzChart"] } } }
+};
+// a CZ rimfire magazine (the base app's CZ 457 magazines), against the 10/22's rotary and BX magazines
+function gsxRfCzMag(o) { return !!o && (o.brand === "CZ" || /^cz/.test(o.p && o.p.style || "")); }
+// Ruger's Precision Rimfire is a bolt action that takes 10/22 magazines: the base app's receiver check (its blocked and
+// reconcile functions, hooked in owner2_hooks.py) lets a 10/22 magazine stay on it.
+function gsxRfMagOk(build, slotId, o) {
+  try {
+    if (slotId !== "magazine" || !build || !o || !(o.tags || []).includes("semi") || gsxRfCzMag(o)) return false;
+    var L = GSX_PARTS_RIMFIRE[build.firearmId];
+    return !!L && L.mag === "1022";
+  } catch (e) { return false; }
+}
+// why a part does not fit a rimfire rifle, or null (gsxPartsNo)
+function gsxPartsRimfire(build, slotId, o, fa, gun, def) {
+  var p = o.p || {}, L = GSX_PARTS_RIMFIRE[fa.id];
+  if (p.gsxMake) {
+    var make = L ? L.make : fa.brand, model = L ? L.model : (fa.family || fa.model || "");
+    if (make !== p.gsxMake || (p.gsxModel && String(model).indexOf(p.gsxModel) < 0))
+      return { text: (p.gsxMakeText || "Made for " + p.gsxMake + " rifles.") + " The " + gun + " is not one of them.", src: [p.gsxMakeSrc || (L ? L.src : "")].filter(Boolean) };
+  }
+  if (!L) return null;
+  // the receiver carries the serial number: it is the firearm, so another receiver makes it another rifle
+  if (slotId === "action") return { text: "The receiver is the part that carries the serial number, the firearm itself, so the " + gun + " keeps its own.", src: [L.src] };
+  if (slotId === "magazine") {
+    var cz = gsxRfCzMag(o);
+    if (L.mag === "1022" && cz) return { text: "A CZ 457 magazine. The " + gun + " takes Ruger 10/22 magazines" + (fa.id === "ruger-precision-rimfire" ? ": Ruger says it accepts all of them." : "."), src: [L.src] };
+    if (L.mag === "cz" && !cz) return { text: "A magazine for the Ruger 10/22. The " + gun + " takes CZ's own 457 magazines (a reviewer found CZ 455 magazines work too).", src: ["ptStMtr"] };
+    return null;
+  }
+  if (slotId === "optic" && L.dovetail) {
+    var ro = null, pick = build.picks && build.picks.rail;
+    try { var rs = def && def.slots.find(function (x) { return x.id === "rail"; }); ro = rs && pick ? rs.options.find(function (x) { return x.id === pick; }) : null; } catch (e) {}
+    if (ro && ro.p && ro.p.gsxDovetail && gsxPartsReq(o).indexOf("picatinny") >= 0)
+      return { text: "Mounts on a Picatinny rail. The " + gun + "'s receiver has an 11 mm dovetail and is drilled and tapped, so it needs a rail made for the 457 (or 11 mm dovetail rings) first.", src: ["ptStMtr", "ptEgw457"] };
+    return null;
+  }
+  var w = L.own && L.own[slotId];
+  return w ? (typeof w === "string" ? { text: w, src: [L.src] } : { text: w.text, src: w.src }) : null;
+}
 function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.suppressor") >= 0 || /^(suppressor|can)/.test(o.p && o.p.style || "")); }
 
 // a loaded platform's definition (the base app's f4 throws for one not loaded yet)
@@ -157,7 +220,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -190,6 +253,7 @@ function gsxPartsNo(build, slotId, o, def) {
       return null;
     }
     if (plat === "lever") return gsxPartsLever(build, slotId, o, fa, rq, gun);
+    if (plat === "rimfire") return gsxPartsRimfire(build, slotId, o, fa, gun, def);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -223,11 +287,12 @@ function gsxPartsGu(def, build, slot, opt) {
   if (def.id === "ak" ? !/^(stock|handguard|muzzle)$/.test(slot.id) : def.id === "shotgun" ? !/^(barrel|stock|forend)$/.test(slot.id) :
     def.id === "pcc" ? !/^(barrel|stock|handguard|magazine|muzzle)$/.test(slot.id) :
     def.id === "bullpup" ? !/^(barrel|muzzle|forend|magazine|grip|chargingHandle|trigger)$/.test(slot.id) :
-    def.id === "lever" ? !/^(barrel|receiver|lever|forend|stock|rail|muzzle|optic|cuff)$/.test(slot.id) : true) return null;
+    def.id === "lever" ? !/^(barrel|receiver|lever|forend|stock|rail|muzzle|optic|cuff)$/.test(slot.id) :
+    def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
   return gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}

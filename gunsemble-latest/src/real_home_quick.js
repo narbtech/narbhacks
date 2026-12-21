@@ -133,6 +133,13 @@ var GSX_QUICK_CAL = [["556", "5.56 NATO"], ["300blk", ".300 Blackout"]];
 var GSX_QUICK_CAL_MUZZLE = { "556": "mz-a2", "300blk": "fx-mz-asr-fh-30" };
 
 function gsxQuickSlot(def, id) { return def && def.slots.find(function (s) { return s.id === id; }) || null; }
+// The optic row's empty button says "Iron sights". Where the sights are a part of their own that a gun may not have
+// (AR-15, carbine, bolt-action, rimfire and bullpup platforms) and this build has none (the Ruger Precision Rimfire and
+// CZ's 457 MTR ship with no sights at all), it says "No optic" instead.
+function gsxQuickNoIrons(def, build) {
+  var s = gsxQuickSlot(def, "sights");
+  return !!s && !!s.optional && !(build && build.picks && build.picks.sights);
+}
 function gsxQuickOpt(def, slotId, id) { var s = gsxQuickSlot(def, slotId); return s && id ? s.options.find(function (o) { return o.id === id; }) || null : null; }
 function gsxQuickLen(o) { var p = o && o.p; var v = p ? (p.len != null ? p.len : p.lengthIn != null ? p.lengthIn : null) : null; return v == null ? null : Number(v); }
 function gsxQuickCal(o) { return o && o.p && o.p.cal === "300blk" ? "300blk" : "556"; }
@@ -221,7 +228,7 @@ function gsxQuickModel(def, build) {
     var cur = build.picks[r[0]] || null, chips = [];
     r[2].forEach(function (c) {
       if (c[2] && cal && c[2] !== cal) return;
-      if (c[0] === null) { if (s.optional) chips.push({ id: null, label: c[1], on: !cur, sub: "" }); return; }
+      if (c[0] === null) { if (s.optional) chips.push({ id: null, label: r[0] === "optic" && gsxQuickNoIrons(def, build) ? "No optic" : c[1], on: !cur, sub: "" }); return; }
       var o = gsxQuickOpt(def, r[0], c[0]); if (!o || gsxQuickHidden(build, o, r[0], def)) return;
       var why = gsxQuickBlocked(def, build, r[0], o), fix = why ? gsxQuickFix(def, build, r[0], o, Q) : null;
       chips.push({ id: o.id, label: c[1], on: cur === o.id, sub: name(o) + (priced(o, r[0]) ? " · " + priced(o, r[0]) : ""), why: fix === false ? why : null, fix: fix || null });
