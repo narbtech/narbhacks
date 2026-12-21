@@ -56,8 +56,9 @@ rep('children:[\'Delete "\',t.name,\'"? This cannot be undone.\']',
 #    The account page opens the configurator after starting to load the build, and the configurator's start-up then
 #    put back the build that was on screen before: "Open in 3D" opened the old build. The build to open is now also
 #    the one the start-up puts back (avt keeps it as the build on screen, as the app does for every build).
+#    From the landing page too, which holds such writes back for the builds it only shows (gsxAvtOpen, real_home.js).
 rep('onOpen:()=>{n(),r.go("configurator",s.code)}',
-    'onOpen:()=>{typeof gsxLinkPick==="function"&&gsxLinkPick(s.id),avt(s.code),n(),r.go("configurator",s.code)}')
+    'onOpen:()=>{typeof gsxLinkPick==="function"&&gsxLinkPick(s.id),typeof gsxAvtOpen==="function"?gsxAvtOpen(s.code):avt(s.code),n(),r.go("configurator",s.code)}')
 #    A share link is put back by the page's first start-up only (gsxShareFirst), not on every return to the configurator.
 rep('let c=new URLSearchParams(window.location.search).get("build");c&&s.push(c);',
     'let c=new URLSearchParams(window.location.search).get("build");typeof gsxShareFirst==="function"&&(c=gsxShareFirst(c));c&&s.push(c);')

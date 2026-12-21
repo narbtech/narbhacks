@@ -519,10 +519,24 @@ rep('let y=r?"selected":n?"hover":"none"', 'let y=r||gsxLbN?"selected":n?"hover"
 hook('hje', 'gsxHomeHero')
 hook('avt', 'gsxAvtHold')  # builds opened on the landing page are not saved as the user's own build
 rep('(gsxAugment(n),YW.set(t,n)', '(gsxAugment(n),gsxFeatAugment(n),YW.set(t,n)')
+# a light made for the one-slot rail of GLOCK's slimline MOS frames (p.gsxShortRail, real_home_builds.js) fits that
+# rail and no other; every other light stays blocked there, as before
+rep('i==="short"?"The one-slot rail takes small lights made for it, not this one":null}',
+    'i==="short"?(r.p&&r.p.gsxShortRail?null:"The one-slot rail takes small lights made for it, not this one"):r.p&&r.p.gsxShortRail?"Made for the one-slot rail of GLOCK\'s slimline MOS frames":null}')
+# ...and the pistol's 3D assembler, which draws a light only on a full rail, draws that light on the one-slot rail
+rep('M=l==="full"?Ko(t,"light"):void 0', 'M=l==="full"||l==="short"&&Ko(t,"light")?.p?.gsxShortRail?Ko(t,"light"):void 0')
+# a compensator sold only as a set with its own unthreaded barrel (GSX_FEAT_SETS, real_home.js) needs no threaded
+# barrel where that barrel fits (the reconcile then fits it), and while it is on the other barrels are blocked
+rep('Ko(t,"barrel")?.p?.threaded?a&&r.tags?.includes("slideProfile")', '(Ko(t,"barrel")?.p?.threaded||gsxFeatSetFits(t,"muzzle",r,Ko))?a&&r.tags?.includes("slideProfile")')
+rep('case"barrel":{let i=hf(n);return hf(r)!==i?', 'case"barrel":{let i=hf(n),__w=gsxFeatSetBlock(t,"barrel",r);if(__w)return __w;return hf(r)!==i?')
 # prices: a firearm's factory parts are in its price (total = firearm + what differs from how it ships), retailers'
 # listed prices are labelled as such, and the shop does not list the parts that come with the firearm
 hookpost('q1', 'gsxQ1Post')
 hookpost('T4', 'gsxT4Post')
+# a build is priced for the platform it is on (gsxPriceKeyOf: the Micro T-2 is sold one way for an AR-15, another
+# for a shotgun or bolt rifle), whichever platform is on screen; registered after the post-hooks, so it runs first
+hook('q1', 'gsxQ1Ctx')
+hook('T4', 'gsxT4Ctx')
 hookpost('lNe', 'gsxShopSplit')
 _a = src.find('n.kind==="msrp"?"text-fog-300":"text-fog-500"),title:')
 _b = src.find('children:n.kind==="msrp"?"MSRP":"sample"})', _a)
@@ -542,3 +556,21 @@ rep('children:o.allSourced?"Every line is a manufacturer\'s suggested price.":"B
 rep('l.length?(0,kr.jsxs)("p",{"data-testid":"shop-not-listed"', 'gsxShopWithGun(a,i),l.length?(0,kr.jsxs)("p",{"data-testid":"shop-not-listed"')
 # summary button: a total that includes a retailer's listed price is not all MSRP (gsxT4Post renames the label)
 rep('c?"MSRP":"estimate"', 'c?(/listed prices/.test(s)?"listed prices":"MSRP"):"estimate"')
+# ...and the same on the phone's header chip
+rep('children:va(a)})," ",i?"MSRP":"est.",o?"":" parts only"', 'children:va(a)})," ",i?gsxTotalWord(e,t):"est.",o?"":" parts only"')
+
+# ---------- where to buy (Dominic, 12-20: "i want it to take you to a direct link to actually buy that specific
+# part"; code and the table of pages in real_buy.js)
+# Shop this build: a row's button opens the page on file that sells the part ("Buy at <seller> · <price>"), a row with
+# two items (a suppressor and its mount) gets a button for each, and the firearm's row gets a button too
+hookpost('Sse', 'gsxShopBuyOpt')
+hookpost('lwt', 'gsxShopBuyText')
+rep('buy:k?(0,kr.jsx)(HBe,{option:k,title:M,bought:f(j7(x.id))}):void 0', 'buy:gsxShopBuyEl(x.id,k,M,f(j7(x.id)))')
+rep('action:"Find this firearm",open:e==="firearm"',
+    'action:gsxBuyHas("fa:"+o.firearm.id)?"More sellers":"Find this firearm",buy:gsxShopFaBuyEl(o.firearm,f(kse(o.firearm.id))),open:e==="firearm"')
+# "More sellers": the pages on file lead the list; a link that is a site search says so; and sellers are searched for
+# the maker and model, not the part's whole display name
+rep('let u=cD({listings:c.found,', 'let u=cD({listings:gsxShopFound(c.found,c.request),')
+rep('children:["Take me to this at ",t.retailerName', 'children:[t.kind==="search"?"Search ":"Take me to this at ",t.retailerName')
+hookpost('iC', 'gsxShopTarget')
+hookpost('oNe', 'gsxShopTarget')
