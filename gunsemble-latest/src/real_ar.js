@@ -717,3 +717,54 @@ function gsxMbus(t, e, r) {
   return { geo: P.out(), span: [-M.L, M.L] };
 }
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMbus = gsxMbus; } catch (e) {}
+
+// ---------- A2 "birdcage" flash hider (catalog style "a2")
+// From product photos of two makers' A2s (primaryarms: KAK Industry 5.56, Radical Firearms), measured in the browser,
+// and True North Arms' figures: 1.75 in long, 0.865 in across, 3/4 in wrench flats, five slots with the bottom solid.
+// The five slots are 45 degrees apart (top, upper sides, sides), so the lower half is solid; each is about 4.6 mm
+// wide with parallel walls, cut by a slitting saw, so its ends are curved ramps. Behind the cage: a ring, two deep
+// grooves and the rear section with wrench flats on the sides. The front ring is thin (chamber about 16 mm across).
+// A crush washer sits between the barrel's shoulder and the hider. Part coordinates in mm: x forward from the
+// barrel's shoulder, y up, z to the right (the base's frame).
+var GSX_A2 = {
+  x0: 1.6,                 // crushed washer: the hider's rear face
+  len: 44.45, R: 11.0,     // 1.75 in long, 0.865 in across
+  rIn: 8.0,                // the cage's chamber
+  flat: 9.525,             // 3/4 in across the flats
+  slotW: 4.6, slots: [0, 45, -45, 90, -90],
+  slotX: [18.8, 41.2],     // the slots' outer ends, from the rear face
+  thru: 9.0                // half the length where a slot breaks into the chamber (the ramps meet the bore at 45 deg)
+};
+function gsxArA2(t) {
+  if (t !== "a2") return null;
+  var A = GSX_A2, S = GSXS, P = gsxPart(), x0 = A.x0, R = A.R;
+  var prof = [
+    [x0, 6.35, 0], [x0, R - 0.6, 0], [x0 + 0.6, R, 0],
+    [x0 + 6.25, R, 0.25], [x0 + 6.65, 8.1, 0.4], [x0 + 8.45, 8.1, 0.4], [x0 + 8.85, R, 0.25],
+    [x0 + 12.55, R, 0.25], [x0 + 12.95, 8.1, 0.4], [x0 + 15.05, 8.1, 0.4], [x0 + 15.45, R, 0.25],
+    [x0 + A.len - 0.7, R, 0], [x0 + A.len, R - 0.7, 0], [x0 + A.len, A.rIn + 0.4, 0], [x0 + A.len - 0.4, A.rIn, 0],
+    [x0 + 18.0, A.rIn, 0.6], [x0 + 15.6, 3.6, 0.3], [x0 + 14.4, 3.6, 0], [x0 + 14.4, 6.35, 0]
+  ];
+  var body = S.revolveX(S.shape([S.fillet(prof)], 0.05));
+  var cuts = [
+    S.box(x0 - 1, x0 + 6.6, -12, 12, A.flat, 13, 0), S.box(x0 - 1, x0 + 6.6, -12, 12, -13, -A.flat, 0)
+  ];
+  // the saw: a disc in the slot's plane whose rim leaves the outer ends at slotX and breaks through over 2 * thru
+  var lo = (A.slotX[1] - A.slotX[0]) / 2, xm = x0 + (A.slotX[0] + A.slotX[1]) / 2;
+  var sc = ((lo * lo - A.thru * A.thru) + (R * R - A.rIn * A.rIn)) / (2 * (R - A.rIn)), rs = Math.sqrt(lo * lo + (sc - R) * (sc - R));
+  A.slots.forEach(function (deg) {
+    var a = deg * Math.PI / 180, cy = Math.cos(a), sz = Math.sin(a), hw = A.slotW / 2;
+    cuts.push({
+      f: function (x, y, z) {
+        var s = y * cy + z * sz, tt = -y * sz + z * cy, dx = x - xm, ds = s - sc;
+        return Math.max(Math.abs(tt) - hw, Math.sqrt(dx * dx + ds * ds) - rs);
+      },
+      b: [xm - lo - 1, Math.min(0, cy * (sc - rs)) - 12, Math.min(0, sz * (sc - rs)) - 12, xm + lo + 1, 12, 12]
+    });
+  });
+  P.sdf("steel", S.sub(body, 0.22, cuts[0], cuts[1], cuts[2], cuts[3], cuts[4], cuts[5], cuts[6]), 0.28);
+  // the crush washer, squeezed flat
+  P.kit("steel", fe([[0, 6.45], [0, 9.35], [0.25, 9.6], [x0 - 0.25, 9.9], [x0, 9.9], [x0, 6.45], [0, 6.45]], 0, 0, 48));
+  return P.out();
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxArA2 = gsxArA2; } catch (e) {}
