@@ -1234,3 +1234,217 @@ function gsxPartModel(part) {
   var p = part && part.p;
   return (p && p.gsxModel) || (part && GSX_PART_MODEL[part.id]) || (p && p.model);
 }
+
+// ---------- EOTech G33 magnifier on its STS switch-to-side mount (catalog model "eotech-g33", the featured 5.56
+// build's magnifier). Drawn to EOTech's own product photos on eotechinc.com (G33 page): the black G33.STS from the
+// left (2049 px; 16.17 px/mm for EOTech's 4.0 in length), the tan one from the right (4.79 px/mm), and the black one
+// from behind, folded and flipped open; the details from Primary Arms' four photos of the G33.STS (both front
+// quarters, both sides). EOTech: 4 x 2.2 x 3.3 in, 3x, eye relief 2.2 in. Read from the photos:
+// - body: an aluminium housing 41.6 mm tall and 42.4 mm wide whose top corners are cut back (top flat about 20 mm
+//   wide), a front block that carries both adjusters and, behind a parting groove, a rear section with a long slot
+//   pressed into each of its four cut-back corners and a raised panel on each side (EOTech's name is moulded there:
+//   left off). The objective housing runs 28 mm ahead of the front block: round on top (30 mm across, the lens set
+//   back behind a thin rim and a retaining ring) with flat sides straight down to the housing's floor; a ribbed
+//   diopter ring 35 mm across closes the back. The adjusters stand 8.5 mm proud, 21 mm behind the front block's face:
+//   elevation on top, windage on the right, each a castellated dial under a cap split in four by a deep cross, a hex
+//   socket in its hub. Low on the front block's left side a figure-eight pocket holds a round knob 8 mm across (a
+//   notch at its rim) and a socket screw. The lenses are convex and dark teal, as the eyepiece in EOTech's photo.
+// - mount: the clamp's flat throw lever lies along the left side of the rail and reaches 21 mm behind the clamp, its
+//   cam end ribbed, a latch in a slot along it. The hinge is on the right: one knuckle on the clamp's arm between two
+//   on the leaf, on a pin along the bore 19.6 mm right of centre (steel ends). The magnifier flips to the right.
+//   Without its 7 mm spacer the G33's axis sits 44.5 mm over the rail (the spacer is in EOTech's black photos), the
+//   EXPS3's height in this app (45 mm: real_glb.js), as T.REX says no spacer is needed behind an EXPS3.
+// The geometry is cached per axis height: gsxG33Post (hooked on the AR-15, carbine and bullpup assemblies) redraws it
+// at the height of the optic in front, so the magnifier always looks through the optic's window (the base drew it
+// at 39 mm, 6 mm under the EXPS3's window); the mount's leaf plate takes up the difference.
+var GSX_G33 = {
+  W: 21.2, T: 20.7, B: -20.9,              // housing half width, top and bottom about the axis
+  ct: [11.0, 10.5], cb: [8.4, 8.6],       // the cut-back corners (across, down) on top and, on the rear section, below
+  front: -8.8, split: -37.85, rear: -69.6, // front block face, parting groove, rear face (x forward from the clamp's middle)
+  tube: [15.0, 19.2],                      // the objective housing's round top (radius) and its front face
+  ring: [-71.4, -82.4, 17.5],              // diopter ring
+  dial: -21.0,                             // the adjusters' centres along the bore
+  slotX: [-41.6, -65.6], slotT: [[10.2, 20.7], [21.2, 10.2], 4.0], slotB: [[21.2, -12.3], [12.8, -20.9], 3.6],
+  panel: [-53.6, -1.0, 12.2, 7.0, 3.0],    // the raised side panel: centre x, y, half sizes, corner radius
+  stack: [9.0, 7.0, 7.6],                  // clamp top over the rail, the leaf's knuckle zone, the foot plate
+  pocket: [[-21.8, -17.0, 4.7, 3.9], [-29.2, -16.4, 3.4, 2.6], -20.3, 2.3], // left pocket: knob and screw (x, y, pocket r, head r), floor, depth
+  pinZ: 19.6, knR: 6.4, spacer: 6.2, A0: 45.0
+};
+function gsxG33Oct(rear) {
+  var M = GSX_G33, W = M.W, T = M.T, B = M.B, ct = M.ct, cb = rear ? M.cb : [2.4, 2.4], rb = rear ? 2.0 : 1.0;
+  return gsxShape([[W - ct[0], T, 2.0], [W, T - ct[1], 2.5], [W, B + cb[1], rear ? 2.5 : 1.0], [W - cb[0], B, rb],
+    [-(W - cb[0]), B, rb], [-W, B + cb[1], rear ? 2.5 : 1.0], [-W, T - ct[1], 2.5], [-(W - ct[0]), T, 2.0]], 0, 0.25);
+}
+// a cross-section S (z, y - A) carried along x from x0 to x1, the rear edges rounded by r0 and the front ones by r1
+function gsxG33Prism(S, A, x0, x1, r0, r1, inset) {
+  var mid = (x0 + x1) / 2, ins = inset || 0;
+  return {
+    f: function (x, y, z) {
+      var d2 = S.d(z, y - A) + ins, fr = x > mid, r = fr ? r1 : r0, dx = fr ? x - x1 : x0 - x;
+      if (!(r > 0)) return Math.max(d2, dx);
+      var qx = d2 + r, qy = dx + r, ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0;
+      return Math.min(Math.max(qx, qy), 0) + Math.sqrt(ox * ox + oy * oy) - r;
+    },
+    b: [x0, A + S.b[1], S.b[0], x1, A + S.b[3], S.b[2]]
+  };
+}
+// the objective housing's cross-section (z, y - A): round on top, flat sides down to the floor B
+function gsxG33Arch(R, B) {
+  return {
+    d: function (z, y) {
+      var dc = Math.sqrt(z * z + y * y) - R;
+      var qx = Math.abs(z) - (R - 1.5), qy = Math.abs(y - B / 2) - (-B / 2 - 1.5), ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0;
+      var db = Math.min(Math.max(qx, qy), 0) + Math.sqrt(ox * ox + oy * oy) - 1.5;
+      return Math.min(dc, db);
+    },
+    b: [-R, B, R, R]
+  };
+}
+// the figure-eight pocket low on the front block's left side (knob and screw circles joined along the floor)
+function gsxG33Pocket(A) {
+  var M = GSX_G33, K = M.pocket, a = K[0], c = K[1], fl = K[2], dp = K[3];
+  return {
+    f: function (x, y, z) {
+      var yy = y - A, d1 = Math.hypot(x - a[0], yy - a[1]) - a[2], d2 = Math.hypot(x - c[0], yy - c[1]) - c[2];
+      var qx = Math.abs(x - (a[0] + c[0]) / 2) - (a[0] - c[0]) / 2, qy = Math.abs(yy - (fl + 2.6)) - 2.6;
+      var db = Math.max(qx, qy), k = 1.6, h = Math.max(k - Math.abs(d1 - d2), 0) / k, d = Math.min(d1, d2) - h * h * k * 0.25;
+      h = Math.max(k - Math.abs(d - db), 0) / k; d = Math.min(d, db) - h * h * k * 0.25;
+      return Math.max(d, M.W - dp + z);
+    },
+    b: [c[0] - c[2] - 1, A + fl - 1, -M.W - 2, a[0] + a[2] + 1, A + a[1] + a[2] + 1, -M.W + dp + 1]
+  };
+}
+// a long slot pressed into one cut-back corner of the rear section (side +1 right, -1 left), depth d
+function gsxG33Slot(A, side, c, d) {
+  var M = GSX_G33, p0 = c[0], p1 = c[1], hw = c[2], tz = p1[0] - p0[0], ty = p1[1] - p0[1], L = Math.hypot(tz, ty);
+  tz /= L; ty /= L;
+  var nz = -ty, ny = tz, mz = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
+  var x0 = M.slotX[1], x1 = M.slotX[0], cx = (x0 + x1) / 2, hl = (x1 - x0) / 2 - hw;
+  var zs = [Math.min(p0[0], p1[0]) - 3, M.W + 3], ys = [Math.min(p0[1], p1[1]) - 3, Math.max(p0[1], p1[1]) + 3];
+  return {
+    f: function (x, y, z) {
+      var zz = side * z - mz, yy = y - A - my, u = zz * tz + yy * ty, w = zz * nz + yy * ny;
+      var ex = Math.abs(x - cx) - hl, sd = Math.sqrt((ex > 0 ? ex * ex : 0) + u * u) - hw;
+      return Math.max(sd, -(w + d));
+    },
+    b: [x0, A + ys[0], side > 0 ? zs[0] : -zs[1], x1, A + ys[1], side > 0 ? zs[1] : -zs[0]]
+  };
+}
+// an adjuster standing on a face at height `base` (built upright about x = cx, z = 0), as in Primary Arms' close-up:
+// a castellated collar, the dial over it with eight square grips, a cap split into four by a deep cross, a hub with a
+// hex socket in the middle
+function gsxG33Dial(cx, base, sg) {
+  var notch = [], low = [];
+  for (var k = 0; k < 8; k++) {
+    notch.push(Ku(X(cx + 7.4, cx + 9.6, base + 1.9, base + 6.0, -1.3, 1.3), 22.5 + k * 45, [cx, 0, 0]));
+    low.push(Ku(X(cx + 6.6, cx + 8.6, base - 0.9, base + 1.4, -1.0, 1.0), k * 45, [cx, 0, 0]));
+  }
+  var collar = Qe(de(8.2, base - 0.8, base + 1.9, cx, 0, sg), bt(low));
+  var dial = Qe(de(9.0, base + 1.9, base + 6.3, cx, 0, sg), bt(notch));
+  var cap = Qe(de(7.9, base + 6.3, base + 8.3, cx, 0, sg, 7.2), X(cx - 8.2, cx + 8.2, base + 6.9, base + 8.6, -1.2, 1.2),
+    X(cx - 1.2, cx + 1.2, base + 6.9, base + 8.6, -8.2, 8.2), de(5.6, base + 7.7, base + 8.6, cx, 0, sg));
+  var hub = Qe(de(2.5, base + 6.8, base + 8.0, cx, 0, 24, 2.2), de(1.2, base + 7.2, base + 8.2, cx, 0, 6));
+  return bt([collar, dial, cap, hub]);
+}
+var GSX_G33_C = new Map();
+function gsxG33At(A) {
+  var key = A.toFixed(1) + "/" + gsxRes(1);
+  var g = GSX_G33_C.get(key);
+  if (!g) { g = gsxG33(A); GSX_G33_C.set(key, g); }
+  return g;
+}
+function gsxG33(A) {
+  var M = GSX_G33, W = M.W, T = M.T, B = M.B, P = gsxPart(), lite = gsxRes(1) > 1.5, sg = lite ? 40 : 72, sgD = lite ? 24 : 40;
+  // ---- the housing: front block, groove, rear section, the foot under the objective tube; slots and panel grooves
+  var F = gsxG33Oct(false), R = gsxG33Oct(true);
+  var fb = gsxG33Prism(F, A, M.split + 0.5, M.front, 0.5, 3.0);
+  var rs = gsxG33Prism(R, A, M.rear, M.split - 0.5, 2.5, 0.5);
+  var core = gsxG33Prism(R, A, M.split - 0.9, M.split + 0.9, 0, 0, 0.8);
+  var tr = M.tube[0], tf = M.tube[1];
+  var obj = gsxG33Prism(gsxG33Arch(tr, B), A, M.front - 1.0, tf, 0, 0.7);
+  var body = GSXS.blend(0.8, GSXS.union(fb, rs, core), obj);
+  body = GSXS.sub(body, 0.45, gsxG33Slot(A, 1, M.slotT, 1.1), gsxG33Slot(A, -1, M.slotT, 1.1), gsxG33Slot(A, 1, M.slotB, 1.0),
+    gsxG33Slot(A, -1, M.slotB, 1.0), gsxG33Pocket(A));
+  // the lens bore: a thin rim, the retaining ring's step 1.2 mm in, then down to the dark cell behind the lens
+  body = GSXS.sub(body, 0.35, GSXS.cyl("x", tf - 1.2, tf + 2, A, 0, tr - 1.35, 0), GSXS.cyl("x", 6.0, tf + 2, A, 0, tr - 2.3, 0));
+  P.sdf("black", body, 0.6, { lip: 1.0 });
+  // ---- the raised panel on each side of the rear section, 0.5 mm proud with a bevelled edge (lit along its top edge
+  // in EOTech's photo); drawn as its own piece, as a step this small is under the housing's sampling
+  var Pn = M.panel, px0 = Pn[0] - Pn[2], px1 = Pn[0] + Pn[2], py0 = A + Pn[1] - Pn[3], py1 = A + Pn[1] + Pn[3];
+  var pad = N([[px0, py0, Pn[4]], [px1, py0, Pn[4]], [px1, py1, Pn[4]], [px0, py1, Pn[4]]], 0.25);
+  P.kit("black", q(pad, W - 0.6, W + 0.5, 0.3, 2), q(pad, -W - 0.5, -W + 0.6, 0.3, 2));
+  // ---- the diopter ring with 18 pockets round it (the objective's lens: below)
+  P.kit("black", le(16.4, M.ring[0] - 0.1, M.rear + 0.6, A, 0, sg));
+  var Rg = M.ring, pk = [];
+  for (var k = 0; k < 18; k++) pk.push(Ft(X(Rg[1] + 1.5, Rg[0] - 1.5, A + Rg[2] - 1.2, A + Rg[2] + 1.5, -1.25, 1.25), k * 20 + 10, [0, A, 0]));
+  P.kit("black", Qe(fe([[Rg[0], 14.6], [Rg[0], Rg[2] - 0.6], [Rg[0] - 0.6, Rg[2]], [Rg[1] + 0.6, Rg[2]], [Rg[1], Rg[2] - 0.6], [Rg[1], 15.5],
+    [Rg[1] + 0.8, 14.4], [Rg[1] + 1.6, 14.0], [-74.0, 14.0], [-74.0, 0]], A, 0, sg), bt(pk)));
+  P.kit("lensDark", le(tr - 2.2, 6.05, 6.35, A, 0, sg), le(14.0, -74.35, -74.05, A, 0, sg));
+  // the objective and the eyepiece are convex (a sphere about 90 mm across), so they mirror the studio small and
+  // bent the way a real lens does instead of as one flat bright disc
+  var cap = function (x0, rr, dir) {
+    var pr = [], R = 90, k;
+    for (k = 0; k <= 6; k++) { var r = rr * k / 6; pr.push([x0 - dir * (R - Math.sqrt(R * R - r * r)), r]); }
+    pr.push([x0 - dir * (R - Math.sqrt(R * R - rr * rr) + 0.35), rr], [x0 - dir * (R - Math.sqrt(R * R - rr * rr) + 0.35), 0]);
+    return fe(dir > 0 ? pr.reverse() : pr, A, 0, sg);   // along x as the lathes above: back to front
+  };
+  P.kit("glass", cap(tf - 3.0, tr - 2.2, 1), cap(Rg[1] + 1.45, 13.9, -1));
+  // ---- the adjusters: elevation on top, windage on the right (the same dial turned down onto the side)
+  P.kit("black", gsxG33Dial(M.dial, A + T, sgD), Ft(gsxG33Dial(M.dial, A + W, sgD), 90, [0, A, 0]));
+  // ---- in the pocket on the left: the round knob (a notch at its rim, its face a little under the housing's side) and
+  // the socket screw
+  var K = M.pocket, kn = K[0], sc = K[1], zf = -W + K[3] + 0.05;
+  P.kit("black", Qe(Q(kn[3] - 0.3, -W + 0.8, zf, kn[0], A + kn[1], sgD, kn[3]),
+    Ut(X(kn[0] - 1.1, kn[0] + 1.1, A + kn[1] + kn[3] - 1.7, A + kn[1] + kn[3] + 0.5, -W, -W + 1.5), -40, [kn[0], A + kn[1], 0])));
+  P.kit("blued", Qe(Q(sc[3] - 0.25, -W + 1.1, zf, sc[0], A + sc[1], 24, sc[3]), X(sc[0] - 1.6, sc[0] + 1.6, A + sc[1] - 0.45, A + sc[1] + 0.45, -W, -W + 1.6),
+    X(sc[0] - 0.45, sc[0] + 0.45, A + sc[1] - 1.6, A + sc[1] + 1.6, -W, -W + 1.6)));
+  // ---- the STS mount. The stack under the housing: clamp, the leaf's knuckle zone, the foot plate (with the spacer when
+  // the optic in front stands taller); a lower optic takes the difference out of the foot plate, then the knuckle zone
+  var need = A + B, st = M.stack, base = st[0], gap = st[1], plate = st[2], d = base + gap + plate - need, spacer = 0;
+  if (d > 0) { var c1 = Math.min(d, 4.6); plate -= c1; d -= c1; var c2 = Math.min(d, 2.5); gap -= c2; d -= c2; base -= Math.min(d, 2.0); }
+  else { plate -= d; if (plate > st[2] + 4.0) { spacer = M.spacer; plate -= spacer; } }
+  var yG = base + gap, pinY = yG - 0.4, pZ = M.pinZ, kR = Math.min(M.knR, pinY - base + 0.2, need - pinY - 1.2);
+  // the foot plate, the spacer under it (drawn a little longer, as in EOTech's photo)
+  P.kit("black", z(-19.4, 19.9, yG + spacer, need + 0.8, -10.0, 10.0, 1.0, 2));
+  if (spacer) P.kit("black", z(-20.2, 19.9, yG, yG + spacer, -10.4, 10.4, 0.8, 2));
+  // the leaf under it, out to its two knuckles on the pin (right side); the clamp's arm and its knuckle between them
+  P.kit("black", z(-15.8, 15.9, yG - 2.4, yG + 0.4, -9.4, pZ, 0.8, 2));
+  P.kit("black", le(kR, 6.2, 15.9, pinY, pZ, sgD), le(kR, -15.8, -4.0, pinY, pZ, sgD), le(kR, -3.4, 5.6, pinY, pZ, sgD));
+  P.kit("black", z(-3.4, 5.6, base - 0.5, pinY, pZ - 6.2, pZ + kR - 0.2, 1.0, 2));
+  P.kit("steel", le(3.4, -16.6, -15.7, pinY, pZ, 32), le(3.4, 15.8, 16.7, pinY, pZ, 32));
+  // the clamp on the rail, its jaws down the rail's sides
+  P.kit("black", z(-16.1, 16.1, 0, base, -24.0, 26.6, 1.0, 2), z(-16.1, 16.1, -6.0, 0.6, -24.0, -10.75, 0.8, 2), z(-16.1, 16.1, -6.0, 0.6, 10.75, 24.6, 0.8, 2));
+  // the throw lever along the left side: ribbed cam end, the bar reaching back past the clamp, the latch in its slot
+  var lev = q(N([[16.1, -3.2, 1.0], [16.1, 6.0, 1.0], [8.6, 6.0, 0.5], [8.6, 6.9, 0.5], [-36.6, 6.9, 1.2], [-37.4, 6.1, 0.8], [-37.4, -1.4, 0.8],
+    [-36.6, -2.2, 1.2], [-16.0, -2.2, 1.0], [-16.0, -3.2, 0.5]]), -28.4, -24.0, 0.5, 2);
+  P.kit("black", Qe(lev, z(-5.3, 12.7, -0.6, 3.9, -29.5, -27.4, 1.5, 2)));
+  P.kit("black", z(14.2, 15.2, -2.2, 5.2, -28.9, -28.0, 0.3, 1), z(12.0, 13.0, -2.2, 5.2, -28.9, -28.0, 0.3, 1), z(9.8, 10.8, -2.2, 5.2, -28.9, -28.0, 0.3, 1));
+  P.kit("steel", z(-2.6, 12.0, -0.1, 3.4, -28.1, -27.2, 1.4, 2));
+  // the lenses: the scope's green coating, dark as in EOTech's photo from behind (src/real_render.js GSX_PR_DEEPF)
+  var out = P.out(), deep = typeof GSX_PR_DEEPF !== "undefined" ? GSX_PR_DEEPF : 0;
+  out.forEach(function (o) {
+    if (o.mat === "glass") o.geo.setAttribute("gsxAmb", new pt.BufferAttribute(new Float32Array(o.geo.attributes.position.count).fill(deep), 1));
+  });
+  return { geo: out, span: [-18, 18] };
+}
+// the base's G33 (Y4e "g33") drawn at the real mount's height; the HM3X keeps the base drawing
+function gsxMagModel(t) {
+  if (t !== "g33") return null;
+  return gsxG33At(GSX_G33.A0);
+}
+// after an assembly (AR-15 bpt, carbine W1t, bullpup Qbt): the G33 looks through the optic in front of it
+function gsxG33Post(res) {
+  if (!res || !res.parts) return null;
+  var mag = null, opt = null;
+  res.parts.forEach(function (p) { if (p.key === "magnifier") mag = p; else if (p.key === "optic" && !opt) opt = p; });
+  if (!mag || !opt || !mag.product || !mag.product.p || mag.product.p.model !== "eotech-g33" || !mag.at || !opt.at) return null;
+  var mid = typeof gsxGlbAxisY === "function" ? gsxGlbAxisY(opt) : null;
+  if (mid == null && typeof gsxGlassMid === "function") mid = gsxGlassMid(opt);
+  if (mid == null || !isFinite(mid)) return null;
+  var A = Math.round((opt.at[1] + mid - mag.at[1]) * 2) / 2;
+  if (!(A > 32 && A < 70)) return null;
+  var g = gsxG33At(A);
+  if (g && g.geo) mag.geo = g.geo;
+  return null;
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) { window.__gsxG33 = gsxG33; window.__gsxG33Post = gsxG33Post; } } catch (e) {}

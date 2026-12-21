@@ -831,18 +831,20 @@ function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; 
 // window says which it is by a gsxAmb vertex value of GSX_PR_AMBF (anything else, a missing attribute's 0 too,
 // reads as scope glass) and the shader thins the film to 110 nm there (the director's round-0 lens table). A weapon
 // light's window and optic are clear, uncoated: GSX_PR_CLRF turns the film off, so they reflect the studio untinted.
+// GSX_PR_DEEPF (12-21, the EOTech G33): the scope's green, about a third as bright (film index 1.5, 276 nm keeps the
+// hue), as EOTech's photo from behind shows the eyepiece: dark teal, the light that comes back from inside small.
 // Glass seen exactly edge-on is dropped: such a face is a sliver under a pixel wide, and the rasteriser's depth
 // for a sliver can land millimetres off, so a lens's edge 5 mm inside a housing drew dotted lines through the
 // housing's side in exact side views. Nothing is lost: a pane at under 1.2 degrees shows no surface.
-var GSX_PR_AMBF = 7, GSX_PR_AMBT = 110, GSX_PR_CLRF = 9, GSX_PR_GRAZE = 0.02;
+var GSX_PR_AMBF = 7, GSX_PR_AMBT = 110, GSX_PR_CLRF = 9, GSX_PR_DEEPF = 11, GSX_PR_GRAZE = 0.02;
 function gsxPrGlassCompile(shader) {
   shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute float gsxAmb;\nvarying float vGsxAmb;")
-    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGsxAmb = abs(gsxAmb - " + GSX_PR_AMBF.toFixed(1) + ") < 0.5 ? 1.0 : (abs(gsxAmb - " + GSX_PR_CLRF.toFixed(1) + ") < 0.5 ? 2.0 : 0.0);");
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGsxAmb = abs(gsxAmb - " + GSX_PR_AMBF.toFixed(1) + ") < 0.5 ? 1.0 : (abs(gsxAmb - " + GSX_PR_CLRF.toFixed(1) + ") < 0.5 ? 2.0 : (abs(gsxAmb - " + GSX_PR_DEEPF.toFixed(1) + ") < 0.5 ? 3.0 : 0.0));");
   var ch = pt.ShaderChunk.lights_physical_fragment, line = "material.iridescenceThickness = iridescenceThicknessMaximum;";
   if (ch.indexOf(line) < 0) return;
   shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vGsxAmb;")
     .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nif (!isOrthographic && abs(dot(normalize(vNormal), normalize(vViewPosition))) < " + GSX_PR_GRAZE.toFixed(3) + ") discard;")
-    .replace("#include <lights_physical_fragment>", ch.replace(line, "material.iridescenceThickness = mix(iridescenceThicknessMaximum, " + GSX_PR_AMBT.toFixed(1) + ", min(vGsxAmb, 1.0));\nif (vGsxAmb > 1.5) material.iridescence = 0.0;"));
+    .replace("#include <lights_physical_fragment>", ch.replace(line, "material.iridescenceThickness = mix(iridescenceThicknessMaximum, " + GSX_PR_AMBT.toFixed(1) + ", min(vGsxAmb, 1.0));\nif (vGsxAmb > 1.5 && vGsxAmb < 2.5) material.iridescence = 0.0;\nif (vGsxAmb > 2.5) { material.iridescenceIOR = 1.5; material.iridescenceThickness = 276.0; }"));
 }
 function gsxPrGlassKey() { return "gsxGlassA"; }
 // attach the layer to a freshly made material

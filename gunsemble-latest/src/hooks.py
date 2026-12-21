@@ -95,6 +95,11 @@ rep('Le=(he,ae,Y,te,ce,Ae)=>{let pe=Qr(ae.p?.model),', 'Le=(he,ae,Y,te,ce,Ae)=>{
 rep('oe=(he,ae,Y,te,ce,Ae,pe,ve)=>{let Ve=Qr(ae.p?.model),', 'oe=(he,ae,Y,te,ce,Ae,pe,ve)=>{let Ve=Qr(gsxPartModel(ae)),')
 rep('Le=(ae,Y,te,ce,Ae,pe,ve,Ve)=>{let Je=Qr(Y.p?.model);', 'Le=(ae,Y,te,ce,Ae,pe,ve,Ve)=>{let Je=Qr(gsxPartModel(Y));')
 rep('if(y){let Y=Qr(y.p?.model),te=YEe(st-72),', 'if(y){let Y=Qr(gsxPartModel(y)),te=YEe(st-72),')
+# EOTech G33 magnifier on its STS mount (src/real_ar.js): drawn to EOTech's photos at the real mount's height, then
+# redrawn after each AR-15 (bpt), carbine (W1t) and bullpup (Qbt) assembly at the height of the optic in front of it
+# (gsxG33Post: the base drew it 6 mm under the EXPS3's window). The HM3X keeps the base drawing
+hook('Y4e', 'gsxMagModel')
+hookpost('bpt', 'gsxG33Post'); hookpost('W1t', 'gsxG33Post'); hookpost('Qbt', 'gsxG33Post')
 hook('o6e', 'gsxArUpper2'); hook('s6e', 'gsxArFwdAssist'); hook('l6e', 'gsxArDustCover'); hook('eMe', 'gsxArDustCover')
 hook('_6e', 'gsxArTrigger'); hook('D6e', 'gsxArTrigger2'); hook('O6e', 'gsxArHammer'); hook('B6e', 'gsxArDisconnector')
 hook('z6e', 'gsxArSelector'); hook('Q6e', 'gsxArSelector2')
