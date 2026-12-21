@@ -277,6 +277,7 @@ function gsxPrFamily(key, id, look) {
     case "redAnodized": return "hardcoatC";
     case "gsxAnodBlue": return "metalC";   // coloured anodizing over aluminium (CZ Shadow 2 grips, real_hammer.js)
     case "gsxPivot": return "metalC";      // the Scout Light Pro's bare pivot sleeve (src/real_ar.js)
+    case "gsxNitride": return "nitride";   // the MBUS Pro's nitrided steel (src/real_ar.js)
     case "steel": case "steelCheck": return "phosphate";
     case "parkerized": return "parker";
     case "steelBright": return "bright";

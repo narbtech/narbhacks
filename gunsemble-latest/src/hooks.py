@@ -255,6 +255,8 @@ rep('redAnodized:gi.anodized("#a3231a"),', 'redAnodized:gi.anodized("#a3231a"),g
 # the Scout Light Pro's pivot sleeve (real_ar.js): bare metal, a faintly warm grey (SureFire's photos read 116,104,108
 # to 143,131,135 under their warm light)
 rep('gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},', 'gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},')
+# the MBUS Pro's QPQ salt-bath nitrided steel (real_ar.js gsxMbusPro): the nitride family in real_render.js
+rep('gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},', 'gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},gsxNitride:{color:"#343539",metalness:1,roughness:.32},')
 # ---------- single-action revolver frame: filleted solid with strap guard (real_revolver.js)
 hook('zCe','gsxRevSaFrame')
 

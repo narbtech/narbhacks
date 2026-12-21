@@ -896,7 +896,7 @@ function gsxHs510c() {
 // window over the hinge spring on its front. On the base: a ribbed release button, a raised front block with a cross
 // pin, the rail clamp with the cross bolt's round head on the right and its hex nut on the left. No markings: the
 // logo, MBUS, UP and arrow mouldings are left off. Sight coordinates in mm: x forward, y up from the rail's top, z to
-// the right. Only the polymer MBUS is drawn here; the steel MBUS Pro keeps the base drawing.
+// the right. The steel MBUS Pro (t "pro") is drawn by gsxMbusPro below; on an error there it keeps the base drawing.
 var GSX_MBUS = {
   L: 18.5, W: 13.2,                  // half the base's length (the placement keeps the old span) and half its width
   xr: -18.5, xf: -6.5,               // leaf: back and front faces at the foot (12 deep)
@@ -942,6 +942,7 @@ function gsxMbusLeaf(rear) {
   return S.sub(body, 0.3, ...cuts);
 }
 function gsxMbus(t, e, r) {
+  if (t === "pro") { try { return gsxMbusPro(e === "rear", !!r); } catch (err) { console.warn("gsxMbusPro", err); return null; } }
   if (t !== "mbus") return null;
   var M = GSX_MBUS, S = GSXS, rear = e === "rear", fold = !!r, P = gsxPart();
   var xf = fold ? function (g) { g.translate(-M.px, -M.py, 0); g.rotateZ(Math.PI / 2); g.translate(M.px, M.py, 0); return g; } : null;
@@ -1001,6 +1002,156 @@ function gsxMbus(t, e, r) {
   return { geo: P.out(), span: [-M.L, M.L] };
 }
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMbus = gsxMbus; } catch (e) {}
+
+// ---------- Magpul MBUS Pro flip-up sights (MAG275 front, MAG276 rear): all steel, QPQ salt-bath nitride
+// Drawn from Brownells' and Primary Arms' photos of both sights (standing and folded, from the front and back
+// quarters, and two shooter's-eye shots taken square from behind that give the leaves' outlines to scale: the front
+// 12.8 px/mm from its 1.56 in height, the rear 18.5 px/mm from the aperture's 1.42 in) and Magpul's figures: front
+// 1.56 in tall standing, 0.43 in stowed over 1.63 in of rail; rear aperture 1.42 in over the rail, 0.38 in stowed
+// over 2.1 in; post 0.06 in; apertures 0.07 and 0.19 in. Unlike the polymer MBUS, the front leaf stands at the FRONT
+// end of its base and folds back over it, and the rear stands at the back end and folds back past its short base,
+// pivoting on the windage screw it rides along. Front: two ears guard the post, which screws up and down in the leaf
+// with the ribbed drum in a window under it; the back face is pocketed either side of the post's spring housing and
+// its ears grooved, the front face plain with a visor over the window. Rear: a tapered leaf chamfered at the top, the
+// small aperture on a serrated plate on its back over an X truss, the flip tab and the large aperture's bore on its
+// front; the knurled windage drum on the right, the screw's slotted cap on the left. Both bases: the rail clamp, the
+// cross bolt's knurled, cross-slotted knob on the left and its round nut on the right. No markings: MBUS PRO, UP, R
+// and the arrows and the logo are left off. Coordinates in mm: x forward, y up from the rail's top, z to the right,
+// the hinge axis at x 0.
+var GSX_MBP = {
+  W: 12.65,                                    // half the clamp's width (25.3 mm without the knob and nut)
+  f: { L0: -34.0, L1: 7.4, hy: 6.5, t: 5.5, kr: 3.2, kz: 5.4, ear: 39.62, post: 36.07, notch: 30.7,
+       bolt: [-5.5, -1.5] },
+  r: { L0: -4.2, L1: 15.5, hy: 4.2, t: 4.6, kr: 3.6, kz: 4.75, ap: 36.07, top: 41.4, slot: 8.3,
+       drum: [5.8, 12.4, 19.3], bolt: [10.0, -1.5] }
+};
+function gsxMir(p) { return p.concat(p.slice().reverse().map(function (q) { return [-q[0], q[1], q[2]]; })); }
+// a face outline (z, y) met with a side profile (x, y), the edges where they meet rounded by r
+function gsxMbpLeaf(face, side, r) {
+  return {
+    f: function (x, y, z) {
+      var a = face.d(z, y) + r, b = side.d(x, y) + r, oa = a > 0 ? a : 0, ob = b > 0 ? b : 0;
+      return Math.min(Math.max(a, b), 0) + Math.sqrt(oa * oa + ob * ob) - r;
+    },
+    b: [side.b[0], Math.max(face.b[1], side.b[1]), face.b[0], side.b[2], Math.min(face.b[3], side.b[3]), face.b[2]]
+  };
+}
+// the rail clamp's section (z, y): jaws round the rail's top edges, the corners over the hinge chamfered
+function gsxMbpClamp(top) {
+  var W = GSX_MBP.W;
+  return GSXS.shape([GSXS.fillet(gsxMir([[top[0], 16, 0], [top[0], top[1], 0.8], [W, top[2], 0.8], [W, -4.6, 0.3], [10.9, -6.2, 0.2],
+    [10.9, -3.4, 0.2], [11.4, -0.4, 0.2]]))], 0.12);
+}
+// a knurled cross bolt knob on the left (8 flutes, cross slot) and its round nut with a hex socket on the right
+function gsxMbpBolt(P, bx, by) {
+  var S = GSXS, W = GSX_MBP.W, fl = [], z0 = -W - 5.25;
+  for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 + 0.39; fl.push(S.cyl("z", z0 - 1, -W - 0.6, bx + 4.55 * Math.cos(a), by + 4.55 * Math.sin(a), 0.85, 0)); }
+  fl.push(S.box(bx - 5, bx + 5, by - 0.45, by + 0.45, z0 - 1, z0 + 0.8, 0), S.box(bx - 0.45, bx + 0.45, by - 5, by + 5, z0 - 1, z0 + 0.8, 0));
+  P.sdf("gsxNitride", S.sub(S.cyl("z", z0, -W + 0.3, bx, by, 4.2, 0.55), 0.15, ...fl), 0.16, { lip: 1.3, iters: 0 });
+  P.kit("gsxNitride", Q(3.4, W - 0.3, W + 2.25, bx, by, 32), Q(3.0, W + 2.2, W + 2.35, bx, by, 32), Q(2.5, -W - 0.5, W + 0.5, bx, by, 16));
+  P.kit("black", Oo(1.35, W + 1.4, W + 2.42, 6, bx, by));
+}
+function gsxMbusPro(rear, fold) {
+  var M = GSX_MBP, S = GSXS, W = M.W, P = gsxPart(), A = rear ? M.r : M.f, hy = A.hy;
+  var xf = fold ? function (g) { g.translate(0, -hy, 0); g.rotateZ(Math.PI / 2); g.translate(0, hy, 0); return g; } : null;
+  var kf = function (g) { return fold ? Ut(g, 90, [0, hy, 0]) : g; };
+  var base, leaf, cuts = [], i;
+  if (!rear) {
+    // ---- front base: the sloped front block, the hinge ears round the pin, the deck the leaf folds back onto
+    var sideB = S.shape([S.fillet([[A.L0, -6.2, 0], [A.L0, 3.2, 0.8], [-5.9, 3.2, 1.0], [-3.4, 8.7, 1.5], [-0.6, 9.7, 1.5],
+      [1.8, 9.3, 1.0], [A.L1, 1.4, 1.0], [A.L1, -6.2, 0]])], 0.12);
+    base = S.inter(S.extrude(sideB, W + 1, 0), { f: (function (cs) { return function (x, y, z) { return cs.d(z, y); }; })(gsxMbpClamp([9.4, 9.7, 6.4])), b: [A.L0 - 1, -7, -W - 1, A.L1 + 1, 11, W + 1] }, 0.6);
+    base = S.sub(base, 0.3,
+      S.box(-7.0, 3.4, 2.5, 12, -A.kz - 0.25, A.kz + 0.25, 0.3),          // the slot the leaf's knuckle turns and folds in
+      S.box(-26.5, -20.5, 0.9, 5, -2.4, 2.4, 0.3),                         // the window in the deck
+      S.cyl("z", W - 0.9, W + 1, 0, hy, 2.0, 0), S.cyl("z", -W - 1, -W + 0.9, 0, hy, 2.0, 0)); // the pin's counterbores
+    P.sdf("gsxNitride", base, 0.3, { lip: 1.3, iters: 0 });
+    // ---- the leaf: its face outline (two ears either side of the notch) met with its side profile (the back face
+    // square, the front leaning back 0.45 mm over the height), the knuckle on the pin at the foot
+    var fo = [[A.kz, 3.0, 0], [A.kz, 12.0, 0.6], [9.6, 12.6, 0.6], [9.6, 15.0, 1.5], [9.25, 17.0, 1.5], [9.2, 26.5, 2.0], [8.95, 32.0, 3.0],
+      [8.55, 37.0, 1.5], [8.1, 39.2, 0.9], [6.9, A.ear, 0.6], [5.7, 39.25, 0.5], [4.75, 36.5, 1.5], [3.8, A.notch, 0.8]];
+    var faceS = S.shape([S.fillet(gsxMir(fo))], 0.1), th = A.t / 2;
+    var sideL = S.shape([S.fillet([[-th, 1.0, 0], [th, 1.0, 0], [th - 0.45, 41, 0], [-th, 41, 0]])], 0.1);
+    leaf = S.blend(0.4, gsxMbpLeaf(faceS, sideL, 0.32), S.cyl("z", -A.kz, A.kz, 0, hy, A.kr, 0.35),
+      S.box(1.9, th + 0.95, 27.4, 28.9, -5.4, 5.4, 0.45));                 // the visor over the drum's window
+    // pockets in the back either side of the post's spring housing, tapering in at the bottom
+    var pk = S.shape([S.fillet([[2.75, 19.6, 0.5], [7.9, 19.6, 0.6], [7.9, 15.4, 1.0], [5.4, 13.4, 0.6], [2.75, 13.4, 0.5]]),
+      S.fillet([[-2.75, 19.6, 0.5], [-2.75, 13.4, 0.5], [-5.4, 13.4, 0.6], [-7.9, 15.4, 1.0], [-7.9, 19.6, 0.6]])], 0.1);
+    cuts.push({ f: function (x, y, z) { return Math.max(pk.d(z, y), x + 0.7, -th - 1 - x); }, b: [-th - 1, 13, -8.5, -0.6, 20.2, 8.5] });
+    // the housing's channel, the drum's window right through, a sunk panel on the front; at the back the ears stand
+    // 0.7 proud of the bridge between them, each with two grooves following its outer edge from the window up
+    cuts.push(S.box(-th - 1, -0.3, 12.8, 21, -2.6, 2.6, 0.5), S.box(-4, 4, 20.5, 27.3, -4.4, 4.4, 0.5), S.box(th - 0.7, th + 1, 13.6, 18.6, -6.8, 6.8, 0.4),
+      S.box(-th - 1, -th + 0.7, 19.8, 31.6, -5.2, 5.2, 0.35));
+    [[[7.95, 24.0], [7.7, 32.0], [7.25, 38.2]], [[6.65, 24.0], [6.4, 32.0], [5.95, 37.6]]].forEach(function (g) {
+      [-1, 1].forEach(function (sg) {
+        for (var k = 0; k < 2; k++) cuts.push(S.capsule(-th, g[k][1], sg * g[k][0], -th, g[k + 1][1], sg * g[k + 1][0], 0.3));
+      });
+    });
+    leaf = S.union(S.sub(leaf, 0.22, ...cuts), S.cyl("y", 12.7, 20.5, -0.35, 0, 2.0, 0.4));
+    P.sdf("gsxNitride", leaf, 0.22, { lip: 1.3, iters: 0 }, xf);
+    // the elevation drum: ten round ribs, turning the post that screws up through the bridge over it
+    var fl = [];
+    for (i = 0; i < 10; i++) { var a = i * Math.PI / 5; fl.push(S.cyl("y", 20.5, 27.5, 3.55 * Math.cos(a), 3.55 * Math.sin(a), 0.62, 0)); }
+    P.sdf("gsxNitride", S.sub(S.cyl("y", 20.95, 26.85, 0, 0, 3.25, 0.35), 0.12, ...fl), 0.13, { lip: 1.3, iters: 0 }, xf);
+    // the post (0.06 in square) on its collar; the hinge pin, bare where it shows in the slot
+    P.kit("gsxNitride", ...[de(1.9, A.notch - 0.12, A.notch + 1.25, 0, 0, 20, 0.95), X(-0.76, 0.76, A.notch + 1, A.post, -0.76, 0.76)].map(kf));
+    // (bright only where it shows either side of the knuckle; its ends in the counterbores are as dark as the base)
+    P.kit("gsxPivot", Q(1.2, -A.kz - 0.4, A.kz + 0.4, 0, hy, 16));
+    P.kit("gsxNitride", Q(1.2, -W + 0.6, -A.kz - 0.4, 0, hy, 16), Q(1.2, A.kz + 0.4, W - 0.6, 0, hy, 16));
+    gsxMbpBolt(P, A.bolt[0], A.bolt[1]);
+    return { geo: P.out(), span: [A.L0, A.L1] };
+  }
+  // ---- rear base: ears round the windage screw at the back, a flat top ahead of the leaf, the sloped front block
+  var sideR = S.shape([S.fillet([[A.L0, -6.2, 0], [A.L0, 3.6, 2.2], [-2.8, 7.4, 1.6], [0.6, 8.2, 1.5], [3.4, 7.6, 1.0], [9.6, 7.6, 1.6],
+    [A.L1, 1.8, 1.0], [A.L1, -6.2, 0]])], 0.12);
+  base = S.inter(S.extrude(sideR, W + 1, 0), { f: (function (cs) { return function (x, y, z) { return cs.d(z, y); }; })(gsxMbpClamp([10.4, 8.6, 5.2])), b: [A.L0 - 1, -7, -W - 1, A.L1 + 1, 11, W + 1] }, 0.6);
+  base = S.sub(base, 0.3, S.box(A.L0 - 1, 3.9, 0.2, 12, -A.slot, A.slot, 0.3));   // the gap the leaf rides and folds in
+  P.sdf("gsxNitride", base, 0.3, { lip: 1.3, iters: 0 });
+  // ---- the leaf: tapered, chamfered at the top; a foot bar over the screw, the knuckle threaded on it
+  var ro = [[A.kz, 0.6, 0], [A.kz, 7.3, 0.4], [7.9, 7.6, 0.5], [8.1, 9.6, 0.4], [10.0, 10.3, 0.7], [9.9, 11.2, 1.0], [9.4, 14.5, 4], [8.7, 18.5, 6],
+    [8.1, 23.0, 8], [7.65, 28.0, 8], [7.3, 33.0, 6], [7.12, 38.4, 0.5], [5.5, A.top, 0.5]];
+  var faceR = S.shape([S.fillet(gsxMir(ro))], 0.1), tr = A.t / 2;
+  var sideLR = S.shape([S.fillet([[-tr, 0.0, 0], [tr, 0.0, 0], [tr, 42.5, 0], [-tr, 42.5, 0]])], 0.1);
+  leaf = S.blend(0.4, gsxMbpLeaf(faceR, sideLR, 0.3), S.cyl("z", -A.kz, A.kz, 0, hy, A.kr, 0.35),
+    S.box(-tr - 1.0, -tr + 0.4, 31.2, 38.8, -5.2, 5.2, 0.35),               // the aperture's plate on the back
+    S.cyl("x", -tr - 1.8, -tr - 0.6, A.ap, 0, 2.4, 0.45));                  // the raised ring round the aperture
+  // the X truss: pockets from the back, leaving a skin 1.2 mm thick on the front
+  var arm = function (z, y) {
+    var az = Math.abs(z), d = 1e9, sg = [[4.6, 29.4, 0.9, 19.5], [0.9, 19.5, 6.8, 11.9]];
+    sg.forEach(function (s) {
+      var dx = s[2] - s[0], dy = s[3] - s[1], L = dx * dx + dy * dy, t = Math.max(0, Math.min(1, ((az - s[0]) * dx + (y - s[1]) * dy) / L));
+      var qx = az - s[0] - dx * t, qy = y - s[1] - dy * t; d = Math.min(d, Math.sqrt(qx * qx + qy * qy));
+    });
+    return d - 0.8;
+  };
+  cuts.push({ f: function (x, y, z) { return Math.max(faceR.d(z, y) + 1.7, 11.9 - y, y - 29.4, -arm(z, y), x - (tr - 1.2), -tr - 1 - x); }, b: [-tr - 1, 11.5, -9, tr - 1.1, 29.8, 9] });
+  // the aperture (0.07 in) through, its bevel at the back; the large aperture's bore and the flip tab's recess on
+  // the front; a sunk panel under them; the detent holes in the sides
+  cuts.push(S.cyl("x", -tr - 3, tr + 1, A.ap, 0, 0.89, 0), S.cyl("x", -tr - 2.2, -tr - 1.45, A.ap, 0, 1.45, 0.2),
+    S.cyl("x", tr - 1.2, tr + 1, A.ap, 0, 2.41, 0.15), S.box(tr - 0.6, tr + 1, 26.0, 33.3, -2.9, 2.9, 0.3), S.box(tr - 0.5, tr + 1, 13.4, 24.6, -5.6, 5.6, 0.5),
+    S.cyl("z", 6.6, 9, 0, 27.0, 0.55, 0), S.cyl("z", -9, -6.6, 0, 27.0, 0.55, 0));
+  var ser = function (x, y, z, nx, ny, nz) {
+    // fine serrations across the aperture's plate
+    if (nx < -0.6 && x < -tr - 0.7 && y > 31.4 && y < 38.6 && Math.abs(z) < 5.0 && (y - A.ap) * (y - A.ap) + z * z > 7.3) return [3, 10, 0.5, 1];
+    return null;
+  };
+  P.sdf("gsxNitride", S.sub(leaf, 0.2, ...cuts), 0.2, { lip: 1.3, iters: 0, tex: ser }, xf);
+  // the flip tab in its recess, hinged on a pin at its foot, with its own small hole
+  P.sdf("gsxNitride", S.sub(S.box(tr - 0.55, tr - 0.05, 26.6, 32.8, -2.5, 2.5, 0.2), 0.1, S.cyl("x", 0, 4, 31.1, 0, 0.75, 0)), 0.14, { lip: 1.3, iters: 0 }, xf);
+  P.kit("blued", ...[Q(0.6, -2.9, 2.9, tr - 0.55, 27.2, 12)].map(kf));
+  // ---- the windage screw (threads where they show either side of the knuckle), the drum, the cap, the cross bolt
+  var th = [Q(2.35, -W, W, 0, hy, 20)];
+  for (var z = A.kz + 0.25; z < A.slot - 0.2; z += 0.75) th.push(Q(2.62, z, z + 0.34, 0, hy, 20), Q(2.62, -z - 0.34, -z, 0, hy, 20));
+  P.kit("blued", ...th);
+  var D = A.drum, dfl = [];
+  for (i = 0; i < 12; i++) { var b = i * Math.PI / 6; dfl.push(S.cyl("z", D[1] + 0.9, D[2] + 1, 6.05 * Math.cos(b), hy + 6.05 * Math.sin(b), 1.0, 0)); }
+  P.sdf("gsxNitride", S.union(S.sub(S.cyl("z", D[1], D[2], 0, hy, D[0], 0.7), 0.2, ...dfl), S.cyl("z", D[2] - 0.6, D[2] + 0.28, 0, hy, 2.5, 0.25)), 0.16, { lip: 1.3, iters: 0 });
+  P.kit("black", Oo(0.75, D[2] - 0.1, D[2] + 0.05, 6, 3.4, hy - 1.9));
+  P.sdf("gsxNitride", S.sub(S.cyl("z", -W - 1.5, -W + 0.3, 0, hy, 3.9, 0.45), 0.1, S.box(-5, 5, hy - 0.4, hy + 0.4, -W - 2.5, -W - 0.9, 0)), 0.16, { lip: 1.3, iters: 0 });
+  gsxMbpBolt(P, A.bolt[0], A.bolt[1]);
+  return { geo: P.out(), span: [A.L0, A.L1] };
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMbusPro = gsxMbusPro; } catch (e) {}
 
 // ---------- A2 "birdcage" flash hider (catalog style "a2")
 // From product photos of two makers' A2s (primaryarms: KAK Industry 5.56, Radical Firearms), measured in the browser,
