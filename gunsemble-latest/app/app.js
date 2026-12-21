@@ -2557,9 +2557,11 @@ function gsxAkRcv() {
     cuts.push(Zr(c));
   });
   i = Qe.apply(null, [i].concat(cuts));
-  // the trunnions inside stand clear of the walls (flush with them, their edges drew lines on the outside)
-  var tz = t - n - 0.8;
-  var o = new U().add("metal", i, X(-36, 0, e + n, r - 1.2, -tz, tz), X(sr.REAR, -214, e + n, r - 1.2, -tz, tz), X(-170, -160, e + n, -24, -tz, tz));
+  // the trunnion blocks inside: in the straight side views an inner end face of these blocks showed through the
+  // wall as a hairline (flush with the walls both did; 0.8 mm off them the rear one stopped, the front one did
+  // not, even 7.5 mm in, so the front block is left out: its rivets show where it is). Kept narrow.
+  var tz = 8;
+  var o = new U().add("metal", i, X(sr.REAR, -214, e + n, r - 1.2, -tz, tz), X(-170, -160, e + n, -24, -tz, tz));
   [[-8, -28], [-21, -28], [-31, -28], [-14, -13], [-160, -30], [-172, -30], [-224, -28], [-236, -28], [-236, -12]].forEach(function (p) { o.add("metal", gsxAkRivet(p[0], p[1], t)); });
   // the selector's stop below its blade
   o.add("metal", z(-134, -127, -16.5, -12, t - 0.3, t + 1.3, 0.9, 2));
