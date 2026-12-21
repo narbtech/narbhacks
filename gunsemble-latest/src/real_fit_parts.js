@@ -13,7 +13,8 @@
 // forend, stock, rail, muzzle, optic and cuff slots, and the rimfire rifle's action, stock, barrel, magazine, rail and
 // optic slots, and the classic semi-automatic's stock, barrel, muzzle, handguard, magazine, trigger, sights and optic
 // mount slots, and the break-action shotgun's barrels, chokes, stock, forend and optic slots, and the revolver's barrel
-// and cylinder slots, and the hammer-fired pistol's slide and barrel slots.
+// and cylinder slots, and the hammer-fired pistol's slide and barrel slots, and the bolt-action rifle's stock, bottom
+// metal, trigger, barrel and magazine slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -348,6 +349,22 @@ function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.sup
     ptBrP09c: M("https://www.brownells.com/guns/handguns/semi-auto-handguns/p-09-c-nocturne-9mm-luger-semi-auto-handgun/", "Brownells", "CZ P-09 C Nocturne (91660): 3.74-inch cold-hammer-forged barrel; optics-ready interface for Shield RMS and Holosun K footprints without a plate")
   });
 })();
+// ---- bolt-action rifles (read 2026-12-21; MDT's ACC Elite page is a copy stored 12-20)
+(function () {
+  var M = function (u, pub, t, d) { return gsxFitS(u, pub, "manufacturer", t, d || "2026-12-21"); };
+  Object.assign(GSX_FIT_SRC, {
+    ptRugRpr: M("https://www.ruger.com/products/precisionRifle/specSheets/18095.html", "Ruger", "Ruger Precision Rifle, 6.5 Creedmoor (18095, $2,209): folding, adjustable stock; aluminium lower holding the magazine well, with a multi-magazine interface for AICS and M110/SR-25/DPMS/Magpul-style magazines (two 10-round Magpul PMAGs included); Ruger Marksman Adjustable trigger, 2.25 to 5 lb; 24-inch heavy-contour barrel, .850 inch at the muzzle, 5/8-24, 1:8, with a Ruger Precision Rifle muzzle brake; oversized bolt handle threaded 5/16-24"),
+    ptMgHunter700: M("https://magpul.com/hunter-700-stock-remington-700-short-action.html", "Magpul", "Hunter 700 stock, MAG495 ($269.95): compatible with standard Remington 700 pattern short actions with stock Remington hinged floorplates, right-hand receivers only; detachable AICS magazines need Magpul's Bolt Action Magazine Well 700, sold separately"),
+    ptMgWell700: M("https://magpul.com/bolt-action-magazine-well-hunter-700-stock.html", "Magpul", "Bolt Action Magazine Well for the Hunter 700 stock (MAG497, $69.95), with one PMAG 5 7.62 AC", "2026-12-20"),
+    ptMdtAcc: M("https://mdttac.com/products/acc-elite-chassis-system", "MDT", "ACC Elite chassis system: separate versions for the Remington 700 short action (Remington, Bergara and Weatherby 307 models, \"All Remington 700 SA Clones\"), the Remington 700 long action, the Tikka T3x, Savage short actions and the Ruger American", "2026-12-20"),
+    ptMdtXrs: M("https://mdttac.com/products/xrs-chassis-system", "MDT", "XRS chassis system ($599.99 short action): separate versions for the Remington 700 short and long actions, Savage short and long actions, the Savage Axis, the Tikka T3x, the Tikka T1x, the CZ 455 and 457, the Ruger American short and long actions, and the Howa 1500 / Weatherby Vanguard short and long actions"),
+    ptTimHit700: M("https://timneytriggers.com/remington-700-hit-trigger/", "Timney", "HIT trigger ($249.99): \"a dedicated Remington Model 700 trigger\"; Timney sells its triggers for Tikka, Savage, Howa, Browning, Sako, Ruger and Winchester rifles under each maker's name"),
+    ptTimRuger: M("https://timneytriggers.com/brands/ruger/", "Timney", "Triggers for Ruger rifles: separate ones for the Ruger American Gen I and Gen II centerfire, the centerfire Ruger Precision Rifle ($274.99) and the M77 MKII"),
+    ptTimW70: M("https://timneytriggers.com/winchester/", "Timney", "Triggers for Winchester rifles: two made for the Winchester Model 70"),
+    ptTimXbolt: M("https://timneytriggers.com/browning/", "Timney", "Triggers for Browning rifles: one made for the Browning X-Bolt ($174.99)"),
+    ptTimTikka: M("https://timneytriggers.com/tikka/", "Timney", "Triggers for Tikka rifles: one made for the Tikka T3 ($199.99)")
+  });
+})();
 var GSX_PARTS_RV = {
   "colt-python-4-25": { own: {
     barrel: { text: "Colt makes the Python with a 3, 4.25, 5, 6 or 8-inch barrel, each its own model, so the barrel's length comes with the model.", src: ["ptColtPy"] },
@@ -382,6 +399,71 @@ function gsxPartsRv(build, slotId, o, fa, gun) {
   return w ? { text: w.text, src: w.src } : null;
 }
 
+// ---------- bolt-action rifles (2026-12-21)
+// The base app models every bolt rifle as a Remington 700 short action (all its bolt parts "require" one), so stocks,
+// chassis, bottom metal, triggers and a barrel their makers name for the Remington 700 were offered on every bolt
+// rifle. They don't fit a rifle built on another action: MDT makes its chassis in separate versions for the Remington
+// 700, the Tikka T3x, Savage's actions, the Savage Axis, the Ruger American and the Howa 1500 / Weatherby Vanguard, and
+// Timney sells "a dedicated Remington Model 700 trigger" next to triggers made for Tikka, Savage, Howa, Browning, Sako,
+// Ruger and Winchester rifles. Rifles on Remington 700-pattern actions (Remington's, Bergara's B-14, Weatherby's 307,
+// Springfield's Model 2020, Christensen's...) are not judged, except that short-action stocks and bottom metal don't
+// fit the long-action Waypoints. Other makers' rifles that no list read here covers get a "check" verdict. The Ruger
+// Precision Rifle's aluminium lower holds its magazine well and its folding stock: it keeps its own stock, takes no
+// bottom metal and feeds only from detachable magazines. Magpul's magazine well goes only in Magpul's Hunter 700 stock.
+// The part's own source, if one was read ("" when only its name says Remington 700)
+var GSX_PARTS_R700 = {
+  stock: { "ba-st-hunter": "ptMgHunter700", "bx-mdt-acc-elite-sa": "ptMdtAcc", "bx-mdt-xrs-sa": "ptMdtXrs", "bx-mdt-lss-gen3-tactical-sa": "", "bx-mdt-lss-gen3-competitor-sa": "",
+    "bx-magpul-pro700-sa": "", "bx-grayboe-renegade-sa": "", "bx-grayboe-eagle-pro-sa": "", "bx-grayboe-outlander-sa": "", "bx-manners-mcs-t-sa": "" },
+  bottomMetal: { "bx-hawkins-m5-sa": "", "bx-mdt-badger-m5-sa": "", "fx-bm-magpul-well700": "ptMgWell700" },
+  trigger: { "bx-timney-hit-700": "ptTimHit700", "bx-geissele-super-700": "", "bx-jewell-hvr": "" },
+  barrel: { "bx-eabco-accuracy-65cm": "" }
+};
+var GSX_PARTS_R700_KIND = { stock: "a stock or chassis inletted for the 700", bottomMetal: "bottom metal made for the 700", trigger: "a trigger made for the 700", barrel: "a barrel threaded for the 700's receiver" };
+// rifles on other makers' actions: [firearm id, the action in words, sources for stocks and bottom metal, for triggers and barrels]
+var GSX_PARTS_BOLT_FAM = [
+  [/^tikka-t3x-/, "Tikka's T3x action", ["ptMdtXrs", "ptMdtAcc"], ["ptTimTikka", "ptTimHit700"]],
+  [/^savage-110-/, "Savage's 110 action", ["ptMdtXrs", "ptMdtAcc"], ["ptMdtXrs", "ptTimHit700"]],
+  [/^savage-arms-axis-/, "Savage's Axis action", ["ptMdtXrs"], ["ptMdtXrs", "ptTimHit700"]],
+  [/^ruger-american-/, "Ruger's American action", ["ptMdtXrs", "ptMdtAcc"], ["ptTimRuger"]],
+  [/^howa-1500$/, "the Howa 1500 action", ["ptMdtXrs"], ["ptMdtXrs", "ptTimHit700"]],
+  [/^weatherby-vanguard/, "the Howa 1500's action", ["ptMdtXrs"], ["ptMdtXrs", "ptTimHit700"]],
+  [/^winchester-model-70-/, "Winchester's Model 70 action", ["ptTimW70", "ptTimHit700"], ["ptTimW70", "ptTimHit700"]],
+  [/^browning-x-bolt-/, "Browning's X-Bolt action", ["ptTimXbolt", "ptTimHit700"], ["ptTimXbolt", "ptTimHit700"]],
+  [/^ruger-hawkeye$/, "Ruger's M77 action", ["ptTimRuger"], ["ptTimRuger"]],
+  [/^ruger-precision-rifle$/, "Ruger's own action", ["ptRugRpr"], ["ptTimRuger"]]
+];
+// other makers' rifles no fit list read here covers: a Remington 700 part gets "check" there
+var GSX_PARTS_BOLT_CHECK = /^(sako-|winchester-xpr|cz-600-|kimber-|remington-model-783|mossberg-|beretta-brx1|benelli-lupo|sig-sauer-cross|barrett-mrad|desert-tech-srs|accuracy-international-|savage-arms-impulse-|weatherby-mark-v|ruger-no-1)/;
+// Remington 700-pattern long actions: short-action stocks and bottom metal don't fit them
+var GSX_PARTS_BOLT_LA = { "springfield-model-2020-waypoint-300-win-mag": ["boSprOl"], "springfield-model-2020-waypoint-7mm-prc": ["boSprOl"] };
+var GSX_PARTS_BOLT_OWN = {
+  "ruger-precision-rifle": {
+    stock: { text: "The Ruger Precision Rifle has no inletted stock to change: Ruger builds it on an aluminium lower that holds the magazine well, with the folding, adjustable stock on it, so stocks and chassis inletted for an action don't fit it.", src: ["ptRugRpr"] },
+    bottomMetal: { text: "The Ruger Precision Rifle's magazine well is part of its aluminium lower, with Ruger's multi-magazine interface for AICS and M110/SR-25-pattern magazines, so it takes no bottom metal.", src: ["ptRugRpr"] },
+    magazine: function (o) {
+      return o.p && o.p.system === "bdl" ? { text: "An internal magazine. The Ruger Precision Rifle feeds only from detachable magazines in its multi-magazine interface: AICS-pattern and M110/SR-25-pattern ones.", src: ["ptRugRpr"] } : null;
+    }
+  }
+};
+function gsxPartsBolt(build, slotId, o, fa, gun) {
+  var V = GSX_PARTS_BOLT_OWN[fa.id], w = V ? V[slotId] : null;
+  if (typeof w === "function") w = w(o);
+  if (w) return { text: w.text, src: w.src };
+  var L = GSX_PARTS_R700[slotId];
+  if (!L || !Object.prototype.hasOwnProperty.call(L, o.id)) return null;
+  var k = L[o.id], sa = slotId === "stock" || slotId === "bottomMetal", head = "Made for the Remington 700" + (sa ? " short action" : "") + ".";
+  var srcs = function (more) { var a = k ? [k] : []; (more || []).forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); return a; };
+  var F = GSX_PARTS_BOLT_FAM.find(function (f) { return f[0].test(fa.id); });
+  if (F) return { text: head + " The " + gun + " is built on " + F[1] + ", not a Remington 700-pattern action, so " + GSX_PARTS_R700_KIND[slotId] + " does not fit it.", src: srcs(sa ? F[2] : F[3]) };
+  if (GSX_PARTS_BOLT_CHECK.test(fa.id))
+    return { check: true, head: "Check fit: made for the Remington 700", tag: "Check the action",
+      text: "Made for Remington 700-pattern " + (sa ? "short actions" : "actions") + ". The " + gun + " is not on the fit lists of the makers checked here (Magpul, MDT and Timney), so check with both makers that it fits before buying.", src: srcs() };
+  if (sa && GSX_PARTS_BOLT_LA[fa.id]) return { text: head + " The " + gun + " is a long action, so it takes long-action stocks and bottom metal.", src: srcs(GSX_PARTS_BOLT_LA[fa.id]) };
+  if (o.id === "fx-bm-magpul-well700" && build.picks && build.picks.stock !== "ba-st-hunter")
+    return { text: "Magpul makes this magazine well for its Hunter 700 stock, in place of the hinged floorplate. The build has another stock.", src: ["ptMgWell700", "ptMgHunter700"] };
+  return null;
+}
+
 // a loaded platform's definition (the base app's f4 throws for one not loaded yet)
 function gsxPlatDef(id) { try { return typeof f4 === "function" ? f4(id) : null; } catch (e) { return null; } }
 function gsxPartsReq(o) { return (o && o.requires || []).map(function (x) { return typeof x === "string" ? x : x && x.standard; }); }
@@ -393,7 +475,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction" && plat !== "revolver" && plat !== "hammer") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction" && plat !== "revolver" && plat !== "hammer" && plat !== "bolt") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -431,6 +513,7 @@ function gsxPartsNo(build, slotId, o, def) {
     if (plat === "breakaction") return gsxPartsBreak(build, slotId, o, fa, gun);
     if (plat === "revolver") return gsxPartsRv(build, slotId, o, fa, gun);
     if (plat === "hammer") return gsxPartsHf(build, slotId, o, fa, gun);
+    if (plat === "bolt") return gsxPartsBolt(build, slotId, o, fa, gun);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -469,7 +552,8 @@ function gsxPartsGu(def, build, slot, opt) {
     def.id === "classic" ? !/^(stock|barrel|muzzle|handguard|magazine|trigger|sights|opticMount)$/.test(slot.id) :
     def.id === "breakaction" ? !/^(barrels|chokes|stock|forend|optic)$/.test(slot.id) :
     def.id === "revolver" ? !/^(barrel|cylinder)$/.test(slot.id) :
-    def.id === "hammer" ? !/^(slide|barrel)$/.test(slot.id) : true) return null;
+    def.id === "hammer" ? !/^(slide|barrel)$/.test(slot.id) :
+    def.id === "bolt" ? !/^(stock|bottomMetal|trigger|barrel|magazine)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
@@ -477,4 +561,4 @@ function gsxPartsGu(def, build, slot, opt) {
   return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1, tag: no.tag || "See the reason" }) : gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, rv: GSX_PARTS_RV, hf: GSX_PARTS_HF, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, rv: GSX_PARTS_RV, hf: GSX_PARTS_HF, bolt: GSX_PARTS_BOLT_OWN, r700: GSX_PARTS_R700, boltFam: GSX_PARTS_BOLT_FAM, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
