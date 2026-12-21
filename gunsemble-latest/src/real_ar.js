@@ -74,6 +74,9 @@ function gsxArStock(t) {
   if (t === "ctr") {
     try { var ctr = gsxCtrStock(); if (ctr) return ctr; } catch (e) { gsxRErr("gsxCtrStock", e); }
   }
+  if (t === "mod0") {
+    try { var m0 = gsxMod0Stock(); if (m0) return m0; } catch (e) { gsxRErr("gsxMod0Stock", e); }
+  }
   var st = GSX_AR_STOCKS[t] || (K6e[t] ? { outline: K6e[t].outline, windows: K6e[t].windows, half: K6e[t].half, butt: K6e[t].butt, toe: K6e[t].toe, latch: K6e[t].latch, tubes: K6e[t].tubes, riser: K6e[t].riser } : null);
   if (!st) return null;
   var P = gsxPart().sdf("furniture", gsxStockBody(st), 1.05, { lip: 1.6 });
@@ -233,6 +236,127 @@ function gsxCtrStock() {
   P.kit("black", Q(1.05, 13.74, 13.86, s[0], s[1], 6), Q(1.05, -13.86, -13.74, s[0], s[1], 6));
   return P.out();
 }
+
+// ---------- BCM Gunfighter Mod 0 stock (BCM-GFS-MOD-0; catalog style "mod0"), drawn to BCM's photos of the real stock.
+// The side profile is traced from the wolf-grey stock's right side (bravocompanyusa.com, product 1746's second image:
+// 4.63 px/mm from its 5 in butt pad, the QD socket's bore reading 9.5 mm for the 9.6 it is) with the camera's turn of
+// about 7 degrees taken out (the pad's ribbed back shows as a 4.8 mm band and the socket's far end sits 4.7 mm behind
+// its near end). The back sits 6.5 mm ahead of the CTR's (a review gives lengths of pull 0.25 in shorter than the CTR's
+// at the same stops), which leaves the nose where the CTR's is; 42 mm across (the review's 1.7 in, BCM's cut-away
+// drawing). As BCM moulds it: the housing round the tube with a flat comb, broad chamfers down to the sides and a
+// faceted nose; the narrower latch housing under it, stepped in at a ledge, its back corner rounded (the release
+// lever's pad on its sloping front, a stippled panel underneath, a screw's hole each side); behind a seam, the butt
+// frame (its heel 1.2 mm over the comb): the QD socket's boss on a strut each side with a steel cup through it, the
+// sling slot through under the strut, a bar, the recessed triangle and the brace ribbed across its face; the sling tab
+// with three windows under the junction; the rubber butt pad, ribbed across its back. No markings. x forward, y up, the
+// buffer tube's axis at y = 0, z across.
+var GSX_MOD0 = {
+  W: 21.0, WL: [12.8, 12.8], ch: 9.0, rel: 0.8, WS: 20.8, WB: 17.8, WC: 19.4,   // half widths; the comb's chamfers leave the sides at y 9
+  // the housing and the frame round the tube [x, y, fillet]: heel, comb, nose, the ledge over the latch housing and round
+  // its back corner to the junction, under the strut's top, the pad's joint
+  up: [[-401.0, 19.2, 1.2], [-398.2, 18.0, 1.5], [-256.5, 18.0, 1.0], [-252.6, 16.4], [-250.9, 15.3], [-249.6, 13.1], [-248.3, 8.8], [-247.5, 4.5],
+    [-247.15, 1.0], [-247.4, -3.0], [-248.5, -8.7], [-249.2, -12.8], [-249.8, -17.1], [-250.3, -21.4], [-251.4, -25.8], [-252.4, -29.0, 0.6],
+    [-336.0, -31.8, 5.0], [-351.8, -52.6, 1.0], [-353.6, -52.6], [-353.6, -35.0], [-404.1, -35.0], [-404.1, -22.0], [-405.7, -11.9], [-406.3, -6.1],
+    [-407.4, -0.2], [-409.8, 8.1], [-411.8, 14.1], [-413.8, 19.2, 0.6]],
+  // the nose's silhouette [y, x] running down: the front chamfers follow it
+  nose: [[18, -256.5], [16.4, -252.6], [15.3, -250.9], [13.1, -249.6], [8.8, -248.3], [4.5, -247.5], [1, -247.15], [-3, -247.4], [-8.7, -248.5],
+    [-12.8, -249.2], [-17.1, -249.8], [-21.4, -250.3], [-25.8, -251.4], [-29.0, -252.4], [-30.1, -252.6], [-32.2, -253.5], [-34.4, -254.6], [-36.5, -257.0],
+    [-37.6, -259.1], [-38.7, -261.4], [-40.9, -266.1], [-43.1, -270.9], [-45.2, -276.6]],
+  // the latch housing (its top and back run on inside the housing)
+  lo: [[-250.5, -26.0], [-252.4, -29.0], [-252.6, -30.1], [-253.5, -32.2], [-254.6, -34.4], [-257.0, -36.5], [-259.1, -37.6], [-261.4, -38.7], [-266.1, -40.9],
+    [-270.9, -43.1], [-276.6, -45.2, 2.0], [-351.8, -53.2, 1.2], [-353.0, -52.4], [-338.0, -27.0]],
+  // the frame under the housing: strut, junction, brace, toe, rear column; the sling slot through it
+  fr: [[-352.4, -34.3, 0.6], [-352.4, -47.6, 0.6], [-356.2, -51.8, 1.2], [-362.7, -57.9, 1.0], [-397.6, -105.3, 2.5], [-399.6, -107.4, 1.2],
+    [-402.7, -107.4, 0.5], [-403.3, -95.0], [-404.1, -80.0], [-404.1, -34.3, 0.5]],
+  slot: [[-400.0, -47.7, 0.8], [-366.2, -47.95, 1.0], [-363.6, -48.6, 0.5], [-369.8, -49.4, 1.0], [-400.0, -52.4, 0.8]],
+  tri: [[-400.2, -61.0, 2.2], [-368.4, -56.7, 2.0], [-400.2, -98.6, 3.0]],           // recessed both sides to a wall 8 thick
+  // the seam between the housing and the butt frame: everything in front of it is the housing
+  seam: [[-399.0, 25], [-398.3, 19.6], [-397.97, 17.1], [-395.35, 12.1], [-393.6, 8.1], [-391.4, 4.2], [-389.2, 0.2], [-388.0, -1.7, 1.2],
+    [-352.8, -1.7, 3.0], [-352.8, -75], [-230, -75], [-230, 25]],
+  // the frame's back edge (the pad's joint) and the pad's back, by height [y, x]
+  joint: [[19.2, -413.8], [14.1, -411.8], [8.1, -409.8], [-0.2, -407.4], [-6.1, -406.3], [-11.9, -405.7], [-22, -404.1], [-80, -404.1], [-95, -403.3], [-107.4, -402.7]],
+  back: [[18.6, -414.5], [17.0, -415.3], [14.5, -416.4], [11.5, -417.2], [8.0, -417.5], [0.0, -417.5], [-19, -416.4], [-52, -415.1], [-73, -413.6],
+    [-95, -410.4], [-103.5, -407.8], [-107.4, -405.6]],
+  qd: [-379.5, -35.5], qdR: 7.6, qdHalf: 21.4, cupR: 5.6, boreR: 4.8,
+  block: [-363.9, -353.0, -47.6, -33.6, 21.1],                                   // the strut's front end, a little proud
+  brace: [-362.7, -57.9, -397.6, -105.3],                                         // the brace's face, ribbed across
+  tab: [[-349.8, -52.2], [-349.2, -56.6, 2.2], [-353.0, -61.7, 3.5], [-359.2, -60.6, 2.5], [-361.3, -56.0, 1.5], [-359.8, -51.6]],
+  win: [-357.6, -352.4, 6.6, 2.1],                                                // the tab's windows: x from, to, z apart, half width
+  lever: [-266.15, -40.9, -0.907, -0.420, 6.0, 8.5],                             // the release lever's pad: middle, along, half length, half width
+  panel: [-348, -300, 10],                                                        // the stippled panel under the latch housing
+  hole: [-326.1, -40.0, 1.5]
+};
+function gsxMod0Stock() {
+  var M = GSX_MOD0, G = GSXS, W = M.W, ab = Math.abs;
+  var xN = function (y) { return gsxYTab(M.nose, y); };
+  var WLf = function (y) { return M.WL[0] + (M.WL[1] - M.WL[0]) * Math.min(1, Math.max(0, (-30 - y) / 23)); };
+  // the housing and frame round the tube: full width; behind the seam the frame's side eases in 0.8 below its corner, so
+  // the strut and the socket's boss stand proud of it. The comb's chamfers run from the sides at y 9 to the top 13 a side;
+  // the nose's corners are chamfered 4.5 along its silhouette
+  var up0 = G.extrude(gsxShape(M.up, 0, 0.3), function (x, y) { return W - M.rel * gsxSm((-6 - y) / 8) * gsxSm((-353.2 - x) / 0.8); }, 1.5);
+  var up = { f: function (x, y, z) {
+    var d = up0.f(x, y, z), az = ab(z);
+    d = G.smax(d, 0.747 * (az - W) + 0.664 * (y - M.ch), 2.0);
+    return G.smax(d, 0.7071 * (x - xN(y) + az - W) + 3.2, 1.5);
+  }, b: up0.b };
+  // the latch housing, 12.8 a side under the ledge, its front corners chamfered
+  var lo0 = G.extrude(gsxShape(M.lo, 0, 0.3), function (x, y) { return WLf(y); }, 2.2);
+  var lo = { f: function (x, y, z) { return G.smax(lo0.f(x, y, z), 0.7071 * (x - xN(y) + ab(z) - WLf(y)) + 2.2, 1.2); }, b: lo0.b };
+  // the frame: the strut 20.8 a side, the bar and brace 17.8, the rear column 19.4
+  var fr = G.extrude(G.shape([G.fillet(M.fr), G.fillet(M.slot)], 0.3), function (x, y) {
+    var a = gsxSm((y + 48.4) / 1.4), c = gsxSm((-399.2 - x) / 1.2), w = M.WB + (M.WC - M.WB) * c;
+    return w + (M.WS - w) * a;
+  }, 1.4);
+  var q = M.qd, k = M.block;
+  var body = G.blend(1.2, up, lo, fr, G.cyl("z", -M.qdHalf, M.qdHalf, q[0], q[1], M.qdR, 1.4), G.box(k[0], k[1], k[2], k[3], -k[4], k[4], 0.9));
+  // the release lever's pocket in the sloping front, the screw's hole each side, the tube's channel, the cup's seat
+  var L = M.lever, lang = Math.atan2(L[3], L[2]) * 180 / Math.PI, h = M.hole;
+  var pocket = G.rotZ(G.box(L[0] - L[4] - 0.5, L[0] + L[4] + 0.5, L[1] - 0.6, L[1] + 3, -L[5] - 0.5, L[5] + 0.5, 0.4), lang, L[0], L[1]);
+  body = G.sub(body, 0.6, G.cyl("x", -400.5, -240, 0, 0, 15.3, 0), G.cyl("z", -30, 30, q[0], q[1], M.cupR, 0), pocket,
+    G.cyl("z", WLf(h[1]) - 1.6, 20, h[0], h[1], h[2], 0), G.cyl("z", -20, -WLf(h[1]) + 1.6, h[0], h[1], h[2], 0));
+  var tri = gsxShape(M.tri, 0, 0.3);
+  body = G.sub(body, 1.0, { f: function (x, y, z) { return Math.max(tri.d(x, y), 4.0 - ab(z)); }, b: [tri.b[0] - 1, tri.b[1] - 1, -30, tri.b[2] + 1, tri.b[3] + 1, 30] });
+  // the housing and the butt frame are two mouldings: split along the seam with a hairline gap between them
+  var F = gsxShape(M.seam, 0, 0.3);
+  var front = G.inter(body, { f: function (x, y) { return F.d(x, y) + 0.15; }, b: [F.b[0], F.b[1], -30, F.b[2], F.b[3], 30] }, 0.8);
+  var rear = G.inter(body, { f: function (x, y) { return 0.15 - F.d(x, y); }, b: [body.b[0], body.b[1], body.b[2], -351.5, body.b[4], body.b[5]] }, 0.8);
+  // the stippled panel under the latch housing
+  var pn = M.panel;
+  var tex = function (x, y, z, nx, ny) {
+    if (ny > -0.75 || x < pn[0] || x > pn[1] || ab(z) > pn[2]) return null;
+    return [1, 0, 0.9, gsxSm(Math.min(x - pn[0], pn[1] - x, pn[2] - ab(z)) / 0.5)];
+  };
+  var P = gsxPart().sdf("furniture", front, 1.0, { lip: 1.6, tex: tex }).sdf("furniture", rear, 1.0, { lip: 1.6 });
+  // the release lever's pad standing 0.4 out of its pocket
+  P.sdf("furniture", G.rotZ(G.box(L[0] - L[4], L[0] + L[4], L[1] - 0.8, L[1] + 0.4, -L[5], L[5], 0.45), lang, L[0], L[1]), 0.45, { lip: 1.2 });
+  // the sling tab under the junction, three windows through its foot
+  var wn = M.win, win = function (zc) { return G.box(wn[0], wn[1], -64, -58.2, zc - wn[3], zc + wn[3], 0.6); };
+  P.sdf("furniture", G.sub(G.extrude(gsxShape(M.tab, 0, 0.2), 10.5, 1.6), 0.5, win(-wn[2]), win(0), win(wn[2])), 0.5, { lip: 1.2 });
+  // rubber butt pad: from the joint (a hairline behind it) to its back, ribbed across the back
+  var jx = function (y) { return gsxYTab(M.joint, y); }, bk = function (y) { return gsxYTab(M.back, y); };
+  var padPts = M.joint.map(function (p) { return [p[1] - 0.3, p[0]]; });
+  padPts.push([-405.6, -107.4, 1.5]);
+  M.back.slice().reverse().forEach(function (p, i) { if (i > 0) padPts.push([p[1], p[0]]); });
+  var PW = function (y) { return 20.8 - 3.0 * gsxSm((-20 - y) / 85); };
+  var pad = G.extrude(gsxShape(padPts, 0, 0.25), function (x, y) { return PW(y); }, 2.6);
+  pad = G.displace(pad, function (x, y, z) {
+    if (y > 13 || y < -104) return 0;
+    var kk = gsxSm((bk(y) + 2.4 - x) / 1.4) * (1 - gsxSm((ab(z) - (PW(y) - 2.8)) / 1.2)) * gsxSm((13 - y) / 3) * gsxSm((y + 104) / 3);
+    return kk * 0.3 * Math.cos(y * Math.PI * 2 / 2.2);
+  }, 0.35);
+  P.sdf("rubber", pad, 0.72, { lip: 1.3 });
+  // ribs across the brace's face, 1.9 apart
+  var B = M.brace, ux = B[2] - B[0], uy = B[3] - B[1], bl = Math.sqrt(ux * ux + uy * uy), ang = Math.atan2(uy, ux), ribs = [];
+  ux /= bl; uy /= bl;
+  for (var s = 3.0; s < bl - 2.8; s += 1.9) ribs.push(z(-0.5, 0.5, -0.45, 0.42, -15.6, 15.6, 0.3, 1).rotateZ(ang).translate(B[0] + ux * s, B[1] + uy * s, 0));
+  P.kit("furniture", ...ribs);
+  // the steel QD cup through the boss; the screw's hole dark at the bottom of each pocket
+  P.kit("steel", it(M.cupR, M.boreR, -M.qdHalf + 0.3, M.qdHalf - 0.3, 0, 0, 32).rotateY(Math.PI / 2).translate(q[0], q[1], 0));
+  var hz = WLf(h[1]) - 1.55;
+  P.kit("black", Q(h[2] - 0.05, hz - 0.1, hz, h[0], h[1], 14), Q(h[2] - 0.05, -hz, -hz + 0.1, h[0], h[1], 14));
+  return P.out();
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMod0Stock = gsxMod0Stock; } catch (e) {}
 
 // ---------- Midwest Industries Combat Rail M-LOK: the default AR-15 handguard (style "mlok", any length)
 // Midwest's figures (MI-CRM15 at Midwest Gun Works): 1.5 in outside, 1.3 in inside, seven sides of M-LOK, a continuous

@@ -440,6 +440,8 @@ function gsxSlRearPt(st, fixed, half) {
   if (st === "sopmod") return [-300, -12, -(half + 5)];
   // the Magpul CTR as drawn to the real stock: its QD cup at the window's top rear corner (src/real_ar.js GSX_CTR)
   if (st === "ctr" && typeof GSX_CTR !== "undefined") return [GSX_CTR.qd[0], GSX_CTR.qd[1], -(GSX_CTR.qdHalf + 5)];
+  // the BCM Mod 0 as drawn to the real stock: its QD cup in the boss on the strut (src/real_ar.js GSX_MOD0)
+  if (st === "mod0" && typeof GSX_MOD0 !== "undefined") return [GSX_MOD0.qd[0], GSX_MOD0.qd[1], -(GSX_MOD0.qdHalf + 5)];
   if (typeof K6e !== "undefined" && K6e[st] && !(typeof GSX_AR_STOCKS !== "undefined" && GSX_AR_STOCKS[st])) return [-312, -24, -(half + 5)];
   return [-330, -21, -(half + 5)];
 }
