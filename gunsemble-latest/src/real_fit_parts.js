@@ -11,7 +11,8 @@
 // forend slots, the pistol-caliber carbine's stock, handguard, magazine and muzzle slots, and the bullpup's barrel,
 // muzzle, forend, magazine, grip, charging handle and trigger slots, and the lever-action's barrel, receiver, lever,
 // forend, stock, rail, muzzle, optic and cuff slots, and the rimfire rifle's action, stock, barrel, magazine, rail and
-// optic slots.
+// optic slots, and the classic semi-automatic's stock, barrel, muzzle, handguard, magazine, trigger, sights and optic
+// mount slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -53,7 +54,12 @@
     ptCzChart: M("https://czubpimstorage.blob.core.windows.net/strapi-pim/assets/Barrels_and_stocks_compatibily_CZ_457_ed2f283c04.pdf", "CZ", "CZ 457 barrels and stocks compatibility chart: which of CZ's 457 barrels fit which of its 457 stocks"),
     ptStMtr: O("https://www.shootingtimes.com/editorial/cz-457-varmint-mtr-rifle-review/500174", "Shooting Times", "CZ 457 Varmint MTR review (June 24, 2024): 11 mm integral dovetail; 5-round detachable magazine, which also works with CZ 455 magazines"),
     ptMgwMtr: R("https://www.midwestgunworks.com/page/mgwi/prod/02409", "Midwest Gun Works", "CZ 457 Varmint MTR 22LR 20.5\", 5rd, walnut, threaded, 02409: 11 mm dovetail groove for a scope mount, no sights; threaded 1/2x28"),
-    ptEgw457: M("https://egwguns.com/hd-cz-457-picatinny-rail-mount-20-moa", "EGW", "HD CZ 457 Picatinny rail mount, 20 MOA (80932): fits the CZ 457, all models; screws to the factory drilled and tapped receiver of the CZ 457")
+    ptEgw457: M("https://egwguns.com/hd-cz-457-picatinny-rail-mount-20-moa", "EGW", "HD CZ 457 Picatinny rail mount, 20 MOA (80932): fits the CZ 457, all models; screws to the factory drilled and tapped receiver of the CZ 457"),
+    ptSaMount: M("https://store.springfield-armory.com/Shop/pc/M1A-4th-Generation-Aluminum-Scope-Mount-p140.htm", "Springfield Armory", "M1A 4th Generation Aluminum Scope Mount, MA4GENAM ($163.99, in stock when read): listed for the M1A, \"Not recommended for SOCOM & TANKER models\"; includes all mounting hardware"),
+    ptSaSocom: M("https://www.springfield-armory.com/m1a-series-rifles/m1a-socom-16-rifles/m1a-socom-16-308-rifle/", "Springfield Armory", "M1A SOCOM 16, AA9626 ($2,129 MSRP): 16.25\" carbon steel barrel, 1:11; proprietary muzzle brake; forward scout-style Picatinny rail for an optic; XS tritium front post, ghost ring rear; black composite stock; one 10-round magazine"),
+    ptMini5817: M("https://ruger.com/products/mini14RanchRifle/specSheets/5817.html", "Ruger", "Mini-14 Ranch Rifle, model 5817: 18.50\" cold hammer-forged barrel, 1:9\", no muzzle thread listed; two 20-round magazines; protected blade front sight and adjustable ghost ring rear; integral scope mounts on the receiver for the scope rings in the box, and drilled and tapped for the Picatinny rail in the box; black synthetic stock"),
+    ptSaGuide: O("https://www.thearmorylife.com/m1a-scope-mounting-guide/", "The Armory Life (Springfield Armory)", "M1A Scope Mounting Guide, Steve Horsman: the aluminum mount replaces the receiver's stripper clip guide and is screwed and hammered against the side of the receiver; the irons stay usable with the scope off; the author uses the aluminum mount on his SOCOM 16 and Scout M1As"),
+    ptSaCqbSup: O("https://www.thearmorylife.com/suppressing-the-m1a-socom-16-cqb/", "The Armory Life (Springfield Armory)", "Suppressing the M1A SOCOM 16 CQB, Jeremy Tremp, Aug 24, 2025: the muzzle threads are not standard 5/8x24; a muzzle adapter made for the rifle registers on the barrel's threads and shoulder and is held by a set screw, and an adjustable gas plug replaces the factory one")
   });
 })();
 
@@ -207,6 +213,35 @@ function gsxPartsRimfire(build, slotId, o, fa, gun, def) {
   var w = L.own && L.own[slotId];
   return w ? (typeof w === "string" ? { text: w, src: [L.src] } : { text: w.text, src: w.src }) : null;
 }
+// ---- classic semi-automatics (12-21): the M1A, Ruger's Mini-14 and Mini Thirty, the M1 Carbine and others share one
+// platform "in the M1A tradition", whose parts are M1A / M14 parts. Only the featured rifles are judged. own: what a
+// featured rifle keeps (slot: text). thread: the barrel's muzzle thread is not 5/8x24 (Springfield's own blog), so the
+// list's 5/8x24 devices do not fit. saMount: Springfield's store says its 4th Gen aluminum mount is "Not recommended
+// for SOCOM & TANKER models", while the author of Springfield's own mounting guide uses its aluminum mount on his
+// SOCOM 16: a "check" verdict (UNVERIFIED with the reason), not "Does not fit", and the quick rows keep it.
+var GSX_PARTS_CLASSIC = {
+  "springfield-armory-m1a-socom-16": { src: "ptSaSocom", saMount: true, thread: true },
+  "ruger-mini-14-ranch-5817": { src: "ptMini5817", own: {
+    stock: "Ruger fits the Mini-14 Ranch with its own black synthetic stock; the stocks on this list are M1A-pattern stocks.",
+    barrel: "Ruger's 18.5-inch cold-hammer-forged barrel with a 1:9 twist is part of the Mini-14; the barrels on this list are M1A barrels.",
+    muzzle: "Ruger's spec sheet for the 5817 lists no muzzle thread, so a muzzle device or suppressor has nothing to attach to.",
+    handguard: "The Mini-14 keeps Ruger's own handguard; the handguards and forward rail on this list are made for the M1A.",
+    magazine: "The Mini-14 takes Ruger's Mini-14 magazines (two 20-round magazines come with this one); the magazines on this list are M1A / M14 magazines.",
+    trigger: "The Mini-14 keeps Ruger's own trigger group; the trigger groups on this list are M1A ones.",
+    sights: "Ruger's protected blade front and adjustable ghost ring rear are part of the Mini-14; the sights on this list are M1A sights.",
+    opticMount: "The Mini-14's receiver has Ruger's integral scope mounts, for the rings in the box, and is drilled and tapped for the Picatinny rail in the box; the mounts on this list clamp to an M1A / M14 receiver." } }
+};
+// why a part does not fit a classic semi-automatic, or null (gsxPartsNo); check: true asks the owner to check it
+function gsxPartsClassic(build, slotId, o, fa, gun, rq) {
+  var L = GSX_PARTS_CLASSIC[fa.id]; if (!L) return null;
+  if (slotId === "opticMount" && L.saMount && o.id === "cl-om-sa")
+    return { check: true, head: "Check fit: Springfield doesn't recommend it for the SOCOM 16",
+      text: "Springfield's store lists its 4th Gen aluminum scope mount as \"Not recommended for SOCOM & TANKER models\", though the author of Springfield's own M1A mounting guide uses its aluminum mount on his SOCOM 16. The " + gun + " already has a forward scout-style Picatinny rail for an optic.", src: ["ptSaMount", "ptSaGuide", "ptSaSocom"] };
+  if (slotId === "muzzle" && L.thread && rq.indexOf("thread.5/8x24") >= 0)
+    return { text: (gsxPartsIsCan(o) ? "A suppressor for 5/8x24 threads. " : "Threaded 5/8x24. ") + "Springfield's own blog, fitting a suppressor to the SOCOM 16 CQB (the same 16.25-inch barrel and short gas system), found its muzzle threads are not standard 5/8x24 and used an adapter made for the rifle, held by a set screw, with an adjustable gas plug.", src: ["ptSaCqbSup", "ptSaSocom"] };
+  var w = L.own && L.own[slotId];
+  return w ? { text: w, src: [L.src] } : null;
+}
 function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.suppressor") >= 0 || /^(suppressor|can)/.test(o.p && o.p.style || "")); }
 
 // a loaded platform's definition (the base app's f4 throws for one not loaded yet)
@@ -220,7 +255,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -254,6 +289,7 @@ function gsxPartsNo(build, slotId, o, def) {
     }
     if (plat === "lever") return gsxPartsLever(build, slotId, o, fa, rq, gun);
     if (plat === "rimfire") return gsxPartsRimfire(build, slotId, o, fa, gun, def);
+    if (plat === "classic") return gsxPartsClassic(build, slotId, o, fa, gun, rq);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -288,11 +324,12 @@ function gsxPartsGu(def, build, slot, opt) {
     def.id === "pcc" ? !/^(barrel|stock|handguard|magazine|muzzle)$/.test(slot.id) :
     def.id === "bullpup" ? !/^(barrel|muzzle|forend|magazine|grip|chargingHandle|trigger)$/.test(slot.id) :
     def.id === "lever" ? !/^(barrel|receiver|lever|forend|stock|rail|muzzle|optic|cuff)$/.test(slot.id) :
-    def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) : true) return null;
+    def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) :
+    def.id === "classic" ? !/^(stock|barrel|muzzle|handguard|magazine|trigger|sights|opticMount)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
-  var reasons = [{ code: "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
+  var reasons = [{ code: no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
-  return gsxFitV("INCOMPATIBLE", reasons);
+  return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1 }) : gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}

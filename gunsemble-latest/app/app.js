@@ -10119,7 +10119,8 @@ try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxL
 // forend slots, the pistol-caliber carbine's stock, handguard, magazine and muzzle slots, and the bullpup's barrel,
 // muzzle, forend, magazine, grip, charging handle and trigger slots, and the lever-action's barrel, receiver, lever,
 // forend, stock, rail, muzzle, optic and cuff slots, and the rimfire rifle's action, stock, barrel, magazine, rail and
-// optic slots.
+// optic slots, and the classic semi-automatic's stock, barrel, muzzle, handguard, magazine, trigger, sights and optic
+// mount slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -10161,7 +10162,12 @@ try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxL
     ptCzChart: M("https://czubpimstorage.blob.core.windows.net/strapi-pim/assets/Barrels_and_stocks_compatibily_CZ_457_ed2f283c04.pdf", "CZ", "CZ 457 barrels and stocks compatibility chart: which of CZ's 457 barrels fit which of its 457 stocks"),
     ptStMtr: O("https://www.shootingtimes.com/editorial/cz-457-varmint-mtr-rifle-review/500174", "Shooting Times", "CZ 457 Varmint MTR review (June 24, 2024): 11 mm integral dovetail; 5-round detachable magazine, which also works with CZ 455 magazines"),
     ptMgwMtr: R("https://www.midwestgunworks.com/page/mgwi/prod/02409", "Midwest Gun Works", "CZ 457 Varmint MTR 22LR 20.5\", 5rd, walnut, threaded, 02409: 11 mm dovetail groove for a scope mount, no sights; threaded 1/2x28"),
-    ptEgw457: M("https://egwguns.com/hd-cz-457-picatinny-rail-mount-20-moa", "EGW", "HD CZ 457 Picatinny rail mount, 20 MOA (80932): fits the CZ 457, all models; screws to the factory drilled and tapped receiver of the CZ 457")
+    ptEgw457: M("https://egwguns.com/hd-cz-457-picatinny-rail-mount-20-moa", "EGW", "HD CZ 457 Picatinny rail mount, 20 MOA (80932): fits the CZ 457, all models; screws to the factory drilled and tapped receiver of the CZ 457"),
+    ptSaMount: M("https://store.springfield-armory.com/Shop/pc/M1A-4th-Generation-Aluminum-Scope-Mount-p140.htm", "Springfield Armory", "M1A 4th Generation Aluminum Scope Mount, MA4GENAM ($163.99, in stock when read): listed for the M1A, \"Not recommended for SOCOM & TANKER models\"; includes all mounting hardware"),
+    ptSaSocom: M("https://www.springfield-armory.com/m1a-series-rifles/m1a-socom-16-rifles/m1a-socom-16-308-rifle/", "Springfield Armory", "M1A SOCOM 16, AA9626 ($2,129 MSRP): 16.25\" carbon steel barrel, 1:11; proprietary muzzle brake; forward scout-style Picatinny rail for an optic; XS tritium front post, ghost ring rear; black composite stock; one 10-round magazine"),
+    ptMini5817: M("https://ruger.com/products/mini14RanchRifle/specSheets/5817.html", "Ruger", "Mini-14 Ranch Rifle, model 5817: 18.50\" cold hammer-forged barrel, 1:9\", no muzzle thread listed; two 20-round magazines; protected blade front sight and adjustable ghost ring rear; integral scope mounts on the receiver for the scope rings in the box, and drilled and tapped for the Picatinny rail in the box; black synthetic stock"),
+    ptSaGuide: O("https://www.thearmorylife.com/m1a-scope-mounting-guide/", "The Armory Life (Springfield Armory)", "M1A Scope Mounting Guide, Steve Horsman: the aluminum mount replaces the receiver's stripper clip guide and is screwed and hammered against the side of the receiver; the irons stay usable with the scope off; the author uses the aluminum mount on his SOCOM 16 and Scout M1As"),
+    ptSaCqbSup: O("https://www.thearmorylife.com/suppressing-the-m1a-socom-16-cqb/", "The Armory Life (Springfield Armory)", "Suppressing the M1A SOCOM 16 CQB, Jeremy Tremp, Aug 24, 2025: the muzzle threads are not standard 5/8x24; a muzzle adapter made for the rifle registers on the barrel's threads and shoulder and is held by a set screw, and an adjustable gas plug replaces the factory one")
   });
 })();
 
@@ -10315,6 +10321,35 @@ function gsxPartsRimfire(build, slotId, o, fa, gun, def) {
   var w = L.own && L.own[slotId];
   return w ? (typeof w === "string" ? { text: w, src: [L.src] } : { text: w.text, src: w.src }) : null;
 }
+// ---- classic semi-automatics (12-21): the M1A, Ruger's Mini-14 and Mini Thirty, the M1 Carbine and others share one
+// platform "in the M1A tradition", whose parts are M1A / M14 parts. Only the featured rifles are judged. own: what a
+// featured rifle keeps (slot: text). thread: the barrel's muzzle thread is not 5/8x24 (Springfield's own blog), so the
+// list's 5/8x24 devices do not fit. saMount: Springfield's store says its 4th Gen aluminum mount is "Not recommended
+// for SOCOM & TANKER models", while the author of Springfield's own mounting guide uses its aluminum mount on his
+// SOCOM 16: a "check" verdict (UNVERIFIED with the reason), not "Does not fit", and the quick rows keep it.
+var GSX_PARTS_CLASSIC = {
+  "springfield-armory-m1a-socom-16": { src: "ptSaSocom", saMount: true, thread: true },
+  "ruger-mini-14-ranch-5817": { src: "ptMini5817", own: {
+    stock: "Ruger fits the Mini-14 Ranch with its own black synthetic stock; the stocks on this list are M1A-pattern stocks.",
+    barrel: "Ruger's 18.5-inch cold-hammer-forged barrel with a 1:9 twist is part of the Mini-14; the barrels on this list are M1A barrels.",
+    muzzle: "Ruger's spec sheet for the 5817 lists no muzzle thread, so a muzzle device or suppressor has nothing to attach to.",
+    handguard: "The Mini-14 keeps Ruger's own handguard; the handguards and forward rail on this list are made for the M1A.",
+    magazine: "The Mini-14 takes Ruger's Mini-14 magazines (two 20-round magazines come with this one); the magazines on this list are M1A / M14 magazines.",
+    trigger: "The Mini-14 keeps Ruger's own trigger group; the trigger groups on this list are M1A ones.",
+    sights: "Ruger's protected blade front and adjustable ghost ring rear are part of the Mini-14; the sights on this list are M1A sights.",
+    opticMount: "The Mini-14's receiver has Ruger's integral scope mounts, for the rings in the box, and is drilled and tapped for the Picatinny rail in the box; the mounts on this list clamp to an M1A / M14 receiver." } }
+};
+// why a part does not fit a classic semi-automatic, or null (gsxPartsNo); check: true asks the owner to check it
+function gsxPartsClassic(build, slotId, o, fa, gun, rq) {
+  var L = GSX_PARTS_CLASSIC[fa.id]; if (!L) return null;
+  if (slotId === "opticMount" && L.saMount && o.id === "cl-om-sa")
+    return { check: true, head: "Check fit: Springfield doesn't recommend it for the SOCOM 16",
+      text: "Springfield's store lists its 4th Gen aluminum scope mount as \"Not recommended for SOCOM & TANKER models\", though the author of Springfield's own M1A mounting guide uses its aluminum mount on his SOCOM 16. The " + gun + " already has a forward scout-style Picatinny rail for an optic.", src: ["ptSaMount", "ptSaGuide", "ptSaSocom"] };
+  if (slotId === "muzzle" && L.thread && rq.indexOf("thread.5/8x24") >= 0)
+    return { text: (gsxPartsIsCan(o) ? "A suppressor for 5/8x24 threads. " : "Threaded 5/8x24. ") + "Springfield's own blog, fitting a suppressor to the SOCOM 16 CQB (the same 16.25-inch barrel and short gas system), found its muzzle threads are not standard 5/8x24 and used an adapter made for the rifle, held by a set screw, with an adjustable gas plug.", src: ["ptSaCqbSup", "ptSaSocom"] };
+  var w = L.own && L.own[slotId];
+  return w ? { text: w, src: [L.src] } : null;
+}
 function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.suppressor") >= 0 || /^(suppressor|can)/.test(o.p && o.p.style || "")); }
 
 // a loaded platform's definition (the base app's f4 throws for one not loaded yet)
@@ -10328,7 +10363,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -10362,6 +10397,7 @@ function gsxPartsNo(build, slotId, o, def) {
     }
     if (plat === "lever") return gsxPartsLever(build, slotId, o, fa, rq, gun);
     if (plat === "rimfire") return gsxPartsRimfire(build, slotId, o, fa, gun, def);
+    if (plat === "classic") return gsxPartsClassic(build, slotId, o, fa, gun, rq);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -10396,14 +10432,15 @@ function gsxPartsGu(def, build, slot, opt) {
     def.id === "pcc" ? !/^(barrel|stock|handguard|magazine|muzzle)$/.test(slot.id) :
     def.id === "bullpup" ? !/^(barrel|muzzle|forend|magazine|grip|chargingHandle|trigger)$/.test(slot.id) :
     def.id === "lever" ? !/^(barrel|receiver|lever|forend|stock|rail|muzzle|optic|cuff)$/.test(slot.id) :
-    def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) : true) return null;
+    def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) :
+    def.id === "classic" ? !/^(stock|barrel|muzzle|handguard|magazine|trigger|sights|opticMount)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
-  var reasons = [{ code: "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
+  var reasons = [{ code: no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
-  return gsxFitV("INCOMPATIBLE", reasons);
+  return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1 }) : gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
 
 // ---------- optic fit on the revolver platform (2026-12-20, Dominic: every firearm gets only the optics that fit it,
 // with the mounts or plates each one needs, researched maker by maker).
@@ -12147,7 +12184,8 @@ var GSX_FEAT = [
 ];
 // ---------- browsing: firearm type first, then caliber (Dominic, 2026-12-20). A type with no builds is not shown.
 var GSX_FEAT_TYPES = [["ar", "AR rifles", "AR rifle"], ["handgun", "Handguns", "Handgun"], ["sniper", "Sniper rifles", "Sniper rifle"], ["shotgun", "Shotguns", "Shotgun"],
-  ["ak", "AK rifles", "AK rifle"], ["pcc", "Pistol-caliber carbines", "Pistol-caliber carbine"], ["bullpup", "Bullpups", "Bullpup"], ["lever", "Lever-actions", "Lever-action"], ["rimfire", "Rimfire", "Rimfire"]];
+  ["ak", "AK rifles", "AK rifle"], ["pcc", "Pistol-caliber carbines", "Pistol-caliber carbine"], ["bullpup", "Bullpups", "Bullpup"], ["lever", "Lever-actions", "Lever-action"], ["rimfire", "Rimfire", "Rimfire"],
+  ["classic", "Classic semi-autos", "Classic semi-auto"]];
 // a build's cal is the short code (also the watermark behind the total); this is the name on the caliber chips
 var GSX_FEAT_CALS = { "5.56": "5.56 NATO", ".300 BLK": ".300 Blackout", ".308": ".308 Winchester", "6.5 CM": "6.5 Creedmoor", "12 GA": "12 gauge", "9MM": "9mm", ".45": ".45 ACP",
   "10MM": "10mm Auto", ".357": ".357 Magnum", "7.62x39": "7.62x39mm", ".22 LR": ".22 LR" };
@@ -14369,6 +14407,126 @@ GSX_FEAT.push(
     ] }
 );
 
+// =====================================================================================================================
+// Classic semi-automatic rifles (12-21): Springfield Armory's M1A SOCOM 16 and M1A Loaded, and Ruger's Mini-14 Ranch.
+// The base app draws every classic semi-automatic on one rifle "in the M1A tradition", and its parts are M1A / M14
+// parts, so the Mini-14 keeps Ruger's own parts (real_fit_parts.js, GSX_PARTS_CLASSIC).
+
+// ---------- prices read 2026-12-21; stock is not recorded (real_buy.js)
+gsxBuildFaPrice("springfield-armory-m1a-socom-16", 1786.99, "retail", "Ammunition Depot", "https://www.ammunitiondepot.com/springfield-m1a-socom-16-semi-auto-308-win-7-62-nato-16-25-10-1-black.html", "Springfield Armory M1A SOCOM 16, .308 Win / 7.62 NATO, 16.25\", 10 rounds, black (AA9626)");
+gsxBuildFaPrice("springfield-armory-m1a-loaded", 1765.99, "retail", "KYGUNCO", "https://www.kygunco.com/product/springfield-armory-ma9222-m1a-walnut-stock", "Springfield Armory M1A Loaded, .308 Win, 22\", walnut stock (MA9222)");
+gsxBuildFaPrice("ruger-mini-14-ranch-5817", 1099.99, "retail", "Primary Arms", "https://www.primaryarms.com/ruger-mini-14-5.56-nato-ranch-rifle-synthetic-stainless-20-round-18.5in", "Ruger Mini-14 Ranch Rifle, 5.56 NATO, 18.5\", synthetic stock, stainless, 20 rounds (5817)");
+gsxBuildPrice("cl-om-sa", 163.99, "msrp", "Springfield Armory", "https://store.springfield-armory.com/Shop/pc/M1A-4th-Generation-Aluminum-Scope-Mount-p140.htm", "M1A 4th Generation Aluminum Scope Mount (MA4GENAM)");
+gsxBuildPrice("fx-cl-dbt416", 467.98, "retail", "Primary Arms", "https://www.primaryarms.com/vortex-optics-diamondback-tactical-4-16x44-ffp-rifle-scope-mrad", "Vortex Diamondback Tactical 4-16x44 FFP, EBR-2C MRAD (DBK-10027) $399.99 at Primary Arms + Vortex Pro Series 30 mm rings, medium (PR30-M) $67.99 at Sportsman's Warehouse");
+
+// ---------- sources for how each rifle ships, and for the parts
+gsxBuildSrc("saSocom", "Springfield Armory: M1A SOCOM 16, AA9626 ($2,129 MSRP; .308 Win / 7.62x51mm NATO; 16.25\" six-groove carbon steel barrel, 1:11, with a shortened gas system; muzzle brake; forward scout-style Picatinny rail; XS post front sight with a tritium insert, .125 blade; ghost ring rear, .135 aperture, MOA adjustments for windage and elevation; two-stage NM-tuned trigger; black composite stock; one 10-round magazine; 8 lb 8 oz; 37.25\")", "https://www.springfield-armory.com/m1a-series-rifles/m1a-socom-16-rifles/m1a-socom-16-308-rifle/");
+gsxBuildSrc("adSocom", "Ammunition Depot: Springfield M1A SOCOM 16, semi-auto, .308 Win / 7.62 NATO, 16.25\", 10+1, black ($1,786.99 when read; out of stock that day)", "https://www.ammunitiondepot.com/springfield-m1a-socom-16-semi-auto-308-win-7-62-nato-16-25-10-1-black.html");
+gsxBuildSrc("cfSocom", "Classic Firearms: Springfield Armory AA9626 M1A SOCOM 16 semi-auto ($1,793.40 when read; out of stock that day)", "https://classicfirearms.com/springfield-armory-aa9626-m1a-socom-16-semi-auto");
+gsxBuildSrc("saCqbSup", "The Armory Life (Springfield Armory's blog): Suppressing the M1A SOCOM 16 CQB, Jeremy Tremp, Aug 24, 2025: the muzzle threads are not standard 5/8x24; a muzzle adapter made for the rifle, held by a set screw, and an adjustable gas plug went on before the suppressor", "https://www.thearmorylife.com/suppressing-the-m1a-socom-16-cqb/");
+gsxBuildSrc("saLoaded", "Springfield Armory: M1A Loaded .308, MA9222 walnut ($2,103 MSRP; MA9226 black $1,978; California- and New York-compliant versions listed; 22\" National Match medium-weight six-groove carbon steel barrel, 1:11; flash suppressor; National Match .062\" blade front sight; match-grade non-hooded .0520 rear aperture, 1/2 MOA adjustments for windage and MOA for elevation; two-stage NM-tuned trigger; one 10-round magazine; 9 lb 8 oz; 44.33\")", "https://www.springfield-armory.com/m1a-series-rifles/m1a-loaded-rifles/m1a-loaded-308-rifle/");
+gsxBuildSrc("kyLoaded", "KYGUNCO: Springfield Armory MA9222 M1A, walnut stock ($1,765.99 when read; no stock status shown)", "https://www.kygunco.com/product/springfield-armory-ma9222-m1a-walnut-stock");
+gsxBuildSrc("saMount", "Springfield Armory store: M1A 4th Generation Aluminum Scope Mount, MA4GENAM ($163.99; in stock when read): \"Not recommended for SOCOM & TANKER models\"; includes all mounting hardware", "https://store.springfield-armory.com/Shop/pc/M1A-4th-Generation-Aluminum-Scope-Mount-p140.htm");
+gsxBuildSrc("saGuide", "The Armory Life (Springfield Armory's blog): M1A Scope Mounting Guide, Steve Horsman: the mount takes the place of the stripper clip guide and is screwed and tapped tight against the side of the receiver; with the scope off, the factory iron sights still work", "https://www.thearmorylife.com/m1a-scope-mounting-guide/");
+gsxBuildSrc("rMini", "Ruger: Mini-14 Ranch Rifle, model 5817 ($1,489 suggested retail; 5.56 NATO; 18.50\" cold hammer-forged barrel, six grooves, 1:9\" RH twist, no muzzle thread listed; black synthetic stock, 13\" length of pull; matte stainless; protected blade front sight and adjustable ghost ring rear; integral scope mounts on the receiver, with scope rings in the box, and drilled and tapped for the Picatinny rail in the box; two 20-round magazines; 6.7 lb; 37.50\")", "https://ruger.com/products/mini14RanchRifle/specSheets/5817.html");
+gsxBuildSrc("paMini", "Primary Arms: Ruger Mini-14 5.56 NATO Ranch Rifle, synthetic, stainless, 20 round, 18.5\" ($1,099.99 when read; out of stock that day)", "https://www.primaryarms.com/ruger-mini-14-5.56-nato-ranch-rifle-synthetic-stainless-20-round-18.5in");
+gsxBuildSrc("kyMini", "KYGUNCO: Ruger 5817 Mini-14 Ranch .223/5.56 18.5\", stainless ($1,134.99 when read; \"Get Notified\": out of stock that day)", "https://www.kygunco.com/product/ruger-5817-mini-14-ranch-2235.56-18.5-stainless");
+
+// ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
+gsxBuildCopy("classic", "optic", "cl-op-dbt", "fx-cl-dbt416", { brand: "Vortex", name: "Diamondback Tactical 4-16x44 FFP in Pro Series 30 mm rings", price: 467.98,
+  blurb: "A first-focal-plane scope with a mil reticle and 0.1-mil turrets, in Vortex's medium 30 mm Pro Series rings for a Picatinny rail.",
+  specs: [["Magnification", "4-16x"], ["Reticle", "EBR-2C MRAD, first focal plane"], ["Tube", "30 mm"], ["Clicks", "0.1 mil"], ["Travel", "25 mil elevation, 25 mil windage"], ["Parallax", "Side adjustment"], ["Eye relief", "3.80\""], ["Length", "14.1\""], ["Weight", "23.1 oz (scope)"]] });
+
+// ---------- how each rifle ships (makers' and sellers' pages above), on the base parts' shapes
+gsxBuildFactory("classic", "springfield-armory-m1a-socom-16", "socom16", {
+  stock: ["cl-st-synthetic", "Springfield Armory", "Black composite stock", "Springfield's black composite stock for the SOCOM 16."],
+  barrel: ["cl-bbl-18", "Springfield Armory", "16.25\" carbon steel barrel, 1:11", "Six-groove carbon steel with a 1:11 twist, and a shortened gas system to match the short barrel.", { len: 16.25, lengthIn: 16.25, threaded: false, gsxLawThreaded: true }],
+  muzzle: ["cl-mz-goodiron", "Springfield Armory", "SOCOM 16 muzzle brake", "Springfield's own muzzle brake for the SOCOM 16. The muzzle thread under it is not the common 5/8x24."],
+  handguard: ["cl-hg-ultimak", "Springfield Armory", "Forward scout-style Picatinny rail", "Springfield's rail over the barrel, ahead of the receiver: an optic there sits in the scout position."],
+  magazine: "cl-mag-10",
+  trigger: ["cl-tr-match", "Springfield Armory", "Two-stage trigger, NM tuned", "Springfield's two-stage trigger, tuned to National Match standards."],
+  sights: ["cl-si-ghost", "Springfield Armory", "XS tritium post, .135 ghost ring rear", "An XS front post with a tritium insert (a .125-inch blade) and a .135-inch ghost ring rear aperture that adjusts in MOA for windage and elevation."],
+  cheekPad: null, opticMount: null, optic: null, bipod: null, sling: null
+}, "Springfield Armory's M1A SOCOM 16 (AA9626) in .308: a 16.25-inch carbon steel barrel with a 1:11 twist and a shortened gas system, Springfield's own muzzle brake, a forward scout-style Picatinny rail, an XS tritium front post with a ghost ring rear, a two-stage NM-tuned trigger, a black composite stock and one 10-round magazine.");
+gsxBuildFactory("classic", "springfield-armory-m1a-loaded", "m1aloaded", {
+  stock: "cl-st-walnut",
+  barrel: ["cl-bbl-22", "Springfield Armory", "22\" National Match medium-weight barrel, 1:11", "Six-groove carbon steel, medium weight and National Match grade, with a 1:11 twist."],
+  muzzle: "cl-mz-fs", handguard: "cl-hg-vent", magazine: "cl-mag-10",
+  trigger: ["cl-tr-match", "Springfield Armory", "Two-stage trigger, NM tuned", "Springfield's two-stage trigger, tuned to National Match standards."],
+  sights: ["cl-si-match", "Springfield Armory", "NM .062\" blade, non-hooded .0520 match aperture", "A National Match front blade .062 inch wide on the flash suppressor, and a match-grade, non-hooded .0520-inch rear aperture that adjusts in 1/2 MOA for windage and 1 MOA for elevation."],
+  cheekPad: null, opticMount: null, optic: null, bipod: null, sling: null
+}, "Springfield Armory's M1A Loaded (MA9222) in .308: a walnut stock, a 22-inch National Match medium-weight carbon steel barrel with a 1:11 twist, the flash suppressor with a National Match .062-inch front blade, a non-hooded .0520-inch match rear aperture, a two-stage NM-tuned trigger and one 10-round magazine.");
+gsxBuildFactory("classic", "ruger-mini-14-ranch-5817", "mini14", {
+  stock: ["cl-st-synthetic", "Ruger", "Black synthetic Ranch stock", "Ruger's black synthetic stock for the Mini-14 Ranch, with a 13-inch length of pull."],
+  barrel: ["cl-bbl-18", "Ruger", "18.5\" cold-hammer-forged barrel, 1:9", "Cold hammer-forged with six grooves and a 1:9 twist. Ruger lists no muzzle thread on this model.", { len: 18.5, lengthIn: 18.5, threaded: false }],
+  muzzle: null,
+  handguard: ["cl-hg-vent", "Ruger", "Mini-14 handguard", "The Mini-14's own handguard over the barrel and gas block."],
+  magazine: ["cl-mag-20", "Ruger", "Mini-14 20-round magazine", "Ruger's 20-round Mini-14 magazine; two come with the 5817."],
+  trigger: ["cl-tr-std", "Ruger", "Mini-14 trigger group", "Ruger's own trigger group for the Mini-14."],
+  sights: ["cl-si-ghost", "Ruger", "Protected blade front, adjustable ghost ring rear", "Ruger's protected blade front sight and an adjustable ghost ring rear aperture."],
+  opticMount: ["cl-om-bassett", "Ruger", "Picatinny scope rail (in the box)", "Ruger's Picatinny rail, packed with the rifle, screws to the receiver's drilled and tapped holes. The receiver also has Ruger's integral scope mounts, for the rings in the box."],
+  cheekPad: null, optic: null, bipod: null, sling: null
+}, "Ruger's Mini-14 Ranch Rifle (model 5817) in 5.56 NATO: matte stainless with a black synthetic stock, an 18.5-inch cold-hammer-forged barrel with a 1:9 twist and no muzzle thread listed, a protected blade front sight and adjustable ghost ring rear, integral scope mounts with rings and a Picatinny rail in the box, and two 20-round magazines.");
+GSX_FEAT_FIN["springfield-armory-m1a-socom-16"] = { furniture: "black" };
+GSX_FEAT_FIN["springfield-armory-m1a-loaded"] = { furniture: "walnut" };
+GSX_FEAT_FIN["ruger-mini-14-ranch-5817"] = { metal: "stainless", furniture: "black" };
+
+// ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:springfield-armory-m1a-socom-16": [["Ammunition Depot", "https://www.ammunitiondepot.com/springfield-m1a-socom-16-semi-auto-308-win-7-62-nato-16-25-10-1-black.html", 1786.99],
+    ["Classic Firearms", "https://classicfirearms.com/springfield-armory-aa9626-m1a-socom-16-semi-auto", 1793.4],
+    ["Springfield Armory", "https://www.springfield-armory.com/m1a-series-rifles/m1a-socom-16-rifles/m1a-socom-16-308-rifle/", 2129, "maker"]],
+  "fa:springfield-armory-m1a-loaded": [["KYGUNCO", "https://www.kygunco.com/product/springfield-armory-ma9222-m1a-walnut-stock", 1765.99],
+    ["Springfield Armory", "https://www.springfield-armory.com/m1a-series-rifles/m1a-loaded-rifles/m1a-loaded-308-rifle/", 2103, "maker"]],
+  "fa:ruger-mini-14-ranch-5817": [["Primary Arms", "https://www.primaryarms.com/ruger-mini-14-5.56-nato-ranch-rifle-synthetic-stainless-20-round-18.5in", 1099.99],
+    ["KYGUNCO", "https://www.kygunco.com/product/ruger-5817-mini-14-ranch-2235.56-18.5-stainless", 1134.99],
+    ["Ruger", "https://ruger.com/products/mini14RanchRifle/specSheets/5817.html", 1489, "maker"]],
+  "cl-om-sa": [["Springfield Armory", "https://store.springfield-armory.com/Shop/pc/M1A-4th-Generation-Aluminum-Scope-Mount-p140.htm", 163.99]],
+  "fx-cl-dbt416": [["Primary Arms", "https://www.primaryarms.com/vortex-optics-diamondback-tactical-4-16x44-ffp-rifle-scope-mrad", 399.99, "", "scope"],
+    ["Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/scope-rings-bases/vortex-optics-30mm-pro-series-ring-medium/p/1623811", 67.99, "", "rings"]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "socom16", type: "classic", tab: "Springfield M1A SOCOM 16", role: "Short .308 with a dot up front", cal: ".308", plat: "classic", fa: "springfield-armory-m1a-socom-16",
+    title: "Springfield M1A SOCOM 16 with a Holosun dot on its scout rail", gun: "Springfield Armory M1A SOCOM 16 (AA9626) · .308 Win · 16.25\" barrel",
+    blurb: "The shortest M1A Springfield makes, with its own muzzle brake and forward Picatinny rail, and an open Holosun reflex sight out in the scout position.",
+    gunWhat: "Springfield's SOCOM 16 is the M1A cut down to a 16.25-inch, six-groove carbon steel barrel with a 1:11 twist and a shortened gas system, finished with Springfield's own muzzle brake: 37.25 inches long and 8 pounds 8 ounces. A Picatinny rail sits over the barrel ahead of the receiver, in the scout position. The irons are an XS post with a tritium insert (a .125-inch blade) and a .135-inch ghost ring rear that adjusts in MOA, and the two-stage trigger is NM tuned. It wears a black composite stock and comes with one 10-round magazine. Its muzzle thread is not the common 5/8x24, so brakes and suppressor mounts made for that thread need an adapter made for this rifle.",
+    gunWhen: "A truck or ranch rifle, or hogs and deer in thick cover: a full-power .308 that is short enough to carry through brush and quick to point.",
+    gunBox: ["One 10-round magazine", ["saSocom", "adSocom"]],
+    gunLinks: [["Ammunition Depot", "adSocom", "$1,786.99"], ["Classic Firearms", "cfSocom", "$1,793.40"], ["Springfield Armory", "saSocom", "$2,129 MSRP"], ["Springfield's blog: suppressing the SOCOM 16 CQB", "saCqbSup"]],
+    parts: [
+      { slot: "optic", id: "op-510c", what: "Holosun HS510C on the SOCOM 16's forward rail: an open reflex sight with a 65 MOA circle around a 2 MOA dot, a solar panel that backs up the battery and a quick-release mount.",
+        when: "A hog breaking out of the brush at 40 yards: both eyes open, the dot out over the barrel and the whole field around it in view. A red dot has no fixed eye relief, so it works out on the forward rail, where a regular hunting scope would sit too far from the eye." }
+    ] },
+  { id: "m1aloaded", type: "classic", tab: "Springfield M1A Loaded", role: "Walnut M1A with a 4-16x scope", cal: ".308", plat: "classic", fa: "springfield-armory-m1a-loaded",
+    title: "Springfield M1A Loaded in walnut, scoped on Springfield's own mount", gun: "Springfield Armory M1A Loaded (MA9222) · .308 Win · 22\" barrel",
+    blurb: "The full-length walnut M1A with a National Match barrel and sights, carrying a first-focal-plane Vortex scope on Springfield's 4th Gen aluminum mount.",
+    gunWhat: "Springfield's M1A Loaded is the full-size rifle in the M14's pattern: a walnut stock, a 22-inch National Match medium-weight carbon steel barrel with a 1:11 twist, and the flash suppressor with the front sight on it. The sights are match grade (a .062-inch National Match front blade and a non-hooded .0520-inch rear aperture that clicks in 1/2 MOA for windage and 1 MOA for elevation), and the two-stage trigger is NM tuned. It weighs 9 pounds 8 ounces, is 44.33 inches long, and comes with one 10-round magazine. Springfield also makes it with a black stock, and California- and New York-compliant versions.",
+    gunWhen: "Long-range practice and matches with a scope, a deer or elk rifle for open country, or learning to read wind at 600 yards with a .308.",
+    gunBox: ["One 10-round magazine", ["saLoaded", "kyLoaded"]],
+    gunLinks: [["KYGUNCO", "kyLoaded", "$1,765.99"], ["Springfield Armory", "saLoaded", "$2,103 MSRP"]],
+    parts: [
+      { slot: "opticMount", id: "cl-om-sa", what: "Springfield's 4th Gen aluminum scope mount: it takes the place of the receiver's stripper clip guide, is screwed tight against the left side of the receiver, and arches over the rear sight to a Picatinny rail. All mounting hardware is in the box.",
+        when: "Scoping an M1A without drilling it: the receiver has no rail, so the mount clamps to it, and with the scope off the factory iron sights still work.",
+        links: [["Springfield: 4th Gen aluminum mount", "saMount"], ["Springfield's blog: M1A scope mounting guide", "saGuide"]] },
+      { slot: "optic", id: "fx-cl-dbt416", tie: "opticMount", what: "Vortex Diamondback Tactical 4-16x44 FFP in Vortex's medium 30 mm Pro Series rings on the mount: the EBR-2C reticle sits in the first focal plane, so its mil marks measure the same at every magnification, and the turrets click in 0.1 mil.",
+        when: "Steel at 300 to 600 yards or an elk across a canyon: dial or hold the drop in mils, and use the same marks to hold for wind.",
+        links: [["Vortex: Diamondback Tactical", "vxDbt"], ["Sportsman's Warehouse: Vortex rings", "smPr30"]] }
+    ] },
+  { id: "mini14", type: "classic", tab: "Ruger Mini-14 Ranch", role: "Stainless ranch rifle with a dot", cal: "5.56", plat: "classic", fa: "ruger-mini-14-ranch-5817",
+    title: "Ruger Mini-14 Ranch with a SIG ROMEO5 on its own rail", gun: "Ruger Mini-14 Ranch Rifle (5817) · 5.56 NATO · 18.5\" barrel",
+    blurb: "Ruger's stainless ranch rifle in a black synthetic stock, with a SIG ROMEO5 red dot on the Picatinny rail that comes in its box.",
+    gunWhat: "Ruger's Mini-14 Ranch Rifle is a 5.56 semi-automatic in matte stainless, with a black synthetic stock (13-inch length of pull), an 18.5-inch cold-hammer-forged barrel with six grooves and a 1:9 twist, and no muzzle thread listed. It has a protected blade front sight and an adjustable ghost ring rear, and the receiver has Ruger's integral scope mounts; scope rings and a Picatinny rail come in the box, and the receiver is drilled and tapped for the rail. It weighs 6.7 pounds, is 37.5 inches long, and comes with two 20-round magazines. Its parts are Ruger's own: M1A stocks, barrels, magazines and mounts do not fit it.",
+    gunWhen: "Coyotes and other pests around livestock, a rifle behind the truck seat on a ranch, or a stainless rifle that shrugs off rain and dust.",
+    gunBox: ["Two 20-round magazines, scope rings and a Picatinny rail", ["rMini", "paMini"]],
+    gunLinks: [["Primary Arms", "paMini", "$1,099.99"], ["KYGUNCO", "kyMini", "$1,134.99"], ["Ruger", "rMini", "$1,489 suggested retail"]],
+    parts: [
+      { slot: "optic", id: "gx-sig-romeo5", what: "SIG ROMEO5 on Ruger's Picatinny rail from the box, on its own low mount: a 2 MOA red dot that switches on when the rifle moves and off when it sits still.",
+        when: "A coyote trotting along a fence line at 100 yards: put the dot on it with both eyes open, quicker than lining up the ghost ring and front blade." }
+    ] }
+);
+
 // ---------- The home page made simple (Dominic, 2026-12-20): "i want it to be able to choose which firearms the type
 // and then once you click on it you can then choose barrel length etc. ... i dont want the user to have to click around
 // a lot and look for stuff ... most of the users wont be tech savvy."
@@ -14516,8 +14674,8 @@ function gsxQuickLen(o) { var p = o && o.p; var v = p ? (p.len != null ? p.len :
 function gsxQuickCal(o) { return o && o.p && o.p.cal === "300blk" ? "300blk" : "556"; }
 function gsxQuickLenText(v) { return (Math.round(v * 100) / 100) + '"'; }
 // A part made for one factory gun shows only on that gun (gsxFeatOnlyHide in real_home.js), and a part that does not fit
-// the firearm on the build (gsxPartsNo, real_fit_parts.js) is not offered at all
-function gsxQuickHidden(build, o, slotId, def) { try { return !!gsxFeatOnlyHide(build, o) || !!(slotId && gsxPartsNo(build, slotId, o, def)); } catch (e) { return false; } }
+// the firearm on the build (gsxPartsNo, real_fit_parts.js) is not offered at all; a "check" verdict keeps its button
+function gsxQuickHidden(build, o, slotId, def) { try { if (gsxFeatOnlyHide(build, o)) return true; var no = slotId && gsxPartsNo(build, slotId, o, def); return !!(no && !no.check); } catch (e) { return false; } }
 function gsxQuickBlocked(def, build, slotId, o) {
   if (!o || build.picks[slotId] === o.id) return null;
   try { return def.blocked(build, slotId, o) || null; } catch (e) { return null; }
@@ -16500,13 +16658,16 @@ function gsxRfEval(code, X, ev) {
 // "threaded barrel designed to accommodate a flash suppressor, muzzle break, or muzzle compensator"), Rhode Island (H 5436
 // Sub A, (iv): "A threaded barrel", read 2026-12-21) and New Jersey's two-feature guideline name it for any semi-automatic
 // rifle that takes a detachable magazine, and the only rimfire guns they leave out are tube-fed .22s. So a semi-automatic
-// rimfire rifle's threaded barrel counts too. States whose feature test says centerfire (California, Washington: RCW
+// rimfire rifle's threaded barrel counts too, and so does a classic semi-automatic's (the M1A's 16.25" barrel threaded
+// 5/8x24, a threaded Mini Thirty). States whose feature test says centerfire (California, Washington: RCW
 // 9.41.010(2)(a)(iv) "semiautomatic, center fire rifle", read 2026-12-21) still skip rimfire guns. A stand-in barrel on an
 // unchanged factory build counts only when the maker's listing says the barrel is threaded, as in the base test.
+// p.gsxLawThreaded: a barrel threaded at the muzzle for its own device but not to a common pitch, which the fit rules and
+// the drawing treat as unthreaded (the SOCOM 16: Springfield's blog says its muzzle threads are not 5/8x24).
 function gsxRimThr(def, build, X) {
-  if (X.type !== "rifle.rimfire" || !X.semi || X.f.threaded) return;
+  if ((X.type !== "rifle.rimfire" && X.type !== "rifle.classic") || !X.semi || X.f.threaded) return;
   var b = gsxOpt(def, build, "barrel"), p = (b && b.p) || {};
-  if (!b || p.threaded === false || !(p.threaded === true || (b.tags || []).indexOf("threaded") >= 0)) return;
+  if (!b || (!p.gsxLawThreaded && (p.threaded === false || !(p.threaded === true || (b.tags || []).indexOf("threaded") >= 0)))) return;
   var si = null;
   try { si = gsxStock(def, build); } catch (e) {}
   var stand = !!(si && si.standIn.barrel && build.picks && build.picks.barrel === si.stock.picks.barrel);
