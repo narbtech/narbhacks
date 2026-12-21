@@ -38,7 +38,22 @@ var GSX_RF_SRC = {
   rfOr: { t: "Oregon ORS 166.352 (rapid fire activators)", u: "https://oregon.public.law/statutes/ors_166.352" },
   rfRi: { t: "Rhode Island General Laws 11-47-8", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47/11-47-8.htm" },
   rfVa: { t: "Virginia Code 18.2-308.5:1 (trigger activators, auto sears)", u: "https://codes.findlaw.com/va/title-18-2-crimes-and-offenses-generally/va-code-sect-18-2-308-5-1/" },
-  bruen: { t: "New York State Rifle & Pistol Assn. v. Bruen (U.S. Supreme Court, 2022)", u: "https://www.supremecourt.gov/opinions/21pdf/20-843_7j80.pdf" }
+  // semi-automatic shotguns: each state's own definition (read Dec 21, 2026)
+  sgCa: { t: "California Penal Code 30515(a)(6)-(8) (semi-automatic shotguns)", u: "https://california.public.law/codes/penal_code_section_30515" },
+  sgCt: { t: "Connecticut General Statutes 53-202a(1)(E) (semi-automatic shotguns)", u: "https://www.cga.ct.gov/2025/pub/chap_943.htm#sec_53-202a" },
+  sgDe: { t: "Delaware Code title 11, section 1465(2) and (6) (named shotguns, copycat weapons; 2024 edition)", u: "https://law.justia.com/codes/delaware/title-11/chapter-5/subchapter-vii/section-1465" },
+  sgDc: { t: "D.C. Code 7-2501.01(3A) (assault weapon: shotguns)", u: "https://code.dccouncil.gov/us/dc/council/code/sections/7-2501.01" },
+  sgIl: { t: "Illinois 720 ILCS 5/24-1.9(a)(1)(E)-(F) (semi-automatic and revolving-cylinder shotguns)", u: "https://www.ilga.gov/Documents/legislation/ilcs/documents/072000050K24-1.9.htm" },
+  sgMa: { t: "Massachusetts General Laws ch. 140 s. 121, 'assault-style firearm' (c) and (g)(v)", u: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXX/Chapter140/Section121" },
+  sgMd: { t: "Maryland Criminal Law 4-301(h) (copycat weapon: shotguns)", u: "https://mgaleg.maryland.gov/2025RS/Statute_Web/gcr/4-301.pdf" },
+  sgNj: { t: "New Jersey Statutes 2C:39-1(w) (assault firearm: shotguns)", u: "https://www.casemine.com/act/us/6413fcbdda92266a425d6a45" },
+  sgNy: { t: "New York Penal Law 265.00(22)(b) (assault weapon: semi-automatic shotguns)", u: "https://www.nysenate.gov/legislation/laws/PEN/265.00" },
+  sgRi: { t: "Rhode Island General Laws 11-47.2-1(9) (prohibited firearm, from July 1, 2026)", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47.2/11-47.2-1.htm" },
+  sgRiSale: { t: "Rhode Island General Laws 11-47.2-2 (making, selling, transferring or buying a prohibited firearm)", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47.2/11-47.2-2.htm" },
+  sgRiGov: { t: "Rhode Island Governor's office: the law bans sale, not possession (June 26, 2025)", u: "https://governor.ri.gov/press-releases/governor-mckee-signs-bill-banning-sale-assault-weapons" },
+  sgVa: { t: "Virginia SB 749 (2026, Chapter 1107): Code 18.2-308.2:2, 'assault firearm' (chaptered text)", u: "https://legiscan.com/VA/text/SB749/2026" },
+  sgWa: { t: "Washington RCW 9.41.010(2)(a)(vii) (assault weapon: semi-automatic shotguns)", u: "https://app.leg.wa.gov/RCW/default.aspx?cite=9.41.010" },
+  bruen:{ t: "New York State Rifle & Pistol Assn. v. Bruen (U.S. Supreme Court, 2022)", u: "https://www.supremecourt.gov/opinions/21pdf/20-843_7j80.pdf" }
 };
 
 // Forced reset triggers (FRT) and binary triggers, per state: [frt, note, sources, binary, note, sources].
@@ -105,6 +120,126 @@ var GSX_NEIGHBORS = {
   UT: "AZ CO ID NV WY", VT: "MA NH NY", VA: "KY MD NC TN WV DC", WA: "ID OR", WV: "KY MD OH PA VA", WI: "IL IA MI MN", WY: "CO ID MT NE SD UT"
 };
 
+// ---------- semi-automatic shotguns: each state's own test (statutes read 2026-12-21)
+// The base engine counted any one listed feature on a semi-automatic shotgun. The statutes differ: in California,
+// Connecticut and Delaware a pistol grip counts only together with a folding or telescoping stock; Massachusetts needs
+// two features and leaves out a shotgun that holds 5 rounds or fewer; New York does not list a pistol grip; Maryland
+// lists only a folding stock; Rhode Island counts only the tube; New Jersey, Illinois, New York, Washington and Virginia
+// also count what the tube holds. Washington, DC, Delaware, Maryland and Virginia had no shotgun test in the app.
+// any: one of these is enough; cap: a fixed magazine (the tube) holding more than this many rounds; pair: one from each
+// list; two: features from two of the groups; upTo: not covered when it cannot hold more than this many.
+// Feature keys (set in gsxSgFeat): sg_pg pistol grip, sg_th thumbhole stock, sg_fold folding stock, sg_tele telescoping
+// stock, sg_vg grip for the other hand, sg_det detachable magazine, sg_cap<n> tube holding more than n.
+var GSX_SG_DAY = "2026-12-21";
+var GSX_SG_AW = {
+  CA: { pair: [["sg_fold", "sg_tele"], ["sg_pg", "sg_th", "sg_vg"]], any: ["sg_det"], src: ["sgCa"],
+    v: "A folding or telescoping stock together with a pistol grip, thumbhole stock or vertical handgrip, or a detachable magazine",
+    d: "Penal Code 30515: a semi-automatic shotgun is an assault weapon if it has both a folding or telescoping stock and a pistol grip that protrudes conspicuously beneath the action, a thumbhole stock or a vertical handgrip, or if it does not have a fixed magazine. Any shotgun with a revolving cylinder is one too. A pistol grip on a fixed stock is not enough." },
+  CT: { pair: [["sg_fold", "sg_tele"], ["sg_pg", "sg_th"]], any: ["sg_det"], src: ["sgCt"],
+    v: "A folding or telescoping stock together with a pistol grip or thumbhole stock, or a detachable magazine",
+    d: "53-202a(1)(E): a semi-automatic shotgun is an assault weapon if it has both a folding or telescoping stock and a grip (such as a pistol grip or thumbhole stock) that puts trigger-hand fingers below the action, or if it can accept a detachable magazine. Revolving-cylinder shotguns are covered too." },
+  DE: { pair: [["sg_fold", "sg_tele"], ["sg_pg", "sg_th"]], any: ["sg_det"], src: ["sgDe"],
+    v: "A folding or telescoping stock together with a pistol grip or thumbhole stock, or a detachable magazine",
+    d: "Title 11, section 1465: a semi-automatic shotgun is a copycat weapon if it has both a folding or telescoping stock and a grip such as a pistol grip or thumbhole stock, or if it can accept a detachable magazine. Revolving-cylinder shotguns are covered, and the Franchi SPAS 12 and LAW 12, Striker 12, Street Sweeper and Daewoo USAS 12 are named." },
+  DC: { any: ["sg_fold", "sg_tele", "sg_pg", "sg_th", "sg_vg", "sg_det"], src: ["sgDc"],
+    v: "Any one listed feature",
+    d: "D.C. Code 7-2501.01(3A): a semi-automatic shotgun with a folding or telescoping stock, a pistol grip that protrudes conspicuously beneath the action, a thumbhole stock or a vertical handgrip, or one that can accept a detachable magazine. The Franchi SPAS 12 and LAW 12, Striker 12, Street Sweeper and revolving-cylinder shotguns are covered too." },
+  IL: { any: ["sg_pg", "sg_th", "sg_vg", "sg_fold", "sg_det"], cap: 5, src: ["sgIl"],
+    v: "Any one listed feature, or a tube holding more than 5 rounds",
+    d: "720 ILCS 5/24-1.9(a)(1)(F): a semi-automatic shotgun with a pistol grip or thumbhole stock, a protruding grip for the other hand, a folding or thumbhole stock, a grenade launcher, a fixed magazine holding more than 5 rounds, or the capacity to accept a detachable magazine. Revolving-cylinder shotguns are covered too." },
+  MA: { two: [["sg_fold", "sg_tele"], ["sg_pg", "sg_th"], ["sg_vg"], ["sg_det"]], upTo: 5, src: ["sgMa"],
+    v: "Any two listed features (not when it holds 5 rounds or fewer)",
+    d: "Ch. 140 s. 121, assault-style firearm (c): a semi-automatic shotgun with at least 2 of: a folding or telescopic stock; a thumbhole stock or pistol grip; a protruding grip for the other hand; the capacity to accept a detachable magazine. Clause (g)(v) leaves out a semi-automatic shotgun that cannot hold more than 5 rounds." },
+  MD: { any: ["sg_fold"], src: ["sgMd"],
+    v: "A folding stock",
+    d: "Criminal Law 4-301(h): a semi-automatic shotgun with a folding stock is a copycat weapon, and so is any shotgun with a revolving cylinder. A telescoping stock or a pistol grip is not on the list." },
+  NJ: { any: ["sg_pg", "sg_fold"], cap: 6, src: ["sgNj"],
+    v: "A pistol grip, a folding stock, or a tube holding more than 6 rounds",
+    d: "2C:39-1(w): a semi-automatic shotgun with a magazine capacity over six rounds, a pistol grip or a folding stock is an assault firearm. Revolving-cylinder shotguns such as the Street Sweeper and Striker 12, and the SPAS 12, LAW 12 and USAS 12, are named." },
+  NY: { any: ["sg_fold", "sg_tele", "sg_th", "sg_vg", "sg_det"], cap: 7, src: ["sgNy"],
+    v: "Any one listed feature, or a tube holding more than 7 rounds",
+    d: "Penal Law 265.00(22)(b): a semi-automatic shotgun with a folding or telescoping stock, a thumbhole stock, a second handgrip or protruding grip for the other hand, a fixed magazine holding more than seven rounds, or the ability to accept a detachable magazine. A pistol grip is not on the shotgun list." },
+  RI: { cap: 6, src: ["sgRi", "sgRiSale", "sgRiGov"],
+    v: "A tube holding more than 6 rounds (sale ban)",
+    d: "11-47.2-1(9) and 11-47.2-2, from July 1, 2026: making, selling, transferring or buying a semi-automatic shotgun with a fixed magazine holding more than six rounds, or any revolving-cylinder shotgun, is banned. Owning one is not. Stock and grip features do not count for shotguns." },
+  VA: { any: ["sg_fold", "sg_tele", "sg_pg", "sg_th", "sg_det"], cap: 15, src: ["sgVa"],
+    v: "Any one listed feature, or a tube holding more than 15 rounds",
+    d: "Code 18.2-308.2:2 as amended in 2026 (SB 749): a semi-automatic shotgun with a folding, telescoping or collapsible stock, a thumbhole stock or pistol grip that protrudes conspicuously beneath the action, the ability to accept a detachable magazine, or a fixed magazine holding more than 15 rounds. The sale ban is blocked by court injunctions for now." },
+  WA: { any: ["sg_fold", "sg_tele", "sg_pg", "sg_th", "sg_vg"], cap: 7, src: ["sgWa"],
+    v: "Any one listed feature, or a tube holding more than 7 rounds (sale ban)",
+    d: "RCW 9.41.010(2)(a)(vii): a semi-automatic shotgun with a folding or telescoping stock, a grip that protrudes beneath the action (a fin to the stock does not change that), a thumbhole stock, a forward, vertical or angled grip for the other hand, or a fixed magazine holding more than seven rounds. Revolving-cylinder shotguns too. Making, selling and importing them is banned; owning one is not." }
+};
+var GSX_SG_LABEL = { sg_pg: "pistol grip", sg_th: "thumbhole stock", sg_fold: "folding stock", sg_tele: "telescoping stock", sg_vg: "forward or vertical grip", sg_det: "detachable magazine",
+  sg_cap5: "fixed magazine over 5 rounds", sg_cap6: "fixed magazine over 6 rounds", sg_cap7: "fixed magazine over 7 rounds", sg_cap15: "fixed magazine over 15 rounds" };
+// gsxFeatures post-step for shotguns. The base engine sets s_pistolGrip and s_foldTele only for a stock it counts (not
+// a stand-in on an unchanged factory build); a thumbhole stock comes in as a pistol grip there, so it is split out here.
+function gsxSgFeat(def, build, X) {
+  var f = X.f;
+  if (f.s_pistolGrip || f.s_foldTele) {
+    var so = gsxOpt(def, build, "stock"), ss = so && so.p ? so.p.style : "";
+    if (ss === "thumbhole") f.sg_th = true; else if (f.s_pistolGrip) f.sg_pg = true;
+    if (f.s_foldTele) { if (typeof GSX_FOLD_STYLE !== "undefined" && GSX_FOLD_STYLE[ss]) f.sg_fold = true; else f.sg_tele = true; }
+  }
+  if (f.s_protrudingGrip) f.sg_vg = true;
+  if (f.s_detachable || X.detachable) f.sg_det = true;
+  var n = X.tubeRounds;
+  if (n) [5, 6, 7, 15].forEach(function (c) { if (n > c) f["sg_cap" + c] = true; });
+}
+function gsxSgOut(R, X) { return !!(R.upTo && X.tubeRounds && X.tubeRounds <= R.upTo && !X.f.sg_det); }
+// what a semi-automatic shotgun meets in a state: { R, found: [keys], half: { have, need }, one: [keys], out }
+function gsxSgCheck(code, X) {
+  var R = GSX_SG_AW[code], f = X && X.f;
+  if (!R || !f || X.type !== "shotgun.semi" || !X.semi) return null;
+  var has = function (k) { return !!f[k]; }, r = { R: R, found: [], half: null, one: null, out: gsxSgOut(R, X) };
+  (R.any || []).forEach(function (k) { if (has(k)) r.found.push(k); });
+  if (R.cap && has("sg_cap" + R.cap)) r.found.push("sg_cap" + R.cap);
+  if (R.pair) {
+    var a = R.pair[0].filter(has), b = R.pair[1].filter(has);
+    if (a.length && b.length) r.found = r.found.concat(a, b);
+    else if (a.length || b.length) r.half = a.length ? { have: a, need: R.pair[1] } : { have: b, need: R.pair[0] };
+  }
+  if (R.two) {
+    var g = R.two.map(function (grp) { return grp.filter(has); }).filter(function (x) { return x.length; });
+    if (g.length >= 2) g.forEach(function (x) { r.found = r.found.concat(x); }); else if (g.length === 1) r.one = g[0];
+  }
+  return r;
+}
+// the features a state counts on this shotgun (for the flags on the home page's buttons)
+function gsxSgKeys(code, X) {
+  var R = GSX_SG_AW[code];
+  if (!R || !X || !X.f || gsxSgOut(R, X)) return [];
+  var ks = (R.any || []).slice();
+  if (R.cap) ks.push("sg_cap" + R.cap);
+  (R.pair || []).concat(R.two || []).forEach(function (g) { ks = ks.concat(g); });
+  return ks;
+}
+function gsxSgWords(ks, X) {
+  var w = ks.map(function (k) { var t = "a " + (GSX_SG_LABEL[k] || k); return /^sg_cap/.test(k) && X.tubeRounds ? t + " (its tube holds " + X.tubeRounds + ")" : t; });
+  return w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w[w.length - 1] : w[0] || "";
+}
+// gsxEvalState post-step for semi-automatic shotguns: the state's own test in place of the base engine's
+function gsxSgEval(code, X, ev) {
+  var r = gsxSgCheck(code, X); if (!r) return false;
+  var L = GSX_STATES[code], aw = L.aw || {}, R = r.R, soft = gsxLawSoft(aw.status);
+  // a verdict the base engine made from its own list (on a first call, before gsxRfInit took that list out)
+  ev.items = ev.items.filter(function (it) { return !/^Matches the assault-weapon (definition|sale ban)|^Has \d+ listed feature/.test(it.t || ""); });
+  var law = R.d + " (Statute read " + gsxLawDate(GSX_SG_DAY) + ".)";
+  var or = function (ks) { var w = ks.map(function (k) { return "a " + (GSX_SG_LABEL[k] || k); }); return w.length > 1 ? w.slice(0, -1).join(", ") + " or " + w[w.length - 1] : w[0]; };
+  if (r.out) {
+    if (r.found.length || r.one || r.half) ev.items.push({ level: "info", t: "Assault-weapon test does not apply (holds " + R.upTo + " rounds or fewer)", d: law, src: R.src, k: "awo" });
+    return true;
+  }
+  if (r.found.length) {
+    ev.items.push({ level: soft ? "info" : "bad", t: (aw.kind === "sale" ? "Matches the assault-weapon sale ban" : "Matches the assault-weapon definition") + (soft ? " (law currently " + aw.status + ")" : ""),
+      d: "This build has " + gsxSgWords(r.found, X) + ". " + law, src: R.src });
+  } else if (r.half) {
+    ev.items.push({ level: soft ? "info" : "warn", t: "Has 1 listed feature (test needs 2 together)", d: "This build has " + gsxSgWords(r.half.have, X) + ". Adding " + or(r.half.need) + " would meet the definition. " + law, src: R.src });
+  } else if (r.one) {
+    ev.items.push({ level: soft ? "info" : "warn", t: "Has 1 listed feature (test needs 2)", d: "This build has " + gsxSgWords(r.one, X) + ". Adding one more listed feature would meet the definition. " + law, src: R.src });
+  }
+  return true;
+}
+
 // ---------- the two triggers, in the AR-15's trigger slot (prices and shipping rules read on the makers' own pages)
 gsxBuildCopy("ar15", "trigger", "tr-milspec", "fx-tr-frt15l3", { brand: "Rare Breed Triggers", name: "FRT-15L3 (MIL) forced reset trigger", price: 450,
   blurb: "Forced reset trigger: after each shot the bolt carrier pushes the trigger forward to reset it, for much faster follow-up shots, still one shot per pull. Rare Breed says it needs a full-auto-compatible bolt carrier group, and it does not ship to 13 states and DC.",
@@ -124,7 +259,22 @@ function gsxRfInit() {
   try {
     if (typeof GSX_LAW_SRC === "undefined" || !GSX_LAW_SRC) return;
     Object.keys(GSX_RF_SRC).forEach(function (k) { if (!GSX_LAW_SRC[k]) GSX_LAW_SRC[k] = GSX_RF_SRC[k]; });
-    if (typeof GSX_FEATURE_LABEL !== "undefined" && GSX_FEATURE_LABEL) { GSX_FEATURE_LABEL.frt = GSX_FEATURE_LABEL.frt || "Forced reset trigger"; GSX_FEATURE_LABEL.binary = GSX_FEATURE_LABEL.binary || "Binary trigger"; }
+    if (typeof GSX_FEATURE_LABEL !== "undefined" && GSX_FEATURE_LABEL) {
+      GSX_FEATURE_LABEL.frt = GSX_FEATURE_LABEL.frt || "Forced reset trigger"; GSX_FEATURE_LABEL.binary = GSX_FEATURE_LABEL.binary || "Binary trigger";
+      Object.keys(GSX_SG_LABEL).forEach(function (k) { GSX_FEATURE_LABEL[k] = GSX_SG_LABEL[k]; });
+    }
+    if (typeof GSX_STATES !== "undefined" && GSX_STATES) {
+      // shotguns follow each state's own test (gsxSgEval), so the base engine's one-feature lists come out
+      Object.keys(GSX_SG_AW).forEach(function (c) { var a = GSX_STATES[c] && GSX_STATES[c].aw; if (a) { delete a.shotgun; delete a.shotgunFixedMax; } });
+      // Rhode Island's 2025 law bans making, selling, transferring and buying assault weapons from July 1, 2026, not owning
+      // them (11-47.2-2; read 2026-12-21)
+      var ri = GSX_STATES.RI && GSX_STATES.RI.aw;
+      if (ri && ri.kind === "ban") {
+        ri.kind = "sale";
+        ri.named = "From July 1, 2026 no one may make, sell, offer to sell, transfer or buy an assault weapon ('prohibited firearm' in 11-47.2). Owning one is not banned: an owner may keep it, and sell it only to a licensed dealer or to someone out of state who may lawfully own it. .22 rimfire tubular-magazine rifles are excluded.";
+        ri.src = (ri.src || []).concat(["sgRiSale", "sgRiGov"]);
+      }
+    }
     gsxRfReady = true;
   } catch (e) {}
 }
@@ -137,16 +287,23 @@ function gsxRfLvl(st) { return st === "banned" ? "bad" : st === "restricted" ? "
 // gsxFeatures post-step: a forced reset or binary trigger on the build
 function gsxRfFeat(def, build, X) {
   if (!X || !X.f || !def || !build) return X;
+  gsxRfInit();
+  if (X.shotgun) gsxSgFeat(def, build, X);
   var t = gsxOpt(def, build, "trigger"), k = t && t.p && t.p.gsxTrig;
   if (!k && t) { var n = ((t.name || "") + " " + t.id).toLowerCase(); k = /forced[- ]reset|\bfrt\b/.test(n) ? "frt" : /\bbinary\b/.test(n) ? "binary" : null; }
   if (k === "frt") X.f.frt = true;
   if (k === "binary") X.f.binary = true;
   return X;
 }
-// gsxEvalState post-step: the trigger rules for the state
+// gsxEvalState post-step: the state's own test for semi-automatic shotguns, then the trigger rules
 function gsxRfEval(code, X, ev) {
   gsxRfInit();
-  if (!ev || !X || !X.f || !(X.f.frt || X.f.binary) || typeof GSX_STATES === "undefined" || !GSX_STATES[code]) return ev;
+  if (!ev || !X || !X.f || typeof GSX_STATES === "undefined" || !GSX_STATES[code]) return ev;
+  var sg = gsxSgEval(code, X, ev);
+  if (!(X.f.frt || X.f.binary)) {
+    if (sg) ev.level = ev.items.some(function (i) { return i.level === "bad"; }) ? "bad" : ev.items.some(function (i) { return i.level === "warn"; }) ? "warn" : "ok";
+    return ev;
+  }
   var R = gsxRfRow(code);
   var add = function (st, note, src, name, k) {
     if (st === "none") { ev.items.push({ level: "info", t: name + ": no state ban found", d: note || "No law on file in this state names it. Federal law treats it as a lawful trigger.", src: src || [], k: k }); return; }
@@ -163,6 +320,8 @@ function gsxRfFacts(code, add) {
   var R = gsxRfRow(code);
   add("Forced reset triggers (FRT)", gsxRfWord(R.frt), R.fn || "No state law on file names them.", R.fs.length ? R.fs : null);
   add("Binary triggers", gsxRfWord(R.bin), R.bn || "No state law on file names them.", R.bs.length ? R.bs : null);
+  var S = GSX_SG_AW[code];
+  if (S) add("Semi-automatic shotguns", S.v, S.d + " Statute read " + gsxLawDate(GSX_SG_DAY) + ".", S.src);
 }
 function gsxRfSrcKeys() { gsxRfInit(); return ["rfCovered", "rfRareBreed", "rfFranklin", "rfBump"]; }
 
@@ -225,7 +384,7 @@ function gsxLawAwList(code, X) {
   if (!a || !X || !X.semi || (a.centerfire && X.rimfire)) return [];
   if (X.isRifle && a.rifle && a.kind !== "pistols") return a.rifle;
   if (X.handgun && a.pistol) return a.pistol;
-  if (X.shotgun && a.shotgun && X.type === "shotgun.semi") return a.shotgun;
+  if (X.shotgun && X.type === "shotgun.semi") return GSX_SG_AW[code] ? gsxSgKeys(code, X) : a.shotgun || [];
   return [];
 }
 function gsxLawListed(list, f) {
@@ -267,6 +426,8 @@ function gsxLawFlag(code, alts, i) {
     if (mine.length) {
       var label = (typeof GSX_FEATURE_LABEL !== "undefined" && GSX_FEATURE_LABEL[mine[0]]) || "feature";
       label = label.charAt(0).toUpperCase() + label.slice(1);
+      // the named feature says what "counts toward the test" would, so that line goes
+      found = found.filter(function (x) { return x.k !== "awf"; });
       found.push(me.items.aw ? { level: "bad", t: label + ": a listed assault-weapon feature in " + GSX_STATES[code].n, k: "awl" }
         : { level: "warn", t: label + ": counts toward " + GSX_STATES[code].n + "'s assault-weapon test", k: "awl" });
     }
@@ -320,6 +481,7 @@ function gsxPartFlags(code, def, build, f) {
 function gsxLawSoft(st) { return !!st && /enjoin|not in effect|unconstitutional/.test(st); }
 function gsxLawSoftWord(st) { return /enjoin/.test(st) ? "blocked" : /unconstitutional/.test(st) ? "struck down" : "not in effect"; }
 function gsxLawRows(code) {
+  gsxRfInit();
   var L = GSX_STATES[code], G = GSX_STATE_GEN[code] || {}, R = gsxRfRow(code), n = L.nfa || {}, rows = [];
   var a = L.aw, m = L.mag;
   rows.push(["Assault weapons", !a ? ["ok", "No ban"] : gsxLawSoft(a.status) ? ["warn", (a.kind === "sale" ? "Sale ban, " : "Ban, ") + gsxLawSoftWord(a.status)]
@@ -396,7 +558,7 @@ function GsxLawCheck(props) {
       gsxH(GsxLawSelect, { code: code, label: "State to check this build in" })),
     items.length ? gsxH("button", { type: "button", className: "gsxl-more", "aria-expanded": open, onClick: function () { setOpen(!open); } }, open ? "Hide the details" : "Why, and the law behind it", gsxH("span", { "aria-hidden": "true" }, open ? "▴" : "▾")) : null,
     open && items.length ? gsxH("div", { className: "gsxl-items" }, gsxH(GsxLawItems, { items: items }),
-      gsxH("p", { className: "gsxl-fine" }, "Checked " + gsxLawDate(GSX_LAW_VERIFIED) + " (trigger rules " + gsxLawDate(GSX_RF_DAY) + "). Not legal advice; the dealer makes the final call.")) : null);
+      gsxH("p", { className: "gsxl-fine" }, "Checked " + gsxLawDate(GSX_LAW_VERIFIED) + " (trigger rules " + gsxLawDate(GSX_RF_DAY) + ", shotgun rules " + gsxLawDate(GSX_SG_DAY) + "). Not legal advice; the dealer makes the final call.")) : null);
 }
 // a state's whole summary, in a dialog
 function GsxLawModal(props) {
@@ -416,7 +578,7 @@ function GsxLawModal(props) {
         props.mine ? null : gsxH("button", { type: "button", className: "gsx-btn", onClick: function () { gsxLawSet(code); props.onClose(); } }, "Make this my state"),
         gsxH("button", { type: "button", ref: closeRef, className: "gsx-btn ghost", "aria-label": "Close", onClick: props.onClose }, gsxIcon("x", 18))),
       gsxH("div", { className: "gsx-body gsxl-mbody" },
-        gsxH("p", { className: "gsx-d", style: { marginBottom: "10px" } }, "Every rule on file for " + L.n + ", with its source. State rules checked " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + "."),
+        gsxH("p", { className: "gsx-d", style: { marginBottom: "10px" } }, "Every rule on file for " + L.n + ", with its source. State rules checked " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + "; shotgun rules " + gsxLawDate(GSX_SG_DAY) + "."),
         gsxH(GsxStateFacts, { L: L, code: code }),
         gsxH("div", { className: "gsx-card", style: { marginTop: "10px", padding: "10px 12px" } },
           gsxH("p", { className: "gsx-k" }, "Federal law"),
@@ -431,7 +593,7 @@ function GsxLawsNear(props) {
   gsxLawsCss(); gsxRfInit();
   var L = code ? GSX_STATES[code] : null, T = code ? gsxLawTier(code) : null;
   var near = code ? (GSX_NEIGHBORS[code] || "").split(" ").filter(function (k) { return GSX_STATES[k]; }) : [];
-  var reviewed = "What you can build and carry, state by state. Reviewed " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + ".";
+  var reviewed = "What you can build and carry, state by state. Reviewed " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + "; shotgun rules " + gsxLawDate(GSX_SG_DAY) + ".";
   return gsxH("section", { id: "laws", className: "gsxh-sec gsxl", "aria-labelledby": "gsxl-h", "data-testid": "home-laws" },
     gsxH("div", { className: "gsxl-top" },
       gsxH("div", null, gsxH("h2", { id: "gsxl-h", className: "gsxh-sec-t" }, "Gun laws near you"), gsxH("p", { className: "gsxh-sec-s" }, reviewed)),

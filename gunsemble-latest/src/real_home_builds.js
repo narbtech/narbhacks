@@ -612,3 +612,147 @@ GSX_FEAT.push(
         when: "Walking to the stand before dawn with both hands free. When the deer steps out, wrap your arm in the loop to hold the rifle steadier sitting or kneeling." },
     ] }
 );
+
+// ==========================================================================
+// Shotguns, after the Beretta A300 Ultima Patrol in real_home.js: two more semi-automatics and two pumps
+// ==========================================================================
+
+// ---------- prices read 2026-12-21 (an older day at the end: the seller's page was a copy stored that day)
+gsxBuildPrice("op-510c", 309.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/red-dots/holosun-510-1x-open-reflex-sight/p/1507686", "Holosun HS510C open reflex sight, 2 MOA dot and 65 MOA circle, black");
+gsxBuildPrice("fx-fe-mi-m4", 183.95, "retail", "Primary Arms", "https://www.primaryarms.com/midwest-industries-benelli-m4-m-lok-handguard", "Midwest Industries Benelli M4 M-LOK handguard (MI-BENM4-HG)");
+gsxBuildPrice("fx-sc-mesa-m4", 119.99, "retail", "Primary Arms", "https://www.primaryarms.com/mesa-tactical-sureshell-carrier-and-rail-90880", "Mesa Tactical SureShell carrier and rail, Benelli M4, 6 shells (90880)", "2026-12-01");
+gsxBuildPrice("fx-sc-mesa-moss", 87.99, "retail", "GunMag Warehouse", "https://gunmagwarehouse.com/mesa-tactical-sureshell-6-shot-side-saddle-for-mossberg-500-590a1-maverick-88.html", "Mesa Tactical SureShell 6-shell carrier for the Mossberg 500, 590A1 and Maverick 88 (90390)");
+gsxBuildPrice("sg-st-sga", 118.70, "retail", "Primary Arms", "https://www.primaryarms.com/magpul-sga-stock-mossberg-500-590-590a1-black", "Magpul SGA stock, Mossberg 500/590/590A1, black (MAG490-BLK)");
+gsxBuildFaPrice("benelli-m4-tactical-pistol-grip", 1999, "retail", "Bass Pro Shops", "https://www.basspro.com/shop/en/benelli-m4-tactical-semi-auto-shotgun-with-pistol-gripped-stock-1739490", "Benelli M4 Tactical with pistol-grip stock, 12 gauge, 18.5\" (11707)");
+gsxBuildFaPrice("beretta-1301-tactical-mod-2", 1799, "retail", "KYGUNCO", "https://kygunco.com/product/beretta-j131m2tp18-1301-tactical-mod-2-black-pistol-grip-stock-12ga", "Beretta 1301 Tactical Mod. 2, 12 gauge, 18.5\", 7 rounds, black, pistol-grip stock (J131M2TP18)");
+gsxBuildFaPrice("mossberg-590a1-m-lok", 919.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-590a1-m-lok-adjustable-stock-12-gauge-3in-parkerized-pump-action-shotgun-20in/p/1625188", "Mossberg 590A1 M-LOK, adjustable stock, 12 gauge, 20\", Parkerized (50769)");
+gsxBuildFaPrice("maverick-88-security-18-5", 279.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-maverick-88-security-black-12-gauge-3in-pump-shotgun-185in/p/1382021", "Mossberg Maverick 88 Security, 12 gauge, 18.5\", black (31023)");
+
+// ---------- sources for how each shotgun ships
+gsxBuildSrc("bpM4", "Bass Pro Shops: Benelli M4 Tactical with pistol-gripped stock, 11707 ($1,999.00; 18.5\" barrel with one screw-in Modified choke tube, 5-round magazine tube, fully adjustable ghost-ring rear sight and white-dot front blade, 5.25\" Picatinny rail, 7.8 lb; firearms ship to a store)", "https://www.basspro.com/shop/en/benelli-m4-tactical-semi-auto-shotgun-with-pistol-gripped-stock-1739490");
+gsxBuildSrc("benM4", "Benelli USA: M4 Tactical, 11703 and 11707 (MSRP $2,299; 18.5\", 5+1, ghost-ring sights, \"Picatinny rail is included\", receiver drilled and tapped, standard choke tube M, 14 3/8\" length of pull, 7.8 lb)", "https://www.benelliusa.com/node/74");
+gsxBuildSrc("kyB1301", "KYGUNCO: Beretta 1301 Tactical Mod. 2, 12 ga, 18.5\", 7 rounds, black, J131M2TP18 ($1,799; ghost-ring rear and blade front sights, an M-LOK and QD barrel clamp, one OptimaBore HP choke (IC), 6.4 lb; ships to an FFL)", "https://kygunco.com/product/beretta-j131m2tp18-1301-tactical-mod-2-black-pistol-grip-stock-12ga");
+gsxBuildSrc("berB1301", "Beretta: 1301 Tactical Mod. 2 (B-Link gas system, Pro-Lifter, semi-flat tactical trigger, \"three sections of M-Lok\" on a knurled forend; black, FDE, OD green or gray)", "https://beretta.com/en-us/product/1301-tactical-mod--2-fde-FA0116");
+gsxBuildSrc("swM590", "Sportsman's Warehouse: Mossberg 590A1 M-LOK, adjustable stock, 12 ga, 20\", Parkerized, 50769 ($919.99; 8+1, ghost-ring sights, 6-position adjustable stock, M-LOK forend, 7.75 lb)", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-590a1-m-lok-adjustable-stock-12-gauge-3in-parkerized-pump-action-shotgun-20in/p/1625188");
+gsxBuildSrc("mosM590", "Mossberg: 590A1 9-Shot, 50769 (MSRP $1,086; 20\" heavy-walled cylinder-bore barrel, drilled and tapped receiver, ghost-ring sights, 6-position stock with a 10.5 to 14.25\" length of pull, M-LOK forend with slots on both sides and the bottom, bayonet lug)", "https://www.mossberg.com/590a1-m-lok-50769.html");
+gsxBuildSrc("swMav", "Sportsman's Warehouse: Mossberg Maverick 88 Security, 12 ga, 18.5\", black, 31023 ($279.99; cylinder bore, 5+1, bead sight, synthetic stock, 14.5\" length of pull, 6.25 lb)", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-maverick-88-security-black-12-gauge-3in-pump-shotgun-185in/p/1382021");
+gsxBuildSrc("mosMav", "Mossberg: Maverick 88 Security, 31023 ($290; 18.5\" cylinder-bore barrel, 5+1, bead sight, black synthetic stock with a 14.5\" length of pull, cross-bolt safety, 6.25 lb)", "https://www.mossberg.com/maverick-88-security-31023.html");
+
+// ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
+// Midwest Industries' aluminium handguard takes the place of the M4's factory forend; its M-LOK slots are what the
+// shotgun fit rule needs before a light goes on ("Needs an M-LOK forend").
+gsxBuildCopy("shotgun", "forend", "sg-fe-940mlok", "fx-fe-mi-m4", { brand: "Midwest Industries", name: "Benelli M4 M-LOK handguard", price: 183.95,
+  blurb: "A 12-inch aluminium handguard for the Benelli M4 with M-LOK slots; a 5-slot polymer M-LOK rail section comes with it.",
+  specs: [["Length", "12\""], ["Weight", "8.7 oz"], ["Material", "6061 aluminium, hardcoat anodized"], ["In the box", "5-slot polymer M-LOK rail section"]] });
+gsxBuildCopy("shotgun", "shellCarrier", "sg-sc-sureshell", "fx-sc-mesa-m4", { brand: "Mesa Tactical", name: "SureShell carrier and rail for the Benelli M4, 6 shells", price: 119.99,
+  blurb: "Aluminium side carrier for six 12 gauge shells, with a 5.5-inch Picatinny rail across the top of the receiver." });
+gsxBuildCopy("shotgun", "shellCarrier", "sg-sc-sureshell", "fx-sc-mesa-moss", { brand: "Mesa Tactical", name: "SureShell carrier for the Mossberg 500, 590A1 and Maverick 88, 6 shells", price: 87.99,
+  blurb: "Aluminium side carrier for six 12 gauge shells, held to the receiver by a bracket made for these guns." });
+
+// ---------- how each shotgun ships (makers' and sellers' pages above). The base shotgun's factory parts are a
+// Mossberg's (18.5" barrel, bead, field stock): the Benelli and the Beretta get their own, the Mossbergs keep theirs
+// where they match.
+gsxBuildFactory("shotgun", "benelli-m4-tactical-pistol-grip", "m4", {
+  barrel: ["sg-bbl-185", "Benelli", "18.5\" barrel, Modified choke tube", "18.5-inch barrel with a screw-in Modified choke tube."],
+  tube: ["sg-tube-5", "Benelli", "5-round magazine tube", "Holds five shells, plus one in the chamber."],
+  forend: ["sg-fe-m4", "Benelli", "M4 factory forend", "The synthetic forend the M4 ships with. It has no rail or M-LOK slots."],
+  stock: ["sg-st-m4fixed", "Benelli", "Pistol-grip stock, black synthetic", "Fixed synthetic stock with a pistol grip and a recoil pad; 14 3/8-inch length of pull."],
+  sights: ["sg-si-ghost", "Benelli", "Ghost-ring rear sight, white-dot front blade", "A fully adjustable ghost-ring rear sight and a white-dot front blade."],
+}, "Benelli's M4 Tactical with a pistol-grip stock: the gas-operated 12 gauge the US military adopted as the M1014, with an 18.5-inch barrel, ghost-ring sights, a Picatinny rail on the receiver and a 5-round magazine tube.");
+gsxBuildFactory("shotgun", "beretta-1301-tactical-mod-2", "b1301", {
+  barrel: ["sg-bbl-185", "Beretta", "18.5\" barrel, OptimaBore HP choke (IC)", "18.5-inch barrel with a flush OptimaBore HP choke tube, improved cylinder."],
+  tube: ["sg-tube-7", "Beretta", "7-round magazine tube", "Holds seven shells, plus one in the chamber."],
+  forend: ["sg-fe-940mlok", "Beretta", "Knurled forend with three M-LOK sections", "Aggressively knurled forend with three sections of M-LOK slots for a light; the barrel clamp has an M-LOK slot and a QD socket."],
+  stock: ["sg-st-m4fixed", "Beretta", "Pistol-grip stock", "Synthetic stock with a pistol grip and a 13-inch length of pull."],
+  sights: ["sg-si-ghost", "Beretta", "Ghost-ring rear sight, blade front", "Ghost-ring rear and blade front sights, with a Picatinny rail on the receiver for an optic."],
+}, "Beretta's 1301 Tactical Mod. 2: a gas-operated 12 gauge with the B-Link gas system, an 18.5-inch barrel, 7+1 shells, ghost-ring sights over a Picatinny rail, an M-LOK forend and a pistol-grip stock.");
+gsxBuildFactory("shotgun", "mossberg-590a1-m-lok", "m590", {
+  barrel: ["sg-bbl-185", "Mossberg", "20\" heavy-walled barrel, cylinder bore", "Parkerized, heavy-walled, cylinder bore, with a bayonet lug.", { len: 20, lengthIn: 20 }],
+  tube: "sg-tube-8",
+  forend: ["sg-fe-moe", "Mossberg", "M-LOK forend", "Mossberg's polymer pump forend with M-LOK slots on both sides and the bottom."],
+  stock: ["sg-st-leo", "Mossberg", "6-position adjustable stock", "Telescoping stock: the length of pull runs from 10.5 to 14.25 inches."],
+  sights: "sg-si-ghost",
+}, "Mossberg's 590A1 with an M-LOK forend and a 6-position stock: a 20-inch heavy-walled barrel, 8+1 shells, ghost-ring sights, a metal trigger guard and safety, and a receiver drilled and tapped for a rail.");
+gsxBuildFactory("shotgun", "maverick-88-security-18-5", "mav88", {
+  barrel: ["sg-bbl-185", "Maverick", "18.5\" barrel, cylinder bore, bead sight", "Blued 18.5-inch barrel, cylinder bore, with a bead front sight."],
+  tube: ["sg-tube-5", "Maverick", "5-round magazine tube", "Holds five shells, plus one in the chamber."],
+  forend: ["sg-fe-ribbed", "Maverick", "Synthetic ribbed forend", "The black synthetic pump forend the gun ships with."],
+  stock: ["sg-st-field", "Maverick", "Black synthetic stock", "Fixed synthetic stock with a 14.5-inch length of pull."],
+}, "Mossberg's Maverick 88 Security: an inexpensive pump 12 gauge with an 18.5-inch cylinder-bore barrel, 5+1 shells, a bead sight, a black synthetic stock and a cross-bolt safety.");
+
+// ---------- where to buy each part and shotgun (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:benelli-m4-tactical-pistol-grip": [["Bass Pro Shops", "https://www.basspro.com/shop/en/benelli-m4-tactical-semi-auto-shotgun-with-pistol-gripped-stock-1739490", 1999]],
+  "fa:beretta-1301-tactical-mod-2": [["KYGUNCO", "https://kygunco.com/product/beretta-j131m2tp18-1301-tactical-mod-2-black-pistol-grip-stock-12ga", 1799]],
+  "fa:mossberg-590a1-m-lok": [["Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-590a1-m-lok-adjustable-stock-12-gauge-3in-parkerized-pump-action-shotgun-20in/p/1625188", 919.99]],
+  "fa:maverick-88-security-18-5": [["Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-maverick-88-security-black-12-gauge-3in-pump-shotgun-185in/p/1382021", 279.99]],
+  "op-510c": [["Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/red-dots/holosun-510-1x-open-reflex-sight/p/1507686", 309.99]],
+  "fx-fe-mi-m4": [["Primary Arms", "https://www.primaryarms.com/midwest-industries-benelli-m4-m-lok-handguard", 183.95]],
+  "fx-sc-mesa-m4": [["Primary Arms", "https://www.primaryarms.com/mesa-tactical-sureshell-carrier-and-rail-90880", 119.99]],
+  "fx-sc-mesa-moss": [["GunMag Warehouse", "https://gunmagwarehouse.com/mesa-tactical-sureshell-6-shot-side-saddle-for-mossberg-500-590a1-maverick-88.html", 87.99]],
+  "sg-st-sga": [
+    ["Primary Arms", "https://www.primaryarms.com/magpul-sga-stock-mossberg-500-590-590a1-black", 118.70],
+    ["Magpul", "https://magpul.com/sgastock-mossberg500-590-590a1.html", 124.95]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "m4", type: "shotgun", tab: "Benelli M4", role: "Duty semi-auto", cal: "12 GA", plat: "shotgun", fa: "benelli-m4-tactical-pistol-grip",
+    title: "Benelli M4 Tactical, fully kitted", gun: "Benelli M4 Tactical · 12 gauge · 18.5\" barrel · 5+1",
+    blurb: "The shotgun the US military adopted as the M1014, set up for the house and the match: an EOTech holographic sight, an M-LOK handguard with a SureFire light, and six spare shells on the receiver.",
+    gunWhat: "Benelli's gas-operated 12 gauge with a pistol-grip stock: an 18.5-inch barrel, ghost-ring sights, a Picatinny rail on the receiver and a 5-round tube. Its two self-cleaning pistons run the action, and it cycles a wide range of loads.",
+    gunWhen: "Home defense, a 3-gun stage, or anyone who wants the semi-auto shotgun militaries and police chose.",
+    gunBox: ["A Picatinny rail on the receiver and one Modified choke tube", "bpM4"],
+    gunLinks: [["Bass Pro Shops", "bpM4", "$1,999.00"], ["Benelli", "benM4"]],
+    parts: [
+      { slot: "optic", id: "op-exps3", what: "EOTech EXPS3-0 holographic sight: a 68 MOA ring around a 1 MOA dot, easy to find with both eyes open, on the receiver rail.",
+        when: "Inside a house or on a 3-gun stage: put the ring on the target and fire; the dot in its center is for a slug at 50 yards." },
+      { slot: "forend", id: "fx-fe-mi-m4", what: "Midwest Industries M-LOK handguard in place of the factory forend, which has nowhere to mount a light. A short M-LOK rail section comes with it.",
+        when: "Anything you hang on the gun, a light first, goes on its M-LOK slots, and your support hand has a steady place to hold." },
+      { slot: "light", id: "fx-li-m640df", tie: "forend", what: "SureFire M640DF Scout Light Pro on the handguard's M-LOK slots: 1,500 lumens, switched by the support hand.",
+        when: "A noise in the house at night: you have to see and identify who or what it is before anything else." },
+      { slot: "shellCarrier", id: "fx-sc-mesa-m4", what: "Mesa Tactical SureShell: six spare shells on the left side of the receiver, with a 5.5-inch Picatinny rail on top.",
+        when: "The tube holds five. Six more on the receiver let you top off after a stage, or load a slug for a longer shot." },
+    ] },
+  { id: "b1301", type: "shotgun", tab: "Beretta 1301 Mod. 2", role: "Fast-cycling semi-auto", cal: "12 GA", plat: "shotgun", fa: "beretta-1301-tactical-mod-2",
+    title: "Beretta 1301 Tactical Mod. 2, set up for the home", gun: "Beretta 1301 Tactical Mod. 2 · 12 gauge · 18.5\" barrel · 7+1",
+    blurb: "Beretta's quick-cycling 12 gauge with a Holosun open reflex sight on its rail, a Streamlight on the M-LOK forend and six spare shells on a card.",
+    gunWhat: "A gas-operated 12 gauge built on Beretta's B-Link system: an 18.5-inch barrel, seven shells in the tube, ghost-ring sights over a Picatinny rail, an M-LOK forend and a pistol-grip stock. It weighs about 6.5 pounds.",
+    gunWhen: "Home defense for someone who wants a light, soft-shooting semi-auto that runs fast, or a defensive shotgun class.",
+    gunBox: ["One OptimaBore HP choke tube (improved cylinder); a Picatinny rail on the receiver", "kyB1301"],
+    gunLinks: [["KYGUNCO", "kyB1301", "$1,799.00"], ["Beretta", "berB1301"]],
+    parts: [
+      { slot: "optic", id: "op-510c", what: "Holosun HS510C: an open reflex sight with a 65 MOA circle around a 2 MOA dot, a solar panel that backs up the battery, and a quick-release mount for the receiver rail.",
+        when: "Close range with buckshot, the circle is fast to find; for slugs at 50 yards, switch the reticle to the dot alone." },
+      { slot: "light", id: "li-protac", what: "Streamlight ProTac Rail Mount HL-X: 1,000 lumens on the forend's M-LOK slots, with its M-LOK mount, a tail switch and a pressure switch in the box.",
+        when: "Checking the yard or a dark garage: the light rides on the gun, so both hands stay on it." },
+      { slot: "shellCarrier", id: "sg-sc-card", what: "Esstac card: six spare shells on a hook-and-loop card on the side of the receiver.",
+        when: "Seven in the tube and one in the chamber, plus six on the card, or a slug ready to load for a longer shot." },
+    ] },
+  { id: "m590", type: "shotgun", tab: "Mossberg 590A1", role: "Duty pump-action", cal: "12 GA", plat: "shotgun", fa: "mossberg-590a1-m-lok",
+    title: "Mossberg 590A1, light and spare shells", gun: "Mossberg 590A1 M-LOK · 12 gauge · 20\" barrel · 8+1",
+    blurb: "Mossberg's heavy-duty pump, kept simple: its ghost-ring sights, a Streamlight on the M-LOK forend and six spare shells on the receiver.",
+    gunWhat: "Mossberg's 590A1: a heavy-walled 20-inch barrel, 8+1 shells, a metal trigger guard and safety, ghost-ring sights, an M-LOK forend and a 6-position stock that fits a smaller shooter or one in body armor. The receiver is drilled and tapped for a rail.",
+    gunWhen: "A shotgun for the house or the truck that runs every load you feed it, and a pump action that is easy to understand and keep running.",
+    gunBox: ["Ghost-ring sights, a bayonet lug and a cleanout magazine cap", "mosM590"],
+    gunLinks: [["Sportsman's Warehouse", "swM590", "$919.99"], ["Mossberg", "mosM590"]],
+    parts: [
+      { slot: "light", id: "li-protac", what: "Streamlight ProTac Rail Mount HL-X on the pump forend's M-LOK slots: 1,000 lumens. The light moves with the forend as you work the action.",
+        when: "A power cut at night: see and identify before you do anything else, then work the pump without letting go of the light." },
+      { slot: "shellCarrier", id: "fx-sc-mesa-moss", what: "Mesa Tactical SureShell: six spare shells in an aluminium carrier on the left of the receiver, held by a bracket made for the 590A1.",
+        when: "Eight in the tube, one chambered, six on the side: load a slug from the carrier when a longer shot comes up." },
+    ] },
+  { id: "mav88", type: "shotgun", tab: "Maverick 88", role: "Home defense on a budget", cal: "12 GA", plat: "shotgun", fa: "maverick-88-security-18-5",
+    title: "Maverick 88 Security, upgraded for under $500", gun: "Maverick 88 Security · 12 gauge · 18.5\" barrel · 5+1",
+    blurb: "One of the least expensive new 12 gauges, made better where it counts: a Magpul SGA stock that fits more shooters, and six spare shells on the receiver.",
+    gunWhat: "Mossberg's budget pump: an 18.5-inch cylinder-bore barrel, 5+1 shells, a bead sight and a cross-bolt safety. Its 14.5-inch length of pull is long for many shooters. This build has no weapon light: the gun's forend has no slots, and Magpul says its M-LOK forend for the 590 does not fit the Maverick 88, so keep a handheld light with it.",
+    gunWhen: "A first shotgun for the house, or a gun to learn on before spending more.",
+    gunBox: ["The gun with a black synthetic stock and forend, and a bead sight", "mosMav"],
+    gunLinks: [["Sportsman's Warehouse", "swMav", "$279.99"], ["Mossberg", "mosMav"]],
+    parts: [
+      { slot: "stock", id: "sg-st-sga", what: "Magpul SGA: a drop-in stock with spacers that set the length of pull from about 12.3 to 14.3 inches, a grip angle that suits a pump, and sling loops on both sides. Magpul lists it for the Maverick 88.",
+        when: "A shorter stock lets a smaller shooter, or anyone in a winter coat, mount the gun quickly and work the pump with the elbow tucked in." },
+      { slot: "shellCarrier", id: "fx-sc-mesa-moss", what: "Mesa Tactical SureShell: six spare shells in an aluminium carrier on the receiver, made for the Maverick 88.",
+        when: "The tube holds five: six more on the side, so a reload is always on the gun." },
+    ] }
+);
