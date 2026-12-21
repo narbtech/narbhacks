@@ -2820,27 +2820,86 @@ function gsxArStock(t) {
 
 
 
-// ---------- Magpul AFG-2 style angled fore grip: a sculpted palm ramp, fully rounded edges, wider where the palm
-// sits, finger ridges moulded across the ramp and the rail clamp with its two cross bolts.
+// ---------- Magpul AFG-2 angled fore grip (MAG414), drawn from the maker's figure (length 4.70 in) and a side
+// photo of the grip: a thin rail bar along the top, the rear leg leaning forward to a small heel, the palm ramp at
+// about 34 degrees with a through window between leg, ramp and bar, a finger knuckle where the ramp ends, a scalloped
+// finger groove up to the bar and a short hook at the front. Grooves run across the ramp, the finger groove and the
+// underside of the bar and wrap a few millimetres up the sides; three cross screws sit in counterbores and the rail
+// bar's thumb nut is on the right side. Local frame as the base's: x forward, y down from the rail face, z across.
+// Measured in mm from the grip's rear end (X) and its top edge (Y); the top edge wraps the rail 6 mm.
+var GSX_AFG = {
+  len: 119.4,
+  out: [[0.8, 0, 1.5], [119.4, 0, 2], [119.4, 18, 3.5], [116, 24.9, 3.5], [111.8, 23.5, 2.5], [110, 14.5, 2], [100, 13.3, 0],
+    [82, 13.4, 6], [70.5, 18.3, 4], [67.6, 21, 2], [66.4, 26, 1.8], [62.5, 26.3, 3], [56.7, 26.5, 0], [25.6, 47.5, 2],
+    [24.6, 53, 3], [21.3, 56.3, 3.5], [18.2, 53.5, 3], [8, 27.5, 0], [4.2, 15, 1.8], [0.8, 13.3, 1.5]],
+  win: [[16.4, 12.9, 1.5], [45.5, 12.9, 1.4], [19.6, 31.1, 3.5]],
+  // groove sets along an edge from (X0,Y0) to (X1,Y1): first and last groove centre (mm along the edge), pitch,
+  // width, depth, and how far up the sides they run
+  grooves: [
+    { a: [56.7, 26.5], b: [25.6, 47.5], s0: 3.2, n: 11, pitch: 3.05, w: 1.15, dep: 0.7, up: 8 },
+    { a: [82, 13.4], b: [70.5, 18.3], s0: 1.5, n: 4, pitch: 2.9, w: 1.1, dep: 0.6, up: 6 },
+    { a: [106.5, 13.3], b: [82, 13.4], s0: 0.8, n: 10, pitch: 2.55, w: 1.05, dep: 0.6, up: 8.2 }
+  ],
+  screws: [[8.1, 8.9], [16.8, 37.8], [115.1, 9.4]],
+  knob: [60, 3.3]
+};
 function gsxAfg() {
-  var prof = [[68, -6, 1.5], [70, 2, 3], [66.5, 11, 4], [56, 13.4, 5], [45, 10.6, 8], [20, 20.4, 12], [-25, 38, 12], [-46, 45.6, 9], [-58, 43.4, 9], [-66, 30, 8], [-69, 6, 3], [-68, -6, 1.5]];
-  var S = gsxShape(prof, 5, 0.3);
-  var wf = function (x, y) { return 12.5 + 4.6 * gsxSm((y - 2) / 34) + 0.6 * gsxSm((-x - 20) / 40); };
-  var rf = function (x, y) { return Math.min(wf(x, y) * 0.8, 3 + 8 * gsxSm((y - 6) / 26)); };
-  var body = GSXS.extrude(S, wf, rf);
-  // ridges across the ramp: shallow grooves along the line from (45,10.6) to (-25,38)
-  var ux = -70, uy = 27.4, L = Math.sqrt(ux * ux + uy * uy); ux /= L; uy /= L;
-  var g = function (x, y, z) {
-    var d = body.f(x, y, z);
-    if (d > 2) return d;
-    var t = ((x - 45) * ux + (y - 10.6) * uy) / L, off = (x - 45) * uy - (y - 10.6) * ux;
-    if (t < 0.1 || t > 0.95 || off < -4) return d;
-    var k = Math.cos((t - 0.14) / 0.095 * Math.PI * 2);
-    return d + 0.45 * gsxSm((k - 0.55) / 0.45) * gsxSm((off + 4) / 3);
+  var A = GSX_AFG, X0 = A.len / 2, Y0 = 6;
+  var L = function (p) { return [p[0] - X0, p[1] - Y0, p.length > 2 ? p[2] : 0]; };
+  var loops = [GSXS.fillet(A.out.map(L)), GSXS.fillet(A.win.map(L))];
+  var S = GSXS.shape(loops, 0.25);
+  // a hair narrower toward the heel (moulding draft); edges rounded about 3 mm all round, the window's too
+  var wf = function (x, y) { return 14.2 - 0.8 * gsxSm((y - 8) / 42); };
+  var body = GSXS.extrude(S, wf, 3);
+  // counterbores for the cross screws on both sides
+  var cb = [];
+  A.screws.forEach(function (s) {
+    var q = L(s), zb = wf(q[0], q[1]) - 1;
+    cb.push(GSXS.cyl("z", zb, zb + 3, q[0], q[1], 3.1, 0), GSXS.cyl("z", -zb - 3, -zb, q[0], q[1], 3.1, 0));
+  });
+  var solid = GSXS.sub(body, 0.35, ...cb);
+  var sets = A.grooves.map(function (g) {
+    var a = L(g.a), b = L(g.b), ux = b[0] - a[0], uy = b[1] - a[1], l = Math.sqrt(ux * ux + uy * uy);
+    ux /= l; uy /= l;
+    // inward normal: the side of the edge the solid is on (the outline runs with the part on its left)
+    return { x0: a[0], y0: a[1], ux: ux, uy: uy, nx: -uy, ny: ux, l: l, s0: g.s0, s1: g.s0 + (g.n - 1) * g.pitch, pitch: g.pitch, w: g.w, dep: g.dep, up: g.up };
+  });
+  var groove = function (x, y) {
+    var out = 0;
+    for (var i = 0; i < sets.length; i++) {
+      var g = sets[i], px = x - g.x0, py = y - g.y0, s = px * g.ux + py * g.uy;
+      if (s < g.s0 - g.pitch || s > g.s1 + g.pitch) continue;
+      var t = px * g.nx + py * g.ny;
+      if (t > g.up + 1.5 || t < -2) continue;
+      var k = Math.round((s - g.s0) / g.pitch);
+      if (k < 0) k = 0; else if (k > Math.round((g.s1 - g.s0) / g.pitch)) k = Math.round((g.s1 - g.s0) / g.pitch);
+      var dd = Math.abs(s - (g.s0 + k * g.pitch));
+      var prof = gsxSm((g.w / 2 + 0.22 - dd) / 0.44);
+      var v = g.dep * prof * gsxSm((g.up - t) / 1.6);
+      if (v > out) out = v;
+    }
+    return out;
   };
-  var P = gsxPart().sdf("furniture", { f: g, b: body.b }, 0.75, { lip: 1.3 });
-  P.kit("furniture", z(-64, 64, -6.6, -3.6, -17.6, 17.6, 1.2, 2));
-  P.kit("steel", Q(2.5, -18.2, 18.2, 52, 3.4, 10), Q(2.5, -18.2, 18.2, -52, 6, 10));
+  var grooved = GSXS.displace(solid, function (x, y) { return -groove(x, y); }, 0.8);
+  var P = gsxPart().sdf("furniture", grooved, 0.42, { lip: 1.3 });
+  // socket-head cross screws, a little below the faces, and the rail bar's thumb nut (right side of the gun is -z here)
+  var heads = [], sockets = [];
+  A.screws.forEach(function (s) {
+    var q = L(s), w = wf(q[0], q[1]);
+    [1, -1].forEach(function (sd) {
+      // head face 0.5 mm below the grip's face, a hex socket in it
+      var a = sd * (w - 1.3), b = sd * (w - 0.5);
+      heads.push(Q(2.55, Math.min(a, b), Math.max(a, b), q[0], q[1], 18));
+      sockets.push(Oo(1.25, sd * (w - 0.56), sd * (w - 0.42), 6, q[0], q[1]));
+    });
+  });
+  P.kit("steel", ...heads);
+  P.kit("black", ...sockets);
+  // the thumb nut: a disc standing 2.4 mm proud with a rounded rim and a coin slot across it
+  var k = L(A.knob), kw = wf(k[0], k[1]);
+  P.kit("furniture", Q(5.1, -kw - 2.4, -kw + 0.4, k[0], k[1], 28), Q(4.4, -kw - 2.9, -kw - 2.3, k[0], k[1], 28));
+  P.kit("black", X(k[0] - 3.6, k[0] + 3.6, k[1] - 0.45, k[1] + 0.45, -kw - 2.95, -kw - 2.75));
+  P.kit("steel", Q(1.3, kw - 0.4, kw + 0.5, k[0], k[1], 12));
   return { geo: P.out(), span: [-68, 68] };
 }
 
