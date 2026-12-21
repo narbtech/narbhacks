@@ -768,3 +768,97 @@ function gsxArA2(t) {
   return P.out();
 }
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxArA2 = gsxArA2; } catch (e) {}
+
+// ---------- Magpul MOE grip (MAG415, catalog style "moe")
+// Magpul: 4.0 in from the receiver to the bottom, 1.2 in thick at most, a beavertail, ridged straps, anti-slip
+// texture. The rest is measured on Primary Arms' photos of the MAG415 (side, back and bottom views, scaled by the
+// 4.0 in): a front face that drops straight 30.7 mm from the receiver (the guard's rear lug enters a slot in it; the
+// lug on this lower is 30.6 mm deep), a front strap raked 24 deg that kicks forward at the toe, a back strap raked
+// 28 deg that sweeps into the beavertail, whose inside follows the arc under the rear of this lower. 23.5 mm across
+// at the neck, 30.5 through the hand. Ridges across both straps that wrap a few millimetres round onto the sides:
+// 28 on the back strap on 2.09 mm, 27 on the front on 1.98 mm. A panel of Magpul's stone texture on each side, the
+// grip cap's latch tab under the bottom. No markings (the MOE logo is left off).
+// Outline in mm from the front face (x, forward) and the receiver's underside (y, up); the receiver cuts the top.
+var GSX_MOE = {
+  at: [-150.8, -52.8],
+  out: [[0, 6, 0], [0, -30.5, 1.5], [-6.2, -32.8, 2.5], [-8.6, -37.0, 3], [-14.6, -50, 40], [-23.4, -70, 40],
+    [-30.9, -88.5, 4], [-28.9, -94.8, 3], [-30.0, -101.9, 4.5], [-50.0, -96.2, 60], [-82.3, -83.0, 4.5],
+    [-60.0, -40.5, 60], [-46.2, -17.5, 14], [-44.4, -10.5, 6], [-47.6, 0.5, 10], [-55.0, 6.5, 8], [-59.4, 12.8, 3.5],
+    [-58.0, 18.5, 2], [-32.0, 18.5, 0], [-32.0, 6, 0]],
+  panel: [[-48.5, -28.0, 5], [-17.0, -33.0, 5], [-33.5, -92.0, 5], [-72.5, -78.0, 5]],
+  // ridges: a point on the strap, the direction down it, the first groove, the pitch, how many
+  back: { o: [-46.2, -17.5], d: [-0.492, -0.871], s0: 10.3, p: 2.09, n: 28 },
+  front: { o: [-8.6, -37.0], d: [-0.406, -0.914], s0: 1.6, p: 1.98, n: 27 },
+  bot: [[-30.0, -101.9], [-82.3, -83.0]],
+  tab: [-53, 7.5, 5.5, 1.6, 1.15],             // latch tab: middle (x), half length, half width, below the bottom, bottom below the line
+  h: 0.48                                      // mesh step: the grooves (1.1 mm) want two cells or more
+};
+// along a strap from its point (mm), and how far into the grip from the strap's line
+function gsxMoeAlong(R, xp, yp) { return (xp - R.o[0]) * R.d[0] + (yp - R.o[1]) * R.d[1]; }
+function gsxMoeIn(R, xp, yp) { return R === GSX_MOE.back ? (xp - R.o[0]) * -R.d[1] + (yp - R.o[1]) * R.d[0] : (xp - R.o[0]) * R.d[1] - (yp - R.o[1]) * R.d[0]; }
+// the strap whose ridged run a point lies by, or null
+function gsxMoeStrap(xp, yp) {
+  var M = GSX_MOE, R = gsxMoeIn(M.back, xp, yp) < 9 ? M.back : gsxMoeIn(M.front, xp, yp) < 9 ? M.front : null;
+  if (!R) return null;
+  var s = gsxMoeAlong(R, xp, yp);
+  return s > R.s0 - R.p && s < R.s0 + (R.n - 0.5) * R.p ? R : null;
+}
+// 1 at the middle of a groove of a strap, 0 between grooves and beyond the run
+function gsxMoeGroove(R, xp, yp) {
+  var s = gsxMoeAlong(R, xp, yp), k = Math.round((s - R.s0) / R.p);
+  if (k < 0 || k > R.n - 1) return 0;
+  var u = Math.abs(s - R.s0 - k * R.p);
+  return u < 0.55 ? 0.5 + 0.5 * Math.cos(Math.PI * u / 0.55) : 0;
+}
+function gsxArGrip(t) {
+  if (t !== "moe") return null;
+  var G = GSXS, M = GSX_MOE, X0 = M.at[0], Y0 = M.at[1], ss = gsxSs;
+  var outR = M.out.map(function (p) { return [p[0] + X0, p[1] + Y0, p[2]]; });
+  var S = gsxShape(outR, 0, 0.25), side = gsxShape(M.out, 0, 0.25), pan = gsxShape(M.panel, 0, 0.25);
+  var B0 = M.bot[0], B1 = M.bot[1], bl = Math.hypot(B1[0] - B0[0], B1[1] - B0[1]), bnx = -(B1[1] - B0[1]) / bl, bny = (B1[0] - B0[0]) / bl;
+  if (bny < 0) { bnx = -bnx; bny = -bny; }
+  var above = function (xp, yp) { return (xp - B0[0]) * bnx + (yp - B0[1]) * bny; };          // height over the bottom line
+  var behind = function (xp, yp) { return gsxMoeIn(M.back, xp, yp); };                         // in front of the back strap
+  // half thickness: 11.75 at the neck, 15.25 through the hand, a little less at the back strap and at the bottom
+  var wf = function (x, y) {
+    var xp = x - X0, yp = y - Y0;
+    return 11.75 + 3.5 * ss(-5, -22, yp) - 0.9 * ss(6, 0, above(xp, yp)) - 1.0 * ss(12, 2, behind(xp, yp)) * ss(-12, -24, yp);
+  };
+  var rf = function (x, y) { var yp = y - Y0; return Math.min(4.0 + 0.8 * ss(-6, -20, yp), wf(x, y) - 3); };
+  var raw = G.extrude(S, wf, rf), low = gsxArLowerShape();
+  var lite = gsxRes(1) > 1.5;
+  // ridges, cut into the straps and running out a few millimetres onto the sides
+  var groove = function (x, y, z) {
+    var xp = x - X0, yp = y - Y0, dIn = -side.d(xp, yp);
+    if (dIn > 4) return 0;
+    var R = gsxMoeStrap(xp, yp);
+    return R ? gsxMoeGroove(R, xp, yp) * ss(3.9, 2.4, dIn) : 0;
+  };
+  // (the grooves do not change across the grip, so they are baked on the outline's grid: one lookup a sample)
+  var gB = lite ? null : G.bake2(S, function (x, y) { return groove(x, y, 0); });
+  var ridged = lite ? raw : G.displace(raw, function (x, y) { return -0.55 * gB(x, y); }, 0.6);
+  // the receiver cuts the top, so the grip seats on the underside and the beavertail fills in under its rear
+  var body = {
+    f: function (x, y, z) { return G.smax(ridged.f(x, y, z), 0.2 - low.d(x, y), 1.2 + 2.2 * gsxSs(-153.5, -148.5, x)); },
+    b: ridged.b
+  };
+  // the grip cap's latch tab, under the bottom behind the middle
+  var T = M.tab, ux = -bny, uy = bnx, tx = T[0], ty = B0[1] + (tx - B0[0]) * (B1[1] - B0[1]) / (B1[0] - B0[0]), th = (T[3] + T[4]) / 2;
+  var tab = {
+    f: function (x, y, z) {
+      var xp = x - X0 - tx, yp = y - Y0 - ty, a = xp * ux + yp * uy, n = xp * bnx + yp * bny;   // along the bottom, and up
+      return G.smax(gsxRRd(a, z, 0, 0, T[1], T[2], 2.5), Math.abs(n + th) - th, 0.6);
+    },
+    b: [X0 + tx - 10, Y0 + ty - 6, -T[2] - 1, X0 + tx + 10, Y0 + ty + 6, T[2] + 1]
+  };
+  var solid = G.sub(G.blend(0.5, body, tab), 0.25, gsxArBoss(0.3));
+  // Magpul's stone texture in a panel on each side; the ridges are textured on the light tier instead of cut
+  var tex = function (x, y, z, nx, ny, nz) {
+    var xp = x - X0, yp = y - Y0;
+    if (Math.abs(nz) > 0.55) { var pd = pan.d(xp, yp); if (pd < 0.3) return [7, 0, 3.4, ss(0.3, -1.0, pd)]; }
+    if (lite && Math.abs(nz) < 0.8 && -side.d(xp, yp) < 3.9 && gsxMoeStrap(xp, yp)) return [3, 10, 2.05, ss(3.9, 2.4, -side.d(xp, yp))];
+    return null;
+  };
+  return gsxPart().sdf("furniture", solid, M.h, { tex: tex, lip: 1.6 }).out();
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxArGrip = gsxArGrip; } catch (e) {}

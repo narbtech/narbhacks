@@ -78,7 +78,7 @@ rep('M*K+T*ne+C*ie>o&&(L+=K,O+=ne,B+=ie)', 'M*K+T*ne+C*ie>o&&(L+=gA[j],O+=gA[j+1
 hook('Sht', 'gsxAfg')
 hook('Rht', 'gsxHs510c')
 hook('x6e', 'gsxArMlok'); hook('R6e', 'gsxArMlokCovers')
-hook('_x', 'gsxMbus'); hook('E6e', 'gsxArA2')
+hook('_x', 'gsxMbus'); hook('E6e', 'gsxArA2'); hook('L6e', 'gsxArGrip')
 hook('o6e', 'gsxArUpper2'); hook('s6e', 'gsxArFwdAssist'); hook('l6e', 'gsxArDustCover'); hook('eMe', 'gsxArDustCover')
 hook('_6e', 'gsxArTrigger'); hook('D6e', 'gsxArTrigger2'); hook('O6e', 'gsxArHammer'); hook('B6e', 'gsxArDisconnector')
 hook('z6e', 'gsxArSelector'); hook('Q6e', 'gsxArSelector2')
