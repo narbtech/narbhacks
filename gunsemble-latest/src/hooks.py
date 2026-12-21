@@ -572,3 +572,21 @@ rep('let u=cD({listings:c.found,', 'let u=cD({listings:gsxShopFound(c.found,c.re
 rep('children:["Take me to this at ",t.retailerName', 'children:[t.kind==="search"?"Search ":"Take me to this at ",t.retailerName')
 hookpost('iC', 'gsxShopTarget')
 hookpost('oNe', 'gsxShopTarget')
+
+# ---------- home page and state gun laws (Dominic, 2026-12-20): src/real_home_quick.js, src/real_laws_home.js
+# the whole home page: a simpler top bar, the builder, the store-owner sections folded away
+hook('Vfe', 'gsxHomePage')
+# forced reset and binary triggers: a feature of the build, and a rule per state
+rep('function gsxFeatures(def, build) {',
+    'function gsxFeatures(def, build) { var __x = gsxFeatures0(def, build); try { gsxRfFeat(def, build, __x); } catch (__e) { gsxRErr("gsxFeatures", __e); } return __x; }\nfunction gsxFeatures0(def, build) {')
+rep('function gsxEvalState(code, X, oal) {',
+    'function gsxEvalState(code, X, oal) { var __v = gsxEvalState0(code, X, oal); try { gsxRfEval(code, X, __v); } catch (__e) { gsxRErr("gsxEvalState", __e); } return __v; }\nfunction gsxEvalState0(code, X, oal) {')
+rep('  if (L.conv) add("Glock-pattern pistol rule", "Status: " + L.conv.status + (L.conv.from ? " (from " + L.conv.from + ")" : ""), L.conv.note, L.conv.src);',
+    '  if (L.conv) add("Glock-pattern pistol rule", "Status: " + L.conv.status + (L.conv.from ? " (from " + L.conv.from + ")" : ""), L.conv.note, L.conv.src);\n  try { gsxRfFacts(props.code, add); } catch (e) {}')
+# the all-states table: two trigger columns, and their sources
+rep('"Glock-pattern rule", "This build"]', '"Glock-pattern rule", "Forced reset triggers", "Binary triggers", "This build"]')
+rep('gsxH("td", null, L.conv ? L.conv.status : "—"),',
+    'gsxH("td", null, L.conv ? L.conv.status : "—"),\n              (function (r) { return [gsxH("td", { key: "frt", className: "gsx-lvl-" + gsxRfLvl(r.frt) }, gsxRfWord(r.frt)), gsxH("td", { key: "bin", className: "gsx-lvl-" + gsxRfLvl(r.bin) }, gsxRfWord(r.bin))]; })(gsxRfRow(k)),')
+rep('["gLcm", "gAw", "rcSupp", "rcSbr"].concat(GSX_GEN_SRC)', '["gLcm", "gAw", "rcSupp", "rcSbr"].concat(GSX_GEN_SRC).concat(gsxRfSrcKeys())')
+# the builder's State laws use the state chosen on the home page, kept on this device
+rep('var pick = gsxStore()(function (s) { return s.lawState; });', 'var pick = gsxLawUse();')
