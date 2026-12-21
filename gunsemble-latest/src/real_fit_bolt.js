@@ -13,7 +13,8 @@
 // its own rail (comes with it, adds nothing), or the bases made for its receiver (priced, maker named, what each
 // fits; a drilled rifle starts with no base, and the first one listed is fitted for you when you pick an optic), and
 // "check" verdicts where the maker doesn't say enough (action length, lug count, receiver type).
-// Rings must match the scope's tube: Vortex's 34 mm rings are blocked on 1 inch and 30 mm scopes on every bolt build.
+// Rings must match the scope's tube: Vortex's 34 mm rings, and the 30 mm and 1-inch rings real_home_builds.js adds
+// (p.gsxTube), are blocked on a scope with another tube on every bolt build.
 // Optics: scopes and low-power scopes ride in rings; red dots and holographic sights clamp on with the mount in their
 // box; the MRO and the ACOG TA31 here come without a mount for a flat rail, so they are not listed on a catalogued
 // rifle. Hooks in src/hooks.py ("bolt-action optic fit"): the parts join the Scope base slot, gsxBoltReconcile follows
@@ -247,6 +248,12 @@ var GSX_BOLT_BASES = GSX_BOLT_PARTS;
 var GSX_BOLT_PART_BY_ID = {};
 GSX_BOLT_PARTS.forEach(function (o) { GSX_BOLT_PART_BY_ID[o.id] = o; });
 var GSX_BOLT_RING34 = "fx-rg-vortex-pmr34";
+// the tube a pair of rings is made for (25.4, 30 or 34 mm), or 0 for rings shown at the scope's own size (ba-rg-auto)
+function gsxBoltRingTube(opt) {
+  if (!opt) return 0;
+  if (opt.id === GSX_BOLT_RING34) return 34;
+  return (opt.p && opt.p.gsxTube) || 0;
+}
 
 // ---- the receivers' patterns: the bases made for each, by action length (sa, la) or for every length (all)
 var GSX_BOLT_PAT = {
@@ -524,7 +531,8 @@ function gsxBoltGuRings(fit, build, opt) {
     if (opt.id !== "ba-rg-auto") return null;
     return gsxFitV("CONFIRMED", [{ code: "gsx.fit.plate", text: "No rings go on: the " + gsxFitName(o) + " clamps to " + on + " with its own mount." }], "No rings: the optic has its own mount", { how: "plate-ok" });
   }
-  var tubeTxt = opt.id === GSX_BOLT_RING34 ? (oo.how === "rings" && oo.tube === 34 ? " Made for 34 mm tubes, like the " + gsxFitName(o) + "'s." : " Made for 34 mm scope tubes.") : opt.id === "ba-rg-auto" ? " Shown at the height each scope comes at." : "";
+  var rt = gsxBoltRingTube(opt), rtN = rt ? GSX_BOLT_TUBE[rt] : "";
+  var tubeTxt = rt ? (oo.how === "rings" && oo.tube === rt ? " Made for " + rtN + " tubes, like the " + gsxFitName(o) + "'s." : " Made for " + rtN + " scope tubes.") : opt.id === "ba-rg-auto" ? " Shown at the height each scope comes at." : "";
   var rs = [{ code: "gsx.fit.plate", text: "Picatinny rings: they clamp to " + on + "." + tubeTxt }];
   if (gun.check && gun.kind === "own") return gsxFitV("UNVERIFIED", [{ code: "gsx.fit.check", text: gun.check.why, source: gsxFitSrcOf(gun.check.src) }].concat(rs), gun.check.head, { check: 1, tag: gun.check.tag });
   if (gun.kind === "two" && gun.weaver && base && base.id === "bo-own-bases")
@@ -649,7 +657,11 @@ function gsxBoltRingMsg(res, before) {
     if (!was || was === "ba-rg-auto" || b.picks.rings !== "ba-rg-auto") return;
     var o = gsxBoltKo(b, "optic"), oo = gsxBoltOptic(o), txt = null;
     if (o && !gsxBoltScoped(o)) txt = gsxFitName(gsxBoltKo(before, "rings")) + " taken off: the " + gsxFitName(o) + " clamps to the rail with its own mount, not in rings.";
-    else if (was === GSX_BOLT_RING34 && oo.how === "rings" && oo.tube && oo.tube !== 34) txt = "Vortex's 34 mm rings set back to the scope's own: the " + gsxFitName(o) + " has a " + GSX_BOLT_TUBE[oo.tube] + " tube.";
+    else {
+      var wo = gsxBoltKo(before, "rings"), wt = gsxBoltRingTube(wo);
+      if (wt && oo.how === "rings" && oo.tube && oo.tube !== wt)
+        txt = (was === GSX_BOLT_RING34 ? "Vortex's 34 mm rings" : gsxFitName(wo)) + " set back to the scope's own: the " + gsxFitName(o) + " has a " + GSX_BOLT_TUBE[oo.tube] + " tube.";
+    }
     if (!txt) return;
     var i = res.changes.indexOf("Rings set back to the scope's own height.");
     if (i >= 0) res.changes[i] = txt; else res.changes.push(txt);
@@ -692,15 +704,16 @@ function gsxBoltReconcile(res, before) {
   } catch (e) {}
   return null;
 }
-// the ring rules (hookpost on N2, the bolt rifle's blocked rules, every bolt build): Vortex's 34 mm rings only on a
-// scope with a 34 mm tube
+// the ring rules (hookpost on N2, the bolt rifle's blocked rules, every bolt build): rings made for one tube size
+// (Vortex's 34 mm rings, the 30 mm and 1-inch copies) only on a scope with that tube
 function gsxBoltBlocked(res, t, slotId, opt) {
   try {
-    if (res || slotId !== "rings" || !opt || opt.id !== GSX_BOLT_RING34) return null;
+    if (res || slotId !== "rings" || !opt) return null;
+    var rt = gsxBoltRingTube(opt); if (!rt) return null;
     var o = gsxBoltKo(t, "optic"), oo = gsxBoltOptic(o);
     if (!gsxBoltScoped(o)) return "Fit a scope first"; // as the base app's other rings
-    if (oo.how !== "rings" || !oo.tube || oo.tube === 34) return null;
-    return "Made for 34 mm scope tubes; the " + gsxFitName(o) + " has a " + GSX_BOLT_TUBE[oo.tube] + " tube";
+    if (oo.how !== "rings" || !oo.tube || oo.tube === rt) return null;
+    return "Made for " + GSX_BOLT_TUBE[rt] + " scope tubes; the " + gsxFitName(o) + " has a " + GSX_BOLT_TUBE[oo.tube] + " tube";
   } catch (e) { return null; }
 }
 
