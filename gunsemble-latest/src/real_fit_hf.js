@@ -324,6 +324,8 @@ GSX_FIT_PLATES_HF.forEach(function (o) { gsxFitPlateById[o.id] = o; });
   g("beretta-92x-performance", "Beretta 92X Performance", "berP90Trij");
   g("beretta-92xi", "Beretta 92XI", "berP90Trij");
   g("beretta-m9a4-full-size", "Beretta M9A4 Full Size", "berP90Trij");
+  // the M9A4 Full Size has a 5.1 inch threaded barrel (Midwest Gun Works, Primary Arms): it opens on the 5 inch class slide
+  GSX_FIT_LO["beretta-m9a4-full-size"].slide = "hf-sl-long-optic";
   g("beretta-m9a4-centurion", "Beretta M9A4 Centurion", "berP90Trij");
   var gs = function (id, sys, name, src) { GSX_FIT_GUNS[id] = { sys: sys, name: name, src: src }; GSX_FIT_LO[id] = Object.assign({}, GSX_FIT_LO[id] || {}, { slide: "hf-sl-optic" }); };
   var gl = function (id, sys, name, src) { gs(id, sys, name, src); GSX_FIT_LO[id].slide = "hf-sl-long-optic"; }; // 5 inch class guns
