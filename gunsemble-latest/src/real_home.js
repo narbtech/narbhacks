@@ -599,6 +599,15 @@ var GSX_FEAT_RULE = {
 // chat), or had no build of their own yet; otherwise their own last build is still the one saved.
 var gsxHomeHold = false;
 function gsxAvtHold() { return gsxHomeHold ? true : null; }
+// The account page's "Open in 3D" (owner2_hooks.py) keeps the saved build it opens as the one the configurator's
+// start-up puts back. On the landing page, where the builds only looked at are not kept (gsxAvtHold), that write
+// still goes through, and the landing page then leaves it alone as it closes (gsxHomeOpened).
+var gsxHomeOpened = null;
+function gsxAvtOpen(code) {
+  gsxHomeOpened = code || null;
+  var was = gsxHomeHold; gsxHomeHold = false;
+  try { avt(code); } finally { gsxHomeHold = was; }
+}
 function gsxUseCount(v) {
   var R = gsxR(), _s = R.useState(v), shown = _s[0], set = _s[1], last = R.useRef(v);
   R.useEffect(function () {
@@ -813,6 +822,7 @@ function GsxHome() {
   R.useEffect(function () {
     setMounted(true);
     gsxHomeHold = true;
+    gsxHomeOpened = null;
     try { hadOwn.current = !!window.localStorage.getItem(dDe()); } catch (e) { hadOwn.current = true; }
     var ins = tr.insets; tr.setInsets({ top: 0, right: 0, bottom: 0, left: 0 });
     ue.setState({ spin: true, markers: false, labels: false });
@@ -834,7 +844,8 @@ function GsxHome() {
       try { gsxStopExplode(ue); } catch (e) {}
       try { gsxGlbCredHost = null; gsxGlbCredits(); } catch (e) {}
       tr.setInsets(ins); ue.setState({ spin: false, markers: true, explode: 0 });
-      try { var code = ue.getState().code(); if (code && (keep.current || code !== mine.current || !hadOwn.current)) avt(code); } catch (e) {}
+      if (gsxHomeOpened) gsxHomeOpened = null; // a saved build opened from the account page: it is already kept
+      else try { var code = ue.getState().code(); if (code && (keep.current || code !== mine.current || !hadOwn.current)) avt(code); } catch (e) {}
     };
   }, []);
   var T = R.useMemo(function () { try { return match ? T4(def, build) : null; } catch (e) { gsxRErr("GsxHome.T4", e); return null; } }, [match, def, build]);

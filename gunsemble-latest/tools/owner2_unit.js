@@ -2188,16 +2188,17 @@ const fs = require('fs');
         (await S()) === 'Rifle A' && (await code()) === codeA && (await page.evaluate(() => location.hash)) === '#configurator', [names, await S(), await code()]);
       // a build another tab left as the last one on this device: the start-up puts it back; it is not the saved build that was on screen
       await restore('Rifle B');
+      // (a scope on the Winchester XPR brings its EGW base, so the code the app keeps has scopeBase too)
       await page.evaluate(() => localStorage.setItem('gunsemble:build', 'bolt;fa=winchester-xpr;optic=ba-op-pst'));
       await view('#home'); await view('#configurator'); await openSummary();
-      T('a build put back by the start-up from another tab is not taken for the saved build that was on screen', (await S()) === null && (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-pst', [await S(), await code()]);
+      T('a build put back by the start-up from another tab is not taken for the saved build that was on screen', (await S()) === null && (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-pst;scopeBase=bo-egw-xpr-0', [await S(), await code()]);
       // a share link: put back by the page's first start-up only
       await page.goto(HOST + '/index.html?q=lite&build=' + encodeURIComponent('bolt;fa=winchester-xpr;optic=ba-op-strike') + '#configurator');
       await page.waitForFunction(() => window.__gs && window.__gs.o2, null, { timeout: 30000 }); await page.waitForTimeout(3500); await openSummary();
-      T('a share link opens its build, which is no saved build', (await S()) === null && (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-strike', [await S(), await code()]);
+      T('a share link opens its build, which is no saved build', (await S()) === null && (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-strike;scopeBase=bo-egw-xpr-0', [await S(), await code()]);
       await pick('rings', 'ba-rg-high');
       await view('#home'); await view('#configurator'); await openSummary();
-      T('changes made to it stay when the configurator opens again (the shared build used to replace them)', (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-strike;rings=ba-rg-high', await code());
+      T('changes made to it stay when the configurator opens again (the shared build used to replace them)', (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-strike;rings=ba-rg-high;scopeBase=bo-egw-xpr-0', await code());
       await restore('Rifle A');
       await view('#home'); await view('#configurator'); await openSummary();
       T('a saved build opened since stays on screen when the configurator opens again', (await S()) === 'Rifle A' && (await code()) === codeA, [await S(), await code()]);
@@ -2432,6 +2433,7 @@ const fs = require('fs');
     await key('#gsx-zd-am-edit'); await typeIn('#gsx-zd-ed-lot', LOT, true); await key('#gsx-zd-ed-save');
     await page.evaluate(k => localStorage.removeItem(k), K10);
     await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+    await closeCard(); // the zero card is still open, and the next group's first click would land on it
   } catch (e) { all.push({ g: 'ammo', name: 'ammo checks ran', ok: false, got: String(e).slice(0, 300) }); }
 
   if (run('ammo3')) try {
