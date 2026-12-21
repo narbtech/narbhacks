@@ -47,8 +47,8 @@ hook('P6e', 'gsxArGuard'); hook('$6e', 'gsxArGuardBow')
 # ---------- slings: one smooth strap of woven webbing with sewn folds, swivels, adjuster, tab or pad (src/real_sling.js)
 rep('()=>rMe(hr,Vt,gt)', '()=>gsxSlingAR(hr,Vt,gt)')
 # the back sling point sat 34 mm under the buffer tube, which on skeleton stocks (BCM Gunfighter, STR) is the open
-# window: the swivel hung in mid-air. 21 mm puts it on the solid band of every stock's side
-rep('Te?-40:-34', 'Te?-40:-21')
+# window: the swivel hung in mid-air. Now it goes into the QD cup each stock draws (src/real_sling.js gsxSlRearPt)
+rep('[Te?-420:-330,Te?-40:-34,-(be+5)]', 'gsxSlRearPt(Le,Te,be)')
 # ---------- area-weighted crease normals: big flat faces stay flat next to small bevel facets (no more diagonal
 # shading bands across receivers, slides and frames); bevels and curves still blend smoothly
 rep('let o=Math.cos(e),s=(1+1e-10)*100,l=a/3,c=new Float64Array(l*3);', 'let o=Math.cos(e),s=(1+1e-10)*100,l=a/3,c=new Float64Array(l*3),gA=new Float64Array(l*3);')

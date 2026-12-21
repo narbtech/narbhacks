@@ -301,6 +301,14 @@ function gsxSlBuild(fn, face, opt) {
   return gsxByMat(out);
 }
 
+// the back sling point of an AR stock: in the QD cup the stock is drawn with (src/real_ar.js: x -312, y -24 on the
+// moulded stocks from the base's table, the sockets at -300, -12 on the SOPMOD), else on the solid band of its side
+function gsxSlRearPt(st, fixed, half) {
+  if (fixed) return [-420, -40, -(half + 5)];
+  if (st === "sopmod") return [-300, -12, -(half + 5)];
+  if (typeof K6e !== "undefined" && K6e[st] && !(typeof GSX_AR_STOCKS !== "undefined" && GSX_AR_STOCKS[st])) return [-312, -24, -(half + 5)];
+  return [-330, -21, -(half + 5)];
+}
 // AR-15: the same hang as the base's sling (a parabola from the front sling point to the back one, sagging 12% of
 // the length between them), so it meets the same sockets
 function gsxSlingAR(t, e, r) {
