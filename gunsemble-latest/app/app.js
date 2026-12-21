@@ -9357,6 +9357,8 @@ GSX_FIT_PLATES_HF.forEach(function (o) { gsxFitPlateById[o.id] = o; });
   g("beretta-92x-performance", "Beretta 92X Performance", "berP90Trij");
   g("beretta-92xi", "Beretta 92XI", "berP90Trij");
   g("beretta-m9a4-full-size", "Beretta M9A4 Full Size", "berP90Trij");
+  // the M9A4 Full Size has a 5.1 inch threaded barrel (Midwest Gun Works, Primary Arms): it opens on the 5 inch class slide
+  GSX_FIT_LO["beretta-m9a4-full-size"].slide = "hf-sl-long-optic";
   g("beretta-m9a4-centurion", "Beretta M9A4 Centurion", "berP90Trij");
   var gs = function (id, sys, name, src) { GSX_FIT_GUNS[id] = { sys: sys, name: name, src: src }; GSX_FIT_LO[id] = Object.assign({}, GSX_FIT_LO[id] || {}, { slide: "hf-sl-optic" }); };
   var gl = function (id, sys, name, src) { gs(id, sys, name, src); GSX_FIT_LO[id].slide = "hf-sl-long-optic"; }; // 5 inch class guns
@@ -10128,7 +10130,7 @@ try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxL
 // forend, stock, rail, muzzle, optic and cuff slots, and the rimfire rifle's action, stock, barrel, magazine, rail and
 // optic slots, and the classic semi-automatic's stock, barrel, muzzle, handguard, magazine, trigger, sights and optic
 // mount slots, and the break-action shotgun's barrels, chokes, stock, forend and optic slots, and the revolver's barrel
-// and cylinder slots.
+// and cylinder slots, and the hammer-fired pistol's slide and barrel slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -10452,7 +10454,15 @@ function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.sup
     ptColtPy: M("https://www.colt.com/detail-page/colt-python-425", "Colt", "Python: offered with 3, 4.25, 5, 6 and 8-inch barrels and as the 2.5-inch Classic Python; a vented barrel with a full-length lug; a polished stainless steel frame"),
     ptSw642: M("https://shop.smith-wesson.com/j-frame-103810/", "Smith & Wesson", "Model 642 No Internal Lock, 103810: 1.88-inch barrel, five shots, small (J) frame, aluminum frame, stainless steel barrel and cylinder, rated for continuous +P use"),
     ptRgSbh: M("https://www.ruger.com/products/newModelSuperBlackhawkStandard/models.html", "Ruger", "New Model Super Blackhawk models: 0802 and 0804 with 7.50-inch barrels, 0806 and 0807 with 10.50-inch, 0810 and 0811 with 5.50-inch, 0813 and 0814 with 4.62-inch; all .44 Rem Mag, six shots"),
-    ptRgFit: M("https://ruger.com/service/partsService.html", "Ruger", "Parts and service: Ruger fits new cylinders to single and double-action revolvers, $50 per cylinder; parts restricted to factory installation are not sold")
+    ptRgFit: M("https://ruger.com/service/partsService.html", "Ruger", "Parts and service: Ruger fits new cylinders to single and double-action revolvers, $50 per cylinder; parts restricted to factory installation are not sold"),
+    // hammer-fired pistols (read 2026-12-21)
+    ptBerM9a4: M("https://www.beretta.com/en-us/m9a4-full-size/", "Beretta", "M9A4 Full Size (FA0060): universal decock-only (G) slide with integral optic cuts and blanking covers, five optic plate styles sold separately; Vertec frame; 3-slot Picatinny rail; 15 or 18-round magazines"),
+    ptMgwM9a4: M("https://www.midwestgunworks.com/page/mgwi/prod/js92m9a4gm", "Midwest Gun Works", "Beretta M9A4 G (JS92M9A4GM): 5.1-inch barrel threaded 1/2x28, 18 rounds, three magazines, proprietary slide cut with a blank plate"),
+    ptBer90Models: M("https://www.beretta.com/en-us/product/beretta-90-series-rdo-plate--trijicon-pattern-EUS03052", "Beretta", "90 Series optic plate kit (EUS03052): names the 92X Centurion, 92GTS, 92X Compact, M9A4 Centurion, 92X RDO Full Size, M9A4, M9A4 Compact, 92X Performance and 92XI, each its own model"),
+    ptCzS2Series: M("https://www.czfirearms.com/en-us/products/pistols/cz-shadow-2-series", "CZ", "CZ Shadow 2 series: the Shadow 2 OR, Shadow 2 Compact, Shadow 2 Carry and Shadow 2 Orange OR are separate models"),
+    ptBrS2or: M("https://www.brownells.com/guns/handguns/semi-auto-handguns/shadow-2-optic-ready-9mm-191-4.89/", "Brownells", "CZ Shadow 2 Optic Ready (91251): 4.89-inch cold-hammer-forged barrel, blued, not threaded"),
+    ptCzP09c: M("https://www.czfirearms.com/en-us/products/pistols/cz-p-09-nocturne-series/cz-p-09-c-nocturne", "CZ", "CZ P-09 C Nocturne: hammer-fired, DA/SA, optics-ready compact; the SR models are the series' suppressor-ready versions"),
+    ptBrP09c: M("https://www.brownells.com/guns/handguns/semi-auto-handguns/p-09-c-nocturne-9mm-luger-semi-auto-handgun/", "Brownells", "CZ P-09 C Nocturne (91660): 3.74-inch cold-hammer-forged barrel; optics-ready interface for Shield RMS and Holosun K footprints without a plate")
   });
 })();
 var GSX_PARTS_RV = {
@@ -10466,6 +10476,24 @@ var GSX_PARTS_RV = {
     barrel: { text: "Ruger sells the Super Blackhawk with a 4.62, 5.5, 7.5 or 10.5-inch barrel, each its own model (this is the 7.5-inch 0802), so the barrel's length comes with the model.", src: ["ptRgSbh"] },
     cylinder: { text: "The Super Blackhawk's unfluted six-shot cylinder is Ruger's own, and Ruger fits replacement cylinders at the factory, so a cylinder made for another revolver does not fit it.", src: ["ptRgSbh", "ptRgFit"] } } }
 };
+// Hammer-fired pistols with a featured build keep the slide and barrel they are sold with: the maker sells each length
+// as its own model. The slides stay the platform's own (hf-sl-optic, hf-sl-long-optic: the optic fit in real_fit_hf.js
+// reads them); the barrels are factory copies (real_home_builds.js).
+var GSX_PARTS_HF = {
+  "beretta-m9a4-full-size": { own: {
+    slide: { text: "Beretta builds the M9A4 Full Size around this optics-ready slide. A 92 with another slide is another model (the M9A4 Centurion and Compact, the 92X Performance), so the slide comes with the model.", src: ["ptBerM9a4", "ptBer90Models"] },
+    barrel: { text: "The M9A4 Full Size comes with a 5.1-inch barrel threaded 1/2x28. Beretta's other barrel lengths come on other models, so the barrel comes with the model.", src: ["ptMgwM9a4", "ptBer90Models"] } } },
+  "cz-shadow-2-optics-ready": { own: {
+    slide: { text: "CZ builds the Shadow 2 OR with this optics-ready slide. The Shadow 2 Compact and Carry are other models, so the slide comes with the model.", src: ["ptCzS2Series"] },
+    barrel: { text: "The Shadow 2 OR comes with a 4.89-inch cold-hammer-forged barrel, not threaded. CZ's other Shadow 2 lengths are other models, so the barrel comes with the model.", src: ["ptBrS2or", "ptCzS2Series"] } } },
+  "cz-p-09-c-nocturne": { own: {
+    slide: { text: "CZ builds the P-09 C Nocturne with this slide, cut for Shield RMS and Holosun K red dots with no plate. A longer slide belongs to another model, so the slide comes with the model.", src: ["ptBrP09c", "ptCzP09c"] },
+    barrel: { text: "The P-09 C Nocturne comes with a 3.74-inch barrel, not threaded. CZ's threaded barrels come on the SR models, so the barrel comes with the model.", src: ["ptBrP09c", "ptCzP09c"] } } }
+};
+function gsxPartsHf(build, slotId, o, fa, gun) {
+  var V = GSX_PARTS_HF[fa.id], w = V && V.own ? V.own[slotId] : null;
+  return w ? { text: w.text, src: w.src } : null;
+}
 function gsxPartsRv(build, slotId, o, fa, gun) {
   var V = GSX_PARTS_RV[fa.id], w = V && V.own ? V.own[slotId] : null;
   return w ? { text: w.text, src: w.src } : null;
@@ -10482,7 +10510,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction" && plat !== "revolver") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction" && plat !== "revolver" && plat !== "hammer") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -10519,6 +10547,7 @@ function gsxPartsNo(build, slotId, o, def) {
     if (plat === "classic") return gsxPartsClassic(build, slotId, o, fa, gun, rq);
     if (plat === "breakaction") return gsxPartsBreak(build, slotId, o, fa, gun);
     if (plat === "revolver") return gsxPartsRv(build, slotId, o, fa, gun);
+    if (plat === "hammer") return gsxPartsHf(build, slotId, o, fa, gun);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -10556,7 +10585,8 @@ function gsxPartsGu(def, build, slot, opt) {
     def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) :
     def.id === "classic" ? !/^(stock|barrel|muzzle|handguard|magazine|trigger|sights|opticMount)$/.test(slot.id) :
     def.id === "breakaction" ? !/^(barrels|chokes|stock|forend|optic)$/.test(slot.id) :
-    def.id === "revolver" ? !/^(barrel|cylinder)$/.test(slot.id) : true) return null;
+    def.id === "revolver" ? !/^(barrel|cylinder)$/.test(slot.id) :
+    def.id === "hammer" ? !/^(slide|barrel)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
@@ -10564,7 +10594,7 @@ function gsxPartsGu(def, build, slot, opt) {
   return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1, tag: no.tag || "See the reason" }) : gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, rv: GSX_PARTS_RV, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, rv: GSX_PARTS_RV, hf: GSX_PARTS_HF, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
 
 // ---------- optic fit on the revolver platform (2026-12-20, Dominic: every firearm gets only the optics that fit it,
 // with the mounts or plates each one needs, researched maker by maker).
@@ -12016,7 +12046,11 @@ function gsxShopWithGun(def, build) {
 // GSX_FEAT_TXT[optionId] = { what, when }: a part's card text, used where a build does not write its own;
 // GSX_FEAT_FIN[firearmId] = { finish zone: finish id }: the colors the firearm ships in (the base starts every rifle of
 //   a platform in the platform's default colors, e.g. every AK in brown laminate).
-var GSX_FEAT_ADD = {}, GSX_FEAT_SUM = {}, GSX_FEAT_TXT = {}, GSX_FEAT_FIN = {};
+// GSX_FEAT_ZONES[platform] = { finish zone: [finish ids] }: colors a platform's zone lacks that a featured firearm
+//   ships in (the hammer-fired platform had no flat dark earth for the Beretta M9A4's slide and frame).
+// GSX_FEAT_LEN[firearmId] = [inches, name]: a firearm drawn on the platform's nearest slide (the hammer-fired pistol's
+//   4.4 and 5 inch slides, the 1911's four) shows its own barrel length and slide on its size button (gsxQuickModel).
+var GSX_FEAT_ADD = {}, GSX_FEAT_SUM = {}, GSX_FEAT_TXT = {}, GSX_FEAT_FIN = {}, GSX_FEAT_ZONES = {}, GSX_FEAT_LEN = {};
 // BCM's RECCE-16 MCMR ships with BCM's Mod 0 compensator, Mod 3 grip and Gunfighter charging handle (Rainier Arms);
 // the RPR has a folding, adjustable stock and a threaded medium-contour barrel (Ruger). The A300 Ultima Patrol's
 // factory Picatinny rail (American Rifleman) is in the shotgun optic fit (real_fit_sg.js).
@@ -12157,6 +12191,8 @@ function gsxFeatAugment(def) {
     if (def.id === "bolt")
       add("rings", "ba-rg-auto", "fx-rg-vortex-pmr34", { brand: "Vortex", name: "Precision Matched Rings, 34 mm, 1.26\" high", price: 158.49,
         blurb: "Matched pair of 34 mm rings, tall enough for a 56 mm objective." });
+    var Z = GSX_FEAT_ZONES[def.id];
+    if (Z) (def.finishZones || []).forEach(function (z) { (Z[z.id] || []).forEach(function (f) { if (z.options.indexOf(f) < 0) z.options.push(f); }); });
     (GSX_FEAT_ADD[def.id] || []).forEach(function (a) {
       add(a[0], a[1], a[2], a[3] || {});
       if (a[4] && typeof GSX_CANS !== "undefined") try {
@@ -14868,6 +14904,9 @@ gsxBuildFactory("m1911", "kimber-kds9c-black", "kds9c", {
 GSX_FEAT_FIN["staccato-p"] = { slide: "nitride", metal: "nitride", grips: "rubber" };
 GSX_FEAT_FIN["dan-wesson-kodiak"] = { slide: "tungsten", metal: "nitride", grips: "g10" };
 GSX_FEAT_FIN["kimber-kds9c-black"] = { slide: "nitride", metal: "nitride", grips: "g10" };
+// drawn on the Commander-length frame (4.25"): the size button gives each one's own barrel
+GSX_FEAT_LEN["staccato-p"] = [4.4, "Staccato's optic-ready P slide, 4.4\" bull barrel"];
+GSX_FEAT_LEN["kimber-kds9c-black"] = [4.09, "Kimber's optics-ready KDS9c slide, 4.09\" barrel"];
 
 // ---------- where to buy each part and gun (src/real_buy.js), every page read 2026-12-21
 Object.assign(GSX_BUY, {
@@ -15091,6 +15130,128 @@ GSX_FEAT.push(
     ] }
 );
 
+// More hammer-fired pistols (12-21), after the FNX-45 Tactical: Beretta M9A4, CZ Shadow 2 OR, CZ P-09 C Nocturne (all
+// 9mm). Every page below was read 2026-12-21 unless its line says otherwise.
+gsxBuildFaPrice("beretta-m9a4-full-size", 1149, "retail", "Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/js92m9a4gm", "Beretta M9A4 G 9mm 5.1\" 18rd, tan, optics ready, threaded (JS92M9A4GM)");
+gsxBuildFaPrice("cz-shadow-2-optics-ready", 1439.99, "retail", "Brownells", "https://www.brownells.com/guns/handguns/semi-auto-handguns/shadow-2-optic-ready-9mm-191-4.89/", "CZ Shadow 2 Optic Ready 9mm 19+1 4.89\" (91251)");
+gsxBuildFaPrice("cz-p-09-c-nocturne", 566.99, "retail", "Brownells", "https://www.brownells.com/guns/handguns/semi-auto-handguns/p-09-c-nocturne-9mm-luger-semi-auto-handgun/", "CZ P-09 C Nocturne 9mm 3.74\" with two 15-round magazines (91660)");
+gsxBuildPrice("fit-egw-s2-rmr", 49.99, "msrp", "EGW", "https://egwguns.com/trijicon-rmr-sight-for-cz-shadow-2-compact-shadow-2-p10c-p10f-p10s-optics-ready/", "EGW plate 49562 for the CZ Shadow 2 OR cut: Trijicon RMR and SRO, Holosun 407C and 507C");
+gsxBuildPrice("fit-ber90-trij", 69, "msrp", "Beretta", "https://www.beretta.com/en-us/product/beretta-90-series-rdo-plate--trijicon-pattern-EUS03052", "Beretta 90 Series Red Dot Optic Plate Kit, Trijicon footprint (EUS03052)", "2026-12-20");
+
+gsxBuildSrc("mgwM9a4", "Midwest Gun Works: Beretta M9A4 G 9mm 5.1\" 18rd, tan, optics ready, threaded (JS92M9A4GM), $1,149.00, sold out when read 12-21: 5.1\" barrel threaded 1/2x28, 18 rounds, three sand-resistant magazines, aluminum frame, polymer grips and an extra wrap-around grip, removable night sights, a proprietary slide cut with a blank plate, decock-only levers, a 3-slot Picatinny rail, a beveled magazine well", "https://www.midwestgunworks.com/page/mgwi/prod/js92m9a4gm");
+gsxBuildSrc("paM9a4", "Primary Arms: Beretta M9A4 Optic Ready 9mm with threaded barrel, 5.1\", FDE, 3x 18rd mags (JS92M9A4GM), $1,149.00, out of stock when read 12-21: 1/2x28 thread, Cerakote flat dark earth, Type G decocker, XTREME short-reset trigger, dovetailed tritium night sights; five optic plates sold separately", "https://www.primaryarms.com/beretta-m9a4-optic-ready-9mm-pistol-with-threaded-barrel-5-1-fde-3x-18rd-mags");
+gsxBuildSrc("mgwM9a4Tg", "Midwest Gun Works: Beretta M9A4 Thin Grips (JGM9A4TG), $12.95, sold out when read 12-21: Beretta's factory grips for the M9A4 series in 9mm, molded from flat dark earth polymer with the Beretta logo", "https://midwestgunworks.com/page/mgwi/prod/jgm9a4tg");
+gsxBuildSrc("berM9a4", "Beretta: M9A4 Full Size (FA0060), starting from $1,249.00 when read 12-21: universal decock-only (G) slide, enhanced short-reset Xtreme trigger, removable front sight and dovetailed tritium night sights, Vertec frame with thin grips, built-in 3-slot Picatinny rail, FDE finish, 15 or 18-round magazines; the slide's optic cut ships with blanking covers and five plate styles are sold separately (optic not included)", "https://www.beretta.com/en-us/m9a4-full-size/");
+gsxBuildSrc("berPlTrij", "Beretta: 90 Series Red Dot Optic Plate Kit, Trijicon footprint (EUS03052), $69.00 when read 12-20: for the optic-ready 92X, 92GTS, M9A4 and 92XI slides", "https://www.beretta.com/en-us/product/beretta-90-series-rdo-plate--trijicon-pattern-EUS03052");
+gsxBuildSrc("slTlr1Fit", "Streamlight: TLR-1 / TLR-2 series compatibility list (revised 02/11/2025): Vertec, 92A1, 96A1, M9A1, M9A3, M9A4 and 92X with the 1913 rail key", "https://www.streamlight.com/docs/default-source/compatibility-list/tlr_compatibility_list.pdf?sfvrsn=2");
+gsxBuildSrc("brS2or", "Brownells: CZ Shadow 2 Optic Ready 9mm 19+1 4.89\" (91251), $1,439.99, in stock when read 12-21: cold-hammer-forged blued barrel, not threaded; 8.53\" long; 46.5 oz; fiber-optic front and a serrated black HAJO rear, click-adjustable for elevation and drift-adjustable for windage; steel frame in black Polycoat; nitride slide; thin checkered blue aluminum grips; ambidextrous manual safety", "https://www.brownells.com/guns/handguns/semi-auto-handguns/shadow-2-optic-ready-9mm-191-4.89/");
+gsxBuildSrc("paS2or", "Primary Arms: CZ Shadow 2 Optic Ready 9mm, 4.89\", blue, 3x 19rd mags (91251), $1,459.99, in stock when read 12-21: red fiber-optic front, adjustable rear, blue aluminum grips, ambidextrous safety, a swappable three-position extended magazine release", "https://www.primaryarms.com/cz-75-shadow-2-9mm-pistol-blue-grips-19-round");
+gsxBuildSrc("czS2orX", "CZ: Shadow 2 OR, from $1,649 MSRP (page copy of 12-18): DA 10.3 lbf, SA 3.3 lbf; the Optics-Ready model, made for the IPSC Production Optics division", "https://www.czfirearms.com/en-us/products/pistols/cz-shadow-2-series/cz-shadow-2-or");
+gsxBuildSrc("egwS2Pl", "EGW: plate 49562 for the factory optics-ready cut of the CZ Shadow 2 OR, Shadow 2 Compact OR and P-10 C, F and S OR, $49.99, in stock when read 12-21: Trijicon RMR, RMR HD and SRO; Holosun 407C, 507C, 508T and 507Comp; 7075 aluminum, Type III hardcoat; two 6-32 screws; minor fitting may be needed and EGW recommends a qualified gunsmith install and check it", "https://egwguns.com/trijicon-rmr-sight-for-cz-shadow-2-compact-shadow-2-p10c-p10f-p10s-optics-ready/");
+gsxBuildSrc("brP09c", "Brownells: CZ P-09 C Nocturne 9mm 3.74\" (91660, two 15-round magazines), $566.99, in stock when read 12-21: cold-hammer-forged barrel; 7.3\" long, 5.4\" high, 1.5\" wide; 26.1 oz; luminescent three-dot sights; an optics-ready interface for Shield RMS and Holosun K footprints, no plate; fiberglass-reinforced polymer frame with three backstraps; interchangeable ambidextrous safety levers and a decocker; MIL-STD-1913 rail; Omega trigger, SA 4.7 lb, DA 9.9 lb", "https://www.brownells.com/guns/handguns/semi-auto-handguns/p-09-c-nocturne-9mm-luger-semi-auto-handgun/");
+gsxBuildSrc("czP09c", "CZ: P-09 C Nocturne, from $649 MSRP (page copy of 12-10): hammer-fired, DA/SA, SA 4.7 lbs, DA 9.9 lbs; user-swappable safety and decocking levers; fiberglass-reinforced polymer frame", "https://www.czfirearms.com/en-us/products/pistols/cz-p-09-nocturne-series/cz-p-09-c-nocturne");
+gsxBuildSrc("czNoctX", "CZ: CZ presents the new CZ P-09 Nocturne series (Aug 15, 2024): an Optics-Ready interface compatible with Shield RMS and Holosun K footprints, to mount optics directly on the slide", "https://www.czfirearms.com/news/cz-presents-the-new-cz-p-09-nocturne-series");
+gsxBuildSrc("sfX300", "SureFire: X300U-B, $379.00 to $399.00 when read 12-21: 1,000 lumens, 11,300 candela, two 123A batteries, 1.25 hours on high, 4.1 oz, 3.76 in long; attaches to Universal and Picatinny accessory rails", "https://surefire.com/x300u-b");
+
+// ---------- how each pistol ships. The slides stay the platform's own (the optic fit in real_fit_hf.js reads them).
+gsxBuildFactory("hammer", "beretta-m9a4-full-size", "m9a4", {
+  frame: ["hf-fr-alloy", "Beretta", "Vertec-style aluminum frame with a 3-slot Picatinny rail", "A straight Vertec backstrap, thin grips, a beveled magazine well and a three-slot Picatinny rail. It is the serialised part."],
+  barrel: ["hf-bb-thr", "Beretta", "5.1\" barrel, threaded 1/2x28", "Stands out ahead of the slide, threaded 1/2x28 for a muzzle device or suppressor."],
+  trigger: ["hf-tr-srt", "Beretta", "Xtreme short-reset trigger", "Beretta's short-reset trigger: a long double-action pull, then short single-action pulls."],
+  controls: ["hf-ct-decock", "Beretta", "Decock-only (G) levers", "The levers on the slide only lower the hammer; there is no manual safety to switch off."],
+  grips: ["hf-gr-poly", "Beretta", "Vertec-style thin grips", "Thin flat dark earth polymer panels, aggressively textured; an extra wrap-around grip comes in the box."],
+  magazine: ["hf-mag-17", "Beretta", "18-round sand-resistant magazine", "One of the three 18-round magazines in the box.", { rounds: 18 }],
+  sights: ["hf-ps-night", "Beretta", "Dovetailed tritium night sights", "Tritium front and rear in dovetails; the front sight is removable."],
+}, "Beretta's M9A4 Full Size: the M9's design with an optics-ready slide, a decock-only (G) slide, a short-reset trigger, a Vertec-style straight backstrap, a 5.1-inch barrel threaded 1/2x28 and 18-round magazines, in flat dark earth.");
+gsxBuildFactory("hammer", "cz-shadow-2-optics-ready", "s2or", {
+  frame: ["hf-fr-steel", "CZ", "Steel frame, black Polycoat", "Much of the pistol's 46.5 ounces, which keeps it flat between shots. It is the serialised part."],
+  barrel: ["hf-bb-std", "CZ", "4.89\" cold-hammer-forged barrel", "Blued and not threaded."],
+  trigger: ["hf-tr-da", "CZ", "Double-action/single-action trigger, 10.3 lb and 3.3 lb", "CZ's figures: a 10.3-pound double-action pull for the first shot, then a 3.3-pound single action."],
+  controls: ["hf-ct-ambi", "CZ", "Ambidextrous manual safety", "A thumb safety on each side of the frame."],
+  grips: ["hf-gr-alu", "CZ", "Thin blue aluminum grips", "Checkered aluminum panels, thinner than polymer ones."],
+  magazine: ["hf-mag-20", "CZ", "19-round magazine", "One of the three 19-round magazines Primary Arms lists in the box.", { rounds: 19 }],
+  sights: ["hf-ps-fiber", "CZ", "Red fiber-optic front, adjustable HAJO rear", "The rear clicks for elevation and drifts for windage. It sits on the cover plate an optic plate replaces."],
+}, "CZ's all-steel Shadow 2 in its optics-ready version: a 4.89-inch cold-hammer-forged barrel, a 3.3-pound single-action pull, ambidextrous thumb safeties, blue aluminum grips and 19-round magazines, made for IPSC's Production Optics division.");
+gsxBuildFactory("hammer", "cz-p-09-c-nocturne", "p09c", {
+  frame: ["hf-fr-alloy", "CZ", "Polymer frame with a MIL-STD-1913 rail", "Fiberglass-reinforced polymer with three interchangeable backstraps. It is the serialised part."],
+  barrel: ["hf-bb-std", "CZ", "3.74\" cold-hammer-forged barrel", "Not threaded; CZ's suppressor-ready SR models have the threaded barrel."],
+  trigger: ["hf-tr-da", "CZ", "Omega double-action/single-action trigger", "CZ's figures: single action 4.7 lb, double action 9.9 lb."],
+  controls: ["hf-ct-decock", "CZ", "Ambidextrous decocking levers", "Decocking levers on both sides; CZ makes them swappable for manual safety levers."],
+  grips: ["hf-gr-poly", "CZ", "Polymer grip with three backstraps"],
+  magazine: ["hf-mag-15", "CZ", "15-round magazine", "One of the two 15-round magazines in the box."],
+  sights: ["hf-ps-3dot", "CZ", "Luminescent three-dot sights", "Three dots that glow after they have been in the light."],
+}, "CZ's compact hammer-fired 9mm: a fiberglass-reinforced polymer frame, a 3.74-inch barrel, 15-round magazines and a slide that takes Shield RMS and Holosun K-footprint red dots directly, with no plate.");
+GSX_FEAT_ZONES.hammer = { slide: ["fde"], metal: ["fde"] };
+// Beretta's own M9A4 thin grips (JGM9A4TG) are "molded from sturdy flat dark earth polymer" (Midwest Gun Works)
+GSX_FEAT_FIN["beretta-m9a4-full-size"] = { slide: "fde", metal: "fde", grips: "fde" };
+GSX_FEAT_FIN["cz-shadow-2-optics-ready"] = { slide: "nitride", metal: "black" };
+GSX_FEAT_FIN["cz-p-09-c-nocturne"] = { slide: "black", metal: "black" };
+// each is drawn on the platform's 4.4 or 5 inch slide; the size button gives its own barrel
+GSX_FEAT_LEN["beretta-m9a4-full-size"] = [5.1, "Beretta's optics-ready M9A4 slide, 5.1\" threaded barrel"];
+GSX_FEAT_LEN["cz-shadow-2-optics-ready"] = [4.89, "CZ's optics-ready Shadow 2 slide, 4.89\" barrel"];
+GSX_FEAT_LEN["cz-p-09-c-nocturne"] = [3.74, "CZ's compact slide, cut for Shield RMS and Holosun K dots, 3.74\" barrel"];
+
+// ---------- where to buy (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:beretta-m9a4-full-size": [["Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/js92m9a4gm", 1149],
+    ["Primary Arms", "https://www.primaryarms.com/beretta-m9a4-optic-ready-9mm-pistol-with-threaded-barrel-5-1-fde-3x-18rd-mags", 1149],
+    ["Beretta", "https://www.beretta.com/en-us/m9a4-full-size/", 1249, "maker"]],
+  "fa:cz-shadow-2-optics-ready": [["Brownells", "https://www.brownells.com/guns/handguns/semi-auto-handguns/shadow-2-optic-ready-9mm-191-4.89/", 1439.99],
+    ["Primary Arms", "https://www.primaryarms.com/cz-75-shadow-2-9mm-pistol-blue-grips-19-round", 1459.99],
+    ["CZ", "https://www.czfirearms.com/en-us/products/pistols/cz-shadow-2-series/cz-shadow-2-or", 1649, "maker"]],
+  "fa:cz-p-09-c-nocturne": [["Brownells", "https://www.brownells.com/guns/handguns/semi-auto-handguns/p-09-c-nocturne-9mm-luger-semi-auto-handgun/", 566.99],
+    ["CZ", "https://www.czfirearms.com/en-us/products/pistols/cz-p-09-nocturne-series/cz-p-09-c-nocturne", 649, "maker"]],
+  "fit-ber90-trij": [["Beretta", "https://www.beretta.com/en-us/product/beretta-90-series-rdo-plate--trijicon-pattern-EUS03052", 69, "maker"]],
+  "fit-egw-s2-rmr": [["EGW", "https://egwguns.com/trijicon-rmr-sight-for-cz-shadow-2-compact-shadow-2-p10c-p10f-p10s-optics-ready/", 49.99, "maker"]],
+});
+GSX_FEAT.push(
+  { id: "m9a4", type: "handgun", tab: "Beretta M9A4", role: "Duty 9mm with a dot and a light", cal: "9MM", plat: "hammer", fa: "beretta-m9a4-full-size",
+    title: "Beretta M9A4 with an RMR and a light", gun: "Beretta M9A4 (JS92M9A4GM) · 9mm · 5.1\" threaded barrel · 18+1",
+    blurb: "The M9's newest descendant: an optics-ready 92 in flat dark earth with a decock-only slide, 18-round magazines and a threaded barrel. Here it carries a Trijicon RMR on Beretta's own plate and a Streamlight TLR-1 HL.",
+    gunWhat: "A double-action/single-action 9mm on Beretta's 92 design: a slide cut for Beretta's red dot plates, decock-only (G) levers and no manual safety, a short-reset Xtreme trigger, a Vertec-style straight backstrap with thin flat dark earth polymer grips, dovetailed tritium night sights, a three-slot Picatinny rail and a 5.1-inch barrel threaded 1/2x28. The slide and frame are in flat dark earth Cerakote.",
+    gunWhen: "For someone who wants the M9's feel with a red dot and a light, at home or in training: the first shot is a long double-action pull, the rest are short single-action pulls, and the decocker lowers the hammer with no safety lever to remember.",
+    gunBox: ["Three 18-round magazines, tritium night sights, an extra wrap-around grip and a blanking cover on the optic cut", ["mgwM9a4", "berM9a4"]],
+    gunLinks: [["Midwest Gun Works", "mgwM9a4", "$1,149"], ["Primary Arms", "paM9a4", "$1,149"], ["Beretta", "berM9a4", "from $1,249"]],
+    parts: [
+      { slot: "optic", id: "po-rmr", what: "Trijicon RMR Type 2: the open red dot that duty pistols are measured against, on the M9A4's slide through Beretta's Trijicon-footprint plate.",
+        when: "In low light or in a hurry, one dot on the target is faster to use than lining up a front and a rear sight." },
+      { slot: "opticPlate", id: "fit-ber90-trij", tie: "optic", what: "Beretta's own plate kit (EUS03052) for Trijicon-footprint sights, with its screws. It takes the blanking cover's place on the slide.",
+        when: "The M9A4's cut takes one of Beretta's five plates; this is the one for the RMR, and for the SRO and Holosun's 507C too. No plate comes with the pistol.",
+        links: [["Beretta: Trijicon-footprint plate", "berPlTrij"]] },
+      { slot: "light", id: "pl-tlr1", what: "Streamlight TLR-1 HL: 1,000 lumens and 20,000 candela from two CR123A batteries, on the M9A4's Picatinny rail. Streamlight's fit list names the M9A4 with its 1913 rail key.",
+        when: "Home defense at night: see who is in the room before anything else.",
+        links: [["Streamlight: TLR-1 fit list", "slTlr1Fit"]] },
+    ] },
+  { id: "s2or", type: "handgun", tab: "CZ Shadow 2 OR", role: "Steel-frame match pistol", cal: "9MM", plat: "hammer", fa: "cz-shadow-2-optics-ready",
+    title: "CZ Shadow 2 OR with a Trijicon SRO", gun: "CZ Shadow 2 OR (91251) · 9mm · 4.89\" barrel · 19+1",
+    blurb: "CZ's all-steel competition pistol in its optics-ready version, made for IPSC's Production Optics division. Here it carries a Trijicon SRO, the big-window dot, on EGW's aluminum plate.",
+    gunWhat: "A 46.5-ounce, steel-framed double-action/single-action 9mm: a 4.89-inch cold-hammer-forged barrel, a 10.3-pound double-action and 3.3-pound single-action pull (CZ's figures), thumb safeties on both sides, thin blue aluminum grips, a red fiber-optic front sight and an adjustable HAJO rear. The slide is cut for optic plates.",
+    gunWhen: "Matches: the steel frame's weight soaks up recoil and the light single-action pull helps on fast, precise shots. At 46.5 ounces it is a range and match gun more than a carry gun.",
+    gunBox: ["Three 19-round magazines, a red fiber-optic front sight and an adjustable rear sight", ["paS2or", "brS2or"]],
+    gunLinks: [["Brownells", "brS2or", "$1,439.99"], ["Primary Arms", "paS2or", "$1,459.99"], ["CZ", "czS2orX", "from $1,649 MSRP"]],
+    parts: [
+      { slot: "optic", id: "gx-trij-sro", what: "Trijicon SRO with a 2.5 MOA red dot: a large round window, a CR2032 battery loaded from the top so the sight stays on the slide, and windage and elevation set by hand in 1 MOA clicks.",
+        when: "A big window makes the dot easier to find when the pistol comes up fast between targets." },
+      { slot: "opticPlate", id: "fit-egw-s2-rmr", tie: "optic", what: "EGW's 7075 aluminum plate (49562) for RMR-footprint sights on the Shadow 2 OR's factory cut, with two screws.",
+        when: "It replaces CZ's cover plate, and the rear sight comes off with that cover, so the SRO becomes the sight. EGW says minor fitting may be needed and recommends a gunsmith install and check it.",
+        links: [["EGW: plate 49562", "egwS2Pl"]] },
+    ] },
+  { id: "p09c", type: "handgun", tab: "CZ P-09 C Nocturne", role: "Compact 9mm with an enclosed dot", cal: "9MM", plat: "hammer", fa: "cz-p-09-c-nocturne",
+    title: "CZ P-09 C Nocturne with an EPS Carry", gun: "CZ P-09 C Nocturne (91660) · 9mm · 3.74\" barrel · 15+1",
+    blurb: "A compact hammer-fired 9mm whose slide takes a red dot directly, with no plate. Here it wears Holosun's enclosed EPS Carry and a SureFire X300U-B.",
+    gunWhat: "A double-action/single-action compact with a fiberglass-reinforced polymer frame and a 3.74-inch cold-hammer-forged barrel: 26.1 ounces, a 4.7-pound single-action and 9.9-pound double-action pull (CZ). The slide is cut for Shield RMS and Holosun K-footprint dots, and the frame has a MIL-STD-1913 rail, three backstraps and decocking levers that swap for safety levers.",
+    gunWhen: "A compact for the nightstand, the car or a duty-style holster: small enough to handle easily, with a rail for a full-size light.",
+    gunBox: ["Two 15-round magazines and three backstraps", ["brP09c"]],
+    gunLinks: [["Brownells", "brP09c", "$566.99"], ["CZ", "czP09c", "from $649 MSRP"], ["CZ: the Nocturne series", "czNoctX"]],
+    parts: [
+      { slot: "optic", id: "po-eps", what: "Holosun EPS Carry: a red dot sealed inside its own housing, screwed straight onto the slide's K-footprint cut with no plate.",
+        when: "Enclosed, so rain, lint and dust cannot settle on the emitter and block the dot: a good match for a pistol that rides in a holster." },
+      { slot: "light", id: "pl-x300", what: "SureFire X300U-B: 1,000 lumens and 11,300 candela from two 123A batteries, on the frame's MIL-STD-1913 rail. SureFire says it fits Picatinny and Universal rails.",
+        when: "See and identify what is in a dark room before anything else.",
+        links: [["SureFire: X300U-B", "sfX300"]] },
+    ] }
+);
+
 // ---------- The home page made simple (Dominic, 2026-12-20): "i want it to be able to choose which firearms the type
 // and then once you click on it you can then choose barrel length etc. ... i dont want the user to have to click around
 // a lot and look for stuff ... most of the users wont be tech savvy."
@@ -15190,7 +15351,8 @@ var GSX_QUICK = {
       ["light", "Light", [[null, "None"], ["pl-tlr7", "Compact light"], ["pl-x300", "Full-size light"]]],
       ["muzzle", "Muzzle", [[null, "None"], ["pm-comp", "Compensator"], ["pm-can", "Suppressor"]]],
     ] },
-  hammer: { len: "slide", lenNames: { "4.4": "Service", "5": "Competition" }, rows: [
+  // keep: a quick button never changes the frame (a light button would put a compact on the full-size railed frame)
+  hammer: { len: "slide", keep: ["frame"], lenNames: { "4.4": "Service", "5": "Competition" }, rows: [
     ["grips", "Grips", [["hf-gr-poly", "Polymer"], ["hf-gr-g10", "G10"], ["hf-gr-walnut", "Walnut"], ["hf-gr-alu", "Aluminum"]]],
     ["optic", "Optic", [[null, "Iron sights"], ["po-507c", "Red dot"], ["po-rmr", "Trijicon RMR"]]],
     ["light", "Light", [[null, "None"], ["pl-tlr7", "Compact light"], ["pl-x300", "Full-size light"]]],
@@ -15240,8 +15402,19 @@ function gsxQuickLen(o) { var p = o && o.p; var v = p ? (p.len != null ? p.len :
 function gsxQuickCal(o) { return o && o.p && o.p.cal === "300blk" ? "300blk" : "556"; }
 function gsxQuickLenText(v) { return (Math.round(v * 100) / 100) + '"'; }
 // A part made for one factory gun shows only on that gun (gsxFeatOnlyHide in real_home.js), and a part that does not fit
-// the firearm on the build (gsxPartsNo, real_fit_parts.js) is not offered at all; a "check" verdict keeps its button
-function gsxQuickHidden(build, o, slotId, def) { try { if (gsxFeatOnlyHide(build, o)) return true; var no = slotId && gsxPartsNo(build, slotId, o, def); return !!(no && !no.check); } catch (e) { return false; } }
+// the firearm on the build (gsxPartsNo, real_fit_parts.js) is not offered at all; a "check" verdict keeps its button.
+// The builder's own lists leave out what the fit rules find no way to mount (gsxFitHide, real_fit.js: a red dot whose
+// footprint the slide's cut and its makers' plates don't take, as on the P-09 C Nocturne's RMS/K cut), so the buttons do
+// too; the part already on the build keeps its button, as it keeps its line in the builder.
+function gsxQuickHidden(build, o, slotId, def) {
+  try {
+    if (gsxFeatOnlyHide(build, o)) return true;
+    var no = slotId && gsxPartsNo(build, slotId, o, def);
+    if (no && !no.check) return true;
+    var s = slotId && def ? gsxQuickSlot(def, slotId) : null;
+    return !!(s && o && build.picks[slotId] !== o.id && gsxFitHide(build, s, o));
+  } catch (e) { return false; }
+}
 function gsxQuickBlocked(def, build, slotId, o) {
   if (!o || build.picks[slotId] === o.id) return null;
   try { return def.blocked(build, slotId, o) || null; } catch (e) { return null; }
@@ -15314,6 +15487,9 @@ function gsxQuickModel(def, build) {
     rows.push({ key: "len", slot: Q.len, label: lenLabel, kind: "len", chips: lens.map(function (x) {
       var nm = Q.lenNames && Q.lenNames[String(x.L)], nfa = false;
       try { var Xc = gsxFeatures(def, gsxQuickWith(build, Q.len, x.o.id)); nfa = !!(Xc.sbr || Xc.sbs); } catch (e) {}
+      // the firearm's own slide, drawn at the platform's nearest length: its button gives the real one (GSX_FEAT_LEN)
+      var own = gsxIsFacPick(def, build, Q.len, x.o.id) ? GSX_FEAT_LEN[build.firearmId] : null;
+      if (own) return { id: x.o.id, label: gsxQuickLenText(own[0]), small: "As built", nfa: nfa, on: x.o.id === build.picks[Q.len], sub: own[1] + (priced(x.o, Q.len) ? " · " + priced(x.o, Q.len) : "") };
       return { id: x.o.id, label: gsxQuickLenText(x.L), small: nm || (nfa ? "NFA" : ""), nfa: nfa, on: x.o.id === build.picks[Q.len], sub: name(x.o) + (priced(x.o, Q.len) ? " · " + priced(x.o, Q.len) : "") };
     }), note: X0 && X0.sbr ? "A barrel under 16\" on a rifle with a stock makes a short-barreled rifle: a federal NFA item, and banned or limited in some states."
       : X0 && X0.sbs ? "A barrel under 18\" makes a short-barreled shotgun: a federal NFA item, banned in many states." : "" });

@@ -97,7 +97,8 @@ var GSX_QUICK = {
       ["light", "Light", [[null, "None"], ["pl-tlr7", "Compact light"], ["pl-x300", "Full-size light"]]],
       ["muzzle", "Muzzle", [[null, "None"], ["pm-comp", "Compensator"], ["pm-can", "Suppressor"]]],
     ] },
-  hammer: { len: "slide", lenNames: { "4.4": "Service", "5": "Competition" }, rows: [
+  // keep: a quick button never changes the frame (a light button would put a compact on the full-size railed frame)
+  hammer: { len: "slide", keep: ["frame"], lenNames: { "4.4": "Service", "5": "Competition" }, rows: [
     ["grips", "Grips", [["hf-gr-poly", "Polymer"], ["hf-gr-g10", "G10"], ["hf-gr-walnut", "Walnut"], ["hf-gr-alu", "Aluminum"]]],
     ["optic", "Optic", [[null, "Iron sights"], ["po-507c", "Red dot"], ["po-rmr", "Trijicon RMR"]]],
     ["light", "Light", [[null, "None"], ["pl-tlr7", "Compact light"], ["pl-x300", "Full-size light"]]],
@@ -147,8 +148,19 @@ function gsxQuickLen(o) { var p = o && o.p; var v = p ? (p.len != null ? p.len :
 function gsxQuickCal(o) { return o && o.p && o.p.cal === "300blk" ? "300blk" : "556"; }
 function gsxQuickLenText(v) { return (Math.round(v * 100) / 100) + '"'; }
 // A part made for one factory gun shows only on that gun (gsxFeatOnlyHide in real_home.js), and a part that does not fit
-// the firearm on the build (gsxPartsNo, real_fit_parts.js) is not offered at all; a "check" verdict keeps its button
-function gsxQuickHidden(build, o, slotId, def) { try { if (gsxFeatOnlyHide(build, o)) return true; var no = slotId && gsxPartsNo(build, slotId, o, def); return !!(no && !no.check); } catch (e) { return false; } }
+// the firearm on the build (gsxPartsNo, real_fit_parts.js) is not offered at all; a "check" verdict keeps its button.
+// The builder's own lists leave out what the fit rules find no way to mount (gsxFitHide, real_fit.js: a red dot whose
+// footprint the slide's cut and its makers' plates don't take, as on the P-09 C Nocturne's RMS/K cut), so the buttons do
+// too; the part already on the build keeps its button, as it keeps its line in the builder.
+function gsxQuickHidden(build, o, slotId, def) {
+  try {
+    if (gsxFeatOnlyHide(build, o)) return true;
+    var no = slotId && gsxPartsNo(build, slotId, o, def);
+    if (no && !no.check) return true;
+    var s = slotId && def ? gsxQuickSlot(def, slotId) : null;
+    return !!(s && o && build.picks[slotId] !== o.id && gsxFitHide(build, s, o));
+  } catch (e) { return false; }
+}
 function gsxQuickBlocked(def, build, slotId, o) {
   if (!o || build.picks[slotId] === o.id) return null;
   try { return def.blocked(build, slotId, o) || null; } catch (e) { return null; }
@@ -221,6 +233,9 @@ function gsxQuickModel(def, build) {
     rows.push({ key: "len", slot: Q.len, label: lenLabel, kind: "len", chips: lens.map(function (x) {
       var nm = Q.lenNames && Q.lenNames[String(x.L)], nfa = false;
       try { var Xc = gsxFeatures(def, gsxQuickWith(build, Q.len, x.o.id)); nfa = !!(Xc.sbr || Xc.sbs); } catch (e) {}
+      // the firearm's own slide, drawn at the platform's nearest length: its button gives the real one (GSX_FEAT_LEN)
+      var own = gsxIsFacPick(def, build, Q.len, x.o.id) ? GSX_FEAT_LEN[build.firearmId] : null;
+      if (own) return { id: x.o.id, label: gsxQuickLenText(own[0]), small: "As built", nfa: nfa, on: x.o.id === build.picks[Q.len], sub: own[1] + (priced(x.o, Q.len) ? " · " + priced(x.o, Q.len) : "") };
       return { id: x.o.id, label: gsxQuickLenText(x.L), small: nm || (nfa ? "NFA" : ""), nfa: nfa, on: x.o.id === build.picks[Q.len], sub: name(x.o) + (priced(x.o, Q.len) ? " · " + priced(x.o, Q.len) : "") };
     }), note: X0 && X0.sbr ? "A barrel under 16\" on a rifle with a stock makes a short-barreled rifle: a federal NFA item, and banned or limited in some states."
       : X0 && X0.sbs ? "A barrel under 18\" makes a short-barreled shotgun: a federal NFA item, banned in many states." : "" });

@@ -13,7 +13,7 @@
 // forend, stock, rail, muzzle, optic and cuff slots, and the rimfire rifle's action, stock, barrel, magazine, rail and
 // optic slots, and the classic semi-automatic's stock, barrel, muzzle, handguard, magazine, trigger, sights and optic
 // mount slots, and the break-action shotgun's barrels, chokes, stock, forend and optic slots, and the revolver's barrel
-// and cylinder slots.
+// and cylinder slots, and the hammer-fired pistol's slide and barrel slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -337,7 +337,15 @@ function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.sup
     ptColtPy: M("https://www.colt.com/detail-page/colt-python-425", "Colt", "Python: offered with 3, 4.25, 5, 6 and 8-inch barrels and as the 2.5-inch Classic Python; a vented barrel with a full-length lug; a polished stainless steel frame"),
     ptSw642: M("https://shop.smith-wesson.com/j-frame-103810/", "Smith & Wesson", "Model 642 No Internal Lock, 103810: 1.88-inch barrel, five shots, small (J) frame, aluminum frame, stainless steel barrel and cylinder, rated for continuous +P use"),
     ptRgSbh: M("https://www.ruger.com/products/newModelSuperBlackhawkStandard/models.html", "Ruger", "New Model Super Blackhawk models: 0802 and 0804 with 7.50-inch barrels, 0806 and 0807 with 10.50-inch, 0810 and 0811 with 5.50-inch, 0813 and 0814 with 4.62-inch; all .44 Rem Mag, six shots"),
-    ptRgFit: M("https://ruger.com/service/partsService.html", "Ruger", "Parts and service: Ruger fits new cylinders to single and double-action revolvers, $50 per cylinder; parts restricted to factory installation are not sold")
+    ptRgFit: M("https://ruger.com/service/partsService.html", "Ruger", "Parts and service: Ruger fits new cylinders to single and double-action revolvers, $50 per cylinder; parts restricted to factory installation are not sold"),
+    // hammer-fired pistols (read 2026-12-21)
+    ptBerM9a4: M("https://www.beretta.com/en-us/m9a4-full-size/", "Beretta", "M9A4 Full Size (FA0060): universal decock-only (G) slide with integral optic cuts and blanking covers, five optic plate styles sold separately; Vertec frame; 3-slot Picatinny rail; 15 or 18-round magazines"),
+    ptMgwM9a4: M("https://www.midwestgunworks.com/page/mgwi/prod/js92m9a4gm", "Midwest Gun Works", "Beretta M9A4 G (JS92M9A4GM): 5.1-inch barrel threaded 1/2x28, 18 rounds, three magazines, proprietary slide cut with a blank plate"),
+    ptBer90Models: M("https://www.beretta.com/en-us/product/beretta-90-series-rdo-plate--trijicon-pattern-EUS03052", "Beretta", "90 Series optic plate kit (EUS03052): names the 92X Centurion, 92GTS, 92X Compact, M9A4 Centurion, 92X RDO Full Size, M9A4, M9A4 Compact, 92X Performance and 92XI, each its own model"),
+    ptCzS2Series: M("https://www.czfirearms.com/en-us/products/pistols/cz-shadow-2-series", "CZ", "CZ Shadow 2 series: the Shadow 2 OR, Shadow 2 Compact, Shadow 2 Carry and Shadow 2 Orange OR are separate models"),
+    ptBrS2or: M("https://www.brownells.com/guns/handguns/semi-auto-handguns/shadow-2-optic-ready-9mm-191-4.89/", "Brownells", "CZ Shadow 2 Optic Ready (91251): 4.89-inch cold-hammer-forged barrel, blued, not threaded"),
+    ptCzP09c: M("https://www.czfirearms.com/en-us/products/pistols/cz-p-09-nocturne-series/cz-p-09-c-nocturne", "CZ", "CZ P-09 C Nocturne: hammer-fired, DA/SA, optics-ready compact; the SR models are the series' suppressor-ready versions"),
+    ptBrP09c: M("https://www.brownells.com/guns/handguns/semi-auto-handguns/p-09-c-nocturne-9mm-luger-semi-auto-handgun/", "Brownells", "CZ P-09 C Nocturne (91660): 3.74-inch cold-hammer-forged barrel; optics-ready interface for Shield RMS and Holosun K footprints without a plate")
   });
 })();
 var GSX_PARTS_RV = {
@@ -351,6 +359,24 @@ var GSX_PARTS_RV = {
     barrel: { text: "Ruger sells the Super Blackhawk with a 4.62, 5.5, 7.5 or 10.5-inch barrel, each its own model (this is the 7.5-inch 0802), so the barrel's length comes with the model.", src: ["ptRgSbh"] },
     cylinder: { text: "The Super Blackhawk's unfluted six-shot cylinder is Ruger's own, and Ruger fits replacement cylinders at the factory, so a cylinder made for another revolver does not fit it.", src: ["ptRgSbh", "ptRgFit"] } } }
 };
+// Hammer-fired pistols with a featured build keep the slide and barrel they are sold with: the maker sells each length
+// as its own model. The slides stay the platform's own (hf-sl-optic, hf-sl-long-optic: the optic fit in real_fit_hf.js
+// reads them); the barrels are factory copies (real_home_builds.js).
+var GSX_PARTS_HF = {
+  "beretta-m9a4-full-size": { own: {
+    slide: { text: "Beretta builds the M9A4 Full Size around this optics-ready slide. A 92 with another slide is another model (the M9A4 Centurion and Compact, the 92X Performance), so the slide comes with the model.", src: ["ptBerM9a4", "ptBer90Models"] },
+    barrel: { text: "The M9A4 Full Size comes with a 5.1-inch barrel threaded 1/2x28. Beretta's other barrel lengths come on other models, so the barrel comes with the model.", src: ["ptMgwM9a4", "ptBer90Models"] } } },
+  "cz-shadow-2-optics-ready": { own: {
+    slide: { text: "CZ builds the Shadow 2 OR with this optics-ready slide. The Shadow 2 Compact and Carry are other models, so the slide comes with the model.", src: ["ptCzS2Series"] },
+    barrel: { text: "The Shadow 2 OR comes with a 4.89-inch cold-hammer-forged barrel, not threaded. CZ's other Shadow 2 lengths are other models, so the barrel comes with the model.", src: ["ptBrS2or", "ptCzS2Series"] } } },
+  "cz-p-09-c-nocturne": { own: {
+    slide: { text: "CZ builds the P-09 C Nocturne with this slide, cut for Shield RMS and Holosun K red dots with no plate. A longer slide belongs to another model, so the slide comes with the model.", src: ["ptBrP09c", "ptCzP09c"] },
+    barrel: { text: "The P-09 C Nocturne comes with a 3.74-inch barrel, not threaded. CZ's threaded barrels come on the SR models, so the barrel comes with the model.", src: ["ptBrP09c", "ptCzP09c"] } } }
+};
+function gsxPartsHf(build, slotId, o, fa, gun) {
+  var V = GSX_PARTS_HF[fa.id], w = V && V.own ? V.own[slotId] : null;
+  return w ? { text: w.text, src: w.src } : null;
+}
 function gsxPartsRv(build, slotId, o, fa, gun) {
   var V = GSX_PARTS_RV[fa.id], w = V && V.own ? V.own[slotId] : null;
   return w ? { text: w.text, src: w.src } : null;
@@ -367,7 +393,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction" && plat !== "revolver") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc" && plat !== "bullpup" && plat !== "lever" && plat !== "rimfire" && plat !== "classic" && plat !== "breakaction" && plat !== "revolver" && plat !== "hammer") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -404,6 +430,7 @@ function gsxPartsNo(build, slotId, o, def) {
     if (plat === "classic") return gsxPartsClassic(build, slotId, o, fa, gun, rq);
     if (plat === "breakaction") return gsxPartsBreak(build, slotId, o, fa, gun);
     if (plat === "revolver") return gsxPartsRv(build, slotId, o, fa, gun);
+    if (plat === "hammer") return gsxPartsHf(build, slotId, o, fa, gun);
     if (plat === "bullpup") {
       if (slotId === "trigger" && /super sabra/i.test(o.name || "") && !/^iwi-tavor-x95/.test(fa.id))
         return { text: "Geissele makes the Super Sabra trigger pack for the IWI Tavor SAR and X95, so it does not fit the " + gun + ".", src: ["ptSabra"] };
@@ -441,7 +468,8 @@ function gsxPartsGu(def, build, slot, opt) {
     def.id === "rimfire" ? !/^(action|stock|barrel|magazine|rail|optic)$/.test(slot.id) :
     def.id === "classic" ? !/^(stock|barrel|muzzle|handguard|magazine|trigger|sights|opticMount)$/.test(slot.id) :
     def.id === "breakaction" ? !/^(barrels|chokes|stock|forend|optic)$/.test(slot.id) :
-    def.id === "revolver" ? !/^(barrel|cylinder)$/.test(slot.id) : true) return null;
+    def.id === "revolver" ? !/^(barrel|cylinder)$/.test(slot.id) :
+    def.id === "hammer" ? !/^(slide|barrel)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
@@ -449,4 +477,4 @@ function gsxPartsGu(def, build, slot, opt) {
   return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1, tag: no.tag || "See the reason" }) : gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, rv: GSX_PARTS_RV, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, bullpup: GSX_PARTS_BULLPUP, lever: GSX_PARTS_LEVER, rimfire: GSX_PARTS_RIMFIRE, classic: GSX_PARTS_CLASSIC, brk: GSX_PARTS_BREAK, rv: GSX_PARTS_RV, hf: GSX_PARTS_HF, magOk: gsxRfMagOk, fam: gsxPartsSgFam }; } catch (e) {}
