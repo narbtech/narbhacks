@@ -502,6 +502,21 @@ var GSX_PR_FPARS = [
   "  }",
   "  return vec4( grad / pitch, best );",
   "}",
+  // 0 BCM's moulded squiggles (the Gunfighter grips' panels): thin raised curls packed close and lying over one
+  // another, as on the real grips: each an arc of a circle about a pitch across with a gap in it, two to every cell of
+  // a jittered lattice one pitch wide, drawn in the plane the angle picks (0 x-y, 10 z-y, 20 x-z)
+  "float gsxWorm( vec3 p, float pitch, float pl ) {",
+  "  vec2 q = ( pl < 5.0 ? p.xy : ( pl < 15.0 ? p.zy : p.xz ) ) / pitch; vec2 ci = floor( q ); float hm = 0.0;",
+  "  for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) for ( int k = 0; k < 2; k ++ ) {",
+  "    vec2 c = ci + vec2( float( i ), float( j ) );",
+  "    vec4 r = textureLod( gsxNz, ( vec3( c, 9.0 + 23.0 * float( k ) ) + 0.5 ) / 64.0, 0.0 );",
+  "    vec2 d = q - c - 0.1 - 0.8 * r.xy; float w = abs( length( d ) - 0.42 - 0.33 * r.z ) / 0.11;",
+  "    if ( w >= 1.0 ) continue;",
+  "    float da = abs( mod( atan( d.y, d.x ) - 6.2831853 * r.w + 3.14159265, 6.2831853 ) - 3.14159265 );",
+  "    w = 1.0 - w * w; hm = max( hm, w * w * smoothstep( 0.7, 1.2, da ) );",
+  "  }",
+  "  return hm;",
+  "}",
   // 7 moulded stone (Magpul's grip panels): flat cells of a jittered lattice, one pitch apart, parted by narrow
   // grooves; each cell sits a little higher or lower than its neighbours. The grooves never get thinner than about
   // a pixel (gsxTxPx is a pixel in mm), so far away they soften instead of flickering.
@@ -644,10 +659,11 @@ var GSX_PR_FBODY = [
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
   "    bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5; float tPit = tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ); gsxTxPx = tPx;",
-  "    float tRes = tSn ? smoothstep( 5.0, 11.0, tPit / tPx ) : smoothstep( 1.3, 3.2, tPit / tPx );",
-  "    float tDep = tPit * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
+  "    float tRes = tSn ? smoothstep( 5.0, 11.0, tPit / tPx ) : smoothstep( 1.3, 3.2, ( tQ.x < 0.5 ? 0.33 : 1.0 ) * tPit / tPx );",
+  "    float tDep = tPit * ( tQ.x < 0.5 ? 0.12 : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
   "    float tH0; float tHx; float tHy;",
   "    if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
+  "    else if ( tQ.x < 0.5 ) { tH0 = gsxWorm( gP, tQ.z, tQ.y ); tHx = gsxWorm( gP + tDx, tQ.z, tQ.y ); tHy = gsxWorm( gP + tDy, tQ.z, tQ.y ); }",
   "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
   "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
   "    if ( tRes > 0.0 ) {",

@@ -76,6 +76,20 @@ rep('let o=Math.cos(e),s=(1+1e-10)*100,l=a/3,c=new Float64Array(l*3);', 'let o=M
 rep('c[3*v+0]=ie*oe,c[3*v+1]=Me*oe,c[3*v+2]=me*oe}', 'c[3*v+0]=ie*oe,c[3*v+1]=Me*oe,c[3*v+2]=me*oe,gA[3*v]=ie,gA[3*v+1]=Me,gA[3*v+2]=me}')
 rep('M*K+T*ne+C*ie>o&&(L+=K,O+=ne,B+=ie)', 'M*K+T*ne+C*ie>o&&(L+=gA[j],O+=gA[j+1],B+=gA[j+2])')
 hook('Sht', 'gsxAfg')
+# BCM Vertical Grip Mod 3 (src/real_ar.js gsxVg3), drawn to BCM's photos. It fastens straight to the handguard's
+# M-LOK slot. The AR-15, AK, carbine and bullpup helpers put a Picatinny rail section under every foregrip, light and
+# bipod; for this grip (gsxMlokDirect) they leave it out and seat the grip on the slot's face
+hook('Mht', 'gsxVg3')
+# firearms drawn to a real gun's proportions move a slot-mounted part with its fastening point (gsxFitMountPost)
+hookpost('tvt', 'gsxFitMountPost')
+rep('zt=JA;T!=="quad"&&(zt=P+Z6e,n(`${gt}-rail`', 'zt=JA;T!=="quad"&&(gsxMlokDirect(Lt)?(zt=P):(zt=P+Z6e,n(`${gt}-rail`')
+rep('{at:at(P),roll:$})),n(gt,se,k1,Lt.blurb', '{at:at(P),roll:$}))),n(gt,se,k1,Lt.blurb')
+rep('ge||n(`${he}-rail`', 'ge||gsxMlokDirect(ae)||n(`${he}-rail`')
+rep('at:be(ge?$H:sr.MLOK_R+Ux)', 'at:be(ge?$H:sr.MLOK_R+(gsxMlokDirect(ae)?0:Ux))')
+rep('return a(`${he}-rail`', 'return gsxMlokDirect(ae)||a(`${he}-rail`')
+rep('at:me(Je.x,Yu.MLOK_FACE+tW,te)', 'at:me(Je.x,Yu.MLOK_FACE+(gsxMlokDirect(ae)?0:tW),te)')
+rep('return n(`${ae}-rail`', 'return gsxMlokDirect(Y)||n(`${ae}-rail`')
+rep('at:Ie(wt.x,_l.MLOK_FACE+EW,ce)', 'at:Ie(wt.x,_l.MLOK_FACE+(gsxMlokDirect(Y)?0:EW),ce)')
 hook('Rht', 'gsxHs510c')
 hook('x6e', 'gsxArMlok'); hook('R6e', 'gsxArMlokCovers')
 hook('_x', 'gsxMbus'); hook('E6e', 'gsxArA2'); hook('L6e', 'gsxArGrip')

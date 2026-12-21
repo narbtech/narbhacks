@@ -558,6 +558,166 @@ function gsxAfg() {
 }
 
 
+// ---------- BCM Gunfighter Vertical Grip Mod 3, M-LOK (catalog fg-vert, model "vertical-grip": the featured 5.56
+// build's foregrip, also on the Super Duty and MK18 builds). The base drew a round grip turned on a lathe with rings
+// round it, leaning forward, on a Picatinny rail section. Drawn now to BCM's product photos (both sides straight on,
+// the top, the bottom, a lying view and the grip on a rifle's handguard) and T.REX Arms' photos (about 2.5 in tall):
+// 64 mm tall, 40 mm front to back and 22.5 mm across; flat sides with a rounded-rectangle panel of BCM's squiggle
+// texture sunk 0.55 mm, fine ribs standing 0.8 mm proud round the front and back (1.42 mm apart) that stop at a
+// smooth band near the bottom and wrap the corners up to the panel's border, and a lip that sweeps out in a flattened
+// S about 5 mm forward, 6.5 mm back and 2 mm to each side. The body leans back 5 degrees from the handguard (BCM's
+// "forward angle"), and the back of it leans out another 2.9 degrees toward the bottom. It is open at the bottom
+// (walls 2.6 mm, drawn 12 mm deep); the top is a rim with a spine and V-shaped webs around the two screws, and the two
+// M-LOK T-nuts stand on it 16.6 mm apart. It fastens to the slot itself, with no rail section under it (hooks.py).
+// No logos or markings.
+// Local frame as the base's: x forward, y down from the handguard's face, z across (+z the gun's left here). The
+// shape is measured in a frame of the grip's own, from the side photo at 8.17 px/mm: u forward, v up from the bottom,
+// w across; the top face (front higher there by 5.14 deg) becomes the level face against the handguard.
+var GSX_VG3 = {
+  th: 5.14, V0: 63.8,
+  // the flares under the lip, traced edge by edge from the side photo [u, v] (they sweep out like a flattened S, no
+  // ledge under the lip): the front one from the face up to the lip's front end, the rear one from the lip's rear
+  // end down to the rear face (it starts below the top of the ribs)
+  ff: [[19.75, 48.0], [19.96, 51.1], [20.2, 52.7], [20.5, 54.21], [20.69, 54.95], [20.91, 55.68], [21.17, 56.42],
+    [21.55, 57.15], [22.16, 57.88], [22.91, 58.62], [23.58, 59.35], [24.07, 60.09], [24.42, 60.82], [24.68, 61.56],
+    [24.86, 62.29], [24.93, 63.03]],
+  rf: [[-25.98, 59.35], [-25.95, 58.62], [-25.8, 57.88], [-25.54, 57.15], [-25.21, 56.42], [-24.72, 55.68],
+    [-23.99, 54.95], [-23.0, 54.21], [-22.05, 53.48], [-21.38, 52.74], [-20.78, 52.01], [-20.29, 51.27], [-19.86, 50.54],
+    [-19.52, 49.81], [-19.23, 48.9], [-18.71, 48.0], [-18.15, 46.7], [-17.78, 45.3], [-17.63, 43.8], [-17.39, 42.3]],
+  uf: 19.75, ur0: -19.5, urk: 0.05,      // the front face, the floor the ribs stand on; the rear's at u = ur0 + urk v
+  w0: 11.25, wl: 13.4, rc: 3.8,          // half thickness of the body and of the lip; the section's corner radius
+  lip: [-26.1, 24.95, 6.5],              // the lip seen from above: rear and front ends, corner radius
+  panel: [-13.6, 15.8, 5.3, 51.6, 3.5, 0.55],
+  ribs: { p: 1.42, d: 0.8, f: [4.3, 54.3], r: [4.3, 50.0] },   // raised 0.8 mm, between those heights
+  wall: 2.6, cavTop: 12,
+  // the top's rim, the spine and the webs round the screws (from above: x along the gun, z across)
+  rimIn: [-21.4, 20.6, 9.1, 2.5], pocket: 3.5, xs: 8.3
+};
+function gsxVg3Half(v) { var A = GSX_VG3; return A.w0 + (A.wl - A.w0) * gsxSm((v - 51.5) / 9); }
+// how much of the rib pattern a point of the grip's own frame takes (0..1): the front and back faces and their
+// corners up to about 50 degrees round, between the zone's ends, on the outside only
+function gsxVg3RibMask(u, v, w) {
+  var A = GSX_VG3, R = A.ribs, rc = A.rc, aw = Math.abs(w), out = 0;
+  for (var sd = 0; sd < 2; sd++) {
+    var z0 = sd ? R.r : R.f, ez = gsxSm((v - z0[0]) / 0.6) * gsxSm((z0[1] - v) / 0.6);
+    if (ez <= 0) continue;
+    var du = sd ? (A.ur0 + A.urk * v + rc) - u : u - (A.uf - rc);
+    if (du <= 0) continue;
+    var dw = aw - (gsxVg3Half(v) - rc), ang = 0, rho = du;
+    if (dw > 0) { ang = Math.atan2(dw, du); rho = Math.sqrt(du * du + dw * dw); }
+    var m = ez * (1 - gsxSm((ang - 0.87) / 0.38)) * gsxSm((rho - (rc - 1.6)) / 0.4);
+    if (m > out) out = m;
+  }
+  return out;
+}
+function gsxVg3() {
+  var A = GSX_VG3, S = GSXS, th = A.th * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), V0 = A.V0;
+  var hi = gsxRes(1) === 1, h = 0.355;   // on the high setting the ribs are cut in: four grid steps to a rib
+  // ---- the body in the grip's own frame (u, v, w) = (x, y, z) of the toolkit
+  var tn = Math.tan(th), side = [[A.ur0, 0, 2.2], [A.uf, 0, 2.2]].concat(A.ff, [[24.9, V0 + 24.9 * tn, 1.5], [-26.0, V0 - 26.0 * tn, 1.4]], A.rf);
+  var sideS = S.shape([S.fillet(side)], 0.2);
+  var wf = function (u, v) { return gsxVg3Half(v); };
+  var rf = function (u, v) { return A.rc - 1.0 * (1 - gsxSm(v / 4.5)) - 1.4 * gsxSm((v - 54) / 5); };
+  var L = A.lip, lipS = S.shape([S.fillet([[L[0], -A.wl, L[2]], [L[1], -A.wl, L[2]], [L[1], A.wl, L[2]], [L[0], A.wl, L[2]]])], 0.2);
+  var body = S.inter(S.extrude(sideS, wf, rf), S.extrudeY(lipS, -10, 80, 0), 1.2);
+  // the textured panels, sunk into both flat sides
+  var P = A.panel, panS = S.shape([S.fillet([[P[0], P[2], P[4]], [P[1], P[2], P[4]], [P[1], P[3], P[4]], [P[0], P[3], P[4]]])], 0.2);
+  var zc = A.w0 - P[5] + 1.15;
+  body = S.sub(body, 0.5, S.extrude(panS, 1.15, 0, zc), S.extrude(panS, 1.15, 0, -zc));
+  // open from the bottom: the walls follow the outside 2.6 mm in
+  var W = A.wall, urc = function (v) { return A.ur0 + A.urk * v + W; };
+  var cavS = S.shape([S.fillet([[urc(-3), -3, 0], [A.uf - W, -3, 0], [A.uf - W, A.cavTop, 2.5], [urc(A.cavTop), A.cavTop, 2.5]])], 0.2);
+  var cav = S.extrude(cavS, A.w0 - W, 1.5);
+  // ---- into the frame of the gun: the top face level at y = 0, y down
+  var toG = function (sh) {
+    var b = sh.b, xs = [], ys = [];
+    [[b[0], b[1]], [b[3], b[1]], [b[0], b[4]], [b[3], b[4]]].forEach(function (p) { var a = p[1] - V0; xs.push(p[0] * c + a * s); ys.push(p[0] * s - a * c); });
+    return { f: function (x, y, z) { return sh.f(x * c + y * s, V0 + x * s - y * c, z); },
+      b: [Math.min.apply(null, xs), Math.min.apply(null, ys), b[2], Math.max.apply(null, xs), Math.max.apply(null, ys), b[5]] };
+  };
+  // the ribs stand on the front and rear faces: on the high setting raised across at y = 0.71, 2.13, 3.55 ... with
+  // grooves between them (the mesh's grid steps line up with both); on the lighter ones the faces come out half a
+  // rib's height and the ribs are a surface pattern
+  var R = A.ribs, D = R.d, p = R.p;
+  var G = S.displace(toG(body), function (x, y, z) {
+    var u = x * c + y * s, v = V0 + x * s - y * c, m = gsxVg3RibMask(u, v, z);
+    if (m <= 0) return 0;
+    if (!hi) return 0.5 * D * m;
+    var t = Math.abs(y / p - Math.round(y / p)) * p;
+    return D * m * gsxSm((t - 0.1) / 0.45);
+  }, D);
+  // the top: pockets inside the rim, between the spine, the screws' pads and the V webs
+  var RI = A.rimIn, xs = A.xs, segs = [];
+  [xs, -xs].forEach(function (x0) { [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sz) { segs.push([x0, 0, x0 + sx * 6, sz * RI[2]]); }); }); });
+  var segD = function (x, z, q) {
+    var ax = q[2] - q[0], az = q[3] - q[1], t = ((x - q[0]) * ax + (z - q[1]) * az) / (ax * ax + az * az);
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    var dx = x - q[0] - ax * t, dz = z - q[1] - az * t;
+    return Math.sqrt(dx * dx + dz * dz);
+  };
+  // the rim's inside follows the lip, then the flare below it, 2 mm in (a moulded shell): where the outside is at
+  // each depth, found on the middle plane
+  var G0 = toG(body), XR = [], XF = [], NY = Math.ceil((A.pocket + 1) / 0.25) + 1;
+  var edge = function (y, dir) {
+    var a = 0, b = dir * 40;
+    for (var it = 0; it < 26; it++) { var m = (a + b) / 2; if (G0.f(m, y, 0) < 0) a = m; else b = m; }
+    return a;
+  };
+  for (var iy = 0; iy < NY; iy++) { var yy = Math.max(1, iy * 0.25); XR.push(edge(yy, -1)); XF.push(edge(yy, 1)); }
+  var atY = function (T, y) { var t = Math.max(0, Math.min(NY - 1.001, y / 0.25)), i = Math.floor(t); return T[i] + (T[i + 1] - T[i]) * (t - i); };
+  var pockets = { f: function (x, y, z) {
+    var x0 = Math.max(RI[0], atY(XR, y) + 2), x1 = Math.min(RI[1], atY(XF, y) - 2);
+    var inR = gsxRRd(x, z, (x0 + x1) / 2, 0, (x1 - x0) / 2, RI[2], RI[3]);
+    var web = Math.abs(z) - 0.9;
+    web = Math.min(web, gsxRRd(x, z, xs, 0, 3.6, 4.0, 0.8), gsxRRd(x, z, -xs, 0, 3.6, 4.0, 0.8));
+    for (var i = 0; i < segs.length; i++) web = Math.min(web, segD(x, z, segs[i]) - 0.75);
+    return Math.max(inR, -web, -3 - y, y - A.pocket);
+  }, b: [RI[0] - 1, -3, -RI[2] - 1, RI[1] + 1, A.pocket + 1, RI[2] + 1] };
+  var solid = S.sub(G, 0.8, toG(cav), pockets);
+  // ---- textures: BCM's squiggles on the panels; on the lighter settings the ribs as a surface pattern instead
+  var tex = function (x, y, z, nx, ny, nz) {
+    var u = x * c + y * s, v = V0 + x * s - y * c;
+    if (Math.abs(z) > A.w0 - 1.3 && Math.abs(nz) > 0.55) {
+      var ins = -gsxRRd(u, v, (P[0] + P[1]) / 2, (P[2] + P[3]) / 2, (P[1] - P[0]) / 2, (P[3] - P[2]) / 2, P[4]);
+      if (ins > 0.15) return [0, 0, 1.6, gsxSm((ins - 0.15) / 0.6)];
+    }
+    if (!hi) { var m = gsxVg3RibMask(u, v, z); if (m > 0.02) return [3, 10, A.ribs.p, m]; }
+    return null;
+  };
+  var bb = solid.b, bounds = [bb[0], -4 * h, bb[2], bb[3], bb[4], bb[5]];
+  var Pt = gsxPart().sdf("furniture", solid, h, { lip: 1.3, tex: tex, bounds: bounds, iters: 0 });
+  // the M-LOK T-nuts on top, turned across the slot as when fastened, and the screws' ends standing out of them
+  [xs, -xs].forEach(function (x0) {
+    Pt.kit("steel", z(x0 - 2.9, x0 + 2.9, -1.45, 0.25, -4.2, 4.2, 0.6, 2), z(x0 - 3.2, x0 + 3.2, -4.4, -1.4, -7.4, 7.4, 1.1, 3),
+      de(1.7, -5.15, -4.3, x0, 0, 16, 2.35));
+  });
+  return { geo: Pt.out(), span: [-26.2, 25.1] };
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxVg3 = gsxVg3; } catch (e) {}
+// a foregrip that fastens straight to an M-LOK slot needs no Picatinny rail section under it
+function gsxMlokDirect(part) { return gsxPartModel(part) === "vertical-grip"; }
+// Firearms drawn to a real gun's proportions (the base's tvt, hookpost in hooks.py) scale the gun's own parts and
+// move the others, keeping their shape, as far as the point of their box nearest the middle of the gun would move.
+// For a part hanging off a handguard slot that point is not where it fastens, so it came loose: the grip on the Colt
+// M4's MOE handguard hung 3 mm below it. A light, foregrip, bipod or laser on a rail section (which is scaled with
+// the handguard) or straight on a slot face now moves as its fastening point does.
+function gsxFitMountPost(res, asm, fit) {
+  if (!res || !res.parts || !asm || !asm.parts || !fit) return null;
+  var was = {}, now = {};
+  asm.parts.forEach(function (p) { was[p.key] = p; });
+  res.parts.forEach(function (p) { now[p.key] = p; });
+  res.parts.forEach(function (p, i) {
+    var o = was[p.key], r0 = was[p.key + "-rail"], r1 = now[p.key + "-rail"];
+    if (!o || o.roll == null || !o.at || !p.at || !p.product || ["light", "foregrip", "bipod", "laser"].indexOf(p.key) < 0) return;
+    if (!(r0 && r1) && !gsxMlokDirect(p.product)) return;
+    // along the gun it keeps its place on its rail section (a part straight on a slot keeps the base's move)
+    var x = r0 && r1 ? o.at[0] + r1.at[0] - r0.at[0] : p.at[0];
+    res.parts[i] = Object.assign({}, p, { at: [x, o.at[1] * fit.fy, o.at[2] * fit.fz] });
+  });
+  return null;
+}
+
+
 // ---------------------------------------------------------------------------------------------------------
 // Holosun HS510C red dot (2026-12-21). The base drew a box with a frame on top, a solar strip on the hood and the
 // QD lever on the left. Drawn now to Holosun's published size (body 3.3 x 1.68 x 1.78 in, window 0.91 x 1.26 in,
