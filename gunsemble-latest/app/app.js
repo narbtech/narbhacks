@@ -2958,15 +2958,18 @@ function gsxCtrStock() {
 // Midwest's figures (MI-CRM15 at Midwest Gun Works): 1.5 in outside, 1.3 in inside, seven sides of M-LOK, a continuous
 // top rail, two QD sling sockets, a clamp on the barrel nut. Layout read off primaryarms' side photo of the 13.375 in
 // rail (MI-CRM13.375_01.jpg, 5.65 px/mm): slots 32 x 7 mm on 40 mm centres in rows that line up, starting 52 mm from
-// the rear on the 45-degree faces (a short slot behind the first full one on the sides), a row of 3 mm holes through the
-// rail's base under every rail slot, the clamp 42 mm long with two screws low on the right, the QD socket in front of
-// it, the front end square across the sides with a chamfer under it. The octagon keeps the base size (39 mm across
-// flats) so lights, grips and covers still sit on its faces. The engraved maker's name and logo are left off.
+// the rear on the 45-degree faces (a short slot behind the first full one on the sides), a row of round holes through the
+// rail's base under every rail slot (about 6 mm on the real rail; 3.8 mm here, where the riser under the rail is lower
+// because the rail height and tube size stay the app's), the clamp 42 mm long, standing a little proud of the sides
+// with a rounded front edge and a slanted lower front, two black socket-head screws low on the right sitting on its
+// face, the QD socket in front of it, the front end square across the sides with a chamfer under
+// it. The octagon keeps the base size (39 mm across flats) so lights, grips and covers still sit on its faces. The
+// engraved maker's name and logo are left off.
 var GSX_MLOK = {
   A: 19.5, Ai: 16.8, rc: 0.8,
   slotHL: 16, slotHW: 3.5, slotR: 1.5, first: 68, sideFirst: 108, pitch: 40, shortC: 76.2, shortHL: 7.8, endGap: 16,
-  clampL: 42, clampY0: -28.2, clampZ: 19.9, screws: [13.1, 27.7], screwY: -22.3, qdX: 48.5, qdR: 4.75,
-  holeR: 1.6, holeY: 21.9, holeFrom: 55, bandTop: 25.0, railBack: 4.2
+  clampL: 42, clampY0: -28.2, clampZ: 20.7, clampTop: 8.6, clampR: 2.0, screws: [13.1, 27.7], screwY: -21.7, headR: 3.8, qdX: 48.5, qdR: 4.75,
+  holeR: 1.9, holeY: 21.75, holeFrom: 55, bandTop: 25.0, railBack: 4.2
 };
 // exact distance to a regular octagon in the (z, y) plane with flats up, down and to the sides; r is the inradius
 function gsxOct(z, y, r) {
@@ -2993,10 +2996,12 @@ function gsxArMlok(len) {
   // the front: square across the sides, leaning back above y 8 and cut back under y -7.5 (13.7 mm at the bottom)
   var front = function (x, y) { return Math.max(x - r, 0.974 * (x - r) + 0.225 * (y - 8), 0.643 * (x - r) - 0.766 * (y + 7.5)); };
   var oct = { f: function (x, y, z) { return Math.max(gsxOct(z, y, A - M.rc) - M.rc, e - x, front(x, y)); }, b: [e - 1, -A - 1, -A - 1, r + 1, A + 1, A + 1] };
-  var clamp = GSXS.inter(GSXS.box(e, e + M.clampL, M.clampY0, 8.08, -M.clampZ, M.clampZ, 1.2),
-    GSXS.plane(0.79, -0.61, 0, 0.79 * (e + M.clampL) + 0.61 * 18.2, [e - 1, M.clampY0 - 1, -M.clampZ - 1, e + M.clampL + 1, 9, M.clampZ + 1]));
+  // the clamp: 1.2 mm proud of the sides, edges rounded 2 mm, its lower front slanting from (44, -17.3) to (33, -27)
+  // as in the photo; blended into the tube so the step in front of it is a soft shoulder
+  var clamp = GSXS.inter(GSXS.box(e, e + M.clampL, M.clampY0, M.clampTop, -M.clampZ, M.clampZ, M.clampR),
+    GSXS.plane(0.661, -0.75, 0, 0.661 * (e + 44) + 12.975, [e - 1, M.clampY0 - 1, -M.clampZ - 1, e + M.clampL + 1, M.clampTop + 1, M.clampZ + 1]));
   var inner = { f: function (x, y, z) { return gsxOct(z, y, M.Ai); }, b: [e - 5, -M.Ai - 1, -M.Ai - 1, r + 5, M.Ai + 1, M.Ai + 1] };
-  var body = GSXS.sub(GSXS.union(oct, clamp), 0, inner);
+  var body = GSXS.sub(GSXS.blend(1.0, oct, clamp), 0, inner);
   // M-LOK slots on the seven faces under the rail: the face nearest the point decides which slots apply
   var slots = { f: function (x, y, z) {
     var k = Math.round(Math.atan2(z, y) / (Math.PI / 4));
@@ -3011,8 +3016,8 @@ function gsxArMlok(len) {
     return Math.max(d, M.Ai - 1.5 - w, w - A - 1.5);
   }, b: [e + 20, -A - 2, -A - 2, r, A + 2, A + 2] };
   var sx = M.screws;
-  body = GSXS.sub(body, 0, slots, GSXS.cyl("z", -30, 30, e + M.qdX, 0, M.qdR, 0),
-    GSXS.cyl("z", M.clampZ - 1.1, 30, e + sx[0], M.screwY, 4.3, 0), GSXS.cyl("z", M.clampZ - 1.1, 30, e + sx[1], M.screwY, 4.3, 0));
+  // slots and the QD socket keep sharp edges (rounder cuts at this mesh step grow thorns at the slot corners)
+  body = GSXS.sub(body, 0, slots, GSXS.cyl("z", -30, 30, e + M.qdX, 0, M.qdR, 0));
   var P = gsxPart().sdf("handguard", body, 0.9, { lip: 1.3 });
   // the rail's base under the Picatinny rail, with a 3 mm hole through it under every rail slot from 55 mm on.
   // Its bottom is a shallow V inside the octagon's top wall so no face inside the wall lies edge-on in a side view.
@@ -3029,9 +3034,12 @@ function gsxArMlok(len) {
   P.sdf("handguard", holes ? GSXS.sub(band, 0, holes) : band, 0.45, { lip: 1.2 });
   // the Picatinny rail itself (the base's, standing on the band), the anti-rotation tabs and the clamp screws
   P.kit("handguard", Gr(e, r - M.railBack, lo.RAIL_TOP, { phase: ph, neck: 6.0 }), w6e(e));
+  // socket-head cap screws, black oxide: heads 7.6 mm across standing on the clamp's face, a chamfer round the top
+  // and a hex socket in it
   sx.forEach(function (s) {
-    P.kit("steel", Q(3.9, M.clampZ - 1.0, M.clampZ - 0.25, e + s, M.screwY, 24));
-    P.kit("black", Q(1.55, M.clampZ - 0.3, M.clampZ - 0.2, e + s, M.screwY, 6));
+    var cz = M.clampZ;
+    P.kit("blued", Q(M.headR, cz - 0.3, cz + 1.35, e + s, M.screwY, 28), Q(M.headR - 0.35, cz + 1.35, cz + 1.75, e + s, M.screwY, 28));
+    P.kit("black", Oo(1.7, cz + 1.72, cz + 1.8, 6, e + s, M.screwY));
   });
   return P.out();
 }
