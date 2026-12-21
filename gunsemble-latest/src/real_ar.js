@@ -234,6 +234,111 @@ function gsxCtrStock() {
   return P.out();
 }
 
+// ---------- Midwest Industries Combat Rail M-LOK: the default AR-15 handguard (style "mlok", any length)
+// Midwest's figures (MI-CRM15 at Midwest Gun Works): 1.5 in outside, 1.3 in inside, seven sides of M-LOK, a continuous
+// top rail, two QD sling sockets, a clamp on the barrel nut. Layout read off primaryarms' side photo of the 13.375 in
+// rail (MI-CRM13.375_01.jpg, 5.65 px/mm): slots 32 x 7 mm on 40 mm centres in rows that line up, starting 52 mm from
+// the rear on the 45-degree faces (a short slot behind the first full one on the sides), a row of 3 mm holes through the
+// rail's base under every rail slot, the clamp 42 mm long with two screws low on the right, the QD socket in front of
+// it, the front end square across the sides with a chamfer under it. The octagon keeps the base size (39 mm across
+// flats) so lights, grips and covers still sit on its faces. The engraved maker's name and logo are left off.
+var GSX_MLOK = {
+  A: 19.5, Ai: 16.8, rc: 0.8,
+  slotHL: 16, slotHW: 3.5, slotR: 1.5, first: 68, sideFirst: 108, pitch: 40, shortC: 76.2, shortHL: 7.8, endGap: 16,
+  clampL: 42, clampY0: -28.2, clampZ: 19.9, screws: [13.1, 27.7], screwY: -22.3, qdX: 48.5, qdR: 4.75,
+  holeR: 1.6, holeY: 21.9, holeFrom: 55, bandTop: 25.0, railBack: 4.2
+};
+// exact distance to a regular octagon in the (z, y) plane with flats up, down and to the sides; r is the inradius
+function gsxOct(z, y, r) {
+  var kx = -0.9238795325, ky = 0.3826834323, kz = 0.4142135623, px = Math.abs(z), py = Math.abs(y);
+  var d1 = Math.min(kx * px + ky * py, 0); px -= 2 * d1 * kx; py -= 2 * d1 * ky;
+  var d2 = Math.min(-kx * px + ky * py, 0); px += 2 * d2 * kx; py -= 2 * d2 * ky;
+  px -= Math.max(-kz * r, Math.min(kz * r, px)); py -= r;
+  return Math.sqrt(px * px + py * py) * (py < 0 ? -1 : 1);
+}
+function gsxRRect(u, v, hu, hv, rr) {
+  var qx = Math.abs(u) - hu + rr, qy = Math.abs(v) - hv + rr, ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+  return Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(qx, qy), 0) - rr;
+}
+// slot centres along a face from the rear end e to the front end r (side faces start one pitch later)
+function gsxMlokSlots(e, r, side) {
+  var M = GSX_MLOK, out = [];
+  for (var c = e + (side ? M.sideFirst : M.first); c + M.slotHL <= r - M.endGap; c += M.pitch) out.push(c);
+  return out;
+}
+function gsxArMlok(len) {
+  var M = GSX_MLOK, e = lo.HG_START, r = e + len * 25.4, A = M.A;
+  if (!(len > 3)) return null;
+  var S45 = gsxMlokSlots(e, r, false), S90 = gsxMlokSlots(e, r, true);
+  // the front: square across the sides, leaning back above y 8 and cut back under y -7.5 (13.7 mm at the bottom)
+  var front = function (x, y) { return Math.max(x - r, 0.974 * (x - r) + 0.225 * (y - 8), 0.643 * (x - r) - 0.766 * (y + 7.5)); };
+  var oct = { f: function (x, y, z) { return Math.max(gsxOct(z, y, A - M.rc) - M.rc, e - x, front(x, y)); }, b: [e - 1, -A - 1, -A - 1, r + 1, A + 1, A + 1] };
+  var clamp = GSXS.inter(GSXS.box(e, e + M.clampL, M.clampY0, 8.08, -M.clampZ, M.clampZ, 1.2),
+    GSXS.plane(0.79, -0.61, 0, 0.79 * (e + M.clampL) + 0.61 * 18.2, [e - 1, M.clampY0 - 1, -M.clampZ - 1, e + M.clampL + 1, 9, M.clampZ + 1]));
+  var inner = { f: function (x, y, z) { return gsxOct(z, y, M.Ai); }, b: [e - 5, -M.Ai - 1, -M.Ai - 1, r + 5, M.Ai + 1, M.Ai + 1] };
+  var body = GSXS.sub(GSXS.union(oct, clamp), 0, inner);
+  // M-LOK slots on the seven faces under the rail: the face nearest the point decides which slots apply
+  var slots = { f: function (x, y, z) {
+    var k = Math.round(Math.atan2(z, y) / (Math.PI / 4));
+    if (k === 0) return 50;
+    var f = k * Math.PI / 4, sn = Math.sin(f), cs = Math.cos(f), w = z * sn + y * cs, v = z * cs - y * sn;
+    var side = k === 2 || k === -2, L = side ? S90 : S45, d = 50;
+    if (L.length) {
+      var j = Math.round((x - L[0]) / M.pitch); j = j < 0 ? 0 : j >= L.length ? L.length - 1 : j;
+      d = gsxRRect(x - L[j], v, M.slotHL, M.slotHW, M.slotR);
+    }
+    if (side) d = Math.min(d, gsxRRect(x - (e + M.shortC), v, M.shortHL, M.slotHW, M.slotR));
+    return Math.max(d, M.Ai - 1.5 - w, w - A - 1.5);
+  }, b: [e + 20, -A - 2, -A - 2, r, A + 2, A + 2] };
+  var sx = M.screws;
+  body = GSXS.sub(body, 0, slots, GSXS.cyl("z", -30, 30, e + M.qdX, 0, M.qdR, 0),
+    GSXS.cyl("z", M.clampZ - 1.1, 30, e + sx[0], M.screwY, 4.3, 0), GSXS.cyl("z", M.clampZ - 1.1, 30, e + sx[1], M.screwY, 4.3, 0));
+  var P = gsxPart().sdf("handguard", body, 0.9, { lip: 1.3 });
+  // the rail's base under the Picatinny rail, with a 3 mm hole through it under every rail slot from 55 mm on.
+  // Its bottom is a shallow V inside the octagon's top wall so no face inside the wall lies edge-on in a side view.
+  var ph = lo.RAIL_PHASE, j0 = Math.ceil((e + M.holeFrom - ph) / 10), j1 = Math.floor((r - 9 - ph) / 10);
+  var band = { f: function (x, y, z) {
+    var az = Math.abs(z);
+    return Math.max(az - 7.8, y - M.bandTop, 16.9 + 0.2 * az - y, e - x, 0.974 * (x - r) + 0.225 * (y - 8));
+  }, b: [e - 1, 16.5, -8.5, r + 1, M.bandTop + 0.5, 8.5] };
+  var holes = j1 >= j0 ? { f: function (x, y, z) {
+    var j = Math.round((x - ph) / 10); j = j < j0 ? j0 : j > j1 ? j1 : j;
+    var dx = x - (ph + j * 10), dy = y - M.holeY;
+    return Math.sqrt(dx * dx + dy * dy) - M.holeR;
+  }, b: [ph + j0 * 10 - 3, M.holeY - 3, -9, ph + j1 * 10 + 3, M.holeY + 3, 9] } : null;
+  P.sdf("handguard", holes ? GSXS.sub(band, 0, holes) : band, 0.45, { lip: 1.2 });
+  // the Picatinny rail itself (the base's, standing on the band), the anti-rotation tabs and the clamp screws
+  P.kit("handguard", Gr(e, r - M.railBack, lo.RAIL_TOP, { phase: ph, neck: 6.0 }), w6e(e));
+  sx.forEach(function (s) {
+    P.kit("steel", Q(3.9, M.clampZ - 1.0, M.clampZ - 0.25, e + s, M.screwY, 24));
+    P.kit("black", Q(1.55, M.clampZ - 0.3, M.clampZ - 0.2, e + s, M.screwY, 6));
+  });
+  return P.out();
+}
+// M-LOK covers on the 45-degree faces, in the Combat Rail's slots (the base put them where its own slots were)
+function gsxArMlokCovers(t, e2, len, n) {
+  if (t !== "oct") return null;
+  var a = lo.HG_START, d = gsxMlokSlots(a, a + len * 25.4, false), o = new U();
+  if (!d.length) return null;
+  IH(t, e2).forEach(function (s) {
+    var l = EH(s.angle);
+    if (!s.slots || l % 90 === 0) return;
+    var c = (s.t0 + s.t1) / 2, u = Math.min(5.6, (s.t1 - s.t0) / 2 - 0.4), f = [], h, m, y, w;
+    if (n === "type1") d.forEach(function (q) { f.push(z(q - 18, q + 18, s.d - 0.4, s.d + 2, c - u, c + u, 0.9)); });
+    else if (n === "type2") for (h = 0; h < d.length; h += 2) {
+      m = d[h] - 19; y = (d[h + 1] !== undefined ? d[h + 1] : d[h]) + 19;
+      f.push(z(m, y, s.d - 0.4, s.d + 2.4, c - u, c + u, 1));
+      for (w = m + 5; w < y - 4; w += 6) f.push(X(w, w + 2, s.d + 2.2, s.d + 3.4, c - u + 1.2, c + u - 1.2));
+    } else {
+      h = d[0] - 20; m = d[d.length - 1] + 20;
+      f.push(z(h, m, s.d - 0.4, s.d + 3, c - u - 0.3, c + u + 0.3, 1.4, 3));
+      for (y = h + 8; y < m - 6; y += 10) f.push(X(y, y + 4, s.d + 2.6, s.d + 3.6, c - u + 1, c + u - 1));
+    }
+    o.add(n === "panel" ? "rubber" : "polymer", Ft(bt(f), s.angle));
+  });
+  return o.build();
+}
+
 
 
 
