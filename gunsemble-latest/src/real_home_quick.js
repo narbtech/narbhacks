@@ -46,7 +46,8 @@ var GSX_QUICK = {
     ["magazine", "Magazine", [["mag-pmag10", "10 rounds"], ["mag-pmag20", "20 rounds"], ["mag-pmag30", "30 rounds"], ["mag-pmag40", "40 rounds"]]],
   ] },
   ak: { len: "barrel", rows: [
-    ["stock", "Stock", [["ak-st-wood", "Wood"], ["ak-st-moe", "Polymer"], ["ak-st-zhukov", "Folding"], ["ak-st-under", "Underfolder"]]],
+    // no underfolder here: it hinges on a rear trunnion of its own, so it comes on a rifle built as an underfolder
+    ["stock", "Stock", [["ak-st-wood", "Wood"], ["ak-st-moe", "Polymer"], ["ak-st-zhukov", "Folding"]]],
     ["handguard", "Handguard", [["ak-hg-wood", "Wood"], ["ak-hg-moe", "Polymer"], ["ak-hg-mlok", "M-LOK rail"], ["ak-hg-quad", "Quad rail"]]],
     ["optic", "Optic", [[null, "Iron sights"], ["op-510c", "Red dot"], ["op-exps3", "Holographic"]]],
     ["muzzle", "Muzzle", [["ak-mz-slant", "Slant brake"], ["ak-mz-74", "AK-74 brake"], ["ak-mz-flash", "Flash hider"], ["ak-mz-can", "Suppressor"]]],
@@ -135,8 +136,9 @@ function gsxQuickOpt(def, slotId, id) { var s = gsxQuickSlot(def, slotId); retur
 function gsxQuickLen(o) { var p = o && o.p; var v = p ? (p.len != null ? p.len : p.lengthIn != null ? p.lengthIn : null) : null; return v == null ? null : Number(v); }
 function gsxQuickCal(o) { return o && o.p && o.p.cal === "300blk" ? "300blk" : "556"; }
 function gsxQuickLenText(v) { return (Math.round(v * 100) / 100) + '"'; }
-// A part made for one factory gun shows only on that gun (gsxFeatOnlyHide in real_home.js)
-function gsxQuickHidden(build, o) { try { return !!gsxFeatOnlyHide(build, o); } catch (e) { return false; } }
+// A part made for one factory gun shows only on that gun (gsxFeatOnlyHide in real_home.js), and a part that does not fit
+// the firearm on the build (gsxPartsNo, real_fit_parts.js) is not offered at all
+function gsxQuickHidden(build, o, slotId, def) { try { return !!gsxFeatOnlyHide(build, o) || !!(slotId && gsxPartsNo(build, slotId, o, def)); } catch (e) { return false; } }
 function gsxQuickBlocked(def, build, slotId, o) {
   if (!o || build.picks[slotId] === o.id) return null;
   try { return def.blocked(build, slotId, o) || null; } catch (e) { return null; }
@@ -160,7 +162,7 @@ function gsxQuickFix(def, build, slotId, o, Q) {
     if (s.id === slotId || keep.indexOf(s.id) >= 0) return;
     var curId = build.picks[s.id], cur = gsxQuickOpt(def, s.id, curId), curLen = gsxQuickLen(cur);
     s.options.forEach(function (c, i) {
-      if (c.id === curId || gsxQuickHidden(build, c)) return;
+      if (c.id === curId || gsxQuickHidden(build, c, s.id, def)) return;
       if (Q && s.id === Q.len && curLen != null && gsxQuickLen(c) !== curLen) return; // the size stays
       if (Q && Q.cal && s.id === Q.len && gsxQuickCal(c) !== gsxQuickCal(cur)) return; // and the caliber
       if (gsxQuickBlocked(def, build, s.id, c)) return;
@@ -198,7 +200,7 @@ function gsxQuickModel(def, build) {
     var byLen = {};
     lenSlot.options.forEach(function (o, i) {
       var L = gsxQuickLen(o); if (L == null) return;
-      if (o.id !== build.picks[Q.len] && (gsxQuickHidden(build, o) || gsxQuickBlocked(def, build, Q.len, o))) return;
+      if (o.id !== build.picks[Q.len] && (gsxQuickHidden(build, o, Q.len, def) || gsxQuickBlocked(def, build, Q.len, o))) return;
       if (Q.cal && gsxQuickCal(o) !== cal) return;
       var k = String(L), sc = (o.id === build.picks[Q.len] ? 1000 : 0) + gsxQuickLike(curLenOpt, o) * 10 - i * 0.01;
       if (!byLen[k] || sc > byLen[k].sc) byLen[k] = { o: o, sc: sc, L: L };
@@ -219,16 +221,23 @@ function gsxQuickModel(def, build) {
     r[2].forEach(function (c) {
       if (c[2] && cal && c[2] !== cal) return;
       if (c[0] === null) { if (s.optional) chips.push({ id: null, label: c[1], on: !cur, sub: "" }); return; }
-      var o = gsxQuickOpt(def, r[0], c[0]); if (!o || gsxQuickHidden(build, o)) return;
+      var o = gsxQuickOpt(def, r[0], c[0]); if (!o || gsxQuickHidden(build, o, r[0], def)) return;
       var why = gsxQuickBlocked(def, build, r[0], o), fix = why ? gsxQuickFix(def, build, r[0], o, Q) : null;
       chips.push({ id: o.id, label: c[1], on: cur === o.id, sub: name(o) + (priced(o, r[0]) ? " · " + priced(o, r[0]) : ""), why: fix === false ? why : null, fix: fix || null });
     });
     // the part on the build when it is none of the buttons (a popular build's own part): shown first, as it is
+    var facId = build.firearmId && typeof gsxFacPicks === "function" ? (gsxFacPicks(def, build.firearmId) || {})[r[0]] || null : null;
     if (cur && !chips.some(function (c) { return c.id === cur; })) {
       var co = gsxQuickOpt(def, r[0], cur);
-      if (co) chips.unshift({ id: cur, label: "As built", on: true, sub: name(co) + (priced(co, r[0]) ? " · " + priced(co, r[0]) : "") });
+      if (co) chips.unshift({ id: cur, label: cur === facId ? "Factory" : "As built", on: true, sub: name(co) + (priced(co, r[0]) ? " · " + priced(co, r[0]) : "") });
     }
-    if (chips.length > 1) rows.push({ key: r[0], slot: r[0], label: r[1], kind: "pick", chips: chips });
+    // and the firearm's own part, to go back to how it ships
+    if (facId && !chips.some(function (c) { return c.id === facId; })) {
+      var fo = gsxQuickOpt(def, r[0], facId);
+      if (fo) chips.splice(cur ? 1 : 0, 0, { id: facId, label: "Factory", on: false, sub: name(fo) + " · comes with the firearm" });
+    }
+    // a row with nothing else to choose (every other button blocked, as lights on an AK with no rail that fits) is left out
+    if (chips.filter(function (c) { return !c.why; }).length > 1) rows.push({ key: r[0], slot: r[0], label: r[1], kind: "pick", chips: chips });
   });
   // colors: one row per finish zone
   var zones = (def.finishZones || []).filter(function (z) { return (z.options || []).length > 1; });
@@ -247,7 +256,7 @@ function gsxQuickApply(def, build, row, chip) {
     // the barrel of the new caliber nearest in length to the one on the build, and a flash hider made for it
     var curO = gsxQuickOpt(def, Q.len, build.picks[Q.len]), L = gsxQuickLen(curO) || 16, best = null, bd = 1e9;
     gsxQuickSlot(def, Q.len).options.forEach(function (o) {
-      if (gsxQuickCal(o) !== chip.id || gsxQuickHidden(build, o) || gsxQuickBlocked(def, build, Q.len, o)) return;
+      if (gsxQuickCal(o) !== chip.id || gsxQuickHidden(build, o, Q.len, def) || gsxQuickBlocked(def, build, Q.len, o)) return;
       var d = Math.abs((gsxQuickLen(o) || 0) - L) - gsxQuickLike(curO, o) * 0.01;
       if (d < bd) { bd = d; best = o; }
     });

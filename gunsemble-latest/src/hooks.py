@@ -467,6 +467,12 @@ rep('{id:"opticMount",offers:["ak.side-rail"],label:"Optic mount",section:Une,op
     '{id:"opticMount",offers:["ak.side-rail"],label:"Optic mount",section:Une,options:vmt.concat(GSX_AK_MOUNTS),')
 hookpost('Smt', 'gsxAkReconcile')
 hookpost('Mmt', 'gsxAkAssemble')
+# (12-21) Zastava's Serbian red wood, a finish of the AK's furniture: the ZPAP M70 ships in it (GSX_FEAT_FIN in
+# real_home_builds.js); the base's wood finishes are walnut, brown laminate, stained birch and dark walnut
+rep('birch:{id:"birch",label:"Stained Birch",color:"#8c623d",metalness:0,roughness:.52,surface:"wood"}',
+    'birch:{id:"birch",label:"Stained Birch",color:"#8c623d",metalness:0,roughness:.52,surface:"wood"},serbred:{id:"serbred",label:"Serbian Red",color:"#7a3a22",metalness:0,roughness:.5,surface:"wood"}')
+rep('"furniture",label:"Furniture",options:["walnut","laminate","birch","darkwalnut","black","fde","odg"],defaultId:"laminate"',
+    '"furniture",label:"Furniture",options:["walnut","laminate","birch","serbred","darkwalnut","black","fde","odg"],defaultId:"laminate"')
 rep('  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };',
     '  if (gsxLgIs(def.id)) { var gfsLg = gsxLgSysFor(def, fa); if (gfsLg) return gfsLg; }\n  if (def.id === "ak") { var gfsAk = gsxAkSysFor(def, fa); if (gfsAk) return gfsAk; }\n  if (!GSX_PISTOL_PLAT[def.id]) return { sys: "rifle", label: GSX_SYS_LABEL.rifle };')
 # the co-witness of the MRO's separate mount (gsxLgCwRow) in the mounting panel and the co-witness view

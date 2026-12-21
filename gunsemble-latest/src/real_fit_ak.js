@@ -389,6 +389,7 @@ function gsxAkReconcile(res, before) {
 // a part made for this rifle are named as that part
 function gsxAkAssemble(res, build) {
   try {
+    gsxAkStockMat(res);
     if (!res || !res.parts || !build || !gsxAkFitFor(build)) return null;
     res.parts.forEach(function (p) {
       var pr = p && p.product;
@@ -396,6 +397,17 @@ function gsxAkAssemble(res, build) {
     });
   } catch (e) {}
   return null;
+}
+
+// A stock whose product names its material (p.mat: Magpul's black ZHUKOV-S for Yugo rifles, the plum ZHUKOV-S, PSA's
+// plum buttstock) is drawn in that material. The base stock drawer paints every stock body in the furniture color, so
+// a black polymer stock on a rifle with wood furniture came out as wood.
+function gsxAkStockMat(res) {
+  if (!res || !res.parts) return;
+  res.parts.forEach(function (p) {
+    var m = p && p.key === "stock" && p.product && p.product.p && p.product.p.mat;
+    if (m && Array.isArray(p.geo)) p.geo = p.geo.map(function (g) { return g && g.mat === "furniture" ? { geo: g.geo, mat: m } : g; });
+  });
 }
 
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxAk = { guns: GSX_AK_GUNS, sys: GSX_AK_SYS, parts: GSX_AK_PARTS, fitFor: gsxAkFitFor, place: gsxAkPlace, hide: gsxAkHide }; } catch (e) {}
