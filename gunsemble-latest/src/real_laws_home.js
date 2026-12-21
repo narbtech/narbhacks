@@ -46,6 +46,8 @@ var GSX_RF_SRC = {
   sgIl: { t: "Illinois 720 ILCS 5/24-1.9(a)(1)(E)-(F) (semi-automatic and revolving-cylinder shotguns)", u: "https://www.ilga.gov/Documents/legislation/ilcs/documents/072000050K24-1.9.htm" },
   sgMa: { t: "Massachusetts General Laws ch. 140 s. 121, 'assault-style firearm' (c) and (g)(v)", u: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXX/Chapter140/Section121" },
   sgMd: { t: "Maryland Criminal Law 4-301(h) (copycat weapon: shotguns)", u: "https://mgaleg.maryland.gov/2025RS/Statute_Web/gcr/4-301.pdf" },
+  njAgSi: { t: "New Jersey Attorney General, Guidelines Regarding the 'Substantially Identical' Provision in the State's Assault Firearms Laws (Aug 19, 1996): a semi-automatic rifle that takes a detachable magazine and has at least 2 of five features (read Dec 21, 2026)", u: "https://www.nj.gov/lps/dcj/agguide/assltf.htm" },
+  njPl18: { t: "New Jersey P.L.2018, c.39: 2C:39-1 w.(4), a semi-automatic rifle with a fixed magazine over 10 rounds (read Dec 21, 2026)", u: "https://pub.njleg.gov/Bills/2018/PL18/39_.HTM" },
   sgNj: { t: "New Jersey Statutes 2C:39-1(w) (assault firearm: shotguns)", u: "https://www.casemine.com/act/us/6413fcbdda92266a425d6a45" },
   sgNy: { t: "New York Penal Law 265.00(22)(b) (assault weapon: semi-automatic shotguns)", u: "https://www.nysenate.gov/legislation/laws/PEN/265.00" },
   sgRi: { t: "Rhode Island General Laws 11-47.2-1(9) (prohibited firearm, from July 1, 2026)", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47.2/11-47.2-1.htm" },
@@ -261,6 +263,7 @@ function gsxRfInit() {
     Object.keys(GSX_RF_SRC).forEach(function (k) { if (!GSX_LAW_SRC[k]) GSX_LAW_SRC[k] = GSX_RF_SRC[k]; });
     if (typeof GSX_FEATURE_LABEL !== "undefined" && GSX_FEATURE_LABEL) {
       GSX_FEATURE_LABEL.frt = GSX_FEATURE_LABEL.frt || "Forced reset trigger"; GSX_FEATURE_LABEL.binary = GSX_FEATURE_LABEL.binary || "Binary trigger";
+      GSX_FEATURE_LABEL.fhThr = "flash suppressor, or a barrel threaded for one";
       Object.keys(GSX_SG_LABEL).forEach(function (k) { GSX_FEATURE_LABEL[k] = GSX_SG_LABEL[k]; });
     }
     if (typeof GSX_STATES !== "undefined" && GSX_STATES) {
@@ -268,6 +271,14 @@ function gsxRfInit() {
       Object.keys(GSX_SG_AW).forEach(function (c) { var a = GSX_STATES[c] && GSX_STATES[c].aw; if (a) { delete a.shotgun; delete a.shotgunFixedMax; } });
       // Rhode Island's 2025 law bans making, selling, transferring and buying assault weapons from July 1, 2026, not owning
       // them (11-47.2-2; read 2026-12-21)
+      // New Jersey's rifle test is the Attorney General's: 2 features, where a flash suppressor and a barrel threaded
+      // for one are the same feature; and a fixed magazine over 10 rounds since P.L.2018 c.39 (read 2026-12-21)
+      var nj = GSX_STATES.NJ && GSX_STATES.NJ.aw;
+      if (nj && nj.test === 1) {
+        nj.test = 2; nj.rifle = ["foldTele", "pistolGrip", "bayonet", "fhThr", "grenade"]; nj.rifleFixedMax = 10;
+        nj.named = "Named models, and rifles 'substantially identical' to them: under the Attorney General's guidelines, a semi-automatic rifle that takes a detachable magazine and has 2 of these: a folding or telescoping stock, a pistol grip that protrudes conspicuously beneath the action, a bayonet mount, a flash suppressor or a barrel threaded for one, a grenade launcher. A semi-automatic rifle with a fixed magazine over 10 rounds is one too. The Third Circuit's July 2026 ruling against the rifle ban is stayed, so the ban is still enforced.";
+        nj.src = (nj.src || []).concat(["njAgSi", "njPl18"]);
+      }
       var ri = GSX_STATES.RI && GSX_STATES.RI.aw;
       if (ri && ri.kind === "ban") {
         ri.kind = "sale";
@@ -289,6 +300,7 @@ function gsxRfFeat(def, build, X) {
   if (!X || !X.f || !def || !build) return X;
   gsxRfInit();
   if (X.shotgun) gsxSgFeat(def, build, X);
+  if (X.isRifle && (X.f.flashHider || X.f.threaded)) X.f.fhThr = true; // one feature in New Jersey's rifle test
   var t = gsxOpt(def, build, "trigger"), k = t && t.p && t.p.gsxTrig;
   if (!k && t) { var n = ((t.name || "") + " " + t.id).toLowerCase(); k = /forced[- ]reset|\bfrt\b/.test(n) ? "frt" : /\bbinary\b/.test(n) ? "binary" : null; }
   if (k === "frt") X.f.frt = true;

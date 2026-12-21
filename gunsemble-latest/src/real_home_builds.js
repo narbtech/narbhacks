@@ -912,3 +912,125 @@ GSX_FEAT.push(
         when: "Fewer reloads on a range day or in a class. Where a state limits magazines, the 10-round magazine stays." }
     ] }
 );
+
+// ==========================================================================
+// Pistol-caliber carbines: a budget takedown, a premium gas-piston MPX and a folding carbine with a suppressor
+// ==========================================================================
+
+// ---------- prices read 2026-12-21 (an older day at the end: the seller's page was a copy stored that day)
+gsxBuildFaPrice("ruger-pc-carbine-19102", 626.99, "retail", "KYGUNCO", "https://www.kygunco.com/product/ruger-19102-pc-carbine-9mm-16.12-tb-hard-coat-anodized-101", "Ruger PC Takedown 9mm Carbine, black, 10 rounds (19102)");
+gsxBuildFaPrice("sig-sauer-mpx-pcc", 2199.99, "retail", "Primary Arms", "https://www.primaryarms.com/sig-sauer-mpx-9mm-pcc-with-timney-trigger-folding-stock-35-round-16", "SIG Sauer MPX 9mm PCC with Timney trigger, folding stock, 35 rounds, 16\" (RMPX-16B-9-35)");
+gsxBuildFaPrice("smith-wesson-mp-fpc", 629.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/modern-sporting-rifles/smith-wesson-mp-fpc-9mm-luger-1625in-black-anodized-semi-automatic-modern-sporting-rifle-231-rounds/p/1805645", "Smith & Wesson M&P FPC, 9mm, 16.25\", black anodized, 23+1 rounds (12575)");
+gsxBuildPrice("fx-pc-obsidian9", 700, "retail", "Silencer Shop", "https://www.silencershop.com/rugged-obsidian-9.html", "Rugged Obsidian9 $658 (Silencer Shop) + fixed barrel spacer $42 (Rugged Suppressors)");
+
+// ---------- sources for how each carbine ships
+gsxBuildSrc("rugPc19102", "Ruger: PC Carbine 19102 spec sheet ($799 MSRP; 16.12\" fluted barrel, 1/2\"-28 thread with a thread protector, 1:10 twist, 10-round capacity, adjustable ghost ring rear sight and protected blade front sight, black synthetic stock with three 1/2\" spacers, length of pull 12.62\" to 14.12\", integrated Picatinny rail on the receiver, dead-blow action with a tungsten weight, 6.8 lb; one SR-Series or Security-9 magazine, an SR/Security-9 magazine well installed and a GLOCK well in the box)", "https://ruger.com/products/pcCarbine/specSheets/19102.html");
+gsxBuildSrc("kyPc19102", "KYGUNCO: Ruger PC Takedown 9mm Carbine, black, 10 rounds, RGR-19102 ($626.99; ships to an FFL)", "https://www.kygunco.com/product/ruger-19102-pc-carbine-9mm-16.12-tb-hard-coat-anodized-101");
+gsxBuildSrc("tfbPc", "The Firearm Blog: Ruger PC Carbine review (2018): an accessory rail on the synthetic forend for a light or laser, sling swivel studs", "https://www.thefirearmblog.com/blog/2018/03/30/ruger-pc-carbine/");
+gsxBuildSrc("paMpx", "Primary Arms: SIG Sauer MPX 9mm PCC, RMPX-16B-9-35 ($2,199.99; M13.5 x 1 LH thread, 3-chamber compensator, slim free-float M-LOK handguard with an interrupted Picatinny rail, 5-position telescoping folding stock, Timney single-stage trigger, one 35-round polymer MPX magazine; ships to an FFL)", "https://www.primaryarms.com/sig-sauer-mpx-9mm-pcc-with-timney-trigger-folding-stock-35-round-16");
+gsxBuildSrc("mgwMpx", "Midwest Gun Works: SIG Sauer MPX PCC, RMPX-16B-9-35 ($2,199.99; gas piston, 16\" barrel with a 1:10 twist, M13.5 x 1 LH thread, 3-chamber compensator, stock folds to the left, 6.63 lb with magazine, 35.25\" long)", "https://www.midwestgunworks.com/page/mgwi/prod/rmpx-16b-9-35");
+gsxBuildSrc("sigMpx", "SIG SAUER: MPX PCC (3-chamber recoil-reducing compensator, slim M-LOK handguard, folding telescoping stock, Timney MPX trigger, one 35-round MPX magazine)", "https://www.sigsauer.com/sig-mpx-pcc.html");
+gsxBuildSrc("swFpc", "Sportsman's Warehouse: Smith & Wesson M&P FPC 9mm, 16.25\", black anodized, 12575 ($629.99; one 17-round and two 23-round M&P magazines, magazine storage in the stock, folds into the included sling bag)", "https://www.sportsmans.com/shooting-gear-gun-supplies/modern-sporting-rifles/smith-wesson-mp-fpc-9mm-luger-1625in-black-anodized-semi-automatic-modern-sporting-rifle-231-rounds/p/1805645");
+gsxBuildSrc("arFpc", "American Rifleman: The Smith & Wesson M&P FPC, a low-profile PCC (barrel threaded 1/2x28 with a thread protector; polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top; folds to the left with a top-mounted optic in place, not with a round chambered; buttstock holds two spare magazines; no sights supplied; 5 lb 4 oz; trigger breaks at 5 lb 10 oz)", "https://www.americanrifleman.org/content/the-smith-wesson-m-p-fpc-a-low-profile-pcc");
+gsxBuildSrc("brFpc", "Brownells: Smith & Wesson M&P FPC 9mm (16.25\" barrel, 1/2-28 threaded muzzle with a thread protector; black and FDE models come with one 17-round and two 23-round magazines)", "https://www.brownells.com/guns/rifles/semi-auto-rifles/mp-fpc-9mm-luger-semi-auto-rifle/");
+gsxBuildSrc("rugObs9", "Rugged Suppressors: Obsidian9 ($842 MSRP; 7.8\" and 12.7 oz with the ADAPT module, 4.85\" and 8.7 oz without it, 1.37\" diameter; a 1/2x28 piston in the box)", "https://www.ruggedsuppressors.com/obsidian9");
+gsxBuildSrc("rugSpacer", "Rugged Suppressors: Fixed Barrel Spacer ($42): replaces the Obsidian's spring, used with the piston on fixed-barrel guns such as carbines and subguns", "https://www.ruggedsuppressors.com/fixed-barrel-spacer");
+
+// ---------- the suppressor on a carbine: on a fixed barrel the Obsidian9 runs on its piston with Rugged's fixed barrel
+// spacer in place of the spring (Rugged), so the copy is the two together
+gsxBuildCopy("pcc", "muzzle", "pc-mz-obsidian9", "fx-pc-obsidian9", { name: "Obsidian9 with a fixed barrel spacer", price: 700,
+  blurb: "Modular 9 mm suppressor on its 1/2x28 piston, with the fixed barrel spacer Rugged makes for carbines. 7.8 inches with its ADAPT module, 4.85 inches without.",
+  specs: [["Length", "7.8\" (4.85\" short)"], ["Weight", "12.7 oz (8.7 oz short)"], ["Diameter", "1.37\""], ["Mount", "1/2x28 piston with the fixed barrel spacer"]] }, true);
+
+// ---------- how each carbine ships (makers' and sellers' pages above). Every carbine is drawn on the app's one 3D
+// carbine, so these copies carry the makers' names and facts on the base parts' shapes.
+gsxBuildFactory("pcc", "ruger-pc-carbine-19102", "pcr", {
+  barrel: ["pc-bbl-16", "Ruger", "16.12\" fluted barrel, 1/2x28 threads", "Fluted 16.12-inch barrel with a 1:10 twist, threaded 1/2x28 under a thread protector.", { len: 16.12, lengthIn: 16.12 }],
+  handguard: ["pc-hg-long", "Ruger", "Synthetic forend with an accessory rail", "The front of the synthetic stock, with a short accessory rail underneath for a light."],
+  stock: ["pc-st-fixed", "Ruger", "Synthetic stock with three spacers", "Glass-filled nylon stock; three 1/2-inch spacers set the length of pull from 12.62 to 14.12 inches."],
+  magazine: ["pc-mag-10", "Ruger", "Security-9 10-round magazine", "One 10-round SR-Series or Security-9 magazine comes with the rifle; a GLOCK magazine well is in the box."],
+  muzzle: null,
+  chargingHandle: ["pc-ch-std", "Ruger", "Reversible charging handle", "Charging handle that can be moved to either side."],
+  trigger: ["pc-tr-std", "Ruger", "Factory trigger", "Trigger group built with Ruger 10/22 parts."],
+  sights: ["si-fixed", "Ruger", "Ghost ring rear and protected blade front sights", "Adjustable ghost ring rear aperture and a protected blade front sight."],
+  optic: null, light: null
+}, "Ruger's takedown PC Carbine in the 10-round version (19102): a 16.12-inch fluted barrel threaded 1/2x28, a hard-coat anodized aluminum receiver with a Picatinny rail, ghost ring sights, and magazine wells for Ruger or GLOCK magazines.");
+gsxBuildFactory("pcc", "sig-sauer-mpx-pcc", "mpx", {
+  barrel: ["pc-bbl-16", "SIG SAUER", "16\" barrel, M13.5x1 LH threads", "16-inch carbon steel barrel with a 1:10 twist, threaded M13.5x1 left-hand."],
+  handguard: ["pc-hg-long", "SIG SAUER", "Slim free-float M-LOK handguard", "Slim free-floating aluminum handguard with M-LOK slots and a Picatinny rail on top."],
+  stock: ["pc-st-fold", "SIG SAUER", "Telescoping folding stock", "Five-position telescoping stock that folds to the left."],
+  magazine: ["pc-mag-st30", "SIG SAUER", "35-round MPX magazine", "One 35-round polymer MPX magazine comes with the rifle.", { rounds: 35 }],
+  muzzle: ["pc-mz-comp", "SIG SAUER", "Three-chamber compensator", "Three-chamber recoil-reducing compensator on the M13.5x1 left-hand thread."],
+  trigger: ["pc-tr-flat", "Timney", "Single-stage MPX trigger", "Timney single-stage trigger, installed by SIG."],
+  sights: null, optic: null, light: null
+}, "SIG's MPX PCC: a gas-piston 9mm carbine with a 16-inch barrel and a three-chamber compensator, a slim free-float M-LOK handguard, a Timney single-stage trigger and a telescoping stock that folds.");
+gsxBuildFactory("pcc", "smith-wesson-mp-fpc", "fpc", {
+  barrel: ["pc-bbl-16", "Smith & Wesson", "16.25\" barrel, 1/2x28 threads", "16.25-inch barrel threaded 1/2x28 under a thread protector.", { len: 16.25, lengthIn: 16.25 }],
+  handguard: ["pc-hg-long", "Smith & Wesson", "Polymer M-LOK handguard with a top rail", "Polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top. It folds with the barrel."],
+  stock: ["pc-st-fixed", "Smith & Wesson", "Fixed stock with magazine storage", "Fixed buttstock that holds two spare magazines under a latch."],
+  magazine: ["pc-mag-21", "Smith & Wesson", "M&P9 23-round magazine", "Two 23-round and one 17-round M&P9 magazines come with the rifle.", { rounds: 23 }],
+  muzzle: null,
+  chargingHandle: ["pc-ch-ext", "Smith & Wesson", "Ambidextrous charging handle", "Charging handle on both sides of the receiver."],
+  trigger: ["pc-tr-std", "Smith & Wesson", "Factory trigger", "Trigger with a molded-in overtravel stop."],
+  sights: null, optic: null, light: null
+}, "Smith & Wesson's M&P FPC: a 9mm carbine whose barrel and handguard fold to the left, a 16.25-inch barrel threaded 1/2x28, M&P9 pistol magazines and storage for two spares in the stock.");
+
+// ---------- where to buy each part and carbine (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:ruger-pc-carbine-19102": [["KYGUNCO", "https://www.kygunco.com/product/ruger-19102-pc-carbine-9mm-16.12-tb-hard-coat-anodized-101", 626.99],
+    ["Scheels", "https://www.scheels.com/p/ruger-pc-carbine-fixed-stock-9mm-rifle-with-threaded-barrel/736676-19102", 649.99],
+    ["Ruger", "https://ruger.com/products/pcCarbine/specSheets/19102.html", 799, "maker"]],
+  "fa:sig-sauer-mpx-pcc": [["Primary Arms", "https://www.primaryarms.com/sig-sauer-mpx-9mm-pcc-with-timney-trigger-folding-stock-35-round-16", 2199.99],
+    ["Midwest Gun Works", "https://www.midwestgunworks.com/page/mgwi/prod/rmpx-16b-9-35", 2199.99]],
+  "fa:smith-wesson-mp-fpc": [["Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/modern-sporting-rifles/smith-wesson-mp-fpc-9mm-luger-1625in-black-anodized-semi-automatic-modern-sporting-rifle-231-rounds/p/1805645", 629.99]],
+  "fx-pc-obsidian9": [
+    ["Silencer Shop", "https://www.silencershop.com/rugged-obsidian-9.html", 658, "", "suppressor"],
+    ["Rugged Suppressors", "https://www.ruggedsuppressors.com/fixed-barrel-spacer", 42, "", "fixed barrel spacer"],
+    ["Rugged Suppressors", "https://www.ruggedsuppressors.com/obsidian9", 842, "maker", "suppressor"]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "pcr", type: "pcc", tab: "Ruger PC Carbine", role: "Budget takedown", cal: "9MM", plat: "pcc", fa: "ruger-pc-carbine-19102",
+    title: "Ruger PC Carbine with a red dot and a light", gun: "Ruger PC Carbine (19102) · 9mm · 16.12\" barrel",
+    blurb: "The value pick: Ruger's takedown 9mm carbine with a SIG red dot on the receiver rail and a Streamlight on the forend, for well under a thousand dollars.",
+    gunWhat: "Ruger's PC Carbine: the barrel and forend come off the action for carrying, the receiver is hard-coat anodized aluminum with a Picatinny rail, and the 16.12-inch fluted barrel is threaded 1/2x28. Its magazine well swaps between Ruger's own magazines and GLOCK's. This is the 10-round version (19102) for states that limit magazines; Ruger's 19100 is the same rifle with a 17-round magazine.",
+    gunWhen: "A first carbine for the range or home defense: 9mm costs less than rifle ammunition, recoils softly, and the rifle takes down to fit a small case.",
+    gunBox: ["One 10-round SR-Series or Security-9 magazine, a GLOCK magazine well, three stock spacers and hex wrenches", "rugPc19102"],
+    gunLinks: [["KYGUNCO", "kyPc19102", "$626.99"], ["Ruger", "rugPc19102", "$799 MSRP"], ["The Firearm Blog", "tfbPc"]],
+    parts: [
+      { slot: "optic", id: "gx-sig-romeo5", what: "SIG ROMEO5 on the receiver's Picatinny rail, on the low mount from its box: a 2 MOA red dot that switches on when the rifle moves and off when it sits still.",
+        when: "Faster than lining up the ghost ring: put the dot on the target with both eyes open, at the range or in a dark hallway." },
+      { slot: "light", id: "li-protac", what: "Streamlight ProTac Rail Mount HL-X on the forend's accessory rail: 1,000 lumens, with a tail switch and a pressure switch in the box.",
+        when: "A noise in the house at night: you have to see who is there before anything else, and the light stays on the rifle with both hands on it." }
+    ] },
+  { id: "mpx", type: "pcc", tab: "SIG MPX PCC", role: "Premium 9mm carbine", cal: "9MM", plat: "pcc", fa: "sig-sauer-mpx-pcc",
+    title: "SIG MPX PCC with an Aimpoint and a SureFire", gun: "SIG SAUER MPX PCC (RMPX-16B-9-35) · 9mm · 16\" barrel",
+    blurb: "SIG's gas-piston 9mm carbine with an AR's controls and feel, an Aimpoint Micro T-2 at AR height and a SureFire Scout Light on the M-LOK handguard.",
+    gunWhat: "SIG's MPX PCC: a gas piston drives the action (most 9mm carbines are plain blowback), the 16-inch barrel wears a three-chamber compensator, the slim M-LOK handguard floats free of the barrel, the trigger is a Timney single-stage and the five-position stock telescopes and folds to the left. Its barrel is threaded M13.5x1 left-hand, so 1/2x28 muzzle devices do not fit it. It ships with one 35-round MPX magazine.",
+    gunWhen: "Pistol-caliber carbine matches, or home defense for someone who wants an AR's controls with 9mm's soft recoil.",
+    gunBox: ["One 35-round MPX magazine", ["paMpx", "sigMpx"]],
+    gunLinks: [["Primary Arms", "paMpx", "$2,199.99"], ["Midwest Gun Works", "mgwMpx", "$2,199.99"], ["SIG SAUER", "sigMpx"]],
+    parts: [
+      { slot: "optic", id: "op-t2", what: "Aimpoint Micro T-2 on Aimpoint's LRP mount with the 39 mm spacer, the height for an AR-style stock: a 2 MOA dot that runs about five years left switched on.",
+        when: "Leave it on in the safe: the dot is there the moment you pick the carbine up, and it holds zero through the hard use of matches and classes." },
+      { slot: "light", id: "fx-li-m640df", what: "SureFire M640DF Scout Light Pro on the handguard's M-LOK slots: 1,500 lumens, switched by the support hand without letting go of the carbine.",
+        when: "Clearing your own house in the dark: identify before anything else, with both hands on the gun." }
+    ] },
+  { id: "fpc", type: "pcc", tab: "S&W M&P FPC", role: "Folding, suppressed", cal: "9MM", plat: "pcc", fa: "smith-wesson-mp-fpc",
+    title: "S&W M&P FPC with a red dot, a light and a suppressor", gun: "Smith & Wesson M&P FPC (12575) · 9mm · 16.25\" barrel",
+    blurb: "A 9mm carbine that folds in half with the optic on, shares magazines with an M&P9 pistol and wears a Rugged Obsidian9 on its threaded barrel.",
+    gunWhat: "Smith & Wesson's M&P FPC: press the latch and the barrel and handguard swing to the left beside the stock, with an optic left on top (not with a round in the chamber). It takes M&P9 pistol magazines and stores two spares in the buttstock. The 16.25-inch barrel is threaded 1/2x28 under a thread protector. There are no sights in the box, so it needs an optic.",
+    gunWhen: "A carbine that folds into a small bag for the truck or a trip, for someone who already carries an M&P9 and wants one magazine for both.",
+    gunBox: ["One 17-round and two 23-round M&P9 magazines, and a bag it folds into", ["swFpc", "brFpc"]],
+    gunLinks: [["Sportsman's Warehouse", "swFpc", "$629.99"], ["American Rifleman", "arFpc"], ["Brownells", "brFpc"]],
+    parts: [
+      { slot: "optic", id: "op-510c", what: "Holosun HS510C on the top rail: a 65 MOA circle around a 2 MOA dot, a solar panel that backs up the battery, and a quick-release mount. It stays on when the carbine folds.",
+        when: "The FPC comes with no sights: the circle is quick up close and the dot is precise at 50 yards and beyond." },
+      { slot: "light", id: "fx-li-m640df", what: "SureFire M640DF Scout Light Pro on the handguard's M-LOK slots: 1,500 lumens, switched by the support hand.",
+        when: "At night you have to see and identify before anything else; the light stays on when the carbine folds." },
+      { slot: "muzzle", id: "fx-pc-obsidian9", what: "Rugged Obsidian9 on the 1/2x28 threads: a 9mm suppressor on its piston, with Rugged's fixed barrel spacer in place of the spring because a carbine's barrel does not move. 7.8 inches long, or 4.85 inches with its ADAPT module off.",
+        when: "A 9mm fired indoors without ear protection can damage your hearing for good. A suppressor takes the worst of the blast away; with subsonic ammunition a carbine is far quieter. It does not make it silent.",
+        links: [["Rugged fixed barrel spacer", "rugSpacer"], ["Rugged Obsidian9", "rugObs9"]] }
+    ] }
+);

@@ -610,6 +610,31 @@ var GSX_FEAT_RULE = {
 // configurator gets this build if the user asked for it (Open in 3D, Shop), opened another gun from here (search,
 // chat), or had no build of their own yet; otherwise their own last build is still the one saved.
 var gsxHomeHold = false;
+// The home page spins the model (spin: true in the viewer's store). A refit after a build change used the angle the
+// spin had reached, so a long rifle fitted end-on overflowed the view once it turned side-on. While spinning, the
+// camera distance is the largest the model needs at any of 12 angles around it. st: the distance the base fit found;
+// P: the parts' boxes; O: the target; F, B: the polar and azimuth angles; Ne, Te: half-width and half-height slopes.
+function gsxSpinFit(st, P, O, F, B, Ne, Te) {
+  try {
+    if (!ue.getState().spin || !P || !P.length) return st;
+    var V = new pt.Vector3(), W = new pt.Vector3(), J = new pt.Vector3(), g = new pt.Vector3();
+    for (var k = 1; k < 12; k++) {
+      var b = B + k * Math.PI / 6;
+      V.set(Math.sin(F) * Math.sin(b), Math.cos(F), Math.sin(F) * Math.cos(b));
+      W.set(Math.cos(b), 0, -Math.sin(b));
+      J.crossVectors(V, W);
+      for (var i = 0; i < P.length; i++) {
+        var h = P[i];
+        for (var a = 0; a < 8; a++) {
+          g.set(a & 1 ? h.max.x : h.min.x, a & 2 ? h.max.y : h.min.y, a & 4 ? h.max.z : h.min.z).sub(O);
+          var Y = g.dot(V);
+          st = Math.max(st, Y + Math.abs(g.dot(W)) / Ne, Y + Math.abs(g.dot(J)) / Te);
+        }
+      }
+    }
+  } catch (e) {}
+  return st;
+}
 function gsxAvtHold() { return gsxHomeHold ? true : null; }
 // The account page's "Open in 3D" (owner2_hooks.py) keeps the saved build it opens as the one the configurator's
 // start-up puts back. On the landing page, where the builds only looked at are not kept (gsxAvtHold), that write

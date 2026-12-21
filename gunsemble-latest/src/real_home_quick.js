@@ -73,7 +73,8 @@ var GSX_QUICK = {
   pcc: { len: "barrel", rows: [
     ["stock", "Stock", [["pc-st-fold", "Folding"], ["pc-st-rod", "Telescoping"], ["pc-st-fixed", "Fixed"], ["pc-st-brace-fold", "Pistol brace"], ["pc-st-none", "No stock"]]],
     ["optic", "Optic", [[null, "Iron sights"], ["op-510c", "Red dot"], ["op-exps3", "Holographic"]]],
-    ["muzzle", "Muzzle", [["pc-mz-prong", "Flash hider"], ["pc-mz-comp", "Compensator"], ["pc-mz-can", "Suppressor"]]],
+    // most carbines ship with a thread protector and nothing on the muzzle (the Ruger PC Carbine, the M&P FPC)
+    ["muzzle", "Muzzle", [[null, "None"], ["pc-mz-prong", "Flash hider"], ["pc-mz-comp", "Compensator"], ["pc-mz-can", "Suppressor"]]],
     ["light", "Light", [[null, "None"], ["fx-li-m640df", "SureFire"], ["li-protac", "Streamlight"]]],
   ] },
   bullpup: { len: "barrel", rows: [

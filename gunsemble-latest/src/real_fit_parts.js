@@ -7,8 +7,8 @@
 // not fit" with the reason, and the quick buttons leave it out (gsxQuickHidden, real_home_quick.js). Anything not
 // covered keeps the base app's verdict. Never judged here: the firearm's own factory parts (gsxIsFacPick, real_home.js)
 // and a part copied for one firearm (p.gsxOnlyFa: it is listed only on the guns it was made for).
-// Routed from gsxFitGu (real_fit.js) for the AK's stock, handguard and muzzle slots and the shotgun's barrel, stock and
-// forend slots.
+// Routed from gsxFitGu (real_fit.js) for the AK's stock, handguard and muzzle slots, the shotgun's barrel, stock and
+// forend slots, and the pistol-caliber carbine's stock, handguard, magazine and muzzle slots.
 
 // ---- sources (read 12-21; the Zhukov-S page is a copy stored 10-20)
 (function () {
@@ -26,7 +26,10 @@
     ptSam7Thread: R("https://kygunco.com/product/arsenal-sam7sf-84e-7.62x39-16.33-10rd-black-steel-tb", "KYGUNCO", "Arsenal SAM7SF-84E: one-piece muzzle brake on 24x1.5 right-hand threads, right-side folding tubular stock, milled receiver"),
     ptMgMoeSg: M("https://magpul.com/moem-lokforend-mossberg590-590a1.html", "Magpul", "MOE M-LOK Forend, Mossberg 590/590A1, MAG494: fits 12 gauge Mossberg 590 and 590A1; not compatible with the 14\" 590 Shockwave, the 500, the 535, the Maverick 88 or AOW models"),
     ptMossManual: M("https://resources.mossberg.com/hubfs/manuals/12173-Owners-Manual-Pumps-English.pdf", "Mossberg", "Owner's manual, pump-action shotguns (500, 505, 510, 535, 590, 835), Barrel Assembly: \"Barrels are not interchangeable between model numbers, gauge, or capacity.\""),
-    ptMav88: M("https://resources.mossberg.com/journal/series-overview-maverick-88", "Mossberg", "Series overview, Maverick 88: fully interchangeable with Mossberg 500 barrels (within gauge and capacity)")
+    ptMav88: M("https://resources.mossberg.com/journal/series-overview-maverick-88", "Mossberg", "Series overview, Maverick 88: fully interchangeable with Mossberg 500 barrels (within gauge and capacity)"),
+    ptRugerPc: M("https://www.ruger.com/products/pcCarbine/", "Ruger", "PC Carbine: interchangeable magazine wells for Ruger and GLOCK magazines (an SR-Series/Security-9 well installed, a GLOCK well in the box); models with a black synthetic stock, with an aluminum free-float handguard, with a chassis, or with Magpul's PC Backpacker stock; easy takedown separates the barrel/forend assembly from the action"),
+    ptMpxThread: R("https://www.primaryarms.com/sig-sauer-mpx-9mm-pcc-with-timney-trigger-folding-stock-35-round-16", "Primary Arms", "SIG Sauer MPX 9mm PCC (RMPX-16B-9-35): thread pattern M13.5 x 1 LH, 3-chamber compensator, one 35-round polymer MPX magazine"),
+    ptFpcAr: O("https://www.americanrifleman.org/content/the-smith-wesson-m-p-fpc-a-low-profile-pcc", "American Rifleman", "The Smith & Wesson M&P FPC, a low-profile PCC: barrel threaded 1/2x28 with a thread protector; polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top; barrel and handguard fold to the left; the buttstock holds two spare magazines; takes M&P pistol magazines (one 17-round and two 23-round in the box); no sights supplied")
   });
 })();
 
@@ -51,6 +54,22 @@ function gsxPartsSgFam(fa) {
   return "other";
 }
 
+// ---- pistol-caliber carbines (12-21): the magazines each takes, its muzzle thread, and the parts made as part of the
+// rifle (a barrel, stock or handguard made for another carbine has nothing to attach to). Only the carbines read so far.
+var GSX_PARTS_PCC = {
+  "ruger-pc-carbine-19102": { mag: "ruger", thread: "1/2x28", src: "ptRugerPc", own: {
+    barrel: "The PC Carbine's barrel and forend come off the action as one takedown assembly made by Ruger, so a barrel made for another carbine does not fit it.",
+    stock: "The PC Carbine's receiver sits in its own synthetic stock, so a stock made for another carbine has nothing to attach to. Ruger sells the PC Carbine with a chassis or with Magpul's PC Backpacker stock instead.",
+    handguard: "On this model the forend is part of the synthetic stock, so a handguard made for another carbine has nothing to attach to. Ruger sells PC Carbine models with an aluminum free-float handguard instead." } },
+  "sig-sauer-mpx-pcc": { mag: "mpx", thread: "m13.5x1lh", src: "ptMpxThread" },
+  "smith-wesson-mp-fpc": { mag: "mp", thread: "1/2x28", src: "ptFpcAr", own: {
+    barrel: "The FPC's barrel is part of the assembly that folds, so a barrel made for another carbine does not fit it.",
+    stock: "The FPC's buttstock is part of the rifle (it holds two spare magazines), so a stock made for another carbine does not fit it.",
+    handguard: "The FPC's polymer handguard is part of the barrel assembly that folds, so a handguard made for another carbine does not fit it." } }
+};
+var GSX_PARTS_PCC_MAG = { ruger: "Ruger SR-Series and Security-9 magazines, or GLOCK magazines in the GLOCK magazine well that comes with it", mpx: "SIG's own MPX magazines", mp: "M&P9 pistol magazines" };
+function gsxPartsIsCan(o) { return !!o && ((o.regulatory || []).indexOf("nfa.suppressor") >= 0 || /^(suppressor|can)/.test(o.p && o.p.style || "")); }
+
 // a loaded platform's definition (the base app's f4 throws for one not loaded yet)
 function gsxPlatDef(id) { try { return typeof f4 === "function" ? f4(id) : null; } catch (e) { return null; } }
 function gsxPartsReq(o) { return (o && o.requires || []).map(function (x) { return typeof x === "string" ? x : x && x.standard; }); }
@@ -62,7 +81,7 @@ function gsxPartsNo(build, slotId, o, def) {
   try {
     if (!build || !build.firearmId || !o || !slotId) return null;
     var plat = build.platform;
-    if (plat !== "ak" && plat !== "shotgun") return null;
+    if (plat !== "ak" && plat !== "shotgun" && plat !== "pcc") return null;
     if (o.p && o.p.gsxOnlyFa) return null; // made for the guns it lists (gsxFeatOnlyHide)
     if (!def || def.id !== plat) def = typeof gsxPlatDef === "function" ? gsxPlatDef(plat) : null;
     if (!def || typeof gsxIsFacPick !== "function" || gsxIsFacPick(def, build, slotId, o.id)) return null; // without the factory picks, nothing is judged
@@ -79,6 +98,19 @@ function gsxPartsNo(build, slotId, o, def) {
         var need = rq.filter(function (x) { return /^thread\./.test(x); }).map(function (x) { return GSX_PARTS_THREAD_STD[x] || x.replace(/^thread\./, ""); });
         if (need.length && need.indexOf(A.thread) < 0) return { text: "Threaded " + need.map(function (t) { return GSX_PARTS_THREAD[t] || t; }).join(" or ") + (need.length === 1 && need[0] === "14x1lh" ? ", the AKM's thread" : "") + ". The " + gun + "'s barrel is threaded " + GSX_PARTS_THREAD[A.thread] + ".", src: [A.tsrc] };
       }
+      return null;
+    }
+    if (plat === "pcc") {
+      var C = GSX_PARTS_PCC[fa.id]; if (!C) return null;
+      if (slotId === "magazine" && C.mag) {
+        var gl = rq.indexOf("glock.mag.9mm") >= 0;
+        if (gl && C.mag === "ruger") return null; // the GLOCK magazine well comes with the rifle
+        return { text: (gl ? "A GLOCK-pattern magazine. " : "A generic stick magazine. ") + "The " + gun + " takes " + GSX_PARTS_PCC_MAG[C.mag] + ".", src: [C.src] };
+      }
+      if (slotId === "muzzle" && C.thread === "m13.5x1lh" && rq.indexOf("thread.1/2x28") >= 0)
+        return { text: gsxPartsIsCan(o) ? "Set up for 1/2x28 threads. The " + gun + "'s barrel is threaded M13.5x1 left-hand, so it needs the suppressor maker's M13.5x1 LH mount, sold separately." :
+          "Threaded 1/2x28. The " + gun + "'s barrel is threaded M13.5x1 left-hand.", src: [C.src] };
+      if (C.own && C.own[slotId]) return { text: C.own[slotId], src: [C.src] };
       return null;
     }
     // shotguns
@@ -105,11 +137,12 @@ function gsxPartsNo(build, slotId, o, def) {
 // The verdict (from gsxFitGu): "Does not fit" with the reason, or null for the base app's own.
 function gsxPartsGu(def, build, slot, opt) {
   if (!def || !slot || !opt || !build) return null;
-  if (def.id === "ak" ? !/^(stock|handguard|muzzle)$/.test(slot.id) : def.id === "shotgun" ? !/^(barrel|stock|forend)$/.test(slot.id) : true) return null;
+  if (def.id === "ak" ? !/^(stock|handguard|muzzle)$/.test(slot.id) : def.id === "shotgun" ? !/^(barrel|stock|forend)$/.test(slot.id) :
+    def.id === "pcc" ? !/^(barrel|stock|handguard|magazine|muzzle)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
   var reasons = [{ code: "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
   return gsxFitV("INCOMPATIBLE", reasons);
 }
 
-try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, fam: gsxPartsSgFam }; } catch (e) {}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxParts = { no: gsxPartsNo, ak: GSX_PARTS_AK, pcc: GSX_PARTS_PCC, fam: gsxPartsSgFam }; } catch (e) {}
