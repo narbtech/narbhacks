@@ -235,7 +235,11 @@ function gsxShopWithGun(def, build) {
 // GSX_FEAT_TXT[optionId] = { what, when }: a part's card text, used where a build does not write its own;
 // GSX_FEAT_FIN[firearmId] = { finish zone: finish id }: the colors the firearm ships in (the base starts every rifle of
 //   a platform in the platform's default colors, e.g. every AK in brown laminate).
-var GSX_FEAT_ADD = {}, GSX_FEAT_SUM = {}, GSX_FEAT_TXT = {}, GSX_FEAT_FIN = {};
+// GSX_FEAT_ZONES[platform] = { finish zone: [finish ids] }: colors a platform's zone lacks that a featured firearm
+//   ships in (the hammer-fired platform had no flat dark earth for the Beretta M9A4's slide and frame).
+// GSX_FEAT_LEN[firearmId] = [inches, name]: a firearm drawn on the platform's nearest slide (the hammer-fired pistol's
+//   4.4 and 5 inch slides, the 1911's four) shows its own barrel length and slide on its size button (gsxQuickModel).
+var GSX_FEAT_ADD = {}, GSX_FEAT_SUM = {}, GSX_FEAT_TXT = {}, GSX_FEAT_FIN = {}, GSX_FEAT_ZONES = {}, GSX_FEAT_LEN = {};
 // BCM's RECCE-16 MCMR ships with BCM's Mod 0 compensator, Mod 3 grip and Gunfighter charging handle (Rainier Arms);
 // the RPR has a folding, adjustable stock and a threaded medium-contour barrel (Ruger). The A300 Ultima Patrol's
 // factory Picatinny rail (American Rifleman) is in the shotgun optic fit (real_fit_sg.js).
@@ -376,6 +380,8 @@ function gsxFeatAugment(def) {
     if (def.id === "bolt")
       add("rings", "ba-rg-auto", "fx-rg-vortex-pmr34", { brand: "Vortex", name: "Precision Matched Rings, 34 mm, 1.26\" high", price: 158.49,
         blurb: "Matched pair of 34 mm rings, tall enough for a 56 mm objective." });
+    var Z = GSX_FEAT_ZONES[def.id];
+    if (Z) (def.finishZones || []).forEach(function (z) { (Z[z.id] || []).forEach(function (f) { if (z.options.indexOf(f) < 0) z.options.push(f); }); });
     (GSX_FEAT_ADD[def.id] || []).forEach(function (a) {
       add(a[0], a[1], a[2], a[3] || {});
       if (a[4] && typeof GSX_CANS !== "undefined") try {
