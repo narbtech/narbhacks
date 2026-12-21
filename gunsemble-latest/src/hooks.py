@@ -83,6 +83,18 @@ hook('_x', 'gsxMbus'); hook('E6e', 'gsxArA2'); hook('L6e', 'gsxArGrip')
 # mount's middle, on its M-LOK rail section) moves 30 mm back; the bezel ends 4 mm ahead of where the old one did
 hook('vht', 'gsxArM600')
 rep('p:{model:"surefire-m600",seat:-62}', 'p:{model:"surefire-m600",seat:-92}')
+# SureFire M640DF Scout Light Pro on its Picatinny swivel mount (src/real_ar.js): a light model of its own, drawn for
+# the featured builds' copy fx-li-m640df (gsxPartModel maps the copy's id to it, so the copy keeps li-m600's record).
+# The copy is offered on every long gun with a side M-LOK light: the AR, shotgun, AK, carbine, bullpup and lever
+# placements look their light up through gsxPartModel. The AR, AK, carbine and bullpup helpers also place foregrips
+# and bipods, whose parts map to their own model as before
+rep('K4e={"surefire-m600":vht,', 'K4e={"surefire-m600":vht,"surefire-m640df":gsxArM640,')
+rep('let pe=(gt,Lt,se,$,Oe,mt,rt)=>{let It=Qr(Lt.p?.model),', 'let pe=(gt,Lt,se,$,Oe,mt,rt)=>{let It=Qr(gsxPartModel(Lt)),')
+rep('if(Le&&s.tags?.includes("mlok")){let ce=Qr(Le.p?.model);', 'if(Le&&s.tags?.includes("mlok")){let ce=Qr(gsxPartModel(Le));')
+rep('Le=(he,ae,Y,te,ce,Ae)=>{let pe=Qr(ae.p?.model),', 'Le=(he,ae,Y,te,ce,Ae)=>{let pe=Qr(gsxPartModel(ae)),')
+rep('oe=(he,ae,Y,te,ce,Ae,pe,ve)=>{let Ve=Qr(ae.p?.model),', 'oe=(he,ae,Y,te,ce,Ae,pe,ve)=>{let Ve=Qr(gsxPartModel(ae)),')
+rep('Le=(ae,Y,te,ce,Ae,pe,ve,Ve)=>{let Je=Qr(Y.p?.model);', 'Le=(ae,Y,te,ce,Ae,pe,ve,Ve)=>{let Je=Qr(gsxPartModel(Y));')
+rep('if(y){let Y=Qr(y.p?.model),te=YEe(st-72),', 'if(y){let Y=Qr(gsxPartModel(y)),te=YEe(st-72),')
 hook('o6e', 'gsxArUpper2'); hook('s6e', 'gsxArFwdAssist'); hook('l6e', 'gsxArDustCover'); hook('eMe', 'gsxArDustCover')
 hook('_6e', 'gsxArTrigger'); hook('D6e', 'gsxArTrigger2'); hook('O6e', 'gsxArHammer'); hook('B6e', 'gsxArDisconnector')
 hook('z6e', 'gsxArSelector'); hook('Q6e', 'gsxArSelector2')
@@ -221,6 +233,9 @@ hook('ibt','gsxHammerGuard')
 rep('H(`hammer/grip/${C}/left/${x}`,()=>vW(C,"left",x))', 'H(`hammer/grip/${C}/left/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}`,()=>l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"left",x)||vW(C,"left",x))')
 rep('H(`hammer/grip/${C}/right/${x}`,()=>vW(C,"right",x))', 'H(`hammer/grip/${C}/right/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}`,()=>l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"right",x)||vW(C,"right",x))')
 rep('redAnodized:gi.anodized("#a3231a"),', 'redAnodized:gi.anodized("#a3231a"),gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},')
+# the Scout Light Pro's pivot sleeve (real_ar.js): bare metal, a faintly warm grey (SureFire's photos read 116,104,108
+# to 143,131,135 under their warm light)
+rep('gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},', 'gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},')
 # ---------- single-action revolver frame: filleted solid with strap guard (real_revolver.js)
 hook('zCe','gsxRevSaFrame')
 

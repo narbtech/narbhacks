@@ -987,3 +987,126 @@ function gsxArM600() {
   return { geo: out, span: [-14, 14], emitters: [{ kind: "light", color: "#fff1d0", at: [M.F - U0 + 0.5, YA, 0] }] };
 }
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxArM600 = gsxArM600; } catch (e) {}
+
+// ---------- SureFire M640DF Scout Light Pro on its Picatinny swivel mount (copy fx-li-m640df: model "surefire-m640df")
+// SureFire's figures: 5.56 in long, Z68 click tailcap in a protective shroud, a Low-Profile Mount with Picatinny and
+// M-LOK adapters. Measured on SureFire's side-profile photo of the black light (M640DF-BK-PRO profileR, 10.55 px/mm,
+// the length scaled to 141.2 mm; the photo gives 27.5 mm across the bezel), its rear and front three-quarter views,
+// and Primary Arms' photo of the Picatinny swivel mount (M-1913-S-BK). From the tail: the shroud (25 mm across, two
+// holes drilled across it, the rubber button sunk inside), a cone, a smooth ring, a fine diamond knurl (20.2 mm
+// across), two rings and a groove; the mount block's rear collar (22.4 mm across), the body (21.3 mm), the block's
+// front collar, a band, the tube (21.0 mm); the head's flare and two steps (26.4 then 27.6 mm); a ring with eight
+// flats (29.1 mm); the bezel (27.5 mm), its rim cut into six scallops, a clear window over the TIR optic. The mount
+// block hangs two ears off its collars; a pivot screw runs through them, along the light, and through the swivel
+// mount's eye between them (its rear end a round boss with a socket, its front end a slotted sleeve of bare, warm
+// grey metal). The swivel mount is a bar that lies across the rail: the eye at one end, a fixed jaw under it, a
+// movable jaw block at the other end pulled in by a slotted screw. As SureFire photographs it (bar square to the
+// light), the light sits beside the rail, its axis 4.3 mm over the rail's top and 28 mm off the rail's middle; it
+// swivels about the pivot from there. No markings (SureFire's logos, the SCOUT LIGHT and caution lettering are left
+// off). Light coordinates in mm: x forward from the mount's middle, y up from the rail's top, z to the light's
+// right; the light rides on the light's left of the rail (towards the top of the gun when the rail is on its right
+// side). The knurl uses the knurl texture's offset axis (type 100 + z: src/real_render.js).
+var GSX_M640 = {
+  U0: 41.7,          // the swivel mount's middle, from the tail's rim
+  YA: 4.3,           // the light's axis and the pivot over the rail's top
+  ZA: -28.1,         // the light's axis across the rail
+  ZP: -12.9,         // the pivot across the rail
+  F: 141.2,          // the bezel's front (its scallops' peaks)
+  // outlines along the light [from the tail's rim, radius, fillet] (mm)
+  cup: [[4.6, 0], [4.6, 11.3, 0.5], [0, 11.3, 0.3], [0, 12.5, 0.45], [11.3, 12.5, 0.6], [13.7, 9.95, 0.3], [13.7, 0]],
+  holes: [3.0, 1.4, 25],                     // the two holes across the shroud: from the rim, radius, first angle
+  btn: [[4.7, 0], [4.7, 8.9], [4.25, 8.9, 0.5], [3.4, 7.6, 1.6], [2.75, 4.5, 2.5], [2.55, 0]],
+  rings: [[13.7, 9.55], [15.7, 9.55], [15.7, 10.1]],
+  knurl: [15.7, 20.9, 10.1, 40, 1.6],        // tailcap knurl: from, to, radius, diamonds round, pitch along
+  body: [[20.9, 10.1], [20.9, 9.55], [22.8, 9.55], [22.8, 9.75], [23.0, 9.95], [25.1, 9.95], [25.3, 9.75], [25.3, 9.1],
+    [26.0, 9.1], [26.0, 10.8], [26.4, 11.2, 0.3], [34.3, 11.2, 0.3], [34.7, 10.8], [34.7, 10.45], [35.2, 10.45],
+    [35.2, 10.65], [48.5, 10.65], [48.5, 10.9], [48.8, 11.15, 0.2], [52.7, 11.15], [52.7, 10.95], [52.9, 10.95],
+    [52.9, 11.05], [57.3, 11.05, 0.3], [57.6, 10.7], [58.0, 10.5], [88.9, 10.5, 0.5], [89.7, 11.0], [90.5, 11.75],
+    [91.0, 11.9], [91.0, 11.45], [91.25, 11.45], [91.25, 0]],
+  head: [[91.25, 11.45], [91.25, 11.7], [91.5, 12.55], [91.9, 13.05], [92.3, 13.2], [97.6, 13.2, 0.8], [100.3, 13.8, 0.8],
+    [108.3, 13.8, 0.15], [108.3, 13.45], [109.4, 13.45], [109.4, 12.0]],
+  ring: [[109.4, 12.0], [109.4, 13.6, 0.1], [110.7, 14.55, 0.5], [117.3, 14.55, 0.5], [118.4, 13.9, 0.1], [118.4, 12.0], [109.4, 12.0]],
+  flat: 14.15,                               // the eight flats' distance from the axis
+  bezel: [[118.5, 11.3], [118.5, 13.75, 0.15], [141.2, 13.75, 1.0], [141.2, 12.4, 0.3], [139.7, 11.3], [118.5, 11.3]],
+  scallop: [12.0, 1.6, 6],                   // the rim's scallops: the cutter's radius, depth at the middle, count
+  // the swivel mount (z, y outline, extruded along the rail; x within +-half) and the mount block's ears
+  half: 7.1, bar: 8.6, seam: [1.45, 1.7], jaw: 13.2,
+  ears: [[-15.7, -7.25], [7.25, 11.0]],
+  pin: [4.1, 11.0, 15.6], boss: [3.4, -16.35]
+};
+// a lathe about the light's own axis, x measured from the mount's middle
+function gsxM64Lathe(prof, segs) {
+  var M = GSX_M640;
+  return fe(GSXS.fillet(prof).map(function (p) { return [p[0] - M.U0, Math.max(p[1], 1e-4)]; }), M.YA, M.ZA, segs);
+}
+function gsxArM640() {
+  var M = GSX_M640, U0 = M.U0, YA = M.YA, ZA = M.ZA, ZP = M.ZP, P = gsxPart(), lite = gsxRes(1) > 1.5, sg = lite ? 40 : 64;
+  var axis = [0, YA, ZA], L = function (prof, n) { return gsxM64Lathe(prof, n || sg); };
+  // the shroud with its two holes drilled across (one pass each: they cross at the axis), the rubber button
+  var hx = M.holes[0] - U0, hole = function (a) { return Ft(Q(M.holes[1], ZA - 16, ZA + 16, hx, YA, 20), a, axis); };
+  P.kit("black", Qe(Qe(L(M.cup), hole(M.holes[2])), hole(M.holes[2] + 90)));
+  P.tex("rubber", [2, 10, 0.8], L(M.btn, sg / 2));
+  // tail rings, the knurled grip (knurl about the light's axis: type 100 + its z), the body with the mount block's
+  // collars, the tube; the head's flare and steps (smooth anodizing on this light)
+  P.kit("black", L(M.rings));
+  var K = M.knurl;
+  P.tex("black", [100 + ZA, YA, K[3] * 1000 + K[4]], L([[K[0], K[2]], [K[1], K[2]]], lite ? 48 : 80));
+  P.kit("black", L(M.body));
+  P.kit("rubber", L([[91.0, 11.45], [91.25, 11.45], [91.25, 11.75], [91.0, 11.75], [91.0, 11.45]], sg / 2));
+  P.kit("black", L(M.head));
+  // the ring with eight flats (two passes of four boxes that never touch each other)
+  var flats = function (k0) {
+    var b = [];
+    for (var k = k0; k < 8; k += 2) b.push(Ft(X(108.4 - U0, 119.4 - U0, YA + M.flat, YA + 20, ZA - 10, ZA + 10), 22.5 + k * 45, axis));
+    return bt(b);
+  };
+  P.kit("black", Qe(L(M.ring), flats(0), flats(1)));
+  // the bezel: its rim cut into six scallops by cutters square to the axis (two passes of three)
+  var S = M.scallop, xc = M.F - U0 + S[0] - S[1], da = 360 / S[2];
+  var scal = function (k0) {
+    var b = [];
+    for (var k = k0; k < S[2]; k += 2) b.push(Ft(de(S[0], YA + 10.0, YA + 16.0, xc, ZA, sg), da / 2 + k * da, axis));
+    return bt(b);
+  };
+  P.kit("black", Qe(L(M.bezel), scal(0), scal(1)));
+  // inside the bezel: the clear window, the TIR optic (its walls catch the light like a reflector), its centre lens,
+  // the LED
+  P.kit("glass", le(11.35, 139.0 - U0, 139.6 - U0, YA, ZA, sg));
+  P.kit("steelBright", L([[132.2, 3.1], [133.5, 5.4], [135.2, 7.8], [137.0, 9.7], [138.9, 11.2], [138.9, 11.5], [132.0, 3.45], [132.2, 3.1]], 64));
+  P.kit("glass", L([[132.25, 0], [132.25, 3.1], [133.2, 2.9, 0.5], [134.1, 1.8, 0.8], [134.5, 0]], 32));
+  P.kit("amber", le(1.8, 131.8 - U0, 132.2 - U0, YA, ZA, 24));
+  // the mount block's ears: from inside the collars out to round ends about the pivot
+  var er = 4.3, earS = [[ZA + 5, YA - 6.0], [ZP - 2.0, YA - er]];
+  for (var a = -80; a <= 80; a += 20) earS.push([ZP + er * Math.cos(a * Math.PI / 180), YA + er * Math.sin(a * Math.PI / 180)]);
+  earS.push([ZP - 2.0, YA + er], [ZA + 5, YA + 6.0]);
+  M.ears.forEach(function (e) { P.kit("black", Pe(N(earS, 0.4), e[0], e[1], 0.4, 2)); });
+  // the pivot screw: a round boss with a socket at the rear, a slotted sleeve of bare metal at the front
+  P.kit("black", le(M.boss[0], M.boss[1], M.ears[0][0] + 0.1, YA, ZP, 32));
+  P.kit("blued", ko(1.3, M.boss[1] - 0.05, M.boss[1] + 0.6, 6, YA, ZP));
+  var pin = M.pin;
+  P.kit("gsxPivot", Qe(le(pin[0], pin[1], pin[2], YA, ZP, 40), X(pin[2] - 1.5, pin[2] + 1, YA - 5, YA + 5, ZP - 0.55, ZP + 0.55)));
+  // the swivel mount: the bar from the eye (round about the pivot) across the rail, its top dipping between the eye and
+  // the jaw block; the fixed jaw under the eye hooks the rail's edge
+  var B = M.bar, h = M.half, sm = M.seam, J = M.jaw, barS = [[sm[0], 0], [sm[0], B], [0.0, B - 0.4], [-3.0, B - 1.1], [-6.5, B - 1.3], [-9.5, B - 0.8]];
+  for (var t = 70; t <= 266; t += 14) barS.push([ZP + B / 2 * Math.cos(t * Math.PI / 180), YA + B / 2 * Math.sin(t * Math.PI / 180)]);
+  barS.push([-J, -4.6, 0.6], [-9.7, -4.6], [-9.7, -4.3], [-10.9, -3.1], [-11.0, -0.3], [-10.7, 0]);
+  P.kit("black", Pe(N(barS, 0.25), -h, h, 0.5, 2));
+  // the movable jaw block, the slotted screw that pulls it in (its head on the block's end)
+  var jawS = [[sm[1], 0], [sm[1], B, 0.6], [J, B, 1.2], [J, -4.6, 0.6], [9.7, -4.6], [9.7, -4.3], [10.9, -3.1], [11.0, -0.3], [10.7, 0]];
+  P.kit("black", Pe(N(jawS, 0.25), -h, h, 0.5, 2));
+  P.kit("blued", Qe(Q(2.6, J - 0.1, J + 1.3, 0, YA, 32), Ut(X(-0.38, 0.38, YA - 3, YA + 3, J + 0.55, J + 2), 30, [0, YA, J])));
+  // the window and the optic's lens are clear and uncoated (src/real_render.js reads this flag; scope glass is green)
+  var out = P.out();
+  out.forEach(function (o) {
+    if (o.mat === "glass") o.geo.setAttribute("gsxAmb", new pt.BufferAttribute(new Float32Array(o.geo.attributes.position.count).fill(GSX_PR_CLRF), 1));
+  });
+  return { geo: out, span: [-14, 14], emitters: [{ kind: "light", color: "#fff1d0", at: [M.F - U0 + 0.5, YA, ZA] }] };
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxArM640 = gsxArM640; } catch (e) {}
+// which light model a catalog part draws: copies made for the featured builds name the drawing they need here, so the
+// copy keeps its base's catalog record (seat, price, specs) and only its look changes
+var GSX_PART_MODEL = { "fx-li-m640df": "surefire-m640df" };
+function gsxPartModel(part) {
+  var p = part && part.p;
+  return (p && p.gsxModel) || (part && GSX_PART_MODEL[part.id]) || (p && p.model);
+}

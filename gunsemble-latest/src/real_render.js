@@ -276,6 +276,7 @@ function gsxPrFamily(key, id, look) {
     case "black": return "hardcoatM";
     case "redAnodized": return "hardcoatC";
     case "gsxAnodBlue": return "metalC";   // coloured anodizing over aluminium (CZ Shadow 2 grips, real_hammer.js)
+    case "gsxPivot": return "metalC";      // the Scout Light Pro's bare pivot sleeve (src/real_ar.js)
     case "steel": case "steelCheck": return "phosphate";
     case "parkerized": return "parker";
     case "steelBright": return "bright";
@@ -522,9 +523,11 @@ var GSX_PR_FPARS = [
   "}",
   // 8, 9 diamond knurl on a round part: two sets of helical grooves crossing, a whole number of diamonds round the
   // part so the pattern closes on itself. 8: axis along x through (y = q.y, z = 0); 9: axis along z through
-  // (x = 0, y = q.y). q.z packs the count round the part (thousands) and the pitch along it (mm)
+  // (x = 0, y = q.y); 10 and up: axis along x through (y = q.y, z = q.x - 100), for a part whose axis is off the
+  // middle (the Scout Light Pro beside its rail). q.z packs the count round the part (thousands) and the pitch along it
   "float gsxKnurl( vec3 p, vec3 q ) {",
-  "  vec2 c = q.x < 8.5 ? vec2( p.y - q.y, p.z ) : vec2( p.y - q.y, p.x ); float s = q.x < 8.5 ? p.x : p.z;",
+  "  bool kx = q.x < 8.5 || q.x > 9.5; float kz = q.x > 9.5 ? q.x - 100.0 : 0.0;",
+  "  vec2 c = kx ? vec2( p.y - q.y, p.z - kz ) : vec2( p.y - q.y, p.x ); float s = kx ? p.x : p.z;",
   "  float n = floor( q.z / 1000.0 ); float pit = q.z - n * 1000.0;",
   "  float th = atan( c.y, c.x ) * n / 6.2831853; vec2 g = abs( fract( vec2( s / pit + th, s / pit - th ) ) - 0.5 ) * 2.0;",
   "  return 1.0 - max( g.x, g.y );",
