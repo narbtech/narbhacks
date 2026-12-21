@@ -13135,6 +13135,150 @@ GSX_FEAT.push(
     ] }
 );
 
+// ==========================================================================
+// Shotguns, after the Beretta A300 Ultima Patrol in real_home.js: two more semi-automatics and two pumps
+// ==========================================================================
+
+// ---------- prices read 2026-12-21 (an older day at the end: the seller's page was a copy stored that day)
+gsxBuildPrice("op-510c", 309.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/red-dots/holosun-510-1x-open-reflex-sight/p/1507686", "Holosun HS510C open reflex sight, 2 MOA dot and 65 MOA circle, black");
+gsxBuildPrice("fx-fe-mi-m4", 183.95, "retail", "Primary Arms", "https://www.primaryarms.com/midwest-industries-benelli-m4-m-lok-handguard", "Midwest Industries Benelli M4 M-LOK handguard (MI-BENM4-HG)");
+gsxBuildPrice("fx-sc-mesa-m4", 119.99, "retail", "Primary Arms", "https://www.primaryarms.com/mesa-tactical-sureshell-carrier-and-rail-90880", "Mesa Tactical SureShell carrier and rail, Benelli M4, 6 shells (90880)", "2026-12-01");
+gsxBuildPrice("fx-sc-mesa-moss", 87.99, "retail", "GunMag Warehouse", "https://gunmagwarehouse.com/mesa-tactical-sureshell-6-shot-side-saddle-for-mossberg-500-590a1-maverick-88.html", "Mesa Tactical SureShell 6-shell carrier for the Mossberg 500, 590A1 and Maverick 88 (90390)");
+gsxBuildPrice("sg-st-sga", 118.70, "retail", "Primary Arms", "https://www.primaryarms.com/magpul-sga-stock-mossberg-500-590-590a1-black", "Magpul SGA stock, Mossberg 500/590/590A1, black (MAG490-BLK)");
+gsxBuildFaPrice("benelli-m4-tactical-pistol-grip", 1999, "retail", "Bass Pro Shops", "https://www.basspro.com/shop/en/benelli-m4-tactical-semi-auto-shotgun-with-pistol-gripped-stock-1739490", "Benelli M4 Tactical with pistol-grip stock, 12 gauge, 18.5\" (11707)");
+gsxBuildFaPrice("beretta-1301-tactical-mod-2", 1799, "retail", "KYGUNCO", "https://kygunco.com/product/beretta-j131m2tp18-1301-tactical-mod-2-black-pistol-grip-stock-12ga", "Beretta 1301 Tactical Mod. 2, 12 gauge, 18.5\", 7 rounds, black, pistol-grip stock (J131M2TP18)");
+gsxBuildFaPrice("mossberg-590a1-m-lok", 919.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-590a1-m-lok-adjustable-stock-12-gauge-3in-parkerized-pump-action-shotgun-20in/p/1625188", "Mossberg 590A1 M-LOK, adjustable stock, 12 gauge, 20\", Parkerized (50769)");
+gsxBuildFaPrice("maverick-88-security-18-5", 279.99, "retail", "Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-maverick-88-security-black-12-gauge-3in-pump-shotgun-185in/p/1382021", "Mossberg Maverick 88 Security, 12 gauge, 18.5\", black (31023)");
+
+// ---------- sources for how each shotgun ships
+gsxBuildSrc("bpM4", "Bass Pro Shops: Benelli M4 Tactical with pistol-gripped stock, 11707 ($1,999.00; 18.5\" barrel with one screw-in Modified choke tube, 5-round magazine tube, fully adjustable ghost-ring rear sight and white-dot front blade, 5.25\" Picatinny rail, 7.8 lb; firearms ship to a store)", "https://www.basspro.com/shop/en/benelli-m4-tactical-semi-auto-shotgun-with-pistol-gripped-stock-1739490");
+gsxBuildSrc("benM4", "Benelli USA: M4 Tactical, 11703 and 11707 (MSRP $2,299; 18.5\", 5+1, ghost-ring sights, \"Picatinny rail is included\", receiver drilled and tapped, standard choke tube M, 14 3/8\" length of pull, 7.8 lb)", "https://www.benelliusa.com/node/74");
+gsxBuildSrc("kyB1301", "KYGUNCO: Beretta 1301 Tactical Mod. 2, 12 ga, 18.5\", 7 rounds, black, J131M2TP18 ($1,799; ghost-ring rear and blade front sights, an M-LOK and QD barrel clamp, one OptimaBore HP choke (IC), 6.4 lb; ships to an FFL)", "https://kygunco.com/product/beretta-j131m2tp18-1301-tactical-mod-2-black-pistol-grip-stock-12ga");
+gsxBuildSrc("berB1301", "Beretta: 1301 Tactical Mod. 2 (B-Link gas system, Pro-Lifter, semi-flat tactical trigger, \"three sections of M-Lok\" on a knurled forend; black, FDE, OD green or gray)", "https://beretta.com/en-us/product/1301-tactical-mod--2-fde-FA0116");
+gsxBuildSrc("swM590", "Sportsman's Warehouse: Mossberg 590A1 M-LOK, adjustable stock, 12 ga, 20\", Parkerized, 50769 ($919.99; 8+1, ghost-ring sights, 6-position adjustable stock, M-LOK forend, 7.75 lb)", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-590a1-m-lok-adjustable-stock-12-gauge-3in-parkerized-pump-action-shotgun-20in/p/1625188");
+gsxBuildSrc("mosM590", "Mossberg: 590A1 9-Shot, 50769 (MSRP $1,086; 20\" heavy-walled cylinder-bore barrel, drilled and tapped receiver, ghost-ring sights, 6-position stock with a 10.5 to 14.25\" length of pull, M-LOK forend with slots on both sides and the bottom, bayonet lug)", "https://www.mossberg.com/590a1-m-lok-50769.html");
+gsxBuildSrc("swMav", "Sportsman's Warehouse: Mossberg Maverick 88 Security, 12 ga, 18.5\", black, 31023 ($279.99; cylinder bore, 5+1, bead sight, synthetic stock, 14.5\" length of pull, 6.25 lb)", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-maverick-88-security-black-12-gauge-3in-pump-shotgun-185in/p/1382021");
+gsxBuildSrc("mosMav", "Mossberg: Maverick 88 Security, 31023 ($290; 18.5\" cylinder-bore barrel, 5+1, bead sight, black synthetic stock with a 14.5\" length of pull, cross-bolt safety, 6.25 lb)", "https://www.mossberg.com/maverick-88-security-31023.html");
+
+// ---------- parts the catalog does not hold under these names (copies of a catalog part, drawn with its shape)
+// Midwest Industries' aluminium handguard takes the place of the M4's factory forend; its M-LOK slots are what the
+// shotgun fit rule needs before a light goes on ("Needs an M-LOK forend").
+gsxBuildCopy("shotgun", "forend", "sg-fe-940mlok", "fx-fe-mi-m4", { brand: "Midwest Industries", name: "Benelli M4 M-LOK handguard", price: 183.95,
+  blurb: "A 12-inch aluminium handguard for the Benelli M4 with M-LOK slots; a 5-slot polymer M-LOK rail section comes with it.",
+  specs: [["Length", "12\""], ["Weight", "8.7 oz"], ["Material", "6061 aluminium, hardcoat anodized"], ["In the box", "5-slot polymer M-LOK rail section"]] });
+gsxBuildCopy("shotgun", "shellCarrier", "sg-sc-sureshell", "fx-sc-mesa-m4", { brand: "Mesa Tactical", name: "SureShell carrier and rail for the Benelli M4, 6 shells", price: 119.99,
+  blurb: "Aluminium side carrier for six 12 gauge shells, with a 5.5-inch Picatinny rail across the top of the receiver." });
+gsxBuildCopy("shotgun", "shellCarrier", "sg-sc-sureshell", "fx-sc-mesa-moss", { brand: "Mesa Tactical", name: "SureShell carrier for the Mossberg 500, 590A1 and Maverick 88, 6 shells", price: 87.99,
+  blurb: "Aluminium side carrier for six 12 gauge shells, held to the receiver by a bracket made for these guns." });
+
+// ---------- how each shotgun ships (makers' and sellers' pages above). The base shotgun's factory parts are a
+// Mossberg's (18.5" barrel, bead, field stock): the Benelli and the Beretta get their own, the Mossbergs keep theirs
+// where they match.
+gsxBuildFactory("shotgun", "benelli-m4-tactical-pistol-grip", "m4", {
+  barrel: ["sg-bbl-185", "Benelli", "18.5\" barrel, Modified choke tube", "18.5-inch barrel with a screw-in Modified choke tube."],
+  tube: ["sg-tube-5", "Benelli", "5-round magazine tube", "Holds five shells, plus one in the chamber."],
+  forend: ["sg-fe-m4", "Benelli", "M4 factory forend", "The synthetic forend the M4 ships with. It has no rail or M-LOK slots."],
+  stock: ["sg-st-m4fixed", "Benelli", "Pistol-grip stock, black synthetic", "Fixed synthetic stock with a pistol grip and a recoil pad; 14 3/8-inch length of pull."],
+  sights: ["sg-si-ghost", "Benelli", "Ghost-ring rear sight, white-dot front blade", "A fully adjustable ghost-ring rear sight and a white-dot front blade."],
+}, "Benelli's M4 Tactical with a pistol-grip stock: the gas-operated 12 gauge the US military adopted as the M1014, with an 18.5-inch barrel, ghost-ring sights, a Picatinny rail on the receiver and a 5-round magazine tube.");
+gsxBuildFactory("shotgun", "beretta-1301-tactical-mod-2", "b1301", {
+  barrel: ["sg-bbl-185", "Beretta", "18.5\" barrel, OptimaBore HP choke (IC)", "18.5-inch barrel with a flush OptimaBore HP choke tube, improved cylinder."],
+  tube: ["sg-tube-7", "Beretta", "7-round magazine tube", "Holds seven shells, plus one in the chamber."],
+  forend: ["sg-fe-940mlok", "Beretta", "Knurled forend with three M-LOK sections", "Aggressively knurled forend with three sections of M-LOK slots for a light; the barrel clamp has an M-LOK slot and a QD socket."],
+  stock: ["sg-st-m4fixed", "Beretta", "Pistol-grip stock", "Synthetic stock with a pistol grip and a 13-inch length of pull."],
+  sights: ["sg-si-ghost", "Beretta", "Ghost-ring rear sight, blade front", "Ghost-ring rear and blade front sights, with a Picatinny rail on the receiver for an optic."],
+}, "Beretta's 1301 Tactical Mod. 2: a gas-operated 12 gauge with the B-Link gas system, an 18.5-inch barrel, 7+1 shells, ghost-ring sights over a Picatinny rail, an M-LOK forend and a pistol-grip stock.");
+gsxBuildFactory("shotgun", "mossberg-590a1-m-lok", "m590", {
+  barrel: ["sg-bbl-185", "Mossberg", "20\" heavy-walled barrel, cylinder bore", "Parkerized, heavy-walled, cylinder bore, with a bayonet lug.", { len: 20, lengthIn: 20 }],
+  tube: "sg-tube-8",
+  forend: ["sg-fe-moe", "Mossberg", "M-LOK forend", "Mossberg's polymer pump forend with M-LOK slots on both sides and the bottom."],
+  stock: ["sg-st-leo", "Mossberg", "6-position adjustable stock", "Telescoping stock: the length of pull runs from 10.5 to 14.25 inches."],
+  sights: "sg-si-ghost",
+}, "Mossberg's 590A1 with an M-LOK forend and a 6-position stock: a 20-inch heavy-walled barrel, 8+1 shells, ghost-ring sights, a metal trigger guard and safety, and a receiver drilled and tapped for a rail.");
+gsxBuildFactory("shotgun", "maverick-88-security-18-5", "mav88", {
+  barrel: ["sg-bbl-185", "Maverick", "18.5\" barrel, cylinder bore, bead sight", "Blued 18.5-inch barrel, cylinder bore, with a bead front sight."],
+  tube: ["sg-tube-5", "Maverick", "5-round magazine tube", "Holds five shells, plus one in the chamber."],
+  forend: ["sg-fe-ribbed", "Maverick", "Synthetic ribbed forend", "The black synthetic pump forend the gun ships with."],
+  stock: ["sg-st-field", "Maverick", "Black synthetic stock", "Fixed synthetic stock with a 14.5-inch length of pull."],
+}, "Mossberg's Maverick 88 Security: an inexpensive pump 12 gauge with an 18.5-inch cylinder-bore barrel, 5+1 shells, a bead sight, a black synthetic stock and a cross-bolt safety.");
+
+// ---------- where to buy each part and shotgun (src/real_buy.js), every page read 2026-12-21
+Object.assign(GSX_BUY, {
+  "fa:benelli-m4-tactical-pistol-grip": [["Bass Pro Shops", "https://www.basspro.com/shop/en/benelli-m4-tactical-semi-auto-shotgun-with-pistol-gripped-stock-1739490", 1999]],
+  "fa:beretta-1301-tactical-mod-2": [["KYGUNCO", "https://kygunco.com/product/beretta-j131m2tp18-1301-tactical-mod-2-black-pistol-grip-stock-12ga", 1799]],
+  "fa:mossberg-590a1-m-lok": [["Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-590a1-m-lok-adjustable-stock-12-gauge-3in-parkerized-pump-action-shotgun-20in/p/1625188", 919.99]],
+  "fa:maverick-88-security-18-5": [["Sportsman's Warehouse", "https://www.sportsmans.com/shooting-gear-gun-supplies/shotguns/mossberg-maverick-88-security-black-12-gauge-3in-pump-shotgun-185in/p/1382021", 279.99]],
+  "op-510c": [["Sportsman's Warehouse", "https://www.sportsmans.com/hunting-gear-supplies/optics-binoculars-scopes-rangefinders/red-dots/holosun-510-1x-open-reflex-sight/p/1507686", 309.99]],
+  "fx-fe-mi-m4": [["Primary Arms", "https://www.primaryarms.com/midwest-industries-benelli-m4-m-lok-handguard", 183.95]],
+  "fx-sc-mesa-m4": [["Primary Arms", "https://www.primaryarms.com/mesa-tactical-sureshell-carrier-and-rail-90880", 119.99]],
+  "fx-sc-mesa-moss": [["GunMag Warehouse", "https://gunmagwarehouse.com/mesa-tactical-sureshell-6-shot-side-saddle-for-mossberg-500-590a1-maverick-88.html", 87.99]],
+  "sg-st-sga": [
+    ["Primary Arms", "https://www.primaryarms.com/magpul-sga-stock-mossberg-500-590-590a1-black", 118.70],
+    ["Magpul", "https://magpul.com/sgastock-mossberg500-590-590a1.html", 124.95]]
+});
+
+// ---------- the builds
+GSX_FEAT.push(
+  { id: "m4", type: "shotgun", tab: "Benelli M4", role: "Duty semi-auto", cal: "12 GA", plat: "shotgun", fa: "benelli-m4-tactical-pistol-grip",
+    title: "Benelli M4 Tactical, fully kitted", gun: "Benelli M4 Tactical · 12 gauge · 18.5\" barrel · 5+1",
+    blurb: "The shotgun the US military adopted as the M1014, set up for the house and the match: an EOTech holographic sight, an M-LOK handguard with a SureFire light, and six spare shells on the receiver.",
+    gunWhat: "Benelli's gas-operated 12 gauge with a pistol-grip stock: an 18.5-inch barrel, ghost-ring sights, a Picatinny rail on the receiver and a 5-round tube. Its two self-cleaning pistons run the action, and it cycles a wide range of loads.",
+    gunWhen: "Home defense, a 3-gun stage, or anyone who wants the semi-auto shotgun militaries and police chose.",
+    gunBox: ["A Picatinny rail on the receiver and one Modified choke tube", "bpM4"],
+    gunLinks: [["Bass Pro Shops", "bpM4", "$1,999.00"], ["Benelli", "benM4"]],
+    parts: [
+      { slot: "optic", id: "op-exps3", what: "EOTech EXPS3-0 holographic sight: a 68 MOA ring around a 1 MOA dot, easy to find with both eyes open, on the receiver rail.",
+        when: "Inside a house or on a 3-gun stage: put the ring on the target and fire; the dot in its center is for a slug at 50 yards." },
+      { slot: "forend", id: "fx-fe-mi-m4", what: "Midwest Industries M-LOK handguard in place of the factory forend, which has nowhere to mount a light. A short M-LOK rail section comes with it.",
+        when: "Anything you hang on the gun, a light first, goes on its M-LOK slots, and your support hand has a steady place to hold." },
+      { slot: "light", id: "fx-li-m640df", tie: "forend", what: "SureFire M640DF Scout Light Pro on the handguard's M-LOK slots: 1,500 lumens, switched by the support hand.",
+        when: "A noise in the house at night: you have to see and identify who or what it is before anything else." },
+      { slot: "shellCarrier", id: "fx-sc-mesa-m4", what: "Mesa Tactical SureShell: six spare shells on the left side of the receiver, with a 5.5-inch Picatinny rail on top.",
+        when: "The tube holds five. Six more on the receiver let you top off after a stage, or load a slug for a longer shot." },
+    ] },
+  { id: "b1301", type: "shotgun", tab: "Beretta 1301 Mod. 2", role: "Fast-cycling semi-auto", cal: "12 GA", plat: "shotgun", fa: "beretta-1301-tactical-mod-2",
+    title: "Beretta 1301 Tactical Mod. 2, set up for the home", gun: "Beretta 1301 Tactical Mod. 2 · 12 gauge · 18.5\" barrel · 7+1",
+    blurb: "Beretta's quick-cycling 12 gauge with a Holosun open reflex sight on its rail, a Streamlight on the M-LOK forend and six spare shells on a card.",
+    gunWhat: "A gas-operated 12 gauge built on Beretta's B-Link system: an 18.5-inch barrel, seven shells in the tube, ghost-ring sights over a Picatinny rail, an M-LOK forend and a pistol-grip stock. It weighs about 6.5 pounds.",
+    gunWhen: "Home defense for someone who wants a light, soft-shooting semi-auto that runs fast, or a defensive shotgun class.",
+    gunBox: ["One OptimaBore HP choke tube (improved cylinder); a Picatinny rail on the receiver", "kyB1301"],
+    gunLinks: [["KYGUNCO", "kyB1301", "$1,799.00"], ["Beretta", "berB1301"]],
+    parts: [
+      { slot: "optic", id: "op-510c", what: "Holosun HS510C: an open reflex sight with a 65 MOA circle around a 2 MOA dot, a solar panel that backs up the battery, and a quick-release mount for the receiver rail.",
+        when: "Close range with buckshot, the circle is fast to find; for slugs at 50 yards, switch the reticle to the dot alone." },
+      { slot: "light", id: "li-protac", what: "Streamlight ProTac Rail Mount HL-X: 1,000 lumens on the forend's M-LOK slots, with its M-LOK mount, a tail switch and a pressure switch in the box.",
+        when: "Checking the yard or a dark garage: the light rides on the gun, so both hands stay on it." },
+      { slot: "shellCarrier", id: "sg-sc-card", what: "Esstac card: six spare shells on a hook-and-loop card on the side of the receiver.",
+        when: "Seven in the tube and one in the chamber, plus six on the card, or a slug ready to load for a longer shot." },
+    ] },
+  { id: "m590", type: "shotgun", tab: "Mossberg 590A1", role: "Duty pump-action", cal: "12 GA", plat: "shotgun", fa: "mossberg-590a1-m-lok",
+    title: "Mossberg 590A1, light and spare shells", gun: "Mossberg 590A1 M-LOK · 12 gauge · 20\" barrel · 8+1",
+    blurb: "Mossberg's heavy-duty pump, kept simple: its ghost-ring sights, a Streamlight on the M-LOK forend and six spare shells on the receiver.",
+    gunWhat: "Mossberg's 590A1: a heavy-walled 20-inch barrel, 8+1 shells, a metal trigger guard and safety, ghost-ring sights, an M-LOK forend and a 6-position stock that fits a smaller shooter or one in body armor. The receiver is drilled and tapped for a rail.",
+    gunWhen: "A shotgun for the house or the truck that runs every load you feed it, and a pump action that is easy to understand and keep running.",
+    gunBox: ["Ghost-ring sights, a bayonet lug and a cleanout magazine cap", "mosM590"],
+    gunLinks: [["Sportsman's Warehouse", "swM590", "$919.99"], ["Mossberg", "mosM590"]],
+    parts: [
+      { slot: "light", id: "li-protac", what: "Streamlight ProTac Rail Mount HL-X on the pump forend's M-LOK slots: 1,000 lumens. The light moves with the forend as you work the action.",
+        when: "A power cut at night: see and identify before you do anything else, then work the pump without letting go of the light." },
+      { slot: "shellCarrier", id: "fx-sc-mesa-moss", what: "Mesa Tactical SureShell: six spare shells in an aluminium carrier on the left of the receiver, held by a bracket made for the 590A1.",
+        when: "Eight in the tube, one chambered, six on the side: load a slug from the carrier when a longer shot comes up." },
+    ] },
+  { id: "mav88", type: "shotgun", tab: "Maverick 88", role: "Home defense on a budget", cal: "12 GA", plat: "shotgun", fa: "maverick-88-security-18-5",
+    title: "Maverick 88 Security, upgraded for under $500", gun: "Maverick 88 Security · 12 gauge · 18.5\" barrel · 5+1",
+    blurb: "One of the least expensive new 12 gauges, made better where it counts: a Magpul SGA stock that fits more shooters, and six spare shells on the receiver.",
+    gunWhat: "Mossberg's budget pump: an 18.5-inch cylinder-bore barrel, 5+1 shells, a bead sight and a cross-bolt safety. Its 14.5-inch length of pull is long for many shooters. This build has no weapon light: the gun's forend has no slots, and Magpul says its M-LOK forend for the 590 does not fit the Maverick 88, so keep a handheld light with it.",
+    gunWhen: "A first shotgun for the house, or a gun to learn on before spending more.",
+    gunBox: ["The gun with a black synthetic stock and forend, and a bead sight", "mosMav"],
+    gunLinks: [["Sportsman's Warehouse", "swMav", "$279.99"], ["Mossberg", "mosMav"]],
+    parts: [
+      { slot: "stock", id: "sg-st-sga", what: "Magpul SGA: a drop-in stock with spacers that set the length of pull from about 12.3 to 14.3 inches, a grip angle that suits a pump, and sling loops on both sides. Magpul lists it for the Maverick 88.",
+        when: "A shorter stock lets a smaller shooter, or anyone in a winter coat, mount the gun quickly and work the pump with the elbow tucked in." },
+      { slot: "shellCarrier", id: "fx-sc-mesa-moss", what: "Mesa Tactical SureShell: six spare shells in an aluminium carrier on the receiver, made for the Maverick 88.",
+        when: "The tube holds five: six more on the side, so a reload is always on the gun." },
+    ] }
+);
+
 // ---------- The home page made simple (Dominic, 2026-12-20): "i want it to be able to choose which firearms the type
 // and then once you click on it you can then choose barrel length etc. ... i dont want the user to have to click around
 // a lot and look for stuff ... most of the users wont be tech savvy."
@@ -14971,7 +15115,22 @@ var GSX_RF_SRC = {
   rfOr: { t: "Oregon ORS 166.352 (rapid fire activators)", u: "https://oregon.public.law/statutes/ors_166.352" },
   rfRi: { t: "Rhode Island General Laws 11-47-8", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47/11-47-8.htm" },
   rfVa: { t: "Virginia Code 18.2-308.5:1 (trigger activators, auto sears)", u: "https://codes.findlaw.com/va/title-18-2-crimes-and-offenses-generally/va-code-sect-18-2-308-5-1/" },
-  bruen: { t: "New York State Rifle & Pistol Assn. v. Bruen (U.S. Supreme Court, 2022)", u: "https://www.supremecourt.gov/opinions/21pdf/20-843_7j80.pdf" }
+  // semi-automatic shotguns: each state's own definition (read Dec 21, 2026)
+  sgCa: { t: "California Penal Code 30515(a)(6)-(8) (semi-automatic shotguns)", u: "https://california.public.law/codes/penal_code_section_30515" },
+  sgCt: { t: "Connecticut General Statutes 53-202a(1)(E) (semi-automatic shotguns)", u: "https://www.cga.ct.gov/2025/pub/chap_943.htm#sec_53-202a" },
+  sgDe: { t: "Delaware Code title 11, section 1465(2) and (6) (named shotguns, copycat weapons; 2024 edition)", u: "https://law.justia.com/codes/delaware/title-11/chapter-5/subchapter-vii/section-1465" },
+  sgDc: { t: "D.C. Code 7-2501.01(3A) (assault weapon: shotguns)", u: "https://code.dccouncil.gov/us/dc/council/code/sections/7-2501.01" },
+  sgIl: { t: "Illinois 720 ILCS 5/24-1.9(a)(1)(E)-(F) (semi-automatic and revolving-cylinder shotguns)", u: "https://www.ilga.gov/Documents/legislation/ilcs/documents/072000050K24-1.9.htm" },
+  sgMa: { t: "Massachusetts General Laws ch. 140 s. 121, 'assault-style firearm' (c) and (g)(v)", u: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXX/Chapter140/Section121" },
+  sgMd: { t: "Maryland Criminal Law 4-301(h) (copycat weapon: shotguns)", u: "https://mgaleg.maryland.gov/2025RS/Statute_Web/gcr/4-301.pdf" },
+  sgNj: { t: "New Jersey Statutes 2C:39-1(w) (assault firearm: shotguns)", u: "https://www.casemine.com/act/us/6413fcbdda92266a425d6a45" },
+  sgNy: { t: "New York Penal Law 265.00(22)(b) (assault weapon: semi-automatic shotguns)", u: "https://www.nysenate.gov/legislation/laws/PEN/265.00" },
+  sgRi: { t: "Rhode Island General Laws 11-47.2-1(9) (prohibited firearm, from July 1, 2026)", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47.2/11-47.2-1.htm" },
+  sgRiSale: { t: "Rhode Island General Laws 11-47.2-2 (making, selling, transferring or buying a prohibited firearm)", u: "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47.2/11-47.2-2.htm" },
+  sgRiGov: { t: "Rhode Island Governor's office: the law bans sale, not possession (June 26, 2025)", u: "https://governor.ri.gov/press-releases/governor-mckee-signs-bill-banning-sale-assault-weapons" },
+  sgVa: { t: "Virginia SB 749 (2026, Chapter 1107): Code 18.2-308.2:2, 'assault firearm' (chaptered text)", u: "https://legiscan.com/VA/text/SB749/2026" },
+  sgWa: { t: "Washington RCW 9.41.010(2)(a)(vii) (assault weapon: semi-automatic shotguns)", u: "https://app.leg.wa.gov/RCW/default.aspx?cite=9.41.010" },
+  bruen:{ t: "New York State Rifle & Pistol Assn. v. Bruen (U.S. Supreme Court, 2022)", u: "https://www.supremecourt.gov/opinions/21pdf/20-843_7j80.pdf" }
 };
 
 // Forced reset triggers (FRT) and binary triggers, per state: [frt, note, sources, binary, note, sources].
@@ -15038,6 +15197,126 @@ var GSX_NEIGHBORS = {
   UT: "AZ CO ID NV WY", VT: "MA NH NY", VA: "KY MD NC TN WV DC", WA: "ID OR", WV: "KY MD OH PA VA", WI: "IL IA MI MN", WY: "CO ID MT NE SD UT"
 };
 
+// ---------- semi-automatic shotguns: each state's own test (statutes read 2026-12-21)
+// The base engine counted any one listed feature on a semi-automatic shotgun. The statutes differ: in California,
+// Connecticut and Delaware a pistol grip counts only together with a folding or telescoping stock; Massachusetts needs
+// two features and leaves out a shotgun that holds 5 rounds or fewer; New York does not list a pistol grip; Maryland
+// lists only a folding stock; Rhode Island counts only the tube; New Jersey, Illinois, New York, Washington and Virginia
+// also count what the tube holds. Washington, DC, Delaware, Maryland and Virginia had no shotgun test in the app.
+// any: one of these is enough; cap: a fixed magazine (the tube) holding more than this many rounds; pair: one from each
+// list; two: features from two of the groups; upTo: not covered when it cannot hold more than this many.
+// Feature keys (set in gsxSgFeat): sg_pg pistol grip, sg_th thumbhole stock, sg_fold folding stock, sg_tele telescoping
+// stock, sg_vg grip for the other hand, sg_det detachable magazine, sg_cap<n> tube holding more than n.
+var GSX_SG_DAY = "2026-12-21";
+var GSX_SG_AW = {
+  CA: { pair: [["sg_fold", "sg_tele"], ["sg_pg", "sg_th", "sg_vg"]], any: ["sg_det"], src: ["sgCa"],
+    v: "A folding or telescoping stock together with a pistol grip, thumbhole stock or vertical handgrip, or a detachable magazine",
+    d: "Penal Code 30515: a semi-automatic shotgun is an assault weapon if it has both a folding or telescoping stock and a pistol grip that protrudes conspicuously beneath the action, a thumbhole stock or a vertical handgrip, or if it does not have a fixed magazine. Any shotgun with a revolving cylinder is one too. A pistol grip on a fixed stock is not enough." },
+  CT: { pair: [["sg_fold", "sg_tele"], ["sg_pg", "sg_th"]], any: ["sg_det"], src: ["sgCt"],
+    v: "A folding or telescoping stock together with a pistol grip or thumbhole stock, or a detachable magazine",
+    d: "53-202a(1)(E): a semi-automatic shotgun is an assault weapon if it has both a folding or telescoping stock and a grip (such as a pistol grip or thumbhole stock) that puts trigger-hand fingers below the action, or if it can accept a detachable magazine. Revolving-cylinder shotguns are covered too." },
+  DE: { pair: [["sg_fold", "sg_tele"], ["sg_pg", "sg_th"]], any: ["sg_det"], src: ["sgDe"],
+    v: "A folding or telescoping stock together with a pistol grip or thumbhole stock, or a detachable magazine",
+    d: "Title 11, section 1465: a semi-automatic shotgun is a copycat weapon if it has both a folding or telescoping stock and a grip such as a pistol grip or thumbhole stock, or if it can accept a detachable magazine. Revolving-cylinder shotguns are covered, and the Franchi SPAS 12 and LAW 12, Striker 12, Street Sweeper and Daewoo USAS 12 are named." },
+  DC: { any: ["sg_fold", "sg_tele", "sg_pg", "sg_th", "sg_vg", "sg_det"], src: ["sgDc"],
+    v: "Any one listed feature",
+    d: "D.C. Code 7-2501.01(3A): a semi-automatic shotgun with a folding or telescoping stock, a pistol grip that protrudes conspicuously beneath the action, a thumbhole stock or a vertical handgrip, or one that can accept a detachable magazine. The Franchi SPAS 12 and LAW 12, Striker 12, Street Sweeper and revolving-cylinder shotguns are covered too." },
+  IL: { any: ["sg_pg", "sg_th", "sg_vg", "sg_fold", "sg_det"], cap: 5, src: ["sgIl"],
+    v: "Any one listed feature, or a tube holding more than 5 rounds",
+    d: "720 ILCS 5/24-1.9(a)(1)(F): a semi-automatic shotgun with a pistol grip or thumbhole stock, a protruding grip for the other hand, a folding or thumbhole stock, a grenade launcher, a fixed magazine holding more than 5 rounds, or the capacity to accept a detachable magazine. Revolving-cylinder shotguns are covered too." },
+  MA: { two: [["sg_fold", "sg_tele"], ["sg_pg", "sg_th"], ["sg_vg"], ["sg_det"]], upTo: 5, src: ["sgMa"],
+    v: "Any two listed features (not when it holds 5 rounds or fewer)",
+    d: "Ch. 140 s. 121, assault-style firearm (c): a semi-automatic shotgun with at least 2 of: a folding or telescopic stock; a thumbhole stock or pistol grip; a protruding grip for the other hand; the capacity to accept a detachable magazine. Clause (g)(v) leaves out a semi-automatic shotgun that cannot hold more than 5 rounds." },
+  MD: { any: ["sg_fold"], src: ["sgMd"],
+    v: "A folding stock",
+    d: "Criminal Law 4-301(h): a semi-automatic shotgun with a folding stock is a copycat weapon, and so is any shotgun with a revolving cylinder. A telescoping stock or a pistol grip is not on the list." },
+  NJ: { any: ["sg_pg", "sg_fold"], cap: 6, src: ["sgNj"],
+    v: "A pistol grip, a folding stock, or a tube holding more than 6 rounds",
+    d: "2C:39-1(w): a semi-automatic shotgun with a magazine capacity over six rounds, a pistol grip or a folding stock is an assault firearm. Revolving-cylinder shotguns such as the Street Sweeper and Striker 12, and the SPAS 12, LAW 12 and USAS 12, are named." },
+  NY: { any: ["sg_fold", "sg_tele", "sg_th", "sg_vg", "sg_det"], cap: 7, src: ["sgNy"],
+    v: "Any one listed feature, or a tube holding more than 7 rounds",
+    d: "Penal Law 265.00(22)(b): a semi-automatic shotgun with a folding or telescoping stock, a thumbhole stock, a second handgrip or protruding grip for the other hand, a fixed magazine holding more than seven rounds, or the ability to accept a detachable magazine. A pistol grip is not on the shotgun list." },
+  RI: { cap: 6, src: ["sgRi", "sgRiSale", "sgRiGov"],
+    v: "A tube holding more than 6 rounds (sale ban)",
+    d: "11-47.2-1(9) and 11-47.2-2, from July 1, 2026: making, selling, transferring or buying a semi-automatic shotgun with a fixed magazine holding more than six rounds, or any revolving-cylinder shotgun, is banned. Owning one is not. Stock and grip features do not count for shotguns." },
+  VA: { any: ["sg_fold", "sg_tele", "sg_pg", "sg_th", "sg_det"], cap: 15, src: ["sgVa"],
+    v: "Any one listed feature, or a tube holding more than 15 rounds",
+    d: "Code 18.2-308.2:2 as amended in 2026 (SB 749): a semi-automatic shotgun with a folding, telescoping or collapsible stock, a thumbhole stock or pistol grip that protrudes conspicuously beneath the action, the ability to accept a detachable magazine, or a fixed magazine holding more than 15 rounds. The sale ban is blocked by court injunctions for now." },
+  WA: { any: ["sg_fold", "sg_tele", "sg_pg", "sg_th", "sg_vg"], cap: 7, src: ["sgWa"],
+    v: "Any one listed feature, or a tube holding more than 7 rounds (sale ban)",
+    d: "RCW 9.41.010(2)(a)(vii): a semi-automatic shotgun with a folding or telescoping stock, a grip that protrudes beneath the action (a fin to the stock does not change that), a thumbhole stock, a forward, vertical or angled grip for the other hand, or a fixed magazine holding more than seven rounds. Revolving-cylinder shotguns too. Making, selling and importing them is banned; owning one is not." }
+};
+var GSX_SG_LABEL = { sg_pg: "pistol grip", sg_th: "thumbhole stock", sg_fold: "folding stock", sg_tele: "telescoping stock", sg_vg: "forward or vertical grip", sg_det: "detachable magazine",
+  sg_cap5: "fixed magazine over 5 rounds", sg_cap6: "fixed magazine over 6 rounds", sg_cap7: "fixed magazine over 7 rounds", sg_cap15: "fixed magazine over 15 rounds" };
+// gsxFeatures post-step for shotguns. The base engine sets s_pistolGrip and s_foldTele only for a stock it counts (not
+// a stand-in on an unchanged factory build); a thumbhole stock comes in as a pistol grip there, so it is split out here.
+function gsxSgFeat(def, build, X) {
+  var f = X.f;
+  if (f.s_pistolGrip || f.s_foldTele) {
+    var so = gsxOpt(def, build, "stock"), ss = so && so.p ? so.p.style : "";
+    if (ss === "thumbhole") f.sg_th = true; else if (f.s_pistolGrip) f.sg_pg = true;
+    if (f.s_foldTele) { if (typeof GSX_FOLD_STYLE !== "undefined" && GSX_FOLD_STYLE[ss]) f.sg_fold = true; else f.sg_tele = true; }
+  }
+  if (f.s_protrudingGrip) f.sg_vg = true;
+  if (f.s_detachable || X.detachable) f.sg_det = true;
+  var n = X.tubeRounds;
+  if (n) [5, 6, 7, 15].forEach(function (c) { if (n > c) f["sg_cap" + c] = true; });
+}
+function gsxSgOut(R, X) { return !!(R.upTo && X.tubeRounds && X.tubeRounds <= R.upTo && !X.f.sg_det); }
+// what a semi-automatic shotgun meets in a state: { R, found: [keys], half: { have, need }, one: [keys], out }
+function gsxSgCheck(code, X) {
+  var R = GSX_SG_AW[code], f = X && X.f;
+  if (!R || !f || X.type !== "shotgun.semi" || !X.semi) return null;
+  var has = function (k) { return !!f[k]; }, r = { R: R, found: [], half: null, one: null, out: gsxSgOut(R, X) };
+  (R.any || []).forEach(function (k) { if (has(k)) r.found.push(k); });
+  if (R.cap && has("sg_cap" + R.cap)) r.found.push("sg_cap" + R.cap);
+  if (R.pair) {
+    var a = R.pair[0].filter(has), b = R.pair[1].filter(has);
+    if (a.length && b.length) r.found = r.found.concat(a, b);
+    else if (a.length || b.length) r.half = a.length ? { have: a, need: R.pair[1] } : { have: b, need: R.pair[0] };
+  }
+  if (R.two) {
+    var g = R.two.map(function (grp) { return grp.filter(has); }).filter(function (x) { return x.length; });
+    if (g.length >= 2) g.forEach(function (x) { r.found = r.found.concat(x); }); else if (g.length === 1) r.one = g[0];
+  }
+  return r;
+}
+// the features a state counts on this shotgun (for the flags on the home page's buttons)
+function gsxSgKeys(code, X) {
+  var R = GSX_SG_AW[code];
+  if (!R || !X || !X.f || gsxSgOut(R, X)) return [];
+  var ks = (R.any || []).slice();
+  if (R.cap) ks.push("sg_cap" + R.cap);
+  (R.pair || []).concat(R.two || []).forEach(function (g) { ks = ks.concat(g); });
+  return ks;
+}
+function gsxSgWords(ks, X) {
+  var w = ks.map(function (k) { var t = "a " + (GSX_SG_LABEL[k] || k); return /^sg_cap/.test(k) && X.tubeRounds ? t + " (its tube holds " + X.tubeRounds + ")" : t; });
+  return w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w[w.length - 1] : w[0] || "";
+}
+// gsxEvalState post-step for semi-automatic shotguns: the state's own test in place of the base engine's
+function gsxSgEval(code, X, ev) {
+  var r = gsxSgCheck(code, X); if (!r) return false;
+  var L = GSX_STATES[code], aw = L.aw || {}, R = r.R, soft = gsxLawSoft(aw.status);
+  // a verdict the base engine made from its own list (on a first call, before gsxRfInit took that list out)
+  ev.items = ev.items.filter(function (it) { return !/^Matches the assault-weapon (definition|sale ban)|^Has \d+ listed feature/.test(it.t || ""); });
+  var law = R.d + " (Statute read " + gsxLawDate(GSX_SG_DAY) + ".)";
+  var or = function (ks) { var w = ks.map(function (k) { return "a " + (GSX_SG_LABEL[k] || k); }); return w.length > 1 ? w.slice(0, -1).join(", ") + " or " + w[w.length - 1] : w[0]; };
+  if (r.out) {
+    if (r.found.length || r.one || r.half) ev.items.push({ level: "info", t: "Assault-weapon test does not apply (holds " + R.upTo + " rounds or fewer)", d: law, src: R.src, k: "awo" });
+    return true;
+  }
+  if (r.found.length) {
+    ev.items.push({ level: soft ? "info" : "bad", t: (aw.kind === "sale" ? "Matches the assault-weapon sale ban" : "Matches the assault-weapon definition") + (soft ? " (law currently " + aw.status + ")" : ""),
+      d: "This build has " + gsxSgWords(r.found, X) + ". " + law, src: R.src });
+  } else if (r.half) {
+    ev.items.push({ level: soft ? "info" : "warn", t: "Has 1 listed feature (test needs 2 together)", d: "This build has " + gsxSgWords(r.half.have, X) + ". Adding " + or(r.half.need) + " would meet the definition. " + law, src: R.src });
+  } else if (r.one) {
+    ev.items.push({ level: soft ? "info" : "warn", t: "Has 1 listed feature (test needs 2)", d: "This build has " + gsxSgWords(r.one, X) + ". Adding one more listed feature would meet the definition. " + law, src: R.src });
+  }
+  return true;
+}
+
 // ---------- the two triggers, in the AR-15's trigger slot (prices and shipping rules read on the makers' own pages)
 gsxBuildCopy("ar15", "trigger", "tr-milspec", "fx-tr-frt15l3", { brand: "Rare Breed Triggers", name: "FRT-15L3 (MIL) forced reset trigger", price: 450,
   blurb: "Forced reset trigger: after each shot the bolt carrier pushes the trigger forward to reset it, for much faster follow-up shots, still one shot per pull. Rare Breed says it needs a full-auto-compatible bolt carrier group, and it does not ship to 13 states and DC.",
@@ -15057,7 +15336,22 @@ function gsxRfInit() {
   try {
     if (typeof GSX_LAW_SRC === "undefined" || !GSX_LAW_SRC) return;
     Object.keys(GSX_RF_SRC).forEach(function (k) { if (!GSX_LAW_SRC[k]) GSX_LAW_SRC[k] = GSX_RF_SRC[k]; });
-    if (typeof GSX_FEATURE_LABEL !== "undefined" && GSX_FEATURE_LABEL) { GSX_FEATURE_LABEL.frt = GSX_FEATURE_LABEL.frt || "Forced reset trigger"; GSX_FEATURE_LABEL.binary = GSX_FEATURE_LABEL.binary || "Binary trigger"; }
+    if (typeof GSX_FEATURE_LABEL !== "undefined" && GSX_FEATURE_LABEL) {
+      GSX_FEATURE_LABEL.frt = GSX_FEATURE_LABEL.frt || "Forced reset trigger"; GSX_FEATURE_LABEL.binary = GSX_FEATURE_LABEL.binary || "Binary trigger";
+      Object.keys(GSX_SG_LABEL).forEach(function (k) { GSX_FEATURE_LABEL[k] = GSX_SG_LABEL[k]; });
+    }
+    if (typeof GSX_STATES !== "undefined" && GSX_STATES) {
+      // shotguns follow each state's own test (gsxSgEval), so the base engine's one-feature lists come out
+      Object.keys(GSX_SG_AW).forEach(function (c) { var a = GSX_STATES[c] && GSX_STATES[c].aw; if (a) { delete a.shotgun; delete a.shotgunFixedMax; } });
+      // Rhode Island's 2025 law bans making, selling, transferring and buying assault weapons from July 1, 2026, not owning
+      // them (11-47.2-2; read 2026-12-21)
+      var ri = GSX_STATES.RI && GSX_STATES.RI.aw;
+      if (ri && ri.kind === "ban") {
+        ri.kind = "sale";
+        ri.named = "From July 1, 2026 no one may make, sell, offer to sell, transfer or buy an assault weapon ('prohibited firearm' in 11-47.2). Owning one is not banned: an owner may keep it, and sell it only to a licensed dealer or to someone out of state who may lawfully own it. .22 rimfire tubular-magazine rifles are excluded.";
+        ri.src = (ri.src || []).concat(["sgRiSale", "sgRiGov"]);
+      }
+    }
     gsxRfReady = true;
   } catch (e) {}
 }
@@ -15070,16 +15364,23 @@ function gsxRfLvl(st) { return st === "banned" ? "bad" : st === "restricted" ? "
 // gsxFeatures post-step: a forced reset or binary trigger on the build
 function gsxRfFeat(def, build, X) {
   if (!X || !X.f || !def || !build) return X;
+  gsxRfInit();
+  if (X.shotgun) gsxSgFeat(def, build, X);
   var t = gsxOpt(def, build, "trigger"), k = t && t.p && t.p.gsxTrig;
   if (!k && t) { var n = ((t.name || "") + " " + t.id).toLowerCase(); k = /forced[- ]reset|\bfrt\b/.test(n) ? "frt" : /\bbinary\b/.test(n) ? "binary" : null; }
   if (k === "frt") X.f.frt = true;
   if (k === "binary") X.f.binary = true;
   return X;
 }
-// gsxEvalState post-step: the trigger rules for the state
+// gsxEvalState post-step: the state's own test for semi-automatic shotguns, then the trigger rules
 function gsxRfEval(code, X, ev) {
   gsxRfInit();
-  if (!ev || !X || !X.f || !(X.f.frt || X.f.binary) || typeof GSX_STATES === "undefined" || !GSX_STATES[code]) return ev;
+  if (!ev || !X || !X.f || typeof GSX_STATES === "undefined" || !GSX_STATES[code]) return ev;
+  var sg = gsxSgEval(code, X, ev);
+  if (!(X.f.frt || X.f.binary)) {
+    if (sg) ev.level = ev.items.some(function (i) { return i.level === "bad"; }) ? "bad" : ev.items.some(function (i) { return i.level === "warn"; }) ? "warn" : "ok";
+    return ev;
+  }
   var R = gsxRfRow(code);
   var add = function (st, note, src, name, k) {
     if (st === "none") { ev.items.push({ level: "info", t: name + ": no state ban found", d: note || "No law on file in this state names it. Federal law treats it as a lawful trigger.", src: src || [], k: k }); return; }
@@ -15096,6 +15397,8 @@ function gsxRfFacts(code, add) {
   var R = gsxRfRow(code);
   add("Forced reset triggers (FRT)", gsxRfWord(R.frt), R.fn || "No state law on file names them.", R.fs.length ? R.fs : null);
   add("Binary triggers", gsxRfWord(R.bin), R.bn || "No state law on file names them.", R.bs.length ? R.bs : null);
+  var S = GSX_SG_AW[code];
+  if (S) add("Semi-automatic shotguns", S.v, S.d + " Statute read " + gsxLawDate(GSX_SG_DAY) + ".", S.src);
 }
 function gsxRfSrcKeys() { gsxRfInit(); return ["rfCovered", "rfRareBreed", "rfFranklin", "rfBump"]; }
 
@@ -15158,7 +15461,7 @@ function gsxLawAwList(code, X) {
   if (!a || !X || !X.semi || (a.centerfire && X.rimfire)) return [];
   if (X.isRifle && a.rifle && a.kind !== "pistols") return a.rifle;
   if (X.handgun && a.pistol) return a.pistol;
-  if (X.shotgun && a.shotgun && X.type === "shotgun.semi") return a.shotgun;
+  if (X.shotgun && X.type === "shotgun.semi") return GSX_SG_AW[code] ? gsxSgKeys(code, X) : a.shotgun || [];
   return [];
 }
 function gsxLawListed(list, f) {
@@ -15200,6 +15503,8 @@ function gsxLawFlag(code, alts, i) {
     if (mine.length) {
       var label = (typeof GSX_FEATURE_LABEL !== "undefined" && GSX_FEATURE_LABEL[mine[0]]) || "feature";
       label = label.charAt(0).toUpperCase() + label.slice(1);
+      // the named feature says what "counts toward the test" would, so that line goes
+      found = found.filter(function (x) { return x.k !== "awf"; });
       found.push(me.items.aw ? { level: "bad", t: label + ": a listed assault-weapon feature in " + GSX_STATES[code].n, k: "awl" }
         : { level: "warn", t: label + ": counts toward " + GSX_STATES[code].n + "'s assault-weapon test", k: "awl" });
     }
@@ -15253,6 +15558,7 @@ function gsxPartFlags(code, def, build, f) {
 function gsxLawSoft(st) { return !!st && /enjoin|not in effect|unconstitutional/.test(st); }
 function gsxLawSoftWord(st) { return /enjoin/.test(st) ? "blocked" : /unconstitutional/.test(st) ? "struck down" : "not in effect"; }
 function gsxLawRows(code) {
+  gsxRfInit();
   var L = GSX_STATES[code], G = GSX_STATE_GEN[code] || {}, R = gsxRfRow(code), n = L.nfa || {}, rows = [];
   var a = L.aw, m = L.mag;
   rows.push(["Assault weapons", !a ? ["ok", "No ban"] : gsxLawSoft(a.status) ? ["warn", (a.kind === "sale" ? "Sale ban, " : "Ban, ") + gsxLawSoftWord(a.status)]
@@ -15329,7 +15635,7 @@ function GsxLawCheck(props) {
       gsxH(GsxLawSelect, { code: code, label: "State to check this build in" })),
     items.length ? gsxH("button", { type: "button", className: "gsxl-more", "aria-expanded": open, onClick: function () { setOpen(!open); } }, open ? "Hide the details" : "Why, and the law behind it", gsxH("span", { "aria-hidden": "true" }, open ? "▴" : "▾")) : null,
     open && items.length ? gsxH("div", { className: "gsxl-items" }, gsxH(GsxLawItems, { items: items }),
-      gsxH("p", { className: "gsxl-fine" }, "Checked " + gsxLawDate(GSX_LAW_VERIFIED) + " (trigger rules " + gsxLawDate(GSX_RF_DAY) + "). Not legal advice; the dealer makes the final call.")) : null);
+      gsxH("p", { className: "gsxl-fine" }, "Checked " + gsxLawDate(GSX_LAW_VERIFIED) + " (trigger rules " + gsxLawDate(GSX_RF_DAY) + ", shotgun rules " + gsxLawDate(GSX_SG_DAY) + "). Not legal advice; the dealer makes the final call.")) : null);
 }
 // a state's whole summary, in a dialog
 function GsxLawModal(props) {
@@ -15349,7 +15655,7 @@ function GsxLawModal(props) {
         props.mine ? null : gsxH("button", { type: "button", className: "gsx-btn", onClick: function () { gsxLawSet(code); props.onClose(); } }, "Make this my state"),
         gsxH("button", { type: "button", ref: closeRef, className: "gsx-btn ghost", "aria-label": "Close", onClick: props.onClose }, gsxIcon("x", 18))),
       gsxH("div", { className: "gsx-body gsxl-mbody" },
-        gsxH("p", { className: "gsx-d", style: { marginBottom: "10px" } }, "Every rule on file for " + L.n + ", with its source. State rules checked " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + "."),
+        gsxH("p", { className: "gsx-d", style: { marginBottom: "10px" } }, "Every rule on file for " + L.n + ", with its source. State rules checked " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + "; shotgun rules " + gsxLawDate(GSX_SG_DAY) + "."),
         gsxH(GsxStateFacts, { L: L, code: code }),
         gsxH("div", { className: "gsx-card", style: { marginTop: "10px", padding: "10px 12px" } },
           gsxH("p", { className: "gsx-k" }, "Federal law"),
@@ -15364,7 +15670,7 @@ function GsxLawsNear(props) {
   gsxLawsCss(); gsxRfInit();
   var L = code ? GSX_STATES[code] : null, T = code ? gsxLawTier(code) : null;
   var near = code ? (GSX_NEIGHBORS[code] || "").split(" ").filter(function (k) { return GSX_STATES[k]; }) : [];
-  var reviewed = "What you can build and carry, state by state. Reviewed " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + ".";
+  var reviewed = "What you can build and carry, state by state. Reviewed " + gsxLawDate(GSX_LAW_VERIFIED) + "; trigger rules " + gsxLawDate(GSX_RF_DAY) + "; shotgun rules " + gsxLawDate(GSX_SG_DAY) + ".";
   return gsxH("section", { id: "laws", className: "gsxh-sec gsxl", "aria-labelledby": "gsxl-h", "data-testid": "home-laws" },
     gsxH("div", { className: "gsxl-top" },
       gsxH("div", null, gsxH("h2", { id: "gsxl-h", className: "gsxh-sec-t" }, "Gun laws near you"), gsxH("p", { className: "gsxh-sec-s" }, reviewed)),
@@ -24488,6 +24794,7 @@ function gsxMagSummary(L) {
   return m.max + (m.longMax ? " (" + m.longMax + " for long guns)" : "") + " rounds" + (m.handgunOnly ? ", handguns only" : "") + ", " + (poss ? "sale and possession" : "sale and transfer only") + (m.status ? " (" + m.status + ")" : "");
 }
 function gsxAwSummary(L) {
+  try { gsxRfInit(); } catch (e) {}
   var a = L.aw; if (!a) return "No state ban";
   var base = a.kind === "ban" ? (a.test ? a.test + "-feature test" : "Ban") + (GSX_NAMED[Object.keys(GSX_STATES).find(function (k) { return GSX_STATES[k] === L; })] ? " plus named models" : "") : a.kind === "sale" ? "Sale ban" : a.kind === "pistols" ? "Pistols only" : "Extra purchase step";
   return base + (a.status ? " (" + a.status + ")" : "");
@@ -24501,6 +24808,7 @@ function GsxLawItems(props) {
   }));
 }
 function GsxStateFacts(props) {
+  try { gsxRfInit(); } catch (e) {}
   var L = props.L, rows = [];
   var add = function (k, v, d, src) { rows.push(gsxH("div", { key: k, style: { padding: "8px 12px", borderTop: rows.length ? "1px solid #1a212a" : 0 } }, gsxH("p", { className: "gsx-k" }, k), gsxH("p", { className: "gsx-v" }, v), d ? gsxH("p", { className: "gsx-d" }, d) : null, src ? gsxSrcList(GSX_LAW_SRC, src) : null)); };
   add("Magazines", gsxMagSummary(L), L.mag ? L.mag.acts + ". " + L.mag.own + (L.mag.note ? " " + L.mag.note : "") : "No capacity limit in state law.", L.mag && L.mag.src);

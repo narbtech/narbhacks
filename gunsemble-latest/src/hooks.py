@@ -593,6 +593,11 @@ rep('function gsxFeatures(def, build) {',
     'function gsxFeatures(def, build) { var __x = gsxFeatures0(def, build); try { gsxRfFeat(def, build, __x); } catch (__e) { gsxRErr("gsxFeatures", __e); } return __x; }\nfunction gsxFeatures0(def, build) {')
 rep('function gsxEvalState(code, X, oal) {',
     'function gsxEvalState(code, X, oal) { var __v = gsxEvalState0(code, X, oal); try { gsxRfEval(code, X, __v); } catch (__e) { gsxRErr("gsxEvalState", __e); } return __v; }\nfunction gsxEvalState0(code, X, oal) {')
+# the shotgun tests and Rhode Island's sale ban (gsxRfInit) are in place before a state's facts or summary is drawn
+rep('function GsxStateFacts(props) {\n  var L = props.L, rows = [];',
+    'function GsxStateFacts(props) {\n  try { gsxRfInit(); } catch (e) {}\n  var L = props.L, rows = [];')
+rep('function gsxAwSummary(L) {\n  var a = L.aw;',
+    'function gsxAwSummary(L) {\n  try { gsxRfInit(); } catch (e) {}\n  var a = L.aw;')
 rep('  if (L.conv) add("Glock-pattern pistol rule", "Status: " + L.conv.status + (L.conv.from ? " (from " + L.conv.from + ")" : ""), L.conv.note, L.conv.src);',
     '  if (L.conv) add("Glock-pattern pistol rule", "Status: " + L.conv.status + (L.conv.from ? " (from " + L.conv.from + ")" : ""), L.conv.note, L.conv.src);\n  try { gsxRfFacts(props.code, add); } catch (e) {}')
 # the all-states table: two trigger columns, and their sources
