@@ -215,6 +215,12 @@ rep('let m=new y2(new b2(h,!0,"centripetal"),72,.6,5,!0)', 'let m=new y2(new b2(
 rep('for(let C of[S,x,v]){let E=q(C,Math.min(M,T),Math.max(M,T),.22,1);a.add("receiver",iLe(E,o))}', 'for(let C of[S,x,v]){let E=q(C,Math.min(M,T),Math.max(M,T),.22,1);a.add(C===x?"receiverEngr":"receiver",iLe(E,o))}')
 # ---------- hammer-fired pistol: flat band trigger guard filleted into the dust cover (real_hammer.js)
 hook('ibt','gsxHammerGuard')
+# ---------- hammer-fired pistol: CZ's blue anodized, checkered factory grips (real_hammer.js). A grips part with
+# p.gsxAlu draws gsxHfGripAlu (its own cache key); anything else, or an error there, keeps the base panel. The finish
+# is a new material key, gsxAnodBlue (a coloured metal in real_render.js), outside the grips finish zone.
+rep('H(`hammer/grip/${C}/left/${x}`,()=>vW(C,"left",x))', 'H(`hammer/grip/${C}/left/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}`,()=>l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"left",x)||vW(C,"left",x))')
+rep('H(`hammer/grip/${C}/right/${x}`,()=>vW(C,"right",x))', 'H(`hammer/grip/${C}/right/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}`,()=>l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"right",x)||vW(C,"right",x))')
+rep('redAnodized:gi.anodized("#a3231a"),', 'redAnodized:gi.anodized("#a3231a"),gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},')
 # ---------- single-action revolver frame: filleted solid with strap guard (real_revolver.js)
 hook('zCe','gsxRevSaFrame')
 
