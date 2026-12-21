@@ -17288,6 +17288,13 @@ function gsxSgWords(ks, X) {
   var w = ks.map(function (k) { var t = "a " + (GSX_SG_LABEL[k] || k); return /^sg_cap/.test(k) && X.tubeRounds ? t + " (its tube holds " + X.tubeRounds + ")" : t; });
   return w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w[w.length - 1] : w[0] || "";
 }
+// The base engine's assault-weapon line read "This build has threaded barrel." (hooks.py): each listed feature now
+// gets its article, "This build has a threaded barrel and a pistol grip."; a semicolon parts labels with commas inside.
+function gsxLawWords(labels) {
+  var w = (labels || []).map(function (l) { return (/^[aeiou]/i.test(l) ? "an " : "a ") + l; });
+  var sep = (labels || []).some(function (l) { return l.indexOf(",") >= 0; }) ? "; " : ", ";
+  return w.length > 1 ? w.slice(0, -1).join(sep) + (sep === "; " ? "; and " : " and ") + w[w.length - 1] : w[0] || "";
+}
 // gsxEvalState post-step for semi-automatic shotguns: the state's own test in place of the base engine's
 function gsxSgEval(code, X, ev) {
   var r = gsxSgCheck(code, X); if (!r) return false;
@@ -17379,9 +17386,20 @@ function gsxRfFeat(def, build, X) {
   return X;
 }
 // gsxEvalState post-step: the state's own test for semi-automatic shotguns, then the trigger rules
+// The base engine's suppressor and short-barreled rifle lines cite the state's whole source list, Giffords' magazine and
+// assault-weapon tables first. Each now cites the legality matrix its status comes from (rcSupp, rcSbr).
+function gsxNfaSrc(code, ev) {
+  var all = (GSX_STATES[code] && GSX_STATES[code].src) || [];
+  (ev.items || []).forEach(function (it) {
+    var k = /^Suppressor:/.test(it.t || "") ? "rcSupp" : /^Short-barreled rifle/.test(it.t || "") ? "rcSbr" : null;
+    var same = Array.isArray(it.src) && it.src.length === all.length && it.src.every(function (x, i) { return x === all[i]; });
+    if (k && same && all.indexOf(k) >= 0) it.src = [k];
+  });
+}
 function gsxRfEval(code, X, ev) {
   gsxRfInit();
   if (!ev || !X || !X.f || typeof GSX_STATES === "undefined" || !GSX_STATES[code]) return ev;
+  gsxNfaSrc(code, ev);
   var sg = gsxSgEval(code, X, ev);
   if (gsxCoRim(code, X, ev)) sg = true;
   if (gsxCaSa(code, X, ev)) sg = true;
@@ -26006,7 +26024,7 @@ function gsxEvalState0(code, X, oal) {
     var named = GSX_NAMED[code] && (X.platform === "ar15" || X.platform === "ak") && X.isRifle;
     var labels = list.map(function (k) { return GSX_FEATURE_LABEL[k] || k; });
     if ((list.length >= need && list.length) || named) {
-      var why = named ? (X.platform === "ar15" ? "AR-15 type rifles" : "AK type rifles") + " are named in the state's list" + (list.length ? ", and this build also has: " + labels.join(", ") : "") + "." : "This build has " + labels.join(", ") + (need > 1 ? " (the test needs " + need + ")." : ".");
+      var why = named ? (X.platform === "ar15" ? "AR-15 type rifles" : "AK type rifles") + " are named in the state's list" + (list.length ? ", and this build also has: " + labels.join(", ") : "") + "." : "This build has " + gsxLawWords(labels) + (need > 1 ? " (the test needs " + need + ")." : ".");
       var lvl = soft(aw.status) ? "info" : aw.kind === "sale" ? "bad" : "bad";
       push(lvl, (aw.kind === "sale" ? "Matches the assault-weapon sale ban" : "Matches the assault-weapon definition") + (soft(aw.status) ? " (law currently " + aw.status + ")" : ""), why + " " + (aw.named || aw.note || ""), aw.src);
     } else if (list.length) {
