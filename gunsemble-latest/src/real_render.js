@@ -29,17 +29,20 @@ var GSX_PR = {
   dome: { top: 0.25, front: 0.16, back: 0.06, floor: 0.02, lr: 0.35, flag: [0.2, 0.3, 0.8] },
   // ambient occlusion (the N8AO pass): strength, radius in world units (1 = 100 mm), distance falloff. With the
   // brighter room the crevices need it stronger than before (2.6) to stay dark.
-  ao: { i: 4.5, r: 0.16, f: 0.6 }
+  ao: { i: 4.5, r: 0.16, f: 0.6 },
+  // backdrop colours [corners, centre, 0.12, 0.32, 0.6 of the glow]; null = the dark studio drawn in hooks.py
+  bg: null
 };
 // Test runs only (webdriver): other tent and occlusion values from the page address, to compare looks without a
 // rebuild: ?gsxdome=top,front,back,floor,lr[,card half width,half height,depth] (gsxdome=0 turns the tent off)
-// and ?gsxao=strength,radius,falloff
+// and ?gsxao=strength,radius,falloff and ?gsxbg=five hex colours without # (see GSX_PR.bg)
 (function gsxPrTry() {
   try {
     if (typeof navigator === "undefined" || !navigator.webdriver || typeof location === "undefined") return;
     var q = new URLSearchParams(location.search), d = q.get("gsxdome"), a = q.get("gsxao");
     if (d) { var v = d.split(",").map(Number); GSX_PR.dome = v[0] > 0 ? { top: v[0], front: v[1], back: v[2], floor: v[3], lr: v[4], flag: v[5] > 0 ? [v[5], v[6], v[7]] : null } : null; }
     if (a) { var w = a.split(",").map(Number); GSX_PR.ao = { i: w[0], r: w[1] || GSX_PR.ao.r, f: w[2] || GSX_PR.ao.f }; }
+    var bg = q.get("gsxbg"); if (bg) GSX_PR.bg = bg.split(",").map(function (c) { return "#" + c; });
   } catch (e) {}
 })();
 // Panels: at = centre in gun lengths (x camera right, y up, z toward the camera), size = [along, across],
