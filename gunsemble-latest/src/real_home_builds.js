@@ -37,7 +37,17 @@ function gsxBuildFactory(plat, faId, key, parts, summary) {
 }
 
 // ---------- card texts used by more than one build (a build's own what/when wins)
-GSX_FEAT_TXT["li-m600"] = { what: "SureFire M600DF Scout Light: 1,500 lumens on the rail, switched by the support hand without letting go of the rifle.",
+// SureFire's current Scout Light. The catalog's M600DF (li-m600) is no longer in SureFire's Scout Light line-up and
+// its page says "on demand, contact sales rep" (read 2026-12-20), so the builds carry the model sellers stock now.
+// Facts from SureFire's page for it: 1,500 lumens and 16,000 candela on its rechargeable 18650 cell, 1,200 lumens on
+// two 123A cells, 1.5 hours, 5.5 oz, and a Low-Profile Mount for MIL-STD-1913 or M-LOK rails.
+["ar15", "shotgun"].forEach(function (plat) {
+  gsxBuildCopy(plat, "light", "li-m600", "fx-li-m640df", { name: "M640DF Scout Light Pro Dual Fuel", price: 341,
+    blurb: "SureFire's current 1,500-lumen Scout Light. Its Low-Profile Mount swings the light in close to the rail, on Picatinny or M-LOK.",
+    specs: [["Output", "1,500 lm (1,200 lm on two 123A cells)"], ["Peak beam", "16,000 candela"], ["Runtime", "1.5 hours"], ["Battery", "18650 rechargeable or 2x 123A"], ["Weight", "5.5 oz"]] });
+});
+gsxBuildPrice("fx-li-m640df", 341, "retail", "Primary Arms", "https://www.primaryarms.com/surefire-m640df-scout-light-pro-dual-fuel-weapon-light-1500-lumens-black", "SureFire M640DF Scout Light Pro Dual Fuel, black (M640DF-BK-PRO)");
+GSX_FEAT_TXT["fx-li-m640df"] = { what: "SureFire M640DF Scout Light Pro: 1,500 lumens on the rail, switched by the support hand without letting go of the rifle.",
   when: "A noise in the house at 2 a.m.: you have to see and identify who or what it is before anything else." };
 GSX_FEAT_TXT["af-sl-vcas"] = { what: "Two-point sling with a pull tab that tightens or loosens it in one motion.",
   when: "Carrying the rifle all day at a class or on a hunt, or letting it hang while you use both hands to open a gate or climb a stand." };
@@ -142,14 +152,14 @@ GSX_FEAT.push(
         when: "The ACOG was designed to sit in the M16's carry handle. On a flat-top rifle like this one, this base is what holds it." },
       { slot: "handguard", id: "af-hg-moe-carbine", what: "Magpul MOE handguard: a drop-in replacement for the M4 handguards, with M-LOK slots on the sides and bottom. The front sight stays where it is.",
         when: "The factory handguards have nowhere to put a light or a grip. This one adds the slots for both." },
-      { slot: "light", id: "li-m600", tie: "handguard" },
+      { slot: "light", id: "fx-li-m640df", tie: "handguard" },
       { slot: "foregrip", id: "fg-vert", tie: "handguard", what: "BCM's short vertical grip on the handguard's bottom M-LOK slot, an index point for the support hand.",
         when: "Holding the rifle steady on a target for a long time, or bracing it against a barricade or a door frame." },
       { slot: "sling", id: "af-sl-vcas" },
     ] },
   { id: "sport3", type: "ar", tab: "S&W M&P15 Sport III", role: "First AR on a budget", cal: "5.56", plat: "ar15", fa: "smith-wesson-mp15-sport-iii",
     title: "A first AR, done right", gun: "Smith & Wesson M&P15 Sport III · 5.56 NATO · 16\" barrel",
-    blurb: "An $799 rifle and about $440 of add-ons: a red dot that comes with its mount, backup sights, a light and a sling. Everything a first rifle needs and nothing it does not.",
+    blurb: "An entry-level rifle and about $440 of add-ons: a red dot that comes with its mount, backup sights, a light and a sling. Everything a first rifle needs and nothing it does not.",
     gunWhat: "Smith & Wesson's entry-level AR: a 16-inch barrel with a mid-length gas system and 1:8 twist, and a 15-inch free-float M-LOK handguard. It ships with no sights.",
     gunWhen: "Your first rifle: range days, a carbine class and home defense, without spending two thousand dollars to find out what you like.",
     gunBox: ["A 15-inch free-float M-LOK handguard, a six-position stock and one 30-round magazine. No sights are included", "swSp3"],
@@ -177,7 +187,7 @@ GSX_FEAT.push(
       { slot: "muzzle", id: "ax-mz-huxwrx-flow-556k", what: "HUXWRX FLOW 556K: a short, flow-through suppressor that sends gas forward instead of back at your face. It locks onto the flash hider the rifle ships with.",
         when: "A long class or a night of hog hunting: less blast for your ears and the people beside you, and less gas in your eyes.",
         links: [["Primary Arms", "paFlow"]] },
-      { slot: "light", id: "li-m600" },
+      { slot: "light", id: "fx-li-m640df" },
       { slot: "sights", id: "si-mbuspro", when: "The Super Duty ships with no sights. If the scope ever fogs or breaks, these flip up and the rifle still works." },
       { slot: "magazine", id: "mag-pmag30", what: "Magpul PMAG 30 Gen M3: the 30-round polymer magazine most ARs are fed from.",
         when: "Geissele ships the rifle without a magazine, so this is the one part the build cannot do without." },
@@ -193,7 +203,7 @@ GSX_FEAT.push(
     parts: [
       { slot: "optic", id: "op-exps3", what: "EOTech EXPS3: a holographic sight with a 68 MOA ring around a 1 MOA dot, made to be used with both eyes open.",
         when: "Targets inside 50 yards, shot fast: the big ring finds the target for you. No magnifier here, because this rifle is for short range." },
-      { slot: "light", id: "li-m600", when: "Clearing your own house in the dark: a short rifle is easier to move with, and the light lets you identify before anything else." },
+      { slot: "light", id: "fx-li-m640df", when: "Clearing your own house in the dark: a short rifle is easier to move with, and the light lets you identify before anything else." },
       { slot: "sights", id: "si-mbuspro", when: "The MK18 ships with no sights. If the optic goes down, these flip up and the rifle still works." },
       { slot: "foregrip", id: "fg-vert", when: "On a 9.5-inch rail there is little room for the support hand: the grip gives it one fixed place, away from the muzzle." },
       { slot: "sling", id: "af-sl-vcas", when: "Keeping a short rifle tight against your chest while you open a door, climb or drive." },

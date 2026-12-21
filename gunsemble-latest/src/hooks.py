@@ -516,6 +516,10 @@ rep('case"barrel":{let i=hf(n);return hf(r)!==i?', 'case"barrel":{let i=hf(n),__
 # listed prices are labelled as such, and the shop does not list the parts that come with the firearm
 hookpost('q1', 'gsxQ1Post')
 hookpost('T4', 'gsxT4Post')
+# a build is priced for the platform it is on (gsxPriceKeyOf: the Micro T-2 is sold one way for an AR-15, another
+# for a shotgun or bolt rifle), whichever platform is on screen; registered after the post-hooks, so it runs first
+hook('q1', 'gsxQ1Ctx')
+hook('T4', 'gsxT4Ctx')
 hookpost('lNe', 'gsxShopSplit')
 _a = src.find('n.kind==="msrp"?"text-fog-300":"text-fog-500"),title:')
 _b = src.find('children:n.kind==="msrp"?"MSRP":"sample"})', _a)
@@ -535,3 +539,21 @@ rep('children:o.allSourced?"Every line is a manufacturer\'s suggested price.":"B
 rep('l.length?(0,kr.jsxs)("p",{"data-testid":"shop-not-listed"', 'gsxShopWithGun(a,i),l.length?(0,kr.jsxs)("p",{"data-testid":"shop-not-listed"')
 # summary button: a total that includes a retailer's listed price is not all MSRP (gsxT4Post renames the label)
 rep('c?"MSRP":"estimate"', 'c?(/listed prices/.test(s)?"listed prices":"MSRP"):"estimate"')
+# ...and the same on the phone's header chip
+rep('children:va(a)})," ",i?"MSRP":"est.",o?"":" parts only"', 'children:va(a)})," ",i?gsxTotalWord(e,t):"est.",o?"":" parts only"')
+
+# ---------- where to buy (Dominic, 12-20: "i want it to take you to a direct link to actually buy that specific
+# part"; code and the table of pages in real_buy.js)
+# Shop this build: a row's button opens the page on file that sells the part ("Buy at <seller> · <price>"), a row with
+# two items (a suppressor and its mount) gets a button for each, and the firearm's row gets a button too
+hookpost('Sse', 'gsxShopBuyOpt')
+hookpost('lwt', 'gsxShopBuyText')
+rep('buy:k?(0,kr.jsx)(HBe,{option:k,title:M,bought:f(j7(x.id))}):void 0', 'buy:gsxShopBuyEl(x.id,k,M,f(j7(x.id)))')
+rep('action:"Find this firearm",open:e==="firearm"',
+    'action:gsxBuyHas("fa:"+o.firearm.id)?"More sellers":"Find this firearm",buy:gsxShopFaBuyEl(o.firearm,f(kse(o.firearm.id))),open:e==="firearm"')
+# "More sellers": the pages on file lead the list; a link that is a site search says so; and sellers are searched for
+# the maker and model, not the part's whole display name
+rep('let u=cD({listings:c.found,', 'let u=cD({listings:gsxShopFound(c.found,c.request),')
+rep('children:["Take me to this at ",t.retailerName', 'children:[t.kind==="search"?"Search ":"Take me to this at ",t.retailerName')
+hookpost('iC', 'gsxShopTarget')
+hookpost('oNe', 'gsxShopTarget')

@@ -26,8 +26,8 @@ var GSX_HOME_SRC = {
   glkG45: { t: "GLOCK: G45 MOS", u: "https://us.glock.com/en/products/law-enforcement/pistols/g45-mos" },
   arA300: { t: "American Rifleman: New for 2023, Beretta A300 Ultima Patrol (MSRP $1,099)", u: "https://www.americanrifleman.org/content/new-for-2023-beretta-a300-ultima-patrol" },
   kyA300: { t: "KYGUNCO: Beretta A300 Ultima Patrol 12 ga, J32CG11 ($1,099)", u: "https://www.kygunco.com/product/beretta-j32cg11-a300-ultima-patrol-12ga-19-3-gray" },
-  berA300: { t: "Beretta: A300 family", u: "https://www.beretta.com/en-us/firearms/by-gun-family/a300-family" },
-  rugRpr: { t: "Ruger: Ruger Precision Rifle models", u: "https://www.ruger.com/products/precisionRifle/models.html" },
+  berA300: { t: "Beretta: A300 Ultima Patrol", u: "https://www.beretta.com/en-us/product/a300-ultima-patrol-FA0007" },
+  rugRpr: { t: "Ruger: Ruger Precision Rifle, model 18095 (6.5 Creedmoor, 24\" barrel)", u: "https://www.ruger.com/products/precisionRifle/specSheets/18095.html" },
 };
 
 // ---------- prices the catalog had no maker price for, and featured-only parts
@@ -57,7 +57,7 @@ var GSX_PRICE = {
   "bx-atlas-bt46-lw17": { usd: 354.95, kind: "msrp", pub: "Accu-Shot (B&T Industries)", u: "https://accu-shot.com/?p=854", t: "Atlas BT46-LW17 PSR bipod with ADM-170-S lever" },
   "fx-rg-vortex-pmr34": { usd: 158.49, kind: "retail", pub: "B&H Photo", u: "https://www.bhphotovideo.com/c/product/999147-REG/vortex_pmr_34_126_precision_matched_rings_34mm.html", t: "Vortex Precision Matched Rings 34 mm, 1.26\" (PMR-34-126)" },
   "sg-sc-card": { usd: 15.5, kind: "retail", pub: "Atomic Defense", u: "https://www.atomicdefense.com/products/esstac-6rd-shotgun-card-12gauge", t: "Esstac 6-round 12 gauge shotgun card" },
-  "px-si-trijicon-bt-supp-glock": { usd: 101.99, kind: "retail", pub: "EuroOptic", u: "https://www.eurooptic.com/trijicon-bright-and-tough-night-sights", t: "Trijicon Bright & Tough suppressor night sights, standard Glock (list $160)" },
+  "px-si-trijicon-bt-supp-glock": { usd: 101.99, kind: "retail", pub: "EuroOptic", u: "https://www.eurooptic.com/trijicon-bright-tough-3-dot-blk-outline-grn-front-org-rear-night-sight-suppresso", t: "Trijicon suppressor/optic height night sights, Glock standard frames, green front and orange rear (600662; list $160)", d: "2026-12-20" },
   "pl-x300": { usd: 379, kind: "msrp", pub: "SureFire", u: "https://surefire.com/x300u-b", t: "SureFire X300U-B" },
 };
 // firearm prices where the catalog has no MSRP
@@ -67,18 +67,68 @@ var GSX_FA_PRICE = {
   "beretta-a300-ultima-patrol": { usd: 1099, kind: "msrp", pub: "American Rifleman (Beretta's MSRP)", u: "https://www.americanrifleman.org/content/new-for-2023-beretta-a300-ultima-patrol", t: "Beretta A300 Ultima Patrol" },
 };
 function gsxHomeSrcOf(r) { return r ? { publisher: r.pub, url: r.u, title: r.t, kind: r.kind === "msrp" ? "manufacturer" : "retailer", retrievedAt: r.d || GSX_HOME_CHECKED } : null; }
+// A part sold as a different package on one platform has a price key "<id>@<platform>" on that platform's own copy of
+// the option (the Micro T-2 on an AR comes with its tall mount: gsxFeatAugment).
+// The Micro T-2 is one option object on every long gun (the AR-15, lever, carbine and bullpup even share one optic
+// list), but it is sold two ways: at AR-15 height as the package with Aimpoint's LRP mount and 39 mm spacer (price key
+// "op-t2@ar15"; the AR-15, and the carbine and bullpup, whose rails take the AR-15's optic notes in real_fit_lg.js),
+// on a shotgun's, lever gun's or bolt rifle's rail on the standard low mount ("op-t2"). So the key follows the
+// platform being priced: the def that q1 or T4 was handed while they run (a list of builds is totalled while another
+// build is on screen), else the one on screen. The option objects and lists themselves are left alone.
+var GSX_PLAT_PRICE_KEY = { "op-t2": { ar15: "op-t2@ar15", pcc: "op-t2@ar15", bullpup: "op-t2@ar15" } };
+var gsxPricePlat = [], gsxQ1In = 0, gsxT4In = 0;
+function gsxPricePlatNow() {
+  if (gsxPricePlat.length) return gsxPricePlat[gsxPricePlat.length - 1];
+  try { var d = ue.getState().def; return d ? d.id : null; } catch (e) { return null; }
+}
+function gsxPriceKeyOf(t) {
+  if (!t) return "";
+  if (t.p && t.p.gsxPriceKey) return t.p.gsxPriceKey;
+  var m = GSX_PLAT_PRICE_KEY[t.id], k = m ? m[gsxPricePlatNow()] : null;
+  return k || t.id;
+}
+// q1 / T4 pre-hooks: run the original inside its def's pricing context. A throw falls back to the original, which
+// throws again to the caller as before.
+function gsxQ1Ctx(def, build) {
+  if (gsxQ1In) return null;
+  gsxQ1In++; gsxPricePlat.push(def && def.id ? def.id : null);
+  try { return q1(def, build); } catch (e) { return null; } finally { gsxPricePlat.pop(); gsxQ1In--; }
+}
+function gsxT4Ctx(def, build) {
+  if (gsxT4In) return null;
+  gsxT4In++; gsxPricePlat.push(def && def.id ? def.id : null);
+  try { return T4(def, build); } catch (e) { return null; } finally { gsxPricePlat.pop(); gsxT4In--; }
+}
 function gsxHomeDa(t) {
   if (!t || !t.id) return null;
-  var r = GSX_PRICE[(t.p && t.p.gsxPriceKey) || t.id] || GSX_PRICE[t.id];
+  var r = GSX_PRICE[gsxPriceKeyOf(t)] || GSX_PRICE[t.id];
   return r ? { amount: r.usd, kind: r.kind, source: gsxHomeSrcOf(r) } : null;
 }
-// Da hook: optic plates first (real_fit.js), then these prices, else the catalog's own
-function gsxPriceDa(t) { var a = null; try { a = gsxFitDa(t); } catch (e) {} return a || gsxHomeDa(t); }
+// Da hook: optic plates first (real_fit.js), then these prices, else the catalog's own. Where a page that sells the
+// part is on file (real_buy.js), the price is that page's price, so a card's price and its Buy button agree.
+var gsxDaRaw = 0, gsxDaBuyC = {};
+function gsxPriceDa(t) {
+  if (gsxDaRaw) return null;
+  var a = null; try { a = gsxFitDa(t); } catch (e) {}
+  a = a || gsxHomeDa(t);
+  var key = t && t.id ? gsxBuyKey(t) : "";
+  if (!key || !GSX_BUY[key]) return a;
+  var ck = key + "|" + t.id, c = gsxDaBuyC[ck];
+  if (c === undefined) {
+    var cur = a;
+    if (!cur) { gsxDaRaw++; try { cur = Da(t); } catch (e) { cur = null; } finally { gsxDaRaw--; } }
+    c = gsxDaBuyC[ck] = gsxBuyPriced(key, cur) || null;
+  }
+  return c || a;
+}
+var gsxFaBuyC = {};
 function gsxFaPrice(fa) {
   if (!fa) return null;
-  if (fa.msrpUsd) return { amount: fa.msrpUsd, kind: "msrp", source: (fa.sources && fa.sources[0]) || null };
   var r = GSX_FA_PRICE[fa.id];
-  return r ? { amount: r.usd, kind: r.kind, source: gsxHomeSrcOf(r) } : null;
+  var cur = fa.msrpUsd ? { amount: fa.msrpUsd, kind: "msrp", source: (fa.sources && fa.sources[0]) || null } : r ? { amount: r.usd, kind: r.kind, source: gsxHomeSrcOf(r) } : null;
+  var c = gsxFaBuyC[fa.id];
+  if (c === undefined) c = gsxFaBuyC[fa.id] = gsxBuyPriced("fa:" + fa.id, cur) || null;
+  return c || cur;
 }
 
 // ---------- price labels: MSRP, retail (a retailer's listed price) or sample
@@ -135,6 +185,8 @@ function gsxT4Post(res, def, build) {
   if (retail && res.allSourced && res.totalLabel) res.totalLabel = res.totalLabel.replace(" at MSRP", " at listed prices");
   return res;
 }
+// the phone's header chip, after the total: "listed" where a retailer's listed price is in it
+function gsxTotalWord(def, build) { try { return /listed prices/.test(T4(def, build).totalLabel || "") ? "listed" : "MSRP"; } catch (e) { return "MSRP"; } }
 function gsxSrcNote(lines, base, fa) {
   var retail = !!(base && base.kind === "retail");
   (lines || []).forEach(function (l) { if (!l.gsxFac && Da(l.product).kind === "retail") retail = true; });
@@ -309,8 +361,6 @@ function gsxFeatAugment(def) {
         });
         if (typeof GSX_CAN_QD !== "undefined" && GSX_CAN_QD.ASR && GSX_CAN_QD.ASR.ids.indexOf("fx-mz-asr-fh-30") < 0) GSX_CAN_QD.ASR.ids.push("fx-mz-asr-fh-30");
       } catch (e) {}
-      var os = def.slots.find(function (x) { return x.id === "optic"; }), t2 = os && os.options.find(function (o) { return o.id === "op-t2"; });
-      if (t2) t2.p = Object.assign({}, t2.p, { gsxPriceKey: "op-t2@ar15" });
     }
     if (def.id === "bolt")
       add("rings", "ba-rg-auto", "fx-rg-vortex-pmr34", { brand: "Vortex", name: "Precision Matched Rings, 34 mm, 1.26\" high", price: 158.49,
@@ -364,7 +414,7 @@ var GSX_FEAT = [
       { slot: "muzzle", id: "fx-mz-rc2-warcomp", off: "ax-mz-surefire-warcomp-556", what: "SureFire's duty suppressor, locked onto a WARCOMP flash hider so it comes off in seconds. It cuts blast and flash; it does not make a rifle silent.",
         when: "A rifle fired indoors can damage your hearing for good. If you ever have to defend your home, a suppressor takes the worst of that blast and flash away.",
         links: [["SureFire WARCOMP", "https://www.surefire.com/warcomp-flash-hider/"]] },
-      { slot: "light", id: "li-m600", what: "1,500-lumen weapon light on the rail, switched by the support hand without letting go of the rifle.",
+      { slot: "light", id: "fx-li-m640df", what: "1,500-lumen weapon light on the rail, switched by the support hand without letting go of the rifle.",
         when: "A noise in the house at 2 a.m.: you have to see and identify who or what it is before anything else." },
       { slot: "sights", id: "si-mbuspro", what: "All-steel front and rear sights that fold flat under the optic and flip up when you need them.",
         when: "The optic's battery dies on the second day of a hunt or a training class: flip the backup sights up and keep going." },
@@ -392,7 +442,7 @@ var GSX_FEAT = [
       { slot: "optic", id: "op-t2", what: "Aimpoint Micro T-2: a 2 MOA red dot that runs for about five years left switched on.",
         when: "Grab the rifle in the dark and the dot is already on: no button to find, no warm-up.",
         links: [["Aimpoint", "https://aimpoint.com/products/red-dot-sights/micro-t-2-2-moa-red-dot-reflex-sight"]] },
-      { slot: "light", id: "li-m600", what: "1,500-lumen weapon light on the rail, switched by the support hand.",
+      { slot: "light", id: "fx-li-m640df", what: "1,500-lumen weapon light on the rail, switched by the support hand.",
         when: "Seeing what is moving at the edge of a field at night where hunting with a light is legal, or who is in a dark room at home." },
       { slot: "stock", id: "fx-st-b5-bravo", what: "B5 Systems SOPMOD BRAVO: a wide, comfortable cheek weld and a QD sling socket, lighter than the version with storage tubes.",
         when: "A short rifle is shot with the stock pulled in close; a solid cheek weld keeps your eye behind the dot shot after shot." },
@@ -437,7 +487,7 @@ var GSX_FEAT = [
       { slot: "optic", id: "op-t2", what: "Aimpoint Micro T-2 on the receiver rail: faster than the bead, and it shows where a slug will hit.",
         when: "Deer season where only slugs are allowed: zero the dot at 50 yards and aim the shotgun like a rifle.",
         links: [["Aimpoint", "https://aimpoint.com/products/red-dot-sights/micro-t-2-2-moa-red-dot-reflex-sight"]] },
-      { slot: "light", id: "li-m600", what: "1,500-lumen weapon light on the forend, switched without letting go of the gun.",
+      { slot: "light", id: "fx-li-m640df", what: "1,500-lumen weapon light on the forend, switched without letting go of the gun.",
         when: "A noise in the house at night: you have to identify who or what it is before anything else." },
       { slot: "shellCarrier", id: "sg-sc-card", what: "Esstac card: six spare shells on a hook-and-loop card on the side of the receiver.",
         when: "The tube holds seven; the card keeps six more on the gun, or a slug ready to load for a longer shot." },
@@ -502,6 +552,7 @@ function gsxFeatIsCan(def, id) { var o = gsxFeatOpt(def, "muzzle", id); return !
 function gsxHomeWhen() {
   var lo = GSX_HOME_CHECKED, hi = GSX_HOME_CHECKED;
   [GSX_PRICE, GSX_FA_PRICE].forEach(function (M) { Object.keys(M).forEach(function (k) { var d = M[k].d; if (d) { if (d < lo) lo = d; if (d > hi) hi = d; } }); });
+  if (GSX_BUY_DAY > hi) hi = GSX_BUY_DAY; // the pages behind the Buy buttons (real_buy.js)
   var D = function (x) { return new Date(x + "T12:00:00Z"); }, fmt = function (x, o) { return D(x).toLocaleDateString("en-US", o); };
   if (lo === hi) return fmt(lo, { month: "short", day: "numeric", year: "numeric" });
   if (lo.slice(0, 7) === hi.slice(0, 7)) return fmt(lo, { month: "short", day: "numeric" }) + " to " + D(hi).getUTCDate() + ", " + hi.slice(0, 4);
@@ -525,7 +576,8 @@ function gsxMoney(n, cents) {
   var c = cents === undefined ? Math.round(n * 100) % 100 !== 0 : cents;
   return "$" + (c ? n.toFixed(2) : String(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
-// where to buy: the price's own page first, then the part's other links (makers and licensed sellers)
+// the links a card falls back to where no page that sells the part is on file (real_buy.js): the price's own page
+// first, then the part's other links (makers and licensed sellers)
 function gsxFeatLinks(o, extra) {
   var out = [], seen = {}, add = function (label, url, note) { if (!url || seen[url]) return; seen[url] = 1; out.push({ label: label, url: url, note: note || "" }); };
   var d = o ? Da(o) : null;
@@ -607,8 +659,7 @@ function GsxFeatCard(props) {
     gsxH("div", { className: "gsxh-when" }, gsxH("p", { className: "gsxh-lbl" }, "When it helps"), gsxH("p", { className: "gsxh-txt" }, p.when || txt.when)),
     rules.length || can ? gsxH("div", { className: "gsxh-chips" }, rules.map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
       can ? gsxH("span", { className: "gsxh-chip info" }, gsxIcon("maker", 12), "Ships to a licensed dealer (FFL) near you, not to your door") : null) : null,
-    links.length ? gsxH("div", { className: "gsxh-buy" }, gsxH("span", { className: "gsxh-lbl" }, "Buy"),
-      links.map(function (l) { return gsxH("a", { key: l.url, href: l.url, target: "_blank", rel: "noopener noreferrer", title: "Opens " + l.label + " in a new tab" }, l.label, l.note ? gsxH("small", null, l.note) : null, gsxExtIcon()); })) : null);
+    gsxBuyBlock(o ? gsxBuyKey(o) : p.id, links));
 }
 
 function GsxFeatGun(props) {
@@ -647,8 +698,7 @@ function GsxFeatGun(props) {
     gsxH("div", { className: "gsxh-chips" }, (f.gunRules || []).map(function (r) { return gsxH("span", { key: r, className: "gsxh-chip" }, gsxIcon("warn", 12), r); }),
       gsxH("span", { className: "gsxh-chip info" }, gsxIcon("maker", 12),
       fa ? "Ships to a licensed dealer (FFL) near you, not to your door" : f.ffl || "The lower receiver is the firearm: it ships to a licensed dealer (FFL)")),
-    links.length ? gsxH("div", { className: "gsxh-buy" }, gsxH("span", { className: "gsxh-lbl" }, "Buy"),
-      links.map(function (l) { return gsxH("a", { key: l.url, href: l.url, target: "_blank", rel: "noopener noreferrer", title: "Opens " + l.label + " in a new tab" }, l.label, l.note ? gsxH("small", null, l.note) : null, gsxExtIcon()); })) : null);
+    gsxBuyBlock(fa ? "fa:" + fa.id : "", links));
 }
 
 function gsxHomeSrc(keys) {
@@ -1073,10 +1123,19 @@ var GSX_HOME_CSS = [
   ".gsxh-chips{display:flex;flex-wrap:wrap;gap:6px}",
   ".gsxh-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(245,185,66,.4);border-radius:5px;padding:4px 8px;font-size:11.5px;line-height:1.35;color:var(--color-warn)}",
   ".gsxh-chip.info{border-color:var(--color-ink-500);color:var(--color-fog-300)}",
-  ".gsxh-buy{margin-top:auto;padding-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}",
-  ".gsxh-buy a{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--color-ink-500);border-radius:6px;font-size:12.5px;color:var(--color-fog-100);text-decoration:none;transition:border-color .15s,color .15s}",
-  ".gsxh-buy a:hover{border-color:var(--color-accent);color:#fff}",
-  ".gsxh-buy a small{font:500 11px/1 var(--font-mono);color:var(--color-fog-400)}",
+  // where to buy (real_buy.js): one button per item, straight to the page that sells it; the other pages under it
+  ".gsxh-buy{margin-top:auto;padding-top:4px;display:grid;gap:7px}",
+  ".gsxh-buybtn{display:flex;align-items:center;gap:9px;min-height:46px;padding:8px 14px;border:1px solid var(--color-accent);border-radius:8px;background:var(--color-accent);color:#03111e;font:600 14.5px/1.25 var(--font-display);letter-spacing:.01em;text-decoration:none;transition:filter .15s,border-color .15s}",
+  ".gsxh-buybtn>span{flex:1;min-width:0}",
+  ".gsxh-buybtn b{font:600 14.5px/1 var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}",
+  ".gsxh-buybtn svg{flex-shrink:0}",
+  ".gsxh-buybtn:hover{filter:brightness(1.1)}",
+  ".gsxh-buybtn.maker{background:transparent;border-color:var(--color-ink-500);color:var(--color-fog-50)}",
+  ".gsxh-buybtn.maker:hover{filter:none;border-color:var(--color-accent)}",
+  ".gsxh-also{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:12px;line-height:1.4;color:var(--color-fog-400)}",
+  ".gsxh-also a{display:inline-flex;align-items:center;gap:5px;min-height:32px;color:var(--color-fog-100);text-decoration:underline;text-decoration-color:var(--color-ink-500);text-underline-offset:3px;transition:color .15s}",
+  ".gsxh-also a:hover{color:#fff;text-decoration-color:var(--color-accent)}",
+  ".gsxh-also a small{font:500 11px/1 var(--font-mono);color:var(--color-fog-400)}",
   ".gsxh-ix{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;align-items:start}",
   ".gsxh-ix-col{min-width:0;border:1px solid var(--color-ink-600);border-radius:10px;background:var(--color-ink-900);padding:16px 16px 10px}",
   ".gsxh-ix-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 18px/1.2 var(--font-display);color:var(--color-fog-50)}",
