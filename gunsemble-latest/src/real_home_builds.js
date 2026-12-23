@@ -324,7 +324,8 @@ gsxBuildFactory("m1911", "springfield-1911-garrison-45-acp", "garrison", {
   hammer: "ff-19-hammer", trigger: "ff-19-trigger",
 });
 gsxBuildFactory("hammer", "fnx-45-tactical", "fnx45", {
-  frame: ["hf-fr-alloy", "FN", "Polymer frame with a MIL-STD-1913 rail", "Polymer frame with replaceable steel frame rails and an accessory rail under the dust cover. It is the serialised part."],
+  // gsxFnx: drawn as FN's FNX-45 (polymer frame under the slide, integral grip; real_hammer_fnx.js)
+  frame: ["hf-fr-alloy", "FN", "Polymer frame with a MIL-STD-1913 rail", "Polymer frame with replaceable steel frame rails and an accessory rail under the dust cover. It is the serialised part.", { gsxFnx: 1 }],
   barrel: ["hf-bb-thr", "FN", "5.3\" cold-hammer-forged stainless barrel, threaded .578x28", "Stands out ahead of the slide, threaded .578x28, with a thread protector."],
   controls: ["hf-ct-decock", "FN", "Ambidextrous decocking/safety levers", "Decocking and safety levers on both sides; the slide stop and magazine release are ambidextrous too."],
   grips: ["hf-gr-poly", "FN", "Grip with four interchangeable backstraps"],

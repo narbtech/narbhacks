@@ -950,3 +950,43 @@ rep('V=Yu.RAIL_TOP,W=il(t,"optic")', 'V=gsF?GSX_FPC.railTop:Yu.RAIL_TOP,W=il(t,"
 rep('ae=F("optic",L(O+W.p?.seat),he.span,oW,B)', 'ae=F("optic",gsF?gsxFpcX(t,he.span,0):L(O+W.p?.seat),he.span,gsF?GSX_FPC.railRear:oW,B)')
 rep('ae=F("magnifier",L(O+j.p?.seat),he.span,oW,B)', 'ae=F("magnifier",gsF?gsxFpcX(t,he.span,1):L(O+j.p?.seat),he.span,gsF?GSX_FPC.railRear:oW,B)')
 rep('Ae=P(oW-te.span[0])', 'Ae=P((gsF?GSX_FPC.railRear:oW)-te.span[0])')
+
+# ---- FN FNX-45 Tactical (src/real_hammer_fnx.js, 12-23): the frame copy's p.gsxFnx (o = frame) turns on FN's polymer
+# frame, slide, trigger, levers, base pad and rail; grip panels and their screws are left out (the grip is part of
+# the frame); barrel black; front sight and extractor moved to where FN's photo has them; the light on the FNX rail
+rep('H(`hammer/slide/${y}${o.p?.gsxBer?"/ber":""}`,()=>(GSX_BER.cur=o.p?.gsxBer||null,o8e(y)))',
+    'H(`hammer/slide/${y}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slide",()=>gsxFnxSlide(y)):(GSX_BER.cur=o.p?.gsxBer||null,o8e(y)))')
+rep('H(`hammer/frame/${b}${o.p?.gsxBer?"/ber"+(w?"L":""):""}`,()=>(GSX_BER.cur=o.p?.gsxBer?{long:w}:null,x8e(b)))',
+    'H(`hammer/frame/${b}${o.p?.gsxBer?"/ber"+(w?"L":""):o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("frame",gsxFnxFrame):(GSX_BER.cur=o.p?.gsxBer?{long:w}:null,x8e(b)))')
+rep('${o.p?.gsxBer?"/ber":""}`,()=>(GSX_BER.cur=o.p?.gsxBer||null,h8e(w,v,!k,o.p?.gsxBer?"gsxBerBbl":v?"gold":"steel")))',
+    '${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>(GSX_BER.cur=o.p?.gsxBer||null,h8e(w,v,!k,o.p?.gsxBer?"gsxBerBbl":o.p?.gsxFnx?"gsxNitride":v?"gold":"steel")))')
+rep('[0,18,32]),C==="wrap"?n("grip-wrap",',
+    '[0,18,32]),o.p?.gsxFnx?0:C==="wrap"?n("grip-wrap",')
+rep('n("grip-screw-left",',
+    'o.p?.gsxFnx||n("grip-screw-left",')
+rep('n("grip-screw-right",',
+    'o.p?.gsxFnx||n("grip-screw-right",')
+rep('H(`hammer/controls/${I}${o.p?.gsxBer?"/ber":""}`,()=>o.p?.gsxBer?',
+    'H(`hammer/controls/${I}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("controls",gsxFnxControls):o.p?.gsxBer?')
+rep('H(`hammer/slidestop/${V}${o.p?.gsxBer?"/ber":""}`,()=>o.p?.gsxBer?',
+    'H(`hammer/slidestop/${V}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slidestop",gsxFnxSlideStop):o.p?.gsxBer?')
+rep('H("hammer/takedown"+(o.p?.gsxBer?"/ber":""),()=>o.p?.gsxBer?',
+    'H("hammer/takedown"+(o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""),()=>o.p?.gsxFnx?gsxFnxTry("takedown",gsxFnxTakedown):o.p?.gsxBer?')
+rep('H("hammer/magcatch"+(o.p?.gsxBer?"/ber":""),()=>o.p?.gsxBer?',
+    'H("hammer/magcatch"+(o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""),()=>o.p?.gsxFnx?gsxFnxTry("magrel",gsxFnxMagRel):o.p?.gsxBer?')
+rep('H(`hammer/trigger/${j}${o.p?.gsxBer?"/ber":""}`,()=>o.p?.gsxBer?',
+    'H(`hammer/trigger/${j}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("trigger",gsxFnxTrigger):o.p?.gsxBer?')
+rep('H(`hammer/magpad/${me}`,()=>O8e(me))',
+    'H(`hammer/magpad/${me}${o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("pad",()=>gsxFnxPad(me)):O8e(me))')
+rep('H("hammer/extractor",c8e)',
+    'H("hammer/extractor"+(o.p?.gsxFnx?"/fnx":""),()=>o.p?.gsxFnx?gsxFnxMove(c8e(),GSX_FNX.extr[0],GSX_FNX.extr[1]):c8e())')
+rep('H(`hammer/front/${B}/${w}${o.p?.gsxBer?"/ber":""}`,()=>gsxBerShift(d8e(B,w),o.p?.gsxBer?GSX_BER.frontDx:0))',
+    'H(`hammer/front/${B}/${w}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>gsxBerShift(d8e(B,w),o.p?.gsxBer?GSX_BER.frontDx:o.p?.gsxFnx?GSX_FNX.frontDx:0))')
+rep('ge=U1.GUARD_FRONT+2.5-oe,Ie=U1.RAIL_X0-me.span[0],Le=S.railX1-me.span[1]',
+    'ge=(o.p?.gsxFnx?GSX_FNX.guardFront:U1.GUARD_FRONT)+2.5-oe,Ie=(o.p?.gsxFnx?GSX_FNX.railX0:U1.RAIL_X0)-me.span[0],Le=(o.p?.gsxFnx?GSX_FNX.railX1:S.railX1)-me.span[1]')
+rep('at:[Te,U1.RAIL_Y,0]',
+    'at:[Te,o.p?.gsxFnx?GSX_FNX.railY:U1.RAIL_Y,0]')
+# FNX-45 Tactical: FN's slide is 190 mm (8.6 in overall with the threaded 5.3 in barrel), the platform's short slide;
+# the build's long slide style would stretch it to 206 and the fit-to-size step would then squeeze the frame 12 %
+rep('y=i.p?.style,w=y==="long"||y==="longoptic",b=o.p?.style',
+    'y=i.p?.style,w=(y==="long"||y==="longoptic")&&!o.p?.gsxFnx,b=o.p?.style')
