@@ -918,3 +918,35 @@ rep('H(`bullpup/mag/${ae}/${Y}`,()=>X_e(ae,Y)),[0,-150,0]', 'H(`bullpup/mag/${ae
 rep('V=_l.RAIL_TOP,W=_l.RAIL_REAR,j=S-2', 'V=o.p?.gsxPs90?gsxPs90Line(t).top:_l.RAIL_TOP,W=o.p?.gsxPs90?gsxPs90Line(t).x0:_l.RAIL_REAR,j=o.p?.gsxPs90?gsxPs90Line(t).x1:S-2')
 rep('B(LW+K.p?.seat),ae.span,W,_l.BODY_FRONT+40', 'B(o.p?.gsxPs90?gsxPs90OptX(t,K.p?.seat,ae.span):LW+K.p?.seat),ae.span,W,o.p?.gsxPs90?j+2:_l.BODY_FRONT+40')
 rep('B(LW+ne.p?.seat),ae.span,W,_l.BODY_FRONT)', 'B(o.p?.gsxPs90?gsxPs90OptX(t,ne.p?.seat,ae.span):LW+ne.p?.seat),ae.span,W,o.p?.gsxPs90?j+2:_l.BODY_FRONT)')
+# ---------- S&W M&P FPC drawn after Smith & Wesson's own photos (2026-12-23, real_pcc_fpc.js): only when the build's
+# firearm is the FPC (gsF); its own receiver and tube, charging handle under the tube, M&P grip frame with the
+# magazine in the grip, trigger under the breech, M&P magazine release, polymer handguard with its own top rail and
+# the butt. The Scorpion's stock hinge, takedown pins, bolt release, hammer and safety levers are not drawn on it.
+# The optic line is the handguard's rail (30.3 over the bore, from x 57), the default seat at its back.
+rep('b=Z9(l),S=rW(m);a("upper-receiver"', 'b=Z9(l),S=rW(m),gsF=gsxFpcOn(t);a("upper-receiver"')
+rep('a("upper-receiver","Upper receiver",lW,"One-piece aluminium upper that holds the barrel, the bolt and the charging handle. The rail on top runs its whole length.",H("pcc/upper",yPe),[0,75,0]);',
+    'a("upper-receiver",gsF?"Receiver and receiver tube":"Upper receiver",lW,gsF?"Short aluminium receiver that holds the bolt; the barrel and handguard hinge off its front and swing to the left. The tube behind it holds the recoil spring and carries the stock.":"One-piece aluminium upper that holds the barrel, the bolt and the charging handle. The rail on top runs its whole length.",gsF?H("pcc/upper/fpc",()=>gsxFpcTry("upper",gsxFpcUpper)):H("pcc/upper",yPe),[0,75,0]);')
+rep('a("charging-handle","Charging handle",lW,"Pull it back', 'a("charging-handle","Charging handle",lW,gsF?"Rides under the receiver tube at the back of the action with a wing on each side: pull it back to cock the bolt, or bump it to let the bolt go forward. It does not move when the gun fires.":"Pull it back')
+rep('H(`pcc/ch/${x}`,()=>kPe(x)),[0,75,-70],i("chargingHandle",u)),n.chargingHandle=[Yu.CH_X,Yu.CH_Y,v?-40:x==="ball"?-42:-32],a("stock-hinge",',
+    'gsF?H("pcc/ch/fpc",()=>gsxFpcTry("ch",gsxFpcCh)):H(`pcc/ch/${x}`,()=>kPe(x)),[0,75,-70],i("chargingHandle",u)),n.chargingHandle=gsF?[-140,-20,-22]:[Yu.CH_X,Yu.CH_Y,v?-40:x==="ball"?-42:-32],gsF||a("stock-hinge",')
+rep('a("lower-receiver","Lower receiver (trigger housing)",JT,"Polymer lower', 'a("lower-receiver",gsF?"Grip frame":"Lower receiver (trigger housing)",JT,gsF?"Polymer frame with an M&P9 pistol grip and trigger guard: the magazine goes up through the grip as in the pistol, and the trigger sits under the breech.":"Polymer lower')
+rep('H("pcc/lower",IPe),iW)', 'gsF?H("pcc/lower/fpc",()=>gsxFpcTry("frame",gsxFpcFrame)):H("pcc/lower",IPe),iW)')
+rep('iW),a("takedown-pins"', 'iW),gsF||a("takedown-pins"')
+rep('a("bolt-release","Bolt release",JT,', 'gsF||a("bolt-release","Bolt release",JT,')
+rep('a("mag-release","Magazine release",JT,"Paddle', 'a("mag-release","Magazine release",JT,gsF?"M&P button behind the trigger guard. A screw lets it be moved to the other side for a left-handed shooter.":"Paddle')
+rep('H("pcc/magrel",DPe)', 'gsF?H("pcc/magrel/fpc",()=>gsxFpcTry("magrel",gsxFpcMagRel)):H("pcc/magrel",DPe)')
+rep('a("magazine","Magazine",JT,k==="drum"?', 'a("magazine","Magazine",JT,gsF?"M&P9 pistol magazine: it goes up through the grip and locks there, as in the pistol. The rifle comes with one 17-round and two 23-round magazines.":k==="drum"?')
+rep('H(`pcc/mag/${k}/${he}/${ae}`,()=>zPe(he,ae,k))', 'gsF?H(`pcc/mag/fpc/${he}`,()=>gsxFpcTry("mag",()=>gsxFpcMag(he))):H(`pcc/mag/${k}/${he}/${ae}`,()=>zPe(he,ae,k))')
+rep('n.magazine=d?[-34,Yu.MAG_TOP-NPe(k,d.p?.rounds)-4,0]:[-34,-100,0]', 'n.magazine=gsF?[-52,-116,0]:d?[-34,Yu.MAG_TOP-NPe(k,d.p?.rounds)-4,0]:[-34,-100,0]')
+rep('a("trigger","Trigger",uW,"Pressing it trips the sear and lets the hammer fall.",', 'a("trigger","Trigger",uW,gsF?"Flat-faced M&P trigger with a hinged lower half: it cannot be pulled unless the finger presses that half too.":"Pressing it trips the sear and lets the hammer fall.",')
+rep('H(`pcc/trigger/${T}/${C}`,()=>PPe(T,C)),[0,-12,0],i("trigger",M)),n.trigger=[-92,-60,12]', 'gsF?H(`pcc/trigger/fpc/${C}`,()=>gsxFpcTry("trigger",()=>gsxFpcTrigger(C))):H(`pcc/trigger/${T}/${C}`,()=>PPe(T,C)),[0,-12,0],i("trigger",M)),n.trigger=gsF?[12,-46,6]:[-92,-60,12]')
+rep('a("hammer","Hammer",uW,', 'gsF||a("hammer","Hammer",uW,')
+rep('a("safety-selector","Safety selector",uW,', 'gsF||a("safety-selector","Safety selector",uW,')
+rep('a("stock","Stock",t8e,{fixed:', 'a("stock","Stock",t8e,gsF?"Polymer buttstock on the receiver tube, fixed at a 14.5-inch length of pull. It holds two spare magazines that the support hand can pull with the gun shouldered.":{fixed:')
+rep('H(`pcc/stock/${E}`,()=>EPe(E))', 'gsF?H("pcc/stock/fpc",()=>gsxFpcTry("butt",gsxFpcButt)):H(`pcc/stock/${E}`,()=>EPe(E))')
+rep('a("handguard","Handguard",$T,w==="cap"?', 'a("handguard","Handguard",$T,gsF?"Polymer handguard with M-LOK slots on both sides and underneath and a Picatinny rail along its top. It swings to the left with the barrel, so an optic on the rail stays on when the carbine folds.":w==="cap"?')
+rep('H(`pcc/hg/${w}/${y}`,()=>w==="cap"?HPe(y):w==="slim"?VPe(y):w==="polymer"?GPe(y):MPe(y))', 'gsF?H("pcc/hg/fpc",()=>gsxFpcTry("hg",gsxFpcHg)):H(`pcc/hg/${w}/${y}`,()=>w==="cap"?HPe(y):w==="slim"?VPe(y):w==="polymer"?GPe(y):MPe(y))')
+rep('V=Yu.RAIL_TOP,W=il(t,"optic")', 'V=gsF?GSX_FPC.railTop:Yu.RAIL_TOP,W=il(t,"optic")')
+rep('ae=F("optic",L(O+W.p?.seat),he.span,oW,B)', 'ae=F("optic",gsF?gsxFpcX(t,he.span,0):L(O+W.p?.seat),he.span,gsF?GSX_FPC.railRear:oW,B)')
+rep('ae=F("magnifier",L(O+j.p?.seat),he.span,oW,B)', 'ae=F("magnifier",gsF?gsxFpcX(t,he.span,1):L(O+j.p?.seat),he.span,gsF?GSX_FPC.railRear:oW,B)')
+rep('Ae=P(oW-te.span[0])', 'Ae=P((gsF?GSX_FPC.railRear:oW)-te.span[0])')

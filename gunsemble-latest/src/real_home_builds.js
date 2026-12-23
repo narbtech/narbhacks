@@ -990,7 +990,8 @@ gsxBuildFactory("pcc", "sig-sauer-mpx-pcc", "mpx", {
 }, "SIG's MPX PCC: a gas-piston 9mm carbine with a 16-inch barrel and a three-chamber compensator, a slim free-float M-LOK handguard, a Timney single-stage trigger and a telescoping stock that folds.");
 gsxBuildFactory("pcc", "smith-wesson-mp-fpc", "fpc", {
   barrel: ["pc-bbl-16", "Smith & Wesson", "16.25\" barrel, 1/2x28 threads", "16.25-inch barrel threaded 1/2x28 under a thread protector.", { len: 16.25, lengthIn: 16.25 }],
-  handguard: ["pc-hg-long", "Smith & Wesson", "Polymer M-LOK handguard with a top rail", "Polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top. It folds with the barrel."],
+  // len: the handguard ends 360.8 mm ahead of the breech on S&W's photo (real_pcc_fpc.js draws it)
+  handguard: ["pc-hg-long", "Smith & Wesson", "Polymer M-LOK handguard with a top rail", "Polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top. It folds with the barrel.", { len: 298.8 }],
   stock: ["pc-st-fixed", "Smith & Wesson", "Fixed stock with magazine storage", "Fixed buttstock that holds two spare magazines under a latch."],
   magazine: ["pc-mag-21", "Smith & Wesson", "M&P9 23-round magazine", "Two 23-round and one 17-round M&P9 magazines come with the rifle.", { rounds: 23 }],
   muzzle: null,
