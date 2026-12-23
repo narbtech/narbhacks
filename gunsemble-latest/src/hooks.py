@@ -307,6 +307,8 @@ rep('gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},', 'gsxPivot:{color:"#
 rep('gsxNitride:{color:"#343539",metalness:1,roughness:.32},', 'gsxNitride:{color:"#343539",metalness:1,roughness:.32},gsxTanAnod:{...gi.anodized("#8a8474"),roughness:.5},')
 # the M1A's satin steel bolt (real_classic_rcv.js gsxClBolt): bare steel, lighter than the parkerizing, not polished
 rep('gsxTanAnod:{...gi.anodized("#8a8474"),roughness:.5},', 'gsxTanAnod:{...gi.anodized("#8a8474"),roughness:.5},gsxSatin:{color:"#8f9396",metalness:1,roughness:.4},')
+# the Beretta M9A4's barrel and thread protector: a greyer, lighter tan than the FDE slide (Beretta's photos)
+rep('gsxSatin:{color:"#8f9396",metalness:1,roughness:.4},', 'gsxSatin:{color:"#8f9396",metalness:1,roughness:.4},gsxBerBbl:{color:"#887b66",metalness:.3,roughness:.55},')
 # ---------- single-action revolver frame: filleted solid with strap guard (real_revolver.js)
 hook('zCe','gsxRevSaFrame')
 
@@ -811,6 +813,20 @@ rep('(0,ml.jsxs)("div",{className:xe("pointer-events-none absolute bottom-4 left
 hook('x8e','gsxHfFrame')
 hook('o8e','gsxHfSlide')
 hook('I8e','gsxHfTrigger')
+# Beretta 92 family (real_hammer_ber.js): the frame's p.gsxBer turns on the open-top slide, the frame without walls,
+# the hoodless barrel and the front sight on the bridge; each call site hands the flag over with its own cache key
+hook('h8e','gsxBerBarrel')
+rep('H(`hammer/slide/${y}`,()=>o8e(y))', 'H(`hammer/slide/${y}${o.p?.gsxBer?"/ber":""}`,()=>(GSX_BER.cur=o.p?.gsxBer||null,o8e(y)))')
+rep('H(`hammer/frame/${b}`,()=>x8e(b))', 'H(`hammer/frame/${b}${o.p?.gsxBer?"/ber"+(w?"L":""):""}`,()=>(GSX_BER.cur=o.p?.gsxBer?{long:w}:null,x8e(b)))')
+rep('H(`hammer/barrel/${w}/${v}/${!k}`,()=>h8e(w,v,!k,v?"gold":"steel"))', 'H(`hammer/barrel/${w}/${v}/${!k}${o.p?.gsxBer?"/ber":""}`,()=>(GSX_BER.cur=o.p?.gsxBer||null,h8e(w,v,!k,o.p?.gsxBer?"gsxBerBbl":v?"gold":"steel")))')
+rep('H(`hammer/front/${B}/${w}`,()=>d8e(B,w))', 'H(`hammer/front/${B}/${w}${o.p?.gsxBer?"/ber":""}`,()=>gsxBerShift(d8e(B,w),o.p?.gsxBer?GSX_BER.frontDx:0))')
+hook('T8e','gsxBerControls')
+rep('H(`hammer/controls/${I}`,()=>T8e(I))', 'H(`hammer/controls/${I}${o.p?.gsxBer?"/ber":""}`,()=>o.p?.gsxBer?(GSX_BER.cur=o.p.gsxBer,gsxBerDark(T8e(I))):T8e(I))')
+rep('H(`hammer/slidestop/${V}`,()=>M8e(V))', 'H(`hammer/slidestop/${V}${o.p?.gsxBer?"/ber":""}`,()=>o.p?.gsxBer?gsxBerDark(M8e(V)):M8e(V))')
+rep('H("hammer/takedown",k8e)', 'H("hammer/takedown"+(o.p?.gsxBer?"/ber":""),()=>o.p?.gsxBer?gsxBerDark(k8e()):k8e())')
+rep('H("hammer/magcatch",A8e)', 'H("hammer/magcatch"+(o.p?.gsxBer?"/ber":""),()=>o.p?.gsxBer?gsxBerDark(A8e()):A8e())')
+rep('H(`hammer/hammer/${W}`,()=>R8e(W))', 'H(`hammer/hammer/${W}${o.p?.gsxBer?"/ber":""}`,()=>o.p?.gsxBer?gsxBerDark(R8e(W)):R8e(W))')
+rep('H(`hammer/trigger/${j}`,()=>I8e(j))', 'H(`hammer/trigger/${j}${o.p?.gsxBer?"/ber":""}`,()=>o.p?.gsxBer?gsxBerDark(I8e(j)):I8e(j))')
 hookpost('P8e','gsxHfBar')
 rep('RAIL_Y:-36,RAIL_X0:122,GUARD_FRONT:116', 'RAIL_Y:-26.6,RAIL_X0:122,GUARD_FRONT:116')
 rep('TRIGGER_PIN:[92,-27.5]', 'TRIGGER_PIN:[84.2,-24.6]')

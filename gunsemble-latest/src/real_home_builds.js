@@ -2113,13 +2113,15 @@ gsxBuildSrc("sfX300", "SureFire: X300U-B, $379.00 to $399.00 when read 12-21: 1,
 
 // ---------- how each pistol ships. The slides stay the platform's own (the optic fit in real_fit_hf.js reads them).
 gsxBuildFactory("hammer", "beretta-m9a4-full-size", "m9a4", {
-  frame: ["hf-fr-alloy", "Beretta", "Vertec-style aluminum frame with a 3-slot Picatinny rail", "A straight Vertec backstrap, thin grips, a beveled magazine well and a three-slot Picatinny rail. It is the serialised part."],
+  // gsxBer: drawn as a Beretta 92 (open-top slide on top of the frame; real_hammer_ber.js)
+  frame: ["hf-fr-alloy", "Beretta", "Vertec-style aluminum frame with a 3-slot Picatinny rail", "A straight Vertec backstrap, thin grips, a beveled magazine well and a three-slot Picatinny rail. It is the serialised part.", { gsxBer: 1 }],
   barrel: ["hf-bb-thr", "Beretta", "5.1\" barrel, threaded 1/2x28", "Stands out ahead of the slide, threaded 1/2x28 for a muzzle device or suppressor."],
   trigger: ["hf-tr-srt", "Beretta", "Xtreme short-reset trigger", "Beretta's short-reset trigger: a long double-action pull, then short single-action pulls."],
   controls: ["hf-ct-decock", "Beretta", "Decock-only (G) levers", "The levers on the slide only lower the hammer; there is no manual safety to switch off."],
   grips: ["hf-gr-poly", "Beretta", "Vertec-style thin grips", "Thin flat dark earth polymer panels, aggressively textured; an extra wrap-around grip comes in the box."],
   magazine: ["hf-mag-17", "Beretta", "18-round sand-resistant magazine", "One of the three 18-round magazines in the box.", { rounds: 18 }],
   sights: ["hf-ps-night", "Beretta", "Dovetailed tritium night sights", "Tritium front and rear in dovetails; the front sight is removable."],
+  hammer: ["hf-hm-skel", "Beretta", "Rounded hammer with a hole through the spur", "As on Beretta's own photos of the M9A4: a round spur ringed round a hole, black like the levers."],
 }, "Beretta's M9A4 Full Size: the M9's design with an optics-ready slide, a decock-only (G) slide, a short-reset trigger, a Vertec-style straight backstrap, a 5.1-inch barrel threaded 1/2x28 and 18-round magazines, in flat dark earth.");
 gsxBuildFactory("hammer", "cz-shadow-2-optics-ready", "s2or", {
   frame: ["hf-fr-steel", "CZ", "Steel frame, black Polycoat", "Much of the pistol's 46.5 ounces, which keeps it flat between shots. It is the serialised part."],

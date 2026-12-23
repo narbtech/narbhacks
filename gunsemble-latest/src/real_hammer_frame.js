@@ -17,11 +17,15 @@ var GSX_HF = {
 };
 // frame: t = "alloy" | "compact" | "steel" (mW)
 function gsxHfFrame(t) {
-  var P = GSX_HF, M = mW[t];
+  var P = GSX_HF, M = mW[t], BER = GSX_BER.cur;
+  GSX_BER.cur = null;
   if (!M) return null;
   // the service frame's dust cover runs to the slide's nose, as on the CZ (the base app stopped it 14 mm short); the
   // compact's stops 12 mm short of it
   var F = t === "alloy" ? J5(false) - 2.4 : t === "compact" ? J5(false) - 12 : M.front, gE = M.gripEnd, steel = t === "steel", railed = !!M.railed, WY = P.wallY, RX = P.rearX, dc = P.dcY;
+  // Beretta 92 (real_hammer_ber.js): the slide rides on top of the frame, so the frame stops at the slide's bottom,
+  // and the dust cover and its rail run to the slide's nose
+  if (BER) { WY = -15.5; F = J5(!!BER.long) - 0.6; }
   var RY = fn.RAIL_Y, TP = fn.TRIGGER_PIN;
   // ---- side outline: the walls' top, front face, dust cover, the top of the trigger opening, the frame over the grip
   // (kept inside the grip's loft, so the grip panels cover its lower edge), the web and the beavertail
@@ -32,6 +36,7 @@ function gsxHfFrame(t) {
     [44.2, -34.8], [37, -31.8], [30.1, -30.1], [22.2, -28.7], [16.7, -29.8], [12.4, -31], [8.8, -32.4], [7.5, -30.8],
     [3.7, -27.5], [0.1, -26.3], [-6.6, -26.3], [-10.9, -25.5], [-14.7, -24.1], [-18.3, -22.5], [-19.7, -21.1], [-19.1, -19.8],
     [-14, -20.4], [-9.5, -20.4], [-5.5, -19.6], [-3.4, -17.8], [RX, -15.5, "s"]];
+  if (BER) o.pop();                                                   // it would repeat the first point
   var S = GSXS.shape(gsxCurve(o, true, 0.5), 0.3);
   var wf = function (x, y) {
     var w = P.hw;
@@ -60,7 +65,7 @@ function gsxHfFrame(t) {
   // the dust cover's lower edge; its front face leans back like the CZ's
   var x1 = 0;
   if (railed) {
-    x1 = M.railX1;
+    x1 = BER ? F - 1.5 : M.railX1;
     var RS = gsxShape([[-2, dc + 0.9], [9.4, dc + 0.9], [9.4, dc, 0.2], [10.6, RY + 3.2, 0.2], [10.6, RY + 2.8, 0.2], [7.8, RY, 0.3], [-2, RY]], 0, 0.2);
     var rx0 = 116.5;
     parts.push({
@@ -74,7 +79,7 @@ function gsxHfFrame(t) {
   var frame = GSXS.blend(1.4, ...parts);
   // ---- cuts
   var cuts = [];
-  cuts.push(GSXS.box(RX - 4, F + 4, -16.2, 20, -P.chan, P.chan, 0.4));          // the slide's channel
+  if (!BER) cuts.push(GSXS.box(RX - 4, F + 4, -16.2, 20, -P.chan, P.chan, 0.4));          // the slide's channel
   cuts.push(GSXS.box(-26, 17, -29, 20, -3.7, 3.7, 0.5));                         // hammer slot between the ears
   cuts.push(GSXS.box(74.5, 91.5, -33, -15, -3.8, 3.8, 0.5));                     // the slot the trigger hangs through
   if (railed) {
@@ -82,7 +87,8 @@ function gsxHfFrame(t) {
     for (var k = 0; k < 3; k++) { var sx = x1 - P.slotEnd - P.slotW - k * P.slotP; cuts.push(GSXS.box(sx, sx + P.slotW, RY - 2, RY + 2.8, -12, 12, 0.3)); }
   }
   // pin holes: the pins' ends sit just inside the surface, as on the real frame
-  [[fn.HAMMER_PIVOT, 1.75], [TP, 1.65], [fn.CTRL_PIVOT, 2.25], [fn.TAKEDOWN_PIN, 2.25]].forEach(function (q) { cuts.push(GSXS.cyl("z", -20, 20, q[0][0], q[0][1], q[1])); });
+  // (a Beretta 92's decocker is on the slide, so its frame has no hole at the CZ lever's pivot)
+  [[fn.HAMMER_PIVOT, 1.75], [TP, 1.65], [fn.CTRL_PIVOT, BER ? 0 : 2.25], [fn.TAKEDOWN_PIN, 2.25]].forEach(function (q) { if (q[1]) cuts.push(GSXS.cyl("z", -20, 20, q[0][0], q[0][1], q[1])); });
   cuts.push(GSXS.cyl("z", -20, 0, fn.STOP_PIN[0], fn.STOP_PIN[1], 1.95));
   if (steel) {
     // serrated front of the guard
@@ -101,6 +107,9 @@ function gsxHfGroove(out, x0, w, y0, y1, d) {
   out.push(g, Ur(g));
 }
 function gsxHfSlide(t) {
+  var ber = GSX_BER.cur;
+  GSX_BER.cur = null;
+  if (ber) return gsxBerSlide(t);
   var P = GSX_HF, lg = t === "long" || t === "longoptic", e = J5(lg), r = fn.BREECH_X, n = fn.SLIDE_TOP, hw = fn.HALF_W, lo = P.slideLow, st = P.slideStep;
   var sec = [[-lo, -15.5], [lo, -15.5], [lo, st, 0.25], [hw, st, 0.35], [hw, 7.6, 0.5], [8.6, n, 0.9], [-8.6, n, 0.9], [-hw, 7.6, 0.5], [-hw, st, 0.35], [-lo, st, 0.25]];
   var a = Pe(N(sec), 0, e, 0.8, 2);

@@ -280,6 +280,7 @@ function gsxPrFamily(key, id, look) {
     case "gsxNitride": return "nitride";   // the MBUS Pro's nitrided steel (src/real_ar.js)
     case "gsxTanAnod": return "hardcoatC"; // the Aimpoint LRP mount's tan throw lever (src/real_ar.js)
     case "gsxSatin": return "metalC";     // the M1A's satin steel bolt (src/real_classic_rcv.js)
+    case "gsxBerBbl": return "cerakote";  // the M9A4's tan barrel (src/real_hammer_ber.js)
     case "steel": case "steelCheck": return "phosphate";
     case "parkerized": return "parker";
     case "steelBright": return "bright";
