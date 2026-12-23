@@ -259,6 +259,10 @@ rep('Cmt=[[-127,-48,0],[-130,-72],[-141,-82,8],[-193,-82,8],[-205,-70],[-208,-48
 rep('q(a?je(N(Imt,4),N(Pmt,3)):je(N(Cmt,4),N(Emt,3)),-4.6,4.6,2,3)', 'q(a?je(N(Imt,4),N(Pmt,3)):je(N(Cmt,4),N(Emt,3)),-4.6,4.6,1.8,3)')
 # ---------- bullpup: moulded one-piece polymer body (real_bullpup.js)
 hook('g_e','gsxBullpupBody')
+# the rear hatch and the butt pad carry the body's section on, cut at seams (real_bullpup.js)
+hook('b_e','gsxBpHatch')
+hook('v_e','gsxBpPad')
+hook('R_e','gsxBpForend')
 hook('W_e','gsxBpGrip')
 # ---------- rimfire stocks: rounder sections (the lofted superellipse was nearly square: p 6 round the action,
 # 3 at the fore-end, 2.7 at the butt). Real 10/22-type stocks are oval at the butt and fore-end and only flat-sided
