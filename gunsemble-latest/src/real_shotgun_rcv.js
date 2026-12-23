@@ -75,3 +75,50 @@ function gsxSgSafety(o) {
     return { geo: g, mat: it.mat };
   });
 }
+// 2026-12-23: the M4-style fixed pistol-grip stock after Benelli's own photo of the M4 Tactical with the pistol-grip
+// stock (11707; shape only). The original lofted a full-height wedge from the receiver's bottom to the toe and hung
+// the grip under its front, so it read as a tall slab with a block under it. On the real stock the butt's lower line
+// climbs from the toe to the back of the grip at about the receiver's bottom, the comb drops about 24 mm to the heel,
+// and the grip comes out of a short wrist under the receiver with open space behind it. Same length, toe, widths and
+// pad as before (the pad reads its outline from here); the sculpt pass rounds it like the other moulded stocks.
+var GSX_SGM4 = { top: [[0, 12], [-22, 6], [-73, 0]], heel: -24, bot: [[0, -44], [-59, -46], [-70, -52]], toe: -142 };
+function gsxSgStockLines(res, t) {
+  if (t !== "m4fixed" || !res) return null;
+  var x0 = res.x0, C = GSX_SGM4, sh = function (p) { return [x0 + p[0], p[1]]; };
+  return Object.assign({}, res, { top: C.top.map(sh).concat([[res.x1, C.heel]]), bot: C.bot.map(sh).concat([[res.x1, C.toe]]) });
+}
+function gsxSgCl(v, a, b) { return v < a ? a : v > b ? b : v; }
+function gsxSgM4Stock(t, e) {
+  if (t !== "m4fixed") return null;
+  var S = GSXS, x0 = lt.REC_X0 + 1, x1 = sV.m4fixed, C = GSX_SGM4;
+  var top = [[x0, 12], [x0 - 22, 6], [x1, C.heel]], gx = x0 - 66;          // gx: the back of the grip's top
+  var yT = function (x) { return x > x0 - 22 ? 12 - 6 * (x0 - x) / 22 : 6 + (C.heel - 6) * (x0 - 22 - x) / (x0 - 22 - x1); };
+  var yB = function (x) { return x > gx ? -45 : -48 + (C.toe + 48) * (gx - x) / (gx - x1); };
+  var o = gsxShape([[x0, 12, 0], [x0 - 22, 6, 14], [x1 - 6, yT(x1 - 6), 0], [x1 - 6, yB(x1 - 6), 0], [gx, -48, 16], [x0 - 35, -45, 8], [x0, -44, 0]], 0, 0.3);
+  var wb = function (x, y) {
+    var s = gsxSgCl((x0 - x) / (x0 - x1), 0, 1), a = yT(x), b = yB(x), u = gsxSgCl((a - y) / Math.max(a - b, 1), 0, 1);
+    return (15 + 1.5 * s) + (2 + s) * u;
+  };
+  var butt = S.extrude(o, wb, function (x, y) { return Math.min(0.5 * wb(x, y), 9); });
+  butt = S.inter(butt, S.plane(-1, 0, 0, -x1, [x1 - 0.5, -1e4, -1e4, 1e4, 1e4, 1e4]), 0.6);
+  // the grip: nearly upright (its front strap leans back about 10 degrees), deep at the top where it runs into the
+  // butt, narrower at the base, a palm swell on its back, a small flare forward at the base; thinner at the front
+  // strap than at the palm
+  var g = gsxShape([[x0 + 12, -40, 0], [x0 + 10, -62, 10], [x0 + 1, -100, 30], [x0 - 4, -134, 6], [x0 - 1, -142, 3], [x0 - 6, -150, 4], [x0 - 59, -147, 10], [x0 - 65, -120, 20], [x0 - 69, -90, 30], [x0 - 65, -58, 20], [x0 - 66, -42, 0]], 0, 0.3);
+  var wg = function (x, y) { return 13 + 2.5 * gsxSm((x0 - 6 - x) / 48) + 0.9 * Math.exp(-((y + 95) * (y + 95)) / 600) * gsxSm((x0 - 36 - x) / 26); };
+  var grip = S.extrude(g, wg, function (x, y) { return Math.min(0.72 * wg(x, y), 11); });
+  var solid = S.blend(8, butt, grip);
+  var cuts = [];
+  cuts.push(gsxSides(gsxRectPrism(-438, -404, -82, -46, 6, 40, 0), 15.2), S.box(-423, -419, -77, -51, -40, 40, 1.4));
+  solid = S.sub.apply(null, [solid, 0.8].concat(cuts));
+  // moulded ribs across the grip's sides, clear of its edges (texture type 3, 7 mm apart: grooves cut in the mesh
+  // came out ragged at this mesh size)
+  var tex = function (x, y, z, nx, ny, nz) {
+    if (Math.abs(nz) < 0.6 || y > -70 || y < -132) return null;
+    var xf = x0 + 10 - (-62 - y) * 14 / 72, d = Math.min(x - (x0 - 58), xf - 8 - x, -70 - y, y + 132);
+    return d > 0 ? [3, 0, 7, Math.min(1, d / 3)] : null;
+  };
+  var out = gsxPart().sdf(e, solid, 1.0, { lip: 1.0, tex: tex }).out();
+  out.forEach(function (it) { if (it.geo && it.geo.userData) it.geo.userData.gsxSolid = true; });
+  return out;
+}

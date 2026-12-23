@@ -253,7 +253,7 @@ function gsxScPost(res, def) {
     if (!(GSX_SC.slots[p.slot] || GSX_SC.keys[p.key]) || GSX_SC.skip[def.id + ":" + (p.slot || p.key)] || !p.geo || !p.geo.length) return;
     var style = gsxScStyle(p), pan = p.slot === "stock" ? gsxScPanels(def, res, style) : null, hd = p.slot === "stock" ? GSX_SC.head[def.id] : null;
     p.geo = p.geo.map(function (o) {
-      if (!GSX_SC.mats[o.mat]) return o;
+      if (!GSX_SC.mats[o.mat] || (o.geo && o.geo.userData && o.geo.userData.gsxSolid)) return o;   // (gsxSolid: already drawn as a solid)
       var t0 = performance.now(), ng = null;
       try { ng = gsxScPiece(o.geo, style, quiet, pan, hd); } catch (e) { gsxRErr("gsxScPiece", e); ng = null; }
       gsxTimes.push(["sculpt " + (p.slot || p.key) + (quiet ? " (picture)" : ""), Math.round(performance.now() - t0), ng ? 1 : 0]);

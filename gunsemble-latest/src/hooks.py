@@ -809,6 +809,11 @@ rep('TRIGGER_PIN:[92,-27.5]', 'TRIGGER_PIN:[84.2,-24.6]')
 # pump shotgun receiver after the Mossberg 590A1 / Maverick 88 photos; the tang safety sits on its sloping top (real_shotgun_rcv.js)
 hook('rTe','gsxSgRcv')
 hookpost('nTe','gsxSgSafety')
+# the M4-style pistol-grip stock after Benelli's M4 photo, drawn as one moulded solid: the butt's lower line climbs to
+# the back of the grip, the comb drops to the heel, the ribbed grip comes out of a short wrist (real_shotgun_rcv.js);
+# the pad reads the new outline through kTe
+hookpost('kTe','gsxSgStockLines')
+hook('ATe','gsxSgM4Stock')
 # rimfire (10/22 pattern) receiver as one machined solid: rounded back, chamfered port, round-ended slot, pin holes (real_rimfire_rcv.js)
 hook('gIe','gsxRfRcv')
 # bolt action: receiver port and handle notch with chamfers, tapered bolt-handle stem with a filleted root (real_bolt_rcv.js)
