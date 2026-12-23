@@ -15944,7 +15944,9 @@ function gsxP09Frame() {
   var out = gsxPart().sdf("metal", frame, 0.6, { lip: 1.2, tex: tex });
   // the lanyard loop under the backstrap insert
   var loop = { f: function (x, y, z) { var a = Math.sqrt((x + 8.7) * (x + 8.7) + (y + 118.1) * (y + 118.1)) - 3.0; return Math.sqrt(a * a + z * z) - 0.8; }, b: [-12.6, -122, -1, -4.8, -114.2, 1] };
-  return out.sdf("gsxNitride", loop, 0.2, { lip: 0.5 }).out();
+  // the pin the upper grip panel goes round (CZ's photo), its head on the smooth ring left in the stipple
+  var wp = w(14.0, -29.8) + 0.12;
+  return out.sdf("gsxNitride", loop, 0.2, { lip: 0.5 }).kit("gsxNitride", [Q(1.5, -wp, wp, 14.0, -29.8, 14)]).out();
 }
 // base pad: under the grip from the backstrap insert to the front strap, rising into the frame's cut-out, a stippled
 // trapezoid on each side (traced)
