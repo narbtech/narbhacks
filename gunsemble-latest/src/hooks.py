@@ -300,6 +300,8 @@ rep('gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},', 'gsxAnodBlue:{...g
 rep('gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},', 'gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},gsxNitride:{color:"#343539",metalness:1,roughness:.32},')
 # the Aimpoint LRP mount's tan throw lever (real_ar.js gsxT2Mount): a coloured hardcoat in real_render.js
 rep('gsxNitride:{color:"#343539",metalness:1,roughness:.32},', 'gsxNitride:{color:"#343539",metalness:1,roughness:.32},gsxTanAnod:{...gi.anodized("#8a8474"),roughness:.5},')
+# the M1A's satin steel bolt (real_classic_rcv.js gsxClBolt): bare steel, lighter than the parkerizing, not polished
+rep('gsxTanAnod:{...gi.anodized("#8a8474"),roughness:.5},', 'gsxTanAnod:{...gi.anodized("#8a8474"),roughness:.5},gsxSatin:{color:"#8f9396",metalness:1,roughness:.4},')
 # ---------- single-action revolver frame: filleted solid with strap guard (real_revolver.js)
 hook('zCe','gsxRevSaFrame')
 
@@ -810,6 +812,10 @@ hook('Zne','gsxBoltHandle')
 # classic (M1A): the operating-rod handle as the real hook-shaped block instead of a round knob (real_classic_oprod.js)
 hook('c9e','gsxClOpRod')
 hookpost('u9e','gsxClSpring')
+# classic (M1A): the receiver as one forging: filleted joints, broken edges, sloped heel back, chamfered ring (real_classic_rcv.js)
+hook('i9e','gsxClRcv')
+hookpost('s9e','gsxClBolt')
+hook('o2t','gsxClInlet')
 # hammer-fired small parts in the frame's / slide's finish (real_hammer_fin.js, 12-23)
 hookpost('M8e','gsxHfFinMetal')
 hookpost('k8e','gsxHfFinMetal')

@@ -210,7 +210,7 @@ var GSX_PR_FAM = {
                lay: { mot: [45, 0.04, 0.04, 3], lot: [0.06, 0.03, 0.04, 0], mic: [0.14, 0.07, 0, 0], edg: [0.5, 0.35, 0.15, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 0.8, 0.5], dst: 1 } },
   phosphate: { c: "#3a3b39", m: 0, r: 0.8, ior: 1.5, set: { specularIntensity: 1, clearcoat: 0 },
                lay: { mot: [26, 0.16, 0.07, 3.2], lot: [0.08, 0.02, 0.04, 0.07], mic: [0.09, 0.12, 0, 0], edg: [0.34, 0.25, 0.2, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 1.2, 0.7], dst: 1 } },
-  parker:    { c: "#50544e", m: 0, r: 0.78, ior: 1.5, set: { specularIntensity: 1, clearcoat: 0 },
+  parker:    { c: "#3c3f3a", m: 0, r: 0.78, ior: 1.5, set: { specularIntensity: 1, clearcoat: 0 },
                lay: { mot: [26, 0.16, 0.07, 3.2], lot: [0.08, 0.02, 0.04, 0.07], mic: [0.09, 0.12, 0, 0], edg: [0.4, 0.3, 0.2, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 1.3, 0.8], dst: 1 } },
   nitride:   { c: "#343539", m: 1, r: 0.32, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
                lay: { mot: [48, 0.04, 0.045, 3], lot: [0.05, 0.02, 0.03, 0], mic: [0.08, 0.04, 0, 0], edg: [0.5, 0.3, 0.1, 1], wrA: [1.04, 1.04, 1.04, -1], wrB: [1, 0.22, 1, 0.9], dst: 0.6 } },
@@ -279,6 +279,7 @@ function gsxPrFamily(key, id, look) {
     case "gsxPivot": return "metalC";      // the Scout Light Pro's bare pivot sleeve (src/real_ar.js)
     case "gsxNitride": return "nitride";   // the MBUS Pro's nitrided steel (src/real_ar.js)
     case "gsxTanAnod": return "hardcoatC"; // the Aimpoint LRP mount's tan throw lever (src/real_ar.js)
+    case "gsxSatin": return "metalC";     // the M1A's satin steel bolt (src/real_classic_rcv.js)
     case "steel": case "steelCheck": return "phosphate";
     case "parkerized": return "parker";
     case "steelBright": return "bright";
