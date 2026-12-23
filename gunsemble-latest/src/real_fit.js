@@ -2981,6 +2981,9 @@ GSX_FIT_PLATES.forEach(function (o) { gsxFitPlateById[o.id] = o; });
 // an option of a slot, looked up on the build's own platform (the 1911 keeps its own option index)
 function gsxFitKo(b, slot) {
   if (b && b.platform === "m1911") { try { return typeof ju === "function" ? ju(b, slot) || null : null; } catch (e) { return null; } }
+  // the hammer-fired platform has its own option table (Bs): the striker pistol's (Ko) is not loaded with it, so a plate's
+  // "carries the ..." list on the Beretta 92X Performance threw
+  if (b && b.platform === "hammer") { try { return typeof Bs === "function" ? Bs(b, slot) || null : null; } catch (e) { return null; } }
   return Ko(b, slot);
 }
 function gsxFitName(o) { return o ? (o.short ? o.short : typeof _r === "function" ? _r(o) : o.brand + " " + o.name) : ""; }
