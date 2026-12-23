@@ -695,7 +695,7 @@ function gsxVg3() {
 }
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxVg3 = gsxVg3; } catch (e) {}
 // a foregrip that fastens straight to an M-LOK slot needs no Picatinny rail section under it
-function gsxMlokDirect(part) { return gsxPartModel(part) === "vertical-grip"; }
+function gsxMlokDirect(part) { var m = gsxPartModel(part); return m === "vertical-grip" || m === "hand-stop"; }
 // Firearms drawn to a real gun's proportions (the base's tvt, hookpost in hooks.py) scale the gun's own parts and
 // move the others, keeping their shape, as far as the point of their box nearest the middle of the gun would move.
 // For a part hanging off a handguard slot that point is not where it fastens, so it came loose: the grip on the Colt
