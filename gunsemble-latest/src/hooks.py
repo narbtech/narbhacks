@@ -310,6 +310,9 @@ rep('var GSX_METAL = { steel: 1, steelBright: 1,', 'var GSX_METAL = { steel: 1, 
 hook('ECe','gsxRevHammerAll')
 # ---------- pistol-caliber carbine lower: moulded SDF solid with a slim guard and flared, textured well (real_pcc.js)
 hook('IPe','gsxPccLower')
+# ---------- pistol-caliber carbine upper drawn after CZ's Scorpion 3+ (2026-12-23, real_pcc.js): band and screws under the rail,
+# seam, hexagonal recess, left panel, rear step; same length, height, rail, port, slots and lugs as the base
+hook('yPe','gsxPccUpper')
 # ---------- hammer-fired pistol slide: radiused top corners (5.6 mm) instead of two flat bevels; the optic cover
 # plate follows the same profile
 rep('Y1t=[[-11.3,-15.5,0],[11.3,-15.5,0],[12.2,-14.6,0],[12.2,4.4,0],[10.1,10.6,1.6],[7,12.6,2.4],[-7,12.6,2.4],[-10.1,10.6,1.6],[-12.2,4.4,0],[-12.2,-14.6,0]]',
