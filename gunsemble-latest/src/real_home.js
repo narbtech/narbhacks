@@ -1015,6 +1015,8 @@ function GsxHome() {
   };
   var toBuilder = function (shop) {
     keep.current = true;
+    // "Customize every part" lands on the accessory picker (real_pick.js): every slot as a picture, then its parts
+    if (!shop && typeof gsxPkSet === "function") gsxPkSet({ open: true, slot: null });
     nav.go("configurator");
     if (shop) window.setTimeout(function () { try { Ze.getState().openShop(null); } catch (e) {} }, 0);
   };
