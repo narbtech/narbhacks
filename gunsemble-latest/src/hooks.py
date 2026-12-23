@@ -114,6 +114,11 @@ rep('if(y){let Y=Qr(y.p?.model),te=YEe(st-72),', 'if(y){let Y=Qr(gsxPartModel(y)
 # (gsxG33Post: the base drew it 6 mm under the EXPS3's window). The HM3X keeps the base drawing
 hook('Y4e', 'gsxMagModel')
 hookpost('bpt', 'gsxG33Post'); hookpost('W1t', 'gsxG33Post'); hookpost('Qbt', 'gsxG33Post')
+# Aimpoint Micro T-2 (src/real_ar.js): drawn to Aimpoint's photos on its LRP mount with the 39 mm spacer, as sold for
+# the AR-15, carbine and bullpup (j4e "t2"; the HS403B keeps the base drawing). After each assembly (rse) a T-2 on any
+# other rail is redrawn on Aimpoint's standard mount, and on the Mossberg's receiver plate on none (gsxT2Post)
+hook('j4e', 'gsxT2Model')
+hookpost('rse', 'gsxT2Post')
 hook('o6e', 'gsxArUpper2'); hook('s6e', 'gsxArFwdAssist'); hook('l6e', 'gsxArDustCover'); hook('eMe', 'gsxArDustCover')
 hook('_6e', 'gsxArTrigger'); hook('D6e', 'gsxArTrigger2'); hook('O6e', 'gsxArHammer'); hook('B6e', 'gsxArDisconnector')
 hook('z6e', 'gsxArSelector'); hook('Q6e', 'gsxArSelector2')
@@ -257,6 +262,8 @@ rep('redAnodized:gi.anodized("#a3231a"),', 'redAnodized:gi.anodized("#a3231a"),g
 rep('gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},', 'gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},')
 # the MBUS Pro's QPQ salt-bath nitrided steel (real_ar.js gsxMbusPro): the nitride family in real_render.js
 rep('gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},', 'gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},gsxNitride:{color:"#343539",metalness:1,roughness:.32},')
+# the Aimpoint LRP mount's tan throw lever (real_ar.js gsxT2Mount): a coloured hardcoat in real_render.js
+rep('gsxNitride:{color:"#343539",metalness:1,roughness:.32},', 'gsxNitride:{color:"#343539",metalness:1,roughness:.32},gsxTanAnod:{...gi.anodized("#8a8474"),roughness:.5},')
 # ---------- single-action revolver frame: filleted solid with strap guard (real_revolver.js)
 hook('zCe','gsxRevSaFrame')
 

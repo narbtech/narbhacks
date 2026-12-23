@@ -1759,3 +1759,204 @@ function gsxG33Post(res) {
   return null;
 }
 try { if (typeof navigator !== "undefined" && navigator.webdriver) { window.__gsxG33 = gsxG33; window.__gsxG33Post = gsxG33Post; } } catch (e) {}
+
+// ---------- Aimpoint Micro T-2 (2 MOA) on its mounts (12-21)
+// Drawn to Aimpoint's product photos (aimpoint.com, "Micro T-2 2 MOA without mount": both sides square on and both
+// front three-quarter views; the LRP mount, the 39 mm spacer and the standard mount) and Aimpoint's figures: the
+// sight alone 68 x 41 x 36 mm; its optical axis 20 mm over the rail on the standard mount (200170) or on the LRP
+// mount, 39 mm on the LRP with the 39 mm spacer (200198, the "AR-15 Ready" kit). The side photos were traced at
+// 18.7 and 19.3 px/mm (the sight's 36 mm height); x is measured from the middle of the recoil slot under the sight.
+// - housing: 31 mm wide with flat sides and 48 mm long between the rubber covers. Its front part rises gently (13.9
+//   mm over the axis at the front, 15.9 at the middle) under a broadly rounded top, then steps up at about 40
+//   degrees to the flat-topped rear housing, 20.6 mm over the axis. A slot across the rear housing holds the
+//   elevation cap, its top just under the housing's.
+// - adjusters: the elevation cap (10 mm, straight knurl, a bright ring at its foot); the windage cap low on the right
+//   (13 mm, straight knurl, two pins on its face); the intensity knob ahead of it (28 mm across, reaching 2 mm under
+//   the sight's base): a band of diamond knurling by its face (texture 200 and up in src/real_render.js), a plain
+//   band behind it, and a long coin slot across the face.
+// - covers: rubber sleeves over both ends of the tube. The solid front cap is flipped open over the top, resting back
+//   at about 30 degrees as in Aimpoint's photos; the see-through rear cap is closed, as it is used. Its window is
+//   glass centred on the axis, so the aim view, the zero card and the G33 behind still read the axis from the glass.
+// - lenses: the objective's amber reflection (GSX_PR_AMBF), the eyepiece dark teal (GSX_PR_DEEPF), the rear cap's
+//   window clear (GSX_PR_CLRF); the red emitter sits just in front of the eyepiece, as the base drew it.
+// - mounts (kind): "ar": the LRP (Picatinny clamp, the tan throw lever along the right with its tension nut) with the
+//   39 mm spacer on top, as sold for the AR-15, carbine and bullpup here (the "op-t2@ar15" price); "std": Aimpoint's
+//   standard mount (a clamp with the big cross bolt on the right), on every other rail; "plate": none, the
+//   Mossberg's receiver plate takes the sight's own base (gsxT2Post picks the kind after each assembly).
+// No markings: Aimpoint's name, the model, INTENSITY, the arrows and the knob's numbers are left off.
+var GSX_T2 = {
+  W: 15.5, FB: -15.35,                    // half width of the housing; its base under the axis
+  X0: -24.2, X1: 24.0,                    // the housing's ends, where the covers go on
+  // the housing's side outline, front top to rear top: x, height over the axis, corner radius (left side photo)
+  top: [[24.0, 13.9, 1.2], [3.2, 15.9], [2.14, 16.2], [1.07, 16.7], [0.53, 17.0], [0, 17.4], [-0.53, 17.8], [-1.07, 18.2],
+    [-1.6, 18.6], [-2.14, 19.1], [-2.67, 19.6], [-3.2, 20.05], [-3.74, 20.5, 0.5], [-4.3, 20.6], [-24.2, 20.6, 1.5]],
+  slot: [3.1, 1.7],                        // the recoil slot under the base: half length, depth
+  cradle: [-18.6, -8.1, 14.2],             // the elevation cap's slot: rear wall, front wall, floor
+  elev: [-13.35, 5.0],                     // elevation cap: x, radius
+  wind: [-14.1, -2.6, 6.5],                // windage cap: x, height, radius
+  knob: [7.9, -3.2, 14.1],                 // intensity knob: x, height, radius
+  fs: [23.6, 36.4, 14.6],                  // front cover: from, to, outer radius
+  rs: [-23.8, -35.2, 12.3],                // rear cover
+  hinge: [31.3, 18.1], rhinge: [-25.4, 15.2], // the caps' hinge pins (x, height over the axis)
+  open: 230,                               // the front cap turned back over the top (degrees about its pin)
+  lrp: 4.65                                // the LRP's and the standard mount's top over the rail (axis 20 - 15.35)
+};
+// a straight-knurled outline (n ribs between radii ri and ro) about (cx, cy), for an extruded knurled cap
+function gsxT2Star(n, ro, ri, cx, cy) {
+  var pts = [], P = 2 * Math.PI / n, ht = P * 0.2, hb = P * 0.34;
+  for (var k = 0; k < n; k++) {
+    var a = k * P;
+    [[ri, a - hb], [ro, a - ht], [ro, a + ht], [ri, a + hb]].forEach(function (q) { pts.push([cx + q[0] * Math.cos(q[1]), cy + q[0] * Math.sin(q[1])]); });
+  }
+  return N(pts);
+}
+function gsxT2Circle(cx, cy, r, n) {
+  var pts = [];
+  for (var k = 0; k < n; k++) { var a = 2 * Math.PI * k / n; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return N(pts);
+}
+// the Picatinny clamp's section (z, y) with its top at h, as the base's clamp ($i)
+function gsxT2Clamp(h) {
+  return N([[-13.2, h], [13.2, h], [13.2, -4.6], [10.9, -6.2], [10.9, -3.4], [11.4, -0.4], [-11.4, -0.4], [-10.9, -3.4], [-10.9, -6.2], [-13.2, -4.6]]);
+}
+// the sight at axis height A (its base at A + FB), with its covers and caps
+function gsxT2Sight(P, A, lite) {
+  var M = GSX_T2, S = GSXS, FB = M.FB, W = M.W, sg = lite ? 40 : 72, sgK = lite ? 56 : 112;
+  // ---- the housing: the side outline carried across, its long edges rounded (broad on the front part's top, tighter
+  // on the rear housing and along the base); the elevation cap's slot across the top
+  var sl = M.slot, pts = [[M.X1, FB, 0.8]].concat(M.top, [[M.X0, FB, 0.8], [-sl[0], FB, 0.3], [-sl[0], FB + sl[1], 0.3], [sl[0], FB + sl[1], 0.3], [sl[0], FB, 0.3]]);
+  var prof = gsxShape(pts.map(function (p) { return [p[0], A + p[1], p.length > 2 ? p[2] : 0]; }), 0, 0.2);
+  var rr = function (x, y) {
+    var yy = y - A, rt = x > 4 ? 5.2 : x < -4.5 ? 2.2 : 2.2 + (x + 4.5) / 8.5 * 3.0;
+    return yy > 6 ? rt : yy < -6 ? 1.2 : 1.2 + (yy + 6) / 12 * (rt - 1.2);
+  };
+  var body = S.extrude(prof, W, rr, 0);
+  var C = M.cradle;
+  // the turret cradle, and the bore you look through (the aim view needs the tube open from eyepiece to objective)
+  body = S.sub(body, 0.6, S.box(C[0], C[1], A + C[2], A + 30, -W - 4, W + 4, 0), S.cyl("x", M.X0 - 2, M.X1 + 2, A, 0, 8.8, 0));
+  P.sdf("black", body, lite ? 0.85 : 0.5, { lip: 1.2 });
+  // ---- the tube's ends under the covers, closed behind the lenses (objective in front, eyepiece behind)
+  P.kit("black", fe([[M.X1 - 0.5, 8.8], [M.X1 - 0.5, 13.6], [33.6, 13.6], [33.6, 11.7], [33.2, 10.95], [32.4, 10.95], [32.4, 8.8]], A, 0, sg));
+  P.kit("black", fe([[M.X0 + 0.5, 8.8], [M.X0 + 0.5, 11.3], [-33.4, 11.3], [-33.4, 10.3], [-33.0, 9.75], [-32.2, 9.75], [-32.2, 8.8]], A, 0, sg));
+  P.kit("glass", le(10.8, 32.55, 33.25, A, 0, sg), le(9.6, -33.0, -32.4, A, 0, sg));
+  // the dot as seen from behind, just inside the eyepiece: a disc that faces the eye only, so (as on the real sight) it
+  // does not show from the front
+  var dot = new pt.CircleGeometry(1.0, 16); dot.rotateY(-Math.PI / 2); dot.translate(-32.3, A, 0);
+  P.kit("red", dot);
+  // ---- the elevation cap in its slot: bright ring at its foot, a dark neck, the knurled cap with a chamfered top
+  var ex = M.elev[0], er = M.elev[1];
+  P.kit("steelBright", de(er, A + C[2] - 0.2, A + C[2] + 0.8, ex, 0, sg));
+  P.kit("black", de(er - 0.4, A + C[2] + 0.8, A + C[2] + 1.4, ex, 0, sg),
+    Ft(q(gsxT2Star(40, er, er - 0.38, ex, 0), A + C[2] + 1.4, A + 19.6), -90, [0, 0, 0]),
+    de(er - 0.4, A + 19.6, A + 20.05, ex, 0, sg, er - 0.9));
+  // ---- the windage cap low on the right: a knurled ring and a plain face with two pins
+  var wx = M.wind[0], wy = A + M.wind[1], wr = M.wind[2];
+  P.kit("black", q(gsxT2Star(36, wr, wr - 0.42, wx, wy), W - 0.2, W + 3.4), Q(wr - 0.9, W + 3.4, W + 4.0, wx, wy, sg, wr - 1.3));
+  P.kit("black", Q(0.75, W + 3.9, W + 4.45, wx + 0.72, wy + 2.2, 12), Q(0.75, W + 3.9, W + 4.45, wx - 0.72, wy - 2.2, 12));
+  // ---- the intensity knob: plain band by the housing, diamond-knurled band by the face, the face with its coin slot
+  var kx = M.knob[0], ky = A + M.knob[1], kr = M.knob[2];
+  P.kit("black", Q(kr - 0.4, W - 0.2, W + 3.7, kx, ky, sgK));
+  P.tex("black", [200 + kx, ky, 80 * 1000 + 1.1], Q(kr, W + 3.7, W + 7.8, kx, ky, sgK));
+  P.kit("black", Q(kr, W + 7.8, W + 8.1, kx, ky, sgK, kr - 0.5),
+    q(je(gsxT2Circle(kx, ky, kr - 0.5, lite ? 48 : 96), Ar(kx + 0.47, ky - 0.98, 16.6, 2.0, -46)), W + 8.0, W + 8.6, 0.25),
+    Q(kr - 1.2, W + 7.9, W + 8.05, kx, ky, sgK));
+  // ---- the rubber covers (smooth moulded rubber: drawn in the polymer finish, not the grip rubber's pebble): front, with
+  // a groove near its back edge and a rounded lip, and rear
+  var F = M.fs, R = M.rs;
+  P.kit("polymer", fe([[F[0], 13.6], [F[0], 14.3], [F[0] + 0.3, F[2]], [26.0, F[2]], [26.2, 14.2], [26.8, 14.2], [27.0, F[2]], [33.6, F[2]],
+    [34.8, 14.4], [35.7, 13.8], [36.2, 13.0], [F[1], 12.3], [36.2, 11.9], [35.6, 11.8], [34.4, 12.5], [33.9, 13.6], [F[0], 13.6]], A, 0, sg));
+  P.kit("polymer", fe([[R[0], 11.3], [R[0], 12.0], [R[0] - 0.3, R[2]], [-33.0, R[2]], [-34.2, 12.0], [R[1], 11.2], [-34.9, 10.5], [-33.6, 11.3], [R[0], 11.3]], A, 0, sg));
+  // the front cap's hinge on top of the front cover: the cover's lug between the cap's two knuckles, a steel pin
+  var hx = M.hinge[0], hy = A + M.hinge[1];
+  P.kit("polymer", z(hx - 3.6, hx + 2.4, A + 12.8, hy, -4.6, 4.6, 0.8), Q(3.0, -4.6, 4.6, hx, hy, 24));
+  // ---- the front cap, drawn shut over the cover's lip, then turned up and back about its pin
+  var cap = [], capIn = [];
+  cap.push(fe([[33.6, 15.0], [33.6, 15.8], [34.2, 16.2], [38.0, 16.2], [38.6, 15.6], [38.6, 0], [37.2, 0], [37.2, 15.0], [33.6, 15.0]], A, 0, sg));
+  cap.push(z(35.0, 38.4, A - 18.4, A - 15.4, -3.5, 3.5, 0.8));                              // the thumb tab
+  cap.push(z(hx - 1.0, 36.6, hy - 2.2, A + 16.6, -9.0, -5.0, 0.8), z(hx - 1.0, 36.6, hy - 2.2, A + 16.6, 5.0, 9.0, 0.8)); // its arms
+  cap.push(Q(3.0, -9.0, -4.9, hx, hy, 24), Q(3.0, 4.9, 9.0, hx, hy, 24));                  // and knuckles
+  capIn.push(le(11.6, 36.9, 37.25, A, 0, sg));                                              // the grey insert inside
+  var turn = function (g) { return Ut(g, M.open, [hx, hy, 0]); };
+  P.kit("polymer", cap.map(turn));
+  P.kit("polymer", capIn.map(turn));
+  P.kit("steel", Q(0.9, -9.4, 9.4, hx, hy, 12));
+  // ---- the see-through rear cap, shut: its skirt over the cover's lip, a frame round the window, a strap forward to
+  // its hinge on top of the rear cover
+  var rx = M.rhinge[0], ry = A + M.rhinge[1];
+  P.kit("polymer", fe([[-34.0, 12.4], [-34.0, 13.0], [-34.5, 13.5], [-37.9, 13.5], [-38.6, 12.8], [-38.6, 10.6], [-37.6, 10.6], [-37.6, 12.4], [-34.0, 12.4]], A, 0, sg));
+  P.kit("polymer", z(-36.0, rx, A + 12.4, A + 14.3, -4.8, 4.8, 0.7), Q(2.6, -4.8, 4.8, rx, ry, 24), z(rx - 1.2, rx + 3.2, A + 10.0, ry, -3.6, 3.6, 0.8));
+  P.kit("steel", Q(0.8, -5.2, 5.2, rx, ry, 12));
+  P.kit("glass", le(10.7, -38.2, -37.7, A, 0, sg));
+}
+// the mount under the sight: "ar" LRP with the 39 mm spacer, "std" the standard mount, "plate" none
+function gsxT2Mount(P, kind, A, lite) {
+  var M = GSX_T2, h = M.lrp, base = A + M.FB, sg = lite ? 24 : 40;
+  if (kind === "plate") return;
+  if (kind === "std") {
+    // the clamp with the recoil lug on its top (in the sight's slot)
+    P.kit("black", Pe(gsxT2Clamp(h), -18, 18, 0.5), X(-2.95, 2.95, h - 0.1, h + 1.6, -8, 8));
+    // the clamp's moving jaw on the right and its big round cross bolt (socket head, Torx), the bolt's end on the left
+    P.kit("black", z(-8.5, 8.5, -6.2, h, 12.4, 15.0, 0.6), Q(4.6, 14.9, 17.4, 0, -0.9, sg, 4.2));
+    P.kit("blued", Oo(1.8, 17.3, 17.45, 6, 0, -0.9));
+    P.kit("steel", Q(2.4, -14.0, -13.1, 0, -0.9, 16));
+    return;
+  }
+  // LRP: the plate and its clamp, the moving jaw on the right
+  P.kit("black", Pe(gsxT2Clamp(h), -22, 22, 0.5), z(-10, 12, -6.2, 2.8, 12.4, 14.6, 0.5));
+  // the throw lever along the right: its cam on the cross bolt at the front, the bar reaching back past the plate,
+  // a ridged tail turned out a little; the tension nut on the bolt outside the cam
+  var bx = 8.5, by = -1.6, tail = [];
+  for (var k = 0; k < 4; k++) tail.push(z(-28.0 + k * 1.25, -27.4 + k * 1.25, 3.0, 3.9, 14.9, 16.9, 0.2));
+  P.kit("gsxTanAnod", Q(4.4, 14.6, 16.8, bx, by, sg), z(-22.5, bx, -0.6, 3.5, 14.6, 16.6, 0.8),
+    Ku(bt([z(-28.6, -21.6, -0.6, 3.4, 14.7, 16.7, 0.8)].concat(tail)), 8, [-22, 0, 15.7]));
+  P.kit("steel", Q(4.6, 16.8, 17.3, bx, by, 24), Oo(3.9, 17.3, 19.9, 6, bx, by), Q(2.4, -14.0, -13.1, bx, by, 16));
+  // the 39 mm spacer: a block with its long side panels sunk between a lip along the top and bottom and the end posts,
+  // the recoil lug on its top
+  var y0 = h, y1 = base;
+  if (y1 - y0 < 4) return;
+  P.kit("black", z(-19.4, 19.4, y0, y1, -11.6, 11.6, 0.4),
+    z(-19.4, 19.4, y0, y0 + 1.8, -12.4, 12.4, 0.5), z(-19.4, 19.4, y1 - 1.8, y1, -12.4, 12.4, 0.5),
+    z(-19.4, -17.0, y0, y1, -12.4, 12.4, 0.5), z(17.0, 19.4, y0, y1, -12.4, 12.4, 0.5), X(-2.95, 2.95, y1 - 0.1, y1 + 1.6, -8, 8));
+}
+var GSX_T2_KIND = { ar: 39, std: 20, plate: -GSX_T2.FB };
+var GSX_T2_C = new Map();
+function gsxT2At(kind) {
+  var key = kind + "/" + gsxRes(1);
+  var g = GSX_T2_C.get(key);
+  if (!g) { g = gsxT2(kind); GSX_T2_C.set(key, g); }
+  return g;
+}
+function gsxT2(kind) {
+  var A = GSX_T2_KIND[kind] || 39, lite = gsxRes(1) > 1.5, P = gsxPart();
+  gsxT2Sight(P, A, lite);
+  gsxT2Mount(P, kind, A, lite);
+  var out = P.out(), amb = typeof GSX_PR_AMBF !== "undefined" ? GSX_PR_AMBF : 0, deep = typeof GSX_PR_DEEPF !== "undefined" ? GSX_PR_DEEPF : 0,
+    clr = typeof GSX_PR_CLRF !== "undefined" ? GSX_PR_CLRF : 0;
+  // the lenses' coatings by where each glass sits along the bore: the objective in front, the eyepiece, the cap's window
+  out.forEach(function (o) {
+    if (o.mat !== "glass") return;
+    var pos = o.geo.attributes.position, F = new Float32Array(pos.count);
+    for (var i = 0; i < pos.count; i++) { var x = pos.getX(i); F[i] = x > 20 ? amb : x > -35 ? deep : clr; }
+    o.geo.setAttribute("gsxAmb", new pt.BufferAttribute(F, 1));
+  });
+  return { geo: out, span: kind === "std" ? [-18, 18] : [-22, 22] };
+}
+// the base's T-2 (j4e "t2"): drawn on the LRP with the 39 mm spacer; the HS403B keeps the base drawing
+function gsxT2Model(t) { return t === "t2" ? gsxT2At("ar") : null; }
+// after each assembly (rse): the T-2 on a rail other than an AR-15-type flat-top's goes on its standard mount, and on
+// the Mossberg's receiver plate on none
+function gsxT2Post(res, def, build) {
+  if (!res || !res.parts || !def) return null;
+  var kind = def.id === "ar15" || def.id === "pcc" || def.id === "bullpup" ? "ar" : "std";
+  if (kind === "ar") return null;
+  if (def.id === "shotgun") res.parts.forEach(function (p) { if (p.slot === "opticMount" && p.product && p.product.p && p.product.p.kind === "plate") kind = "plate"; });
+  var hit = false;
+  res.parts.forEach(function (p) {
+    if (p.slot !== "optic" || !p.product || !p.product.p || p.product.p.model !== "aimpoint-t2") return;
+    var g = gsxT2At(kind);
+    if (g && g.geo) { p.geo = g.geo; hit = true; }
+  });
+  if (hit) gsxExPrep(res);
+  return null;
+}
+try { if (typeof navigator !== "undefined" && navigator.webdriver) { window.__gsxT2 = gsxT2; window.__gsxT2At = gsxT2At; window.__gsxT2Post = gsxT2Post; } } catch (e) {}
