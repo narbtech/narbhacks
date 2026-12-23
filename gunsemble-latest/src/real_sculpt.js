@@ -21,7 +21,11 @@ var GSX_SC = {
   // a moulded stipple on synthetic grips; chassis stay plain. 0 = none (the M1 and AK furniture is plain wood),
   // 1 = wood checkered and synthetic stippled, 2 = synthetic stippled only (a 10/22-type walnut stock is plain)
   panels: { bolt: 1, shotgun: 1, lever: 1, breakaction: 1, rimfire: 2, classic: 0, ak: 0 },
-  check: { type: 2, pitch: 1.3, border: 5.5 }, stip: { type: 1, pitch: 0.9, border: 6 }
+  check: { type: 2, pitch: 1.3, border: 5.5 }, stip: { type: 1, pitch: 0.9, border: 6 },
+  // stocks whose head is fitted to the action: flat sides and small radii at the front (x0 and forward, a share f of
+  // the usual round), rounding over to the full amount by x1. The over/under's head fills the action's concave
+  // arc flush with its sides (real_ba_rcv.js)
+  head: { breakaction: [-76, -118, 0.14] }
 };
 var GSX_SC_C = new Map();
 function gsxScStyle(p) {
@@ -201,14 +205,14 @@ function gsxScTex(ng, S, b, pan) {
   }
   if (any) ng.setAttribute("gsxTx", new pt.Float32BufferAttribute(T, 4));
 }
-function gsxScPiece(g, style, quiet, pan) {
+function gsxScPiece(g, style, quiet, pan, hd) {
   if (!g || !g.attributes || !g.attributes.position) return null;
   g.computeBoundingBox();
   var b = g.boundingBox, sx = b.max.x - b.min.x, sy = b.max.y - b.min.y, sz = b.max.z - b.min.z;
   if (sx < 60 || sz < 6 || sz > 90) return null;
   var P = g.attributes.position.array, sig = 0;
   for (var i = 0; i < Math.min(P.length, 90); i++) sig += P[i] * (i + 1);
-  var key = style + "/" + (pan ? pan.key : "-") + "/" + gsxRes(1) + "/" + P.length + "/" + [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(function (v) { return v.toFixed(2); }).join(",") + "/" + sig.toFixed(3);
+  var key = style + "/" + (pan ? pan.key : "-") + "/" + (hd ? hd.join(",") : "-") + "/" + gsxRes(1) + "/" + P.length + "/" + [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(function (v) { return v.toFixed(2); }).join(",") + "/" + sig.toFixed(3);
   if (GSX_SC_C.has(key)) return GSX_SC_C.get(key);
   if (quiet) return null;
   var res = null;
@@ -225,7 +229,7 @@ function gsxScPiece(g, style, quiet, pan) {
     }
     if (Ss && Ss.length) {
       var w = function (x, y) { var v = wf(x, y); return v > 0.4 ? v : sz / 2; };
-      var r = function (x, y) { return Math.min(k[0] * w(x, y), k[1]); };
+      var r = function (x, y) { var v = Math.min(k[0] * w(x, y), k[1]); return hd ? v * (hd[2] + (1 - hd[2]) * gsxSm((hd[0] - x) / (hd[0] - hd[1]))) : v; };
       // smooth, gently curved surfaces: a coarser mesh than a machined part needs (and half the time)
       var h = sx > 420 ? 1.5 : 1.2;
       var out = gsxPart().sdf("x", GSXS.extrude(S, w, r, zc), h, { lip: 1.4 }).out();
@@ -247,16 +251,28 @@ function gsxScPost(res, def) {
   var hit = false, quiet = typeof gsxPkBusy !== "undefined" && !!gsxPkBusy;
   res.parts.forEach(function (p) {
     if (!(GSX_SC.slots[p.slot] || GSX_SC.keys[p.key]) || GSX_SC.skip[def.id + ":" + (p.slot || p.key)] || !p.geo || !p.geo.length) return;
-    var style = gsxScStyle(p), pan = p.slot === "stock" ? gsxScPanels(def, res, style) : null;
+    var style = gsxScStyle(p), pan = p.slot === "stock" ? gsxScPanels(def, res, style) : null, hd = p.slot === "stock" ? GSX_SC.head[def.id] : null;
     p.geo = p.geo.map(function (o) {
       if (!GSX_SC.mats[o.mat]) return o;
       var t0 = performance.now(), ng = null;
-      try { ng = gsxScPiece(o.geo, style, quiet, pan); } catch (e) { gsxRErr("gsxScPiece", e); ng = null; }
+      try { ng = gsxScPiece(o.geo, style, quiet, pan, hd); } catch (e) { gsxRErr("gsxScPiece", e); ng = null; }
       gsxTimes.push(["sculpt " + (p.slot || p.key) + (quiet ? " (picture)" : ""), Math.round(performance.now() - t0), ng ? 1 : 0]);
       if (!ng) return o;
       hit = true;
       return { geo: ng, mat: o.mat };
     });
+    // pieces drawn to join the stock once it is sculpted (the over/under's head, real_ba_rcv.js gsxBaHead): merged
+    // into the stock's own wood so both are cut from one blank
+    var jn = p.geo.filter(function (o) { return o && o.geo && o.geo.userData && o.geo.userData.gsxJoin; });
+    if (jn.length) {
+      var rest = p.geo.filter(function (o) { return jn.indexOf(o) < 0; });
+      jn.forEach(function (j) {
+        var bi = -1, bn = 0;
+        rest.forEach(function (o, i) { var c = o.mat === j.mat && o.geo && o.geo.attributes.position ? o.geo.attributes.position.count : 0; if (c > bn) { bn = c; bi = i; } });
+        if (bi >= 0) rest[bi] = { geo: gsxMergeGeos([rest[bi].geo, j.geo]), mat: rest[bi].mat }; else rest.push(j);
+      });
+      p.geo = rest; hit = true;
+    }
   });
   if (hit) gsxExPrep(res);
   return null;

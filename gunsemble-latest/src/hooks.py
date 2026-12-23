@@ -278,7 +278,7 @@ hook('zIe','gsxRfBand')
 # ---------- checkering: the break-action stock and forend panels were a flat patch inside a raised outline. The patch
 # now uses "furnitureCheck" (same finish as the furniture, with a cut-checkering normal map: 16-17 lines per inch,
 # diamonds about 2.7:1 along the stock) and the border is a finer cut line.
-rep('ovt={grain:', 'ovt={knurl:()=>{let fr=x=>x-Math.floor(x),r=Y1(256,(n,a)=>{let i=fr(9*(a+n))*2-1,o=fr(9*(a-n))*2-1;return 1-Math.max(Math.abs(i),Math.abs(o))});return Qu(j1(256,r,2.6),9)},scroll:()=>Qu(j1(512,gsxScrollField(512),1),64),scrollTone:()=>{let h=gsxScrollField(512),r=new Float32Array(h.length);for(let i=0;i<h.length;i++)r[i]=.62+.38*h[i];return Qu(ise(512,r,!0),64)},check:()=>{let fr=x=>x-Math.floor(x),r=Y1(256,(n,a)=>{let i=fr(11*a-4*n)*2-1,o=fr(11*a+4*n)*2-1;return 1-Math.max(Math.abs(i),Math.abs(o))});return Qu(j1(256,r,3.4),18)},grain:')
+rep('ovt={grain:', 'ovt={knurl:()=>{let fr=x=>x-Math.floor(x),r=Y1(256,(n,a)=>{let i=fr(9*(a+n))*2-1,o=fr(9*(a-n))*2-1;return 1-Math.max(Math.abs(i),Math.abs(o))});return Qu(j1(256,r,2.6),9)},scroll:()=>Qu(j1(1024,gsxScrollField(1024),1),72),scrollTone:()=>{let h=gsxScrollField(1024),r=new Float32Array(h.length);for(let i=0;i<h.length;i++)r[i]=.62+.38*h[i];return Qu(ise(1024,r,!0),72)},check:()=>{let fr=x=>x-Math.floor(x),r=Y1(256,(n,a)=>{let i=fr(11*a-4*n)*2-1,o=fr(11*a+4*n)*2-1;return 1-Math.max(Math.abs(i),Math.abs(o))});return Qu(j1(256,r,3.4),18)},grain:')
 rep('function fvt(t,e){let r=e.id;', 'function fvt(t,e){if(t==="furnitureCheck"){let b=fvt("furniture",e);return{...b,normal:"check",normalScale:.95,roughness:Math.min(.86,(b.roughness??.5)+.14),clearcoat:0,rough:void 0}}if(t==="receiverEngr"){let b=fvt("receiver",e);return{...b,normal:"scroll",normalScale:.85,albedo:b.albedo||"scrollTone"}}let r=e.id;')
 rep('return new U().add(r,Zr(f),Zr(m))', 'return new U().add(r==="furniture"?"furnitureCheck":r,Zr(f)).add(r,Zr(m))')
 rep('let m=new y2(new b2(h,!0,"centripetal"),72,.6,5,!0)', 'let m=new y2(new b2(h,!0,"centripetal"),72,.42,5,!0)')
@@ -821,3 +821,7 @@ hookpost('c8e','gsxHfFinSlide')
 hook('kht', 'gsxHsk')
 # Magpul bipod: round legs, ribbed housings, collars, round rubber feet, knurled knob (real_bipod.js, 12-23)
 hook('Aht', 'gsxBpMagpul')
+# ---------- break-action (over/under) receiver as one rounded body, engraved over the whole flat of each side
+# (real_ba_rcv.js, after Beretta's 686 Silver Pigeon I photos); the side-by-side keeps the original
+hook('pLe', 'gsxBaRcv')
+hookpost('KLe', 'gsxBaHead')
