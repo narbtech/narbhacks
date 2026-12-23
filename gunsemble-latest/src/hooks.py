@@ -1039,3 +1039,35 @@ rep('function ATe(t,e){try{let __g=gsxSgM4Stock(t,e);if(__g)return __g}catch(__e
     'function ATe(t,e){try{let __g=gsxSgM4Stock(t,e);if(__g)return __g}catch(__e){gsxRErr("ATe",__e)}try{let __l=gsxSgLeoStock(t,e);if(__l)return __l}catch(__e){gsxRErr("ATe-leo",__e)}')
 rep(',n("recoil-pad",ne?"Grip cap":"Recoil pad",',
     ',j==="leo"||n("recoil-pad",ne?"Grip cap":"Recoil pad",')
+
+# Ruger Precision Rimfire (featured build): the stock copy's p.gsxRpr draws Ruger's chassis, Quick-Fit butt, grip and
+# handguard (real_rimfire_rpr.js); its trigger, selector, pad and trigger group follow, the magazines move to its well
+rep('C=Uie(c)?No(t,"sights"):void 0,E=l.p?.style,', 'C=Uie(c)?No(t,"sights"):void 0,E=(GSX_RPRON=gsxRprOn(l),GSX_RPRH=GSX_RPRON&&!!(f.p&&f.p.gsxRpr),l.p?.style),')
+rep('Ne=H(`rimfire/stock/${E}`,()=>BIe(E))', 'Ne=GSX_RPRON?H(GSX_RPRH?"rimfire/stock/rpr":"rimfire/stock/rpr/notch",gsxRprStock):H(`rimfire/stock/${E}`,()=>BIe(E))')
+rep('Te?"Rear half of the takedown stock, which stays with the receiver.":Le[E]',
+    'Te?"Rear half of the takedown stock, which stays with the receiver.":GSX_RPRON?"Ruger\'s moulded glass-filled nylon chassis and Quick-Fit butt: levers set the length of pull and the comb height, a flat Picatinny bag rider and a QD sling pocket sit underneath, and the 15-inch aluminium handguard carries M-LOK slots on every side.":Le[E]')
+rep('H(`rimfire/butt/${E}`,()=>NIe(E))', '(GSX_RPRON?H("rimfire/butt/rpr",gsxRprPad):H(`rimfire/butt/${E}`,()=>NIe(E)))')
+rep('H(`rimfire/housing/${P}`,()=>AIe(P))', '(GSX_RPRON?H("rimfire/housing/rpr",gsxRprHousing):H(`rimfire/housing/${P}`,()=>AIe(P)))')
+rep('H(`rimfire/trigger/${P}`,()=>TIe(P))', '(GSX_RPRON?H("rimfire/trigger/rpr",gsxRprTrigger):H(`rimfire/trigger/${P}`,()=>TIe(P)))')
+rep('H("rimfire/safety",CIe)', '(GSX_RPRON?H("rimfire/safety/rpr",gsxRprSafety):H("rimfire/safety",CIe))')
+# the RPR's action: its own receiver (port and handle slot where Ruger has them) and its own bolt handle; any other
+# handle fitted on the RPR chassis moves forward to the RPR's slot (the chassis then has a notch for it)
+rep('H("rimfire/boltreceiver",jIe)', '(GSX_RPRON?H("rimfire/boltreceiver/rpr",gsxRprReceiver):H("rimfire/boltreceiver",jIe))')
+rep('H(`rimfire/bahandle/${te}`,()=>ZIe(te))', '(GSX_RPRH?H("rimfire/bahandle/rpr",gsxRprHandle):GSX_RPRON?H(`rimfire/bahandle/${te}/rpr`,()=>gsxBerShift(ZIe(te),GSX_RPR.handle.x-U9)):H(`rimfire/bahandle/${te}`,()=>ZIe(te)))')
+rep('n.boltHandle=[U9,-12,te==="tactical"?50:42]', 'n.boltHandle=GSX_RPRH?[-116,-32,40]:[GSX_RPRON?GSX_RPR.handle.x:U9,-12,te==="tactical"?50:42]')
+# rimfire barrels: the breech face leans 1.5 mm (bore edge forward), so it is never seen exactly edge-on from the
+# side: an edge-on face 2.6 mm inside the receiver wall drew a hairline through the receiver and chassis
+rep('i=[[ot.BREECH,2.9],[ot.BREECH,11.2],[-1,11.2],[-1,mu]]', 'i=[[ot.BREECH+1.5,2.9],[ot.BREECH,11.2],[-1,11.2],[-1,mu]]')
+rep('fe([...i,[46+.5,mu],[46+.5,2.9],[ot.BREECH,2.9]],0,0,48)', 'fe([...i,[46+.5,mu],[46+.5,2.9],[ot.BREECH+1.5,2.9]],0,0,48)')
+rep('fe([...i,...s,...c,[ot.BREECH,2.9]],0,0,48)', 'fe([...i,...s,...c,[ot.BREECH+1.5,2.9]],0,0,48)')
+# the same for the barrels built to a maker's spec (KIe)
+rep('d=[[ot.BREECH,2.9],[ot.BREECH,11.2],[-1,11.2],[-1,mu]]', 'd=[[ot.BREECH+1.5,2.9],[ot.BREECH,11.2],[-1,11.2],[-1,mu]]')
+rep('...f(mu),[ot.BREECH,2.9]],0,0,48)),u.add(s,it(', '...f(mu),[ot.BREECH+1.5,2.9]],0,0,48)),u.add(s,it(')
+rep('[...d,[46+.5,mu],[46+.5,2.9],[ot.BREECH,2.9]]', '[...d,[46+.5,mu],[46+.5,2.9],[ot.BREECH+1.5,2.9]]')
+rep('u.add(o,fe([...d,...f(mu),[ot.BREECH,2.9]],0,0,48));else', 'u.add(o,fe([...d,...f(mu),[ot.BREECH+1.5,2.9]],0,0,48));else')
+rep('[...d,...h,...f(W2(c)),[ot.BREECH,2.9]]', '[...d,...h,...f(W2(c)),[ot.BREECH+1.5,2.9]]')
+rep('"Cross-bolt button at the front of the trigger guard. Push it through to block the trigger; red shows when it can fire."',
+    '(GSX_RPRON?"Ruger\'s AR-pattern selector over the grip, turned 45 degrees between FIRE and SAFE; it can be fitted for either hand.":"Cross-bolt button at the front of the trigger guard. Push it through to block the trigger; red shows when it can fire.")')
+rep('H(`rimfire/mag/${L}`,()=>Pie(L))', '(GSX_RPRON?H(`rimfire/mag/${L}/rpr`,()=>gsxBerShift(Pie(L),GSX_RPR.magDx)):H(`rimfire/mag/${L}`,()=>Pie(L)))')
+rep('n.magazine=[(mf.MAG_X0+mf.MAG_X1)/2,qV[L]-6,0]', 'n.magazine=[(mf.MAG_X0+mf.MAG_X1)/2+(GSX_RPRON?GSX_RPR.magDx:0),qV[L]-6,0]')
+rep('t==="chassis"?-41:iw(', 't==="chassis"?(GSX_RPRON&&e>0?GSX_RPR.hgBot:-41):iw(')

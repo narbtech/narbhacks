@@ -163,7 +163,7 @@ function gsxP09Frame() {
   var loop = { f: function (x, y, z) { var a = Math.sqrt((x + 8.7) * (x + 8.7) + (y + 118.1) * (y + 118.1)) - 3.0; return Math.sqrt(a * a + z * z) - 0.8; }, b: [-12.6, -122, -1, -4.8, -114.2, 1] };
   // the pin the upper grip panel goes round (CZ's photo), its head on the smooth ring left in the stipple
   var wp = w(14.0, -29.8) + 0.12;
-  return out.sdf("gsxNitride", loop, 0.2, { lip: 0.5 }).kit("gsxNitride", [Q(1.5, -wp, wp, 14.0, -29.8, 14)]).out();
+  return out.sdf("gsxNitride", loop, 0.2, { lip: 1.0 }).kit("gsxNitride", [Q(1.5, -wp, wp, 14.0, -29.8, 14)]).out();
 }
 // base pad: under the grip from the backstrap insert to the front strap, rising into the frame's cut-out, a stippled
 // trapezoid on each side (traced)
@@ -224,7 +224,7 @@ function gsxP09MagRel() {
 // extractor: CZ's long external claw on the right, behind the port, with the loaded-chamber indicator's round end
 function gsxP09Extractor() {
   var o = gsxShape([[34.0, -2.1, 2.0], [72.6, -2.1, 0.5], [72.6, 2.1, 0.5], [34.0, 2.1, 2.0]], 0, 0.15);
-  return gsxPart().sdf("slide", GSXS.extrude(o, 0.7, 0.35, fn.HALF_W - 0.1), 0.25, { lip: 0.6 }).out();
+  return gsxPart().sdf("slide", GSXS.extrude(o, 0.7, 0.35, fn.HALF_W - 0.1), 0.25, { lip: 1.0 }).out();
 }
 // ---- slide
 // one slanted groove (one side, s = 1 right, -1 left, 0 both) on the face at half width f, centred at xc at

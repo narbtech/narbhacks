@@ -1439,10 +1439,11 @@ gsxBuildFactory("rimfire", "ruger-1022-cf-takedown-32034", "cf1022td", {
 }, "Ruger's 10/22 Carbon Fiber Takedown (model 32034): a 16.10-inch stainless barrel tensioned in a carbon fiber sleeve and threaded 1/2-28 under a thread cap, which comes off the receiver with its forend; Magpul's X-22 Backpacker stock with room for three spare magazines; the BX-Trigger; no iron sights, but a one-piece scope rail on the receiver and a red-dot plate on the barrel.");
 gsxBuildFactory("rimfire", "ruger-precision-rimfire", "rpr22", {
   action: ["rf-act-bolt", "Ruger", "Bolt action with Big-Gun bolt throw adjustment", "The bolt's travel adjusts from a 1-1/2-inch rimfire throw to the 3-inch throw of a short-action centerfire rifle."],
-  stock: ["rf-st-chassis", "Ruger", "Glass-filled nylon chassis, Quick-Fit buttstock", "One molded glass-filled nylon chassis with an AR-pattern grip, a 45-degree reversible safety, a 15-inch free-float aluminum M-LOK handguard and a Picatinny bag rider; the buttstock adjusts for length of pull (12 to 15.5 inches) and comb height."],
+  stock: ["rf-st-chassis", "Ruger", "Glass-filled nylon chassis, Quick-Fit buttstock", "One molded glass-filled nylon chassis with an AR-pattern grip, a 45-degree reversible safety, a 15-inch free-float aluminum M-LOK handguard and a Picatinny bag rider; the buttstock adjusts for length of pull (12 to 15.5 inches) and comb height.", { gsxRpr: 1 }],
+  // gsxRpr: drawn as Ruger's own chassis, butt, grip and handguard (real_rimfire_rpr.js)
   barrel: ["rf-bbl-f18bullt", "Ruger", "18\" cold-hammer-forged target barrel, 1/2-28 threads", "Cold-hammer-forged 1137 alloy steel, 1:16 twist, threaded 1/2-28 under a thread protector fitted at the factory."],
   trigger: ["rf-tr-bolt", "Ruger", "Marksman Adjustable trigger, 2.25-5 lb", "Ruger's Marksman Adjustable trigger: the pull adjusts from 2.25 to 5 pounds, with the wrench stored in the buttstock."],
-  boltHandle: ["rf-bh-tacknob", "Ruger", "Oversized bolt handle", "The same oversized bolt handle as the centerfire Ruger Precision Rifle's."],
+  boltHandle: ["rf-bh-tacknob", "Ruger", "Oversized bolt handle", "The same oversized bolt handle as the centerfire Ruger Precision Rifle's.", { gsxRpr: 1 }],
   magazine: ["rf-mag-bx15", "Ruger", "BX-15 15-round magazine", "Ruger's 15-round 10/22 magazine. The Precision Rimfire accepts all 10/22 magazines."],
   rail: ["rf-rl-30moa", "Ruger", "30 MOA Picatinny scope base", "An anodized Picatinny base with 30 MOA of elevation built in."],
   muzzle: null, optic: null, sights: null, bipod: null, sling: null
