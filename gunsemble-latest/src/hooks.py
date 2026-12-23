@@ -323,6 +323,9 @@ rep('Pe(N([[-10.6,t,0],[10.6,t,0],[10.1,10.6,1.6],[7,12.6,2.4],[-7,12.6,2.4],[-1
 rep(':N(n0t()),s=Pe(je(o,Qg(0,0,4.5,28))', ':N(gsxRevLugProfile()),s=Pe(je(o,Qg(0,0,4.5,28))')
 # ---------- lever-action receiver: convex roll-over from the solid top down to the upper tang (real_revolver.js)
 rep('l=N([[0,n,2],[-176+o,n,3],[-183+o,9,2],[s,8.5,1.5],[s,a,3],[-10,a,9],[0,a+10,4]],2)', 'l=N([[0,n,2],...gsxLeverRecTop(n,o),[s,8.5,1.5],[s,a,3],[-10,a,9],[0,a+10,4]],2)')
+# ---------- lever-action receiver after Marlin's Model 336 photos (2026-12-23, real_lever_rcv.js): crisp edges, pill port with a
+# chamfer, front ring groove, slotted screws; same outline, size and cut-outs (the edit above stays as the fallback)
+hook('sEe','gsxLeverRcv')
 
 # ====================================================================================================
 # Photoreal pass (2026-12-10): studio rig, backdrop, surface layer and lens. Code in real_render.js.
