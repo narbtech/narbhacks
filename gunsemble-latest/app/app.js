@@ -24108,13 +24108,13 @@ function gsxRfBand() {
 // anything that fails, keeps the original drawing; so do flat-sided chassis, whose real ones are machined slabs.
 var GSX_SC = {
   // (the bullpup's shell was tried 12-23: its inset panels and slots blur away, so it stays as drawn)
-  plats: { bolt: 1, shotgun: 1, lever: 1, rimfire: 1, classic: 1, breakaction: 1, ak: 1 },
+  plats: { bolt: 1, shotgun: 1, lever: 1, rimfire: 1, classic: 1, breakaction: 1, ak: 1, pcc: 1 },
   slots: { stock: 1, forend: 1, handguard: 1 },
   keys: {},                              // parts without a slot to include by key
   mats: { furniture: 1, furnitureCheck: 1, polymer: 1 },
   // how far the edges round over, as a share of the local half thickness and at most (mm)
   wood: [0.62, 13], moulded: [0.48, 9], chassis: [0.2, 2.4],
-  cs: 0.6, cover: 0.9,
+  cs: 0.6, cover: 0.9, flat: 0.25,
   // left as drawn: the lever forend's inset checkered panel would be lost and its round section reads well already
   skip: { "lever:forend": 1 },
   // texture panels, placed from the trigger: cut checkering on wood (the wrist and, on one-piece stocks, the forend),
@@ -24312,7 +24312,7 @@ function gsxScPiece(g, style, quiet, pan) {
   if (GSX_SC_C.has(key)) return GSX_SC_C.get(key);
   if (quiet) return null;
   var res = null;
-  if (gsxScFlat(g) >= 0.3) {
+  if (gsxScFlat(g) >= GSX_SC.flat) {
     // the outline is the union of three slices, the middle one and one through each side wall: a forend or stock
     // that is hollow in the middle (barrel channel, magazine tube) keeps its full height
     var zc = (b.min.z + b.max.z) / 2, Ss = [];
