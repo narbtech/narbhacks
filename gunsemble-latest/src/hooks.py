@@ -990,6 +990,49 @@ rep('at:[Te,U1.RAIL_Y,0]',
 # the build's long slide style would stretch it to 206 and the fit-to-size step would then squeeze the frame 12 %
 rep('y=i.p?.style,w=y==="long"||y==="longoptic",b=o.p?.style',
     'y=i.p?.style,w=(y==="long"||y==="longoptic")&&!o.p?.gsxFnx,b=o.p?.style')
+# ---- CZ P-09 C Nocturne (src/real_hammer_p09.js, 12-23): the frame copy's p.gsxP09 (o = frame) turns on CZ's polymer
+# frame, slide, trigger, levers, extractor and base pad; grip panels, their screws and the takedown lever are left out
+# (the grip is part of the frame; the P-09 comes apart on its slide stop); barrel black; front sight at the nose. The
+# slide is CZ's 166 mm: J5 answers GSX_P09.len while a P-09 builds (set where the builder reads the frame), so the
+# barrel, spring, guide rod, muzzle device and front sight follow; their cache keys carry "/p09"
+rep('J5=t=>t?206:190', 'J5=t=>GSX_P09ON?GSX_P09.len:t?206:190')
+rep('H("hammer/opticcover",s8e)', 'H(GSX_P09ON?"hammer/opticcover/p09":"hammer/opticcover",GSX_P09ON?gsxP09Cover:s8e)')
+rep('y=i.p?.style,w=(y==="long"||y==="longoptic")&&!o.p?.gsxFnx,b=o.p?.style',
+    'y=i.p?.style,w=(GSX_P09ON=!!o.p?.gsxP09,(y==="long"||y==="longoptic")&&!o.p?.gsxFnx&&!GSX_P09ON),b=o.p?.style')
+rep('H(`hammer/slide/${y}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slide",()=>gsxFnxSlide(y)):',
+    'H(`hammer/slide/${y}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slide",()=>gsxFnxSlide(y)):o.p?.gsxP09?gsxP09Try("slide",()=>gsxP09Slide(y)):')
+rep('H(`hammer/frame/${b}${o.p?.gsxBer?"/ber"+(w?"L":""):o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("frame",gsxFnxFrame):',
+    'H(`hammer/frame/${b}${o.p?.gsxBer?"/ber"+(w?"L":""):o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("frame",gsxFnxFrame):o.p?.gsxP09?gsxP09Try("frame",gsxP09Frame):')
+rep('${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>(GSX_BER.cur=o.p?.gsxBer||null,h8e(w,v,!k,o.p?.gsxBer?"gsxBerBbl":o.p?.gsxFnx?"gsxNitride":',
+    '${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""}`,()=>(GSX_BER.cur=o.p?.gsxBer||null,h8e(w,v,!k,o.p?.gsxBer?"gsxBerBbl":o.p?.gsxFnx||o.p?.gsxP09?"gsxNitride":')
+rep('[0,18,32]),o.p?.gsxFnx?0:C==="wrap"?n("grip-wrap",', '[0,18,32]),o.p?.gsxFnx||o.p?.gsxP09?0:C==="wrap"?n("grip-wrap",')
+rep('o.p?.gsxFnx||n("grip-screw-left",', 'o.p?.gsxFnx||o.p?.gsxP09||n("grip-screw-left",')
+rep('o.p?.gsxFnx||n("grip-screw-right",', 'o.p?.gsxFnx||o.p?.gsxP09||n("grip-screw-right",')
+rep('H(`hammer/controls/${I}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("controls",gsxFnxControls):',
+    'H(`hammer/controls/${I}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("controls",gsxFnxControls):o.p?.gsxP09?gsxP09Try("controls",gsxP09Controls):')
+rep('H(`hammer/slidestop/${V}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slidestop",gsxFnxSlideStop):',
+    'H(`hammer/slidestop/${V}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slidestop",gsxFnxSlideStop):o.p?.gsxP09?gsxP09Try("slidestop",gsxP09SlideStop):')
+rep(',n("takedown","Takedown lever",t4,', ',o.p?.gsxP09||n("takedown","Takedown lever",t4,')
+rep('H("hammer/magcatch"+(o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""),()=>o.p?.gsxFnx?gsxFnxTry("magrel",gsxFnxMagRel):',
+    'H("hammer/magcatch"+(o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""),()=>o.p?.gsxFnx?gsxFnxTry("magrel",gsxFnxMagRel):o.p?.gsxP09?gsxP09Try("magrel",gsxP09MagRel):')
+rep('H(`hammer/trigger/${j}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("trigger",gsxFnxTrigger):',
+    'H(`hammer/trigger/${j}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("trigger",gsxFnxTrigger):o.p?.gsxP09?gsxP09Try("trigger",gsxP09Trigger):')
+rep('H(`hammer/magpad/${me}${o.p?.gsxFnx?"/fnx":""}`,()=>o.p?.gsxFnx?gsxFnxTry("pad",()=>gsxFnxPad(me)):',
+    'H(`hammer/magpad/${me}${o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("pad",()=>gsxFnxPad(me)):o.p?.gsxP09?gsxP09Try("pad",()=>gsxP09Pad(me)):')
+rep('H("hammer/extractor"+(o.p?.gsxFnx?"/fnx":""),()=>o.p?.gsxFnx?gsxFnxMove(c8e(),GSX_FNX.extr[0],GSX_FNX.extr[1]):',
+    'H("hammer/extractor"+(o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""),()=>o.p?.gsxFnx?gsxFnxMove(c8e(),GSX_FNX.extr[0],GSX_FNX.extr[1]):o.p?.gsxP09?gsxP09Try("extractor",gsxP09Extractor):')
+rep('H(`hammer/front/${B}/${w}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":""}`,()=>gsxBerShift(d8e(B,w),o.p?.gsxBer?GSX_BER.frontDx:o.p?.gsxFnx?GSX_FNX.frontDx:0))',
+    'H(`hammer/front/${B}/${w}${o.p?.gsxBer?"/ber":o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""}`,()=>gsxBerShift(d8e(B,w),o.p?.gsxBer?GSX_BER.frontDx:o.p?.gsxFnx?GSX_FNX.frontDx:o.p?.gsxP09?GSX_P09.frontDx:0))')
+rep('H(`hammer/spring/${w}`,()=>p8e(w))', 'H(`hammer/spring/${w}${o.p?.gsxP09?"/p09":""}`,()=>p8e(w))')
+rep('H(`hammer/guiderod/${F}/${w}`,()=>m8e(F,w))', 'H(`hammer/guiderod/${F}/${w}${o.p?.gsxP09?"/p09":""}`,()=>m8e(F,w))')
+rep('H(`hammer/muzzle/${me}/${w}`,()=>v8e(me,w))', 'H(`hammer/muzzle/${me}/${w}${o.p?.gsxP09?"/p09":""}`,()=>v8e(me,w))')
+rep('ge=(o.p?.gsxFnx?GSX_FNX.guardFront:U1.GUARD_FRONT)+2.5-oe,Ie=(o.p?.gsxFnx?GSX_FNX.railX0:U1.RAIL_X0)-me.span[0],Le=(o.p?.gsxFnx?GSX_FNX.railX1:S.railX1)-me.span[1]',
+    'ge=(o.p?.gsxFnx?GSX_FNX.guardFront:o.p?.gsxP09?GSX_P09.guardFront:U1.GUARD_FRONT)+2.5-oe,Ie=(o.p?.gsxFnx?GSX_FNX.railX0:o.p?.gsxP09?GSX_P09.railX0:U1.RAIL_X0)-me.span[0],Le=(o.p?.gsxFnx?GSX_FNX.railX1:o.p?.gsxP09?GSX_P09.railX1:S.railX1)-me.span[1]')
+rep('at:[Te,o.p?.gsxFnx?GSX_FNX.railY:U1.RAIL_Y,0]', 'at:[Te,o.p?.gsxFnx?GSX_FNX.railY:o.p?.gsxP09?GSX_P09.railY:U1.RAIL_Y,0]')
+# polymer frames say so; the P-09's barrel is 3.7 in
+rep('${b==="steel"?"Steel":"Aluminium"} frame:', '${b==="steel"?"Steel":o.p?.gsxFnx||o.p?.gsxP09?"Polymer":"Aluminium"} frame:')
+rep('${w?"5 inch class":"4.4 inch"} 9 mm barrel', '${w?"5 inch class":o.p?.gsxP09?"3.7 inch":"4.4 inch"} 9 mm barrel')
+
 # pump shotguns' LEO telescoping kit: the AR's M4 six-position stock on the kit's tube (src/real_ar_m4.js); its own
 # butt plate replaces the base's recoil pad
 rep('function ATe(t,e){try{let __g=gsxSgM4Stock(t,e);if(__g)return __g}catch(__e){gsxRErr("ATe",__e)}',

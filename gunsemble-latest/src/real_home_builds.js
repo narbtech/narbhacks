@@ -2138,7 +2138,8 @@ gsxBuildFactory("hammer", "cz-shadow-2-optics-ready", "s2or", {
   sights: ["hf-ps-fiber", "CZ", "Red fiber-optic front, adjustable HAJO rear", "The rear clicks for elevation and drifts for windage. It sits on the cover plate an optic plate replaces."],
 }, "CZ's all-steel Shadow 2 in its optics-ready version: a 4.89-inch cold-hammer-forged barrel, a 3.3-pound single-action pull, ambidextrous thumb safeties, blue aluminum grips and 19-round magazines, made for IPSC's Production Optics division.");
 gsxBuildFactory("hammer", "cz-p-09-c-nocturne", "p09c", {
-  frame: ["hf-fr-alloy", "CZ", "Polymer frame with a MIL-STD-1913 rail", "Fiberglass-reinforced polymer with three interchangeable backstraps. It is the serialised part."],
+  // gsxP09: drawn as CZ's P-09 C Nocturne (polymer frame up the slide's sides, Nocturne grip; real_hammer_p09.js)
+  frame: ["hf-fr-alloy", "CZ", "Polymer frame with a MIL-STD-1913 rail", "Fiberglass-reinforced polymer with three interchangeable backstraps. It is the serialised part.", { gsxP09: 1 }],
   barrel: ["hf-bb-std", "CZ", "3.74\" cold-hammer-forged barrel", "Not threaded; CZ's suppressor-ready SR models have the threaded barrel."],
   trigger: ["hf-tr-da", "CZ", "Omega double-action/single-action trigger", "CZ's figures: single action 4.7 lb, double action 9.9 lb."],
   controls: ["hf-ct-decock", "CZ", "Ambidextrous decocking levers", "Decocking levers on both sides; CZ makes them swappable for manual safety levers."],
