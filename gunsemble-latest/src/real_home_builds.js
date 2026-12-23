@@ -1117,7 +1117,8 @@ gsxBuildFactory("bullpup", "springfield-armory-hellion", "hel", {
 gsxBuildFactory("bullpup", "fn-ps90", "ps90", {
   barrel: ["bu-bbl-165", "FN", "16\" barrel with a built-on muzzle brake", "Hammer-forged, chrome-lined 5.7x28mm barrel, 16.04 inches with the ported muzzle brake FN builds onto it.", { len: 16.04, lengthIn: 16.04, threaded: false }],
   muzzle: ["bu-mz-brake", "FN", "Integrated ported muzzle brake", "The ported muzzle brake on the PS90's barrel. It is pinned and welded on, so it does not come off."],
-  forend: ["bu-fe-std", "FN", "Thumbhole stock with a forward handstop", "The front of FN's synthetic thumbhole stock, with a handstop that keeps the support hand back from the muzzle."],
+  // p.gsxPs90: the whole rifle is drawn as FN's PS90 (src/real_bullpup_ps90.js), not on the Tavor's body
+  forend: ["bu-fe-std", "FN", "Thumbhole stock with a forward handstop", "The front of FN's synthetic thumbhole stock, with a handstop that keeps the support hand back from the muzzle.", { gsxPs90: 1 }],
   magazine: ["bu-mag-l5", "FN", "30-round translucent 5.7x28mm magazine", "One 30-round magazine with a translucent polymer body comes with the rifle. It rides on top of the receiver with the cartridges lying sideways.", { rounds: 30 }],
   grip: ["bu-gr-full", "FN", "Thumbhole grip with an enlarged trigger guard", "The grip is part of FN's synthetic thumbhole stock; the ambidextrous safety sits inside the enlarged trigger guard."],
   chargingHandle: ["bu-ch-ambi", "FN", "Ambidextrous charging handles", "A charging handle on each side of the receiver."],

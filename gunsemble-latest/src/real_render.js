@@ -281,6 +281,7 @@ function gsxPrFamily(key, id, look) {
     case "gsxTanAnod": return "hardcoatC"; // the Aimpoint LRP mount's tan throw lever (src/real_ar.js)
     case "gsxSatin": return "metalC";     // the M1A's satin steel bolt (src/real_classic_rcv.js)
     case "gsxBerBbl": return "cerakote";  // the M9A4's tan barrel (src/real_hammer_ber.js)
+    case "gsxPs90Grey": return "polymer";  // the grey band along the PS90's receiver (src/real_bullpup_ps90.js)
     case "steel": case "steelCheck": return "phosphate";
     case "parkerized": return "parker";
     case "steelBright": return "bright";

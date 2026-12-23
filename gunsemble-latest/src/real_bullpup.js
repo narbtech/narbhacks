@@ -28,6 +28,7 @@ function gsxSides(prism, z0) {
   return S.union(S.inter(prism, S.plane(0, 0, -1, -z0)), S.inter(prism, S.plane(0, 0, 1, -z0)));
 }
 function gsxBullpupBody() {
+  var ps90 = GSX_PS90.cur; GSX_PS90.cur = null; if (ps90) return gsxPs90Body();
   var S = GSXS, t = rn.BODY_TOP, e = rn.BODY_REAR, r = rn.HALF_REAR, n = rn.HALF_FRONT;
   var step = function (y) { return gsxSm((y + 11.4) / 1.4); };
   // ---- rear section (butt, action and magazine well housing)
@@ -109,6 +110,7 @@ function gsxBpHatch() {
 // butt pad: rubber, the rear corners rounded (13 at the top, 9 at the heel), a fine stipple on the rear face, the two
 // screws in counterbores; the thick pad keeps its four vents through the sides
 function gsxBpPad(t) {
+  var ps90 = GSX_PS90.cur; GSX_PS90.cur = null; if (ps90) return gsxPs90Pad();
   var S = GSXS, e = rn.HATCH_REAR - 0.5, n = e - (t === "thick" ? 28 : 14), cuts = [];
   var s = gsxBpButt(n, e, 13, 9, 0.5);
   if (t === "thick") [[8, 22], [-22, 22], [-52, 22], [-78, 14]].forEach(function (v) { cuts.push(S.box(e - 17, e - 11, v[0] - v[1] / 2, v[0] + v[1] / 2, -40, 40, 2.9)); });
@@ -124,6 +126,7 @@ function gsxBpPad(t) {
 // blended into its chin. It was a straight tube cut square at the front with a block under it. The section (top edges 4, bottom edges 10), barrel
 // tunnel, ribs, rubber side pads, rails and ribbed rail covers are as before.
 function gsxBpForend(t) {
+  var ps90 = GSX_PS90.cur; GSX_PS90.cur = null; if (ps90) return gsxPs90Front();
   var S = GSXS, e = rn.BODY_FRONT + 0.6, r = u7.std;
   var o = gsxShape([[e - 6, 24, 0], [r, 24, 5], [r, -33, 9], [e - 6, -33, 0]], 0, 0.3);
   var rf = function (x, y) { return Math.max(4 + 6 * gsxSm((10 - y) / 30), 7 * gsxSm((x - r + 14) / 8)); };
@@ -148,6 +151,7 @@ function gsxBpForend(t) {
 // Grip: same side profile, rake and anchor as the original, but an oval section (narrower at the front strap,
 // full at the palm) with the rubber panels as a skin that follows the surface. Base, pin and guards as before.
 function gsxBpGrip(t) {
+  var ps90 = GSX_PS90.cur; GSX_PS90.cur = null; if (ps90) return gsxPs90Grip();
   var r = t === "slim" ? 9 : t === "conventional" ? 16 : 12, n = t === "slim" ? 12 : 15;
   var a = t === "conventional" ? [[17, 6], [18, -24], [22.5, -32], [18, -40], [16.5, -106]] : t === "slim" ? [[15, 6], [15.5, -60], [14, -104]] : [[17, 6], [18.5, -34], [16, -72], [14, -106]];
   var i = t === "slim" ? [[-19, -110], [-21, -56], [-19, 6]] : [[-22, -114], [-26, -80], [-27, -40], [-22, 6]];
@@ -180,6 +184,7 @@ function gsxBpGrip(t) {
 // goes in until that rear corner meets the bullpup's mouth, the bottom of the well lip at -74 (its top then sits
 // inside the body, higher than MAG_TOP; at MAG_TOP the narrow neck showed under the body).
 function gsxBpMag(t, e) {
+  var ps90 = GSX_PS90.cur; GSX_PS90.cur = null; if (ps90) return gsxPs90Mag(e);
   var st = t === "clear" ? "lancer" : t === "window" ? "window" : t === "pmag" ? "pmag" : null;
   if (!st) return null;
   var o = gsxArMag(st, e, "clear");

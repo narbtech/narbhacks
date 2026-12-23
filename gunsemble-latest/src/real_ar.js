@@ -1948,6 +1948,9 @@ function gsxT2Model(t) { return t === "t2" ? gsxT2At("ar") : null; }
 function gsxT2Post(res, def, build) {
   if (!res || !res.parts || !def) return null;
   var kind = def.id === "ar15" || def.id === "pcc" || def.id === "bullpup" ? "ar" : "std";
+  // FN's PS90 (real_bullpup_ps90.js): Aimpoint's standard mount on FN's rail, and no mount at all on HB Industries'
+  // low mount, which is cut for the Micro footprint itself
+  if (def.id === "bullpup" && typeof gsxPs90Res === "function" && gsxPs90Res(res)) kind = gsxPs90Top(build) === "hbi" ? "plate" : "std";
   if (kind === "ar") return null;
   if (def.id === "shotgun") res.parts.forEach(function (p) { if (p.slot === "opticMount" && p.product && p.product.p && p.product.p.kind === "plate") kind = "plate"; });
   var hit = false;

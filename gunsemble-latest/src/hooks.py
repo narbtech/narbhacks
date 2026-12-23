@@ -872,3 +872,49 @@ hook('bLe', 'gsxBaSafety')
 hook('TLe', 'gsxBaGuard')
 hookpost('kLe', 'gsxBaPlate')
 hook('LLe', 'gsxBaEject')
+# ---------- FN PS90 (real_bullpup_ps90.js, 2026-12-23). The PS90's factory forend copy carries p.gsxPs90; each call
+# site in the bullpup assembly (Qbt, o = the forend) hands it on and keeps its own cache key. Parts the PS90 does not
+# have are left out of its assembly: rear hatch, side port cover, cross pins, sling swivels, charging rod, gas block
+# and op rod (it is a blowback gun), trigger bar, bolt release. Optics sit on FN's rail (or on HB Industries' low mount).
+rep('gsxBerBbl:{color:"#887b66",metalness:.3,roughness:.55},', 'gsxBerBbl:{color:"#887b66",metalness:.3,roughness:.55},gsxPs90Grey:{color:"#56585b",metalness:.15,roughness:.55},gsxPs90Mag:{color:"#3b3d3f",metalness:0,roughness:.18,normal:"peel",normalScale:.05,translucent:.45},')
+rep('n("body","Polymer body",Y2,', 'n("body",o.p?.gsxPs90?"Synthetic stock":"Polymer body",Y2,')
+rep('H("bullpup/body",g_e)', '(o.p?.gsxPs90?H("bullpup/body/ps90",()=>(GSX_PS90.cur=1,g_e())):H("bullpup/body",g_e))')
+rep('"One-piece polymer chassis that wraps the action. The magazine well and hammer pack sit behind the grip, which is what makes the rifle so short for its barrel."',
+    '(o.p?.gsxPs90?"FN\'s synthetic stock: the butt, and the receiver housing that carries the magazine on top. Empty cases drop out of a port in the bottom, so it suits either shoulder.":"One-piece polymer chassis that wraps the action. The magazine well and hammer pack sit behind the grip, which is what makes the rifle so short for its barrel.")')
+rep('n("rear-hatch","Rear hatch"', 'o.p?.gsxPs90||n("rear-hatch","Rear hatch"')
+rep('H(`bullpup/barrel/${w}`,()=>k_e(w))', '(o.p?.gsxPs90?H(`bullpup/barrel/${w}/ps90`,()=>gsxPs90Barrel(k_e(w))):H(`bullpup/barrel/${w}`,()=>k_e(w)))')
+rep('H(`bullpup/pad/${k}`,()=>v_e(k))', 'H(`bullpup/pad/${k}`+(o.p?.gsxPs90?"/ps90":""),()=>(GSX_PS90.cur=o.p?.gsxPs90,v_e(k)))')
+rep('n("ejection-port-cover",', 'o.p?.gsxPs90||n("ejection-port-cover",')
+rep('n("top-rail","Top rail",Y2,', 'n("top-rail",o.p?.gsxPs90&&gsxPs90Top(t)==="hbi"?"Low optic mount":"Top rail",Y2,')
+rep('"Steel-screwed aluminium Picatinny rail along the top of the body for optics and sights. The forend carries it on to the front."',
+    '(o.p?.gsxPs90?(gsxPs90Top(t)==="hbi"?"HB Industries\' low mount in place of FN\'s rail: a billet bridge over the magazine that holds the optic lower over the bore.":"FN\'s MIL-STD 1913 rail on its mount, a bridge over the magazine for optics and sights."):"Steel-screwed aluminium Picatinny rail along the top of the body for optics and sights. The forend carries it on to the front.")')
+rep('H("bullpup/rail",y_e)', '(o.p?.gsxPs90?H("bullpup/rail/ps90/"+gsxPs90Top(t),()=>gsxPs90Try("ps90 rail",()=>gsxPs90TopPart(t))):H("bullpup/rail",y_e))')
+rep('n("takedown-pins",', 'o.p?.gsxPs90||n("takedown-pins",')
+rep('n("sling-swivels",', 'o.p?.gsxPs90||n("sling-swivels",')
+rep('T==="ambi"?"Knobs on both sides of the body above the grip. Pull either one back to cock the rifle; neither moves when it fires."',
+    'o.p?.gsxPs90?"A knob on each side at the front of the receiver, above the handstop. Pull either one back to cock the carbine.":T==="ambi"?"Knobs on both sides of the body above the grip. Pull either one back to cock the rifle; neither moves when it fires."')
+rep('H(`bullpup/ch/${T}`,()=>O_e(T))', '(o.p?.gsxPs90?H("bullpup/ch/ps90",()=>gsxPs90Try("ps90 ch",gsxPs90Ch)):H(`bullpup/ch/${T}`,()=>O_e(T)))')
+rep('n("charging-rod",', 'o.p?.gsxPs90||n("charging-rod",')
+rep('n("gas-block","Gas block and regulator"', 'o.p?.gsxPs90||n("gas-block","Gas block and regulator"')
+rep('n("op-rod","Gas piston and operating rod"', 'o.p?.gsxPs90||n("op-rod","Gas piston and operating rod"')
+rep('b==="std"?"Polymer forend with a moulded hand stop and short side rails under ribbed covers."',
+    'o.p?.gsxPs90?"The front of FN\'s receiver round the barrel; the handstop below it keeps the support hand back from the muzzle.":b==="std"?"Polymer forend with a moulded hand stop and short side rails under ribbed covers."')
+rep('H(`bullpup/forend/${b}/${!m}`,()=>b==="std"?R_e(!m):C_e(b))', '(o.p?.gsxPs90?H("bullpup/forend/ps90",()=>(GSX_PS90.cur=1,R_e(!m))):H(`bullpup/forend/${b}/${!m}`,()=>b==="std"?R_e(!m):C_e(b)))')
+rep('"Curved polymer blade ahead of the magazine. Pressing it pulls the trigger bar back to the pack in the butt."',
+    '(o.p?.gsxPs90?"Curved polymer blade at the back of the big trigger guard opening.":"Curved polymer blade ahead of the magazine. Pressing it pulls the trigger bar back to the pack in the butt.")')
+rep('H(`bullpup/trigger/${E}`,()=>N_e(E))', '(o.p?.gsxPs90?H("bullpup/trigger/ps90",()=>gsxPs90Try("ps90 trigger",gsxPs90Trigger)):H(`bullpup/trigger/${E}`,()=>N_e(E)))')
+rep('a("trigger",l)),n("trigger-bar","Trigger bar"', 'a("trigger",l)),o.p?.gsxPs90||n("trigger-bar","Trigger bar"')
+rep('"Cross lever above the grip, worked by the thumb. On safe it blocks the trigger.",H("bullpup/safety",G_e)',
+    '(o.p?.gsxPs90?"FN\'s rotary safety: a ribbed disc under the trigger, turned with the trigger finger from either side.":"Cross lever above the grip, worked by the thumb. On safe it blocks the trigger."),(o.p?.gsxPs90?H("bullpup/safety/ps90",()=>gsxPs90Try("ps90 safety",gsxPs90Safety)):H("bullpup/safety",G_e))')
+rep('n("grip",P==="full"?"Grip and hand guard":"Grip and trigger guard",h7,P==="full"?"Pistol grip with the full-length guard loop that shields the whole hand."',
+    'n("grip",o.p?.gsxPs90?"Thumbhole grip and trigger guard":P==="full"?"Grip and hand guard":"Grip and trigger guard",h7,o.p?.gsxPs90?"The lower half of FN\'s stock: a thumbhole for the firing hand, the enlarged trigger guard with the safety in it, and the handstop at the front.":P==="full"?"Pistol grip with the full-length guard loop that shields the whole hand."')
+rep('H(`bullpup/grip/${P}`,()=>W_e(P))', 'H(`bullpup/grip/${P}`+(o.p?.gsxPs90?"/ps90":""),()=>(GSX_PS90.cur=o.p?.gsxPs90,W_e(P)))')
+rep('"Bullpup-style paddle right behind the magazine. Push it forward with the support hand and the magazine drops.",H("bullpup/magrel",H_e)',
+    '(o.p?.gsxPs90?"Catch at the back of the magazine, on the front of the butt: press it and lift the magazine off the receiver.":"Bullpup-style paddle right behind the magazine. Push it forward with the support hand and the magazine drops."),(o.p?.gsxPs90?H("bullpup/magrel/ps90",()=>gsxPs90Try("ps90 magrel",gsxPs90MagRel)):H("bullpup/magrel",H_e))')
+rep('n("bolt-release",', 'o.p?.gsxPs90||n("bolt-release",')
+rep('`${Y}-round AR-pattern magazine, seated behind the grip.${ae==="clear"?" The translucent body shows every round.":ae==="window"?" The side windows show the rounds left.":""}`',
+    '(o.p?.gsxPs90?`${Y}-round FN magazine lying on top of the receiver: the rounds lie across it and turn 90 degrees as they feed. The translucent body shows every round.`:`${Y}-round AR-pattern magazine, seated behind the grip.${ae==="clear"?" The translucent body shows every round.":ae==="window"?" The side windows show the rounds left.":""}`)')
+rep('H(`bullpup/mag/${ae}/${Y}`,()=>X_e(ae,Y)),[0,-150,0]', 'H(`bullpup/mag/${ae}/${Y}`+(o.p?.gsxPs90?"/ps90":""),()=>(GSX_PS90.cur=o.p?.gsxPs90,X_e(ae,Y))),o.p?.gsxPs90?[0,30,130]:[0,-150,0]')
+rep('V=_l.RAIL_TOP,W=_l.RAIL_REAR,j=S-2', 'V=o.p?.gsxPs90?gsxPs90Line(t).top:_l.RAIL_TOP,W=o.p?.gsxPs90?gsxPs90Line(t).x0:_l.RAIL_REAR,j=o.p?.gsxPs90?gsxPs90Line(t).x1:S-2')
+rep('B(LW+K.p?.seat),ae.span,W,_l.BODY_FRONT+40', 'B(o.p?.gsxPs90?gsxPs90OptX(t,K.p?.seat,ae.span):LW+K.p?.seat),ae.span,W,o.p?.gsxPs90?j+2:_l.BODY_FRONT+40')
+rep('B(LW+ne.p?.seat),ae.span,W,_l.BODY_FRONT)', 'B(o.p?.gsxPs90?gsxPs90OptX(t,ne.p?.seat,ae.span):LW+ne.p?.seat),ae.span,W,o.p?.gsxPs90?j+2:_l.BODY_FRONT)')
