@@ -118,7 +118,9 @@ hookpost('bpt', 'gsxG33Post'); hookpost('W1t', 'gsxG33Post'); hookpost('Qbt', 'g
 # the AR-15, carbine and bullpup (j4e "t2"; the HS403B keeps the base drawing). After each assembly (rse) a T-2 on any
 # other rail is redrawn on Aimpoint's standard mount, and on the Mossberg's receiver plate on none (gsxT2Post)
 hook('j4e', 'gsxT2Model')
-hookpost('rse', 'gsxT2Post')
+# after each assembly: the T-2 on its mount (real_ar.js gsxT2Post) and the sculpted long-gun stocks and forends
+# (real_sculpt.js), in one hook (two hookposts on one function would break the first)
+hookpost('rse', 'gsxRsePost')
 hook('o6e', 'gsxArUpper2'); hook('s6e', 'gsxArFwdAssist'); hook('l6e', 'gsxArDustCover'); hook('eMe', 'gsxArDustCover')
 hook('_6e', 'gsxArTrigger'); hook('D6e', 'gsxArTrigger2'); hook('O6e', 'gsxArHammer'); hook('B6e', 'gsxArDisconnector')
 hook('z6e', 'gsxArSelector'); hook('Q6e', 'gsxArSelector2')
