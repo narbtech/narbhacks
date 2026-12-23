@@ -639,5 +639,8 @@ rep('"This build has " + labels.join(", ") + (need > 1', '"This build has " + gs
 # the gun, the picker sits on the 3D stage of every builder layout, and the desktop bottom bar steps aside while it is open
 rep('gsxAimFrame(t,o,g);gsxPrEnvRot(t,o,g)', 'gsxAimFrame(t,o,g);gsxPkFrame(t,g);gsxPrEnvRot(t,o,g)')
 rep('(0,Dn.jsx)(VKe,{}),', '(0,Dn.jsx)(VKe,{}),gsxPkStage(t,e),')
+# the camera's close-up on a part leaves more room around a small part while the picker is open, so the part is
+# seen where it sits on the gun (a grip under its handguard, a red dot on its rail), as the reel's gunsmith shows it
+rep('E=Math.max(0,55-C.getSize(new G).length()/2)', 'E=Math.max(0,(typeof gsxPkUi!=="undefined"&&gsxPkUi.open?82:55)-C.getSize(new G).length()/2)')
 rep('(0,ml.jsxs)("div",{className:xe("pointer-events-none absolute bottom-4 left-4 z-20 flex flex-col items-center gap-1.5",r?"right-[404px]":"right-4"),children:',
     '(0,ml.jsxs)("div",{"data-gsx-pkhide":"",className:xe("pointer-events-none absolute bottom-4 left-4 z-20 flex flex-col items-center gap-1.5",r?"right-[404px]":"right-4"),children:')
