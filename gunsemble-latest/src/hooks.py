@@ -633,3 +633,11 @@ rep('Only Gen 3 Glocks are on it; the new Glock V models were not yet listed as 
 # Assault-weapon line (12-21): the base wrote "This build has threaded barrel."; gsxLawWords (real_laws_home.js) gives
 # each listed feature its article: "This build has a threaded barrel."
 rep('"This build has " + labels.join(", ") + (need > 1', '"This build has " + gsxLawWords(labels) + (need > 1')
+
+# ---------- accessory picker (2026-12-23, Dominic: "I want the names of them And I want the pictures Displayed there
+# kind of like ... call of duty"; code in real_pick.js): part pictures are drawn in the scene's frame hook just before
+# the gun, the picker sits on the 3D stage of every builder layout, and the desktop bottom bar steps aside while it is open
+rep('gsxAimFrame(t,o,g);gsxPrEnvRot(t,o,g)', 'gsxAimFrame(t,o,g);gsxPkFrame(t,g);gsxPrEnvRot(t,o,g)')
+rep('(0,Dn.jsx)(VKe,{}),', '(0,Dn.jsx)(VKe,{}),gsxPkStage(t,e),')
+rep('(0,ml.jsxs)("div",{className:xe("pointer-events-none absolute bottom-4 left-4 z-20 flex flex-col items-center gap-1.5",r?"right-[404px]":"right-4"),children:',
+    '(0,ml.jsxs)("div",{"data-gsx-pkhide":"",className:xe("pointer-events-none absolute bottom-4 left-4 z-20 flex flex-col items-center gap-1.5",r?"right-[404px]":"right-4"),children:')
