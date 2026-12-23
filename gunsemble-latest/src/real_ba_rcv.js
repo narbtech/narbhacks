@@ -4,7 +4,7 @@
 // the real action is one rounded steel body, its edges well rounded (more so along the belly), the scroll engraving
 // running over the whole flat of each side with a narrow polished border and no frame, and the sides ending in a
 // concave arc that the stock head fills (the head's flat sides flush with the action, as on the 686). Same outline,
-// cheeks and monobloc opening as the original, so every other part still fits; the side-by-side keeps the original.
+// cheeks and monobloc opening as the original, so every other part still fits; the side-by-side is real_ba_sxs.js.
 var GSX_BAR = { edgeTop: 2.4, edgeBelly: 4.6, border: 1.2, cheek: 15.6,
   // the stock head's front: an arc from under the top strap, forward to its deepest point and back down onto the
   // belly strap (side view, mm); the corners where it meets the straps rounded
@@ -37,7 +37,8 @@ function gsxBaArc(cx, cy, R, a0, a1, n) {
 
 function gsxBaRcv(t) {
   var e = Ns[t];
-  if (!e || e.sxs) return null;
+  if (!e) return null;
+  if (e.sxs) return gsxBaRcvSxs(e);
   var r = e.pin[0], n = e.pin[1], K = GSX_BAR;
   var k0 = Math.asin(Math.max(-1, Math.min(1, (e.recBot - n) / e.noseR))) * 180 / Math.PI;
   // the side outline: belly, the hinge end round the pin, the cheeks' front, the top and the rear (into the stock)
@@ -147,7 +148,8 @@ function gsxBaClip(L, x0, side) {
 // sides flush with the action and following the stock's taper behind it (the stock's own front is the flat at x -74)
 function gsxBaHead(res, t, e, r) {
   var ns = Ns[t];
-  if (!ns || ns.sxs || !Array.isArray(res)) return null;
+  if (!ns || !Array.isArray(res)) return null;
+  if (ns.sxs) return null;   // the side-by-side's head is part of the stock's loft (real_ba_sxs.js gsxBaStockSec)
   var M = -30, tap = function (x) { if (x >= M) return 1; var q2 = Math.min(1, (M - x) / (M - _d)); return 1 + (ns.rearHalf / ns.half - 1) * q2; };
   var sw0 = ns.rearHalf - 0.25;
   var w = function (x) { var st = x >= _d ? 1e9 : sw0 - 2.4 * Math.min(1, (_d - x) / 24); return Math.min(ns.half * tap(x) - 0.3, st); };

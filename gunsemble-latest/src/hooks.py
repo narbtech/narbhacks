@@ -822,6 +822,7 @@ hook('kht', 'gsxHsk')
 # Magpul bipod: round legs, ribbed housings, collars, round rubber feet, knurled knob (real_bipod.js, 12-23)
 hook('Aht', 'gsxBpMagpul')
 # ---------- break-action (over/under) receiver as one rounded body, engraved over the whole flat of each side
-# (real_ba_rcv.js, after Beretta's 686 Silver Pigeon I photos); the side-by-side keeps the original
+# (real_ba_rcv.js, after Beretta's 686 Silver Pigeon I photos); the side-by-side by real_ba_sxs.js (Stoeger Coach Gun photos)
 hook('pLe', 'gsxBaRcv')
 hookpost('KLe', 'gsxBaHead')
+hook('uoe', 'gsxBaStockSec')
