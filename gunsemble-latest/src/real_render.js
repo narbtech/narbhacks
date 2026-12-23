@@ -937,13 +937,13 @@ function gsxPrDetail(full) {
 // ---------------------------------------------------------------------------------------------
 // Wood species (the finishes the app offers). c = the finish's colour (the swatch); A..F as in GSX_PR_WOODF.
 // Walnut: chocolate brown, rings a few mm apart with a darker latewood, dark streaks, open pores. Rosewood:
-// finer, redder, near-black streaks. Stained birch: even, faint rings. Laminates: dyed birch veneers 1.6 mm thick,
+// finer, redder, near-black streaks. Stained birch: even rings, the latewood taking more stain so the lines show. Laminates: dyed birch veneers 1.6 mm thick,
 // brown with darker plies here and there, or grey with charcoal plies, a dark glue line between every two.
 var GSX_PR_WOOD = {
   walnut:     { c: "#3d2616", cc: [0.55, 0.13], lite: 1.45, A: [2.8, 0.55, 0.24, 0.8], B: [0.62, 0.52, 0.44, 0.1], C: [0.4, 0.32, 0.27, 0.07], D: [0, 0, 0, 0.42], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
   darkwalnut: { c: "#2a190e", cc: [0.55, 0.13], lite: 1.45, A: [2.6, 0.5, 0.24, 0.8], B: [0.62, 0.54, 0.48, 0.06], C: [0.42, 0.36, 0.32, 0.06], D: [0, 0, 0, 0.4], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
   rosewood:   { c: "#38160b", cc: [0.6, 0.12], lite: 1.45, A: [1.6, 0.6, 0.26, 0.85], B: [0.56, 0.42, 0.38, 0.07], C: [0.3, 0.24, 0.23, 0.05], D: [0, 0, 0, 0.36], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
-  birch:      { c: "#5e361a", cc: [0.45, 0.16], lite: 1.1, A: [2.2, 0.5, 0.2, 0.35], B: [0.72, 0.62, 0.52, 0.04], C: [0.7, 0.6, 0.5, 0.02], D: [0, 0, 0, 0.44], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
+  birch:      { c: "#5e361a", cc: [0.45, 0.16], lite: 1.25, A: [2.4, 0.62, 0.34, 0.5], B: [0.6, 0.5, 0.42, 0.05], C: [0.58, 0.47, 0.4, 0.025], D: [0, 0, 0, 0.44], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
   // Serbian red: the Zastava M70's beech under a red-brown stain and lacquer: fine, faint rings, the dye a little
   // darker in the latewood, glossier than oiled walnut
   serbred:    { c: "#4e2212", cc: [0.6, 0.12], lite: 1.45, A: [2.4, 0.45, 0.2, 0.3], B: [0.66, 0.5, 0.42, 0.05], C: [0.62, 0.48, 0.42, 0.02], D: [0, 0, 0, 0.42], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
