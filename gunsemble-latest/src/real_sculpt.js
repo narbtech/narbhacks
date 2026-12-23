@@ -151,7 +151,7 @@ function gsxScUnion(Ss) {
     }
   };
 }
-function gsxScPiece(g, style) {
+function gsxScPiece(g, style, quiet) {
   if (!g || !g.attributes || !g.attributes.position) return null;
   g.computeBoundingBox();
   var b = g.boundingBox, sx = b.max.x - b.min.x, sy = b.max.y - b.min.y, sz = b.max.z - b.min.z;
@@ -160,6 +160,7 @@ function gsxScPiece(g, style) {
   for (var i = 0; i < Math.min(P.length, 90); i++) sig += P[i] * (i + 1);
   var key = style + "/" + gsxRes(1) + "/" + P.length + "/" + [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(function (v) { return v.toFixed(2); }).join(",") + "/" + sig.toFixed(3);
   if (GSX_SC_C.has(key)) return GSX_SC_C.get(key);
+  if (quiet) return null;
   var res = null;
   if (gsxScFlat(g) >= 0.3) {
     // the outline is the union of three slices, the middle one and one through each side wall: a forend or stock
@@ -190,15 +191,17 @@ function gsxScPiece(g, style) {
 }
 function gsxScPost(res, def) {
   if (!res || !res.parts || !def || !GSX_SC.plats[def.id]) return null;
-  var hit = false;
+  // while the accessory picker draws its part pictures (real_pick.js sets gsxPkBusy) only stocks already made are
+  // used: a picture is small, and making every stock on the list would hold up the picker for seconds
+  var hit = false, quiet = typeof gsxPkBusy !== "undefined" && !!gsxPkBusy;
   res.parts.forEach(function (p) {
     if (!GSX_SC.slots[p.slot] || GSX_SC.skip[def.id + ":" + p.slot] || !p.geo || !p.geo.length) return;
     var style = gsxScStyle(p);
     p.geo = p.geo.map(function (o) {
       if (!GSX_SC.mats[o.mat]) return o;
       var t0 = performance.now(), ng = null;
-      try { ng = gsxScPiece(o.geo, style); } catch (e) { gsxRErr("gsxScPiece", e); ng = null; }
-      gsxTimes.push(["sculpt " + p.slot, Math.round(performance.now() - t0), ng ? 1 : 0]);
+      try { ng = gsxScPiece(o.geo, style, quiet); } catch (e) { gsxRErr("gsxScPiece", e); ng = null; }
+      gsxTimes.push(["sculpt " + p.slot + (quiet ? " (picture)" : ""), Math.round(performance.now() - t0), ng ? 1 : 0]);
       if (!ng) return o;
       hit = true;
       return { geo: ng, mat: o.mat };
