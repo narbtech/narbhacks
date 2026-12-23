@@ -263,6 +263,7 @@ hook('g_e','gsxBullpupBody')
 hook('b_e','gsxBpHatch')
 hook('v_e','gsxBpPad')
 hook('R_e','gsxBpForend')
+hook('X_e','gsxBpMag')   # the AR-15's magazines, moved into the bullpup's well
 hook('W_e','gsxBpGrip')
 # ---------- rimfire stocks: rounder sections (the lofted superellipse was nearly square: p 6 round the action,
 # 3 at the fore-end, 2.7 at the butt). Real 10/22-type stocks are oval at the butt and fore-end and only flat-sided

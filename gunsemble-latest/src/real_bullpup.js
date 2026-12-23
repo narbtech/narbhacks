@@ -56,10 +56,11 @@ function gsxBullpupBody() {
   var well = S.box(-64, 4, -110, -16, -12.8, 12.8, 1.5);
   var chan = gsxSides(gsxRectPrism(52, 165, 8, 19, 5.4, 40, 0), n - 2.6);
   var chSlot = gsxSides(gsxRectPrism(60, 160, 11, 16, 2.4, 40, 0), 13);
-  var panel = gsxSides(gsxRectPrism(-190, -118, -66, -28, 5, 40, 0), r - 1.3);
+  var panel = gsxSides(gsxRectPrism(-190, -118, -66, -28, 5, 40, 0), r - 1.7);
   body = S.sub(body, 1.2, port, sling);
   body = S.sub(body, 2.6, well);
-  body = S.sub(body, 0.8, chan, chSlot, panel);
+  body = S.sub(body, 0.8, chan, chSlot);
+  body = S.sub(body, 1.2, panel);   // (1.2 and 1.7 deep: at 0.8 and 1.3 the recess's edges came out ragged at this mesh size)
   // 2026-12-23, after IWI's own Tavor SAR photos (shape only): a raised grip panel on each side of the forend with
   // slanted ribs and a moulded stipple, and four slanted vents ahead of it that show the barrel inside
   var gpS = gsxShape([[163, -12.5, 5], [100, -12.5, 7], [90, -22.5, 8], [100, -33, 7], [163, -33, 5]], 0, 0.3);
@@ -171,4 +172,18 @@ function gsxBpGrip(t) {
   if (t === "full") P.kit("furniture", q(N([[150, -28], [174, -28], [171, -48], [164, -120], [156, -140], [140, -152], [108, -158], [78, -154], [76, -140], [86, -139], [108, -143], [133, -139], [146, -128], [153, -112], [160, -48], [158, -28]], 4), -8, 8, 3.4, 3), q(N([[80, -153], [140, -151], [151, -143], [140, -142], [86, -146]], 3), -10.5, 10.5, 4, 3));
   else { var c = t === "slim" ? 5 : 6.5; P.kit("furniture", q(N([[142, -28], [155, -28], [155, -60], [145, -73], [100, -76], [97, -64], [104, -63], [136, -62], [142, -56]], 3), -c, c, Math.min(c - .6, 3), 3)); }
   return P.out();
+}
+// 2026-12-23 (2): the bullpup takes the AR-15's own magazines (PMAG Gen M3, PMAG Window, Lancer L5AWM), so they are
+// drawn by the AR's magazine builder (real_ar_mag.js) and moved into the bullpup's well: the same magazine now looks
+// the same on both rifles. The original drew a generic ribbed box here. Front to back the PMAG is centred on the well
+// (MAG_X). Its height: the PMAG widens just under the AR's well mouth (71 mm below its top at the rear corner), so it
+// goes in until that rear corner meets the bullpup's mouth, the bottom of the well lip at -74 (its top then sits
+// inside the body, higher than MAG_TOP; at MAG_TOP the narrow neck showed under the body).
+function gsxBpMag(t, e) {
+  var st = t === "clear" ? "lancer" : t === "window" ? "window" : t === "pmag" ? "pmag" : null;
+  if (!st) return null;
+  var o = gsxArMag(st, e, "clear");
+  if (!Array.isArray(o) || !o.length) return null;
+  var dx = rn.MAG_X + 1.7 - GSX_AR.magX, dy = -74 + 71.1 + 13;
+  return o.map(function (it) { var g = it.geo.clone(); g.translate(dx, dy, 0); return { geo: g, mat: it.mat }; });
 }
