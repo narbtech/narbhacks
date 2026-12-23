@@ -77,6 +77,9 @@ function gsxArStock(t) {
   if (t === "mod0") {
     try { var m0 = gsxMod0Stock(); if (m0) return m0; } catch (e) { gsxRErr("gsxMod0Stock", e); }
   }
+  if (t === "m4") {
+    try { var m4 = gsxM4Stock(); if (m4) return m4; } catch (e) { gsxRErr("gsxM4Stock", e); }
+  }
   var st = GSX_AR_STOCKS[t] || (K6e[t] ? { outline: K6e[t].outline, windows: K6e[t].windows, half: K6e[t].half, butt: K6e[t].butt, toe: K6e[t].toe, latch: K6e[t].latch, tubes: K6e[t].tubes, riser: K6e[t].riser } : null);
   if (!st) return null;
   var P = gsxPart().sdf("furniture", gsxStockBody(st), 1.05, { lip: 1.6 });

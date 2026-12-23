@@ -442,6 +442,8 @@ function gsxSlRearPt(st, fixed, half) {
   if (st === "ctr" && typeof GSX_CTR !== "undefined") return [GSX_CTR.qd[0], GSX_CTR.qd[1], -(GSX_CTR.qdHalf + 5)];
   // the BCM Mod 0 as drawn to the real stock: its QD cup in the boss on the strut (src/real_ar.js GSX_MOD0)
   if (st === "mod0" && typeof GSX_MOD0 !== "undefined") return [GSX_MOD0.qd[0], GSX_MOD0.qd[1], -(GSX_MOD0.qdHalf + 5)];
+  // the M4 six-position stock as drawn to Mossberg's photo: through the sling slot in its web (src/real_ar_m4.js)
+  if (st === "m4" && typeof GSX_M4 !== "undefined") return GSX_M4.sling.slice();
   if (typeof K6e !== "undefined" && K6e[st] && !(typeof GSX_AR_STOCKS !== "undefined" && GSX_AR_STOCKS[st])) return [-312, -24, -(half + 5)];
   return [-330, -21, -(half + 5)];
 }

@@ -990,3 +990,9 @@ rep('at:[Te,U1.RAIL_Y,0]',
 # the build's long slide style would stretch it to 206 and the fit-to-size step would then squeeze the frame 12 %
 rep('y=i.p?.style,w=y==="long"||y==="longoptic",b=o.p?.style',
     'y=i.p?.style,w=(y==="long"||y==="longoptic")&&!o.p?.gsxFnx,b=o.p?.style')
+# pump shotguns' LEO telescoping kit: the AR's M4 six-position stock on the kit's tube (src/real_ar_m4.js); its own
+# butt plate replaces the base's recoil pad
+rep('function ATe(t,e){try{let __g=gsxSgM4Stock(t,e);if(__g)return __g}catch(__e){gsxRErr("ATe",__e)}',
+    'function ATe(t,e){try{let __g=gsxSgM4Stock(t,e);if(__g)return __g}catch(__e){gsxRErr("ATe",__e)}try{let __l=gsxSgLeoStock(t,e);if(__l)return __l}catch(__e){gsxRErr("ATe-leo",__e)}')
+rep(',n("recoil-pad",ne?"Grip cap":"Recoil pad",',
+    ',j==="leo"||n("recoil-pad",ne?"Grip cap":"Recoil pad",')
