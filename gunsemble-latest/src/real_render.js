@@ -579,6 +579,19 @@ var GSX_PR_FPARS = [
   "  float j = fract( sin( dot( vec2( yi, floor( x ) ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );",
   "  return mix( hf, hw, up ) * ( 0.86 + 0.14 * j );",
   "}",
+  // Types 1006 to 1008 (the striker frame's; drawn here as 6 to 8 after taking off 1000) are moulded patterns that
+  // follow a curved surface, so a vertex carries the pattern's own coordinates (mm, across and along) where the
+  // other types carry an angle and a pitch: 6 square flat-topped studs 2.2 mm apart, 7 the same with every other
+  // column half a pitch along, 8 one channel along the surface at across = 0. x = height from 0 to 1, y = how open the place is (0 against a stud's foot or in the channel).
+  "vec2 gsxStud( vec2 p, float ty ) {",
+  "  if ( ty > 7.5 ) { float g = smoothstep( 0.32, 0.78, abs( p.x ) ); return vec2( g, g ); }",
+  "  vec2 d;",
+  "  if ( ty > 6.5 ) { float c = floor( p.x / 2.2 + 0.5 ); d = vec2( p.x - c * 2.2, ( fract( p.y / 2.2 - 0.5 * mod( c, 2.0 ) + 0.5 ) - 0.5 ) * 2.2 ); }",
+  "  else d = ( fract( p / 2.2 ) - 0.5 ) * 2.2;",
+  "  d *= d; float m = sqrt( sqrt( d.x * d.x + d.y * d.y ) );",
+  "  float h = 1.0 - smoothstep( 0.3, 0.6, m );",
+  "  return vec2( h, max( h, smoothstep( 0.4, 1.0, m ) ) );",
+  "}",
   // reflections come from panels at a finite distance: a flat face shows a gradient along its length
   "vec3 gsxPrPar( vec3 dir ) { vec3 p = vGsxW - gsxRig.xyz; float b = dot( p, dir ); float c = dot( p, p ) - gsxRig.w * gsxRig.w; float t = - b + sqrt( max( b * b - c, 0.0 ) ); return normalize( p + t * dir ); }",
   // one sharp edge near this fragment: d = distance to it (mm), px = one pixel across it (mm), nb = the face
@@ -662,11 +675,12 @@ var GSX_PR_FBODY = [
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
-  "    bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5; float tPit = tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ); gsxTxPx = tPx;",
+  "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1007.5 ? 3.0 : 2.2 ) : ( tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ) ); gsxTxPx = tPx;",
   "    float tRes = tSn ? smoothstep( 5.0, 11.0, tPit / tPx ) : smoothstep( 1.3, 3.2, ( tQ.x < 0.5 ? 0.33 : 1.0 ) * tPit / tPx );",
-  "    float tDep = tPit * ( tQ.x < 0.5 ? 0.12 : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
-  "    float tH0; float tHx; float tHy;",
-  "    if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
+  "    float tDep = tOwn ? 0.46 : tPit * ( tQ.x < 0.5 ? 0.12 : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
+  "    float tH0; float tHx; float tHy; float tOp = 0.0;",
+  "    if ( tOwn ) { vec2 tU = tQ.yz; float tTy = tQ.x - 1000.0; vec2 tS0 = gsxStud( tU, tTy ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tTy ).x; tHy = gsxStud( tU + dFdy( tU ), tTy ).x; }",
+  "    else if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
   "    else if ( tQ.x < 0.5 ) { tH0 = gsxWorm( gP, tQ.z, tQ.y ); tHx = gsxWorm( gP + tDx, tQ.z, tQ.y ); tHy = gsxWorm( gP + tDy, tQ.z, tQ.y ); }",
   "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
   "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
@@ -674,10 +688,10 @@ var GSX_PR_FBODY = [
   "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
   "      vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
   "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
-  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tWv ? 0.8 : ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : ( tSn ? 0.8 : ( tKn ? 0.75 : 0.35 ) ) ) ) ) );",
+  "      float tAo = tOwn ? mix( 1.0, 0.42 + 0.58 * tOp, tRes * tW ) : mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tWv ? 0.8 : ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : ( tSn ? 0.8 : ( tKn ? 0.75 : 0.35 ) ) ) ) ) );",
   "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
   "    }",
-  "    float tFar = ( 1.0 - tRes ) * tW;",
+  "    float tFar = ( 1.0 - tRes ) * tW * ( tOwn ? 0.55 : 1.0 );",
   "    roughnessFactor += ( tQ.x < 1.5 ? 0.14 : 0.1 ) * tFar + ( tQ.x < 1.5 ? 0.05 : 0.0 ) * tW;",
   "    diffuseColor.rgb *= 1.0 - ( tWv ? 0.06 : ( tQ.x < 1.5 ? 0.14 : ( tSn ? 0.1 : 0.2 ) ) ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
   "  }",
@@ -725,6 +739,13 @@ var GSX_PR_FBODY = [
   "  if ( gsxGlob.z > 1.5 && gsxGlob.z < 2.5 ) { totalEmissiveRadiance = normal * 0.5 + 0.5; diffuseColor.rgb = vec3( 0.0 ); gsxSpecK = 0.0; }",
   "  if ( gsxGlob.z > 2.5 && gsxGlob.z < 3.5 ) { totalEmissiveRadiance = vec3( vGsxE.w < 0.5 ? 1.0 : 0.0, abs( vGsxN0.w ), fract( min( abs( vGsxE.x ), min( abs( vGsxE.y ), abs( vGsxE.z ) ) ) ) ); diffuseColor.rgb = vec3( 0.0 ); gsxSpecK = 0.0; }",
   "#endif",
+  "#else",
+  // the lite tier draws no pattern: a textured zone is a little rougher and darker, a moulded channel a dark line
+  "  if ( vGsxT.x > 0.02 ) {",
+  "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
+  "    float tK = tQ.x > 7.5 ? 2.0 * ( 1.0 - smoothstep( 0.3, 0.8, abs( tQ.y ) ) ) : ( tQ.x > 5.5 ? 0.5 : 1.0 );",
+  "    roughnessFactor += 0.1 * tW * min( tK, 1.0 ); diffuseColor.rgb *= 1.0 - 0.16 * tW * tK; gsxSpecK *= 1.0 - 0.2 * tW * tK;",
+  "  }",
   "#endif",
   "  roughnessFactor = clamp( roughnessFactor, 0.04, 1.0 );",
   "}",
@@ -843,7 +864,7 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr24" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr25" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrKeyW() { return gsxPrKey() + "W"; }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // Lens coatings (2026-12-21). Scope objectives keep the green reflection that turns blue toward the rim (230 nm

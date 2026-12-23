@@ -1,127 +1,192 @@
-// Gunsemble realism pass (2026-12-06), striker pistol: one moulded polymer frame traced against a Glock 17
-// side view (short beavertail, concave web, squared trigger guard, grip bottom cut level with the bore the way
-// the real frames are), with the open magwell, the front-strap cut-out and the magazine-catch dish. The grip
-// still follows the app's own grip functions (length, finger humps, competition flare, slimline width), so
-// every option keeps working. Magazines, base pads and magwells are sheared to sit on the new level bottom.
-var GSX_GK = 0.31; // grip bottom: t_b(e) = E + GSX_GK * (e - 25), about 2 degrees nose-down from level
-function gsxTb(E, e) { return E + GSX_GK * (e - 25); }
+// Gunsemble photoreal pass, striker pistol: the frame, moulded in one piece and laid out to a real pistol (layout
+// table GSX_PS and the reference in real_pistol_slide.js). Its side outline is traced from the photograph: short
+// beavertail over a deep web, the swell low on the back strap, a straight front strap raked 21 degrees with the
+// lip of the magazine well flaring at its foot, the big squared trigger guard with its undercut, and the dust
+// cover with the accessory rail moulded into it. The grip's bottom is cut level with the bore, as on the real
+// frames. Grip length, finger humps, competition flare, slimline width and the rail options work as before.
+// Magazines, base pads and magwells are sheared to sit on the level bottom.
+function gsxGk() { return _5 / D5; }   // a level line in grip coordinates: t rises by this much per mm of e
 function gsxGT(x, y) { return -(x - dT[0]) * _5 - (y - dT[1]) * D5; }
 function gsxGE(x, y) { return -(x - dT[0]) * D5 + (y - dT[1]) * _5; }
-// grip-space ellipsoid (t along the grip, e front to back, z across)
-function gsxGripEll(tc, ec, zc, rt, re, rz) {
-  var p = Mr(tc, ec), R = Math.max(rt, re);
-  return {
-    f: function (x, y, z) {
-      var a = (gsxGT(x, y) - tc) / rt, b = (gsxGE(x, y) - ec) / re, c = (z - zc) / rz;
-      var k0 = Math.sqrt(a * a + b * b + c * c), a1 = a / rt, b1 = b / re, c1 = c / rz, k1 = Math.sqrt(a1 * a1 + b1 * b1 + c1 * c1) || 1e-9;
-      return k0 * (k0 - 1) / k1;
-    },
-    b: [p[0] - R, p[1] - R, zc - rz, p[0] + R, p[1] + R, zc + rz]
-  };
-}
 function gsxPistolFrame(t) {
   t = t || {};
-  var E = t.end ?? ff, dL = t.dL ?? 0, rail = t.rail ?? "full", slim = !!t.slim, fingers = !!t.fingers, comp = !!t.comp;
-  var o = slim ? 13.25 * GH : 13.25, c = OMe, l = 168 + dL, ext = comp ? 6 : 0;
-  var EF = gsxTb(E, 0), EB = gsxTb(E, 50);
-  var cfgF = { E: EF, slim: slim, fingers: false, comp: comp }, cfgB = { E: EB, slim: slim, fingers: false, comp: comp };
-  var hump = function (tt) {
-    var r = 0;
-    if (fingers) [35, 54].forEach(function (n) { if (n < EF - 10) r -= 3.2 * Math.exp(-(((tt - n) / 4.6) * ((tt - n) / 4.6))); });
-    return r;
+  var P = GSX_PS, E = t.end ?? ff, dL = t.dL ?? 0, rail = t.rail ?? "full", slim = !!t.slim, fingers = !!t.fingers, comp = !!t.comp;
+  var L = Ds.SLIDE_LEN + dL, F = L + P.fFront, c = P.fTop, K = gsxGk(), ext = comp ? 6 : 0;
+  var sx = slim ? GH : 1, sg = slim ? 0.84 : 1;
+  var hwD = P.fwD * sx, hwB = P.fwB * sx, db = rail === "none" ? -23.8 : P.dcBot;
+  var tb = function (e) { return E + K * (e - 25) + ext; };          // the bottom, level with the bore
+  var yBot = Mr(tb(25), 25)[1];
+  // ---- the straps, in grip coordinates (t down the grip, e back from the front strap)
+  var tHB = tb(51) - 7.1, t0 = Math.max(24, tHB - 58);
+  var hump = gsxTab([[0, 0], [0.15, 0.17], [0.22, 0.37], [0.385, 0.65], [0.52, 0.87], [0.68, 1], [0.8, 1], [0.93, 0.72], [1, 0.42]]);
+  var web = gsxTab([[11, 51.5], [14, 50.5], [18, 49.85], [22, 49.4], [26, 49.2]]);
+  var back = function (tt) {
+    var e = web(tt);
+    if (tt > t0) e += 4.75 * hump((tt - t0) / (tHB - t0));
+    if (comp && tt > tHB - 9) e += 4.6 * gsxSm((tt - tHB + 9) / 9);
+    return e;
   };
-  var front = function (tt) { return Ene(cfgF, tt) + hump(tt); };
-  var back = function (tt) { return Ine(cfgB, tt); };
-  var xt = comp ? -10.5 : -5.2;
-  // ---- side profile, world coordinates
-  var pts = [], P = function (q, r) { pts.push(r ? [q[0], q[1], r] : [q[0], q[1]]); };
-  P([l, c + 0.38], 0.9);
-  P([0.6, c + 0.38], 0.4);
-  P([-0.4, c]);
-  P([xt + 1.6, c - 0.9], 2.6);
-  P([xt, c - 4.2], 2.4);
-  var A = [xt + 3.6, c - 6.6], B = Mr(13, back(13));
-  P(A);
-  var a1 = [A[0] + 6.5, A[1] - 1.4], b1 = [B[0] + 7.5 * _5, B[1] + 7.5 * D5];
-  for (var k = 1; k < 12; k++) {
-    var s = k / 12, u = 1 - s;
-    P([u * u * u * A[0] + 3 * u * u * s * a1[0] + 3 * u * s * s * b1[0] + s * s * s * B[0], u * u * u * A[1] + 3 * u * u * s * a1[1] + 3 * u * s * s * b1[1] + s * s * s * B[1]]);
-  }
-  var tB = gsxTb(E, back(EB)) + ext, tF = gsxTb(E, front(EF)) + ext;
-  for (var tt = 13; tt < tB - 3; tt += 2) P(Mr(tt, back(tt)));
-  P(Mr(tB, back(tB)), comp ? 3 : 5);
-  P(Mr(tF, front(tF)), comp ? 2 : 2.6);
-  for (var t2 = tF - 2; t2 > 0; t2 -= 1.5) P(Mr(t2, front(t2)));
-  P(Mr(0, front(0)));
-  P([67.8, -31.4], 2.2);
-  P([113, -30.5], 2);
-  P([118.5, -22.6], 1.6);
-  P([l, -22.6], 1.8);
-  var S = gsxShape(pts, 0, 0.3);
+  var tF = tb(-2), fEnd = tF - 15.2;
+  var front = function (tt) {
+    var e = 0.2;
+    if (fingers) [33, 53].forEach(function (n) { if (n < fEnd - 6) e -= 3.0 * Math.exp(-(((tt - n) / 4.4) * ((tt - n) / 4.4))); });
+    if (tt > fEnd) e -= (comp ? 5.6 : 2.9) * gsxSm((tt - fEnd) / 12.5);
+    return e;
+  };
+  // ---- side outline, traced from the photograph (world mm)
+  var o = [], W = function (x, y, f) { o.push(f ? [x, y, f] : [x, y]); }, G = function (tt, ee, f) { var q = Mr(tt, ee); W(q[0], q[1], f); };
+  var xt = comp ? 5 : 0, tg = function (x) { return x < 3 ? x - xt * gsxSm((3 - x) / 6) : x; };
+  W(F, c, "cs");
+  [[0.6, -11.7], [-0.5, -12.1], [-2.1, -13.2], [-3.0, -16.1], [-3.0, -17.4], [-2.7, -18.3], [-1.7, -19.3], [2.5, -19.6], [4.9, -20.3], [8.0, -22.0], [10.3, -24.0], [12.2, -26.4], [13.5, -29.0], [14.4, -33.5], [14.2, -36.6]]
+    .forEach(function (q) { W(tg(q[0]), q[1]); });
+  var tt;
+  for (tt = 18; tt < tHB - 3; tt += 4) G(tt, back(tt));
+  G(tHB, back(tHB));
+  // heel, level bottom, toe
+  G(tb(48.5) - 5.0, 48.5 + (comp ? 4.2 : 0)); G(tb(43.8) - 2.2, 43.8 + (comp ? 3 : 0)); G(tb(40.4), 40.4 + (comp ? 2 : 0), "s");
+  var fl = comp ? 2.7 : 0;
+  G(tb(-1.6 - fl), -1.6 - fl); G(tb(-2.4 - fl) - 0.5, -2.4 - fl); G(tb(-2.7 - fl) - 2.0, -2.7 - fl);
+  if (fingers || comp) { for (tt = tF - 6; tt > 21; tt -= 2.5) G(tt, front(tt)); }
+  else { G(tb(-0.6) - 9.4, -0.6); G(fEnd, 0.2, "s"); }
+  G(20.4, 0.2);
+  // undercut behind the trigger guard, the rear and top of the guard's opening, dust cover
+  W(59.4, -59.7); W(61.2, -56.2); W(63.1, -54.4); W(66.0, -53.1); W(69.0, -51.2); W(70.5, -48.7); W(69.7, -45.8);
+  W(68.8, -43.1); W(68.6, -40.7); W(69.0, -38.3); W(69.8, -36.3); W(70.7, -35.8, "s"); W(85.6, -29.1); W(95.5, -28.0); W(101.0, -27.5, "s");
+  W(121.7, -27.5); W(123.5, -27.1);
+  if (rail === "none") { W(127, -25.3); W(131, -24.1); W(135, db, "s"); W(F - 3.0, db); W(F - 1.2, db + 1.6); W(F - 0.4, db + 3.6); }
+  else { W(128.5, db, "s"); W(F - 3.6, db); W(F - 3.1, db + 0.8); W(F - 2.4, db + 3.0); W(F - 1.3, db + 4.0); W(F - 0.5, db + 6.0); }
+  W(F, -15, "s");
+  var S = GSXS.shape(gsxCurve(o, true, 0.5), 0.3);
   // ---- width and edge rounding
-  var cfgW = { E: E, slim: slim, fingers: false, comp: comp };
-  var frac = function (tt, ee) { var f0 = front(tt), b0 = back(Math.max(tt, 13)); return Math.min(1, Math.max(0, (ee - f0) / Math.max(1, b0 - f0))); };
+  var frac = function (tt, ee) { var f0 = front(tt), b0 = back(Math.max(tt, 11)); return Math.min(1, Math.max(0, (ee - f0) / Math.max(1, b0 - f0))); };
+  var gW = function (f) { return (f < 0.58 ? 12.9 + 2.1 * Math.sin(Math.PI / 2 * f / 0.58) : 13.5 + 1.5 * Math.cos(Math.PI / 2 * (f - 0.58) / 0.42)) * sg; };
   var wf = function (x, y) {
-    var tt = gsxGT(x, y), ee = gsxGE(x, y), g = gsxSm((tt + 2) / 12);
-    var wTop = o;
-    if (x < 4) wTop = o - (slim ? 1.1 : 1.7) * gsxSm((4 - x) / (4 - xt));
-    if (g <= 0) return wTop;
-    var tc = Math.max(-9, tt);
-    cfgW.E = gsxTb(E, ee);
-    var wg = Rpt(cfgW, tc) * Ept(cfgW, frac(tc, ee));
-    return wTop + (wg - wTop) * g;
+    var wU = hwB - (hwB - hwD) * gsxSs(-0.7, 0.7, x - 129.2 - Math.max(0, y + 15) * 1.333);     // the dust cover is a step narrower
+    if (x < 6) wU -= (slim ? 1.2 : 1.9) * gsxSm((6 - x) / 9);
+    var tt = gsxGT(x, y), g = gsxSm((tt - 1) / 13);
+    if (g <= 0) return wU;
+    var ee = gsxGE(x, y), wg = gW(frac(tt, ee));
+    if (comp) wg += 3.0 * gsxSm((tt - (tb(ee) - 9)) / 9);
+    return wU + (wg - wU) * g;
   };
   var rf = function (x, y) {
-    var tt = gsxGT(x, y), ee = gsxGE(x, y), g = gsxSm((tt - 3) / 10);
-    var rTop = y > c - 2.2 ? 0.7 : 2.3;
-    if (x < 8) rTop = Math.max(rTop, 3.4 * gsxSm((8 - x) / 6));
-    if (g <= 0) return rTop;
-    var rg = 5.6 + 3.6 * gsxSm(frac(tt, ee));
-    if (tt > gsxTb(E, ee) + ext - 6) rg = Math.min(rg, 4.2);
-    return rTop + (rg - rTop) * g;
+    var rLow = 4.2 + ((rail === "none" ? 3.2 : 0.9) - 4.2) * gsxSs(121, 128, x);
+    var rU = 0.7 + (rLow - 0.7) * gsxSs(c - 2.5, c - 7, y);
+    if (x < 8) rU = Math.max(rU, 3.2 * gsxSm((8 - x) / 7));
+    var tt = gsxGT(x, y), g = gsxSm((tt - 3) / 11);
+    if (g <= 0) return rU;
+    var ee = gsxGE(x, y), rg = 6.3 + 2.7 * gsxSm(frac(tt, ee)), dB = tb(ee) - tt;
+    if (dB < 7) rg = Math.min(rg, 1.3 + (rg - 1.3) * gsxSm((dB - 1) / 6));
+    return rU + (rg - rU) * g;
   };
   var body = GSXS.extrude(S, wf, rf);
-  // ---- squared trigger guard, moulded in
-  var gw = slim ? 5.7 : 6.4;
-  var outer = GSXS.fillet([[106, -24, 0], [110.6, -28.6, 1.5], [110.6, -58.4, 2.6], [103, -61.3, 0], [76, -61.4, 0], [66.4, -60.2, 3], [60.6, -56.2, 0], [58.1, -50, 0], [58.4, -43.5, 0], [64, -35, 0], [80, -27.5, 0]]);
-  var inner = GSXS.fillet([[104.6, -29.4, 0], [104.6, -53.6, 3.8], [101.2, -56.3, 0], [76, -56.4, 0], [69.4, -55.6, 3], [65.4, -52.6, 0], [63.6, -47.5, 0], [64.2, -40, 0], [70, -29.4, 0]]);
-  var guard = GSXS.extrude(GSXS.shape([outer, inner], 0.3), gw, 2.5);
-  var frame = GSXS.blend(1.6, body, guard);
-  // ---- cuts: magwell, front-strap cut-out, magazine-catch dish, open top
-  var hzM = slim ? 8.3 : 11.7;
-  var cav = {
+  // ---- trigger guard: a ring between the traced outer and inner lines, joined to the frame with fillets
+  var gO = gsxCurve([[62.6, -52.2], [66.0, -53.1], [69.3, -53.3], [73.3, -55.5], [75.9, -56.4], [78.6, -57.0, "s"], [117.1, -55.9], [118.0, -55.0], [118.0, -53.5],
+    [116.9, -50.7], [116.0, -46.0, "s"], [115.8, -35.4], [117.1, -31.3], [118.7, -29.3], [121.7, -27.5], [123.5, -27.1], [125.5, -24.8, "cs"], [64, -24.8, "cs"], [60.5, -48, "cs"]], true, 0.5);
+  var gI = gsxCurve([[109.9, -42.9], [109.6, -34.8], [108.3, -32.1], [105.9, -29.5], [103.4, -28.0], [101.0, -27.5], [97.5, -26.3], [92, -25.4, "s"], [80, -25.4], [72, -28.5], [66.6, -35],
+    [66.4, -40], [67.0, -43], [68.3, -44.6], [69.8, -45.9], [71.5, -48.2], [72.8, -49.5], [75.7, -51.3], [78.6, -52.2, "s"], [101.0, -51.8], [103.7, -51.5], [106.3, -50.0], [107.7, -48.5], [109.2, -46.0]], true, 0.5);
+  var guard = GSXS.extrude(GSXS.shape([gO, gI], 0.3), slim ? 6.4 : 7.4, 2.2);
+  var frame = GSXS.blend(1.2, body, guard);
+  // ---- cuts
+  var cuts = [];
+  // magazine well, open from the level bottom up into the slide's channel
+  var hzM = slim ? 8.0 : 11.4;
+  cuts.push({
     f: function (x, y, z) {
-      var tt = gsxGT(x, y), ee = gsxGE(x, y), ts = tt - GSX_GK * (ee - 25) - ext;
-      var fl = gsxSm((ts - (E - 5)) / 5), flc = comp ? gsxSm((ts - E + 1) / 6) : 0;
-      var e0 = 8.6 - 1.6 * fl - 5 * flc, e1 = 41.4 + 1.6 * fl + 5 * flc, hz = hzM + 1.3 * fl + 2.6 * flc;
-      var dt = Math.max((E - 16) - ts, ts - (E + ext + 20)), de = Math.max(e0 - ee, ee - e1), dz = Math.abs(z) - hz;
-      var ox = Math.max(dt, 0), oy = Math.max(de, 0), oz = Math.max(dz, 0);
-      return Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(Math.max(dt, de, dz), 0);
+      var tt = gsxGT(x, y), ee = gsxGE(x, y), ts = tt - K * (ee - 25) - ext;
+      var fw = gsxSm((ts - (E - 5)) / 5), fc = comp ? gsxSm((ts - E + 1) / 6) : 0;
+      var e0 = 3.1 - 1.0 * fw - 5 * fc, e1 = 35.9 + 1.2 * fw + 5 * fc, hz = hzM + 0.8 * fw + 2.6 * fc, r = 3.2;
+      var de = Math.max(e0 - ee, ee - e1) + r, dz = Math.abs(z) - hz + r, oe = Math.max(de, 0), oz = Math.max(dz, 0);
+      var d2 = Math.sqrt(oe * oe + oz * oz) + Math.min(Math.max(de, dz), 0) - r;
+      return Math.max(d2, -22 - tt, ts - (E + ext + 20));
     },
     b: (function () {
-      var q = [Mr(E - 40, 4), Mr(E - 40, 46), Mr(E + 30, 4), Mr(E + 30, 46)], xs = q.map(function (p) { return p[0]; }), ys = q.map(function (p) { return p[1]; });
+      var q = [Mr(-24, -4), Mr(-24, 43), Mr(E + ext + 34, -4), Mr(E + ext + 34, 43)], xs = q.map(function (p) { return p[0]; }), ys = q.map(function (p) { return p[1]; });
       return [Math.min.apply(null, xs), Math.min.apply(null, ys), -hzM - 5, Math.max.apply(null, xs), Math.max.apply(null, ys), hzM + 5];
     })()
-  };
-  var cuts = [cav];
-  if (!fingers && !comp && !slim) cuts.push(gsxGripEll(tF + 1.2, front(tF) + 1.5, 0, 5.2, 8.5, 6.6));
-  var mc = Mr(Tne, BMe), wz = wf(mc[0], mc[1]);
-  cuts.push(GSXS.ellipsoid(mc[0], mc[1], -(wz + 5.2 - 1.3), 9.5, 9.5, 5.2));
-  // textured grip panel (sides, front and back strap): a smooth band below the beavertail and above the bottom
-  var panel = function (x, y, z) {
-    var tt = gsxGT(x, y), ee = gsxGE(x, y);
-    return Math.max(16 + (50 - ee) * 0.2 - tt, tt - (gsxTb(E, ee) + ext - 3.2), (front(tt) - 2.5) - ee);
-  };
-  var base = frame, raised = {
-    f: function (x, y, z) { var d = base.f(x, y, z); if (d > 1.5 || d < -1.5) return d; return d - 0.16 * gsxSm(-panel(x, y, z) / 1.4 + 0.5); },
-    b: base.b
-  };
-  frame = GSXS.sub(raised, 0.7, ...cuts);
-  var part = gsxPart().split("frameTex", "frame", frame, 0.75, { lip: 1.3 }, panel);
-  part.kit("frame", I2(z(121, 143, -21.4, -16.8, o - 0.35, o + 0.55, 0.5)));
+  });
+  // the channel the slide's underside runs in, and the slot the trigger hangs through
+  var hc = slim ? 7.0 : 8.2;
+  cuts.push(GSXS.box(1.6, 127, -21.4, c + 6, -hc, hc, 0.7));
+  cuts.push(GSXS.box(120, F + 6, -20.6, c + 6, -hc, hc, 0.7));
+  cuts.push(GSXS.box(75.8, 87.4, -37, -17.6, -4.7, 4.7, 0.6));
+  // the hollow behind the magazine well, open at the bottom
+  cuts.push({
+    f: function (x, y, z) {
+      var tt = gsxGT(x, y), ee = gsxGE(x, y), ts = tt - K * (ee - 25) - ext, r = 3;
+      var de = Math.max(38.9 - ee, ee - 46.9) + r, dz = Math.abs(z) - (slim ? 5.6 : 7.6) + r, oe = Math.max(de, 0), oz = Math.max(dz, 0);
+      return Math.max(Math.sqrt(oe * oe + oz * oz) + Math.min(Math.max(de, dz), 0) - r, (E - 20) - ts, ts - (E + ext + 20));
+    },
+    b: (function () {
+      var q = [Mr(E - 34, 36), Mr(E - 34, 50), Mr(E + ext + 34, 36), Mr(E + ext + 34, 50)], xs = q.map(function (p) { return p[0]; }), ys = q.map(function (p) { return p[1]; });
+      return [Math.min.apply(null, xs), Math.min.apply(null, ys), -9, Math.max.apply(null, xs), Math.max.apply(null, ys), 9];
+    })()
+  });
+  // slide lock recesses, thumb rests, the dish round the magazine catch, pin holes
+  var rec = gsxShape([[103.6, -12.9, 1.2], [88.6, -12.9, 2.6], [85.6, -17, 3], [86.2, -22.6, 3.4], [90, -26.2, 3], [97.6, -26.4, 3.4], [102.4, -22.4, 3.2]], 0, 0.3);
+  cuts.push(GSXS.extrude(rec, 3, 0.9, hwB + 3 - 1.0), GSXS.extrude(rec, 3, 0.9, -(hwB + 3 - 1.0)));
+  var ws = wf(36, -36.5);
+  cuts.push(GSXS.ellipsoid(36, -36.5, ws + 4.2, 20.3, 6.45, 5), GSXS.ellipsoid(36, -36.5, -(ws + 4.2), 20.3, 6.45, 5));
+  var wc = wf(P.catchC[0], P.catchC[1]);
+  cuts.push(GSXS.ellipsoid(P.catchC[0] + 0.6, P.catchC[1] - 0.4, -(wc + 4.6), 11.5, 9.5, 5.6));
+  [[P.pinT, 2.15], [P.pinL, 1.6], [P.pinH, 2.15]].forEach(function (q) { cuts.push(GSXS.cyl("z", -20, 20, q[0][0], q[0][1], q[1])); });
+  // accessory rail moulded into the dust cover: a groove along each side with the rail's lip below it, one cross slot
   var w = Cne(dL, rail);
-  if (w) part.kit("frame", _pt(w[0], w[1], rail === "short" ? 2 : 5));
-  return part.out();
+  if (w) {
+    var lipW = slim ? 9.6 : 10.6, flo = lipW - 1.0;
+    var RS = gsxShape([[flo, -18.6], [flo, -20.3], [lipW, -21.3], [lipW, -24.5], [lipW - 2.0, db], [lipW - 2.0, db - 4], [hwD + 6, db - 4], [hwD + 6, -18.6]], 0, 0.2);
+    var x0 = w[0];
+    cuts.push({ f: function (x, y, z) { var d = RS.d(Math.abs(z), y), q = x0 - x; return q > 0 ? (d > 0 ? Math.sqrt(d * d + q * q) : Math.max(d, q)) : d; }, b: [x0, db - 4, -hwD - 6, F + 6, -18.6, hwD + 6] });
+    cuts.push(GSXS.box(F - 26.4, F - 22.9, db - 3, db + 1.9, -hwD - 3, hwD + 3, 0.3));
+  }
+  frame = GSXS.sub(frame, 0.45, ...cuts);
+  // ---- moulded grip texture: square studs on the sides and the front strap, staggered columns round the back strap,
+  // and the channel that runs down beside the back strap. Each vertex takes the stud whose cell it stands in, so a
+  // zone ends between studs. Coordinates: along the grip, and across it measured on the surface.
+  var PT = 2.2, zOut = (hzM + 12.9 * sg) / 2, tS0 = 19.5, tS1 = fEnd + 0.7, tB0 = 22.5, tB1 = tHB - 8;
+  var eF = function (tt) { return 11.9 - 0.052 * (tt - 9) + (fingers ? 1.2 : 0); };
+  var dG = function (tt) { return 5.5 + 2.8 * gsxSm((tt - 14) / 16); };
+  var wrap = function (x, y, z) {
+    // distance from the strap's centre line, measured round the surface
+    var ww = wf(x, y), rr = Math.min(rf(x, y), ww), qx = S.d(x, y) + rr, qy = Math.abs(z) - ww + rr, s;
+    if (qx <= 0) s = ww - rr + rr * Math.PI / 2 - qx;
+    else if (qy <= 0) s = Math.abs(z);
+    else s = ww - rr + rr * (Math.PI / 2 - Math.atan2(qx, qy));
+    return z < 0 ? -s : s;
+  };
+  var tex = function (x, y, z, nx, ny, nz) {
+    if (y > -31) return null;
+    var tt = gsxGT(x, y), ee = gsxGE(x, y);
+    if (tt < 13 || tt > tb(ee) - 4) return null;
+    var ne = -D5 * nx + _5 * ny, bk = back(tt), dep = bk - ee, s, i, vc;
+    if (dep < 9.2 && ne > -0.2 && nz * z >= -0.02) {
+      // back strap: columns 2.2 mm apart, every other column half a pitch down
+      s = wrap(x, y, z); i = Math.round(s / PT);
+      if (Math.abs(i) <= 6) {
+        var od = Math.abs(i) % 2 ? 0.5 : 0;
+        vc = (Math.round(tt / PT - od) + od) * PT;
+        return vc > tB0 && vc < tB1 ? [1007, s, tt] : null;
+      }
+      var u8 = dep - dG(tt);
+      if (Math.abs(u8) < 1.15 && tt > 15 && Math.abs(s) > 15.6) return [1008, u8, tt, Math.min(1, (tt - 15) / 4, (tb(ee) - 9 - tt) / 5)];
+      return null;
+    }
+    if (ee < front(tt) + 7 && ne < 0.2 && nz * z >= -0.02) {
+      // front strap: four columns each side of the centre line
+      s = wrap(x, y, z);
+      if (Math.abs(s) < 4 * PT) { vc = (Math.floor(tt / PT) + 0.5) * PT; return vc > tS0 && vc < tS1 ? [1006, s, tt] : null; }
+      return null;
+    }
+    if (Math.abs(nz) > 0.9 && nz * z > 0 && Math.abs(z) > zOut) {
+      var uc = (Math.floor(ee / PT) + 0.5) * PT, pc;
+      vc = (Math.floor(tt / PT) + 0.5) * PT; pc = Mr(vc, uc);
+      if (pc[1] < -46.2 && pc[1] > yBot + 15.2 && uc > eF(vc) + 0.7 && uc < back(vc) - 11.8) return [1006, ee, tt];
+      var u9 = dep - dG(tt);
+      if (Math.abs(u9) < 1.15 && tt > 15) return [1008, u9, tt, Math.min(1, (tt - 15) / 4, (tb(ee) - 9 - tt) / 5)];
+    }
+    return null;
+  };
+  return gsxPart().sdf("frame", frame, 0.75, { lip: 1.3, tex: tex }).out();
 }
 // ---- magazines, base pads and magwells: shear everything below the grip so it sits on the level bottom
 function gsxGripShear(list, lift) {
@@ -136,12 +201,12 @@ function gsxGripShear(list, lift) {
       if (q <= 0) continue;
       var sv = q >= 1 ? 1 : q * q * (3 - 2 * q), ds = q >= 1 ? 0 : 6 * q * (1 - q) / (T1 - T0);
       var up = lf ? lf.up * (1 - Math.min(1, Math.max(0, (tt - lf.t0) / (lf.t1 - lf.t0)))) : 0;
-      var sh = GSX_GK * (ee - 25), t2 = tt + sh * sv - up, p = Mr(t2, ee);
+      var sh = gsxGk() * (ee - 25), t2 = tt + sh * sv - up, p = Mr(t2, ee);
       P.setXY(i, p[0], p[1]);
       if (Nn) {
         var nx = Nn.getX(i), ny = Nn.getY(i), nz = Nn.getZ(i);
         var nt = -_5 * nx - D5 * ny, ne = -D5 * nx + _5 * ny, det = 1 + sh * ds;
-        var mt = nt / det, me = (-GSX_GK * sv * nt + det * ne) / det;
+        var mt = nt / det, me = (-gsxGk() * sv * nt + det * ne) / det;
         var wx = -_5 * mt - D5 * me, wy = -D5 * mt + _5 * me, L = Math.sqrt(wx * wx + wy * wy + nz * nz) || 1;
         Nn.setXYZ(i, wx / L, wy / L, nz / L);
       }
