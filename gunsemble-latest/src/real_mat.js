@@ -107,40 +107,55 @@ function gsxLaminate() {
   }, !0);
 }
 
-// ---- scroll engraving (break-action receiver side panels): a field of tight spirals with bright-cut shading lines
-// procedural scroll engraving height field (1 = polished surface, 0 = bottom of a cut)
+// ---- scroll engraving (break-action receiver side panels), redrawn 2026-12-23 to read as English scroll rather than a
+// wallpaper of snails: separate scrolls of different sizes (1.4 to 2.2 turns, either hand) cut as thin lines with
+// bright-cut shading hatched on one side of each line, the outer turn broken into leaf lobes with veins, a polished
+// eye at each centre, and a punched (matted) background between the scrolls, as on real hand engraving.
+// procedural height field (1 = polished surface, 0 = bottom of a cut), tileable
 function gsxScrollField(S) {
-  var key = "s" + S; gsxScrollField.c = gsxScrollField.c || {};
+  var key = "s2" + S; gsxScrollField.c = gsxScrollField.c || {};
   if (gsxScrollField.c[key]) return gsxScrollField.c[key];
   var seed = 9137, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  var G = 5, C = [];
+  var G = 4, C = [];
   for (var j = 0; j < G; j++) for (var i = 0; i < G; i++) {
-    C.push({ x: (i + 0.15 + 0.7 * rnd()) / G, y: (j + 0.15 + 0.7 * rnd()) / G, dir: rnd() < 0.5 ? 1 : -1, ph: rnd(), lam: (0.022 + 0.012 * rnd()) / G * 5, rot: rnd() * 6.283 });
+    var R = (0.5 + 0.22 * rnd()) / G, T = 1.6 + 0.8 * rnd();
+    C.push({ x: (i + 0.3 + 0.4 * rnd()) / G, y: (j + 0.3 + 0.4 * rnd()) / G, dir: rnd() < 0.5 ? 1 : -1, rot: rnd() * 6.283, R: R, lam: R / (T + 0.6), lobes: 5 + Math.floor(rnd() * 4) });
   }
   var H = new Float32Array(S * S), TWO_PI = Math.PI * 2;
   var sm = function (a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  var frac = function (x) { return x - Math.floor(x); };
+  var hash = function (x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
   for (var py = 0; py < S; py++) for (var px = 0; px < S; px++) {
-    var u = px / S, v = py / S, best = [1e9, 1e9], bi = [0, 0], bd = [[0, 0], [0, 0]];
+    var u = px / S, v = py / S, best = 1e9, bk = 0, bdx = 0, bdy = 0;
     for (var k = 0; k < C.length; k++) {
       var dx = u - C[k].x, dy = v - C[k].y;
       dx -= Math.round(dx); dy -= Math.round(dy);
-      var d = dx * dx + dy * dy;
-      if (d < best[0]) { best[1] = best[0]; bi[1] = bi[0]; bd[1] = bd[0]; best[0] = d; bi[0] = k; bd[0] = [dx, dy]; }
-      else if (d < best[1]) { best[1] = d; bi[1] = k; bd[1] = [dx, dy]; }
+      var d = Math.sqrt(dx * dx + dy * dy) / C[k].R;
+      if (d < best) { best = d; bk = k; bdx = dx; bdy = dy; }
     }
-    var cut = 0, wsum = 0;
-    for (var q = 0; q < 2; q++) {
-      var c = C[bi[q]], dx2 = bd[q][0], dy2 = bd[q][1], r = Math.sqrt(dx2 * dx2 + dy2 * dy2);
-      var th = (Math.atan2(dy2, dx2) + c.rot) * c.dir;
-      var s = r / c.lam - th / TWO_PI + c.ph, f = s - Math.floor(s);
-      var g = 1 - sm(0.06, 0.13, Math.abs(f - 0.5));           // the spiral cut
-      var core = sm(0.004, 0.012, r);                          // open centre
-      // fine shading cuts across the spiral band (bright-cut look)
-      var hz = r / c.lam * 0 + th * 26 * Math.max(0.35, Math.min(1, r / (c.lam * 2))), hh = hz - Math.floor(hz); var sh = (1 - sm(0.12, 0.3, Math.abs(hh - 0.5))) * sm(0.58, 0.64, f) * (1 - sm(0.8, 0.9, f));
-      var w = q === 0 ? 1 : 1 - sm(0, 0.025, Math.sqrt(best[1]) - Math.sqrt(best[0]));
-      cut += w * Math.max(g * core, sh * 0.55 * core); wsum += w;
+    var c = C[bk], r = Math.sqrt(bdx * bdx + bdy * bdy), cut = 0;
+    var th = Math.atan2(bdy, bdx) * c.dir + c.rot, a = frac(th / TWO_PI);
+    var lobe = frac(a * c.lobes), Rl = c.R * (0.84 + 0.16 * Math.pow(Math.sin(Math.PI * lobe), 0.5));
+    if (r < Rl + 0.004) {
+      var sp = r / c.lam - a, f = frac(sp);
+      var line = 1 - sm(0.06, 0.12, Math.abs(f - 0.5));
+      // hatched bright-cut shading on one side of each line, the hatch pitch about constant along the curve
+      var hz = a * TWO_PI * r * S / 2.6, hh = frac(hz);
+      var hatch = (1 - sm(0.12, 0.32, Math.abs(hh - 0.5))) * sm(0.55, 0.6, f) * (1 - sm(0.72, 0.84, f));
+      var outer = r > Rl - c.lam * 0.9;
+      if (outer) {
+        // the outer turn is leaves: edge line on the lobes, veins from each lobe toward the centre
+        var edge = 1 - sm(0.0016, 0.0034, Math.abs(r - Rl));
+        var vein = (1 - sm(0.025, 0.07, Math.abs(lobe - 0.5))) * sm(Rl - c.lam * 0.85, Rl - c.lam * 0.45, r) * 0.6, notch = (1 - sm(0.03, 0.09, Math.min(lobe, 1 - lobe))) * sm(Rl - c.lam * 0.7, Rl - c.lam * 0.2, r);
+        cut = Math.max(edge, vein, notch, line * sm(Rl - c.lam * 0.6, Rl - c.lam * 0.9, r));
+      } else cut = Math.max(line, hatch * 0.6);
+      cut *= sm(c.lam * 0.12, c.lam * 0.3, r);          // polished eye at the centre
+    } else {
+      // punched background between the scrolls
+      var gx = Math.floor(u * S / 1.3), gy = Math.floor(v * S / 1.3);
+      cut = 0.28 + 0.22 * hash(gx, gy);
+      cut *= sm(Rl + 0.002, Rl + 0.007, r);
     }
-    cut /= wsum;
     H[py * S + px] = 1 - cut;
   }
   gsxScrollField.c[key] = H;
