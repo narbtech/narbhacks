@@ -781,3 +781,15 @@ rep('(0,Dn.jsx)(VKe,{}),', '(0,Dn.jsx)(VKe,{}),gsxPkStage(t,e),')
 rep('E=Math.max(0,55-C.getSize(new G).length()/2)', 'E=Math.max(0,(typeof gsxPkUi!=="undefined"&&gsxPkUi.open?82:55)-C.getSize(new G).length()/2)')
 rep('(0,ml.jsxs)("div",{className:xe("pointer-events-none absolute bottom-4 left-4 z-20 flex flex-col items-center gap-1.5",r?"right-[404px]":"right-4"),children:',
     '(0,ml.jsxs)("div",{"data-gsx-pkhide":"",className:xe("pointer-events-none absolute bottom-4 left-4 z-20 flex flex-col items-center gap-1.5",r?"right-[404px]":"right-4"),children:')
+
+# ---------- hammer-fired pistol drawn to the CZ 75 SP-01 (2026-12-23, real_hammer_frame.js): the slide rides inside
+# the frame's walls, the dust cover carries its own rail, the guard and trigger are the CZ's. The light sits on that
+# rail (RAIL_Y 9.4 mm higher than the base app's hung-on rail); the trigger pin moves back to where the CZ's trigger
+# hangs; the trigger bar goes up with the opening. An error in any of these falls back to the base drawing. Kept after
+# the longoptic slide edits, which rewrite o8e's first line.
+hook('x8e','gsxHfFrame')
+hook('o8e','gsxHfSlide')
+hook('I8e','gsxHfTrigger')
+hookpost('P8e','gsxHfBar')
+rep('RAIL_Y:-36,RAIL_X0:122,GUARD_FRONT:116', 'RAIL_Y:-26.6,RAIL_X0:122,GUARD_FRONT:116')
+rep('TRIGGER_PIN:[92,-27.5]', 'TRIGGER_PIN:[84.2,-24.6]')
