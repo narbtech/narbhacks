@@ -6095,11 +6095,15 @@ function gsxShopTarget(res) { if (res && res.kind === "product" && res.query) re
 // ---------- classic (M1A / M14 pattern): the operating-rod handle as the real hook-shaped block (2026-12-23) ----------
 // Shape only, after Springfield Armory's own right-side photo of the M1A Standard Issue. The base drew the handle as a
 // round knob with five grooves standing on a small block; the real handle is a flat-faced block on the rod: its top
-// slopes down to the rear, the front face is straight and a finger hook is cut under the front. Same place, the
-// same rod, spring sleeve and piston end as the base (copied from base c9e), so the action still reads the same.
+// slopes down to the rear, the front face is straight and a finger hook is cut under the front. The same rod,
+// spring sleeve and piston end as the base (copied from base c9e), so the action still reads the same.
+// Where it sits (12-23, second pass): with the bolt closed the real handle stands just behind the receiver ring,
+// above the front of the magazine, and the rod's tail runs back along the side of the receiver nearly to the rear
+// sight's base; the base had the handle mid-receiver with a short tail. Moved forward, the tail drawn to x -150.
+var GSX_CLO = { handleX: -69, tailX: -150 };
 function gsxClOpRod(t) {
-  var e = ft.OPROD_Y, r = ft.OPROD_Z, n = ft.SPRING_Y, a = ft.SPRING_Z, o = ft.HANDLE_X, S = GSXS;
-  var rod = [z(-128, -12, e - 4, e + 4, r - 3, r + 3, 1.2), z(-64, -26, 5, 12, 9, r + 1, 1.5), OW([-14, e, r], [12, n, a], 3.8), Wi(3.8, -14, e, r, 14),
+  var e = ft.OPROD_Y, r = ft.OPROD_Z, n = ft.SPRING_Y, a = ft.SPRING_Z, o = GSX_CLO.handleX, S = GSXS;
+  var rod = [z(GSX_CLO.tailX, -12, e - 4, e + 4, r - 3, r + 3, 1.6), z(-64, -26, 5, 12, 9, r + 1, 1.5), OW([-14, e, r], [12, n, a], 3.8), Wi(3.8, -14, e, r, 14),
     it(5.4, 4, 8, 72, n, a, 24), OW([70, n, a], [t - 70, -21, 4], 3.4), OW([t - 70, -21, 4], [t - 24, -22, 0], 3.4), Wi(3.4, t - 70, -21, 4, 12),
     fe([[t - 28, 0], [t - 28, 4.4], [t - 24, 6.4], [t - 12, 6.4], [t - 12, 0]], -22, 0, 24)];
   // side profile of the handle: sloping top to the rear, straight front, then the finger hook cut under the front
