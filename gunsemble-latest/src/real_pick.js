@@ -61,18 +61,25 @@ function gsxPkTrim() {
 // the parts that slot draws with that product: the gun's own when it is fitted now, else a build with it fitted
 function gsxPkParts(j) {
   var st = ue.getState(), b = j.b;
-  if (st.def === j.def && st.build && st.assembly && st.build.firearmId === b.firearmId && st.build.picks[j.slot] === j.id)
-    return st.assembly.parts.filter(function (p) { return p.slot === j.slot; });
-  var mine = function (asm) { return ((asm && asm.parts) || []).filter(function (p) { return p.slot === j.slot && (!p.product || p.product.id === j.id); }); };
+  var mine = function (asm, live) { return ((asm && asm.parts) || []).filter(function (p) { return p.slot === j.slot && (live || !p.product || p.product.id === j.id); }); };
+  // a choice that is a state of the whole gun and draws no part of its own (an over/under's action closed or
+  // open): the whole gun
+  var all = function (asm) { return j.slot === "action" ? ((asm && asm.parts) || []).slice() : []; };
+  if (st.def === j.def && st.build && st.assembly && st.build.firearmId === b.firearmId && st.build.picks[j.slot] === j.id) {
+    j.fin = st.build.finishes;
+    var lp = mine(st.assembly, true);
+    return lp.length ? lp : all(st.assembly);
+  }
   var nb = Object.assign({}, b, { picks: Object.assign({}, b.picks) });
   nb.picks[j.slot] = j.id;
-  var parts = mine(rse(j.def, nb));
-  // a part drawn only with another part it needs (a comp on a threaded barrel): as the builder would fit it
-  if (!parts.length && typeof j.def.reconcile === "function") {
-    var rb = j.def.reconcile(nb).build;
-    if (rb && rb.picks[j.slot] === j.id) parts = mine(rse(j.def, rb));
+  // the build as the builder would make it with that part: a part drawn only with another part it needs (an AK
+  // stock adapter with an AR stock), a wood stock in its own wood (the fit rules set the furniture finish)
+  if (typeof j.def.reconcile === "function") {
+    try { var rb = j.def.reconcile(nb).build; if (rb && rb.picks[j.slot] === j.id) nb = rb; } catch (e) {}
   }
-  return parts;
+  j.fin = nb.finishes;
+  var asm = rse(j.def, nb), parts = mine(asm);
+  return parts.length ? parts : all(asm);
 }
 // the material a drawn part uses on the gun (another pass can route its own looks through here)
 function gsxPkMat(k, p, fin) { return SDe(k.mat, fin); }
@@ -92,7 +99,7 @@ function gsxPkDraw(j, scene, gl) {
   if (!parts.length) return false;
   var cv = gl.domElement;
   if (!cv || cv.width < 80 || cv.height < 60) return null;
-  var R = gsxPkRig(), fin = j.b.finishes || {};
+  var R = gsxPkRig(), fin = j.fin || j.b.finishes || {};
   var org = (gsxAimRig.y && gsxAimRig.y.current && gsxAimRig.y.current.origin) || new pt.Vector3();
   var G = new pt.Group();
   G.scale.setScalar(xf); G.position.set(-org.x * xf, -org.y * xf, -org.z * xf);
@@ -165,8 +172,12 @@ function gsxPkDraw(j, scene, gl) {
 }
 
 // called from the scene's frame hook before the gun is drawn: a few pictures a frame, then another frame if more wait
+// true while pictures are drawn, so another pass can skip slow work it would do for the gun itself (the realism
+// branch's rounded stocks use only the ones it has already made)
+var gsxPkBusy = false;
 function gsxPkFrame(scene, gl) {
   if (!gsxPkQ.length || !scene || !gl) return;
+  gsxPkBusy = true;
   try {
     var t0 = performance.now(), n = 0;
     while (gsxPkQ.length && (n === 0 || performance.now() - t0 < GSX_PK.budget)) {
@@ -177,6 +188,7 @@ function gsxPkFrame(scene, gl) {
     }
     if (gsxPkQ.length) gsxPkWake();
   } catch (e) { gsxRErr("gsxPkFrame", e); }
+  gsxPkBusy = false;
 }
 function gsxPkUseVer() {
   var R = gsxR(), _v = R.useState(gsxPkVer), set = _v[1];
@@ -212,7 +224,10 @@ function gsxPkSlots(def, build, hidden) {
   var order = GSX_PK_GROUPS.map(function (g) { return g[0]; });
   return out.sort(function (a, b) { var x = order.indexOf(a.g), y = order.indexOf(b.g); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
 }
-function gsxPkName(o) { return typeof gsxFeatPartName === "function" ? gsxFeatPartName(o) : (o.brand ? o.brand + " " : "") + o.name; }
+function gsxPkName(o) {
+  if (o.brand === "Gunsemble") return o.name;   // the app's own entries (a state of the gun), not a maker's part
+  return typeof gsxFeatPartName === "function" ? gsxFeatPartName(o) : (o.brand ? o.brand + " " : "") + o.name;
+}
 function gsxPkShort(o) {
   if (!o) return "";
   var b = String(o.brand || ""), n = String(o.name || "");
@@ -240,8 +255,10 @@ function GsxPkPic(props) {
 function GsxPkCard(props) {
   var x = props.x, o = x && x.p, on = props.on, st = x && x.v ? x.v.state : null;
   var fac = !!(o && typeof gsxIsFacPick === "function" && gsxIsFacPick(props.def, props.b, props.slot, o.id));
-  // the gun's own factory part needs no fit check
-  var check = !fac && st && st !== "CONFIRMED" && st !== "INCOMPATIBLE";
+  // the gun's own factory part needs no fit check; a state of the gun (an action open or closed, the app's own
+  // "Gunsemble" entries) is not a part: no maker, price or check
+  var state = !!(o && o.brand === "Gunsemble");
+  var check = !fac && !state && st && st !== "CONFIRMED" && st !== "INCOMPATIBLE";
   return gsxH("button", {
     type: "button", className: "gsxpk-card" + (on ? " on" : "") + (o ? "" : " nil"), "aria-pressed": on, "data-pk-opt": o ? o.id : "none",
     title: o ? gsxPkName(o) : "Leave this slot empty",
@@ -252,10 +269,10 @@ function GsxPkCard(props) {
       gsxH(GsxPkPic, { def: props.def, b: props.b, slot: props.slot, id: o ? o.id : null, front: props.front, label: props.slotLabel, name: o ? o.name : "" }),
       on ? gsxH("span", { className: "gsxpk-on" }, "On the gun") : null,
       gsxH("i", { className: "gsxpk-c tl" }), gsxH("i", { className: "gsxpk-c tr" }), gsxH("i", { className: "gsxpk-c bl" }), gsxH("i", { className: "gsxpk-c br" })),
-    gsxH("span", { className: "gsxpk-brand" }, o ? o.brand || "" : "Empty"),
+    gsxH("span", { className: "gsxpk-brand" }, o ? (state ? "" : o.brand || "") : "Empty"),
     gsxH("span", { className: "gsxpk-name" }, o ? gsxPkShort(o) : "None"),
     gsxH("span", { className: "gsxpk-foot" },
-      o ? gsxH(Vm, { product: o, gsxFac: fac }) : gsxH("span", { className: "gsxpk-free" }, "Leave it off"),
+      state ? null : o ? gsxH(Vm, { product: o, gsxFac: fac }) : gsxH("span", { className: "gsxpk-free" }, "Leave it off"),
       check ? gsxH("span", { className: "gsxpk-check", title: x.v.headline || "Check the fit with the maker" }, "Check fit") : null));
 }
 
@@ -382,6 +399,8 @@ function GsxPk(props) {
       var ins = { bottom: Math.max(0, Math.round(H.bottom - B.top + 8)) };
       if (L && !phone) ins.left = Math.max(0, Math.round(L.right - H.left + 8));
       tr.setInsets(ins);
+      // a 3D model's credit line (its licence asks for one) sits just above the box instead of under it
+      document.documentElement.style.setProperty("--gsxpk-cr", Math.max(6, Math.round(window.innerHeight - B.top + 6)) + "px");
     };
     var t = setTimeout(place, 30), ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
     var box = document.querySelector("[data-gsxpk-box]"); if (ro && box) ro.observe(box);
@@ -418,6 +437,7 @@ function GsxPk(props) {
       if (!hadPins) ue.setState({ markers: false });
       clearTimeout(t); if (ro) ro.disconnect(); window.removeEventListener("resize", place); window.removeEventListener("keydown", esc);
       document.documentElement.removeAttribute("data-gsxpk");
+      document.documentElement.style.removeProperty("--gsxpk-cr");
       tr.setInsets(prev);
       try { tr.fit(); } catch (e) {}
     };
@@ -431,7 +451,7 @@ function GsxPk(props) {
       row.scrollLeft = 0;
       // the part on the gun in view (the order of the cards never changes, so a pick doesn't move them)
       var on = row.querySelector(".gsxpk-card.on");
-      if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - 12);
+      if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
     }
     setHov(null); setQ(""); setChip(null);
     return function () { clearTimeout(t); };
@@ -558,7 +578,7 @@ var GSX_PK_CSS = [
   ".gsxpk-find:focus-within{border-color:var(--color-accent)}",
   ".gsxpk-find input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:14px var(--font-inter,'Inter'),sans-serif}",
   ".gsxpk-chips{display:flex;gap:4px 18px;flex-wrap:wrap;margin:0 2px 8px}",
-  ".gsxpk-chip{display:inline-flex;align-items:baseline;gap:7px;padding:5px 2px 6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--color-fog-400);cursor:pointer;",
+  ".gsxpk-chip{flex:none;white-space:nowrap;display:inline-flex;align-items:baseline;gap:7px;padding:5px 2px 6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--color-fog-400);cursor:pointer;",
   "font:500 12px/1 var(--font-jetbrains,'JetBrains Mono'),ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}",
   ".gsxpk-chip b{font-weight:700;color:var(--color-fog-300)}.gsxpk-chip:hover{color:#fff}",
   ".gsxpk-chip.on{color:#fff;border-bottom-color:var(--color-accent)}.gsxpk-chip.on b{color:var(--color-accent)}",
@@ -584,6 +604,7 @@ var GSX_PK_CSS = [
   ".gsxpk-check{font:600 10px/1 var(--font-saira,'Saira'),sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--color-warn);white-space:nowrap}",
   ".gsxpk-about{margin:8px 2px 0;font-size:13px;line-height:1.45;color:var(--color-fog-300);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}",
   ".gsxpk-about b{color:#fff;font-weight:600;margin-right:2px}",
+  "html[data-gsxpk=desk] .gsx-credit{bottom:var(--gsxpk-cr,330px);left:calc(50% + 125px);padding:2px 9px;border-radius:7px;background:#0a0d11b3}",
   ".gsxpk-pic.sw{display:flex;align-items:center;justify-content:center;gap:0}.gsxpk-pic.sw i{width:22px;height:22px;border-radius:50%;margin-left:-6px;border:2px solid #1b222b;box-shadow:inset 0 1px 2px #ffffff30}",
   ".gsxpk-zones{display:flex;flex-direction:column;gap:10px;padding:2px 2px 6px;max-height:190px;overflow-y:auto}",
   ".gsxpk-zone{display:flex;align-items:center;gap:14px}.gsxpk-zl{flex:none;width:120px;font:600 11px/1.2 var(--font-saira,'Saira'),sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--color-fog-400)}",
