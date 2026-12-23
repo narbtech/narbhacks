@@ -74,7 +74,9 @@ in the app comes from SAAMI, ATF, the makers or published load data.
   table, and saves as a phone-sized picture. Round 9 added a point-blank zero
   and a sighting-in card under the table (see Round 9 below). Since round 10
   the card keeps what the owner set for each gun, on the device only (see
-  Round 10 below).
+  Round 10 below). Since round 11 the owner can record the day they
+  zeroed, and the card then says when the build on screen is not the
+  setup they zeroed with (see Round 11 below).
 - **How:** speed is the estimate for this barrel (or the owner's chronograph
   reading). Sight height comes from the build: rail height in Gunsemble's 3D
   models plus the optic's centre, or the iron sights (since round 10 read
@@ -774,16 +776,310 @@ published build was driven through its own buttons at both sizes: figures
 typed, the page reloaded, the card opened with them, the saved picture carried
 them, and Forget cleared them.
 
+## Round 11: a record of your zero (13 December 2026, live version 1797161780-e99b)
+
+A zero holds for the setup it was shot with: one sight on one mount, one
+barrel and muzzle device, one load. SilencerCo, Warne Scope Mounts and Shooting
+Illustrated each say that a change to one of these can move where the shots
+land, and Field & Stream says the same of choke tubes. Owners change parts,
+in Gunsemble and on the real gun, long after the day at the range. Gunsemble
+is the one place that knows the build part by part, so once the owner records
+the day they zeroed, it can say when the build on screen is not that setup
+and name each difference. It never says a zero is still good: it cannot see
+the gun itself, only the build.
+
+![The zero card's "Your zero" box after a scope and ring change, with each difference and the three sources](screenshots/owner11-record.jpg)
+
+| What changed | Why it matters |
+| --- | --- |
+| A "Your zero" box on the zero card. The owner picks the day they zeroed (today or an earlier day) and presses "Record my 100 yd zero". Above the button a line says what will be kept: "This will record: 100 yd zero, Vortex Viper PST Gen II 5-25×50 FFP, load 150 gr FMJ-BT (range). Not the load you shot? Change it in the Load box on this card first." | The record is the owner's own fact, so it has to say what it holds before it is kept. The load in the record is whatever the card's Load box is on, and that box is off screen when the button is pressed, so the line names it and says where to change it |
+| What the record follows: the sight (optic or iron sights), what carries it (scope base and rings, rail, optic mount, slide and optic plate, an AR's or carbine's handguard for a clamped front sight, a bullpup's forend), the part both barrel and sight are fastened to (a revolver's frame, a lever gun's receiver, a rimfire's action), the barrel, the muzzle device or suppressor, the choke tube, the load, and where the optic sits along its rail. A part that carries nothing in a given setup is not followed: sights on a rimfire's barrel under a scope, a handguard under an optic still on the receiver's rail, an over/under's open or closed pose | These are the parts the sources name. A warning that fires for a part that cannot move the sight teaches owners to scroll past it, so the list follows the 3D model: the checks change every part on every platform and fail if the model moves the optic or the iron sights without the record noticing, or if the record reports a part that moves nothing |
+| When the build differs, an amber box on the card: "The build on screen is not the setup you zeroed with", each difference as "was ..., now ...", then "Changes like these can move where your shots land. If your gun is set up like this now, shoot a group at a target to check your zero before you rely on it", with the pages that say so (Field & Stream's when a choke tube changed). In the build summary the row says "This build is not the setup you zeroed with. Not the same: scope, scope rings. ..." with an information mark, not a warning | The card is where the owner relies on the figures, so it carries the warning. The build summary is often a what-if (trying a scope to see the recoil or the price), so there it is information, and it does not sit among the ammunition cautions |
+| When the build is the same: "The build on screen has the same scope, scope rings, barrel, muzzle device and load as when you recorded." No green tick | A green tick next to a zero reads as "good", which the app cannot know. The words say what was compared and nothing more |
+| Replacing a record takes two presses. "Replace with a new 100 yd zero" first asks: "This replaces your 100 yd zero shot 10 December 2026 with a 100 yd zero shot 13 December 2026. Do it only after you have zeroed the setup shown here at the range. Press Replace it to go on", with "Replace it" and "Keep the record". The same record again says "This is already on record" | The button under the warning was the quickest way to make the warning go away. One press could turn "not the setup you zeroed with" into a fresh record with today's date, and nothing would say a zero had been replaced |
+| "Remove this record", also on the build summary row where the card cannot open (a bead sight, no cartridge picked), so a record is never out of reach | The owner can always take back what they stored, on a shared family computer too |
+| A bead-only shotgun says "Not the same: ... The sight on this build is a bead, which has no zero to set." A record made with no sight on the build says it cannot follow the sight, and asks the owner to add theirs and record again | Both cases would otherwise say "same" about a sight that was never compared |
+| The owner file shows the record (day, distance, load, and whether the build on screen differs) and says "It goes into the saved file". The saved picture of the card adds "owner's record: zeroed (day)" only when the build and zero distance on the card are the ones recorded | The record is part of the gun's paperwork. A printed card that named a zero day for a setup that was not zeroed would lend that card a check it never had |
+| One record per gun, kept on this device only, like the card's settings and the owner file. A record dated after today (a device clock that was wrong) is kept but not shown, and Forget leaves it. A change made in another tab shows here, and a pending "Replace it" question is dropped when the record changed elsewhere | A record that quietly vanished, or a question that replaced a record the owner had just changed in another tab, would undo the owner's own entry |
+
+![The build summary row: information, not a warning](screenshots/owner11-summary.jpg)
+
+**Three reviewers and a consult, twice.** The first pass had an independent
+code review (14 findings), a hands-on QA pass (5 findings) and a wording
+consult. The worst findings: on shotguns the choke tube was not followed, on
+revolvers and lever guns the frame or receiver was not, and the record ignored
+where the optic sat along the rail, so each could say "same" for a setup that
+was not; a hand-edited record could blank the page; a failed Record looked like
+a successful one; and one press replaced the only record. A second code review
+and QA pass on the fixed code found two more cases of a false "same", both with
+iron sights: on a revolver, an optic mount put on without an optic takes the
+rear sight off, and on a rimfire with a receiver (peep) sight, a scope base swap
+raises the aperture. It also found false differences (a carbine's handguard
+while the optic was still on the receiver's rail, a rimfire's barrel sights
+under a scope, an over/under's open or closed pose), a record dated after today
+that could be erased, an owner file that did not re-read the record, and
+wording that implied a history ("No change on screen since that day"). All were
+fixed, and each is pinned by a check. Two new sweeps then changed every part on
+every platform against the 3D model, for iron sights as well as optics, and
+found one more: the bullpup's front sight moves when the forend is changed, and
+the record did not follow the forend. It does now.
+
+**Maker specs for 32 more guns** (200 in all), read on the makers' pages and
+checked by a second helper: Palmetto State Armory AK and AR-10 rifles, Benelli
+M4, Ethos and 828U, FN 509, Kel-Tec, Canik METE, Hi-Point, Staccato XL,
+Weatherby Model 307, Wilson Combat and Nighthawk Custom. The QA pass re-read 26
+pages and changed 7 records (Weatherby prints barrel length with its 2 in
+muzzle brake included; three prices were not labelled MSRP), and left one out:
+the page read for the Staccato P4 describes another pistol. Six Kel-Tec records
+could not be re-read, because Kel-Tec's site now refuses page readers; they stay
+as first read and `research/round6/README.md` says so.
+
+**Ammo data for the 9 cartridges those guns add.** The Weatherby rifles and
+the PSA AK-74 are chambered in cartridges Gunsemble did not know, so they were
+greyed out in the chamber prompt: 5.45x39mm, .240 Weatherby Magnum,
+.25 Weatherby RPM, 6.5 Weatherby RPM, 6.5-300 Weatherby Magnum,
+7mm Backcountry, .270 Weatherby Magnum, .300 Weatherby Magnum and .338
+Weatherby RPM. 15 loads from Weatherby's ballistics chart and product pages,
+Federal and Norma, and 7 recoil rows from Chuck Hawks' and Backfire's tables.
+A second helper re-read all 8 pages and checked 186 figures; none differed.
+For the 14 loads whose pages print speeds out to 500 yd, the app's solver
+reproduces each of the 70 printed speeds within 1%. No chamber choice is greyed out. The new cartridges are
+placed against the suppressor makers' stated ranges by round 8's rule; a
+5.45x39mm AK gets the intermediate zero card, as a 7.62x39mm AK does, and the
+AK-74's typical thread from round 2's research (M24x1.5 RH, marked typical).
+Details: `research/round6/loads4-NOTES.md`.
+
+**Accessibility.** The owner number boxes (the zero card's boxes, the day box,
+the case sizes) had an outline of 1.9:1 against the dark panel, below the 3:1
+that WCAG 2.1 asks for the edge of a field. It is now 3.6:1. The axe-core scan
+of the card and the summary row is clean at 1440×1000 and on a 390×844 touch
+screen, where every button in the box is at least 44 px tall.
+
+Known limits. The app says each one where it applies, or it is listed here:
+
+- The record compares builds, not guns. It cannot see what was done to the
+  real gun with no change of part: a scope knocked, rings re-torqued, a new lot
+  of the same ammunition. The words say so: "Gunsemble cannot see the gun
+  itself."
+- One record per listed gun, or per platform for builds that start from no
+  listing. Two guns of the same model share it: "If you own two, it is for the
+  one you recorded last." (Round 12 gives each saved build its own record.)
+- The load is one of the loads Gunsemble lists for the cartridge, not the box
+  the owner shot. A typed "ammunition you shot" is the first idea below.
+- Parts that are not in the build (a bipod, a sling, a cheek riser) are not
+  followed.
+- The 5.45x39mm load is Norma's, which Norma lists for government buyers; it is
+  the only 5.45x39mm load found with a published ballistic coefficient, and the
+  app labels it so. The .338 Weatherby RPM and 5.45x39mm have no published
+  recoil row, so the app shows none.
+
+Checks: `tools/owner2_unit.js` now runs 580 checks in 16 groups (187 unit,
+41 data, 53 save-and-reload, 66 zero card, 11 `card2`, 19 `keep`, 38 `zd`, 19
+`zd2`, 4 `zd3`, 32 `seat`, 34 `seat2`, 8 `seat3`, 4 `seat4`, 24 `irons`, 32
+`irons2`, 8 date). `zd`, `zd2` and `zd3` drive the record in the page on every
+kind of gun: record, the same day again, replace with its question, keep,
+remove, a day box left empty or set ahead, a record changed in another tab,
+hand-edited records. `seat` to `seat4` change parts on every platform, one at a
+time from several starting builds with the optic slid to each end of its rail
+and many at random, and fail if the 3D model moves the optic without the record
+reporting it. `irons` and `irons2` do the same for iron sights, and check the
+setups where a part is left out on purpose. The 18 builds of
+`tools/owner2_check.js` read as in round 10, except that the cartridge lists
+now include the 9 new cartridges.
+
+## Round 12: a zero record for each saved build (13 December 2026, live version 1797180553-ea43)
+
+Until this round Gunsemble kept one zero record per listed gun, or per
+platform for a build that starts from no listing, and the owner file kept its
+records the same way. Two Glock 19s in one home, or two AR-15 builds, shared
+one record: the second gun's zero replaced the first, and one gun's serial
+number could sit beside another gun's zero. The round 11 consult ranked this
+first among the next ideas, and the owner file is where it matters most: a
+theft report needs the serial number of the right gun. Saved builds are how an
+owner already tells their guns apart in Gunsemble, so each saved build now
+keeps its own zero record and its own owner file records, on the device only,
+as before.
+
+![The zero card on a saved build, offering it the record that unsaved builds share](screenshots/owner12-move.jpg)
+
+| What changed | Why it matters |
+| --- | --- |
+| A saved build keeps its own zero record and owner file records. Opened from the library or from "My builds" on the account page, saved, or updated, it is the saved build on screen, and the zero card and owner file say whose records they show: "For your saved build “Truck gun”." Parts changed after opening it keep it that saved build, with "The build on screen has changes you have not saved." A saved build updated with another gun keeps each gun's records apart | Records follow the gun the owner named, not the model. Parts tried after opening a saved build are still that gun being planned, so its record stays in view and the zero record lists what is not the same |
+| A build that is not one of the owner's saved builds keeps sharing one record per model, as before, and now says so: "This build is not one of your saved builds, so it shares one record with all unsaved Winchester XPR builds. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More)." | The owner learns how to keep two guns apart where it matters, in words that name the button. Save build is at the top of the screen on a computer and under More on a phone |
+| A build opened from the catalog or a shared link that is the same as one saved build uses that build's record, and says why: "This build is the same as your saved build “Deer rifle”, so it uses that build's record. If it is another gun, save it as a build of its own." Changing a part ends the match | Opening a saved setup again from the catalog is common, and its record should not vanish. But the owner did not pick that saved build, so the words say why its record shows and what to do if it is another gun |
+| Two or more saved builds with the same parts (two of the same rifle in a family): the build summary, the zero card and the owner file ask "Which saved build is this?" with a button for each, and show no record until one is picked | Nothing in the parts can tell two identical guns apart, so the app asks instead of guessing. A guess would show one gun's serial number and zero under the other's name |
+| When a saved build has no record of its own and unsaved builds of that gun share one, the zero card and the owner file offer it: "All unsaved Winchester XPR builds share this record: 100 yd zero with the Leupold VX-Freedom 3-9×40, shot 13 December 2026, load 150 gr FMJ-BT (range). If it is for this gun, move it to “Elk rifle”. It then stops showing on unsaved builds." Serial numbers are named by their last four characters. Nothing moves until the owner presses "Move the record to this saved build" | An owner who recorded a zero or typed a serial number before saving the build keeps it. The offer names the sight and the day, so an owner with two of the same rifle can tell which gun the shared record was for. A move never replaces a record the saved build already has, and when the browser refuses to save the change nothing is lost and the message says so |
+| Deleting a saved build deletes its records, and the library's Delete question says so: "Delete "Elk rifle"? This cannot be undone. Its zero record and owner file records are deleted with it." Records of a saved build that went missing another way (another tab, a full library) are removed 30 days after the app first finds it missing, and only when the app starts | A serial number the owner believes deleted should not stay on the device where no screen shows it. The 30 days protect a build that an older tab dropped from its list and will write back |
+| The owner file names the saved build, and its files use that name (owner-file-truck-gun.html, battery-reminders-truck-gun.ics). The suppressor planner says how to add guns: "Save each gun you own as a build (Save build, at the top of the screen or under More) to compare them here." | Two identical guns used to save files with the same name, so the second replaced or renamed the first |
+
+![Two saved builds of the same rifle: the zero card asks which one it is](screenshots/owner12-pick.jpg)
+
+**Two app bugs found on the way, both in the live version before this round.**
+The account page's "My builds" list opened the build that was on screen
+before, not the one whose "Open in 3D" was pressed, because the configurator's
+start-up loaded the last build over it. And a build opened from a shared link
+came back each time the configurator opened again, replacing any changes made
+since (going to Home and back was enough). Each is fixed with one line in
+`src/owner2_hooks.py` and pinned by a check.
+
+**A code review and a hands-on QA pass, then fixes.** The worst findings on
+the first version: the app's start-up runs again whenever the configurator
+opens, and when it put back another build of the same gun (a shared link, or
+the build last used in another tab), the first version took it for a part
+change and showed the saved build's serial number and zero for it; two saved
+builds of one setup were told apart only when opened from the library dialog;
+a tab with an older library could delete a newer build's zero record; owner
+file records stayed on the device after their saved build was deleted; and a
+build that only passed through a saved build's parts while being changed was
+taken for that saved build. All are fixed as the table above describes, and
+each is pinned by a check. The QA pass also asked for the "same as your saved
+build" wording, the sentence in the Delete question, the file names and the
+summary line for changes not saved; all are in.
+
+**Accessibility.** The axe-core scan (WCAG 2.1 A and AA) is clean at
+1440×1000 and on a 390×844 touch screen in every new state: the summary rows,
+the "Your zero" box, the owner file, the "Which saved build is this?" choice
+and the Delete question. The choice is a group named "Your saved builds".
+After a pick, focus goes to the line that names the build (or to the zero card
+button when the row goes away); after a move, to the record button or the
+serial number box, with the result read out. On the touch screen every new
+button is at least 44 px tall. The scan also found the one link inside a
+sentence that was marked by colour alone, the ATF form in the owner file; it
+is underlined now.
+
+Known limits. The app says each one where it applies, or it is listed here:
+
+- Saved builds with the same parts cannot be told apart by their parts, so
+  the app asks. A build that is only the same as one saved build (opened from
+  the catalog or a link) uses that build's record until a part changes, and
+  says so.
+- Unsaved builds of one model still share one record, as in round 11, and
+  the owner is told how to keep them apart.
+- Records are kept with the saved builds of the profile in use. Switching to
+  another profile and back forgets which saved build was on screen until it is
+  opened again. A profile export imported on the same device keeps its builds'
+  ids, so a build and its imported copy show the same records.
+- Records of a saved build removed outside the library (in another tab, or
+  dropped from a full library of 40) stay for 30 days before they are deleted.
+- In the library, the Delete question appears without moving keyboard focus
+  to its buttons. That is the app's own dialog, unchanged here.
+- The record still compares builds, not guns; round 11's limits stand.
+
+Checks: `tools/owner2_unit.js` now runs 662 checks in 19 groups. Round 12
+added `link` (32: which saved build is on screen through saves, opens, part
+changes, Reset, copies and deletes, hand-edited storage, records kept per gun,
+and the 30-day removal), `link2` (22: moving shared records, refusals and
+failures, the owner file's records and its file names) and `link3` (23: two
+identical saved builds in the summary, the card and the owner file, focus after
+a pick, Home and back, a reload, the account page's "Open in 3D", another tab's
+build, a shared link, Update with another gun, and the library's Delete).
+Earlier groups were brought up to the new wording (unit 192, `zd` 38, `zd2`
+19). The 18 builds of `tools/owner2_check.js` read as in round 11.
+
+## Round 13: the ammunition you zeroed with (13 December 2026, live version 1797196155-7216)
+
+The zero record named a load from Gunsemble's list: the one picked on the
+zero card, which the card's figures are worked out for. That is often not
+what the owner shot. Hunters most of all zero with ammunition the list does
+not have, and a record that names a listed load the owner never fired reads
+as if it were their ammunition. The round 11 consult ranked this next after a
+record per saved build. Now the owner can type the ammunition as it is printed
+on the box, and its lot number, and both are kept with the zero record, on the
+device only, like the rest of the record. Nothing here is looked up or worked
+out: these are the owner's own words, and the card says its figures stay
+worked out for the load picked on the card.
+
+![The "Your zero" box with the ammunition the owner typed](screenshots/owner13-record.jpg)
+
+Why a lot number: an ammunition recall can cover only some lots. Hornady's
+recall notice for its 350 Legend 150 gr SP (item 81199, 29 August 2024) lists
+16 lots, says other lots are not affected, and says the item and lot numbers
+are printed on the box label. An owner who kept the lot can answer a notice
+like that without the box. Gunsemble does not check lots against recalls, and
+says so next to the box and in the owner file.
+
+Why the line about other ammunition: Shooting Illustrated's article on zeroing
+with different ammunition says each load can land somewhere else and advises
+shooting each one to see. So under the record, every time: "Shooting other
+ammunition now? It can move where your shots land: shoot a group with it at a
+target to check your zero before you rely on it." The app makes no guess about
+how far.
+
+| What changed | Why it matters |
+| --- | --- |
+| Under the day of the zero, two optional boxes: "Ammunition you zeroed with (optional)", read with "As printed on the box: maker, product name and bullet weight." (slug weight on a shotgun), and "Lot number (optional)", read with "As printed on the box. An ammunition recall can cover only some lots. Gunsemble does not check your lot against recalls." Under both: "Kept with the record as you typed it. The card's figures stay worked out for the load picked on this card." The Hornady notice is the source shown with them | The words come from the box in the owner's hand, so there is nothing to choose from a list and nothing to get wrong by picking. The note keeps the owner's ammunition and the card's figures apart |
+| The line above the button says what will be recorded: "This will record: 100 yd zero, Leupold VX-Freedom 3-9x40, and the load picked on this card, 150 gr FMJ-BT (range)." and, where the card lists more than one load, "If the Load list above has the bullet you shot, pick it first." | The figures are only as close as the load they use, so the owner is asked to pick the nearest listed load before recording |
+| The record reads "On record: 100 yd zero, shot 13 December 2026. Load picked on the card: 150 gr FMJ-BT (range)." and then "Ammunition you zeroed with, as you typed it: Hornady American Whitetail 150 gr, lot 3150523." with a Change button, or "Ammunition you zeroed with: not added." with Add it | The app's load and the owner's ammunition are named apart, so neither reads as the other. "Load" became "load picked" everywhere (the card, the build summary, the owner file and its saved file), because "load" alone could mean the ammunition the owner shot |
+| Change and Add it open the two boxes for that zero only: "Only for your zero of 13 December 2026. Zeroed again with other ammunition since? Cancel and record a new zero instead." Save writes those words and nothing else; Cancel, or Escape in the boxes, changes nothing and says so. Records from rounds 11 and 12 get their ammunition this way without recording again | A typing mistake is fixed without making a new zero with today's date and the parts on screen. The sentence keeps the boxes from being used for a zero shot with other ammunition |
+| Under a record, the form for a new zero is a group named "Zeroed again? Record the new zero here." Its boxes start empty, and "Same ammunition as before" copies in the words of the zero on record. When the old record has words and nothing is typed for the new one, the Replace question adds "The ammunition you typed for the old one is not carried over." | The consult's reason: a hunter who zeroes again after switching brands must not find the old brand on the new zero. Empty boxes can leave a new record incomplete, with one press to fix, but never wrong |
+| Record pressed again with the same setup, day and distance and other words typed: nothing new is recorded, and the words move into the boxes that correct the zero on record: "This is already on record: 100 yd zero, shot 13 December 2026. What you typed is in the boxes above: press Save to keep it with this zero, or Cancel." | An owner who types the lot after recording is not told to record again, and their typing is not lost |
+| The build summary shows the ammunition the owner typed, not the lot. The owner file shows both, with "Gunsemble does not check your lot against recalls."; the file it saves says "Ammunition the owner zeroed with, as typed: …" and "Gunsemble did not check the lot against recalls." The saved picture of the zero card carries none of it | The lot is what a recall notice asks for, and the owner file is where an owner looks when a notice comes out. The picture's table is worked out for the load picked, so the owner's words stay off it |
+| What is typed is kept as typed, up to 120 and 40 characters. Control characters become spaces, characters that change text direction are removed, and the owner's words are shown in their own text-direction box | A name pasted from a web page keeps no hidden characters, and words in a right-to-left script cannot reorder the app's own sentence around them |
+
+![Change opens the boxes for the zero on record only](screenshots/owner13-change.jpg)
+
+**A code review and a hands-on QA pass, then fixes.** Two agents that did not
+write the code reviewed it. The worst finding: with Change open in one tab and
+the record replaced in another, Save wrote the words onto the new record, which
+the owner had not seen. Save now writes only to the record it was opened for;
+when that record changed or went away in another tab, the boxes close and the
+card says nothing was saved. Also fixed: characters that change text direction
+could make the app's own words read in another order; the result of one step
+stayed on screen after the next; Escape in the boxes closed the whole card;
+"lot" was doubled when the owner typed "Lot 123"; a full stop was doubled after
+words that end with one; the lot box was narrower than the other; and words
+typed for a zero already on record were dropped. Each is pinned by a check.
+
+**Accessibility.** The axe-core scan (WCAG 2.1 A and AA) is clean at 1440×1000 and on a
+390×844 touch screen in every new state: no record yet, a record with the
+owner's words, the boxes opened by Change, Record pressed again for the zero
+on record, a change made in another tab, the build summary and the owner
+file. Each box is named by its label and read with its hint and the note
+under it; Change and "Same ammunition as before" are read with the line they
+act on. Text is at least 5.4:1 against its background, the edges of the
+boxes 3.6:1, and focus shows a 2 px outline. After Change, focus goes into
+the first box; after Save, Cancel or Escape it goes back to Change, and the
+result is read out in a status line. On the touch screen every new button
+and box is at least 44 px tall.
+
+Known limits. The app says each one where it applies, or it is listed here:
+
+- Gunsemble does not check the lot against recall notices, and says so by the
+  box and in the owner file.
+- The words are not compared with the load picked: they can name another
+  bullet weight than the figures use. The note by the boxes says the figures
+  are for the load picked.
+- The words are kept on this device only, like the rest of the record, and
+  never go into share links, build codes, profile exports or sync.
+- The saved picture of the card does not carry the words.
+
+Checks: `tools/owner2_unit.js` now runs 714 checks in 22 groups. Round 13
+added `ammo` (33: the helpers in the page, then the card from no record to a
+record with words, Change, Save, Cancel, Escape, a refused save, Same ammunition
+as before and Record pressed again), `ammo3` (13: Replace with and without
+words, a refused Record, another tab changing or removing the record, hidden
+characters, right-to-left words, removing the words, and the build summary) and
+`ammo2` (6: the words in a record shared by unsaved builds, its move to a saved
+build, Change on a saved build, its owner file, and a shotgun's slug wording).
+Earlier groups were brought up to the "load picked" wording.
+
 ## Ideas not built yet
 
-Ideas that came out of the round 10 consult and hold up. Each one uses
-something only Gunsemble knows about the owner's own guns. Facts the consult
-agent gave from memory are not in this table: every figure will be read from a
-published source before it goes into the app.
+Ideas that came out of the round 10 and round 11 consults and hold up. Each
+one uses something only Gunsemble knows about the owner's own guns. The
+first five came with round 11's zero record, in the order the consult
+would build them (its first, a record per saved build, is round 12, and its
+second, the ammunition the owner zeroed with, is round 13). Facts the consult agents gave from memory are not in this
+table: every figure will be read from a published source before it goes into
+the app.
 
 | Idea | Who it helps and why it belongs in Gunsemble | What it needs first |
 | --- | --- | --- |
-| A zero record with a "changed since" warning | Anyone who has zeroed a rifle and later swapped a part. A zero holds only for the optic, mount, barrel and load it was shot with. Gunsemble is the one place that knows both the day the owner zeroed and every part changed on the build since, so it can say "you changed the mount after you zeroed: confirm it on paper" | Nothing to research. It reuses the "changed since your holster last fit" check from round 2 |
+| A short history of "zeroed" and "checked" entries | Hunters who check before each season, owners who move a scope between rifles, and anyone who pressed the wrong button. Each press would add an entry instead of replacing the last, so the history is also the undo, and each entry carries its setup without the owner writing it down | "Checked" is the owner's word, so no tick and no interval for checking unless a published source gives one. The backup file has to carry it |
+| "Not the one you zeroed with" where parts are picked | Anyone planning a purchase. Seeing in the part picker that a new scope or barrel brings a range trip and ammunition with it, before buying, turns a warning after the fact into planning. Only a configurator knows the before and the after | Design in the part picker. The mark must mean only "this part is in your record", never that other parts leave the zero alone |
+| A reminder on a day the owner picks | Hunters and owners who shoot a few times a year. The calendar file maker is already there for batteries; the reminder can name the gun, the parts in the record and the zero distance. The owner picks the day and the app proposes none | Nothing to research. The reminder has to say it is not a statement about the zero |
+| Optics that come off for a battery change | Pistol red dot owners above all. The app knows the optic, lists its battery and makes the reminder, and now knows a zero is on record. Where the battery can be reached only by taking the optic off, it can say that the record cannot see that | Each optic maker's manual, model by model. Shown only where the manual was read, with no steps for refitting |
+| A second setup with the shift the owner measured | Suppressor owners, and hunters who practise with cheaper ammunition. The record could hold a second state of the same gun with where its group landed, in the owner's own figures, so the app says "your second recorded setup" instead of "not the setup you zeroed with" | Very careful words (round 12's record per saved build was the step it needed first). The app stores the owner's figure and works nothing out, and never turns it into clicks |
 | A printable sight-in target at true size | Owners who sight in at 25 or 50 yd for a 100 or 200 yd zero. The card already says where the group belongs at the short distance for this build. A target with the aiming mark and that spot printed on it, a 1 in grid and a ruler to check the print scale, turns the sentence into something to tape to the backer | Nothing to research. The print scale has to be checked on paper sizes used in the US and abroad |
 | A file to back up and restore what is kept on the device | Every owner who typed serial numbers, a case size or zero settings. Keeping them only on the device is the privacy promise, and it is also the one place they can be lost: clearing the browser's data removes them. A file the owner saves and loads back keeps the promise and removes the loss | A check of which browsers clear site storage on their own, read from the browser makers' pages |
 | Side by side: what a change does | Anyone choosing between two barrels, two loads or two saved builds. Weight, length, speed, energy, recoil and drop are already worked out for each build. Putting two next to each other answers "what do I gain and what do I pay" in one look | Nothing to research. Screen space on a phone is the hard part |
@@ -797,13 +1093,24 @@ published source before it goes into the app.
 | Ammunition recall notices | Every owner. Makers post recalls of ammunition lots as they do for guns, and the app already checks gun notices by model | A list of the makers' recall pages and a monthly re-read, as for the gun notices |
 | Better sources for three military loads | Everyone who follows the source links. The M193, M855 and M80 figures cite Wikipedia | A primary source for each, such as the maker's or the service's own data sheet |
 
+Advised against in the round 11 consult, and not planned: a zero status,
+score or colour (the app cannot know whether a zero is good, and no source
+gives one); a predicted shift when a part or load changes (owners would aim
+off instead of shooting a group); turret settings or click counts kept in
+the record (one step from saying which way to turn); the record in share
+links, build codes or any sync (it would break the device-only rule, and a
+shared "zero on record" reads as a zero someone else proved); rules by time
+or round count (no published figure fits every gun); and, for now, target
+photos kept with the record (heavy for browser storage, and they carry
+location data).
+
 Older ideas, still waiting:
 
 | Idea | Why it waits |
 | --- | --- |
-| Maker specs for the other 364 listed guns | Batches 11 to 17 (183 guns, from FN and Canik to Stoeger) have not been read yet. Smith & Wesson (40 guns), CZ, Walther, Heckler & Koch, Beretta, Colt and Remington need another source, such as the maker's printed catalog or manuals, because their product pages show no specs to the page reader. This is next |
+| Maker specs for the other 332 listed guns | Batches 14 to 17 (93 guns, to Stoeger) have not been read yet. In batches 11 to 13, seven guns were not reached (four Bergara rifles, two Daniel Defense rifles and the Wilson Combat CQB) and most Canik models wait for page budget; Benelli's and Charter Arms' pages failed, and Tikka's and now Kel-Tec's sites refuse page readers. Smith & Wesson (40 guns), CZ, Walther, Heckler & Koch, Beretta, Colt and Remington need another source, such as the maker's printed catalog or manuals, because their product pages show no specs to the page reader. This is next |
 | Speed per inch of barrel for the round 2 and round 8 cartridges | No published barrel-length test has been found for them, so the app shows the published speed without moving it for the build's barrel |
-| Loads for .38 Super, 7.62x54R and .45-90, a ballistic coefficient for the cartridges that have none (.30 Carbine, .17 HMR, 5.7x28mm, .348 Win, .500 S&W Magnum and others), and recoil rows for 12 cartridges | No maker page or published table with the figure has been found yet |
+| Loads for .38 Super, 7.62x54R and .45-90, a ballistic coefficient for the cartridges that have none (.30 Carbine, .17 HMR, 5.7x28mm, .348 Win, .500 S&W Magnum and others), recoil rows for 14 cartridges (.338 Weatherby RPM and 5.45x39mm among them), and a 5.45x39mm load sold to everyone with a published ballistic coefficient (the one in the app is Norma's load for government buyers) | No maker page or published table with the figure has been found yet |
 | More holster makers' fit charts and more hard cases | Each maker publishes its own chart and case sizes; Safariland's chart and 8 cases (Pelican 1750, Vault V100 to V800) are in so far |
 | The three suppressors with no maker data | Harvester 300, Harvester Big Bore and Mask HD: no maker page with a caliber rating or size has been read yet (the Harvesters are not in SilencerCo's 2024 catalog) |
 | A measured rail height for each rifle | The sight height now follows the build, but the heights are the 3D model's. A maker's drawing for common receivers and bases would replace them |
@@ -828,7 +1135,7 @@ Round 2:
   `src/owner2_data.js` (spec records, suppressor ratings and mounts, thread
   guides, holster and case facts, control families). `src/owner2_tools.js`
   holds the sections and the planner; `src/owner2_hooks.py` plugs them in.
-- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 in round 7, 181 in round 8, 235 in round 9, 327 since round 10 in seven groups: unit, data, reload, card, card2, keep and date (`O2_ONLY=unit,data` runs only those two groups, in about 15 seconds; `O2_ONLY=card` runs the zero card checks in a little over 2 minutes; `O2_ONLY=reload,date` takes about 3 minutes). 60 unit checks on the helpers (thread
+- `tools/owner2_unit.js`: 87 checks in round 2, 117 in round 4, 124 in round 5, 130 in round 6, 137 in round 7, 181 in round 8, 235 in round 9, 327 in round 10 in seven groups (unit, data, reload, card, card2, keep and date), 580 in round 11 in 16 groups (round 11 added `zd`, `zd2`, `zd3`, `seat`, `seat2`, `seat3`, `seat4`, `irons` and `irons2`), 662 in round 12 in 19 groups (round 12 added `link`, `link2` and `link3`), and 714 since round 13 in 22 groups (round 13 added `ammo`, `ammo2` and `ammo3`). Each group runs in under 3 minutes and all 22, one after another, in about half an hour, so run the groups you need (`O2_ONLY=unit,data` runs only those two groups, in about 15 seconds; `O2_ONLY=card` runs the zero card checks in a little over 2 minutes; `O2_ONLY=reload,date` takes about 3 minutes). 60 unit checks on the helpers (thread
   pitch parsing, suppressor rating, mount matching, magazine tags, sizes), 11
   data checks (every spec record loads complete and sourced, every rating key
   is a known cartridge, every suppressor and muzzle device id exists as a part,
@@ -853,6 +1160,41 @@ Round 2:
   load pick per gun (`gsxLoadPick`). `src/owner2_hooks.py` section 5 registers
   the added optics with each long-gun platform (`gsxOpticIndexes`,
   `gsxIndexIsFor`).
+- Round 11: `src/owner_tools.js` gained the zero record (`GsxZd` and the
+  `gsxZd*` helpers). `GSX_ZD_SEAT` lists, per platform, the parts that
+  carry the optic, the iron sights, the barrel and sight base, and a
+  forward sight. The record is kept as `zd` in the gun's entry under
+  `gunsemble:zero-setup`. `GSX_T` exposes the helpers to the checks, and
+  `tools/build.py`'s debug line now ends `t:GSX_T}`. The record reads the
+  placed optic's travel along its rail and the bundle's receiver span from
+  the 3D model, so run `O2_ONLY=seat,seat2,seat3,seat4,irons,irons2` after
+  any change to the models. In `tools/gen_owner2.py`, `carts3()` reads
+  `research/round5/loads3.json` and `research/round6/loads4.json` through
+  `carts_batch()`, and the round 6 spec research comes from
+  `research/round6/specs6*.json`.
+- Round 12: `src/owner_tools.js` gained which saved build is on screen
+  (`gsxLinkStep`, `gsxLinkWrap`, `gsxLinkBoot`, `gsxSavedOnScreen`, the
+  chooser `GsxLinkPick`; each tab's memory is in sessionStorage
+  `gunsemble:saved-on-screen`), zero records kept by saved build and gun
+  (`gsxZdb*`; localStorage `gunsemble:zero-records`, shaped
+  `{savedId: {gun: record}}`), owner file records kept by saved build and gun
+  (key `b:<savedId>@<gun>` in `gunsemble:owner-records`; unsaved builds keep
+  `f:<gun>`), the moves (`gsxZdMove`, `gsxOwnMove`) and the removal of a
+  saved build's records (`gsxRecGone` on Delete; `gsxRecSweep` at start-up
+  with 30-day marks in `gunsemble:records-missing`). `src/owner2_hooks.py`
+  section 6 adds the Delete question's sentence (`gsxDelNote`) and the two app
+  fixes (the account page's "Open in 3D", and `gsxShareFirst` for shared
+  links). `tools/build.py` now applies 86 edits.
+- Round 13: `src/owner_tools.js` gained the ammunition the owner zeroed
+  with and its lot number: `am` and `lot` in the zero record, cleaned by
+  `gsxZdTyped` (control characters become spaces, characters that change text
+  direction are removed, 120 and 40 characters), shown through `gsxZdAmParts`,
+  `gsxZdAmTxt`, `gsxZdAmNodes` and `gsxZdAmHtml` (each part in a `bdi`
+  element), and corrected by `gsxZdTypedPut`, which writes only to the record
+  the boxes were opened for (compared by `gsxZdSig`). `gsxUseDialog` sends
+  Escape inside a `[data-gsx-esc]` element to that element as a `gsx-esc`
+  event instead of closing the dialog. One source record (the Hornady recall
+  notice). No research files, no change to `tools/build.py` or the hooks.
 - `tools/owner2_check.js`: 18 builds with the new sections read and
   photographed, and the planner with seven saved builds; no page errors.
 - `tools/owner2_a11y.js`: axe-core WCAG 2.1 AA scan and keyboard checks.

@@ -1,0 +1,1137 @@
+{
+ "note": "Round-6 spec research as the helpers wrote it (2026-12-10); every record names the page it was read from. specs6-qa.json holds the QA pass's changes; tools/gen_owner2.py applies them.",
+ "batches": [
+  {
+   "batch": 11,
+   "records": [
+    {
+     "id": "palmetto-state-armory-ak-103",
+     "caliber": "7.62x39mm",
+     "capacity": "30",
+     "barrelLengthIn": 16,
+     "asStated": "Caliber 7.62x39mm; Barrel Length 16\"; Includes (1) 30rd AK-47 Magazine",
+     "figures": "Premium Forged Classic, Black Satin",
+     "summary": "Forged AK-pattern rifle styled on the AK-103, with a 16 inch barrel and wood-look furniture.",
+     "notes": "Page is PSA AK-103 Premium Forged Classic Black Satin; other AK-103 colourways share the line. Single-stage fire control; no action wording on page. MSRP not labelled.",
+     "action": "Semi-automatic",
+     "source": {
+      "url": "https://palmettostatearmory.com/psa-ak-103-premium-forged-classic-rifle-with-cleaning-rod-black-satin.html",
+      "publisher": "Palmetto State Armory",
+      "kind": "manufacturer",
+      "title": "PSA AK-103 Premium Forged Classic Rifle, Black Satin",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "palmetto-state-armory",
+      "kind": "manufacturer-page",
+      "url": "https://palmettostatearmory.com/psa-ak-103-premium-forged-classic-rifle-with-cleaning-rod-black-satin.html",
+      "title": "PSA AK-103 Premium Forged Classic Rifle, Black Satin"
+     }
+    },
+    {
+     "id": "palmetto-state-armory-ak-74",
+     "caliber": "5.45x39mm",
+     "capacity": "30",
+     "barrelLengthIn": 16.3,
+     "asStated": "Caliber 5.45x39mm; Barrel Length 16.3\"; Comes with One (1) 30rd AK-74 Magazine; Overall Length 37",
+     "figures": "PSAK-74 Classic Black Polymer",
+     "summary": "AK-74 pattern rifle chambered in 5.45x39mm with a 16.3 inch barrel and polymer furniture.",
+     "notes": "Page is the PSAK-74 Classic Black Polymer (PSA's AK-74 line); catalog entry named AK-74.",
+     "action": "Semi-automatic",
+     "source": {
+      "url": "https://palmettostatearmory.com/psak-74-classic-black-polymer-rifle-with-toolcraft-trunnion-bolt-and-carrier.html",
+      "publisher": "Palmetto State Armory",
+      "kind": "manufacturer",
+      "title": "PSAK-74 Classic Black Polymer Rifle",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "palmetto-state-armory",
+      "kind": "manufacturer-page",
+      "url": "https://palmettostatearmory.com/psak-74-classic-black-polymer-rifle-with-toolcraft-trunnion-bolt-and-carrier.html",
+      "title": "PSAK-74 Classic Black Polymer Rifle"
+     }
+    },
+    {
+     "id": "palmetto-state-armory-ak-v",
+     "caliber": "9mm Luger",
+     "action": "Blowback semi-automatic",
+     "asStated": "chambered in 9mm; blow-back-operated system",
+     "summary": "AK-styled 9mm pistol-caliber platform from PSA, offered in pistol and rifle configurations with barrels from 10.5 to 16 inches.",
+     "notes": "Family page only; capacity, weight, barrel not given for one configuration. Says 'chambered in 9mm', mapped to 9mm Luger.",
+     "source": {
+      "url": "https://palmettostatearmory.com/ak-v.html",
+      "publisher": "Palmetto State Armory",
+      "kind": "manufacturer",
+      "title": "PSA AK-V 9mm AK Pistol",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "palmetto-state-armory",
+      "kind": "manufacturer-page",
+      "url": "https://palmettostatearmory.com/ak-v.html",
+      "title": "PSA AK-V 9mm AK Pistol"
+     }
+    },
+    {
+     "id": "palmetto-state-armory-jakl-10",
+     "caliber": ".308 Winchester",
+     "action": "Semi-automatic, gas piston",
+     "capacity": "20",
+     "barrelLengthIn": 16,
+     "asStated": "16\" .308 Winchester barrel; Magpul 20rd PMAG (1); Long Stroke Gas Piston Operating System",
+     "figures": "16\" rifle-length, FDE, B&T stock",
+     "summary": "Piston-operated AR-10 style rifle in .308 Winchester with a 16 inch barrel.",
+     "notes": "Capacity is the included magazine. MSRP not labelled (price $1,509.99 not used).",
+     "source": {
+      "url": "https://palmettostatearmory.com/psa-jakl-10-16-rifle-length-308-1-10-nitride-moe-ept-b-t-stock-rifle-fde.html",
+      "publisher": "Palmetto State Armory",
+      "kind": "manufacturer",
+      "title": "PSA JAKL-10 16\" .308 Rifle, FDE",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "palmetto-state-armory",
+      "kind": "manufacturer-page",
+      "url": "https://palmettostatearmory.com/psa-jakl-10-16-rifle-length-308-1-10-nitride-moe-ept-b-t-stock-rifle-fde.html",
+      "title": "PSA JAKL-10 16\" .308 Rifle, FDE"
+     }
+    },
+    {
+     "id": "palmetto-state-armory-pa-10-16-inch-308",
+     "caliber": ".308 Winchester",
+     "action": "Semi-automatic",
+     "capacity": "20",
+     "barrelLengthIn": 16,
+     "asStated": "Chamber: .308 WIN; Magazine: 20 Round PMAG; Barrel Length: 16”; Overall Length 37",
+     "figures": "Gen3 PA10 16\" mid-length, Lightweight M-Lok, MOE EPT",
+     "summary": "AR-10 pattern .308 rifle with a 16 inch mid-length barrel and a lightweight M-Lok handguard.",
+     "source": {
+      "url": "https://palmettostatearmory.com/psa-gen3-pa10-16-mid-length-308-win-1-10-nitride-15-lightweight-m-lok-moe-ept-rifle.html",
+      "publisher": "Palmetto State Armory",
+      "kind": "manufacturer",
+      "title": "PSA Gen3 PA10 16\" Mid-Length .308 Rifle",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "palmetto-state-armory",
+      "kind": "manufacturer-page",
+      "url": "https://palmettostatearmory.com/psa-gen3-pa10-16-mid-length-308-win-1-10-nitride-15-lightweight-m-lok-moe-ept-rifle.html",
+      "title": "PSA Gen3 PA10 16\" Mid-Length .308 Rifle"
+     }
+    },
+    {
+     "id": "benelli-m4-tactical-pistol-grip",
+     "caliber": "12 gauge",
+     "action": "Gas-operated semi-automatic",
+     "capacity": "5+1",
+     "barrelLengthIn": 18.5,
+     "weightOz": 124.8,
+     "msrpUsd": 2299,
+     "asStated": "12 gauge; 5+1; 18.5\"; 7.8 lbs; Semi-auto, ARGO gas-operated; $2,299",
+     "figures": "Item 11707, black anodized, pistol grip",
+     "summary": "Semi-automatic 12 gauge tactical shotgun with an 18.5 inch barrel and a pistol-grip stock.",
+     "notes": "Page lists 4 SKUs; Titanium Cerakote pistol grip (11794) is $2,399. Weight 7.8 lb x 16.",
+     "source": {
+      "url": "https://www.benelliusa.com/shotguns/m4-tactical-semi-auto-shotguns",
+      "publisher": "Benelli USA",
+      "kind": "manufacturer",
+      "title": "M4 Tactical Semi-Auto Shotguns",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "benelli",
+      "kind": "manufacturer-page",
+      "url": "https://www.benelliusa.com/shotguns/m4-tactical-semi-auto-shotguns",
+      "title": "M4 Tactical Semi-Auto Shotguns"
+     }
+    },
+    {
+     "id": "benelli-ethos",
+     "caliber": "12 gauge",
+     "calibersOffered": [
+      "12 gauge",
+      "20 gauge",
+      "28 gauge"
+     ],
+     "action": "Semi-automatic",
+     "capacity": "4+1",
+     "barrelLengthIn": 26,
+     "weightOz": 105.6,
+     "msrpUsd": 2599,
+     "asStated": "12-Gauge; 4+1; 26\"; 6.6 lbs (Avg.); SEMI-AUTO; $2,599",
+     "figures": "12 gauge, 26 in barrel, item 10461",
+     "summary": "Semi-automatic field and sport shotgun offered in 12, 20 and 28 gauge with several barrel lengths.",
+     "notes": "Weight is average, 6.6 lb x 16. 20 gauge 4+1; 28 gauge 2+1.",
+     "source": {
+      "url": "https://www.benelliusa.com/shotguns/ethos-shotguns",
+      "publisher": "Benelli USA",
+      "kind": "manufacturer",
+      "title": "ETHOS Semi-Auto Shotguns",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "benelli",
+      "kind": "manufacturer-page",
+      "url": "https://www.benelliusa.com/shotguns/ethos-shotguns",
+      "title": "ETHOS Semi-Auto Shotguns"
+     }
+    },
+    {
+     "id": "benelli-828u",
+     "caliber": "12 gauge",
+     "calibersOffered": [
+      "12 gauge",
+      "20 gauge"
+     ],
+     "action": "Break-action over/under",
+     "barrelLengthIn": 28,
+     "weightOz": 105.6,
+     "msrpUsd": 3799,
+     "asStated": "12-Gauge; 28\"; 6.6 lbs; OVER/UNDER; $3,799",
+     "figures": "12 gauge, 28 in, black anodized, item 10702",
+     "summary": "Over/under shotgun offered in 12 and 20 gauge with 26 to 30 inch barrels.",
+     "notes": "Page does not list capacity. Other finishes/lengths priced $4,399.",
+     "source": {
+      "url": "https://www.benelliusa.com/shotguns/828-u-shotguns",
+      "publisher": "Benelli USA",
+      "kind": "manufacturer",
+      "title": "828 U Shotguns",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "benelli",
+      "kind": "manufacturer-page",
+      "url": "https://www.benelliusa.com/shotguns/828-u-shotguns",
+      "title": "828 U Shotguns"
+     }
+    },
+    {
+     "id": "palmetto-state-armory-psak-47-gf5",
+     "caliber": "7.62x39mm",
+     "action": "Semi-automatic, gas piston",
+     "capacity": "30",
+     "barrelLengthIn": 16,
+     "asStated": "7.62x39 Caliber; 30 round magazine (1); 16\" barrel; Piston operated system with recoil assembly; Overall Length 35",
+     "figures": "GF5 Forged CHF Classic ALG, Black",
+     "summary": "Forged-receiver AK-pattern rifle in 7.62x39mm with a 16 inch barrel and a piston operating system.",
+     "notes": "Capacity is the included magazine. MSRP not labelled.",
+     "source": {
+      "url": "https://palmettostatearmory.com/psak-47-gf5-forged-classic-alg-rifle-black.html",
+      "publisher": "Palmetto State Armory",
+      "kind": "manufacturer",
+      "title": "PSAK-47 GF5 Forged CHF Classic ALG Rifle, Black",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "palmetto-state-armory",
+      "kind": "manufacturer-page",
+      "url": "https://palmettostatearmory.com/psak-47-gf5-forged-classic-alg-rifle-black.html",
+      "title": "PSAK-47 GF5 Forged CHF Classic ALG Rifle, Black"
+     }
+    },
+    {
+     "id": "fn-509-compact-mrd-comp",
+     "caliber": "9mm Luger",
+     "action": "Semi-automatic",
+     "capacity": "10 or 15",
+     "barrelLengthIn": 4.02,
+     "weightOz": 25.5,
+     "msrpUsd": 934,
+     "asStated": "Caliber 9mm; Operation Double-action; Mag Capacity 10 or 12/15 Rd.; Weight 25.5 oz.; Barrel Length 4.02\"; MSRP $934.00",
+     "summary": "Compact optics-ready 9mm pistol from FN with a compensated barrel.",
+     "notes": "Capacity printed as '10 or 12/15 Rd.'; recorded as '10 or 15' (largest). Page prints Operation as 'Double-action'; action left generic. Page prints 'Caliber: 9mm'.",
+     "source": {
+      "url": "https://fnamerica.com/products/pistols/fn-509-compact-mrd-comp/",
+      "publisher": "FN America",
+      "kind": "manufacturer",
+      "title": "FN 509 Compact MRD w/ Compensator",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "fn",
+      "kind": "manufacturer-page",
+      "url": "https://fnamerica.com/products/pistols/fn-509-compact-mrd-comp/",
+      "title": "FN 509 Compact MRD w/ Compensator"
+     }
+    },
+    {
+     "id": "kel-tec-cp33",
+     "caliber": ".22 LR",
+     "action": "Semi-automatic",
+     "capacity": "33",
+     "barrelLengthIn": 5.5,
+     "weightOz": 24,
+     "asStated": "Caliber .22LR; Capacity 33; 5.5\" Threaded Barrel; 1.5 lbs unloaded; Semi Auto Handgun",
+     "summary": "Semi-automatic .22 LR pistol with a 33-round magazine and a threaded 5.5 inch barrel.",
+     "notes": "Weight 1.5 lb x 16. Page also says '.22 Long' in spec table; read as .22 LR.",
+     "source": {
+      "url": "https://www.keltecweapons.com/cp33.html",
+      "publisher": "Kel-Tec",
+      "kind": "manufacturer",
+      "title": "CP33",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "kel-tec",
+      "kind": "manufacturer-page",
+      "url": "https://www.keltecweapons.com/cp33.html",
+      "title": "CP33"
+     }
+    },
+    {
+     "id": "canik-mete-mc9",
+     "caliber": "9mm Luger",
+     "action": "Striker-fired semi-automatic",
+     "capacity": "15",
+     "barrelLengthIn": 3.19,
+     "weightOz": 21.27,
+     "msrpUsd": 439.99,
+     "asStated": "9mm Luger; 15 Rounds; Barrel Length 3.19\"; 21.27 ounces; Semi-Automatic Striker Fire; $439.99",
+     "summary": "Sub-compact 9mm striker-fired pistol from Canik with a polymer frame.",
+     "notes": "Key features text says 3.18-inch barrel; table says 3.19. Magazines 12/15 included. Page reached via redirect from canikusa.com.",
+     "source": {
+      "url": "https://www.canik.com/products/mete-mc9",
+      "publisher": "Canik",
+      "kind": "manufacturer",
+      "title": "METE MC9",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "canik",
+      "kind": "manufacturer-page",
+      "url": "https://www.canik.com/products/mete-mc9",
+      "title": "METE MC9"
+     }
+    }
+   ],
+   "skipped": [
+    {
+     "id": "canik-rival",
+     "reason": "page budget used; not read"
+    },
+    {
+     "id": "canik-rival-s",
+     "reason": "page budget used; not read"
+    },
+    {
+     "id": "canik-tp9-elite-combat",
+     "reason": "page budget used; not read"
+    },
+    {
+     "id": "canik-tp9-sf",
+     "reason": "page budget used; not read"
+    },
+    {
+     "id": "fn-510",
+     "reason": "page budget used"
+    },
+    {
+     "id": "fn-545",
+     "reason": "page budget used"
+    },
+    {
+     "id": "fn-ps90",
+     "reason": "page budget used"
+    },
+    {
+     "id": "fn-reflex-mrd",
+     "reason": "page budget used"
+    },
+    {
+     "id": "fn-scar-16s-nrch",
+     "reason": "page budget used"
+    },
+    {
+     "id": "kel-tec-ksg-25",
+     "reason": "page budget used"
+    },
+    {
+     "id": "kel-tec-p15",
+     "reason": "page budget used"
+    },
+    {
+     "id": "palmetto-state-armory-jakl-15",
+     "reason": "page budget used"
+    },
+    {
+     "id": "benelli-vinci",
+     "reason": "maker page failed (client_error)"
+    },
+    {
+     "id": "benelli-m3",
+     "reason": "maker page failed (client_error)"
+    },
+    {
+     "id": "benelli-ethos-cordoba",
+     "reason": "Benelli pages failing; not fetched"
+    },
+    {
+     "id": "benelli-lupo",
+     "reason": "Benelli pages failing; not fetched"
+    },
+    {
+     "id": "benelli-r1",
+     "reason": "Benelli pages failing; not fetched"
+    },
+    {
+     "id": "palmetto-state-armory-sabre-ar-15-rifle",
+     "reason": "many Sabre configurations; no single exact page read"
+    }
+   ]
+  },
+  {
+   "batch": 12,
+   "records": [
+    {
+     "id": "kel-tec-p32",
+     "caliber": ".32 ACP",
+     "action": "Semi-automatic",
+     "capacity": "7",
+     "barrelLengthIn": 2.7,
+     "weightOz": 7.0,
+     "asStated": ".32 ACP / 7.65x17 mm, 7, 2.7 in / 68 mm, 7.0 oz / 198 g",
+     "summary": "Very small pocket-sized .32 ACP pistol with a seven-round magazine.",
+     "source": {
+      "url": "https://www.keltecweapons.com/wp-content/uploads/2026/05/KelTec-2026-Catalog.pdf",
+      "publisher": "Kel-Tec",
+      "kind": "manufacturer",
+      "title": "KelTec 2026 Product Guide",
+      "retrievedAt": "2026-12-10"
+     },
+     "notes": "From the 2026 catalog PDF; weight conditions not stated. Maker's product page https://www.keltecweapons.com/firearm/pistols/p32/ seen in search but not read."
+    },
+    {
+     "id": "kel-tec-p3at",
+     "caliber": ".380 ACP",
+     "action": "Semi-automatic",
+     "asStated": "Caliber .380 ACP",
+     "summary": "Ultra-compact .380 ACP pocket pistol, now discontinued and succeeded by the PR-3AT.",
+     "source": {
+      "url": "https://www.keltecweapons.com/firearm/pistols/p3at/",
+      "publisher": "Kel-Tec",
+      "kind": "manufacturer",
+      "title": "P3AT Pistol",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "kel-tec",
+      "kind": "manufacturer-page",
+      "url": "https://www.keltecweapons.com/firearm/pistols/p3at/",
+      "title": "P3AT Pistol"
+     },
+     "notes": "Page marked Discontinued; capacity N/A, no barrel or weight printed. Action not named on page, only type Semi Auto Handguns."
+    },
+    {
+     "id": "kel-tec-p50",
+     "caliber": "5.7x28mm",
+     "action": "Semi-automatic",
+     "capacity": "50",
+     "barrelLengthIn": 9.6,
+     "asStated": "Caliber 5.7 x 28mm; Capacity 50 rounds; Barrel length 9.6 inches; Semi-automatic",
+     "summary": "Large-format 5.7x28mm pistol with a long barrel and a 50-round magazine.",
+     "source": {
+      "url": "https://www.keltecweapons.com/p50-defender-1.html",
+      "publisher": "Kel-Tec",
+      "kind": "manufacturer",
+      "title": "P50",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "kel-tec",
+      "kind": "manufacturer-page",
+      "url": "https://www.keltecweapons.com/p50-defender-1.html",
+      "title": "P50"
+     },
+     "notes": "Page shows a price of $879.99 not labeled MSRP; left out. No weight on page."
+    },
+    {
+     "id": "kel-tec-pf9",
+     "caliber": "9mm Luger",
+     "action": "Semi-automatic",
+     "asStated": "Caliber 9mm; Type Semi Auto Handguns",
+     "summary": "Slim single-stack 9mm pocket pistol, no longer in production.",
+     "source": {
+      "url": "https://www.keltecweapons.com/firearms/pistols/pf9/",
+      "publisher": "Kel-Tec",
+      "kind": "manufacturer",
+      "title": "PF9 9mm Pistol",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "kel-tec",
+      "kind": "manufacturer-page",
+      "url": "https://www.keltecweapons.com/firearms/pistols/pf9/",
+      "title": "PF9 9mm Pistol"
+     },
+     "notes": "Page says discontinued; capacity N/A, no barrel or weight printed. Page prints 9mm; mapped to 9mm Luger."
+    },
+    {
+     "id": "kel-tec-rdb-c",
+     "caliber": "5.56x45mm NATO",
+     "calibersOffered": [
+      "5.56x45mm NATO",
+      ".223 Remington"
+     ],
+     "action": "Semi-automatic",
+     "capacity": "20",
+     "asStated": "Caliber 5.56 NATO / .223 Rem; Capacity 20 rounds",
+     "summary": "Bullpup rifle chambered in 5.56 NATO/.223 Remington with a short overall length for its barrel.",
+     "source": {
+      "url": "https://www.keltecweapons.com/rifles/rdb-c",
+      "publisher": "Kel-Tec",
+      "kind": "manufacturer",
+      "title": "RDB Bullpup Rifles",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "kel-tec",
+      "kind": "manufacturer-page",
+      "url": "https://www.keltecweapons.com/rifles/rdb-c",
+      "title": "RDB Bullpup Rifles"
+     },
+     "figures": "RDB-C page (title shows RDB)",
+     "notes": "Page title is RDB; barrel given as both 17.3 in and 20 in so left out; no weight. Price shown as From $959.99, not MSRP. Page says gas piston bullpup but action line not stated, so plain Semi-automatic."
+    },
+    {
+     "id": "kel-tec-su-16c",
+     "caliber": "5.56x45mm NATO",
+     "calibersOffered": [
+      "5.56x45mm NATO",
+      ".223 Remington"
+     ],
+     "action": "Semi-automatic, gas piston",
+     "capacity": "10",
+     "barrelLengthIn": 16,
+     "weightOz": 75.2,
+     "asStated": "Caliber 5.56 NATO / .223 Rem; Capacity 10 Rounds; Barrel 16\"; Weight 4.7 lbs; Gas piston operated",
+     "summary": "Folding-stock sport utility rifle in 5.56 NATO with a 16-inch barrel.",
+     "source": {
+      "url": "https://www.keltecweapons.com/su16c.html",
+      "publisher": "Kel-Tec",
+      "kind": "manufacturer",
+      "title": "SU16C",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "kel-tec",
+      "kind": "manufacturer-page",
+      "url": "https://www.keltecweapons.com/su16c.html",
+      "title": "SU16C"
+     },
+     "notes": "Price $799.99 shown but not labeled MSRP; left out."
+    },
+    {
+     "id": "kel-tec-sub2000-gen2",
+     "caliber": "9mm Luger",
+     "calibersOffered": [
+      "9mm Luger",
+      ".40 S&W"
+     ],
+     "action": "Blowback semi-automatic",
+     "barrelLengthIn": 16,
+     "weightOz": 68,
+     "asStated": "Caliber 9x19mm or .40S&W; Barrel length 16\"; Weight 4.25lbs (1.9kg); Semi-automatic, straight blow-back",
+     "summary": "Folding pistol-caliber carbine that takes pistol magazines and chambers 9mm or .40 S&W.",
+     "source": {
+      "url": "https://www.keltecweapons.com/firearm/rifles/sub2000g2/",
+      "publisher": "Kel-Tec",
+      "kind": "manufacturer",
+      "title": "SUB2000 Carbine Rifle",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "kel-tec",
+      "kind": "manufacturer-page",
+      "url": "https://www.keltecweapons.com/firearm/rifles/sub2000g2/",
+      "title": "SUB2000 Carbine Rifle"
+     },
+     "figures": "Glock-magazine and Multi-Mag versions",
+     "notes": "Capacity varies by magazine; MSRP printed as range $578-$621, left out."
+    },
+    {
+     "id": "hi-point-c9",
+     "caliber": "9mm Luger",
+     "action": "Semi-automatic",
+     "capacity": "8",
+     "barrelLengthIn": 3.5,
+     "weightOz": 29,
+     "msrpUsd": 209,
+     "asStated": "Caliber 9mm; 8-shot mag standard (10-shot avail); Barrel 3.5\"; Weight 29 oz.; MSRP $209.00",
+     "figures": "C9 Black",
+     "summary": "Compact single-stack 9mm Hi-Point pistol with a polymer frame and eight-round standard magazine.",
+     "source": {
+      "url": "https://www.hi-pointfirearms.com/hi-point-handguns/9mm-handguns/c9-black-handguns/",
+      "publisher": "Hi-Point",
+      "kind": "manufacturer",
+      "title": "Hi-Point C9 Black",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "hi-point",
+      "kind": "manufacturer-page",
+      "url": "https://www.hi-pointfirearms.com/hi-point-handguns/9mm-handguns/c9-black-handguns/",
+      "title": "C9 Black"
+     },
+     "notes": "Page does not name the action; plain Semi-automatic."
+    },
+    {
+     "id": "hi-point-cf380",
+     "caliber": ".380 ACP",
+     "action": "Semi-automatic",
+     "capacity": "8",
+     "barrelLengthIn": 3.5,
+     "weightOz": 29,
+     "msrpUsd": 196,
+     "asStated": "380ACP; 8-shot mag standard (10-shot avail); Barrel 3.5\"; Weight 29 oz.; CF 380 $196.00",
+     "figures": "CF 380 Black",
+     "summary": ".380 ACP Hi-Point pistol in the same compact frame size as the C9, with an eight-round magazine.",
+     "source": {
+      "url": "https://www.hi-pointfirearms.com/hi-point-handguns/380-acp-handguns/cf-380-black-handguns/",
+      "publisher": "Hi-Point",
+      "kind": "manufacturer",
+      "title": "Hi-Point 380ACP Black Handguns",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "hi-point",
+      "kind": "manufacturer-page",
+      "url": "https://www.hi-pointfirearms.com/hi-point-handguns/380-acp-handguns/cf-380-black-handguns/",
+      "title": "CF380 Black"
+     },
+     "notes": "Page lists several CF 380 variants with different prices; used base CF 380."
+    },
+    {
+     "id": "hi-point-jcp",
+     "caliber": ".40 S&W",
+     "action": "Semi-automatic",
+     "capacity": "10",
+     "barrelLengthIn": 4.5,
+     "weightOz": 43.2,
+     "msrpUsd": 249,
+     "asStated": "40S&W; 10-round mag standard; Barrel 4.5\"; Weight 43.2 oz.; MSRP $249.00",
+     "figures": "JCP 40 Gen2 Black",
+     "summary": "Full-size Hi-Point .40 S&W pistol with a ten-round magazine.",
+     "source": {
+      "url": "https://www.hi-pointfirearms.com/hi-point-handguns/40-sw-handguns/jcp-40-gen2-black-handguns/",
+      "publisher": "Hi-Point",
+      "kind": "manufacturer",
+      "title": "Model JCP 40 Gen2 Black (40S&W)",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "hi-point",
+      "kind": "manufacturer-page",
+      "url": "https://www.hi-pointfirearms.com/hi-point-handguns/40-sw-handguns/jcp-40-gen2-black-handguns/",
+      "title": "JCP 40 Gen2 Black"
+     },
+     "notes": "Catalog entry JCP has no caliber; the .40 Gen2 page was used. Hi-Point also sells a .45 JHP, not read."
+    },
+    {
+     "id": "staccato-xl",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 5.4,
+     "weightOz": 38,
+     "msrpUsd": 3599,
+     "asStated": "9x19 mm; Capacity 17+1 or 20+1; 5.4\" Bull Barrel; 38 oz (without optic & no magazine); MSRP $3,599.00; single action pull",
+     "conditions": "Weight without optic and magazine.",
+     "summary": "Long-slide Staccato 2011 pistol with a 5.4 inch bull barrel in 9mm.",
+     "source": {
+      "url": "https://staccato2011.com/products/staccato-xl",
+      "publisher": "Staccato",
+      "kind": "manufacturer",
+      "title": "Staccato XL",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "staccato",
+      "kind": "manufacturer-page",
+      "url": "https://staccato2011.com/products/staccato-xl",
+      "title": "Staccato XL"
+     }
+    },
+    {
+     "id": "staccato-p4",
+     "caliber": "9mm Luger",
+     "action": "Single-action semi-automatic",
+     "capacity": "17",
+     "barrelLengthIn": 4.4,
+     "weightOz": 33,
+     "asStated": "9x19 mm; Capacity 17+1 or 20+1; 4.4\" Bull Barrel; 33 oz (For Steel); Starting at $2,499.00; single action",
+     "conditions": "Weight for the steel-frame version.",
+     "figures": "Staccato P page; 4.4 in barrel",
+     "summary": "Duty-size Staccato 2011 pistol in 9mm with a 4.4 inch bull barrel.",
+     "source": {
+      "url": "https://staccato2011.com/products/staccato-p",
+      "publisher": "Staccato",
+      "kind": "manufacturer",
+      "title": "Staccato P",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "staccato",
+      "kind": "manufacturer-page",
+      "url": "https://staccato2011.com/products/staccato-p",
+      "title": "Staccato P"
+     },
+     "notes": "Page is titled Staccato P (not P4); matched on the 4.4 in barrel. Capacity 17+1 or 20+1 so capacity set to 17. MSRP only 'starting at', left out."
+    }
+   ],
+   "skipped": [
+    {
+     "id": "hi-point-4595ts-carbine",
+     "reason": "maker page read covers 4595 Black etc., not the TS variant"
+    },
+    {
+     "id": "hi-point-995ts-carbine",
+     "reason": "no 995TS page seen or read"
+    },
+    {
+     "id": "hi-point-yc9",
+     "reason": "no product page seen; only manual PDF in search"
+    },
+    {
+     "id": "tikka-t1x",
+     "reason": "tikka.fi redirects away, choose.tikka.fi blocked by robots.txt"
+    },
+    {
+     "id": "tikka-t3x-super-varmint",
+     "reason": "tikka.fi redirects away, choose.tikka.fi blocked by robots.txt"
+    },
+    {
+     "id": "tikka-t3x-superlite",
+     "reason": "no page found; Tikka site unreadable"
+    },
+    {
+     "id": "tikka-t3x-tact-a1",
+     "reason": "Tikka site unreadable"
+    },
+    {
+     "id": "tikka-t3x-upr",
+     "reason": "Tikka site unreadable"
+    },
+    {
+     "id": "staccato-c2-duo",
+     "reason": "page read budget used"
+    },
+    {
+     "id": "staccato-hd-c3-6",
+     "reason": "page read budget used"
+    },
+    {
+     "id": "staccato-hd-p4-5",
+     "reason": "page read budget used"
+    }
+   ]
+  },
+  {
+   "batch": 13,
+   "records": [
+    {
+     "id": "weatherby-model-307-alpine-ct",
+     "caliber": ".22 Creedmoor",
+     "calibersOffered": [
+      ".22 Creedmoor",
+      ".240 Weatherby Magnum",
+      ".243 Winchester",
+      ".25 Creedmoor",
+      ".25 Weatherby RPM",
+      ".257 Weatherby Magnum",
+      "6.5 Creedmoor",
+      "6.5 PRC",
+      "6.5 Weatherby RPM",
+      "6.5-300 Weatherby Magnum",
+      ".280 Ackley Improved",
+      "7mm Backcountry",
+      "7mm PRC",
+      ".300 PRC",
+      ".300 Winchester Magnum",
+      ".300 Weatherby Magnum",
+      ".308 Winchester"
+     ],
+     "action": "Bolt-action",
+     "capacity": "4+1",
+     "barrelLengthIn": 20,
+     "weightOz": 97.6,
+     "msrpUsd": 2299,
+     "figures": ".22 Creedmoor, 20 in barrel",
+     "conditions": "Per-caliber tech table; barrel figure labeled 'Barrel OAL'; page also gives a 2,299 dollar MSRP and 'starting at 2249'.",
+     "asStated": ".22 Creedmoor: 6.1 lb, 4+1, 20\" (Barrel OAL); MSRP $2,299.00",
+     "summary": "Model 307 hunting rifle in the Alpine CT configuration, offered in many chamberings and barrel lengths from 16.5 to 26 inches.",
+     "source": {
+      "url": "https://weatherby.com/store/model-307-alpine-ct/",
+      "publisher": "Weatherby",
+      "kind": "manufacturer",
+      "title": "Model 307 Alpine CT",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "weatherby",
+      "kind": "manufacturer-page",
+      "url": "https://weatherby.com/store/model-307-alpine-ct/",
+      "title": "Model 307 Alpine CT"
+     },
+     "notes": "Page does not use the word bolt for this model; action taken from the Model 307 platform wording on the Adventure SD page."
+    },
+    {
+     "id": "weatherby-model-307-adventure-sd",
+     "caliber": ".22 Creedmoor",
+     "calibersOffered": [
+      ".22 Creedmoor",
+      ".243 Winchester",
+      ".240 Weatherby Magnum",
+      ".25 Creedmoor",
+      ".25 Weatherby RPM",
+      ".257 Weatherby Magnum",
+      "6.5 Creedmoor",
+      "6.5 PRC",
+      "6.5 Weatherby RPM",
+      "6.5-300 Weatherby Magnum",
+      ".270 Winchester",
+      ".270 Weatherby Magnum",
+      "7mm Backcountry",
+      "7mm PRC",
+      "7mm Remington Magnum",
+      ".308 Winchester",
+      ".30-06 Springfield",
+      ".300 Weatherby Magnum",
+      ".338 Weatherby RPM",
+      ".375 H&H Magnum"
+     ],
+     "action": "Bolt-action",
+     "capacity": "4+1",
+     "barrelLengthIn": 24,
+     "weightOz": 116.8,
+     "figures": ".22 Creedmoor, 24 in barrel",
+     "conditions": "Per-caliber tech table; barrel figure labeled 'Barrel OAL'. Page price 2,149 dollars is not labeled MSRP, so omitted.",
+     "asStated": ".22 Creedmoor: 7.3 lb, 4+1, Mag Sporter contour, 24\" (Barrel OAL)",
+     "summary": "Heavier-contour Model 307 hunting rifle in a wide spread of chamberings, from .22 Creedmoor up to .375 H&H.",
+     "source": {
+      "url": "https://weatherby.com/store/model-307-adventure-sd/",
+      "publisher": "Weatherby",
+      "kind": "manufacturer",
+      "title": "Model 307 Adventure SD",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "weatherby",
+      "kind": "manufacturer-page",
+      "url": "https://weatherby.com/store/model-307-adventure-sd/",
+      "title": "Model 307 Adventure SD"
+     }
+    },
+    {
+     "id": "weatherby-model-307-alpine-mdt",
+     "caliber": ".22 Creedmoor",
+     "calibersOffered": [
+      ".22 Creedmoor",
+      ".240 Weatherby Magnum",
+      ".243 Winchester",
+      ".25 Creedmoor",
+      ".25 Weatherby RPM",
+      ".257 Weatherby Magnum",
+      ".270 Weatherby Magnum",
+      ".28 Nosler",
+      ".280 Ackley Improved",
+      ".300 PRC",
+      ".300 Weatherby Magnum",
+      ".300 Winchester Magnum",
+      ".308 Winchester",
+      ".338 Weatherby RPM",
+      "6.5 Creedmoor",
+      "6.5 PRC",
+      "6.5 Weatherby RPM",
+      "6.5-300 Weatherby Magnum",
+      "7mm Backcountry",
+      "7mm PRC",
+      "7mm Remington Magnum"
+     ],
+     "action": "Bolt-action",
+     "capacity": "3+1",
+     "barrelLengthIn": 22,
+     "weightOz": 108.8,
+     "figures": ".22 Creedmoor, 22 in barrel (24 in with muzzle brake)",
+     "conditions": "Per-caliber tech table; the page says barrel OAL includes a 2 inch muzzle brake. Right hand only. Page price 3,249 dollars not labeled MSRP, omitted.",
+     "asStated": ".22 Creedmoor: 6.8 lb, 3+1, 22\" (24\" OAL)",
+     "summary": "Model 307 rifle in the Alpine MDT configuration, offered in 21 chamberings, with a brake included in the stated overall barrel length.",
+     "source": {
+      "url": "https://weatherby.com/store/model-307-alpine-mdt/",
+      "publisher": "Weatherby",
+      "kind": "manufacturer",
+      "title": "Model 307 Alpine MDT",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "weatherby",
+      "kind": "manufacturer-page",
+      "url": "https://weatherby.com/store/model-307-alpine-mdt/",
+      "title": "Model 307 Alpine MDT"
+     },
+     "notes": "Action wording on page is '2-Lug, fully cylindrical action'; 'Bolt-action' taken from the Model 307 platform wording on the Adventure SD page."
+    },
+    {
+     "id": "weatherby-model-307-range-xp",
+     "caliber": ".243 Winchester",
+     "calibersOffered": [
+      ".243 Winchester",
+      ".240 Weatherby Magnum",
+      ".257 Weatherby Magnum",
+      "6.5 Creedmoor",
+      "6.5 Weatherby RPM",
+      ".270 Winchester",
+      ".280 Ackley Improved",
+      "7mm PRC",
+      "7mm Remington Magnum",
+      ".308 Winchester",
+      ".30-06 Springfield",
+      ".300 Winchester Magnum"
+     ],
+     "action": "Bolt-action",
+     "summary": "Model 307 variant in the Range XP configuration that takes a removable detachable magazine, offered in twelve chamberings.",
+     "source": {
+      "url": "https://weatherby.com/store/model-307-range-xp/",
+      "publisher": "Weatherby",
+      "kind": "manufacturer",
+      "title": "Model 307 Range XP",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "weatherby",
+      "kind": "manufacturer-page",
+      "url": "https://weatherby.com/store/model-307-range-xp/",
+      "title": "Model 307 Range XP"
+     },
+     "notes": "Page gave no per-caliber capacity, barrel or weight (tech specs behind a link); only an unlabeled overall weight of 176 oz, not used. Action from Model 307 platform wording on the Adventure SD page."
+    },
+    {
+     "id": "wilson-combat-edc-x9",
+     "caliber": "9mm Luger",
+     "action": "Semi-automatic",
+     "capacity": "15 or 18",
+     "barrelLengthIn": 4,
+     "weightOz": 29.09,
+     "figures": "EDC X9, 4-inch",
+     "conditions": "Empty weight; page's price is labeled historical base pricing, so no MSRP.",
+     "asStated": "EDC X9 4-inch: 9mm, 15 or 18 rds, 4\", 29.09 oz empty",
+     "summary": "Double-stack 9mm built on a 1911-pattern frame, listed in 5 inch, 4 inch and 3.25 inch lengths.",
+     "source": {
+      "url": "https://wilsoncombat.com/handguns/double-stack/edc-x9.html",
+      "publisher": "Wilson Combat",
+      "kind": "manufacturer",
+      "title": "EDC X9 Handguns",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "wilson-combat",
+      "kind": "manufacturer-page",
+      "url": "https://wilsoncombat.com/handguns/double-stack/edc-x9.html",
+      "title": "EDC X9 Handguns"
+     },
+     "notes": "Page lists three sizes; 4-inch taken as the base EDC X9."
+    },
+    {
+     "id": "wilson-combat-sfx9",
+     "caliber": "9mm Luger",
+     "action": "Semi-automatic",
+     "capacity": "15 or 18",
+     "msrpUsd": 3549,
+     "figures": "SFX9 line (all sizes print the same price)",
+     "conditions": "Barrel and weight differ by size (5, 4, 3.25 inch), so left out.",
+     "asStated": "SFX9: 9mm, 15 or 18 (3.25\" 15 or 10), $3,549",
+     "summary": "Double-stack 9mm on the 1911 platform with a solid frame, sold in 5, 4 and 3.25 inch configurations.",
+     "source": {
+      "url": "https://wilsoncombat.com/handguns/double-stack/sfx9.html",
+      "publisher": "Wilson Combat",
+      "kind": "manufacturer",
+      "title": "SFX9 1911 9mm Double Stack Handguns",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "wilson-combat",
+      "kind": "manufacturer-page",
+      "url": "https://wilsoncombat.com/handguns/double-stack/sfx9.html",
+      "title": "SFX9 1911 9mm Double Stack Handguns"
+     }
+    },
+    {
+     "id": "nighthawk-custom-falcon",
+     "caliber": ".45 ACP",
+     "calibersOffered": [
+      ".45 ACP",
+      "9mm Luger",
+      ".38 Super",
+      "10mm Auto"
+     ],
+     "action": "Semi-automatic",
+     "barrelLengthIn": 5,
+     "weightOz": 38.8,
+     "conditions": "Weight empty. Page price not labeled MSRP, omitted.",
+     "asStated": "Caliber 9 mm / .45 ACP (.38 Super, 10mm options); Barrel 5\"; 38.8 oz empty; 8 rounds",
+     "summary": "Full-size 1911 from Nighthawk with a 5 inch barrel, available in four chamberings.",
+     "source": {
+      "url": "https://www.nighthawkcustom.com/falcon",
+      "publisher": "Nighthawk Custom",
+      "kind": "manufacturer",
+      "title": "Falcon Pistol",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "nighthawk-custom",
+      "kind": "manufacturer-page",
+      "url": "https://www.nighthawkcustom.com/falcon",
+      "title": "Falcon Pistol"
+     },
+     "notes": "Page prints '9 mm / .45 ACP' as caliber and says .45 ACP is standard; capacity (8) and caliber pairing unclear so capacity omitted."
+    },
+    {
+     "id": "nighthawk-custom-president",
+     "caliber": ".45 ACP",
+     "calibersOffered": [
+      ".45 ACP",
+      "9mm Luger",
+      ".38 Super",
+      "10mm Auto"
+     ],
+     "action": "Semi-automatic",
+     "barrelLengthIn": 5,
+     "weightOz": 38.2,
+     "conditions": "Weight empty. Page price not labeled MSRP, omitted.",
+     "asStated": "Caliber 9 mm / .45 ACP (.38 Super, 10mm options); Barrel Length 5\"; Weight Empty 38.2 oz; Capacity 10",
+     "summary": "Nighthawk's 5 inch full-size 1911 in the President configuration, with four chambering choices.",
+     "source": {
+      "url": "https://www.nighthawkcustom.com/president",
+      "publisher": "Nighthawk Custom",
+      "kind": "manufacturer",
+      "title": "President Pistol",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "nighthawk-custom",
+      "kind": "manufacturer-page",
+      "url": "https://www.nighthawkcustom.com/president",
+      "title": "President Pistol"
+     },
+     "notes": "Page prints '9 mm / .45 ACP' as caliber; .45 ACP chosen as the listed standard; capacity pairing unclear; capacity 10 omitted."
+    },
+    {
+     "id": "nighthawk-custom-lady-hawk",
+     "caliber": ".45 ACP",
+     "calibersOffered": [
+      ".45 ACP",
+      "9mm Luger",
+      ".38 Super",
+      "10mm Auto"
+     ],
+     "action": "Semi-automatic",
+     "barrelLengthIn": 4.25,
+     "weightOz": 36.0,
+     "conditions": "Weight empty. Page price not labeled MSRP, omitted.",
+     "asStated": "Caliber 9 mm / .45 ACP (.45 ACP standard); Barrel Length 4.25\"; Weight Empty 36.0 oz; Magazine Capacity 10",
+     "summary": "Compact 4.25 inch Nighthawk 1911 offered in four chamberings.",
+     "source": {
+      "url": "https://www.nighthawkcustom.com/lady-hawk",
+      "publisher": "Nighthawk Custom",
+      "kind": "manufacturer",
+      "title": "Lady Hawk 1911 Pistol",
+      "retrievedAt": "2026-12-10"
+     },
+     "listing": {
+      "retailerId": "nighthawk-custom",
+      "kind": "manufacturer-page",
+      "url": "https://www.nighthawkcustom.com/lady-hawk",
+      "title": "Lady Hawk 1911 Pistol"
+     },
+     "notes": "Capacity 10 stated for the pistol, not tied to a caliber; omitted."
+    }
+   ],
+   "skipped": [
+    {
+     "id": "weatherby-element",
+     "reason": "family-level entry with many variants; not opened to stay within page reads"
+    },
+    {
+     "id": "weatherby-mark-v",
+     "reason": "not reached; family with many variants"
+    },
+    {
+     "id": "weatherby-orion",
+     "reason": "not reached; family with many variants"
+    },
+    {
+     "id": "weatherby-sa-08",
+     "reason": "family with many variants; no single page for the bare model"
+    },
+    {
+     "id": "weatherby-vanguard",
+     "reason": "family with many variants; no single page for the bare model"
+    },
+    {
+     "id": "wilson-combat-classic",
+     "reason": "no page found in search"
+    },
+    {
+     "id": "wilson-combat-experior",
+     "reason": "no page found in search"
+    },
+    {
+     "id": "nighthawk-custom-shadow-hawk",
+     "reason": "only the Shadow Hawk Long Slide page seen (6 in barrel); not the same entry"
+    },
+    {
+     "id": "rock-island-armory-1911-a2-fs",
+     "reason": "Armscor pages are per-SKU and no exact page read"
+    },
+    {
+     "id": "rock-island-armory-1911-tactical",
+     "reason": "Armscor pages are per-SKU and no exact page read"
+    },
+    {
+     "id": "rock-island-armory-rock-ultra-fs",
+     "reason": "no exact page read"
+    },
+    {
+     "id": "rock-island-armory-vr60",
+     "reason": "VR page did not list VR60"
+    },
+    {
+     "id": "rock-island-armory-vr80",
+     "reason": "VR page gave only 12 gauge, 5rd in titles; no barrel/weight/action"
+    },
+    {
+     "id": "charter-arms-bulldog",
+     "reason": "charterfirearms.com page failed (client_error); site is model-number pages"
+    },
+    {
+     "id": "charter-arms-mag-pug",
+     "reason": "charterfirearms.com page failed"
+    },
+    {
+     "id": "charter-arms-pathfinder",
+     "reason": "charterfirearms.com page failed"
+    },
+    {
+     "id": "charter-arms-undercover",
+     "reason": "charterfirearms.com page failed"
+    },
+    {
+     "id": "steyr-arms-aug-a3-m1-scout",
+     "reason": "search on steyrarms.com returned nothing"
+    },
+    {
+     "id": "steyr-c9-a2-mf",
+     "reason": "search on steyrarms.com returned nothing"
+    },
+    {
+     "id": "steyr-l9-a2-mf",
+     "reason": "search on steyrarms.com returned nothing"
+    },
+    {
+     "id": "north-american-arms-black-widow",
+     "reason": "search returned only forum pages, no maker page"
+    }
+   ]
+  }
+ ]
+}

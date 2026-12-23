@@ -19,6 +19,13 @@ GSX_OWN_SRC.model3d = { t: "Gunsemble 3D models: rail and optic heights", u: "ht
 GSX_OWN_SRC.hawksTraj = { t: "Chuck Hawks: Rifle Trajectory Table (maximum point blank range)", u: "https://chuckhawks.com/rifle_trajectory_table.htm" };
 GSX_OWN_SRC.wbyChart = { t: "Weatherby: ballistic chart (trajectories computed with the line of sight 1.5 in above the bore)", u: "https://weatherby.com/wp-content/uploads/2019/09/BALLISTIC-CHART-9-30-20-PRICE-INCREASE.pdf" };
 GSX_OWN_SRC.olPbr = { t: "Outdoor Life: Maximum-Point-Blank-Range: There’s a Critical Flaw in This Classic Aiming Method", u: "https://www.outdoorlife.com/guns/max-point-blank-range-flaw/" };
+GSX_OWN_SRC.scoPoi = { t: "SilencerCo: What Is Point of Impact, and What Determines It? (optic, ammunition, barrel, muzzle device, suppressor)", u: "https://silencerco.com/blog/what-is-point-of-impact-and-what-determines-it" };
+GSX_OWN_SRC.warneZero = { t: "Warne Scope Mounts: Why a Rifle Loses Zero and How to Keep it Zeroed (mounts, ammunition)", u: "https://warnescopemounts.com/blog/why-a-rifle-loses-zero-and-how-to-keep-it-zeroed/" };
+GSX_OWN_SRC.siAmmo = { t: "Shooting Illustrated: Rifle Zero with Different Ammo", u: "https://www.shootingillustrated.com/articles/2016/4/25/rifle-zero-with-different-ammo/" };
+// Round 13: why the zero record has a box for the lot number. Hornady's notice names the 16 lots it covers, says other
+// lots are not affected, and says the item and lot numbers are printed on the box label.
+GSX_OWN_SRC.hornadyLot = { t: "Hornady: recall notice, 29 August 2024 (350 Legend 150 gr SP, item 81199; it lists the lots it covers)", u: "https://www.hornady.com/support/product-recalls/product-warning-and-recall-notice-item-81199" };
+GSX_OWN_SRC.fsChoke = { t: "Field & Stream, The Gun Nuts: on whether choke tubes change a shotgun's point of impact", u: "https://www.fieldandstream.com/blogs/the-gun-nuts/ask-phil-will-choke-tubes-affect-poi/" };
 
 var GSX_OWN_CSS =
   "body:has(.gsx-modal) .gs-chat-tab{display:none}" +
@@ -27,7 +34,7 @@ var GSX_OWN_CSS =
   ".gsx-own-stat b{display:block;font:600 16px/1.2 var(--font-mono,'JetBrains Mono'),monospace;color:#f4f7fb;font-variant-numeric:tabular-nums}" +
   ".gsx-own-stat span{display:block;font-size:10.5px;line-height:1.35;color:#8a97a8;margin-top:2px}" +
   ".gsx-own-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}" +
-  ".gsx-own-in{width:100%;min-height:36px;border-radius:6px;border:1px solid #37424f;background:#0a0d11;color:#f4f7fb;padding:6px 8px;font:13.5px var(--font-sans,Inter),sans-serif}" +
+  ".gsx-own-in{width:100%;min-height:36px;border-radius:6px;border:1px solid #5d6b7c;background:#0a0d11;color:#f4f7fb;padding:6px 8px;font:13.5px var(--font-sans,Inter),sans-serif}" +
   ".gsx-own-in:focus,.gsx-sel:focus{outline:2px solid var(--gs-accent,#2e9bff);outline-offset:1px}" +
   ".gsx-own-body{flex:1;min-height:0;overflow:auto;padding:14px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}" +
   "@media (max-width:900px){.gsx-own-body{grid-template-columns:1fr;padding:12px}}" +
@@ -41,7 +48,9 @@ var GSX_OWN_CSS =
   ".gsx-own-lbl{display:block;margin-bottom:4px}" +
   ".gsx-own-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}" +
   ".gsx-own-tog[aria-pressed=true]{border-color:var(--gs-accent,#2e9bff);background:rgba(46,155,255,.14);color:#f4f7fb}" +
-  ".gsx-own-forget[aria-disabled=true]{opacity:.55;cursor:default}" +
+  ".gsx-own-forget[aria-disabled=true],.gsx-own-rm[aria-disabled=true]{opacity:.55;cursor:default}" +
+  ".gsx-own-ul{margin:4px 0 0;padding-left:18px;font-size:12px;line-height:1.5;color:#b4bfcd;list-style:disc}" +
+  ".gsx-own-ul li+li{margin-top:3px}" +
   ".gsx-own-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}" +
   "@media (max-width:900px){.gsx-own-two{grid-template-columns:1fr}}" +
   ".gsx-own-alert{border:1px solid rgba(255,107,107,.55);background:rgba(255,107,107,.07);border-radius:8px;padding:10px 12px}" +
@@ -49,6 +58,10 @@ var GSX_OWN_CSS =
   ".gsx-own-alert h3{font:600 13.5px/1.35 var(--font-sans,Inter),sans-serif;color:#ffb3b3;display:flex;gap:6px;align-items:flex-start}" +
   ".gsx-own-pill{display:inline-block;font:600 10px/1.2 var(--font-display,Saira),sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:999px;border:1px solid #37424f;color:#b4bfcd;margin-right:4px}" +
   ".gsx-own-note{font-size:11.5px;line-height:1.5;color:#8a97a8}" +
+  // a link inside a sentence is underlined, so it does not rely on colour alone (WCAG 1.4.1; axe link-in-text-block)
+  ".gsx-own-note .gsx-link{text-decoration:underline;text-underline-offset:2px}" +
+  // a note about something that did not happen is drawn as a warning (the base style's colour alone loses to the note's own)
+  ".gsx-own-note.gsx-lvl-warn{color:#f5b942}.gsx-own-in[aria-invalid=true]{border-color:#f5b942;box-shadow:0 0 0 1px #f5b942}" +
   ".gsx-own-k2{font:600 10px/1.3 var(--font-display,Saira),sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a97a8;margin:10px 0 4px}" +
   ".gsx-own-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}" +
   ".gsx-own-btns .gsx-btn{flex:1 1 auto}";
@@ -86,7 +99,7 @@ function gsxDaysSince(iso) {
   var t = new Date();
   return Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 864e5);
 }
-function gsxAgo(days) { return days >= 365 ? "over a year ago" : days >= 60 ? "about " + Math.round(days / 30.44) + " months ago" : "over a month ago"; }
+function gsxAgo(days) { return days > 730 ? "over " + Math.floor(days / 365.25) + " years ago" : days > 365 ? "over a year ago" : days >= 60 ? "about " + Math.round(days / 30.44) + " months ago" : "over a month ago"; }
 
 // ---------- 1) chamber of a build
 // The AR-15, AK and PCC part sets in Gunsemble are built around one cartridge each, so a build with no
@@ -95,7 +108,7 @@ var GSX_PLAT_CART = { ar15: "556nato", ak: "762x39", pcc: "9mm" };
 // Cartridge named in a listing's own model, family or variant text (used only when the listing has no caliber field).
 var GSX_NAME_CART = [
   [/\b300\s*(aac\s*)?(blk|blackout)\b/i, "300blk"], [/\b5\.56\b/i, "556nato"], [/\.223 wylde/i, "223wylde"], [/\.223\b/i, "223rem"], [/\b\.?308\b/i, "308win"],
-  [/7\.62\s*x\s*39/i, "762x39"], [/7\.62\s*x\s*51/i, "762nato"], [/6\.5\s*(creedmoor|cm)\b/i, "65cm"], [/6\.5\s*prc/i, "65prc"], [/\b9\s*mm\b/i, "9mm"],
+  [/7\.62\s*x\s*39/i, "762x39"], [/5\.45\s*x\s*39/i, "545x39"], [/7\.62\s*x\s*51/i, "762nato"], [/6\.5\s*(creedmoor|cm)\b/i, "65cm"], [/6\.5\s*prc/i, "65prc"], [/\b9\s*mm\b/i, "9mm"],
   [/\b10\s*mm\b/i, "10mm"], [/\.380\b/i, "380"], [/\.40 s&w|\.40\b/i, "40sw"], [/\.45 acp|\.45 auto/i, "45acp"], [/\.45 colt/i, "45colt"], [/\.45-70/i, "4570"],
   [/\.357\b/i, "357mag"], [/\.38 special|\.38 spl/i, "38spl"], [/\.44 mag/i, "44mag"], [/\.22 wmr|\.22 mag/i, "22wmr"], [/\.22 lr|\.22 long rifle/i, "22lr"],
   [/\b12[\s-]*(gauge|ga)\b/i, "12ga"], [/\b20[\s-]*(gauge|ga)\b/i, "20ga"], [/\.30-30/i, "3030"], [/5\.7\s*x\s*28/i, "57x28"]
@@ -111,7 +124,9 @@ function gsxNameCart(fa) {
   return gsxStrCart([fa.model, fa.variant, fa.family].filter(Boolean).join(" "));
 }
 var GSX_CART_EXTRA = { "223wylde": { n: ".223 Wylde", aka: [], kind: "rifle", loads: [], wylde: true } };
-function gsxCart(key) { return key ? GSX_CARTS[key] || GSX_CART_EXTRA[key] || null : null; }
+// Only the tables' own entries: a key such as "constructor" (from a hand-edited record) finds nothing.
+function gsxHas(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+function gsxCart(key) { return typeof key === "string" && key ? (gsxHas(GSX_CARTS, key) && GSX_CARTS[key]) || (gsxHas(GSX_CART_EXTRA, key) && GSX_CART_EXTRA[key]) || null : null; }
 // Every cartridge the owner can pick, once each, by name. A name-only entry gives way to a data entry with the
 // same key, so a cartridge that gains data in a later round is not listed twice.
 function gsxCartKeys() {
@@ -138,7 +153,7 @@ function gsxChamber(def, build) {
   k = gsxNameCart(fa);
   if (k) return { key: k, from: "name", fa: fa };
   k = picks[(fa && fa.id) || def.id];
-  if (k) return { key: k, from: "owner", fa: fa };
+  if (k && gsxCart(k)) return { key: k, from: "owner", fa: fa };
   if (!fa && GSX_PLAT_CART[def.id]) return { key: GSX_PLAT_CART[def.id], from: "platform", fa: null };
   return { key: null, from: cm && cm.c ? "confirm" : "unknown", fa: fa };
 }
@@ -150,15 +165,210 @@ function gsxCodeCart(b) {
     var fa = cr(b.firearmId || picks.fa), bar = picks.barrel || picks.barrels || "";
     if (/300blk/.test(bar)) return "300blk";
     if (/223w/.test(bar)) return "223wylde";
-    var cm = gsxSpecMeta(fa), own = gsxPicks();
-    var k = (cm && cm.c ? null : gsxCalKey(fa && fa.caliber)) || gsxNameCart(fa) || (fa ? own[fa.id] : null);
+    var cm = gsxSpecMeta(fa), own = gsxPicks(), mine = function (x) { return x && gsxCart(x) ? x : null; };
+    var k = (cm && cm.c ? null : gsxCalKey(fa && fa.caliber)) || gsxNameCart(fa) || (fa ? mine(own[fa.id]) : null);
     if (k) return k;
     if (!fa && GSX_PLAT_CART[plat]) return GSX_PLAT_CART[plat];
-    if (!fa && own[plat]) return own[plat];
+    if (!fa && mine(own[plat])) return own[plat];
   } catch (e) {}
   return null;
 }
 function gsxSavedBuilds() { try { return (typeof Sf !== "undefined" && Sf.getState().builds) || []; } catch (e) { return []; } }
+
+// ---------- which saved build is on screen (round 12)
+// A zero record, and the owner file's records, are kept with a saved build. The app does not say which saved build
+// is on screen, so it is followed here. gsxLink is { id, gun, pin } (one saved build), { amb: [ids], gun } (the same
+// as two or more saved builds, none picked yet) or null (not a saved build).
+// 1. A saved build opened from the library or from the account page, saved or updated from the screen, or picked
+//    when two are the same, is the saved build on screen (pin). It stays so while parts are changed, while it
+//    exists and is for the same gun, even when a change makes the build the same as another saved build.
+// 2. Opening a gun, a platform or a build code, Reset, and the app's own start-up (which puts back a share link,
+//    the address or the last build kept on this device) start again: a build code this tab last had on screen
+//    pinned to a saved build (the "Back to" button, a reload) is that saved build again; otherwise 3. The start-up
+//    putting back the build already on screen changes nothing, and Reset back to the saved build on screen keeps it.
+// 3. Otherwise a build that is the same as one saved build is that saved build only while it stays the same (a
+//    match). The same as two or more: the owner is asked which one it is, unless one of them is already on screen.
+// A saved build counts only for the gun it is for. What is followed is kept for this tab only (sessionStorage):
+// saved builds' ids, guns and build codes.
+var GSX_LINK_KEY = "gunsemble:saved-on-screen";
+var gsxLink = null, gsxLinkSeen = null, gsxLinkOn = false, gsxLinkWant = null, gsxLinkFresh = 0, gsxLinkByCode = 0, gsxLinkReset = 0;
+var gsxLinkBoots = 0, gsxLinkReload = null, gsxLinkMem = [], gsxLinkMemOut = null, gsxLinkTries = 0;
+function gsxLinkGun(s) { return s && s.def && s.build ? s.build.firearmId || s.def.id : null; }
+function gsxLinkCode(s) { try { return s && s.def && s.build ? s.code() : null; } catch (e) { return null; } }
+// The gun a saved build is for: its listing, else the platform its build code starts with.
+function gsxSavedGun(b) {
+  if (!b || typeof b.code !== "string") return null;
+  if (typeof b.firearmId === "string" && b.firearmId) return b.firearmId;
+  var m = /(?:^|;)fa=([^;]+)/.exec(b.code);
+  return m ? m[1] : b.code.split(";")[0] || null;
+}
+function gsxLinkSig(l) { return !l ? "" : l.amb ? "amb:" + l.amb.join(",") : l.id + (l.pin ? "*" : ""); }
+// quiet: during a render, where another store must not be changed; byCode: the build was put on screen from its code
+function gsxLinkStep(quiet, byCode) {
+  if (!gsxLinkOn) return;
+  var s; try { s = ue.getState(); } catch (e) { return; }
+  var code = gsxLinkCode(s), gun = gsxLinkGun(s);
+  if (!code || !gun) return;
+  var saved = gsxSavedBuilds(), byId = Object.create(null);
+  saved.forEach(function (b) { if (b && typeof b.id === "string" && !byId[b.id]) byId[b.id] = b; });
+  var ok = function (id) { return typeof id === "string" && !!byId[id] && gsxSavedGun(byId[id]) === gun; };
+  var cur = gsxLink && gsxLink.gun === gun ? gsxLink : null;
+  // the first build seen after the page loads came from a code (the start-up was not followed)
+  var code0 = !!byCode || gsxLinkByCode > 0 || gsxLinkSeen === null, opened = code0 || gsxLinkFresh > 0;
+  var w = gsxLinkWant;
+  if (w && w.pick && Date.now() - w.t > 20000) gsxLinkWant = w = null;
+  var next;
+  if (w && ok(w.id) && (!w.code || w.code === code)) { next = { id: w.id, pin: true }; if (w.pick) gsxLinkWant = null; }
+  else if (gsxLinkBoots > 0 && gsxLinkReload !== null && code === gsxLinkReload && cur && cur.id && ok(cur.id)) next = cur;
+  else if (!opened && cur && cur.pin && ok(cur.id)) next = { id: cur.id, pin: true };
+  else {
+    var m = code0 ? gsxLinkMem.filter(function (x) { return x[0] === code && x[2] === gun && ok(x[1]); })[0] : null;
+    var exact = saved.filter(function (b) { return b && b.code === code && ok(b.id); }).map(function (b) { return b.id; })
+      .filter(function (id, i, a) { return a.indexOf(id) === i; });
+    // Reset back to the saved build on screen keeps it as the one opened
+    var keep = gsxLinkReset > 0 && !!cur && !!cur.pin;
+    if (m) next = { id: m[1], pin: true };
+    else if (exact.length === 1) next = { id: exact[0], pin: keep && cur.id === exact[0] };
+    else if (exact.length > 1) next = cur && cur.id && exact.indexOf(cur.id) >= 0 ? { id: cur.id, pin: keep } : { amb: exact };
+    else next = null;
+  }
+  var was = gsxLinkSig(gsxLink);
+  gsxLinkSeen = code;
+  gsxLink = !next ? null : next.amb ? { amb: next.amb, gun: gun } : { id: next.id, gun: gun, pin: !!next.pin };
+  if (gsxLink && gsxLink.pin) gsxLinkMem = [[code, gsxLink.id, gun]].concat(gsxLinkMem.filter(function (x) { return x[0] !== code; })).slice(0, 30);
+  var out = JSON.stringify({ mem: gsxLinkMem });
+  if (out !== gsxLinkMemOut) { gsxLinkMemOut = out; try { window.sessionStorage.setItem(GSX_LINK_KEY, out); } catch (e) {} }
+  if (gsxLinkSig(gsxLink) !== was && !quiet) gsxZdBump();
+}
+// Makes a saved build the one on screen at once, as when it is saved, updated or picked.
+function gsxLinkTo(id) { var was = gsxLinkWant; gsxLinkWant = { id: id, t: Date.now() }; try { gsxLinkStep(false); } finally { gsxLinkWant = was; } }
+// The owner picked which of two or more same saved builds is on screen.
+function gsxLinkChoose(id) { gsxLinkTo(id); }
+// The account page's "Open in 3D" names the saved build it opens: it is the one on screen once its build is.
+function gsxLinkPick(id) {
+  try {
+    var b = gsxSavedBuilds().filter(function (x) { return x && x.id === id; })[0];
+    if (b && typeof b.code === "string") gsxLinkWant = { id: id, code: b.code, t: Date.now(), pick: true };
+  } catch (e) {}
+}
+// The library's actions say which saved build they open, save or update (1); opening a gun, a platform or a code,
+// Reset and the start-up put a new build on screen (2). A saved build deleted from the library takes its records.
+function gsxLinkWrap() {
+  var S = Sf.getState(), U = ue.getState();
+  if (S.gsxLinked) return;
+  // kind: "code" (a build code), "reset" (Reset) or a new build (a gun or a platform)
+  var count = function (f, kind) {
+    var byCode = kind === "code", reset = kind === "reset";
+    return typeof f !== "function" ? f : function () {
+      if (byCode) gsxLinkByCode++; else gsxLinkFresh++;
+      if (reset) gsxLinkReset++;
+      var p, done = function () { if (byCode) gsxLinkByCode = Math.max(0, gsxLinkByCode - 1); else gsxLinkFresh = Math.max(0, gsxLinkFresh - 1); if (reset) gsxLinkReset = Math.max(0, gsxLinkReset - 1); };
+      try { p = f.apply(this, arguments); } catch (e) { done(); throw e; }
+      if (p && typeof p.then === "function") p.then(done, done); else done();
+      return p;
+    };
+  };
+  var boot0 = count(U.boot, "code"), boot = typeof boot0 !== "function" ? boot0 : function () {
+    // the code on screen when the start-up began: putting it back keeps the saved build that is on screen
+    if (gsxLinkBoots++ === 0) gsxLinkReload = gsxLinkSeen;
+    var p, end = function () { if (--gsxLinkBoots <= 0) { gsxLinkBoots = 0; gsxLinkReload = null; } };
+    try { p = boot0.apply(this, arguments); } catch (e) { end(); throw e; }
+    if (p && typeof p.then === "function") p.then(end, end); else end();
+    return p;
+  };
+  var save0 = S.save, over0 = S.overwrite, rest0 = S.restore, rem0 = S.remove;
+  var up = { gsxLinked: true };
+  if (typeof save0 === "function") up.save = function () { var b = save0.apply(this, arguments); if (b && b.id) gsxLinkTo(b.id); return b; };
+  if (typeof over0 === "function") up.overwrite = function (id) { var r = over0.apply(this, arguments); gsxLinkTo(id); return r; };
+  if (typeof rest0 === "function") up.restore = function (id) {
+    var want = { id: id, t: Date.now() };
+    gsxLinkWant = want;
+    var p, end = function (ok) { if (gsxLinkWant !== want) return; try { if (ok) gsxLinkStep(false); } finally { if (gsxLinkWant === want) gsxLinkWant = null; } };
+    try { p = rest0.apply(this, arguments); } catch (e) { end(false); throw e; }
+    Promise.resolve(p).then(function (r) { end(!!r); }, function () { end(false); });
+    return p;
+  };
+  if (typeof rem0 === "function") up.remove = function (id) { var r = rem0.apply(this, arguments); try { gsxRecGone(id); } catch (e) {} return r; };
+  Sf.setState(up);
+  ue.setState({ boot: boot, openFirearm: count(U.openFirearm), openPlatform: count(U.openPlatform), openCode: count(U.openCode, "code"), resetBuild: count(U.resetBuild, "reset") });
+}
+// Starts following as soon as the app's stores exist (this file runs before them), before the app first starts up.
+function gsxLinkBoot() {
+  if (gsxLinkOn) return;
+  var ready = false;
+  try { ready = typeof ue === "function" && typeof Sf === "function" && !!ue.getState && !!Sf.getState; } catch (e) {}
+  if (!ready) { if (++gsxLinkTries < 150) setTimeout(gsxLinkBoot, 100); return; }
+  gsxLinkOn = true;
+  try {
+    var t = window.sessionStorage.getItem(GSX_LINK_KEY), k = JSON.parse(t || "null");
+    if (k && Array.isArray(k.mem)) gsxLinkMem = k.mem.filter(function (x) { return Array.isArray(x) && x.length === 3 && x.every(function (v) { return typeof v === "string" && v.length < 4000; }); }).slice(0, 30);
+    gsxLinkMemOut = t;
+  } catch (e) {}
+  try { gsxLinkWrap(); } catch (e) {}
+  try { ue.subscribe(function (a, b) { if (a.build !== b.build || a.def !== b.def) gsxLinkStep(false); }); } catch (e) {}
+  try { Sf.subscribe(function (a, b) { if (a.builds !== b.builds) { gsxLinkStep(false); gsxZdBump(); } }); } catch (e) {}
+  try { gsxRecSweep(); } catch (e) {}
+  gsxLinkStep(false, true);
+}
+try { if (typeof window !== "undefined") Promise.resolve().then(gsxLinkBoot); } catch (e) {}
+// The app's start-up puts back a share link (?build= in the address) each time the configurator or the home page
+// opens, so going home and back replaced the owner's changes with the shared build. Only the page's first start-up
+// (opening the link) puts it back now; later ones put back what was on screen.
+var gsxShareDone = false;
+function gsxShareFirst(c) { if (gsxShareDone) return null; gsxShareDone = true; return c; }
+// Day a saved build was made, on the owner's calendar ("6 December 2026"), or "".
+function gsxSavedDay(b) { try { var d = new Date(b.createdAt); return isNaN(d.getTime()) ? "" : gsxDateNice(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")); } catch (e) { return ""; } }
+// The saved build on screen: { id, name, pin, exact } (exact: the build on screen is that saved build as saved), or
+// { amb: [{ id, name, label }] } when it is the same as two or more saved builds and none has been picked (label
+// adds the day it was saved when two have one name), or null.
+function gsxSavedOnScreen() {
+  if (!gsxLinkOn) { try { Promise.resolve().then(gsxLinkBoot); } catch (e) {} return null; }
+  var s; try { s = ue.getState(); } catch (e) { return null; }
+  var code = gsxLinkCode(s), gun = gsxLinkGun(s);
+  if (code && code !== gsxLinkSeen) gsxLinkStep(true);
+  var l = gsxLink;
+  if (!l || l.gun !== gun) return null;
+  var saved = gsxSavedBuilds(), find = function (id) { return saved.filter(function (x) { return x && x.id === id; })[0] || null; };
+  var nm = function (b) { return String(b.name || "Untitled build").slice(0, 60); };
+  if (l.amb) {
+    var list = l.amb.map(find).filter(function (b) { return b && gsxSavedGun(b) === gun; });
+    if (list.length < 2) return null;
+    var names = list.map(nm), twice = function (n) { return names.filter(function (x) { return x === n; }).length > 1; };
+    return { amb: list.map(function (b, i) { var n = nm(b), day = twice(n) ? gsxSavedDay(b) : ""; return { id: b.id, name: n, label: n + (day ? " (saved " + day + ")" : twice(n) ? " (" + (i + 1) + ")" : "") }; }) };
+  }
+  var b = find(l.id);
+  return b && gsxSavedGun(b) === gun ? { id: b.id, name: nm(b), pin: !!l.pin, exact: b.code === code } : null;
+}
+// "“Deer rifle” and “Dad's rifle”"
+function gsxAmbNames(amb) { return gsxAndList(amb.map(function (b) { return "“" + b.name + "”"; })); }
+// After a press that takes away the control that was pressed, focus goes to the first of these ids on the page once
+// the page has drawn the change (within 2 seconds).
+var gsxFocusNext = null;
+function gsxFocusAfter(ids) { gsxFocusNext = ids && ids.length ? { ids: ids, t: Date.now() } : null; }
+function gsxUseFocusAfter() {
+  var R = gsxR();
+  R.useEffect(function () {
+    var f = gsxFocusNext;
+    if (!f) return;
+    if (Date.now() - f.t > 2000) { gsxFocusNext = null; return; }
+    for (var i = 0; i < f.ids.length; i++) {
+      var el = document.getElementById(f.ids[i]);
+      if (el && el.getClientRects().length) { gsxFocusNext = null; try { el.focus(); } catch (e) {} return; }
+    }
+  });
+}
+// Asks which saved build the build on screen is, when it is the same as two or more of them.
+// props: id, amb (gsxSavedOnScreen's list), title, text, focus (ids to move focus to once one is picked), style
+function GsxLinkPick(props) {
+  return gsxH("div", { id: props.id, className: "gsx-item", style: props.style || { marginTop: "8px" } },
+    gsxH("span", { className: "gsx-lvl-note" }, gsxIcon("info", 15)),
+    gsxH("div", { style: { minWidth: 0 } },
+      props.title ? gsxH("p", { className: "gsx-v", style: { fontWeight: 600 } }, props.title) : null,
+      gsxH("p", { className: "gsx-d" }, props.text),
+      gsxH("div", { className: "gsx-own-btns", role: "group", "aria-label": "Your saved builds", style: { marginTop: "6px" } }, props.amb.map(function (b) {
+        return gsxH("button", { key: b.id, type: "button", className: "gsx-btn", onClick: function () { gsxFocusAfter(props.focus); gsxLinkChoose(b.id); } }, b.label || b.name);
+      }))));
+}
 
 // ---------- what SAAMI says about each chamber
 // also: cartridges SAAMI lists as generally safe to fire in this chamber; never: combinations SAAMI calls unsafe;
@@ -336,6 +546,16 @@ function GsxAmmo(props) {
   var R = gsxR(); gsxOwnStyle();
   var def = props.def, build = props.build, wt = props.wt;
   var st = gsxStore(), picks = st(function (s) { return s.cartPick; }), loadSel = st(function (s) { return s.ammoLoad; });
+  st(function (s) { return s.zeroRev; }); // the zero on record is read again when it is recorded or removed
+  gsxZdWatch();
+  // rm: the place (gun and saved build) whose record was just removed from the row below (gone), or could not be
+  // (fail); a move that did nothing is "<place>|move" and gsxZdMove's answer (0 or -1), one that worked (moved) is
+  // "<place>|" and its answer (1 or 2)
+  var _zr = R.useState({ gone: null, fail: null }), rm = _zr[0], setRm = _zr[1];
+  // after a record is moved here from the row's own button, focus goes to the Remove button that takes its place
+  var zdFocus = R.useRef(false);
+  R.useEffect(function () { if (!zdFocus.current) return; zdFocus.current = false; try { var b = document.getElementById("gsx-zd-sum-rm"); if (b) b.focus(); } catch (e) {} });
+  gsxUseFocusAfter();
   var saved = typeof Sf !== "undefined" ? Sf(function (s) { return s.builds; }) : null;
   var _h = R.useState(false), showHow = _h[0], setShowHow = _h[1];
   var ch = R.useMemo(function () { try { return gsxChamber(def, build); } catch (e) { return null; } }, [def, build, picks]);
@@ -387,6 +607,30 @@ function GsxAmmo(props) {
   var anyBc = loads.some(function (l) { return !!l.bc; });
   var howTxt = !vel ? null : vel.how === "same" ? "the maker's figure from a barrel this length" : vel.how === "k" ? "about " + bc.k + " fps per inch from the " + L.bbl + " in test barrel" : vel.how === "curve" ? "a published 5.56 barrel-length table, from the " + L.bbl + " in figure" : vel.how === "carbine" ? "the published " + bc.long.len + " in carbine figure" : vel.how === "between" ? "between the published handgun and " + bc.long.len + " in carbine figures" : "no sourced figure for barrel length, so this is the " + (L.bbl ? L.bbl + " in test-barrel" : "maker's") + " speed";
   var rl = gsxRecallLine(fa), beadOnly = gsxBeadOnly(def, build);
+  // The zero on record for this gun against the build on screen. The row is there wherever a record exists, also
+  // on a build the zero card cannot be opened for (a bead only, no cartridge picked): there it offers Remove, so a
+  // record is never out of reach. diff is null when there is no load to compare.
+  var canCard = !!(L && vel && !beadOnly && anyBc), zdS = null;
+  // zdW: where this build's record is kept; zdLoose: the record shared by the gun's unsaved builds, while the saved
+  // build on screen has none of its own (it can be moved to the saved build); zdAmb: the build is the same as two or
+  // more saved builds, none picked, and one of them keeps a record; zdKey names the place for messages
+  var zdW = null, zdLoose = null, zdAmb = false;
+  try {
+    zdW = gsxZdWhere(def, build);
+    var zd0 = gsxZdAt(zdW), zdN = zd0 && L ? gsxZdNow(def, build, ch.key, L) : null;
+    if (zd0) zdS = { zd: zd0, now: zdN, diff: zdN ? gsxZdDiff(zd0, zdN) : null };
+    else if (zdW.bid && !gsxZdbHeld(zdW.bid, zdW.gun)) zdLoose = gsxZdOf(zdW.gun);
+    zdAmb = !!zdW.amb && zdW.amb.some(function (b) { return !!gsxZdbOf(b.id, zdW.gun); });
+  } catch (e) { zdS = null; }
+  var zdKey = zdW ? zdW.gun + "|" + (zdW.bid || (zdW.amb ? "amb" : "")) : gunKey, zdName = fa ? gsxFaName(fa) : null, zdPlat = gsxMidName(def.name || def.id);
+  var zdShared = gsxZdShared(zdName, zdPlat);
+  var zdBad = !!zdS && !!zdS.diff && zdS.diff.length > 0;
+  if (zdBad && !beadOnly) srcKeys.push.apply(srcKeys, gsxZdSrcs(zdS.diff));
+  // the row stays after Remove, so the button that was pressed keeps keyboard focus
+  var zdGone = !zdS && !canCard && rm.gone === zdKey;
+  if (zdGone) zdLoose = null;
+  var zdNoSight = !!zdS && zdS.zd.hold.some(function (e) { return e.k === "sight" && e.id === "none"; });
+  var zdParts = zdS && zdS.now ? gsxZdFollows(zdS.now.hold, zdS.zd.hold) : [];
   return gsxH("section", { "aria-label": "Ammo and performance" },
     gsxH(uh, null, "Ammo and performance"),
     gsxH("div", { className: "gsx-card", style: { padding: "12px" } },
@@ -429,9 +673,50 @@ function GsxAmmo(props) {
       rl ? gsxH("p", { className: "gsx-d gsx-lvl-" + (rl.lvl === "ok" ? "ok" : rl.lvl === "bad" ? "bad" : "info"), style: { marginTop: "10px", display: "flex", gap: "6px", alignItems: "flex-start" } }, gsxIcon(rl.lvl === "ok" ? "ok" : rl.lvl === "bad" ? "bad" : "info", 14), gsxH("span", null, gsxH("span", { style: { color: "#b4bfcd" } }, "Recall check: "), rl.t, rl.u ? gsxH(R.Fragment, null, " ", gsxH("a", { className: "gsx-link", href: rl.u, target: "_blank", rel: "noopener noreferrer" }, "Maker's page")) : null)) : null,
       L && vel && beadOnly ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "10px" } }, "No zero card for a bead: a bead can't be adjusted, so there is no zero to set. Shoot it at paper to see where it hits compared with the bead.") : null,
       L && vel && !beadOnly && !anyBc ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "10px" } }, "No zero card for " + c.n + ": no published ballistic coefficient (the figure for how well a bullet holds its speed) was found for " + (loads.length > 1 ? "these loads" : "this load") + ", so the bullet's path can't be worked out.") : null,
+      // Plain information here: the build on screen is often a what-if. The zero card, where the figures are
+      // relied on, carries the warning.
+      zdAmb && !zdS ? gsxH(GsxLinkPick, { id: "gsx-zd-sum", amb: zdW.amb, style: { marginTop: "10px" }, title: "Which saved build is this?",
+        text: "This build is the same as your saved builds " + gsxAmbNames(zdW.amb) + ". Pick the one it is to see its zero record:",
+        focus: ["gsx-zd-sum-whose", "gsx-zd-sum-move", "gsx-zd-open", "gsx-own-open"] }) : null,
+      zdLoose && !zdS ? gsxH("div", { id: "gsx-zd-sum", className: "gsx-item", style: { marginTop: "10px" } },
+        gsxH("span", { className: "gsx-lvl-note" }, gsxIcon("info", 15)),
+        gsxH("div", { style: { minWidth: 0 } },
+          gsxH("p", { className: "gsx-v" }, "This saved build has no zero record yet"),
+          gsxH("p", { className: "gsx-d" }, gsxCap1(zdShared) + " share a zero record: " + zdLoose.d + " yd " + gsxZdWith(zdLoose) + ", " + gsxZdDay(zdLoose),
+            zdLoose.am ? gsxH(R.Fragment, null, "; ammunition you zeroed with, as you typed it: ", gsxZdAmNodes(zdLoose, false)) : ", load picked " + gsxStop(zdLoose.ln), " If it is for this gun, " + (canCard ? "open the zero card to move it to “" + zdW.name + "”." : "move it to “" + zdW.name + "”. It then stops showing on unsaved builds.")),
+          canCard ? null : gsxH("div", { className: "gsx-own-btns", style: { marginTop: "6px" } },
+            gsxH("button", { type: "button", id: "gsx-zd-sum-move", className: "gsx-btn", onClick: function () {
+              var r = gsxZdMove(zdW);
+              if (r > 0) zdFocus.current = true;
+              setRm({ gone: null, fail: r > 0 ? null : zdKey + "|move" + r, moved: r > 0 ? zdKey + "|" + r : null });
+            } }, "Move the record to this saved build")),
+          canCard ? null : gsxH("p", { id: "gsx-zd-sum-msg", className: "gsx-own-note" + (rm.fail && rm.fail.indexOf(zdKey + "|move") === 0 ? " gsx-lvl-warn" : ""), role: "status" },
+            rm.fail === zdKey + "|move-1" ? "Nothing was moved: “" + zdW.name + "” already has a zero record." : rm.fail === zdKey + "|move0" ? "Nothing was moved. This browser is not letting Gunsemble save the change." : ""))) : null,
+      zdS || zdGone ? gsxH("div", { id: "gsx-zd-sum", className: "gsx-item", style: { marginTop: "10px" } },
+        gsxH("span", { className: "gsx-lvl-note" }, gsxIcon("info", 15)),
+        gsxH("div", { style: { minWidth: 0 } },
+          gsxH("p", { className: "gsx-v" }, zdGone ? "No zero on record" : zdBad ? "This build is not the setup you zeroed with" : "Zero on record: " + gsxZdWhen(zdS.zd)),
+          gsxH("p", { className: "gsx-d" }, zdGone ? (zdW && zdW.bid ? "The record for your saved build “" + zdW.name + "” was removed." : "The record shared by " + zdShared + " was removed.")
+            : !zdS.diff ? "Gunsemble cannot compare this build with it" + (ch.key ? " because it has no load data for " + c.n + "." : " until a cartridge is picked above.")
+            : zdBad ? "Not the same: " + zdS.diff.map(function (x) { return String(x.l).toLowerCase(); }).join(", ") + "." + (beadOnly ? " The sight on this build is a bead, which has no zero to set."
+              : " If your gun is set up like this now, shoot a group at a target to check your " + zdS.zd.d + " yd zero before you rely on it." + (canCard ? " The zero card lists each difference." : ""))
+            : "Same " + (zdParts.length ? gsxAndList(zdParts) + " on screen as recorded, and the same load picked" : "load picked on screen as recorded") + (zdNoSight ? "; no sight was on the build when you recorded" : "") + ". Gunsemble cannot see the gun itself."),
+          // what the owner typed, in their words; never the lot here, right under the gun's recall check
+          zdS && zdS.zd.am ? gsxH("p", { className: "gsx-d" }, "Ammunition you zeroed with, as you typed it: ", gsxZdAmNodes(zdS.zd, false)) : null,
+          zdS ? gsxH("p", { id: "gsx-zd-sum-whose", tabIndex: -1, className: "gsx-d" }, zdW && zdW.bid
+            ? (zdW.pin ? "This record is for your saved build “" + zdW.name + "”." + (zdW.exact ? "" : " The build on screen has changes you have not saved.") : "This build is the same as your saved build “" + zdW.name + "”, so this is that build's record.")
+            : gsxCap1(zdShared) + " share this record.") : null,
+          canCard ? null : gsxH("div", { className: "gsx-own-btns", style: { marginTop: "6px" } },
+            gsxH("button", { type: "button", id: "gsx-zd-sum-rm", className: "gsx-btn ghost gsx-own-rm", "aria-disabled": zdGone ? "true" : undefined, onClick: function () {
+              if (zdGone) return;
+              if (gsxZdDrop(zdW || gunKey)) setRm({ gone: zdKey, fail: null }); else setRm({ gone: null, fail: zdKey });
+            } }, "Remove this record")),
+          canCard ? null : gsxH("p", { id: "gsx-zd-sum-msg", className: "gsx-own-note" + ((rm.fail === zdKey || rm.moved === zdKey + "|2") && !zdGone ? " gsx-lvl-warn" : ""), role: "status" },
+            zdGone ? "Record removed." : rm.fail === zdKey ? "This browser would not let Gunsemble remove the record."
+            : rm.moved === zdKey + "|1" && zdW ? "Record moved to “" + zdW.name + "”." : rm.moved === zdKey + "|2" && zdW ? "Record copied to “" + zdW.name + "”. This browser would not let Gunsemble remove the shared one, so unsaved builds still show it." : ""))) : null,
       gsxH("div", { className: "gsx-own-btns" },
-        L && vel && !beadOnly && anyBc ? gsxH("button", { type: "button", className: "gsx-btn p", onClick: function () { gsxOpenZero(); } }, gsxIcon("cw", 15), "Zero and holdover card") : null,
-        gsxH("button", { type: "button", className: "gsx-btn", onClick: function () { gsxStore().getState().open("owner"); } }, "Owner file")),
+        L && vel && !beadOnly && anyBc ? gsxH("button", { type: "button", id: "gsx-zd-open", className: "gsx-btn p", onClick: function () { gsxOpenZero(); } }, gsxIcon("cw", 15), "Zero and holdover card") : null,
+        gsxH("button", { type: "button", id: "gsx-own-open", className: "gsx-btn", onClick: function () { gsxStore().getState().open("owner"); } }, "Owner file")),
       gsxOwnSrcs(srcKeys)));
 }
 function GsxHousehold(props) {
@@ -494,7 +779,9 @@ function gsxOpticSeat(def, build, o, asm) {
     // A part placed on the bore line carries its height in its own shape (the break-action's rib mount, over two
     // barrels): no seat can be read from it.
     if (!(p.at[1] >= 1)) return null;
-    var mid = gsxGlassMid(p);
+    // an optic drawn from a model file (real_glb.js) carries its own centre line
+    var mid = typeof gsxGlbAxisY === "function" ? gsxGlbAxisY(p) : null;
+    if (mid == null) mid = gsxGlassMid(p);
     if (mid == null) mid = o.p && o.p.kind ? 0 : 39; // no glass to read: a scope sits on its centre line, any other optic 39 mm up
     if (Math.abs(mid) >= 1) return { cy: p.at[1] + mid, base: p.at[1], rings: false };
     var ring = parts.filter(function (x) { return x.key === "rear-ring" && x.at && isFinite(x.at[1]); })[0];
@@ -512,6 +799,8 @@ function gsxOpticSeat(def, build, o, asm) {
 var GSX_SCOPE_PLAT = { bolt: 1, lever: 1, rimfire: 1 }, GSX_SCOPE_H = 1.5;
 function gsxSightH(def, build, asm) {
   var o = gsxOpt(def, build, "optic"), od = o ? gsxOpticFor(o) : null, irons = gsxOpt(def, build, "sights");
+  // on the AR-15, a separate mount that sets the co-witness (the MRO's) decides it (real_fit_lg.js)
+  if (od && typeof gsxLgCwRow === "function") od = gsxLgCwRow(def, build, od);
   var builtIn = def.id === "ak"; // AK sights are part of the gun, not a separate part here
   var none = !o && !irons && !builtIn ? " This build has no optic or sights yet, so a typical optic height is used." : "";
   var m3 = ["model3d"], tbl = ["hawksTraj", "wbyChart"];
@@ -520,7 +809,8 @@ function gsxSightH(def, build, asm) {
   if (o || (!irons && !builtIn)) {
     if (!o && GSX_SCOPE_PLAT[def.id]) return { h: GSX_SCOPE_H, table: true, src: tbl, how: "the 1.5 in that Chuck Hawks' and Weatherby's published trajectory tables use for a scoped rifle. This build has no optic or sights yet." };
     var seat = o ? gsxOpticSeat(def, build, o, asm) : null, abs = !!od && od.cw === "abs";
-    var under = gsxOpt(def, build, "opticMount") ? "mount top " : "rail top ";
+    // a mount the 3D model draws as part of the optic (the AR-15's Optic mount slot, real_fit_lg.js) leaves the rail as the base
+    var under = gsxOpt(def, build, "opticMount") && (typeof gsxLgMountDrawn !== "function" || gsxLgMountDrawn(def)) ? "mount top " : "rail top ";
     var scope = !!seat && (seat.rings || (o.tags || []).indexOf("scope") >= 0), pub = scope && GSX_SCOPE_PLAT[def.id];
     if (scope) {
       return { h: seat.cy / 25.4, src: pub ? m3.concat(tbl) : m3, how: (seat.base != null ? under + gsxN2(seat.base / 25.4) + " in above the bore plus " + gsxN2((seat.cy - seat.base) / 25.4) + " in to the centre of this scope in its rings" : "this scope's centre " + gsxN2(seat.cy / 25.4) + " in above the bore in its rings") +
@@ -544,7 +834,7 @@ function gsxZeroClass(key, def, bbl, L) {
   if (GSX_PISTOL_PLAT[def.id] || (c.kind === "pistol" && (bbl == null || bbl < 8))) return "hg";
   if (c.kind === "rimfire") return "rim";
   if (c.kind === "pistol") return "pcc";
-  if (/^(556nato|223rem|223wylde|300blk|762x39)$/.test(key)) return L && L.v < 1200 ? "sub" : "int";
+  if (/^(556nato|223rem|223wylde|300blk|762x39|545x39)$/.test(key)) return L && L.v < 1200 ? "sub" : "int";
   // A rifle load that is below the speed of sound before 500 yd (the straight-wall deer cartridges, a .30-30
   // round nose) gets a card that stops at 400 yd with closer rows, instead of rows out to 1,000 yd.
   var sub = gsxZeroSubYd(L);
@@ -659,6 +949,7 @@ function gsxSightIn(sol, d, gotV, gotH, click) {
 //   v                     by barrel length and load: typed speed (a chronograph reading is one load from one barrel)
 //   s                     by cartridge and barrel length: zero distance, circle size, whether the card follows the
 //                         point-blank zero, the owner's group size and the sighting-in distance
+//   zd                    the zero on record, when the owner recorded one (see "the zero on record" below)
 // Only what differs from the card's own figures is kept, so a default that later improves is not frozen in, and a
 // gun whose card was never changed keeps nothing. Where a group landed (the two sighting-in boxes) is never kept:
 // that is one target on one day.
@@ -701,9 +992,12 @@ function gsxZeroClean(r) {
     if (gsxNumIn(x.sid, 1, 1000) != null) s.sid = x.sid;
     return Object.keys(s).length ? s : null;
   });
+  var zd = gsxZdClean(r.zd); if (zd) out.zd = zd;
   return out;
 }
-function gsxZeroEmpty(r) { return !r || (r.alt == null && r.temp == null && r.wind == null && ["h", "click", "unit", "load", "v", "s"].every(function (k) { return !Object.keys(r[k] || {}).length; })); }
+// No settings are kept (a zero on record is not a setting of the card).
+function gsxZeroSetEmpty(r) { return !r || (r.alt == null && r.temp == null && r.wind == null && ["h", "click", "unit", "load", "v", "s"].every(function (k) { return !Object.keys(r[k] || {}).length; })); }
+function gsxZeroEmpty(r) { return gsxZeroSetEmpty(r) && !(r && r.zd); }
 // The gun's record, or null when nothing is kept for it.
 function gsxZeroRec(gun) { var r = gsxZeroClean(gsxZeroAll()[gun]); return gsxZeroEmpty(r) ? null : r; }
 // What a kept figure belongs to: the gun, the sight it was set with, the cartridge and the barrel length.
@@ -721,19 +1015,26 @@ function gsxZeroSig(def, build, cart, bbl, hOwn) {
 function gsxLoadPick(gun, cart) { var p = gsxStore().getState().ammoLoad; return p && typeof p === "object" && p.gun === gun && p.cart === cart ? p.id : null; }
 function gsxLoadPickSet(gun, cart, id) { gsxStore().setState({ ammoLoad: id ? { gun: gun, cart: cart, id: id } : null }); }
 // Changes the gun's record with fn and writes it. Returns { ok, at }: ok is false when the browser would not keep
-// it; at is the record's date, or null when nothing is kept for the gun any more.
+// it; at is the date of the settings kept for the gun, or null when no settings are kept for it any more. The date
+// is that of the settings alone: recording or removing a zero does not change it, and a gun with a zero on record
+// and no settings carries none.
 function gsxZeroEdit(gun, fn) {
-  var all = gsxZeroAll(), rec = gsxZeroClean(all[gun]) || gsxZeroClean({}), before = JSON.stringify(rec);
+  var all = gsxZeroAll(), rec = gsxZeroClean(all[gun]) || gsxZeroClean({});
+  var held = rec.zd ? null : gsxZdHeld(all[gun]);
+  var sets = function () { var o = Object.assign({}, rec); delete o.zd; delete o.at; return JSON.stringify(o); }, before = sets();
   fn(rec);
+  if (held && !rec.zd) rec.zd = held;
+  var none = gsxZeroSetEmpty(rec);
   if (gsxZeroEmpty(rec)) delete all[gun];
   else {
-    if (!rec.at || JSON.stringify(rec) !== before) rec.at = gsxToday();
+    if (none) rec.at = "";
+    else if (!rec.at || sets() !== before) rec.at = gsxToday();
     // written without its empty parts
     var out = {}; Object.keys(rec).forEach(function (k) { var v = rec[k]; if (v != null && v !== "" && !(typeof v === "object" && !Object.keys(v).length)) out[k] = v; });
     all[gun] = out;
   }
   var ok = gsxZeroPut(all);
-  return { ok: ok, at: ok && all[gun] ? all[gun].at : null };
+  return { ok: ok, at: ok && all[gun] && !none ? all[gun].at : null };
 }
 // Files what the card's state holds under this setup, and leaves the gun's other setups alone.
 // dflt: the card's own figures for this setup { load, z, h, pb }.
@@ -797,6 +1098,483 @@ function gsxOpenZero() {
     gsxStore().setState({ panel: "zero", zero: init.z });
   } catch (e) {}
 }
+
+// ---------- the zero on record
+// The owner records the zero they shot: the day, the distance, the load, and the parts of the build that a zero
+// rests on. From then on the card and the build summary say whether the build on screen is still that setup, and
+// name each part that differs. A zero is shot with one sight on one mount, through one barrel and muzzle device,
+// with one load, and a change to any of them can move the point of impact (GSX_OWN_SRC.scoPoi, warneZero, siAmmo).
+// Gunsemble can only compare the build on screen with the record: it cannot know what was done to the real gun, so
+// it never says a zero is still good, only that the setup matches or what differs.
+// Kept as zd in the gun's record (GSX_ZERO_KEY), so on this device only, one per gun (the firearm listing, or the
+// platform for a build without one): { at: day shot, d: zero distance (yd), cart, load, ln: the load's name,
+// hold: [{ k, l, id, n }], am, lot }. Each hold entry is one part: k says what it is to the zero ("sight",
+// "seat:rings", "barrel", "muzzle"), l is its label, id its catalog id and n its name on the day. load and ln are
+// the load picked on the card, from its short list; the card's figures are worked out for it. am and lot (round 13,
+// only when typed) are the ammunition the owner zeroed with and its lot number, in their own words: never compared
+// with anything and never checked, because Gunsemble cannot know what was in the gun.
+//
+// What carries the sight, by platform. o: the slots whose part carries the optic; i: the ones that carry iron sights
+// (an AR's or a carbine's front sight clamps on the handguard, a bullpup's on the front of its forend; a pistol's
+// sights sit on its slide); b: the part the barrel and the sight are both fastened to, followed whatever the sight
+// is (a revolver's frame, a lever gun's receiver: another one is another gun); f: parts that carry the optic once it
+// has been slid off the receiver's own rail (on the carbine the rail runs on over the handguard: gsxZdPccFwd). An
+// optic on an AR, PCC, bullpup or break-action sits on the gun itself (the receiver's own rail, the rib of the
+// barrels), and barrel-mounted sights are covered by the barrel. The over/under's "Action" is a pose (open or
+// closed), not a part, so it is not followed. Two rules depend on the sight itself (gsxZdHold): a rimfire's receiver
+// (peep) sight stands on the scope base, so under it the base is followed, and under an optic a receiver sight is
+// followed (the model pushes the optic forward along the base for it) while sights on the barrel are not; a
+// revolver's adjustable rear sight comes off when an optic mount goes on the top strap, so under it the mount is
+// followed. The AK and the M1A-type rifles have more than one place an optic can sit, so they get one entry that
+// names the place in use (gsxZdOneSeat). tools/owner2_unit.js checks all of this against the 3D model: a part change
+// that moves the optic or the iron sights is always reported, and the parts above that carry nothing in a given
+// setup (a handguard under an optic still on the receiver's rail, sights on a rimfire's barrel under an optic, the
+// over/under's pose) are not.
+var GSX_ZD_SEAT = {
+  bolt: { o: ["scopeBase", "rings"] }, lever: { o: ["rail"], b: ["receiver"] }, rimfire: { o: ["rail"], b: ["action"] },
+  shotgun: { o: ["opticMount"] }, revolver: { o: ["opticMount"], b: ["frame"] },
+  m1911: { o: ["slide", "opticPlate"], i: ["slide"] }, pistol: { o: ["slide", "opticPlate"], i: ["slide"] }, hammer: { o: ["slide"], i: ["slide"] },
+  ar15: { i: ["handguard"] }, pcc: { i: ["handguard"], f: ["handguard"] }, bullpup: { i: ["forend"] }
+};
+// The slot whose part carries the optic where the platform has more than one place for it, else null. These are
+// the 3D model's own rules, restated. AK: the gas-tube mount or the side mount when one is picked, else a railed
+// top cover, else the side mount's place. M1A type: a red dot goes forward when the build has a forward rail (the
+// chassis stock's own, or a scout handguard); anything else, and a dot with no forward rail, sits on the receiver
+// mount.
+function gsxZdOneSeat(def, build) {
+  var style = function (id) { var o = gsxOpt(def, build, id); return (o && o.p && o.p.style) || null; };
+  if (def.id === "ak") { var om = style("opticMount"), dc = style("dustCover"); return om !== "ultimak" && om !== "side" && dc && dc !== "std" ? "dustCover" : "opticMount"; }
+  if (def.id === "classic") {
+    var o = gsxOpt(def, build, "optic"), dot = !!o && (o.tags || []).indexOf("dot") >= 0;
+    return dot && style("stock") === "chassis" ? "stock" : dot && style("handguard") === "scout" ? "handguard" : "opticMount";
+  }
+  return null;
+}
+// Where the optic sits along its rail, in rail slots from where the build first puts it (+ is toward the muzzle).
+// The owner slides it with the configurator's rail control; the 3D model stops it at the ends of the rail it
+// stands on, so the figure is cut to the travel the model gives the placed optic (a shorter handguard pulls a
+// far-forward optic back). 0 where the optic cannot slide.
+function gsxZdOff(def, build) {
+  var raw = Math.round(+((build && build.offsets) || {}).optic || 0);
+  if (!isFinite(raw)) raw = 0;
+  try {
+    var st = ue.getState();
+    if (st.def === def && st.build === build) {
+      var p = ((st.assembly || {}).parts || []).filter(function (x) { return x.slot === "optic" && x.travel; })[0];
+      raw = p && isFinite(p.travel.min) && isFinite(p.travel.max) ? Math.max(p.travel.min, Math.min(p.travel.max, raw)) : 0;
+    }
+  } catch (e) {}
+  return Math.max(-99, Math.min(99, raw));
+}
+// Whether the carbine's optic, slid forward, stands on the handguard's rail: its foot (the span the 3D model gives
+// the optic) reaches past the front of the receiver's own rail (the model's REC_FRONT, less the 2 mm it keeps
+// clear). Until then a handguard swap neither moves it nor touches it. Where those figures cannot be read, true:
+// the handguard is then followed as soon as the optic is slid forward.
+function gsxZdPccFwd(def, build) {
+  if (!def || def.id !== "pcc") return true;
+  try {
+    var st = ue.getState(); if (st.def !== def || st.build !== build) return true;
+    var p = ((st.assembly || {}).parts || []).filter(function (x) { return x.slot === "optic" && x.at; })[0], o = gsxOpt(def, build, "optic");
+    var sp = o && o.p && typeof Qr === "function" ? Qr(o.p.model).span : null, front = typeof Ba !== "undefined" && Ba ? Ba.REC_FRONT : NaN;
+    if (!p || !sp || !isFinite(sp[1]) || !isFinite(front) || !isFinite(p.at[0])) return true;
+    return p.at[0] + sp[1] > front - 2;
+  } catch (e) { return true; }
+}
+// The parts of this build that a zero rests on (the load aside), as the record keeps them.
+function gsxZdHold(def, build) {
+  var si = gsxStockInfo(def, build), out = [], done = {};
+  var slot = function (id) { return def.slots.find(function (s) { return s.id === id; }) || null; };
+  var label = function (id, dflt) { var s = slot(id); return (s && s.label) || dflt; };
+  // a stand-in part on an unchanged factory gun is the maker's own part, whatever shape stands in for it
+  var name = function (id, lbl) { var r = gsxReal(def, build, id, si); return !r ? "none" : r.standIn ? "factory " + lbl.toLowerCase() : gsxPartName(r.opt); };
+  var part = function (k, id, lbl) { if (!slot(id) || done[k]) return; done[k] = 1; var o = gsxOpt(def, build, id), l = lbl || label(id, id); out.push({ k: k, l: l, id: o ? o.id : "none", n: name(id, l) }); };
+  var o = gsxOpt(def, build, "optic"), s = gsxOpt(def, build, "sights"), off = o ? gsxZdOff(def, build) : 0;
+  if (o) {
+    var od = gsxOpticFor(o), ro = gsxReal(def, build, "optic", si), e = { k: "sight", l: label("optic", "Optic"), id: "o:" + o.id, n: ro && ro.standIn ? "factory optic" : od ? od.b + " " + od.n : gsxPartName(o) };
+    if (off) e.o = off;
+    out.push(e);
+  }
+  else if (s) out.push({ k: "sight", l: label("sights", "Iron sights"), id: "s:" + s.id, n: name("sights", label("sights", "Iron sights")) });
+  else if (def.id === "ak") out.push({ k: "sight", l: "Iron sights", id: "s:builtin", n: "the rifle's own sights" }); // part of the gun, not a separate part here
+  else out.push({ k: "sight", l: "Sight", id: "none", n: "none on the build" });
+  var one = o ? gsxZdOneSeat(def, build) : null, seat = GSX_ZD_SEAT[def.id] || {};
+  if (one) { var so = gsxOpt(def, build, one); out.push({ k: "seat", l: "Optic mount", id: one + ":" + (so ? so.id : "none"), n: name(one, label(one, "mount")) }); }
+  else ((o ? seat.o : s ? seat.i : null) || []).forEach(function (id) { part("seat:" + id, id); });
+  if (def.id === "rimfire") {
+    // a receiver (peep) sight is the one kind of iron sight that stands on the scope base
+    var rcv = !!s && (s.tags || []).indexOf("aperture") >= 0;
+    if (!o && rcv) part("seat:rail", "rail");
+    if (o) out.push({ k: "seat:sights", l: "Receiver sight", id: rcv ? s.id : "none", n: rcv ? name("sights", "Receiver sight") : "none" });
+  }
+  if (def.id === "revolver" && !o && s && s.p && s.p.rear === "adjustable") part("seat:opticMount", "opticMount");
+  if (o && off > 0 && gsxZdPccFwd(def, build)) (seat.f || []).forEach(function (id) { part("seat:" + id, id); });
+  (seat.b || []).forEach(function (id) { part("seat:" + id, id); });
+  part("barrel", slot("barrel") ? "barrel" : "barrels");
+  part("muzzle", "muzzle");
+  part("choke", slot("choke") ? "choke" : "chokes");
+  return out;
+}
+// The setup on screen in the record's terms. cart: the chamber's key; L: the load in use.
+function gsxZdNow(def, build, cart, L) { return { cart: cart || null, load: L ? L.id : null, ln: L ? L.l : null, hold: gsxZdHold(def, build) }; }
+// The kinds of part a record holds. Anything else in a stored record is left out.
+var GSX_ZD_KIND = /^(sight|seat|barrel|muzzle|choke|seat:[A-Za-z]{1,24})$/, GSX_ZD_DAY0 = "1900-01-01";
+// A day a zero can have been shot on: a real day, not before 1900 (a year typed short), and not after today plus
+// `slack` days. A new record takes today at the latest; a stored one is allowed two days more, so a record made
+// late in the day is not dropped when the device moves to an earlier time zone.
+function gsxZdDayOk(t, slack) {
+  if (!gsxDayOk(t) || t < GSX_ZD_DAY0) return false;
+  var d = new Date(); d.setDate(d.getDate() + (slack || 0));
+  return t <= d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+}
+// A stored record that gsxZdClean leaves out only because its day is later than it allows (the device's clock was
+// set back since it was made), cleaned, or null. It is not shown, but it is kept as it is when the card's settings
+// are written or forgotten: only recording a zero writes over it.
+function gsxZdHeld(r) {
+  var x = r && typeof r === "object" && !Array.isArray(r) ? r.zd : null;
+  if (!x || typeof x !== "object" || Array.isArray(x) || !gsxDayOk(x.at) || x.at < GSX_ZD_DAY0 || gsxZdDayOk(x.at, 2)) return null;
+  var c = gsxZdClean({ at: GSX_ZD_DAY0, d: x.d, cart: x.cart, load: x.load, ln: x.ln, hold: x.hold, am: x.am, lot: x.lot });
+  if (c) c.at = x.at;
+  return c;
+}
+// A stored zero record is used only if it holds what gsxZdPut could have written (see gsxZeroClean).
+function gsxZdClean(x) {
+  var str = function (s, n) { return typeof s === "string" && s && s.length <= n ? s : null; };
+  if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+  var d = gsxNumIn(x.d, 1, 1000), cart = str(x.cart, 40), load = str(x.load, 80);
+  if (!gsxZdDayOk(x.at, 2) || d == null || !cart || !load || !Array.isArray(x.hold)) return null;
+  var hold = [], seen = Object.create(null);
+  x.hold.slice(0, 12).forEach(function (e) {
+    if (!e || typeof e !== "object") return;
+    var k = str(e.k, 40), id = str(e.id, 120);
+    if (!k || !GSX_ZD_KIND.test(k) || !id || seen[k]) return;
+    seen[k] = 1;
+    var h = { k: k, l: str(e.l, 60) || "Part", id: id, n: str(e.n, 160) || "a part" };
+    if (k === "sight" && typeof e.o === "number" && Math.round(e.o) === e.o && e.o !== 0 && Math.abs(e.o) <= 99) h.o = e.o;
+    hold.push(h);
+  });
+  if (!seen.sight) return null;
+  var out = { at: x.at, d: d, cart: cart, load: load, ln: str(x.ln, 160) || "a load", hold: hold };
+  var am = gsxZdTyped(x.am, GSX_ZD_AM), lot = gsxZdTyped(x.lot, GSX_ZD_LOT);
+  if (am) out.am = am;
+  if (lot) out.lot = lot;
+  return out;
+}
+// What the owner typed for a zero (round 13), as it is kept: control characters and runs of spaces become one space,
+// the ends are trimmed, and it is cut to n characters (whole characters, so an emoji is never cut in half). "" when
+// nothing is left. The boxes stop at the same lengths (maxLength). Invisible text-direction characters (and zero-width
+// spaces) are taken out: one pasted in with the words could show the rest of the line, lot number included, reversed.
+// A record is cleaned when it is read, so this holds for records kept before it too.
+var GSX_ZD_AM = 120, GSX_ZD_LOT = 40;
+function gsxZdTyped(t, n) {
+  if (typeof t !== "string") return "";
+  var x = t.replace(/[\u061c\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim(), a = Array.from(x);
+  return a.length > n ? a.slice(0, n).join("").trim() : x;
+}
+// What the owner typed for a zero, in parts for a sentence: { am, pre: "lot " or "", lot, end: "." or "" }, or null when
+// nothing was typed. A full stop that ends the ammunition goes when a lot follows ("150 gr., lot 5" reads wrongly); a
+// lot that already starts with "lot" ("Lot 7", "LOT123", not "lots") gets no second one; end is the sentence's full
+// stop, left out after words that end with one. withLot false: the ammunition only.
+function gsxZdAmParts(zd, withLot) {
+  if (!zd) return null;
+  var am = zd.am || "", lot = withLot === false ? "" : zd.lot || "";
+  if (!am && !lot) return null;
+  if (am && lot) am = am.replace(/\.$/, "");
+  return { am: am, pre: lot && !/^lot(?![a-z])/i.test(lot) ? "lot " : "", lot: lot, end: /[.!?]$/.test(lot || am) ? "" : "." };
+}
+// The same as one line of text, without the sentence's end: "<ammunition>, lot <lot>" ("" when nothing was typed).
+function gsxZdAmTxt(zd, withLot) { var p = gsxZdAmParts(zd, withLot); return p ? p.am + (p.am && p.lot ? ", " : "") + (p.lot ? p.pre + p.lot : "") : ""; }
+// The same for the page, with its end: each part the owner typed is in a bdi element, so words in a right-to-left script
+// cannot move the app's own words around them. null when nothing was typed.
+function gsxZdAmNodes(zd, withLot) {
+  var p = gsxZdAmParts(zd, withLot);
+  if (!p) return null;
+  return [p.am ? gsxH("bdi", { key: "a" }, p.am) : null, p.am && p.lot ? ", " : null, p.lot ? p.pre : null, p.lot ? gsxH("bdi", { key: "l" }, p.lot) : null, p.end || null];
+}
+// The same for the saved owner file (HTML, each part escaped with esc).
+function gsxZdAmHtml(zd, esc) {
+  var p = gsxZdAmParts(zd);
+  if (!p) return "";
+  return (p.am ? "<bdi>" + esc(p.am) + "</bdi>" : "") + (p.am && p.lot ? ", " : "") + (p.lot ? esc(p.pre) + "<bdi>" + esc(p.lot) + "</bdi>" : "") + p.end;
+}
+// A sentence's end: no second full stop after words that end with one.
+function gsxStop(t) { return /[.!?]$/.test(t) ? t : t + "."; }
+// The zero on record for a gun, or null.
+function gsxZdOf(gun) { var r = gsxZeroRec(gun); return (r && r.zd) || null; }
+// What differs between the setup on record and the one on screen: [{ k: kind, l: label, a: then, b: now }], or
+// { k: "pos", l, t: the whole line } for an optic that sits elsewhere on its rail. A part is compared when both
+// setups have its kind: a scope's rings are not compared with a build that now uses iron sights, because the
+// sight's own line already says so.
+function gsxZdDiff(zd, now) {
+  var out = [], by = Object.create(null);
+  now.hold.forEach(function (e) { by[e.k] = e; });
+  zd.hold.forEach(function (e) {
+    var n = by[e.k]; if (!n) return;
+    // a scope swapped for iron sights (or the other way round) is a change of "sight", not of either label
+    if (n.id !== e.id) out.push({ k: e.k, l: e.k === "sight" && e.l !== n.l ? "Sight" : n.l, a: e.n, b: n.n });
+    else if (e.k === "sight" && (e.o || 0) !== (n.o || 0)) {
+      var dv = (n.o || 0) - (e.o || 0), cnt = Math.abs(dv);
+      out.push({ k: "pos", l: n.l + " position", t: n.l + " position: " + cnt + " rail slot" + (cnt === 1 ? "" : "s") + " further " + (dv > 0 ? "forward" : "back") + " than when you recorded" });
+    }
+  });
+  if (zd.cart !== now.cart || zd.load !== now.load) {
+    var other = zd.cart !== now.cart, ca = other ? gsxCart(zd.cart) : null, cb = other ? gsxCart(now.cart) : null;
+    out.push({ k: "load", l: "Load picked", a: (ca ? ca.n + ", " : "") + zd.ln, b: (cb ? cb.n + ", " : "") + (now.ln || "none picked") });
+  }
+  return out;
+}
+// The published sources behind the kinds of difference found (none for an optic that only sits elsewhere on its rail).
+function gsxZdSrcs(diff) {
+  var ks = (diff || []).map(function (x) { return x.k; }), out = [];
+  if (ks.some(function (k) { return k !== "choke" && k !== "pos"; })) out.push("scoPoi", "warneZero", "siAmmo");
+  if (ks.indexOf("choke") >= 0) out.push("fsChoke");
+  return out;
+}
+// "a, b and c" (or "a, b or c").
+function gsxAndList(a, word) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " " + (word || "and") + " " + a[a.length - 1]; }
+// The parts a record follows, in words: their labels ("scope", "scope rings", ...). The load picked on the card is
+// followed too, and each sentence names it as that (round 13), so that next to the ammunition the owner typed it is
+// never read as the same ammunition.
+// A record made with no sight on the build follows no sight, so it does not name one. other: the record, when hold
+// is the setup on screen: then only the kinds of part both hold are named, by their labels on screen, so a part the
+// record cannot be compared on is never called the same.
+function gsxZdFollows(hold, other) {
+  var by = null; if (other) { by = Object.create(null); other.forEach(function (e) { by[e.k] = 1; }); }
+  return hold.filter(function (e) { return !(e.k === "sight" && e.id === "none") && (!by || by[e.k]); }).map(function (e) { return e.l.toLowerCase(); });
+}
+// True when two part lists hold the same kinds of part.
+function gsxZdSameKinds(a, b) { var k = function (h) { return h.map(function (e) { return e.k; }).sort().join(); }; return k(a) === k(b); }
+// The record in one line of text, to tell when it has changed ("" for none).
+function gsxZdSig(zd) { return zd ? [zd.at, zd.d, zd.cart, zd.load].concat(zd.hold.map(function (e) { return e.k + "=" + e.id + (e.o ? "@" + e.o : ""); })).join("|") + (zd.am || zd.lot ? "|t=" + JSON.stringify([zd.am || "", zd.lot || ""]) : "") : ""; }
+// The record for a gun against the setup on screen: null when the gun has none.
+function gsxZdState(gun, now) { var zd = gsxZdOf(gun); return zd ? { zd: zd, diff: gsxZdDiff(zd, now) } : null; }
+// Tells the parts of the page that show the record to read it again.
+function gsxZdBump() { try { var s = gsxStore(); s.setState({ zeroRev: (s.getState().zeroRev || 0) + 1 }); } catch (e) {} }
+// A record made or removed in another tab of this browser is read again here.
+var gsxZdWatching = false;
+function gsxZdWatch() {
+  if (gsxZdWatching) return; gsxZdWatching = true;
+  try { window.addEventListener("storage", function (e) { if (!e.key || e.key === GSX_ZERO_KEY || e.key === GSX_ZDB_KEY) gsxZdBump(); }); } catch (e) {}
+}
+// Records the zero for a gun: the day it was shot, its distance and the setup on screen (now: gsxZdNow). The day
+// is today or earlier on the owner's calendar. typed: { am, lot }, what the owner typed for this zero (round 13;
+// nothing is carried over from the record it replaces). Returns true when the browser kept it.
+function gsxZdPut(gun, day, dist, now, typed) {
+  var w = gsxZdW(gun);
+  if (!w || w.amb || !gsxZdDayOk(day, 0) || !now) return false;
+  var cut = function (t, n) { return String(t == null ? "" : t).slice(0, n); };
+  // through the same check a stored record goes through, so what is written always reads back
+  var tA = gsxZdTyped(typed && typed.am, GSX_ZD_AM), tL = gsxZdTyped(typed && typed.lot, GSX_ZD_LOT);
+  var zd = gsxZdClean({ at: day, d: dist, cart: now.cart, load: now.load, ln: cut(now.ln, 160), hold: (now.hold || []).map(function (e) { return { k: e.k, l: cut(e.l, 60), id: e.id, n: cut(e.n, 160), o: e.o }; }), am: tA, lot: tL });
+  if (!zd) return false;
+  var ok = w.bid ? gsxZdbPut(w.bid, w.gun, zd) : gsxZeroEdit(w.gun, function (rec) { rec.zd = zd; }).ok;
+  gsxZdBump();
+  var got = gsxZdAt(w);
+  return ok && !!got && got.at === day && got.d === dist && (got.am || "") === tA && (got.lot || "") === tL;
+}
+// Writes what the owner typed for the zero on record at a place (gun or gsxZdWhere's answer), and nothing else: the
+// day, distance, parts and load picked stay as they are. am, lot: "" for none (both "" takes away what was typed).
+// sig: gsxZdSig of the record as it was when the words were opened for correcting; when the record kept now is another
+// (changed in another tab since), nothing is written. Returns 1 when the browser kept it, 0 when there is no record
+// there, -2 when the record is not the one the words were opened for, -1 when the browser would not keep it (what was
+// there before is then written back).
+function gsxZdTypedPut(x, am, lot, sig) {
+  var w = gsxZdW(x);
+  if (!w || w.amb) return 0;
+  var zd = gsxZdAt(w);
+  if (!zd) return 0;
+  if (sig != null && gsxZdSig(zd) !== sig) return -2;
+  var a = gsxZdTyped(am, GSX_ZD_AM), l = gsxZdTyped(lot, GSX_ZD_LOT), nz = {};
+  Object.keys(zd).forEach(function (k) { if (k !== "am" && k !== "lot") nz[k] = zd[k]; });
+  if (a) nz.am = a;
+  if (l) nz.lot = l;
+  var put = function (v) { return w.bid ? gsxZdbPut(w.bid, w.gun, v) : gsxZeroEdit(w.gun, function (rec) { rec.zd = v; }).ok; };
+  var ok = put(nz), got = gsxZdAt(w), same = ok && !!got && gsxZdSig(got) === gsxZdSig(nz);
+  if (!same && ok) put(zd);
+  gsxZdBump();
+  return same ? 1 : -1;
+}
+// The load in use for a gun and cartridge: the one picked in this visit, else the one kept for it, else the first listed.
+function gsxLoadInUse(gun, cart) {
+  var bc = cart ? gsxCart(gsxBalCart(cart)) : null, loads = bc ? bc.loads : [];
+  var by = function (id) { return id ? loads.find(function (l) { return l.id === id; }) : null; };
+  return (cart ? by(gsxLoadPick(gun, cart)) || by(gsxZeroKeptLoad(gun, cart)) : null) || loads[0] || null;
+}
+// The zero on record against a build, with the load in use for it: null when the gun has no record. diff is null
+// when the build has no load to compare (no cartridge picked, or no load data for it).
+function gsxZdFor(def, build) {
+  try {
+    var w = gsxZdWhere(def, build), gun = w.gun, zd = gsxZdAt(w);
+    if (!zd) return null;
+    var ch = gsxChamber(def, build), L = ch && ch.key ? gsxLoadInUse(gun, ch.key) : null;
+    return { zd: zd, diff: L ? gsxZdDiff(zd, gsxZdNow(def, build, ch.key, L)) : null, where: w };
+  } catch (e) { return null; }
+}
+// "shot 6 December 2026 (about 3 months ago)": the age is added once the day is over a month back. plain: no age
+// (for the saved owner file, which is read long after it was made).
+function gsxZdDay(zd, plain) { var days = plain ? null : gsxDaysSince(zd.at); return "shot " + gsxDateNice(zd.at) + (days != null && days > 31 ? " (" + gsxAgo(days) + ")" : ""); }
+// "100 yd, shot 6 December 2026 (about 3 months ago)"
+function gsxZdWhen(zd, plain) { return zd.d + " yd, " + gsxZdDay(zd, plain); }
+// "3 rail slots forward of where the build first puts it"
+function gsxZdOffTxt(o) { var n = Math.abs(o); return n + " rail slot" + (n === 1 ? "" : "s") + (o > 0 ? " forward of" : " back from") + " where the build first puts it"; }
+// The setup a zero was shot with, as one line: "Scope: Leupold VX-Freedom 3-9x40; Scope rings: Medium rings; ..."
+function gsxZdSetup(zd) { return zd.hold.map(function (e) { return e.l + ": " + e.n + (e.o ? " (" + gsxZdOffTxt(e.o) + ")" : ""); }).concat(["Load picked in Gunsemble: " + zd.ln]).join("; "); }
+// Zero records kept with saved builds (round 12), on this device only: { "<saved build id>": { "<gun>": record } }.
+// A saved build updated with another gun keeps the record made for each gun and shows the one for the gun it is
+// now. A record that cannot be shown is written back as it was found, so one dated after today (a clock set back)
+// is kept, as for the gun's own.
+var GSX_ZDB_KEY = "gunsemble:zero-records";
+function gsxObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
+function gsxZdbAll() { try { var o = JSON.parse(window.localStorage.getItem(GSX_ZDB_KEY) || "{}"); return gsxObj(o) ? o : {}; } catch (e) { return {}; } }
+function gsxZdbWrite(all) { try { if (Object.keys(all).length) window.localStorage.setItem(GSX_ZDB_KEY, JSON.stringify(all)); else window.localStorage.removeItem(GSX_ZDB_KEY); return true; } catch (e) { return false; } }
+// A saved build's id: the app makes "b", the time and four random characters in base 36. One from an imported
+// profile may be made another way, so any short run of letters, digits, "-" and "_" is taken.
+function gsxZdbId(id) { return typeof id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(id) && id !== "__proto__"; }
+function gsxZdbGun(gun) { return typeof gun === "string" && !!gun && gun.length <= 120 && gun !== "__proto__"; }
+// The stored entry for a saved build and gun as found (undefined when there is none).
+function gsxZdbRawOf(id, gun) {
+  if (!gsxZdbId(id) || !gsxZdbGun(gun)) return undefined;
+  var all = gsxZdbAll(), e = gsxHas(all, id) ? all[id] : null;
+  return gsxObj(e) && gsxHas(e, gun) ? e[gun] : undefined;
+}
+function gsxZdbOf(id, gun) { var r = gsxZdbRawOf(id, gun); return r === undefined ? null : gsxZdClean(r); }
+// A record kept for the saved build and gun, shown or not (one dated after today is not shown until that day).
+function gsxZdbHeld(id, gun) { var r = gsxZdbRawOf(id, gun); return r !== undefined && !!(gsxZdClean(r) || gsxZdHeld({ zd: r })); }
+// Writes an entry for a saved build and gun as given (undefined removes it). Returns false when the browser would
+// not keep the change.
+function gsxZdbRaw(id, gun, v) {
+  if (!gsxZdbId(id) || !gsxZdbGun(gun)) return false;
+  var all = gsxZdbAll(), e = gsxHas(all, id) && gsxObj(all[id]) ? all[id] : {};
+  if (v === undefined) delete e[gun]; else e[gun] = v;
+  if (Object.keys(e).length) all[id] = e; else delete all[id];
+  return gsxZdbWrite(all);
+}
+// Writes (zd) or removes (null) a saved build's record for a gun.
+function gsxZdbPut(id, gun, zd) { return gsxZdbRaw(id, gun, zd || undefined); }
+// Where the record for the build on screen is kept: with the saved build on screen ({ gun, bid, name, pin, exact }),
+// nowhere yet while the build is the same as two or more saved builds and none has been picked ({ gun, bid: null,
+// amb }), or for a build that is not saved, with the gun ({ gun, bid: null }): one record shared by all unsaved
+// builds of a listed model, or of a platform for builds that have no firearm listing.
+function gsxZdWhere(def, build) {
+  var gun = build.firearmId || def.id, sv = gsxSavedOnScreen();
+  if (sv && sv.amb) return { gun: gun, bid: null, amb: sv.amb };
+  return sv ? { gun: gun, bid: sv.id, name: sv.name, pin: sv.pin, exact: sv.exact } : { gun: gun, bid: null };
+}
+// A place given as a gun (the record shared by its unsaved builds) or as gsxZdWhere's answer.
+function gsxZdW(x) { return typeof x === "string" && x ? { gun: x, bid: null } : x && typeof x === "object" && typeof x.gun === "string" && x.gun ? x : null; }
+function gsxZdAt(x) { var w = gsxZdW(x); return !w || w.amb ? null : w.bid ? gsxZdbOf(w.bid, w.gun) : gsxZdOf(w.gun); }
+// Moves the record shared by the gun's unsaved builds to the saved build on screen. Returns 1 when it moved, 2 when
+// it was copied but the browser would not remove the shared one, -1 when the saved build keeps a record for this gun
+// already (also one not shown because its day is after today), 0 when the browser would not keep it.
+function gsxZdMove(x) {
+  var w = gsxZdW(x);
+  if (!w || !w.bid || w.amb) return 0;
+  var zd = gsxZdOf(w.gun);
+  if (!zd) return 0;
+  if (gsxZdbHeld(w.bid, w.gun)) return -1;
+  var prev = gsxZdbRawOf(w.bid, w.gun), ok = gsxZdbRaw(w.bid, w.gun, zd), got = ok ? gsxZdbOf(w.bid, w.gun) : null;
+  // what did not read back as written is taken out again, so nothing half-written is left
+  if (!got || gsxZdSig(got) !== gsxZdSig(zd)) { if (ok) gsxZdbRaw(w.bid, w.gun, prev); gsxZdBump(); return 0; }
+  gsxZeroEdit(w.gun, function (rec) { delete rec.zd; });
+  gsxZdBump();
+  return gsxZdOf(w.gun) ? 2 : 1;
+}
+// Who shares the record kept with the gun: "all unsaved Winchester XPR builds"
+function gsxZdShared(model, plat) { return "all unsaved " + (model ? model + " builds" : (plat || "such") + " builds that have no firearm listing"); }
+function gsxCap1(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+// The note at the foot of "Your zero" on where its record is kept. model: the listed model's name; plat: the
+// platform's (for a build that has no listing).
+function gsxZdWhose(x, model, plat) {
+  var w = gsxZdW(x);
+  if (w && (w.bid || w.amb)) return "Saved on this device only. Each saved build gets its own record.";
+  return "Saved on this device only. This build is not one of your saved builds, so it shares one record with " + gsxZdShared(model, plat) + ". To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).";
+}
+// The line at the top of "Your zero" naming the saved build whose record it is ("" for a build that is not saved).
+function gsxZdTop(x) {
+  var w = gsxZdW(x);
+  if (!w || !w.bid) return "";
+  if (!w.pin) return "This build is the same as your saved build “" + w.name + "”, so it uses that build's record. If it is another gun, save it as a build of its own.";
+  return "For your saved build “" + w.name + "”." + (w.exact ? "" : " The build on screen has changes you have not saved.");
+}
+// "with the Leupold VX-Freedom 3-9x40" or "with no sight": the sight a record was made with.
+function gsxZdWith(zd) { var s = zd.hold.filter(function (e) { return e.k === "sight"; })[0]; return !s || s.id === "none" ? "with no sight" : "with the " + s.n; }
+// Removes the record. Returns true when it is gone.
+function gsxZdDrop(gun) {
+  var w = gsxZdW(gun);
+  if (!w || w.amb) return false;
+  if (w.bid) gsxZdbPut(w.bid, w.gun, null); else gsxZeroEdit(w.gun, function (rec) { delete rec.zd; });
+  gsxZdBump();
+  return !gsxZdAt(w);
+}
+// ---------- records of saved builds that are deleted (round 12)
+// The ids of the saved builds in every library kept on this device (each profile's and the one for no profile) and
+// on screen, or null when a library cannot be read.
+function gsxRecLive() {
+  var live = Object.create(null);
+  try {
+    var ls = window.localStorage, keys = [];
+    for (var i = 0; i < ls.length; i++) keys.push(ls.key(i));
+    for (var j = 0; j < keys.length; j++) {
+      var k = keys[j];
+      if (typeof k !== "string" || (k !== "gunsemble:library" && k.indexOf("gunsemble:library:") !== 0)) continue;
+      var arr = JSON.parse(ls.getItem(k));
+      if (!Array.isArray(arr)) return null;
+      arr.forEach(function (b) { if (b && typeof b.id === "string") live[b.id] = 1; });
+    }
+  } catch (e) { return null; }
+  gsxSavedBuilds().forEach(function (b) { if (b && typeof b.id === "string") live[b.id] = 1; });
+  return live;
+}
+// The saved build an owner record key belongs to ("b:<id>@<gun>"), or null for a gun's own ("f:<gun>").
+function gsxOwnBid(k) { return typeof k === "string" && k.indexOf("b:") === 0 ? k.slice(2).split("@")[0] : null; }
+// Removes every record kept with these saved builds: their zero records and owner file records, for every gun.
+function gsxRecDrop(ids) {
+  var set = Object.create(null); ids.forEach(function (id) { if (typeof id === "string") set[id] = 1; });
+  var zdb = gsxZdbAll(), z = false;
+  Object.keys(zdb).forEach(function (id) { if (set[id]) { delete zdb[id]; z = true; } });
+  if (z) gsxZdbWrite(zdb);
+  var own = gsxOwnRecords(), o = false;
+  Object.keys(own).forEach(function (k) { var id = gsxOwnBid(k); if (id !== null && set[id]) { delete own[k]; o = true; } });
+  if (o) { try { window.localStorage.setItem(GSX_OWN_KEY, JSON.stringify(own)); } catch (e) {} }
+  var miss = gsxRecMiss(), m = false;
+  Object.keys(miss).forEach(function (id) { if (set[id]) { delete miss[id]; m = true; } });
+  if (m) gsxRecMissWrite(miss);
+  if (z || o) gsxZdBump();
+}
+// A saved build deleted from the library takes its records with it, once no library on this device has it.
+function gsxRecGone(id) { var live = gsxRecLive(); if (typeof id === "string" && live && !live[id]) gsxRecDrop([id]); }
+// Records kept with a saved build that is in no library on this device (deleted in another tab, dropped when the
+// library was full, or in a deleted profile) are removed once it has been missing for 30 days, counted from the
+// first page load that finds it missing. A saved build that comes back meanwhile (a tab that still had it saves its
+// library again) keeps them. Runs when the page loads, and only when every library can be read.
+var GSX_REC_MISS_KEY = "gunsemble:records-missing", GSX_REC_GRACE = 30;
+function gsxRecMiss() { try { var o = JSON.parse(window.localStorage.getItem(GSX_REC_MISS_KEY) || "{}"); return gsxObj(o) ? o : {}; } catch (e) { return {}; } }
+function gsxRecMissWrite(m) { try { if (Object.keys(m).length) window.localStorage.setItem(GSX_REC_MISS_KEY, JSON.stringify(m)); else window.localStorage.removeItem(GSX_REC_MISS_KEY); } catch (e) {} }
+function gsxRecSweep() {
+  var live = gsxRecLive();
+  if (!live) return;
+  var ids = Object.create(null);
+  Object.keys(gsxZdbAll()).forEach(function (id) { ids[id] = 1; });
+  Object.keys(gsxOwnRecords()).forEach(function (k) { var id = gsxOwnBid(k); if (id) ids[id] = 1; });
+  var miss = gsxRecMiss(), today = gsxToday(), ch = false, drop = [];
+  Object.keys(miss).forEach(function (id) { if (!ids[id] || live[id]) { delete miss[id]; ch = true; } });
+  Object.keys(ids).forEach(function (id) {
+    if (live[id]) return;
+    var at = gsxHas(miss, id) ? miss[id] : null, n = typeof at === "string" && gsxDayOk(at) ? gsxDaysSince(at) : null;
+    if (n == null) { miss[id] = today; ch = true; }
+    else if (n >= GSX_REC_GRACE) drop.push(id);
+  });
+  if (ch) gsxRecMissWrite(miss);
+  if (drop.length) gsxRecDrop(drop);
+}
+// Added to the library's question before a saved build is deleted: what goes with it.
+function gsxDelNote(id) {
+  try {
+    if (typeof id !== "string") return "";
+    var zdb = gsxZdbAll(), z = gsxHas(zdb, id) && gsxObj(zdb[id]) && Object.keys(zdb[id]).length > 0;
+    var own = gsxOwnRecords(), o = Object.keys(own).some(function (k) { return gsxOwnBid(k) === id && gsxOwnFilled(own[k]).length > 0; });
+    return z && o ? " Its zero record and owner file records are deleted with it." : z ? " Its zero record is deleted with it." : o ? " Its owner file records are deleted with it." : "";
+  } catch (e) { return ""; }
+}
 // Dialog keyboard care for the owner dialogs: focus moves into the dialog when it opens, Tab and Shift+Tab stay
 // inside it, Escape closes it, and focus goes back to the control that opened it.
 var GSX_FOCUSABLE = 'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -807,7 +1585,14 @@ function gsxUseDialog(ref, close) {
     var list = function () { return box ? [].filter.call(box.querySelectorAll(GSX_FOCUSABLE), function (x) { return x.getClientRects().length > 0; }) : []; };
     var first = list()[0]; if (first) try { first.focus(); } catch (e) {}
     var f = function (e) {
-      if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); return; }
+      if (e.key === "Escape") {
+        e.stopPropagation(); e.preventDefault();
+        // a part of the dialog that takes Escape itself (data-gsx-esc: the boxes that correct a zero record's words) is
+        // closed first, as its Cancel button does, so what is being corrected is not lost with the whole card
+        var own = e.target && e.target.closest ? e.target.closest("[data-gsx-esc]") : null;
+        if (own && box && box.contains(own)) { try { own.dispatchEvent(new CustomEvent("gsx-esc")); } catch (x) {} return; }
+        close(); return;
+      }
       // The app's search shortcuts ("/", Ctrl or Cmd + K) stay off while a dialog is open: they would swap the
       // build behind it. The key still types into a box.
       var cmdK = (e.metaKey || e.ctrlKey) && String(e.key).toLowerCase() === "k";
@@ -867,9 +1652,244 @@ function GsxNum(props) {
     gsxH("div", { id: props.id + "-e", role: "status" },
       rej != null ? gsxH("p", { className: "gsx-own-note gsx-lvl-warn", style: { marginTop: "4px" } }, (rej ? "“" + rej + "” was not used." : "What you typed was not a number, so it was not used.") + " Type " + props.range + ".") : null));
 }
+// A platform's name for the middle of a sentence: "Bolt-action rifle" -> "bolt-action rifle"; "AR-15 rifle" and "1911 pistol" stay.
+function gsxMidName(n) { return /^[A-Z][a-z]/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n; }
+// One difference between the setup on record and the one on screen, as a line of text.
+function gsxZdLine(x) { return x.t || (x.a === x.b ? x.l + ": another listing of " + x.b : x.l + ": was " + x.a + ", now " + x.b); }
+// "Your zero" on the zero card: the zero on record for this gun, whether the build on screen is still the setup
+// it was shot with, and the buttons that record and remove it. A record is replaced only on a second press.
+// props: gun; zd (the record, or null); now (gsxZdNow: the setup on screen); zc (the zero distance the card is on);
+// model (the listed firearm's name) or plat (the platform's name, for a build without a listing); nLoads (how many
+// loads the card's Load list holds); slug (a shotgun build, whose loads fire slugs, not bullets)
+// Round 13: the owner can type the ammunition they zeroed with and its lot number. A new zero gets its own two boxes,
+// which start empty ("Same ammunition as before" copies in what was typed for the zero on record), so the words
+// typed for one zero never reach another by themselves. What was typed for the zero on record is corrected with
+// Change (Add it when nothing was typed), which writes those two words and nothing else. One of the two forms is
+// open at a time, so two pairs of boxes with the same labels are never on screen together.
+var GSX_ZD_DAYMSG = "That day cannot be right. Pick the day you zeroed: today or an earlier day.", GSX_ZD_DAYMSG0 = "Pick the day you zeroed: today or an earlier day.";
+function GsxZd(props) {
+  var R = gsxR(), zd = props.zd, now = props.now, zc = props.zc, w = props.where || { gun: props.gun, bid: null }, loose = props.loose;
+  var _d = R.useState(gsxToday), day = _d[0], setDay = _d[1];
+  // msg: what the last press did ({ t: the text, w: drawn as a warning })
+  // Two status lines: msg, under the buttons, says what the last press there did; amMsg, under the ammunition line, what
+  // the last Save or Cancel there did ({ t: the text, w: drawn as a warning }). A new message in one empties the other,
+  // so an old one never stands beside it.
+  var _m = R.useState({ t: "", w: false }), msg = _m[0], setMsg = _m[1];
+  var _s = R.useState({ t: "", w: false }), amMsg = _s[0], setAmMsg = _s[1], none = { t: "", w: false };
+  var say = function (t, w) { setMsg({ t: t, w: !!w }); setAmMsg(none); }, amSay = function (t, w) { setAmMsg({ t: t, w: !!w }); setMsg(none); };
+  // The Remove button stays in place once a record has been here, so keyboard focus is not lost when it is pressed.
+  var _h = R.useState(!!zd), had = _h[0], setHad = _h[1];
+  // armed: Replace has been pressed once and the owner is being asked to press again
+  var _a = R.useState(false), armed = _a[0], setArmed = _a[1], recBtn = R.useRef(null), refocus = R.useRef(false);
+  // typed: what is in the boxes for a new zero; ed: the boxes that correct what was typed for the zero on record, open
+  // ({ am, lot, sig: the record they were opened for, gsxZdSig }) or closed (null)
+  var _t = R.useState({ am: "", lot: "" }), typed = _t[0], setTyped = _t[1];
+  var _o = R.useState(null), ed = _o[0], setEd = _o[1];
+  // Escape in those boxes closes them as Cancel does (gsxUseDialog sends "gsx-esc" to the part marked data-gsx-esc)
+  var edRef = R.useRef(null), escRef = R.useRef(null);
+  R.useEffect(function () {
+    var el = edRef.current; if (!el) return;
+    var f = function () { if (escRef.current) escRef.current(); };
+    el.addEventListener("gsx-esc", f);
+    return function () { el.removeEventListener("gsx-esc", f); };
+  }, [!!ed]);
+  var diff = zd ? gsxZdDiff(zd, now) : [], parts = zd ? gsxZdFollows(now.hold, zd.hold) : gsxZdFollows(now.hold);
+  var sightOf = function (h) { return h.filter(function (e) { return e.k === "sight"; })[0] || null; };
+  var sNow = sightOf(now.hold), sRec = zd ? sightOf(zd.hold) : null;
+  var noSight = !sNow || sNow.id === "none", recNoSight = !!sRec && sRec.id === "none";
+  var amTxt = gsxZdAmTxt(zd), hasTyped = !!amTxt, shot = props.slug ? "slug" : "bullet";
+  // What was said about the last press no longer describes the card once the setup or the zero distance changes.
+  var sigNow = [now.cart, now.load, zc].concat(now.hold.map(function (e) { return e.id + (e.o ? "@" + e.o : ""); })).join("|"), seen = R.useRef(sigNow);
+  if (seen.current !== sigNow) { seen.current = sigNow; if (msg.t) setMsg({ t: "", w: false }); if (armed) setArmed(false); if (amMsg.t) setAmMsg({ t: "", w: false }); }
+  // A record made, replaced or removed somewhere else (another tab) ends it too; mine: the change was this card's own.
+  // Once there is no record, there is nothing to correct, so the boxes for that close.
+  var zdSig = gsxZdSig(zd), seenZd = R.useRef(zdSig), mine = R.useRef(false);
+  // Boxes open to correct the record's words close too: the words in them were for the record as it was, and saving
+  // them would put them on a record they were never typed for. The owner is told, and focus stays in the card.
+  if (seenZd.current !== zdSig) {
+    seenZd.current = zdSig;
+    if (!mine.current) {
+      if (msg.t) setMsg(none); if (armed) setArmed(false); if (amMsg.t) setAmMsg(none);
+      if (ed) {
+        setEd(null);
+        if (zd) { setAmMsg({ t: "Your zero on record was changed in another tab, so what you typed here was not saved.", w: true }); gsxFocusAfter(["gsx-zd-am-edit", "gsx-zd-rec"]); }
+        else { setMsg({ t: "Your zero on record was removed in another tab, so what you typed for it was not saved.", w: true }); gsxFocusAfter(["gsx-zd-rec"]); }
+      }
+    }
+    mine.current = false;
+    if (!zd && ed) setEd(null);
+  }
+  // "Keep the record" leaves the page when it is pressed: focus goes back to the button beside it
+  R.useEffect(function () { if (!refocus.current) return; refocus.current = false; try { if (recBtn.current) recBtn.current.focus(); } catch (e) {} });
+  gsxUseFocusAfter();
+  // a change in the boxes for a new zero, like a change of day, ends a Replace question that is waiting
+  var putTyped = function (v) { setTyped(v); if (armed) { setArmed(false); setMsg(none); } };
+  var record = function () {
+    if (!gsxZdDayOk(day, 0)) { setArmed(false); say(day ? GSX_ZD_DAYMSG : GSX_ZD_DAYMSG0, true); return; }
+    var tA = gsxZdTyped(typed.am, GSX_ZD_AM), tL = gsxZdTyped(typed.lot, GSX_ZD_LOT);
+    if (zd && !armed) {
+      // the setup, the day and the distance on record already: there is nothing to replace. What is typed for it is
+      // corrected with Change, so that a fix never records the zero again.
+      if (!diff.length && gsxZdSameKinds(zd.hold, now.hold) && zd.at === day && zd.d === zc) {
+        // other words typed for it go into the boxes that correct its words, ready to save, and leave the boxes for a
+        // new zero (left there, they would sit under the record looking like the place to change it)
+        if (!!(tA || tL) && (tA !== (zd.am || "") || tL !== (zd.lot || ""))) {
+          setTyped({ am: "", lot: "" });
+          setEd({ am: tA, lot: tL, sig: gsxZdSig(zd) });
+          amSay("This is already on record: " + zc + " yd zero, shot " + gsxDateNice(day) + ". What you typed is in the boxes above: press Save to keep it with this zero, or Cancel.");
+          gsxFocusAfter(["gsx-zd-ed-save"]);
+          return;
+        }
+        say("This is already on record: " + zc + " yd zero, shot " + gsxDateNice(day) + ".");
+        return;
+      }
+      setArmed(true);
+      say("This replaces your " + zd.d + " yd zero shot " + gsxDateNice(zd.at) + " with a " + zc + " yd zero shot " + gsxDateNice(day) + "." + (diff.length ? " Do it only after you have zeroed the setup shown here at the range." : "")
+        + (hasTyped && !tA && !tL ? " The ammunition you typed for the old one is not carried over." : "") + " Press Replace it to go on.", true);
+      return;
+    }
+    var was = gsxZdSig(zd), ok = gsxZdPut(w, day, zc, now, { am: tA, lot: tL });
+    mine.current = ok && gsxZdSig(gsxZdAt(w)) !== was;
+    // the boxes are emptied once the browser has kept the record: left filled, they would sit under the new record
+    // looking like the place to change it
+    if (ok) { setHad(true); setTyped({ am: "", lot: "" }); }
+    setArmed(false);
+    say(ok ? "Recorded: " + zc + " yd zero, shot " + gsxDateNice(day) + "." : "This browser is not letting Gunsemble save the record.", !ok);
+  };
+  var keep = function () { setArmed(false); say("Nothing was changed."); refocus.current = true; };
+  var remove = function () {
+    if (!zd) return;
+    var ok = gsxZdDrop(w);
+    mine.current = ok;
+    say(ok ? "Record removed." : "This browser would not let Gunsemble remove the record.", !ok);
+  };
+  // the record shared by the gun's unsaved builds moves to the saved build on screen; focus goes to the record button
+  var move = function () {
+    if (!loose || !w.bid) return;
+    var r = gsxZdMove(w);
+    mine.current = r > 0;
+    if (r > 0) { setHad(true); refocus.current = true; }
+    setArmed(false);
+    say(r === 1 ? "Record moved to “" + w.name + "”." : r === 2 ? "Record copied to “" + w.name + "”. This browser would not let Gunsemble remove the shared one, so unsaved builds still show it."
+      : r === -1 ? "Nothing was moved: “" + w.name + "” already has a zero record." : "Nothing was moved. This browser is not letting Gunsemble save the change.", r !== 1);
+  };
+  // the boxes that correct what was typed for the zero on record: they open filled in, focus goes to the first, and
+  // a Replace question that is waiting ends
+  var openEd = function () {
+    if (!zd) return;
+    setEd({ am: zd.am || "", lot: zd.lot || "", sig: gsxZdSig(zd) }); setAmMsg(none); setMsg(none);
+    if (armed) setArmed(false);
+    gsxFocusAfter(["gsx-zd-ed-am"]);
+  };
+  // Save writes the two typed fields and nothing else; both boxes emptied takes away what was typed. A save the
+  // browser refuses leaves the boxes open with the text in them. Focus goes back to Change (or Add it), which reads
+  // the line again.
+  var saveEd = function () {
+    if (!zd || !ed) return;
+    var a = gsxZdTyped(ed.am, GSX_ZD_AM), l = gsxZdTyped(ed.lot, GSX_ZD_LOT);
+    if (a === (zd.am || "") && l === (zd.lot || "")) { setEd(null); amSay("Nothing was changed."); gsxFocusAfter(["gsx-zd-am-edit"]); return; }
+    mine.current = true;
+    var r = gsxZdTypedPut(w, a, l, ed.sig);
+    if (r !== 1) mine.current = false;
+    // the record was changed or removed in another tab after the boxes were opened: nothing is written over it
+    if (r === -2 || r === 0) { setEd(null); if (r === -2) { amSay("Your zero on record was changed in another tab, so what you typed here was not saved.", true); gsxFocusAfter(["gsx-zd-am-edit", "gsx-zd-rec"]); } else { say("Your zero on record was removed in another tab, so what you typed for it was not saved.", true); gsxFocusAfter(["gsx-zd-rec"]); } return; }
+    if (r !== 1) { amSay("Nothing was saved. This browser is not letting Gunsemble save the change.", true); return; }
+    setEd(null);
+    amSay(a || l ? "Saved with your record." : "What you typed was removed from your record.");
+    gsxFocusAfter(["gsx-zd-am-edit"]);
+  };
+  var cancelEd = function () { setEd(null); amSay("Nothing was changed."); gsxFocusAfter(["gsx-zd-am-edit"]); };
+  escRef.current = cancelEd;
+  // The two boxes (pre: the id they start with; v: { am, lot }; put: takes the new { am, lot }; d1, d2: the ids each
+  // box is read with). The lot is a text box: a number box would drop a leading zero and refuse letters.
+  var boxes = function (pre, v, put, d1, d2) {
+    var on = function (k) { return function (e) { var o = { am: v.am, lot: v.lot }; o[k] = e.target.value; put(o); }; };
+    return [
+      gsxH("div", { key: pre + "-am", style: { marginTop: "8px" } },
+        gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: pre + "-am" }, "Ammunition you zeroed with (optional)"),
+        gsxH("input", { id: pre + "-am", className: "gsx-own-in", type: "text", maxLength: GSX_ZD_AM, autoComplete: "off", value: v.am, "aria-describedby": d1, onChange: on("am") }),
+        gsxH("p", { id: pre + "-am-h", className: "gsx-own-note", style: { marginTop: "2px" } }, "As printed on the box: maker, product name and " + shot + " weight.")),
+      gsxH("div", { key: pre + "-lot", style: { marginTop: "8px" } },
+        gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: pre + "-lot" }, "Lot number (optional)"),
+        gsxH("input", { id: pre + "-lot", className: "gsx-own-in", type: "text", maxLength: GSX_ZD_LOT, autoComplete: "off", spellCheck: false, value: v.lot, "aria-describedby": d2, onChange: on("lot") }),
+        gsxH("p", { id: pre + "-lot-h", className: "gsx-own-note", style: { marginTop: "2px" } }, "As printed on the box. An ammunition recall can cover only some lots. Gunsemble does not check your lot against recalls."))
+    ];
+  };
+  // the same as two or more saved builds: which one it is comes first
+  if (w.amb) return gsxH("section", { className: "gsx-card", style: { padding: "10px 12px" }, "aria-label": "Your zero" },
+    gsxH("p", { className: "gsx-k" }, "Your zero"),
+    gsxH(GsxLinkPick, { id: "gsx-zd-pick", amb: w.amb, text: "This build is the same as your saved builds " + gsxAmbNames(w.amb) + ". Pick the one it is to see and record its zero:", focus: ["gsx-zd-whose", "gsx-zd-rec"] }),
+    gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, gsxZdWhose(w, props.model, props.plat)));
+  var badDay = msg.t === GSX_ZD_DAYMSG || msg.t === GSX_ZD_DAYMSG0;
+  var looseAm = loose ? gsxZdAmNodes(loose, false) : null;
+  // what a press of the button will put on record: the load is picked further up the card, out of sight here
+  var will = "This will record: " + zc + " yd zero, " + (noSight ? "no sight (none is on the build)" : sNow.n + (sNow.o ? " (" + gsxZdOffTxt(sNow.o) + ")" : "")) + ", and the load picked on this card, " + now.ln + "."
+    + (props.nLoads > 1 ? " If the Load list above has the " + shot + " you shot, pick it first." : "");
+  // recording a zero: the day, the boxes for its ammunition, the line on what a press records, and the buttons. Under
+  // a record it is headed "Zeroed again?", which also names the group.
+  var form = gsxH("div", zd ? { role: "group", "aria-labelledby": "gsx-zd-again" } : null,
+    zd ? gsxH("p", { id: "gsx-zd-again", className: "gsx-v", style: { marginTop: "12px" } }, "Zeroed again? Record the new zero here.") : null,
+    gsxH("div", { style: { marginTop: "8px" } },
+      gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-zd-day" }, "Day you zeroed"),
+      gsxH("input", { id: "gsx-zd-day", className: "gsx-own-in", type: "date", min: GSX_ZD_DAY0, max: gsxToday(), value: day, style: { maxWidth: "190px" }, "aria-invalid": badDay ? "true" : undefined, "aria-describedby": badDay ? "gsx-zd-msg" : undefined,
+        onChange: function (e) { setDay(e.target.value); if (msg.t) setMsg({ t: "", w: false }); if (armed) setArmed(false); } })),
+    boxes("gsx-zd", typed, putTyped, "gsx-zd-am-h gsx-zd-am-note", "gsx-zd-lot-h gsx-zd-am-note"),
+    hasTyped ? gsxH("div", { className: "gsx-own-btns", style: { marginTop: "6px" } },
+      gsxH("button", { type: "button", id: "gsx-zd-same", className: "gsx-btn ghost", "aria-describedby": "gsx-zd-amline", onClick: function () { putTyped({ am: zd.am || "", lot: zd.lot || "" }); gsxFocusAfter(["gsx-zd-am"]); } }, "Same ammunition as before")) : null,
+    gsxH("p", { id: "gsx-zd-am-note", className: "gsx-own-note", style: { marginTop: "6px" } }, "Kept with the record as you typed it. The card's figures stay worked out for the load picked on this card."),
+    gsxOwnSrcs(["hornadyLot"]),
+    armed ? null : gsxH("p", { id: "gsx-zd-will", className: "gsx-d", style: { marginTop: "8px" } }, will),
+    gsxH("div", { className: "gsx-own-btns", style: { marginTop: "8px" } },
+      gsxH("button", { key: "rec", ref: recBtn, type: "button", id: "gsx-zd-rec", className: "gsx-btn", "aria-describedby": armed ? undefined : "gsx-zd-will", onClick: record }, armed ? "Replace it" : zd ? "Replace with a new " + zc + " yd zero" : "Record my " + zc + " yd zero"),
+      armed ? gsxH("button", { key: "keep", type: "button", id: "gsx-zd-keep", className: "gsx-btn ghost", onClick: keep }, "Keep the record")
+        : zd || had ? gsxH("button", { key: "rm", type: "button", id: "gsx-zd-rm", className: "gsx-btn ghost gsx-own-rm", "aria-disabled": zd ? undefined : "true", onClick: remove }, "Remove this record") : null));
+  return gsxH("section", { className: "gsx-card", style: { padding: "10px 12px" }, "aria-label": "Your zero" },
+    gsxH("p", { className: "gsx-k" }, "Your zero"),
+    w.bid ? gsxH("p", { id: "gsx-zd-whose", tabIndex: -1, className: "gsx-d", style: { marginTop: "2px" } }, gsxZdTop(w)) : null,
+    !zd && loose && w.bid ? gsxH("div", { id: "gsx-zd-loose", className: "gsx-item", style: { marginTop: "8px" } }, gsxH("span", { className: "gsx-lvl-note" }, gsxIcon("info", 15)), gsxH("div", { style: { minWidth: 0 } },
+      gsxH("p", { className: "gsx-v", style: { fontWeight: 600 } }, "A zero record shared by unsaved builds"),
+      gsxH("p", { className: "gsx-d" }, gsxCap1(gsxZdShared(props.model, props.plat)) + " share this record: " + loose.d + " yd zero " + gsxZdWith(loose) + ", shot " + gsxDateNice(loose.at),
+        looseAm ? gsxH(R.Fragment, null, "; ammunition you zeroed with, as you typed it: ", looseAm) : ", load picked " + gsxStop(loose.ln), " If it is for this gun, move it to “" + w.name + "”. It then stops showing on unsaved builds."),
+      gsxH("div", { className: "gsx-own-btns", style: { marginTop: "6px" } }, gsxH("button", { type: "button", id: "gsx-zd-move", className: "gsx-btn", onClick: move }, "Move the record to this saved build")))) : null,
+    !zd ? gsxH("p", { className: "gsx-d", style: { marginTop: "2px" } }, "Zeroed (sighted in) at the range? Record it here. Gunsemble will then tell you when " + (parts.length ? "the " + gsxAndList(parts, "or") + " shown here is not the one you zeroed with, or when another load is picked." : "another load is picked.")) : null,
+    zd ? gsxH("p", { className: "gsx-v", style: { marginTop: "2px" } }, "On record: " + zd.d + " yd zero, " + gsxZdDay(zd) + ". Load picked on the card: " + gsxStop(zd.ln)) : null,
+    // what the owner typed for this zero, as they typed it, with the button that corrects it
+    zd ? gsxH("div", { id: "gsx-zd-amrow", style: { marginTop: "6px" } },
+      gsxH("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px 10px", alignItems: "center" } },
+        gsxH("p", { id: "gsx-zd-amline", className: "gsx-d", style: { margin: 0, flex: "1 1 220px", minWidth: 0, overflowWrap: "anywhere" } }, hasTyped ? gsxH(R.Fragment, null, "Ammunition you zeroed with, as you typed it: ", gsxZdAmNodes(zd)) : "Ammunition you zeroed with: not added."),
+        ed ? null : gsxH("button", { type: "button", id: "gsx-zd-am-edit", className: "gsx-btn ghost", "aria-describedby": "gsx-zd-amline", onClick: openEd }, hasTyped ? "Change" : "Add it")),
+      ed ? gsxH("div", { id: "gsx-zd-ed", ref: edRef, "data-gsx-esc": "1", role: "group", "aria-label": "Ammunition for your zero of " + gsxDateNice(zd.at) },
+        boxes("gsx-zd-ed", ed, function (v) { setEd(function (c) { return c ? { am: v.am, lot: v.lot, sig: c.sig } : c; }); }, "gsx-zd-ed-am-h gsx-zd-ed-note", "gsx-zd-ed-lot-h"),
+        gsxOwnSrcs(["hornadyLot"]),
+        gsxH("p", { id: "gsx-zd-ed-note", className: "gsx-d", style: { marginTop: "8px" } }, "Only for your zero of " + gsxDateNice(zd.at) + ". Zeroed again with other ammunition since? Cancel and record a new zero instead."),
+        gsxH("div", { className: "gsx-own-btns", style: { marginTop: "6px" } },
+          gsxH("button", { type: "button", id: "gsx-zd-ed-save", className: "gsx-btn", "aria-describedby": "gsx-zd-ed-note", onClick: saveEd }, "Save"),
+          gsxH("button", { type: "button", id: "gsx-zd-ed-cancel", className: "gsx-btn ghost", onClick: cancelEd }, "Cancel"))) : null,
+      // in the page from the start, so a screen reader announces what Save or Cancel did
+      gsxH("p", { id: "gsx-zd-am-msg", className: "gsx-own-note" + (amMsg.w ? " gsx-lvl-warn" : ""), role: "status", style: { marginTop: amMsg.t ? "4px" : 0 } }, amMsg.t),
+      gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "Shooting other ammunition now? It can move where your shots land: shoot a group with it at a target to check your zero before you rely on it."),
+      gsxOwnSrcs(["siAmmo"])) : null,
+    zd && diff.length ? gsxH("div", { className: "gsx-item warn", style: { marginTop: "8px" } }, gsxH("span", { className: "gsx-lvl-warn" }, gsxIcon("warn", 15)), gsxH("div", { style: { minWidth: 0 } },
+      gsxH("p", { className: "gsx-v", style: { fontWeight: 600 } }, "The build on screen is not the setup you zeroed with"),
+      gsxH("ul", { className: "gsx-own-ul" }, diff.map(function (x, i) { return gsxH("li", { key: i }, gsxZdLine(x)); })),
+      recNoSight && !noSight ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "This record was made with no sight on the build. If the sight shown here is the one you zeroed with, record again and pick the day you zeroed.") : null,
+      gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, (diff.some(function (x) { return x.k !== "pos"; }) ? "Changes like these can move where your shots land. " : "") + "If your gun is set up like this now, shoot a group at a target to check your zero before you rely on it."),
+      // the sources sit with the sentence they back, so they show whether or not the card could work out a path
+      gsxOwnSrcs(gsxZdSrcs(diff)))) : null,
+    zd && !diff.length ? gsxH("p", { className: "gsx-d", style: { marginTop: "6px", display: "flex", gap: "6px", alignItems: "flex-start" } }, gsxH("span", { className: "gsx-lvl-note", style: { display: "inline-flex" } }, gsxIcon("info", 14)),
+      gsxH("span", null, parts.length ? "The build on screen has the same " + gsxAndList(parts) + " as when you recorded, and the same load picked on this card." : "The build on screen has the same load picked on this card as when you recorded.")) : null,
+    zd && !diff.length ? gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "Gunsemble sees only what is picked on this screen, not your gun. It cannot tell what has happened to the gun since that day.") : null,
+    noSight && (!zd || recNoSight) ? gsxH("p", { className: "gsx-own-note gsx-lvl-warn", style: { marginTop: "4px" } }, zd ? "This record was made with no optic or sights on the build, so it cannot follow your sight. Add yours to the build and record again." : "This build has no optic or sights on it, so a record made now cannot follow your sight. Add yours to the build first.") : null,
+    zd && zd.d !== zc ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "This card is showing a " + zc + " yd zero. The record is for " + zd.d + " yd.") : null,
+    // one form at a time: while the boxes that correct the record are open, recording a new zero waits
+    ed ? null : form,
+    // the message goes into a live region that is already on the page, so a screen reader announces it
+    gsxH("p", { id: "gsx-zd-msg", className: "gsx-own-note" + (msg.w ? " gsx-lvl-warn" : ""), role: "status", style: { marginTop: msg.t ? "6px" : 0 } }, msg.t),
+    gsxH("p", { className: "gsx-own-note", style: { marginTop: "6px" } }, gsxZdWhose(w, props.model, props.plat)));
+}
 function GsxZero() {
   var R = gsxR(); gsxOwnStyle();
-  var st = gsxStore(), zIn = st(function (s) { return s.zero; }) || {};
+  var st = gsxStore(), zIn = st(function (s) { return s.zero; }) || {}, zrev = st(function (s) { return s.zeroRev; });
   var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; });
   var cvs = R.useRef(null), _m = R.useState(""), msg = _m[0], setMsg = _m[1];
   var dlgRef = R.useRef(null); gsxUseDialog(dlgRef, function () { st.getState().close(); });
@@ -883,13 +1903,23 @@ function GsxZero() {
   var z = live ? live.z : zIn;
   // kept.at: date of what is kept on this device for this gun (null: nothing kept); ok: the browser keeps what is
   // written; forgot: the owner has just pressed Forget; stuck: the browser would not remove what was kept
-  var keptNow = function () { var r0 = def && build ? gsxZeroRec(build.firearmId || def.id) : null; return { at: r0 ? r0.at : null, ok: gsxZeroCanKeep(), forgot: false, stuck: false }; };
+  var keptNow = function () { var r0 = def && build ? gsxZeroRec(build.firearmId || def.id) : null; return { at: r0 && !gsxZeroSetEmpty(r0) ? r0.at : null, ok: gsxZeroCanKeep(), forgot: false, stuck: false }; };
   var _k = R.useState(keptNow), kept = _k[0], setKept = _k[1];
   // epoch goes up when the card's figures are replaced from outside its boxes (Forget, another build), so that a
   // box drops what was being typed into it
   var _e = R.useState(0), epoch = _e[0], setEpoch = _e[1];
   R.useEffect(function () { if (!live) return; st.setState({ zero: live.z }); setKept(keptNow()); setEpoch(function (n) { return n + 1; }); }, [live]);
   var L = bc ? bc.loads.find(function (l) { return l.id === z.load; }) || bc.loads[0] || null : null;
+  // the zero on record for this gun (read again when it is recorded or removed), and the setup on screen in its terms
+  var gunKey = def && build ? build.firearmId || def.id : null;
+  // where it is kept: with the saved build on screen, or with the gun for builds that are not saved (round 12)
+  var where = R.useMemo(function () { try { return def && build ? gsxZdWhere(def, build) : null; } catch (e) { return null; } }, [def, build, zrev]);
+  var zdRec = R.useMemo(function () { try { return where ? gsxZdAt(where) : null; } catch (e) { return null; } }, [where, zrev]);
+  // the record shared by the gun's unsaved builds, offered to the saved build on screen while it has none of its own
+  var zdLoose = R.useMemo(function () { try { return where && where.bid && !zdRec && !gsxZdbHeld(where.bid, where.gun) ? gsxZdOf(where.gun) : null; } catch (e) { return null; } }, [where, zdRec, zrev]);
+  var zdNow = R.useMemo(function () { try { return ch && L ? gsxZdNow(def, build, ch.key, L) : null; } catch (e) { return null; } }, [def, build, ch && ch.key, L && L.id]);
+  // "Forgotten" is about the last press of Forget: it goes once a zero is recorded or removed
+  R.useEffect(function () { setKept(function (k) { return k.forgot ? { at: k.at, ok: k.ok, forgot: false, stuck: false } : k; }); }, [zrev]);
   var est = L ? gsxVelAt(ch.key, L, bbl) : null;
   var v0 = z.v || (est ? Math.round(est.v) : null);
   var cls = L ? gsxZeroClass(ch.key, def, bbl, L) : "int", set = GSX_ZERO_SET[cls];
@@ -920,12 +1950,15 @@ function GsxZero() {
   };
   // The speed the owner typed before for a load from this barrel, if any.
   var keptV = function (id) { var r = sig ? gsxZeroRec(sig.gun) : null; return (r && r.v[sig.bbl + "|" + id]) || null; };
-  // Forget: nothing is kept for this gun any more, and the card goes back to its own figures, the first load
-  // listed included. If the browser will not remove what was kept, the card says so and changes nothing.
+  // Forget: no settings are kept for this gun any more, and the card goes back to its own figures, the first load
+  // listed included. A zero on record stays: it is a record of a day at the range, not a setting of the card, and
+  // has its own Remove button. If the browser will not remove what was kept, the card says so and changes nothing.
   var forget = function () {
     if (!sig || kept.at == null) return;
-    var all = gsxZeroAll(); delete all[sig.gun]; gsxZeroPut(all);
-    if (gsxZeroAll()[sig.gun]) { setKept({ at: kept.at, ok: kept.ok, forgot: false, stuck: true }); return; }
+    var all = gsxZeroAll(), cur = gsxZeroClean(all[sig.gun]), zdKeep = (cur && cur.zd) || gsxZdHeld(all[sig.gun]);
+    if (zdKeep) all[sig.gun] = { zd: zdKeep }; else delete all[sig.gun];
+    gsxZeroPut(all);
+    if (!gsxZeroSetEmpty(gsxZeroClean(gsxZeroAll()[sig.gun]))) { setKept({ at: kept.at, ok: kept.ok, forgot: false, stuck: true }); return; }
     gsxLoadPickSet(null, null, null);
     var init = gsxZeroInit(def, build, true);
     if (init) st.setState({ zero: init.z });
@@ -946,7 +1979,8 @@ function GsxZero() {
   var opt = def && build ? gsxOpt(def, build, "optic") : null;
   var od = opt ? gsxOpticFor(opt) : null;
   var sightName = od ? od.b + " " + od.n : opt ? (opt.brand ? opt.brand + " " : "") + opt.name : def && build && (gsxOpt(def, build, "sights") || def.id === "ak") ? "iron sights" : "no optic or sights yet";
-  var draw = function () { try { return gsxZeroPng(cvs.current, { title: title, cart: bc, L: L, v0: v0, est: est, z: zc, h: z.h || sh.h, unit: unit, rows: rows, sol: sol, bbl: bbl, pbOn: pbUse ? pb : null, grp: grp, si: siCard, optic: sightName, alt: z.alt || 0, temp: z.temp == null ? 59 : z.temp, wind: z.wind == null ? 10 : z.wind }); } catch (e) { return null; } };
+  var draw = function () { try { return gsxZeroPng(cvs.current, { title: title, cart: bc, L: L, v0: v0, est: est, z: zc, h: z.h || sh.h, unit: unit, rows: rows, sol: sol, bbl: bbl, pbOn: pbUse ? pb : null, grp: grp, si: siCard, optic: sightName, alt: z.alt || 0, temp: z.temp == null ? 59 : z.temp, wind: z.wind == null ? 10 : z.wind,
+    zdAt: zdRec && zdNow && zdRec.d === zc && !gsxZdDiff(zdRec, zdNow).length ? zdRec.at : null }); } catch (e) { return null; } };
   var save = function () {
     var c = draw(); if (!c || !c.toBlob) { setMsg("Could not draw the card."); return; }
     c.toBlob(function (blob) { if (!blob) { setMsg("Could not draw the card."); return; } gsxSave("zero-card-" + (title || "build").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png", blob, function (r) { setMsg(r === "saved" ? "Card saved as a picture." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); }); }, "image/png");
@@ -975,6 +2009,7 @@ function GsxZero() {
           gsxH("p", { className: "gsx-own-note" }, z.v ? "Speed: your figure. " : (est && est.how === "none" ? (L.bbl ? "Speed: the published figure from a " + L.bbl + " in test barrel, not adjusted for this barrel" : "Speed: the maker's published figure (test barrel not stated)") : "Speed: estimate for this barrel from published data") + "; type your chronograph reading to replace it. ", hOwn ? "Sight height: your figure, measured from the centre of the barrel to the centre of your optic or rear sight." : "Sight height: " + sh.how + " Measure from the centre of the barrel to the centre of your optic or rear sight and type yours."),
           gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Zero distance"),
             gsxH("div", { className: "gsx-chips" }, zeros.map(function (d) { return gsxH("button", { key: d, type: "button", className: "gsx-chip", "aria-pressed": zc === d, onClick: function () { if (d !== zc) set2({ z: d, usePb: false }); } }, d + " yd"); }))),
+          sig && zdNow ? gsxH(GsxZd, { key: sig.gun + "|" + ((where && (where.bid || (where.amb ? "amb" : ""))) || ""), gun: sig.gun, where: where, zd: zdRec, loose: zdLoose, now: zdNow, zc: zc, model: fa ? gsxFaName(fa) : null, plat: gsxMidName(def.name || def.id), nLoads: bc ? bc.loads.length : 0, slug: cls === "shot" }) : null,
           gsxH("div", null, gsxH("p", { className: "gsx-k", style: { marginBottom: "4px" } }, "Holds in"),
             gsxH("div", { className: "gsx-chips" }, [["moa", "MOA"], ["mil", "MRAD (mil)"], ["in", "Inches"]].map(function (u) { return gsxH("button", { key: u[0], type: "button", className: "gsx-chip", "aria-pressed": unit === u[0], onClick: function () { set2({ unit: u[0] }); } }, u[1]); })),
             od && od.cw === "mag" ? gsxH("p", { className: "gsx-own-note", style: { marginTop: "4px" } }, "Use the unit your scope's turrets and reticle use.") : null),
@@ -988,7 +2023,7 @@ function GsxZero() {
           gsxH("div", null,
             gsxH("p", { className: "gsx-own-note", role: "status" }, kept.stuck ? "This browser would not let Gunsemble remove what it saved for this gun, so it may still be here next time."
               : !kept.ok ? "This browser is not letting Gunsemble save what you set here, so it will be gone when you close this card."
-              : kept.forgot ? "Forgotten. The card is back on its own figures."
+              : kept.forgot ? "Forgotten. The card is back on its own figures." + (zdRec ? (ch && zdRec.cart === ch.key && L && zdRec.load !== L.id ? " They use the first load listed, not the load picked for your zero on record." : "") + " Your zero on record is still kept." : "")
               : (kept.at != null ? "What you set for this gun is saved on this device only" + (kept.at ? " (last changed " + gsxDateNice(kept.at) + ")" : "") : "What you set on this card is saved on this device only") + ", and the card opens with it next time. Where a group landed (under Sighting in) is not saved."),
             // the button stays where it is after it is pressed, so keyboard focus is not lost
             kept.at != null || kept.forgot ? gsxH("div", { className: "gsx-own-btns", style: { marginTop: "6px" } }, gsxH("button", { type: "button", className: "gsx-btn ghost gsx-own-forget", "aria-disabled": kept.at == null ? "true" : undefined, onClick: forget }, "Forget my settings")) : null)),
@@ -1164,7 +2199,7 @@ function gsxZeroPng(c, o) {
   if (o.pbOn) extra.push("Point-blank zero (" + o.pbOn.size + " in circle): path within " + gsxN1(o.pbOn.r).replace(/\.0$/, "") + " in of the point of aim " + (o.pbOn.from > 0.5 ? "from " + gsxN0(o.pbOn.from) + " to" : "out to") + " about " + gsxN0(o.pbOn.reach) + " yd.");
   if (o.pbOn && o.grp > 0) extra.push("With " + gsxGrpTxt(o.grp) + " in groups at 100 yd, shots can land up to about " + gsxN1(gsxPbFar(o.pbOn, o.grp)) + " in from the aim point at " + gsxN0(o.pbOn.reach) + " yd.");
   if (o.si) extra.push("Sighting in at " + o.si.d + " yd: the group should land " + (Math.abs(o.si.y) < 0.05 ? "on" : gsxN1(Math.abs(o.si.y)) + " in " + (o.si.y < 0 ? "below" : "above")) + " the point of aim.");
-  var notes = extra.concat(["Estimate from published data in the stated air. Confirm on paper before relying on it.", "Hold: + aim over, - aim under (or dial the same amount). Path: - is below the line of sight.", "Made with Gunsemble \u00b7 " + gsxToday()]);
+  var notes = extra.concat(["Estimate from published data in the stated air. Confirm it by shooting before relying on it.", "Hold: + aim over, - aim under (or dial the same amount). Path: - is below the line of sight.", "Made with Gunsemble \u00b7 " + gsxToday() + (o.zdAt ? " \u00b7 owner's record: zeroed " + gsxDateNice(o.zdAt) : "")]);
   y = Math.max(y + 10, H - 190 - 36 * extra.length);
   g.font = "400 22px sans-serif";
   notes.forEach(function (t, i) { g.fillStyle = i < extra.length ? "#d5dde8" : "#8a97a8"; g.fillText(t, 60, y); y += 36; });
@@ -1182,9 +2217,41 @@ function gsxSave(name, blob, done) {
 var GSX_OWN_KEY = "gunsemble:owner-records";
 function gsxOwnRecords() { try { var t = window.localStorage.getItem(GSX_OWN_KEY); var o = t ? JSON.parse(t) : {}; return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
 function gsxOwnSaveRec(key, rec) { try { var all = gsxOwnRecords(); all[key] = rec; window.localStorage.setItem(GSX_OWN_KEY, JSON.stringify(all)); return true; } catch (e) { return false; } }
+// Records are kept with the saved build on screen, for the gun it is now ("b:<id>@<gun>"), or for a build that is not
+// saved, with the gun ("f:" and the listing or platform), shared by all its unsaved builds: the same place as the
+// zero record. null while the build is the same as two or more saved builds and none has been picked.
 function gsxOwnRecKey(def, build) {
-  try { var code = ue.getState().code(), b = gsxSavedBuilds().find(function (x) { return x.code === code; }); if (b) return "b:" + b.id; } catch (e) {}
-  return "f:" + (build.firearmId || def.id);
+  var sv = null, gun = build.firearmId || def.id; try { sv = gsxSavedOnScreen(); } catch (e) {}
+  return sv && sv.amb ? null : sv ? "b:" + sv.id + "@" + gun : "f:" + gun;
+}
+var GSX_OWN_FIELDS = [["serial", "serial number"], ["date", "bought on"], ["from", "bought from"], ["paid", "price paid"], ["notes", "notes"]];
+// the fields of a set of records that hold something, by name ("serial number", ...)
+function gsxOwnFilled(r) { return r && typeof r === "object" ? GSX_OWN_FIELDS.filter(function (f) { return String(r[f[0]] == null ? "" : r[f[0]]).trim(); }).map(function (f) { return f[1]; }) : []; }
+// Moves the records shared by the gun's unsaved builds (from) to the saved build on screen (to), when it has none.
+// Returns { rec, left } (left: the browser would not remove the shared ones), "has" when the saved build has records
+// already, or "store" when the browser would not keep them. The shared ones are removed only once the move reads
+// back; what did not read back as written is taken out again.
+function gsxOwnMove(from, to) {
+  var all = gsxOwnRecords(), r = gsxHas(all, from) ? all[from] : null;
+  if (!to || !gsxObj(r) || !gsxOwnFilled(r).length) return "store";
+  if (gsxHas(all, to) && gsxOwnFilled(all[to]).length) return "has";
+  var had = gsxHas(all, to), prev = all[to];
+  if (!gsxOwnSaveRec(to, r)) return "store";
+  var a1 = gsxOwnRecords(), back = gsxHas(a1, to) ? a1[to] : null;
+  if (!back || JSON.stringify(back) !== JSON.stringify(r)) {
+    try { if (had) a1[to] = prev; else delete a1[to]; window.localStorage.setItem(GSX_OWN_KEY, JSON.stringify(a1)); } catch (e) {}
+    return "store";
+  }
+  var left = true;
+  try { var a2 = gsxOwnRecords(); delete a2[from]; window.localStorage.setItem(GSX_OWN_KEY, JSON.stringify(a2)); left = gsxHas(gsxOwnRecords(), from); } catch (e) {}
+  return { rec: r, left: left };
+}
+// "serial number ending in 4471" and the other fields that hold something: enough for the owner to tell whose they are
+function gsxOwnSays(r) {
+  return gsxOwnFilled(r).map(function (f) {
+    var t = f === "serial number" ? String(r.serial).trim() : "";
+    return t.length > 4 ? f + " ending in " + t.slice(-4) : f;
+  });
 }
 // Price of a part the way the app's own totals price it: the maker's MSRP when on file, else the catalog's sample price.
 function gsxPrice(o) { try { var d = Da(o); return d ? { amount: d.amount, kind: d.kind } : null; } catch (e) { return o && o.price != null ? { amount: o.price, kind: "sample" } : null; } }
@@ -1239,12 +2306,16 @@ function gsxOwnHtml(o) {
   var rows = p.rows.map(function (r) { return "<tr><td>" + e(r.slot) + "</td><td>" + e(r.name) + "</td><td>" + (r.stock ? "Factory" : p.fa ? "Aftermarket" : "Part") + "</td><td class=n>" + e(gsxPriceTxt(r)) + "</td></tr>"; }).join("");
   var bats = p.bats.length ? p.bats.map(function (b) { return "<li>" + e(b.part) + ": " + e(b.batt) + (b.life ? " (" + e(b.life) + ")" : "") + "</li>"; }).join("") : "<li>No battery-powered parts on this build.</li>";
   var recs = o.recalls.length ? o.recalls.map(function (n) { return "<li><b>" + e(n.t) + "</b> (" + e(n.mk) + (n.d ? ", " + e(gsxDateNice(n.d)) : "") + "). " + e(n.p) + " " + e(n.a) + (n.r ? " Covers: " + e(n.r) + "." : "") + " <a href=\"" + e(n.u) + "\">" + e(n.u) + "</a></li>"; }).join("") : "<li>" + e(o.recallLine ? o.recallLine.t : "No firearm listing on this build.") + "</li>";
-  var recRows = [["Serial number", o.withSerial ? rec.serial : (rec.serial ? "(left out of this copy)" : "")], ["Bought on", rec.date], ["Bought from", rec.from], ["Price paid", rec.paid], ["Notes", rec.notes]].map(function (x) { return "<tr><th>" + e(x[0]) + "</th><td>" + e(x[1] || "\u00a0") + "</td></tr>"; }).join("");
+  // no "about 3 months ago" here: the file is read long after it was made, and it prints the day it was made
+  // (written as HTML, each part escaped, so that the owner's own words sit in bdi elements: see gsxZdAmNodes)
+  var zr = o.zero ? [["Zero on record", e(gsxZdWhen(o.zero.zd, true) + ".") + (gsxZdAmTxt(o.zero.zd) ? " Ammunition the owner zeroed with, as typed: " + gsxZdAmHtml(o.zero.zd, e) + (o.zero.zd.lot ? " Gunsemble did not check the lot against recalls." : "") : "")
+    + e(" Recorded with: " + gsxZdSetup(o.zero.zd) + "." + (o.zero.diff && o.zero.diff.length ? " The build in this file is not that setup (" + o.zero.diff.map(function (x) { return String(x.l).toLowerCase(); }).join(", ") + ")." : "") + (o.zeroNote ? " " + o.zeroNote : "")), true]] : [];
+  var recRows = [["Serial number", o.withSerial ? rec.serial : (rec.serial ? "(left out of this copy)" : "")], ["Bought on", rec.date], ["Bought from", rec.from], ["Price paid", rec.paid], ["Notes", rec.notes]].concat(zr).map(function (x) { return "<tr><th>" + e(x[0]) + "</th><td>" + (x[2] ? x[1] : e(x[1] || "\u00a0")) + "</td></tr>"; }).join("");
   return "<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Owner file: " + e(o.title) + "</title><style>" +
     "body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#111;max-width:820px;margin:24px auto;padding:0 18px}h1{font-size:24px;margin:0}h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #111;padding-bottom:4px;margin-top:26px}" +
     "table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{width:28%;font-weight:600}.n{text-align:right;white-space:nowrap}.m{color:#555;font-size:13px}.tot td{font-weight:700;border-top:2px solid #111}" +
     "@media print{body{margin:0}a{color:#111}}</style></head><body>" +
-    "<h1>" + e(o.title) + "</h1><p class=m>" + e(o.sub) + "<br>Owner file made with Gunsemble on " + e(gsxToday()) + ". Build code: " + e(o.code || "") + "</p>" +
+    "<h1>" + e(o.title) + "</h1><p class=m>" + e(o.sub) + (o.saved ? "<br>Saved build in Gunsemble: " + e(o.saved) : "") + "<br>Owner file made with Gunsemble on " + e(gsxToday()) + ". Build code: " + e(o.code || "") + "</p>" +
     "<h2>My records</h2><table>" + recRows + "</table><p class=m>Keep this file somewhere safe. ATF publishes a personal firearms record form for the same purpose: <a href=\"" + GSX_OWN_SRC.atfRecord.u + "\">ATF P 3312.8</a>.</p>" +
     "<h2>Parts and value</h2><table><tr><th>Part</th><th>Item</th><th>Type</th><th class=n>Price</th></tr>" + (p.fa ? "<tr><td>Firearm</td><td>" + e(o.title) + "</td><td>As shipped</td><td class=n>" + (p.gunMsrp ? "$" + gsxN0(p.gunMsrp) + " MSRP" : "not on file") + "</td></tr>" : p.base != null ? "<tr><td>Base</td><td>Receiver or frame and small parts</td><td></td><td class=n>$" + gsxN0(p.base) + " sample</td></tr>" : "") + rows +
     "<tr class=tot><td colspan=3>" + (p.noGunPrice ? "Added parts (the gun's price is not on file)" : "Estimated value") + "</td><td class=n>$" + gsxN0(p.value) + "</td></tr></table>" +
@@ -1259,30 +2330,55 @@ function GsxOwner() {
   var st = gsxStore();
   var def = ue(function (s) { return s.def; }), build = ue(function (s) { return s.build; });
   var dlgRef = R.useRef(null); gsxUseDialog(dlgRef, function () { st.getState().close(); });
-  var key = R.useMemo(function () { return def && build ? gsxOwnRecKey(def, build) : null; }, [def, build]);
+  // read again when a zero is recorded or removed, here or in another tab, and when the saved build on screen changes
+  var zrev = st(function (s) { return s.zeroRev; }); gsxZdWatch(); gsxUseFocusAfter();
+  var key = R.useMemo(function () { return def && build ? gsxOwnRecKey(def, build) : null; }, [def, build, zrev]);
   var _r = R.useState(function () { return key ? gsxOwnRecords()[key] || {} : {}; }), rec = _r[0], setRec = _r[1];
+  // moving the records shared by unsaved builds to the saved build on screen: its message ({ t, w: a warning }), and
+  // focus afterwards
+  var _mv = R.useState({ t: "", w: false }), mvMsg = _mv[0], setMvMsg = _mv[1], mvFocus = R.useRef(false);
+  R.useEffect(function () { if (!mvFocus.current) return; mvFocus.current = false; try { var el = document.getElementById("gsx-o-serial"); if (el) el.focus(); } catch (e) {} });
+  // the records on show are the ones kept for the place in use: read again when it changes
+  var _rk = R.useState(key), recKey = _rk[0], setRecKey = _rk[1];
+  if (recKey !== key) { setRecKey(key); setRec(key ? gsxOwnRecords()[key] || {} : {}); if (mvMsg.t) setMvMsg({ t: "", w: false }); }
   var _w = R.useState(true), withSerial = _w[0], setWithSerial = _w[1];
   var _mo = R.useState(12), months = _mo[0], setMonths = _mo[1];
   var _s = R.useState(""), msg = _s[0], setMsg = _s[1];
   var _ok = R.useState(true), stored = _ok[0], setStored = _ok[1];
   var parts = R.useMemo(function () { try { return def && build ? gsxOwnParts(def, build) : null; } catch (e) { return null; } }, [def, build]);
+  var zero = R.useMemo(function () { return def && build ? gsxZdFor(def, build) : null; }, [def, build, zrev]);
   if (!def || !build || !parts) return null;
   var fa = parts.fa, title = fa ? gsxFaName(fa) : (def.name || def.id) + " build";
+  var sv = gsxSavedOnScreen(), svOne = sv && sv.id ? sv : null, shared = gsxZdShared(fa ? gsxFaName(fa) : null, gsxMidName(def.name || def.id));
+  // the saved file names the saved build in its header; a record shared by unsaved builds says so beside it
+  var zeroNote = zero && zero.where && zero.where.bid ? "" : "Gunsemble had not tied this zero record to one gun when this file was made, so it may be for another " + (fa ? gsxFaName(fa) : "gun of this kind") + ".";
+  // the records shared by unsaved builds of this gun, while the saved build on screen has none of its own
+  var looseKey = svOne && key ? "f:" + (build.firearmId || def.id) : null, looseRec = looseKey && !gsxOwnFilled(rec).length ? gsxOwnRecords()[looseKey] : null;
+  var looseList = gsxObj(looseRec) ? gsxOwnSays(looseRec) : [];
+  var moveRecs = function () {
+    var r = looseKey ? gsxOwnMove(looseKey, key) : "store", got = !!r && typeof r === "object";
+    if (got) { setRec(r.rec); setStored(true); mvFocus.current = true; }
+    setMvMsg(got ? (r.left ? { t: "Records copied to “" + svOne.name + "”. This browser would not let Gunsemble remove the shared ones, so unsaved builds still show them.", w: true } : { t: "Records moved to “" + svOne.name + "”.", w: false })
+      : r === "has" ? { t: "Nothing was moved: “" + svOne.name + "” already has records.", w: true } : { t: "Nothing was moved. This browser is not letting Gunsemble save the change.", w: true });
+  };
+  // files are named after the saved build on screen, else the gun
+  var slug = function (t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60).replace(/-$/, ""); };
+  var fileBase = (svOne ? slug(svOne.name) : "") || slug(title) || "gun";
   var ch = gsxChamber(def, build), cart = ch && ch.key ? gsxCart(ch.key) : null;
   var bbl = gsxBarrelIn(def, build, fa);
   var sub = [cart ? cart.n : null, bbl != null ? gsxN1(bbl).replace(/\.0$/, "") + " in barrel" : null, fa && fa.type ? null : null].filter(Boolean).join(" · ");
   var recalls = gsxRecallsFor(fa), rl = gsxRecallLine(fa);
-  var upd = function (k, v) { var n = Object.assign({}, rec); n[k] = v; setRec(n); setStored(gsxOwnSaveRec(key, n)); };
+  var upd = function (k, v) { if (!key) return; var n = Object.assign({}, rec); n[k] = v; setRec(n); setStored(gsxOwnSaveRec(key, n)); };
   var code = (function () { try { return ue.getState().code(); } catch (e) { return ""; } })();
   var dl = function () {
-    var html = gsxOwnHtml({ title: title, sub: sub, rec: rec, withSerial: withSerial, parts: parts, recalls: recalls, recallLine: rl, code: code, makerUrl: fa && fa.url });
-    gsxSave("owner-file-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html", new Blob([html], { type: "text/html" }), function (r) { setMsg(r === "saved" ? "Owner file saved. Open it in a browser to print it or save it as a PDF." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); });
+    var html = gsxOwnHtml({ title: title, sub: sub, rec: rec, withSerial: withSerial, parts: parts, recalls: recalls, recallLine: rl, code: code, makerUrl: fa && fa.url, zero: zero, zeroNote: zeroNote, saved: svOne ? svOne.name : null });
+    gsxSave("owner-file-" + fileBase + ".html", new Blob([html], { type: "text/html" }), function (r) { setMsg(r === "saved" ? "Owner file saved. Open it in a browser to print it or save it as a PDF." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); });
   };
   var ics = function () {
     if (!parts.bats.length) return;
-    gsxSave("battery-reminders-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".ics", new Blob([gsxIcs(parts.bats, months, title)], { type: "text/calendar" }), function (r) { setMsg(r === "saved" ? "Reminder file saved. Open it to add the reminders to your calendar." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); });
+    gsxSave("battery-reminders-" + fileBase + ".ics", new Blob([gsxIcs(parts.bats, months, title)], { type: "text/calendar" }), function (r) { setMsg(r === "saved" ? "Reminder file saved. Open it to add the reminders to your calendar." : r === "declined" ? "Saving was cancelled." : r === "busy" ? "Too many saves at once; try again in a moment." : "This browser would not save the file."); });
   };
-  var field = function (k, label, type, ph) { return gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-o-" + k }, label), gsxH("input", { id: "gsx-o-" + k, className: "gsx-own-in", type: type || "text", placeholder: ph || "", autoComplete: "off", value: rec[k] || "", onChange: function (e) { upd(k, e.target.value.slice(0, 200)); } })); };
+  var field = function (k, label, type, ph) { return gsxH("div", null, gsxH("label", { className: "gsx-k gsx-own-lbl", htmlFor: "gsx-o-" + k }, label), gsxH("input", { id: "gsx-o-" + k, className: "gsx-own-in", type: type || "text", placeholder: ph || "", autoComplete: "off", disabled: !key, value: rec[k] || "", onChange: function (e) { upd(k, e.target.value.slice(0, 200)); } })); };
   return gsxH("div", { ref: dlgRef, className: "gsx-modal", role: "dialog", "aria-modal": "true", "aria-label": "Owner file" },
     gsxH("div", { className: "gsx-dlg", style: { maxWidth: "1060px" } },
       gsxH("div", { className: "gsx-hd" }, gsxH("h2", null, "Owner file"), gsxH("button", { type: "button", className: "gsx-btn ghost", "aria-label": "Close", onClick: function () { st.getState().close(); } }, gsxIcon("x", 18))),
@@ -1291,10 +2387,22 @@ function GsxOwner() {
           gsxH("div", null, gsxH("p", { className: "gsx-k" }, "Gun"), gsxH("p", { className: "gsx-v", style: { fontSize: "15px", fontWeight: 600 } }, title), sub ? gsxH("p", { className: "gsx-d" }, sub) : null),
           gsxH("div", { className: "gsx-card", style: { padding: "10px 12px", display: "flex", flexDirection: "column", gap: "8px" } },
             gsxH("p", { className: "gsx-k" }, "My records"),
+            sv && sv.amb ? gsxH(GsxLinkPick, { id: "gsx-o-pick", amb: sv.amb, style: { margin: 0 }, text: "This build is the same as your saved builds " + gsxAmbNames(sv.amb) + ". Pick the one it is to see and fill in its records:", focus: ["gsx-o-whose", "gsx-o-serial"] })
+              : gsxH("p", { id: "gsx-o-whose", tabIndex: -1, className: "gsx-own-note" }, svOne ? (svOne.pin ? "For your saved build “" + svOne.name + "”." + (svOne.exact ? "" : " The parts listed are from the build on screen, which has changes you have not saved.")
+                : "This build is the same as your saved build “" + svOne.name + "”, so these are that build's records. If it is another gun, save it as a build of its own.")
+                : "This build is not one of your saved builds, so it shares these records with " + shared + ". To give each gun its own records, save each gun as a build (Save build, at the top of the screen or under More)."),
+            looseList.length ? gsxH("div", { id: "gsx-o-loose", className: "gsx-item", style: { margin: 0 } }, gsxH("span", { className: "gsx-lvl-note" }, gsxIcon("info", 15)), gsxH("div", { style: { minWidth: 0 } },
+              gsxH("p", { className: "gsx-d" }, gsxCap1(shared) + " share these records: " + gsxAndList(looseList) + ". If they are for this gun, move them to “" + svOne.name + "”. They then stop showing on unsaved builds."),
+              gsxH("div", { className: "gsx-own-btns", style: { marginTop: "6px" } }, gsxH("button", { type: "button", id: "gsx-o-move", className: "gsx-btn", onClick: moveRecs }, "Move the records to this saved build")))) : null,
+            svOne ? gsxH("p", { id: "gsx-o-move-msg", className: "gsx-own-note" + (mvMsg.w ? " gsx-lvl-warn" : ""), role: "status", style: mvMsg.t ? null : { margin: 0 } }, mvMsg.t) : null,
             field("serial", "Serial number", "text", "As stamped on the frame"),
             gsxH("div", { className: "gsx-own-row2" }, field("date", "Bought on", "date"), field("paid", "Price paid", "text", "$")),
             field("from", "Bought from", "text", "Store or seller"),
             field("notes", "Notes", "text", "Anything else worth keeping"),
+            zero ? gsxH("div", { id: "gsx-o-zero" }, gsxH("p", { className: "gsx-k" }, "Zero on record"),
+              gsxH("p", { className: "gsx-d", style: { marginTop: "2px" } }, gsxZdWhen(zero.zd) + ". ",
+                gsxZdAmTxt(zero.zd) ? gsxH(R.Fragment, null, "Ammunition you zeroed with, as you typed it: ", gsxZdAmNodes(zero.zd), zero.zd.lot ? " Gunsemble does not check your lot against recalls." : null) : "Ammunition you zeroed with: not added (you can add it on the zero card).",
+                " Load picked on the zero card: " + gsxStop(zero.zd.ln) + (zero.diff && zero.diff.length ? " This build is not the setup you zeroed with." : "") + " It goes into the owner file when you save it.")) : null,
             gsxH("p", { className: "gsx-own-note" }, stored ? "Kept only in this browser on this device. It is never added to share links, saved-build codes or profile exports." : "This browser is not letting Gunsemble keep these records, so they will be lost when you close this. Save the file below instead."),
             gsxH("p", { className: "gsx-own-note" }, "A list of serial numbers helps police if a gun is stolen. ATF publishes a form for this: ", gsxH("a", { className: "gsx-link", href: GSX_OWN_SRC.atfRecord.u, target: "_blank", rel: "noopener noreferrer" }, "ATF P 3312.8"), ".")),
           gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
@@ -1335,3 +2443,16 @@ function GsxOwner() {
             gsxH("p", { className: "gsx-k" }, "Manual, warranty and service"),
             gsxH("p", { className: "gsx-d", style: { marginTop: "4px" } }, "The maker's page for this model: ", gsxH("a", { className: "gsx-link", href: fa.url, target: "_blank", rel: "noopener noreferrer" }, gsxFaName(fa)))) : null))));
 }
+
+// ---------- for the tests
+// Functions the browser tests call directly (tools/owner2_unit.js reads them from the debug build as o2.t). New
+// ones are added here, so the debug export line in tools/build.py does not change with every round.
+var GSX_T = { zdHold: gsxZdHold, zdOneSeat: gsxZdOneSeat, zdSeat: GSX_ZD_SEAT, zdNow: gsxZdNow, zdClean: gsxZdClean, zdOf: gsxZdOf, zdDiff: gsxZdDiff, zdState: gsxZdState, zdPut: gsxZdPut, zdDrop: gsxZdDrop,
+  zdLine: gsxZdLine, midName: gsxMidName, zdFollows: gsxZdFollows, zdSameKinds: gsxZdSameKinds, zdSig: gsxZdSig, zdHeld: gsxZdHeld, zdPccFwd: gsxZdPccFwd, chamber: gsxChamber,
+  opticSpan: function (model) { try { var q = Qr(model); return q && q.span ? [q.span[0], q.span[1]] : null; } catch (e) { return null; } }, zdOff: gsxZdOff, zdDayOk: gsxZdDayOk, zdDay: gsxZdDay, zdSrcs: gsxZdSrcs, ago: gsxAgo, cart: gsxCart, zdFor: gsxZdFor, zdWhen: gsxZdWhen, zdSetup: gsxZdSetup, loadInUse: gsxLoadInUse, andList: gsxAndList, setEmpty: gsxZeroSetEmpty, opticSeat: gsxOpticSeat,
+  ownHtml: gsxOwnHtml, ownParts: gsxOwnParts,
+  savedOnScreen: gsxSavedOnScreen, linkStep: gsxLinkStep, linkBoot: gsxLinkBoot, linkTo: gsxLinkTo, linkPick: gsxLinkPick, linkChoose: gsxLinkChoose, savedGun: gsxSavedGun,
+  link: function () { return gsxLink; }, zdWhere: gsxZdWhere, zdAt: gsxZdAt, zdbOf: gsxZdbOf, zdbPut: gsxZdbPut, zdbRaw: gsxZdbRaw, zdbHeld: gsxZdbHeld, zdbId: gsxZdbId, zdMove: gsxZdMove,
+  zdWhose: gsxZdWhose, zdTop: gsxZdTop, zdWith: gsxZdWith, zdShared: gsxZdShared, ownRecKey: gsxOwnRecKey, ownMove: gsxOwnMove, ownFilled: gsxOwnFilled, ownSays: gsxOwnSays, ownBid: gsxOwnBid,
+  recLive: gsxRecLive, recDrop: gsxRecDrop, recGone: gsxRecGone, recSweep: gsxRecSweep, recMissKey: GSX_REC_MISS_KEY, recGrace: GSX_REC_GRACE, delNote: gsxDelNote, linkKey: GSX_LINK_KEY, zdbKey: GSX_ZDB_KEY,
+  zdTyped: gsxZdTyped, zdAmTxt: gsxZdAmTxt, zdAmParts: gsxZdAmParts, zdAmHtml: gsxZdAmHtml, zdTypedPut: gsxZdTypedPut, stop: gsxStop, zdAmMax: GSX_ZD_AM, zdLotMax: GSX_ZD_LOT };

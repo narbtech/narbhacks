@@ -156,6 +156,7 @@ function gsxPitchTyp(def, fa, key, bar, si) {
   var t = function (id, p) { var x = gsxTyp(id); return x ? { p: p || x.p, typ: x } : null; };
   if (/^(556nato|223rem|223wylde)$/.test(key) && def.id === "ar15") return t("ar556");
   if (key === "300blk" && def.id === "ar15") return t("300blk");
+  if (key === "545x39" && def.id === "ak") return t("ak74");
   if (key === "308win" || key === "762nato") return t("308");
   if (fa && /ruger/i.test(brand) && /mini-14/i.test(model)) return t("mini14");
   if (key === "22lr") return t("22lr");
@@ -188,8 +189,10 @@ function gsxThread(def, build, key) {
     if (can || (GSX_SUPP_STYLE[muz.opt.p && muz.opt.p.style])) r.can = { opt: muz.opt, c: can };
     else r.dev = muz.opt;
   }
-  var bp = bar && bar.opt.p || {}, bn = bar ? bar.opt.name + " " + (bp.style || "") : "", barThr = bp.threaded === true || /thread/i.test(bn) && !/choke/i.test(bn);
-  if (bar && !bar.standIn) r.thr = barThr ? true : bp.threaded === false ? false : null;
+  // p.gsxNoThread: a barrel whose own compensator locks on without threads (real_home_builds.js); the text says how
+  var bp = bar && bar.opt.p || {}, bn = bar ? bar.opt.name + " " + (bp.style || "") : "", barThr = !bp.gsxNoThread && (bp.threaded === true || /thread/i.test(bn) && !/choke/i.test(bn));
+  if (bp.gsxNoThread) r.note = bp.gsxNoThread;
+  if (bar && !bar.standIn) r.thr = barThr ? true : bp.threaded === false || bp.gsxNoThread ? false : null;
   else if (bar && bar.standIn) r.thr = tagged ? true : null;
   else r.thr = tagged ? true : null;
   if (!hand && (r.dev || r.can)) r.thr = true; // a rifle's muzzle device or suppressor sits on threads
@@ -281,7 +284,7 @@ function GsxMuzzle(props) {
     gsxH("div", { className: "gsx-card", style: { padding: "6px 12px 12px" } },
       th.thr === true ? gsxRow(th.how === "typical" || !th.p ? "info" : "ok", "Threaded muzzle" + (th.p ? ": " + th.p + (th.how === "typical" ? " (usual for this kind of barrel)" : "") : ""),
         th.how === "typical" ? th.typ.s + " Check the pitch marked on your barrel; makers can differ." : th.p ? "Pitch " + th.how + "." : "The pitch is not named on this build's parts. It is usually marked on the barrel or in the manual.")
-        : gsxRow("info", th.thr === false ? "No threaded muzzle on this barrel" : "No threaded muzzle shown on this build", "A suppressor or muzzle device needs a threaded barrel. Gunsemble only shows what is on this build; it does not suggest changing a barrel."),
+        : gsxRow("info", th.thr === false ? "No threaded muzzle on this barrel" : "No threaded muzzle shown on this build", th.note || "A suppressor or muzzle device needs a threaded barrel. Gunsemble only shows what is on this build; it does not suggest changing a barrel."),
       c ? gsxH(R.Fragment, null,
         gsxRow(rate.lvl, (c.b + " " + c.n) + ": " + rate.t, [rate.d, c.rate.note].filter(Boolean).join(" ") || null),
         gsxRow(mount.lvl, "Mount: " + mount.t, mount.d),
@@ -298,7 +301,7 @@ function gsxHolsterProfile(def, build) {
   var fa = cr(build.firearmId), si = gsxStockInfo(def, build), o = function (s) { var x = gsxReal(def, build, s, si); return x && !x.standIn ? x.opt : null; };
   var light = o("light"), optic = o("optic"), sights = gsxOpt(def, build, "sights"), muz = o("muzzle"), slide = gsxOpt(def, build, "slide"), bar = gsxOpt(def, build, "barrel");
   var sp = sights && sights.p || {}, tall = !!(sp.tall || sp.style === "supp");
-  var thr = !!(bar && bar.p && bar.p.threaded) || (fa && /threaded/i.test(fa.model + " " + (fa.variant || "")));
+  var thr = !!(bar && bar.p && bar.p.threaded && !bar.p.gsxNoThread) || (fa && /threaded/i.test(fa.model + " " + (fa.variant || "")));
   var sl = slide && slide.p && slide.p.lengthIn, bl = bar && bar.p && bar.p.lengthIn;
   var past = sl != null && bl != null && bl - sl > 0.05 ? bl - sl : null;
   var mkind = muz ? (gsxCanFor(muz.id) || GSX_SUPP_STYLE[muz.p && muz.p.style] ? "suppressor" : "comp") : null;
@@ -608,7 +611,7 @@ function GsxCan() {
           })),
           missing.length ? gsxH("p", { className: "gsx-own-note" }, "Not in the planner yet (no maker data on file): " + missing.join(", ") + ".") : null),
         gsxH("div", { className: "gsx-own-main" },
-          !items.length ? gsxH("div", { className: "gsx-card", style: { padding: "12px" } }, gsxH("p", { className: "gsx-v" }, loading ? "Loading your saved builds…" : "No saved builds yet."), gsxH("p", { className: "gsx-d" }, "Save each gun you own as a build (Save, at the top of the configurator) to compare them here.")) : null,
+          !items.length ? gsxH("div", { className: "gsx-card", style: { padding: "12px" } }, gsxH("p", { className: "gsx-v" }, loading ? "Loading your saved builds…" : "No saved builds yet."), gsxH("p", { className: "gsx-d" }, "Save each gun you own as a build (Save build, at the top of the screen or under More) to compare them here.")) : null,
           cur ? gsxH("div", { className: "gsx-card", style: { padding: "10px 12px" } },
             gsxH("p", { className: "gsx-k" }, "Suppressor"),
             gsxH("p", { className: "gsx-v", style: { fontSize: "15px", fontWeight: 600 } }, cur.c.b + " " + cur.c.n),
