@@ -24107,14 +24107,21 @@ function gsxRfBand() {
 // machined edges. A piece that does not look like a slab (flat sides, outline covering its side view), or
 // anything that fails, keeps the original drawing; so do flat-sided chassis, whose real ones are machined slabs.
 var GSX_SC = {
+  // (the bullpup's shell was tried 12-23: its inset panels and slots blur away, so it stays as drawn)
   plats: { bolt: 1, shotgun: 1, lever: 1, rimfire: 1, classic: 1, breakaction: 1, ak: 1 },
   slots: { stock: 1, forend: 1, handguard: 1 },
+  keys: {},                              // parts without a slot to include by key
   mats: { furniture: 1, furnitureCheck: 1, polymer: 1 },
   // how far the edges round over, as a share of the local half thickness and at most (mm)
   wood: [0.62, 13], moulded: [0.48, 9], chassis: [0.2, 2.4],
   cs: 0.6, cover: 0.9,
   // left as drawn: the lever forend's inset checkered panel would be lost and its round section reads well already
-  skip: { "lever:forend": 1 }
+  skip: { "lever:forend": 1 },
+  // texture panels, placed from the trigger: cut checkering on wood (the wrist and, on one-piece stocks, the forend),
+  // a moulded stipple on synthetic grips; chassis stay plain. 0 = none (the M1 and AK furniture is plain wood),
+  // 1 = wood checkered and synthetic stippled, 2 = synthetic stippled only (a 10/22-type walnut stock is plain)
+  panels: { bolt: 1, shotgun: 1, lever: 1, breakaction: 1, rimfire: 2, classic: 0, ak: 0 },
+  check: { type: 2, pitch: 1.3, border: 5.5 }, stip: { type: 1, pitch: 0.9, border: 6 }
 };
 var GSX_SC_C = new Map();
 function gsxScStyle(p) {
@@ -24251,14 +24258,57 @@ function gsxScUnion(Ss) {
     }
   };
 }
-function gsxScPiece(g, style, quiet) {
+// the panels for one piece: zones in the side view (x along the bore), from the trigger's place
+function gsxScPanels(def, res, style) {
+  var mode = GSX_SC.panels[def.id] || 0;
+  if (!mode || style === "chassis" || (mode === 2 && style === "wood")) return null;
+  var tp = null;
+  res.parts.forEach(function (p) { if (!tp && (p.key === "trigger" || p.key === "trigger-group") && p.geo && p.geo.length) tp = p; });
+  if (!tp) return null;
+  var x0 = Infinity, x1 = -Infinity;
+  tp.geo.forEach(function (o) { var g = o.geo; if (!g || !g.attributes.position) return; g.computeBoundingBox(); x0 = Math.min(x0, g.boundingBox.min.x); x1 = Math.max(x1, g.boundingBox.max.x); });
+  if (!isFinite(x0)) return null;
+  var xT = (x0 + x1) / 2, sp = style === "wood" ? GSX_SC.check : GSX_SC.stip;
+  // the wrist and pistol grip just behind the trigger; on wood, a panel along each side of a one-piece stock's forend
+  var zones = [{ xc: xT - 82, a: 46, b: 34, ang: 1.05 }];
+  if (style === "wood") zones.push({ xc: xT + 205, a: 72, b: 140, ang: 0 });
+  return { type: sp.type, pitch: sp.pitch, border: sp.border, zones: zones, key: sp.type + "@" + xT.toFixed(1) };
+}
+// write the panels into the new solid's texture attribute (weight, type, angle, pitch per vertex)
+function gsxScTex(ng, S, b, pan) {
+  var P = ng.attributes.position, Nm = ng.attributes.normal, n = P.count, T = new Float32Array(n * 4), any = false;
+  // each zone's centre height: the middle of the outline at its centre
+  pan.zones.forEach(function (zn) {
+    var lo = Infinity, hi = -Infinity;
+    for (var y = b.min.y; y <= b.max.y; y += 1) if (S.d(zn.xc, y) < 0) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    zn.yc = isFinite(lo) ? (lo + hi) / 2 : null;
+  });
+  for (var i = 0; i < n; i++) {
+    var x = P.getX(i), y = P.getY(i), nz = Math.abs(Nm.getZ(i)), side = Math.min(1, Math.max(0, (nz - 0.42) / 0.26));
+    var w = 0, ang = 0;
+    if (side > 0) {
+      var din = -S.d(x, y) - pan.border;
+      for (var k = 0; k < pan.zones.length; k++) {
+        var zn = pan.zones[k]; if (zn.yc === null) continue;
+        var ex = (x - zn.xc) / zn.a, ey = (y - zn.yc) / zn.b, el = (1 - Math.sqrt(ex * ex + ey * ey)) * Math.min(zn.a, zn.b);
+        var wk = Math.min(1, Math.max(0, Math.min(din, el) / 1.6));   // the ramp spans about one mesh cell
+        if (wk > w) { w = wk; ang = zn.ang; }
+      }
+    }
+    w *= side;
+    if (w > 0) any = true;
+    T[i * 4] = w; T[i * 4 + 1] = pan.type; T[i * 4 + 2] = ang; T[i * 4 + 3] = pan.pitch;
+  }
+  if (any) ng.setAttribute("gsxTx", new pt.Float32BufferAttribute(T, 4));
+}
+function gsxScPiece(g, style, quiet, pan) {
   if (!g || !g.attributes || !g.attributes.position) return null;
   g.computeBoundingBox();
   var b = g.boundingBox, sx = b.max.x - b.min.x, sy = b.max.y - b.min.y, sz = b.max.z - b.min.z;
   if (sx < 60 || sz < 6 || sz > 90) return null;
   var P = g.attributes.position.array, sig = 0;
   for (var i = 0; i < Math.min(P.length, 90); i++) sig += P[i] * (i + 1);
-  var key = style + "/" + gsxRes(1) + "/" + P.length + "/" + [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(function (v) { return v.toFixed(2); }).join(",") + "/" + sig.toFixed(3);
+  var key = style + "/" + (pan ? pan.key : "-") + "/" + gsxRes(1) + "/" + P.length + "/" + [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(function (v) { return v.toFixed(2); }).join(",") + "/" + sig.toFixed(3);
   if (GSX_SC_C.has(key)) return GSX_SC_C.get(key);
   if (quiet) return null;
   var res = null;
@@ -24283,6 +24333,7 @@ function gsxScPiece(g, style, quiet) {
       var ng = out.length && out[0].geo, nb = null;
       if (ng && ng.attributes.position && ng.attributes.position.count > 300) { ng.computeBoundingBox(); nb = ng.boundingBox; }
       if (nb && isFinite(nb.min.x + nb.max.x + nb.min.y + nb.max.y) && nb.max.x - nb.min.x > 0.9 * sx && nb.max.y - nb.min.y > 0.85 * sy) res = ng;
+      if (res && pan) { try { gsxScTex(res, S, b, pan); } catch (e) { gsxRErr("gsxScTex", e); } }
     }
   }
   GSX_SC_C.set(key, res);
@@ -24295,13 +24346,13 @@ function gsxScPost(res, def) {
   // used: a picture is small, and making every stock on the list would hold up the picker for seconds
   var hit = false, quiet = typeof gsxPkBusy !== "undefined" && !!gsxPkBusy;
   res.parts.forEach(function (p) {
-    if (!GSX_SC.slots[p.slot] || GSX_SC.skip[def.id + ":" + p.slot] || !p.geo || !p.geo.length) return;
-    var style = gsxScStyle(p);
+    if (!(GSX_SC.slots[p.slot] || GSX_SC.keys[p.key]) || GSX_SC.skip[def.id + ":" + (p.slot || p.key)] || !p.geo || !p.geo.length) return;
+    var style = gsxScStyle(p), pan = p.slot === "stock" ? gsxScPanels(def, res, style) : null;
     p.geo = p.geo.map(function (o) {
       if (!GSX_SC.mats[o.mat]) return o;
       var t0 = performance.now(), ng = null;
-      try { ng = gsxScPiece(o.geo, style, quiet); } catch (e) { gsxRErr("gsxScPiece", e); ng = null; }
-      gsxTimes.push(["sculpt " + p.slot + (quiet ? " (picture)" : ""), Math.round(performance.now() - t0), ng ? 1 : 0]);
+      try { ng = gsxScPiece(o.geo, style, quiet, pan); } catch (e) { gsxRErr("gsxScPiece", e); ng = null; }
+      gsxTimes.push(["sculpt " + (p.slot || p.key) + (quiet ? " (picture)" : ""), Math.round(performance.now() - t0), ng ? 1 : 0]);
       if (!ng) return o;
       hit = true;
       return { geo: ng, mat: o.mat };
