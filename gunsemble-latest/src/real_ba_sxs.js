@@ -63,8 +63,9 @@ function gsxBaRcvSxs(e) {
     var w = gsxSxsHalf(e, p[0]);
     pins.push(Q(K.pinR, w - 0.6, w + K.pinUp, p[0], p[1], 18), Q(K.pinR, -w - K.pinUp, -w + 0.6, p[0], p[1], 18));
   });
-  // kept from the original: the top tang along the wrist with its screw
-  var tang = Tr(N([[-60, -7.5], [-108, -6.2], [-120, -3.6, 3], [-123, 0, 3], [-120, 3.6, 3], [-108, 6.2], [-60, 7.5]], 1), 0, 2.6, .8, 2);
+  // kept from the original: the top tang along the wrist with its screw (its front end 7 mm further back, so it
+  // lies under the top lever's bend instead of standing above the strap; real_ba_ctl.js)
+  var tang = Tr(N([[-67, -7.5], [-108, -6.2], [-120, -3.6, 3], [-123, 0, 3], [-120, 3.6, 3], [-108, 6.2], [-67, 7.5]], 1), 0, 2.6, .8, 2);
   tang.applyMatrix4(coe(e));
   var screw = de(2.6, 2.2, 3.1, -114, 0, 14);
   screw.applyMatrix4(coe(e));

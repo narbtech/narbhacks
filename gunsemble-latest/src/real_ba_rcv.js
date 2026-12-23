@@ -40,9 +40,12 @@ function gsxBaRcv(t) {
   if (!e) return null;
   if (e.sxs) return gsxBaRcvSxs(e);
   var r = e.pin[0], n = e.pin[1], K = GSX_BAR;
-  var k0 = Math.asin(Math.max(-1, Math.min(1, (e.recBot - n) / e.noseR))) * 180 / Math.PI;
+  // the belly reaches down to the trigger plate's underside (0.2 mm short), flush with the stock's bottom and the
+  // plate inlet into it, as on the 686 (the original stopped 4 mm higher, the plate showing as a ledge beneath)
+  var rb = e.plateBot + 0.2;
+  var k0 = Math.asin(Math.max(-1, Math.min(1, (rb - n) / e.noseR))) * 180 / Math.PI;
   // the side outline: belly, the hinge end round the pin, the cheeks' front, the top and the rear (into the stock)
-  var pts = [[-76, e.recBot, 3]].concat(gsxBaArc(r, n, e.noseR, k0, 68, 14),
+  var pts = [[-76, rb, 3]].concat(gsxBaArc(r, n, e.noseR, k0, 68, 14),
     [[63, 31, 8], [52, e.recTop, 6], [-62, e.recTop, 8], [-78, 31, 6], [-84, 8, 16], [-80, -16, 8]]);
   var S2 = GSXS.shape([GSXS.fillet(pts)], 0.25);
   // the sides close in a little toward the stock, as the original
@@ -79,8 +82,10 @@ function gsxBaRcv(t) {
       });
     });
   }
-  // kept from the original: the top tang along the wrist with its screw, and the raised fences at the breech
-  var tang = Tr(N([[-60, -7.5], [-108, -6.2], [-120, -3.6, 3], [-123, 0, 3], [-120, 3.6, 3], [-108, 6.2], [-60, 7.5]], 1), 0, 2.6, .8, 2);
+  // kept from the original: the top tang along the wrist with its screw (its front end 7 mm further back, so it
+  // lies under the top lever's bend instead of standing above the strap; real_ba_ctl.js) and the raised fences at
+  // the breech
+  var tang = Tr(N([[-67, -7.5], [-108, -6.2], [-120, -3.6, 3], [-123, 0, 3], [-120, 3.6, 3], [-108, 6.2], [-67, 7.5]], 1), 0, 2.6, .8, 2);
   tang.applyMatrix4(coe(e));
   var screw = de(2.6, 2.2, 3.1, -114, 0, 14);
   screw.applyMatrix4(coe(e));
