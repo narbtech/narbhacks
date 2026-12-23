@@ -2002,12 +2002,13 @@ gsxBuildFactory("revolver", "smith-wesson-642-no-lock", "sw642", {
   grips: ["rv-grip-boot", "Smith & Wesson", "Synthetic grip", "The black synthetic grip the revolver ships with."],
 });
 gsxBuildFactory("revolver", "ruger-super-blackhawk", "sbh", {
-  frame: "rv-frame-sa", trigger: "rv-trig-sa",
+  frame: ["rv-frame-sa", "Ruger", "Steel frame with a Dragoon-style trigger guard", "The serialised cylinder frame on a steel grip frame whose trigger guard has the square back of the Super Blackhawk.", { gsxGuard: "dragoon" }],
+  trigger: ["rv-trig-sa", "Ruger", "Smooth polished trigger", "A smooth curved blade, polished bright: it only releases a hammer you have already cocked.", { gsxPol: 1 }],
   // gsxOal: the revolver's overall length with this barrel (Ruger's 0802 spec sheet), for California's single-action
   // roster exemption (gsxCaSa, real_laws_home.js)
   barrel: ["rv-bbl-sa-75", "Ruger", "7.5\" cold hammer-forged barrel", "Alloy steel, blued; 1:20 right-hand twist, six grooves.", { gsxOal: 13.38 }],
   cylinder: ["rv-cyl-sa-u", "Ruger", "Six-shot unfluted cylinder", "Not fluted, which sets the Super Blackhawk apart from most Blackhawks."],
-  hammer: ["rv-ham-sa", "Ruger", "Wide target-style hammer", "A wide hammer with a serrated spur."],
+  hammer: ["rv-ham-sa", "Ruger", "Wide target-style hammer", "A wide, low hammer with a serrated spur, polished bright.", { gsxHam: "sbh" }],
   sights: ["rv-sight-fo", "Ruger", "Ramp front sight, adjustable rear sight", "A fixed ramp front; the rear adjusts for windage and elevation.", { front: "ramp" }],
   grips: ["rv-grip-sa-walnut", "Ruger", "Hardwood grip panels", "Traditional western-style grip panels in hardwood."],
 }, "Ruger's six-shot single-action .44 Magnum: the blued Standard model (0802) with a 7.5-inch cold hammer-forged barrel, an unfluted cylinder, hardwood grips and an adjustable rear sight.");

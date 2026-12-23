@@ -315,6 +315,14 @@ rep('steelBright:{color:"#a3a7ac",metalness:1,roughness:.24,normal:"brushed",nor
     'steelBright:{color:"#a3a7ac",metalness:1,roughness:.24,normal:"brushed",normalScale:.05,anisotropy:.35,anisotropyRotation:lX},steelCheck:{...gi.phosphate("#484a4a"),normal:"knurl",normalScale:1,roughness:.7},stainless:gi.stainless(!1)')
 rep('var GSX_METAL = { steel: 1, steelBright: 1,', 'var GSX_METAL = { steel: 1, steelCheck: 1, steelBright: 1,')
 hook('ECe','gsxRevHammerAll')
+# ---------- single-action revolvers measured on Ruger's Super Blackhawk photo (real_rev_sa.js, 2026-12-23): the
+# build's own guard style, polished trigger and low hammer reach the builders through GSX_SA (zCe/ICe take no flag);
+# each variant gets its own cache key. The grip screw moves to the real-size panel's centre.
+rep('H("revolver/saframe",zCe)', 'H("revolver/saframe"+(n.p?.gsxGuard||""),()=>(GSX_SA.cur=n.p?.gsxGuard,zCe()))')
+rep('sa:"Tall single-action hammer: thumb it to full cock, which also turns the cylinder, then the trigger lets it fall."}[ie],l(`revolver/hammer/${ie}`,H(`revolver/hammer/${ie}`,()=>ECe(ie)))',
+    'sa:"Tall single-action hammer: thumb it to full cock, which also turns the cylinder, then the trigger lets it fall.",sbh:"Wide, low single-action hammer with a serrated spur: thumb it to full cock, which also turns the cylinder, then the trigger lets it fall."}[w.p?.gsxHam||ie],l(`revolver/hammer/${ie}${w.p?.gsxHam||""}`,H(`revolver/hammer/${ie}${w.p?.gsxHam||""}`,()=>(GSX_SA.ham=w.p?.gsxHam,ECe(ie))))')
+rep('l(`revolver/trigger/${me}`,H(`revolver/trigger/${me}`,()=>ICe(me)))', 'l(`revolver/trigger/${me}${x.p?.gsxPol?"p":""}`,H(`revolver/trigger/${me}${x.p?.gsxPol?"p":""}`,()=>(GSX_SA.pol=x.p?.gsxPol,ICe(me))))')
+rep('p0t=[-32.4,-64.4]', 'p0t=[-71,-80]')
 # ---------- pistol-caliber carbine lower: moulded SDF solid with a slim guard and flared, textured well (real_pcc.js)
 hook('IPe','gsxPccLower')
 # ---------- pistol-caliber carbine upper drawn after CZ's Scorpion 3+ (2026-12-23, real_pcc.js): band and screws under the rail,
