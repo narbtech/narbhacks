@@ -5327,8 +5327,27 @@ function gsxBullpupBody() {
   body = S.sub(body, 1.2, port, sling);
   body = S.sub(body, 2.6, well);
   body = S.sub(body, 0.8, chan, chSlot, panel);
+  // 2026-12-23, after IWI's own Tavor SAR photos (shape only): a raised grip panel on each side of the forend with
+  // slanted ribs and a moulded stipple, and four slanted vents ahead of it that show the barrel inside
+  var gpS = gsxShape([[163, -12.5, 5], [100, -12.5, 7], [90, -22.5, 8], [100, -33, 7], [163, -33, 5]], 0, 0.3);
+  body = gsxRaise(body, gsxSides(S.extrude(gpS, 40, 0), n - 2.4), 0.9, 0.8);
+  var cutF = [];
+  [1, -1].forEach(function (s) {
+    var zr = s > 0 ? [n - 1.5, n + 4] : [-n - 4, -n + 1.5], zv = s > 0 ? [8.5, n + 4] : [-n - 4, -8.5];
+    for (var k = 0; k < 5; k++) { var xr = 108 + k * 12; cutF.push(S.rotZ(S.box(xr - 1.1, xr + 1.1, -31, -14.5, zr[0], zr[1], 0.9), 20, xr, -22.7)); }
+    for (var v = 0; v < 4; v++) { var xv = 58 + v * 9.5; cutF.push(S.rotZ(S.box(xv - 2.6, xv + 2.6, -7, 6, zv[0], zv[1], 2.5), 15, xv, -0.5)); }
+  });
+  body = S.sub.apply(null, [body, 0.5].concat(cutF));
+  // the rubber butt pad's joint: a groove right round the butt 11.5 mm from its end, and the pad itself in rubber
+  var b0 = body, slab = S.box(e + 10.9, e + 12.1, -120, 60, -40, 40, 0);
+  body = S.sub(b0, 0.3, { f: function (x, y, z) { var a = slab.f(x, y, z); return a > 0.5 ? a : Math.max(a, -(b0.f(x, y, z) + 0.9)); }, b: slab.b });
+  var gpTex = function (x, y, z, nx, ny, nz) {
+    var d = gpS.d(x, y);
+    if (d > -0.4 || Math.abs(z) < n - 1.3 || Math.abs(nz) < 0.75) return null;
+    return [1, 0, 0.9, Math.min(1, -d / 2)];
+  };
   // ---- rubber cheek pads: raised 1.1 mm over the sides of the upper butt; the same mesh is split into rubber there
-  var P = gsxPart().split("rubber", "furniture", body, 1.15, null, function (x, y, z) { return Math.max(padS.d(x, y) - 0.6, 14 - Math.abs(z)); });
+  var P = gsxPart().split("rubber", "furniture", body, 1.15, { tex: gpTex }, function (x, y, z) { return Math.min(Math.max(padS.d(x, y) - 0.6, 14 - Math.abs(z)), x - e - 11.5); });
   // magazine release guards and the barrel bushing at the front face, as before
   P.kit("furniture", z(-90, -66, -80, -70, 11.5, 15, 1.4), z(-90, -66, -80, -70, -15, -11.5, 1.4));
   P.kit("polymer", it(16.5, 13.4, 170, 172.5, 0, 0, 28));
