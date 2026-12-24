@@ -1228,3 +1228,12 @@ rep('${I?"pistol-cartridge":".45-70"}', '${gsxM36On(t)?".30-30 Winchester":I?"pi
 # ---------- Ruger American Gen II (real_bolt_rag.js): Ruger's gun metal gray Cerakote and the gray splatter stock as finishes
 rep('ivory:{id:"ivory",label:"Ivory Polymer",color:"#d9cfb8",metalness:0,roughness:.45,surface:"polymer"}}',
     'ivory:{id:"ivory",label:"Ivory Polymer",color:"#d9cfb8",metalness:0,roughness:.45,surface:"polymer"},gunmetal:{id:"gunmetal",label:"Gun Metal Gray",color:"#80848a",metalness:.5,roughness:.5},splatter:{id:"splatter",label:"Gray Splatter",color:"#54575b",metalness:0,roughness:.62,surface:"polymer"}}')
+
+# ---------- CZ 457 Varmint MTR drawn after CZ's photo (real_rimfire_cz.js): its parts replaced and placed after the rimfire
+# builder runs; the size fit to CZ's printed 34 in overall is not applied (the drawing is the photo at true size)
+hookpost('R1t', 'gsxCzPost')
+hookpost('Q2t', 'gsxCzFitPost')
+# its stock is oil-finished Turkish walnut (CZ's page: walnut, oil finish; Shooting Times): a finish of its own, drawn
+# with the turkwalnut species in real_render.js (lighter, warmer, satin)
+rep('gunmetal:{id:"gunmetal",', 'turkwalnut:{id:"turkwalnut",label:"Turkish Walnut",color:"#7a4724",metalness:0,roughness:.55,surface:"wood"},gunmetal:{id:"gunmetal",')
+rep('if(r==="walnut"||r==="darkwalnut"||r==="rosewood")return gi.wood(e.color,"walnut",.28);', 'if(r==="walnut"||r==="darkwalnut"||r==="rosewood"||r==="turkwalnut")return gi.wood(e.color,"walnut",.28);')

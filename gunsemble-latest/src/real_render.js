@@ -490,7 +490,7 @@ var GSX_PR_FPARS = [
   "}",
   "uniform vec4 gsxRig; uniform vec4 gsxGlob; uniform highp sampler3D gsxNz;",
   "uniform vec4 gsxMot; uniform vec4 gsxLotA; uniform vec4 gsxMic; uniform vec4 gsxEdg; uniform vec4 gsxWrA; uniform vec4 gsxWrB; uniform vec4 gsxDst;",
-  "float gsxTxPx = 0.1; float gsxS = 1.0; float gsxTop = 1.0; float gsxOccS = 1.0; float gsxOccD = 1.0; float gsxSpecK = 1.0; vec3 gsxLd = vec3( 0.0, 1.0, 0.0 );",
+  "float gsxTxPx = 0.1; float gsxS = 1.0; float gsxTop = 1.0; float gsxOccS = 1.0; float gsxOccD = 1.0; float gsxSpecK = 1.0; float gsxCcK = 1.0; vec3 gsxLd = vec3( 0.0, 1.0, 0.0 );",
   "vec3 gsxGlN = vec3( 0.0, 0.0, 1.0 ); vec3 gsxGlD = vec3( 1.0, 0.0, 0.0 ); vec2 gsxGlA = vec2( 0.0 );",
   "#define GSX_SH_N 10",
   GSX_PR_G1,
@@ -710,7 +710,8 @@ var GSX_PR_FBODY = [
   "    if ( tOwn ) { vec2 tU = tQ.yz; float tTy = tQ.x - 1000.0; vec2 tS0 = gsxStud( tU, tTy ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tTy ).x; tHy = gsxStud( tU + dFdy( tU ), tTy ).x; }",
   "    else if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
   "    else if ( tQ.x < 0.5 ) { tH0 = gsxWorm( gP, tQ.z, tQ.y ); tHx = gsxWorm( gP + tDx, tQ.z, tQ.y ); tHy = gsxWorm( gP + tDy, tQ.z, tQ.y ); }",
-  "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
+  "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); if ( tQ.y > 0.001 && tQ.y < 1.001 ) { tH0 = 1.0 - tH0; tHx = 1.0 - tHx; tHy = 1.0 - tHy; } }",
+  // (a laser burns pits, so burnt stipple is the domes turned over: craters with ridges between them)
   "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
   "    if ( tRes > 0.0 ) {",
   "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
@@ -722,6 +723,16 @@ var GSX_PR_FBODY = [
   "    float tFar = ( 1.0 - tRes ) * tW * ( tOwn ? 0.55 : 1.0 );",
   "    roughnessFactor += ( tQ.x < 1.5 ? 0.14 : 0.1 ) * tFar + ( tQ.x < 1.5 ? 0.05 : 0.0 ) * tW;",
   "    diffuseColor.rgb *= 1.0 - ( tWv ? 0.06 : ( tQ.x < 1.5 ? 0.14 : ( tSn ? 0.1 : 0.2 ) ) ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
+  // stipple burnt into wood (the angle slot, unused by stipple, carries how burnt, 0 to 1): CZ's lasered panels are,
+  // on average, nearly as light as the oiled wood round them but far greyer, a speckle of dark burnt pits between
+  // lighter tops, and dull: no coat, a rougher, weaker reflection. Too fine to draw, the speckle keeps its average.
+  "    if ( tQ.x > 0.5 && tQ.x < 1.5 && tQ.y > 0.001 && tQ.y < 1.001 ) {",
+  "      float tBn = tQ.y * tW; float tL = dot( diffuse, vec3( 0.2126, 0.7152, 0.0722 ) );",
+  "      float tPm = mix( 0.5, 1.0 - clamp( tH0, 0.0, 1.0 ), tRes );",
+  // the burn hides the grain: the burnt colour comes from the finish's average, not the grained colour
+  "      diffuseColor.rgb = mix( diffuseColor.rgb, tL * vec3( 1.3, 0.95, 0.78 ) * ( 1.0 - 0.7 * tPm ), tBn * ( 0.82 + 0.18 * tPm ) );",
+  "      roughnessFactor += 0.3 * tBn; gsxSpecK *= 1.0 - 0.6 * tBn; gsxCcK *= 1.0 - tBn;",
+  "    }",
   "  }",
   // micro grain and the slow waviness of forged parts, fixed to the part
   // (on brushed metal the grain is hairlines along the part's length that tilt the surface across them only)
@@ -782,6 +793,7 @@ var GSX_PR_FBODY = [
 // after the material is assembled: a coating's reflectance follows its mottling
 var GSX_PR_FAFTER = [
   "material.specularColor *= gsxSpecK; material.specularColorBlended = mix( material.specularColor, diffuseColor.rgb, metalnessFactor );",
+  "#ifdef USE_CLEARCOAT", "material.clearcoat *= gsxCcK;", "#endif",
   ""
 ].join("\n");
 // after the lights: what the key's shadow takes away from the studio's reflections and its soft light
@@ -977,6 +989,9 @@ var GSX_PR_WOOD = {
   birch:      { c: "#5e361a", cc: [0.45, 0.16], lite: 1.25, A: [2.4, 0.62, 0.34, 0.5], B: [0.6, 0.5, 0.42, 0.05], C: [0.58, 0.47, 0.4, 0.025], D: [0, 0, 0, 0.44], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
   // Serbian red: the Zastava M70's beech under a red-brown stain and lacquer: fine, faint rings, the dye a little
   // darker in the latewood, glossier than oiled walnut
+  // Turkish walnut, oil finished (CZ 457 Varmint MTR: CZ's page and Shooting Times): European walnut, lighter and
+  // warmer than American walnut, honey brown with dark streaks; an oiled satin, not a glossy coat
+  turkwalnut: { c: "#7a4318", cc: [0.2, 0.32], lite: 1.45, A: [3.4, 0.5, 0.4, 0.85], B: [0.64, 0.52, 0.42, 0.1], C: [0.36, 0.26, 0.2, 0.06], D: [0, 0, 0, 0.48], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
   serbred:    { c: "#4e2212", cc: [0.6, 0.12], lite: 1.45, A: [2.4, 0.45, 0.2, 0.3], B: [0.66, 0.5, 0.42, 0.05], C: [0.62, 0.48, 0.42, 0.02], D: [0, 0, 0, 0.42], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
   laminate:   { c: "#4c2c16", cc: [0.55, 0.13], lite: 1.05, A: [2.2, 0.32, 0.08, 0.18], B: [0.76, 0.68, 0.6, 0.03], C: [0.78, 0.7, 0.62, 0.01], D: [1.59, 0.08, 0.12, 0.38], E: [0.58, 0.46, 0.38, 0.12], F: [0.7, 0.62, 0.56, 0.25] },
   greylam:    { c: "#4a4947", cc: [0.55, 0.13], lite: 1.05, A: [2.2, 0.3, 0.08, 0.14], B: [0.82, 0.82, 0.82, 0.03], C: [0.85, 0.85, 0.85, 0.01], D: [1.59, 0.08, 0.22, 0.38], E: [0.45, 0.45, 0.45, 0.35], F: [0.4, 0.4, 0.41, 0.25] }

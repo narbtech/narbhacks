@@ -1450,7 +1450,7 @@ gsxBuildFactory("rimfire", "ruger-precision-rimfire", "rpr22", {
 }, "Ruger's Precision Rimfire (model 8400) in .22 LR: a bolt action in a glass-filled nylon chassis with a Quick-Fit buttstock and a 15-inch free-float M-LOK handguard, an 18-inch cold-hammer-forged barrel threaded 1/2-28, a 30 MOA Picatinny base, the Marksman Adjustable trigger, a bolt throw that adjusts from 1-1/2 to 3 inches, and it accepts all 10/22 magazines.");
 gsxBuildFactory("rimfire", "cz-457-varmint-mtr", "cz457mtr", {
   action: ["rf-act-bolt", "CZ", "457 bolt action", "CZ's 457 action, made so the owner can swap barrels and calibers."],
-  stock: ["rf-st-varmint", "CZ", "Turkish walnut target stock", "Oil-finished Turkish walnut with a straight comb, a large, steep grip and a beavertail forend; checkered, with a recoil pad and sling swivel studs.", { gsxFurn: ["walnut"] }, { tags: ["wood", "bolt", "bull"] }],
+  stock: ["rf-st-varmint", "CZ", "Turkish walnut target stock", "Oil-finished Turkish walnut with a straight comb, a large, steep grip and a beavertail forend; stippled panels on the grip and forend, a recoil pad and sling swivel studs.", { gsxFurn: ["turkwalnut"] }, { tags: ["wood", "bolt", "bull"] }],
   barrel: ["rf-bbl-f18bullt", "CZ", "20.5\" heavy match barrel, 1/2x28 threads", "Heavy-contour, cold-hammer-forged and match-grade, with a match chamber and a 1:16 twist; threaded 1/2x28 on this model.", { len: 20.5, lengthIn: 20.5 }],
   trigger: ["rf-tr-bolt", "CZ", "Fully adjustable trigger, 1.8-3.4 lb", "CZ's fully adjustable trigger, set between 1.8 and 3.4 pounds."],
   boltHandle: "rf-bh-bolt", magazine: "rf-mag-cz5",
@@ -1459,7 +1459,9 @@ gsxBuildFactory("rimfire", "cz-457-varmint-mtr", "cz457mtr", {
 }, "CZ's 457 Varmint MTR, threaded (02409): a 20.5-inch heavy, cold-hammer-forged match barrel with a match chamber, threaded 1/2x28; a Turkish walnut target stock; a fully adjustable trigger (1.8 to 3.4 pounds); an 11 mm dovetail and no iron sights; and a five-round magazine.");
 GSX_FEAT_FIN["ruger-1022-cf-takedown-32034"] = { metal: "black", furniture: "black" };
 GSX_FEAT_FIN["ruger-precision-rimfire"] = { metal: "black", furniture: "black" };
-GSX_FEAT_FIN["cz-457-varmint-mtr"] = { metal: "black", furniture: "walnut" };
+// the MTR's stock is oil-finished Turkish walnut (CZ's page; Shooting Times), lighter and warmer than the base walnut
+GSX_FEAT_FIN["cz-457-varmint-mtr"] = { metal: "black", furniture: "turkwalnut" };
+GSX_FEAT_ZONES.rimfire = { furniture: ["turkwalnut"] };
 
 // ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-21
 Object.assign(GSX_BUY, {
