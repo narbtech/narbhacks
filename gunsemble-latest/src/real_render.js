@@ -596,7 +596,13 @@ var GSX_PR_FPARS = [
   // distance from its centre in pitches, worked out from the point itself where the pattern is drawn (centres fixed
   // there; carried by the vertices, the curve broke into facets on the thinned mesh's large triangles); the lines
   // stand as thin ridges round pyramidal pockets
+  // 10 (1010) Kimber's gray and black G10 (the KDS9c's panels): two sets of arcs as in 9, 4.6 and 4.0 mm apart, cut
+  // as V-grooves 1 mm across that cut through the black top layer into the grey; the cells between keep the black top
+  // layer with a fine cross-hatch (0.9 mm) that fades out before it is too small to draw
   "vec2 gsxStud( vec2 p, float ty ) {",
+  "  if ( ty > 9.5 ) { vec2 f = fract( p ); vec2 d = min( f, 1.0 - f ) * vec2( 4.6, 4.0 ); float h = smoothstep( 0.0, 0.5, min( d.x, d.y ) );",
+  "    vec2 c = fract( p * vec2( 4.6, 4.0 ) / 0.9 ); vec2 e = min( c, 1.0 - c ) * 0.9; float k = 1.0 - smoothstep( 0.0, 0.16, min( e.x, e.y ) );",
+  "    h -= 0.12 * k * h * ( 1.0 - smoothstep( 0.2, 0.33, gsxTxPx ) ); return vec2( h, 0.55 + 0.45 * h ); }",
   "  if ( ty > 8.5 ) { vec2 t = 1.0 - abs( 2.0 * fract( p ) - 1.0 ); float h = 1.0 - min( t.x, t.y ); return vec2( h, h ); }",
   "  if ( ty > 7.5 ) { float g = smoothstep( 0.32, 0.78, abs( p.x ) ); return vec2( g, g ); }",
   "  vec2 d;",
@@ -606,6 +612,9 @@ var GSX_PR_FPARS = [
   "  float h = 1.0 - smoothstep( 0.3, 0.6, m );",
   "  return vec2( h, max( h, smoothstep( 0.4, 1.0, m ) ) );",
   "}",
+  // layered G10 under a black face: a grey layer 0.12 mm thick every 0.3 mm. x = depth below the face in layers; this
+  // is the grey share of the depth range 0..x, so a pixel's box-filtered share is the difference of two values
+  "float gsxLay( float x ) { return floor( x ) * 0.5 + clamp( fract( x ) - 0.45, 0.0, 0.5 ); }",
   // reflections come from panels at a finite distance: a flat face shows a gradient along its length
   "vec3 gsxPrPar( vec3 dir ) { vec3 p = vGsxW - gsxRig.xyz; float b = dot( p, dir ); float c = dot( p, p ) - gsxRig.w * gsxRig.w; float t = - b + sqrt( max( b * b - c, 0.0 ) ); return normalize( p + t * dir ); }",
   // one sharp edge near this fragment: d = distance to it (mm), px = one pixel across it (mm), nb = the face
@@ -696,6 +705,9 @@ var GSX_PR_FBODY = [
   "  vec3 gDnx = dFdx( nonPerturbedNormal ); vec3 gDny = dFdy( nonPerturbedNormal ); vec3 gDpx = dFdx( vViewPosition ); vec3 gDpy = dFdy( vViewPosition );",
   "  float gCur = vGsxC.y > 0.5 ? vGsxC.x : - ( dot( gDnx, gDpx ) + dot( gDny, gDpy ) ) / max( dot( gDpx, gDpx ) + dot( gDpy, gDpy ), 1e-12 ) * gsxGlob.y;",
   "  gCvx = max( gCvx, smoothstep( 0.3, 1.0, gCur ) * gsxEdg.w ); gCcv = max( gCcv, smoothstep( 0.25, 0.9, - gCur ) * gsxEdg.w );",
+  // Kimber's G10 (1010) draws the panel's whole face: the finish's tiled G10 map would lay a second, finer pyramid
+  // grid over it, so there the normal starts from the mesh's own
+  "  if ( vGsxT.x > 0.02 && vGsxT.y / vGsxT.x > 1009.5 ) normal = normalize( mix( normal, nonPerturbedNormal, min( vGsxT.x, 1.0 ) ) );",
   "  if ( gBev > 0.0 ) {",
   "    normal = normalize( normal + gBend );",
   "#ifdef USE_CLEARCOAT",
@@ -709,11 +721,13 @@ var GSX_PR_FBODY = [
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
-  "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1008.5 ? 1.4 : ( tQ.x > 1007.5 ? 3.0 : 2.2 ) ) : ( tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ) ); gsxTxPx = tPx;",
+  "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1009.5 ? 1.2 : tQ.x > 1008.5 ? 1.4 : ( tQ.x > 1007.5 ? 3.0 : 2.2 ) ) : ( tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ) ); gsxTxPx = tPx;",
   "    float tRes = tSn ? smoothstep( 5.0, 11.0, tPit / tPx ) : smoothstep( 1.3, 3.2, ( tQ.x < 0.5 ? 0.33 : 1.0 ) * tPit / tPx );",
-  "    float tDep = tOwn ? ( tQ.x > 1008.5 ? 0.5 : 0.46 ) : tPit * ( tQ.x < 0.5 ? 0.12 : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
+  "    float tDep = tOwn ? ( tQ.x > 1009.5 ? 0.4 : tQ.x > 1008.5 ? 0.5 : 0.46 ) : tPit * ( tQ.x < 0.5 ? 0.12 : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
   "    float tH0; float tHx; float tHy; float tOp = 0.0;",
-  "    if ( tOwn ) { vec2 tU = tQ.x > 1008.5 ? vec2( length( gP.xy - vec2( 16.3, -139.4 ) ) / 1.4, length( gP.xy - vec2( -34.4, -122.4 ) ) / 1.25 ) : tQ.yz; float tTy = tQ.x - 1000.0; vec2 tS0 = gsxStud( tU, tTy ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tTy ).x; tHy = gsxStud( tU + dFdy( tU ), tTy ).x; }",
+  "    if ( tOwn ) { vec2 tU = tQ.x > 1009.5 ? vec2( length( gP.xy - vec2( 66.5, -2.2 ) ) / 4.6, length( gP.xy - vec2( 74.8, -115.7 ) ) / 4.0 ) : tQ.x > 1008.5 ? vec2( length( gP.xy - vec2( 16.3, -139.4 ) ) / 1.4, length( gP.xy - vec2( -34.4, -122.4 ) ) / 1.25 ) : tQ.yz; float tTy = tQ.x - 1000.0; vec2 tS0 = gsxStud( tU, tTy ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tTy ).x; tHy = gsxStud( tU + dFdy( tU ), tTy ).x;",
+  // (1010 carries how much of its pattern shows in the angle slot: none on the panel's border and round the screw)
+  "      if ( tQ.x > 1009.5 ) { float tMk = clamp( tQ.y, 0.0, 1.0 ); tH0 = 1.0 - tMk * ( 1.0 - tH0 ); tHx = 1.0 - tMk * ( 1.0 - tHx ); tHy = 1.0 - tMk * ( 1.0 - tHy ); tOp = 1.0 - tMk * ( 1.0 - tOp ); } }",
   "    else if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
   "    else if ( tQ.x < 0.5 ) { tH0 = gsxWorm( gP, tQ.z, tQ.y ); tHx = gsxWorm( gP + tDx, tQ.z, tQ.y ); tHy = gsxWorm( gP + tDy, tQ.z, tQ.y ); }",
   "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); if ( tQ.y > 0.001 && tQ.y < 1.001 ) { tH0 = 1.0 - tH0; tHx = 1.0 - tHx; tHy = 1.0 - tHy; } }",
@@ -725,6 +739,15 @@ var GSX_PR_FBODY = [
   "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
   "      float tAo = tOwn ? mix( 1.0, 0.42 + 0.58 * tOp, tRes * tW ) : mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tWv ? 0.8 : ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : ( tSn ? 0.8 : ( tKn ? 0.75 : 0.35 ) ) ) ) ) );",
   "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
+  "    }",
+  // G10's layers (1010; the pitch slot carries the depth below the sheet's face, mm): where the panel is cut down,
+  // grey layers show as stripes; the grooves cut through the black top layer into the grey; too fine to draw,
+  // the grooves keep their share of grey
+  "    if ( tQ.x > 1009.5 ) {",
+  "      float tLd = max( tQ.z, 0.0 ) / 0.36; float tLw = max( abs( dFdx( tLd ) ) + abs( dFdy( tLd ) ), 1e-4 );",
+  "      float tLc = mix( 0.5 * smoothstep( 0.25, 1.0, tLd ), ( gsxLay( tLd + 0.5 * tLw ) - gsxLay( tLd - 0.5 * tLw ) ) / tLw, smoothstep( 1.6, 0.7, tLw ) );",
+  "      tLc = max( tLc, max( smoothstep( 0.2, 0.42, 1.0 - tH0 ) * tRes, ( 1.0 - tRes ) * 0.25 * clamp( tQ.y, 0.0, 1.0 ) ) );",
+  "      diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb * 2.0 + vec3( 0.27 ), vec3( 1.0 ) ), tLc * tW );",
   "    }",
   "    float tFar = ( 1.0 - tRes ) * tW * ( tOwn ? 0.55 : 1.0 );",
   "    roughnessFactor += ( tQ.x < 1.5 ? 0.14 : 0.1 ) * tFar + ( tQ.x < 1.5 ? 0.05 : 0.0 ) * tW;",
@@ -788,8 +811,9 @@ var GSX_PR_FBODY = [
   // the lite tier draws no pattern: a textured zone is a little rougher and darker, a moulded channel a dark line
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
-  "    float tK = tQ.x > 7.5 ? 2.0 * ( 1.0 - smoothstep( 0.3, 0.8, abs( tQ.y ) ) ) : ( tQ.x > 5.5 ? 0.5 : 1.0 );",
+  "    float tK = tQ.x > 1009.5 ? 0.6 : tQ.x > 7.5 ? 2.0 * ( 1.0 - smoothstep( 0.3, 0.8, abs( tQ.y ) ) ) : ( tQ.x > 5.5 ? 0.5 : 1.0 );",
   "    roughnessFactor += 0.1 * tW * min( tK, 1.0 ); diffuseColor.rgb *= 1.0 - 0.16 * tW * tK; gsxSpecK *= 1.0 - 0.2 * tW * tK;",
+  "    if ( tQ.x > 1009.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb * 2.0 + vec3( 0.27 ), vec3( 1.0 ) ), tW * max( 0.25 * clamp( tQ.y, 0.0, 1.0 ), 0.5 * smoothstep( 0.06, 0.36, tQ.z ) ) );",
   "  }",
   "#endif",
   "  roughnessFactor = clamp( roughnessFactor, 0.04, 1.0 );",

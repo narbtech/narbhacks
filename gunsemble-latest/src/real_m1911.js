@@ -174,7 +174,8 @@ function gsxM1911Rear(t) {
   var body = q(N([[14.6, 9.65], [22, 9.65], [22, 12.4, 0.8], [20.2, 15.1, 1], [17.4, 15.1, 1], [14.6, 12.6, 0.8]]), -6.4, 6.4, 0.5, 2);
   return new U().add("steel", Qe(body, X(13, 23, 13.5, 16, -0.9, 0.9))).build();
 }
-function gsxM1911Front(t, e) {
+// fib: the light pipe's colour ("red" unless the sight set names one, as the KDS9c's green)
+function gsxM1911Front(t, e, fib) {
   e = e ?? gn.SLIDE_LEN;
   var h = aRe[t] + 0.2, n = new U();
   if (t === "gi") {
@@ -187,7 +188,7 @@ function gsxM1911Front(t, e) {
   if (t === "fiber" || t === "ff" || t === "ffw") {
     var bl = function (z0, z1, y) { return q(N([[x0 + 0.6, 10.9], [x1 - 0.4, 10.9], [x1 - 1, y], [x0 + 1.4, y]], 0.3), z0, z1, 0.15); };
     n.add("steel", bl(-1.6, 1.6, h - 2.1), bl(-1.6, -0.95, h), bl(0.95, 1.6, h));
-    n.add("red", le(0.92, x0 + 1.4, x1 - 0.8, h - 1.15, 0, 12));
+    n.add(fib || "red", le(0.92, x0 + 1.4, x1 - 0.8, h - 1.15, 0, 12));
   } else {
     n.add("steel", q(N([[x0 + 0.6, 10.9], [x1 - 0.4, 10.9], [x1 - 1.4, h], [x0 + 2, h]], 0.4), -1.7, 1.7, 0.3));
     // wf: a gold bead (brass insert) in the front blade; the other dotted styles keep the base white or tritium dot

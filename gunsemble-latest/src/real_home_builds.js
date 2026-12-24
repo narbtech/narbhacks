@@ -1857,13 +1857,16 @@ gsxBuildFactory("m1911", "dan-wesson-kodiak", "kodiak", {
 }, "Dan Wesson's Kodiak (01792), 10mm Auto, 8+1: a long slide over a 6-inch bushing-less barrel, an optics-ready slide, a stainless frame with a railed dust cover, an ambidextrous safety, G10 grips, a fiber-optic front and an adjustable rear sight, in a tri-tone matte gray Duty finish.");
 // The KDS9c has no rail: Kimber added one (and an ambidextrous safety) in the later KDS9c Rail, "the most requested
 // addition" (Shooting Illustrated), so its frame copy is drawn and judged without one.
+// gsxKds: drawn as Kimber's one-piece aluminum frame with G10 panels (src/real_m1911_kds.js), not the 2011 module.
 gsxBuildFactory("m1911", "kimber-kds9c-black", "kds9c", {
-  hammer: "ff-19-hammer", trigger: "ff-19-trigger",
-  frame: ["m19-fr-ds", "Kimber", "7075 aluminum frame, KimPro Black", "Kimber's 7075 aluminum frame in KimPro Black, with no accessory rail on the dust cover. It is the serialised part.", { railed: false }],
+  hammer: "ff-19-hammer",
+  // black in Kimber's photo of the KDS9c, as is the magazine's pad
+  trigger: ["m19-tr-long", "Kimber", "Trigger", "The trigger the pistol ships with, in black.", { mat: "black" }],
+  frame: ["m19-fr-ds", "Kimber", "7075 aluminum frame, KimPro Black", "Kimber's 7075 aluminum frame in KimPro Black, with no accessory rail on the dust cover. It is the serialised part.", { railed: false, gsxKds: 1 }],
   barrel: ["m19-bb-f-cmdr-bull", "Kimber", "4.09\" fluted stainless barrel", "Kimber's 4.09-inch stainless barrel, fully fluted, with a 20° flush-cut deep crown; it has no bushing.", null,
     { specs: [["Length", "4.09\""], ["Crown", "20° flush-cut, deep"]] }],
-  magazine: ["m19-mag-f-ds15", "Kimber", "15-round magazine", "Two 15-round magazines come with the pistol.", null, { specs: [["Capacity", "15"]] }],
-  sights: ["m19-ps-f-fadj", "Kimber", "Green fiber-optic front, serrated adjustable rear", "A green fiber-optic front sight and Kimber's serrated adjustable rear sight, on the cover plate over the optic cut."],
+  magazine: ["m19-mag-f-ds15", "Kimber", "15-round magazine", "Two 15-round magazines come with the pistol.", { pad: "black" }, { specs: [["Capacity", "15"]] }],
+  sights: ["m19-ps-f-fadj", "Kimber", "Green fiber-optic front, serrated adjustable rear", "A green fiber-optic front sight and Kimber's serrated adjustable rear sight, on the cover plate over the optic cut.", { fiber: "green" }],
   grips: ["m19-gr-g10", "Kimber", "Gray and black G10 Crosshatch grips", "Kimber's G10 grip panels in gray and black, with a crosshatch texture."],
 }, "Kimber's KDS9c (3100010), 9mm, 15 rounds: a 7075 aluminum frame and stainless slide in KimPro Black, a 4.09-inch fluted barrel, gray and black G10 grips, a green fiber-optic front and a serrated adjustable rear sight, and an optics-ready slide under a removable cover plate; two 15-round magazines.");
 GSX_FEAT_FIN["staccato-p"] = { slide: "nitride", metal: "nitride", grips: "rubber" };

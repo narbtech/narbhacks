@@ -1083,6 +1083,31 @@ rep('H(`hammer/rear/${B}`,()=>f8e(B))', 'H(`hammer/rear/${B}${o.p?.gsxS2?"/s2":"
 rep(', shown cocked. A double-action pull', '${o.p?.gsxS2?", shown down as CZ pictures it":", shown cocked"}. A double-action pull')
 rep('H(`hammer/hammer/${W}${o.p?.gsxBer?"/ber":""}`,()=>o.p?.gsxBer?gsxBerDark(R8e(W)):R8e(W))', 'H(`hammer/hammer/${W}${o.p?.gsxBer?"/ber":o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxS2?gsxS2Try("hammer",gsxS2Hammer):o.p?.gsxBer?gsxBerDark(R8e(W)):R8e(W))')
 
+# Kimber KDS9c (src/real_m1911_kds.js): the featured build's frame copy carries gsxKds: Kimber's one-piece aluminum frame
+# with its own grip length, mainspring housing, G10 panels and one screw a side in place of the 2011 module; the
+# beavertail is part of that frame (it doesn't move), so no grip safety is drawn
+rep('E=C?Tm.GRIP_END_COMPACT:Tm.GRIP_END', 'E=s.p?.gsxKds?GSX_KDS.gEnd:C?Tm.GRIP_END_COMPACT:Tm.GRIP_END')
+rep('n("frame","Frame",ew,T?"Steel upper with a railed dust cover on a polymer grip module: the serialised part. The wide grip takes double-stack magazines.":',
+    'n("frame","Frame",ew,T?s.p?.gsxKds?GSX_KDS.txt:"Steel upper with a railed dust cover on a polymer grip module: the serialised part. The wide grip takes double-stack magazines.":')
+rep('T?H(`m1911/frameds/${M}`,()=>yRe(M)):', 'T?s.p?.gsxKds?H(`m1911/kds/frame/${M}`,()=>gsxKdsTry("frame",()=>gsxKdsFrame(M))):H(`m1911/frameds/${M}`,()=>yRe(M)):')
+rep('if(n("grip-safety","Grip safety",ew,', 'if(s.p?.gsxKds||n("grip-safety","Grip safety",ew,')
+rep('a("mainspringHousing",w))}n("mag-catch","Magazine catch",ew,',
+    'a("mainspringHousing",w))}s.p?.gsxKds&&n("msh","Mainspring housing",ew,GSX_KDS.mshTxt,H(`m1911/kds/msh/${E}`,()=>gsxKdsTry("msh",()=>gsxKdsMsh(E))),[-46,-26,0]);n("mag-catch","Magazine catch",ew,')
+rep('H(`m1911/magcatch/${T}`,()=>MRe(T?14.2:11))', 'H(`m1911/magcatch/${T}${s.p?.gsxKds?"/kds":""}`,()=>MRe(s.p?.gsxKds?GSX_KDS.wCatch:T?14.2:11))')
+rep('()=>Fae(ae,"right",E)),[0,-6,ve])}if(x){',
+    '()=>Fae(ae,"right",E)),[0,-6,ve])}else if(s.p?.gsxKds){'
+    'n("grip-left","Left grip panel",tw,c.blurb,H(`m1911/kds/grip/left/${E}/${Y}`,()=>gsxKdsTry("grip",()=>gsxKdsGrip(-1,E,Y))),[0,-6,-40],a("grips",c));'
+    'n("grip-right","Right grip panel",tw,c.blurb,H(`m1911/kds/grip/right/${E}/${Y}`,()=>gsxKdsTry("grip",()=>gsxKdsGrip(1,E,Y))),[0,-6,40],a("grips",c));'
+    'n("grip-screws-left","Grip screw (left)",tw,"One screw each side holds the thin G10 panel to the frame.",H("m1911/kds/screw/left",()=>gsxKdsTry("screw",()=>gsxKdsScrew(-1))),[0,-6,-66]);'
+    'n("grip-screws-right","Grip screw (right)",tw,"One screw each side holds the thin G10 panel to the frame.",H("m1911/kds/screw/right",()=>gsxKdsTry("screw",()=>gsxKdsScrew(1))),[0,-6,66])}if(x){')
+
+# the 1911 front sight's light pipe in the sight set's colour (p.fiber; the KDS9c's is green, as Kimber lists it)
+rep('H(`m1911/front/${Me}/${k}`,()=>iRe(Me,k))', 'H(`m1911/front/${Me}/${k}${u.p?.fiber?"/"+u.p.fiber:""}`,()=>iRe(Me,k,u.p?.fiber))')
+rep('function iRe(t,e=gn.SLIDE_LEN){try{let __g=gsxM1911Front(t,e);', 'function iRe(t,e=gn.SLIDE_LEN,__f){try{let __g=gsxM1911Front(t,e,__f);')
+
+# the KDS9c's magazine carries its pad's material (black in Kimber's photo)
+rep('holes:!!x.p?.holes}', 'holes:!!x.p?.holes,pad:x.p?.pad}')
+
 # pump shotguns' LEO telescoping kit: the AR's M4 six-position stock on the kit's tube (src/real_ar_m4.js); its own
 # butt plate replaces the base's recoil pad
 rep('function ATe(t,e){try{let __g=gsxSgM4Stock(t,e);if(__g)return __g}catch(__e){gsxRErr("ATe",__e)}',
