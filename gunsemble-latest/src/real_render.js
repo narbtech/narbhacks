@@ -234,6 +234,10 @@ var GSX_PR_FAM = {
                lay: { mot: [40, 0.03, 0.04, 3], lot: [0.03, 0.01, 0.03, 0], mic: [0.1, 0.06, 0, 0], edg: [0.35, 0.25, 0.08, 1], wrA: [1, 1, 1, -1], wrB: [1, 0.25, 0, 0.3], dst: 0.6 } },
   polymer:   { c: null, m: 0, r: 0.64, ior: 1.5, set: { specularIntensity: 1, sheen: 0.2, sheenRoughness: 0.5, sheenColor: "#9a9a9a" },
                lay: { mot: [38, 0.07, 0.05, 3], lot: [0.07, 0.02, 0.04, 0], mic: [0.17, 0.16, 0, 0], edg: [1.1, 0.8, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.4, 0.9, 1.4], dst: 1.4 } },
+  // splatter-painted moulding (Ruger's gray splatter stocks): matte like the polymer, a little rougher; the web of light
+  // veins over the dark base is drawn by gsxSplat in the shader (GSX_PR_SPLAT)
+  splatter:  { c: null, m: 0, r: 0.68, ior: 1.5, set: { specularIntensity: 0.9, sheen: 0.15, sheenRoughness: 0.5, sheenColor: "#8a8a8a" },
+               lay: { mot: [38, 0.05, 0.05, 3], lot: [0.05, 0.02, 0.04, 0], mic: [0.17, 0.14, 0, 0], edg: [1.1, 0.8, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.4, 0.9, 1.4], dst: 1.4 } },
   rubber:    { c: null, m: 0, r: 0.87, ior: 1.5, set: { specularIntensity: 1, sheen: 0.35, sheenRoughness: 0.6, sheenColor: "#5c5c5e" },
                lay: { mot: [30, 0.09, 0.04, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.2, 0.14, 0, 0], edg: [2.0, 1.2, 0.2, 1], wrA: [1.1, 1.1, 1.1, -1], wrB: [0, 0.62, 0.7, 2.2], dst: 1.6 } },
   // nylon webbing (slings): matte, with the soft grey sheen woven nylon shows towards the light
@@ -259,6 +263,7 @@ function gsxPrFamily(key, id, look) {
   if (fin) {
     if (look.albedo === "walnut" || look.albedo === "birch" || look.albedo === "laminate" || /walnut|rosewood|birch|lam/.test(fin)) return "wood";
     if (fin === "rubber") return "rubber";
+    if (fin === "splatter") return "splatter";
     if (fin === "g10" || fin === "ivory") return "plain";
     if (z === "furniture" || z === "frame" || z === "grips") return fin === "camo" ? "cerakote" : "polymer";
     var alloy = z === "receiver" || z === "handguard";
@@ -624,6 +629,22 @@ var GSX_PR_FPARS = [
   "  if ( nb.w > 0.0 ) cvx = max( cvx, max( 0.0, 1.0 - d / max( gsxWrB.w, fw ) ) ); else ccv = max( ccv, max( 0.0, 1.0 - d / max( 1.6, fw ) ) );",
   "}",
   GSX_PR_WOODF,
+  // splatter paint (Ruger's gray splatter stocks, 2026-12-24): a web of thin light veins over the dark base, as where
+  // smooth noise crosses its middle; three sets at different sizes, denser in some places than others. A vein thinner
+  // than a pixel fades to its share of the pixel, so far away the stock reads as the lighter grey the photos show.
+  "#ifdef GSX_PR_SPLAT",
+  "uniform vec4 gsxSpl;",
+  "float gsxSplL( float n, float w ) { float d = abs( n - 0.5 ); float fw = fwidth( n ) + 1e-5; return clamp( 0.5 - ( d - w ) / fw, 0.0, 1.0 ) * min( 1.0, 2.0 * w / fw ); }",
+  "float gsxSplat( vec3 p ) {",
+  "  vec3 q = p / gsxSpl.z; vec4 v = gsxNzS( q * 0.55 + vec3( 17.3 ) );",
+  "  float m = smoothstep( 0.15, 0.8, gsxNzS( p / ( gsxSpl.z * 9.0 ) + vec3( 13.1 ) ).b );",
+  // the veins thin out and stop along their length, so the loops break into a web of filaments
+  "  float a = gsxSplL( gsxNzS( q + vec3( 2.3 ) ).r, 0.034 * smoothstep( 0.24, 0.66, v.r ) );",
+  "  float b = gsxSplL( gsxNzS( q * 1.9 + vec3( 31.7 ) ).g, 0.03 * smoothstep( 0.24, 0.66, v.g ) ) * 0.85;",
+  "  float c = gsxSplL( gsxNzS( q * 3.6 + vec3( 7.9 ) ).a, 0.03 * smoothstep( 0.24, 0.66, v.b ) ) * 0.65;",
+  "  return clamp( max( max( a, b ), c ) * ( 0.45 + 0.55 * m ), 0.0, 1.0 );",
+  "}",
+  "#endif",
   ""
 ].join("\n");
 // runs just before the physical material is assembled: colour, roughness, metalness and the normal are still open
@@ -648,6 +669,10 @@ var GSX_PR_FBODY = [
   "  diffuseColor.rgb *= gVal * ( 1.0 + gsxLotA.y * gH.z * vec3( 1.0, 0.0, - 1.0 ) );",
   "  gsxSpecK = gVal;",
   "  roughnessFactor = roughnessFactor + gsxMot.z * gMr + gsxLotA.z * gH.y;",
+  "#ifdef GSX_PR_SPLAT",
+  "  { float gSv = gsxSplat( gP ) * gsxSpl.y; float gSf = smoothstep( 0.74, 0.8, gsxNzL( gP / 0.42 + vec3( 5.1 ) ).r ) * 0.45;",
+  "    diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 - gSf ), vec3( gsxSpl.x ), gSv ); roughnessFactor += 0.05 * gSv; gsxSpecK *= 1.0 + 0.3 * gSv; }",
+  "#endif",
   "#ifndef GSX_PR_LITE",
   // an oily patch or two: only seen in a highlight
   "  roughnessFactor -= 0.1 * smoothstep( 0.76, 0.9, gsxNzS( gP / 17.0 + vec3( 71.0 + gLot * 5.0 ) ).g ) * min( 1.0, gsxGlob.x * 5.0 );",
@@ -855,7 +880,7 @@ function gsxPrCompile(shader) {
   if (vs.indexOf("#include <begin_vertex>") < 0 || fs.indexOf("#include <lights_physical_fragment>") < 0 || fs.indexOf("#include <common>") < 0) return;
   for (var k in G) shader.uniforms[k] = G[k];
   for (var k2 in U) shader.uniforms[k2] = U[k2];
-  var wd = U.gsxWdA ? "#define GSX_PR_WOOD\n" : "";
+  var wd = (U.gsxWdA ? "#define GSX_PR_WOOD\n" : "") + (U.gsxSpl ? "#define GSX_PR_SPLAT\n" : "");
   shader.vertexShader = vs.replace("void main() {", wd + GSX_PR_VPARS + "void main() {").replace("#include <begin_vertex>", GSX_PR_VMAIN);
   fs = fs.replace("#include <common>", "#include <common>\n" + wd + (gsxPrLite ? "#define GSX_PR_LITE\n" : "") + (GSX_PR.debug ? "#define GSX_PR_DEBUG\n" : "") + GSX_PR_FPARS);
   fs = fs.replace("#include <lights_physical_fragment>", GSX_PR_FBODY + ch.phys + "\n" + GSX_PR_FAFTER);
@@ -869,6 +894,7 @@ function gsxPrCompile(shader) {
 }
 function gsxPrKey() { return "gsxPr25" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
 function gsxPrKeyW() { return gsxPrKey() + "W"; }
+function gsxPrKeyS() { return gsxPrKey() + "S"; }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
 // Lens coatings (2026-12-21). Scope objectives keep the green reflection that turns blue toward the rim (230 nm
 // film); a red-dot window's dichroic coating reflects amber from the front. Both are the "glass" material, so a
@@ -915,6 +941,8 @@ function gsxPrMat(m, key, id, look) {
       U.gsxWdA = gsxPrV4(W.A); U.gsxWdB = gsxPrV4(W.B); U.gsxWdC = gsxPrV4(W.C); U.gsxWdD = gsxPrV4(W.D); U.gsxWdE = gsxPrV4(W.E); U.gsxWdF = gsxPrV4(W.F); U.gsxWdL = { value: W.lite || 1 };
       m.customProgramCacheKey = gsxPrKeyW;
     }
+    // the splatter web: x = the veins' lightness (linear), y = how strongly they cover, z = the noise cell (mm)
+    if (fam === "splatter") { gsxPrU.get(m).gsxSpl = gsxPrV4([0.56, 0.92, 2.4, 0]); m.customProgramCacheKey = gsxPrKeyS; }
   } catch (e) { gsxRErr("gsxPrMat", e); }
   return m;
 }

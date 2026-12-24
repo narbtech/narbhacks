@@ -2149,6 +2149,9 @@ gsxBuildFactory("hammer", "cz-p-09-c-nocturne", "p09c", {
   sights: ["hf-ps-3dot", "CZ", "Luminescent three-dot sights", "Three dots that glow after they have been in the light."],
 }, "CZ's compact hammer-fired 9mm: a fiberglass-reinforced polymer frame, a 3.74-inch barrel, 15-round magazines and a slide that takes Shield RMS and Holosun K-footprint red dots directly, with no plate.");
 GSX_FEAT_ZONES.hammer = { slide: ["fde"], metal: ["fde"] };
+// the Ruger American Gen II ships in Ruger's gun metal gray Cerakote with a gray splatter stock (spec sheet 46902)
+GSX_FEAT_FIN["ruger-american-gen2-308"] = { metal: "gunmetal", furniture: "splatter" };
+GSX_FEAT_ZONES.bolt = { metal: ["gunmetal"], furniture: ["splatter"] };
 // Beretta's own M9A4 thin grips (JGM9A4TG) are "molded from sturdy flat dark earth polymer" (Midwest Gun Works)
 GSX_FEAT_FIN["beretta-m9a4-full-size"] = { slide: "fde", metal: "fde", grips: "fde" };
 GSX_FEAT_FIN["cz-shadow-2-optics-ready"] = { slide: "nitride", metal: "black" };

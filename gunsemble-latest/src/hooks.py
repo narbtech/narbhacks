@@ -1224,3 +1224,7 @@ rep('H(`lever/sling/${Y}/${te.join(",")}/${ce.join(",")}`,()=>gsxSlingLever(te,c
 rep('saddleRing:[-186+C,-30,-gie(k)-10]};',
     'saddleRing:[-186+C,-30,-gie(k)-10]};gsM&&Object.assign(ae,{receiver:[-70,0,16],lever:[-180,-114,6],stock:[-380,-40,22],barrel:[300,10,0]}),gsMF&&(ae.forend=[130,-36,21]),gsMS&&(ae.sights=[352,27,0]),gsMR&&(ae.rail=[-40,21,0]);')
 rep('${I?"pistol-cartridge":".45-70"}', '${gsxM36On(t)?".30-30 Winchester":I?"pistol-cartridge":".45-70"}')
+
+# ---------- Ruger American Gen II (real_bolt_rag.js): Ruger's gun metal gray Cerakote and the gray splatter stock as finishes
+rep('ivory:{id:"ivory",label:"Ivory Polymer",color:"#d9cfb8",metalness:0,roughness:.45,surface:"polymer"}}',
+    'ivory:{id:"ivory",label:"Ivory Polymer",color:"#d9cfb8",metalness:0,roughness:.45,surface:"polymer"},gunmetal:{id:"gunmetal",label:"Gun Metal Gray",color:"#80848a",metalness:.5,roughness:.5},splatter:{id:"splatter",label:"Gray Splatter",color:"#54575b",metalness:0,roughness:.62,surface:"polymer"}}')
