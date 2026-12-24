@@ -55,7 +55,10 @@ var GSX_MV = {
 function gsxMvOn(t) { return !!t && t.firearmId === GSX_MV.id; }
 function gsxMvFac(t, slot) { var c = t && t.picks && typeof Ha === "function" ? Ha(t, slot) : null;   // Ha: the shotgun's lookup
   return !!(c && c.p && c.p.gsxOnlyFa === GSX_MV.id); }
-function gsxMvTry(k, fn) { try { return fn(); } catch (e) { gsxRErr("gsxMv " + k, e); return []; } }
+function gsxMvTry(k, fn) { try { return fn(); } catch (e) { gsxRErr("gsxMv " + k, e); return null; } }   // null: put() keeps the part as it was
+// the Magpul SGA picked on the Maverick (drawn after Magpul's photos in real_shotgun_sga.js)
+function gsxMvSga(t) { var c = t && t.picks && typeof Ha === "function" ? Ha(t, "stock") : null;
+  return !!(c && (c.id === "sg-st-sga" || (c.p && c.p.style === "sga"))); }
 function gsxMvDrop(x) {
   var R = GSX_MV.rcv, d = x - R.X0;
   if (d >= R.L) return [0, 0];
@@ -231,13 +234,13 @@ function gsxMvBars() {
 }
 // the stock bolt re-posed inside the new stock: from 3.5 mm behind the seam, tilted 14.6 degrees down to the rear
 // (the platform's ran level and would stand out of the lower wrist)
-function gsxMvStockBolt(kit) {
+function gsxMvStockBolt(kit, deg, y0) {
   if (!Array.isArray(kit)) return kit;
   var x1 = -1e9;
   kit.forEach(function (it) { it.geo.computeBoundingBox(); x1 = Math.max(x1, it.geo.boundingBox.max.x); });
   return kit.map(function (it) {
     var g = it.geo.clone();
-    g.translate(-x1, 30, 0); g.rotateZ(14.6 * Math.PI / 180); g.translate(-205, -20, 0);
+    g.translate(-x1, 30, 0); g.rotateZ((deg || 14.6) * Math.PI / 180); g.translate(-205, y0 || -20, 0);
     g.computeBoundingBox(); g.computeBoundingSphere();
     return { geo: g, mat: it.mat };
   });
@@ -247,7 +250,11 @@ function gsxMvStockBolt(kit) {
 // cap) and forend get theirs; the bead moves to where the photo's stands. Other stocks keep the platform drawing,
 // whose stock face is drawn for the platform receiver's longer rear.
 function gsxMvPost(res, t) {
-  if (!res || !res.parts || !gsxMvOn(t) || !gsxMvFac(t, "stock")) return;
+  // drawn with the factory stock, or with Magpul's SGA (the featured build's), whose front is drawn to this receiver's seam;
+  // other stocks are the platform's, shaped for the platform's taller, longer receiver, so the gun keeps the platform drawing
+  if (!res || !res.parts || !gsxMvOn(t)) return;
+  var fst = gsxMvFac(t, "stock"), sga = !fst && gsxMvSga(t);
+  if (!fst && !sga) return;
   var P = res.parts, by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
   var cache = function (k, fn) { return H("sg/mav/" + k, function () { return gsxMvTry(k, fn); }); };
@@ -256,9 +263,11 @@ function gsxMvPost(res, t) {
   put("receiver", cache("receiver", gsxMvRcv));
   put("trigger-group", cache("tg", gsxMvTg));
   put("trigger-pin", cache("pin", gsxMvPin));
-  var st = cache("stock", gsxMvStock);
+  var st = fst ? cache("stock", gsxMvStock) : cache("sga", gsxSgaStock);
   if (st && st.stock) { put("stock", st.stock); put("recoil-pad", st.pad); }
-  var sb = by("stock-bolt"); if (sb && sb.geo) { var sk = sb.geo; sb.geo = H("sg/mav/sbolt/" + ((sk[0] && sk[0].geo && sk[0].geo.uuid) || "x"), function () { return gsxMvStockBolt(sk); }); }
+  // the SGA's thumb notch is deep: its bolt runs 30 degrees down through the grip (at the factory stock's 14.6 it stood
+  // out of the notch)
+  var sb = by("stock-bolt"); if (sb && sb.geo) { var sk = sb.geo; sb.geo = H("sg/mav/sbolt/" + (sga ? "sga/" : "") + ((sk[0] && sk[0].geo && sk[0].geo.uuid) || "x"), function () { return sga ? gsxMvStockBolt(sk, 30, -24) : gsxMvStockBolt(sk); }); }
   put("safety", cache("safety", gsxMvSafety));                // the cross-bolt button in place of the platform's tang safety
   shift("bolt", 0, dTop);                                      // under the lower top; still fills the port, bright as on the photo
   // the bolt slide, elevator and the shell on it narrowed to 72 % as on the 590A1: their end faces and the shell's
