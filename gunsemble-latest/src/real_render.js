@@ -15,8 +15,38 @@ var GSX_PR = {
   shadowR: 5,
   fov: 21,         // a longer lens than before (26): flatter, more like a product photograph
   grain: 0.012,    // lens: luminance grain, about 1.25 levels RMS
-  sharp: 0.22, vignette: 0.12, glare: 0.10
+  sharp: 0.22, vignette: 0.12, glare: 0.10,
+  // The room (2026-12-20). Dominic's two reference reels show a black receiver as a dark grey, about 80 of 255,
+  // with every edge and pocket readable; with black between the panels ours sat near 27 and its details drowned.
+  // A soft field of light all round the gun, as in a photographer's light tent: radiance as ratios of the key,
+  // overhead, behind the camera (what a face turned to the camera reflects), behind the gun and from the floor,
+  // lr = how much brighter the camera-left half is than the right (the key's side).
+  // (Tried on the AR-15 at 2026-12-21: at 0.42/0.22 every part read as grey clay; at 0.25/0.13 a black receiver
+  // reads about 66 of 255 with every pin and edge visible, close to the reels, and still black.)
+  // flag: a black card round the lens [half width, half height in radians, depth]. Without it a polished blued
+  // slide reflected the even tent and read as satin; with it, it shows the dark middle and bright ends of a studio
+  // photograph. The card takes a little from matte parts too, so the front is 0.16 (receiver about 61 of 255).
+  dome: { top: 0.25, front: 0.16, back: 0.06, floor: 0.02, lr: 0.35, flag: [0.2, 0.3, 0.8] },
+  // ambient occlusion (the N8AO pass): strength, radius in world units (1 = 100 mm), distance falloff. With the
+  // brighter room the crevices need it stronger than before (2.6) to stay dark.
+  ao: { i: 4.5, r: 0.16, f: 0.6 },
+  // backdrop colours [corners, centre, 0.12, 0.32, 0.6 of the glow]; null = the dark studio drawn in hooks.py.
+  // Dominic chose the light grey studio (2026-12-21) from dark, mid grey, light grey and colour per build: black
+  // parts read as black against it, as in his reference reels
+  bg: ["#3d3d3c", "#8e8e8b", "#858583", "#6e6e6c", "#545453"]
 };
+// Test runs only (webdriver): other tent and occlusion values from the page address, to compare looks without a
+// rebuild: ?gsxdome=top,front,back,floor,lr[,card half width,half height,depth] (gsxdome=0 turns the tent off)
+// and ?gsxao=strength,radius,falloff and ?gsxbg=five hex colours without # (see GSX_PR.bg)
+(function gsxPrTry() {
+  try {
+    if (typeof navigator === "undefined" || !navigator.webdriver || typeof location === "undefined") return;
+    var q = new URLSearchParams(location.search), d = q.get("gsxdome"), a = q.get("gsxao");
+    if (d) { var v = d.split(",").map(Number); GSX_PR.dome = v[0] > 0 ? { top: v[0], front: v[1], back: v[2], floor: v[3], lr: v[4], flag: v[5] > 0 ? [v[5], v[6], v[7]] : null } : null; }
+    if (a) { var w = a.split(",").map(Number); GSX_PR.ao = { i: w[0], r: w[1] || GSX_PR.ao.r, f: w[2] || GSX_PR.ao.f }; }
+    var bg = q.get("gsxbg"); if (bg) GSX_PR.bg = bg.split(",").map(function (c) { return "#" + c; });
+  } catch (e) {}
+})();
 // Panels: at = centre in gun lengths (x camera right, y up, z toward the camera), size = [along, across],
 // rad = radiance relative to the key, tint = linear RGB, kind picks the falloff.
 var GSX_PR_RIG = [
@@ -49,7 +79,9 @@ function gsxPrPanel(kind, u, v) {
 // The studio as a prefiltered environment: replaces the original softbox set (PKe).
 function gsxPrEnv(renderer, size) {
   var scene = new pt.Scene(), K = GSX_PR.key;
-  scene.background = new pt.Color().setRGB(K * GSX_PR.room, K * GSX_PR.room, K * GSX_PR.room);
+  // with the tent on, the panels add their light to it (a panel's feathered edge must not cut a dark frame into it)
+  var tent = !!GSX_PR.dome, room = tent ? 0 : K * GSX_PR.room;
+  scene.background = new pt.Color().setRGB(room, room, room);
   var owned = [], D = 10;
   for (var i = 0; i < GSX_PR_RIG.length; i++) {
     var p = GSX_PR_RIG[i], upright = p.size[1] > p.size[0];
@@ -67,13 +99,39 @@ function gsxPrEnv(renderer, size) {
     for (var k = 0; k < pos.count; k++) {
       var lx = pos.getX(k) * 2, ly = pos.getY(k) * 2;
       var u = upright ? ly * sy : lx * sx, v = upright ? lx : ly * sy;
-      var f = gsxPrPanel(p.kind, u, v) * p.rad * K, rm = K * GSX_PR.room;
+      var f = gsxPrPanel(p.kind, u, v) * p.rad * K, rm = room;
       col[k * 3] = rm + f * p.tint[0]; col[k * 3 + 1] = rm + f * p.tint[1]; col[k * 3 + 2] = rm + f * p.tint[2];
     }
     geo.setAttribute("color", new pt.BufferAttribute(col, 3));
     var mat = new pt.MeshBasicMaterial({ vertexColors: true, side: pt.DoubleSide, toneMapped: false });
+    if (tent) { mat.blending = pt.AdditiveBlending; mat.transparent = true; mat.depthWrite = false; mat.depthTest = false; }
     mesh.material = mat; owned.push(geo, mat);
     scene.add(mesh);
+  }
+  var dm = GSX_PR.dome;
+  if (dm) {
+    // the tent: smooth in every direction, brightest overhead, dark below the horizon so undersides stay dark
+    var dgeo = new pt.SphereGeometry(4 * D, 64, 40), dpos = dgeo.attributes.position, dcol = new Float32Array(dpos.count * 3);
+    for (var q = 0; q < dpos.count; q++) {
+      var dx = dpos.getX(q), dy = dpos.getY(q), dz = dpos.getZ(q), dl = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+      dx /= dl; dy /= dl; dz /= dl;
+      var hz = Math.sqrt(dx * dx + dz * dz), fz = hz > 1e-4 ? 0.5 + 0.5 * dz / hz : 0.5;
+      var wall = dm.back + (dm.front - dm.back) * gsxPrSm(0, 1, fz);
+      wall *= 1 - dm.lr * 0.5 * (hz > 1e-4 ? dx / hz : 0) * hz;
+      var val = dy >= 0 ? wall + (dm.top - wall) * gsxPrSm(0.05, 0.95, dy) : wall + (dm.floor - wall) * gsxPrSm(0, 0.42, -dy);
+      // a black card round the lens, as photographers use: what a polished flat turned to the camera reflects.
+      // flag = [half width, half height (radians), depth 0..1]
+      if (dm.flag) {
+        var fax = Math.abs(Math.atan2(dx, dz)), fay = Math.abs(Math.asin(Math.max(-1, Math.min(1, dy)))), fg = dm.flag;
+        val *= 1 - fg[2] * (1 - gsxPrSm(fg[0], fg[0] + 0.18, fax)) * (1 - gsxPrSm(fg[1], fg[1] + 0.18, fay));
+      }
+      val *= K;
+      dcol[q * 3] = val * 1.01; dcol[q * 3 + 1] = val; dcol[q * 3 + 2] = val * 0.985;
+    }
+    dgeo.setAttribute("color", new pt.BufferAttribute(dcol, 3));
+    var dmat = new pt.MeshBasicMaterial({ vertexColors: true, side: pt.BackSide, toneMapped: false, depthWrite: false });
+    var dmesh = new pt.Mesh(dgeo, dmat); dmesh.renderOrder = -1;
+    owned.push(dgeo, dmat); scene.add(dmesh);
   }
   var pm = new pt.PMREMGenerator(renderer), target = pm.fromScene(scene, 0, 0.1, 100, { size: size });
   pm.dispose();
@@ -137,6 +195,10 @@ function gsxPrEnvRot(scene, cam, gl) {
 //   lay:  mot [cloud mm, value amp, rough amp, speckle mm], lot [value, hue, rough, speckle amp],
 //         mic [grain mm, grain strength, wave mm, wave strength], edg [convex mm, concave mm, bevel rough, curv],
 //         wrA [r, g, b, colour mix], wrB [metal, rough, amount, width mm], dst amount
+// (2026-12-21, with the light tent: the dark metal finishes were set for the old black room. Under the tent a
+// metal shows its own colour on every face, so blued steel read as slate blue and nitride as grey. Measured against
+// a real Glock 17 slide photographed on white (side about 41 of 255, sheen to 74) they are darker now. Blued steel
+// is blue-black, not navy: its blue is kept to about half of what it was, so it shows mostly in the sheen.)
 var GSX_PR_FAM = {
   hardcoat:  { c: "#1e1e21", m: 0, r: 0.5, ior: 1.65, set: { specularIntensity: 1, clearcoat: 0 },
                lay: { mot: [52, 0.05, 0.05, 3], lot: [0.07, 0.03, 0.04, 0], mic: [0.11, 0.06, 16, 0.014], edg: [1.7, 0.9, 0.22, 1], wrA: [0.42, 0.43, 0.44, 1], wrB: [1, 0.5, 1, 0.3], dst: 1 } },
@@ -148,15 +210,16 @@ var GSX_PR_FAM = {
                lay: { mot: [45, 0.04, 0.04, 3], lot: [0.06, 0.03, 0.04, 0], mic: [0.14, 0.07, 0, 0], edg: [0.5, 0.35, 0.15, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 0.8, 0.5], dst: 1 } },
   phosphate: { c: "#3a3b39", m: 0, r: 0.8, ior: 1.5, set: { specularIntensity: 1, clearcoat: 0 },
                lay: { mot: [26, 0.16, 0.07, 3.2], lot: [0.08, 0.02, 0.04, 0.07], mic: [0.09, 0.12, 0, 0], edg: [0.34, 0.25, 0.2, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 1.2, 0.7], dst: 1 } },
-  parker:    { c: "#50544e", m: 0, r: 0.78, ior: 1.5, set: { specularIntensity: 1, clearcoat: 0 },
+  // (12-24) darker and nearly neutral, as on Mossberg's photo of the Parkerized 590A1 (it was a zinc-green grey)
+  parker:    { c: "#36383b", m: 0, r: 0.76, ior: 1.5, set: { specularIntensity: 1, clearcoat: 0 },
                lay: { mot: [26, 0.16, 0.07, 3.2], lot: [0.08, 0.02, 0.04, 0.07], mic: [0.09, 0.12, 0, 0], edg: [0.4, 0.3, 0.2, 1], wrA: [0.235, 0.24, 0.25, 1], wrB: [1, 0.4, 1.3, 0.8], dst: 1 } },
-  nitride:   { c: "#47484c", m: 1, r: 0.34, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
+  nitride:   { c: "#343539", m: 1, r: 0.32, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
                lay: { mot: [48, 0.04, 0.045, 3], lot: [0.05, 0.02, 0.03, 0], mic: [0.08, 0.04, 0, 0], edg: [0.5, 0.3, 0.1, 1], wrA: [1.04, 1.04, 1.04, -1], wrB: [1, 0.22, 1, 0.9], dst: 0.6 } },
-  blackox:   { c: "#3a3b3f", m: 1, r: 0.4, ior: 1.5, set: { specularIntensity: 1 },
+  blackox:   { c: "#2d2e31", m: 1, r: 0.38, ior: 1.5, set: { specularIntensity: 1 },
                lay: { mot: [30, 0.05, 0.04, 3], lot: [0.06, 0.02, 0.04, 0], mic: [0.08, 0.04, 0, 0], edg: [0.22, 0.2, 0.1, 1], wrA: [1.06, 1.06, 1.06, -1], wrB: [1, 0.24, 1, 0.5], dst: 0.6 } },
-  blued:     { c: "#4a5262", m: 1, r: 0.16, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1, anisotropy: 0.15 },
+  blued:     { c: "#2d3138", m: 1, r: 0.16, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1, anisotropy: 0.15 },
                lay: { mot: [40, 0.04, 0.02, 3], lot: [0.04, 0.03, 0.02, 0], mic: [0.05, 0.03, 22, 0.004], edg: [0.6, 0.35, 0.02, 1], wrA: [0.32, 0.34, 0.36, 0.8], wrB: [1, 0.2, 0.9, 1.3], dst: 0.5 } },
-  rustblue:  { c: "#3b3f47", m: 1, r: 0.44, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
+  rustblue:  { c: "#2c2f35", m: 1, r: 0.42, ior: 1.5, set: { clearcoat: 0, specularIntensity: 1 },
                lay: { mot: [40, 0.05, 0.04, 3], lot: [0.05, 0.03, 0.03, 0], mic: [0.08, 0.06, 0, 0], edg: [0.5, 0.3, 0.1, 1], wrA: [0.32, 0.34, 0.36, 0.8], wrB: [1, 0.3, 0.9, 1.0], dst: 0.6 } },
   stainB:    { c: "#cbc8c1", m: 1, r: 0.3, ior: 1.5, set: { specularIntensity: 1 },
                lay: { mot: [45, 0.02, 0.05, 3], lot: [0.03, 0.01, 0.04, 0], mic: [0.06, 0.05, 0, 0], edg: [0.45, 0.3, 0.06, 1], wrA: [1.05, 1.05, 1.05, -1], wrB: [1, 0.2, 0.6, 0.6], dst: 0.5 } },
@@ -172,8 +235,22 @@ var GSX_PR_FAM = {
                lay: { mot: [40, 0.03, 0.04, 3], lot: [0.03, 0.01, 0.03, 0], mic: [0.1, 0.06, 0, 0], edg: [0.35, 0.25, 0.08, 1], wrA: [1, 1, 1, -1], wrB: [1, 0.25, 0, 0.3], dst: 0.6 } },
   polymer:   { c: null, m: 0, r: 0.64, ior: 1.5, set: { specularIntensity: 1, sheen: 0.2, sheenRoughness: 0.5, sheenColor: "#9a9a9a" },
                lay: { mot: [38, 0.07, 0.05, 3], lot: [0.07, 0.02, 0.04, 0], mic: [0.17, 0.16, 0, 0], edg: [1.1, 0.8, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.4, 0.9, 1.4], dst: 1.4 } },
+  // splatter-painted moulding (Ruger's gray splatter stocks): matte like the polymer, a little rougher; the web of light
+  // veins over the dark base is drawn by gsxSplat in the shader (GSX_PR_SPLAT)
+  splatter:  { c: null, m: 0, r: 0.68, ior: 1.5, set: { specularIntensity: 0.9, sheen: 0.15, sheenRoughness: 0.5, sheenColor: "#8a8a8a" },
+               lay: { mot: [38, 0.05, 0.05, 3], lot: [0.05, 0.02, 0.04, 0], mic: [0.17, 0.14, 0, 0], edg: [1.1, 0.8, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.4, 0.9, 1.4], dst: 1.4 } },
   rubber:    { c: null, m: 0, r: 0.87, ior: 1.5, set: { specularIntensity: 1, sheen: 0.35, sheenRoughness: 0.6, sheenColor: "#5c5c5e" },
                lay: { mot: [30, 0.09, 0.04, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.2, 0.14, 0, 0], edg: [2.0, 1.2, 0.2, 1], wrA: [1.1, 1.1, 1.1, -1], wrB: [0, 0.62, 0.7, 2.2], dst: 1.6 } },
+  // nylon webbing (slings): matte, with the soft grey sheen woven nylon shows towards the light
+  webbing:   { c: "#333337", m: 0, r: 0.74, ior: 1.5, set: { specularIntensity: 0.85, sheen: 0.7, sheenRoughness: 0.5, sheenColor: "#6e6e74" },
+               lay: { mot: [24, 0.08, 0.05, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.2, 0.12, 0, 0], edg: [2.0, 1.2, 0.2, 1], wrA: [1.12, 1.12, 1.12, -1], wrB: [0, 0.5, 0.8, 2.0], dst: 2.0 } },
+  // cotton canvas (the AK's factory sling): flatter than nylon, the sheen dull, the dye a little uneven
+  canvas:    { c: "#2c2c2a", m: 0, r: 0.86, ior: 1.5, set: { specularIntensity: 0.6, sheen: 0.55, sheenRoughness: 0.7, sheenColor: "#5e5e5a" },
+               lay: { mot: [20, 0.1, 0.06, 3], lot: [0.06, 0.02, 0.03, 0], mic: [0.24, 0.12, 0, 0], edg: [2.0, 1.2, 0.15, 1], wrA: [1.14, 1.14, 1.12, -1], wrB: [0, 0.6, 0.9, 2.0], dst: 2.2 } },
+  // oiled leather (slings, straps): deep brown with a satin sheen, tone that wanders over a few centimetres, a fine
+  // pebble grain, edges darker and glossier where hands rub them
+  leather:   { c: "#4a2c1a", m: 0, r: 0.52, ior: 1.5, set: { specularIntensity: 0.9, sheen: 0.45, sheenRoughness: 0.55, sheenColor: "#7a5a44", clearcoat: 0.12, clearcoatRoughness: 0.45 },
+               lay: { mot: [16, 0.1, 0.08, 2], lot: [0.08, 0.04, 0.04, 0.03], mic: [0.3, 0.16, 0, 0], edg: [1.6, 1.0, 0.12, 1], wrA: [0.74, 0.7, 0.66, -1], wrB: [0, 0.36, 0.9, 1.5], dst: 0.8 } },
   wood:      { c: null, m: 0, r: null, ior: 1.5, set: {},
                lay: { mot: [70, 0.05, 0.04, 3], lot: [0.06, 0.03, 0.03, 0], mic: [0, 0, 0, 0], edg: [2.6, 1.5, 0.08, 1], wrA: [1.12, 1.1, 1.06, -1], wrB: [0, 0.4, 0.5, 3], dst: 1 } },
   plain:     { c: null, m: null, r: null, ior: null, set: {},
@@ -187,6 +264,7 @@ function gsxPrFamily(key, id, look) {
   if (fin) {
     if (look.albedo === "walnut" || look.albedo === "birch" || look.albedo === "laminate" || /walnut|rosewood|birch|lam/.test(fin)) return "wood";
     if (fin === "rubber") return "rubber";
+    if (fin === "splatter") return "splatter";
     if (fin === "g10" || fin === "ivory") return "plain";
     if (z === "furniture" || z === "frame" || z === "grips") return fin === "camo" ? "cerakote" : "polymer";
     var alloy = z === "receiver" || z === "handguard";
@@ -203,6 +281,13 @@ function gsxPrFamily(key, id, look) {
   switch (key) {
     case "black": return "hardcoatM";
     case "redAnodized": return "hardcoatC";
+    case "gsxAnodBlue": return "metalC";   // coloured anodizing over aluminium (CZ Shadow 2 grips, real_hammer.js)
+    case "gsxPivot": return "metalC";      // the Scout Light Pro's bare pivot sleeve (src/real_ar.js)
+    case "gsxNitride": return "nitride";   // the MBUS Pro's nitrided steel (src/real_ar.js)
+    case "gsxTanAnod": return "hardcoatC"; // the Aimpoint LRP mount's tan throw lever (src/real_ar.js)
+    case "gsxSatin": return "metalC";     // the M1A's satin steel bolt (src/real_classic_rcv.js)
+    case "gsxBerBbl": return "cerakote";  // the M9A4's tan barrel (src/real_hammer_ber.js)
+    case "gsxPs90Grey": return "polymer";  // the grey band along the PS90's receiver (src/real_bullpup_ps90.js)
     case "steel": case "steelCheck": return "phosphate";
     case "parkerized": return "parker";
     case "steelBright": return "bright";
@@ -214,6 +299,9 @@ function gsxPrFamily(key, id, look) {
     case "wood": return "wood";
     case "polymer": return "polymer";
     case "rubber": return "rubber";
+    case "webbing": return "webbing";
+    case "leather": return "leather";
+    case "canvas": return "canvas";
     default: return look.metalness >= 0.8 ? "metalC" : "plain";
   }
 }
@@ -236,9 +324,17 @@ function gsxPrLook(look, key, id) {
   // keys that carry their own texture keep it
   if (key === "steelCheck") { o.normal = "knurl"; o.normalScale = 1; }
   if (key === "frameTex") { o.normal = "pebble"; o.normalScale = 0.8; o.roughness = 0.7; }
+  // the finish's tiled G10 map (a fine pyramid grid) stays where a part draws no pattern of its own; under a drawn
+  // pattern it laid a second grid over the first (the 1911 and revolver G10 grips, Kimber's G10)
+  if (o.normal === "g10") o.gsxTxCl = 1;
   if (GSX_PR_ZONEBASE[key] && look.normal) { o.normal = look.normal; o.normalScale = look.normalScale; if (look.albedo) o.albedo = look.albedo; }
   if (fam === "phosphate" || fam === "parker") { o.albedo = undefined; }
   if (fam === "stainB") { o.anisotropy = 0.6; }
+  if (fam === "wood") {
+    var sp = gsxPrWoodSp(key, id, look);
+    o.gsxWood = sp; o.color = GSX_PR_WOOD[sp].c; o.clearcoat = GSX_PR_WOOD[sp].cc[0]; o.clearcoatRoughness = GSX_PR_WOOD[sp].cc[1]; o.specularIntensity = 0.5;
+    if (o.normal === "woodNormal") { o.normal = undefined; o.normalScale = undefined; }
+  }
   if (key === "gold") { o.color = "#c9a04a"; o.roughness = 0.25; }
   if (fam === "polymer" && (id === "polymer" || /:black$/.test(id))) o.color = "#2c2c2e";
   if (fam === "rubber" && (id === "rubber" || /:rubber$/.test(id) || /:black$/.test(id))) o.color = "#262628";
@@ -282,7 +378,9 @@ var GSX_PR_G1 = [
 var GSX_PR_VPARS = [
   "attribute vec4 gsxE;", "attribute vec4 gsxN0;", "attribute vec4 gsxN1;", "attribute vec4 gsxN2;", "attribute vec4 gsxTx;", "attribute vec2 gsxCv;",
   "varying vec4 vGsxE;", "varying vec4 vGsxN0;", "varying vec4 vGsxN1;", "varying vec4 vGsxN2;", "varying vec4 vGsxT;",
-  "varying vec3 vGsxP;", "varying vec3 vGsxW;", "varying vec2 vGsxC;", "varying vec3 vGsxAx;", "varying vec3 vGsxAz;", ""
+  "varying vec3 vGsxP;", "varying vec3 vGsxW;", "varying vec2 vGsxC;", "varying vec3 vGsxAx;", "varying vec3 vGsxAz;",
+  // wood: the grain axis of the part's blank and a point on its pith (see gsxPrWoodGeo), and the object normal
+  "#ifdef GSX_PR_WOOD", "attribute vec4 gsxWa; attribute vec4 gsxWo; varying vec4 vGsxWa; varying vec4 vGsxWo; varying vec3 vGsxNo;", "#endif", ""
 ].join("\n");
 var GSX_PR_VMAIN = [
   "#include <begin_vertex>",
@@ -293,7 +391,93 @@ var GSX_PR_VMAIN = [
   "#ifdef USE_INSTANCING",
   "  gAx = mat3( instanceMatrix ) * gAx; gAz = mat3( instanceMatrix ) * gAz;",
   "#endif",
-  "  vGsxAx = normalize( mat3( modelViewMatrix ) * gAx ); vGsxAz = normalize( mat3( modelViewMatrix ) * gAz ); }", ""
+  "  vGsxAx = normalize( mat3( modelViewMatrix ) * gAx ); vGsxAz = normalize( mat3( modelViewMatrix ) * gAz ); }",
+  "#ifdef GSX_PR_WOOD", "vGsxWa = gsxWa; vGsxWo = gsxWo; vGsxNo = objectNormal;", "#endif", ""
+].join("\n");
+// Wood, carved out of a real blank (2026-12-21). A stock is cut from a log: the growth rings are cylinders round
+// the tree's pith, which lies outside the part and runs along its length. The surface of the part cuts through
+// those cylinders, so the ring lines run straight along a flat face, sweep into long arches where the face turns,
+// and close into ovals on a rounded comb or grip, the way they do on a real stock. Rings come in lighter and darker
+// groups of years; walnut adds dark streaks along the grain and open pores in the light part of each ring; end
+// grain soaks up more finish and goes dark. Laminated stocks are 1/16 in (1.6 mm) birch veneers, dyed and glued
+// with epoxy (Gun Digest, "Laying the Wood"), stacked across the gun: wherever the shaped surface cuts through
+// the stack the plies show as contour bands with a thin dark glue line between them. Everything is fixed to the
+// part, so the grain stays put as the gun turns, and anything smaller than a pixel fades to its average instead
+// of shimmering. The colour of the finish the user picked is the average; the lite tier keeps the tiled texture.
+var GSX_PR_WOODF = [
+  "#ifdef GSX_PR_WOOD",
+  "varying vec4 vGsxWa; varying vec4 vGsxWo; varying vec3 vGsxNo;",
+  // A: ring spacing (mm), latewood, ring-group bands, streaks; B: latewood tint, fibres; C: streak tint, pores;
+  // D: ply thickness (mm, 0 = solid wood), glue line (share of a ply), ply tone spread, roughness;
+  // E: glue tint, share of dark plies; F: dark ply tint, end grain darkening
+  "uniform vec4 gsxWdA; uniform vec4 gsxWdB; uniform vec4 gsxWdC; uniform vec4 gsxWdD; uniform vec4 gsxWdE; uniform vec4 gsxWdF; uniform float gsxWdL;",
+  "float gsxWH( float n ) { return fract( sin( n * 91.345 + 47.853 ) * 43758.5453 ); }",
+  // box-filtered coverage of a line of half width hw at distance d, for a pixel fw wide (all in the same units)
+  "float gsxWLine( float d, float hw, float fw ) { float o = max( 0.0, min( d + 0.5 * fw, hw ) - max( d - 0.5 * fw, - hw ) ); return mix( o / fw, 2.0 * hw, smoothstep( 0.35, 0.8, fw ) ); }",
+  "vec3 gsxWood( vec3 p, vec3 no, inout float rough ) {",
+  "  vec3 A = vGsxWa.xyz; vec3 p0 = vGsxWo.xyz; float al = dot( A, A );",
+  "  if ( al < 0.25 ) { A = vec3( 1.0, 0.0, 0.0 ); p0 = vec3( 0.0, - 180.0, 120.0 ); } else A *= inversesqrt( al );",
+  "  float sd = floor( vGsxWo.w + 0.5 ) + 1.0;",
+  "  vec3 q = p - p0; float u = dot( q, A ); vec3 qp = q - u * A; float r = length( qp );",
+  "  float px = length( fwidth( p ) ) + 1e-4;",
+  // noise stretched along the grain: its features run 8 and 24 times longer along the grain than across it
+  "  vec3 s8 = qp + A * ( u * 0.125 ); vec3 s24 = qp + A * ( u / 24.0 );",
+  "  vec3 m = vec3( 1.0 ); float ph = 0.0;",
+  // laminate: which ply this is; each veneer has its own tone and its own rings
+  "  if ( gsxWdD.x > 0.0 ) {",
+  "    vec3 N = vec3( 0.0, 0.0, 1.0 ) - A * A.z; N = dot( N, N ) > 0.01 ? normalize( N ) : vec3( 0.0, 1.0, 0.0 );",
+  "    float zw = ( gsxNzS( s8 / 40.0 + vec3( sd + 50.0 ) ).r - 0.5 ) * 1.4;",
+  "    float z = ( dot( q, N ) + zw ) / gsxWdD.x; float fz = fwidth( z ); float zi = floor( z ); float zf = fract( z );",
+  "    float h = gsxWH( zi + sd * 7.0 ); ph = h * 37.0;",
+  "    float h2 = gsxWH( zi * 1.7 + sd );",
+  "    vec3 pm = h < gsxWdE.w ? gsxWdF.rgb * ( 0.9 + 0.2 * h2 ) : vec3( ( h < gsxWdE.w + 0.4 ? 1.0 + gsxWdD.z : 1.0 - 0.3 * gsxWdD.z ) * ( 0.95 + 0.1 * h2 ) );",
+  "    vec3 pAv = mix( vec3( 1.0 + 0.22 * gsxWdD.z ), gsxWdF.rgb, gsxWdE.w );",
+  "    m *= mix( pm, pAv, smoothstep( 0.3, 0.8, fz ) );",
+  "    m *= mix( vec3( 1.0 ), gsxWdE.rgb, gsxWLine( min( zf, 1.0 - zf ), 0.5 * gsxWdD.y, max( fz, 1e-4 ) ) );",
+  "  }",
+  // growth rings: the distance from the pith, wandering a little
+  "  float wv = ( gsxNzS( s8 / 26.0 + vec3( sd ) ).r - 0.5 ) * 5.0 + ( gsxNzS( s8 / 7.0 + vec3( sd + 17.0 ) ).g - 0.5 ) * 1.2;",
+  "  float x = ( r + wv ) / ( gsxWdA.x * vGsxWa.w ); x += 1.8 * ( gsxNzS( vec3( x / 6.0, sd + 2.0, 0.5 ) ).r - 0.5 ) + ph; float fx = fwidth( x ); float t = fract( x );",
+  "  float yr = floor( x ); float ky = 0.45 + 1.1 * gsxWH( yr + sd * 3.0 );",
+  "  float e = clamp( fx * 1.5, 0.04, 0.5 );",
+  "  float late = smoothstep( 0.5, 0.93, t ) * ( 1.0 - smoothstep( 1.0 - e, 1.0, t ) );",
+  "  late = mix( late, 0.25, smoothstep( 0.25, 0.7, fx ) );",
+  "  float rl = gsxWLine( 1.0 - t, 0.07, max( fx, 1e-4 ) ) + gsxWLine( t, 0.02, max( fx, 1e-4 ) );",
+  // rings come in groups of lighter and darker years
+  "  float band = gsxNzS( vec3( x * 0.22, sd + u / 300.0, 3.5 ) ).r - 0.5 + 0.6 * ( gsxNzS( vec3( x * 0.7, sd + 7.0, 9.5 ) ).g - 0.5 );",
+  // streaks of colour along the grain, across the rings
+  "  float stk = smoothstep( 0.46, 0.78, gsxNzS( s24 / 5.0 + vec3( sd + 31.0 ) ).b ) * ( 0.6 + 0.4 * smoothstep( 0.3, 0.7, gsxNzS( s8 / 18.0 + vec3( sd + 44.0 ) ).a ) );",
+  // fibres: fine lines along the grain, only drawn where a pixel is smaller than they are
+  "  float fib = ( gsxNzL( ( qp + A * ( u * 0.06 ) ) / 0.22 + vec3( sd ) ).a - 0.5 ) * ( 1.0 - smoothstep( 0.08, 0.3, px ) );",
+  "  m *= mix( vec3( 1.0 ), gsxWdB.rgb, min( 1.0, ( late * gsxWdA.y + rl * gsxWdA.y * 1.2 ) * mix( 1.0, ky, 1.0 - smoothstep( 0.25, 0.7, fx ) ) ) );",
+  "  m *= 1.0 + 2.0 * gsxWdA.z * band;",
+  "  float zt = gsxNzS( s8 / 55.0 + vec3( sd + 61.0 ) ).g - 0.5;",
+  "  m *= ( 1.0 + 1.5 * gsxWdA.z * zt ) * vec3( 1.0 + 0.25 * zt * gsxWdA.z, 1.0, 1.0 - 0.3 * zt * gsxWdA.z );",
+  "  m *= mix( vec3( 1.0 ), gsxWdC.rgb, stk * gsxWdA.w );",
+  "  m *= 1.0 + gsxWdB.w * fib;",
+  // open pores: dashes along the grain a seventh of a millimetre wide, most of them in the early part of each ring.
+  // Up close each one is drawn (a short tube cut by the surface); further off they are only a slight darkening
+  "  float pk = gsxWdC.w > 0.03 ? 1.0 - smoothstep( 0.09, 0.16, px ) : 0.0;",
+  "  if ( pk > 0.0 ) {",
+  "    vec3 P = q / 0.4 + A * ( u * ( 1.0 / 3.0 - 1.0 / 0.4 ) ); vec3 ci = floor( P - 0.5 ); float pw = 0.5 * px / 0.4; float pv = 0.0;",
+  "    for ( int k = 0; k < 8; k ++ ) {",
+  "      vec3 c = ci + vec3( float( k & 1 ), float( ( k >> 1 ) & 1 ), float( ( k >> 2 ) & 1 ) );",
+  "      vec4 rr = textureLod( gsxNz, ( c + 0.5 + vec3( sd * 5.0 ) ) / 64.0, 0.0 );",
+  "      if ( rr.a > 0.25 + 0.6 * ( 1.0 - late ) ) continue;",
+  "      vec3 d = P - c - rr.xyz; float al = abs( dot( d, A ) ); float dp = length( d - dot( d, A ) * A );",
+  "      float rp = 0.12 + 0.08 * rr.x;",
+  "      pv = max( pv, ( 1.0 - smoothstep( rp - pw, rp + pw, dp ) ) * ( 1.0 - smoothstep( 0.2, 0.32 + pw, al ) ) );",
+  "    }",
+  "    m *= mix( vec3( 1.0 ), vec3( 0.34, 0.28, 0.26 ), pv * pk );",
+  "  }",
+  "  m *= 1.0 - gsxWdC.w * ( 1.0 - late ) * ( 1.0 - pk );",
+  // end grain drinks the finish: darker and duller
+  "  float eg = smoothstep( 0.55, 0.92, abs( dot( no, A ) ) );",
+  "  m *= 1.0 - gsxWdF.w * eg;",
+  "  rough = gsxWdD.w + 0.06 * gsxWdA.y * ( 1.0 - late ) + 0.2 * eg;",
+  "  return m;",
+  "}",
+  "#endif"
 ].join("\n");
 var GSX_PR_FPARS = [
   "varying vec4 vGsxE; varying vec4 vGsxN0; varying vec4 vGsxN1; varying vec4 vGsxN2; varying vec3 vGsxP; varying vec3 vGsxW; varying vec4 vGsxT; varying vec2 vGsxC;",
@@ -309,8 +493,8 @@ var GSX_PR_FPARS = [
   "  return t * inversesqrt( max( dot( t, t ), 1e-8 ) );",
   "}",
   "uniform vec4 gsxRig; uniform vec4 gsxGlob; uniform highp sampler3D gsxNz;",
-  "uniform vec4 gsxMot; uniform vec4 gsxLotA; uniform vec4 gsxMic; uniform vec4 gsxEdg; uniform vec4 gsxWrA; uniform vec4 gsxWrB; uniform vec4 gsxDst;",
-  "float gsxS = 1.0; float gsxTop = 1.0; float gsxOccS = 1.0; float gsxOccD = 1.0; float gsxSpecK = 1.0; vec3 gsxLd = vec3( 0.0, 1.0, 0.0 );",
+  "uniform vec4 gsxMot; uniform vec4 gsxLotA; uniform vec4 gsxMic; uniform vec4 gsxEdg; uniform vec4 gsxWrA; uniform vec4 gsxWrB; uniform vec4 gsxDst; uniform float gsxTxCl;",
+  "float gsxTxPx = 0.1; float gsxS = 1.0; float gsxTop = 1.0; float gsxOccS = 1.0; float gsxOccD = 1.0; float gsxSpecK = 1.0; float gsxCcK = 1.0; vec3 gsxLd = vec3( 0.0, 1.0, 0.0 );",
   "vec3 gsxGlN = vec3( 0.0, 0.0, 1.0 ); vec3 gsxGlD = vec3( 1.0, 0.0, 0.0 ); vec2 gsxGlA = vec2( 0.0 );",
   "#define GSX_SH_N 10",
   GSX_PR_G1,
@@ -332,13 +516,62 @@ var GSX_PR_FPARS = [
   "  }",
   "  return vec4( grad / pitch, best );",
   "}",
+  // 0 BCM's moulded squiggles (the Gunfighter grips' panels): thin raised curls packed close and lying over one
+  // another, as on the real grips: each an arc of a circle about a pitch across with a gap in it, two to every cell of
+  // a jittered lattice one pitch wide, drawn in the plane the angle picks (0 x-y, 10 z-y, 20 x-z)
+  "float gsxWorm( vec3 p, float pitch, float pl ) {",
+  "  vec2 q = ( pl < 5.0 ? p.xy : ( pl < 15.0 ? p.zy : p.xz ) ) / pitch; vec2 ci = floor( q ); float hm = 0.0;",
+  "  for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) for ( int k = 0; k < 2; k ++ ) {",
+  "    vec2 c = ci + vec2( float( i ), float( j ) );",
+  "    vec4 r = textureLod( gsxNz, ( vec3( c, 9.0 + 23.0 * float( k ) ) + 0.5 ) / 64.0, 0.0 );",
+  "    vec2 d = q - c - 0.1 - 0.8 * r.xy; float w = abs( length( d ) - 0.42 - 0.33 * r.z ) / 0.11;",
+  "    if ( w >= 1.0 ) continue;",
+  "    float da = abs( mod( atan( d.y, d.x ) - 6.2831853 * r.w + 3.14159265, 6.2831853 ) - 3.14159265 );",
+  "    w = 1.0 - w * w; hm = max( hm, w * w * smoothstep( 0.7, 1.2, da ) );",
+  "  }",
+  "  return hm;",
+  "}",
+  // 7 moulded stone (Magpul's grip panels): flat cells of a jittered lattice, one pitch apart, parted by narrow
+  // grooves; each cell sits a little higher or lower than its neighbours. The grooves never get thinner than about
+  // a pixel (gsxTxPx is a pixel in mm), so far away they soften instead of flickering.
+  "vec2 gsxH2( vec2 p ) { return 0.5 + 0.42 * sin( 6.2831853 * fract( sin( vec2( dot( p, vec2( 127.1, 311.7 ) ), dot( p, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 ) ); }",
+  "float gsxStone( vec2 sp, float pit ) {",
+  "  vec2 sn = floor( sp ); vec2 sf = sp - sn; vec2 mr = vec2( 0.0 ); vec2 mg = vec2( 0.0 ); float md = 8.0;",
+  "  for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) {",
+  "    vec2 g = vec2( float( i ), float( j ) ); vec2 r = g + gsxH2( sn + g ) - sf; float dd = dot( r, r );",
+  "    if ( dd < md ) { md = dd; mr = r; mg = g; }",
+  "  }",
+  "  float ed = 8.0;",
+  "  for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) {",
+  "    vec2 g = mg + vec2( float( i ), float( j ) ); vec2 r = g + gsxH2( sn + g ) - sf; vec2 dr = r - mr;",
+  "    if ( dot( dr, dr ) > 1e-5 ) ed = min( ed, dot( 0.5 * ( mr + r ), normalize( dr ) ) );",
+  "  }",
+  "  vec2 ci = sn + mg; float hc = fract( sin( dot( ci, vec2( 41.37, 289.13 ) ) ) * 15731.743 );",
+  "  float gw = max( 0.06, 0.9 * gsxTxPx / pit );",
+  "  return smoothstep( 0.0, gw, ed ) * ( 0.78 + 0.22 * hc ) - 0.18 * dot( mr, mr );",
+  "}",
+  // 8, 9 diamond knurl on a round part: two sets of helical grooves crossing, a whole number of diamonds round the
+  // part so the pattern closes on itself. 8: axis along x through (y = q.y, z = 0); 9: axis along z through
+  // (x = 0, y = q.y); 10 to 150: axis along x through (y = q.y, z = q.x - 100), for a part whose axis is off the
+  // middle (the Scout Light Pro beside its rail); over 150: axis along z through (x = q.x - 200, y = q.y), for a knob
+  // on a side away from the part's origin (the Aimpoint T-2's intensity knob). q.z packs the count round the part
+  // (thousands) and the pitch along it
+  "float gsxKnurl( vec3 p, vec3 q ) {",
+  "  bool kx = q.x < 8.5 || ( q.x > 9.5 && q.x < 150.0 ); float kz = kx && q.x > 9.5 ? q.x - 100.0 : 0.0; float ko = q.x > 150.0 ? q.x - 200.0 : 0.0;",
+  "  vec2 c = kx ? vec2( p.y - q.y, p.z - kz ) : vec2( p.y - q.y, p.x - ko ); float s = kx ? p.x : p.z;",
+  "  float n = floor( q.z / 1000.0 ); float pit = q.z - n * 1000.0;",
+  "  float th = atan( c.y, c.x ) * n / 6.2831853; vec2 g = abs( fract( vec2( s / pit + th, s / pit - th ) ) - 0.5 ) * 2.0;",
+  "  return 1.0 - max( g.x, g.y );",
+  "}",
   // the pattern lies in the side plane (x, y); an angle of 10 or 20 more puts it in the end plane (z, y) or the
   // top plane (x, z) instead, for faces that look along the barrel or up
   "float gsxTxH( vec3 p, vec3 q ) {",
+  "  if ( q.x > 7.5 ) return gsxKnurl( p, q );",
   "  vec2 pp = p.xy; float qa = q.y; if ( qa > 15.0 ) { pp = p.xz; qa -= 20.0; } else if ( qa > 5.0 ) { pp = p.zy; qa -= 10.0; }",
   "  float ca = cos( qa ); float sa = sin( qa ); float u = pp.x * ca + pp.y * sa; float v = pp.y * ca - pp.x * sa;",
   "  if ( q.x < 2.5 ) { vec2 t = vec2( u * 0.883 - v * 0.469, u * 0.883 + v * 0.469 ) / q.z; t = 1.0 - abs( 2.0 * fract( t ) - 1.0 ); return min( t.x, t.y ); }",
   // 5 honeycomb: six-sided pockets with walls between them; 4 a square grid of small dimples
+  "  if ( q.x > 6.5 ) return gsxStone( vec2( u, v ) / q.z, q.z );",
   "  if ( q.x > 4.5 ) {",
   "    vec2 hp = vec2( u, v ) / q.z; vec2 hr = vec2( 1.0, 1.7320508 ); vec2 ha = mod( hp, hr ) - hr * 0.5; vec2 hb = mod( hp - hr * 0.5, hr ) - hr * 0.5;",
   "    vec2 hg = dot( ha, ha ) < dot( hb, hb ) ? ha : hb; return smoothstep( 0.36, 0.43, max( abs( hg.x ), abs( hg.x ) * 0.5 + abs( hg.y ) * 0.8660254 ) );",
@@ -346,6 +579,45 @@ var GSX_PR_FPARS = [
   "  if ( q.x > 3.5 ) { vec2 dg = abs( fract( vec2( u, v ) / q.z ) - 0.5 ); return smoothstep( 0.2, 0.3, max( dg.x, dg.y ) ); }",
   "  float r = 0.5 + 0.5 * cos( 6.2832 * v / q.z ); return r * r * ( 3.0 - 2.0 * r );",
   "}",
+  // 6 woven webbing (slings): a 2/2 twill of round yarns. p = (along, across) the strap in mm, carried by the zone
+  // itself, so the weave follows the strap round its curve. Warp yarns run along the strap 0.8 mm apart; each floats
+  // over two picks (0.62 mm each) and the float steps one pick per yarn, so the floats line up in diagonal ribs
+  "float gsxWeave( vec2 p ) {",
+  "  float y = p.y / 0.8; float yi = floor( y ); float yf = fract( y ) * 2.0 - 1.0;",
+  "  float x = p.x / 0.62 + yi; float k = fract( x * 0.25 ) * 4.0;",
+  "  float up = smoothstep( 0.0, 0.35, k ) * smoothstep( 2.35, 2.0, k );",
+  "  float hw = sqrt( max( 1.0 - yf * yf, 0.0 ) ) * ( 0.75 + 0.25 * sin( 3.14159 * clamp( k * 0.5, 0.0, 1.0 ) ) );",
+  "  float xf = fract( x ) * 2.0 - 1.0; float hf = 0.6 * sqrt( max( 1.0 - xf * xf, 0.0 ) );",
+  "  float j = fract( sin( dot( vec2( yi, floor( x ) ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );",
+  "  return mix( hf, hw, up ) * ( 0.86 + 0.14 * j );",
+  "}",
+  // Types 1006 to 1008 (the striker frame's; drawn here as 6 to 8 after taking off 1000) are moulded patterns that
+  // follow a curved surface, so a vertex carries the pattern's own coordinates (mm, across and along) where the
+  // other types carry an angle and a pitch: 6 square flat-topped studs 2.2 mm apart, 7 the same with every other
+  // column half a pitch along, 8 one channel along the surface at across = 0. x = height from 0 to 1, y = how open the place is (0 against a stud's foot or in the channel).
+  // 9 (1009) the CZ Shadow 2's grip panels: two sets of curved grooves (arcs of circles) crossing, p = each set's
+  // distance from its centre in pitches, worked out from the point itself where the pattern is drawn (centres fixed
+  // there; carried by the vertices, the curve broke into facets on the thinned mesh's large triangles); the lines
+  // stand as thin ridges round pyramidal pockets
+  // 10 (1010) Kimber's gray and black G10 (the KDS9c's panels): two sets of arcs as in 9, 4.6 and 4.0 mm apart, cut
+  // as V-grooves 1 mm across that cut through the black top layer into the grey; the cells between keep the black top
+  // layer with a fine cross-hatch (0.9 mm) that fades out before it is too small to draw
+  "vec2 gsxStud( vec2 p, float ty ) {",
+  "  if ( ty > 9.5 ) { vec2 f = fract( p ); vec2 d = min( f, 1.0 - f ) * vec2( 4.6, 4.0 ); float h = smoothstep( 0.0, 0.5, min( d.x, d.y ) );",
+  "    vec2 c = fract( p * vec2( 4.6, 4.0 ) / 0.9 ); vec2 e = min( c, 1.0 - c ) * 0.9; float k = 1.0 - smoothstep( 0.0, 0.16, min( e.x, e.y ) );",
+  "    h -= 0.12 * k * h * ( 1.0 - smoothstep( 0.2, 0.33, gsxTxPx ) ); return vec2( h, 0.55 + 0.45 * h ); }",
+  "  if ( ty > 8.5 ) { vec2 t = 1.0 - abs( 2.0 * fract( p ) - 1.0 ); float h = 1.0 - min( t.x, t.y ); return vec2( h, h ); }",
+  "  if ( ty > 7.5 ) { float g = smoothstep( 0.32, 0.78, abs( p.x ) ); return vec2( g, g ); }",
+  "  vec2 d;",
+  "  if ( ty > 6.5 ) { float c = floor( p.x / 2.2 + 0.5 ); d = vec2( p.x - c * 2.2, ( fract( p.y / 2.2 - 0.5 * mod( c, 2.0 ) + 0.5 ) - 0.5 ) * 2.2 ); }",
+  "  else d = ( fract( p / 2.2 ) - 0.5 ) * 2.2;",
+  "  d *= d; float m = sqrt( sqrt( d.x * d.x + d.y * d.y ) );",
+  "  float h = 1.0 - smoothstep( 0.3, 0.6, m );",
+  "  return vec2( h, max( h, smoothstep( 0.4, 1.0, m ) ) );",
+  "}",
+  // layered G10 under a black face: a grey layer 0.12 mm thick every 0.3 mm. x = depth below the face in layers; this
+  // is the grey share of the depth range 0..x, so a pixel's box-filtered share is the difference of two values
+  "float gsxLay( float x ) { return floor( x ) * 0.5 + clamp( fract( x ) - 0.45, 0.0, 0.5 ); }",
   // reflections come from panels at a finite distance: a flat face shows a gradient along its length
   "vec3 gsxPrPar( vec3 dir ) { vec3 p = vGsxW - gsxRig.xyz; float b = dot( p, dir ); float c = dot( p, p ) - gsxRig.w * gsxRig.w; float t = - b + sqrt( max( b * b - c, 0.0 ) ); return normalize( p + t * dir ); }",
   // one sharp edge near this fragment: d = distance to it (mm), px = one pixel across it (mm), nb = the face
@@ -374,6 +646,23 @@ var GSX_PR_FPARS = [
   "  }",
   "  if ( nb.w > 0.0 ) cvx = max( cvx, max( 0.0, 1.0 - d / max( gsxWrB.w, fw ) ) ); else ccv = max( ccv, max( 0.0, 1.0 - d / max( 1.6, fw ) ) );",
   "}",
+  GSX_PR_WOODF,
+  // splatter paint (Ruger's gray splatter stocks, 2026-12-24): a web of thin light veins over the dark base, as where
+  // smooth noise crosses its middle; three sets at different sizes, denser in some places than others. A vein thinner
+  // than a pixel fades to its share of the pixel, so far away the stock reads as the lighter grey the photos show.
+  "#ifdef GSX_PR_SPLAT",
+  "uniform vec4 gsxSpl;",
+  "float gsxSplL( float n, float w ) { float d = abs( n - 0.5 ); float fw = fwidth( n ) + 1e-5; return clamp( 0.5 - ( d - w ) / fw, 0.0, 1.0 ) * min( 1.0, 2.0 * w / fw ); }",
+  "float gsxSplat( vec3 p ) {",
+  "  vec3 q = p / gsxSpl.z; vec4 v = gsxNzS( q * 0.55 + vec3( 17.3 ) );",
+  "  float m = smoothstep( 0.15, 0.8, gsxNzS( p / ( gsxSpl.z * 9.0 ) + vec3( 13.1 ) ).b );",
+  // the veins thin out and stop along their length, so the loops break into a web of filaments
+  "  float a = gsxSplL( gsxNzS( q + vec3( 2.3 ) ).r, 0.034 * smoothstep( 0.24, 0.66, v.r ) );",
+  "  float b = gsxSplL( gsxNzS( q * 1.9 + vec3( 31.7 ) ).g, 0.03 * smoothstep( 0.24, 0.66, v.g ) ) * 0.85;",
+  "  float c = gsxSplL( gsxNzS( q * 3.6 + vec3( 7.9 ) ).a, 0.03 * smoothstep( 0.24, 0.66, v.b ) ) * 0.65;",
+  "  return clamp( max( max( a, b ), c ) * ( 0.45 + 0.55 * m ), 0.0, 1.0 );",
+  "}",
+  "#endif",
   ""
 ].join("\n");
 // runs just before the physical material is assembled: colour, roughness, metalness and the normal are still open
@@ -382,6 +671,13 @@ var GSX_PR_FBODY = [
   "  vec3 gP = vGsxP;",
   "  float gLot = vGsxE.w < 0.5 ? vGsxE.w * 2.0 : ( vGsxE.w < 0.995 ? ( vGsxE.w - 0.5 ) * 2.0 : 0.37 );",
   "  vec3 gH = fract( vec3( gLot ) * vec3( 157.31, 311.7, 73.19 ) + vec3( 0.17, 0.53, 0.91 ) ) * 2.0 - 1.0;",
+  "#ifdef GSX_PR_WOOD",
+  "#ifndef GSX_PR_LITE",
+  "  { float gWr = roughnessFactor; diffuseColor.rgb = diffuse * gsxWood( gP, normalize( vGsxNo ), gWr ); roughnessFactor = gWr; }",
+  "#else",
+  "  diffuseColor.rgb *= gsxWdL;",
+  "#endif",
+  "#endif",
   "  vec4 gC1 = gsxNzS( gP / gsxMot.x + vec3( 3.7 + gLot * 9.0 ) );",
   "  vec4 gC2 = gsxNzS( gP / ( gsxMot.x * 0.37 ) + vec3( 11.1 ) );",
   "  float gMv = ( gC1.r * 0.65 + gC2.r * 0.35 - 0.5 ) * 2.4;",
@@ -391,6 +687,10 @@ var GSX_PR_FBODY = [
   "  diffuseColor.rgb *= gVal * ( 1.0 + gsxLotA.y * gH.z * vec3( 1.0, 0.0, - 1.0 ) );",
   "  gsxSpecK = gVal;",
   "  roughnessFactor = roughnessFactor + gsxMot.z * gMr + gsxLotA.z * gH.y;",
+  "#ifdef GSX_PR_SPLAT",
+  "  { float gSv = gsxSplat( gP ) * gsxSpl.y; float gSf = smoothstep( 0.74, 0.8, gsxNzL( gP / 0.42 + vec3( 5.1 ) ).r ) * 0.45;",
+  "    diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 - gSf ), vec3( gsxSpl.x ), gSv ); roughnessFactor += 0.05 * gSv; gsxSpecK *= 1.0 + 0.3 * gSv; }",
+  "#endif",
   "#ifndef GSX_PR_LITE",
   // an oily patch or two: only seen in a highlight
   "  roughnessFactor -= 0.1 * smoothstep( 0.76, 0.9, gsxNzS( gP / 17.0 + vec3( 71.0 + gLot * 5.0 ) ).g ) * min( 1.0, gsxGlob.x * 5.0 );",
@@ -408,6 +708,9 @@ var GSX_PR_FBODY = [
   "  vec3 gDnx = dFdx( nonPerturbedNormal ); vec3 gDny = dFdy( nonPerturbedNormal ); vec3 gDpx = dFdx( vViewPosition ); vec3 gDpy = dFdy( vViewPosition );",
   "  float gCur = vGsxC.y > 0.5 ? vGsxC.x : - ( dot( gDnx, gDpx ) + dot( gDny, gDpy ) ) / max( dot( gDpx, gDpx ) + dot( gDpy, gDpy ), 1e-12 ) * gsxGlob.y;",
   "  gCvx = max( gCvx, smoothstep( 0.3, 1.0, gCur ) * gsxEdg.w ); gCcv = max( gCcv, smoothstep( 0.25, 0.9, - gCur ) * gsxEdg.w );",
+  // a drawn pattern on G10 (gsxTxCl) or Kimber's G10 (1010): the finish's tiled G10 map would lay a second, finer
+  // pyramid grid over it, so there the normal starts from the mesh's own
+  "  if ( vGsxT.x > 0.02 && ( gsxTxCl > 0.5 || vGsxT.y / vGsxT.x > 1009.5 ) ) normal = normalize( mix( normal, nonPerturbedNormal, min( vGsxT.x, 1.0 ) ) );",
   "  if ( gBev > 0.0 ) {",
   "    normal = normalize( normal + gBend );",
   "#ifdef USE_CLEARCOAT",
@@ -421,21 +724,47 @@ var GSX_PR_FBODY = [
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
-  "    float tRes = smoothstep( 1.3, 3.2, tQ.z / tPx );",
-  "    float tDep = tQ.z * ( tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : 0.075 ) ) ) );",
-  "    float tH0; float tHx; float tHy;",
-  "    if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); }",
+  "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1009.5 ? 1.2 : tQ.x > 1008.5 ? 1.4 : ( tQ.x > 1007.5 ? 3.0 : 2.2 ) ) : ( tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ) ); gsxTxPx = tPx;",
+  "    float tRes = tSn ? smoothstep( 5.0, 11.0, tPit / tPx ) : smoothstep( 1.3, 3.2, ( tQ.x < 0.5 ? 0.33 : 1.0 ) * tPit / tPx );",
+  "    float tDep = tOwn ? ( tQ.x > 1009.5 ? 0.4 : tQ.x > 1008.5 ? 0.5 : 0.46 ) : tPit * ( tQ.x < 0.5 ? 0.12 : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
+  "    float tH0; float tHx; float tHy; float tOp = 0.0;",
+  "    if ( tOwn ) { vec2 tU = tQ.x > 1009.5 ? vec2( length( gP.xy - vec2( 66.5, -2.2 ) ) / 4.6, length( gP.xy - vec2( 74.8, -115.7 ) ) / 4.0 ) : tQ.x > 1008.5 ? vec2( length( gP.xy - vec2( 16.3, -139.4 ) ) / 1.4, length( gP.xy - vec2( -34.4, -122.4 ) ) / 1.25 ) : tQ.yz; float tTy = tQ.x - 1000.0; vec2 tS0 = gsxStud( tU, tTy ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tTy ).x; tHy = gsxStud( tU + dFdy( tU ), tTy ).x;",
+  // (1010 carries how much of its pattern shows in the angle slot: none on the panel's border and round the screw)
+  "      if ( tQ.x > 1009.5 ) { float tMk = clamp( tQ.y, 0.0, 1.0 ); tH0 = 1.0 - tMk * ( 1.0 - tH0 ); tHx = 1.0 - tMk * ( 1.0 - tHx ); tHy = 1.0 - tMk * ( 1.0 - tHy ); tOp = 1.0 - tMk * ( 1.0 - tOp ); } }",
+  "    else if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
+  "    else if ( tQ.x < 0.5 ) { tH0 = gsxWorm( gP, tQ.z, tQ.y ); tHx = gsxWorm( gP + tDx, tQ.z, tQ.y ); tHy = gsxWorm( gP + tDy, tQ.z, tQ.y ); }",
+  "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); if ( tQ.y > 0.001 && tQ.y < 1.001 ) { tH0 = 1.0 - tH0; tHx = 1.0 - tHx; tHy = 1.0 - tHy; } }",
+  // (a laser burns pits, so burnt stipple is the domes turned over: craters with ridges between them)
   "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
   "    if ( tRes > 0.0 ) {",
   "      float tS = length( gDpx ) / max( length( tDx ), 1e-6 ) * tDep * tRes * tW;",
   "      vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
   "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
-  "      float tAo = mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : 0.35 ) ) );",
+  "      float tAo = tOwn ? mix( 1.0, 0.42 + 0.58 * tOp, tRes * tW ) : mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tWv ? 0.8 : ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : ( tSn ? 0.8 : ( tKn ? 0.75 : 0.35 ) ) ) ) ) );",
   "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
   "    }",
-  "    float tFar = ( 1.0 - tRes ) * tW;",
+  // G10's layers (1010; the pitch slot carries the depth below the sheet's face, mm): where the panel is cut down,
+  // grey layers show as stripes; the grooves cut through the black top layer into the grey; too fine to draw,
+  // the grooves keep their share of grey
+  "    if ( tQ.x > 1009.5 ) {",
+  "      float tLd = max( tQ.z, 0.0 ) / 0.36; float tLw = max( abs( dFdx( tLd ) ) + abs( dFdy( tLd ) ), 1e-4 );",
+  "      float tLc = mix( 0.5 * smoothstep( 0.25, 1.0, tLd ), ( gsxLay( tLd + 0.5 * tLw ) - gsxLay( tLd - 0.5 * tLw ) ) / tLw, smoothstep( 1.6, 0.7, tLw ) );",
+  "      tLc = max( tLc, max( smoothstep( 0.2, 0.42, 1.0 - tH0 ) * tRes, ( 1.0 - tRes ) * 0.25 * clamp( tQ.y, 0.0, 1.0 ) ) );",
+  "      diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb * 2.0 + vec3( 0.27 ), vec3( 1.0 ) ), tLc * tW );",
+  "    }",
+  "    float tFar = ( 1.0 - tRes ) * tW * ( tOwn ? 0.55 : 1.0 );",
   "    roughnessFactor += ( tQ.x < 1.5 ? 0.14 : 0.1 ) * tFar + ( tQ.x < 1.5 ? 0.05 : 0.0 ) * tW;",
-  "    diffuseColor.rgb *= 1.0 - ( tQ.x < 1.5 ? 0.14 : 0.2 ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
+  "    diffuseColor.rgb *= 1.0 - ( tWv ? 0.06 : ( tQ.x < 1.5 ? 0.14 : ( tSn ? 0.1 : 0.2 ) ) ) * tFar; gsxSpecK *= 1.0 - 0.25 * tFar;",
+  // stipple burnt into wood (the angle slot, unused by stipple, carries how burnt, 0 to 1): CZ's lasered panels are,
+  // on average, nearly as light as the oiled wood round them but far greyer, a speckle of dark burnt pits between
+  // lighter tops, and dull: no coat, a rougher, weaker reflection. Too fine to draw, the speckle keeps its average.
+  "    if ( tQ.x > 0.5 && tQ.x < 1.5 && tQ.y > 0.001 && tQ.y < 1.001 ) {",
+  "      float tBn = tQ.y * tW; float tL = dot( diffuse, vec3( 0.2126, 0.7152, 0.0722 ) );",
+  "      float tPm = mix( 0.5, 1.0 - clamp( tH0, 0.0, 1.0 ), tRes );",
+  // the burn hides the grain: the burnt colour comes from the finish's average, not the grained colour
+  "      diffuseColor.rgb = mix( diffuseColor.rgb, tL * vec3( 1.3, 0.95, 0.78 ) * ( 1.0 - 0.7 * tPm ), tBn * ( 0.82 + 0.18 * tPm ) );",
+  "      roughnessFactor += 0.3 * tBn; gsxSpecK *= 1.0 - 0.6 * tBn; gsxCcK *= 1.0 - tBn;",
+  "    }",
   "  }",
   // micro grain and the slow waviness of forged parts, fixed to the part
   // (on brushed metal the grain is hairlines along the part's length that tilt the surface across them only)
@@ -481,6 +810,14 @@ var GSX_PR_FBODY = [
   "  if ( gsxGlob.z > 1.5 && gsxGlob.z < 2.5 ) { totalEmissiveRadiance = normal * 0.5 + 0.5; diffuseColor.rgb = vec3( 0.0 ); gsxSpecK = 0.0; }",
   "  if ( gsxGlob.z > 2.5 && gsxGlob.z < 3.5 ) { totalEmissiveRadiance = vec3( vGsxE.w < 0.5 ? 1.0 : 0.0, abs( vGsxN0.w ), fract( min( abs( vGsxE.x ), min( abs( vGsxE.y ), abs( vGsxE.z ) ) ) ) ); diffuseColor.rgb = vec3( 0.0 ); gsxSpecK = 0.0; }",
   "#endif",
+  "#else",
+  // the lite tier draws no pattern: a textured zone is a little rougher and darker, a moulded channel a dark line
+  "  if ( vGsxT.x > 0.02 ) {",
+  "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
+  "    float tK = tQ.x > 1009.5 ? 0.6 : tQ.x > 7.5 ? 2.0 * ( 1.0 - smoothstep( 0.3, 0.8, abs( tQ.y ) ) ) : ( tQ.x > 5.5 ? 0.5 : 1.0 );",
+  "    roughnessFactor += 0.1 * tW * min( tK, 1.0 ); diffuseColor.rgb *= 1.0 - 0.16 * tW * tK; gsxSpecK *= 1.0 - 0.2 * tW * tK;",
+  "    if ( tQ.x > 1009.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb * 2.0 + vec3( 0.27 ), vec3( 1.0 ) ), tW * max( 0.25 * clamp( tQ.y, 0.0, 1.0 ), 0.5 * smoothstep( 0.06, 0.36, tQ.z ) ) );",
+  "  }",
   "#endif",
   "  roughnessFactor = clamp( roughnessFactor, 0.04, 1.0 );",
   "}",
@@ -489,6 +826,7 @@ var GSX_PR_FBODY = [
 // after the material is assembled: a coating's reflectance follows its mottling
 var GSX_PR_FAFTER = [
   "material.specularColor *= gsxSpecK; material.specularColorBlended = mix( material.specularColor, diffuseColor.rgb, metalnessFactor );",
+  "#ifdef USE_CLEARCOAT", "material.clearcoat *= gsxCcK;", "#endif",
   ""
 ].join("\n");
 // after the lights: what the key's shadow takes away from the studio's reflections and its soft light
@@ -587,8 +925,9 @@ function gsxPrCompile(shader) {
   if (vs.indexOf("#include <begin_vertex>") < 0 || fs.indexOf("#include <lights_physical_fragment>") < 0 || fs.indexOf("#include <common>") < 0) return;
   for (var k in G) shader.uniforms[k] = G[k];
   for (var k2 in U) shader.uniforms[k2] = U[k2];
-  shader.vertexShader = vs.replace("void main() {", GSX_PR_VPARS + "void main() {").replace("#include <begin_vertex>", GSX_PR_VMAIN);
-  fs = fs.replace("#include <common>", "#include <common>\n" + (gsxPrLite ? "#define GSX_PR_LITE\n" : "") + (GSX_PR.debug ? "#define GSX_PR_DEBUG\n" : "") + GSX_PR_FPARS);
+  var wd = (U.gsxWdA ? "#define GSX_PR_WOOD\n" : "") + (U.gsxSpl ? "#define GSX_PR_SPLAT\n" : "");
+  shader.vertexShader = vs.replace("void main() {", wd + GSX_PR_VPARS + "void main() {").replace("#include <begin_vertex>", GSX_PR_VMAIN);
+  fs = fs.replace("#include <common>", "#include <common>\n" + wd + (gsxPrLite ? "#define GSX_PR_LITE\n" : "") + (GSX_PR.debug ? "#define GSX_PR_DEBUG\n" : "") + GSX_PR_FPARS);
   fs = fs.replace("#include <lights_physical_fragment>", GSX_PR_FBODY + ch.phys + "\n" + GSX_PR_FAFTER);
   fs = fs.replace("#include <envmap_physical_pars_fragment>", ch.env);
   fs = fs.replace("#include <lights_fragment_begin>", ch.begin);
@@ -598,11 +937,39 @@ function gsxPrCompile(shader) {
   fs = fs.replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n#ifdef TONE_MAPPING\n{ vec3 gQ = clamp( gl_FragColor.rgb, 0.0, 1.0 ); gl_FragColor.rgb = vec3( gsxG1( gQ.r ), gsxG1( gQ.g ), gsxG1( gQ.b ) ); }\n#endif");
   shader.fragmentShader = fs;
 }
-function gsxPrKey() { return "gsxPr21" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKey() { return "gsxPr25" + (gsxPrLite ? "L" : "F") + (GSX_PR.debug ? "D" : ""); }
+function gsxPrKeyW() { return gsxPrKey() + "W"; }
+function gsxPrKeyS() { return gsxPrKey() + "S"; }
 function gsxPrV4(a) { return { value: new pt.Vector4(a[0], a[1], a[2], a[3]) }; }
+// Lens coatings (2026-12-21). Scope objectives keep the green reflection that turns blue toward the rim (230 nm
+// film); a red-dot window's dichroic coating reflects amber from the front. Both are the "glass" material, so a
+// window says which it is by a gsxAmb vertex value of GSX_PR_AMBF (anything else, a missing attribute's 0 too,
+// reads as scope glass) and the shader thins the film to 110 nm there (the director's round-0 lens table). A weapon
+// light's window and optic are clear, uncoated: GSX_PR_CLRF turns the film off, so they reflect the studio untinted.
+// GSX_PR_DEEPF (12-21, the EOTech G33): the scope's green, about a third as bright (film index 1.5, 276 nm keeps the
+// hue), as EOTech's photo from behind shows the eyepiece: dark teal, the light that comes back from inside small.
+// Glass seen exactly edge-on is dropped: such a face is a sliver under a pixel wide, and the rasteriser's depth
+// for a sliver can land millimetres off, so a lens's edge 5 mm inside a housing drew dotted lines through the
+// housing's side in exact side views. Nothing is lost: a pane at under 1.2 degrees shows no surface.
+var GSX_PR_AMBF = 7, GSX_PR_AMBT = 110, GSX_PR_CLRF = 9, GSX_PR_DEEPF = 11, GSX_PR_GRAZE = 0.02;
+function gsxPrGlassCompile(shader) {
+  shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute float gsxAmb;\nvarying float vGsxAmb;")
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGsxAmb = abs(gsxAmb - " + GSX_PR_AMBF.toFixed(1) + ") < 0.5 ? 1.0 : (abs(gsxAmb - " + GSX_PR_CLRF.toFixed(1) + ") < 0.5 ? 2.0 : (abs(gsxAmb - " + GSX_PR_DEEPF.toFixed(1) + ") < 0.5 ? 3.0 : 0.0));");
+  var ch = pt.ShaderChunk.lights_physical_fragment, line = "material.iridescenceThickness = iridescenceThicknessMaximum;";
+  if (ch.indexOf(line) < 0) return;
+  shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vGsxAmb;")
+    .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nif (!isOrthographic && abs(dot(normalize(vNormal), normalize(vViewPosition))) < " + GSX_PR_GRAZE.toFixed(3) + ") discard;")
+    .replace("#include <lights_physical_fragment>", ch.replace(line, "material.iridescenceThickness = mix(iridescenceThicknessMaximum, " + GSX_PR_AMBT.toFixed(1) + ", min(vGsxAmb, 1.0));\nif (vGsxAmb > 1.5 && vGsxAmb < 2.5) material.iridescence = 0.0;\nif (vGsxAmb > 2.5) { material.iridescenceIOR = 1.5; material.iridescenceThickness = 276.0; }"));
+}
+function gsxPrGlassKey() { return "gsxGlassA"; }
 // attach the layer to a freshly made material
 function gsxPrMat(m, key, id, look) {
   try {
+    if (key === "glass" && m && m.isMeshPhysicalMaterial) {
+      gsxPrU.set(m, {});   // hover and selected copies keep the patch (gsxPrClone)
+      m.onBeforeCompile = gsxPrGlassCompile; m.customProgramCacheKey = gsxPrGlassKey;
+      return m;
+    }
     var fam = look && look.gsxFam;
     if (!fam || !GSX_PR_FAM[fam] || !m || !m.isMeshPhysicalMaterial) return m;
     var F = GSX_PR_FAM[fam], L = F.lay;
@@ -610,10 +977,18 @@ function gsxPrMat(m, key, id, look) {
     gsxPrU.set(m, {
       gsxMot: gsxPrV4(L.mot), gsxLotA: gsxPrV4(L.lot), gsxMic: gsxPrV4([L.mic[0] || 1, L.mic[1], L.mic[2] || 1, L.mic[3]]),
       gsxEdg: gsxPrV4(L.edg), gsxWrA: gsxPrV4(L.wrA), gsxWrB: gsxPrV4(L.wrB),
-      gsxDst: gsxPrV4([0.26, 0.24, 0.19, 0.07 * L.dst])
+      gsxDst: gsxPrV4([0.26, 0.24, 0.19, 0.07 * L.dst]),
+      gsxTxCl: { value: look.gsxTxCl ? 1 : 0 }
     });
     m.onBeforeCompile = gsxPrCompile;
     m.customProgramCacheKey = gsxPrKey;
+    if (fam === "wood") {
+      var W = GSX_PR_WOOD[look.gsxWood] || GSX_PR_WOOD.walnut, U = gsxPrU.get(m);
+      U.gsxWdA = gsxPrV4(W.A); U.gsxWdB = gsxPrV4(W.B); U.gsxWdC = gsxPrV4(W.C); U.gsxWdD = gsxPrV4(W.D); U.gsxWdE = gsxPrV4(W.E); U.gsxWdF = gsxPrV4(W.F); U.gsxWdL = { value: W.lite || 1 };
+      m.customProgramCacheKey = gsxPrKeyW;
+    }
+    // the splatter web: x = the veins' lightness (linear), y = how strongly they cover, z = the noise cell (mm)
+    if (fam === "splatter") { gsxPrU.get(m).gsxSpl = gsxPrV4([0.56, 0.92, 2.4, 0]); m.customProgramCacheKey = gsxPrKeyS; }
   } catch (e) { gsxRErr("gsxPrMat", e); }
   return m;
 }
@@ -636,6 +1011,77 @@ function gsxPrDetail(full) {
     if (!lite) gsxPrKick();
   } catch (e) { gsxRErr("gsxPrDetail", e); }
 }
+// ---------------------------------------------------------------------------------------------
+// Wood species (the finishes the app offers). c = the finish's colour (the swatch); A..F as in GSX_PR_WOODF.
+// Walnut: chocolate brown, rings a few mm apart with a darker latewood, dark streaks, open pores. Rosewood:
+// finer, redder, near-black streaks. Stained birch: even rings, the latewood taking more stain so the lines show. Laminates: dyed birch veneers 1.6 mm thick,
+// brown with darker plies here and there, or grey with charcoal plies, a dark glue line between every two.
+var GSX_PR_WOOD = {
+  walnut:     { c: "#3d2616", cc: [0.55, 0.13], lite: 1.45, A: [2.8, 0.55, 0.24, 0.8], B: [0.62, 0.52, 0.44, 0.1], C: [0.4, 0.32, 0.27, 0.07], D: [0, 0, 0, 0.42], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
+  darkwalnut: { c: "#2a190e", cc: [0.55, 0.13], lite: 1.45, A: [2.6, 0.5, 0.24, 0.8], B: [0.62, 0.54, 0.48, 0.06], C: [0.42, 0.36, 0.32, 0.06], D: [0, 0, 0, 0.4], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
+  rosewood:   { c: "#38160b", cc: [0.6, 0.12], lite: 1.45, A: [1.6, 0.6, 0.26, 0.85], B: [0.56, 0.42, 0.38, 0.07], C: [0.3, 0.24, 0.23, 0.05], D: [0, 0, 0, 0.36], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
+  birch:      { c: "#5e361a", cc: [0.45, 0.16], lite: 1.25, A: [2.4, 0.62, 0.34, 0.5], B: [0.6, 0.5, 0.42, 0.05], C: [0.58, 0.47, 0.4, 0.025], D: [0, 0, 0, 0.44], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
+  // Serbian red: the Zastava M70's beech under a red-brown stain and lacquer: fine, faint rings, the dye a little
+  // darker in the latewood, glossier than oiled walnut
+  // Turkish walnut, oil finished (CZ 457 Varmint MTR: CZ's page and Shooting Times): European walnut, lighter and
+  // warmer than American walnut, honey brown with dark streaks; an oiled satin, not a glossy coat
+  turkwalnut: { c: "#7a4318", cc: [0.2, 0.32], lite: 1.45, A: [3.4, 0.5, 0.4, 0.85], B: [0.64, 0.52, 0.42, 0.1], C: [0.36, 0.26, 0.2, 0.06], D: [0, 0, 0, 0.48], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
+  serbred:    { c: "#4e2212", cc: [0.6, 0.12], lite: 1.45, A: [2.4, 0.45, 0.2, 0.3], B: [0.66, 0.5, 0.42, 0.05], C: [0.62, 0.48, 0.42, 0.02], D: [0, 0, 0, 0.42], E: [1, 1, 1, 0], F: [1, 1, 1, 0.3] },
+  laminate:   { c: "#4c2c16", cc: [0.55, 0.13], lite: 1.05, A: [2.2, 0.32, 0.08, 0.18], B: [0.76, 0.68, 0.6, 0.03], C: [0.78, 0.7, 0.62, 0.01], D: [1.59, 0.08, 0.12, 0.38], E: [0.58, 0.46, 0.38, 0.12], F: [0.7, 0.62, 0.56, 0.25] },
+  greylam:    { c: "#4a4947", cc: [0.55, 0.13], lite: 1.05, A: [2.2, 0.3, 0.08, 0.14], B: [0.82, 0.82, 0.82, 0.03], C: [0.85, 0.85, 0.85, 0.01], D: [1.59, 0.08, 0.22, 0.38], E: [0.45, 0.45, 0.45, 0.35], F: [0.4, 0.4, 0.41, 0.25] }
+};
+function gsxPrWoodSp(key, id, look) {
+  var fin = id.indexOf(":") > 0 ? id.slice(id.indexOf(":") + 1) : "";
+  if (GSX_PR_WOOD[fin]) return fin;
+  if (look && look.albedo === "birch") return "birch";
+  if (look && look.albedo === "laminate") return "laminate";
+  return "walnut";
+}
+// the materials a part can be drawn in when its user picks a wood finish (the plain "wood" key is always wood)
+var GSX_PR_WOODK = { furniture: 1, furnitureCheck: 1, grips: 1, wood: 1 };
+// The blank a wooden part was cut from: its grain runs along the part's longest direction (found from the spread
+// of its vertices), tilted a degree or few as real grain runs out; the pith lies 3 to 20 cm outside the part,
+// mostly below or above it and to one side, so the side faces show rift grain: lines along the stock that sweep
+// into arches where the surface turns. Each part draws its own blank from its seed.
+function gsxPrWoodGeo(geo, lot) {
+  var P = geo.attributes.position;
+  if (!P || P.isInterleavedBufferAttribute || P.itemSize !== 3 || !P.count) return;
+  var A = P.array, n = P.count, st = Math.max(1, Math.floor(n / 6000)), k = 0, i, x, y, z, cx = 0, cy = 0, cz = 0;
+  for (i = 0; i < n; i += st) { cx += A[i * 3]; cy += A[i * 3 + 1]; cz += A[i * 3 + 2]; k++; }
+  cx /= k; cy /= k; cz /= k;
+  var xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
+  for (i = 0; i < n; i += st) { x = A[i * 3] - cx; y = A[i * 3 + 1] - cy; z = A[i * 3 + 2] - cz; xx += x * x; xy += x * y; xz += x * z; yy += y * y; yz += y * z; zz += z * z; }
+  var ax = 1, ay = 0.05, az = 0.02, l, it;
+  for (it = 0; it < 40; it++) {
+    var nx = xx * ax + xy * ay + xz * az, ny = xy * ax + yy * ay + yz * az, nz = xz * ax + yz * ay + zz * az;
+    l = Math.hypot(nx, ny, nz); if (!(l > 1e-12)) { ax = 1; ay = 0; az = 0; break; }
+    ax = nx / l; ay = ny / l; az = nz / l;
+  }
+  if (ax < -0.2 || (Math.abs(ax) <= 0.2 && ay < 0)) { ax = -ax; ay = -ay; az = -az; }
+  // across the gun (z laid square to the grain), and the third direction
+  var bx = -az * ax, by = -az * ay, bz = 1 - az * az; l = Math.hypot(bx, by, bz);
+  if (l < 0.1) { bx = -ay * ax; by = 1 - ay * ay; bz = -ay * az; l = Math.hypot(bx, by, bz); }
+  bx /= l; by /= l; bz /= l;
+  var Cx = ay * bz - az * by, Cy = az * bx - ax * bz, Cz = ax * by - ay * bx;
+  var rm = 0;
+  for (i = 0; i < n; i += st) {
+    x = A[i * 3] - cx; y = A[i * 3 + 1] - cy; z = A[i * 3 + 2] - cz;
+    var d = x * ax + y * ay + z * az; x -= d * ax; y -= d * ay; z -= d * az;
+    var r2 = x * x + y * y + z * z; if (r2 > rm) rm = r2;
+  }
+  rm = Math.sqrt(rm);
+  var sd = (Math.floor(lot * 4294967296) ^ 0x5bd1e995) >>> 0;
+  var rnd = function () { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; };
+  rnd(); rnd();
+  var ph = (0.15 + 1.0 * rnd()) * (rnd() < 0.5 ? -1 : 1), sg = rnd() < 0.5 ? -1 : 1;
+  var dx = sg * (Math.cos(ph) * Cx + Math.sin(ph) * bx), dy = sg * (Math.cos(ph) * Cy + Math.sin(ph) * by), dz = sg * (Math.cos(ph) * Cz + Math.sin(ph) * bz);
+  var R = rm + 30 + 170 * rnd(), tau = 0.01 + 0.05 * rnd(), psi = 6.2832 * rnd();
+  var tx = ax + tau * (Math.cos(psi) * bx + Math.sin(psi) * Cx), ty = ay + tau * (Math.cos(psi) * by + Math.sin(psi) * Cy), tz = az + tau * (Math.cos(psi) * bz + Math.sin(psi) * Cz);
+  l = Math.hypot(tx, ty, tz); tx /= l; ty /= l; tz /= l;
+  geo.setAttribute("gsxWa", new pt.InstancedBufferAttribute(new Float32Array([tx, ty, tz, 0.8 + 0.45 * rnd()]), 4));
+  geo.setAttribute("gsxWo", new pt.InstancedBufferAttribute(new Float32Array([cx + R * dx, cy + R * dy, cz + R * dz, Math.floor(40 * rnd())]), 4));
+  geo.userData.gsxWood = { axis: [ax, ay, az], c: [cx, cy, cz], rm: rm, R: R };
+}
 // every geometry carries its part's lot seed; the per-triangle edge data is added by part 4
 function gsxPrHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 function gsxPrGeo(geo, partKey, matKey) {
@@ -646,6 +1092,7 @@ function gsxPrGeo(geo, partKey, matKey) {
     var lot = gsxPrHash(String(partKey) + "/" + String(matKey));
     geo.userData.gsxLot = lot;
     geo.setAttribute("gsxE", new pt.InstancedBufferAttribute(new Float32Array([1e3, 1e3, 1e3, 0.5 + 0.49 * lot]), 4));
+    if (GSX_PR_WOODK[matKey]) { try { gsxPrWoodGeo(geo, lot); } catch (e2) { gsxRErr("gsxPrWoodGeo", e2); } }
     gsxPrQueue(geo);
   } catch (e) { gsxRErr("gsxPrGeo", e); }
   return geo;

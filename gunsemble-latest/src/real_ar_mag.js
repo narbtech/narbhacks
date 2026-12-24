@@ -97,11 +97,12 @@ function gsxArMag(t, e, r) {
       var d = core.f(tt, v, z);
       if (d > 2.5 || d < -3) return d;
       var q = ((v % ribP) + ribP) % ribP - ribP / 2;
-      // full height at the spines, fading out over a few millimetres on the sides
-      var hgt = 0.8 * Math.max(gsxSs(fz - 0.5, fz + 3.5, tt), gsxSs(rz + 0.5, rz - 3, tt));
-      if (hgt <= 0.01) return d;
+      // full height round the spines, each rib ending on the side in a clean rounded end (they used to fade out over
+      // a few millimetres, a wedge too thin for the mesh: the ends came out as ragged teeth)
+      var endF = Math.min(fz + 1.5 - tt, tt - (rz - 1));
+      if (endF > 2.5) return d;
       var zone = Math.max(dM(tt, v) + (tt > 0 ? ribTop[0] : ribTop[1]), -(n - 5.5) - v);
-      return G.smin(d, Math.max(d - hgt, G.smax(Math.abs(q) - ribW, zone, 0.9)), 0.5);
+      return G.smin(d, Math.max(d - 0.8, G.smax(G.smax(Math.abs(q) - ribW, endF, 0.8), zone, 0.9)), 0.45);
     },
     b: [cb[0] - 1, cb[1], cb[2] - 1, cb[3] + 1, cb[4], cb[5] + 1]
   } : core;

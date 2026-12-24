@@ -720,6 +720,7 @@ function gsxBoltBlocked(res, t, slotId, opt) {
 // ---- the 3D parts list (hookpost on the bolt rifle's assembler agt): the base drawn is named as the rifle's own rail
 // or the base on the build; a drilled receiver with no base shows none
 function gsxBoltAssemble(res, build) {
+  try { gsxRagPost(res, build); } catch (e) { gsxRErr("gsxRagPost", e); }
   try {
     if (!res || !res.parts || !build) return null;
     var fit = gsxBoltFitFor(build); if (!fit) return null;

@@ -107,41 +107,124 @@ function gsxLaminate() {
   }, !0);
 }
 
-// ---- scroll engraving (break-action receiver side panels): a field of tight spirals with bright-cut shading lines
-// procedural scroll engraving height field (1 = polished surface, 0 = bottom of a cut)
+// ---- scroll engraving (break-action receiver sides), third version 2026-12-23: the separate round swirls of the
+// second version read as a wallpaper of rosettes next to Beretta's photos of the 686 Silver Pigeon I, whose sides
+// carry fine running scrollwork. Now three rows of running stems per tile, each wave of a stem holding a scroll that
+// forks off the stem and curls in (about 1.7 turns, eye polished), acanthus leaves round each scroll's outer turn
+// and along the stems; the cuts are V-shaped lines, the bands just inside each turn shaded with short bright cuts,
+// the leaves outlined with a midrib and veins, a polished margin beside every cut and the ground between the
+// motifs punched (matted). Procedural height field (1 = polished surface, 0 = bottom of a cut), tileable.
+// the tile is GSX_ENGR_MM wide (hooks.py draws the scroll textures at that size); GSX_ENGR_W is a line width in
+// "pixels at 512" per 0.1 mm of a 72 mm tile
+var GSX_ENGR_MM = 72, GSX_ENGR_W = 512 / 720 * 1.4;
 function gsxScrollField(S) {
-  var key = "s" + S; gsxScrollField.c = gsxScrollField.c || {};
+  var key = "s5" + S; gsxScrollField.c = gsxScrollField.c || {};
   if (gsxScrollField.c[key]) return gsxScrollField.c[key];
   var seed = 9137, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  var G = 5, C = [];
-  for (var j = 0; j < G; j++) for (var i = 0; i < G; i++) {
-    C.push({ x: (i + 0.15 + 0.7 * rnd()) / G, y: (j + 0.15 + 0.7 * rnd()) / G, dir: rnd() < 0.5 ? 1 : -1, ph: rnd(), lam: (0.022 + 0.012 * rnd()) / G * 5, rot: rnd() * 6.283 });
+  var CUT = new Float32Array(S * S), OCC = new Uint8Array(S * S), TAU = Math.PI * 2, px = S / 512;
+  var put = function (ix, iy, v, occ) {
+    ix = ((ix % S) + S) % S; iy = ((iy % S) + S) % S;
+    var o = iy * S + ix; if (v > CUT[o]) CUT[o] = v; if (occ) OCC[o] = 1;
+  };
+  // a cut line from a to b (tile units), half width hw (pixels at 512), depth dep: V-shaped section
+  var seg = function (ax, ay, bx, by, hw, dep) {
+    hw *= px; ax *= S; ay *= S; bx *= S; by *= S;
+    var m = hw + 2.5 * px, x0 = Math.floor(Math.min(ax, bx) - m), x1 = Math.ceil(Math.max(ax, bx) + m), y0 = Math.floor(Math.min(ay, by) - m), y1 = Math.ceil(Math.max(ay, by) + m);
+    var dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9;
+    for (var iy = y0; iy <= y1; iy++) for (var ix = x0; ix <= x1; ix++) {
+      var t = ((ix + 0.5 - ax) * dx + (iy + 0.5 - ay) * dy) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      var ex = ix + 0.5 - ax - t * dx, ey = iy + 0.5 - ay - t * dy, d = Math.sqrt(ex * ex + ey * ey);
+      if (d < m) put(ix, iy, d < hw ? dep * (1 - (d / hw) * (d / hw)) : 0, true);
+    }
+  };
+  var poly = function (P, hw0, hw1, dep) {
+    for (var i = 0; i + 1 < P.length; i++) { var f = i / Math.max(1, P.length - 2); seg(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1], hw0 + (hw1 - hw0) * f, dep); }
+  };
+  // a scroll: centre c, outer radius R (tile units), turns, start angle a0, hand dir (+1 / -1): the line closes in
+  // by R * 0.86 over its turns; shading cuts across the band just inside each turn
+  var scroll = function (cx, cy, R, turns, a0, dir) {
+    var Rp = R * S, gap = Rp * 0.86 / turns, m = Rp + 3 * px;
+    for (var iy = Math.floor(cy * S - m); iy <= Math.ceil(cy * S + m); iy++) for (var ix = Math.floor(cx * S - m); ix <= Math.ceil(cx * S + m); ix++) {
+      var dx = ix + 0.5 - cx * S, dy = iy + 0.5 - cy * S, rr = Math.sqrt(dx * dx + dy * dy);
+      if (rr > m) continue;
+      var th = dir * (Math.atan2(dy, dx) - a0); th = ((th % TAU) + TAU) % TAU;
+      var u = (Rp - rr) / gap - th / TAU, k = Math.round(u), fr = u - k, tt = (th / TAU + k) / turns, v = 0;
+      if (k >= 0 && tt <= 1) {
+        var hw = px * GSX_ENGR_W * (0.45 + 0.75 * (1 - tt)), d = Math.abs(fr) * gap;
+        if (d < hw) v = 0.95 * (1 - (d / hw) * (d / hw));
+        else if (fr > 0.16 && fr < 0.5 && tt < 0.92) {
+          var ar = th * rr / (2.3 * px), hh = ar - Math.floor(ar);
+          if (Math.abs(hh - 0.5) < 0.2) v = 0.5 * (1 - (fr - 0.16) / 0.34);
+        }
+      }
+      put(ix, iy, v, rr < Rp + 2 * px);
+    }
+  };
+  // an acanthus leaf from base b along angle ang: length L, width W (tile units), bending by curl toward its tip;
+  // a lobed outline cut, a midrib and oblique veins
+  var leaf = function (bx, by, ang, L, W, curl) {
+    var ca = Math.cos(ang), sa = Math.sin(ang), Lp = L * S, Wp = W * S, m = Lp + 3 * px;
+    for (var iy = Math.floor(by * S - m); iy <= Math.ceil(by * S + m); iy++) for (var ix = Math.floor(bx * S - m); ix <= Math.ceil(bx * S + m); ix++) {
+      var dx = ix + 0.5 - bx * S, dy = iy + 0.5 - by * S, uu = dx * ca + dy * sa, vv = -dx * sa + dy * ca;
+      if (uu < -2 * px || uu > Lp + 2 * px) continue;
+      var f = Math.max(0, Math.min(1, uu / Lp));
+      vv -= curl * Lp * f * f;
+      var half = Wp * 0.5 * Math.pow(Math.sin(Math.PI * Math.min(1, f * 1.06)), 0.7) * (1 + 0.2 * Math.sin(f * 4.5 * TAU));
+      var eo = Math.abs(vv) - half;
+      if (eo > 2.5 * px) continue;
+      var val = 0, lw = 0.55 * px * GSX_ENGR_W;
+      if (Math.abs(eo) < lw) val = 0.85 * (1 - (eo / lw) * (eo / lw));
+      else if (eo < 0) {
+        if (Math.abs(vv) < 0.65 * px && f > 0.06 && f < 0.82) val = 0.7;
+        else { var q = (uu * 0.75 + Math.abs(vv) * 0.66) / (3.4 * px), qq = q - Math.floor(q); if (Math.abs(qq - 0.5) < 0.13 && Math.abs(vv) < half * 0.8) val = 0.42; }
+      }
+      put(ix, iy, val, true);
+    }
+  };
+  // the layout, in tile units (one tile is GSX_ENGR_MM wide): five rows of running stems, five waves a row, the waves
+  // wandering in length and height (periodic warps, so the tile still repeats), a scroll in each wave's hollow
+  var mm = S / GSX_ENGR_MM / px;                     // "pixels at 512" per millimetre, for the line widths below
+  var NR = 5, KW = 5, A = 0.034, Rs = 0.045, gs = 0.007;
+  for (var j = 0; j < NR; j++) {
+    var yr = (j + 0.5) / NR, ph = TAU * rnd(), wph = TAU * rnd(), aph = TAU * rnd();
+    var th = (function (ph0, wp) { return function (x) { return TAU * KW * x + ph0 + 0.55 * Math.sin(TAU * x + wp); }; })(ph, wph);
+    var ys = (function (yr0, ap) { return function (x) { return yr0 + A * (1 + 0.22 * Math.sin(TAU * x + ap)) * Math.sin(th(x)); }; })(yr, aph);
+    var P = [];
+    for (var i = 0; i <= 480; i++) P.push([i / 480, ys(i / 480)]);
+    poly(P, 0.15 * mm, 0.15 * mm, 0.9);
+    for (var w = 0; w < KW; w++) for (var s = 0; s < 2; s++) {
+      // the crest (s 0) or trough (s 1) of wave w: th(x) = pi/2 or 3pi/2 (+ 2 pi w), found by bisection
+      var tgt = (s ? 1.5 : 0.5) * Math.PI + TAU * w, lo = -0.5, hi = 1.5;
+      for (var it = 0; it < 40; it++) { var md = (lo + hi) / 2; if (th(md) < tgt) lo = md; else hi = md; }
+      var xe = (lo + hi) / 2, crest = s === 0, sg = crest ? -1 : 1;
+      var R = Rs * (0.8 + 0.35 * rnd()), turns = 1.45 + 0.5 * rnd();
+      var yE = ys(xe), cy = yE + sg * (R + gs), a0 = crest ? Math.PI / 2 : -Math.PI / 2, dir = crest ? -1 : 1;
+      scroll(xe, cy, R, turns, a0, dir);
+      // the fork off the stem into the scroll's outer turn
+      var sx0 = xe - 0.034, sy0 = ys(sx0), sy1 = cy - sg * R, B = [];
+      for (var b = 0; b <= 12; b++) { var tb = b / 12, mx = (1 - tb) * (1 - tb) * sx0 + 2 * tb * (1 - tb) * (xe - 0.015) + tb * tb * xe, my = (1 - tb) * (1 - tb) * sy0 + 2 * tb * (1 - tb) * sy1 + tb * tb * sy1; B.push([mx, my]); }
+      poly(B, 0.11 * mm, 0.15 * mm, 0.85);
+      // a frond of acanthus leaves round the outer turn, pointing outward and on along the curl
+      for (var l = 0; l < 4; l++) {
+        var tr = 0.12 + 0.17 * l + 0.04 * rnd(), an = a0 + dir * TAU * tr, rr0 = R * (1 - 0.86 * tr / turns);
+        var lx = xe + rr0 * Math.cos(an), ly = cy + rr0 * Math.sin(an);
+        var tx = -Math.sin(an) * dir, ty = Math.cos(an) * dir, nx = Math.cos(an), ny = Math.sin(an);
+        var la = Math.atan2(ty * 0.62 + ny * 0.78, tx * 0.62 + nx * 0.78), LL = R * (1.15 + 0.35 * rnd());
+        leaf(lx, ly, la, LL, LL * 0.36, dir * 0.16);
+      }
+      // leaves on the stem where it turns, one to each side
+      var xi = xe + 0.5 / KW / 2, yi = ys(xi);
+      leaf(xi, yi, Math.atan2(-sg * 0.85, 0.5), R * 0.95, R * 0.34, -0.12);
+      leaf(xi + 0.012, ys(xi + 0.012), Math.atan2(sg * 0.8, 0.6), R * 0.7, R * 0.3, 0.12);
+    }
   }
-  var H = new Float32Array(S * S), TWO_PI = Math.PI * 2;
-  var sm = function (a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  for (var py = 0; py < S; py++) for (var px = 0; px < S; px++) {
-    var u = px / S, v = py / S, best = [1e9, 1e9], bi = [0, 0], bd = [[0, 0], [0, 0]];
-    for (var k = 0; k < C.length; k++) {
-      var dx = u - C[k].x, dy = v - C[k].y;
-      dx -= Math.round(dx); dy -= Math.round(dy);
-      var d = dx * dx + dy * dy;
-      if (d < best[0]) { best[1] = best[0]; bi[1] = bi[0]; bd[1] = bd[0]; best[0] = d; bi[0] = k; bd[0] = [dx, dy]; }
-      else if (d < best[1]) { best[1] = d; bi[1] = k; bd[1] = [dx, dy]; }
-    }
-    var cut = 0, wsum = 0;
-    for (var q = 0; q < 2; q++) {
-      var c = C[bi[q]], dx2 = bd[q][0], dy2 = bd[q][1], r = Math.sqrt(dx2 * dx2 + dy2 * dy2);
-      var th = (Math.atan2(dy2, dx2) + c.rot) * c.dir;
-      var s = r / c.lam - th / TWO_PI + c.ph, f = s - Math.floor(s);
-      var g = 1 - sm(0.06, 0.13, Math.abs(f - 0.5));           // the spiral cut
-      var core = sm(0.004, 0.012, r);                          // open centre
-      // fine shading cuts across the spiral band (bright-cut look)
-      var hz = r / c.lam * 0 + th * 26 * Math.max(0.35, Math.min(1, r / (c.lam * 2))), hh = hz - Math.floor(hz); var sh = (1 - sm(0.12, 0.3, Math.abs(hh - 0.5))) * sm(0.58, 0.64, f) * (1 - sm(0.8, 0.9, f));
-      var w = q === 0 ? 1 : 1 - sm(0, 0.025, Math.sqrt(best[1]) - Math.sqrt(best[0]));
-      cut += w * Math.max(g * core, sh * 0.55 * core); wsum += w;
-    }
-    cut /= wsum;
-    H[py * S + px] = 1 - cut;
+  // punched ground wherever no motif is near
+  var hash = function (x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+  var H = new Float32Array(S * S), cell = 1.3 * px;
+  for (var iy = 0; iy < S; iy++) for (var ix = 0; ix < S; ix++) {
+    var o = iy * S + ix, c = CUT[o];
+    if (!OCC[o]) c = Math.max(c, 0.26 + 0.22 * hash(Math.floor(ix / cell), Math.floor(iy / cell)));
+    H[o] = 1 - c;
   }
   gsxScrollField.c[key] = H;
   return H;

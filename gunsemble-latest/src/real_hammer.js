@@ -20,3 +20,38 @@ function gsxHammerGuard(steel) {
   s = GSXS.inter(s, GSXS.plane(0, 1, 0, -28.6), 0);
   return gsxGeo(s, 0.42);
 }
+
+// ---------- CZ's factory grips for the Shadow 2 (2026-12-21): blue anodized aluminium, checkered
+// From Primary Arms' photo of the CZ Shadow 2 (91251): thin aluminium panels anodized a light steel blue (the smooth
+// border reads about 161, 195, 206 of 255 on the white set), the face cut with sharp diamond checkering about 1.5 mm
+// across, a smooth border round the edge and a smooth ring round the grip screw. The panel keeps the aluminium
+// style's outline and thickness (L8e); the checkering is the shader's pattern 2 laid along the grip, fading out
+// about 2 mm inside the edge and round the screw. Coloured anodizing tints the aluminium's own reflection, so the
+// finish is drawn as a coloured metal. The CZ SHADOW lettering and the big 2 on the real panels are markings and are
+// left off. (12-24: CZ's own photos of the Shadow 2 OR read the panels a deep teal, so gsxAnodBlue now follows them.)
+// left off. A grips part picks this look with p.gsxAlu = "czBlue" (hooks.py); a look this table doesn't know, or an
+// error, falls back to the base drawing.
+var GSX_HF_ALU = { czBlue: { mat: "gsxAnodBlue", pitch: 1.5, border: 2.0, ring: 6.4 } };
+function gsxHfGripAlu(look, side, size) {
+  try {
+    var L = GSX_HF_ALU[look];
+    if (!L) return null;
+    var a = toe(size), sc = cs(a[0], a[1]), o = bW("alu", size, a[0], a[1]), r = new U();
+    r.add(L.mat, L8e("alu", size));
+    r.add(L.mat, Q(5.6, o - 0.4, o + 0.8, sc[0], sc[1], 28));
+    if (side === "left") r.transform(new pt.Matrix4().makeScale(1, 1, -1));
+    var out = r.build(), ang = Math.atan2(t0, e0), top = gW(size) + 0.05;
+    out.forEach(function (q) {
+      var P = q.geo.attributes.position, n = P.count, T = new Float32Array(n * 4);
+      for (var i = 0; i < n; i++) {
+        // back to the grip's own coordinates (along from the top, across from the front), as cs() maps them out
+        var dx = ah[0] - P.getX(i), dy = ah[1] - P.getY(i), al = e0 * dx + t0 * dy, ac = t0 * dx - e0 * dy;
+        var d = Math.min(ac - a7 - 0.6, i7 - 0.6 - ac, al - Qie(ac), top - al);
+        var w = Math.min(1, Math.max(0, d - L.border)) * Math.min(1, Math.max(0, (Math.hypot(al - a[0], ac - a[1]) - L.ring) / 0.8));
+        T[i * 4] = w; T[i * 4 + 1] = 2; T[i * 4 + 2] = ang; T[i * 4 + 3] = L.pitch;
+      }
+      q.geo.setAttribute("gsxTx", new pn(T, 4));
+    });
+    return out;
+  } catch (e) { gsxRErr("gsxHfGripAlu", e); return null; }
+}

@@ -77,7 +77,7 @@ function gsxM1911GripScrews(t, e, r) {
   });
   return n.build();
 }
-// ---- magazine: t = { end, body, base, wide, holes }. The tube stands in the well; its floorplate lies under
+// ---- magazine: t = { end, body, base, wide, holes, pad (the pad's material, default polymer) }. The tube stands in the well; its floorplate lies under
 // the butt with a toe ahead of the front strap, or it carries a polymer pad
 function gsxM1911Mag(t) {
   var end = t.end, n = new U(), eF = 3.1, eB = 36.7, yT = -15.4, te = function (e) { return end + 0.164 * e; };
@@ -92,7 +92,7 @@ function gsxM1911Mag(t) {
   if (t.base === "plate") n.add(t.body, q(N([ti(te(-3.4) + 0.2, -3.4), ti(te(-3.2) + 1.9, -3.2), ti(te(38) + 1.9, 38), ti(te(38) + 0.3, 38), ti(te(0) + 0.3, 0)], 0.5), -a, a, 0.4));
   else {
     var h = t.base === "bigpad" ? 9 : 7.5;
-    n.add("polymer", q(N([Os(te(0.2) + 0.2, 0.2, 1), Os(te(-1.6) + h - 1.6, -1.6, 2), Os(te(1) + h, 1, 2), Os(te(38.6) + h, 38.6, 2.4), Os(te(38.6) + 0.2, 38.6, 1)]), -(a + 0.6), a + 0.6, 2.2, 3));
+    n.add(t.pad || "polymer", q(N([Os(te(0.2) + 0.2, 0.2, 1), Os(te(-1.6) + h - 1.6, -1.6, 2), Os(te(1) + h, 1, 2), Os(te(38.6) + h, 38.6, 2.4), Os(te(38.6) + 0.2, 38.6, 1)]), -(a + 0.6), a + 0.6, 2.2, 3));
   }
   // the top round under the feed lips
   var i = ti(PT(yT, eB), eB)[0] + 1.4, yc = yT + 2.7;

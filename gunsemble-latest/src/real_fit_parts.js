@@ -276,6 +276,7 @@ function gsxPartsBreak(build, slotId, o, fa, gun) {
 // (p.gsxFixed), a trigger that describes itself (p.gsxTrig), and on a gun with Picatinny rails (GSX_PARTS_BREAK rail)
 // the rail under the dot instead of a plate clamped to the rib.
 function gsxBaAssemble(res, build) {
+  try { gsxC7Post(res, build); } catch (e) { gsxRErr("gsxC7Post", e); }
   try {
     if (!res || !res.parts || !build || !build.picks) return null;
     var def = gsxPlatDef("breakaction"); if (!def) return null;

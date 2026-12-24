@@ -324,7 +324,8 @@ gsxBuildFactory("m1911", "springfield-1911-garrison-45-acp", "garrison", {
   hammer: "ff-19-hammer", trigger: "ff-19-trigger",
 });
 gsxBuildFactory("hammer", "fnx-45-tactical", "fnx45", {
-  frame: ["hf-fr-alloy", "FN", "Polymer frame with a MIL-STD-1913 rail", "Polymer frame with replaceable steel frame rails and an accessory rail under the dust cover. It is the serialised part."],
+  // gsxFnx: drawn as FN's FNX-45 (polymer frame under the slide, integral grip; real_hammer_fnx.js)
+  frame: ["hf-fr-alloy", "FN", "Polymer frame with a MIL-STD-1913 rail", "Polymer frame with replaceable steel frame rails and an accessory rail under the dust cover. It is the serialised part.", { gsxFnx: 1 }],
   barrel: ["hf-bb-thr", "FN", "5.3\" cold-hammer-forged stainless barrel, threaded .578x28", "Stands out ahead of the slide, threaded .578x28, with a thread protector."],
   controls: ["hf-ct-decock", "FN", "Ambidextrous decocking/safety levers", "Decocking and safety levers on both sides; the slide stop and magazine release are ambidextrous too."],
   grips: ["hf-gr-poly", "FN", "Grip with four interchangeable backstraps"],
@@ -990,7 +991,8 @@ gsxBuildFactory("pcc", "sig-sauer-mpx-pcc", "mpx", {
 }, "SIG's MPX PCC: a gas-piston 9mm carbine with a 16-inch barrel and a three-chamber compensator, a slim free-float M-LOK handguard, a Timney single-stage trigger and a telescoping stock that folds.");
 gsxBuildFactory("pcc", "smith-wesson-mp-fpc", "fpc", {
   barrel: ["pc-bbl-16", "Smith & Wesson", "16.25\" barrel, 1/2x28 threads", "16.25-inch barrel threaded 1/2x28 under a thread protector.", { len: 16.25, lengthIn: 16.25 }],
-  handguard: ["pc-hg-long", "Smith & Wesson", "Polymer M-LOK handguard with a top rail", "Polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top. It folds with the barrel."],
+  // len: the handguard ends 360.8 mm ahead of the breech on S&W's photo (real_pcc_fpc.js draws it)
+  handguard: ["pc-hg-long", "Smith & Wesson", "Polymer M-LOK handguard with a top rail", "Polymer handguard with M-LOK slots at 3, 6 and 9 o'clock and a Picatinny rail on top. It folds with the barrel.", { len: 298.8 }],
   stock: ["pc-st-fixed", "Smith & Wesson", "Fixed stock with magazine storage", "Fixed buttstock that holds two spare magazines under a latch."],
   magazine: ["pc-mag-21", "Smith & Wesson", "M&P9 23-round magazine", "Two 23-round and one 17-round M&P9 magazines come with the rifle.", { rounds: 23 }],
   muzzle: null,
@@ -1117,7 +1119,8 @@ gsxBuildFactory("bullpup", "springfield-armory-hellion", "hel", {
 gsxBuildFactory("bullpup", "fn-ps90", "ps90", {
   barrel: ["bu-bbl-165", "FN", "16\" barrel with a built-on muzzle brake", "Hammer-forged, chrome-lined 5.7x28mm barrel, 16.04 inches with the ported muzzle brake FN builds onto it.", { len: 16.04, lengthIn: 16.04, threaded: false }],
   muzzle: ["bu-mz-brake", "FN", "Integrated ported muzzle brake", "The ported muzzle brake on the PS90's barrel. It is pinned and welded on, so it does not come off."],
-  forend: ["bu-fe-std", "FN", "Thumbhole stock with a forward handstop", "The front of FN's synthetic thumbhole stock, with a handstop that keeps the support hand back from the muzzle."],
+  // p.gsxPs90: the whole rifle is drawn as FN's PS90 (src/real_bullpup_ps90.js), not on the Tavor's body
+  forend: ["bu-fe-std", "FN", "Thumbhole stock with a forward handstop", "The front of FN's synthetic thumbhole stock, with a handstop that keeps the support hand back from the muzzle.", { gsxPs90: 1 }],
   magazine: ["bu-mag-l5", "FN", "30-round translucent 5.7x28mm magazine", "One 30-round magazine with a translucent polymer body comes with the rifle. It rides on top of the receiver with the cartridges lying sideways.", { rounds: 30 }],
   grip: ["bu-gr-full", "FN", "Thumbhole grip with an enlarged trigger guard", "The grip is part of FN's synthetic thumbhole stock; the ambidextrous safety sits inside the enlarged trigger guard."],
   chargingHandle: ["bu-ch-ambi", "FN", "Ambidextrous charging handles", "A charging handle on each side of the receiver."],
@@ -1436,17 +1439,18 @@ gsxBuildFactory("rimfire", "ruger-1022-cf-takedown-32034", "cf1022td", {
 }, "Ruger's 10/22 Carbon Fiber Takedown (model 32034): a 16.10-inch stainless barrel tensioned in a carbon fiber sleeve and threaded 1/2-28 under a thread cap, which comes off the receiver with its forend; Magpul's X-22 Backpacker stock with room for three spare magazines; the BX-Trigger; no iron sights, but a one-piece scope rail on the receiver and a red-dot plate on the barrel.");
 gsxBuildFactory("rimfire", "ruger-precision-rimfire", "rpr22", {
   action: ["rf-act-bolt", "Ruger", "Bolt action with Big-Gun bolt throw adjustment", "The bolt's travel adjusts from a 1-1/2-inch rimfire throw to the 3-inch throw of a short-action centerfire rifle."],
-  stock: ["rf-st-chassis", "Ruger", "Glass-filled nylon chassis, Quick-Fit buttstock", "One molded glass-filled nylon chassis with an AR-pattern grip, a 45-degree reversible safety, a 15-inch free-float aluminum M-LOK handguard and a Picatinny bag rider; the buttstock adjusts for length of pull (12 to 15.5 inches) and comb height."],
+  stock: ["rf-st-chassis", "Ruger", "Glass-filled nylon chassis, Quick-Fit buttstock", "One molded glass-filled nylon chassis with an AR-pattern grip, a 45-degree reversible safety, a 15-inch free-float aluminum M-LOK handguard and a Picatinny bag rider; the buttstock adjusts for length of pull (12 to 15.5 inches) and comb height.", { gsxRpr: 1 }],
+  // gsxRpr: drawn as Ruger's own chassis, butt, grip and handguard (real_rimfire_rpr.js)
   barrel: ["rf-bbl-f18bullt", "Ruger", "18\" cold-hammer-forged target barrel, 1/2-28 threads", "Cold-hammer-forged 1137 alloy steel, 1:16 twist, threaded 1/2-28 under a thread protector fitted at the factory."],
   trigger: ["rf-tr-bolt", "Ruger", "Marksman Adjustable trigger, 2.25-5 lb", "Ruger's Marksman Adjustable trigger: the pull adjusts from 2.25 to 5 pounds, with the wrench stored in the buttstock."],
-  boltHandle: ["rf-bh-tacknob", "Ruger", "Oversized bolt handle", "The same oversized bolt handle as the centerfire Ruger Precision Rifle's."],
+  boltHandle: ["rf-bh-tacknob", "Ruger", "Oversized bolt handle", "The same oversized bolt handle as the centerfire Ruger Precision Rifle's.", { gsxRpr: 1 }],
   magazine: ["rf-mag-bx15", "Ruger", "BX-15 15-round magazine", "Ruger's 15-round 10/22 magazine. The Precision Rimfire accepts all 10/22 magazines."],
   rail: ["rf-rl-30moa", "Ruger", "30 MOA Picatinny scope base", "An anodized Picatinny base with 30 MOA of elevation built in."],
   muzzle: null, optic: null, sights: null, bipod: null, sling: null
 }, "Ruger's Precision Rimfire (model 8400) in .22 LR: a bolt action in a glass-filled nylon chassis with a Quick-Fit buttstock and a 15-inch free-float M-LOK handguard, an 18-inch cold-hammer-forged barrel threaded 1/2-28, a 30 MOA Picatinny base, the Marksman Adjustable trigger, a bolt throw that adjusts from 1-1/2 to 3 inches, and it accepts all 10/22 magazines.");
 gsxBuildFactory("rimfire", "cz-457-varmint-mtr", "cz457mtr", {
   action: ["rf-act-bolt", "CZ", "457 bolt action", "CZ's 457 action, made so the owner can swap barrels and calibers."],
-  stock: ["rf-st-varmint", "CZ", "Turkish walnut target stock", "Oil-finished Turkish walnut with a straight comb, a large, steep grip and a beavertail forend; checkered, with a recoil pad and sling swivel studs.", { gsxFurn: ["walnut"] }, { tags: ["wood", "bolt", "bull"] }],
+  stock: ["rf-st-varmint", "CZ", "Turkish walnut target stock", "Oil-finished Turkish walnut with a straight comb, a large, steep grip and a beavertail forend; stippled panels on the grip and forend, a recoil pad and sling swivel studs.", { gsxFurn: ["turkwalnut"] }, { tags: ["wood", "bolt", "bull"] }],
   barrel: ["rf-bbl-f18bullt", "CZ", "20.5\" heavy match barrel, 1/2x28 threads", "Heavy-contour, cold-hammer-forged and match-grade, with a match chamber and a 1:16 twist; threaded 1/2x28 on this model.", { len: 20.5, lengthIn: 20.5 }],
   trigger: ["rf-tr-bolt", "CZ", "Fully adjustable trigger, 1.8-3.4 lb", "CZ's fully adjustable trigger, set between 1.8 and 3.4 pounds."],
   boltHandle: "rf-bh-bolt", magazine: "rf-mag-cz5",
@@ -1455,7 +1459,11 @@ gsxBuildFactory("rimfire", "cz-457-varmint-mtr", "cz457mtr", {
 }, "CZ's 457 Varmint MTR, threaded (02409): a 20.5-inch heavy, cold-hammer-forged match barrel with a match chamber, threaded 1/2x28; a Turkish walnut target stock; a fully adjustable trigger (1.8 to 3.4 pounds); an 11 mm dovetail and no iron sights; and a five-round magazine.");
 GSX_FEAT_FIN["ruger-1022-cf-takedown-32034"] = { metal: "black", furniture: "black" };
 GSX_FEAT_FIN["ruger-precision-rimfire"] = { metal: "black", furniture: "black" };
-GSX_FEAT_FIN["cz-457-varmint-mtr"] = { metal: "black", furniture: "walnut" };
+// the MTR's stock is oil-finished Turkish walnut (CZ's page; Shooting Times), lighter and warmer than the base walnut
+GSX_FEAT_FIN["cz-457-varmint-mtr"] = { metal: "black", furniture: "turkwalnut" };
+GSX_FEAT_FIN["mossberg-590a1-m-lok"] = { metal: "parkerized", furniture: "black" };   // Mossberg: "Barrel Finish: Parkerized"; black stock and forend
+GSX_FEAT_FIN["maverick-88-security-18-5"] = { metal: "matteblue", furniture: "black" };   // Mossberg: "Finish: Blued", black synthetic stock and forend; the photo's metal is satin, not polished
+GSX_FEAT_ZONES.rimfire = { furniture: ["turkwalnut"] };
 
 // ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-21
 Object.assign(GSX_BUY, {
@@ -1849,13 +1857,16 @@ gsxBuildFactory("m1911", "dan-wesson-kodiak", "kodiak", {
 }, "Dan Wesson's Kodiak (01792), 10mm Auto, 8+1: a long slide over a 6-inch bushing-less barrel, an optics-ready slide, a stainless frame with a railed dust cover, an ambidextrous safety, G10 grips, a fiber-optic front and an adjustable rear sight, in a tri-tone matte gray Duty finish.");
 // The KDS9c has no rail: Kimber added one (and an ambidextrous safety) in the later KDS9c Rail, "the most requested
 // addition" (Shooting Illustrated), so its frame copy is drawn and judged without one.
+// gsxKds: drawn as Kimber's one-piece aluminum frame with G10 panels (src/real_m1911_kds.js), not the 2011 module.
 gsxBuildFactory("m1911", "kimber-kds9c-black", "kds9c", {
-  hammer: "ff-19-hammer", trigger: "ff-19-trigger",
-  frame: ["m19-fr-ds", "Kimber", "7075 aluminum frame, KimPro Black", "Kimber's 7075 aluminum frame in KimPro Black, with no accessory rail on the dust cover. It is the serialised part.", { railed: false }],
+  hammer: "ff-19-hammer",
+  // black in Kimber's photo of the KDS9c, as is the magazine's pad
+  trigger: ["m19-tr-long", "Kimber", "Trigger", "The trigger the pistol ships with, in black.", { mat: "black" }],
+  frame: ["m19-fr-ds", "Kimber", "7075 aluminum frame, KimPro Black", "Kimber's 7075 aluminum frame in KimPro Black, with no accessory rail on the dust cover. It is the serialised part.", { railed: false, gsxKds: 1 }],
   barrel: ["m19-bb-f-cmdr-bull", "Kimber", "4.09\" fluted stainless barrel", "Kimber's 4.09-inch stainless barrel, fully fluted, with a 20° flush-cut deep crown; it has no bushing.", null,
     { specs: [["Length", "4.09\""], ["Crown", "20° flush-cut, deep"]] }],
-  magazine: ["m19-mag-f-ds15", "Kimber", "15-round magazine", "Two 15-round magazines come with the pistol.", null, { specs: [["Capacity", "15"]] }],
-  sights: ["m19-ps-f-fadj", "Kimber", "Green fiber-optic front, serrated adjustable rear", "A green fiber-optic front sight and Kimber's serrated adjustable rear sight, on the cover plate over the optic cut."],
+  magazine: ["m19-mag-f-ds15", "Kimber", "15-round magazine", "Two 15-round magazines come with the pistol.", { pad: "black" }, { specs: [["Capacity", "15"]] }],
+  sights: ["m19-ps-f-fadj", "Kimber", "Green fiber-optic front, serrated adjustable rear", "A green fiber-optic front sight and Kimber's serrated adjustable rear sight, on the cover plate over the optic cut.", { fiber: "green" }],
   grips: ["m19-gr-g10", "Kimber", "Gray and black G10 Crosshatch grips", "Kimber's G10 grip panels in gray and black, with a crosshatch texture."],
 }, "Kimber's KDS9c (3100010), 9mm, 15 rounds: a 7075 aluminum frame and stainless slide in KimPro Black, a 4.09-inch fluted barrel, gray and black G10 grips, a green fiber-optic front and a serrated adjustable rear sight, and an optics-ready slide under a removable cover plate; two 15-round magazines.");
 GSX_FEAT_FIN["staccato-p"] = { slide: "nitride", metal: "nitride", grips: "rubber" };
@@ -2002,12 +2013,13 @@ gsxBuildFactory("revolver", "smith-wesson-642-no-lock", "sw642", {
   grips: ["rv-grip-boot", "Smith & Wesson", "Synthetic grip", "The black synthetic grip the revolver ships with."],
 });
 gsxBuildFactory("revolver", "ruger-super-blackhawk", "sbh", {
-  frame: "rv-frame-sa", trigger: "rv-trig-sa",
+  frame: ["rv-frame-sa", "Ruger", "Steel frame with a Dragoon-style trigger guard", "The serialised cylinder frame on a steel grip frame whose trigger guard has the square back of the Super Blackhawk.", { gsxGuard: "dragoon" }],
+  trigger: ["rv-trig-sa", "Ruger", "Smooth polished trigger", "A smooth curved blade, polished bright: it only releases a hammer you have already cocked.", { gsxPol: 1 }],
   // gsxOal: the revolver's overall length with this barrel (Ruger's 0802 spec sheet), for California's single-action
   // roster exemption (gsxCaSa, real_laws_home.js)
   barrel: ["rv-bbl-sa-75", "Ruger", "7.5\" cold hammer-forged barrel", "Alloy steel, blued; 1:20 right-hand twist, six grooves.", { gsxOal: 13.38 }],
   cylinder: ["rv-cyl-sa-u", "Ruger", "Six-shot unfluted cylinder", "Not fluted, which sets the Super Blackhawk apart from most Blackhawks."],
-  hammer: ["rv-ham-sa", "Ruger", "Wide target-style hammer", "A wide hammer with a serrated spur."],
+  hammer: ["rv-ham-sa", "Ruger", "Wide target-style hammer", "A wide, low hammer with a serrated spur, polished bright.", { gsxHam: "sbh" }],
   sights: ["rv-sight-fo", "Ruger", "Ramp front sight, adjustable rear sight", "A fixed ramp front; the rear adjusts for windage and elevation.", { front: "ramp" }],
   grips: ["rv-grip-sa-walnut", "Ruger", "Hardwood grip panels", "Traditional western-style grip panels in hardwood."],
 }, "Ruger's six-shot single-action .44 Magnum: the blued Standard model (0802) with a 7.5-inch cold hammer-forged barrel, an unfluted cylinder, hardwood grips and an adjustable rear sight.");
@@ -2112,16 +2124,19 @@ gsxBuildSrc("sfX300", "SureFire: X300U-B, $379.00 to $399.00 when read 12-21: 1,
 
 // ---------- how each pistol ships. The slides stay the platform's own (the optic fit in real_fit_hf.js reads them).
 gsxBuildFactory("hammer", "beretta-m9a4-full-size", "m9a4", {
-  frame: ["hf-fr-alloy", "Beretta", "Vertec-style aluminum frame with a 3-slot Picatinny rail", "A straight Vertec backstrap, thin grips, a beveled magazine well and a three-slot Picatinny rail. It is the serialised part."],
+  // gsxBer: drawn as a Beretta 92 (open-top slide on top of the frame; real_hammer_ber.js)
+  frame: ["hf-fr-alloy", "Beretta", "Vertec-style aluminum frame with a 3-slot Picatinny rail", "A straight Vertec backstrap, thin grips, a beveled magazine well and a three-slot Picatinny rail. It is the serialised part.", { gsxBer: 1 }],
   barrel: ["hf-bb-thr", "Beretta", "5.1\" barrel, threaded 1/2x28", "Stands out ahead of the slide, threaded 1/2x28 for a muzzle device or suppressor."],
   trigger: ["hf-tr-srt", "Beretta", "Xtreme short-reset trigger", "Beretta's short-reset trigger: a long double-action pull, then short single-action pulls."],
   controls: ["hf-ct-decock", "Beretta", "Decock-only (G) levers", "The levers on the slide only lower the hammer; there is no manual safety to switch off."],
   grips: ["hf-gr-poly", "Beretta", "Vertec-style thin grips", "Thin flat dark earth polymer panels, aggressively textured; an extra wrap-around grip comes in the box."],
   magazine: ["hf-mag-17", "Beretta", "18-round sand-resistant magazine", "One of the three 18-round magazines in the box.", { rounds: 18 }],
   sights: ["hf-ps-night", "Beretta", "Dovetailed tritium night sights", "Tritium front and rear in dovetails; the front sight is removable."],
+  hammer: ["hf-hm-skel", "Beretta", "Rounded hammer with a hole through the spur", "As on Beretta's own photos of the M9A4: a round spur ringed round a hole, black like the levers."],
 }, "Beretta's M9A4 Full Size: the M9's design with an optics-ready slide, a decock-only (G) slide, a short-reset trigger, a Vertec-style straight backstrap, a 5.1-inch barrel threaded 1/2x28 and 18-round magazines, in flat dark earth.");
 gsxBuildFactory("hammer", "cz-shadow-2-optics-ready", "s2or", {
-  frame: ["hf-fr-steel", "CZ", "Steel frame, black Polycoat", "Much of the pistol's 46.5 ounces, which keeps it flat between shots. It is the serialised part."],
+  // gsxS2: drawn as CZ's Shadow 2 OR (its long steel frame and slide, panels, pad, trigger and levers; real_hammer_s2.js)
+  frame: ["hf-fr-steel", "CZ", "Steel frame, black Polycoat", "Much of the pistol's 46.5 ounces, which keeps it flat between shots. It is the serialised part.", { gsxS2: 1 }],
   barrel: ["hf-bb-std", "CZ", "4.89\" cold-hammer-forged barrel", "Blued and not threaded."],
   trigger: ["hf-tr-da", "CZ", "Double-action/single-action trigger, 10.3 lb and 3.3 lb", "CZ's figures: a 10.3-pound double-action pull for the first shot, then a 3.3-pound single action."],
   controls: ["hf-ct-ambi", "CZ", "Ambidextrous manual safety", "A thumb safety on each side of the frame."],
@@ -2132,7 +2147,8 @@ gsxBuildFactory("hammer", "cz-shadow-2-optics-ready", "s2or", {
   sights: ["hf-ps-fiber", "CZ", "Red fiber-optic front, adjustable HAJO rear", "The rear clicks for elevation and drifts for windage. It sits on the cover plate an optic plate replaces."],
 }, "CZ's all-steel Shadow 2 in its optics-ready version: a 4.89-inch cold-hammer-forged barrel, a 3.3-pound single-action pull, ambidextrous thumb safeties, blue aluminum grips and 19-round magazines, made for IPSC's Production Optics division.");
 gsxBuildFactory("hammer", "cz-p-09-c-nocturne", "p09c", {
-  frame: ["hf-fr-alloy", "CZ", "Polymer frame with a MIL-STD-1913 rail", "Fiberglass-reinforced polymer with three interchangeable backstraps. It is the serialised part."],
+  // gsxP09: drawn as CZ's P-09 C Nocturne (polymer frame up the slide's sides, Nocturne grip; real_hammer_p09.js)
+  frame: ["hf-fr-alloy", "CZ", "Polymer frame with a MIL-STD-1913 rail", "Fiberglass-reinforced polymer with three interchangeable backstraps. It is the serialised part.", { gsxP09: 1 }],
   barrel: ["hf-bb-std", "CZ", "3.74\" cold-hammer-forged barrel", "Not threaded; CZ's suppressor-ready SR models have the threaded barrel."],
   trigger: ["hf-tr-da", "CZ", "Omega double-action/single-action trigger", "CZ's figures: single action 4.7 lb, double action 9.9 lb."],
   controls: ["hf-ct-decock", "CZ", "Ambidextrous decocking levers", "Decocking levers on both sides; CZ makes them swappable for manual safety levers."],
@@ -2141,6 +2157,9 @@ gsxBuildFactory("hammer", "cz-p-09-c-nocturne", "p09c", {
   sights: ["hf-ps-3dot", "CZ", "Luminescent three-dot sights", "Three dots that glow after they have been in the light."],
 }, "CZ's compact hammer-fired 9mm: a fiberglass-reinforced polymer frame, a 3.74-inch barrel, 15-round magazines and a slide that takes Shield RMS and Holosun K-footprint red dots directly, with no plate.");
 GSX_FEAT_ZONES.hammer = { slide: ["fde"], metal: ["fde"] };
+// the Ruger American Gen II ships in Ruger's gun metal gray Cerakote with a gray splatter stock (spec sheet 46902)
+GSX_FEAT_FIN["ruger-american-gen2-308"] = { metal: "gunmetal", furniture: "splatter" };
+GSX_FEAT_ZONES.bolt = { metal: ["gunmetal"], furniture: ["splatter"] };
 // Beretta's own M9A4 thin grips (JGM9A4TG) are "molded from sturdy flat dark earth polymer" (Midwest Gun Works)
 GSX_FEAT_FIN["beretta-m9a4-full-size"] = { slide: "fde", metal: "fde", grips: "fde" };
 GSX_FEAT_FIN["cz-shadow-2-optics-ready"] = { slide: "nitride", metal: "black" };
