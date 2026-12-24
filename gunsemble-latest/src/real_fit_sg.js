@@ -517,6 +517,7 @@ function gsxSgAssemble(res, build) {
   try {
     if (!res || !res.parts || !build) return null;
     try { gsxM5Post(res, build); } catch (e) { gsxRErr("gsxM5Post", e); }   // the 590A1 after Mossberg's photo (real_shotgun_m590.js)
+    try { gsxMvPost(res, build); } catch (e) { gsxRErr("gsxMvPost", e); }   // the Maverick 88 after a Commons photo (real_shotgun_mav.js)
     var fit = gsxLgFitFor(build); if (!fit || !fit.sys.ownRail) return null;
     res.parts.forEach(function (p) {
       if (p && p.key === "optic-rail") {
