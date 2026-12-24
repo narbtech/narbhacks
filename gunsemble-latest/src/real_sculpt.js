@@ -25,7 +25,9 @@ var GSX_SC = {
   // stocks whose head is fitted to the action: flat sides and small radii at the front (x0 and forward, a share f of
   // the usual round), rounding over to the full amount by x1. The over/under's head fills the action's concave
   // arc flush with its sides (real_ba_rcv.js)
-  head: { breakaction: [-76, -118, 0.14] }
+  head: { breakaction: [-76, -118, 0.14] },
+  // stocks whose side walls stand either side of a wide receiver channel, sliced through those walls too (see gsxScPiece)
+  walls: { rimfire: 1 }
 };
 var GSX_SC_C = new Map();
 function gsxScStyle(p) {
@@ -205,22 +207,25 @@ function gsxScTex(ng, S, b, pan) {
   }
   if (any) ng.setAttribute("gsxTx", new pt.Float32BufferAttribute(T, 4));
 }
-function gsxScPiece(g, style, quiet, pan, hd) {
+function gsxScPiece(g, style, quiet, pan, hd, wl) {
   if (!g || !g.attributes || !g.attributes.position) return null;
   g.computeBoundingBox();
   var b = g.boundingBox, sx = b.max.x - b.min.x, sy = b.max.y - b.min.y, sz = b.max.z - b.min.z;
   if (sx < 60 || sz < 6 || sz > 90) return null;
   var P = g.attributes.position.array, sig = 0;
   for (var i = 0; i < Math.min(P.length, 90); i++) sig += P[i] * (i + 1);
-  var key = style + "/" + (pan ? pan.key : "-") + "/" + (hd ? hd.join(",") : "-") + "/" + gsxRes(1) + "/" + P.length + "/" + [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(function (v) { return v.toFixed(2); }).join(",") + "/" + sig.toFixed(3);
+  var key = style + "/" + (pan ? pan.key : "-") + "/" + (hd ? hd.join(",") : "-") + "/" + (wl ? "w" : "-") + "/" + gsxRes(1) + "/" + P.length + "/" + [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(function (v) { return v.toFixed(2); }).join(",") + "/" + sig.toFixed(3);
   if (GSX_SC_C.has(key)) return GSX_SC_C.get(key);
   if (quiet) return null;
   var res = null;
   if (gsxScFlat(g) >= GSX_SC.flat) {
     // the outline is the union of three slices, the middle one and one through each side wall: a forend or stock
-    // that is hollow in the middle (barrel channel, magazine tube) keeps its full height
+    // that is hollow in the middle (barrel channel, magazine tube) keeps its full height. Stocks whose walls stand
+    // only either side of a wide channel (GSX_SC.walls: the 10/22's round the receiver, walls 2-3.5 mm thick at
+    // |z| 14.3-17.8, outside the 0.7 slices, which had cut the stock down below the receiver and bared the magazine)
+    // are sliced twice more through each wall
     var zc = (b.min.z + b.max.z) / 2, Ss = [];
-    [0, 0.7, -0.7].forEach(function (f) { var L = gsxScSlice(g, zc + f * sz / 2); if (L.length) Ss.push(GSXS.shape(L, 0.5)); });
+    (wl ? [0, 0.7, -0.7, 0.78, -0.78, 0.86, -0.86] : [0, 0.7, -0.7]).forEach(function (f) { var L = gsxScSlice(g, zc + f * sz / 2); if (L.length) Ss.push(GSXS.shape(L, 0.5)); });
     if (Ss.length) {
       var S = gsxScUnion(Ss), wf = gsxScWidth(g, b, zc, GSX_SC.cs), k = GSX_SC[style] || GSX_SC.moulded;
       // a piece hollow right through its side walls (a lever forend round its magazine tube) is left as it was
@@ -251,11 +256,11 @@ function gsxScPost(res, def) {
   var hit = false, quiet = typeof gsxPkBusy !== "undefined" && !!gsxPkBusy;
   res.parts.forEach(function (p) {
     if (!(GSX_SC.slots[p.slot] || GSX_SC.keys[p.key]) || GSX_SC.skip[def.id + ":" + (p.slot || p.key)] || !p.geo || !p.geo.length) return;
-    var style = gsxScStyle(p), pan = p.slot === "stock" ? gsxScPanels(def, res, style) : null, hd = p.slot === "stock" ? GSX_SC.head[def.id] : null;
+    var style = gsxScStyle(p), pan = p.slot === "stock" ? gsxScPanels(def, res, style) : null, hd = p.slot === "stock" ? GSX_SC.head[def.id] : null, wl = !!GSX_SC.walls[def.id];
     p.geo = p.geo.map(function (o) {
       if (!GSX_SC.mats[o.mat] || (o.geo && o.geo.userData && o.geo.userData.gsxSolid)) return o;   // (gsxSolid: already drawn as a solid)
       var t0 = performance.now(), ng = null;
-      try { ng = gsxScPiece(o.geo, style, quiet, pan, hd); } catch (e) { gsxRErr("gsxScPiece", e); ng = null; }
+      try { ng = gsxScPiece(o.geo, style, quiet, pan, hd, wl); } catch (e) { gsxRErr("gsxScPiece", e); ng = null; }
       gsxTimes.push(["sculpt " + (p.slot || p.key) + (quiet ? " (picture)" : ""), Math.round(performance.now() - t0), ng ? 1 : 0]);
       if (!ng) return o;
       hit = true;

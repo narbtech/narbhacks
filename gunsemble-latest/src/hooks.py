@@ -1090,3 +1090,16 @@ rep('backpacker:"Polymer stock for the takedown rifle, with a carry slot through
     'backpacker:"Magpul\'s polymer stock for the takedown rifle: the barrel and forend snap into the cradle under the butt, the comb is a hinged lid over room for three magazines, and the grip has a sealed compartment."')
 rep('Te?"Rear half of the takedown stock, which stays with the receiver.":',
     'Te?(GSX_X22ON?"Magpul\'s X-22 Backpacker, rear half: for carrying, the barrel and forend snap into the cradle under the butt; the comb is a hinged lid over room for three spare magazines, the grip has an O-ring sealed compartment, and QD sling sockets sit front and rear on both sides.":"Rear half of the takedown stock, which stays with the receiver."):')
+# the 10/22 trigger group after Ruger's photo (real_rimfire_tg.js): compact guard with the safety in its front block,
+# curved trigger, magazine release lever; on every 10/22 build but bolt actions and the Precision Rimfire
+rep('GSX_X22ON=l.p?.style==="backpacker"?1:0,l.p?.style),', 'GSX_X22ON=l.p?.style==="backpacker"?1:0,GSX_TGON=s!=="bolt"&&!GSX_RPRON?1:0,l.p?.style),')
+rep('H("rimfire/housing/rpr",gsxRprHousing):H(`rimfire/housing/${P}`,()=>AIe(P))', 'H("rimfire/housing/rpr",gsxRprHousing):GSX_TGON?H(`rimfire/housing/tg/${P}/${GSX_X22ON}`,()=>gsxTgHousing(P)):H(`rimfire/housing/${P}`,()=>AIe(P))')
+rep('H("rimfire/trigger/rpr",gsxRprTrigger):H(`rimfire/trigger/${P}`,()=>TIe(P))', 'H("rimfire/trigger/rpr",gsxRprTrigger):GSX_TGON?H(`rimfire/trigger/tg/${P}/${GSX_X22ON}`,()=>gsxTgTrigger(P)):H(`rimfire/trigger/${P}`,()=>TIe(P))')
+rep('H("rimfire/safety/rpr",gsxRprSafety):H("rimfire/safety",CIe)', 'H("rimfire/safety/rpr",gsxRprSafety):GSX_TGON?H(`rimfire/safety/tg/${GSX_X22ON}`,gsxTgSafety):H("rimfire/safety",CIe)')
+rep('H(`rimfire/release/${Ie}`,()=>EIe(Ie))', '(GSX_TGON?H(`rimfire/release/tg/${Ie}/${GSX_X22ON}`,()=>gsxTgRelease(Ie)):H(`rimfire/release/${Ie}`,()=>EIe(Ie)))')
+rep('n.trigger=[mf.TRIGGER_X,-58,10]', 'n.trigger=GSX_TGON?gsxTgAt():[mf.TRIGGER_X,-58,10]')
+rep('LIe=()=>X(-176,ot.MAG_X0-1.5,-90,-28,-6.5,6.5)', 'LIe=()=>GSX_TGON?X(-151.8,ot.MAG_X0-1.5,-90,-28,-6.9,6.9):X(-176,ot.MAG_X0-1.5,-90,-28,-6.5,6.5)')
+rep('H(`rimfire/stock/${E}`,()=>BIe(E))', 'H(`rimfire/stock/${E}/${GSX_TGON}`,()=>BIe(E))')
+# the 10/22 stock's section blends from the action's to the forend's over 30 mm (real_rimfire.js gsxRfSec)
+rep('l=(e>-187&&e<.5?4.6:e<=-187?2.35:2.4)+s', 'l=(e>-187&&e<.5?4.6:e<=-187?2.35:gsxRfSec(e,4.6,2.4))+s')
+rep('pt:(e>-187&&e<.5?6:e<=-187?2.35:4.6)+s', 'pt:(e>-187&&e<.5?6:e<=-187?2.35:gsxRfSec(e,6,4.6))+s')

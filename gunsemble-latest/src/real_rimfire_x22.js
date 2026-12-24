@@ -79,7 +79,7 @@ function gsxX22Sdf(withPad) {
     var sh = gsxShape(F.out, 0, 0.3);
     var body = S.extrude(sh, gsxX22W, gsxX22R);
     // the action's channel and the parts that sit in the stock: receiver, takedown ring, V-block, takedown screw,
-    // trigger group (its housing, the guard's slot through the belly, the magazine release and the safety), magazine
+    // trigger group (its housing, the guard's slot through the belly, the magazine release), magazine
     // well; the relief for the charging handle in the right wall (45-degree ends); the barrel's channel in the forend
     var rl = F.relief, cuts = [
       S.box(-186.6, 14.5, -21.6, 40, -14.4, 14.4, 0.6),
@@ -87,9 +87,11 @@ function gsxX22Sdf(withPad) {
       S.box(-14.6, -2.4, -24.3, -20.9, -7.6, 7.6, 0.6),
       S.cyl("y", -47, -33, -27, 0, 5.8, 0.6), S.cyl("y", -34, -20, -27, 0, 3.0, 0),
       S.box(-184.6, -87.4, -31.6, -20.9, -10.6, 10.6, 0.6),
-      S.box(-175.0, -93.8, -47, -31.0, -5.8, 5.8, 1.0),
-      S.box(-98.1, -86.8, -52, -20.9, -4.8, 4.8, 0.5),
-      S.box(-103.6, -96.4, -42.0, -35.0, -8.9, 8.9, 0.5),
+      // the guard's slot follows Ruger's photo (real_rimfire_tg.js, placed for the X-22): 5.6 deep each side round the
+      // bow, 6.9 round the front block and its safety seat; the release lever's root has its own narrow slot
+      S.box(-159.7, -116.0, -47, -31.6, -5.6, 5.6, 0.8),
+      S.box(-120.0, -98.2, -47, -31.6, -6.9, 6.9, 0.8),
+      S.box(-93.6, -86.6, -52, -20.9, -3.4, 3.4, 0.5),
       S.box(-86.4, -35.4, -47, -20.9, -13.1, 13.1, 1.2),
       { f: function (x, y, z) {
         var fl = rl[2] + Math.max(0, rl[0] - x, x - rl[1]);

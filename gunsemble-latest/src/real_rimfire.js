@@ -28,3 +28,7 @@ function gsxRfBand() {
   o.add("steel", Q(2.6, -wz - 3.2, -wz - 1.4, X, yS, 14));
   return o.build();
 }
+// the 10/22 stock's section changed shape in one step at the receiver's front (x 0.5): boxy round the action
+// (exponents 4.6 below, 6 above), round on the forend (2.4, 4.6), which left a dent in the side once the stock's
+// walls round the receiver were kept (real_sculpt.js GSX_SC.walls). The forend's first 30 mm now blend between them.
+function gsxRfSec(e, a, b) { return a + (b - a) * gsxSm((e - 0.5) / 30); }
