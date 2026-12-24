@@ -1103,3 +1103,84 @@ rep('H(`rimfire/stock/${E}`,()=>BIe(E))', 'H(`rimfire/stock/${E}/${GSX_TGON}`,()
 # the 10/22 stock's section blends from the action's to the forend's over 30 mm (real_rimfire.js gsxRfSec)
 rep('l=(e>-187&&e<.5?4.6:e<=-187?2.35:2.4)+s', 'l=(e>-187&&e<.5?4.6:e<=-187?2.35:gsxRfSec(e,4.6,2.4))+s')
 rep('pt:(e>-187&&e<.5?6:e<=-187?2.35:4.6)+s', 'pt:(e>-187&&e<.5?6:e<=-187?2.35:gsxRfSec(e,6,4.6))+s')
+# ---------- Ruger PC Carbine (19102) drawn after Ruger's own photo (2026-12-24, real_pcc_rpc.js): only when the
+# build's firearm is the PC Carbine (gsR). Its own receiver with the rail, port and charging-handle slot; bolt and
+# spring inside it; the one-piece glass-filled nylon stock (pad and spacer, rear stud) and the takedown forend with
+# its under-rail and stud; the fluted barrel with its thread protector and takedown ring; the 10/22-type trigger
+# housing, trigger, cross-bolt safety and bolt lock; the interchangeable magazine well with its release; the raked
+# pistol magazine; the factory ghost ring and protected blade (gsRS). The Scorpion's stock hinge, buffer, takedown
+# pins and hammer are not drawn. Optic, magnifier, laser and iron sights on the receiver rail; a light or grip on the
+# forend's under-rail (no M-LOK section); the sling stud to stud.
+rep('b=Z9(l),S=rW(m),gsF=gsxFpcOn(t);', 'b=Z9(l),S=rW(m),gsF=gsxFpcOn(t),gsR=gsxRpcOn(t),gsRS=gsR&&il(t,"sights")?.id==="ff-pcr-sights";')
+rep('a("upper-receiver",gsF?"Receiver and receiver tube":"Upper receiver",lW,gsF?',
+    'a("upper-receiver",gsR?"Receiver":gsF?"Receiver and receiver tube":"Upper receiver",lW,gsR?"Aluminium receiver with a Type III hard-coat anodized finish and a Picatinny rail along its top for an optic. The bolt rides inside it, with the ejection port on the right.":gsF?')
+rep('gsF?H("pcc/upper/fpc",()=>gsxFpcTry("upper",gsxFpcUpper)):H("pcc/upper",yPe)',
+    'gsR?H("pcc/upper/rpc",()=>gsxRpcTry("rcv",gsxRpcReceiver)):gsF?H("pcc/upper/fpc",()=>gsxFpcTry("upper",gsxFpcUpper)):H("pcc/upper",yPe)')
+rep('a("charging-handle","Charging handle",lW,gsF?',
+    'a("charging-handle","Charging handle",lW,gsR?"Round knob in a slot on the right side of the receiver: pull it back to cock the bolt. It can be moved to the left side for a left-handed shooter.":gsF?')
+rep('gsF?H("pcc/ch/fpc",()=>gsxFpcTry("ch",gsxFpcCh)):H(`pcc/ch/${x}`,()=>kPe(x)),[0,75,-70],i("chargingHandle",u)),n.chargingHandle=gsF?',
+    'gsR?H("pcc/ch/rpc",()=>gsxRpcTry("ch",gsxRpcCh)):gsF?H("pcc/ch/fpc",()=>gsxFpcTry("ch",gsxFpcCh)):H(`pcc/ch/${x}`,()=>kPe(x)),gsR?[0,40,70]:[0,75,-70],i("chargingHandle",u)),n.chargingHandle=gsR?[-47.5,-3.25,27]:gsF?')
+rep('gsF||a("stock-hinge",', 'gsF||gsR||a("stock-hinge",')
+rep('H("pcc/bolt",APe)', 'gsR?H("pcc/bolt/rpc",()=>gsxRpcTry("bolt",gsxRpcBolt)):H("pcc/bolt",APe)')
+rep('H("pcc/spring",TPe)', 'gsR?H("pcc/spring/rpc",()=>gsxRpcTry("spring",gsxRpcSpring)):H("pcc/spring",TPe)')
+rep('a("buffer","Buffer",cW,', 'gsR||a("buffer","Buffer",cW,')
+rep('H(`pcc/barrel/${m}`,()=>xPe(m))', 'gsR?H(`pcc/barrel/rpc/${h?1:0}`,()=>gsxRpcTry("barrel",()=>gsxRpcBarrel(!h))):H(`pcc/barrel/${m}`,()=>xPe(m))')
+rep('a("barrel-nut","Barrel nut",$T,"Threads onto the front of the receiver and clamps the barrel in place. The handguard clamps over it.",H("pcc/nut",SPe)',
+    'a("barrel-nut",gsR?"Takedown ring":"Barrel nut",$T,gsR?"Knurled ring on the barrel just in front of the receiver, part of the takedown system that lets the barrel and forend come off the action.":"Threads onto the front of the receiver and clamps the barrel in place. The handguard clamps over it.",gsR?H("pcc/nut/rpc",()=>gsxRpcTry("collar",gsxRpcCollar)):H("pcc/nut",SPe)')
+rep('a("handguard","Handguard",$T,gsF?',
+    'a("handguard",gsR?"Forend":"Handguard",$T,gsR?"Front half of the glass-filled nylon stock, stippled where the hand goes. It comes off with the barrel at takedown; the short Picatinny rail under its front takes a light, and the stud behind it a sling swivel.":gsF?')
+rep('gsF?H("pcc/hg/fpc",()=>gsxFpcTry("hg",gsxFpcHg)):H(`pcc/hg/${w}/${y}`',
+    'gsR?H("pcc/hg/rpc",()=>gsxRpcTry("forend",gsxRpcForend)):gsF?H("pcc/hg/fpc",()=>gsxFpcTry("hg",gsxFpcHg)):H(`pcc/hg/${w}/${y}`')
+rep('n.handguard=[Yu.REC_FRONT+y*.45,-6,Yu.MLOK_FACE+3]', 'n.handguard=gsR?[150,-24,19]:[Yu.REC_FRONT+y*.45,-6,Yu.MLOK_FACE+3]')
+rep('n.barrel=f?[Kie(m)+aW*.6,0,22]:[Math.min(b+14,S-4),0,12]', 'n.barrel=gsR?[330,0,9]:f?[Kie(m)+aW*.6,0,22]:[Math.min(b+14,S-4),0,12]')
+rep('a("lower-receiver",gsF?"Grip frame":"Lower receiver (trigger housing)",JT,gsF?',
+    'a("lower-receiver",gsR?"Trigger housing":gsF?"Grip frame":"Lower receiver (trigger housing)",JT,gsR?"Holds the trigger, hammer and sear, built with Ruger 10/22 parts, with the trigger guard moulded on. The cross-bolt safety and the bolt lock sit at the front of the guard.":gsF?')
+rep('gsF?H("pcc/lower/fpc",()=>gsxFpcTry("frame",gsxFpcFrame)):H("pcc/lower",IPe),iW)',
+    'gsR?H("pcc/lower/rpc",()=>gsxRpcTry("guard",gsxRpcGuard)):gsF?H("pcc/lower/fpc",()=>gsxFpcTry("frame",gsxFpcFrame)):H("pcc/lower",IPe),iW)')
+rep('gsF||a("takedown-pins"', 'gsF||gsR||a("takedown-pins"')
+rep('a("mag-release","Magazine release",JT,gsF?',
+    'a("mag-release","Magazine release",JT,gsR?"Button at the front of the magazine well. It comes on the left side, and the hex key in the box moves it to the other side.":gsF?')
+rep('gsF?H("pcc/magrel/fpc",()=>gsxFpcTry("magrel",gsxFpcMagRel)):H("pcc/magrel",DPe),[0,-12,0]),',
+    'gsR?H("pcc/magrel/rpc",()=>gsxRpcTry("magrel",gsxRpcMagRel)):gsF?H("pcc/magrel/fpc",()=>gsxFpcTry("magrel",gsxFpcMagRel)):H("pcc/magrel",DPe),[0,-12,0]),gsR&&a("mag-well","Magazine well",JT,"Interchangeable magazine well: the one fitted takes Ruger SR-Series and Security-9 magazines, and a GLOCK magazine well comes in the box.",H("pcc/rpc/well",()=>gsxRpcTry("well",gsxRpcWell)),[0,-60,0]),')
+rep('gsF||a("bolt-release","Bolt release",JT,"Holds the bolt open on an empty magazine. Press it down to close the bolt on a fresh one.",H("pcc/boltrel",OPe)',
+    'gsF||a("bolt-release",gsR?"Bolt lock":"Bolt release",JT,gsR?"Lever at the front of the trigger guard, as on the 10/22: with the bolt pulled back, push it up and the bolt stays open.":"Holds the bolt open on an empty magazine. Press it down to close the bolt on a fresh one.",gsR?H("pcc/boltrel/rpc",()=>gsxRpcTry("lock",gsxRpcLock)):H("pcc/boltrel",OPe)')
+rep('a("magazine","Magazine",JT,gsF?',
+    'a("magazine","Magazine",JT,gsR?"Pistol magazine, up through the magazine well ahead of the trigger and raked back as in a pistol grip. The well fitted takes Ruger SR-Series and Security-9 magazines; the GLOCK well in the box takes GLOCK magazines.":gsF?')
+rep('gsF?H(`pcc/mag/fpc/${he}`,()=>gsxFpcTry("mag",()=>gsxFpcMag(he))):',
+    'gsR?H(`pcc/mag/rpc/${he}`,()=>gsxRpcTry("mag",()=>gsxRpcMag(he))):gsF?H(`pcc/mag/fpc/${he}`,()=>gsxFpcTry("mag",()=>gsxFpcMag(he))):')
+rep('n.magazine=gsF?[-52,-116,0]:', 'n.magazine=gsR?gsxRpcMagAt(d?.p?.rounds):gsF?[-52,-116,0]:')
+rep('a("trigger","Trigger",uW,gsF?', 'a("trigger","Trigger",uW,gsR?"Curved trigger of the 10/22-type trigger group: pressing it lets the hammer fall.":gsF?')
+rep('gsF?H(`pcc/trigger/fpc/${C}`,', 'gsR?H(`pcc/trigger/rpc/${C}`,()=>gsxRpcTry("trigger",()=>gsxRpcTrigger(C==="steel"?"black":C))):gsF?H(`pcc/trigger/fpc/${C}`,')
+rep('n.trigger=gsF?[12,-46,6]:', 'n.trigger=gsR?[-128,-62,3]:gsF?[12,-46,6]:')
+rep('gsF||a("hammer","Hammer",uW,', 'gsF||gsR||a("hammer","Hammer",uW,')
+rep('gsF||a("safety-selector","Safety selector",uW,"Levers on both sides above the grip. On safe, the drum blocks the trigger from moving.",H("pcc/safety",_Pe)',
+    'gsF||a("safety-selector",gsR?"Safety":"Safety selector",uW,gsR?"Cross-bolt safety in the front of the trigger guard, pushed across with the trigger finger or the thumb. The red band shows when it is off safe.":"Levers on both sides above the grip. On safe, the drum blocks the trigger from moving.",gsR?H("pcc/safety/rpc",()=>gsxRpcTry("safety",gsxRpcSafety)):H("pcc/safety",_Pe)')
+rep('a("stock","Stock",t8e,gsF?',
+    'a("stock","Stock",t8e,gsR?"Glass-filled nylon stock with stippled grip panels, a sling stud and a rubber butt pad. Three 1/2-inch spacers behind the pad set the length of pull from 12.62 to 14.12 inches; one is fitted here.":gsF?')
+rep('gsF?H("pcc/stock/fpc",()=>gsxFpcTry("butt",gsxFpcButt)):H(`pcc/stock/${E}`,()=>EPe(E)),[-110,75,0],i("stock",c)),n.stock=',
+    'gsR?H("pcc/stock/rpc",()=>gsxRpcTry("stock",gsxRpcStock)):gsF?H("pcc/stock/fpc",()=>gsxFpcTry("butt",gsxFpcButt)):H(`pcc/stock/${E}`,()=>EPe(E)),gsR?[-120,0,0]:[-110,75,0],i("stock",c)),n.stock=gsR?[-330,-30,20]:')
+rep('V=gsF?GSX_FPC.railTop:Yu.RAIL_TOP', 'V=gsR?GSX_RPC.railTop:gsF?GSX_FPC.railTop:Yu.RAIL_TOP')
+rep('ae=F("optic",gsF?gsxFpcX(t,he.span,0):L(O+W.p?.seat),he.span,gsF?GSX_FPC.railRear:oW,B)',
+    'ae=F("optic",gsR?gsxRpcX(t,he.span,0):gsF?gsxFpcX(t,he.span,0):L(O+W.p?.seat),he.span,gsR?GSX_RPC.railX0+1:gsF?GSX_FPC.railRear:oW,gsR?GSX_RPC.railX1:B)')
+rep('ae=F("magnifier",gsF?gsxFpcX(t,he.span,1):L(O+j.p?.seat),he.span,gsF?GSX_FPC.railRear:oW,B)',
+    'ae=F("magnifier",gsR?gsxRpcX(t,he.span,1):gsF?gsxFpcX(t,he.span,1):L(O+j.p?.seat),he.span,gsR?GSX_RPC.railX0+1:gsF?GSX_FPC.railRear:oW,gsR?GSX_RPC.railX1:B)')
+rep('n.optic=[L(O-65),V+4,0]', 'n.optic=gsR?[-75,V+4,0]:[L(O-65),V+4,0]')
+rep('n.magnifier=[L(O-135),V+4,0]', 'n.magnifier=gsR?[-125,V+4,0]:[L(O-135),V+4,0]')
+rep('Ae=P((gsF?GSX_FPC.railRear:oW)-te.span[0]),pe=I(b-3-ce.span[1]);ne=pe+ce.span[0],',
+    'Ae=P((gsR?GSX_RPC.railX0+1:gsF?GSX_FPC.railRear:oW)-te.span[0]),pe=gsR?I(GSX_RPC.railX1-ce.span[1]):I(b-3-ce.span[1]);ne=gsRS?GSX_RPC.railX1+2:pe+ce.span[0],')
+rep('a("rear-sight","Rear sight",q2,`Rear aperture of the ${K.name}.${he?" Folded flat under the optic.":""}`,te.geo,[-20,190,0],{...i("sights",K),at:[Ae,V,0]})',
+    'a("rear-sight","Rear sight",q2,gsRS?"Adjustable ghost ring: a large rear aperture on the barrel. The eye centres the front blade in it by itself, so it is quick to aim with.":`Rear aperture of the ${K.name}.${he?" Folded flat under the optic.":""}`,gsRS?H("pcc/rpc/rear",()=>gsxRpcTry("rear",gsxRpcRear)):te.geo,[-20,190,0],{...i("sights",K),at:gsRS?[0,0,0]:[Ae,V,0]})')
+rep('a("front-sight","Front sight",q2,`Front post of the ${K.name}, at the front of the handguard for the longest sight radius.`,ce.geo,[N1[0],165,0],{at:[pe,V,0]}),n.sights=[Ae,V+30,0]',
+    'a("front-sight","Front sight",q2,gsRS?"Protected blade: two wings beside the front blade guard it from knocks.":`Front post of the ${K.name}, ${gsR?"at the front of the receiver rail":"at the front of the handguard for the longest sight radius"}.`,gsRS?H("pcc/rpc/front",()=>gsxRpcTry("front",gsxRpcFront)):ce.geo,[N1[0],165,0],{at:gsRS?[0,0,0]:[pe,V,0]}),n.sights=gsRS?[90,35,0]:[Ae,V+30,0]')
+rep('n.sights=[oW+14,V+4,0]', 'n.sights=gsR?[-140,V+4,0]:[oW+14,V+4,0]')
+rep('te=F("laser",Y,ae,Yu.REC_FRONT+4,ne-ie)', 'te=F("laser",Y,ae,gsR?GSX_RPC.railX0+1:Yu.REC_FRONT+4,ne-ie)')
+rep('Je=F(he,ce,Ve.span,Yu.REC_FRONT+32,b-8);return gsxMlokDirect(ae)||a(',
+    'Je=gsR?F(he,gsxRpcRailX(Ve.span),Ve.span,GSX_RPC.fx0,GSX_RPC.fx1):F(he,ce,Ve.span,Yu.REC_FRONT+32,b-8);return gsR||gsxMlokDirect(ae)||a(')
+rep('at:me(Je.x,Yu.MLOK_FACE+(gsxMlokDirect(ae)?0:tW),te),roll:te,',
+    'at:gsR?me(Je.x,GSX_RPC.fy,180):me(Je.x,Yu.MLOK_FACE+(gsxMlokDirect(ae)?0:tW),te),roll:gsR?180:te,')
+rep('Ie=L(b-62)', 'Ie=gsR?245:L(b-62)')
+rep('n.light=me(Le,Yu.MLOK_FACE+(ge?40:4),90)', 'n.light=gsR?me(Le,GSX_RPC.fy+(ge?28:4),180):me(Le,Yu.MLOK_FACE+(ge?40:4),90)')
+rep('Ne=L(Yu.REC_FRONT+Math.min(y*.5,y-70))', 'Ne=gsR?245:L(Yu.REC_FRONT+Math.min(y*.5,y-70))')
+rep('n.foregrip=me(st,Yu.MLOK_FACE+(Te?50:4),180)', 'n.foregrip=me(st,(gsR?GSX_RPC.fy:Yu.MLOK_FACE)+(Te?50:4),180)')
+rep('H(`pcc/sling/${he}/${ae}`,()=>gsxSlingPCC(he,ae)),[250,-300,0],i("sling",Ge)),n.sling=',
+    'gsR?H(`pcc/sling/rpc/${he}`,()=>gsxRpcTry("sling",()=>gsxRpcSling(he))):H(`pcc/sling/${he}/${ae}`,()=>gsxSlingPCC(he,ae)),[250,-300,0],i("sling",Ge)),n.sling=gsR?[-84,-193,-16]:')
