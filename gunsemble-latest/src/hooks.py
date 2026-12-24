@@ -1184,3 +1184,43 @@ rep('Ne=L(Yu.REC_FRONT+Math.min(y*.5,y-70))', 'Ne=gsR?245:L(Yu.REC_FRONT+Math.mi
 rep('n.foregrip=me(st,Yu.MLOK_FACE+(Te?50:4),180)', 'n.foregrip=me(st,(gsR?GSX_RPC.fy:Yu.MLOK_FACE)+(Te?50:4),180)')
 rep('H(`pcc/sling/${he}/${ae}`,()=>gsxSlingPCC(he,ae)),[250,-300,0],i("sling",Ge)),n.sling=',
     'gsR?H(`pcc/sling/rpc/${he}`,()=>gsxRpcTry("sling",()=>gsxRpcSling(he))):H(`pcc/sling/${he}/${ae}`,()=>gsxSlingPCC(he,ae)),[250,-300,0],i("sling",Ge)),n.sling=gsR?[-84,-193,-16]:')
+
+# ---------- Marlin 336 Dark Series (70902) drawn after Marlin's own photo (2026-12-24, real_lever_m336.js): on the
+# Dark Series with its own stock on, the receiver, bolt, gate, hammer, trigger, barrel, stock and pad are Marlin's
+# layout; its lever, handguard (with the tube and cap), sights, rail and brake while each slot holds the factory part.
+# The barrel band and the sling studs go (QD cups instead), the locking block moves to the shorter receiver.
+rep('C=D9(k),E=[C,0,0],I=k==="small"',
+    'C=D9(k),E=[C,0,0],gsM=gsxM36On(t)&&k==="large"&&gsxM36Fac(t,"stock"),gsMF=gsM&&gsxM36Fac(t,"forend"),gsML=gsM&&gsxM36Fac(t,"lever"),gsMS=gsM&&gsxM36Fac(t,"sights"),gsMR=gsM&&gsxM36Fac(t,"rail"),I=k==="small"')
+rep('H(`lever/receiver/${k}/${M}/${T}`,()=>sEe(k,M,T))', 'gsM?H("lever/m336/receiver",()=>gsxM36Try("receiver",gsxM36Receiver)):H(`lever/receiver/${k}/${M}/${T}`,()=>sEe(k,M,T))')
+rep('H(`lever/bolt/${k}`,()=>lEe(k))', 'gsM?H("lever/m336/bolt",()=>gsxM36Try("bolt",gsxM36Bolt)):H(`lever/bolt/${k}`,()=>lEe(k))')
+rep('H("lever/lockblock",cEe),[-40,-70,-45],{at:E}', 'H("lever/lockblock",cEe),[-40,-70,-45],{at:gsM?[71,0,0]:E}')
+rep('H(`lever/gate/${k}`,()=>dEe(k))', 'gsM?H("lever/m336/gate",()=>gsxM36Try("gate",gsxM36Gate)):H(`lever/gate/${k}`,()=>dEe(k))')
+rep('H("lever/hammer",fEe)', 'gsM?H("lever/m336/hammer",()=>gsxM36Try("hammer",gsxM36Hammer)):H("lever/hammer",fEe)')
+rep('H("lever/trigger",hEe)', 'gsM?H("lever/m336/trigger",()=>gsxM36Try("trigger",gsxM36Trigger)):H("lever/trigger",hEe)')
+rep('H(`lever/lever/${V}/${W}/${C}`,()=>pEe(V,W,C))', 'gsML?H("lever/m336/lever",()=>gsxM36Try("lever",gsxM36Lever)):H(`lever/lever/${V}/${W}/${C}`,()=>pEe(V,W,C))')
+rep('H(`lever/pivot/${k}`,()=>mEe(k))', 'gsML?H("lever/m336/pivot",()=>gsxM36Try("pivot",gsxM36Pivot)):H(`lever/pivot/${k}`,()=>mEe(k))')
+rep('H(`lever/barrel/${P}/${f}/${!h}/${O}`,()=>bEe(P,f,!h,O))', 'gsM?H(`lever/m336/barrel/${B}/${!h}`,()=>gsxM36Try("barrel",()=>gsxM36Barrel(B,!h))):H(`lever/barrel/${P}/${f}/${!h}/${O}`,()=>bEe(P,f,!h,O))')
+rep('H(`lever/tube/${P}/${L}/${!T}`,()=>vEe(P,L,!T))', 'gsMF?H("lever/m336/tube",()=>gsxM36Try("tube",gsxM36Tube)):H(`lever/tube/${P}/${L}/${!T}`,()=>vEe(P,L,!T))')
+rep('()=>yEe(P,L)),[150,40,0])', '()=>yEe(P,L)),[150,40,0],gsMF?{at:[0,4.3,0]}:{})')
+rep('n("tube-band","Barrel band"', '!gsMF&&n("tube-band","Barrel band"')
+rep('H(`lever/muzzle/${Y}`,()=>KEe(Y))', '(gsM&&gsxM36Fac(t,"muzzle")?H(`lever/m336/brake/${B}`,()=>gsxM36Try("brake",()=>gsxM36Brake(B))):H(`lever/muzzle/${Y}`,()=>KEe(Y)))')
+rep('H(`lever/hg/${Y}/${te}/${ce}`,()=>kEe(Y,te,ce))', 'gsMF?H("lever/m336/hg",()=>gsxM36Try("hg",gsxM36Handguard)):H(`lever/hg/${Y}/${te}/${ce}`,()=>kEe(Y,te,ce))')
+rep('H(`lever/stock/${w}`,()=>REe(w))', 'gsM?H("lever/m336/stock",()=>gsxM36Try("stock",gsxM36Stock)):H(`lever/stock/${w}`,()=>REe(w))')
+rep('H(`lever/pad/${w}`,()=>EEe(w))', 'gsM?H("lever/m336/pad",()=>gsxM36Try("pad",gsxM36Pad)):H(`lever/pad/${w}`,()=>EEe(w))')
+rep('''"Thick rubber pad that spreads the .45-70's recoil over the shoulder."''',
+    '''gsM?"Rubber recoil pad, open at the sides so it gives under the shoulder and softens the .30-30's kick.":"Thick rubber pad that spreads the .45-70's recoil over the shoulder."''')
+rep('n("sling-studs","Sling studs"', '!gsM&&n("sling-studs","Sling studs"')
+rep('n("front-sight","Front sight",KT,`',
+    'n("front-sight","Front sight",KT,gsMS?"Fiber-optic post with a tritium ring, on a ramped base near the muzzle: the fiber gathers daylight into a bright dot, the tritium glows in the dark.":`')
+rep('H(`lever/front/${P}/${ge}/${O}`,()=>NEe(P,ge,O))', 'gsMS?H("lever/m336/front",()=>gsxM36Try("front",gsxM36Front)):H(`lever/front/${P}/${ge}/${O}`,()=>NEe(P,ge,O))')
+rep('H(`lever/ghost/${Y}`,()=>UEe(Y))', 'gsMS?H("lever/m336/ghost",()=>gsxM36Try("ghost",gsxM36Ghost)):H(`lever/ghost/${Y}`,()=>UEe(Y))')
+rep('"Aperture on the rear of the receiver. Look through the ring, not at it: the eye centres the front sight by itself."',
+    'gsMS?"Ghost ring at the rear of the rail, adjustable for windage and elevation. Look through the ring, not at it: the eye centres the front sight by itself.":"Aperture on the rear of the receiver. Look through the ring, not at it: the eye centres the front sight by itself."')
+rep('H(`lever/rail/${Ne}/${O}`,()=>VEe(Ne,O))', 'gsMR?H("lever/m336/rail",()=>gsxM36Try("rail",gsxM36Rail)):H(`lever/rail/${Ne}/${O}`,()=>VEe(Ne,O))')
+rep('let Y=wie[Ne],te=Qr(d.p?.model)', 'let Y=gsMR?GSX_M36.optic:wie[Ne],te=Qr(d.p?.model)')
+rep('let st=nIe(s),Ge=Y=>m?{y:lr.HG_Y,z:lr.HG_SIDE}', 'let st=gsMF?344:nIe(s),Ge=Y=>gsMF?{y:-16.7,z:19.6}:m?{y:lr.HG_Y,z:lr.HG_SIDE}')
+rep('H(`lever/sling/${Y}/${te.join(",")}/${ce.join(",")}`,()=>gsxSlingLever(te,ce,Y,me))',
+    'gsM?H(`lever/m336/sling/${Y}`,()=>gsxM36Try("sling",()=>gsxM36Sling(Y))):H(`lever/sling/${Y}/${te.join(",")}/${ce.join(",")}`,()=>gsxSlingLever(te,ce,Y,me))')
+rep('saddleRing:[-186+C,-30,-gie(k)-10]};',
+    'saddleRing:[-186+C,-30,-gie(k)-10]};gsM&&Object.assign(ae,{receiver:[-70,0,16],lever:[-180,-114,6],stock:[-380,-40,22],barrel:[300,10,0]}),gsMF&&(ae.forend=[130,-36,21]),gsMS&&(ae.sights=[352,27,0]),gsMR&&(ae.rail=[-40,21,0]);')
+rep('${I?"pistol-cartridge":".45-70"}', '${gsxM36On(t)?".30-30 Winchester":I?"pistol-cartridge":".45-70"}')
