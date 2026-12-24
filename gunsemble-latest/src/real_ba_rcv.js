@@ -5,14 +5,15 @@
 // running over the whole flat of each side with a narrow polished border and no frame, and the sides ending in a
 // concave arc that the stock head fills (the head's flat sides flush with the action, as on the 686). Same outline,
 // cheeks and monobloc opening as the original, so every other part still fits; the side-by-side is real_ba_sxs.js.
-var GSX_BAR = { edgeTop: 2.4, edgeBelly: 4.6, border: 1.2, cheek: 15.6,
+var GSX_BAR = { edgeTop: 2.4, edgeBelly: 4.6, border: 1.2, cheek: 15.6, dx: 0,
   // the stock head's front: an arc from under the top strap, forward to its deepest point and back down onto the
   // belly strap (side view, mm); the corners where it meets the straps rounded
   joint: { top: [-61, 32], deep: [-45, 3], bot: [-71, -22], corner: 3, rear: -76 } };
 
 // points of the joint arc from its top to its bottom end, through the deepest point (circle through the three)
 function gsxBaJointArc(n) {
-  var J = GSX_BAR.joint, A = J.top, B = J.deep, C = J.bot;
+  // GSX_BAR.dx moves the action's rear (and so this arc) forward, for an action shorter behind the breech (the 725)
+  var J = GSX_BAR.joint, dd = GSX_BAR.dx || 0, A = [J.top[0] + dd, J.top[1]], B = [J.deep[0] + dd, J.deep[1]], C = [J.bot[0] + dd, J.bot[1]];
   var d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
   var ux = ((A[0] * A[0] + A[1] * A[1]) * (B[1] - C[1]) + (B[0] * B[0] + B[1] * B[1]) * (C[1] - A[1]) + (C[0] * C[0] + C[1] * C[1]) * (A[1] - B[1])) / d;
   var uy = ((A[0] * A[0] + A[1] * A[1]) * (C[0] - B[0]) + (B[0] * B[0] + B[1] * B[1]) * (A[0] - C[0]) + (C[0] * C[0] + C[1] * C[1]) * (B[0] - A[0])) / d;
@@ -39,17 +40,17 @@ function gsxBaRcv(t) {
   var e = Ns[t];
   if (!e) return null;
   if (e.sxs) return gsxBaRcvSxs(e);
-  var r = e.pin[0], n = e.pin[1], K = GSX_BAR;
+  var r = e.pin[0], n = e.pin[1], K = GSX_BAR, dx = K.dx || 0;
   // the belly reaches down to the trigger plate's underside (0.2 mm short), flush with the stock's bottom and the
   // plate inlet into it, as on the 686 (the original stopped 4 mm higher, the plate showing as a ledge beneath)
   var rb = e.plateBot + 0.2;
   var k0 = Math.asin(Math.max(-1, Math.min(1, (rb - n) / e.noseR))) * 180 / Math.PI;
   // the side outline: belly, the hinge end round the pin, the cheeks' front, the top and the rear (into the stock)
-  var pts = [[-76, rb, 3]].concat(gsxBaArc(r, n, e.noseR, k0, 68, 14),
-    [[63, 31, 8], [52, e.recTop, 6], [-62, e.recTop, 8], [-78, 31, 6], [-84, 8, 16], [-80, -16, 8]]);
+  var pts = [[-76 + dx, rb, 3]].concat(gsxBaArc(r, n, e.noseR, k0, 68, 14),
+    [[63, 31, 8], [52, e.recTop, 6], [-62 + dx, e.recTop, 8], [-78 + dx, 31, 6], [-84 + dx, 8, 16], [-80 + dx, -16, 8]]);
   var S2 = GSXS.shape([GSXS.fillet(pts)], 0.25);
   // the sides close in a little toward the stock, as the original
-  var M = -30, tap = function (x) { if (x >= M) return 1; var q = Math.min(1, (M - x) / (M - _d)); return 1 + (e.rearHalf / e.half - 1) * q; };
+  var M = -30 + dx, D0 = _d + dx, tap = function (x) { if (x >= M) return 1; var q = Math.min(1, (M - x) / (M - D0)); return 1 + (e.rearHalf / e.half - 1) * q; };
   var wf = function (x) { return e.half * tap(x); };
   var rf = function (x, y) { return K.edgeTop + (K.edgeBelly - K.edgeTop) * gsxSm((-4 - y) / 16); };
   var body = GSXS.extrude(S2, function (x, y) { return wf(x); }, rf);
@@ -89,6 +90,7 @@ function gsxBaRcv(t) {
   tang.applyMatrix4(coe(e));
   var screw = de(2.6, 2.2, 3.1, -114, 0, 14);
   screw.applyMatrix4(coe(e));
+  if (dx) { tang.translate(dx, 0, 0); screw.translate(dx, 0, 0); }
   var fk = function (x, d) { return { x: x, top: e.recTop + d, bot: e.recTop - 9, w: e.half + d, n: 5 }; };
   P.kit("receiver", tang, Zu([fk(-15, -1.2), fk(-10, .6), fk(-3, 1.1), fk(-.7, .9), fk(0, .2)], 36)).kit("steel", screw);
   return P.out();
