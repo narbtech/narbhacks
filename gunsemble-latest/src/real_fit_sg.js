@@ -516,6 +516,7 @@ GSX_LG_PLAT.shotgun = { kind: "skip", name: "shotgun", opt: GSX_SG_OPT,
 function gsxSgAssemble(res, build) {
   try {
     if (!res || !res.parts || !build) return null;
+    try { gsxM5Post(res, build); } catch (e) { gsxRErr("gsxM5Post", e); }   // the 590A1 after Mossberg's photo (real_shotgun_m590.js)
     var fit = gsxLgFitFor(build); if (!fit || !fit.sys.ownRail) return null;
     res.parts.forEach(function (p) {
       if (p && p.key === "optic-rail") {

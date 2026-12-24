@@ -1461,6 +1461,7 @@ GSX_FEAT_FIN["ruger-1022-cf-takedown-32034"] = { metal: "black", furniture: "bla
 GSX_FEAT_FIN["ruger-precision-rimfire"] = { metal: "black", furniture: "black" };
 // the MTR's stock is oil-finished Turkish walnut (CZ's page; Shooting Times), lighter and warmer than the base walnut
 GSX_FEAT_FIN["cz-457-varmint-mtr"] = { metal: "black", furniture: "turkwalnut" };
+GSX_FEAT_FIN["mossberg-590a1-m-lok"] = { metal: "parkerized", furniture: "black" };   // Mossberg: "Barrel Finish: Parkerized"; black stock and forend
 GSX_FEAT_ZONES.rimfire = { furniture: ["turkwalnut"] };
 
 // ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-21
