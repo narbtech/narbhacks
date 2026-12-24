@@ -1071,3 +1071,22 @@ rep('"Cross-bolt button at the front of the trigger guard. Push it through to bl
 rep('H(`rimfire/mag/${L}`,()=>Pie(L))', '(GSX_RPRON?H(`rimfire/mag/${L}/rpr`,()=>gsxBerShift(Pie(L),GSX_RPR.magDx)):H(`rimfire/mag/${L}`,()=>Pie(L)))')
 rep('n.magazine=[(mf.MAG_X0+mf.MAG_X1)/2,qV[L]-6,0]', 'n.magazine=[(mf.MAG_X0+mf.MAG_X1)/2+(GSX_RPRON?GSX_RPR.magDx:0),qV[L]-6,0]')
 rep('t==="chassis"?-41:iw(', 't==="chassis"?(GSX_RPRON&&e>0?GSX_RPR.hgBot:-41):iw(')
+
+# Magpul X-22 Backpacker (the 10/22 Carbon Fiber Takedown's stock): drawn after Magpul's photo as one moulding split at
+# the takedown joint, with its rubber pad (real_rimfire_x22.js); the magazine and the takedown screw sit flush with its
+# belly; the texts say what the stock really has (the base's "carry slot through the butt" is not on it)
+rep('GSX_RPRH=GSX_RPRON&&!!(f.p&&f.p.gsxRpr),l.p?.style),', 'GSX_RPRH=GSX_RPRON&&!!(f.p&&f.p.gsxRpr),GSX_X22ON=l.p?.style==="backpacker"?1:0,l.p?.style),')
+rep(':H(`rimfire/stock/${E}`,()=>BIe(E))', ':GSX_X22ON?H("rimfire/stock/x22",gsxX22Stock):H(`rimfire/stock/${E}`,()=>BIe(E))')
+rep('H(`rimfire/stock/${E}/rear`', 'H(`rimfire/stock/${E}${GSX_X22ON?"/x22":""}/rear`')
+rep('H(`rimfire/stock/${E}/fore`', 'H(`rimfire/stock/${E}${GSX_X22ON?"/x22":""}/fore`')
+rep('):Ne,[0,-V,0],i("stock",l))', '):GSX_X22ON?gsxByMat(Ne):Ne,[0,-V,0],i("stock",l))')
+rep(':H(`rimfire/butt/${E}`,()=>NIe(E)))', ':GSX_X22ON?H("rimfire/butt/x22",gsxX22Pad):H(`rimfire/butt/${E}`,()=>NIe(E)))')
+rep(':H(`rimfire/mag/${L}`,()=>Pie(L)))', ':GSX_X22ON?H(`rimfire/mag/${L}/x22`,()=>gsxShiftXY(Pie(L),0,GSX_X22.magDy)):H(`rimfire/mag/${L}`,()=>Pie(L)))')
+rep('qV[L]-6,0]', 'qV[L]-6+(GSX_X22ON?GSX_X22.magDy:0),0]')
+rep('H("rimfire/takedown",kIe)', '(GSX_X22ON?H("rimfire/takedown/x22",()=>gsxShiftXY(kIe(),0,GSX_X22.screwDy)):H("rimfire/takedown",kIe))')
+rep('blurb:"Two-piece polymer stock for the takedown receiver, with a carry slot in the butt and room to stow the barrel."',
+    'blurb:"Two-piece polymer stock for the 10/22 Takedown: the barrel and forend snap into the cradle under the butt to carry, the comb lifts on a hinge over room for three magazines, and the grip has a sealed compartment."')
+rep('backpacker:"Polymer stock for the takedown rifle, with a carry slot through the butt."',
+    'backpacker:"Magpul\'s polymer stock for the takedown rifle: the barrel and forend snap into the cradle under the butt, the comb is a hinged lid over room for three magazines, and the grip has a sealed compartment."')
+rep('Te?"Rear half of the takedown stock, which stays with the receiver.":',
+    'Te?(GSX_X22ON?"Magpul\'s X-22 Backpacker, rear half: for carrying, the barrel and forend snap into the cradle under the butt; the comb is a hinged lid over room for three spare magazines, the grip has an O-ring sealed compartment, and QD sling sockets sit front and rear on both sides.":"Rear half of the takedown stock, which stays with the receiver."):')

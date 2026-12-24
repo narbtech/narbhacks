@@ -231,7 +231,10 @@ function gsxThin(m, h, TX) {
           var cost = Qd[qv] * ux * ux + Qd[qv + 4] * uy * uy + Qd[qv + 7] * uz * uz + 2 * (Qd[qv + 1] * ux * uy + Qd[qv + 2] * ux * uz + Qd[qv + 5] * uy * uz + Qd[qv + 3] * ux + Qd[qv + 6] * uy + Qd[qv + 8] * uz) + Qd[qv + 9];
           if (cost > E2) continue;
           var ub = u * CAP, nu = VN[u];
-          if (nu + nd - 4 > CAP) continue;
+          // the merged fan is nu + nd - 4 triangles, but while it is merged v's triangles may join u's list before the two
+          // on the edge leave it, so the list must hold two more: past its slots it wrote over the next vertex's list,
+          // whose later merges then opened gaps in the surface (long see-through slivers on a flat face)
+          if (nu + nd - 2 > CAP) continue;
           // the edge v-u must be an ordinary inside edge: two triangles on it, and no other shared neighbour
           var shared = 0, common = 0, j, w;
           stamp++;
