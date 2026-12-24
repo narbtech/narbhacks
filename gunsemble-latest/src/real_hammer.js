@@ -28,6 +28,7 @@ function gsxHammerGuard(steel) {
 // style's outline and thickness (L8e); the checkering is the shader's pattern 2 laid along the grip, fading out
 // about 2 mm inside the edge and round the screw. Coloured anodizing tints the aluminium's own reflection, so the
 // finish is drawn as a coloured metal. The CZ SHADOW lettering and the big 2 on the real panels are markings and are
+// left off. (12-24: CZ's own photos of the Shadow 2 OR read the panels a deep teal, so gsxAnodBlue now follows them.)
 // left off. A grips part picks this look with p.gsxAlu = "czBlue" (hooks.py); a look this table doesn't know, or an
 // error, falls back to the base drawing.
 var GSX_HF_ALU = { czBlue: { mat: "gsxAnodBlue", pitch: 1.5, border: 2.0, ring: 6.4 } };

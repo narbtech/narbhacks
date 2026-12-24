@@ -592,7 +592,12 @@ var GSX_PR_FPARS = [
   // follow a curved surface, so a vertex carries the pattern's own coordinates (mm, across and along) where the
   // other types carry an angle and a pitch: 6 square flat-topped studs 2.2 mm apart, 7 the same with every other
   // column half a pitch along, 8 one channel along the surface at across = 0. x = height from 0 to 1, y = how open the place is (0 against a stud's foot or in the channel).
+  // 9 (1009) the CZ Shadow 2's grip panels: two sets of curved grooves (arcs of circles) crossing, p = each set's
+  // distance from its centre in pitches, worked out from the point itself where the pattern is drawn (centres fixed
+  // there; carried by the vertices, the curve broke into facets on the thinned mesh's large triangles); the lines
+  // stand as thin ridges round pyramidal pockets
   "vec2 gsxStud( vec2 p, float ty ) {",
+  "  if ( ty > 8.5 ) { vec2 t = 1.0 - abs( 2.0 * fract( p ) - 1.0 ); float h = 1.0 - min( t.x, t.y ); return vec2( h, h ); }",
   "  if ( ty > 7.5 ) { float g = smoothstep( 0.32, 0.78, abs( p.x ) ); return vec2( g, g ); }",
   "  vec2 d;",
   "  if ( ty > 6.5 ) { float c = floor( p.x / 2.2 + 0.5 ); d = vec2( p.x - c * 2.2, ( fract( p.y / 2.2 - 0.5 * mod( c, 2.0 ) + 0.5 ) - 0.5 ) * 2.2 ); }",
@@ -704,11 +709,11 @@ var GSX_PR_FBODY = [
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
-  "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1007.5 ? 3.0 : 2.2 ) : ( tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ) ); gsxTxPx = tPx;",
+  "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1008.5 ? 1.4 : ( tQ.x > 1007.5 ? 3.0 : 2.2 ) ) : ( tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ) ); gsxTxPx = tPx;",
   "    float tRes = tSn ? smoothstep( 5.0, 11.0, tPit / tPx ) : smoothstep( 1.3, 3.2, ( tQ.x < 0.5 ? 0.33 : 1.0 ) * tPit / tPx );",
-  "    float tDep = tOwn ? 0.46 : tPit * ( tQ.x < 0.5 ? 0.12 : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
+  "    float tDep = tOwn ? ( tQ.x > 1008.5 ? 0.5 : 0.46 ) : tPit * ( tQ.x < 0.5 ? 0.12 : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
   "    float tH0; float tHx; float tHy; float tOp = 0.0;",
-  "    if ( tOwn ) { vec2 tU = tQ.yz; float tTy = tQ.x - 1000.0; vec2 tS0 = gsxStud( tU, tTy ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tTy ).x; tHy = gsxStud( tU + dFdy( tU ), tTy ).x; }",
+  "    if ( tOwn ) { vec2 tU = tQ.x > 1008.5 ? vec2( length( gP.xy - vec2( 16.3, -139.4 ) ) / 1.4, length( gP.xy - vec2( -34.4, -122.4 ) ) / 1.25 ) : tQ.yz; float tTy = tQ.x - 1000.0; vec2 tS0 = gsxStud( tU, tTy ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tTy ).x; tHy = gsxStud( tU + dFdy( tU ), tTy ).x; }",
   "    else if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
   "    else if ( tQ.x < 0.5 ) { tH0 = gsxWorm( gP, tQ.z, tQ.y ); tHx = gsxWorm( gP + tDx, tQ.z, tQ.y ); tHy = gsxWorm( gP + tDy, tQ.z, tQ.y ); }",
   "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); if ( tQ.y > 0.001 && tQ.y < 1.001 ) { tH0 = 1.0 - tH0; tHx = 1.0 - tHx; tHy = 1.0 - tHy; } }",

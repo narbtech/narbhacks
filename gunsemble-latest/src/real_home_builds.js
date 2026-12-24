@@ -2132,7 +2132,8 @@ gsxBuildFactory("hammer", "beretta-m9a4-full-size", "m9a4", {
   hammer: ["hf-hm-skel", "Beretta", "Rounded hammer with a hole through the spur", "As on Beretta's own photos of the M9A4: a round spur ringed round a hole, black like the levers."],
 }, "Beretta's M9A4 Full Size: the M9's design with an optics-ready slide, a decock-only (G) slide, a short-reset trigger, a Vertec-style straight backstrap, a 5.1-inch barrel threaded 1/2x28 and 18-round magazines, in flat dark earth.");
 gsxBuildFactory("hammer", "cz-shadow-2-optics-ready", "s2or", {
-  frame: ["hf-fr-steel", "CZ", "Steel frame, black Polycoat", "Much of the pistol's 46.5 ounces, which keeps it flat between shots. It is the serialised part."],
+  // gsxS2: drawn as CZ's Shadow 2 OR (its long steel frame and slide, panels, pad, trigger and levers; real_hammer_s2.js)
+  frame: ["hf-fr-steel", "CZ", "Steel frame, black Polycoat", "Much of the pistol's 46.5 ounces, which keeps it flat between shots. It is the serialised part.", { gsxS2: 1 }],
   barrel: ["hf-bb-std", "CZ", "4.89\" cold-hammer-forged barrel", "Blued and not threaded."],
   trigger: ["hf-tr-da", "CZ", "Double-action/single-action trigger, 10.3 lb and 3.3 lb", "CZ's figures: a 10.3-pound double-action pull for the first shot, then a 3.3-pound single action."],
   controls: ["hf-ct-ambi", "CZ", "Ambidextrous manual safety", "A thumb safety on each side of the frame."],

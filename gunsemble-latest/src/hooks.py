@@ -297,10 +297,10 @@ hook('ibt','gsxHammerGuard')
 # is a new material key, gsxAnodBlue (a coloured metal in real_render.js), outside the grips finish zone.
 rep('H(`hammer/grip/${C}/left/${x}`,()=>vW(C,"left",x))', 'H(`hammer/grip/${C}/left/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}`,()=>l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"left",x)||vW(C,"left",x))')
 rep('H(`hammer/grip/${C}/right/${x}`,()=>vW(C,"right",x))', 'H(`hammer/grip/${C}/right/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}`,()=>l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"right",x)||vW(C,"right",x))')
-rep('redAnodized:gi.anodized("#a3231a"),', 'redAnodized:gi.anodized("#a3231a"),gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},')
+rep('redAnodized:gi.anodized("#a3231a"),', 'redAnodized:gi.anodized("#a3231a"),gsxAnodBlue:{...gi.anodized("#3f8e9c"),roughness:.36},')
 # the Scout Light Pro's pivot sleeve (real_ar.js): bare metal, a faintly warm grey (SureFire's photos read 116,104,108
 # to 143,131,135 under their warm light)
-rep('gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},', 'gsxAnodBlue:{...gi.anodized("#86b0c8"),roughness:.36},gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},')
+rep('gsxAnodBlue:{...gi.anodized("#3f8e9c"),roughness:.36},', 'gsxAnodBlue:{...gi.anodized("#3f8e9c"),roughness:.36},gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},')
 # the MBUS Pro's QPQ salt-bath nitrided steel (real_ar.js gsxMbusPro): the nitride family in real_render.js
 rep('gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},', 'gsxPivot:{color:"#9a948e",metalness:1,roughness:.42},gsxNitride:{color:"#343539",metalness:1,roughness:.32},')
 # the Aimpoint LRP mount's tan throw lever (real_ar.js gsxT2Mount): a coloured hardcoat in real_render.js
@@ -1033,6 +1033,56 @@ rep('at:[Te,o.p?.gsxFnx?GSX_FNX.railY:U1.RAIL_Y,0]', 'at:[Te,o.p?.gsxFnx?GSX_FNX
 rep('${b==="steel"?"Steel":"Aluminium"} frame:', '${b==="steel"?"Steel":o.p?.gsxFnx||o.p?.gsxP09?"Polymer":"Aluminium"} frame:')
 rep('${w?"5 inch class":"4.4 inch"} 9 mm barrel', '${w?"5 inch class":o.p?.gsxP09?"3.7 inch":"4.4 inch"} 9 mm barrel')
 
+# ---- CZ Shadow 2 OR (src/real_hammer_s2.js, 12-24): the frame copy's p.gsxS2 (o = frame) turns on CZ's steel frame
+# with its long dust cover and one-slot rail, the 199 mm slide, the traced blue panels and their screws, the tall base
+# pad, the bright trigger, the thumb safety, the slide stop and the extended magazine button; no takedown lever (the
+# CZ 75 comes apart on its slide stop); barrel blued; front sight at the nose. J5 answers GSX_S2.len while a Shadow 2
+# builds, so the barrel, spring, guide rod, muzzle device and front sight follow; their cache keys carry "/s2"
+rep('J5=t=>GSX_P09ON?GSX_P09.len:t?206:190', 'J5=t=>GSX_P09ON?GSX_P09.len:GSX_S2ON?GSX_S2.len:t?206:190')
+rep('w=(GSX_P09ON=!!o.p?.gsxP09,(y==="long"||y==="longoptic")&&!o.p?.gsxFnx&&!GSX_P09ON)',
+    'w=(GSX_P09ON=!!o.p?.gsxP09,GSX_S2ON=!!o.p?.gsxS2,(y==="long"||y==="longoptic")&&!o.p?.gsxFnx&&!GSX_P09ON&&!GSX_S2ON)')
+rep('o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slide",()=>gsxFnxSlide(y)):o.p?.gsxP09?gsxP09Try("slide",()=>gsxP09Slide(y)):',
+    'o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slide",()=>gsxFnxSlide(y)):o.p?.gsxP09?gsxP09Try("slide",()=>gsxP09Slide(y)):o.p?.gsxS2?gsxS2Try("slide",()=>gsxS2Slide(y)):')
+rep('o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("frame",gsxFnxFrame):o.p?.gsxP09?gsxP09Try("frame",gsxP09Frame):',
+    'o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxFnx?gsxFnxTry("frame",gsxFnxFrame):o.p?.gsxP09?gsxP09Try("frame",gsxP09Frame):o.p?.gsxS2?gsxS2Try("frame",gsxS2Frame):')
+rep('o.p?.gsxP09?"/p09":""}`,()=>(GSX_BER.cur=o.p?.gsxBer||null,h8e(w,v,!k,o.p?.gsxBer?"gsxBerBbl":o.p?.gsxFnx||o.p?.gsxP09?"gsxNitride":',
+    'o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`,()=>(GSX_BER.cur=o.p?.gsxBer||null,h8e(w,v,!k,o.p?.gsxBer?"gsxBerBbl":o.p?.gsxFnx||o.p?.gsxP09?"gsxNitride":o.p?.gsxS2?"blued":')
+rep('H(`hammer/grip/${C}/left/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}`,()=>l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"left",x)||vW(C,"left",x))',
+    'H(`hammer/grip/${C}/left/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}${o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxS2?gsxS2Try("gripL",()=>gsxS2Grip("left",l.p?.gsxAlu,C)):l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"left",x)||vW(C,"left",x))')
+rep('H(`hammer/grip/${C}/right/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}`,()=>l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"right",x)||vW(C,"right",x))',
+    'H(`hammer/grip/${C}/right/${x}${l.p?.gsxAlu?"/"+l.p.gsxAlu:""}${o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxS2?gsxS2Try("gripR",()=>gsxS2Grip("right",l.p?.gsxAlu,C)):l.p?.gsxAlu&&gsxHfGripAlu(l.p.gsxAlu,"right",x)||vW(C,"right",x))')
+# (a wrap-around grip has no panels to draw on this frame: the Shadow 2 keeps its panels' outline for any grip)
+rep('o.p?.gsxFnx||o.p?.gsxP09?0:C==="wrap"?n("grip-wrap",', 'o.p?.gsxFnx||o.p?.gsxP09?0:C==="wrap"&&!o.p?.gsxS2?n("grip-wrap",')
+rep('H(`hammer/screw/${C}/left/${x}`,()=>noe(C,"left",x))', 'H(`hammer/screw/${C}/left/${x}${o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxS2?gsxS2Try("screwL",()=>gsxS2Screw("left")):noe(C,"left",x))')
+rep('H(`hammer/screw/${C}/right/${x}`,()=>noe(C,"right",x))', 'H(`hammer/screw/${C}/right/${x}${o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxS2?gsxS2Try("screwR",()=>gsxS2Screw("right")):noe(C,"right",x))')
+rep('o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("controls",gsxFnxControls):o.p?.gsxP09?gsxP09Try("controls",gsxP09Controls):',
+    'o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxFnx?gsxFnxTry("controls",gsxFnxControls):o.p?.gsxP09?gsxP09Try("controls",gsxP09Controls):o.p?.gsxS2?gsxS2Try("controls",gsxS2Controls):')
+rep('o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slidestop",gsxFnxSlideStop):o.p?.gsxP09?gsxP09Try("slidestop",gsxP09SlideStop):',
+    'o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxFnx?gsxFnxTry("slidestop",gsxFnxSlideStop):o.p?.gsxP09?gsxP09Try("slidestop",gsxP09SlideStop):o.p?.gsxS2?gsxS2Try("slidestop",gsxS2SlideStop):')
+rep(',o.p?.gsxP09||n("takedown","Takedown lever",t4,', ',o.p?.gsxP09||o.p?.gsxS2||n("takedown","Takedown lever",t4,')
+rep('o.p?.gsxP09?"/p09":""),()=>o.p?.gsxFnx?gsxFnxTry("magrel",gsxFnxMagRel):o.p?.gsxP09?gsxP09Try("magrel",gsxP09MagRel):',
+    'o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""),()=>o.p?.gsxFnx?gsxFnxTry("magrel",gsxFnxMagRel):o.p?.gsxP09?gsxP09Try("magrel",gsxP09MagRel):o.p?.gsxS2?gsxS2Try("magrel",gsxS2MagRel):')
+rep('o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("trigger",gsxFnxTrigger):o.p?.gsxP09?gsxP09Try("trigger",gsxP09Trigger):',
+    'o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxFnx?gsxFnxTry("trigger",gsxFnxTrigger):o.p?.gsxP09?gsxP09Try("trigger",gsxP09Trigger):o.p?.gsxS2?gsxS2Try("trigger",gsxS2Trigger):')
+rep('H(`hammer/magpad/${me}${o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""}`,()=>o.p?.gsxFnx?gsxFnxTry("pad",()=>gsxFnxPad(me)):o.p?.gsxP09?gsxP09Try("pad",()=>gsxP09Pad(me)):',
+    'H(`hammer/magpad/${me}${o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxFnx?gsxFnxTry("pad",()=>gsxFnxPad(me)):o.p?.gsxP09?gsxP09Try("pad",()=>gsxP09Pad(me)):o.p?.gsxS2?gsxS2Try("pad",()=>gsxS2Pad(me)):')
+rep('o.p?.gsxP09?"/p09":""}`,()=>gsxBerShift(d8e(B,w),o.p?.gsxBer?GSX_BER.frontDx:o.p?.gsxFnx?GSX_FNX.frontDx:o.p?.gsxP09?GSX_P09.frontDx:0))',
+    'o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxS2?gsxS2Try("front",()=>gsxS2Front(B,w)):gsxBerShift(d8e(B,w),o.p?.gsxBer?GSX_BER.frontDx:o.p?.gsxFnx?GSX_FNX.frontDx:o.p?.gsxP09?GSX_P09.frontDx:0))')
+rep('H(`hammer/spring/${w}${o.p?.gsxP09?"/p09":""}`', 'H(`hammer/spring/${w}${o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`')
+rep('H(`hammer/guiderod/${F}/${w}${o.p?.gsxP09?"/p09":""}`', 'H(`hammer/guiderod/${F}/${w}${o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`')
+rep('H(`hammer/muzzle/${me}/${w}${o.p?.gsxP09?"/p09":""}`', 'H(`hammer/muzzle/${me}/${w}${o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""}`')
+rep('o.p?.gsxP09?GSX_P09.guardFront:U1.GUARD_FRONT', 'o.p?.gsxP09?GSX_P09.guardFront:o.p?.gsxS2?GSX_S2.guardFront:U1.GUARD_FRONT')
+rep('o.p?.gsxP09?GSX_P09.railX0:U1.RAIL_X0', 'o.p?.gsxP09?GSX_P09.railX0:o.p?.gsxS2?GSX_S2.railX0:U1.RAIL_X0')
+rep('o.p?.gsxP09?GSX_P09.railX1:S.railX1', 'o.p?.gsxP09?GSX_P09.railX1:o.p?.gsxS2?GSX_S2.railX1:S.railX1')
+rep('o.p?.gsxP09?GSX_P09.railY:U1.RAIL_Y', 'o.p?.gsxP09?GSX_P09.railY:o.p?.gsxS2?GSX_S2.railY:U1.RAIL_Y')
+rep('${w?"5 inch class":o.p?.gsxP09?"3.7 inch":"4.4 inch"} 9 mm barrel', '${w?"5 inch class":o.p?.gsxP09?"3.7 inch":o.p?.gsxS2?"4.9 inch":"4.4 inch"} 9 mm barrel')
+# the Shadow 2's extractor sits 3.5 mm further back than the platform's (CZ's photo: from 44.5 to the port at 72.5)
+rep('H("hammer/extractor"+(o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":""),()=>o.p?.gsxFnx?gsxFnxMove(c8e(),GSX_FNX.extr[0],GSX_FNX.extr[1]):', 'H("hammer/extractor"+(o.p?.gsxFnx?"/fnx":o.p?.gsxP09?"/p09":o.p?.gsxS2?"/s2":""),()=>o.p?.gsxS2?gsxFnxMove(c8e(),-3.5,0):o.p?.gsxFnx?gsxFnxMove(c8e(),GSX_FNX.extr[0],GSX_FNX.extr[1]):')
+# the Shadow 2's long rear sight on its cover plate, and its hammer down (as on CZ's left-side photo)
+rep('H(`hammer/rear/${B}`,()=>f8e(B))', 'H(`hammer/rear/${B}${o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxS2?gsxS2Try("rear",()=>gsxS2Rear(B)):f8e(B))')
+rep(', shown cocked. A double-action pull', '${o.p?.gsxS2?", shown down as CZ pictures it":", shown cocked"}. A double-action pull')
+rep('H(`hammer/hammer/${W}${o.p?.gsxBer?"/ber":""}`,()=>o.p?.gsxBer?gsxBerDark(R8e(W)):R8e(W))', 'H(`hammer/hammer/${W}${o.p?.gsxBer?"/ber":o.p?.gsxS2?"/s2":""}`,()=>o.p?.gsxS2?gsxS2Try("hammer",gsxS2Hammer):o.p?.gsxBer?gsxBerDark(R8e(W)):R8e(W))')
+
 # pump shotguns' LEO telescoping kit: the AR's M4 six-position stock on the kit's tube (src/real_ar_m4.js); its own
 # butt plate replaces the base's recoil pad
 rep('function ATe(t,e){try{let __g=gsxSgM4Stock(t,e);if(__g)return __g}catch(__e){gsxRErr("ATe",__e)}',
@@ -1232,7 +1282,7 @@ rep('ivory:{id:"ivory",label:"Ivory Polymer",color:"#d9cfb8",metalness:0,roughne
 # ---------- CZ 457 Varmint MTR drawn after CZ's photo (real_rimfire_cz.js): its parts replaced and placed after the rimfire
 # builder runs; the size fit to CZ's printed 34 in overall is not applied (the drawing is the photo at true size)
 hookpost('R1t', 'gsxCzPost')
-hookpost('Q2t', 'gsxCzFitPost')
+hookpost('Q2t', '((o,t,e)=>gsxCzFitPost(o,t,e)||gsxS2FitPost(o,t,e))')   # one post hook per function: a second would hide the first
 # its stock is oil-finished Turkish walnut (CZ's page: walnut, oil finish; Shooting Times): a finish of its own, drawn
 # with the turkwalnut species in real_render.js (lighter, warmer, satin)
 rep('gunmetal:{id:"gunmetal",', 'turkwalnut:{id:"turkwalnut",label:"Turkish Walnut",color:"#7a4724",metalness:0,roughness:.55,surface:"wood"},gunmetal:{id:"gunmetal",')
