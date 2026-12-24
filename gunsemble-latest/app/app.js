@@ -2940,6 +2940,7 @@ function gsxAkfGrip(mat, checker) {
 // moulded grip take these shapes; other stocks and grips keep the base drawing
 function gsxAkfPost(res) {
   if (!res || !res.parts) return;
+  try { gsxAkfFront(res); } catch (e) { gsxRErr("gsxAkfFront", e); }
   res.parts.forEach(function (p) {
     if (!p || !Array.isArray(p.geo)) return;
     var s = gsxAkfStyle(p), g;
@@ -2952,6 +2953,126 @@ function gsxAkfPost(res) {
       if (g) p.geo = g;
     }
   });
+}
+
+// ---- the handguards, as on the photo (2026-12-24). The base drew them from x 62 to 232 with 62 mm of bare barrel
+// behind them and the rear sight block's ferrule hoop round the barrel at 60-70; the AKM's lower runs from the
+// receiver's front (7) to the retainer at 157-166, its rear swelling under the palm (photo: -37.4 at x 21 against
+// -29.8 along the rest), the upper from the rear sight block (66 here, where the base block ends; photo 59) to 157,
+// with two shallow vent recesses along its lower edge (photo: 68-92 and 120-140). The retainer is a collar ahead of
+// both ends with its lever on the right. The gas block stays where the base has it (24 mm ahead of the photo's), so
+// more bare gas tube shows; its vent slot is cut 7 mm behind the block as on the photo. The base's ferrule hoop lies
+// inside the new lower's wood.
+GSX_AKF.hg = {
+  lower: [[157.5, 8.2, 0], [7.0, 8.2, 0], [7.0, -28.5, 1.5], [12.0, -34.5, 6], [21.0, -37.4, 8], [36.0, -31.5, 10],
+    [56.0, -29.8, 20], [154.0, -29.4, 3], [157.5, -25.5, 2]],
+  lw: 18.6, lwSwell: 20.4, lr: 8.0, chan: 12.8,
+  upper: [[157.5, 32.0, 2.5], [66.0, 32.0, 3.5], [66.0, 11.6, 0], [157.5, 11.6, 0]],
+  uw: 14.0, ur: 7.5, uchan: 9.6, vents: [[68, 92], [120, 140]], ventH: 2.3,
+  collar: [157.3, 166.0], rod0: 160
+};
+function gsxAkfSr(k, d) { return typeof sr !== "undefined" && sr && typeof sr[k] === "number" ? sr[k] : d; }   // the base AK's layout
+function gsxAkfLower(mat) {
+  var S = GSXS, K = GSX_AKF.hg;
+  var w = function (x) { return K.lw + (K.lwSwell - K.lw) * gsxSm((44 - x) / 14) * gsxSm((x - 6) / 6); };
+  var body = S.extrude(gsxShape(K.lower, 0, 0.3), w, K.lr);
+  var chan = S.union(S.cyl("x", 0, 170, 0, 0, K.chan, 0), S.box(0, 170, 0, 20, -K.chan, K.chan, 0));
+  var out = gsxPart().sdf(mat, S.sub(body, 0.6, chan), 0.5, { lip: 1.0 }).out();
+  return gsxM5Out(out, true);
+}
+function gsxAkfUpper(mat) {
+  var S = GSXS, K = GSX_AKF.hg, gy = gsxAkfSr("GAS_Y", 20);
+  var body = S.extrude(gsxShape(K.upper, 0, 0.3), K.uw, K.ur);
+  var chan = S.union(S.cyl("x", 50, 170, gy, 0, K.uchan, 0), S.box(50, 170, 0, gy, -K.uchan, K.uchan, 0));
+  var vents = K.vents.map(function (v) {
+    return { f: function (x, y, z) { return Math.max(v[0] - x, x - v[1], y - (11.6 + K.ventH), K.uchan + 0.8 - Math.abs(z)); }, b: [v[0] - 1, 9, -K.uw - 1, v[1] + 1, 11.6 + K.ventH + 1, K.uw + 1] };
+  });
+  var out = gsxPart().sdf(mat, S.sub.apply(null, [S.sub(body, 0.4, chan), 0.6].concat(vents)), 0.45, { lip: 1.0 }).out();
+  return gsxM5Out(out, true);
+}
+// the gas tube (r 9 on the gas axis, 56 to 258 as the base's) with its vent slot on each side, 7 mm behind the block
+function gsxAkfTube() {
+  var S = GSXS, gy = gsxAkfSr("GAS_Y", 20);
+  var tube = S.sub(S.cyl("x", 56, 258, gy, 0, 9.0, 0.6), 0, S.cyl("x", 50, 264, gy, 0, 7.4, 0));
+  var slot = { f: function (x, y, z) {
+      var xc = Math.min(Math.max(x, 213), 245), dx = x - xc, dy = y - gy;
+      return Math.max(Math.sqrt(dx * dx + dy * dy) - 2.0, 7.0 - Math.abs(z));
+    }, b: [209, gy - 3, -10, 249, gy + 3, 10] };
+  return gsxM5Out(gsxPart().sdf("metal", S.sub(tube, 0.3, slot), 0.3, { lip: 1.0 }).out(), true);
+}
+// the retainer collar ahead of the lower's front with a hole for the barrel, the band round the gas tube at the
+// upper's front, the lever lying back along the lower's right top edge on its pivot
+function gsxAkfCollar(withBand) {
+  var S = GSXS, K = GSX_AKF.hg, c0 = K.collar[0], c1 = K.collar[1], gy = gsxAkfSr("GAS_Y", 20);
+  var low = S.sub(S.box(c0, c1, -28.6, 8.6, -20.0, 20.0, 5.5), 0, S.cyl("x", c0 - 1, c1 + 1, 0, 0, 9.9, 0));
+  var band = S.sub(S.box(c0, c1, 11.0, 31.2, -14.6, 14.6, 5.0), 0, S.cyl("x", c0 - 1, c1 + 1, gy, 0, 9.15, 0));
+  var lever = S.union(S.box(136, c0 + 4, 1.4, 5.4, 19.6, 21.6, 0.8), S.cyl("z", 19.4, 22.4, c0 + 3, 3.4, 3.4, 0.6));
+  return gsxM5Out(gsxPart().sdf("metal", withBand ? S.union(low, band, lever) : S.union(low, lever), 0.3, { lip: 1.0 }).out(), true);
+}
+// the rear sight block without the base's ferrule hoop (60-70, below the block: it now lies inside the lower's wood,
+// where its faces 1.6 mm under the surface drew a line), with the ferrule at the receiver's front instead: a U cup
+// round the lower's rear (the photo's dark band from the receiver's end, here 0, to the wood at 7)
+function gsxAkfClip(geo, drop) {
+  var g = geo.index ? geo.toNonIndexed() : geo.clone(), P = g.attributes.position, n = P.count, keep = [];
+  for (var t = 0; t + 2 < n; t += 3) {
+    if (!drop(P.getX(t), P.getY(t), P.getX(t + 1), P.getY(t + 1), P.getX(t + 2), P.getY(t + 2))) keep.push(t);
+  }
+  if (keep.length * 3 === n) return g;
+  var out = new pt.BufferGeometry();
+  Object.keys(g.attributes).forEach(function (k) {
+    var a = g.attributes[k], s = a.itemSize, arr = new a.array.constructor(keep.length * 3 * s), o = 0;
+    keep.forEach(function (t) { for (var j = 0; j < 3 * s; j++) arr[o++] = a.array[t * s + j]; });
+    out.setAttribute(k, new pt.BufferAttribute(arr, s, a.normalized));
+  });
+  out.userData = Object.assign({}, g.userData || {});
+  out.computeBoundingBox(); out.computeBoundingSphere();
+  return out;
+}
+function gsxAkfRsb(src) {
+  var S = GSXS, K = GSX_AKF.hg;
+  var hoop = function (x0, y0, x1, y1, x2, y2) { return Math.min(x0, x1, x2) > 57.5 && Math.max(y0, y1, y2) < 12.5; };
+  var list = src.map(function (it) { return it && it.mat === "metal" ? { geo: gsxAkfClip(it.geo, hoop), mat: it.mat } : it; });
+  var chan = S.union(S.cyl("x", -5, 15, 0, 0, K.chan, 0), S.box(-5, 15, 0, 20, -K.chan, K.chan, 0));
+  var cup = S.sub(S.box(-0.5, 7.4, -29.2, 8.4, -(K.lw + 0.7), K.lw + 0.7, K.lr), 0, chan);
+  return gsxM5Out(list.concat(gsxPart().sdf("metal", cup, 0.3, { lip: 1.0 }).out()), false);
+}
+function gsxAkfRodTail() {
+  var S = GSXS, K = GSX_AKF.hg;
+  return gsxPart().sdf("metal", S.cyl("x", K.rod0, 240, gsxAkfSr("ROD_Y", -14.5), 0, 3.0, 0.5), 0.3, { lip: 1.0 }).out();
+}
+// the front end for a wood-style handguard set (the base wood set, the plum set, each rifle's factory copy); other
+// handguards keep the base layout
+function gsxAkfFront(res) {
+  var P = res.parts, by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
+  var lo = by("lower-handguard");
+  if (!lo || gsxAkfStyle(lo) !== "wood" || !Array.isArray(lo.geo) || !lo.geo.length) return;
+  var mat = lo.geo[0].mat || "furniture", g;
+  g = H("ak/akf/lower/" + mat, function () { return gsxAkfTry("lower", function () { return gsxAkfLower(mat); }); });
+  if (!g) return;
+  lo.geo = g;
+  var gt = by("gas-tube"), woodUp = !!(gt && Array.isArray(gt.geo) && gsxAkfStyle(gt) === "wood");
+  if (woodUp) {
+    var up = H("ak/akf/upper/" + mat, function () { return gsxAkfTry("upper", function () { return gsxAkfUpper(mat); }); });
+    var tb = H("ak/akf/tube", function () { return gsxAkfTry("tube", gsxAkfTube); });
+    if (up && tb) {
+      var rest = gt.geo.filter(function (it) { return it && it.mat !== mat && it.mat !== "metal"; });
+      gt.geo = tb.concat(rest, up);
+    }
+  }
+  var rs = by("rear-sight");
+  if (rs && Array.isArray(rs.geo) && rs.geo.length) {
+    var rsrc = rs.geo, rg = H("ak/akf/rsb/" + ((rsrc[0] && rsrc[0].geo && rsrc[0].geo.uuid) || "x"), function () { return gsxAkfTry("rsb", function () { return gsxAkfRsb(rsrc); }); });
+    if (rg) rs.geo = rg;
+  }
+  var rt = by("hg-retainer");
+  // (the band round the gas tube only with the wood upper: a railed gas tube, UltiMAK's, keeps the base's cover)
+  var col = H("ak/akf/collar/" + woodUp, function () { return gsxAkfTry("collar", function () { return gsxAkfCollar(woodUp); }); });
+  if (rt && col) rt.geo = col;
+  var rod = by("cleaning-rod");
+  if (rod && Array.isArray(rod.geo)) {
+    var src = rod.geo, tail = H("ak/akf/rodtail", function () { return gsxAkfTry("rod", gsxAkfRodTail); });
+    if (tail) rod.geo = src.concat(tail);
+  }
 }
 
 // Gunsemble realism pass: AR-15 stocks and the angled fore grip as smooth, filleted solids. The receivers, the
