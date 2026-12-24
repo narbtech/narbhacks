@@ -324,6 +324,9 @@ function gsxPrLook(look, key, id) {
   // keys that carry their own texture keep it
   if (key === "steelCheck") { o.normal = "knurl"; o.normalScale = 1; }
   if (key === "frameTex") { o.normal = "pebble"; o.normalScale = 0.8; o.roughness = 0.7; }
+  // the finish's tiled G10 map (a fine pyramid grid) stays where a part draws no pattern of its own; under a drawn
+  // pattern it laid a second grid over the first (the 1911 and revolver G10 grips, Kimber's G10)
+  if (o.normal === "g10") o.gsxTxCl = 1;
   if (GSX_PR_ZONEBASE[key] && look.normal) { o.normal = look.normal; o.normalScale = look.normalScale; if (look.albedo) o.albedo = look.albedo; }
   if (fam === "phosphate" || fam === "parker") { o.albedo = undefined; }
   if (fam === "stainB") { o.anisotropy = 0.6; }
@@ -490,7 +493,7 @@ var GSX_PR_FPARS = [
   "  return t * inversesqrt( max( dot( t, t ), 1e-8 ) );",
   "}",
   "uniform vec4 gsxRig; uniform vec4 gsxGlob; uniform highp sampler3D gsxNz;",
-  "uniform vec4 gsxMot; uniform vec4 gsxLotA; uniform vec4 gsxMic; uniform vec4 gsxEdg; uniform vec4 gsxWrA; uniform vec4 gsxWrB; uniform vec4 gsxDst;",
+  "uniform vec4 gsxMot; uniform vec4 gsxLotA; uniform vec4 gsxMic; uniform vec4 gsxEdg; uniform vec4 gsxWrA; uniform vec4 gsxWrB; uniform vec4 gsxDst; uniform float gsxTxCl;",
   "float gsxTxPx = 0.1; float gsxS = 1.0; float gsxTop = 1.0; float gsxOccS = 1.0; float gsxOccD = 1.0; float gsxSpecK = 1.0; float gsxCcK = 1.0; vec3 gsxLd = vec3( 0.0, 1.0, 0.0 );",
   "vec3 gsxGlN = vec3( 0.0, 0.0, 1.0 ); vec3 gsxGlD = vec3( 1.0, 0.0, 0.0 ); vec2 gsxGlA = vec2( 0.0 );",
   "#define GSX_SH_N 10",
@@ -705,9 +708,9 @@ var GSX_PR_FBODY = [
   "  vec3 gDnx = dFdx( nonPerturbedNormal ); vec3 gDny = dFdy( nonPerturbedNormal ); vec3 gDpx = dFdx( vViewPosition ); vec3 gDpy = dFdy( vViewPosition );",
   "  float gCur = vGsxC.y > 0.5 ? vGsxC.x : - ( dot( gDnx, gDpx ) + dot( gDny, gDpy ) ) / max( dot( gDpx, gDpx ) + dot( gDpy, gDpy ), 1e-12 ) * gsxGlob.y;",
   "  gCvx = max( gCvx, smoothstep( 0.3, 1.0, gCur ) * gsxEdg.w ); gCcv = max( gCcv, smoothstep( 0.25, 0.9, - gCur ) * gsxEdg.w );",
-  // Kimber's G10 (1010) draws the panel's whole face: the finish's tiled G10 map would lay a second, finer pyramid
-  // grid over it, so there the normal starts from the mesh's own
-  "  if ( vGsxT.x > 0.02 && vGsxT.y / vGsxT.x > 1009.5 ) normal = normalize( mix( normal, nonPerturbedNormal, min( vGsxT.x, 1.0 ) ) );",
+  // a drawn pattern on G10 (gsxTxCl) or Kimber's G10 (1010): the finish's tiled G10 map would lay a second, finer
+  // pyramid grid over it, so there the normal starts from the mesh's own
+  "  if ( vGsxT.x > 0.02 && ( gsxTxCl > 0.5 || vGsxT.y / vGsxT.x > 1009.5 ) ) normal = normalize( mix( normal, nonPerturbedNormal, min( vGsxT.x, 1.0 ) ) );",
   "  if ( gBev > 0.0 ) {",
   "    normal = normalize( normal + gBend );",
   "#ifdef USE_CLEARCOAT",
@@ -974,7 +977,8 @@ function gsxPrMat(m, key, id, look) {
     gsxPrU.set(m, {
       gsxMot: gsxPrV4(L.mot), gsxLotA: gsxPrV4(L.lot), gsxMic: gsxPrV4([L.mic[0] || 1, L.mic[1], L.mic[2] || 1, L.mic[3]]),
       gsxEdg: gsxPrV4(L.edg), gsxWrA: gsxPrV4(L.wrA), gsxWrB: gsxPrV4(L.wrB),
-      gsxDst: gsxPrV4([0.26, 0.24, 0.19, 0.07 * L.dst])
+      gsxDst: gsxPrV4([0.26, 0.24, 0.19, 0.07 * L.dst]),
+      gsxTxCl: { value: look.gsxTxCl ? 1 : 0 }
     });
     m.onBeforeCompile = gsxPrCompile;
     m.customProgramCacheKey = gsxPrKey;
