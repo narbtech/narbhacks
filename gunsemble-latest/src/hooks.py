@@ -113,7 +113,10 @@ rep('if(y){let Y=Qr(y.p?.model),te=YEe(st-72),', 'if(y){let Y=Qr(gsxPartModel(y)
 # redrawn after each AR-15 (bpt), carbine (W1t) and bullpup (Qbt) assembly at the height of the optic in front of it
 # (gsxG33Post: the base drew it 6 mm under the EXPS3's window). The HM3X keeps the base drawing
 hook('Y4e', 'gsxMagModel')
-hookpost('bpt', 'gsxG33Post'); hookpost('W1t', 'gsxG33Post'); hookpost('Qbt', 'gsxG33Post')
+hookpost('bpt', 'gsxG33Post'); hookpost('W1t', 'gsxG33Post')
+# the bullpup's one post hook: the Springfield Hellion's drawing (real_bullpup_hel.js) first, as it moves the optic and
+# magnifier onto its own rail, then the G33's height fix
+hookpost('Qbt', '((o,t)=>{try{gsxHelPost(o,t)}catch(__e){gsxRErr("gsxHelPost",__e)}return gsxG33Post(o,t)})')
 # Aimpoint Micro T-2 (src/real_ar.js): drawn to Aimpoint's photos on its LRP mount with the 39 mm spacer, as sold for
 # the AR-15, carbine and bullpup (j4e "t2"; the HS403B keeps the base drawing). After each assembly (rse) a T-2 on any
 # other rail is redrawn on Aimpoint's standard mount, and on the Mossberg's receiver plate on none (gsxT2Post)
@@ -1309,7 +1312,7 @@ rep('ivory:{id:"ivory",label:"Ivory Polymer",color:"#d9cfb8",metalness:0,roughne
 # ---------- CZ 457 Varmint MTR drawn after CZ's photo (real_rimfire_cz.js): its parts replaced and placed after the rimfire
 # builder runs; the size fit to CZ's printed 34 in overall is not applied (the drawing is the photo at true size)
 hookpost('R1t', 'gsxCzPost')
-hookpost('Q2t', '((o,t,e)=>gsxCzFitPost(o,t,e)||gsxS2FitPost(o,t,e)||gsxHmrFitPost(o,t,e))')   # one post hook per function: a second would hide the first
+hookpost('Q2t', '((o,t,e)=>gsxCzFitPost(o,t,e)||gsxS2FitPost(o,t,e)||gsxHmrFitPost(o,t,e)||gsxHelFitPost(o,t,e))')   # one post hook per function: a second would hide the first
 # its stock is oil-finished Turkish walnut (CZ's page: walnut, oil finish; Shooting Times): a finish of its own, drawn
 # with the turkwalnut species in real_render.js (lighter, warmer, satin)
 rep('gunmetal:{id:"gunmetal",', 'turkwalnut:{id:"turkwalnut",label:"Turkish Walnut",color:"#7a4724",metalness:0,roughness:.55,surface:"wood"},gunmetal:{id:"gunmetal",')
