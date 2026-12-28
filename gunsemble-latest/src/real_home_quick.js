@@ -156,7 +156,7 @@ function gsxQuickHidden(build, o, slotId, def) {
   try {
     if (gsxFeatOnlyHide(build, o)) return true;
     var no = slotId && gsxPartsNo(build, slotId, o, def);
-    if (no && !no.check) return true;
+    if (no && !no.check && !no.ok) return true;
     var s = slotId && def ? gsxQuickSlot(def, slotId) : null;
     return !!(s && o && build.picks[slotId] !== o.id && gsxFitHide(build, s, o));
   } catch (e) { return false; }

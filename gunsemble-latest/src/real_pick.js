@@ -202,21 +202,32 @@ function gsxPkUseUi() {
 }
 
 // ---------- what each slot offers on this build (the lists the builder shows, less what does not fit)
-function gsxPkOpts(def, build, slot, hidden) {
+function gsxPkAll(def, build, slot, hidden) {
   var cur = build.picks[slot.id];
   var list = slot.options.filter(function (v) { return v.id === cur || (!(hidden && hidden.has(v.id)) && !gsxFitHide(build, slot, v)); });
   list = gsxFitOrder(build, slot, list);
-  return list.map(function (v) { return { p: v, v: gu(def, build, slot, v) }; })
-    .filter(function (x) { return x.p.id === cur || !x.v || x.v.state !== "INCOMPATIBLE"; });
+  return list.map(function (v) { return { p: v, v: gu(def, build, slot, v) }; });
+}
+function gsxPkOpts(def, build, slot, hidden) {
+  var cur = build.picks[slot.id];
+  return gsxPkAll(def, build, slot, hidden).filter(function (x) { return x.p.id === cur || !x.v || x.v.state !== "INCOMPATIBLE"; });
+}
+// the parts the builder lists for this gun that won't fit as it is built (another part is in the way, or a source rules
+// them out), each with its reason: Dominic (12-28) wants the app to say what fits and what doesn't
+function gsxPkNoFit(def, build, slot, hidden) {
+  var cur = build.picks[slot.id];
+  return gsxPkAll(def, build, slot, hidden).filter(function (x) { return x.p.id !== cur && x.v && x.v.state === "INCOMPATIBLE"; });
 }
 function gsxPkSlots(def, build, hidden) {
   var out = [];
   def.slots.forEach(function (s) {
     if (!gsxFitShown(def, s, "list")) return;
-    var o = gsxPkOpts(def, build, s, hidden), cur = build.picks[s.id];
+    var all = gsxPkAll(def, build, s, hidden), cur = build.picks[s.id];
+    var o = all.filter(function (x) { return x.p.id === cur || !x.v || x.v.state !== "INCOMPATIBLE"; });
+    var no = all.filter(function (x) { return x.p.id !== cur && x.v && x.v.state === "INCOMPATIBLE"; });
     var choices = o.length + (s.optional && cur ? 1 : 0);
     if (choices < 2 && !(s.optional && !cur && o.length)) return;   // nothing to choose here
-    out.push({ s: s, o: o, g: K7(s) });
+    out.push({ s: s, o: o, no: no, g: K7(s) });
   });
   // the gun's colors, zone by zone (receivers, furniture, ...), as one more entry
   var zones = (def.finishZones || []).filter(function (z) { return (z.options || []).filter(function (f) { return Nm[f]; }).length > 1; });
@@ -253,16 +264,18 @@ function GsxPkPic(props) {
 }
 
 function GsxPkCard(props) {
-  var x = props.x, o = x && x.p, on = props.on, st = x && x.v ? x.v.state : null;
+  var x = props.x, o = x && x.p, on = props.on;
   var fac = !!(o && typeof gsxIsFacPick === "function" && gsxIsFacPick(props.def, props.b, props.slot, o.id));
-  // the gun's own factory part needs no fit check; a state of the gun (an action open or closed, the app's own
-  // "Gunsemble" entries) is not a part: no maker, price or check
+  // the gun's own factory part says so instead of a fit word; a state of the gun (an action open or closed, the app's
+  // own "Gunsemble" entries) is not a part: no maker, price or fit word
   var state = !!(o && o.brand === "Gunsemble");
-  var check = !fac && !state && st && st !== "CONFIRMED" && st !== "INCOMPATIBLE";
+  var lv = !fac && !state && x && x.v && typeof gsxFitLevel === "function" ? gsxFitLevel(x.v) : null;
+  var L = lv ? GSX_FIT_LV[lv] : null, no = lv === "no";
   return gsxH("button", {
-    type: "button", className: "gsxpk-card" + (on ? " on" : "") + (o ? "" : " nil"), "aria-pressed": on, "data-pk-opt": o ? o.id : "none",
-    title: o ? gsxPkName(o) : "Leave this slot empty",
-    onClick: function () { props.onPick(o ? o.id : null); },
+    type: "button", className: "gsxpk-card" + (on ? " on" : "") + (o ? "" : " nil") + (no ? " no" : ""), "aria-pressed": no ? undefined : on, "data-pk-opt": o ? o.id : "none",
+    "data-pk-fit": lv || (fac ? "factory" : ""),
+    title: o ? gsxPkName(o) + (L ? " \u2014 " + L.long + (x.v ? ": " + gsxFitWhy(x.v) : "") : "") : "Leave this slot empty",
+    onClick: function () { if (no) { if (props.onWhy) props.onWhy(o); return; } props.onPick(o ? o.id : null); },
     onMouseEnter: props.onHover ? function () { props.onHover(o || null); } : undefined
   },
     gsxH("span", { className: "gsxpk-frame" },
@@ -273,7 +286,21 @@ function GsxPkCard(props) {
     gsxH("span", { className: "gsxpk-name" }, o ? gsxPkShort(o) : "None"),
     gsxH("span", { className: "gsxpk-foot" },
       state ? null : o ? gsxH(Vm, { product: o, gsxFac: fac }) : gsxH("span", { className: "gsxpk-free" }, "Leave it off"),
-      check ? gsxH("span", { className: "gsxpk-check", title: x.v.headline || "Check the fit with the maker" }, "Check fit") : null));
+      L ? gsxH("span", { className: "gsxpk-fit " + lv }, gsxPkFitMark(lv), L.word) : null));
+}
+// the little mark before a fit word: a tick, an exclamation mark or a cross
+function gsxPkFitMark(lv) {
+  var d = lv === "no" ? "M6 6l12 12M18 6L6 18" : lv === "check" ? "M12 6v8M12 18v.5" : "M5 12.5l4.5 4.5L19 7.5";
+  return gsxH("svg", { width: 11, height: 11, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, gsxH("path", { d: d }));
+}
+// one line under the cards: whether the part shown fits, and why
+function GsxPkWhy(props) {
+  var o = props.o, v = props.v; if (!o || !v) return null;
+  var fac = typeof gsxIsFacPick === "function" && gsxIsFacPick(props.def, props.b, props.slot, o.id);
+  if (o.brand === "Gunsemble") return null;
+  var lv = fac ? "fits" : gsxFitLevel(v), L = GSX_FIT_LV[lv];
+  var why = fac ? "It comes with this firearm from the factory." : gsxFitWhy(v);
+  return gsxH("p", { className: "gsxpk-why " + lv, title: why }, gsxPkFitMark(lv), gsxH("b", null, fac ? "Fits" : L.long), why ? " " + why : "");
 }
 
 function gsxPkZoneFin(b, z) { return (b.finishes && b.finishes[z.id]) || z.defaultId || z.options[0]; }
@@ -345,6 +372,18 @@ function gsxPkChipOk(o, chip) {
   if (!chip) return true;
   return chip.charAt(0) === "k" ? "k:" + gsxPkKind(o) === chip : "b:" + (o.brand || "Other") === chip;
 }
+// Dominic (12-28): "make the tabs and all the stuff you need to click on more user friendly and organized". One way to
+// change parts: the builder's part tabs (the desktop bar, the phone's "Choose what to change" cards) open this picker on
+// that group, instead of a second, list-style drawer. A group with nothing to choose here keeps the builder's drawer.
+function gsxPkGroup(gid) {
+  try {
+    var st = ue.getState(); if (!st.def || !st.build || !gid || gid === "firearm") return false;
+    var hid = ch.getState ? ch.getState().products : null, rows = gsxPkSlots(st.def, st.build, hid), want = gid === "finish" ? "colors" : gid;
+    var r = rows.find(function (x) { return x.g === want; }); if (!r) return false;
+    gsxPkSet({ open: true, slot: r.s.id });
+    return true;
+  } catch (e) { return false; }
+}
 // the part the camera moves to for a slot: its own part, else the part it fits on
 var GSX_PK_NEAR = [
   [/optic|magnifier|sights|opticPlate|scopeBase|rings/i, ["upper-receiver", "receiver", "slide", "frame", "action", "barrel"]],
@@ -384,6 +423,7 @@ function GsxPk(props) {
   var _h = R.useState(null), hov = _h[0], setHov = _h[1];
   var _q = R.useState(""), q = _q[0], setQ = _q[1];
   var _c = R.useState(null), chip = _c[0], setChip = _c[1];
+  var _w = R.useState(null), why = _w[0], setWhy = _w[1];   // a part that won't fit, tapped to see why
   var rows = R.useMemo(function () { return def && build ? gsxPkSlots(def, build, hidden) : []; }, [def, build, hidden]);
   var cur = ui.slot && rows.find(function (r) { return r.s.id === ui.slot; }) || null;
   if (!cur && rows.length) cur = rows.find(function (r) { return r.g === "optics" || r.g === "accessories"; }) || rows[0];
@@ -453,30 +493,36 @@ function GsxPk(props) {
       var on = row.querySelector(".gsxpk-card.on");
       if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
     }
-    setHov(null); setQ(""); setChip(null);
+    // the slot's tile in view in the rail (a tab may open a group far down the list) or in the phone's slot row
+    var tiles = document.querySelector(phone ? ".gsxpk-slots" : "[data-gsxpk-rail] .gsxpk-tiles"), tile = tiles && tiles.querySelector(".gsxpk-tile.on");
+    if (tile) {
+      var T = tiles.getBoundingClientRect(), E = tile.getBoundingClientRect();
+      if (phone) { if (E.left < T.left || E.right > T.right) tiles.scrollLeft += E.left - T.left - 14; }
+      else if (E.top < T.top || E.bottom > T.bottom) tiles.scrollTop += E.top - T.top - 40;
+    }
+    setHov(null); setQ(""); setChip(null); setWhy(null);
     return function () { clearTimeout(t); };
   }, [ui.open, cur && cur.s.id]);
   gsxPkCss();
   if (!def || !build || !rows.length) return null;
-  if (!ui.open) {
-    return gsxH("div", { className: "gsxpk-launch" + (phone ? " ph" : ""), "data-keep-tags-clear": "" },
-      gsxH("button", { type: "button", className: "gsxpk-go", "data-testid": "pk-open", onClick: function () { gsxPkSet({ open: true }); } },
-        gsxPkIcon(phone ? 16 : 17), gsxH("span", null, "Customize"), phone ? null : gsxH("small", null, "Pick parts by picture")));
-  }
+  if (!ui.open) return null;   // the part tabs open it (gsxPkGroup), and so does the home page's "Customize every part"
   var picks = build.picks, slot = cur.s, curId = cur.zones ? null : picks[slot.id];
   var fitted = cur.o.find(function (x) { return x.p.id === curId; }) || null;
   var pick = function (id) { gsxPkFit(slot.id, id); };
-  var show = hov !== null && hov !== undefined ? hov : fitted ? fitted.p : null;
+  var show = hov !== null && hov !== undefined ? hov : why || (fitted ? fitted.p : null);
+  var noFit = cur.no || [], wontOn = chip === "x:no" && noFit.length > 0;
   var noun = gsxPkNoun(def), chips = gsxPkChips(cur.o), qq = q.trim().toLowerCase();
-  var list = cur.o.filter(function (x) { return gsxPkChipOk(x.p, chip) && (!qq || (gsxPkName(x.p) + " " + (x.p.category || "")).toLowerCase().indexOf(qq) >= 0); });
+  var list = (wontOn ? noFit : cur.o).filter(function (x) { return (wontOn || gsxPkChipOk(x.p, chip)) && (!qq || (gsxPkName(x.p) + " " + (x.p.category || "")).toLowerCase().indexOf(qq) >= 0); });
+  var showX = show ? cur.o.concat(noFit).find(function (x) { return x.p.id === show.id; }) || null : null;
   var cards = [];
   if (slot.optional && !qq && !chip) cards.push(gsxH(GsxPkCard, { key: "none", x: null, on: !curId, def: def, b: build, slot: slot.id, onPick: pick, onHover: phone ? null : setHov, slotLabel: slot.label }));
   list.forEach(function (x, i) {
-    cards.push(gsxH(GsxPkCard, { key: x.p.id, x: x, on: x.p.id === curId, def: def, b: build, slot: slot.id, onPick: pick, onHover: phone ? null : setHov, front: i < 8, slotLabel: slot.label }));
+    cards.push(gsxH(GsxPkCard, { key: x.p.id, x: x, on: x.p.id === curId, def: def, b: build, slot: slot.id, onPick: function (id) { setWhy(null); pick(id); }, onWhy: setWhy, onHover: phone ? null : setHov, front: i < 8, slotLabel: slot.label }));
   });
   if (!list.length) cards.push(gsxH("p", { key: "nil", className: "gsxpk-nomatch" }, "Nothing here matches \u201c" + q.trim() + "\u201d."));
   var tiles = [], lastG = null;
   rows.forEach(function (r) {
+    if (phone && cur.g && r.g !== cur.g) return;   // a phone shows one group's slots, as its group card named them
     if (!phone && r.g !== lastG) {
       lastG = r.g;
       var gl = GSX_PK_GROUPS.find(function (g) { return g[0] === r.g; });
@@ -486,18 +532,26 @@ function GsxPk(props) {
     tiles.push(gsxH(GsxPkTile, { key: r.s.id, s: r.s, cur: co ? co.p : null, zones: r.zones || null, on: r.s.id === slot.id, def: def, b: build, onOpen: function (id) { gsxPkSet({ slot: id }); } }));
   });
   var done = gsxH("button", { type: "button", className: "gsxpk-done", "data-testid": "pk-done", onClick: function () { gsxPkSet({ open: false }); } }, phone ? "Done" : gsxIcon("x", 16), phone ? null : gsxH("span", { className: "sr" }, "Close the picker"));
-  var head = gsxH("div", { className: "gsxpk-head" },
+  var back = phone ? gsxH("button", { type: "button", className: "gsxpk-back", "data-testid": "pk-back", "aria-label": "All parts",
+    onClick: function () { gsxPkSet({ open: false }); try { Ze.setState({ drawer: null, optionDetails: null }); Ze.getState().setPhoneSheet("categories"); } catch (e) {} } },
+    gsxH("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, gsxH("path", { d: "M15 5l-7 7 7 7" })), "Parts") : null;
+  var head = gsxH("div", { className: "gsxpk-head" }, back,
     gsxH("h2", { className: "gsxpk-title" }, slot.label),
     phone ? null : gsxH("label", { className: "gsxpk-find" }, gsxH("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", "aria-hidden": "true" }, gsxH("circle", { cx: 11, cy: 11, r: 7 }), gsxH("path", { d: "M20 20l-3.5-3.5" })),
       gsxH("input", { type: "search", value: q, placeholder: "Search " + slot.label.toLowerCase(), "aria-label": "Search the " + slot.label.toLowerCase() + " choices", onChange: function (e) { setQ(e.target.value); } })),
-    gsxH("span", { className: "gsxpk-count" }, cur.o.length + (cur.o.length === 1 ? " part fits" : " parts fit") + " this " + noun),
+    gsxH("span", { className: "gsxpk-count" }, cur.o.length + (cur.o.length === 1 ? " choice" : " choices") + " for this " + noun +
+      (noFit.length ? " \u00b7 " + noFit.length + " won\u2019t fit" : "")),
     done);
-  var chipRow = chips.length ? gsxH("div", { className: "gsxpk-chips", role: "group", "aria-label": "Show" },
-    [["", "All", cur.o.length]].concat(chips.map(function (c) { return [c[0], c[0].slice(2), c[1]]; })).map(function (c) {
+  // the filter buttons: all, by kind or maker, and last the parts that won't fit as built (shown with the reason)
+  var chipList = [["", "All", cur.o.length]].concat(chips.map(function (c) { return [c[0], c[0].slice(2), c[1]]; }));
+  if (noFit.length) chipList.push(["x:no", "Won\u2019t fit", noFit.length]);
+  var chipRow = chips.length || noFit.length ? gsxH("div", { className: "gsxpk-chips", role: "group", "aria-label": "Show" },
+    chipList.map(function (c) {
       var on = (chip || "") === c[0];
-      return gsxH("button", { key: c[0] || "all", type: "button", className: "gsxpk-chip" + (on ? " on" : ""), "aria-pressed": on, onClick: function () { setChip(c[0] || null); if (rowRef.current) rowRef.current.scrollLeft = 0; } },
-        gsxPkChipName(c[1]), gsxH("b", null, c[2]));
+      return gsxH("button", { key: c[0] || "all", type: "button", className: "gsxpk-chip" + (on ? " on" : "") + (c[0] === "x:no" ? " no" : ""), "aria-pressed": on, onClick: function () { setChip(c[0] || null); setWhy(null); if (rowRef.current) rowRef.current.scrollLeft = 0; } },
+        c[0] === "x:no" ? c[1] : gsxPkChipName(c[1]), gsxH("b", null, c[2]));
     })) : null;
+  var whyLine = gsxH(GsxPkWhy, { o: show, v: showX ? showX.v : null, def: def, b: build, slot: slot.id });
   var about = show ? gsxH("p", { className: "gsxpk-about" }, gsxH("b", null, gsxPkName(show)), show.blurb ? " " + show.blurb : "") :
     gsxH("p", { className: "gsxpk-about" }, slot.hint || (slot.optional ? "Nothing is fitted here. Tap a part to fit it." : ""));
   var box = cur.zones ? gsxH("section", { className: "gsxpk-box", "data-gsxpk-box": "", "aria-label": "Colors" },
@@ -505,7 +559,7 @@ function GsxPk(props) {
       gsxH("span", { className: "gsxpk-count" }, "The finishes each part of this " + noun + " is made in. Every picture shows the colors on the build."), done),
     gsxH(GsxPkColors, { b: build, zones: cur.zones })) :
     gsxH("section", { className: "gsxpk-box", "data-gsxpk-box": "", "aria-label": slot.label + " choices" },
-    head, chipRow, gsxH("div", { className: "gsxpk-row", ref: rowRef, onWheel: gsxPkWheel }, cards), phone ? null : about);
+    head, chipRow, gsxH("div", { className: "gsxpk-row", ref: rowRef, onWheel: gsxPkWheel }, cards), phone ? null : about, whyLine);
   if (phone) {
     return gsxH("div", { className: "gsxpk ph", "data-gsxpk-host": "" },
       gsxH("div", { className: "gsxpk-sheet" }, box,
@@ -538,16 +592,11 @@ function gsxPkStage(layout, variant) {
   try { return gsxH(GsxPk, { layout: layout, variant: variant }); } catch (e) { gsxRErr("gsxPkStage", e); return null; }
 }
 try {
-  if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxPk = { C: gsxPkC, Q: gsxPkQ, ui: function () { return gsxPkUi; }, set: gsxPkSet, pic: gsxPkPic, slots: gsxPkSlots, opts: gsxPkOpts, K: GSX_PK };
+  if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxPk = { C: gsxPkC, Q: gsxPkQ, ui: function () { return gsxPkUi; }, set: gsxPkSet, pic: gsxPkPic, slots: gsxPkSlots, opts: gsxPkOpts, K: GSX_PK, feat: function () { return typeof GSX_FEAT === "undefined" ? [] : GSX_FEAT.map(function (f) { return { id: f.id, tab: f.tab, plat: f.plat, code: gsxFeatCode(f) }; }); } };
 } catch (e) {}
 
 var GSX_PK_CSS = [
-  ".gsxpk-launch{position:absolute;left:16px;top:calc(var(--gs-top-clear,72px) + 10px);z-index:21;pointer-events:none}",
-  ".gsxpk-launch.ph{left:auto;right:12px;top:calc(var(--gs-top-clear,72px) + 6px)}",
-  ".gsxpk-go{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 13px;border-radius:999px;border:1px solid color-mix(in oklab,var(--color-accent) 55%,transparent);",
   "background:color-mix(in oklab,var(--color-ink-850) 90%,transparent);color:var(--color-fog-50);font:600 14px/1 var(--font-saira,'Saira'),system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 22px #0007;backdrop-filter:blur(8px)}",
-  ".gsxpk-go svg{color:var(--color-accent)}.gsxpk-go small{font:500 12px/1 var(--font-inter,'Inter'),system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--color-fog-400);margin-left:2px}",
-  ".gsxpk-go:hover{border-color:var(--color-accent);background:color-mix(in oklab,var(--color-ink-800) 94%,transparent)}",
   ".gsxpk{position:absolute;inset:0;z-index:25;pointer-events:none;font-family:var(--font-inter,'Inter'),system-ui,sans-serif}",
   ".gsxpk-rail{pointer-events:auto;position:absolute;left:14px;top:calc(var(--gs-top-clear,72px) + 8px);bottom:14px;width:236px;display:flex;flex-direction:column;border-radius:14px;",
   "background:color-mix(in oklab,var(--color-ink-850) 92%,transparent);border:1px solid #ffffff14;box-shadow:0 10px 30px #0008;backdrop-filter:blur(10px);overflow:hidden}",
@@ -585,6 +634,7 @@ var GSX_PK_CSS = [
   ".gsxpk-nomatch{margin:18px 6px;color:var(--color-fog-400);font-size:13px}",
   ".gsxpk-count{flex:1;font-size:12.5px;color:var(--color-fog-400)}",
   ".gsxpk-done{align-self:center;display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 12px;border-radius:9px;border:1px solid #ffffff1c;background:#ffffff0d;color:var(--color-fog-100);font:600 13px/1 var(--font-saira,'Saira'),sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}",
+  ".gsxpk-back{align-self:center;display:inline-flex;align-items:center;gap:1px;min-height:34px;margin:0 2px 0 -6px;padding:0 6px 0 0;border:0;background:none;color:var(--color-accent);font:600 14px/1 var(--font-saira,'Saira'),sans-serif;letter-spacing:.04em;cursor:pointer}",
   ".gsxpk-done:hover{background:#ffffff1a;color:#fff}.gsxpk .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}",
   ".gsxpk-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain}",
   ".gsxpk-card{position:relative;flex:none;width:176px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:4px 4px 8px;border-radius:11px;border:1px solid transparent;",
@@ -601,7 +651,14 @@ var GSX_PK_CSS = [
   ".gsxpk-brand{padding:0 6px;font:600 10.5px/1.2 var(--font-saira,'Saira'),sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--color-fog-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
   ".gsxpk-name{padding:0 6px;font-size:13.5px;line-height:1.25;color:var(--color-fog-50);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}",
   ".gsxpk-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;padding:4px 6px 0;min-height:20px}.gsxpk-free{font-size:12px;color:var(--color-fog-500)}",
-  ".gsxpk-check{font:600 10px/1 var(--font-saira,'Saira'),sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--color-warn);white-space:nowrap}",
+  ".gsxpk-fit{display:inline-flex;align-items:center;gap:3px;font:600 10px/1 var(--font-saira,'Saira'),sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}",
+  ".gsxpk-fit.fits,.gsxpk-why.fits b,.gsxpk-why.fits svg{color:var(--color-ok)}.gsxpk-fit.should,.gsxpk-why.should b,.gsxpk-why.should svg{color:#6cc7c0}",
+  ".gsxpk-fit.check,.gsxpk-why.check b,.gsxpk-why.check svg{color:var(--color-warn)}.gsxpk-fit.no,.gsxpk-why.no b,.gsxpk-why.no svg{color:var(--color-bad)}",
+  ".gsxpk-card.no{cursor:help}.gsxpk-card.no .gsxpk-frame{opacity:.42;filter:grayscale(.7)}.gsxpk-card.no .gsxpk-name{color:var(--color-fog-300)}",
+  ".gsxpk-chip.no{color:#f19a9a}.gsxpk-chip.no b{color:#f19a9a}.gsxpk-chip.no.on{color:#fff;border-bottom-color:var(--color-bad)}.gsxpk-chip.no.on b{color:var(--color-bad)}",
+  ".gsxpk-why{margin:3px 2px 0;font-size:12.5px;line-height:1.4;color:var(--color-fog-400);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}",
+  ".gsxpk-why svg{display:inline-block;vertical-align:-1px;margin-right:5px}.gsxpk-why b{font-weight:600;margin-right:3px}",
+  ".gsxpk.ph .gsxpk-why{margin:0 14px 6px;-webkit-line-clamp:2;font-size:12px}",
   ".gsxpk-about{margin:8px 2px 0;font-size:13px;line-height:1.45;color:var(--color-fog-300);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}",
   ".gsxpk-about b{color:#fff;font-weight:600;margin-right:2px}",
   "html[data-gsxpk=desk] .gsx-credit{bottom:var(--gsxpk-cr,330px);left:calc(50% + 125px);padding:2px 9px;border-radius:7px;background:#0a0d11b3}",
