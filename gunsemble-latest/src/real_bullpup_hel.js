@@ -293,28 +293,31 @@ function gsxHelFlash() {
   var fl = S.sub(body, 0.25, S.cyl("x", -1, 46, 0, 0, 3.4, 0), slots);
   return gsxRagSolid(gsxPart().sdf("steel", fl, 0.3, { lip: 0.9 }).out());
 }
-// the magazine as the Hellion's well holds it: leaning 2 degrees further forward about the well's mouth, 2.5 mm
-// forward and 3 mm lower than the platform puts it (fitted to the photo's magazine edges: within 1.5 mm from the
-// mouth to the floor plate; lower still and its narrow neck would show under the skirt). Rotated copies are cached.
+// the magazine as the Hellion's well holds it: 4 mm further forward and 1 mm higher than the platform puts it (the
+// PMAG fitted to the photo's magazine edges, rows and floor plate: within about 2.5 mm, the floor plate's rear corner
+// lowest). th is a lean about the well's mouth (none needed since the PMAG got its true length); turned copies are
+// cached.
 function gsxHelMagSeat(p, t) {
   if (!p || !Array.isArray(p.geo) || !p.geo.length) return;
-  var a = p.at || [0, 0, 0], th = 2 * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), px = -52 - a[0], py = -73 - a[1];
-  var mg = zs(t, "magazine"), id = (p.product && p.product.id) || (mg && mg.id) || "?", src = p.geo;
-  p.geo = H("bullpup/hel/mag/" + id + "/" + px + "/" + py, function () {
-    return src.map(function (it) {
-      if (!it || !it.geo) return it;
-      var g = it.geo.clone(), pos = g.attributes.position, nr = g.attributes.normal;
-      for (var i = 0; i < pos.count; i++) {
-        var x = pos.getX(i) - px, y = pos.getY(i) - py;
-        pos.setXY(i, px + x * c - y * s, py + x * s + y * c);
-        if (nr) { var nx = nr.getX(i), ny = nr.getY(i); nr.setXY(i, nx * c - ny * s, nx * s + ny * c); }
-      }
-      pos.needsUpdate = true; if (nr) nr.needsUpdate = true;
-      g.boundingBox = null; g.boundingSphere = null;
-      return Object.assign({}, it, { geo: g });
+  var a = p.at || [0, 0, 0], th = 0, c = Math.cos(th), s = Math.sin(th), px = -52 - a[0], py = -73 - a[1];
+  if (th) {
+    var mg = zs(t, "magazine"), id = (p.product && p.product.id) || (mg && mg.id) || "?", src = p.geo;
+    p.geo = H("bullpup/hel/mag/" + id + "/" + th + "/" + px + "/" + py, function () {
+      return src.map(function (it) {
+        if (!it || !it.geo) return it;
+        var g = it.geo.clone(), pos = g.attributes.position, nr = g.attributes.normal;
+        for (var i = 0; i < pos.count; i++) {
+          var x = pos.getX(i) - px, y = pos.getY(i) - py;
+          pos.setXY(i, px + x * c - y * s, py + x * s + y * c);
+          if (nr) { var nx = nr.getX(i), ny = nr.getY(i); nr.setXY(i, nx * c - ny * s, nx * s + ny * c); }
+        }
+        pos.needsUpdate = true; if (nr) nr.needsUpdate = true;
+        g.boundingBox = null; g.boundingSphere = null;
+        return Object.assign({}, it, { geo: g });
+      });
     });
-  });
-  p.at = [a[0] + 2.5, a[1] - 3, a[2]];
+  }
+  p.at = [a[0] + 4, a[1] + 1, a[2]];
 }
 // Springfield's flip-up sights, up, drawn about the parts' at (x as GSX_HEL.sights, y at the rail top); traced on the
 // side photo, the drum and the hood read on the 3/4 photo. The rear is a drum with five apertures on its axis along
