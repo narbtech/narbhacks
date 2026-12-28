@@ -689,3 +689,24 @@ rep('onClick:()=>{let d=Ze.getState();l.id==="firearm"?d.setBrowserOpen(!d.brows
 rep('onClick:()=>o.id==="firearm"?r.setBrowserOpen(!0):r.setDrawer({kind:"group",group:o.id,slot:null})',
     'onClick:()=>o.id==="firearm"?r.setBrowserOpen(!0):gsxPkGroup(o.id)||r.setDrawer({kind:"group",group:o.id,slot:null})')
 rep('{id:"finish",label:"Finish",short:"Finish"}', '{id:"finish",label:"Colors",short:"Colors"}')
+
+# ---------- how it works (2026-12-28, Dominic: "look at the recent reels i saved on ig ... use what they have that i
+# dont and add it here as features"; code in real_how.js): a guided walk through one firing cycle on the 3D stage.
+# The stage mounts it next to the picker; each part's frame loop asks it where the part sits (the carrier, slide,
+# bolt, pump, lever, cylinder or barrels moving through the cycle, set directly while it moves); gsxLook fades the
+# parts a step doesn't light and keeps a step's solid parts out of the x-ray look; the camera gets a framing for
+# several parts at once (tr.gsxFrame).
+rep('gsxPkStage(t,e),', 'gsxPkStage(t,e),gsxHwStage(t,e),')
+rep('let E=C+f.current*.14,Q=gsxEx(t,E),I=t.at[0]+Q[0],P=t.at[1]+Q[1],L=t.at[2]+Q[2];h.current?(T.position.x=',
+    'let E=C+f.current*.14,Q=gsxEx(t,E),__w=gsxHwOff(T,t),I=t.at[0]+Q[0]+__w[0],P=t.at[1]+Q[1]+__w[1],L=t.at[2]+Q[2]+__w[2];h.current&&!__w[3]?(T.position.x=')
+rep('var xr = !!st.gsxXray && !!p.__gsxShell;', 'var xr = !!st.gsxXray && !!p.__gsxShell && !gsxHwSolid(p);')
+rep('var d = st.gsxXray || st.selected === p.key || st.hovered === p.key ? 0 : gsxDimAmt(p, st.explode);',
+    'var d = gsxHwDim(p); if (d < 0) d = st.gsxXray || st.selected === p.key || st.hovered === p.key ? 0 : gsxDimAmt(p, st.explode);')
+rep('tr.fit=()=>{lu(),S(!0)},tr.orbit=',
+    'tr.fit=()=>{lu(),S(!0)},tr.gsxFrame=(K2,V2,E2,H2)=>{let P2=y.current.parts.filter(I2=>K2.indexOf(I2.key)>=0);if(!P2.length)return!1;lu();let U2=new Kr;for(let I2 of P2)U2.union(i0(I2,ue.getState().explode));if(H2)U2.min.y=Math.max(U2.min.y,U2.max.y-H2);U2.expandByScalar(E2!=null?E2:Math.max(16,Math.min(42,44-U2.getSize(new G).length()*.06)));b([U2],!0,V2,.14);h.current=!0;m.current=null;return!0},tr.orbit=')
+rep('tr.fit=()=>{},tr.orbit=()=>{}', 'tr.fit=()=>{},tr.gsxFrame=null,tr.orbit=()=>{}')
+# desktop camera-view chips: room for all eight (the last one, X-ray, was cut off at 560 px)
+rep('(0,ml.jsx)(cq,{className:"pointer-events-auto max-w-[min(560px,60vw)]"})', '(0,ml.jsx)(cq,{className:"pointer-events-auto gsx-cq-wide"})')
+# the walk's camera framing survives a card resize, a window resize and the explode reset
+rep('tr.onInsets=()=>{d.current||h.current&&m.current&&k(m.current)||S(!0)}', 'tr.onInsets=()=>{d.current||gsxHwReframe()||h.current&&m.current&&k(m.current)||S(!0)}')
+rep('(0,Ef.useEffect)(()=>{d.current||h.current&&m.current&&k(m.current)||S(!0)},[o,a.width,a.height])', '(0,Ef.useEffect)(()=>{d.current||gsxHwReframe()||h.current&&m.current&&k(m.current)||S(!0)},[o,a.width,a.height])')
