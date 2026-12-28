@@ -1379,3 +1379,16 @@ rep('(0,ml.jsx)(cq,{className:"pointer-events-auto max-w-[min(560px,60vw)]"})', 
 # the walk's camera framing survives a card resize, a window resize and the explode reset
 rep('tr.onInsets=()=>{d.current||h.current&&m.current&&k(m.current)||S(!0)}', 'tr.onInsets=()=>{d.current||gsxHwReframe()||h.current&&m.current&&k(m.current)||S(!0)}')
 rep('(0,Ef.useEffect)(()=>{d.current||h.current&&m.current&&k(m.current)||S(!0)},[o,a.width,a.height])', '(0,Ef.useEffect)(()=>{d.current||gsxHwReframe()||h.current&&m.current&&k(m.current)||S(!0)},[o,a.width,a.height])')
+
+# ---------- build check (2026-12-28, from the same reels: a 3D design app that tests a part against its limits, each
+# test with a value, a limit and a pass or fail; code in real_check.js). The stage mounts it after the walkthrough;
+# gsxLook fades the parts a picked test is not about.
+rep('gsxPkStage(t,e),gsxHwStage(t,e),', 'gsxPkStage(t,e),gsxHwStage(t,e),gsxCkStage(t,e),')
+rep('var d = gsxHwDim(p); if (d < 0) d = st.gsxXray', 'var d = gsxHwDim(p); if (d < 0) d = gsxCkDim(p); if (d < 0) d = st.gsxXray')
+# the check's framing survives a window resize and the explode reset too
+rep('tr.onInsets=()=>{d.current||gsxHwReframe()||', 'tr.onInsets=()=>{d.current||gsxHwReframe()||gsxCkReframe()||')
+rep('(0,Ef.useEffect)(()=>{d.current||gsxHwReframe()||', '(0,Ef.useEffect)(()=>{d.current||gsxHwReframe()||gsxCkReframe()||')
+# ... and a camera view chip, another firearm, or parts that change the gun's size (the base fit keeps its target
+# inside the gun's box, which would sink the gun behind the phone panel)
+rep('S(T,s.name==="hero"?x():TKe[s.name])},[s,u])', 'gsxCkReframe(s.name==="hero"?x():TKe[s.name])||S(T,s.name==="hero"?x():TKe[s.name])},[s,u])')
+rep('(Math.abs(T-E.w)/E.w>.05||Math.abs(C-E.h)/E.h>.22)&&S(!0)},[t])', '(Math.abs(T-E.w)/E.w>.05||Math.abs(C-E.h)/E.h>.22)&&(gsxCkReframe()||S(!0))},[t])')
