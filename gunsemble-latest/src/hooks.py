@@ -853,6 +853,8 @@ hookpost('u9e','gsxClSpring')
 hook('i9e','gsxClRcv')
 hookpost('s9e','gsxClBolt')
 hook('o2t','gsxClInlet')
+# the Ruger Mini-14 Ranch drawn after Ruger's photo (real_classic_mini.js), on the classic platform's assembler
+hookpost('x2t', 'gsxMiniPost')
 # hammer-fired small parts in the frame's / slide's finish (real_hammer_fin.js, 12-23)
 hookpost('M8e','gsxHfFinMetal')
 hookpost('k8e','gsxHfFinMetal')
@@ -1312,7 +1314,7 @@ rep('ivory:{id:"ivory",label:"Ivory Polymer",color:"#d9cfb8",metalness:0,roughne
 # ---------- CZ 457 Varmint MTR drawn after CZ's photo (real_rimfire_cz.js): its parts replaced and placed after the rimfire
 # builder runs; the size fit to CZ's printed 34 in overall is not applied (the drawing is the photo at true size)
 hookpost('R1t', 'gsxCzPost')
-hookpost('Q2t', '((o,t,e)=>gsxCzFitPost(o,t,e)||gsxS2FitPost(o,t,e)||gsxHmrFitPost(o,t,e)||gsxHelFitPost(o,t,e))')   # one post hook per function: a second would hide the first
+hookpost('Q2t', '((o,t,e)=>gsxCzFitPost(o,t,e)||gsxS2FitPost(o,t,e)||gsxHmrFitPost(o,t,e)||gsxHelFitPost(o,t,e)||gsxMiniFitPost(o,t,e))')   # one post hook per function: a second would hide the first
 # its stock is oil-finished Turkish walnut (CZ's page: walnut, oil finish; Shooting Times): a finish of its own, drawn
 # with the turkwalnut species in real_render.js (lighter, warmer, satin)
 rep('gunmetal:{id:"gunmetal",', 'turkwalnut:{id:"turkwalnut",label:"Turkish Walnut",color:"#7a4724",metalness:0,roughness:.55,surface:"wood"},gunmetal:{id:"gunmetal",')
