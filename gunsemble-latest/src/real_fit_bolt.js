@@ -722,6 +722,7 @@ function gsxBoltBlocked(res, t, slotId, opt) {
 function gsxBoltAssemble(res, build) {
   try { gsxRagPost(res, build); } catch (e) { gsxRErr("gsxRagPost", e); }
   try { gsxHmrPost(res, build); } catch (e) { gsxRErr("gsxHmrPost", e); }   // the Bergara B-14 HMR after Bergara's photo (real_bolt_hmr.js)
+  try { gsxPrrPost(res, build); } catch (e) { gsxRErr("gsxPrrPost", e); }   // the Ruger Precision Rifle after Ruger's photo (real_bolt_rpr.js)
   try {
     if (!res || !res.parts || !build) return null;
     var fit = gsxBoltFitFor(build); if (!fit) return null;

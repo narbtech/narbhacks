@@ -2165,7 +2165,9 @@ GSX_FEAT_ZONES.bolt = { metal: ["gunmetal"], furniture: ["splatter"] };
 // the Bergara B-14 HMR (B14S352C) ships in graphite black Cerakote with the brown speckled stock (Bergara's photo; Sportsman's
 // lists it as "Graphite Black Cerakote/Brown"); the speckle is drawn by the splatter shader in its spot mode (real_render.js)
 GSX_FEAT_FIN["bergara-b14-hmr-65cm"] = { metal: "graphite", furniture: "speckle" };
+GSX_FEAT_FIN["ruger-precision-rifle"] = { metal: "black", furniture: "smokedbronze" };   // the 18095: Smoked Bronze Cerakote chassis, black steel
 GSX_FEAT_ZONES.bolt.metal.push("graphite"); GSX_FEAT_ZONES.bolt.furniture.push("speckle");
+GSX_FEAT_ZONES.bolt.furniture.push("smokedbronze");   // the Ruger Precision Rifle 18095's chassis
 // Beretta's own M9A4 thin grips (JGM9A4TG) are "molded from sturdy flat dark earth polymer" (Midwest Gun Works)
 GSX_FEAT_FIN["beretta-m9a4-full-size"] = { slide: "fde", metal: "fde", grips: "fde" };
 GSX_FEAT_FIN["cz-shadow-2-optics-ready"] = { slide: "nitride", metal: "black" };

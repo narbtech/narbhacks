@@ -1309,12 +1309,14 @@ rep('${I?"pistol-cartridge":".45-70"}', '${gsxM36On(t)?".30-30 Winchester":I?"pi
 rep('ivory:{id:"ivory",label:"Ivory Polymer",color:"#d9cfb8",metalness:0,roughness:.45,surface:"polymer"}}',
     'ivory:{id:"ivory",label:"Ivory Polymer",color:"#d9cfb8",metalness:0,roughness:.45,surface:"polymer"},gunmetal:{id:"gunmetal",label:"Gun Metal Gray",color:"#80848a",metalness:.5,roughness:.5},splatter:{id:"splatter",label:"Gray Splatter",color:"#54575b",metalness:0,roughness:.62,surface:"polymer"},'
     # Bergara B-14 HMR (real_bolt_hmr.js): graphite black Cerakote on the barrel and action, the brown stock with black speckles
-    'graphite:{id:"graphite",label:"Graphite Black Cerakote",color:"#4b4e52",metalness:.45,roughness:.5},speckle:{id:"speckle",label:"Brown Speckle",color:"#b8917f",metalness:0,roughness:.62,surface:"polymer"}}')
+    'graphite:{id:"graphite",label:"Graphite Black Cerakote",color:"#4b4e52",metalness:.45,roughness:.5},speckle:{id:"speckle",label:"Brown Speckle",color:"#b8917f",metalness:0,roughness:.62,surface:"polymer"},'
+    # Ruger Precision Rifle 18095 (real_bolt_rpr.js): Ruger's Smoked Bronze Cerakote on the chassis, handguard and stock body
+    'smokedbronze:{id:"smokedbronze",label:"Smoked Bronze Cerakote",color:"#846b54",metalness:.25,roughness:.58}}')
 
 # ---------- CZ 457 Varmint MTR drawn after CZ's photo (real_rimfire_cz.js): its parts replaced and placed after the rimfire
 # builder runs; the size fit to CZ's printed 34 in overall is not applied (the drawing is the photo at true size)
 hookpost('R1t', 'gsxCzPost')
-hookpost('Q2t', '((o,t,e)=>gsxCzFitPost(o,t,e)||gsxS2FitPost(o,t,e)||gsxHmrFitPost(o,t,e)||gsxHelFitPost(o,t,e)||gsxMiniFitPost(o,t,e)||gsxX95FitPost(o,t,e)||gsxSbhFitPost(o,t,e))')   # one post hook per function: a second would hide the first
+hookpost('Q2t', '((o,t,e)=>gsxCzFitPost(o,t,e)||gsxS2FitPost(o,t,e)||gsxHmrFitPost(o,t,e)||gsxHelFitPost(o,t,e)||gsxMiniFitPost(o,t,e)||gsxX95FitPost(o,t,e)||gsxSbhFitPost(o,t,e)||gsxPrrFitPost(o,t,e))')   # one post hook per function: a second would hide the first
 # its stock is oil-finished Turkish walnut (CZ's page: walnut, oil finish; Shooting Times): a finish of its own, drawn
 # with the turkwalnut species in real_render.js (lighter, warmer, satin)
 rep('gunmetal:{id:"gunmetal",', 'turkwalnut:{id:"turkwalnut",label:"Turkish Walnut",color:"#7a4724",metalness:0,roughness:.55,surface:"wood"},gunmetal:{id:"gunmetal",')
