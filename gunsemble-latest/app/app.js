@@ -7310,8 +7310,10 @@ function gsxBpMag(t, e) {
 // it; a polymer M-LOK handguard open at the front round the barrel and the gas regulator; a BCM Mod 3 grip; and a
 // five-position stock with a cheek riser. Widths are estimates (no top photo); the 3/4 view shows the handguard
 // wider than the upper and the riser about as wide as the stock. Drawn only while the forend slot holds the Hellion's
-// own handguard (the body and the handguard belong together); grip, trigger, charging handle, barrel and muzzle each
-// only while that slot holds the Hellion's part (or the platform's factory trigger), other picks are moved onto it.
+// own handguard (the body and the handguard belong together); grip, trigger, charging handle, sights, barrel and
+// muzzle each only while that slot holds the Hellion's part (or the platform's factory trigger), other picks are moved
+// onto it. The grip, trigger, guard, lower, magazine seat and flash hider were then measured row by row on the photo
+// (photo pixels darker than 238 on its white ground) and corrected to about 1 mm.
 var GSX_HEL = {
   id: "springfield-armory-hellion",
   railTop: 72.6, railPhase: -1.1, rail: [-32, 300],
