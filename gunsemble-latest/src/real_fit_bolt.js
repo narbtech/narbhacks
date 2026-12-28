@@ -721,6 +721,7 @@ function gsxBoltBlocked(res, t, slotId, opt) {
 // or the base on the build; a drilled receiver with no base shows none
 function gsxBoltAssemble(res, build) {
   try { gsxRagPost(res, build); } catch (e) { gsxRErr("gsxRagPost", e); }
+  try { gsxHmrPost(res, build); } catch (e) { gsxRErr("gsxHmrPost", e); }   // the Bergara B-14 HMR after Bergara's photo (real_bolt_hmr.js)
   try {
     if (!res || !res.parts || !build) return null;
     var fit = gsxBoltFitFor(build); if (!fit) return null;

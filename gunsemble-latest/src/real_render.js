@@ -264,7 +264,7 @@ function gsxPrFamily(key, id, look) {
   if (fin) {
     if (look.albedo === "walnut" || look.albedo === "birch" || look.albedo === "laminate" || /walnut|rosewood|birch|lam/.test(fin)) return "wood";
     if (fin === "rubber") return "rubber";
-    if (fin === "splatter") return "splatter";
+    if (fin === "splatter" || fin === "speckle") return "splatter";   // the speckle shares the shader (gsxSpl.w = 1)
     if (fin === "g10" || fin === "ivory") return "plain";
     if (z === "furniture" || z === "frame" || z === "grips") return fin === "camo" ? "cerakote" : "polymer";
     var alloy = z === "receiver" || z === "handguard";
@@ -653,7 +653,33 @@ var GSX_PR_FPARS = [
   "#ifdef GSX_PR_SPLAT",
   "uniform vec4 gsxSpl;",
   "float gsxSplL( float n, float w ) { float d = abs( n - 0.5 ); float fw = fwidth( n ) + 1e-5; return clamp( 0.5 - ( d - w ) / fw, 0.0, 1.0 ) * min( 1.0, 2.0 * w / fw ); }",
+  // the speckle (Bergara's HMR stock): round dark brown flecks a millimetre or so across, sprayed at random, of all
+  // sizes up to about 2 mm. A grid cell holds at most one fleck, anywhere in it, of a radius up to half the cell, so
+  // the fleck that covers a point lies in one of the eight cells round the cell corner nearest it. The cell's
+  // random values place it and size it. Two grids of different sizes, turned so
+  // their rows don't line up. A fleck keeps its edge down to about a pixel across (Bergara's photo shows them as
+  // single dark pixels at a pixel a millimetre); smaller, it fades to the share of the surface the flecks cover
+  "float gsxSpkD( vec3 q, float rr ) {",
+  "  vec3 i = floor( q ), s = step( 0.5, q - i ) * 2.0 - 1.0; float d = 1e3;",
+  "  for ( int k = 0; k < 8; k++ ) {",
+  "    vec3 c = i + vec3( float( k & 1 ), float( ( k >> 1 ) & 1 ), float( ( k >> 2 ) & 1 ) ) * s;",
+  "    vec4 h = textureLod( gsxNz, ( mod( c, 64.0 ) + 0.5 ) / 64.0, 0.0 );",
+  "    d = min( d, length( q - c - h.xyz ) - rr * ( 0.5 + 0.5 * h.w ) );",
+  "  }",
+  "  float pw = length( fwidth( q ) ) + 1e-5;",
+  "  return mix( clamp( 0.5 - d / pw, 0.0, 1.0 ), 1.965 * rr * rr * rr, smoothstep( 1.0, 2.5, pw / ( 2.0 * rr ) ) );",
+  "}",
+  "float gsxSpeck( vec3 p ) {",
+  "  vec3 q = p / gsxSpl.z;",
+  "  float a = gsxSpkD( mat3( 0.6486, 0.6821, -0.3376, -0.5740, 0.7297, 0.3715, 0.4998, -0.0472, 0.8649 ) * q + vec3( 9.7 ), 0.44 );",
+  "  float b = gsxSpkD( mat3( 0.4940, 0.2410, -0.8354, -0.8638, 0.0269, -0.5030, -0.0988, 0.9701, 0.2215 ) * q * 1.55 + vec3( 23.3 ), 0.44 ) * 0.95;",
+  "  float c = gsxSpkD( mat3( 0.6486, -0.5740, 0.4998, 0.6821, 0.7297, -0.0472, -0.3376, 0.3715, 0.8649 ) * q * 2.3 + vec3( 41.1 ), 0.44 ) * 0.9;",
+  // the three grids' flecks together: as max() where each is a fleck or not, and where they have faded to their
+  // shares, the share of the surface any of them covers (max() of the shares made the stock pale far off)
+  "  return 1.0 - ( 1.0 - a ) * ( 1.0 - b ) * ( 1.0 - c );",
+  "}",
   "float gsxSplat( vec3 p ) {",
+  "  if ( gsxSpl.w > 0.5 ) return gsxSpeck( p );",
   "  vec3 q = p / gsxSpl.z; vec4 v = gsxNzS( q * 0.55 + vec3( 17.3 ) );",
   "  float m = smoothstep( 0.15, 0.8, gsxNzS( p / ( gsxSpl.z * 9.0 ) + vec3( 13.1 ) ).b );",
   // the veins thin out and stop along their length, so the loops break into a web of filaments
@@ -688,8 +714,10 @@ var GSX_PR_FBODY = [
   "  gsxSpecK = gVal;",
   "  roughnessFactor = roughnessFactor + gsxMot.z * gMr + gsxLotA.z * gH.y;",
   "#ifdef GSX_PR_SPLAT",
-  "  { float gSv = gsxSplat( gP ) * gsxSpl.y; float gSf = smoothstep( 0.74, 0.8, gsxNzL( gP / 0.42 + vec3( 5.1 ) ).r ) * 0.45;",
-  "    diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 - gSf ), vec3( gsxSpl.x ), gSv ); roughnessFactor += 0.05 * gSv; gsxSpecK *= 1.0 + 0.3 * gSv; }",
+  "  { float gSv = gsxSplat( gP ) * gsxSpl.y; float gSf = smoothstep( 0.74, 0.8, gsxNzL( gP / 0.42 + vec3( 5.1 ) ).r ) * 0.45 * ( 1.0 - gsxSpl.w );",   // the fine flecks sit on the noise lattice in rows: not on the speckle
+  // the speckle's flecks are a dark brown of the base colour; the splatter's veins one grey
+  "    vec3 gSc = gsxSpl.w > 0.5 ? diffuseColor.rgb * gsxSpl.x * vec3( 1.0, 0.82, 0.72 ) : vec3( gsxSpl.x );",
+  "    diffuseColor.rgb = mix( diffuseColor.rgb * ( 1.0 - gSf ), gSc, gSv ); roughnessFactor += 0.05 * gSv; gsxSpecK *= 1.0 + 0.3 * gSv; }",
   "#endif",
   "#ifndef GSX_PR_LITE",
   // an oily patch or two: only seen in a highlight
@@ -988,7 +1016,9 @@ function gsxPrMat(m, key, id, look) {
       m.customProgramCacheKey = gsxPrKeyW;
     }
     // the splatter web: x = the veins' lightness (linear), y = how strongly they cover, z = the noise cell (mm)
-    if (fam === "splatter") { gsxPrU.get(m).gsxSpl = gsxPrV4([0.56, 0.92, 2.4, 0]); m.customProgramCacheKey = gsxPrKeyS; }
+    // the speckle (Bergara's brown HMR stock, 2026-12-28): w = 1 draws dark spots instead of the web; x = the spots'
+    // lightness, y = how strongly they cover, z = the spot cell (mm)
+    if (fam === "splatter") { gsxPrU.get(m).gsxSpl = gsxPrV4(/:speckle$/.test(id || "") ? [0.06, 1.0, 2.0, 1] : [0.56, 0.92, 2.4, 0]); m.customProgramCacheKey = gsxPrKeyS; }
   } catch (e) { gsxRErr("gsxPrMat", e); }
   return m;
 }
