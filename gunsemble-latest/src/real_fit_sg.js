@@ -520,6 +520,7 @@ function gsxSgAssemble(res, build) {
     try { gsxMvPost(res, build); } catch (e) { gsxRErr("gsxMvPost", e); }   // the Maverick 88 after a Commons photo (real_shotgun_mav.js)
     try { gsxBm4Post(res, build); } catch (e) { gsxRErr("gsxBm4Post", e); }   // the Benelli M4 after Benelli's photo (real_shotgun_m4.js)
     try { gsxB13Post(res, build); } catch (e) { gsxRErr("gsxB13Post", e); }   // the Beretta 1301 Tactical Mod. 2 after Beretta's photos (real_shotgun_b1301.js)
+    try { gsxA3Post(res, build); } catch (e) { gsxRErr("gsxA3Post", e); }   // the Beretta A300 Ultima Patrol after the photo in Beretta's manual (real_shotgun_a300.js)
     var fit = gsxLgFitFor(build); if (!fit || !fit.sys.ownRail) return null;
     res.parts.forEach(function (p) {
       if (p && p.key === "optic-rail") {

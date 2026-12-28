@@ -1465,6 +1465,7 @@ GSX_FEAT_FIN["mossberg-590a1-m-lok"] = { metal: "parkerized", furniture: "black"
 GSX_FEAT_FIN["maverick-88-security-18-5"] = { metal: "matteblue", furniture: "black" };   // Mossberg: "Finish: Blued", black synthetic stock and forend; the photo's metal is satin, not polished
 GSX_FEAT_FIN["benelli-m4-tactical-pistol-grip"] = { metal: "black", furniture: "black" };   // Benelli: anodized receiver, black phosphate barrel, black synthetic stock; all black on the photo
 GSX_FEAT_FIN["beretta-1301-tactical-mod-2"] = { metal: "black", furniture: "black" };   // Beretta: anodized receiver, black barrel, black synthetic stock and forend; all black on the photos
+GSX_FEAT_FIN["beretta-a300-ultima-patrol"] = { metal: "black", furniture: "black" };   // the Patrol (FA0007): black receiver, barrel and furniture
 GSX_FEAT_ZONES.rimfire = { furniture: ["turkwalnut"] };
 
 // ---------- where to buy each part and rifle (src/real_buy.js), every page read 2026-12-21
