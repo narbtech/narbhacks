@@ -43,7 +43,7 @@ function gsxBuildFactory(plat, faId, key, parts, summary) {
 // Facts from SureFire's page for it: 1,500 lumens and 16,000 candela on its rechargeable 18650 cell, 1,200 lumens on
 // two 123A cells, 1.5 hours, 5.5 oz, and a Low-Profile Mount for MIL-STD-1913 or M-LOK rails.
 ["ar15", "shotgun"].forEach(function (plat) {
-  gsxBuildCopy(plat, "light", "li-m600", "fx-li-m640df", { name: "M640DF Scout Light Pro Dual Fuel", price: 341,
+  gsxBuildCopy(plat, "light", "li-m600", "fx-li-m640df", { name: "M640DF Scout Light Pro Dual Fuel", price: 341, requires: ["picatinny", "mlok"],
     blurb: "SureFire's current 1,500-lumen Scout Light. Its Low-Profile Mount swings the light in close to the rail, on Picatinny or M-LOK.",
     specs: [["Output", "1,500 lm (1,200 lm on two 123A cells)"], ["Peak beam", "16,000 candela"], ["Runtime", "1.5 hours"], ["Battery", "18650 rechargeable or 2x 123A"], ["Weight", "5.5 oz"]] });
 });

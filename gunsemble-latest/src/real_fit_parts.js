@@ -248,7 +248,8 @@ function gsxPartsBreak(build, slotId, o, fa, gun) {
     var sys = p.gsxCk;
     if (sys) {
       var nm = GSX_PARTS_CK[sys], tsrc = sys === "plus" ? "ptBrMidas" : "ptBrDsx";
-      if (L && L.ck) return L.ck === sys ? null : { text: "A Browning " + nm + " tube. The " + gun + "'s barrels take " + GSX_PARTS_CK[L.ck] + " tubes, and Browning says none of its choke tube systems are interchangeable.", src: [tsrc, "ptBrCkFaq", L.src] };
+      // the system the gun's barrels take: a documented fit (Browning's page for the tubes, and the gun's own page)
+      if (L && L.ck) return L.ck === sys ? { ok: true, head: "Fits: the gun's choke system", text: "A Browning " + nm + " tube: the " + gun + "'s barrels take " + nm + " tubes.", src: [tsrc, L.src] } : { text: "A Browning " + nm + " tube. The " + gun + "'s barrels take " + GSX_PARTS_CK[L.ck] + " tubes, and Browning says none of its choke tube systems are interchangeable.", src: [tsrc, "ptBrCkFaq", L.src] };
       if (fa.brand === "Browning") return { check: true, head: "Check fit: Browning's choke systems don't swap", tag: "Check the barrel marking",
         text: "A Browning " + nm + " tube. Browning makes barrels for Invector-Plus, Invector-DS and Standard Invector tubes, and says none of its choke tube systems are interchangeable: the system is marked on the barrels.", src: ["ptBrCkFaq", tsrc] };
       return { text: "Browning makes this tube for its own " + nm + " barrels only. The " + gun + " is a " + fa.brand + ".", src: [tsrc] };
@@ -258,7 +259,7 @@ function gsxPartsBreak(build, slotId, o, fa, gun) {
     return null;
   }
   if (slotId === "optic") {
-    if (L && L.rail) return p.gsxPic ? null : { check: true, head: "Check fit: needs a Picatinny mount", tag: "Needs a Picatinny mount",
+    if (L && L.rail) return p.gsxPic ? { ok: true, head: "Fits: on the gun's Picatinny rail", text: "This dot comes on its own Picatinny mount, and Stoeger fits the " + gun + " with Picatinny rails for an optic.", src: ["ptBrFf3", L.src] } : { check: true, head: "Check fit: needs a Picatinny mount", tag: "Needs a Picatinny mount",
       text: "Stoeger fits the " + gun + " with Picatinny rails for an optic. A dot made for a pistol slide needs a Picatinny mount first, and this listing doesn't include one.", src: [L.src] };
     if (p.gsxPic) return { check: true, head: "Check fit: needs a Picatinny rail", tag: "Needs a Picatinny rail",
       text: "This dot comes on a Picatinny mount: check that the " + gun + " has a Picatinny rail, or needs a rib mount with one first (not part of this listing).", src: ["ptBrFf3"] };
@@ -556,9 +557,11 @@ function gsxPartsGu(def, build, slot, opt) {
     def.id === "hammer" ? !/^(slide|barrel)$/.test(slot.id) :
     def.id === "bolt" ? !/^(stock|bottomMetal|trigger|barrel|magazine)$/.test(slot.id) : true) return null;
   var no = gsxPartsNo(build, slot.id, opt, def); if (!no) return null;
-  var reasons = [{ code: no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
+  var reasons = [{ code: no.ok ? "gsx.fit.ok" : no.check ? "gsx.fit.check" : "gsx.fit.incompatible", text: no.text, source: no.src.length ? gsxFitSrcOf(no.src[0]) : undefined }];
   no.src.slice(1).forEach(function (k) { reasons.push({ code: "gsx.fit.src", text: GSX_FIT_SRC[k] ? GSX_FIT_SRC[k].title : "", source: gsxFitSrcOf(k) }); });
   // a "check" carries its own tag: without one the list would show the long-gun rail tag "If drilled and tapped"
+  // a rule can also say a part fits ({ ok: true }), with the sources that show it (12-28)
+  if (no.ok) return gsxFitV("CONFIRMED", reasons, no.head || "Fits");
   return no.check ? gsxFitV("UNVERIFIED", reasons, no.head, { check: 1, tag: no.tag || "See the reason" }) : gsxFitV("INCOMPATIBLE", reasons);
 }
 

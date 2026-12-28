@@ -1312,3 +1312,47 @@ hookpost('Q2t', '((o,t,e)=>gsxCzFitPost(o,t,e)||gsxS2FitPost(o,t,e))')   # one p
 # with the turkwalnut species in real_render.js (lighter, warmer, satin)
 rep('gunmetal:{id:"gunmetal",', 'turkwalnut:{id:"turkwalnut",label:"Turkish Walnut",color:"#7a4724",metalness:0,roughness:.55,surface:"wood"},gunmetal:{id:"gunmetal",')
 rep('if(r==="walnut"||r==="darkwalnut"||r==="rosewood")return gi.wood(e.color,"walnut",.28);', 'if(r==="walnut"||r==="darkwalnut"||r==="rosewood"||r==="turkwalnut")return gi.wood(e.color,"walnut",.28);')
+# ---------- plain fit answers (2026-12-28, Dominic: "put in the stuff where it will tell you if something would fit or
+# not"; code in real_fit_ui.js). The fit badges say Fits / Should fit / Check fit / Won't fit from the verdict itself
+# (callers that have the verdict now pass it as v), "should fit" verdicts get their own headline, the build summary counts
+# all four and names the parts to check or swap, and the stats chip counts only those.
+hookpost('gu', 'gsxFitGuPost')
+rep('function Cc({state:t,short:e,className:r}){', 'function Cc(__p){let{state:t,short:e,className:r}=__p;try{let __g=gsxFitCc(__p);if(__g)return __g}catch(__e){gsxRErr("Cc",__e)}')
+rep('function Sw({state:t,className:e}){', 'function Sw(__p){let{state:t,className:e}=__p;try{let __g=gsxFitDotBadge(__p);if(__g)return __g}catch(__e){gsxRErr("Sw",__e)}')
+for a, b in [('(Cc,{state:u.verdict.state})', '(Cc,{state:u.verdict.state,v:u.verdict})'),
+             ('(Cc,{state:h.state,short:!0,className:"mt-1"})', '(Cc,{state:h.state,short:!0,className:"mt-1",v:h})'),
+             ('(Sw,{state:h.state,className:"mt-1"})', '(Sw,{state:h.state,className:"mt-1",v:h})'),
+             ('(Cc,{state:k.state,short:!0})', '(Cc,{state:k.state,short:!0,v:k})'),
+             ('(Cc,{state:i.state,short:!0,className:"mt-1"})', '(Cc,{state:i.state,short:!0,className:"mt-1",v:i})'),
+             ('(Cc,{state:s.state,short:!0})', '(Cc,{state:s.state,short:!0,v:s})'),
+             ('(0,vp.jsx)(Cc,{state:t.state})', '(0,vp.jsx)(Cc,{state:t.state,v:t})'),
+             ('(Sw,{state:v.state})', '(Sw,{state:v.state,v:v})'),
+             ('(Sw,{state:a.state})', '(Sw,{state:a.state,v:a})'),
+             ('t.fit?(0,fr.jsx)(Cc,{state:t.fit.state}):(0,fr.jsx)(Na,', 't.fit?(0,fr.jsx)(Cc,{state:t.fit.state,v:t.fit}):(0,fr.jsx)(Na,'),
+             ('(0,fr.jsx)(Na,{children:"No 3D preview"}),t.fit?(0,fr.jsx)(Cc,{state:t.fit.state}):null', '(0,fr.jsx)(Na,{children:"No 3D preview"}),t.fit?(0,fr.jsx)(Cc,{state:t.fit.state,v:t.fit}):null')]:
+    rep(a, b)
+# the build summary's fit counts: four columns, and a line naming the parts that won't fit or need checking
+rep('(0,Mn.jsx)("div",{className:"grid grid-cols-3 gap-2",children:["CONFIRMED","UNVERIFIED","INCOMPATIBLE"].map(d=>(0,Mn.jsxs)("div",{className:"rounded-md border border-ink-600 px-2.5 py-2",children:[(0,Mn.jsx)("p",{className:xe("gs-num text-2xl font-semibold",d==="CONFIRMED"?"text-ok":d==="UNVERIFIED"?"text-warn":"text-bad"),children:u[d]}),(0,Mn.jsx)("p",{className:"mt-0.5 font-display text-[11px] font-semibold uppercase tracking-[0.1em] text-fog-400",children:d==="CONFIRMED"?"Documented":d==="UNVERIFIED"?"Unverified":"No fit"})]},d))}),u.UNVERIFIED>0?(0,Mn.jsxs)("p",{className:"mt-2 text-xs leading-relaxed text-warn",children:[u.UNVERIFIED===1?"One part has":`${u.UNVERIFIED} parts have`," ","no documented fit on this firearm. Ask the retailer or manufacturer to confirm before you buy."]}):null',
+    'gsxH(GsxFitSummary,{lines:i})')
+# the stats chip over the 3D view
+rep('l=s.UNVERIFIED+s.INCOMPATIBLE,c=Ze.getState()', 'l=gsxFitToCheck(n),c=Ze.getState()')
+rep('l?(0,Ir.jsxs)("span",{className:"text-warn",children:[" \\xB7 ",l," to check"]}):null', 'l?gsxFitChipNote(n):null')
+# the first-visit tour's "What the fit labels mean": the four answers
+rep('oPt=[{state:"CONFIRMED",text:"A source says it fits this firearm."},{state:"UNVERIFIED",text:"Also called Check fit. No source confirms it yet, so ask before you buy."},{state:"INCOMPATIBLE",text:"A source says it will not fit."}]',
+    'oPt=[{state:"CONFIRMED",text:"A source says it fits this firearm: the maker lists it for this gun, or the gun comes with it."},{state:"UNVERIFIED",k:"should",v:{state:"UNVERIFIED",gsxLevel:"should"},text:"Both use the same standard mount, such as a Picatinny rail or a 1/2x28 thread, but no maker page confirms this exact pair."},{state:"UNVERIFIED",text:"Nothing on file says either way, so ask the seller or the maker before you buy."},{state:"INCOMPATIBLE",text:"A source, the gun\'s own size or another part on the build rules it out."}]')
+rep('children:[(0,vb.jsx)(Cc,{state:t.state}),(0,vb.jsx)("span",{className:"text-[13px] leading-snug text-fog-300",children:t.text})]},t.state))',
+    'children:[(0,vb.jsx)(Cc,{state:t.state,v:t.v}),(0,vb.jsx)("span",{className:"text-[13px] leading-snug text-fog-300",children:t.text})]},t.k||t.state))')
+# the desktop stats chip (kVe) counts the same way; parts that won't fit show in red ahead of the ones to check
+rep('counts:l,allSourced:c,base:u}=T4(e,r),d=l.UNVERIFIED+l.INCOMPATIBLE;', 'counts:l,allSourced:c,base:u}=T4(e,r),d=gsxFitToCheck(i),gfx=gsxFitTally(i);')
+rep('(0,qr.jsxs)("span",{className:"flex items-center gap-1.5 text-xs text-warn",children:[(0,qr.jsx)("span",{className:"h-1.5 w-1.5 rounded-full bg-warn","aria-hidden":"true"}),d," to check"]})',
+    '(0,qr.jsxs)("span",{className:xe("flex items-center gap-1.5 text-xs",gfx.no.length?"text-bad":"text-warn"),children:[(0,qr.jsx)("span",{className:xe("h-1.5 w-1.5 rounded-full",gfx.no.length?"bg-bad":"bg-warn"),"aria-hidden":"true"}),gfx.no.length?gfx.no.length+" won\\u2019t fit"+(gfx.check.length?", "+gfx.check.length+" to check":""):d+" to check"]})')
+
+# ---------- one way to change parts (2026-12-28, Dominic: "make the tabs and all the stuff you need to click on more
+# user friendly and organized"; real_pick.js gsxPkGroup): the desktop part tabs and the phone's "Choose what to change"
+# cards open the picture picker on their group (a group with nothing to choose there keeps the list drawer), and
+# "Finish" is called "Colors", as the picker calls it
+rep('onClick:()=>{let d=Ze.getState();l.id==="firearm"?d.setBrowserOpen(!d.browserOpen):d.setDrawer(u?null:{kind:"group",group:l.id,slot:null})}',
+    'onClick:()=>{let d=Ze.getState();l.id==="firearm"?d.setBrowserOpen(!d.browserOpen):gsxPkGroup(l.id)||d.setDrawer(u?null:{kind:"group",group:l.id,slot:null})}')
+rep('onClick:()=>o.id==="firearm"?r.setBrowserOpen(!0):r.setDrawer({kind:"group",group:o.id,slot:null})',
+    'onClick:()=>o.id==="firearm"?r.setBrowserOpen(!0):gsxPkGroup(o.id)||r.setDrawer({kind:"group",group:o.id,slot:null})')
+rep('{id:"finish",label:"Finish",short:"Finish"}', '{id:"finish",label:"Colors",short:"Colors"}')
