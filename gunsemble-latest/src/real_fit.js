@@ -3051,8 +3051,32 @@ function gsxFitV(state, reasons, headline, extra) {
   if (extra) v.gsxFit = extra;
   return v;
 }
+// The part a firearm ships with fits that firearm: the base app has no fit record for most factory parts, so it said
+// "Fit not verified" (and "Check fit") on a gun's own barrel, stock and magazine. Dominic (12-28): the app should tell
+// you whether something fits. A clash with another part on the build is still the base app's to report.
+function gsxFitFactoryGu(def, build, slot, opt) {
+  try {
+    if (!def || !build || !build.firearmId || !slot || !opt || typeof gsxIsFacPick !== "function") return null;
+    var fac = gsxIsFacPick(def, build, slot.id, opt.id), made = !fac && gsxFitMadeFor(opt, build.firearmId);
+    if (!fac && !made) return null;
+    if (!(build.picks && build.picks[slot.id] === opt.id) && def.blocked(build, slot.id, opt)) return null;
+    var fa = cr(build.firearmId); if (!fa) return null;
+    var gun = fa.brand + " " + fa.model;
+    if (fac) return gsxFitV("CONFIRMED", [{ code: "gsx.fit.factory", text: "The " + gun + " comes with this part from the factory.", source: (fa.sources && fa.sources[0]) || undefined }], "Fits: comes with the firearm");
+    // p.gsxOnlyFa: the part is made for the guns it lists, and is listed only on them (real_home.js); the page it is
+    // priced from names the gun it is made for
+    var pr = typeof GSX_PRICE !== "undefined" ? GSX_PRICE[opt.id] : null;
+    var src = pr && pr.u ? { url: pr.u, publisher: pr.pub || "Seller", kind: "retailer", title: pr.t || (opt.brand + " " + opt.name), retrievedAt: (pr.d || "2026-12-20") + "T12:00:00Z" } : undefined;
+    return gsxFitV("CONFIRMED", [{ code: "gsx.fit.madefor", text: (opt.brand && opt.brand !== "Factory" ? opt.brand + " makes" : "This part is made") + (opt.brand && opt.brand !== "Factory" ? " this part" : "") + " for the " + gun + ".", source: src }], "Fits: made for this firearm");
+  } catch (e) { return null; }
+}
+function gsxFitMadeFor(opt, faId) {
+  var only = opt && opt.p && opt.p.gsxOnlyFa; if (!only || !faId) return false;
+  return Array.isArray(only) ? only.indexOf(faId) >= 0 : only === faId;
+}
 function gsxFitGu(def, build, slot, opt) {
   var pv = gsxPartsGu(def, build, slot, opt); if (pv) return pv; // real_fit_parts.js: AK furniture and threads, shotgun families
+  var fv = gsxFitFactoryGu(def, build, slot, opt); if (fv) return fv;
   if (def && def.id === "revolver") return gsxRvGu(def, build, slot, opt); // real_fit_rv.js
   if (def && gsxLgIs(def.id)) return gsxLgGu(def, build, slot, opt); // real_fit_lg.js (AR-15, bullpup, carbine, shotgun)
   if (def && def.id === "ak") return gsxAkGu(def, build, slot, opt); // real_fit_ak.js
@@ -3205,7 +3229,7 @@ function gsxFitTag(v) {
 }
 // the phone carousel's card: the badge with the tag under it
 function gsxFitSw(Sw, v) {
-  var t = gsxFitTag(v), b = gsxH(Sw, { state: v.state });
+  var t = gsxFitTag(v), b = gsxH(Sw, { state: v.state, v: v });
   return t ? gsxH("span", { style: { display: "inline-flex", flexDirection: "column", alignItems: "flex-start", gap: "3px" } }, b, t) : b;
 }
 // kind 0: desktop accordion, 1: phone sheet, 2: slot page
