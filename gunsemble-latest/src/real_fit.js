@@ -3331,6 +3331,8 @@ function gsxFitPlateGeo(fp, slim, Dd) {
   return slim ? Yg(g, rmt) : g;
 }
 function gsxFitAssemble(res, build) {
+  // a GLOCK's own slide and parts (real_pistol_glock.js)
+  try { if (typeof gsxGkPost === "function") gsxGkPost(res, build); } catch (e) { gsxRErr("gsxGkPost", e); }
   // another maker's pistol: the trigger's note describes GLOCK's tab safety; say what holds for any striker pistol
   if (res && res.parts && gsxFitNonGlock(build)) { var tr = res.parts.find(function (p) { return p.key === "trigger"; }); if (tr) tr.blurb = GSX_FIT_TRIG_BLURB; }
   if (!res || !res.parts || !build || !build.picks || !build.picks.opticPlate) return null;

@@ -12,6 +12,9 @@ function gsxPistolFrame(t) {
   t = t || {};
   var P = GSX_PS, E = t.end ?? ff, dL = t.dL ?? 0, rail = t.rail ?? "full", slim = !!t.slim, fingers = !!t.fingers, comp = !!t.comp;
   var L = Ds.SLIDE_LEN + dL, F = L + P.fFront, c = P.fTop, K = gsxGk(), ext = comp ? 6 : 0;
+  // a GLOCK's own frame (real_pistol_glock.js): t.gk "gk3/", "gk4/" or "gk5/" from the catalog gun's generation
+  var gk = t.gk ? parseInt(String(t.gk).slice(2), 10) || 0 : 0, GK = typeof GSX_GK !== "undefined" ? GSX_GK : null;
+  if (!GK) gk = 0;
   var sx = slim ? GH : 1, sg = slim ? 0.84 : 1;
   var hwD = P.fwD * sx, hwB = P.fwB * sx, db = rail === "none" ? -23.8 : P.dcBot;
   var tb = function (e) { return E + K * (e - 25) + ext; };          // the bottom, level with the bore
@@ -29,7 +32,9 @@ function gsxPistolFrame(t) {
   var tF = tb(-2), fEnd = tF - 15.2;
   var front = function (tt) {
     var e = 0.2;
-    if (fingers) [33, 53].forEach(function (n) { if (n < fEnd - 6) e -= 3.0 * Math.exp(-(((tt - n) / 4.4) * ((tt - n) / 4.4))); });
+    // finger grooves: GLOCK's Gen3 and Gen4 humps where the G19 (Gen3) photograph has them
+    var fp = gk ? GK.fingers : [33, 53], fw = gk ? GK.fingerW : 4.4, fh = gk ? GK.fingerH : 3.0;
+    if (fingers) fp.forEach(function (n) { if (n < fEnd - 6) e -= fh * Math.exp(-(((tt - n) / fw) * ((tt - n) / fw))); });
     if (tt > fEnd) e -= (comp ? 5.6 : 2.9) * gsxSm((tt - fEnd) / 12.5);
     return e;
   };
@@ -51,7 +56,12 @@ function gsxPistolFrame(t) {
   G(20.4, 0.2);
   // undercut behind the trigger guard, the rear and top of the guard's opening, dust cover
   W(59.4, -59.7); W(61.2, -56.2); W(63.1, -54.4); W(66.0, -53.1); W(69.0, -51.2); W(70.5, -48.7); W(69.7, -45.8);
-  W(68.8, -43.1); W(68.6, -40.7); W(69.0, -38.3); W(69.8, -36.3); W(70.7, -35.8, "s"); W(85.6, -29.1); W(95.5, -28.0); W(101.0, -27.5, "s");
+  W(68.8, -43.1); W(68.6, -40.7); W(69.0, -38.3); W(69.8, -36.3);
+  // a GLOCK's side walls come down behind the trigger to the trigger safety's rear arm and round the shoe's back
+  // (Glock's photos show no light there); the slot below lets the trigger and the arm move behind them
+  if (gk) { W(70.8, -36.7, "s"); W(76.6, -38.65); W(77.85, -38.4, "c"); W(77.85, -35.4, "s"); W(77.6, -32.7, "s"); }
+  else W(70.7, -35.8, "s");
+  W(85.6, -29.1); W(95.5, -28.0); W(101.0, -27.5, "s");
   W(121.7, -27.5); W(123.5, -27.1);
   if (rail === "none") { W(127, -25.3); W(131, -24.1); W(135, db, "s"); W(F - 3.0, db); W(F - 1.2, db + 1.6); W(F - 0.4, db + 3.6); }
   else { W(128.5, db, "s"); W(F - 3.6, db); W(F - 3.1, db + 0.8); W(F - 2.4, db + 3.0); W(F - 1.3, db + 4.0); W(F - 0.5, db + 6.0); }
@@ -109,7 +119,7 @@ function gsxPistolFrame(t) {
   var hc = slim ? 7.0 : 8.2;
   cuts.push(GSXS.box(1.6, 127, -21.4, c + 6, -hc, hc, 0.7));
   cuts.push(GSXS.box(120, F + 6, -20.6, c + 6, -hc, hc, 0.7));
-  cuts.push(GSXS.box(75.8, 87.4, -37, -17.6, -4.7, 4.7, 0.6));
+  cuts.push(gk ? GSXS.box(70.2, 87.4, -40.5, -17.6, -4.7, 4.7, 0.6) : GSXS.box(75.8, 87.4, -37, -17.6, -4.7, 4.7, 0.6));
   // the hollow behind the magazine well, open at the bottom
   cuts.push({
     f: function (x, y, z) {
@@ -129,7 +139,8 @@ function gsxPistolFrame(t) {
   cuts.push(GSXS.ellipsoid(36, -36.5, ws + 4.2, 20.3, 6.45, 5), GSXS.ellipsoid(36, -36.5, -(ws + 4.2), 20.3, 6.45, 5));
   var wc = wf(P.catchC[0], P.catchC[1]);
   cuts.push(GSXS.ellipsoid(P.catchC[0] + 0.6, P.catchC[1] - 0.4, -(wc + 4.6), 11.5, 9.5, 5.6));
-  [[P.pinT, 2.15], [P.pinL, 1.6], [P.pinH, 2.15]].forEach(function (q) { cuts.push(GSXS.cyl("z", -20, 20, q[0][0], q[0][1], q[1])); });
+  // GLOCK's Gen5 frames have no locking block pin
+  [[P.pinT, 2.15], [P.pinL, 1.6], [P.pinH, 2.15]].forEach(function (q) { if (gk >= 5 && q[0] === P.pinL) return; cuts.push(GSXS.cyl("z", -20, 20, q[0][0], q[0][1], q[1])); });
   // accessory rail moulded into the dust cover: a groove along each side with the rail's lip below it, one cross slot
   var w = Cne(dL, rail);
   if (w) {
@@ -154,7 +165,7 @@ function gsxPistolFrame(t) {
     else s = ww - rr + rr * (Math.PI / 2 - Math.atan2(qx, qy));
     return z < 0 ? -s : s;
   };
-  var tex = function (x, y, z, nx, ny, nz) {
+  var tex0 = function (x, y, z, nx, ny, nz) {
     if (y > -31) return null;
     var tt = gsxGT(x, y), ee = gsxGE(x, y);
     if (tt < 13 || tt > tb(ee) - 4) return null;
@@ -186,7 +197,22 @@ function gsxPistolFrame(t) {
     }
     return null;
   };
-  return gsxPart().sdf("frame", frame, 0.75, { lip: 1.3, tex: tex }).out();
+  // GLOCK's Gen3 grip: the same zones, stippled on the sides and chequered on the straps, no channel by the back strap
+  // (the zones' edges follow the outline here instead of the stud cells, as a stipple has no cells)
+  var tex = gk !== 3 ? tex0 : function (x, y, z, nx, ny, nz) {
+    if (y > -31) return null;
+    var tt = gsxGT(x, y), ee = gsxGE(x, y);
+    if (tt < 13 || tt > tb(ee) - 4) return null;
+    var ne = -D5 * nx + _5 * ny, dep = back(tt) - ee;
+    if (dep < 9.2 && ne > -0.2 && nz * z >= -0.02) return tt > tB0 && tt < tB1 && Math.abs(wrap(x, y, z)) < 12 ? [2, 0, 1.5, 0.9] : null;
+    if (ee < front(tt) + 7 && ne < 0.2 && nz * z >= -0.02) return tt > tS0 && tt < tS1 && Math.abs(wrap(x, y, z)) < 8.8 ? [2, 0, 1.5, 0.9] : null;
+    if (Math.abs(nz) > 0.9 && nz * z > 0 && Math.abs(z) > zOut) {
+      var pc = Mr(tt, ee);
+      if (pc[1] < -46.2 && pc[1] > yBot + 15.2 && ee > eF(tt) + 0.7 && ee < back(tt) - 11.8) return [1, 0, 0.45, 0.6];
+    }
+    return null;
+  };
+  return gsxPart().sdf("frame", frame, gk ? 0.6 : 0.75, { lip: 1.3, tex: tex }).out();
 }
 // ---- magazines, base pads and magwells: shear everything below the grip so it sits on the level bottom
 function gsxGripShear(list, lift) {

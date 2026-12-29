@@ -142,6 +142,9 @@ hook('IMe','gsxPistolOpticCover'); hookpost('EMe','gsxPistolRear')
 rep('[12.75,r.round?7:8.3,r.round?3:0],[10.6,10.5,r.round?2:0],[-10.6,10.5,r.round?2:0],[-12.75,r.round?7:8.3,r.round?3:0]',
     '[12.75,r.round?7.4:8.5,r.round?3:0],[9.4,10.5,r.round?2:0],[-9.4,10.5,r.round?2:0],[-12.75,r.round?7.4:8.5,r.round?3:0]')
 hook('zMe','gsxPistolFrame')
+# GLOCK's own frame by generation (real_pistol_glock.js, 12-29): the catalog gun's generation goes into the frame's key and options
+rep('H(`pistol/frame/${s}/${h}/${l}/${c}/${u}/${o}`,()=>zMe({end:s,dL:h,rail:l,fingers:c,comp:u,slim:o}))',
+    'H(`pistol/frame/${gsxGkTag(t)}${s}/${h}/${l}/${c}/${u}/${o}`,()=>zMe({end:s,dL:h,rail:l,fingers:c,comp:u,slim:o,gk:gsxGkTag(t)}))')
 hookpost('qMe','gsxPistolMag'); hookpost('jMe','gsxPistolBottom'); hookpost('YMe','gsxPistolBottom')
 # controls and small parts at their measured places (real_pistol_ctl.js); the trigger bar, the trigger housing and
 # the locking block move up with the frame's top
