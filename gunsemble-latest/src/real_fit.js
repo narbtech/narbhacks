@@ -3333,6 +3333,8 @@ function gsxFitPlateGeo(fp, slim, Dd) {
 function gsxFitAssemble(res, build) {
   // a GLOCK's own slide and parts (real_pistol_glock.js)
   try { if (typeof gsxGkPost === "function") gsxGkPost(res, build); } catch (e) { gsxRErr("gsxGkPost", e); }
+  // an S&W M&P M2.0's own slide and parts (real_pistol_mp.js)
+  try { if (typeof gsxMpPost === "function") gsxMpPost(res, build); } catch (e) { gsxRErr("gsxMpPost", e); }
   // another maker's pistol: the trigger's note describes GLOCK's tab safety; say what holds for any striker pistol
   if (res && res.parts && gsxFitNonGlock(build)) { var tr = res.parts.find(function (p) { return p.key === "trigger"; }); if (tr) tr.blurb = GSX_FIT_TRIG_BLURB; }
   if (!res || !res.parts || !build || !build.picks || !build.picks.opticPlate) return null;

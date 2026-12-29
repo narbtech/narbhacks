@@ -37,7 +37,9 @@ function gsxGkFacFrame(t) { try { var f = pT(t); return !!(f && /^(pf-fr-|gx-fr-
 // the frame's cache tag (hooks.py puts it in the base app's frame key and passes it to gsxPistolFrame as t.gk)
 function gsxGkTag(t) {
   var g = gsxGkGen(t && t.firearmId);
-  return g && gsxGkFacFrame(t) && !gsxGkSlim(t) ? "gk" + g + "/" : "";
+  // not a GLOCK: an S&W M&P M2.0 on its factory frame gets "mp/" (real_pistol_mp.js)
+  if (!g) return typeof gsxMpTag === "function" ? gsxMpTag(t) : "";
+  return gsxGkFacFrame(t) && !gsxGkSlim(t) ? "gk" + g + "/" : "";
 }
 function gsxGkTry(k, fn) { try { return fn(); } catch (e) { gsxRErr("gsxGk " + k, e); return null; } }
 // ---- the slide: the flats and the top bevels of the platform's section, the generation's nose, seven grooves at the

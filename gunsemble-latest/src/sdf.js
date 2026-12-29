@@ -504,13 +504,13 @@ var GSXS = (function () {
       var fa = cv[ea], fb = cv[eb];
       if (abs(fa) > 1e8) fa = f(ax2, ay2, az2);
       if (abs(fb) > 1e8) fb = f(ax2 + dx, ay2 + dy, az2 + dz);
-      var ta = 0, tb = 1, tc = fa / (fa - fb), side = 0, fc;
+      var ta = 0, tb = 1, tc = fa !== fb ? fa / (fa - fb) : 0.5, side = 0, fc;   // equal ends (a flat field) would give 0/0
       for (var it = 0; it < 4; it++) {
         fc = f(ax2 + dx * tc, ay2 + dy * tc, az2 + dz * tc);
         if (abs(fc) < 0.01 * h) break;
         if ((fc < 0) === (fa < 0)) { ta = tc; fa = fc; if (side === 1) fb *= 0.5; side = 1; }
         else { tb = tc; fb = fc; if (side === 2) fa *= 0.5; side = 2; }
-        tc = ta + (tb - ta) * fa / (fa - fb);
+        tc = fa !== fb ? ta + (tb - ta) * fa / (fa - fb) : (ta + tb) / 2;
       }
       cw[c * 3] = ax2 + dx * tc; cw[c * 3 + 1] = ay2 + dy * tc; cw[c * 3 + 2] = az2 + dz * tc;
     }

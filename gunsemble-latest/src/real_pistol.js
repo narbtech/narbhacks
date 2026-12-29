@@ -10,10 +10,12 @@ function gsxGT(x, y) { return -(x - dT[0]) * _5 - (y - dT[1]) * D5; }
 function gsxGE(x, y) { return -(x - dT[0]) * D5 + (y - dT[1]) * _5; }
 function gsxPistolFrame(t) {
   t = t || {};
+  // S&W's own frame on an M&P M2.0 (real_pistol_mp.js); the platform's if it fails
+  if (/^mp/.test(t.gk || "") && typeof gsxMpFrame === "function") { var mpf = gsxMpTry("frame", function () { return gsxMpFrame(t); }); if (mpf) return mpf; }
   var P = GSX_PS, E = t.end ?? ff, dL = t.dL ?? 0, rail = t.rail ?? "full", slim = !!t.slim, fingers = !!t.fingers, comp = !!t.comp;
   var L = Ds.SLIDE_LEN + dL, F = L + P.fFront, c = P.fTop, K = gsxGk(), ext = comp ? 6 : 0;
   // a GLOCK's own frame (real_pistol_glock.js): t.gk "gk3/", "gk4/" or "gk5/" from the catalog gun's generation
-  var gk = t.gk ? parseInt(String(t.gk).slice(2), 10) || 0 : 0, GK = typeof GSX_GK !== "undefined" ? GSX_GK : null;
+  var gk = /^gk/.test(t.gk || "") ? parseInt(String(t.gk).slice(2), 10) || 0 : 0, GK = typeof GSX_GK !== "undefined" ? GSX_GK : null;
   if (!GK) gk = 0;
   var sx = slim ? GH : 1, sg = slim ? 0.84 : 1;
   var hwD = P.fwD * sx, hwB = P.fwB * sx, db = rail === "none" ? -23.8 : P.dcBot;
