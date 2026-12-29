@@ -280,10 +280,20 @@ function gsxQuickModel(def, build) {
   return rows;
 }
 
-// Puts a choice on the build. Returns a sentence for anything else that changed with it, or "".
-function gsxQuickApply(def, build, row, chip) {
-  var Q = GSX_QUICK[def.id] || {}, st = ue.getState(), said = [];
+// What a button does, without doing it: { steps: [[slot, id], ...] in order, build: the build they make, said: a
+// sentence for anything else that changes with it, or "" }. Each step is what the store's setPick does (the pick, the
+// slot's offset cleared, then the platform's reconcile), so the build is the one the button makes (the part info
+// panel in real_perf.js shows what a button would change before it is pressed).
+function gsxQuickSim(def, b, slotId, id) {
+  var offs = Object.assign({}, b.offsets || {}); delete offs[slotId];
+  var nb = Object.assign({}, b, { picks: Object.assign({}, b.picks), offsets: offs }); nb.picks[slotId] = id;
+  try { var r = def.reconcile(nb); return (r && r.build) || nb; } catch (e) { return nb; }
+}
+function gsxQuickPlan(def, build, row, chip) {
+  var Q = GSX_QUICK[def.id] || {}, steps = [], said = [], b = build;
+  var put = function (slotId, id) { steps.push([slotId, id]); b = gsxQuickSim(def, b, slotId, id); };
   var nm = function (slotId, id) { var o = gsxQuickOpt(def, slotId, id); return o ? (o.brand && o.brand !== "Factory" ? o.brand + " " : "") + o.name : ""; };
+  var done = function (text) { return { steps: steps, build: b, said: text }; };
   if (row.kind === "cal") {
     // the barrel of the new caliber nearest in length to the one on the build, and a flash hider made for it
     var curO = gsxQuickOpt(def, Q.len, build.picks[Q.len]), L = gsxQuickLen(curO) || 16, best = null, bd = 1e9;
@@ -292,29 +302,35 @@ function gsxQuickApply(def, build, row, chip) {
       var d = Math.abs((gsxQuickLen(o) || 0) - L) - gsxQuickLike(curO, o) * 0.01;
       if (d < bd) { bd = d; best = o; }
     });
-    if (!best) return "";
-    st.setPick(Q.len, best.id);
-    var mz = GSX_QUICK_CAL_MUZZLE[chip.id], cm = ue.getState().build.picks.muzzle;
-    if (mz && gsxQuickOpt(def, "muzzle", mz) && cm !== mz) { st.setPick("muzzle", mz); said.push("the muzzle device changed to one made for " + (chip.id === "300blk" ? ".30 caliber" : "5.56") + " (" + nm("muzzle", mz) + ")"); }
-    return "Barrel: " + nm(Q.len, best.id) + (said.length ? "; " + said.join("; ") : "") + ".";
+    if (!best) return done("");
+    put(Q.len, best.id);
+    var mz = GSX_QUICK_CAL_MUZZLE[chip.id], cm = b.picks.muzzle;
+    if (mz && gsxQuickOpt(def, "muzzle", mz) && cm !== mz) { put("muzzle", mz); said.push("the muzzle device changed to one made for " + (chip.id === "300blk" ? ".30 caliber" : "5.56") + " (" + nm("muzzle", mz) + ")"); }
+    return done("Barrel: " + nm(Q.len, best.id) + (said.length ? "; " + said.join("; ") : "") + ".");
   }
   if (row.kind === "len") {
     var to = gsxQuickOpt(def, Q.len, chip.id), toL = String(gsxQuickLen(to));
-    st.setPick(Q.len, chip.id);
+    put(Q.len, chip.id);
     var fr = null;
     if (Q.lenFrame) {
       if (Q.lenFrame[toL]) fr = Q.lenFrame[toL];
       else if (Q.lenFrameElse && Object.keys(Q.lenFrame).some(function (k) { return Q.lenFrame[k] === build.picks.frame; })) fr = Q.lenFrameElse;
     }
-    if (fr && gsxQuickOpt(def, "frame", fr) && ue.getState().build.picks.frame !== fr) { st.setPick("frame", fr); said.push("the frame to match (" + nm("frame", fr) + ")"); }
-    return said.length ? "Changed " + said.join(" and ") + "." : "";
+    if (fr && gsxQuickOpt(def, "frame", fr) && b.picks.frame !== fr) { put("frame", fr); said.push("the frame to match (" + nm("frame", fr) + ")"); }
+    return done(said.length ? "Changed " + said.join(" and ") + "." : "");
   }
   if (row.kind === "pick") {
-    if (chip.fix) { st.setPick(chip.fix[0], chip.fix[1]); said.push(nm(chip.fix[0], chip.fix[1])); }
-    st.setPick(row.slot, chip.id);
-    return said.length ? "To fit, this also changed: " + said.join(", ") + "." : "";
+    if (chip.fix) { put(chip.fix[0], chip.fix[1]); said.push(nm(chip.fix[0], chip.fix[1])); }
+    put(row.slot, chip.id);
+    return done(said.length ? "To fit, this also changed: " + said.join(", ") + "." : "");
   }
-  return "";
+  return done("");
+}
+// Puts a choice on the build. Returns a sentence for anything else that changed with it, or "".
+function gsxQuickApply(def, build, row, chip) {
+  var P = gsxQuickPlan(def, build, row, chip), st = ue.getState();
+  P.steps.forEach(function (x) { st.setPick(x[0], x[1]); });
+  return P.said;
 }
 
 // One row of buttons
@@ -339,7 +355,12 @@ function GsxQuickRow(props) {
     gsxH("div", { className: "gsxq-chips", role: "group", "aria-label": r.label }, r.chips.map(function (c) {
       var L = law[r.key + ":" + c.id];
       return gsxH("button", { key: String(c.id), type: "button", className: "gsxq-chip" + (c.small ? " two" : "") + (L ? " law-" + L.level : ""), "aria-pressed": c.on, disabled: !!c.why,
-        title: c.why ? c.why : L ? L.t : c.sub || c.label, "data-id": c.id == null ? "none" : c.id, onClick: function () { if (!c.on) props.onPick(r, c); } },
+        title: c.why ? c.why : L ? L.t : c.sub || c.label, "data-id": c.id == null ? "none" : c.id, onClick: function () { if (!c.on) props.onPick(r, c); },
+        // pointing at a button (or tabbing to it) shows what it would change in the part info panel (real_perf.js)
+        onPointerEnter: function (e) { if (e.pointerType === "mouse" && typeof gsxPfChip === "function") gsxPfChip(r, c); },
+        onPointerLeave: function (e) { if (e.pointerType === "mouse" && typeof gsxPfChip === "function") gsxPfChip(null); },
+        onFocus: function (e) { try { if (typeof gsxPfChip === "function" && e.target.matches(":focus-visible")) gsxPfChip(r, c); } catch (x) {} },
+        onBlur: function () { if (typeof gsxPfChip === "function") gsxPfChip(null, null, true); } },
         gsxH("span", { className: "gsxq-cl" }, c.label),
         c.small ? gsxH("small", { className: c.nfa ? "nfa" : "" }, c.small) : null,
         L ? gsxH("i", { className: "gsxq-flag", "aria-label": L.t }) : null);

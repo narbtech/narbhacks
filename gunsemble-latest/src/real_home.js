@@ -980,8 +980,10 @@ function GsxHome() {
   var pickFeat = function (id) { go("f:" + id, true); };
   var quick = function (row, chip) {
     var st = ue.getState(); if (!match || !st.def || !st.build) return;
-    var said = "";
+    var said = "", before = st.build;
     try { said = gsxQuickApply(st.def, st.build, row, chip); } catch (e) { gsxRErr("GsxHome.apply", e); }
+    // the part info panel under the model shows what the press changed (real_perf.js)
+    try { if (typeof gsxPfDid === "function") gsxPfDid(st.def, before, ue.getState().build, row, chip, said); } catch (e) {}
     setNote(said || ""); setDirty(true);
     touched.current = true; mine.current = ue.getState().code();
   };
@@ -1062,6 +1064,8 @@ function GsxHome() {
             gsxH("div", { ref: viewRef, "data-tour": "home-model", className: "gsxh-view gs-grid" },
               gsxH(rje, null),
               gsxH("div", { className: "gsxh-canvas" }, mounted && visible ? gsxH(R.Suspense, { fallback: gsxH(fje, { text: "Loading the 3D viewer" }) }, gsxH(eIt, null)) : null),
+              // what the part under the pointer is, why it matters and what it adds (real_perf.js)
+              typeof GsxPfHover === "function" ? gsxH(GsxPfHover, { def: def, build: build, assembly: assembly, match: match, phone: phone }) : null,
               status === "loading" || (busy && !match) ? gsxH(fje, { text: "Loading " + (f ? f.tab : TYP.name) }) : null,
               status === "error" ? gsxH("div", { className: "gsxh-err" }, gsxH("p", null, "This model could not be loaded here. The full builder has the whole catalog.")) : null,
               gsxH("div", { className: "gsxh-vtop" },
@@ -1073,7 +1077,9 @@ function GsxHome() {
                 gsxH("input", { id: "gsxh-explode", type: "range", min: 0, max: 100, step: 1, value: Math.round((explode || 0) * 100), className: "gsxh-range",
                   onChange: function (e) { try { if (typeof gsxStopExplode === "function") gsxStopExplode(ue); } catch (x) {} ue.getState().setExplode(Number(e.target.value) / 100); }, "aria-valuetext": Math.round((explode || 0) * 100) + "% exploded" }),
                 gsxH("span", { className: "gsxh-pct" }, Math.round((explode || 0) * 100) + "%")),
-              gsxH("p", { className: "gsxh-drag" }, phone ? "Drag to turn" : "Drag the model to turn it"))),
+              gsxH("p", { className: "gsxh-drag" }, phone ? "Drag to turn" : "Drag the model to turn it")),
+            // what the build does, and what a choice on the right would change (real_perf.js)
+            typeof GsxPfPanel === "function" ? gsxH(GsxPfPanel, { def: def, build: build, assembly: assembly, match: match, law: law, phone: phone }) : null),
           panel)),
       gsxH(GsxPopular, { L: L, plat: plat, totals: totals, active: f ? f.id : null, onPick: pickFeat, onType: pickType }),
       f ? gsxH("section", { className: "gsxh-sec", "aria-labelledby": "gsxh-parts-h" },
