@@ -3,15 +3,16 @@
 // real_pistol.js) were traced from one photograph of a G17 Gen5 and drew every generation alike. This file draws
 // GLOCK's own factory parts on GLOCK's catalog guns, from GLOCK's pictures (us.glock.com and its file hosts, read
 // 2026-12-29): the dimensioned left-side photographs of the G19 Gen5 FS, the G19 Gen4 and the G19 (Gen3), the G19 V's
-// right side, and the Gen5 instructions for use (06-26: nomenclature photograph, exploded drawing). Shape only:
-// GLOCK's logo, the model, country and calibre lettering, serial numbers and proof marks are not drawn.
+// right side, and the Gen5 instructions for use (06-26: nomenclature photograph, exploded drawing). The model, country
+// and calibre lettering is engraved by real_pistol_glock_mark.js; GLOCK's logo, serial numbers and proof marks are not drawn.
 // Measured on the G19 Gen5 FS photograph (2.845 px/mm from its 174 mm slide, 185 mm length and 128 mm height; the
 // platform's frame lies on it within about 1 mm): seven rear grooves 3.2 mm wide at a 5.0 mm pitch, centred from 41.5
 // mm down to 11.5 mm ahead of the slide's rear face; seven front grooves the same, centred from 14.1 mm to 44.1 mm
 // behind the nose; the nose's top edge rounded over about 4.6 mm. On the G19 (Gen3) photograph the finger grooves' humps
 // stand about 2.5 mm proud at 29 mm and 47 mm down the front strap.
 // Generations (GLOCK's pages and manual): Gen5 dropped the finger grooves and the locking block pin and brought the
-// flared magazine well, the ambidextrous slide stop lever, the bevelled nose and (US models) front serrations; Gen4 has
+// flared magazine well, the ambidextrous slide stop lever, the bevelled nose and (US models) front serrations (not the
+// G19X: its photograph shows the rear grooves only); Gen4 has
 // the finger grooves, the RTF texture, the enlarged reversible magazine catch and modular back straps; Gen3 the finger
 // grooves, the small catch and the earlier texture: stippled sides, chequered straps.
 var GSX_GK = {
@@ -43,7 +44,7 @@ function gsxGkTry(k, fn) { try { return fn(); } catch (e) { gsxRErr("gsxGk " + k
 // rear (and seven at the front from Gen5), the ejection port over the top to the centre line, the extractor's seat,
 // the rear sight's dovetail, the cover plate's pocket in the rear face, the optic cut on MOS slides; underneath, the
 // channel over the frame, the barrel's room and the striker's channel, and the recoil spring's ring under the nose
-function gsxGkSlide(L, gen, optic) {
+function gsxGkSlide(L, gen, optic, fs) {
   var S = GSXS, P = GSX_PS, G = GSX_GK, hw = P.hw, top = P.top, bot = P.bot, g5 = gen >= 5, sm = gsxGkSmax;
   var sec = gsxShape([[-hw, bot, 0.45], [hw, bot, 0.45], [hw, P.bevY, 0.7], [P.bevZ, top, 1.1], [-P.bevZ, top, 1.1], [-hw, P.bevY, 0.7]], 0, 0.2);
   var nr = g5 ? G.nose5.r : G.nose.r;
@@ -78,7 +79,7 @@ function gsxGkSlide(L, gen, optic) {
   var R = G.ser, gr = function (c) { [1, -1].forEach(function (s) { soft.push(s > 0 ? S.box(c - R.w / 2, c + R.w / 2, R.y0, R.y1, hw - R.d, hw + 3, 0.3) : S.box(c - R.w / 2, c + R.w / 2, R.y0, R.y1, -hw - 3, -hw + R.d, 0.3)); }); };
   var k;
   for (k = 0; k < R.n; k++) gr(R.rear - k * R.p);
-  if (g5) for (k = 0; k < R.n; k++) gr(L - R.front - k * R.p);
+  if (fs) for (k = 0; k < R.n; k++) gr(L - R.front - k * R.p);
   var out = S.sub.apply(null, [S.sub.apply(null, [a, 0.4].concat(cuts)), 0.25].concat(soft));
   return gsxPart().sdf("slide", out, 0.34, { lip: 1.0 }).out();
 }
@@ -126,7 +127,12 @@ function gsxGkPost(res, t) {
     if (p && p.geo) p.geo.forEach(function (it) { it.geo.computeBoundingBox(); L = L == null ? it.geo.boundingBox.max.x : Math.max(L, it.geo.boundingBox.max.x); });
     if (L != null) {
       L = Math.round(L * 10) / 10;
-      put("slide", cache("slide/" + gen + "/" + L + "/" + !!slp.optic, function () { return gsxGkSlide(L, gen, !!slp.optic); }));
+      // front serrations on Gen5 and later but the G19X; the model, country and calibre engraved on the left flat
+      var id = t.firearmId, fs = gen >= 5 && !/^glock-19x/.test(id), mk = gsxGkMarkText(id);
+      if (mk) mk.gen = gen;
+      put("slide", cache("slide/" + gen + (fs ? "f" : "") + "/" + L + "/" + !!slp.optic + "/" + (mk ? [mk.model, mk.suf, mk.cal].join(" ") : ""), function () {
+        return gsxGkSlide(L, gen, !!slp.optic, fs).concat(mk ? gsxGkTry("marks", function () { return gsxGkMarks(L, mk, fs); }) || [] : []);
+      }));
       put("extractor", cache("extractor", gsxGkExtractor));
     }
   }
