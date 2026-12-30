@@ -46,15 +46,29 @@ var GSX_EZ = {
   fl: { x0: 123.5, n: 7, p: 3.95, top: -6.7, end: 154.0, tab: [[-12, 0], [-10, 0], [-9.5, 0.04], [-9, 0.155], [-8.5, 0.36], [-8, 0.675], [-7.5, 1.15], [-7, 1.93], [-6.85, 2.5], [-6.7, 3.3]] },
   // the chin round the guide rod under the nose (its rear face 0.3 mm ahead of the frame's slanted dust cover front)
   chin: { pts: [[163.7, -9.0, 0], [166.87, -9.0, 0], [166.87, -21.7, 2.2], [159.9, -21.7, 0.6]], hw: 4.8, r: 1.2 },
-  port: { x0: 76.0, x1: 106.4, y: -3.33, r: 1.5, over: -9.7 },
+  // the port (the right photograph: the side ends 2 mm behind the breech face, at 74.0, its lower corners round, the rear rr and
+  // the front r; the gap to the breech face dark, so cut through behind xb only outside zb)
+  port: { x0: 74.0, x1: 106.4, y: -3.33, r: 3.8, rr: 2.4, over: -9.7, xb: 76.0, zb: 2.5 },
   breech: 76.3,                        // the barrel's hood's rear end
   room: [108.0, 7.95, null],           // the barrel's room in the slide: to x, half width, top (null: over the hood)
   // the top: the indicator's slot (x from, to, half width; its rear end round) and the cross slot ahead of it, their
   // floors; the indicator's lever (x from, to, half width)
   // (the head over the cross slot stands 0.15 proud of the slide: both photographs' outlines)
-  lci: { slot: [43.7, 67.5, 3.75, 7.9], bar: [67.5, 76.0, 9.6, 8.3], lev: [45.4, 74.5, 1.65], head: [67.8, 75.7, 9.3, 0.15] },
+  // (S&W's top photograph, its lengths corrected to x = 5.15 + 0.9669 xT: fitted to both sights and the hood's rear on
+  // the side photographs; the head 70.1-78.0 on both side photographs' outlines and the right one's bright end) the
+  // head's plate stops at ears[0] before the hood's tongue, its arms either side of it from ears[1] off the centre line;
+  // on the port side only the outer end cut back in plan from ears[2] off the centre line to ears[3] at the side (the
+  // top photograph's ear ends: right 77.8 at 7.5, 77.05 at 9.5; left square at 78.15 at 7.5 and 8.5); the slot filled
+  // flush by the head's two legs round the lever, joined behind it (ring: outer rear apex, half width, inner rear apex,
+  // half width; the top photograph's gaps at 47.2 and 3.65-3.7 outside, 48.7-49.45 and 1.6-1.75 inside, on the head too)
+  lci: { slot: [47.2, 69.8, 3.75, 7.9], bar: [69.8, 79.7, 9.7, 8.3], lev: [49.6, 77.1, 1.65], head: [70.1, 78.0, 9.65, 0.15], ears: [75.6, 5.3, 7.0, 77.0],
+    ring: [47.45, 3.6, 48.65, 1.78], bk: 1.2 },
   pin: [53.9, 2.93, 1.75, 1.2],        // the cross pin: x, y, its counterbore's radius, the pin's
-  ext: [58.0, 78.7, -1.45, 0.99, 6.0], // the extractor: x from, to; y from, to; the claw's inner face (z)
+  // the extractor: x from, to; y from, to; the claw's inner face (z); the claw from E[5], the body ending in the wall at
+  // E[6], a black arm across the port's rear gap out to E[7] (the right photograph: the claw's bright face 76.0-78.7
+  // from 3.15 under the bore to 0.9 over it, the gap behind it dark), and the bright strip 0.65 mm wide rising over
+  // the claw to 8.4 (ext2: x from, to, y from, to, z from, to)
+  ext: [58.0, 78.7, -3.15, 0.9, 6.0, 76.0, 73.7, 8.0], ext2: [76.0, 76.66, 0.9, 8.4, 8.5, 10.9],
   exz: [8.3, 11.0, 10.9, 8.5, 10.8],   // its slot in the right wall (z from, to), the claw's outer face, the body (z from, to)
   // the left wall's foot: the slide stop's notch (x from, to at its top, its top, corner radius; its sides spreading
   // 0.3 mm to the foot) and a shallow arch over the dust cover (centre, radius; both on the left photograph only)
@@ -79,7 +93,13 @@ var GSX_EZ = {
   mark: { y: 0.18, sl: 0.21, w: [[145.82, 1.95, 1.35], [143.43, 2.15, 10.06], [130.86, 1.72, 2.71]], m2: [64.53, -0.17, 2.12, 5.82] },
   // (the hood's side into the tube over tt (the platform barrel's x), its bottom drawn in by bk, its top falling by
   // fall[0] over fall[1..2] above fall[3])
-  hood: { x0: 82.3, x1: 104.4, y: 1.6, h: 4.05, hw: 7.75, top: 9.73, tt: [104.4, 106.5], bk: 0.786, fall: [0.42, 93, 105, 7] }
+  // (the right photograph: "9mm Luger" 81.0-104.4, the hood's side from 79.4; the top photograph: the top 11.3 mm
+  // across, its edges chamfered down to 7.87 on both side photographs, chk wide for each mm down; its rear 3.6 mm a
+  // tongue 10.2 mm across (nar: to x, half width, the platform hood's top under the tongue) with the indicator's round
+  // tip in a half-round notch, tongue: x from, to, half width, bottom, the notch's radius, its centre behind x from)
+  hood: { x0: 81.0, x1: 104.4, y: 1.6, h: 4.05, hw: 7.75, top: 9.73, tt: [104.4, 106.5], bk: 0.786, fall: [0.42, 93, 105, 7], ch: 7.87, chk: 1.13,
+    nar: [79.4, 5.08, 5.95], tongue: [75.85, 79.45, 5.1, 5.9, 2.3, 0.25],
+    cut: [78.0, 79.3, 79.4, 80.5, 82, 84, 86, 88, 90, 92, 93, 94.5, 96, 97.5, 99, 100.5, 102, 103.5, 105, 106.2, 107.2] }
 };
 // S&W's M&P380 Shield EZ (SKU 180023): its slide where it differs from the 9mm's, drawn from S&W's photographs of it
 // (right, left, top, top-rear and three-quarter views; both sides 7.187 px/mm, the top read through a perspective fit
@@ -110,7 +130,7 @@ var GSX_EZ3 = {
   lci: { slot: [43.5, 65.5, 3.3, 7.1], bar: [65.5, 75.0, 7.9, 7.5], lev: [44.5, 74.4, 1.5], head: [65.8, 74.7, 7.6, 0.15], arms: [67.7, 75.3, 5.3, 7.8, 66.2, 72.8, 8.2] },
   pin: [50.0, 2.9, 1.8, 1.2],
   // the extractor's claw at the breech, in the gap behind the hood (the right photograph's bright edge at 74.5-74.9)
-  ext: [52.0, 75.05, -1.7, 4.2, 6.0, 74.55, 72.75, 7.0], exz: [8.1, 9.6, 9.5, 8.3, 9.4],
+  ext: [52.0, 75.05, -1.7, 4.2, 6.0, 74.55, 72.75, 7.0], exz: [8.1, 9.6, 9.5, 8.3, 9.4], ext2: null,
   // the slide stop's notch (the left photograph: its front sloping 3 mm to the foot), the arch over the dust cover
   stopN: [88.0, 98.0, -8.0, 0.5, 0.3, 3.0], arch: [135.6, -18.8, 10.4],
   rd: [17.6, 27.4, 6.82], rl: 0.55,
@@ -246,15 +266,19 @@ function gsxEzSdf() {
   // (.380, S&W's right photograph: its rear edge rises to yu, steps forward under the slide's top to xs at yt, then
   // rises to the top at xt: the indicator's arms fill that corner)
   var po = M.port, ps = gsxShape(po.xs ? [[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.xt, 30, 0], [po.xt, M.top, 0], [po.xs, po.yt, 0.4], [po.x0, po.yu, 0.6]]
-    : po.xt ? [[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.xt, 30, 0], [po.xt, M.top, 1.0], [po.x0, po.yt, 1.0]] : [[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
+    : po.xt ? [[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.xt, 30, 0], [po.xt, M.top, 1.0], [po.x0, po.yt, 1.0]] : [[po.x0, po.y, po.rr != null ? po.rr : po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
   // (.380: below yo only as deep as zr, about the case rim's edge behind the breech: the port's rear face, seen edge on in
   // the side views, then stands 12 mm inside the recessed left side, where the renderer cannot show it through the wall)
   cuts.push({ f: po.zr != null ? function (x, y, z) { return Math.max(ps.d(x, y), Math.min(po.zr - z, Math.max(po.over - z, po.yo - y))); }
+    : po.xb != null ? function (x, y, z) { return Math.max(ps.d(x, y), po.over - z, Math.min(po.xb - x, po.zb - z)); }
     : function (x, y, z) { return Math.max(ps.d(x, y), po.over - z); }, b: [po.x0 - 1, po.y - 1, po.over - 1, po.x1 + 1, 14, hw + 2] });
   // the indicator's slot, its rear end round, and the cross slot ahead of it over the breech
   var L = M.lci, sl = L.slot, br = L.bar;
   cuts.push({ f: function (x, y, z) { var u = Math.max(sl[0] + sl[2] - x, 0), dx = x > sl[1] ? x - sl[1] : 0; return Math.max(Math.hypot(u, z) - sl[2], dx, sl[3] - y); }, b: [sl[0] - 0.5, sl[3] - 0.5, -sl[2] - 0.5, sl[1] + 0.5, 13, sl[2] + 0.5] });
-  cuts.push(S.box(br[0], br[1] + 0.3, br[3], 13, -br[2], br[2], 0.3));
+  // (9mm: the cross slot's edges rounded by L.bk, the left photograph's outline dipping from 68.5 into it; the edge at
+  // the mesher's step otherwise comes out ragged)
+  var xsl = S.box(br[0], br[1] + 0.3, br[3], 13, -br[2], br[2], 0.3);
+  if (!L.bk) cuts.push(xsl);
   // the cross pin's counterbores, the extractor's slot in the right wall
   // (the counterbores from the side's face at the pin: on the .380 the stepped side)
   var PN = M.pin, zp = hw - gsxEzInset()(PN[0], PN[1]);
@@ -265,7 +289,9 @@ function gsxEzSdf() {
   var SN = M.stopN, sns = gsxShape([[SN[0] - SN[4], bot - 2, 0], [SN[1] + SN[5], bot - 2, 0], [SN[1], SN[2], SN[3]], [SN[0], SN[2], SN[3]]], 0, 0.1), AR = M.arch;
   cuts.push({ f: function (x, y, z) { return Math.max(sns.d(x, y), z + 7.9); }, b: [SN[0] - 1, bot - 2.5, -hw - 1, SN[1] + 1, SN[2] + 0.5, -7.4] });
   cuts.push({ f: function (x, y, z) { return Math.max(Math.hypot(x - AR[0], y - AR[1]) - AR[2], z + 7.9); }, b: [AR[0] - AR[2] - 0.5, bot - 2, -hw - 1, AR[0] + AR[2] + 0.5, AR[1] + AR[2] + 0.5, -7.4] });
-  return S.sub.apply(null, [S.sub.apply(null, [a, 0.35].concat(cuts)), 0.15].concat(soft));
+  var core = S.sub.apply(null, [a, 0.35].concat(cuts));
+  if (L.bk) core = S.sub(core, L.bk, xsl);
+  return S.sub.apply(null, [core, 0.15].concat(soft));
 }
 function gsxEzSlide() { return gsxPart().sdf("slide", gsxEzSdf(), 0.3, { lip: 1.0 }).out(); }
 // the indicator's lever in its slot, its top flush with the slide's; the cross pin (its right end's hex socket, its
@@ -282,12 +308,28 @@ function gsxEzLci() {
     var a1 = GSXS.box(AR[0], AR[1], yb, 12, AR[2], AR[3], 0.3), a2 = GSXS.box(AR[0], AR[1], yb, 12, -AR[3], -AR[2], 0.3), pl = GSXS.box(AR[4], AR[5], yb, AR[6], -AR[3], AR[3], 0.3);
     hf = { f: function (x, y, z) { return Math.min(Math.max(Math.min(a1.f(x, y, z), a2.f(x, y, z)), sd(x, y, z) - HD[3]), pl.f(x, y, z)); }, b: [AR[4] - 0.5, yb - 0.5, -AR[3] - 0.5, AR[1] + 0.5, 12, AR[3] + 0.5] };
   }
-  lev = GSXS.blend(0.3, lev, hf);
+  // (9mm, S&W's top photograph: one plate to ears[0] behind the hood's tongue, the arms running on either side of it,
+  // the right one's outer end cut back in plan toward the port)
+  var EA = M.lci.ears;
+  if (EA) {
+    var dk = (HD[1] - EA[3]) / (HD[2] - EA[2]), dn = Math.hypot(1, dk);
+    hf = { f: function (x, y, z) { return Math.max(hb.f(x, y, z), sd(x, y, z) - HD[3], Math.min(x - EA[0], EA[1] - Math.abs(z)), (x - HD[1] + Math.max(0, z - EA[2]) * dk) / dn); }, b: hb.b };
+  }
+  // (9mm, S&W's top photograph: the head's legs fill the slot flush either side of the lever and round its rear end, the
+  // lever showing through the head's plate in the same channel; the lever its own piece, so the gaps stay open)
+  var RG = M.lci.ring, SL = M.lci.slot, hd = null;
+  if (RG) {
+    var xo = RG[0] + RG[1], xi = RG[2] + RG[3];
+    var legs = { f: function (x, y, z) { return Math.max(Math.hypot(Math.max(xo - x, 0), z) - RG[1], RG[3] - Math.hypot(Math.max(xi - x, 0), z), x - HD[0] - 0.3, SL[3] + 0.05 - y, sd(x, y, z)); },
+      b: [RG[0] - 0.3, SL[3] - 0.3, -RG[1] - 0.3, HD[0] + 0.6, rt + 0.5, RG[1] + 0.3] };
+    var hc = hf;
+    hd = GSXS.blend(0.1, legs, { f: function (x, y, z) { return Math.max(hc.f(x, y, z), RG[3] - Math.abs(z)); }, b: hc.b });
+  } else lev = GSXS.blend(0.3, lev, hf);
   var P = M.pin, w = M.hw - gsxEzInset()(P[0], P[1]) - 0.55, b = new U();
   b.add("steel", gsxTurnZ([[-w, 0], [-w, P[3] - 0.1], [-w + 0.1, P[3]], [w - 0.1, P[3]], [w, P[3] - 0.1], [w, 0]], P[0], P[1], 18));
   var hx = new U().add("gsxEngrave", gsxTurnZ([[0, 0], [0, 0.55], [0.05, 0.55], [0.05, 0]], 0, 0, 6)).build().map(function (it) { it.geo.translate(P[0], P[1], w + 0.01); it.geo.computeBoundingBox(); it.geo.computeBoundingSphere(); return it; });
   var ho = new U().add("gsxEngrave", gsxTurnZ([[0, 0], [0, 0.6], [0.05, 0.6], [0.05, 0]], 0, 0, 16)).build().map(function (it) { it.geo.rotateY(Math.PI); it.geo.translate(P[0], P[1], -w - 0.01); it.geo.computeBoundingBox(); it.geo.computeBoundingSphere(); return it; });
-  return gsxPart().sdf("black", lev, 0.12, { lip: 1.0 }).out().concat(b.build(), hx, ho);
+  return gsxPart().sdf("black", lev, 0.12, { lip: 1.0 }).out().concat(hd ? gsxPart().sdf("black", hd, 0.12, { lip: 1.0 }).out() : [], b.build(), hx, ho);
 }
 // the extractor inside the slide's right wall, its claw at the breech showing in the port
 function gsxEzExtractor() {
@@ -297,6 +339,8 @@ function gsxEzExtractor() {
   var xb = E[6] != null ? E[6] : xc;
   b.add("steel", X(xc, E[1], E[2], E[3], E[4], EZ[2]), X(E[0] + 0.2, xb, E[2] + 0.2, E[3] - 0.2, EZ[3], EZ[4]));
   if (xb < xc) b.add("black", X(xb - 0.3, xc + 0.05, E[2] + 0.2, E[3] - 0.2, E[4], E[7]), X(xb - 0.3, xb, E[2] + 0.2, E[3] - 0.2, E[7] - 0.05, EZ[3] + 0.05));
+  var E2 = M.ext2;
+  if (E2) b.add("steel", X(E2[0], E2[1], E2[2], E2[3], E2[4], E2[5]));
   return b.build();
 }
 // the sights (S&W's photographs): the rear's two wings over a notch running forward to the deck its screw stands on,
@@ -408,6 +452,12 @@ function gsxEzFlatUp(src, dst, x1) {
 function gsxEzTongue() {
   var M = gsxEzM(), H = M.hood, T = H.tongue, bx = GSXS.box(T[0], T[1], T[3], H.top, -T[2], T[2], 0.25);
   var f = { f: function (x, y, z) { return Math.max(bx.f(x, y, z), T[4] - Math.hypot(x - T[0], z)); }, b: [T[0] - 0.5, T[3] - 0.5, -T[2] - 0.5, T[1] + 0.5, H.top + 0.5, T[2] + 0.5] };
+  // (9mm: the notch's centre T[5] ahead of the rear edge; the tongue's foot square, flush with the hood drawn in under
+  // it, so no groove shows along the joint)
+  if (T[5] != null) {
+    var bq = GSXS.box(T[0], T[1], T[3] - 1, H.top, -T[2], T[2], 0.25);
+    f = { f: function (x, y, z) { return Math.max(bq.f(x, y, z), T[3] - y, T[4] - Math.hypot(x - T[0] - T[5], z)); }, b: f.b };
+  }
   return gsxPart().sdf("black", f, 0.12, { lip: 1.0 }).out();
 }
 // S&W's barrel from the platform's: the hood's rear end at the breech face, the crown at the muzzle, the hood 15.5 mm
@@ -425,7 +475,7 @@ function gsxEzBarrel(g0, bb) {
   var CY = H.ch != null ? [H.ch * bb[4] / H.top] : null;
   var g = g0.map(function (it0) {
     var it = it0;
-    if (CX && !bore(it0)) { var cg = gsxEzCutX(it0.geo, CX, 0); it = { geo: CY ? gsxEzCutX(cg, CY, 1) : cg, mat: it0.mat }; }
+    if (CX && !bore(it0)) { var cg = gsxEzCutX(it0.geo, CX, 0); if (CY) cg = gsxEzCutX(cg, CY, 1); it = { geo: H.nar ? gsxEzCutX(cg, [0], 2) : cg, mat: it0.mat }; }
     var mv = (gsxPsMoved([it], 0, 0, function (x, y, z) {
       var xx = M.breech + (x - bb[0]) * sx;
       if (bore(it)) return [xx, y, z];
@@ -433,7 +483,10 @@ function gsxEzBarrel(g0, bb) {
       var hy = y + ((y > 0 ? y * (H.top / bb[4]) : y * H.bk) - y) * s, hz = z + (z * (H.hw / bb[5]) - z) * s;
       // the hood's top falling over its front (the 9mm's to 9.17 at the port's front)
       if (hy > FA[3]) hy -= FA[0] * gsxSs(FA[1], FA[2], xx) * Math.min(1, (hy - FA[3]) / (H.top - FA[3]));
-      if (H.ch != null && s > 0.999) { var lim = H.hw + H.ch - hy; if (Math.abs(hz) > lim) hz = (hz < 0 ? -1 : 1) * Math.max(0, lim); }
+      if (H.ch != null && s > 0.999) { var lim = H.chk ? H.hw - (hy - H.ch) * H.chk : H.hw + H.ch - hy; if (Math.abs(hz) > lim) hz = (hz < 0 ? -1 : 1) * Math.max(0, lim); }
+      // (9mm: behind nar[0] the hood drawn in to the tongue's width, its top under the tongue a shallow valley from nar[2]
+      // on the centre line (cut there): inside the tongue, and sloping, so no face under it is seen edge on from the side)
+      if (H.nar && s > 0.999 && xx < H.nar[0]) { if (Math.abs(hz) > H.nar[1]) hz = (hz < 0 ? -1 : 1) * H.nar[1]; var rf = H.nar[2] + 0.3 * Math.abs(hz); if (hy > rf) hy = rf; }
       var k = r <= 4.55 ? 1 : (4.5 + (Math.min(r, 7.2) - 4.55) * (M.tube - 4.5) / 2.65) / r;
       return [xx, hy + (y * k - hy) * t, hz + (z * k - hz) * t];
     }) || [it])[0];
