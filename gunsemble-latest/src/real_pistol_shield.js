@@ -16,7 +16,9 @@
 // 14095 and 13534) its own part over S&W's cut; the rear sight's seat cut down 1.4 mm to the dovetail's front; white-dot
 // sights (the rear's square notch, two dots and set screw; the front's blade on a dovetail foot, one dot).
 var GSX_SP = {
-  ids: { "smith-wesson-mp9-shield-plus": 1, "smith-wesson-mp9-shield-plus-threaded": 1, "smith-wesson-mp9-shield-plus-optics-ready": 1 },
+  ids: { "smith-wesson-mp9-shield-plus": 1, "smith-wesson-mp9-shield-plus-threaded": 1, "smith-wesson-mp9-shield-plus-optics-ready": 1,
+    "smith-wesson-mp9-shield-plus-thumb-safety": 1 },
+  ts: { "smith-wesson-mp9-shield-plus-thumb-safety": 1 },   // with S&W's manual thumb safety (item 13246)
   N: 149.75,                           // the nose (the barrel's crown stands 0.7 mm proud of it)
   top: 10.3, bot: -10.8, hw: 11.3,     // section: the top flat, the flats' foot, half width
   // the chamfers, convex: from the flats at chY steeply (58 degrees, the band's cut meeting them at 6.85 in both side
@@ -523,7 +525,7 @@ function gsxSpTag(t) {
   if (!id || !GSX_SP.ids[id]) return "";
   try { var f = pT(t); if (!f || !/^pf-fr-slim/.test(f.id)) return ""; } catch (e) { return ""; }
   var pk = t.picks || {};
-  return pk.baseplate || pk.magwell ? "" : "sp" + GSX_SP.N + "/";
+  return pk.baseplate || pk.magwell ? "" : "sp" + GSX_SP.N + (GSX_SP.ts[id] ? "t" : "") + "/";
 }
 function gsxSpFrame(t) {
   var Q = GSX_SPFR, c = -11.6, F = Q.F, hwB = Q.hwB, hwD = Q.hwD, hwG = Q.hwG;
@@ -565,6 +567,8 @@ function gsxSpFrame(t) {
   var rec = function (pts, side, d, rd, w) { var sh = gsxShape(pts, 0, 0.25); return GSXS.extrude(sh, 3, rd || 0.8, side * ((w || hwB) + 3 - d)); };
   cuts.push(rec([[48.5, -11.0, 0.5], [63.0, -11.0, 0.5], [63.0, -20.8, 1.2], [48.5, -20.8, 1.5]], -1, 0.9));
   cuts.push(rec([[73.0, -11.0, 0.5], [97.5, -11.0, 0.3], [97.5, -21.0, 1.0], [74.0, -21.0, 1.0], [72.3, -16.0, 0.5]], -1, 0.9, 0.5));
+  // the thumb safety's pocket on the left, open at the top (the "t" in the tag)
+  if (/t\/$/.test(String(t.gk || ""))) cuts.push(rec(GSX_SPTS.pocket, -1, 0.9));
   var TD = gsxShape(GSX_SPR.td, 0, 0.15), TDo = { d: function (x, y) { return TD.d(x, y) - 0.5; }, b: [TD.b[0] - 0.6, TD.b[1] - 0.6, TD.b[2] + 0.6, TD.b[3] + 0.6] };
   [1, -1].forEach(function (s) { cuts.push(GSXS.extrude(TDo, 3, 0.4, s * (hwG + 3 - 1.0))); });
   var sr = Q.ser;
@@ -641,6 +645,30 @@ function gsxSpTakedown() {
   for (y = -11.9; y > -19.5; y -= 0.62) b.add("black", z(74.2, 84.5, y - 0.18, y + 0.18, -(zo + 0.3), -(zo - 0.2), 0.1));
   return b.build();
 }
+// S&W's manual thumb safety (items 13246 and 13255, left photos laid over the standard model's): its pocket in the
+// frame's left side, open at the top, and the lever drawn up on SAFE as S&W pictures it (S&W's manual: pushed "fully
+// upward" is SAFE, lowered "fully" is FIRE; the pocket under it is the room it swings down into); the paddle, ridged
+// along its length, stands 1.4 mm proud of the frame (the top photo), its body showing above it at the rear
+var GSX_SPTS = {
+  pocket: [[18.9, -11.0, 0.4], [29.6, -11.0, 0.4], [29.6, -20.4, 1.2], [18.9, -20.4, 1.2]],
+  paddle: [[19.1, -12.45], [27.3, -11.5], [28.3, -15.2], [19.95, -16.95]],   // rear top, front top, front bottom, rear bottom
+  body: [[19.3, -11.35, 0.2], [23.3, -11.35, 0.2], [23.3, -12.9, 0.3], [19.3, -12.9, 0.3]],
+  face: 1.25, ridge: 0.18, n: 10
+};
+function gsxSpThumb() {
+  var T = GSX_SPTS, w = GSX_SPFR.hwB, fl = w - 0.9, zo = w + T.face, P = T.paddle, b = new U(), i;
+  b.add("black", q(N(P.map(function (p) { return [p[0], p[1], 0.6]; }), 0.25), -zo, -fl, 0.35, 2));
+  b.add("black", q(N(T.body, 0.1), -(w + 0.4), -fl, 0.2, 1));
+  // the ridges: n lines between the top and bottom edges, each from 4 % to 96 % of the length
+  var L = function (a, c, f) { return [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f]; };
+  for (i = 0; i < T.n; i++) {
+    var f = (i + 0.5) / T.n, h = 0.4 / T.n;
+    var r0 = L(L(P[0], P[3], f - h), L(P[1], P[2], f - h), 0.04), r1 = L(L(P[0], P[3], f - h), L(P[1], P[2], f - h), 0.96);
+    var r2 = L(L(P[0], P[3], f + h), L(P[1], P[2], f + h), 0.96), r3 = L(L(P[0], P[3], f + h), L(P[1], P[2], f + h), 0.04);
+    b.add("black", q(N([r0, r1, r2, r3], 0), -(zo + T.ridge), -(zo - 0.05), 0.06, 1));
+  }
+  return b.build();
+}
 // the magazine release: the teardrop lever flush on both sides; on the left its oval button, moulded rough; on the
 // right the slotted head of the screw that holds it
 var GSX_SPR = {
@@ -699,6 +727,10 @@ function gsxSpFrameParts(P, t) {
   if (!Ko(t, "controls")) { put("slide-stop", cache("stop", gsxSpStop)); put("slide-lock", cache("takedown", gsxSpTakedown)); }
   put("mag-catch", cache("release", gsxSpRelease));
   put("frame-pins", cache("pins", gsxSpPins));
+  if (GSX_SP.ts[t.firearmId] && !by("thumb-safety")) {
+    var tg = gsxSpTry("thumb", function () { return H("pistol/sp/thumb", gsxSpThumb); });
+    if (tg) P.push({ key: "thumb-safety", name: "Thumb safety", group: "Frame", blurb: "S&W's manual safety on the left of the frame. Pushed fully up it is on SAFE; lowered fully, FIRE.", geo: tg, explode: [0, -8, -48], at: [0, 0, 0] });
+  }
   var mg = by("magazine"), Q = GSX_SPFR;
   if (mg && mg.geo) {
     var g2 = mg.geo, MG = Q.mag;
