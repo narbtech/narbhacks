@@ -748,3 +748,7 @@ rep('summary:"Shorter-barrel Compact M&P9 M2.0 on a full-size grip with swappabl
 # SIGHTS", "10, 13, and 15 Round Magazine included" (three magazines, not a choice of one)
 rep('summary:"Shield Plus with a longer threaded barrel and magazine options of 10, 13 and 15 rounds."',
     'summary:"Shield Plus with a longer threaded barrel, an optics-ready slide and night sights, sold with 10, 13 and 15-round magazines."')
+# S&W's M&P380 Shield EZ pages (read 12-30): "ACTION: INTERNAL HAMMER FIRED", as the 9mm EZ's entry already says. The
+# generic entry had no action line.
+rep('$n("smith-wesson-mp380-shield-ez","M&P380 Shield EZ","S&W M&P Shield EZ","handgun.striker",void 0,".380 ACP")',
+    '{...$n("smith-wesson-mp380-shield-ez","M&P380 Shield EZ","S&W M&P Shield EZ","handgun.striker",void 0,".380 ACP"),action:"Internal hammer-fired semi-automatic"}')
