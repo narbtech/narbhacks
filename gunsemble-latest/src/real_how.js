@@ -249,6 +249,9 @@ function gsxHwSteps(C) {
   var pistol = function () {
     var striker = C.fm === "striker", hammer = C.fm === "hammer", blow = A === "pblow" || A === "pblowda", delay = A === "pdelay", gen = A === "pgen";
     var is1911 = A === "1911", fa = C.fa || {}, id = fa.id || "";
+    // an internal-hammer pistol drawn on the striker pistol (the Shield EZs, LCP MAX, FN Reflex...): its hammer and sear
+    // sit in the fire control housing, and its "striker" part is the firing pin (12-30)
+    var hk = hammer && C.plat === "pistol";
     add({ t: "Ready to fire", c: "Slide and barrel", k: R.ready, v: C.cal || null, s: "pistol",
       x: blow ? "A cartridge is in the chamber. Nothing locks this slide to the barrel: its weight and the recoil spring hold it shut." + (striker ? " The striker, a spring-loaded firing pin, is held back." : "")
         : delay ? "A cartridge is in the chamber. The slide is not locked to the barrel: its recoil spring holds it shut." + (striker ? " The striker, a spring-loaded firing pin, is held back." : "")
@@ -256,7 +259,7 @@ function gsxHwSteps(C) {
         : is1911 ? "A cartridge is in the chamber and the barrel is locked into the slide. The grip safety blocks the trigger until your hand squeezes it, and the thumb safety locks the hammer when it is on."
         : striker ? "A cartridge is in the chamber and the barrel is locked into the slide. The striker, a spring-loaded firing pin, is held back."
         : "A cartridge is in the chamber and the barrel is locked into the slide." });
-    add({ t: "Pull the trigger", c: "Fire control", k: R.trig, s: A === "pglock" ? "glock" : "hand",
+    add({ t: "Pull the trigger", c: "Fire control", k: hk ? R.trig.concat(["trigger-housing"]) : R.trig, s: A === "pglock" ? "glock" : "hand",
       x: A === "pglock" ? "Pulling the trigger draws the trigger bar back. It pushes the firing pin safety out of the way, then slides down a ramp and lets the striker go."
         : striker ? "Pulling the trigger draws the trigger bar back until it lets the striker go."
         : A === "pdasa" || A === "pblowda" ? "In double action, a long pull cocks the hammer and then lets it fall. After the first shot the slide leaves the hammer cocked, so the next pulls are short and light: single action."
@@ -264,7 +267,7 @@ function gsxHwSteps(C) {
         : A === "psa" ? "Single action: the hammer is already cocked, so the trigger only has to let it go."
         : hammer ? "Pulling the trigger lets the hammer go."
         : "Pulling the trigger lets the spring-driven firing mechanism go." });
-    add({ t: "The primer fires", c: "Firing pin", k: R.fire, fx: ["flash"], s: "cycle",
+    add({ t: "The primer fires", c: "Firing pin", k: hk ? ["trigger-housing"].concat(R.fire) : R.fire, fx: ["flash"], s: "cycle",
       x: striker ? fireX("The striker's spring drives it forward into") : is1911 ? "The hammer hits the firing pin. The 1911's firing pin is shorter than its channel, so it flies forward on its own and strikes the primer, which lights the powder."
         : hammer ? fireX("The hammer hits the firing pin, which strikes").replace("strikes the rim", "crushes the rim")
         : fireX("The firing pin is driven forward into") });
@@ -279,7 +282,7 @@ function gsxHwSteps(C) {
           : "Then the barrel tips down at the back and unlocks from the slide, which keeps going.") });
     add({ t: "Eject the case", c: "Slide", k: ["slide", "extractor"], m: 1, fx: ["eject"], s: "pistol",
       x: "The extractor claw pulls the empty case out of the chamber, and the ejector knocks it out of the ejection port." });
-    add({ t: striker ? "Reset the striker" : hammer ? "Cock the hammer" : "Cock it again", c: striker ? "Striker and spring" : hammer ? "Hammer and spring" : "Slide and spring", k: R.cock, m: 1, s: "hand",
+    add({ t: striker ? "Reset the striker" : hammer ? "Cock the hammer" : "Cock it again", c: striker ? "Striker and spring" : hammer ? "Hammer and spring" : "Slide and spring", k: hk ? ["trigger-housing", "recoil-spring"] : R.cock, m: 1, s: "hand",
       x: (striker ? "The slide's trip back cocks the striker again" : hammer ? "The slide's trip back pushes the hammer back to cocked" : "The slide's trip back cocks the firing mechanism again") + " and squeezes the recoil spring." });
     add({ t: "Feed the next round", c: "Magazine", k: R.feed, m: 0, fx: ["feed"], v: C.mag, top: 110, s: "hand",
       x: "The recoil spring drives the slide forward. It strips the next cartridge off the magazine and pushes it into the chamber" + (blow || delay || gen ? "." : ", and the barrel locks into the slide again.") + " After the last round, " + R.hold + "." });
