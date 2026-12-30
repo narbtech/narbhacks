@@ -221,7 +221,27 @@ function gsxMpBox(p) {
 }
 // after the platform has assembled an M&P M2.0: S&W's slide and the parts that ride in it, where the build carries
 // the factory slide; the barrel goes back to the breech face and ends inside the shorter nose, the recoil spring with it
+// the striker's rear end inside the slide: the platform puts it at x 3, square, where S&W's rear face leans forward,
+// so its top stood out behind the rear plate (a bright half disc seen from behind); moved forward to sit 0.2 mm ahead
+// of the plate's inner face over the heights it spans
+function gsxMpStrikerIn(P) {
+  var st = null, pl = null, ax = function (p) { return (p.at && p.at[0]) || 0; };
+  P.forEach(function (p) { if (p && p.key === "striker") st = p; else if (p && p.key === "slide-cover-plate") pl = p; });
+  if (!st || !st.geo || !st.geo.length || !pl || !pl.geo) return;
+  var x0 = 1e9, y0 = 1e9, y1 = -1e9, zr = 0, xm = -1e9, sa = ax(st), pa = ax(pl);
+  st.geo.forEach(function (it) { var A = it.geo.attributes.position; for (var i = 0; i < A.count; i++) x0 = Math.min(x0, A.getX(i) + sa); });
+  st.geo.forEach(function (it) { var A = it.geo.attributes.position; for (var i = 0; i < A.count; i++) if (A.getX(i) + sa < x0 + 0.05) { y0 = Math.min(y0, A.getY(i)); y1 = Math.max(y1, A.getY(i)); zr = Math.max(zr, Math.abs(A.getZ(i))); } });
+  pl.geo.forEach(function (it) { var A = it.geo.attributes.position; for (var i = 0; i < A.count; i++) { var y = A.getY(i); if (y >= y0 - 0.2 && y <= y1 + 0.2 && Math.abs(A.getZ(i)) <= zr + 0.2) xm = Math.max(xm, A.getX(i) + pa); } });
+  var dx = xm + 0.2 - x0;
+  if (!(dx > 0 && dx < 6)) return;
+  var g0 = st.geo;
+  st.geo = H("pistol/striker-in/" + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x") + "/" + dx.toFixed(2), function () {
+    return g0.map(function (it) { var g = it.geo.clone(); g.translate(dx, 0, 0); g.computeBoundingBox(); g.computeBoundingSphere(); return { geo: g, mat: it.mat }; });
+  });
+}
 function gsxMpPost(res, t) {
+  // the Shield Plus has its own drawing (real_pistol_shield.js)
+  if (typeof gsxSpPost === "function" && gsxSpPost(res, t)) return;
   var info = gsxMpInfo(t && t.firearmId);
   if (!info || !res || !res.parts) return;
   var P = res.parts, by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
@@ -236,11 +256,14 @@ function gsxMpPost(res, t) {
   put("extractor", cache("extractor", gsxMpExtractor));
   // the rear face's own textured plate (a back plate of another maker is left as it is)
   if (!Ko(t, "backplate")) put("slide-cover-plate", cache("plate", gsxMpPlate));
+  gsxMpStrikerIn(P);
   // the factory sights: the Optics Ready slides' tall ones as S&W pictures them
   var si = Ko(t, "sights");
   if (op && (!si || /^gx-si-factory/.test(si.id))) {
     put("rear-sight", cache("rear", gsxMpRear));
-    put("front-sight", cache("front/" + L, function () { return gsxMpFront(L); }));
+    // drawn where it stands on S&W's slide: the platform's offset for its own slide's length (at, -7.6 mm on the
+    // 3.6 in Compact) is cleared
+    var fsp = put("front-sight", cache("front/" + L, function () { return gsxMpFront(L); })); if (fsp) fsp.at = [0, 0, 0];
   }
   if (op && by("optic-cover")) put("optic-cover", cache("cover", gsxMpCover));
   if (gsxMpTag(t)) gsxMpFrameParts(P, t);
@@ -352,13 +375,15 @@ function gsxMpLen(t, plat) {
 // the app's fit to the published size (Q2t): left at 1 where the drawing is S&W's photo at its own size, since a stretch
 // would move every traced part (the trigger came out 5 mm forward)
 function gsxMpFitPost(res, t, e) {
-  if (!(t && t.id === "pistol" && e && GSX_MP.len[e] && res && res.applied && res.fit)) return null;
+  if (!(t && t.id === "pistol" && e && (GSX_MP.len[e] || (typeof GSX_SP !== "undefined" && GSX_SP.ids[e])) && res && res.applied && res.fit)) return null;
   return { applied: true, fit: Object.assign({}, res.fit, { fx: 1, fy: 1, fz: 1 }) };
 }
 // whether a build gets S&W's frame: an M&P M2.0 drawn at S&W's size on its factory frame (full size, or compact for
 // the Compacts) with the factory base pad and no magwell
 function gsxMpTag(t) {
   var id = t && t.firearmId;
+  // the Shield Plus on its factory frame: "sp149.75/" (real_pistol_shield.js)
+  if (typeof GSX_SP !== "undefined" && GSX_SP.ids[id]) return gsxSpTag(t);
   if (!gsxMpInfo(id) || !GSX_MP.len[id]) return "";
   var c = !!GSX_MP.cpt[id];
   try { var f = pT(t); if (!f || !(c ? /^pf-fr-compact/ : /^pf-fr-full/).test(f.id)) return ""; } catch (e) { return ""; }

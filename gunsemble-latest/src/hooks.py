@@ -885,6 +885,8 @@ hook('LLe', 'gsxBaEject')
 # have are left out of its assembly: rear hatch, side port cover, cross pins, sling swivels, charging rod, gas block
 # and op rod (it is a blowback gun), trigger bar, bolt release. Optics sit on FN's rail (or on HB Industries' low mount).
 rep('gsxBerBbl:{color:"#887b66",metalness:.3,roughness:.55},', 'gsxBerBbl:{color:"#887b66",metalness:.3,roughness:.55},gsxPs90Grey:{color:"#56585b",metalness:.15,roughness:.55},gsxPs90Mag:{color:"#3b3d3f",metalness:0,roughness:.18,normal:"peel",normalScale:.05,translucent:.45},gsxEngrave:{color:"#5a5c5f",metalness:.2,roughness:.78},')
+# the orange outline round the front sight's tritium vial on S&W's factory night sights (src/real_pistol_shield.js)
+rep('gsxEngrave:{color:"#5a5c5f",metalness:.2,roughness:.78},', 'gsxEngrave:{color:"#5a5c5f",metalness:.2,roughness:.78},gsxOrange:{color:"#e8741f",metalness:0,roughness:.45,rough:null,emissive:"#ff6a12",emissiveIntensity:.3},')
 rep('n("body","Polymer body",Y2,', 'n("body",o.p?.gsxPs90?"Synthetic stock":"Polymer body",Y2,')
 rep('H("bullpup/body",g_e)', '(o.p?.gsxPs90?H("bullpup/body/ps90",()=>(GSX_PS90.cur=1,g_e())):H("bullpup/body",g_e))')
 rep('"One-piece polymer chassis that wraps the action. The magazine well and hammer pack sit behind the grip, which is what makes the rifle so short for its barrel."',
