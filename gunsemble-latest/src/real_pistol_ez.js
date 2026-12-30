@@ -44,7 +44,11 @@ var GSX_EZ = {
   // the front row: seven scales, each wall a quarter circle 3.3 mm round from the foot, the last face running out at
   // fl.end
   fl: { x0: 123.5, n: 7, p: 3.95, top: -6.7, end: 154.0, tab: [[-12, 0], [-10, 0], [-9.5, 0.04], [-9, 0.155], [-8.5, 0.36], [-8, 0.675], [-7.5, 1.15], [-7, 1.93], [-6.85, 2.5], [-6.7, 3.3]] },
-  // the chin round the guide rod under the nose (its rear face 0.3 mm ahead of the frame's slanted dust cover front)
+  // the nose's lower corners bevelled (both side photographs: the crease on the side, read on the right one where
+  // its edge is sharp, from 4 mm over the bore to the foot; the bevel taken in 0.92 mm per mm along, as the dust
+  // cover's below it, which carries it on)
+  bev: { pts: [[165.95, 6.4], [165.48, 4.0], [164.75, 2.0], [164.15, 0.0], [163.34, -2.0], [162.14, -4.0], [161.03, -6.0], [159.99, -8.0], [158.84, -9.6], [158.35, -10.3]], k: 0.92, y0: -10.8, y1: 6.4 },
+  // the chin round the guide rod under the nose, between the dust cover's front walls
   chin: { pts: [[163.7, -9.0, 0], [166.87, -9.0, 0], [166.87, -21.7, 2.2], [159.9, -21.7, 0.6]], hw: 4.8, r: 1.2 },
   // the port (the right photograph: the side ends 2 mm behind the breech face, at 74.0, its lower corners round, the rear rr and
   // the front r; the gap to the breech face dark, so cut through behind xb only outside zb)
@@ -118,7 +122,7 @@ var GSX_EZ3 = {
   rear: { x0: 0.8, lean: 0.252, rr: 1.0, re: 1.5 },
   ear: { w: 1.25, L: 1.9, top: 3.6 },
   notch: [4.85, 3.6, -7.1],
-  nr: 1.5, nt: 1.5,
+  nr: 1.5, nt: 1.5, bev: null,
   ledge: { d: 2.0, yb: -7.9, ya: -3.3, rise: [1.0, 0.9, 37.0, 60.0], u: [35.6, 37.6, 37.0, 46.0, 0.45], f: [152.5, 161.0] },
   rs: { x0: 8.925, n: 6, p: 3.985, lean: 0.314, A: 0.446, lam: 6.10, ph: 4.85, top: 5.05, bend: [0.9, 4.9], fade: 0.15 },
   // the scales' walls: quarter circles 3.2 mm round from the foot
@@ -209,6 +213,22 @@ function gsxEzSec() {
   };
   return { sd: sd, side: side };
 }
+// the nose's lower corners bevelled (B.pts: the crease on the side face at |z| = w, [x, y] by falling y; the bevel
+// running in B.k mm across per mm along, between B.y0 and B.y1; x1 past the part's front): the region cut away
+function gsxEzBev(B, w, x1) {
+  var P = B.pts, n = P.length, k = B.k, x0 = 1e9;
+  for (var i = 0; i < n; i++) x0 = Math.min(x0, P[i][0]);
+  var xs = function (y) {
+    var j = 0;
+    while (j < n - 2 && y < P[j + 1][1]) j++;
+    var a = P[j], b = P[j + 1];
+    return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]);
+  };
+  return { f: function (x, y, z) {
+    var sl = (xs(y + 0.05) - xs(y - 0.05)) * 10;
+    return Math.max((w - k * (x - xs(y)) - Math.abs(z)) / Math.sqrt(1 + k * k * (1 + sl * sl)), y - B.y1, B.y0 - y);
+  }, b: [x0 - 1, B.y0 - 0.5, -w - 1, x1, B.y1 + 0.5, w + 1] };
+}
 function gsxEzSdf() {
   var S = GSXS, M = gsxEzM(), N = M.N, hw = M.hw, bot = M.bot, sm = gsxGkSmax, SC = gsxEzSec(), sd = SC.sd, side = SC.side;
   var body = { f: function (x, y, z) { return sm(sd(x, y, z), side.d(x, y), 0.5); }, b: [-0.5, bot - 0.8, -hw - 0.6, N + 0.6, M.top + 0.6, hw + 0.6] };
@@ -223,6 +243,7 @@ function gsxEzSdf() {
   var C = M.chin, cs = gsxShape(C.pts, 0, 0.15);
   var chin = { f: function (x, y, z) { var a = cs.d(x, y), b = Math.abs(z) - C.hw, r = C.r, pa = Math.max(a + r, 0), pb = Math.max(b + r, 0); return Math.min(Math.max(a + r, b + r), 0) + Math.sqrt(pa * pa + pb * pb) - r; },
     b: [cs.b[0] - 0.5, cs.b[1] - 0.5, -C.hw - 0.5, cs.b[2] + 0.5, cs.b[3] + 0.5, C.hw + 0.5] };
+  if (M.bev) body = S.sub(body, 0.3, gsxEzBev(M.bev, hw, N + 1));
   var a = S.blend(0.5, body, chin);
   // a row of S&W's scales (as gsxSpSdf's): walls along x0 + k p + off(y) facing forward, the face ahead of each cut D
   // deep at its wall and running out at the next (the last at `end` when given)
