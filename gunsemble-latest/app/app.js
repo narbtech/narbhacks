@@ -6749,7 +6749,9 @@ var GSX_FIT_LO = {
     "mp10mm-m2": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f15"),
     "mp9-shield-plus": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
     "mp9-shield-plus-thumb-safety": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
-    "pc-mp9-shield-plus-carry-kit": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
+    // Performance Center with Carry Kit (item 13255): S&W's page says "SIGHTS: FIBER-OPTIC", "OPTIC READY: NO", "SAFETY:
+    // THUMB", "Ported barrel & slide" (read 12-30); the sight colours are from its distributor and seller listings
+    "pc-mp9-shield-plus-carry-kit": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F, sights: "gx-si-factory-fgr" }),
     "mp-shield-9": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim8"),
     "mp40-shield": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim7"),
     "mp9-shield-ez-no-thumb-safety": lo("pf-fr-slim", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-slim8"),
@@ -7711,7 +7713,12 @@ function gsxFitSights() {
     { id: "gx-si-factory-tri", brand: "Factory", name: "Factory triangle-and-trapezoid sights", price: 40, blurb: "Steyr's sights: a triangular front that sits in a trapezoid-shaped rear notch, for a quick sight picture. Drawn here as white-dot sights.", specs: [["Height", "Standard"], ["Front", "Triangle"], ["Rear", "Trapezoid notch"]], p: { tall: !1, dot: "white" } },
     { id: "gx-si-factory-tfa", brand: "Factory", name: "Factory sights, tritium and fibre front, adjustable tritium rear", price: 90, blurb: "The sights the pistol ships with: a front that combines a fibre-optic light pipe with tritium, over a rear with tritium that adjusts for windage. Drawn as tritium dots.", specs: [["Height", "Standard"], ["Front", "Tritium and fibre optic"], ["Rear", "Tritium, adjustable"]], p: { tall: !1, dot: "tritium" } },
     { id: "gx-si-factory-adj", brand: "Factory", name: "Factory three-dot sights, adjustable rear", price: 40, blurb: "The three-dot sights the pistol ships with, the rear fully adjustable.", specs: [["Height", "Standard"], ["Dots", "White"], ["Rear", "Fully adjustable"]], p: { tall: !1, dot: "white" } },
-    { id: "gx-si-factory-oud", brand: "Factory", name: "Factory sights, orange-dot front, white-dot U-notch rear", price: 40, blurb: "The sights the pistol ships with: an orange-dot front over a U-notch rear with white dots.", specs: [["Height", "Standard"], ["Front", "Orange dot"], ["Rear", "U notch, white dots"]], p: { tall: !1, dot: "white", front: "ringAmber", rear: "u" } }
+    { id: "gx-si-factory-oud", brand: "Factory", name: "Factory sights, orange-dot front, white-dot U-notch rear", price: 40, blurb: "The sights the pistol ships with: an orange-dot front over a U-notch rear with white dots.", specs: [["Height", "Standard"], ["Front", "Orange dot"], ["Rear", "U notch, white dots"]], p: { tall: !1, dot: "white", front: "ringAmber", rear: "u" } },
+    // S&W step (12-30): the Performance Center M&P9 Shield Plus with Carry Kit (item 13255). S&W's page says "Fiber optic
+    // sights" with no colours; "Front Sight: Fiber Optic Green" and "Rear Sight: Fiber Optic Red" are from the item's
+    // listings at the distributor Chattanooga Shooting Supply (SW13255) and at GunBuyer (read 12-30). The base drawing
+    // has no rear fibre, so there the rear is drawn plain black.
+    { id: "gx-si-factory-fgr", brand: "Factory", name: "Factory fibre-optic sights, green front, red rear", price: 60, blurb: "The sights the pistol ships with: a green fibre-optic front over a red fibre-optic rear.", specs: [["Height", "Standard"], ["Front", "Green fibre optic"], ["Rear", "Red fibre optic"]], p: { tall: !1, dot: "fiberGreen", front: "fiberGreen", rear: "fiberRed" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]
