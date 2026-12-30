@@ -744,3 +744,7 @@ rep('(Math.abs(T-E.w)/E.w>.05||Math.abs(C-E.h)/E.h>.22)&&S(!0)},[t])', '(Math.ab
 # and the entry itself lists 15 rounds. Its summary said a full-size grip.
 rep('summary:"Shorter-barrel Compact M&P9 M2.0 on a full-size grip with swappable back straps, listed with no thumb safety."',
     'summary:"Compact M&P9 M2.0 with the shorter 3.6-inch barrel on the compact grip, with swappable back straps, listed with no thumb safety."')
+# S&W's page for the M&P9 Shield Plus with Threaded Barrel (item 14095, read 12-30): "OPTIC READY: YES", "SIGHTS: NIGHT
+# SIGHTS", "10, 13, and 15 Round Magazine included" (three magazines, not a choice of one)
+rep('summary:"Shield Plus with a longer threaded barrel and magazine options of 10, 13 and 15 rounds."',
+    'summary:"Shield Plus with a longer threaded barrel, an optics-ready slide and night sights, sold with 10, 13 and 15-round magazines."')
