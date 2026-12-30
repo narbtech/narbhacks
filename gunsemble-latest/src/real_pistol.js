@@ -16,6 +16,8 @@ function gsxPistolFrame(t) {
   if (/^sp/.test(t.gk || "") && typeof gsxSpFrame === "function") { var spf = gsxSpTry("frame", function () { return gsxSpFrame(t); }); if (spf) return spf; }
   // S&W's own frame on a Shield EZ (real_pistol_ez_frame.js)
   if (/^ez/.test(t.gk || "") && typeof gsxEzFrame === "function") { var ezf = gsxEzTry("frame", function () { return gsxEzFrame(t); }); if (ezf) return ezf; }
+  // S&W's own frame on an SD VE (real_pistol_sd_frame.js)
+  if (/^sd/.test(t.gk || "") && typeof gsxSdFrame === "function") { var sdf = gsxSdTry("frame", function () { return gsxSdFrame(t); }); if (sdf) return sdf; }
   var P = GSX_PS, E = t.end ?? ff, dL = t.dL ?? 0, rail = t.rail ?? "full", slim = !!t.slim, fingers = !!t.fingers, comp = !!t.comp;
   var L = Ds.SLIDE_LEN + dL, F = L + P.fFront, c = P.fTop, K = gsxGk(), ext = comp ? 6 : 0;
   // a GLOCK's own frame (real_pistol_glock.js): t.gk "gk3/", "gk4/" or "gk5/" from the catalog gun's generation

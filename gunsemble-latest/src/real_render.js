@@ -520,12 +520,21 @@ var GSX_PR_FPARS = [
   // 0 BCM's moulded squiggles (the Gunfighter grips' panels): thin raised curls packed close and lying over one
   // another, as on the real grips: each an arc of a circle about a pitch across with a gap in it, two to every cell of
   // a jittered lattice one pitch wide, drawn in the plane the angle picks (0 x-y, 10 z-y, 20 x-z)
+  // S&W's moulded worms (the SD VE's grip panels, S&W's photos of item 123903: strokes running 52 degrees from the
+  // bore line, up and forward, on both sides; loops about a millimetre across and two to three long): an angle slot
+  // past the plane's own value (0, 10 or 20) turns the curls to run at (that - 2.5) radians from the plane's first
+  // axis and draws them 3 times as long, one to a cell, their lines thicker and standing a little higher
   "float gsxWorm( vec3 p, float pitch, float pl ) {",
-  "  vec2 q = ( pl < 5.0 ? p.xy : ( pl < 15.0 ? p.zy : p.xz ) ) / pitch; vec2 ci = floor( q ); float hm = 0.0;",
+  "  float pb = pl < 5.0 ? 0.0 : ( pl < 15.0 ? 10.0 : 20.0 ); float pr = pl - pb; float lw = 0.11;",
+  "  vec2 q = ( pb < 5.0 ? p.xy : ( pb < 15.0 ? p.zy : p.xz ) ) / pitch;",
+  "  if ( pr > 0.01 ) { float cr = cos( pr - 2.5 ); float sr = sin( pr - 2.5 ); q = vec2( ( q.x * cr + q.y * sr ) / 3.0, q.y * cr - q.x * sr ); lw = 0.3; }",
+  "  int kn = pr > 0.01 ? 1 : 2;",
+  "  vec2 ci = floor( q ); float hm = 0.0;",
   "  for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) for ( int k = 0; k < 2; k ++ ) {",
+  "    if ( k >= kn ) continue;",
   "    vec2 c = ci + vec2( float( i ), float( j ) );",
   "    vec4 r = textureLod( gsxNz, ( vec3( c, 9.0 + 23.0 * float( k ) ) + 0.5 ) / 64.0, 0.0 );",
-  "    vec2 d = q - c - 0.1 - 0.8 * r.xy; float w = abs( length( d ) - 0.42 - 0.33 * r.z ) / 0.11;",
+  "    vec2 d = q - c - 0.1 - 0.8 * r.xy; float w = abs( length( d ) - 0.42 - 0.33 * r.z ) / lw;",
   "    if ( w >= 1.0 ) continue;",
   "    float da = abs( mod( atan( d.y, d.x ) - 6.2831853 * r.w + 3.14159265, 6.2831853 ) - 3.14159265 );",
   "    w = 1.0 - w * w; hm = max( hm, w * w * smoothstep( 0.7, 1.2, da ) );",
@@ -752,10 +761,19 @@ var GSX_PR_FBODY = [
   // slightly darker surface when it is too small to draw
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
+  // (the SD VE frame's groove zone carries its stipple a third stronger, so the mesh keeps the zone's border; here it
+  // is taken back to the stipple round it, smoothly across the border's triangles)
+  "    if ( tQ.x > 0.5 && tQ.x < 1.5 && tQ.y < 0.0 ) tW *= 1.0 - 0.25 * clamp( - tQ.y / 20.0, 0.0, 1.0 );",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
   "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1009.5 ? 1.2 : tQ.x > 1008.5 ? 1.4 : ( tQ.x > 1007.5 ? 3.0 : 2.2 ) ) : ( tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ) ); gsxTxPx = tPx;",
   "    float tRes = tSn ? smoothstep( 5.0, 11.0, tPit / tPx ) : smoothstep( 1.3, 3.2, ( tQ.x < 0.5 ? 0.33 : 1.0 ) * tPit / tPx );",
-  "    float tDep = tOwn ? ( tQ.x > 1009.5 ? 0.4 : tQ.x > 1008.5 ? 0.5 : 0.46 ) : tPit * ( tQ.x < 0.5 ? 0.12 : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
+  // where two textures meet, the mesh's triangles blend their angles and pitches. The pattern's phase runs with the
+  // distance from the part's origin, so a pitch or an angle that changes across a pixel scrambles the pattern pixel by
+  // pixel (the SD VE's checkered bands showed a speckled strip along their borders, where the band's angle meets the
+  // stipple's pitch and the wall's plane): measured in periods per pixel, the pattern fades to its far look there. A
+  // pitch or angle that changes smoothly stays well under the threshold (any faster, the pattern itself would show it)
+  "    if ( ! tOwn && tQ.x < 3.5 ) { float tQp = max( tQ.z, 0.05 ); float tQv = length( gP ) * ( ( tQ.x > 0.5 && tQ.x < 1.5 ? 0.0 : fwidth( tQ.y ) ) + fwidth( tQ.z ) / tQp ) / tQp; tRes *= 1.0 - smoothstep( 0.15, 0.5, tQv ); }",
+  "    float tDep = tOwn ? ( tQ.x > 1009.5 ? 0.4 : tQ.x > 1008.5 ? 0.5 : 0.46 ) : tPit * ( tQ.x < 0.5 ? ( abs( tQ.y - 10.0 * floor( tQ.y / 10.0 + 0.25 ) ) > 0.01 ? 0.18 : 0.12 ) : tQ.x < 1.5 ? 0.3 : ( tQ.x < 2.5 ? 0.44 : ( tQ.x < 3.5 ? 0.3 : ( tQ.x < 4.5 ? 0.11 : ( tWv ? 0.5 : ( tSn ? 0.055 : ( tKn ? 0.22 : 0.075 ) ) ) ) ) ) );",
   "    float tH0; float tHx; float tHy; float tOp = 0.0;",
   "    if ( tOwn ) { vec2 tU = tQ.x > 1009.5 ? vec2( length( gP.xy - vec2( 66.5, -2.2 ) ) / 4.6, length( gP.xy - vec2( 74.8, -115.7 ) ) / 4.0 ) : tQ.x > 1008.5 ? vec2( length( gP.xy - vec2( 16.3, -139.4 ) ) / 1.4, length( gP.xy - vec2( -34.4, -122.4 ) ) / 1.25 ) : tQ.yz; float tTy = tQ.x - 1000.0; vec2 tS0 = gsxStud( tU, tTy ); tH0 = tS0.x; tOp = tS0.y; tHx = gsxStud( tU + dFdx( tU ), tTy ).x; tHy = gsxStud( tU + dFdy( tU ), tTy ).x;",
   // (1010 carries how much of its pattern shows in the angle slot: none on the panel's border and round the screw)
@@ -771,6 +789,28 @@ var GSX_PR_FBODY = [
   "      normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tHx - tH0 ) * tR1 + ( tHy - tH0 ) * tR2 ) * tS );",
   "      float tAo = tOwn ? mix( 1.0, 0.42 + 0.58 * tOp, tRes * tW ) : mix( 1.0, 0.5 + 0.5 * tH0, tRes * tW * ( tWv ? 0.8 : ( tQ.x < 1.5 ? 0.7 : ( tQ.x < 3.5 ? 0.9 : ( tSn ? 0.8 : ( tKn ? 0.75 : 0.35 ) ) ) ) ) );",
   "      diffuseColor.rgb *= tAo; gsxSpecK *= tAo;",
+  "    }",
+  // S&W SD VE's fine outline on the frame's right side over the trigger, where the stipple's angle slot is -20
+  // (real_pistol_sd_frame.js, GSX_SDFR.rt): the stadium's centre line from x 21.4 to 82.4, its ends round about
+  // y -17.175 with radius 2.105. S&W's photograph shows the top run a dark line with a faint light one inside it and
+  // the bottom run a light line over a dark one: the panel sunk a little inside a steep 0.3 mm wall, its upper run
+  // facing down into shadow, its lower run up into the light. Drawn here, not cut (a cut that fine meshes as dashes):
+  // the wall as a bump while it is a few pixels across, and the crease at its foot as a dark line by its share of
+  // each pixel, darker when the wall is too small to draw
+  "    if ( tQ.x > 0.5 && tQ.x < 1.5 && tQ.y < -19.5 && tQ.y > -20.5 && gP.z > 0.0 ) {",
+  "      vec2 tGq = gP.xy; float tGd = length( vec2( tGq.x - clamp( tGq.x, 23.505, 80.295 ), tGq.y + 17.175 ) ) - 2.105;",
+  "      tGq = gP.xy + tDx.xy; float tGdx = length( vec2( tGq.x - clamp( tGq.x, 23.505, 80.295 ), tGq.y + 17.175 ) ) - 2.105;",
+  "      tGq = gP.xy + tDy.xy; float tGdy = length( vec2( tGq.x - clamp( tGq.x, 23.505, 80.295 ), tGq.y + 17.175 ) ) - 2.105;",
+  "      float tGf = max( abs( tGdx - tGd ) + abs( tGdy - tGd ), 1e-4 );",
+  "      float tGc = clamp( ( min( tGd + 0.5 * tGf, 0.15 ) - max( tGd - 0.5 * tGf, -0.15 ) ) / tGf, 0.0, 1.0 );",
+  "      float tGr = smoothstep( 0.8, 2.0, 0.3 / tPx );",
+  "      if ( tGr > 0.0 && abs( tGd ) < 0.15 + 2.0 * tGf ) {",
+  "        float tG0 = smoothstep( -0.15, 0.15, tGd ); float tGx = smoothstep( -0.15, 0.15, tGdx ); float tGy = smoothstep( -0.15, 0.15, tGdy );",
+  "        vec3 tR1 = cross( gDpy, nonPerturbedNormal ); vec3 tR2 = cross( nonPerturbedNormal, gDpx ); float tDet = dot( gDpx, tR1 );",
+  "        float tGs = length( gDpx ) / max( length( tDx ), 1e-6 ) * 0.05 * tGr;",
+  "        normal = normalize( abs( tDet ) * normal + sign( tDet ) * ( ( tGx - tG0 ) * tR1 + ( tGy - tG0 ) * tR2 ) * tGs );",
+  "      }",
+  "      float tGk = mix( 0.45, 0.42, tGr ) * tGc; diffuseColor.rgb *= 1.0 - tGk; gsxSpecK *= 1.0 - 1.2 * tGk; roughnessFactor += 0.15 * tGk;",
   "    }",
   // G10's layers (1010; the pitch slot carries the depth below the sheet's face, mm): where the panel is cut down,
   // grey layers show as stripes; the grooves cut through the black top layer into the grey; too fine to draw,
@@ -843,8 +883,13 @@ var GSX_PR_FBODY = [
   // the lite tier draws no pattern: a textured zone is a little rougher and darker, a moulded channel a dark line
   "  if ( vGsxT.x > 0.02 ) {",
   "    float tW = min( vGsxT.x, 1.0 ); vec3 tQ = vGsxT.yzw / vGsxT.x;",
+  "    if ( tQ.x > 0.5 && tQ.x < 1.5 && tQ.y < 0.0 ) tW *= 1.0 - 0.25 * clamp( - tQ.y / 20.0, 0.0, 1.0 );",
   "    float tK = tQ.x > 1009.5 ? 0.6 : tQ.x > 7.5 ? 2.0 * ( 1.0 - smoothstep( 0.3, 0.8, abs( tQ.y ) ) ) : ( tQ.x > 5.5 ? 0.5 : 1.0 );",
   "    roughnessFactor += 0.1 * tW * min( tK, 1.0 ); diffuseColor.rgb *= 1.0 - 0.16 * tW * tK; gsxSpecK *= 1.0 - 0.2 * tW * tK;",
+  "    if ( tQ.x > 0.5 && tQ.x < 1.5 && tQ.y < -19.5 && tQ.y > -20.5 && vGsxP.z > 0.0 ) {",
+  "      float tGd = length( vec2( vGsxP.x - clamp( vGsxP.x, 23.505, 80.295 ), vGsxP.y + 17.175 ) ) - 2.105; float tGf = max( abs( dFdx( tGd ) ) + abs( dFdy( tGd ) ), 1e-4 );",
+  "      float tGc = clamp( ( min( tGd + 0.5 * tGf, 0.15 ) - max( tGd - 0.5 * tGf, -0.15 ) ) / tGf, 0.0, 1.0 ); diffuseColor.rgb *= 1.0 - 0.45 * tGc; gsxSpecK *= 1.0 - 0.6 * tGc;",
+  "    }",
   "    if ( tQ.x > 1009.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb * 2.0 + vec3( 0.27 ), vec3( 1.0 ) ), tW * max( 0.25 * clamp( tQ.y, 0.0, 1.0 ), 0.5 * smoothstep( 0.06, 0.36, tQ.z ) ) );",
   "  }",
   "#endif",
