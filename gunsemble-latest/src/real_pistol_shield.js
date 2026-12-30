@@ -11,11 +11,12 @@
 // ahead of a curved edge at x 54-56 the side is cut back above a cove whose foot is 5.9 under the bore, 0.4 deep
 // there and 0.68 where it meets the chamfer, the extractor's face cut with it, the band running down round the nose
 // ahead of the lower band's bevel; the ejection port over the top into the left chamfer, the top
-// opening running back over the hood to the breech face with the witness hole's half in the slide; the long extractor
-// and its pin's head on the right chamfer; the rear sight's seat cut down 1.4 mm to the dovetail's front; white-dot
+// opening running back over the hood to the breech face with the countersunk witness hole's half in the slide; the
+// long extractor, its roll pin in a pocket milled into the right chamfer; the optics-ready models' cover plate (items
+// 14095 and 13534) its own part over S&W's cut; the rear sight's seat cut down 1.4 mm to the dovetail's front; white-dot
 // sights (the rear's square notch, two dots and set screw; the front's blade on a dovetail foot, one dot).
 var GSX_SP = {
-  ids: { "smith-wesson-mp9-shield-plus": 1, "smith-wesson-mp9-shield-plus-threaded": 1 },
+  ids: { "smith-wesson-mp9-shield-plus": 1, "smith-wesson-mp9-shield-plus-threaded": 1, "smith-wesson-mp9-shield-plus-optics-ready": 1 },
   N: 149.75,                           // the nose (the barrel's crown stands 0.7 mm proud of it)
   top: 10.3, bot: -10.8, hw: 11.3,     // section: the top flat, the flats' foot, half width
   // the chamfers, convex: from the flats at chY steeply (58 degrees, the band's cut meeting them at 6.85 in both side
@@ -41,7 +42,9 @@ var GSX_SP = {
   chin: [-17.0, 6.0, 9.0, 1.0],        // the recoil spring's ring: its foot, half width, from and to (behind the nose)
   port: { x0: 75.5, x1: 103.5, y: -4.9, r: 2.0, over: -7.6 },
   tab: [72.7, 76.1, 5.0],              // the top opening back to the breech face over the hood: x, half width
-  wit: [72.8, 2.8],                    // the witness hole: centre, radius
+  // the witness hole: centre, radius at the top, the countersink's depth (45 degrees; both top photos' rows along the
+  // centre line: 70.05-75.75 across the top, the plain bore from 71.5)
+  wit: [72.9, 2.83, 1.4],
   ext: [44.5, 75.6, -2.6, 1.9, 2.2],   // the extractor's seat: x, y, its rear end's radius
   // the extractor's roll pin on the right chamfer (top and right photos): a pocket milled down into the chamfer to
   // a flat floor (centre x, z, half length, half width, corner radius, floor), the hollow pin standing in it (x, z,
@@ -56,8 +59,10 @@ var GSX_SP = {
   // the protector (from, to, radius, front hole), its diamond knurl (diamonds round, pitch along)
   thr: { muz: 165.69, seat: 158.1, prot: [158.1, 169.9, 7.45, 5.3], kn: [64, 0.72] },
   // the threaded model is S&W's optics-ready one with night sights (item 14095: "OPTIC READY: YES", "SIGHTS: NIGHT
-  // SIGHTS"), its barrel 13.9 mm across where it stands out of the nose (its right and top photos)
-  vars: { "smith-wesson-mp9-shield-plus-threaded": { or: 1, night: 1, tube: 6.95 } },
+  // SIGHTS"), its barrel 13.9 mm across where it stands out of the nose (its right and top photos); the Optics Ready
+  // model the same slide, plate and sights on the standard barrel (item 13534: "Slide cut for optics", "SIGHTS: NIGHT
+  // SIGHTS"); the optic cut itself comes with the app's optic-cut slide (pf-sl-31)
+  vars: { "smith-wesson-mp9-shield-plus-threaded": { night: 1, tube: 6.95 }, "smith-wesson-mp9-shield-plus-optics-ready": { night: 1 } },
   // its optic cover plate (top and side photos): the rear edge and the round tongue in its middle (rear end, radius),
   // the front edge, the sides' seam on the flats just under the chamfers; two M3 button-head screws standing 0.15 mm
   // proud of the top (x, z, head radius, counterbore radius, head height)
@@ -123,7 +128,8 @@ function gsxSpInset() {
   return f;
 }
 // ---- the slide
-function gsxSpSlide(v) {
+// the slide's solid with every cut in it (the optics-ready slide's optic cut is gsxSpPocket's)
+function gsxSpSdf(v) {
   var S = GSXS, M = GSX_SP, tr = (v && v.tube) || M.tube, N = M.N, hw = M.hw, top = M.top, bot = M.bot, sm = gsxGkSmax, ins = gsxSpInset();
   var cm = M.chM, sec = gsxShape([[-hw, bot, 0.45], [hw, bot, 0.45], [hw, M.chY, 0.6], [cm[0], cm[1], cm[2]], [M.chZ, top, 1.0], [-M.chZ, top, 1.0], [-cm[0], cm[1], cm[2]], [-hw, M.chY, 0.6]], 0, 0.2);
   var side = gsxShape([[M.rear[0], bot - 0.6, 0.4], [N, bot - 0.6, 0.6], [N, top, 1.8], [M.rear[1], top, 1.2]], 0, 0.2);
@@ -170,18 +176,46 @@ function gsxSpSlide(v) {
   // over the hood to the breech face, and the witness hole's half
   var po = M.port, ps = gsxShape([[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
   cuts.push({ f: function (x, y, z) { return Math.max(ps.d(x, y), po.over - z); }, b: [po.x0 - 1, po.y - 1, po.over - 1, po.x1 + 1, 14, hw + 2] });
-  cuts.push(S.box(M.tab[0], po.x0 + 1, 6.0, 13, -M.tab[2], M.tab[2], 0.3), S.cyl("y", 6.0, 13, M.wit[0], 0, M.wit[1], 0));
+  var W = M.wit, wy = top - W[2], wb = W[1] - W[2];
+  cuts.push(S.box(M.tab[0], po.x0 + 1, 6.0, 13, -M.tab[2], M.tab[2], 0.3), { f: function (x, y, z) {
+    var rr = Math.hypot(x - W[0], z), d = y > wy ? (rr - wb - (y - wy)) * 0.7071 : rr - wb;
+    return Math.max(d, 6.0 - y, y - 13);
+  }, b: [W[0] - W[1] - 0.5, 5.5, -W[1] - 0.5, W[0] + W[1] + 0.5, 13.5, W[1] + 0.5] });
   // the extractor's seat in the right flat, its rear end round; the extractor pin's counterbore in the right chamfer
   var es = gsxShape([[E[0], E[2], E[4]], [E[1], E[2], 0.3], [E[1], E[3], 0.3], [E[0], E[3], E[4]]], 0, 0.1);
   cuts.push({ f: function (x, y, z) { return Math.max(es.d(x, y), hw - 1.5 - z); }, b: [E[0] - 0.5, E[2] - 0.5, hw - 2.0, E[1] + 0.5, E[3] + 0.5, hw + 1] });
   // the extractor pin's pocket (under the optics-ready model's cover plate there is none to see)
   var pk = M.pin.pk, pks = gsxShape([[pk[0] - pk[2], pk[1] - pk[3], pk[4]], [pk[0] + pk[2], pk[1] - pk[3], pk[4]], [pk[0] + pk[2], pk[1] + pk[3], pk[4]], [pk[0] - pk[2], pk[1] + pk[3], pk[4]]], 0, 0.1);
   if (!(v && v.or)) cuts.push({ f: function (x, y, z) { return Math.max(pks.d(x, z), pk[5] - y); }, b: [pk[0] - pk[2] - 0.5, pk[5] - 0.5, pk[1] - pk[3] - 0.5, pk[0] + pk[2] + 0.5, 14, pk[1] + pk[3] + 0.5] });
-  // the optics-ready model's cover plate: the counterbores its two screws stand in
-  if (v && v.or) { var sc = M.plate.scr; [-1, 1].forEach(function (sg) { cuts.push(S.cyl("y", M.top - sc[4] + 0.15, 14, sc[0], sg * sc[1], sc[3], 0)); }); }
-  var out = S.sub.apply(null, [S.sub.apply(null, [a, 0.35].concat(cuts)), 0.15].concat(soft));
-  var res = gsxPart().sdf("slide", out, 0.3, { lip: 1.0 }).out();
-  return v && v.or ? res.concat(gsxSpTry("cover plate", function () { return gsxSpCover(out); }) || []) : res;
+  return S.sub.apply(null, [S.sub.apply(null, [a, 0.35].concat(cuts)), 0.15].concat(soft));
+}
+function gsxSpSlide(v) {
+  var out = gsxSpSdf(v);
+  if (v && v.or) { var pk = gsxSpPocket(out, !v.optic), o0 = out; out = { f: function (x, y, z) { return Math.max(o0.f(x, y, z), -pk.f(x, y, z)); }, b: o0.b }; }
+  return gsxPart().sdf("slide", out, 0.3, { lip: 1.0 }).out();
+}
+// the optics-ready slide's optic cut as its cover plate fills it (S&W items 14095 and 13534: their top photos lie one
+// on the other): in plan the plate's outline, the rear edge with its round tongue and the front edge bowed back toward
+// the sides; the floor at the platform's deck (Ds.DECK_Y, where an optic stands), and round the sides (skirt) the
+// plate's skirt t thick down to its seam on the flats (S&W's optic detail photo: the plate covers the chamfers); with an
+// optic on and the plate off the chamfers under the floor are left whole (no photo shows the bare cut)
+function gsxSpPocket(out, skirt) {
+  var M = GSX_SP, P = M.plate, k0 = P.x0 - P.tg[0], tg = P.tg[1], m = Math.min(k0, tg), fl = Ds.DECK_Y, t = 1.0;
+  return { f: function (x, y, z) {
+    var u = (x - P.x0) / k0, w = z / tg, ell = (Math.sqrt(u * u + w * w) - 1) * m;
+    var plan = Math.max(Math.min(P.x0 - x, Math.max(ell, x - P.x0)), x - (P.x1 - P.fc * z * z));
+    return Math.max(plan, skirt ? Math.min(fl - y, Math.max(P.sy - y, -out.f(x, y, z) - t)) : fl - y);
+  }, b: [P.tg[0] - 0.5, P.sy - 0.5, -M.hw - 0.7, P.x1 + 0.5, M.top + 0.7, M.hw + 0.7] };
+}
+// the cover plate, its own part (it comes off for an optic): the slide's solid inside the cut, less the counterbores
+// its two screws stand in; its top flat moulded rough (the top photos: matte and grained where the slide is smooth,
+// as the M&P's cover); the seams and the screws (gsxSpCover)
+function gsxSpCoverPart(v) {
+  var M = GSX_SP, sc = M.plate.scr, out = gsxSpSdf(v), pk = gsxSpPocket(out, true);
+  var cb = [-1, 1].map(function (sg) { return GSXS.cyl("y", M.top - sc[4] + 0.15, 14, sc[0], sg * sc[1], sc[3], 0); });
+  var pl = { f: function (x, y, z) { return Math.max(out.f(x, y, z), pk.f(x, y, z), -cb[0].f(x, y, z), -cb[1].f(x, y, z)); }, b: pk.b };
+  var tex = function (x, y, z, nx, ny) { return ny > 0.9 && y > M.top - 0.3 ? [1, 0, 0.3, 0.3 * gsxSs(0.9, 0.97, ny)] : null; };
+  return gsxPart().sdf("slide", pl, 0.2, { lip: 1.0, tex: tex }).out().concat(gsxSpTry("cover seams", function () { return gsxSpCover(out); }) || []);
 }
 // the threaded model's optic cover plate (S&W item 14095's top and side photos): the plate fills the cut, so its
 // outline shows as a fine dark seam, here a strip 0.18 mm wide laid 0.03 mm off the slide's surface (found on the
@@ -395,11 +429,17 @@ function gsxSpPost(res, t) {
   var cache = function (k, fn) { return H("pistol/sp/" + k, function () { return gsxSpTry(k, fn); }); };
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
   var sl = Ko(t, "slide"), slp = sl && sl.p;
-  if (!(slp && !slp.optic && slp.mat !== "stainless" && /^pf-sl-/.test(sl.id))) return true;
+  if (!(slp && slp.mat !== "stainless" && /^pf-sl-/.test(sl.id))) return true;
   var ps = by("slide"); if (!ps || !ps.geo) return true;
-  var v = M.vars[t.firearmId] || null;
-  put("slide", cache("slide" + (v && v.or ? "/or" : ""), function () { return gsxSpSlide(v).concat(gsxSpTry("marks", gsxSpMarks) || []); }));
-  put("extractor", cache("extractor" + (v && v.or ? "/or" : ""), function () { return gsxSpExtractor().concat(v && v.or ? [] : gsxSpTry("pin", gsxSpPin) || []); }));
+  // an optic-cut slide is S&W's optics-ready one (items 14095 and 13534)
+  var v = Object.assign({}, M.vars[t.firearmId] || {}, { or: !!slp.optic, optic: !!by("optic") }), or = v.or;
+  put("slide", cache("slide/" + (v.tube || M.tube) + (or ? "/or" + (v.optic ? "o" : "") : ""), function () { return gsxSpSlide(v).concat(gsxSpTry("marks", gsxSpMarks) || []); }));
+  put("extractor", cache("extractor" + (or ? "/or" : ""), function () { return gsxSpExtractor().concat(or ? [] : gsxSpTry("pin", gsxSpPin) || []); }));
+  // its cover plate in the platform's place for one; with an optic on, the optic stands in S&W's cut
+  if (or) {
+    put("optic-cover", cache("cover", function () { return gsxSpCoverPart(v); }));
+    var opt = by("optic"); if (opt) opt.at = [(M.plate.x0 + M.plate.x1) / 2, Ds.DECK_Y, 0];
+  }
   if (!Ko(t, "backplate")) put("slide-cover-plate", cache("plate", gsxSpPlate));
   gsxMpStrikerIn(P);
   var si = Ko(t, "sights");
