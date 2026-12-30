@@ -63,6 +63,7 @@ Object.assign(GSX_FIT_SRC, {
   ppCc: gsxFitS("https://www.pewpewtactical.com/smith-wesson-mp-carry-comp-review/", "Pew Pew Tactical", "other", "Review: Smith & Wesson M&P Carry Comp"),
   swAcro: gsxFitS("https://shop.smith-wesson.com/m-p-9-m2-0-metal-with-aimpoint-acro-cut", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Metal with Aimpoint ACRO cut"),
   swSpOr: gsxFitS("https://shop.smith-wesson.com/m-p-9-shield-plus-optics-ready", "Smith & Wesson", "manufacturer", "M&P9 Shield Plus Optics Ready"),
+  swSpThr: gsxFitS("https://shop.smith-wesson.com/mp9-shield-plus-with-threaded-barrel", "Smith & Wesson", "manufacturer", "M&P9 Shield Plus with Threaded Barrel"),
   swCsx31: gsxFitS("https://shop.smith-wesson.com/s-w-csx-e-series-3-1-inch", "Smith & Wesson", "manufacturer", "CSX E-Series 3.1\""),
   swCsx36: gsxFitS("https://shop.smith-wesson.com/s-w-csx-e-series-3-6-inch", "Smith & Wesson", "manufacturer", "CSX E-Series 3.6\""),
   chSw509: gsxFitS("https://chpws.com/?p=177477", "C&H Precision Weapons", "manufacturer", "S&W M2.0 C.O.R.E. to Holosun 509T (steel), SWMP-509T-ST"),
@@ -2287,7 +2288,7 @@ var GSX_FIT_GUNS = {
 // cut for optics", "Seven mounting plates included"), the Metal and Metal threaded ("Slide cut for optics"), the Metal
 // Compact ("Slide cut to fit a variety of optical sights using C.O.R.E. system plates"), the 2023 Spec Series ("C.O.R.E.
 // system for mounting red dots") and the Carry Comp ("Optic ready"; its "ClearSight cut" is the porting that keeps gas
-// off the optic; a review mounts its optic on the C.O.R.E. plate from the box). Direct cuts: the Shield Plus Optics Ready
+// off the optic; a review mounts its optic on the C.O.R.E. plate from the box). Direct cuts: the Shield Plus Optics Ready, the Shield Plus with Threaded Barrel (12-30)
 // and the CSX E-Series ("Optic ready modified RMS-C/507K footprint"), with the optics S&W's guide lists for them; the
 // M2.0 Metal ACRO cut ("Slide is cut for AIMPOINT ACRO sight").
 Object.assign(GSX_FIT_GUNS, {
@@ -2302,6 +2303,9 @@ Object.assign(GSX_FIT_GUNS, {
   "smith-wesson-mp9-m2-spec-series-metal": { sys: "sw-core", name: "M&P9 Metal M2.0 Spec Series", src: "swSpec" },
   "smith-wesson-mp9-m2-metal-acro": { sys: "sw-acro", name: "M&P9 M2.0 Metal ACRO", src: "swAcro" },
   "smith-wesson-mp9-shield-plus-optics-ready": { sys: "sw-shield-plus", name: "M&P9 Shield Plus Optics Ready", src: "swSpOr" },
+  // S&W's page for item 14095 (read 12-30): "OPTIC READY: YES", "SIGHTS: NIGHT SIGHTS", barrel 3.7, three magazines
+  // (10, 13 and 15 rounds): the same direct cut as the Shield Plus Optics Ready
+  "smith-wesson-mp9-shield-plus-threaded": { sys: "sw-shield-plus", name: "M&P9 Shield Plus with Threaded Barrel", src: "swSpThr" },
   "smith-wesson-csx-e-series-3-1": { sys: "sw-micro", name: "CSX E-Series 3.1", src: "swCsx31" },
   "smith-wesson-csx-e-series-3-6": { sys: "sw-micro", name: "CSX E-Series 3.6", src: "swCsx36" }
 });
@@ -2523,6 +2527,7 @@ var GSX_FIT_LO = {
     // direct cuts
     "mp9-m2-metal-acro": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", { trigger: F, sights: T }),
     "mp9-shield-plus-optics-ready": lo("pf-fr-slim", "pf-sl-31", "pf-bbl-31", "pf-mag-slim10", { trigger: F, sights: N }),
+    "mp9-shield-plus-threaded": lo("pf-fr-slim", "pf-sl-31", "pf-bbl-31t", "pf-mag-slim10", { trigger: F, sights: N }),
     "csx-e-series-3-1": lo("pf-fr-sub", "pf-sl-31", "pf-bbl-31", "gx-mag-s12"),
     "csx-e-series-3-6": lo("pf-fr-sub", "pf-sl-37", "pf-bbl-37", "gx-mag-s12"),
     // no optic cut
@@ -2533,7 +2538,6 @@ var GSX_FIT_LO = {
     "mp45-m2": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f10"),
     "mp10mm-m2": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f15"),
     "mp9-shield-plus": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
-    "mp9-shield-plus-threaded": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31t", "pf-mag-slim10", { trigger: F }),
     "mp9-shield-plus-thumb-safety": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
     "pc-mp9-shield-plus-carry-kit": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
     "mp-shield-9": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "gx-mag-slim8"),
