@@ -3342,7 +3342,7 @@ function gsxFitAssemble(res, build) {
   // an S&W M&P M2.0's own slide and parts (real_pistol_mp.js)
   try { if (typeof gsxMpPost === "function") gsxMpPost(res, build); } catch (e) { gsxRErr("gsxMpPost", e); }
   // another maker's pistol: the trigger's note describes GLOCK's tab safety; say what holds for any striker pistol
-  if (res && res.parts && gsxFitNonGlock(build)) { var tr = res.parts.find(function (p) { return p.key === "trigger"; }); if (tr) tr.blurb = GSX_FIT_TRIG_BLURB; }
+  if (res && res.parts && gsxFitNonGlock(build)) { var tr = res.parts.find(function (p) { return p.key === "trigger"; }); if (tr && !tr.gsxOwnBlurb) tr.blurb = gsxFitTrigBlurb(build); }
   if (!res || !res.parts || !build || !build.picks || !build.picks.opticPlate) return null;
   var plate = Ko(build, "opticPlate");
   if (!plate || !plate.p || !plate.p.gsxPlate || !gsxFitFor(build)) return null;
@@ -3461,8 +3461,8 @@ function gsxFitDirectNote(o, sys) {
 // the gun's own capacity. Drawn with the base app's generic shapes.
 function gsxFitTriggers() {
   return [
-    { id: "gx-tr-factory", brand: "Factory", name: "Factory trigger", price: 25, blurb: "The trigger the pistol ships with, drawn as a generic curved striker trigger. Each maker builds its trigger safety its own way.", p: { flat: !1, tab: "polymer", shape: "curved" } },
-    { id: "gx-tr-factory-flat", brand: "Factory", name: "Factory flat-face trigger", price: 25, blurb: "The flat-faced trigger the pistol ships with (the maker's page says flat face), drawn as a generic flat striker trigger.", p: { flat: !0, tab: "black", shape: "flat", shoe: "black" } }
+    { id: "gx-tr-factory", brand: "Factory", name: "Factory trigger", price: 25, blurb: "The trigger the pistol ships with, drawn as a generic curved trigger. Each maker builds its trigger safety its own way.", p: { flat: !1, tab: "polymer", shape: "curved" } },
+    { id: "gx-tr-factory-flat", brand: "Factory", name: "Factory flat-face trigger", price: 25, blurb: "The flat-faced trigger the pistol ships with (the maker's page says flat face), drawn as a generic flat trigger.", p: { flat: !0, tab: "black", shape: "flat", shoe: "black" } }
   ];
 }
 function gsxFitSights() {
@@ -3596,5 +3596,18 @@ function gsxFitSigOptSrc() {
   };
 }
 var GSX_FIT_TRIG_BLURB = "Releases the striker. Most striker pistols build a safety into the trigger itself; its form differs by maker, and this drawing is a generic shoe.";
+// What the trigger releases follows the firing system the walkthrough reads from the catalog (real_how.js gsxHwAct and
+// gsxHwFm, 12-30): the internal-hammer pistols drawn on this platform (both Shield EZs, whose S&W pages say "ACTION:
+// INTERNAL HAMMER FIRED", the LCP MAX, FN Reflex, Security-9 and others) release a hammer. A trigger part whose drawing
+// describes it (gsxOwnBlurb, set by the realism drawings) keeps its own note.
+var GSX_FIT_TRIG_BLURB_H = "Releases the hammer, which strikes the firing pin. Its safety and pull differ by maker, and this drawing is a generic shoe.";
+var GSX_FIT_TRIG_BLURB_N = "Releases the firing mechanism. Its safety and pull differ by maker, and this drawing is a generic shoe.";
+function gsxFitTrigBlurb(build) {
+  try {
+    if (typeof gsxHwAct !== "function" || typeof gsxHwFm !== "function" || typeof gsxHwFaOf !== "function") return GSX_FIT_TRIG_BLURB;
+    var fa = gsxHwFaOf(build), fm = gsxHwFm(gsxHwAct("pistol", fa), (fa && fa.id) || "");
+    return fm === "hammer" ? GSX_FIT_TRIG_BLURB_H : fm === "striker" ? GSX_FIT_TRIG_BLURB : GSX_FIT_TRIG_BLURB_N;
+  } catch (e) { return GSX_FIT_TRIG_BLURB; }
+}
 
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxFit = { forB: gsxFitFor, optic: function (b, id) { var f = gsxFitFor(b), o = gsxFitKo({ platform: b && b.platform, picks: { optic: id } }, "optic"); var r = gsxFitOptic(f, o); return r ? { how: r.how, plates: r.plates.map(function (p) { return p.id; }) } : null; }, guns: GSX_FIT_GUNS, gu: gsxFitGu, hide: gsxFitHide, shown: gsxFitShown, plates: GSX_FIT_PLATES, plates19: function () { return GSX_FIT_PLATES_1911; }, sys: GSX_FIT_SYS, init: gsxFitInit, iron: function () { return gsxIronFromBuild("pistol"); }, noRear: gsxFitNoRear, sysFor: function () { var S = ue.getState(); return gsxSystemFor(S.def, cr(S.build.firearmId)); }, mounts: function (id) { return gsxMountsFor(gsxOptic(id)).map(function (m) { return m.m + " | " + m.n + " | " + m.sys + " | " + (m.usd == null ? "-" : m.usd) + " | " + m.note; }); } }; } catch (e) {}
