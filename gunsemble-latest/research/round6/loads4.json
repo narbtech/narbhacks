@@ -1,0 +1,733 @@
+{
+ "checked": "2026-12-13",
+ "note": "Round 11 (research round 6) ammo data for the 9 rifle cartridges named by the new maker specs (Weatherby Model 307 rifles, PSA AK-74). Same shape and rules as research/round5/loads3.json. See loads4-NOTES.md.",
+ "sources": {
+  "hawksRifle": {
+   "t": "Chuck Hawks: Rifle Recoil Table",
+   "u": "https://chuckhawks.com/recoil_table.htm",
+   "known": true
+  },
+  "backfireRifle": {
+   "t": "Backfire: Rifle Recoil Table",
+   "u": "https://backfire.tv/recoil/",
+   "known": true
+  },
+  "wby25rpm": {
+   "t": "Weatherby: .25 Weatherby RPM factory loads",
+   "u": "https://weatherby.com/store/25-weatherby-rpm/"
+  },
+  "wby338rpm": {
+   "t": "Weatherby: .338 Wby RPM factory loads",
+   "u": "https://weatherby.com/store/338-wby-rpm/"
+  },
+  "fedP7BCTA1": {
+   "t": "Federal: Terminal Ascent 7mm Backcountry 155 gr (P7BCTA1)",
+   "u": "https://www.federalpremium.com/rifle/terminal-ascent/11-P7BCTA1.html"
+  },
+  "norma545": {
+   "t": "Norma: 5.45x39 Steel Core 62 gr (91002011)",
+   "u": "https://norma-ammunition.com/governmental/products/steel-core/5-45x39-steel-core-62gr---91002011"
+  },
+  "wbyChart21": {
+   "t": "Weatherby: ballistics chart (PDF dated 4-5-21; BCs supplied by the bullet makers, speeds from 26 in barrels)",
+   "u": "https://weatherby.com/wp-content/uploads/2019/09/BALLISTIC-CHART-4-5-21-MSv2.pdf"
+  }
+ },
+ "cartridges": [
+  {
+   "key": "545x39",
+   "name": "5.45x39mm",
+   "names": [
+    "5.45x39mm"
+   ],
+   "aka": [
+    "5.45x39",
+    "5.45 x 39MM"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "545-62-steel",
+     "label": "62 gr steel-core ball (Norma government load)",
+     "w": 62,
+     "v": 2657,
+     "bbl": 16,
+     "vSrc": "norma545",
+     "bc": 0.276,
+     "bcModel": "G1",
+     "bcFrom": "Norma 91002011 62 gr Steel Core (load's published BC; the page names G1)",
+     "bcSrc": "norma545",
+     "bblNote": "Norma's page says the data is zeroed with a 410 mm / 16 in barrel; it does not say at what distance the speed is measured",
+     "e": 968
+    }
+   ],
+   "note": "No recoil row: neither Chuck Hawks' nor Backfire's table has a 5.45x39 row."
+  },
+  {
+   "key": "240wby",
+   "name": ".240 Weatherby Magnum",
+   "names": [
+    ".240 weatherby magnum"
+   ],
+   "aka": [
+    ".240 Wby",
+    ".240 Wby."
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "240-80-ttsx",
+     "label": "80 gr Barnes TTSX (hunting)",
+     "w": 80,
+     "v": 3440,
+     "bbl": 26,
+     "vSrc": "wbyChart21",
+     "bc": 0.333,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby's chart: 80 gr Barnes TTSX (load's published BC in Weatherby's chart (BCs supplied by the bullet maker); the chart names no drag model, treated as G1)",
+     "bcSrc": "wbyChart21",
+     "e": 2102,
+     "down": [
+      [
+       100,
+       3126
+      ],
+      [
+       200,
+       2833
+      ],
+      [
+       300,
+       2559
+      ],
+      [
+       400,
+       2301
+      ],
+      [
+       500,
+       2058
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 100,
+    "v": 3406,
+    "gunLb": 8.0,
+    "e": 17.9,
+    "src": "hawksRifle"
+   }
+  },
+  {
+   "key": "25rpm",
+   "name": ".25 Weatherby RPM",
+   "names": [
+    ".25 weatherby rpm"
+   ],
+   "aka": [
+    ".25 Wby RPM",
+    "25 Weatherby RPM"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "25rpm-117-lrx",
+     "label": "117 gr Barnes LRX (hunting)",
+     "w": 117,
+     "v": 3150,
+     "bbl": null,
+     "vSrc": "wby25rpm",
+     "bc": 0.53,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby 117 gr Barnes LRX (load's published G1 BC on Weatherby's page, which also prints G7 .259)",
+     "bcSrc": "wby25rpm",
+     "bblNote": "Weatherby's page gives no test barrel length; none is assumed",
+     "e": 2577,
+     "down": [
+      [
+       100,
+       2960
+      ],
+      [
+       200,
+       2779
+      ],
+      [
+       300,
+       2606
+      ],
+      [
+       400,
+       2439
+      ],
+      [
+       500,
+       2278
+      ]
+     ]
+    },
+    {
+     "id": "25rpm-133-berger",
+     "label": "133 gr Berger Elite Hunter (long range)",
+     "w": 133,
+     "v": 3000,
+     "bbl": null,
+     "vSrc": "wby25rpm",
+     "bc": 0.613,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby 133 gr Berger Elite Hunter (load's published G1 BC on Weatherby's page, which also prints G7 .315)",
+     "bcSrc": "wby25rpm",
+     "bblNote": "Weatherby's page gives no test barrel length; none is assumed",
+     "e": 2657,
+     "down": [
+      [
+       100,
+       2841
+      ],
+      [
+       200,
+       2689
+      ],
+      [
+       300,
+       2541
+      ],
+      [
+       400,
+       2399
+      ],
+      [
+       500,
+       2261
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 127,
+    "v": 3000,
+    "gunLb": 7.92,
+    "e": 16,
+    "src": "backfireRifle",
+    "vRecoil": 11.4,
+    "gunLbDerived": true
+   }
+  },
+  {
+   "key": "65rpm",
+   "name": "6.5 Weatherby RPM",
+   "names": [
+    "6.5 weatherby rpm"
+   ],
+   "aka": [
+    "6.5 Wby RPM"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "65rpm-140-ab",
+     "label": "140 gr AccuBond (hunting)",
+     "w": 140,
+     "v": 3075,
+     "bbl": 26,
+     "vSrc": "wbyChart21",
+     "bc": 0.509,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby's chart: 140 gr AccuBond (load's published BC in Weatherby's chart (BCs supplied by the bullet maker); the chart names no drag model, treated as G1)",
+     "bcSrc": "wbyChart21",
+     "e": 2939,
+     "down": [
+      [
+       100,
+       2885
+      ],
+      [
+       200,
+       2703
+      ],
+      [
+       300,
+       2529
+      ],
+      [
+       400,
+       2361
+      ],
+      [
+       500,
+       2199
+      ]
+     ]
+    },
+    {
+     "id": "65rpm-127-lrx",
+     "label": "127 gr Barnes LRX (hunting)",
+     "w": 127,
+     "v": 3225,
+     "bbl": 26,
+     "vSrc": "wbyChart21",
+     "bc": 0.468,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby's chart: 127 gr Barnes LRX (load's published BC in Weatherby's chart (BCs supplied by the bullet maker); the chart names no drag model, treated as G1)",
+     "bcSrc": "wbyChart21",
+     "e": 2933,
+     "down": [
+      [
+       100,
+       3011
+      ],
+      [
+       200,
+       2809
+      ],
+      [
+       300,
+       2615
+      ],
+      [
+       400,
+       2429
+      ],
+      [
+       500,
+       2251
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 143,
+    "v": 3123,
+    "gunLb": 8.37,
+    "e": 19.93,
+    "src": "backfireRifle",
+    "vRecoil": 12.38,
+    "gunLbDerived": true
+   }
+  },
+  {
+   "key": "65300wby",
+   "name": "6.5-300 Weatherby Magnum",
+   "names": [
+    "6.5-300 weatherby magnum"
+   ],
+   "aka": [
+    "6.5-300 Wby",
+    "6.5-300 Wby. Mag."
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "65300-140-ab",
+     "label": "140 gr AccuBond (hunting)",
+     "w": 140,
+     "v": 3300,
+     "bbl": 26,
+     "vSrc": "wbyChart21",
+     "bc": 0.509,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby's chart: 140 gr AccuBond (load's published BC in Weatherby's chart (BCs supplied by the bullet maker); the chart names no drag model, treated as G1)",
+     "bcSrc": "wbyChart21",
+     "e": 3385,
+     "down": [
+      [
+       100,
+       3100
+      ],
+      [
+       200,
+       2909
+      ],
+      [
+       300,
+       2726
+      ],
+      [
+       400,
+       2551
+      ],
+      [
+       500,
+       2382
+      ]
+     ]
+    },
+    {
+     "id": "65300-156-eol",
+     "label": "156 gr EOL Elite (long range)",
+     "w": 156,
+     "v": 3050,
+     "bbl": 26,
+     "vSrc": "wbyChart21",
+     "bc": 0.679,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby's chart: 156 gr EOL Elite (load's published BC in Weatherby's chart (BCs supplied by the bullet maker); the chart names no drag model, treated as G1)",
+     "bcSrc": "wbyChart21",
+     "e": 3222,
+     "down": [
+      [
+       100,
+       2908
+      ],
+      [
+       200,
+       2770
+      ],
+      [
+       300,
+       2637
+      ],
+      [
+       400,
+       2507
+      ],
+      [
+       500,
+       2381
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 140,
+    "v": 3395,
+    "gunLb": 9.5,
+    "e": 21.1,
+    "src": "hawksRifle",
+    "vRecoil": 12.0
+   }
+  },
+  {
+   "key": "7bc",
+   "name": "7mm Backcountry",
+   "names": [
+    "7mm backcountry"
+   ],
+   "aka": [
+    "7mm BC",
+    "7 Backcountry"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "7bc-155-ta",
+     "label": "155 gr Terminal Ascent polymer tip (hunting)",
+     "w": 155,
+     "v": 3300,
+     "bbl": null,
+     "vSrc": "fedP7BCTA1",
+     "bc": 0.586,
+     "bcModel": "G1",
+     "bcFrom": "Federal P7BCTA1 155 gr Terminal Ascent (load's published BC; the page prints a separate G7 figure of .300, so this one is treated as G1)",
+     "bcSrc": "fedP7BCTA1",
+     "bblNote": "Federal's page gives no test barrel length; none is assumed",
+     "e": 3748,
+     "down": [
+      [
+       100,
+       3125
+      ],
+      [
+       200,
+       2958
+      ],
+      [
+       300,
+       2796
+      ],
+      [
+       400,
+       2641
+      ],
+      [
+       500,
+       2491
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 175,
+    "v": 3000,
+    "gunLb": 9.03,
+    "e": 25.2,
+    "src": "backfireRifle",
+    "vRecoil": 13.4,
+    "gunLbDerived": true
+   }
+  },
+  {
+   "key": "270wby",
+   "name": ".270 Weatherby Magnum",
+   "names": [
+    ".270 weatherby magnum"
+   ],
+   "aka": [
+    ".270 Wby Mag",
+    ".270 Wby."
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "270-130-il",
+     "label": "130 gr InterLock (hunting)",
+     "w": 130,
+     "v": 3350,
+     "bbl": 26,
+     "vSrc": "wbyChart21",
+     "bc": 0.409,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby's chart: 130 gr InterLock (load's published BC in Weatherby's chart (BCs supplied by the bullet maker); the chart names no drag model, treated as G1)",
+     "bcSrc": "wbyChart21",
+     "e": 3239,
+     "down": [
+      [
+       100,
+       3099
+      ],
+      [
+       200,
+       2863
+      ],
+      [
+       300,
+       2639
+      ],
+      [
+       400,
+       2426
+      ],
+      [
+       500,
+       2223
+      ]
+     ]
+    },
+    {
+     "id": "270-150-part",
+     "label": "150 gr Partition (hunting)",
+     "w": 150,
+     "v": 3150,
+     "bbl": 26,
+     "vSrc": "wbyChart21",
+     "bc": 0.465,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby's chart: 150 gr Partition (load's published BC in Weatherby's chart (BCs supplied by the bullet maker); the chart names no drag model, treated as G1)",
+     "bcSrc": "wbyChart21",
+     "e": 3305,
+     "down": [
+      [
+       100,
+       2939
+      ],
+      [
+       200,
+       2738
+      ],
+      [
+       300,
+       2546
+      ],
+      [
+       400,
+       2362
+      ],
+      [
+       500,
+       2185
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 130,
+    "v": 3375,
+    "gunLb": 9.0,
+    "e": 21.0,
+    "src": "hawksRifle",
+    "vRecoil": 12.3
+   }
+  },
+  {
+   "key": "300wby",
+   "name": ".300 Weatherby Magnum",
+   "names": [
+    ".300 weatherby magnum"
+   ],
+   "aka": [
+    ".300 Wby Mag",
+    ".300 Wby."
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "300-180-il",
+     "label": "180 gr InterLock (hunting)",
+     "w": 180,
+     "v": 3240,
+     "bbl": 26,
+     "vSrc": "wbyChart21",
+     "bc": 0.425,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby's chart: 180 gr InterLock (load's published BC in Weatherby's chart (BCs supplied by the bullet maker); the chart names no drag model, treated as G1)",
+     "bcSrc": "wbyChart21",
+     "e": 4195,
+     "down": [
+      [
+       100,
+       3005
+      ],
+      [
+       200,
+       2782
+      ],
+      [
+       300,
+       2570
+      ],
+      [
+       400,
+       2368
+      ],
+      [
+       500,
+       2175
+      ]
+     ]
+    },
+    {
+     "id": "300-200-eldx",
+     "label": "200 gr ELD-X (hunting)",
+     "w": 200,
+     "v": 3000,
+     "bbl": 26,
+     "vSrc": "wbyChart21",
+     "bc": 0.597,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby's chart: 200 gr ELD-X (load's published BC in Weatherby's chart (BCs supplied by the bullet maker); the chart names no drag model, treated as G1)",
+     "bcSrc": "wbyChart21",
+     "e": 3997,
+     "down": [
+      [
+       100,
+       2840
+      ],
+      [
+       200,
+       2687
+      ],
+      [
+       300,
+       2538
+      ],
+      [
+       400,
+       2394
+      ],
+      [
+       500,
+       2255
+      ]
+     ]
+    }
+   ],
+   "recoil": {
+    "w": 180,
+    "v": 3240,
+    "gunLb": 9.0,
+    "e": 31.6,
+    "src": "hawksRifle",
+    "vRecoil": 15.0
+   }
+  },
+  {
+   "key": "338rpm",
+   "name": ".338 Weatherby RPM",
+   "names": [
+    ".338 weatherby rpm"
+   ],
+   "aka": [
+    ".338 Wby RPM",
+    "338 RPM"
+   ],
+   "kind": "rifle",
+   "loads": [
+    {
+     "id": "338rpm-225-ttsx",
+     "label": "225 gr Barnes TTSX (hunting)",
+     "w": 225,
+     "v": 2800,
+     "bbl": null,
+     "vSrc": "wby338rpm",
+     "bc": 0.514,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby 225 gr Barnes TTSX (load's published G1 BC on Weatherby's page)",
+     "bcSrc": "wby338rpm",
+     "bblNote": "Weatherby's page gives no test barrel length; none is assumed",
+     "e": 3917,
+     "down": [
+      [
+       100,
+       2623
+      ],
+      [
+       200,
+       2453
+      ],
+      [
+       300,
+       2290
+      ],
+      [
+       400,
+       2132
+      ],
+      [
+       500,
+       1981
+      ]
+     ]
+    },
+    {
+     "id": "338rpm-225-ab",
+     "label": "225 gr Nosler AccuBond (hunting)",
+     "w": 225,
+     "v": 2825,
+     "bbl": null,
+     "vSrc": "wby338rpm",
+     "bc": 0.55,
+     "bcModel": "G1",
+     "bcFrom": "Weatherby 225 gr Nosler AccuBond (load's published G1 BC on Weatherby's page)",
+     "bcSrc": "wby338rpm",
+     "bblNote": "Weatherby's page gives no test barrel length; none is assumed",
+     "e": 3987,
+     "down": [
+      [
+       100,
+       2659
+      ],
+      [
+       200,
+       2499
+      ],
+      [
+       300,
+       2344
+      ],
+      [
+       400,
+       2195
+      ],
+      [
+       500,
+       2051
+      ]
+     ]
+    }
+   ],
+   "note": "No recoil row: Chuck Hawks' table has no .338 Weatherby RPM row (only .338-378, a different cartridge) and Backfire's has none."
+  }
+ ],
+ "patches": {}
+}

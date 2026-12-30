@@ -1,10 +1,19 @@
 // Round-2 owner tools: unit, data and save-and-reload checks against the debug build (window.__gs.o2).
 // usage: NODE_PATH=/usr/local/lib/node_modules_global node tools/owner2_unit.js "$PWD/debug" [outdir]   (outdir: absolute path)
-// O2_ONLY=unit,data before the command runs only those groups: unit, data, reload, card, card2, keep, date (see below).
+// O2_ONLY=unit,data before the command runs only those groups: unit, data, reload, card, card2, keep, zd, zd2, zd3, link,
+// link2, link3, ammo, ammo2, ammo3, seat, seat2, seat3, seat4, irons, irons2, date (see below).
 // Exits 1 if any check fails. Unit checks call the pure helpers with made-up inputs; data checks walk every
 // round-2 record against the catalog and the 14 platforms, and compare the zero card's sight height with the
-// optic part the 3D model places; reload checks prove the on-device settings stick.
-// 327 checks: unit 130, data 41, reload 53, card 66, card2 11, keep 19, date 7.
+// optic part the 3D model places; reload checks prove the on-device settings stick. zd drives the zero on record
+// (round 11) in the page, zd2 and zd3 on other kinds of gun; seat, seat2, seat3 and seat4 change parts on every platform (one at a
+// time from several starting builds, with the optic slid to each end of its rail, and many at random) and fail if the 3D
+// model moves the optic without the record noticing; irons and irons2 do the same for iron sights, and irons2 also checks
+// the setups where a part is left out of the record on purpose. link, link2 and link3 follow which saved build is on
+// screen and the records kept for it (round 12). ammo, ammo2 and ammo3 drive the ammunition the owner zeroed with and its
+// lot number (round 13). Helpers that are not on window.__gs.o2 itself are on window.__gs.o2.t.
+// 714 checks: unit 192, data 41, reload 53, card 66, card2 11, keep 19, zd 38, zd2 19, zd3 4, link 32, link2 22, link3 23,
+// ammo 33, ammo2 6, ammo3 13, seat 32, seat2 34, seat3 8, seat4 4, irons 24, irons2 32, date 8. Each group runs in under
+// 3 minutes; all of them, one after another, take about half an hour, so run the groups you need.
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -145,6 +154,8 @@ const fs = require('fs');
     eq('typical .40 SIG P226', pt('SIG Sauer', 'P226', '40sw'), 'M13.5x1 LH');
     eq('typical .40 SIG P320 none', pt('SIG Sauer', 'P320 Full', '40sw'), null);
     eq('typical 9mm Glock unchanged', pt('Glock', 'G19 Gen5', '9mm'), 'M13.5x1 LH');
+    const ptAk = key => { const r = o.pitchTyp({ id: 'ak' }, { brand: 'Palmetto State Armory', model: 'AK-74', family: 'PSA AK-74' }, key, null); return r ? [r.p, r.typ.id] : null; };
+    eq("typical thread on a 5.45x39mm AK is the AK-74's; the source names none for a 7.62x39mm AK", [ptAk('545x39'), ptAk('762x39')], [['M24x1.5', 'ak74'], null]);
     // case fit: sizes only, the smallest room or what is too big
     const box = [{ b: 'Test', n: 'Box', in: [10, 5, 2] }];
     eq('case fit too long', o.caseFit(box, 11, 4, 1).map(r => [r.lvl, r.t, r.d]), [['bad', 'Test Box: too small', '1 in too long. Inside 10 × 5 × 2 in.']]);
@@ -168,6 +179,16 @@ const fs = require('fs');
     eq('a new magnum on a can rated to .300 WM is "ask the maker"', [rs('Omega 300', '28nos'), rs('Omega 300', '6cm'), rs('Sandman-S', '28nos')], ['chk', 'r', 'r']);
     eq('.277 and 7 mm cartridges need the .30 caliber Ultra 9; .264 and smaller fit either', [rs('Ultra 9', '68w'), rs('Ultra 9', '7x57'), rs('Ultra 9', '264wm'), rs('Ultra 9', '22cm')], ['x', 'x', 'r', 'r']);
     eq('a 5.56 can is not rated for other .22 centerfires, and no can is rated for the big bores', [rs('SOCOM556-RC2', '22arc'), rs('Omega 36M', '375ruger'), rs('Omega 36M', '358win'), rs('Obsidian 45', '400leg'), rs('Sandman-S', '450marlin')], ['none', 'none', 'none', 'none', 'none']);
+    // round 11 cartridges, placed by the same rule
+    eq('Weatherby magnums and RPMs: inside the Omega 36M and Sandman-S ranges, "ask the maker" on the Omega 300, and a .338 only in the Omega 36M',
+      [rs('Omega 36M', '300wby'), rs('Sandman-S', '300wby'), rs('Omega 300', '300wby'), rs('Omega 300', '65rpm'), rs('Omega 300', '7bc'), rs('Omega 36M', '338rpm'), rs('Sandman-S', '338rpm'), rs('Omega 300', '338rpm')],
+      ['r', 'r', 'chk', 'chk', 'chk', 'r', 'none', 'none']);
+    eq('Ultra 9: .264 and smaller in either bore, .277 and wider in the .30 caliber version only, nothing wider than .30',
+      [rs('Ultra 9', '240wby'), rs('Ultra 9', '25rpm'), rs('Ultra 9', '65300wby'), rs('Ultra 9', '270wby'), rs('Ultra 9', '7bc'), rs('Ultra 9', '300wby'), rs('Ultra 9', '338rpm')],
+      ['r', 'r', 'r', 'x', 'x', 'x', 'none']);
+    eq('5.45x39mm is inside the "up to" ratings only: below the 5.56 end of the Omega ranges, and no 5.56 can names it',
+      [rs('Sandman-S', '545x39'), rs('Ultra 9', '545x39'), rs('Omega 36M', '545x39'), rs('Omega 300', '545x39'), rs('SOCOM556-RC2', '545x39'), rs('Wolfman 9 mm', '545x39'), rs('Flow 556K', '545x39')],
+      ['r', 'r', 'none', 'none', 'none', 'none', 'none']);
     eq('a cartridge outside a rating reads as not rated, never as fine', [o.rate(can('Sandman-S'), '338wm', 24).lvl, o.rate(can('Sandman-S'), '338wm', 24).t], ['bad', ".338 Winchester Magnum is not in the maker's caliber rating"]);
     // zero card: the chart never draws more than eight labelled lines, and a load that goes subsonic early gets the shorter card
     eq('chart line spacing for small and huge drops', [3, 9, 30, 60, 285, 407, 1240, 5000].map(o.zeroTick), [1, 2, 4, 10, 50, 100, 200, 1000]);
@@ -178,6 +199,8 @@ const fs = require('fs');
     eq('zero card class: 6.8 Western goes to 1,000 yd', cls('68w'), 'full');
     eq('zero card class: .30-30 round nose and flex-tip differ', [o.carts['3030'].loads.map(l => l.id), o.carts['3030'].loads.map((l, i) => cls('3030', i, 20, 'lever'))], [['3030-150-rn', '3030-160-ftx'], ['mid', 'full']]);
     eq('zero card class: 5.56 and a load with no BC are unchanged', [cls('556nato', 0, 16, 'ar15'), cls('348win')], ['int', 'full']);
+    eq('zero card class: 5.45x39mm gets the intermediate card, as 7.62x39mm does; the Weatherby magnums get the full card',
+      [cls('545x39', 0, 16.3, 'ak'), cls('762x39', 0, 16, 'ak'), cls('300wby', 0, 26), cls('338rpm'), cls('7bc')], ['int', 'int', 'full', 'full', 'full']);
     eq('subsonic distance is worked out from the published speed and BC', [o.zeroSub(o.carts['400leg'].loads[0]), o.zeroSub(o.carts['68w'].loads[0]), o.zeroSub(o.carts['348win'].loads[0])], [370, null, null]);
     eq('the shorter card has rows every 25 to 50 yd and four zero distances', [o.zeroSet.mid.d, o.zeroSet.mid.zeros, o.zeroSet.mid.z], [[25, 50, 75, 100, 125, 150, 200, 250, 300, 400], [50, 100, 150, 200], 100]);
     // round 9: point-blank zero. Each answer is checked against the solver's own path for that zero.
@@ -308,6 +331,197 @@ const fs = require('fs');
     // round 10: the owner's group size at the far end of a point-blank zero's reach
     eq('a group as wide as G in at 100 yd is G x distance / 100 wide farther out, and half of it lies below the path',
       [o.spreadAt(2, 270), o.pbFar({ r: 3, reach: 270 }, 2), o.pbFar({ r: 1.5, reach: 110 }, 1), o.grpTxt(2), o.grpTxt(1.5), o.grpTxt(0.754)].map(x => typeof x === 'number' ? Math.round(x * 1000) / 1000 : x), [5.4, 5.7, 2.05, '2', '1.5', '0.75']);
+    // round 11: the zero on record (the day, distance, load and parts a zero was shot with)
+    {
+      const t = o.t;
+      eq('a list reads "a, b and c", or with "or"', [t.andList([]), t.andList(['scope']), t.andList(['scope', 'load']), t.andList(['scope', 'barrel', 'load']), t.andList(['scope', 'barrel', 'load'], 'or')],
+        ['', 'scope', 'scope and load', 'scope, barrel and load', 'scope, barrel or load']);
+      const hold = [{ k: 'sight', l: 'Scope', id: 'o:s1', n: 'Maker Scope 3-9x40' }, { k: 'seat:rings', l: 'Scope rings', id: 'r-med', n: 'Medium rings' }, { k: 'barrel', l: 'Barrel', id: 'b22', n: 'Sporter, 22"' }, { k: 'muzzle', l: 'Muzzle device', id: 'none', n: 'none' }];
+      const zd = { at: '2026-12-06', d: 100, cart: '308win', load: 'L1', ln: '150 gr soft point', hold };
+      const copy = x => JSON.parse(JSON.stringify(x));
+      const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      eq('a record the card wrote reads back as it was written', t.zdClean(copy(zd)), zd);
+      eq('a stored record is not used unless it holds a real day from 1900 to two days ahead, a distance from 1 to 1,000 yd, a cartridge, a load and a sight',
+        [null, 5, 'x', [], {}, Object.assign(copy(zd), { at: '2026-02-30' }), Object.assign(copy(zd), { at: 20261206 }), Object.assign(copy(zd), { at: '0202-12-06' }), Object.assign(copy(zd), { at: '1899-12-31' }), Object.assign(copy(zd), { at: ago(-3) }),
+          Object.assign(copy(zd), { d: 0 }), Object.assign(copy(zd), { d: 1001 }), Object.assign(copy(zd), { d: '100' }),
+          Object.assign(copy(zd), { cart: '' }), Object.assign(copy(zd), { load: null }), Object.assign(copy(zd), { hold: 'scope' }), Object.assign(copy(zd), { hold: hold.slice(1) })].map(t.zdClean), new Array(17).fill(null));
+      eq('a stored day may be up to two days ahead (a record made late in the day, read in an earlier time zone), and 1900 is the first year taken',
+        [t.zdClean(Object.assign(copy(zd), { at: ago(-1) })).at, t.zdClean(Object.assign(copy(zd), { at: ago(-2) })).at, t.zdClean(Object.assign(copy(zd), { at: '1900-01-01' })).at], [ago(-1), ago(-2), '1900-01-01']);
+      eq('a stored record dated later than that (the device clock set back since it was made) is held as it was, not shown; nothing else is held',
+        [t.zdHeld({ zd: Object.assign(copy(zd), { at: ago(-5) }) }), t.zdHeld({ zd: copy(zd) }), t.zdHeld({ zd: Object.assign(copy(zd), { at: '2026-02-30' }) }), t.zdHeld({ zd: Object.assign(copy(zd), { at: '1899-12-31' }) }),
+          t.zdHeld({ zd: Object.assign(copy(zd), { at: ago(-5), hold: hold.slice(1) }) }), t.zdHeld({ zd: Object.assign(copy(zd), { at: ago(-5), d: 0 }) }), t.zdHeld(null), t.zdHeld({ zd: [] }), t.zdHeld([])],
+        [Object.assign(copy(zd), { at: ago(-5) }), null, null, null, null, null, null, null, null]);
+      eq('a day a zero can have been shot on: a real calendar day from 1900 on, today at the latest unless some slack is allowed',
+        [t.zdDayOk('0202-12-06', 0), t.zdDayOk('1899-12-31', 0), t.zdDayOk('1900-01-01', 0), t.zdDayOk(ago(0), 0), t.zdDayOk(ago(-1), 0), t.zdDayOk(ago(-1), 2), t.zdDayOk(ago(-2), 2), t.zdDayOk(ago(-3), 2), t.zdDayOk('2026-02-30', 0), t.zdDayOk(20261206, 0), t.zdDayOk('', 0)],
+        [false, false, true, true, false, true, true, false, false, false, false]);
+      // a record edited by hand: junk fields, wrong types, kinds the card never writes (named like Object.prototype members too)
+      const messy = Object.assign(copy(zd), { extra: 1, name: 'x', ln: 5, hold: [{ k: 'sight', id: 'o:s1', l: 7, n: 'N'.repeat(161), more: true, o: 2.5 }, null, 'x', { k: 'sight', id: 'o:other', l: 'Scope', n: 'second sight entry' }, { k: 'barrel', l: 'Barrel', n: 'no id' }, { id: 'no-kind', l: 'Barrel', n: 'x' },
+        { k: 'constructor', l: 'X', id: 'x', n: 'x' }, { k: '__proto__', l: 'X', id: 'x', n: 'x' }, { k: 'seat:x1', l: 'X', id: 'x', n: 'x' }]
+        .concat(new Array(20).fill(0).map((_, i) => ({ k: 'seat:' + String.fromCharCode(97 + i), l: 'L', id: 'i' + i, n: 'n' }))) });
+      const cm = t.zdClean(messy);
+      eq('a record edited by hand is read as far as it makes sense: unknown fields and kinds dropped, one entry per part, the first twelve entries read',
+        [Object.keys(cm).join(), cm.ln, cm.hold.length, cm.hold[0], cm.hold.map(e => e.k).join(), cm.hold.some(e => !e.k || !e.id)],
+        ['at,d,cart,load,ln,hold', 'a load', 4, { k: 'sight', l: 'Part', id: 'o:s1', n: 'a part' }, 'sight,seat:a,seat:b,seat:c', false]);
+      const withO = (o, k) => t.zdClean(Object.assign(copy(zd), { hold: copy(hold).map(e => e.k === (k || 'sight') ? Object.assign(e, { o }) : e) }));
+      eq('the rail position is kept on the sight entry only, as a whole number of slots from -99 to 99 other than 0',
+        [withO(3).hold[0].o, withO(-99).hold[0].o, withO(99).hold[0].o, 'o' in withO(100).hold[0], 'o' in withO(0).hold[0], 'o' in withO(2.5).hold[0], 'o' in withO('3').hold[0], 'o' in withO(3, 'barrel').hold[2]],
+        [3, -99, 99, false, false, false, false, false]);
+      eq('a cartridge key named like an Object.prototype member is no cartridge', [t.cart('constructor'), t.cart('__proto__'), t.cart('toString'), t.cart(''), t.cart(null), (t.cart('308win') || {}).n], [null, null, null, null, null, '.308 Winchester']);
+      {
+        const PK = 'gunsemble:cartridge-picks', pw = localStorage.getItem(PK), cw = window.__gs.gsxStore().getState().cartPick;
+        try {
+          localStorage.setItem(PK, JSON.stringify({ bolt: 'constructor', lever: '4570', 'winchester-xpr': 'toString' }));
+          window.__gs.gsxStore().setState({ cartPick: null });
+          eq('a cartridge pick edited by hand to name no cartridge is not used for a saved build; a real pick and a platform\'s own cartridge still are',
+            [o.codeCart({ code: 'bolt;optic=x' }), o.codeCart({ code: 'lever;barrel=y' }), o.codeCart({ code: 'ar15;barrel=z' }), o.codeCart({ code: 'bolt;fa=winchester-xpr' })], [null, '4570', '556nato', null]);
+        } finally { if (pw == null) localStorage.removeItem(PK); else localStorage.setItem(PK, pw); window.__gs.gsxStore().setState({ cartPick: cw }); }
+      }
+      // what differs between the record and the setup on screen
+      const now = (ch, extra) => Object.assign({ cart: '308win', load: 'L1', ln: '150 gr soft point', hold: copy(hold).map(e => Object.assign(e, ch[e.k] || {})) }, extra || {});
+      eq('the same setup differs in nothing', t.zdDiff(zd, now({})), []);
+      eq('another scope is named with the old and the new one', t.zdDiff(zd, now({ sight: { id: 'o:s2', n: 'Other Scope 4-16x44' } })), [{ k: 'sight', l: 'Scope', a: 'Maker Scope 3-9x40', b: 'Other Scope 4-16x44' }]);
+      eq('rings, barrel and muzzle device are each compared', t.zdDiff(zd, now({ 'seat:rings': { id: 'r-high', n: 'High rings' }, barrel: { id: 'b16', n: 'Carbine, 16.5"' }, muzzle: { id: 'can', n: 'Maker suppressor' } })).map(t.zdLine),
+        ['Scope rings: was Medium rings, now High rings', 'Barrel: was Sporter, 22", now Carbine, 16.5"', 'Muzzle device: was none, now Maker suppressor']);
+      eq('a part with a new name and the same catalog id is the same part', t.zdDiff(zd, now({ barrel: { n: 'Sporter contour, 22 in' } })), []);
+      eq('two listings with one name are told apart by id, and the line says so', t.zdDiff(zd, now({ barrel: { id: 'b22-b' } })).map(t.zdLine), ['Barrel: another listing of Sporter, 22"']);
+      eq('another load is a difference', t.zdDiff(zd, now({}, { load: 'L2', ln: '168 gr match' })), [{ k: 'load', l: 'Load picked', a: '150 gr soft point', b: '168 gr match' }]);
+      eq('another cartridge is named with its loads', t.zdDiff(zd, now({}, { cart: '65cm', load: 'L9', ln: '140 gr match' })).map(t.zdLine), ['Load picked: was .308 Winchester, 150 gr soft point, now 6.5 Creedmoor, 140 gr match']);
+      const irons = { cart: '308win', load: 'L1', ln: '150 gr soft point', hold: [{ k: 'sight', l: 'Iron sights', id: 's:i1', n: 'Aperture sights' }, hold[2], hold[3]] };
+      eq('a scope swapped for iron sights is one difference: the rings are not compared with a build that has none', t.zdDiff(zd, irons).map(t.zdLine), ['Sight: was Maker Scope 3-9x40, now Aperture sights']);
+      // the optic's place along its rail
+      const zdO = o => Object.assign(copy(zd), { hold: copy(hold).map(e => e.k === 'sight' && o ? Object.assign(e, { o }) : e) });
+      const nowO = (o, ch) => { const x = now(ch || {}); if (o) x.hold[0].o = o; return x; };
+      eq('the same optic slid along its rail is a difference of its own, counted in rail slots, with no other part named',
+        [t.zdDiff(zdO(-3), nowO(0)), t.zdDiff(zdO(0), nowO(-1)).map(t.zdLine), t.zdDiff(zdO(2), nowO(7)).map(t.zdLine), t.zdDiff(zdO(-3), nowO(-3))],
+        [[{ k: 'pos', l: 'Scope position', t: 'Scope position: 3 rail slots further forward than when you recorded' }], ['Scope position: 1 rail slot further back than when you recorded'], ['Scope position: 5 rail slots further forward than when you recorded'], []]);
+      eq('another optic is one difference whatever its place on the rail', t.zdDiff(zdO(-3), nowO(4, { sight: { id: 'o:s2', n: 'Other Scope 4-16x44' } })).map(t.zdLine), ['Scope: was Maker Scope 3-9x40, now Other Scope 4-16x44']);
+      // choke tubes, and the sources each kind of difference rests on
+      const zdC = Object.assign(copy(zd), { cart: '12ga', load: 'S1', ln: '1 oz slug', hold: [{ k: 'sight', l: 'Optic', id: 'o:d1', n: 'Red dot' }, { k: 'barrel', l: 'Barrel', id: 'b28', n: '28" vent rib barrel' }, { k: 'choke', l: 'Choke tube', id: 'none', n: 'none' }] });
+      const nowC = ch => ({ cart: '12ga', load: 'S1', ln: '1 oz slug', hold: copy(zdC.hold).map(e => Object.assign(e, ch[e.k] || {})) });
+      const dC = t.zdDiff(zdC, nowC({ choke: { id: 'ck-full', n: 'Full choke tube' } }));
+      eq('a choke tube screwed in after the record is a difference', dC.map(t.zdLine), ['Choke tube: was none, now Full choke tube']);
+      eq('the sources follow the differences: three on what moves a zero, Field & Stream for a choke tube, none for a place on the rail alone',
+        [t.zdSrcs([]), t.zdSrcs(dC), t.zdSrcs(t.zdDiff(zdO(-3), nowO(0))), t.zdSrcs(t.zdDiff(zd, now({ sight: { id: 'o:s2', n: 'x' } }))), t.zdSrcs(t.zdDiff(zdC, nowC({ choke: { id: 'ck-full', n: 'x' }, sight: { id: 'o:d2', n: 'y' } }))), t.zdSrcs(null)],
+        [[], ['fsChoke'], [], ['scoPoi', 'warneZero', 'siAmmo'], ['scoPoi', 'warneZero', 'siAmmo', 'fsChoke'], []]);
+      eq('a part kind named like an Object.prototype member on screen does not count as a difference', t.zdDiff(zd, Object.assign(now({}), { hold: now({}).hold.concat([{ k: 'constructor', l: 'X', id: 'x', n: 'x' }, { k: 'toString', l: 'X', id: 'x', n: 'x' }]) })), []);
+      eq('a platform name is put in lower case for the middle of a sentence unless it starts with a model name or a number', ['Bolt-action rifle', 'AR-15 rifle', 'AK-pattern rifle', '1911 pistol', '12 gauge shotgun', 'Classic semi-automatic rifle'].map(t.midName),
+        ['bolt-action rifle', 'AR-15 rifle', 'AK-pattern rifle', '1911 pistol', '12 gauge shotgun', 'classic semi-automatic rifle']);
+      eq('the parts a record follows, in words (the load picked is named by each sentence itself); a record made with no sight on the build does not name one',
+        [t.zdFollows(hold), t.andList(t.zdFollows(hold), 'or'), t.zdFollows([{ k: 'sight', l: 'Sight', id: 'none', n: 'none on the build' }, hold[2], hold[3]])],
+        [['scope', 'scope rings', 'barrel', 'muzzle device'], 'scope, scope rings, barrel or muzzle device', ['barrel', 'muzzle device']]);
+      eq('set against a record, only the kinds of part both hold are named, by their labels on screen (a record\'s own labels may have been edited)',
+        [t.zdFollows(hold, [{ k: 'sight', l: 'Red dot' }, { k: 'barrel', l: 'Tube' }, { k: 'choke', l: 'Choke tube' }]), t.zdFollows(hold, []), t.zdFollows(hold, hold), t.zdFollows([{ k: 'sight', l: 'Sight', id: 'none', n: 'none on the build' }, hold[2]], hold)],
+        [['scope', 'barrel'], [], ['scope', 'scope rings', 'barrel', 'muzzle device'], ['barrel']]);
+      eq('two part lists hold the same kinds of part whatever their order, labels and parts, and not when one holds a kind the other lacks',
+        [t.zdSameKinds(hold, copy(hold).reverse()), t.zdSameKinds(hold, copy(hold).map(e => Object.assign(e, { l: 'X', id: 'y', n: 'z' }))), t.zdSameKinds(hold, hold.slice(1)), t.zdSameKinds(hold, hold.concat([{ k: 'choke', l: 'Choke tube', id: 'c', n: 'c' }]))],
+        [true, true, false, false]);
+      eq('a record in one line of text, to tell when it has been changed: the day, distance, load, parts and place on the rail count, not the names',
+        [t.zdSig(null), t.zdSig(zd), t.zdSig(zdO(-3)) === t.zdSig(zd), t.zdSig(Object.assign(copy(zd), { at: '2026-12-05' })) === t.zdSig(zd), t.zdSig(Object.assign(copy(zd), { d: 200 })) === t.zdSig(zd), t.zdSig(Object.assign(copy(zd), { ln: 'renamed load' })) === t.zdSig(zd)],
+        ['', '2026-12-06|100|308win|L1|sight=o:s1|seat:rings=r-med|barrel=b22|muzzle=none', false, false, false, true]);
+      eq('the setup a zero was shot with, as one line, with the place on the rail where the optic was slid',
+        [t.zdSetup(zd), t.zdSetup(zdO(-3)), t.zdSetup(zdO(1)).split('; ')[0]],
+        ['Scope: Maker Scope 3-9x40; Scope rings: Medium rings; Barrel: Sporter, 22"; Muzzle device: none; Load picked in Gunsemble: 150 gr soft point',
+          'Scope: Maker Scope 3-9x40 (3 rail slots back from where the build first puts it); Scope rings: Medium rings; Barrel: Sporter, 22"; Muzzle device: none; Load picked in Gunsemble: 150 gr soft point',
+          'Scope: Maker Scope 3-9x40 (1 rail slot forward of where the build first puts it)']);
+      eq('where a record is kept, in words: each saved build has its own; a build that is not saved shares one with the unsaved builds of its listed model, or of its platform when it has no listing',
+        [t.zdWhose({ gun: 'winchester-xpr', bid: 'bmx12345', name: 'Deer rifle' }, 'Winchester XPR', null), t.zdWhose('winchester-xpr', 'Winchester XPR', null), t.zdWhose({ gun: 'bolt', bid: null }, null, 'bolt-action rifle'),
+          t.zdWhose({ gun: 'bolt', bid: null, amb: [{ id: 'b1', name: 'A' }, { id: 'b2', name: 'B' }] }, null, 'bolt-action rifle')],
+        ['Saved on this device only. Each saved build gets its own record.',
+          'Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved Winchester XPR builds. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).',
+          'Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved bolt-action rifle builds that have no firearm listing. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).',
+          'Saved on this device only. Each saved build gets its own record.']);
+      eq('the line naming the saved build at the top of the zero card: opened or saved here, with or without changes, or only the same as it',
+        [t.zdTop({ gun: 'g', bid: 'b1', name: 'Deer rifle', pin: true, exact: true }), t.zdTop({ gun: 'g', bid: 'b1', name: 'Deer rifle', pin: true, exact: false }), t.zdTop({ gun: 'g', bid: 'b1', name: 'Deer rifle', pin: false, exact: true }), t.zdTop('g')],
+        ['For your saved build \u201cDeer rifle\u201d.', 'For your saved build \u201cDeer rifle\u201d. The build on screen has changes you have not saved.',
+          'This build is the same as your saved build \u201cDeer rifle\u201d, so it uses that build\'s record. If it is another gun, save it as a build of its own.', '']);
+      eq('the sight a record was made with, in words', [t.zdWith(zd), t.zdWith(Object.assign({}, zd, { hold: [{ k: 'sight', l: 'Sights', id: 'none', n: 'none' }] }))], ['with the Maker Scope 3-9x40', 'with no sight']);
+      eq('the gun a saved build is for: its listing, else the listing in its code, else its platform',
+        [t.savedGun({ code: 'bolt;fa=winchester-xpr', firearmId: 'winchester-xpr' }), t.savedGun({ code: 'bolt;fa=winchester-xpr;optic=x' }), t.savedGun({ code: 'ar15;upper=x' }), t.savedGun({ code: 5 }), t.savedGun(null)],
+        ['winchester-xpr', 'winchester-xpr', 'ar15', null, null]);
+      eq('what a set of owner records holds, enough to tell whose they are: the last four characters of a serial number',
+        [t.ownSays({ serial: ' AB-4471 ', notes: 'x', paid: '' }), t.ownSays({ serial: '4471' }), t.ownSays({}), t.ownSays(null)],
+        [['serial number ending in 4471', 'notes'], ['serial number'], [], []]);
+      eq('the saved build an owner record key belongs to', [t.ownBid('b:bmx1@winchester-xpr'), t.ownBid('f:winchester-xpr'), t.ownBid(5)], ['bmx1', null, null]);
+      eq('an age reads in months up to a year, then in whole years', [32, 59, 60, 100, 364, 365, 366, 730, 731, 1650].map(t.ago),
+        ['over a month ago', 'over a month ago', 'about 2 months ago', 'about 3 months ago', 'about 12 months ago', 'about 12 months ago', 'over a year ago', 'over a year ago', 'over 2 years ago', 'over 4 years ago']);
+      eq('the day of a zero carries its age once it is over a month back, and never in plain form (the saved owner file)',
+        [t.zdWhen(Object.assign(copy(zd), { at: ago(0) })).replace(/shot .*\d{4}/, 'shot DAY'), /\(/.test(t.zdWhen(Object.assign(copy(zd), { at: ago(31) }))), t.zdWhen(Object.assign(copy(zd), { at: ago(40) })).replace(/shot .*\d{4} /, 'shot DAY '),
+          t.zdWhen(Object.assign(copy(zd), { at: ago(100) })).replace(/shot .*\d{4} /, 'shot DAY '), t.zdWhen(Object.assign(copy(zd), { at: ago(400), d: 36 })).replace(/shot .*\d{4} /, 'shot DAY '),
+          /\(/.test(t.zdWhen(Object.assign(copy(zd), { at: ago(400) }), true)), /\(/.test(t.zdDay(Object.assign(copy(zd), { at: ago(100) }), true))],
+        ['100 yd, shot DAY', false, '100 yd, shot DAY (over a month ago)', '100 yd, shot DAY (about 3 months ago)', '36 yd, shot DAY (over a year ago)', false, false]);
+      eq('where the optic sits on a build that is not the one open: the build\'s own figure, kept within -99 to 99',
+        [t.zdOff({}, { offsets: { optic: 3 } }), t.zdOff({}, { offsets: { optic: -4.4 } }), t.zdOff({}, { offsets: { optic: 150 } }), t.zdOff({}, { offsets: { optic: -150 } }), t.zdOff({}, { offsets: { optic: 'x' } }), t.zdOff({}, { offsets: {} }), t.zdOff({}, null)],
+        [3, -4, 99, -99, 0, 0, 0]);
+      // the saved owner file: no age (it is read long after it is made), whose record it is, and the setup's differences
+      {
+        const NOTE12 = 'Gunsemble had not tied this zero record to one gun when this file was made, so it may be for another Winchester XPR.';
+        const st = window.__gs.ue.getState(), parts = t.ownParts(st.def, st.build);
+        const row = z => (/<tr><th>Zero on record<\/th><td>(.*?)<\/td><\/tr>/.exec(t.ownHtml({ title: 'T', sub: '', rec: {}, withSerial: false, parts, recalls: [], recallLine: null, code: '', makerUrl: null, zero: z, zeroNote: z ? NOTE12 : null })) || [])[1] || null;
+        const old = Object.assign(copy(zd), { at: ago(100) });
+        eq('the saved owner file names the day without an age, the setup it was shot with, how the build differs, and whose record it is; with no record it has no row',
+          [row({ zd: old, diff: [] }), row({ zd: old, diff: t.zdDiff(old, now({ barrel: { id: 'b16', n: 'Carbine' } })) }).replace(/^.*not that setup/, '...'), row(null)],
+          [t.zdWhen(old, true) + '. Recorded with: Scope: Maker Scope 3-9x40; Scope rings: Medium rings; Barrel: Sporter, 22&quot;; Muzzle device: none; Load picked in Gunsemble: 150 gr soft point. ' + NOTE12,
+            '... (barrel). ' + NOTE12, null]);
+      }
+      // recording and removing, in the gun's kept record
+      const ZK2 = o.zeroKey, was2 = localStorage.getItem(ZK2), rev0 = window.__gs.gsxStore().getState().zeroRev || 0;
+      try {
+        localStorage.removeItem(ZK2);
+        const today = o.today(), setup = { cart: '308win', load: 'L1', ln: '150 gr soft point', hold: copy(hold) };
+        eq('a zero is not recorded for a day that is not on the calendar, still to come or before 1900, a distance the card cannot be on, or a setup with no load',
+          [t.zdPut('unit-gun', '2026-02-30', 100, setup), t.zdPut('unit-gun', ago(-1), 100, setup), t.zdPut('unit-gun', '0202-12-06', 100, setup), t.zdPut('unit-gun', today, 0, setup), t.zdPut('unit-gun', today, 100, Object.assign({}, setup, { load: null })), t.zdPut('', today, 100, setup), t.zdPut('unit-gun', today, 100, null), localStorage.getItem(ZK2)],
+          [false, false, false, false, false, false, false, null]);
+        eq('recording a zero keeps it under the gun, with no date of its own for settings', [t.zdPut('unit-gun', ago(3), 100, setup), JSON.parse(localStorage.getItem(ZK2))], [true, { 'unit-gun': { zd: Object.assign(copy(zd), { at: ago(3) }) } }]);
+        eq('each record or removal tells the page to read the record again', (window.__gs.gsxStore().getState().zeroRev || 0) > rev0, true);
+        eq('a gun with a zero on record and no settings has no settings', [o.zeroEmpty(o.zeroRec('unit-gun')), t.setEmpty(o.zeroRec('unit-gun')), o.zeroRec('unit-gun').at, t.zdOf('unit-gun').d, t.zdOf('nobody')], [false, true, '', 100, null]);
+        const e1 = o.zeroEdit('unit-gun', r => { r.alt = 5000; });
+        eq('a setting made afterwards gets today\'s date and leaves the record alone', [e1, Object.keys(JSON.parse(localStorage.getItem(ZK2))['unit-gun']).sort().join(), t.zdOf('unit-gun').at], [{ ok: true, at: today }, 'alt,at,zd', ago(3)]);
+        const st2 = JSON.parse(localStorage.getItem(ZK2)); st2['unit-gun'].at = '2026-01-02'; localStorage.setItem(ZK2, JSON.stringify(st2));
+        eq('recording a new zero does not change the date of the settings', [t.zdPut('unit-gun', today, 200, setup), o.zeroRec('unit-gun').at, t.zdOf('unit-gun').d, t.zdOf('unit-gun').at], [true, '2026-01-02', 200, today]);
+        eq('the record against a setup: nothing differs, then the load does', [t.zdState('unit-gun', setup).diff, t.zdState('unit-gun', Object.assign({}, setup, { load: 'L2', ln: '168 gr match' })).diff.map(t.zdLine), t.zdState('nobody', setup)],
+          [[], ['Load picked: was 150 gr soft point, now 168 gr match'], null]);
+        eq('removing the record leaves the settings and their date', [t.zdDrop('unit-gun'), JSON.parse(localStorage.getItem(ZK2))], [true, { 'unit-gun': { at: '2026-01-02', alt: 5000 } }]);
+        t.zdPut('unit-gun', today, 100, setup);
+        const e2 = o.zeroEdit('unit-gun', r => { delete r.alt; });
+        eq('when the last setting goes, the record stays and the settings carry no date', [e2, JSON.parse(localStorage.getItem(ZK2))], [{ ok: true, at: null }, { 'unit-gun': { zd: Object.assign(copy(zd), { at: today }) } }]);
+        eq('removing the record of a gun with no settings removes the gun, and then the stored item', [t.zdDrop('unit-gun'), localStorage.getItem(ZK2)], [true, null]);
+        // a record dated later than the device's day (its clock set back since): not shown, kept through the settings, replaced by a new record
+        localStorage.setItem(ZK2, JSON.stringify({ 'unit-gun': { zd: Object.assign(copy(zd), { at: ago(-5) }) } }));
+        const e3 = o.zeroEdit('unit-gun', r => { r.alt = 5000; }), k3 = JSON.parse(localStorage.getItem(ZK2))['unit-gun'];
+        const e4 = o.zeroEdit('unit-gun', r => { delete r.alt; }), k4 = JSON.parse(localStorage.getItem(ZK2))['unit-gun'];
+        eq('a record dated ahead of the clock is not shown, and writing or clearing the settings beside it keeps it as it was',
+          [t.zdOf('unit-gun'), e3, k3.alt, JSON.stringify(k3.zd) === JSON.stringify(Object.assign(copy(zd), { at: ago(-5) })), e4, Object.keys(k4).join(), k4.zd.at],
+          [null, { ok: true, at: today }, 5000, true, { ok: true, at: null }, 'zd', ago(-5)]);
+        eq('recording a zero writes over it', [t.zdPut('unit-gun', today, 100, setup), JSON.parse(localStorage.getItem(ZK2))['unit-gun'].zd.at, t.zdOf('unit-gun').at], [true, today, today]);
+        localStorage.removeItem(ZK2);
+        // the place on the rail goes into the record with the sight
+        const slid = Object.assign({}, setup, { hold: copy(hold).map(e => e.k === 'sight' ? Object.assign(e, { o: -3 }) : e) });
+        eq('an optic slid along its rail is recorded with its place', [t.zdPut('unit-gun', today, 100, slid), t.zdOf('unit-gun').hold[0], t.zdState('unit-gun', setup).diff.map(t.zdLine)],
+          [true, { k: 'sight', l: 'Scope', id: 'o:s1', n: 'Maker Scope 3-9x40', o: -3 }, ['Scope position: 3 rail slots further forward than when you recorded']]);
+        localStorage.removeItem(ZK2);
+        // long names are cut to what a stored record may hold, so what is written always reads back
+        const long = { cart: '308win', load: 'L1', ln: 'x'.repeat(400), hold: [{ k: 'sight', l: 'S'.repeat(90), id: 'o:s1', n: 'n'.repeat(400) }] };
+        eq('names too long for a record are cut, not lost', [t.zdPut('unit-gun', today, 100, long), t.zdOf('unit-gun').ln.length, t.zdOf('unit-gun').hold[0].n.length, t.zdOf('unit-gun').hold[0].l.length], [true, 160, 160, 60]);
+        localStorage.removeItem(ZK2);
+        // a browser that will not store
+        const SI2 = Storage.prototype.setItem; let rBlocked;
+        Storage.prototype.setItem = function () { throw new Error('full'); };
+        try { rBlocked = t.zdPut('unit-gun', today, 100, setup); } finally { Storage.prototype.setItem = SI2; }
+        eq('when the browser will not keep it, recording says so and nothing is on record', [rBlocked, t.zdOf('unit-gun'), localStorage.getItem(ZK2)], [false, null, null]);
+        // a browser that will not remove
+        t.zdPut('unit-gun', today, 100, setup);
+        const RI2 = Storage.prototype.removeItem; let rStuck;
+        Storage.prototype.removeItem = function () { throw new Error('locked'); };
+        try { rStuck = t.zdDrop('unit-gun'); } finally { Storage.prototype.removeItem = RI2; }
+        eq('when the browser will not remove it, removing says so', [rStuck, !!t.zdOf('unit-gun')], [false, true]);
+        // a record in storage that was edited into nonsense is not used, and does not hide the settings
+        localStorage.setItem(ZK2, JSON.stringify({ 'unit-gun': { at: '2026-01-02', alt: 5000, zd: { at: 'yesterday', d: 100, cart: '308win', load: 'L1', hold: [] } } }));
+        eq('a broken record in storage reads as no record, and the settings beside it still read', [t.zdOf('unit-gun'), o.zeroRec('unit-gun').alt, 'zd' in o.zeroRec('unit-gun')], [null, 5000, false]);
+      } finally { if (was2 == null) localStorage.removeItem(ZK2); else localStorage.setItem(ZK2, was2); }
+      // the sources behind "changes like these can move where your shots land"
+      eq('the four sources for what a zero depends on are on file, with https links', ['scoPoi', 'warneZero', 'siAmmo', 'fsChoke'].map(k => [/^https:\/\/(silencerco\.com|warnescopemounts\.com|www\.shootingillustrated\.com|www\.fieldandstream\.com)\//.test((o.ownSrc[k] || {}).u || ''), ((o.ownSrc[k] || {}).t || '').length > 20]),
+        [[true, true], [true, true], [true, true], [true, true]]);
+    }
     return T;
   }));
 
@@ -324,7 +538,7 @@ const fs = require('fs');
         : !(f.sources || []).length ? 'no sources' : !(f.sources || []).every(s => https(s.url)) ? 'source not https' : !(f.listings || []).every(l => https(l.url)) ? 'listing not https' : null;
       if (miss) bad.push(r.id + ': ' + miss);
     });
-    ok('168 spec records (49 from round 2, 61 from round 3, 58 from round 4) load as researched, complete and sourced', o.specRecs.length === 168 && !bad.length, { n: o.specRecs.length, bad });
+    ok('200 spec records (49 from round 2, 61 from round 3, 58 from round 4, 32 from round 6) load as researched, complete and sourced', o.specRecs.length === 200 && !bad.length, { n: o.specRecs.length, bad });
     // round 4: a chambering the maker's page marks as no longer made stays pickable; a tag the maker's page contradicts is gone
     const pastBad = o.specRecs.filter(r => (r.specs || []).some(s => s.label === 'No longer made in' && !s.value.split(', ').every(c => ((o.meta[r.id] || {}).o || []).includes(c)))).map(r => r.id);
     ok('every chambering a maker no longer makes can still be picked', !pastBad.length && o.specRecs.some(r => (r.specs || []).some(s => s.label === 'No longer made in')), pastBad);
@@ -351,7 +565,7 @@ const fs = require('fs');
     o.specRecs.forEach(r => o.offered(g.cr(r.id)).forEach(x => { if (!x.k || !o.cart(x.k)) unk.push(r.id + ': ' + x.c); }));
     ok('every chambering a maker lists for a researched gun is in the ammo data (no greyed-out choices)', !unk.length, unk);
     const cartKeys = Object.keys(o.carts), nameBad = Object.keys(o.calKey).filter(n => n !== n.toLowerCase().trim() || !o.cart(o.calKey[n]));
-    ok('86 cartridges, and every cartridge name leads to one of them', cartKeys.length === 86 && !nameBad.length, { n: cartKeys.length, nameBad });
+    ok('95 cartridges, and every cartridge name leads to one of them', cartKeys.length === 95 && !nameBad.length, { n: cartKeys.length, nameBad });
     const srcOk = k => !!(o.ownSrc[k] && https(o.ownSrc[k].u) && o.ownSrc[k].t);
     const loadBad = [], loadIds = new Set();
     cartKeys.forEach(k => {
@@ -376,7 +590,7 @@ const fs = require('fs');
     });
     ok('every recoil row is sourced and sits between the bullet-only figure and 4.5 times it', !rcBad.length, rcBad);
     const noRc = cartKeys.filter(k => !o.carts[k].rc).sort().join(' '), noLoad = cartKeys.filter(k => !o.carts[k].loads.length).sort().join(' ');
-    ok('recoil rows cover all but 12 cartridges, and 3 cartridges still have no load', noRc === '22arc 277fury 30sc 327fed 38super 400leg 4440 4590 57x28 6arc 6gt 762x54r' && noLoad === '38super 4590 762x54r', { noRc, noLoad });
+    ok('recoil rows cover all but 14 cartridges, and 3 cartridges still have no load', noRc === '22arc 277fury 30sc 327fed 338rpm 38super 400leg 4440 4590 545x39 57x28 6arc 6gt 762x54r' && noLoad === '38super 4590 762x54r', { noRc, noLoad });
     // round 9: the cartridges used to put a recoil figure in scale each have a Chuck Hawks row that prints its gun weight
     const scBad = [].concat(o.rcScale.long.map(k => [k, 'hawksRifle']), o.rcScale.hand.map(k => [k, 'hawksHandgun']))
       .filter(([k, src]) => { const r = o.carts[k] && o.carts[k].rc; return !(r && r.src === src && !r.der && !r.row && r.e > 0 && r.lb > 0 && srcOk(src)); }).map(x => x[0]);
@@ -387,16 +601,20 @@ const fs = require('fs');
     ok('every ammo rule belongs to a known cartridge and cites a page', !ruleBad.length, ruleBad);
     // The BC paired with each speed must reproduce the maker's own printed downrange speeds (pages read 9 December 2026).
     const down = [['257wby', '257w-110-eldx', 500, 2255], ['257wby', '257w-110-eldx', 200, 2819], ['25cm', '25cm-134-eldm', 500, 2135], ['25cm', '25cm-134-eldm', 100, 2659], ['222rem', '222-50-jsp', 100, 2626], ['222rem', '222-50-jsp', 200, 2166],
-      ['22arc', '22arc-90-fusion', 300, 2101], ['270wsm', '270wsm-130-jsp', 300, 2480], ['28nos', '28n-155-ta', 300, 2707], ['93x62', '93-286-saf', 300, 1756], ['7x57', '7x57-140-jsp', 300, 2069], ['280ai', '280ai-155-ta', 300, 2465], ['280ai', '280ai-168-bhh', 300, 2333]];
+      ['22arc', '22arc-90-fusion', 300, 2101], ['270wsm', '270wsm-130-jsp', 300, 2480], ['28nos', '28n-155-ta', 300, 2707], ['93x62', '93-286-saf', 300, 1756], ['7x57', '7x57-140-jsp', 300, 2069], ['280ai', '280ai-155-ta', 300, 2465], ['280ai', '280ai-168-bhh', 300, 2333],
+      // round 11 (pages read 13 December 2026)
+      ['240wby', '240-80-ttsx', 500, 2058], ['25rpm', '25rpm-117-lrx', 500, 2278], ['25rpm', '25rpm-133-berger', 500, 2261], ['65rpm', '65rpm-140-ab', 500, 2199], ['65rpm', '65rpm-127-lrx', 500, 2251],
+      ['65300wby', '65300-140-ab', 500, 2382], ['65300wby', '65300-156-eol', 500, 2381], ['7bc', '7bc-155-ta', 500, 2491], ['270wby', '270-130-il', 500, 2223], ['270wby', '270-150-part', 500, 2185],
+      ['300wby', '300-180-il', 500, 2175], ['300wby', '300-200-eldx', 500, 2255], ['338rpm', '338rpm-225-ttsx', 500, 1981], ['338rpm', '338rpm-225-ab', 500, 2051], ['300wby', '300-180-il', 200, 2782], ['7bc', '7bc-155-ta', 200, 2958]];
     const downBad = down.map(d => {
       const l = o.carts[d[0]].loads.find(x => x.id === d[1]), sol = l && o.balSolve({ v0: l.v, bc: l.bc, model: l.m, wGr: l.w, h: 1.5, zero: 100, maxX: 500, step: 100, xs: [d[2]] });
       const row = sol && sol.ok && sol.rows.find(r => Math.abs(r.x - d[2]) < 1e-6), pct = row ? 100 * (row.v - d[3]) / d[3] : NaN;
       return Math.abs(pct) <= 1 ? null : d[1] + ' at ' + d[2] + ' yd: ' + (row ? Math.round(row.v) : 'no row') + ' vs ' + d[3];
     }).filter(Boolean);
-    ok("ten loads' ballistic coefficients reproduce the makers' printed downrange speeds within 1%", !downBad.length, downBad);
+    ok("24 loads' ballistic coefficients reproduce the makers' printed downrange speeds within 1%", !downBad.length, downBad);
     // which rifle loads get the 400 yd card: exactly those below the speed of sound before 500 yd
     const mid = [];
-    cartKeys.forEach(k => { const c = o.carts[k]; if (c.kind === 'rifle' && !/^(556nato|223rem|223wylde|300blk|762x39)$/.test(k)) c.loads.forEach(l => { if (o.zeroClass(k, { id: 'bolt' }, 22, l) === 'mid') mid.push(l.id + ':' + o.zeroSub(l)); }); });
+    cartKeys.forEach(k => { const c = o.carts[k]; if (c.kind === 'rifle' && !/^(556nato|223rem|223wylde|300blk|762x39|545x39)$/.test(k)) c.loads.forEach(l => { if (o.zeroClass(k, { id: 'bolt' }, 22, l) === 'mid') mid.push(l.id + ':' + o.zeroSub(l)); }); });
     ok('seven rifle loads slow below the speed of sound before 500 yd and get the 400 yd card', mid.sort().join(' ') === '3030-150-rn:370 350-180-sp:400 358-200-pp:410 400-215-sp:370 450-300-sp:310 450m-325-ftx:400 4570-325-ftx:360', mid);
     const offBad = Object.keys(o.meta).filter(id => o.meta[id].c && !o.offered(g.cr(id)).some(x => x.k));
     ok('every confirm-chamber gun offers at least one pickable cartridge', !offBad.length, offBad);
@@ -490,9 +708,14 @@ const fs = require('fs');
             if (Math.abs(sh.h - 1.75) > 1e-9 || !/^no rail height on file for this model, so this is a typical figure\./.test(sh.how) || (sh.src || []).length) offBy.push(pid + ' ' + op.id + ': placed on the bore line, card ' + sh.h.toFixed(2) + ' | ' + sh.how);
             return;
           }
-          const mid = glassMid(part), od = o.opticFor(op), isScope = (mid != null && Math.abs(mid) < 1) || (op.tags || []).includes('scope');
-          mids[mid == null ? 'none' : String(Math.round(mid))] = 1;
-          const want = !isScope && od && od.cw === 'abs' ? part.at[1] + 36 : part.at[1] + (mid == null ? 39 : mid);
+          // an optic drawn from a model file (real_glb.js) is seated by the file's own centre line, as gsxOpticSeat does
+          const G = window.__gsxGlb && window.__gsxGlb.G, glb = G && part.product && G[part.product.id];
+          const gm = glassMid(part), mid = glb ? glb.axis[1] : gm, od = o.opticFor(op), isScope = (mid != null && Math.abs(mid) < 1) || (op.tags || []).includes('scope');
+          mids[gm == null ? 'none' : String(Math.round(gm))] = 1; // the drawn stand-ins' own convention
+          // a separate mount whose maker names its co-witness (the AR-15's two MRO mounts, real_fit_lg.js) decides it
+          const mnt = b.picks.opticMount && slot('opticMount') ? slot('opticMount').options.find(x => x.id === b.picks.opticMount) : null;
+          const cw = (mnt && mnt.p && mnt.p.cw) || (od && od.cw);
+          const want = !isScope && cw === 'abs' ? part.at[1] + 36 : part.at[1] + (mid == null ? 39 : mid);
           if (Math.abs(sh.h * 25.4 - want) > 0.01 || !/\(3D model\)\./.test(sh.how) || isScope !== /to the centre of this scope in its rings|this scope's centre/.test(sh.how))
             offBy.push(pid + ' ' + op.id + ' ' + JSON.stringify(t) + ': card ' + (sh.h * 25.4).toFixed(1) + ' model ' + want.toFixed(1) + ' | ' + sh.how);
         });
@@ -517,13 +740,13 @@ const fs = require('fs');
     return T;
   }));
 
-  if (!run('reload') && !run('card') && !run('card2') && !run('keep') && !run('date')) return finish();
+  if (!run('reload') && !run('card') && !run('card2') && !run('keep') && !run('zd') && !run('zd2') && !run('zd3') && !run('link') && !run('link2') && !run('link3') && !run('ammo') && !run('ammo2') && !run('ammo3') && !run('seat') && !run('seat2') && !run('seat3') && !run('seat4') && !run('irons') && !run('irons2') && !run('date')) return finish();
 
   // ---------------------------------------------------------------- save-and-reload checks
   const openSummary = async () => {
     const sec = await page.$('section[aria-label="Ammo and performance"]');
     if (sec && await sec.isVisible()) return;
-    for (const b of await page.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
+    for (const b of await page.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total|msrp|listed price/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
     await page.waitForTimeout(700);
     for (const t of await page.$$('[role=tab]')) { const tx = (await t.innerText()).trim(); if (tx === 'Build' && await t.isVisible()) { await t.click(); break; } }
     await page.waitForTimeout(500);
@@ -737,7 +960,8 @@ const fs = require('fs');
     const d = document.querySelector('[aria-label="Zero and holdover card"]'); if (!d) return null;
     const val = id => { const e = d.querySelector('#' + id); return e ? e.value : null; };
     const fb = d.querySelector('button.gsx-own-forget');
-    const side = [...d.querySelectorAll('.gsx-own-side p')].map(x => x.innerText.replace(/\s+/g, ' ').trim());
+    // the zero on record (round 11) has its own section and its own checks: these lines are about the settings
+    const side = [...d.querySelectorAll('.gsx-own-side p')].filter(x => !x.closest('section[aria-label="Your zero"]')).map(x => x.innerText.replace(/\s+/g, ' ').trim());
     const holds = [...d.querySelectorAll('.gsx-own-side .gsx-chip')].filter(b => /^(MOA|MRAD \(mil\)|Inches)$/i.test(b.innerText.trim())).filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.innerText.trim()).join('|');
     return {
       v: val('gsx-z-v'), h: val('gsx-z-h'), temp: val('gsx-z-t'), grp: val('gsx-pb-grp'), click: val('gsx-si-click'), siV: val('gsx-si-v'), siH: val('gsx-si-h'), holds,
@@ -1135,6 +1359,1574 @@ const fs = require('fs');
     await page.evaluate(k => localStorage.removeItem(k), ZK);
   } catch (e) { all.push({ g: 'keep', name: 'keep checks ran', ok: false, got: String(e).slice(0, 300) }); }
 
+  // ---------------------------------------------------------------- the zero on record, in the page (round 11)
+  // Their own groups. "zd" (about two minutes, one reload) follows the Winchester XPR: a listing that opens with no
+  // sight, recording on the card, what the card and the build summary say when the build is and is not the setup the
+  // zero was shot with, the day, a replace that asks first, a record changed in another tab while the card asks,
+  // Forget (which keeps the record, even one dated ahead of the device's clock), Remove, the saved picture, the saved
+  // owner file and a browser that keeps nothing. "zd2" (about two minutes) takes the record to other guns: an AR with
+  // no listing and its optic slid along the rail, a carbine whose optic stands on the handguard, a revolver's frame
+  // and the optic mount that takes the place of an adjustable rear sight, a lever gun's receiver, choke tubes on a
+  // pump, and a bead-only shotgun whose record can still be removed from the build summary. "zd3" (under a minute):
+  // an over/under (its action drawn open is no change of setup), records and cartridge picks edited by hand.
+  const zdHelpers = () => {
+    const MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const nice = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso); return +m[3] + ' ' + MO[+m[2] - 1] + ' ' + m[1]; };
+    // the "Your zero" section of the open zero card: its text (paragraphs joined by " | "), the differences listed,
+    // the buttons, the message under them and how it is drawn, and the day box
+    const blk = () => page.evaluate(() => {
+      const s = document.querySelector('[aria-label="Zero and holdover card"] section[aria-label="Your zero"]'); if (!s) return null;
+      const q = x => s.querySelector(x), msg = q('#gsx-zd-msg'), day = q('#gsx-zd-day'), rec = q('#gsx-zd-rec'), rm = q('#gsx-zd-rm'), keep = q('#gsx-zd-keep'), will = q('#gsx-zd-will');
+      const col = e => e ? getComputedStyle(e).color : null;
+      return { t: s.innerText.replace(/\n+/g, ' | ').trim(), items: [...s.querySelectorAll('ul.gsx-own-ul li')].map(x => x.innerText.trim()), warn: !!q('.gsx-item.warn'),
+        msg: msg ? msg.innerText.trim() : null, msgLive: !!msg && msg.getAttribute('role') === 'status', msgCol: col(msg), rec: rec ? rec.innerText.trim() : null, recDesc: rec ? rec.getAttribute('aria-describedby') : null,
+        keep: keep ? keep.innerText.trim() : null, rm: rm ? { off: rm.getAttribute('aria-disabled') === 'true' } : null, focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null,
+        will: will ? will.innerText.trim() : null, dayLabel: ((s.querySelector('label[for="gsx-zd-day"]') || {}).innerText || '').trim(),
+        day: day ? { v: day.value, min: day.min, max: day.max, bad: [day.getAttribute('aria-invalid'), day.getAttribute('aria-describedby')].join(), border: getComputedStyle(day).borderTopColor } : null };
+    });
+    // the row about the record in the build summary; whose: its line on whose record it is (round 12), left out of t
+    const sum = () => page.evaluate(() => {
+      const s = document.querySelector('#gsx-zd-sum'); if (!s) return null;
+      const tx = e => e.innerText.replace(/\n+/g, ' | ').trim(), w = s.querySelector('#gsx-zd-sum-whose'), wt = w ? tx(w) : null;
+      return { t: wt ? tx(s).replace(' | ' + wt, '') : tx(s), whose: wt, warn: s.classList.contains('warn'), info: !!s.querySelector('span.gsx-lvl-note') };
+    });
+    const key = async (sel, k) => { await page.focus(sel); await page.keyboard.press(k || 'Enter'); await page.waitForTimeout(450); };
+    const days = () => page.evaluate(() => { const f = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }; return { today: f(0), earlier: f(-12), next: f(1), ahead: f(5) }; });
+    const srcHosts = sel => page.evaluate(sel => [...document.querySelectorAll(sel + ' a[href]')].map(a => a.getAttribute('href')).filter(u => /silencerco|warnescopemounts|shootingillustrated|fieldandstream/.test(u)).map(u => u.split('/')[2]), sel);
+    const WARN = 'rgb(245, 185, 66)', GREY = 'rgb(138, 151, 168)';
+    // shot: what the loads fire ("bullet", or "slug" on a shotgun); null for a Load list that holds one load only
+    const will = (d, sight, load, shot) => 'This will record: ' + d + ' yd zero, ' + sight + ', and the load picked on this card, ' + load + '.' + (shot === null ? '' : ' If the Load list above has the ' + (shot || 'bullet') + ' you shot, pick it first.');
+    // round 13: the boxes for the ammunition a zero was shot with, the line about it under a record, and the head of the
+    // form for a new zero under a record
+    const AMMO_FORM = shot => 'AMMUNITION YOU ZEROED WITH (OPTIONAL) | As printed on the box: maker, product name and ' + (shot || 'bullet') + ' weight. | LOT NUMBER (OPTIONAL) | As printed on the box. An ammunition recall can cover only some lots. Gunsemble does not check your lot against recalls. | '
+      + "Kept with the record as you typed it. The card's figures stay worked out for the load picked on this card. | Sources: Hornady: recall notice, 29 August 2024 (350 Legend 150 gr SP, item 81199; it lists the lots it covers)";
+    const AMMO_REC = typed => (typed ? 'Ammunition you zeroed with, as you typed it: ' + typed + ' | Change' : 'Ammunition you zeroed with: not added. | Add it')
+      + ' | Shooting other ammunition now? It can move where your shots land: shoot a group with it at a target to check your zero before you rely on it. | Sources: Shooting Illustrated: Rifle Zero with Different Ammo';
+    const AGAIN = 'Zeroed again? Record the new zero here.';
+    const CAVEAT = 'Gunsemble sees only what is picked on this screen, not your gun. It cannot tell what has happened to the gun since that day.';
+    const CHECK = 'If your gun is set up like this now, shoot a group at a target to check your zero before you rely on it.';
+    const notSame = (what, d) => 'This build is not the setup you zeroed with | Not the same: ' + what + '. If your gun is set up like this now, shoot a group at a target to check your ' + d + ' yd zero before you rely on it. The zero card lists each difference.';
+    return { nice, blk, sum, key, days, srcHosts, WARN, GREY, will, CAVEAT, CHECK, notSame, AMMO_FORM, AMMO_REC, AGAIN };
+  };
+  if (run('zd')) try {
+    const T = (name, cond, info) => all.push({ g: 'zd', name, ok: !!cond, got: cond ? undefined : info });
+    const { nice, blk, sum, key, days: dayList, srcHosts, WARN, GREY, will, CAVEAT, CHECK, notSame, AMMO_FORM, AMMO_REC, AGAIN } = zdHelpers();
+    const days = await dayList();
+    const rec = async gun => (await kept10())[gun] || null;
+    const keptLine = () => page.evaluate(() => [...document.querySelectorAll('[aria-label="Zero and holdover card"] .gsx-own-side > div > p[role=status]')].map(x => x.innerText.trim()).join(' | '));
+    const picture = () => page.evaluate(async () => {
+      const seen = [], P = CanvasRenderingContext2D.prototype, orig = P.fillText;
+      P.fillText = function (t) { seen.push(String(t)); return orig.apply(this, arguments); };
+      try { const b = [...document.querySelectorAll('[aria-label="Zero and holdover card"] button')].find(x => x.innerText.trim().toLowerCase() === 'save card as a picture'); if (b) b.click(); await new Promise(r => setTimeout(r, 500)); } finally { P.fillText = orig; }
+      const c = document.querySelector('[aria-label="Zero and holdover card"] canvas'), g = c.getContext('2d'); g.font = '400 22px sans-serif';
+      const last = seen.filter(t => /^Made with Gunsemble/.test(t)).pop() || '';
+      return { last, fits: g.measureText(last).width <= c.width - 120 };
+    });
+    const FOOT = 'Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved Winchester XPR builds. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).';
+    const VXF = 'Leupold VX-Freedom 3-9x40', PST = 'Vortex Viper PST Gen II 5-25x50 FFP', FMJ = '150 gr FMJ-BT (range)';
+    // the XPR ships drilled and tapped with no base: with a scope on, the first base made for its receiver is fitted (real_fit_bolt.js, 12-20)
+    const XPRBASE = 'EGW Winchester XPR Short Action Picatinny Rail, 0 MOA (42603)';
+    const FOLLOW = 'scope, scope base, scope rings, barrel and muzzle device', FOLLOW_OR = 'scope, scope base, scope rings, barrel or muzzle device';
+    const SAME = 'The build on screen has the same ' + FOLLOW + ' as when you recorded, and the same load picked on this card.';
+    const OPEN = 'YOUR ZERO | Zeroed (sighted in) at the range? Record it here. Gunsemble will then tell you when the ';
+
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+    await openFa('winchester-xpr'); await pickChip('.308 Winchester');
+    T('with no zero on record, the build summary says nothing about one', (await sum()) === null, await sum());
+    // the rifle as listed: neither an optic nor iron sights on the build
+    await zeroCard();
+    let b = (await blk()) || {};
+    T('on a listing that opens with no optic or sights, the card says a record made now cannot follow the sight, and what a press would record',
+      b.t === OPEN + 'barrel or muzzle device shown here is not the one you zeroed with, or when another load is picked. | This build has no optic or sights on it, so a record made now cannot follow your sight. Add yours to the build first. | DAY YOU ZEROED | ' + AMMO_FORM() + ' | ' + will(100, 'no sight (none is on the build)', FMJ) + ' | Record my 100 yd zero | ' + FOOT, b);
+    await closeCard();
+    await setPick('optic', 'ba-op-vxf');
+    await zeroCard();
+    b = (await blk()) || {};
+    T('with a scope on, the card offers to record, names what the record will follow and what a press will record',
+      b.t === OPEN + FOLLOW_OR + ' shown here is not the one you zeroed with, or when another load is picked. | DAY YOU ZEROED | ' + AMMO_FORM() + ' | ' + will(100, VXF, FMJ) + ' | Record my 100 yd zero | ' + FOOT &&
+      b.rm === null && !b.warn && b.msg === '' && b.msgLive && b.recDesc === 'gsx-zd-will', b);
+    T('the day opens on today, the picker runs from 1900 to today, and the box has a label', b.day.v === days.today && b.day.min === '1900-01-01' && b.day.max === days.today && /^day you zeroed$/i.test(b.dayLabel), b);
+    T('with nothing to compare yet, the card cites none of the pages on what moves a zero (they come with a difference)', !(await srcHosts('[aria-label="Zero and holdover card"]')).length, await srcHosts('[aria-label="Zero and holdover card"]'));
+    // record it, from the keyboard
+    await key('#gsx-zd-rec');
+    b = (await blk()) || {};
+    T('recording it shows the record, that nothing on screen differs, what Gunsemble cannot see, and says so in a live region',
+      b.t === 'YOUR ZERO | On record: 100 yd zero, shot ' + nice(days.today) + '. Load picked on the card: ' + FMJ + '. | ' + AMMO_REC() + ' | ' + SAME + ' | ' + CAVEAT + ' | ' + AGAIN + ' | DAY YOU ZEROED | ' + AMMO_FORM() + ' | ' + will(100, VXF, FMJ) +
+        ' | Replace with a new 100 yd zero | Remove this record | Recorded: 100 yd zero, shot ' + nice(days.today) + '. | ' + FOOT && b.msg === 'Recorded: 100 yd zero, shot ' + nice(days.today) + '.' && b.msgCol === GREY && !b.warn, b);
+    T('focus stays on the button that was pressed, and a Remove button is now there', b.focus === 'gsx-zd-rec' && !!b.rm && !b.rm.off, b);
+    let r = (await rec('winchester-xpr')) || {};
+    const r0 = JSON.stringify(r);
+    T('the record holds the day, the distance, the load and the parts, on this device, with nothing else kept for the gun',
+      r0 === JSON.stringify({ zd: { at: days.today, d: 100, cart: '308win', load: '308-150-fmj', ln: FMJ, hold: [
+        { k: 'sight', l: 'Scope', id: 'o:ba-op-vxf', n: VXF }, { k: 'seat:scopeBase', l: 'Scope base', id: 'bo-egw-xpr-0', n: XPRBASE },
+        { k: 'seat:rings', l: 'Scope rings', id: 'ba-rg-auto', n: 'Rings matched to the scope' }, { k: 'barrel', l: 'Barrel', id: 'ba-bbl-sp-22', n: 'Sporter contour, 22"' }, { k: 'muzzle', l: 'Muzzle device', id: 'none', n: 'none' }] } }), r);
+    await key('#gsx-zd-rec');
+    b = (await blk()) || {};
+    T('pressing Replace with the same setup, day and distance says it is already on record and asks nothing', b.msg === 'This is already on record: 100 yd zero, shot ' + nice(days.today) + '.' && b.msgCol === GREY && b.rec === 'Replace with a new 100 yd zero' && b.keep === null && JSON.stringify(await rec('winchester-xpr')) === r0, b);
+    await closeCard();
+    let s = await sum();
+    T('the build summary then shows the record and the parts it compared, as plain information without the sources',
+      !!s && !s.warn && s.info && s.t === 'Zero on record: 100 yd, shot ' + nice(days.today) + ' | Same scope, scope base, scope rings, barrel and muzzle device on screen as recorded, and the same load picked. Gunsemble cannot see the gun itself.' && !(await srcHosts('section[aria-label="Ammo and performance"]')).length, s);
+    // another scope in taller rings
+    await setPick('optic', 'ba-op-pst'); await setPick('rings', 'ba-rg-high');
+    s = await sum();
+    T('with another scope in other rings, the summary says what is not the same and what to do, cites the sources, and stays information, not a warning',
+      !!s && !s.warn && s.info && s.t === notSame('scope, scope rings', 100) && (await srcHosts('section[aria-label="Ammo and performance"]')).join() === 'silencerco.com,warnescopemounts.com,www.shootingillustrated.com', { s, links: await srcHosts('section[aria-label="Ammo and performance"]') });
+    await zeroCard();
+    b = (await blk()) || {};
+    T('the card lists each difference with the part as it was and as it is now, says such changes can move where shots land, and what to do',
+      b.warn && JSON.stringify(b.items) === JSON.stringify(['Scope: was ' + VXF + ', now ' + PST, 'Scope rings: was Rings matched to the scope, now High Picatinny rings']) &&
+      b.t.includes(' | The build on screen is not the setup you zeroed with | ') && b.t.includes(' | Changes like these can move where your shots land. ' + CHECK + ' | ') && !/has the same/.test(b.t) && b.msg === '' && b.will === will(100, PST, FMJ), b);
+    T('the box cites the three pages on what moves a zero, beside the sentence they back', (await srcHosts('[aria-label="Zero and holdover card"] section[aria-label="Your zero"] .gsx-item.warn')).join() === 'silencerco.com,warnescopemounts.com,www.shootingillustrated.com', await srcHosts('[aria-label="Zero and holdover card"]'));
+    // another load on the card
+    const loads = await page.$$eval('#gsx-z-load option', os => os.map(o => ({ v: o.value, t: o.innerText.trim() })));
+    await page.selectOption('#gsx-z-load', loads[1].v); await page.waitForTimeout(450);
+    b = (await blk()) || {};
+    T('picking another load on the card adds the load to the differences, and the line above the button names it', b.items.length === 3 && b.items[2] === 'Load picked: was ' + FMJ + ', now ' + loads[1].t && b.will === will(100, PST, loads[1].t), { items: b.items, will: b.will, loads: loads.slice(0, 3) });
+    await page.selectOption('#gsx-z-load', loads[0].v); await page.waitForTimeout(450);
+    // the card on another zero distance than the record
+    await sideChip('200 yd');
+    b = (await blk()) || {};
+    T('with the card on another zero distance, it says which one the record is for, and the button names the distance it would record',
+      b.t.includes(' | This card is showing a 200 yd zero. The record is for 100 yd. | ') && b.rec === 'Replace with a new 200 yd zero' && b.items.length === 2 && b.will === will(200, PST, FMJ), b);
+    // a day that cannot be right
+    const bad = [];
+    for (const d of [days.next, '', '0202-12-06']) { await page.fill('#gsx-zd-day', d); await key('#gsx-zd-rec'); bad.push((await blk()) || {}); }
+    T('a day still to come or a year typed short records nothing and says the day cannot be right; with no day it asks for one; both drawn as a warning on the message and the box',
+      bad.every((x, i) => x.msg === (i === 1 ? '' : 'That day cannot be right. ') + 'Pick the day you zeroed: today or an earlier day.' && x.msgCol === WARN && x.day.bad === 'true,gsx-zd-msg' && x.day.border === WARN && x.keep === null) && ((await rec('winchester-xpr')).zd || {}).at === days.today && ((await rec('winchester-xpr')).zd || {}).d === 100,
+      bad.map(x => [x.msg, x.msgCol, x.day && x.day.bad, x.day && x.day.border]));
+    await page.fill('#gsx-zd-day', days.earlier);
+    const bTyped = (await blk()) || {};
+    T('picking a day takes the warning off the box and the message', bTyped.day.bad === ',' && bTyped.day.border !== WARN && bTyped.msg === '', bTyped.day);
+    // with a record on file, the first press asks
+    await key('#gsx-zd-rec');
+    b = (await blk()) || {};
+    T('with a record on file the first press asks first: it says what is replaced by what, as a warning, and nothing is written yet',
+      b.msg === 'This replaces your 100 yd zero shot ' + nice(days.today) + ' with a 200 yd zero shot ' + nice(days.earlier) + '. Do it only after you have zeroed the setup shown here at the range. Press Replace it to go on.' &&
+      b.msgCol === WARN && b.rec === 'Replace it' && b.keep === 'Keep the record' && b.rm === null && b.will === null && b.focus === 'gsx-zd-rec' && ((await rec('winchester-xpr')).zd || {}).d === 100, b);
+    await key('#gsx-zd-keep');
+    b = (await blk()) || {};
+    T('Keep the record leaves it as it was, says so, and puts focus back on the button beside it',
+      b.msg === 'Nothing was changed.' && b.msgCol === GREY && b.rec === 'Replace with a new 200 yd zero' && b.focus === 'gsx-zd-rec' && !!b.rm && ((await rec('winchester-xpr')).zd || {}).d === 100, b);
+    // the record changed in another tab while this card asks: the question is dropped and the card shows the record as it now is
+    const setZd = (d, at) => aux.evaluate(([k, d, at]) => { const a = JSON.parse(localStorage.getItem(k)); a['winchester-xpr'].zd.d = d; a['winchester-xpr'].zd.at = at; localStorage.setItem(k, JSON.stringify(a)); }, [K10, d, at]);
+    await key('#gsx-zd-rec');
+    const armedB = ((await blk()) || {}).rec;
+    await setZd(300, days.earlier); await page.waitForTimeout(700);
+    b = (await blk()) || {};
+    T('a record changed in another tab while the card asks drops the question, and the card shows the record as it now is',
+      armedB === 'Replace it' && b.msg === '' && b.rec === 'Replace with a new 200 yd zero' && b.keep === null && b.t.includes('On record: 300 yd zero, shot ' + nice(days.earlier) + '.'), { armedB, b });
+    await setZd(100, days.today); await page.waitForTimeout(700);
+    await key('#gsx-zd-rec'); await key('#gsx-zd-rec');
+    b = (await blk()) || {}; r = (await rec('winchester-xpr')) || {};
+    T('pressed twice, Replace records the setup on screen, the distance the card is on and the day picked',
+      !b.warn && !b.items.length && b.t.includes('On record: 200 yd zero, shot ' + nice(days.earlier) + '. Load picked on the card: ' + FMJ + '. | ' + AMMO_REC() + ' | ' + SAME + ' | ') && !/This card is showing/.test(b.t) &&
+      b.msg === 'Recorded: 200 yd zero, shot ' + nice(days.earlier) + '.' && r.zd.at === days.earlier && r.zd.d === 200 && r.zd.hold[0].id === 'o:ba-op-pst' && r.zd.hold[2].id === 'ba-rg-high', { b, r });
+    T('the settings of the card and the record are kept side by side, each with its own day', Object.keys(r).sort().join() === 'at,s,zd' && r.at === days.today && JSON.stringify(r.s) === '{"308win|22":{"z":200}}', r);
+    let pic = await picture();
+    T('the saved picture carries the day of the zero when the card is on the recorded setup and distance', pic.last === 'Made with Gunsemble · ' + days.today + " · owner's record: zeroed " + nice(days.earlier) && pic.fits, pic);
+    // Forget my settings leaves the record
+    await page.click('[aria-label="Zero and holdover card"] button.gsx-own-forget'); await page.waitForTimeout(450);
+    b = (await blk()) || {}; r = (await rec('winchester-xpr')) || {};
+    const fg = await page.evaluate(() => { const f = document.querySelector('[aria-label="Zero and holdover card"] button.gsx-own-forget'); return f ? f.getAttribute('aria-disabled') : 'gone'; });
+    T('Forget my settings puts the card back on its own figures and keeps the zero on record, and says so',
+      (await keptLine()) === 'Forgotten. The card is back on its own figures. Your zero on record is still kept.' && Object.keys(r).join() === 'zd' && r.zd.d === 200 && fg === 'true' && b.t.includes(' | This card is showing a 100 yd zero. The record is for 200 yd. | ') && b.rec === 'Replace with a new 100 yd zero', { kept: await keptLine(), r, fg, b });
+    pic = await picture();
+    T('and the picture of a card on another distance does not carry the record\'s day', pic.last === 'Made with Gunsemble · ' + days.today, pic);
+    await closeCard();
+    // after a reload the rifle as listed has no scope on it: not the setup on record
+    await reload(); await openFa('winchester-xpr');
+    s = await sum();
+    T('the record is still there after a reload, and the rifle as listed (no scope on the build) is not the setup on record', !!s && s.t === notSame('sight', 200), s);
+    await setPick('optic', 'ba-op-pst'); await setPick('rings', 'ba-rg-high');
+    s = await sum();
+    T('putting the same scope and rings back on the build matches the record again', !!s && s.t === 'Zero on record: 200 yd, shot ' + nice(days.earlier) + ' | Same scope, scope base, scope rings, barrel and muzzle device on screen as recorded, and the same load picked. Gunsemble cannot see the gun itself.', s);
+    // the owner file, and the file it saves
+    await page.evaluate(() => { const x = [...document.querySelectorAll('section[aria-label="Ammo and performance"] button')].find(x => x.innerText.trim() === 'Owner file'); if (x) x.click(); }); await page.waitForTimeout(700);
+    const of = await page.evaluate(async () => {
+      const d = document.querySelector('[aria-label="Owner file"] #gsx-o-zero'), blobs = [], cou = URL.createObjectURL;
+      URL.createObjectURL = function (b) { blobs.push(b); return cou.apply(this, arguments); };
+      try { const sv = [...document.querySelectorAll('[aria-label="Owner file"] button')].find(x => x.innerText.trim() === 'Save owner file'); if (sv) sv.click(); await new Promise(r => setTimeout(r, 600)); } finally { URL.createObjectURL = cou; }
+      const html = blobs.length ? await blobs[blobs.length - 1].text() : '';
+      return { dlg: d ? d.innerText.replace(/\n+/g, ' | ').trim() : null, row: (/<tr><th>Zero on record<\/th><td>(.*?)<\/td><\/tr>/.exec(html) || [])[1] || null, n: blobs.length };
+    });
+    const NOTE = 'Gunsemble had not tied this zero record to one gun when this file was made, so it may be for another Winchester XPR.';
+    T('the owner file shows the zero on record, and the file it saves lists the setup it was shot with and that the record was shared by unsaved builds',
+      of.dlg === 'ZERO ON RECORD | 200 yd, shot ' + nice(days.earlier) + '. Ammunition you zeroed with: not added (you can add it on the zero card). Load picked on the zero card: ' + FMJ + '. It goes into the owner file when you save it.' &&
+      of.row === '200 yd, shot ' + nice(days.earlier) + '. Recorded with: Scope: ' + PST + '; Scope base: ' + XPRBASE + '; Scope rings: High Picatinny rings; Barrel: Sporter contour, 22&quot;; Muzzle device: none; Load picked in Gunsemble: ' + FMJ + '. ' + NOTE, of);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    // remove it, from the keyboard
+    await zeroCard(); await key('#gsx-zd-rm');
+    b = (await blk()) || {};
+    T('Remove takes the record off the device and the card offers to record again; the button stays, greyed out, with focus on it',
+      b.t.startsWith(OPEN) && b.msg === 'Record removed.' && !!b.rm && b.rm.off && b.focus === 'gsx-zd-rm' && b.rec === 'Record my 100 yd zero' && (await lsGet(K10)) === null, { b, ls: await lsGet(K10) });
+    await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+    T('pressing the greyed-out button again does nothing', (((await blk()) || {}).msg) === 'Record removed.' && (await lsGet(K10)) === null, await blk());
+    // a browser that keeps nothing
+    await page.evaluate(() => { window.__gsxSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('blocked'); }; });
+    let blocked = {};
+    try { await key('#gsx-zd-rec'); blocked = (await blk()) || {}; }
+    finally { await page.evaluate(() => { Storage.prototype.setItem = window.__gsxSetItem; delete window.__gsxSetItem; }); }
+    T('when the browser will not keep the record, the card says so as a warning and shows none', blocked.msg === 'This browser is not letting Gunsemble save the record.' && blocked.msgCol === WARN && blocked.rec === 'Record my 100 yd zero' && blocked.t.startsWith(OPEN) && (await lsGet(K10)) === null, blocked);
+    await closeCard();
+    T('with the record gone, the build summary says nothing about one', (await sum()) === null, await sum());
+    // a record made on another load than the first listed: Forget then puts the card on the first, and says so
+    await zeroCard();
+    await page.selectOption('#gsx-z-load', loads[1].v); await page.waitForTimeout(450);
+    await key('#gsx-zd-rec');
+    await page.click('[aria-label="Zero and holdover card"] button.gsx-own-forget'); await page.waitForTimeout(450);
+    b = (await blk()) || {};
+    T('Forget after a zero recorded with another load says the card is back on the first load listed, and the record then differs in its load',
+      (await keptLine()) === 'Forgotten. The card is back on its own figures. They use the first load listed, not the load picked for your zero on record. Your zero on record is still kept.' && JSON.stringify(b.items) === JSON.stringify(['Load picked: was ' + loads[1].t + ', now ' + FMJ]), { kept: await keptLine(), items: b.items });
+    await key('#gsx-zd-rec'); await key('#gsx-zd-rec');
+    T('and the next Record leaves no stale "Forgotten" line', /^What you set on this card is saved on this device only/.test(await keptLine()), await keptLine());
+    await closeCard();
+    // the rifle as listed again (no sight): a record made so cannot follow a sight, and says so on the card and in the summary
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await setPick('optic', null);
+    await zeroCard(); await key('#gsx-zd-rec');
+    b = (await blk()) || {};
+    T('recorded with no sight on the build, the card keeps saying the record cannot follow a sight, and does not name one',
+      b.t.startsWith('YOUR ZERO | On record: 100 yd zero, shot ' + nice(days.today) + '. Load picked on the card: ' + FMJ + '. | ' + AMMO_REC() + ' | The build on screen has the same barrel and muzzle device as when you recorded, and the same load picked on this card. | ' + CAVEAT +
+        ' | This record was made with no optic or sights on the build, so it cannot follow your sight. Add yours to the build and record again. | '), b);
+    await closeCard();
+    s = await sum();
+    T('the summary says so too', !!s && s.t === 'Zero on record: 100 yd, shot ' + nice(days.today) + ' | Same barrel and muzzle device on screen as recorded, and the same load picked; no sight was on the build when you recorded. Gunsemble cannot see the gun itself.', s);
+    await setPick('optic', 'ba-op-vxf');
+    await zeroCard();
+    b = (await blk()) || {};
+    T('with a scope added later, the card names it as the difference and says how to record it if it is the one zeroed',
+      JSON.stringify(b.items) === JSON.stringify(['Sight: was none on the build, now ' + VXF]) && b.t.includes(' | This record was made with no sight on the build. If the sight shown here is the one you zeroed with, record again and pick the day you zeroed. | '), b);
+    await closeCard();
+    // a record dated ahead of the device's clock (set back since it was made): not shown, and Forget my settings keeps it
+    const ahead = await page.evaluate(([k, d]) => { const a = JSON.parse(localStorage.getItem(k) || '{}'); return Object.assign({}, a['winchester-xpr'].zd, { at: d }); }, [K10, days.ahead]);
+    await aux.evaluate(([k, today, zd]) => { const a = JSON.parse(localStorage.getItem(k) || '{}'); a['winchester-xpr'] = { at: today, s: { '308win|22': { z: 200 } }, zd }; localStorage.setItem(k, JSON.stringify(a)); }, [K10, days.today, ahead]);
+    await page.waitForTimeout(700);
+    await zeroCard();
+    b = (await blk()) || {}; const sAhead = await sum();
+    await page.click('[aria-label="Zero and holdover card"] button.gsx-own-forget'); await page.waitForTimeout(450);
+    T('a record dated ahead of the device\'s clock is not shown, and Forget my settings keeps it as it was',
+      b.t.startsWith(OPEN) && sAhead === null && /^Forgotten\./.test(await keptLine()) && JSON.stringify((await kept10())['winchester-xpr']) === JSON.stringify({ zd: ahead }), { t: b.t, sAhead, kept: await keptLine(), rec: (await kept10())['winchester-xpr'] });
+    await closeCard();
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', '{}'));
+    await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+  } catch (e) { all.push({ g: 'zd', name: 'zd checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  // helpers for zd2 and zd3, which open platforms with no listing
+  const zd2Helpers = blk => {
+    const plat = async id => { await page.evaluate(async i => { await window.__gs.ue.getState().openPlatform(i); }, id); await page.waitForTimeout(1300); await openSummary(); };
+    const clear = () => page.evaluate(k => localStorage.removeItem(k), K10);
+    const stored = async gun => ((await kept10())[gun] || {}).zd || null;
+    const cart = async k => { if (await page.$('#gsx-cart-pick')) { await page.selectOption('#gsx-cart-pick', k); await page.waitForTimeout(600); } };
+    const nudge = async n => { await page.evaluate(n => { const st = window.__gs.ue.getState(); for (let i = 0; i < Math.abs(n); i++) st.nudge('optic', n > 0 ? 1 : -1); }, n); await page.waitForTimeout(450); };
+    const opticAt = () => page.evaluate(() => { const st = window.__gs.ue.getState(), p = (st.assembly.parts || []).filter(x => x.slot === 'optic' && x.travel)[0]; return { off: (st.build.offsets || {}).optic || 0, travel: p ? p.travel : null }; });
+    // presses Record (twice where a record is on file: the first press only asks)
+    const record = async presses => { await zeroCard(); for (let i = 0; i < (presses || 1); i++) await page.focus('#gsx-zd-rec').then(() => page.keyboard.press('Enter')).then(() => page.waitForTimeout(450)); const b = (await blk()) || {}; await closeCard(); return b; };
+    const tidy = async () => { await clear(); await page.evaluate(() => localStorage.setItem('gunsemble:cartridge-picks', '{}')); await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null })); };
+    return { plat, clear, stored, cart, nudge, opticAt, record, tidy };
+  };
+  if (run('zd2')) try {
+    const T = (name, cond, info) => all.push({ g: 'zd2', name, ok: !!cond, got: cond ? undefined : info });
+    const { nice, blk, sum, key, days: dayList, srcHosts, CHECK, notSame } = zdHelpers();
+    const { plat, clear, stored, cart, nudge, opticAt, record, tidy } = zd2Helpers(blk);
+    const days = await dayList();
+    // an AR with no listing: the record is filed under the platform; the optic slid along its rail is followed
+    await clear(); await plat('ar15');
+    let b = await record(), z = await stored('ar15');
+    const zcAr = z ? z.d : null;
+    T('a build with no listing says its record is for every such build of the platform, and follows the optic, barrel, muzzle device and load',
+      b.t.endsWith('Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved AR-15 rifle builds that have no firearm listing. To give each gun its own record, save each gun as a build (Save build, at the top of the screen or under More).') && b.t.includes('The build on screen has the same optic, barrel and muzzle device as when you recorded, and the same load picked on this card.') && !!z && z.hold.map(e => e.k).join() === 'sight,barrel,muzzle', { b, z });
+    await nudge(-3);
+    let s = await sum();
+    T('sliding the optic 3 rail slots back is a difference of its own, with no sources (no source read says what that does to a zero)', !!s && s.t === notSame('optic position', zcAr) && !(await srcHosts('section[aria-label="Ammo and performance"]')).length, s);
+    await zeroCard(); b = (await blk()) || {};
+    T('the card counts the slots and asks for a check, without saying such a change moves the shots',
+      JSON.stringify(b.items) === JSON.stringify(['Optic position: 3 rail slots further back than when you recorded']) && b.t.includes(' | ' + CHECK + ' | ') && !/Changes like these/.test(b.t), b);
+    await key('#gsx-zd-rec'); await key('#gsx-zd-rec');
+    z = await stored('ar15'); await closeCard();
+    T('recorded there, the record keeps the place with the optic', !!z && JSON.stringify(z.hold[0]) === JSON.stringify({ k: 'sight', l: 'Optic', id: 'o:op-510c', n: 'Holosun HS510C', o: -3 }), z && z.hold[0]);
+    await nudge(5); const s5 = await sum(); await nudge(-5); const sBack = await sum();
+    T('slid away from there it differs, slid back it matches again', !!s5 && s5.t === notSame('optic position', zcAr) && !!sBack && /^Zero on record: /.test(sBack.t), [s5, sBack]);
+    T('the setup line of the saved owner file says where on the rail the optic was',
+      /^Optic: Holosun HS510C \(3 rail slots back from where the build first puts it\); /.test(await page.evaluate(() => { const g = window.__gs, t = g.o2.t, st = g.ue.getState(), x = t.zdFor(st.def, st.build); return x ? t.zdSetup(x.zd) : ''; })), null);
+    await setPick('optic', null);
+    s = await sum();
+    T('taking the optic off an AR leaves its iron sights: the summary names the sight as what differs', !!s && s.t === notSame('sight', zcAr), s);
+    b = await record(2); z = await stored('ar15');
+    T('recorded with iron sights, the record follows the handguard their front sight clamps to', !!z && z.hold.map(e => e.k).join() === 'sight,seat:handguard,barrel,muzzle' && b.t.includes('The build on screen has the same iron sights, handguard, barrel and muzzle device as when you recorded, and the same load picked on this card.'), { z, t: b.t });
+    // a carbine: slid forward, the optic stands on the handguard's rail, so the handguard is followed
+    await clear(); await plat('pcc');
+    await setPick('handguard', 'pc-hg-cap');
+    const tr = await opticAt();
+    await nudge(tr.travel ? tr.travel.max : 0);
+    const at = await opticAt();
+    b = await record(); z = await stored('pcc');
+    T('on a carbine with the optic slid to the front of its rail, the record follows the handguard under it', at.off > 0 && !!z && z.hold.map(e => e.k).join() === 'sight,seat:handguard,barrel,muzzle' && z.hold[0].o === at.off, { at, z });
+    await setPick('handguard', 'pc-hg-long'); const sLong = await sum();
+    await setPick('handguard', 'pc-hg-cap'); const sCap = await sum();
+    T('another handguard is then a difference, and the same one matches again', !!sLong && sLong.t === notSame('handguard', z.d) && !!sCap && /^Zero on record: /.test(sCap.t), [sLong, sCap]);
+    // a revolver: the frame under the optic mount is followed
+    await clear(); await plat('revolver');
+    await setPick('opticMount', 'rv-om-strap'); await setPick('optic', 'po-507c');
+    if (!(await page.$('section[aria-label="Ammo and performance"] button.gsx-btn.p'))) await cart('357mag');
+    await record(); z = await stored('revolver');
+    T('on a revolver the record follows the optic, its mount, the frame and the barrel', !!z && z.hold.map(e => e.k).join() === 'sight,seat:opticMount,seat:frame,barrel', z && z.hold.map(e => e.k));
+    await setPick('frame', 'rv-frame-large'); s = await sum();
+    T('another frame is a difference', !!s && s.t === notSame('frame', z.d), s);
+    // with iron sights: an optic mount on the top strap takes the place of an adjustable rear sight, not of a fixed one
+    await clear(); await setPick('optic', null); await setPick('opticMount', null); await setPick('frame', 'rv-frame-medium'); await setPick('sights', 'rv-sight-red');
+    await record(); z = await stored('revolver');
+    await setPick('opticMount', 'rv-om-strap'); const sAdj = await sum(); await setPick('opticMount', null);
+    await clear(); await setPick('sights', 'rv-sight-fixed');
+    await record(); const zFix = await stored('revolver');
+    await setPick('opticMount', 'rv-om-strap'); const mFix = await page.evaluate(() => window.__gs.ue.getState().build.picks.opticMount || null); await setPick('opticMount', null);
+    T('with an adjustable rear sight the record follows the optic mount that would take its place, and a mount put on is a difference; a record with a fixed rear sight (which takes no mount) does not name one',
+      !!z && z.hold.map(e => e.k).join() === 'sight,seat:opticMount,seat:frame,barrel' && !!sAdj && sAdj.t === notSame('optic mount', z.d) && !!zFix && zFix.hold.map(e => e.k).join() === 'sight,seat:frame,barrel' && mFix === null,
+      { z: z && z.hold.map(e => e.k), sAdj, zFix: zFix && zFix.hold.map(e => e.k), mFix });
+    // a lever gun: the receiver is followed
+    await clear(); await plat('lever'); await cart('4570');
+    await record(); z = await stored('lever');
+    await setPick('receiver', 'lv-rcv-large-brass'); s = await sum();
+    T('on a lever gun the record follows the receiver, and another receiver is a difference', !!z && z.hold.map(e => e.k).join() === 'sight,seat:receiver,barrel,muzzle' && !!s && s.t === notSame('receiver', z.d), { z: z && z.hold.map(e => e.k), s });
+    // a pump shotgun with a barrel that takes choke tubes, and a red dot on a receiver rail
+    await clear(); await plat('shotgun');
+    await setPick('barrel', 'sg-bbl-28vr'); await setPick('opticMount', 'sg-om-rail'); await setPick('optic', 'op-510c'); await cart('12ga');
+    b = await record(); z = await stored('shotgun');
+    T('on a pump shotgun the record follows the optic, its mount, the barrel and the choke tube', !!z && z.hold.map(e => e.k).join() === 'sight,seat:opticMount,barrel,choke' && b.t.includes('The build on screen has the same optic, optic mount, barrel and choke tube as when you recorded, and the same load picked on this card.'), { z: z && z.hold, t: b.t });
+    await setPick('choke', 'sx-moss-accu-choke-full');
+    s = await sum();
+    T('a choke tube screwed in is a difference, and the summary cites the page on choke tubes and point of impact', !!s && s.t === notSame('choke tube', z.d) && (await srcHosts('section[aria-label="Ammo and performance"]')).join() === 'www.fieldandstream.com', { s, links: await srcHosts('section[aria-label="Ammo and performance"]') });
+    await zeroCard(); b = (await blk()) || {};
+    // (since round 13 the line on the ammunition a zero was shot with cites the page on other ammunition, beside it)
+    const cardHosts = await srcHosts('[aria-label="Zero and holdover card"] section[aria-label="Your zero"] .gsx-item.warn'), amHosts = await srcHosts('#gsx-zd-amrow');
+    T('the card names the choke tube as it was and as it is, and cites the page on choke tubes beside it (not the pages on other parts)', b.items.length === 1 && /^Choke tube: was none, now \S/.test(b.items[0]) && cardHosts.join() === 'www.fieldandstream.com' && amHosts.join() === 'www.shootingillustrated.com', { items: b.items, cardHosts, amHosts });
+    await closeCard();
+    // the optic taken off: only the bead is left, the zero card cannot open, and the record is still within reach
+    await setPick('choke', null); await setPick('optic', null);
+    s = await sum();
+    const rmBtn = await page.$('#gsx-zd-sum-rm');
+    T('with only the bead left the summary still shows the record, says the sight is not the same and that a bead has no zero to set, cites nothing, and offers Remove',
+      !!s && s.t === 'This build is not the setup you zeroed with | Not the same: sight. The sight on this build is a bead, which has no zero to set. | Remove this record' && !!rmBtn && !(await srcHosts('section[aria-label="Ammo and performance"]')).length, s);
+    await key('#gsx-zd-sum-rm');
+    s = await sum();
+    const foc = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    T('Remove there takes the record off, says so in a live region, and keeps focus on the greyed-out button', !!s && s.t === 'No zero on record | The record shared by all unsaved 12 gauge shotgun builds that have no firearm listing was removed. | Remove this record | Record removed.' && foc === 'gsx-zd-sum-rm' &&
+      (await page.evaluate(() => [document.querySelector('#gsx-zd-sum-rm').getAttribute('aria-disabled'), document.querySelector('#gsx-zd-sum-msg').getAttribute('role')].join())) === 'true,status' && !(await stored('shotgun')), { s, foc });
+    await tidy();
+  } catch (e) { all.push({ g: 'zd2', name: 'zd2 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  if (run('zd3')) try {
+    const T = (name, cond, info) => all.push({ g: 'zd3', name, ok: !!cond, got: cond ? undefined : info });
+    const { blk, sum, key, notSame } = zdHelpers();
+    const { plat, clear, stored, cart, record, tidy } = zd2Helpers(blk);
+    let b, s, z;
+    // an over/under: the choke tubes are followed; the action drawn open is not a change of setup
+    await clear(); await plat('breakaction');
+    await setPick('optic', 'po-507c'); await cart('12ga');
+    await record(); z = await stored('breakaction');
+    await setPick('action', 'ou-act-open'); const sOpen = await sum(); await setPick('action', 'ou-act-closed');
+    await setPick('chokes', 'ou-ck-briley'); s = await sum();
+    T('on an over/under the record follows the rib-mounted dot, the barrel set and the choke tubes; the action drawn open is no difference, other tubes are',
+      !!z && z.hold.map(e => e.k).join() === 'sight,barrel,choke' && !!sOpen && /^Zero on record: /.test(sOpen.t) && !!s && s.t === notSame('choke tubes', z.d), { z: z && z.hold.map(e => e.k), sOpen, s });
+    // a record edited by hand, with part kinds named like Object.prototype members and such a cartridge key
+    await clear(); await plat('ar15');
+    b = await record();
+    await page.evaluate(k => { const a = JSON.parse(localStorage.getItem(k)); a.ar15.zd.hold.push({ k: '__proto__', l: 'X', id: 'x', n: 'x' }, { k: 'constructor', l: 'X', id: 'x', n: 'x' }); a.ar15.zd.cart = 'constructor'; localStorage.setItem(k, JSON.stringify(a)); }, K10);
+    await plat('pistol'); await plat('ar15');
+    s = await sum();
+    const len = await page.evaluate(() => document.body.innerText.length);
+    T('a record edited by hand does not break the page: unknown kinds are left out and the odd cartridge reads as another load', !!s && /^This build is not the setup you zeroed with \| Not the same: load picked\. /.test(s.t) && len > 2000, { s, len });
+    // a record edited by hand to hold another set of parts: only what both hold is called the same, by the names on screen
+    await clear(); await plat('ar15');
+    await record();
+    await page.evaluate(k => { const a = JSON.parse(localStorage.getItem(k)), h = a.ar15.zd.hold; a.ar15.zd.hold = [h[0], Object.assign({}, h[1], { l: 'Tube' }), { k: 'seat:frame', l: 'Frame', id: 'f1', n: 'Some frame' }]; localStorage.setItem(k, JSON.stringify(a)); }, K10);
+    await plat('pistol'); await plat('ar15');
+    s = await sum();
+    await zeroCard(); await key('#gsx-zd-rec'); b = (await blk()) || {}; await closeCard();
+    T('a record edited by hand to hold other kinds of part: the summary calls the same only what both hold, by the names on screen, and Record asks before replacing it',
+      !!s && /^Zero on record: \d+ yd, shot [^|]+ \| Same optic and barrel on screen as recorded, and the same load picked\. Gunsemble cannot see the gun itself\.$/.test(s.t) && /^This replaces your \d+ yd zero shot /.test(b.msg || ''), { s, msg: b.msg });
+    // a cartridge pick edited by hand to name no cartridge is not used
+    await page.evaluate(() => { localStorage.setItem('gunsemble:cartridge-picks', JSON.stringify({ bolt: 'constructor' })); window.__gs.gsxStore().setState({ cartPick: null }); });
+    await plat('bolt');
+    const chH = await page.evaluate(() => { const g = window.__gs, st = g.ue.getState(), c = g.o2.t.chamber(st.def, st.build); return { key: c.key, from: c.from }; });
+    const lenH = await page.evaluate(() => document.body.innerText.length);
+    T('a cartridge pick edited by hand to name no cartridge is not used, and the page still draws', chH.key !== 'constructor' && chH.from !== 'owner' && lenH > 2000, { chH, lenH });
+    await tidy();
+  } catch (e) { all.push({ g: 'zd3', name: 'zd3 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  // ---------------------------------------------------------------- the parts a zero record follows, against the 3D model (round 11)
+  // Their own groups. "seat" (about two minutes): on each of the 14 platforms, with a red dot (and a scope or other
+  // magnified optic where the platform offers one), from the build as it opens and from each option of the part the
+  // optic mounts on, every other slot is changed one option at a time. Whenever the 3D model then draws the optic
+  // somewhere else (the middle of its glass more than 0.5 mm higher or lower, more than 2 mm along the bore, or not
+  // drawn at all), the record's part list must report a difference. An optic counts as placed only when the model
+  // stands it on something (an optic with nothing to stand on is left on the bore line). The over/under's Action slot
+  // only draws the gun open or closed, so it is not changed here (irons2 checks that it is not reported). "seat2" (about two
+  // minutes): the same sweep with the optic slid to each end of its rail, and builds with many slots set at random,
+  // where any two builds the record cannot tell apart must have the optic in the same place. "seat3" (the long guns
+  // and the revolver) and "seat4" (the pistols), about a minute and a half each: the sweep once from each option of
+  // the part the optic mounts on (mounts, rails, bases, plates, slides).
+  const seatSweep = (id, kind, mount, end) => page.evaluate(async ([id, kind, mount, end]) => {
+    const g = window.__gs, t = g.o2.t, st = () => g.ue.getState();
+    await st().openPlatform(id);
+    await new Promise(r => setTimeout(r, 500));
+    if (!st().def || st().def.id !== id) return { err: 'not opened' };
+    const def = st().def, slot = k => def.slots.find(s => s.id === k);
+    const norm = p => JSON.stringify(Object.keys(p).filter(k => p[k] != null).sort().map(k => [k, p[k]]));
+    const optic = () => ((st().assembly || {}).parts || []).filter(p => p.slot === 'optic' && p.at && isFinite(p.at[1]))[0];
+    const pos = window.__gsxWhere;
+    const os = slot('optic'); if (!os) return { err: 'no optic slot' };
+    const tags = o => o.tags || [], kinds = { dot: o => tags(o).includes('dot'), scope: o => tags(o).includes('scope'), magnified: o => tags(o).includes('magnified') && !tags(o).includes('scope'), first: () => true };
+    const want = os.options.filter(kinds[kind])[0];
+    if (!want) return { none: true };
+    if (mount) st().setPick(mount[0], mount[1]);
+    st().setPick('optic', want.id);
+    if (!pos()) {
+      // a mount or an optic-cut part where the platform needs one (with the given mount kept)
+      const cands = ['opticMount', 'rail', 'slide', 'handguard', 'scopeBase'].filter(k => slot(k) && !(mount && mount[0] === k));
+      outer: for (const k of cands) for (const o of slot(k).options) { st().setPick(k, o.id); if (mount) st().setPick(mount[0], mount[1]); st().setPick('optic', want.id); if (pos()) break outer; }
+    }
+    if (!pos() || st().build.picks.optic !== want.id || (mount && st().build.picks[mount[0]] !== mount[1])) return { skip: true };
+    if (end) {
+      // slide the optic to one end of its rail
+      const tr = optic().travel; if (!tr) return { skip: true, still: true };
+      const goal = end === 'min' ? tr.min : tr.max;
+      for (let i = 0; i < 80 && (st().build.offsets || {}).optic !== goal; i++) st().nudge('optic', goal > ((st().build.offsets || {}).optic || 0) ? 1 : -1);
+      if (((st().build.offsets || {}).optic || 0) !== goal || !pos()) return { err: 'could not slide the optic to ' + goal };
+    }
+    const base = { pos: pos(), picks: Object.assign({}, st().build.picks), key: norm(st().build.picks), off: (st().build.offsets || {}).optic || 0, code: st().code(), hold: t.zdHold(st().def, st().build) };
+    const restore = async () => {
+      for (let pass = 0; pass < 4 && norm(st().build.picks) !== base.key; pass++)
+        Object.keys(Object.assign({}, base.picks, st().build.picks)).forEach(k => { if ((st().build.picks[k] || null) !== (base.picks[k] || null)) st().setPick(k, base.picks[k] || null); });
+      if (norm(st().build.picks) === base.key && ((st().build.offsets || {}).optic || 0) === base.off) return 0;
+      await st().openCode(base.code); // the app's own rules would not let the picks go back one by one
+      return norm(st().build.picks) === base.key ? 1 : 2;
+    };
+    const rec = { cart: 'x', load: 'y', ln: 'l', hold: base.hold };
+    let n = 0, moved = 0, reopened = 0, lost = 0; const bad = [], movers = {};
+    for (const sl of def.slots) {
+      if (sl.id === 'optic') continue; // another optic is always a difference: its own entry says so
+      if (id === 'breakaction' && sl.id === 'action') continue; // the gun drawn open or closed, not a part (irons2 checks it is not reported)
+      const opts = sl.options.map(o => o.id).concat(sl.optional ? [null] : []);
+      for (const oid of opts) {
+        if ((base.picks[sl.id] || null) === oid) continue;
+        st().setPick(sl.id, oid); n++;
+        const p = pos(), diff = t.zdDiff(rec, { cart: 'x', load: 'y', ln: 'l', hold: t.zdHold(st().def, st().build) });
+        const mv = !p || Math.abs(p[1] - base.pos[1]) > 0.5 || Math.abs(p[0] - base.pos[0]) > 2;
+        if (mv) { moved++; movers[sl.id] = 1; }
+        if (mv && !diff.length) bad.push(sl.id + '=' + oid + ': optic ' + JSON.stringify(base.pos) + ' -> ' + JSON.stringify(p));
+        const r = await restore(); if (r === 1) reopened++; if (r === 2) lost++;
+      }
+    }
+    return { optic: want.id, off: base.off, keys: base.hold.map(e => e.k), labels: base.hold.map(e => e.l), names: base.hold.map(e => e.n), n, moved, movers: Object.keys(movers), bad, reopened, lost };
+  }, [id, kind, mount, end]);
+  const SEAT_PLATS = ['ar15', 'ak', 'bolt', 'lever', 'rimfire', 'classic', 'shotgun', 'breakaction', 'pcc', 'bullpup', 'm1911', 'revolver', 'pistol', 'hammer'];
+  // Where the 3D model draws the optic: the middle of its glass (the part's place plus the middle of the glass in the
+  // part's own shape), in mm, or null when no optic is picked or it is not placed. A part placed on the bore line
+  // has nothing to stand on, except on the over/under, whose rib-mounted dot carries its place in its own shape.
+  const seatWhereInstall = () => page.evaluate(() => {
+    const cache = new WeakMap();
+    window.__gsxWhere = () => {
+      const st = window.__gs.ue.getState();
+      const p = ((st.assembly || {}).parts || []).filter(x => x.slot === 'optic' && x.at && isFinite(x.at[1]))[0];
+      if (!p || !st.build.picks.optic) return null;
+      if (!(Math.abs(p.at[1]) >= 1) && st.def.id !== 'breakaction') return null;
+      const items = (p.geo || []).filter(it => it && it.geo && it.geo.attributes && it.geo.attributes.position), glass = items.filter(it => it.mat === 'glass'), use = glass.length ? glass : items;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      use.forEach(it => { let b = cache.get(it.geo); if (!b) { it.geo.computeBoundingBox(); const bb = it.geo.boundingBox; b = [bb.min.x, bb.max.x, bb.min.y, bb.max.y]; cache.set(it.geo, b); } x0 = Math.min(x0, b[0]); x1 = Math.max(x1, b[1]); y0 = Math.min(y0, b[2]); y1 = Math.max(y1, b[3]); });
+      const cx = x1 >= x0 ? (x0 + x1) / 2 : 0, cy = y1 >= y0 ? (y0 + y1) / 2 : 0, y = p.at[1] + cy;
+      return Math.abs(y) >= 1 ? [Math.round((p.at[0] + cx) * 10) / 10, Math.round(y * 10) / 10] : null;
+    };
+  });
+  // the part each platform's optic mounts on, where it has one: the sweep starts once from each of its options
+  const SEAT_MOUNT = { ak: 'opticMount', bolt: 'scopeBase', lever: 'rail', rimfire: 'rail', classic: 'opticMount', shotgun: 'opticMount', revolver: 'opticMount', m1911: 'opticPlate', pistol: 'slide', hammer: 'slide' };
+  // ---------------------------------------------------------------- round 12: a record for each saved build
+  // Which saved build is on screen (link), and the records kept with it on the zero card, in the build summary and
+  // in the owner file (link2). Each group puts back what it found on the device.
+  const linkHelpers = () => {
+    // the saved build on screen: its name, then " =" when the build is only the same as it (not opened, saved or
+    // picked here) and " *" when the build on screen has changes not saved; "amb: A | B" when it is the same as two
+    // or more saved builds and none is picked
+    const S = () => page.evaluate(() => { const s = window.__gs.o2.t.savedOnScreen(); return !s ? null : s.amb ? 'amb: ' + s.amb.map(x => x.label).join(' | ') : s.name + (s.pin ? '' : ' =') + (s.exact ? '' : ' *'); });
+    const act = async (f, a, ms) => { await page.evaluate(f, a); await page.waitForTimeout(ms == null ? 1200 : ms); };
+    const save = name => act(n => { window.__gs.Sf.getState().save(n, undefined, 'owned'); }, name, 400);
+    const ids = () => page.evaluate(() => Object.fromEntries(window.__gs.Sf.getState().builds.map(b => [b.name, b.id])));
+    const restore = async name => { const m = await ids(); await act(async id => { await window.__gs.Sf.getState().restore(id); }, m[name], 1600); await openSummary(); };
+    const pick = (slot, id) => act(([a, b]) => window.__gs.ue.getState().setPick(a, b), [slot, id], 900);
+    const KEYS = ['gunsemble:zero-records', 'gunsemble:zero-setup', 'gunsemble:owner-records', 'gunsemble:records-missing'];
+    const stash = () => page.evaluate(K => Object.fromEntries(K.map(k => [k, localStorage.getItem(k)])), KEYS);
+    const clearLib = async () => { await page.evaluate(K => { const S = window.__gs.Sf.getState(); S.builds.slice().forEach(b => S.remove(b.id)); K.forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('gunsemble:saved-on-screen'); }, KEYS); await page.waitForTimeout(300); };
+    const unstash = async o => { await clearLib(); await page.evaluate(o => { Object.keys(o).forEach(k => { if (o[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, o[k]); }); }, o); };
+    const ZDB = () => page.evaluate(() => JSON.parse(localStorage.getItem('gunsemble:zero-records') || '{}'));
+    const OWN = () => page.evaluate(() => JSON.parse(localStorage.getItem('gunsemble:owner-records') || '{}'));
+    const gunRec = g => page.evaluate(g => { const o = JSON.parse(localStorage.getItem('gunsemble:zero-setup') || '{}'); return (o[g] && o[g].zd) || null; }, g);
+    const code = () => page.evaluate(() => window.__gs.ue.getState().code());
+    const recKey = () => page.evaluate(() => { const s = window.__gs.ue.getState(); return window.__gs.o2.t.ownRecKey(s.def, s.build); });
+    return { S, act, save, ids, restore, pick, stash, clearLib, unstash, ZDB, OWN, gunRec, code, recKey };
+  };
+  const XPR = 'winchester-xpr';
+  if (run('link')) try {
+    const T = (name, cond, info) => all.push({ g: 'link', name, ok: !!cond, got: cond ? undefined : info });
+    const { S, act, save, ids, restore, pick, stash, clearLib, unstash, ZDB, OWN, code } = linkHelpers();
+    const kept = await stash();
+    try {
+      await clearLib();
+      await openFa(XPR);
+      T('with nothing saved, no saved build is on screen', (await S()) === null, await S());
+      await save('Deer rifle');
+      T('saving the build on screen makes it the saved build on screen', (await S()) === 'Deer rifle', await S());
+      await pick('optic', 'ba-op-pst');
+      T('changing a part keeps it, as that saved build with changes not saved', (await S()) === 'Deer rifle *', await S());
+      await save('Range rifle');
+      T('saving it under another name makes the new saved build the one on screen', (await S()) === 'Range rifle', await S());
+      await restore('Deer rifle');
+      await pick('optic', 'ba-op-pst');
+      T('a part change that makes a saved build that was opened the same as another saved build keeps the one opened, with changes', (await S()) === 'Deer rifle *', await S());
+      await openFa(XPR);
+      T('the model opened again from the catalog is the same as the first saved build: that one, as the same only', (await S()) === 'Deer rifle =', await S());
+      await pick('optic', 'ba-op-pst');
+      T('being the same follows the build: with the scope the second saved build has, it is that one', (await S()) === 'Range rifle =', await S());
+      await pick('rings', 'ba-rg-high');
+      T('changed again, it is the same as no saved build: none', (await S()) === null, await S());
+      await openFa('glock-19-gen5-mos');
+      T('opening another gun: no saved build on screen', (await S()) === null, await S());
+      await restore('Deer rifle');
+      T('opening a saved build from the library makes it the one on screen', (await S()) === 'Deer rifle', await S());
+      // two saved builds with the same code: the one opened from the library is the one on screen
+      const m0 = await ids();
+      await act(id => { window.__gs.Sf.getState().duplicate(id); }, m0['Deer rifle'], 400);
+      T('a copy made in the library leaves the saved build on screen as it was', (await S()) === 'Deer rifle', await S());
+      await restore('Deer rifle copy');
+      T('opening the copy from the library makes the copy the one on screen, though both have the same code', (await S()) === 'Deer rifle copy', await S());
+      await act(() => window.__gs.ue.getState().resetBuild(), null, 900);
+      T('Reset gives the factory build, which both have: the copy, already on screen, stays', (await S()) === 'Deer rifle copy', await S());
+      await restore('Deer rifle');
+      T('opening the first one again makes it the one on screen', (await S()) === 'Deer rifle', await S());
+      // a build code that no saved build has (a shared link) is not a saved build, even for the same gun
+      await act(async () => { await window.__gs.ue.getState().openCode('bolt;fa=winchester-xpr;optic=ba-op-vxf'); }, null, 1600);
+      T('a build code for the same gun that no saved build has is not a saved build', (await S()) === null, [await S(), await code()]);
+      await pick('optic', 'ba-op-pst');
+      T('a build that is not saved, changed to be exactly like a saved build, is that saved build, as the same only', (await S()) === 'Range rifle =', await S());
+      // "Back to": a code this tab had on screen as a saved build with changes
+      await restore('Range rifle'); await pick('rings', 'ba-rg-high');
+      const chg = await code();
+      await openFa('glock-19-gen5-mos');
+      await act(async c => { await window.__gs.ue.getState().openCode(c); }, chg, 1600);
+      T('opening again a code this tab had on screen as a saved build with changes makes it that saved build again', (await S()) === 'Range rifle *', [await S(), chg]);
+      await reload(); await openSummary();
+      T('after a reload the build on screen is still that saved build', (await S()) === 'Range rifle *' && (await code()) === chg, await S());
+      T('what is followed is kept for this tab only: build codes, saved builds and guns, and nothing about the gun\'s owner',
+        await page.evaluate(() => { const k = JSON.parse(sessionStorage.getItem('gunsemble:saved-on-screen')); return !!k && Object.keys(k).join() === 'mem' && k.mem.every(x => x.length === 3 && /^b[0-9a-z]+$/.test(x[1])) && localStorage.getItem('gunsemble:saved-on-screen') === null; }),
+        await page.evaluate(() => sessionStorage.getItem('gunsemble:saved-on-screen')));
+      // Update: a saved build takes what is on screen, and is then the one on screen
+      const m1 = await ids();
+      await act(id => { window.__gs.Sf.getState().overwrite(id); }, m1['Deer rifle'], 400);
+      T('updating a saved build with the build on screen makes it the saved build on screen', (await S()) === 'Deer rifle', await S());
+      // a record kept with each saved build, for each gun; deleting the build takes its records with it
+      const t = await page.evaluate(() => Object.keys(window.__gs.o2.t).filter(k => /^(zdbPut|zdbOf|zdAt|zdWhere|zdMove|recSweep|recDrop|delNote|linkPick|linkChoose)$/.test(k)).sort().join());
+      T('the helpers are there', t === 'delNote,linkChoose,linkPick,recDrop,recSweep,zdAt,zdMove,zdWhere,zdbOf,zdbPut', t);
+      const zd = { at: '2026-12-01', d: 100, cart: '308win', load: 'x', ln: 'Test load', hold: [{ k: 'sight', l: 'Scope', id: 'o:ba-op-pst', n: 'Test scope' }] };
+      const r1 = await page.evaluate(([a, b, z]) => { const t = window.__gs.o2.t; return [t.zdbPut(a, 'winchester-xpr', z), t.zdbPut(b, 'winchester-xpr', Object.assign({}, z, { d: 200 })), !!t.zdbOf(a, 'winchester-xpr'), t.zdbOf(a, 'glock-19-gen5-mos'), t.zdbPut('not an id', 'winchester-xpr', z), t.zdbPut('__proto__', 'winchester-xpr', z), t.zdbId('p1-imported_7')]; }, [m1['Deer rifle'], m1['Range rifle'], zd]);
+      T('each saved build keeps its own record, shown only for the gun it was made for; an id no profile could hold is refused', JSON.stringify(r1) === '[true,true,true,null,false,false,true]', r1);
+      const r1b = await page.evaluate(([a, z]) => { const t = window.__gs.o2.t; return [t.zdbPut(a, 'glock-19-gen5-mos', Object.assign({}, z, { d: 25 })), (t.zdbOf(a, 'winchester-xpr') || {}).d, (t.zdbOf(a, 'glock-19-gen5-mos') || {}).d]; }, [m1['Deer rifle'], zd]);
+      T('a saved build keeps a record for each gun it has been, side by side', JSON.stringify(r1b) === '[true,100,25]', r1b);
+      await page.evaluate(id => { const a = JSON.parse(localStorage.getItem('gunsemble:owner-records') || '{}'); a['b:' + id + '@winchester-xpr'] = { serial: 'D-1' }; a['b:' + id + '@glock-19-gen5-mos'] = { notes: 'n' }; a['f:winchester-xpr'] = { serial: 'shared' }; localStorage.setItem('gunsemble:owner-records', JSON.stringify(a)); }, m1['Deer rifle']);
+      const note = await page.evaluate(([a, b]) => [window.__gs.o2.t.delNote(a), window.__gs.o2.t.delNote(b), window.__gs.o2.t.delNote('bnothing01')], [m1['Deer rifle'], m1['Range rifle']]);
+      T('the Delete question names what goes with each saved build', note[0] === ' Its zero record and owner file records are deleted with it.' && note[1] === ' Its zero record is deleted with it.' && note[2] === '', note);
+      await act(id => { window.__gs.Sf.getState().remove(id); }, m1['Deer rifle'], 400);
+      let z = await ZDB(), own = await OWN();
+      T('deleting a saved build takes its records with it, for every gun, and leaves the other\'s and the shared ones',
+        !z[m1['Deer rifle']] && !!z[m1['Range rifle']] && !Object.keys(own).some(k => k.indexOf('b:' + m1['Deer rifle']) === 0) && own['f:winchester-xpr'].serial === 'shared' && (await S()) === null, { z: Object.keys(z), own: Object.keys(own), s: await S() });
+      // records of a saved build that is in no library: kept 30 days from the first page load that finds it missing
+      const sw = await page.evaluate(([zd]) => {
+        const t = window.__gs.o2.t, ZK = 'gunsemble:zero-records', OK = 'gunsemble:owner-records', MK = t.recMissKey;
+        const rd = k => JSON.parse(localStorage.getItem(k) || '{}'), day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+        const z = rd(ZK); z.bzzgone01 = { 'winchester-xpr': zd }; z.bzzother1 = { 'winchester-xpr': zd }; localStorage.setItem(ZK, JSON.stringify(z));
+        const o = rd(OK); o['b:bzzgone01@winchester-xpr'] = { serial: 'X1' }; o['b:bzzgone02@glock-19-gen5-mos'] = { notes: 'n' }; localStorage.setItem(OK, JSON.stringify(o));
+        localStorage.setItem('gunsemble:library:pzztest', JSON.stringify([{ id: 'bzzother1', name: 'X', code: 'bolt;fa=winchester-xpr', firearmId: 'winchester-xpr', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' }]));
+        const out = {};
+        t.recSweep();
+        let m = rd(MK);
+        out.first = [Object.keys(m).sort().join(), m.bzzgone01 === day(0), !!rd(ZK).bzzgone01, !!rd(OK)['b:bzzgone01@winchester-xpr'], !!rd(OK)['b:bzzgone02@glock-19-gen5-mos']];
+        m.bzzgone01 = day(29); m.bzzgone02 = day(30); localStorage.setItem(MK, JSON.stringify(m));
+        localStorage.setItem('gunsemble:library:pzzbad', '{not json');
+        t.recSweep();
+        out.bad = [!!rd(OK)['b:bzzgone02@glock-19-gen5-mos'], rd(MK).bzzgone02 === day(30)];
+        localStorage.removeItem('gunsemble:library:pzzbad');
+        t.recSweep();
+        out.later = [!!rd(ZK).bzzgone01, !!rd(OK)['b:bzzgone01@winchester-xpr'], !!rd(OK)['b:bzzgone02@glock-19-gen5-mos'], !!rd(ZK).bzzother1, Object.keys(rd(MK)).sort().join()];
+        localStorage.removeItem('gunsemble:library:pzztest');
+        t.recSweep();
+        out.gone = [!!rd(ZK).bzzother1, rd(MK).bzzother1 === day(0)];
+        localStorage.setItem('gunsemble:library:pzztest', JSON.stringify([{ id: 'bzzother1', name: 'X', code: 'bolt;fa=winchester-xpr', firearmId: 'winchester-xpr', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' }]));
+        t.recSweep();
+        out.back = [!!rd(ZK).bzzother1, rd(MK).bzzother1 === undefined];
+        localStorage.removeItem('gunsemble:library:pzztest');
+        const z2 = rd(ZK); delete z2.bzzother1; delete z2.bzzgone01; localStorage.setItem(ZK, JSON.stringify(z2)); localStorage.removeItem(MK);
+        return out;
+      }, [zd]);
+      T('records of a saved build in no library are kept and marked with the day it was first found missing; one in another profile is not marked',
+        JSON.stringify(sw.first) === '["bzzgone01,bzzgone02",true,true,true,true]', sw.first);
+      T('with a library on the device that cannot be read, nothing is removed', JSON.stringify(sw.bad) === '[true,true]', sw.bad);
+      T('30 days after it was first found missing, its records go; at 29 days they stay', JSON.stringify(sw.later) === '[true,true,false,true,"bzzgone01"]', sw.later);
+      T('once that profile\'s library is gone, its saved build\'s records are kept and marked', JSON.stringify(sw.gone) === '[true,true]', sw.gone);
+      T('a saved build that comes back (a tab that still had it saves its library again) keeps its records, unmarked', JSON.stringify(sw.back) === '[true,true]', sw.back);
+      // records written by hand: the wrong shape is read as no record
+      const r2 = await page.evaluate(id => {
+        const t = window.__gs.o2.t, k = 'gunsemble:zero-records', was = localStorage.getItem(k), out = [];
+        for (const v of ['[]', '"x"', '{"' + id + '":[]}', '{"' + id + '":{"winchester-xpr":"x"}}', '{"' + id + '":{"gun":"winchester-xpr","zd":{"d":100}}}', '{"' + id + '":"x"}', 'not json']) { localStorage.setItem(k, v); out.push(t.zdbOf(id, 'winchester-xpr')); }
+        localStorage.setItem(k, was); return out;
+      }, m1['Range rifle']);
+      T('a store written by hand in the wrong shape is read as no record', JSON.stringify(r2) === '[null,null,null,null,null,null,null]', r2);
+    } finally { await unstash(kept); }
+    T('the device is left as it was found', JSON.stringify(await stash()) === JSON.stringify(kept) && (await ids().then(m => Object.keys(m).length)) === 0, null);
+  } catch (e) { all.push({ g: 'link', name: 'group ran to the end', ok: false, got: String(e && e.stack || e).slice(0, 600) }); }
+
+  const ownerHelpers = () => {
+    const ownerOpen = async () => { await page.evaluate(() => { const x = document.getElementById('gsx-own-open'); if (x) x.click(); }); await page.waitForTimeout(700); };
+    const owner = () => page.evaluate(() => {
+      const d = document.querySelector('[aria-label="Owner file"]'); if (!d) return null;
+      const g = id => d.querySelector('#' + id), tx = e => e ? e.innerText.replace(/\n+/g, ' | ').trim() : null;
+      return { whose: tx(g('gsx-o-whose')), pick: tx(g('gsx-o-pick')), loose: tx(g('gsx-o-loose')), msg: g('gsx-o-move-msg') ? { t: tx(g('gsx-o-move-msg')), live: g('gsx-o-move-msg').getAttribute('role') === 'status', warn: g('gsx-o-move-msg').classList.contains('gsx-lvl-warn') } : null,
+        serial: g('gsx-o-serial') ? g('gsx-o-serial').value : null, off: g('gsx-o-serial') ? g('gsx-o-serial').disabled : null, zero: tx(g('gsx-o-zero')), focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null };
+    });
+    const fileOf = () => page.evaluate(async () => {
+      const blobs = [], names = [], cou = URL.createObjectURL, ck = HTMLAnchorElement.prototype.click;
+      URL.createObjectURL = function (b) { blobs.push(b); return cou.apply(this, arguments); };
+      HTMLAnchorElement.prototype.click = function () { names.push(this.download || null); return ck.apply(this, arguments); };
+      try { const sv = [...document.querySelectorAll('[aria-label="Owner file"] button')].find(x => x.innerText.trim() === 'Save owner file'); if (sv) sv.click(); await new Promise(r => setTimeout(r, 600)); } finally { URL.createObjectURL = cou; HTMLAnchorElement.prototype.click = ck; }
+      const html = blobs.length ? await blobs[blobs.length - 1].text() : '';
+      return { name: names[names.length - 1] || null, head: (/<p class=m>(.*?)<\/p>/.exec(html) || [])[1] || null, row: (/<tr><th>Zero on record<\/th><td>(.*?)<\/td><\/tr>/.exec(html) || [])[1] || null };
+    });
+    return { ownerOpen, owner, fileOf };
+  };
+  const SAVE_EACH = 'save each gun as a build (Save build, at the top of the screen or under More).';
+  if (run('link2')) try {
+    const T = (name, cond, info) => all.push({ g: 'link2', name, ok: !!cond, got: cond ? undefined : info });
+    const { nice, blk, sum, key, days: dayList } = zdHelpers();
+    const { S, save, ids, restore, pick, stash, clearLib, unstash, ZDB, OWN, gunRec } = linkHelpers();
+    const { ownerOpen, owner, fileOf } = ownerHelpers();
+    const days = await dayList();
+    const kept = await stash();
+    const LQ = '“', RQ = '”', FMJ = '150 gr FMJ-BT (range)';
+    const q = n => LQ + n + RQ;
+    try {
+      await clearLib();
+      await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-vxf');
+      await save('Deer rifle');
+      await zeroCard();
+      let b = (await blk()) || {};
+      T('on a saved build the card names it at the top, and says at the foot that each saved build gets its own record',
+        b.t.startsWith('YOUR ZERO | For your saved build ' + q('Deer rifle') + '. | Zeroed (sighted in) at the range?') && b.t.endsWith('Saved on this device only. Each saved build gets its own record.'), b.t);
+      await key('#gsx-zd-rec');
+      const m = await ids(), deer = m['Deer rifle'];
+      let z = await ZDB();
+      T('recording there keeps the record with the saved build, for its gun, and not as the gun\'s shared record',
+        !!(z[deer] && z[deer][XPR]) && z[deer][XPR].d === 100 && z[deer][XPR].at === days.today && (await gunRec(XPR)) === null, { z, g: await gunRec(XPR) });
+      await closeCard();
+      let s = await sum();
+      T('the build summary says whose record it is', !!s && s.t === 'Zero on record: 100 yd, shot ' + nice(days.today) + ' | Same scope, scope base, scope rings, barrel and muzzle device on screen as recorded, and the same load picked. Gunsemble cannot see the gun itself.' && s.whose === 'This record is for your saved build ' + q('Deer rifle') + '.', s);
+      // the build changed but not saved: still that saved build's record, and the card and summary say so
+      await pick('optic', 'ba-op-pst');
+      s = await sum();
+      T('with a part changed and not saved, the summary still names that saved build and says the build on screen has changes not saved',
+        !!s && s.whose === 'This record is for your saved build ' + q('Deer rifle') + '. The build on screen has changes you have not saved.', s);
+      await zeroCard(); b = (await blk()) || {};
+      T('and the card says so at the top',
+        b.t.startsWith('YOUR ZERO | For your saved build ' + q('Deer rifle') + '. The build on screen has changes you have not saved. | On record: 100 yd zero') && b.warn, b.t);
+      await closeCard();
+      // the same model, not saved: the record shared by its unsaved builds
+      await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-pst');
+      T('a fresh build of the model with another scope is not a saved build', (await S()) === null, await S());
+      await zeroCard(); b = (await blk()) || {};
+      T('a build that is not saved shows no record, and says it shares one record with the model\'s unsaved builds and how to give each gun its own',
+        b.t.startsWith('YOUR ZERO | Zeroed (sighted in) at the range?') && b.t.endsWith('Saved on this device only. This build is not one of your saved builds, so it shares one record with all unsaved Winchester XPR builds. To give each gun its own record, ' + SAVE_EACH), b.t);
+      await key('#gsx-zd-rec'); await closeCard();
+      const shRec = await gunRec(XPR);
+      T('recorded there, it is the gun\'s shared record', !!shRec && Object.keys(await ZDB()).join() === deer, [shRec, Object.keys(await ZDB())]);
+      s = await sum();
+      T('the summary says all unsaved builds of the model share it', !!s && s.whose === 'All unsaved Winchester XPR builds share this record.', s);
+      const sightN = shRec ? shRec.hold.filter(e => e.k === 'sight')[0].n : '?';
+      // saved now: the shared record is offered to the new saved build
+      await save('Range rifle');
+      s = await sum();
+      T('once that build is saved, the summary says it has no record yet, and points to the zero card to move the shared one',
+        !!s && s.t === 'This saved build has no zero record yet | All unsaved Winchester XPR builds share a zero record: 100 yd with the ' + sightN + ', shot ' + nice(days.today) + ', load picked ' + FMJ + '. If it is for this gun, open the zero card to move it to ' + q('Range rifle') + '.' && s.info && !s.warn, s);
+      await zeroCard(); b = (await blk()) || {};
+      const LOOSE = 'A ZERO RECORD SHARED BY UNSAVED BUILDS | All unsaved Winchester XPR builds share this record: 100 yd zero with the ' + sightN + ', shot ' + nice(days.today) + ', load picked ' + FMJ + '. If it is for this gun, move it to ' + q('Range rifle') + '. It then stops showing on unsaved builds. | Move the record to this saved build';
+      const lt = await page.evaluate(() => { const x = document.querySelector('#gsx-zd-loose'); return x ? x.innerText.replace(/\n+/g, ' | ').trim() : null; });
+      T('the card offers to move the shared record to this saved build, and says what it is', !!lt && lt.toUpperCase() === LOOSE.toUpperCase() && b.rec === 'Record my 100 yd zero', [lt, b.rec]);
+      await key('#gsx-zd-move');
+      b = (await blk()) || {};
+      z = await ZDB();
+      const range = (await ids())['Range rifle'];
+      T('moving it: the saved build has it, the shared one is gone, the message says so and focus goes to the record button',
+        b.msg === 'Record moved to ' + q('Range rifle') + '.' && b.focus === 'gsx-zd-rec' && !!(z[range] && z[range][XPR]) && z[range][XPR].hold[0].id === 'o:ba-op-pst' && (await gunRec(XPR)) === null && !!z[deer] &&
+          b.t.includes('On record: 100 yd zero') && !(await page.$('#gsx-zd-loose')), { b, z: Object.keys(z), g: await gunRec(XPR) });
+      // Remove on one saved build leaves the other's
+      await key('#gsx-zd-rm');
+      z = await ZDB();
+      T('Remove takes away only this saved build\'s record', !z[range] && !!z[deer], Object.keys(z));
+      await closeCard();
+      await restore('Deer rifle');
+      s = await sum();
+      T('the other saved build still shows its own record', !!s && /^Zero on record: 100 yd/.test(s.t) && s.whose === 'This record is for your saved build ' + q('Deer rifle') + '.', s);
+      // a record made in another tab shows here
+      await aux.evaluate(([id, g]) => { const a = JSON.parse(localStorage.getItem('gunsemble:zero-records') || '{}'); a[id][g] = Object.assign({}, a[id][g], { d: 200 }); localStorage.setItem('gunsemble:zero-records', JSON.stringify(a)); }, [deer, XPR]);
+      await page.waitForTimeout(900);
+      s = await sum();
+      T('a record changed in another tab is read again here', !!s && /^Zero on record: 200 yd/.test(s.t), s);
+      // the owner file: records kept with the saved build on screen, and the ones shared by unsaved builds offered to it
+      await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('gunsemble:owner-records') || '{}'); a['f:winchester-xpr'] = { serial: 'TEST-4471', notes: 'typed before saving' }; localStorage.setItem('gunsemble:owner-records', JSON.stringify(a)); });
+      await ownerOpen();
+      let o = (await owner()) || {};
+      T('the owner file names the saved build on screen, and offers the records typed for unsaved builds of the model, saying enough to tell whose they are',
+        o.whose === 'For your saved build ' + q('Deer rifle') + '.' && o.loose === 'All unsaved Winchester XPR builds share these records: serial number ending in 4471 and notes. If they are for this gun, move them to ' + q('Deer rifle') + '. They then stop showing on unsaved builds. | Move the records to this saved build' && o.serial === '' && !!o.msg && o.msg.live && o.msg.t === '', o);
+      await key('#gsx-o-move');
+      o = (await owner()) || {};
+      let own = await OWN();
+      T('moving them: the boxes fill, the message says so, focus goes to the serial number box, and they are kept for this saved build and gun',
+        o.serial === 'TEST-4471' && o.msg.t === 'Records moved to ' + q('Deer rifle') + '.' && !o.msg.warn && o.focus === 'gsx-o-serial' && !o.loose && !own['f:winchester-xpr'] && !!own['b:' + deer + '@' + XPR] && own['b:' + deer + '@' + XPR].serial === 'TEST-4471', { o, own });
+      const f1 = await fileOf();
+      T('the saved owner file is named after the saved build, names it inside, and its zero row has no note about shared records',
+        f1.name === 'owner-file-deer-rifle.html' && !!f1.head && f1.head.includes('<br>Saved build in Gunsemble: Deer rifle<br>') && !!f1.row && /^200 yd, shot /.test(f1.row) && !/another/.test(f1.row), f1);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      // a build with changes not saved: the records stay with the saved build, and the dialog says the parts are what is on screen
+      await pick('optic', 'ba-op-pst');
+      await ownerOpen(); o = (await owner()) || {};
+      T('with changes not saved, the records are still that saved build\'s, and the dialog says the parts listed are from the build on screen',
+        o.whose === 'For your saved build ' + q('Deer rifle') + '. The parts listed are from the build on screen, which has changes you have not saved.' && o.serial === 'TEST-4471', o);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      // a build that is not saved: the records shared by unsaved builds of the model
+      await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-strike');
+      await ownerOpen(); o = (await owner()) || {};
+      T('on a build that is not saved, the owner file says it shares its records with the model\'s unsaved builds, and how to give each gun its own',
+        o.whose === 'This build is not one of your saved builds, so it shares these records with all unsaved Winchester XPR builds. To give each gun its own records, ' + SAVE_EACH && o.serial === '' && o.loose === null && o.msg === null, o);
+      // a zero shared by unsaved builds goes into the file with a note
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      await zeroCard(); await key('#gsx-zd-rec'); await closeCard();
+      await ownerOpen();
+      const f2 = await fileOf();
+      T('a zero record shared by unsaved builds goes into the file with a note that it may be for another gun of the model',
+        !!f2.row && f2.row.includes('Gunsemble had not tied this zero record to one gun when this file was made, so it may be for another Winchester XPR.') && f2.name === 'owner-file-winchester-xpr.html', f2);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    } finally { await unstash(kept); }
+    T('the device is left as it was found', JSON.stringify(await stash()) === JSON.stringify(kept) && (await ids().then(m => Object.keys(m).length)) === 0, null);
+  } catch (e) { all.push({ g: 'link2', name: 'group ran to the end', ok: false, got: String(e && e.stack || e).slice(0, 600) }); }
+
+  if (run('link3')) try {
+    const T = (name, cond, info) => all.push({ g: 'link3', name, ok: !!cond, got: cond ? undefined : info });
+    const { blk, sum, key } = zdHelpers();
+    const { S, act, save, ids, restore, pick, stash, clearLib, unstash, ZDB, OWN, code, recKey } = linkHelpers();
+    const { ownerOpen, owner } = ownerHelpers();
+    const kept = await stash();
+    const q = n => '“' + n + '”';
+    const view = async h => { await page.evaluate(h => { location.hash = h; }, h); await page.waitForTimeout(h === '#configurator' ? 2600 : 1500); };
+    const press = async (sel, label) => { await page.evaluate(([s, l]) => { const x = [...document.querySelectorAll(s + ' button')].find(x => x.innerText.trim() === l); if (x) x.focus(); }, [sel, label]); await page.keyboard.press('Enter'); await page.waitForTimeout(700); };
+    const focusId = () => page.evaluate(() => document.activeElement ? document.activeElement.id || document.activeElement.tagName : null);
+    const twins = async () => { await openFa('glock-19-gen5-mos'); await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-vxf'); };
+    try {
+      await clearLib();
+      // two saved builds of one setup: two of the same rifle in a family
+      await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-vxf');
+      await save('Rifle A');
+      const A = (await ids())['Rifle A'], codeA = await code();
+      await act(id => { const S = window.__gs.Sf.getState(), c = S.duplicate(id); S.rename(c.id, 'Rifle B'); }, A, 500);
+      const B = (await ids())['Rifle B'];
+      T('a copy leaves the first one on screen', (await S()) === 'Rifle A', await S());
+      await twins();
+      T('a build the same as two saved builds, neither opened, is taken for neither: the owner is asked which', (await S()) === 'amb: Rifle B | Rifle A', await S());
+      await zeroCard();
+      let b = (await blk()) || {};
+      T('the zero card asks which saved build it is, with a button for each, and offers no record until one is picked',
+        b.t === 'YOUR ZERO | This build is the same as your saved builds ' + q('Rifle B') + ' and ' + q('Rifle A') + '. Pick the one it is to see and record its zero: | Rifle B | Rifle A | Saved on this device only. Each saved build gets its own record.' && b.rec === null, b.t);
+      await press('#gsx-zd-pick', 'Rifle A');
+      b = (await blk()) || {};
+      T('picking one makes it the saved build on screen; the card names it and focus goes to that line',
+        (await S()) === 'Rifle A' && b.t.startsWith('YOUR ZERO | For your saved build ' + q('Rifle A') + '. | Zeroed (sighted in) at the range?') && b.focus === 'gsx-zd-whose', [await S(), b.t.slice(0, 120), b.focus]);
+      await key('#gsx-zd-rec');
+      let z = await ZDB();
+      T('the zero recorded then is kept with the one picked only', !!(z[A] && z[A][XPR]) && !z[B], Object.keys(z));
+      await closeCard();
+      // the same again from the catalog: the summary asks too, now that one of them keeps a record
+      await twins();
+      let s = await sum();
+      T('opened again from the catalog, the build summary asks which one it is, as one of them keeps a record',
+        !!s && s.t === 'Which saved build is this? | This build is the same as your saved builds ' + q('Rifle B') + ' and ' + q('Rifle A') + '. Pick the one it is to see its zero record: | Rifle B | Rifle A' && s.info, s);
+      await press('#gsx-zd-sum', 'Rifle B');
+      s = await sum();
+      const f1 = await focusId();
+      T('picking the one with no record: no record row, and focus goes to the zero card button', (await S()) === 'Rifle B' && s === null && f1 === 'gsx-zd-open', [await S(), s, f1]);
+      // the app's start-up runs again when the configurator opens again: the saved build on screen stays
+      await pick('rings', 'ba-rg-high');
+      await view('#home'); await view('#configurator'); await openSummary();
+      T('going home and back keeps the saved build on screen, with its changes', (await S()) === 'Rifle B *' && /rings=ba-rg-high/.test(await code()), [await S(), await code()]);
+      await reload(); await openSummary();
+      T('after a reload the one picked is still on screen', (await S()) === 'Rifle B *', await S());
+      // the owner file asks too, and its boxes wait for the answer
+      await twins();
+      await ownerOpen();
+      let o = (await owner()) || {};
+      T('the owner file asks which saved build it is, and its boxes are off until one is picked',
+        o.pick === 'This build is the same as your saved builds ' + q('Rifle B') + ' and ' + q('Rifle A') + '. Pick the one it is to see and fill in its records: | Rifle B | Rifle A' && o.whose === null && o.off === true && (await recKey()) === null, [o, await recKey()]);
+      await press('#gsx-o-pick', 'Rifle A');
+      o = (await owner()) || {};
+      T('picking one: the owner file names it, the boxes are on and focus goes to that line', o.whose === 'For your saved build ' + q('Rifle A') + '.' && o.off === false && o.focus === 'gsx-o-whose' && (await recKey()) === 'b:' + A + '@' + XPR, [o, await recKey()]);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      // the account page's "My builds": Open in 3D opens that saved build, which is the one on screen though another is the same
+      await restore('Rifle B'); await pick('rings', 'ba-rg-high');
+      await view('#home');
+      await page.click('button[aria-label^="Profile"]'); await page.waitForTimeout(500);
+      await page.click('[role=menuitem]:has-text("My builds")'); await page.waitForTimeout(900);
+      const names = await page.$$eval('[role=dialog] li', ls => ls.map(l => l.innerText.split('\n')[0].trim()));
+      const opens = await page.$$('[role=dialog] button:has-text("Open in 3D")');
+      if (names.indexOf('Rifle A') >= 0 && opens[names.indexOf('Rifle A')]) await opens[names.indexOf('Rifle A')].click();
+      await page.waitForTimeout(3200); await openSummary();
+      T('Open in 3D on the account page opens that saved build (it opened the build on screen before), and it is the one on screen though another is the same',
+        (await S()) === 'Rifle A' && (await code()) === codeA && (await page.evaluate(() => location.hash)) === '#configurator', [names, await S(), await code()]);
+      // a build another tab left as the last one on this device: the start-up puts it back; it is not the saved build that was on screen
+      await restore('Rifle B');
+      // (a scope on the Winchester XPR brings its EGW base, so the code the app keeps has scopeBase too)
+      await page.evaluate(() => localStorage.setItem('gunsemble:build', 'bolt;fa=winchester-xpr;optic=ba-op-pst'));
+      await view('#home'); await view('#configurator'); await openSummary();
+      T('a build put back by the start-up from another tab is not taken for the saved build that was on screen', (await S()) === null && (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-pst;scopeBase=bo-egw-xpr-0', [await S(), await code()]);
+      // a share link: put back by the page's first start-up only
+      await page.goto(HOST + '/index.html?q=lite&build=' + encodeURIComponent('bolt;fa=winchester-xpr;optic=ba-op-strike') + '#configurator');
+      await page.waitForFunction(() => window.__gs && window.__gs.o2, null, { timeout: 30000 }); await page.waitForTimeout(3500); await openSummary();
+      T('a share link opens its build, which is no saved build', (await S()) === null && (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-strike;scopeBase=bo-egw-xpr-0', [await S(), await code()]);
+      await pick('rings', 'ba-rg-high');
+      await view('#home'); await view('#configurator'); await openSummary();
+      T('changes made to it stay when the configurator opens again (the shared build used to replace them)', (await code()) === 'bolt;fa=winchester-xpr;optic=ba-op-strike;rings=ba-rg-high;scopeBase=bo-egw-xpr-0', await code());
+      await restore('Rifle A');
+      await view('#home'); await view('#configurator'); await openSummary();
+      T('a saved build opened since stays on screen when the configurator opens again', (await S()) === 'Rifle A' && (await code()) === codeA, [await S(), await code()]);
+      // Update with another gun: the saved build keeps each gun's records apart
+      T('the owner file keeps records with the saved build on screen, for the gun it is', (await recKey()) === 'b:' + A + '@' + XPR, await recKey());
+      await page.evaluate(k => { const a = JSON.parse(localStorage.getItem('gunsemble:owner-records') || '{}'); a[k] = { serial: 'XPR-0001' }; localStorage.setItem('gunsemble:owner-records', JSON.stringify(a)); }, 'b:' + A + '@' + XPR);
+      await openFa('glock-19-gen5-mos');
+      await act(id => { window.__gs.Sf.getState().overwrite(id); }, A, 600);
+      s = await sum();
+      T('a saved build updated with another gun is that saved build, for that gun: the rifle\'s zero record and owner records do not show on the pistol',
+        (await S()) === 'Rifle A' && (await recKey()) === 'b:' + A + '@glock-19-gen5-mos' && s === null && !!(await ZDB())[A][XPR], [await S(), await recKey(), s]);
+      await act(async c => { await window.__gs.ue.getState().openCode(c); }, codeA, 1600);
+      T('the rifle setup opened again is the same only as the other saved build now', (await S()) === 'Rifle B =', await S());
+      await act(id => { window.__gs.Sf.getState().overwrite(id); }, A, 600);
+      s = await sum();
+      T('updated back with the rifle, it shows the rifle\'s zero record again, and its owner records are as they were',
+        (await S()) === 'Rifle A' && !!s && /^Zero on record: 100 yd/.test(s.t) && (await OWN())['b:' + A + '@' + XPR].serial === 'XPR-0001', [await S(), s]);
+      // Delete in the library says what goes with the saved build, and takes it
+      await page.click('button[aria-label^="Profile"]'); await page.waitForTimeout(500);
+      await page.click('[role=menuitem]:has-text("My builds")'); await page.waitForTimeout(900);
+      await page.evaluate(() => { const li = [...document.querySelectorAll('[role=dialog] li')].find(l => l.innerText.split('\n').map(x => x.trim()).includes('Rifle A')); const x = li && [...li.querySelectorAll('button')].find(x => x.innerText.trim() === 'Delete'); if (x) x.click(); });
+      await page.waitForTimeout(500);
+      const conf = await page.evaluate(() => { const d = document.querySelector('[role=alertdialog]'); return d ? d.innerText.replace(/\n+/g, ' | ').trim() : null; });
+      T('the library\'s Delete question says the saved build\'s zero record and owner file records are deleted with it',
+        conf === 'Delete "Rifle A"? This cannot be undone. Its zero record and owner file records are deleted with it. | Keep it | Delete', conf);
+      await page.evaluate(() => { const d = document.querySelector('[role=alertdialog]'); const x = d && [...d.querySelectorAll('button')].find(x => x.innerText.trim() === 'Delete'); if (x) x.click(); });
+      await page.waitForTimeout(600);
+      z = await ZDB(); const own = await OWN();
+      T('Delete takes them, for every gun it has been; the other saved build is left', !z[A] && !Object.keys(own).some(k => k.indexOf('b:' + A) === 0) && (await ids())['Rifle B'] === B && !(await ids())['Rifle A'], { z: Object.keys(z), own: Object.keys(own) });
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    } finally {
+      await page.goto(url); await page.waitForFunction(() => window.__gs && window.__gs.o2, null, { timeout: 30000 }); await page.waitForTimeout(2500);
+      await unstash(kept);
+    }
+    T('the device is left as it was found', JSON.stringify(await stash()) === JSON.stringify(kept) && (await ids().then(m => Object.keys(m).length)) === 0, null);
+  } catch (e) { all.push({ g: 'link3', name: 'group ran to the end', ok: false, got: String(e && e.stack || e).slice(0, 600) }); }
+
+  // ---------------------------------------------------------------- the ammunition a zero was shot with (round 13)
+  // "ammo" (about two minutes): what the owner types for a zero, in the helpers and on the card of the Winchester XPR:
+  // the boxes, recording with them, the line under a record with its Change and Add it, Save, Cancel and a save the
+  // browser refuses, "Same ammunition as before", a Replace that does not carry the old words over, the build summary,
+  // the owner file and the file it saves, words that look like code, and the saved picture, which carries none of it.
+  // "ammo2" (about a minute and a half): the words go with a record moved to a saved build and are corrected there, and
+  // a shotgun's boxes ask for its slug.
+  // the zero card's ammunition line and boxes, for groups ammo and ammo3
+  const ammoHelpers = () => {
+      const XPRA = 'winchester-xpr', VXF = 'Leupold VX-Freedom 3-9x40', FMJ = '150 gr FMJ-BT (range)', AM = 'Hornady American Whitetail 150 gr', LOT = '3150523';
+      const rec = async () => ((await kept10())[XPRA] || {}).zd || null;
+      const typeIn = async (sel, txt, clear) => { await page.focus(sel); if (clear) { await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace'); } await page.keyboard.type(txt); await page.waitForTimeout(250); };
+      const am = () => page.evaluate(() => {
+        const g = id => document.getElementById(id), v = id => g(id) ? g(id).value : null, tx = id => g(id) ? g(id).innerText.trim() : null, at = (id, a) => g(id) ? g(id).getAttribute(a) : null;
+        return { line: tx('gsx-zd-amline'), btn: tx('gsx-zd-am-edit'), btnDesc: at('gsx-zd-am-edit', 'aria-describedby'), msg: tx('gsx-zd-am-msg'), msgLive: at('gsx-zd-am-msg', 'role') === 'status', msgWarn: !!g('gsx-zd-am-msg') && g('gsx-zd-am-msg').classList.contains('gsx-lvl-warn'),
+          ed: !!g('gsx-zd-ed'), edRole: at('gsx-zd-ed', 'role'), edAm: v('gsx-zd-ed-am'), edLot: v('gsx-zd-ed-lot'), edNote: tx('gsx-zd-ed-note'), saveDesc: at('gsx-zd-ed-save', 'aria-describedby'),
+          edAmDesc: at('gsx-zd-ed-am', 'aria-describedby'), edLotDesc: at('gsx-zd-ed-lot', 'aria-describedby'), newAm: v('gsx-zd-am'), newLot: v('gsx-zd-lot'), day: !!g('gsx-zd-day'), rec: tx('gsx-zd-rec'), msgMain: tx('gsx-zd-msg'),
+          same: tx('gsx-zd-same'), sameDesc: at('gsx-zd-same', 'aria-describedby'), group: (() => { const x = g('gsx-zd-again'); const p = x && x.parentElement; return p ? [p.getAttribute('role'), p.getAttribute('aria-labelledby'), x.innerText.trim()] : null; })(),
+          focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null };
+      });
+    return { XPRA, VXF, FMJ, AM, LOT, rec, typeIn, am };
+  };
+  if (run('ammo')) try {
+    const T = (name, cond, info) => all.push({ g: 'ammo', name, ok: !!cond, got: cond ? undefined : info });
+    const { nice, blk, sum, key, days: dayList } = zdHelpers();
+    const days = await dayList();
+    // the helpers, in the page
+    all.push(...await page.evaluate(([today, ahead]) => {
+      const t = window.__gs.o2.t, o = window.__gs.o2, R = [];
+      const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); R.push({ g: 'ammo', name, ok, got: ok ? undefined : got, want: ok ? undefined : want }); };
+      const a119 = 'a'.repeat(119);
+      eq('typed words are kept as typed, with control characters and runs of spaces made one space, the ends trimmed, and cut at 120 or 40 whole characters (an emoji is never cut in half)',
+        [t.zdTyped('  Hornady   American\tWhitetail\n150 gr  ', 120), t.zdTyped('A\u0000B\u0007C\u2028D\u0085E', 120) + '/' + t.zdTyped('Fed\u202eeral \u2066150\u2069 gr\u200f\u200b\ufeff', 120), t.zdTyped('x'.repeat(130), 120).length, t.zdTyped(a119 + '\ud83e\udd8c\ud83e\udd8c', 120), t.zdTyped(a119 + ' b', 120), t.zdTyped('L'.repeat(50), 40).length, [null, undefined, 5, {}].map(x => t.zdTyped(x, 120)), [t.zdAmMax, t.zdLotMax]],
+        ['Hornady American Whitetail 150 gr', 'A B C D E/Federal 150 gr', 120, a119 + '\ud83e\udd8c', a119, 40, ['', '', '', ''], [120, 40]]);
+      eq('the ammunition and lot in a line of text: a lot that already says "lot" gets no second one; a full stop that ends the ammunition goes before ", lot"; the lot can be left out; nothing typed is ""',
+        [t.zdAmTxt({ am: 'Federal Fusion 150 gr', lot: '2A1234' }), t.zdAmTxt({ am: 'X' }), t.zdAmTxt({ lot: '123' }), t.zdAmTxt({ am: 'X', lot: 'Lot# 77' }), t.zdAmTxt({ am: 'X', lot: 'LOT 9' }), t.zdAmTxt({ am: 'X', lot: 'LOT123' }), t.zdAmTxt({ lot: 'Lot2A1234' }), t.zdAmTxt({ am: 'X', lot: 'lots of 9' }),
+          t.zdAmTxt({ am: 'Lot 007.', lot: 'Lot 007.' }), t.zdAmTxt({ am: 'Federal 150 gr.' }), t.zdAmTxt({ am: 'X', lot: '5' }, false), t.zdAmTxt({ lot: '5' }, false), t.zdAmTxt(null), t.zdAmTxt({})],
+        ['Federal Fusion 150 gr, lot 2A1234', 'X', 'lot 123', 'X, Lot# 77', 'X, LOT 9', 'X, LOT123', 'Lot2A1234', 'X, lot lots of 9', 'Lot 007, Lot 007.', 'Federal 150 gr.', 'X', '', '', '']);
+      eq('the saved owner file puts each part the owner typed in a bdi element, escaped, and ends the sentence once',
+        [t.zdAmHtml({ am: 'Fed <b>', lot: '7&8' }, x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')), t.zdAmHtml({ am: 'X.' }, x => x), t.zdAmHtml({ lot: 'Lot 5' }, x => x), t.zdAmHtml({}, x => x)],
+        ['<bdi>Fed &lt;b&gt;</bdi>, lot <bdi>7&amp;8</bdi>.', '<bdi>X.</bdi>', '<bdi>Lot 5</bdi>.', '']);
+      eq('a sentence gets no second full stop', [t.stop('ends here'), t.stop('ends here.'), t.stop('what?'), t.stop('150 gr (range)')], ['ends here.', 'ends here.', 'what?', '150 gr (range).']);
+      const hold = [{ k: 'sight', l: 'Scope', id: 'o:s1', n: 'Maker Scope 3-9x40' }, { k: 'barrel', l: 'Barrel', id: 'b22', n: 'Sporter, 22"' }];
+      const base = { at: today, d: 100, cart: '308win', load: 'L1', ln: '150 gr soft point', hold };
+      const cl = x => t.zdClean(Object.assign({}, base, x));
+      eq('a stored record keeps what was typed, cleaned; blank words or words that are not text leave no field, and a record without any stays as it was',
+        [cl({ am: ' Federal  Fusion ', lot: ' 2A1234 ' }), Object.keys(cl({ am: '   ', lot: 5 })), Object.keys(cl({})), cl({ am: 'A\u0000B' }).am, cl({ am: 'x'.repeat(200) }).am.length],
+        [Object.assign({}, base, { am: 'Federal Fusion', lot: '2A1234' }), ['at', 'd', 'cart', 'load', 'ln', 'hold'], ['at', 'd', 'cart', 'load', 'ln', 'hold'], 'A B', 120]);
+      const sig = x => t.zdSig(cl(x));
+      eq('the record in one line of text tells what was typed apart, and is as before when nothing was typed',
+        [sig({}), sig({ am: 'A' }) !== sig({}), sig({ lot: '1' }) !== sig({}), sig({ am: 'A' }) !== sig({ am: 'B' }), sig({ am: 'A', lot: '1' }) !== sig({ am: 'A', lot: '2' }), sig({ am: 'A|lot=1' }) !== sig({ am: 'A', lot: '1|lot=' })],
+        [today + '|100|308win|L1|sight=o:s1|barrel=b22', true, true, true, true, true]);
+      eq('a record dated after today (a clock set back) keeps what was typed while it is held', [t.zdHeld({ zd: Object.assign({}, base, { at: ahead, am: 'Held ammo', lot: '7' }) })].map(x => x && [x.at, x.am, x.lot]), [[ahead, 'Held ammo', '7']]);
+      {
+        // and a settings write on the card keeps the held record's words as they were stored
+        const ZK0 = o.zeroKey, was0 = localStorage.getItem(ZK0);
+        try {
+          localStorage.setItem(ZK0, JSON.stringify({ 'unit-held': { zd: Object.assign({}, base, { at: ahead, am: 'Held ammo', lot: '7' }) } }));
+          o.zeroEdit('unit-held', r => { r.alt = 5000; });
+          const raw = JSON.parse(localStorage.getItem(ZK0))['unit-held'];
+          eq('a settings write keeps a held record and its words', [raw.alt, raw.zd && raw.zd.at, raw.zd && raw.zd.am, raw.zd && raw.zd.lot], [5000, ahead, 'Held ammo', '7']);
+        } finally { if (was0 == null) localStorage.removeItem(ZK0); else localStorage.setItem(ZK0, was0); }
+      }
+      // writing, in the gun's kept record
+      const ZK = o.zeroKey, was = localStorage.getItem(ZK), setup = { cart: '308win', load: 'L1', ln: '150 gr soft point', hold };
+      try {
+        localStorage.removeItem(ZK);
+        eq('there is nothing to correct where there is no record', [t.zdTypedPut('unit-ammo', 'A', '1'), t.zdTypedPut({ gun: 'unit-ammo', bid: null, amb: [{ id: 'x' }] }, 'A', '1'), localStorage.getItem(ZK)], [0, 0, null]);
+        eq('a zero recorded with typed words keeps them; one recorded with none, or with blanks, keeps no field for them',
+          [t.zdPut('unit-ammo', today, 100, setup, { am: ' Hornady  Black 150 gr ', lot: ' 3242590 ' }), [t.zdOf('unit-ammo').am, t.zdOf('unit-ammo').lot], t.zdPut('unit-ammo', today, 100, setup), Object.keys(t.zdOf('unit-ammo')).join(), t.zdPut('unit-ammo', today, 100, setup, { am: '  ', lot: '' }), Object.keys(t.zdOf('unit-ammo')).join()],
+          [true, ['Hornady Black 150 gr', '3242590'], true, 'at,d,cart,load,ln,hold', true, 'at,d,cart,load,ln,hold']);
+        const before = JSON.stringify(t.zdOf('unit-ammo'));
+        eq('correcting what was typed writes those words and nothing else', [t.zdTypedPut('unit-ammo', 'Federal Fusion 150 gr', ' 2A1234 '), JSON.stringify(Object.assign(JSON.parse(before), { am: 'Federal Fusion 150 gr', lot: '2A1234' })) === JSON.stringify(t.zdOf('unit-ammo'))], [1, true]);
+        eq('emptying both takes away what was typed and leaves the rest', [t.zdTypedPut('unit-ammo', '', '  '), JSON.stringify(t.zdOf('unit-ammo')) === before], [1, true]);
+        const sp = Storage.prototype.setItem; let refused;
+        Storage.prototype.setItem = function () { throw new Error('blocked'); };
+        try { refused = [t.zdTypedPut('unit-ammo', 'Never kept', ''), JSON.stringify(t.zdOf('unit-ammo')) === before]; } finally { Storage.prototype.setItem = sp; }
+        eq('a browser that keeps nothing: the answer says so, and the record is as it was', refused, [-1, true]);
+        const sigNow = t.zdSig(t.zdOf('unit-ammo'));
+        eq('words opened for one record are never written onto another: with the record changed since, nothing is written',
+          [t.zdTypedPut('unit-ammo', 'Typed for the old one', '', 'not-this-record'), JSON.stringify(t.zdOf('unit-ammo')) === before, t.zdTypedPut('unit-ammo', 'Typed for this one', '', sigNow), t.zdOf('unit-ammo').am],
+          [-2, true, 1, 'Typed for this one']);
+        t.zdTypedPut('unit-ammo', '', '');
+        // on a saved build's record
+        const bid = 'unit-ammo-build', gun = 'unit-ammo-gun', zdb = t.zdbKey, wasB = localStorage.getItem(zdb);
+        try {
+          t.zdbPut(bid, gun, t.zdClean(base));
+          eq('on a saved build the words are written into that build\'s record', [t.zdTypedPut({ gun, bid }, 'Remington Core-Lokt 150 gr', 'RA07'), t.zdbOf(bid, gun).am, t.zdbOf(bid, gun).lot, t.zdbOf(bid, gun).d, t.zdOf(gun)], [1, 'Remington Core-Lokt 150 gr', 'RA07', 100, null]);
+        } finally { if (wasB == null) localStorage.removeItem(zdb); else localStorage.setItem(zdb, wasB); }
+        // the saved owner file escapes the owner's words like its other records
+        const st = window.__gs.ue.getState(), parts = t.ownParts(st.def, st.build);
+        const row = z => (/<tr><th>Zero on record<\/th><td>(.*?)<\/td><\/tr>/.exec(t.ownHtml({ title: 'T', sub: '', rec: {}, withSerial: false, parts, recalls: [], recallLine: null, code: '', makerUrl: null, zero: z, zeroNote: null })) || [])[1] || null;
+        const typed = Object.assign({}, t.zdClean(base), { am: '<b>Fed</b> & "Co"', lot: '9<9' });
+        eq('the saved owner file says what the owner typed, in the third person, escaped; with nothing typed it adds nothing',
+          [row({ zd: typed, diff: [] }).split(' Recorded with: ')[0], row({ zd: t.zdClean(base), diff: [] }).split(' Recorded with: ')[0]],
+          [t.zdWhen(typed, true) + '. Ammunition the owner zeroed with, as typed: <bdi>&lt;b&gt;Fed&lt;/b&gt; &amp; &quot;Co&quot;</bdi>, lot <bdi>9&lt;9</bdi>. Gunsemble did not check the lot against recalls.', t.zdWhen(typed, true) + '.']);
+      } finally { if (was == null) localStorage.removeItem(ZK); else localStorage.setItem(ZK, was); }
+      return R;
+    }, [days.today, days.ahead]));
+
+    // on the card
+    const { XPRA, VXF, FMJ, AM, LOT, rec, typeIn, am } = ammoHelpers();
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+    await openFa(XPRA); await pickChip('.308 Winchester'); await setPick('optic', 'ba-op-vxf');
+    await zeroCard();
+    const boxes = await page.evaluate(() => {
+      const g = id => document.getElementById(id), lab = id => { const l = document.querySelector('label[for="' + id + '"]'); return l ? l.innerText.trim() : null; };
+      const f = id => { const x = g(id); return x ? { type: x.type, max: x.maxLength, ac: x.getAttribute('autocomplete'), spell: x.getAttribute('spellcheck'), desc: x.getAttribute('aria-describedby'), label: lab(id), w: Math.round(x.getBoundingClientRect().width) } : null; };
+      return { am: f('gsx-zd-am'), lot: f('gsx-zd-lot'), amH: g('gsx-zd-am-h') && g('gsx-zd-am-h').innerText.trim(), lotH: g('gsx-zd-lot-h') && g('gsx-zd-lot-h').innerText.trim(), note: g('gsx-zd-am-note') && g('gsx-zd-am-note').innerText.trim(),
+        hornady: [...document.querySelectorAll('section[aria-label="Your zero"] a[href*="hornady.com"]')].map(a => a.getAttribute('href')), line: !!g('gsx-zd-amline') };
+    });
+    T('with no record, the card has two optional boxes with labels, the hints they are read with, the note on what is kept, and the recall notice behind the lot box',
+      !!boxes.am && boxes.am.type === 'text' && boxes.am.max === 120 && boxes.am.ac === 'off' && boxes.am.desc === 'gsx-zd-am-h gsx-zd-am-note' && /^ammunition you zeroed with \(optional\)$/i.test(boxes.am.label) &&
+      !!boxes.lot && boxes.lot.type === 'text' && boxes.lot.max === 40 && boxes.lot.spell === 'false' && boxes.lot.desc === 'gsx-zd-lot-h gsx-zd-am-note' && /^lot number \(optional\)$/i.test(boxes.lot.label) &&
+      boxes.amH === 'As printed on the box: maker, product name and bullet weight.' && boxes.lotH === 'As printed on the box. An ammunition recall can cover only some lots. Gunsemble does not check your lot against recalls.' &&
+      boxes.note === "Kept with the record as you typed it. The card's figures stay worked out for the load picked on this card." && boxes.hornady.join() === 'https://www.hornady.com/support/product-recalls/product-warning-and-recall-notice-item-81199' && !boxes.line, boxes);
+    await typeIn('#gsx-zd-am', 'x'.repeat(130));
+    const long = await page.evaluate(() => document.getElementById('gsx-zd-am').value.length);
+    await typeIn('#gsx-zd-am', AM, true); await typeIn('#gsx-zd-lot', LOT);
+    await key('#gsx-zd-rec');
+    let a = await am(), r = await rec(), b = (await blk()) || {};
+    T('the box takes no more than 120 characters', long === 120, long);
+    const bdis = await page.evaluate(() => [...document.querySelectorAll('#gsx-zd-amline bdi')].map(x => x.innerText));
+    T('the owner\'s words sit in bdi elements, so a right-to-left name cannot move the app\'s own words', JSON.stringify(bdis) === JSON.stringify([AM, LOT].map(String)) || JSON.stringify(bdis) === JSON.stringify(['Hornady American Whitetail 150 gr', '3150523']), bdis);
+    T('recording with typed words keeps them with the record, empties the boxes, and shows them as the owner\'s words with a Change button read with them',
+      !!r && r.am === AM && r.lot === LOT && a.newAm === '' && a.newLot === '' && a.line === 'Ammunition you zeroed with, as you typed it: ' + AM + ', lot ' + LOT + '.' && a.btn === 'Change' && a.btnDesc === 'gsx-zd-amline' && a.msgLive && a.msg === '' &&
+      b.msg === 'Recorded: 100 yd zero, shot ' + nice(days.today) + '.', { a, r, msg: b.msg });
+    T('under a record, the form for a new zero is a group named "Zeroed again?", with its own empty boxes and a button that copies in the words typed before',
+      JSON.stringify(a.group) === JSON.stringify(['group', 'gsx-zd-again', 'Zeroed again? Record the new zero here.']) && a.same === 'Same ammunition as before' && a.sameDesc === 'gsx-zd-amline' && b.t.includes(' | Shooting other ammunition now? It can move where your shots land: shoot a group with it at a target to check your zero before you rely on it. | Sources: Shooting Illustrated: Rifle Zero with Different Ammo | '), { a, t: b.t });
+    // the saved picture carries none of it
+    const pic = await page.evaluate(async () => {
+      const seen = [], P = CanvasRenderingContext2D.prototype, orig = P.fillText;
+      P.fillText = function (x) { seen.push(String(x)); return orig.apply(this, arguments); };
+      try { const x = [...document.querySelectorAll('[aria-label="Zero and holdover card"] button')].find(y => y.innerText.trim().toLowerCase() === 'save card as a picture'); if (x) x.click(); await new Promise(res => setTimeout(res, 500)); } finally { P.fillText = orig; }
+      return seen;
+    });
+    T('the saved picture carries none of the typed words (its table is for the load picked), and still names the day of the zero', pic.length > 10 && !pic.some(x => x.includes('Hornady American') || x.includes(LOT)) && pic.some(x => x.includes("owner's record: zeroed " )), pic.filter(x => /Made with|Hornady|3150523/.test(x)));
+    await closeCard();
+    let s = await sum();
+    T('the build summary shows the ammunition as the owner typed it, and never the lot (it sits under the gun\'s recall check)', !!s && s.t.includes(' | Ammunition you zeroed with, as you typed it: ' + AM + '.') && !s.t.includes(LOT), s);
+    // the owner file and the file it saves
+    const { ownerOpen, owner, fileOf } = ownerHelpers();
+    await ownerOpen();
+    const ow = (await owner()) || {}, fl = await fileOf();
+    T('the owner file names the ammunition the owner typed and the load picked on the zero card; the file it saves says the same in the third person',
+      ow.zero === 'ZERO ON RECORD | 100 yd, shot ' + nice(days.today) + '. Ammunition you zeroed with, as you typed it: ' + AM + ', lot ' + LOT + '. Gunsemble does not check your lot against recalls. Load picked on the zero card: ' + FMJ + '. It goes into the owner file when you save it.' &&
+      !!fl.row && fl.row.startsWith('100 yd, shot ' + nice(days.today) + '. Ammunition the owner zeroed with, as typed: <bdi>' + AM + '</bdi>, lot <bdi>' + LOT + '</bdi>. Gunsemble did not check the lot against recalls. Recorded with: Scope: ' + VXF + ';') && fl.row.includes('; Load picked in Gunsemble: ' + FMJ + '.'), { zero: ow.zero, row: fl.row });
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    // Change: the boxes open filled in, and the form for a new zero waits
+    await zeroCard();
+    const r0 = JSON.stringify(await rec());
+    await key('#gsx-zd-am-edit');
+    a = await am();
+    T('Change opens the boxes filled in, as a group, with focus in the first; the line above Save says it is only for this zero; the form for a new zero is hidden meanwhile',
+      a.ed && a.edAm === AM && a.edLot === LOT && a.focus === 'gsx-zd-ed-am' && a.edRole === 'group' && a.edNote === 'Only for your zero of ' + nice(days.today) + '. Zeroed again with other ammunition since? Cancel and record a new zero instead.' &&
+      a.saveDesc === 'gsx-zd-ed-note' && a.edAmDesc === 'gsx-zd-ed-am-h gsx-zd-ed-note' && a.edLotDesc === 'gsx-zd-ed-lot-h' && !a.day && a.rec === null && a.btn === null && a.group === null, a);
+    await page.focus('#gsx-zd-ed-am'); await page.keyboard.press('End'); await page.keyboard.type(' SP'); await page.waitForTimeout(250);
+    await key('#gsx-zd-ed-save');
+    a = await am(); r = await rec();
+    const rest = x => { const y = Object.assign({}, x); delete y.am; delete y.lot; return JSON.stringify(y); };
+    T('Save writes the words and nothing else, says so in a live region, closes the boxes and puts focus back on Change',
+      !!r && r.am === AM + ' SP' && r.lot === LOT && rest(r) === rest(JSON.parse(r0)) && a.msg === 'Saved with your record.' && !a.msgWarn && !a.ed && a.focus === 'gsx-zd-am-edit' && a.line === 'Ammunition you zeroed with, as you typed it: ' + AM + ' SP, lot ' + LOT + '.' && a.day, { a, r });
+    await key('#gsx-zd-am-edit'); await typeIn('#gsx-zd-ed-lot', 'zzz'); await key('#gsx-zd-ed-cancel');
+    a = await am();
+    T('Cancel leaves the record as it was, says nothing was changed, and puts focus back on Change', a.msg === 'Nothing was changed.' && !a.ed && a.focus === 'gsx-zd-am-edit' && (await rec()).lot === LOT, a);
+    await key('#gsx-zd-am-edit'); await key('#gsx-zd-ed-save');
+    a = await am();
+    T('Save with nothing changed says so too', a.msg === 'Nothing was changed.' && !a.ed && a.focus === 'gsx-zd-am-edit', a);
+    await key('#gsx-zd-am-edit'); await typeIn('#gsx-zd-ed-am', 'qq'); await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+    const escOnce = await am(), cardOpen = !!(await page.$('[aria-label="Zero and holdover card"]'));
+    T('Escape in those boxes closes them as Cancel does, and leaves the card open; the record is as it was', !escOnce.ed && cardOpen && escOnce.msg === 'Nothing was changed.' && escOnce.focus === 'gsx-zd-am-edit' && (await rec()).am === AM + ' SP', { escOnce, cardOpen });
+    // a browser that keeps nothing
+    await key('#gsx-zd-am-edit'); await typeIn('#gsx-zd-ed-lot', '9', false);
+    await page.evaluate(() => { window.__gsxSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('blocked'); }; });
+    try { await key('#gsx-zd-ed-save'); a = await am(); } finally { await page.evaluate(() => { Storage.prototype.setItem = window.__gsxSetItem; delete window.__gsxSetItem; }); }
+    T('a save the browser refuses says so as a warning and leaves the boxes open with the words in them', a.msg === 'Nothing was saved. This browser is not letting Gunsemble save the change.' && a.msgWarn && a.ed && a.edLot === LOT + '9' && (await rec()).lot === LOT, a);
+    await key('#gsx-zd-ed-cancel');
+    const rSaved = JSON.stringify(await rec());
+    // Same ammunition as before, and a press that would record nothing new
+    await key('#gsx-zd-same');
+    a = await am();
+    T('Same ammunition as before copies the words into the boxes for a new zero, with focus in the first', a.newAm === AM + ' SP' && a.newLot === LOT && a.focus === 'gsx-zd-am', a);
+    await key('#gsx-zd-rec');
+    const msgSame = (await am()).msgMain, rSame = JSON.stringify(await rec());
+    await typeIn('#gsx-zd-lot', 'B'); await key('#gsx-zd-rec');
+    const other = await am();
+    T('with the same setup, day and distance, Record says it is already on record and writes nothing; other words typed move into the boxes that correct its words, ready to save, and leave the boxes for a new zero',
+      msgSame === 'This is already on record: 100 yd zero, shot ' + nice(days.today) + '.' && rSame === rSaved && JSON.stringify(await rec()) === rSaved &&
+      other.ed && other.edAm === AM + ' SP' && other.edLot === LOT + 'B' && other.focus === 'gsx-zd-ed-save' && other.msgMain === '' &&
+      other.msg === 'This is already on record: 100 yd zero, shot ' + nice(days.today) + '. What you typed is in the boxes above: press Save to keep it with this zero, or Cancel.', { msgSame, other });
+    await key('#gsx-zd-ed-save');
+    a = await am();
+    T('Save then keeps those words with the zero on record, and the boxes for a new zero are empty', (await rec()).lot === LOT + 'B' && a.msg === 'Saved with your record.' && a.newAm === '' && a.newLot === '' && rest(await rec()) === rest(JSON.parse(rSaved)), { a, r: await rec() });
+    await key('#gsx-zd-am-edit'); await typeIn('#gsx-zd-ed-lot', LOT, true); await key('#gsx-zd-ed-save');
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+    await closeCard(); // the zero card is still open, and the next group's first click would land on it
+  } catch (e) { all.push({ g: 'ammo', name: 'ammo checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  if (run('ammo3')) try {
+    const T = (name, cond, info) => all.push({ g: 'ammo3', name, ok: !!cond, got: cond ? undefined : info });
+    const { nice, blk, sum, key, days: dayList } = zdHelpers();
+    const days = await dayList();
+    const { XPRA, AM, LOT, rec, typeIn, am } = ammoHelpers();
+    let a, r, b, s;
+    // a zero on record with words typed for it
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+    await openFa(XPRA); await pickChip('.308 Winchester'); await setPick('optic', 'ba-op-vxf');
+    await zeroCard(); await typeIn('#gsx-zd-am', AM + ' SP'); await typeIn('#gsx-zd-lot', LOT); await key('#gsx-zd-rec');
+    r = await rec();
+    T('(a zero on record with words typed for it, for the checks that follow)', !!r && r.am === AM + ' SP' && r.lot === LOT, r);
+    // a new zero: the words typed for the old one are not carried over
+    await typeIn('#gsx-zd-am', '', true); await typeIn('#gsx-zd-lot', '', true);
+    await page.fill('#gsx-zd-day', days.earlier); await page.waitForTimeout(250);
+    await key('#gsx-zd-rec');
+    const asked = await am();
+    await typeIn('#gsx-zd-am', 'F');
+    const dropped = await am();
+    await page.focus('#gsx-zd-am'); await page.keyboard.press('Backspace'); await page.waitForTimeout(250);
+    await key('#gsx-zd-rec');
+    const asked2 = await am();
+    await key('#gsx-zd-am-edit');
+    const edWhileAsked = await am();
+    await key('#gsx-zd-ed-cancel');
+    const afterCancel = await am();
+    T('a Replace asked with empty boxes says the words typed for the old zero are not carried over; typing in a box, or opening Change, drops the question',
+      asked.msgMain === 'This replaces your 100 yd zero shot ' + nice(days.today) + ' with a 100 yd zero shot ' + nice(days.earlier) + '. The ammunition you typed for the old one is not carried over. Press Replace it to go on.' && asked.rec === 'Replace it' &&
+      dropped.rec === 'Replace with a new 100 yd zero' && dropped.msgMain === '' && asked2.rec === 'Replace it' && edWhileAsked.ed && afterCancel.rec === 'Replace with a new 100 yd zero' && afterCancel.msgMain === '',
+      { asked: asked.msgMain, dropped: [dropped.rec, dropped.msgMain], edWhileAsked: edWhileAsked.ed, afterCancel: [afterCancel.rec, afterCancel.msgMain] });
+    await key('#gsx-zd-rec'); await key('#gsx-zd-rec');
+    a = await am(); r = await rec();
+    T('pressed twice, Replace records the new zero without the old words, and the line says none were added, with an Add it button; the line under it keeps no message about the old record',
+      !!r && r.at === days.earlier && !('am' in r) && !('lot' in r) && a.line === 'Ammunition you zeroed with: not added.' && a.btn === 'Add it' && a.same === null && a.msg === '' && a.msgMain === 'Recorded: 100 yd zero, shot ' + nice(days.earlier) + '.', { a, r });
+    // a Record the browser refuses keeps the words typed; a Replace the browser keeps empties the boxes
+    await page.fill('#gsx-zd-day', days.today); await page.waitForTimeout(250);
+    await typeIn('#gsx-zd-am', 'Winchester Power-Point 150 gr'); await typeIn('#gsx-zd-lot', 'WPP-1');
+    await key('#gsx-zd-rec');
+    await page.evaluate(() => { window.__gsxSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('blocked'); }; });
+    let refusedRec;
+    try { await key('#gsx-zd-rec'); refusedRec = await am(); } finally { await page.evaluate(() => { Storage.prototype.setItem = window.__gsxSetItem; delete window.__gsxSetItem; }); }
+    T('a Replace the browser refuses says so and keeps the words in the boxes', refusedRec.msgMain === 'This browser is not letting Gunsemble save the record.' && refusedRec.newAm === 'Winchester Power-Point 150 gr' && refusedRec.newLot === 'WPP-1' && (await rec()).at === days.earlier, refusedRec);
+    await key('#gsx-zd-rec'); await key('#gsx-zd-rec');
+    a = await am(); r = await rec();
+    T('a Replace the browser keeps records the words typed for the new zero and empties the boxes', !!r && r.at === days.today && r.am === 'Winchester Power-Point 150 gr' && r.lot === 'WPP-1' && a.newAm === '' && a.newLot === '', { a, r });
+    // the record changed in another tab while its words are open here: the boxes close, nothing is written over it
+    await key('#gsx-zd-am-edit'); await typeIn('#gsx-zd-ed-lot', 'X');
+    await aux.evaluate(k => { const o = JSON.parse(localStorage.getItem(k)); o['winchester-xpr'].zd.am = 'Federal Fusion 150 gr'; o['winchester-xpr'].zd.lot = '2A1234'; localStorage.setItem(k, JSON.stringify(o)); }, K10);
+    await page.waitForTimeout(800);
+    a = await am(); r = await rec();
+    T('when another tab changes the record while its words are open here, the boxes close, the other tab\'s words stay, a warning says nothing was saved, and focus stays in the card',
+      !a.ed && r.am === 'Federal Fusion 150 gr' && r.lot === '2A1234' && a.msg === 'Your zero on record was changed in another tab, so what you typed here was not saved.' && a.msgWarn && a.focus === 'gsx-zd-am-edit', { a, r });
+    await key('#gsx-zd-am-edit');
+    await aux.evaluate(k => { const o = JSON.parse(localStorage.getItem(k)); delete o['winchester-xpr'].zd; localStorage.setItem(k, JSON.stringify(o)); }, K10);
+    await page.waitForTimeout(800);
+    a = await am();
+    T('when another tab removes the record while its words are open here, the card says so and focus goes to the button that records a zero',
+      !a.ed && a.line === null && a.msgMain === 'Your zero on record was removed in another tab, so what you typed for it was not saved.' && a.focus === 'gsx-zd-rec' && (await rec()) === null, a);
+    await key('#gsx-zd-rec');
+    r = await rec();
+    T('(a zero recorded again, for the checks that follow)', !!r && !('am' in r), r);
+    // Add it, then words that look like code, then emptying both
+    await key('#gsx-zd-am-edit'); await typeIn('#gsx-zd-ed-am', '<img src=x onerror="window.__gsxInj=1">'); await key('#gsx-zd-ed-save');
+    a = await am(); b = (await blk()) || {};
+    const inj = await page.evaluate(() => ({ img: !!document.querySelector('section[aria-label="Your zero"] img'), ran: window.__gsxInj === 1 }));
+    await key('#gsx-zd-am-edit'); await page.focus('#gsx-zd-ed-am'); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace');
+    await page.keyboard.insertText('ABC DEF\u202e'); await page.focus('#gsx-zd-ed-lot'); await page.keyboard.insertText('\u202e123'); await page.waitForTimeout(250); await key('#gsx-zd-ed-save');
+    const bidi = await am(), rb = await rec();
+    T('an invisible right-to-left override pasted with the words is taken out, so the line reads in order', rb.am === 'ABC DEF' && rb.lot === '123' && bidi.line === 'Ammunition you zeroed with, as you typed it: ABC DEF, lot 123.', { line: bidi.line, rb });
+    await key('#gsx-zd-am-edit'); await page.focus('#gsx-zd-ed-am'); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace');
+    await page.keyboard.type('<img src=x onerror="window.__gsxInj=1">'); await page.focus('#gsx-zd-ed-lot'); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace'); await key('#gsx-zd-ed-save');
+    a = await am();
+    T('Add it saves words that look like code as plain text: nothing in them runs or is drawn (the bdi element is the app\'s own)', a.line === 'Ammunition you zeroed with, as you typed it: <img src=x onerror="window.__gsxInj=1">.' && !inj.img && !inj.ran && a.msg === 'Saved with your record.', { a, inj });
+    await closeCard();
+    s = await sum();
+    const sInj = await page.evaluate(() => !!document.querySelector('#gsx-zd-sum img'));
+    T('the build summary shows them as text too', !!s && s.t.includes('Ammunition you zeroed with, as you typed it: <img src=x onerror="window.__gsxInj=1">.') && !sInj, s);
+    await zeroCard();
+    await key('#gsx-zd-am-edit'); await typeIn('#gsx-zd-ed-am', '', true); await key('#gsx-zd-ed-save');
+    a = await am(); r = await rec();
+    T('emptying the box and saving takes the words away, says so, and the line says none were added', a.msg === 'What you typed was removed from your record.' && a.line === 'Ammunition you zeroed with: not added.' && a.btn === 'Add it' && !!r && !('am' in r), { a, r });
+    await closeCard();
+    s = await sum();
+    T('with nothing typed, the build summary adds no line about ammunition', !!s && !/Ammunition you zeroed with/.test(s.t), s);
+    await page.evaluate(k => localStorage.removeItem(k), K10);
+    await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+  } catch (e) { all.push({ g: 'ammo3', name: 'ammo3 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  if (run('ammo2')) try {
+    const T = (name, cond, info) => all.push({ g: 'ammo2', name, ok: !!cond, got: cond ? undefined : info });
+    const { nice, blk, sum, key, days: dayList } = zdHelpers();
+    const { save, ids, pick, stash, clearLib, unstash, ZDB, gunRec } = linkHelpers();
+    const { ownerOpen, fileOf } = ownerHelpers();
+    const days = await dayList();
+    const kept = await stash();
+    const LQ = '“', RQ = '”', q = n => LQ + n + RQ, AM = 'Federal Fusion 150 gr', LOT = '2A1234', VXF = 'Leupold VX-Freedom 3-9x40';
+    const typeIn = async (sel, txt, clear) => { await page.focus(sel); if (clear) { await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace'); } await page.keyboard.type(txt); await page.waitForTimeout(250); };
+    try {
+      await clearLib();
+      await page.evaluate(() => window.__gs.gsxStore().setState({ ammoLoad: null }));
+      await openFa(XPR); await pickChip('.308 Winchester'); await pick('optic', 'ba-op-vxf');
+      // recorded on a build that is not saved: the record is shared by the gun's unsaved builds
+      await zeroCard(); await typeIn('#gsx-zd-am', AM); await typeIn('#gsx-zd-lot', LOT); await key('#gsx-zd-rec'); await closeCard();
+      const shared = await gunRec(XPR);
+      await save('Range rifle');
+      const s = await sum();
+      T('once the build is saved, the summary names the shared record by the ammunition typed for it (not its lot)',
+        !!shared && shared.am === AM && !!s && s.t === 'This saved build has no zero record yet | All unsaved Winchester XPR builds share a zero record: 100 yd with the ' + VXF + ', shot ' + nice(days.today) + '; ammunition you zeroed with, as you typed it: ' + AM + '. If it is for this gun, open the zero card to move it to ' + q('Range rifle') + '.', { shared, s });
+      await zeroCard();
+      const lt = await page.evaluate(() => { const x = document.querySelector('#gsx-zd-loose'); return x ? x.innerText.replace(/\n+/g, ' | ').trim() : null; });
+      T('and so does the card\'s offer to move it', lt === 'A zero record shared by unsaved builds | All unsaved Winchester XPR builds share this record: 100 yd zero with the ' + VXF + ', shot ' + nice(days.today) + '; ammunition you zeroed with, as you typed it: ' + AM + '. If it is for this gun, move it to ' + q('Range rifle') + '. It then stops showing on unsaved builds. | Move the record to this saved build', lt);
+      await key('#gsx-zd-move');
+      const id = (await ids())['Range rifle'], moved = ((await ZDB())[id] || {})[XPR] || null;
+      const line = await page.evaluate(() => { const x = document.getElementById('gsx-zd-amline'); return x ? x.innerText.trim() : null; });
+      T('moved to the saved build, the record keeps the words typed for it, and they are shown there', !!moved && moved.am === AM && moved.lot === LOT && (await gunRec(XPR)) === null && line === 'Ammunition you zeroed with, as you typed it: ' + AM + ', lot ' + LOT + '.', { moved, line });
+      await key('#gsx-zd-am-edit'); await typeIn('#gsx-zd-ed-lot', '2A1235', true); await key('#gsx-zd-ed-save');
+      const fixed = ((await ZDB())[id] || {})[XPR] || null;
+      T('Change corrects the saved build\'s own record, and nothing goes back to the shared one', !!fixed && fixed.lot === '2A1235' && fixed.am === AM && (await gunRec(XPR)) === null, fixed);
+      await closeCard();
+      await ownerOpen();
+      const fl = await fileOf();
+      T('the owner file saved for that build carries the words', !!fl.row && fl.row.startsWith('100 yd, shot ' + nice(days.today) + '. Ammunition the owner zeroed with, as typed: <bdi>' + AM + '</bdi>, lot <bdi>2A1235</bdi>. Gunsemble did not check the lot against recalls. Recorded with: '), fl.row);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      // a pump shotgun: its loads fire slugs
+      const { plat, cart } = zd2Helpers(blk);
+      await plat('shotgun');
+      await setPick('barrel', 'sg-bbl-28vr'); await setPick('opticMount', 'sg-om-rail'); await setPick('optic', 'op-510c'); await cart('12ga');
+      await zeroCard();
+      const sg = await page.evaluate(() => ({ h: (document.getElementById('gsx-zd-am-h') || {}).innerText, will: (document.getElementById('gsx-zd-will') || {}).innerText, n: document.querySelectorAll('#gsx-z-load option').length }));
+      T('on a shotgun the boxes ask for the slug\'s weight and the line above the button never says bullet; with one load in the Load list (12 gauge lists one) it does not ask about the Load list',
+        sg.h === 'As printed on the box: maker, product name and slug weight.' && (sg.n > 1 ? / If the Load list above has the slug you shot, pick it first\.$/.test(sg.will) : !/Load list/.test(sg.will)) && !/bullet/.test(sg.will), sg);
+      await closeCard();
+    } finally { await unstash(kept); }
+  } catch (e) { all.push({ g: 'ammo2', name: 'ammo2 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  if (run('seat')) try {
+    const S = (name, cond, info) => all.push({ g: 'seat', name, ok: !!cond, got: cond ? undefined : info });
+    await seatWhereInstall();
+    const res = {}, second = {};
+    for (const id of SEAT_PLATS) {
+      let r = await seatSweep(id, 'dot'), k1 = 'a red dot';
+      if (r.none) { r = await seatSweep(id, 'first'); k1 = 'an optic'; }
+      res[id] = Object.assign(r, { kind: k1 });
+      let r2 = await seatSweep(id, 'scope'), k2 = 'a scope';
+      if (r2.none) { r2 = await seatSweep(id, 'magnified'); k2 = 'a magnified optic'; }
+      if (!r2.none) second[id] = Object.assign(r2, { kind: k2 });
+    }
+    const errs = SEAT_PLATS.filter(id => !res[id] || res[id].err || res[id].skip).concat(Object.keys(second).filter(id => second[id].err || second[id].skip));
+    S('an optic can be placed (drawn at least 1 mm above the bore) on a build of every platform', !errs.length, SEAT_PLATS.map(id => id + ':' + JSON.stringify(res[id] && (res[id].err || res[id].skip || 'ok'))).join(' '));
+    S('seven platforms offer a scope or other magnified optic as well as a red dot, and both kinds are swept there', Object.keys(second).join() === 'ar15,bolt,lever,rimfire,classic,pcc,bullpup', Object.keys(second).map(id => id + ':' + second[id].kind));
+    const missing = await page.evaluate(async () => {
+      const g = window.__gs, t = g.o2.t, st = () => g.ue.getState(), out = [];
+      for (const [id, seat] of Object.entries(t.zdSeat)) { await st().openPlatform(id); await new Promise(r => setTimeout(r, 300)); const d = st().def; ['o', 'i', 'b', 'f'].forEach(k => (seat[k] || []).forEach(s => { if (!d.slots.find(x => x.id === s)) out.push(id + ':' + s); })); }
+      return out;
+    });
+    S('each slot the record names for a platform is one that platform has', !missing.length, missing);
+    if (!errs.length) {
+      S('the part list of every platform starts with the sight, names each part once, and always holds the barrel',
+        SEAT_PLATS.every(id => { const k = res[id].keys; return k[0] === 'sight' && new Set(k).size === k.length && k.includes('barrel') && res[id].labels.every(l => typeof l === 'string' && l.length > 2) && res[id].names.every(x => typeof x === 'string' && x.length > 2); }), SEAT_PLATS.map(id => id + ':' + res[id].keys.join('+')).join(' '));
+      S('what carries the optic, and the frame, receiver or action under it, is in the list where the platform has such a part',
+        JSON.stringify(SEAT_PLATS.map(id => res[id].keys.filter(k => /^seat/.test(k)).join('+'))) === JSON.stringify(['', 'seat', 'seat:scopeBase+seat:rings', 'seat:rail+seat:receiver', 'seat:rail+seat:sights+seat:action', 'seat', 'seat:opticMount', '', '', '', 'seat:slide+seat:opticPlate', 'seat:opticMount+seat:frame', 'seat:slide+seat:opticPlate', 'seat:slide']),
+        SEAT_PLATS.map(id => id + ':' + res[id].keys.join('+')).join(' '));
+      S('the muzzle end is in every list: the muzzle device, or the choke tube on the two shotguns (the revolver has neither slot)',
+        SEAT_PLATS.every(id => { const k = res[id].keys; return id === 'revolver' ? !k.includes('muzzle') && !k.includes('choke') : k.includes(id === 'shotgun' || id === 'breakaction' ? 'choke' : 'muzzle'); }), SEAT_PLATS.map(id => id + ':' + res[id].keys.join('+')).join(' '));
+      for (const id of SEAT_PLATS) for (const r of [res[id], second[id]].filter(Boolean)) {
+        S('on the ' + id + ' platform with ' + r.kind + ', no single part change moves the optic without the record reporting a difference (' + r.n + ' changes tried, ' + r.moved + ' moved it: ' + (r.movers.join(', ') || 'none') + ')', r.n >= 20 && !r.bad.length && !r.lost, { optic: r.optic, n: r.n, moved: r.moved, bad: r.bad.slice(0, 6), reopened: r.reopened, lost: r.lost });
+      }
+    }
+    // the two platforms with more than one place for an optic: the record's entry names the place the model uses
+    const two = await page.evaluate(async () => {
+      const g = window.__gs, t = g.o2.t, st = () => g.ue.getState(), out = {};
+      const pos = () => { const s = st(), p = ((s.assembly || {}).parts || []).filter(p => p.slot === 'optic' && p.at && isFinite(p.at[1]))[0]; return p && s.build.picks.optic ? [Math.round(p.at[0]), Math.round(p.at[1])].join() : null; };
+      const seat = () => { const e = t.zdHold(st().def, st().build).filter(e => e.k === 'seat')[0]; return e ? e.id + ' (' + e.l + ': ' + e.n + ')' : null; };
+      const run = async (plat, cases) => {
+        const rows = [];
+        for (const c of cases) {
+          await st().openPlatform(plat); await new Promise(r => setTimeout(r, 400));
+          c.forEach(p => st().setPick(p[0], p[1]));
+          rows.push({ c: c.map(p => p.join('=')).join(' '), picked: st().build.picks.optic || null, pos: pos(), seat: seat() });
+        }
+        return rows;
+      };
+      const dot = ['optic', 'op-510c'], scope = ['optic', 'cl-op-vxf'];
+      out.ak = await run('ak', [[dot], [['opticMount', 'ak-om-side'], dot], [['dustCover', 'ak-dc-rail'], dot], [['dustCover', 'ak-dc-tws'], dot], [['opticMount', 'ak-om-ultimak'], dot], [['dustCover', 'ak-dc-rail'], ['opticMount', 'ak-om-ultimak'], dot]]);
+      out.classic = await run('classic', [[['opticMount', 'cl-om-sa'], scope], [['opticMount', 'cl-om-sadlak'], scope], [['opticMount', 'cl-om-bassett'], scope], [['opticMount', 'cl-om-sa'], ['handguard', 'cl-hg-ultimak'], scope],
+        [['opticMount', 'cl-om-sa'], dot], [['handguard', 'cl-hg-ultimak'], dot], [['opticMount', 'cl-om-sa'], ['handguard', 'cl-hg-ultimak'], dot], [['stock', 'cl-st-chassis'], dot], [['opticMount', 'cl-om-sa'], ['stock', 'cl-st-chassis'], dot]]);
+      return out;
+    });
+    // wherever the model draws the same optic at another place, the record's entry differs
+    const apart = rows => rows.every(a => a.picked && a.pos && a.seat && rows.every(b => a.picked !== b.picked || a.pos === b.pos || a.seat !== b.seat));
+    const where = rows => JSON.stringify(rows.map(r => (r.seat || '').split(' ')[0]));
+    S('on the AK, the record names the place the optic sits: the gas-tube mount or the side mount when one is on, else a railed top cover',
+      apart(two.ak) && where(two.ak) === JSON.stringify(['opticMount:none', 'opticMount:ak-om-side', 'dustCover:ak-dc-rail', 'dustCover:ak-dc-tws', 'opticMount:ak-om-ultimak', 'opticMount:ak-om-ultimak']) && two.ak.every(r => /\(Optic mount: /.test(r.seat)), two.ak);
+    S('on the M1A-type rifles, a scope is on the receiver mount whatever else is on the rifle, and a red dot goes forward when there is a scout handguard or a chassis stock',
+      apart(two.classic) && where(two.classic) === JSON.stringify(['opticMount:cl-om-sa', 'opticMount:cl-om-sadlak', 'opticMount:cl-om-bassett', 'opticMount:cl-om-sa', 'opticMount:cl-om-sa', 'handguard:cl-hg-ultimak', 'handguard:cl-hg-ultimak', 'stock:cl-st-chassis', 'stock:cl-st-chassis']) &&
+      new Set(two.classic.slice(5).map(r => r.pos.split(',')[1])).size === 1 && two.classic[4].pos !== two.classic[5].pos, two.classic);
+    // iron sights, sights that are part of the gun, and nothing to aim with
+    const irons = await page.evaluate(async () => {
+      const g = window.__gs, t = g.o2.t, st = () => g.ue.getState(), out = {};
+      const hold = () => t.zdHold(st().def, st().build).map(e => e.k + '=' + e.id + ' [' + e.l + ': ' + e.n + ']');
+      await st().openPlatform('ar15'); await new Promise(r => setTimeout(r, 400)); st().setPick('optic', null); out.ar = hold();
+      st().setPick('sights', null); out.arNone = hold();
+      await st().openPlatform('ak'); await new Promise(r => setTimeout(r, 400)); out.ak = hold();
+      await st().openPlatform('pistol'); await new Promise(r => setTimeout(r, 400)); st().setPick('optic', null); out.pistol = hold();
+      await st().openPlatform('bolt'); await new Promise(r => setTimeout(r, 400)); st().setPick('optic', null); out.bolt = hold();
+      await st().openFirearm('glock-19-gen5-mos'); await new Promise(r => setTimeout(r, 900)); out.glock = hold();
+      return out;
+    });
+    S("with iron sights, an AR's record follows the handguard its front sight clamps to, and a pistol's follows the slide",
+      /^sight=s:si-mbus \[Iron sights: /.test(irons.ar[0]) && irons.ar.map(x => x.split('=')[0]).join() === 'sight,seat:handguard,barrel,muzzle' && irons.pistol.map(x => x.split('=')[0]).join() === 'sight,seat:slide,barrel,muzzle' && /^sight=s:/.test(irons.pistol[0]), irons);
+    S("an AK's own sights are named as part of the rifle, and a build with nothing to aim with says so",
+      irons.ak[0] === "sight=s:builtin [Iron sights: the rifle's own sights]" && irons.arNone[0] === 'sight=none [Sight: none on the build]' && irons.arNone.map(x => x.split('=')[0]).join() === 'sight,barrel,muzzle' && irons.bolt[0] === 'sight=none [Sight: none on the build]', irons);
+    S('a listed pistol is followed by its sight, slide, barrel and muzzle device',
+      irons.glock.map(x => x.split('=')[0]).join() === 'sight,seat:slide,barrel,muzzle' && irons.glock.every(x => !/undefined|: \]/.test(x)), irons.glock);
+  } catch (e) { all.push({ g: 'seat', name: 'seat checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  if (run('seat2')) try {
+    const S = (name, cond, info) => all.push({ g: 'seat2', name, ok: !!cond, got: cond ? undefined : info });
+    await seatWhereInstall();
+    // the optic slid to each end of its rail, then every other slot changed one option at a time
+    const slid = {};
+    for (const id of SEAT_PLATS) for (const end of ['min', 'max']) {
+      const r = await seatSweep(id, 'dot', null, end);
+      if (r.none) { const r1 = await seatSweep(id, 'first', null, end); if (!r1.skip) slid[id + ' ' + end] = r1; }
+      else if (!r.skip) slid[id + ' ' + end] = r;
+    }
+    const slidPlats = [...new Set(Object.keys(slid).map(k => k.split(' ')[0]))];
+    S('the optic slides along its rail on nine platforms (not on the handguns, the revolver or the over/under), and can be slid to each end',
+      slidPlats.join() === 'ar15,ak,bolt,lever,rimfire,classic,shotgun,pcc,bullpup' && Object.values(slid).every(r => !r.err) && Object.keys(slid).length === 18, Object.keys(slid).map(k => k + ':' + (slid[k].err || slid[k].off)));
+    for (const k of Object.keys(slid)) {
+      const r = slid[k];
+      if (r.err) continue;
+      S('on the ' + k.replace(' min', ' platform with the optic slid all the way back').replace(' max', ' platform with the optic slid all the way forward') + ' (' + r.off + ' slots), no single part change moves it without the record reporting a difference (' + r.n + ' changes, ' + r.moved + ' moved it: ' + (r.movers.join(', ') || 'none') + ')',
+        r.n >= 20 && !r.bad.length && !r.lost && r.keys[0] === 'sight', { n: r.n, bad: r.bad.slice(0, 6), lost: r.lost, keys: r.keys });
+    }
+    S('on the carbine, slid forward the optic stands on the handguard: the record then follows the handguard, and other handguards move the optic',
+      !!slid['pcc max'] && slid['pcc max'].keys.includes('seat:handguard') && slid['pcc max'].movers.includes('handguard') && !(slid['pcc min'] || { keys: ['seat:handguard'] }).keys.includes('seat:handguard'), [slid['pcc max'] && slid['pcc max'].keys, slid['pcc min'] && slid['pcc min'].keys]);
+    // builds with many slots set at random (and the optic slid at random): two builds the record cannot tell apart must have the optic in the same place
+    const rnd = await page.evaluate(async plats => {
+      const g = window.__gs, t = g.o2.t, st = () => g.ue.getState(), out = {};
+      let seed = 12345; const rand = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      for (const id of plats) {
+        await st().openPlatform(id); await new Promise(r => setTimeout(r, 400));
+        const def = st().def, slot = k => def.slots.find(s => s.id === k);
+        const optic = () => ((st().assembly || {}).parts || []).filter(p => p.slot === 'optic' && p.at && isFinite(p.at[1]))[0];
+        const pos = () => { const w = window.__gsxWhere(); return w ? Math.round(w[0]) + ',' + Math.round(w[1] * 2) / 2 : 'none'; };
+        const tags = o => o.tags || [];
+        const want = slot('optic').options.filter(o => tags(o).includes('dot'))[0] || slot('optic').options[0];
+        st().setPick('optic', want.id);
+        if (pos() === 'none') { const cands = ['opticMount', 'rail', 'slide', 'handguard', 'scopeBase'].filter(k => slot(k)); outer: for (const k of cands) for (const o of slot(k).options) { st().setPick(k, o.id); st().setPick('optic', want.id); if (pos() !== 'none') break outer; } }
+        if (pos() === 'none') { out[id] = { err: 'optic could not be placed' }; continue; }
+        const code = st().code(), free = def.slots.filter(sl => sl.id !== 'optic' && !(id === 'breakaction' && sl.id === 'action'));
+        const sig = () => t.zdHold(st().def, st().build).map(e => e.k + '=' + e.id + (e.o ? '@' + e.o : '')).join(' ; ');
+        const groups = {}; let made = 0;
+        const note = () => { const k = sig(), p = pos(); (groups[k] = groups[k] || {}); (groups[k][p] = groups[k][p] || []).push(st().code()); };
+        note();
+        for (let i = 0; i < 70; i++) {
+          await st().openCode(code);
+          const n = 1 + Math.floor(rand() * Math.min(5, free.length));
+          for (let j = 0; j < n; j++) {
+            const sl = free[Math.floor(rand() * free.length)], opts = sl.options.map(o => o.id).concat(sl.optional ? [null] : []);
+            st().setPick(sl.id, opts[Math.floor(rand() * opts.length)]);
+          }
+          const p = optic();
+          if (p && p.travel && rand() < 0.5) { const goal = p.travel.min + Math.floor(rand() * (p.travel.max - p.travel.min + 1)); for (let k = 0; k < 80 && ((st().build.offsets || {}).optic || 0) !== goal; k++) st().nudge('optic', goal > ((st().build.offsets || {}).optic || 0) ? 1 : -1); }
+          made++; note();
+        }
+        const bad = Object.keys(groups).filter(k => Object.keys(groups[k]).length > 1).map(k => ({ sig: k, places: Object.keys(groups[k]).map(p => p + ' x' + groups[k][p].length + ' e.g. ' + groups[k][p][0]) }));
+        out[id] = { made, sigs: Object.keys(groups).length, bad: bad.slice(0, 3), nbad: bad.length };
+      }
+      return out;
+    }, SEAT_PLATS);
+    for (const id of SEAT_PLATS) {
+      const r = rnd[id] || { err: 'not run' };
+      S('on the ' + id + ' platform, ' + (r.made || 0) + ' builds with up to five slots set at random' + (['ar15', 'ak', 'bolt', 'lever', 'rimfire', 'classic', 'shotgun', 'pcc', 'bullpup'].includes(id) ? ' and the optic slid at random' : '') + ' (' + (r.sigs || 0) + ' different records): any two the record cannot tell apart have the optic in the same place',
+        !r.err && r.made >= 70 && !r.nbad, r);
+    }
+  } catch (e) { all.push({ g: 'seat2', name: 'seat2 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  const seatMounts = async (grp, ids) => {
+    const S = (name, cond, info) => all.push({ g: grp, name, ok: !!cond, got: cond ? undefined : info });
+    await seatWhereInstall();
+    const mounts = {};
+    for (const id of ids) {
+      const opts = await page.evaluate(async ([id, m]) => { await window.__gs.ue.getState().openPlatform(id); await new Promise(r => setTimeout(r, 300)); const d = window.__gs.ue.getState().def; return d && d.id === id ? d.slots.find(s => s.id === m).options.map(o => o.id) : []; }, [id, SEAT_MOUNT[id]]);
+      mounts[id] = [];
+      for (const o of opts) {
+        // a bolt rifle's base carries a scope in rings; a red dot on it stays where it is whatever the base
+        let rm = await seatSweep(id, id === 'bolt' ? 'scope' : 'dot', [SEAT_MOUNT[id], o]);
+        if (rm.none) rm = await seatSweep(id, 'first', [SEAT_MOUNT[id], o]);
+        mounts[id].push(Object.assign(rm, { mount: o }));
+      }
+    }
+    for (const id of Object.keys(mounts)) {
+      const placed = mounts[id].filter(m => !m.skip && !m.err), bad = placed.filter(m => m.bad.length || m.lost);
+      S('on the ' + id + ' platform, from each ' + SEAT_MOUNT[id] + ' an optic stands on (' + placed.length + ' of ' + mounts[id].length + '), no single part change moves it unnoticed (' + placed.reduce((a, m) => a + m.n, 0) + ' changes, ' + placed.reduce((a, m) => a + m.moved, 0) + ' moved it)',
+        placed.length >= 1 && !bad.length && !mounts[id].some(m => m.err), bad.slice(0, 3).map(m => ({ mount: m.mount, bad: m.bad.slice(0, 4), lost: m.lost })).concat(mounts[id].filter(m => m.err).map(m => m.mount + ': ' + m.err)));
+    }
+    S('on every platform here with a part the optic stands on, some change of that part or of what is under it moves the optic in the model, so the sweep can see a move',
+      Object.keys(mounts).length === ids.length && Object.keys(mounts).every(id => mounts[id].some(r => r.movers && r.movers.length)), Object.keys(mounts).map(id => id + ':' + mounts[id].map(r => (r.movers || []).join('+')).join('/')).join(' '));
+  };
+  if (run('seat3')) try { await seatMounts('seat3', ['ak', 'bolt', 'lever', 'rimfire', 'classic', 'shotgun', 'revolver']); } catch (e) { all.push({ g: 'seat3', name: 'seat3 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+  if (run('seat4')) try { await seatMounts('seat4', ['m1911', 'pistol', 'hammer']); } catch (e) { all.push({ g: 'seat4', name: 'seat4 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
+  // ---------------------------------------------------------------- iron sights against the 3D model (round 11)
+  // Their own groups: "irons" the rifles and the carbine, "irons2" the shotguns and the handguns. With no optic on the
+  // build, from each iron-sight option in IRON_CASES, every slot the record does not follow is changed one option at a
+  // time (a change to a slot it follows is always a difference). Whenever the 3D model then draws an iron sight
+  // elsewhere (a sight part more than 0.3 mm higher or lower, more than 2 mm along the bore, turned, drawn or gone),
+  // the record must report a difference. The over/under's Action slot only opens and closes the gun in the view, so
+  // it is left out here; irons2 then checks, against the model, each setup where a part is left out of the record
+  // on purpose: the over/under drawn open, sights on a rimfire's barrel under an optic, an optic mount on a
+  // revolver with a fixed rear sight, a handguard under a carbine's optic that is still on the receiver's rail.
+  const IRON_CASES = {
+    ar15: ['si-mbus', 'si-fixed'], ak: [null], bolt: ['ba-si-factory', 'ba-si-williams'], lever: ['lv-si-buck', 'lv-si-xs', 'lv-si-skinner', 'lv-si-tang', 'lv-si-fiber', 'lv-si-side'],
+    rimfire: ['rf-si-factory', 'rf-si-tsr', 'rf-si-williams', 'rf-si-fiber'], classic: ['cl-si-std', 'cl-si-match', 'cl-si-ghost'], pcc: ['si-mbus', 'si-fixed'], bullpup: ['si-mbus', 'si-fixed'],
+    shotgun: ['sg-si-bead', 'sg-si-ghost', 'sg-si-rifle', 'sx-xs-bigdot-plain', 'sx-xs-shotrail-moss'], breakaction: ['ou-si-brass', 'ou-si-truglo', 'ou-si-hiviz', 'ou-si-mid'],
+    m1911: ['m19-ps-gi', 'm19-ps-novak', 'm19-ps-supp'], revolver: ['rv-sight-fixed', 'rv-sight-red', 'rv-sight-fo', 'rv-sight-trit', 'vx-si-xs-fo', 'vx-si-xs-minimalist', 'rv-sight-bead', 'rv-sight-patridge', 'rv-sight-sa'],
+    pistol: ['ps-oem', 'ps-supp', 'px-si-trijicon-bt-glock'], hammer: ['hf-ps-3dot', 'hf-ps-supp']
+  };
+  // what the record follows with iron sights on each platform
+  const IRON_KEYS = {
+    ar15: 'sight,seat:handguard,barrel,muzzle', ak: 'sight,barrel,muzzle', bolt: 'sight,barrel,muzzle', lever: 'sight,seat:receiver,barrel,muzzle', rimfire: 'sight,seat:action,barrel,muzzle',
+    'rimfire rf-si-tsr': 'sight,seat:rail,seat:action,barrel,muzzle', 'rimfire rf-si-williams': 'sight,seat:rail,seat:action,barrel,muzzle', classic: 'sight,barrel,muzzle', pcc: 'sight,seat:handguard,barrel,muzzle',
+    bullpup: 'sight,seat:forend,barrel,muzzle', shotgun: 'sight,barrel,choke', breakaction: 'sight,barrel,choke', m1911: 'sight,seat:slide,barrel,muzzle', revolver: 'sight,seat:opticMount,seat:frame,barrel',
+    'revolver rv-sight-fixed': 'sight,seat:frame,barrel', 'revolver rv-sight-sa': 'sight,seat:frame,barrel', pistol: 'sight,seat:slide,barrel,muzzle', hammer: 'sight,seat:slide,barrel,muzzle'
+  };
+  // Where the model draws the iron sights: each sight part (the sights slot's own, and any part named like a sight,
+  // bead or aperture) as [middle along the bore, bottom, top, roll] of its shape placed where the model puts it.
+  const ironWhereInstall = () => page.evaluate(() => {
+    const cache = new WeakMap();
+    window.__gsxIrons = () => {
+      const st = window.__gs.ue.getState(), by = {};
+      ((st.assembly || {}).parts || []).filter(p => p.slot !== 'optic' && (p.slot === 'sights' || /sight|bead|aperture/i.test(p.key || '')) && p.at).forEach(p => {
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        (p.geo || []).forEach(it => { if (!it || !it.geo || !it.geo.attributes || !it.geo.attributes.position) return; let b = cache.get(it.geo); if (!b) { it.geo.computeBoundingBox(); const q = it.geo.boundingBox; b = [q.min.x, q.max.x, q.min.y, q.max.y]; cache.set(it.geo, b); } x0 = Math.min(x0, b[0]); x1 = Math.max(x1, b[1]); y0 = Math.min(y0, b[2]); y1 = Math.max(y1, b[3]); });
+        if (!(x1 >= x0)) return;
+        const k = p.key || p.slot; (by[k] = by[k] || []).push([p.at[0] + (x0 + x1) / 2, p.at[1] + y0, p.at[1] + y1, typeof p.roll === 'number' ? p.roll : 0]);
+      });
+      const out = {}; Object.keys(by).forEach(k => by[k].sort((a, b) => a[0] - b[0]).forEach((v, i) => { out[k + '#' + i] = v; }));
+      return out;
+    };
+    window.__gsxIronsMoved = (a, b) => {
+      for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) {
+        const p = a[k], q = b[k];
+        if (!p || !q) return k + (p ? ' gone' : ' drawn');
+        if (Math.abs(p[0] - q[0]) > 2 || Math.abs(p[1] - q[1]) > 0.3 || Math.abs(p[2] - q[2]) > 0.3 || Math.abs(p[3] - q[3]) > 0.5) return k + ' ' + p.map(v => Math.round(v * 10) / 10).join(',') + ' -> ' + q.map(v => Math.round(v * 10) / 10).join(',');
+      }
+      return null;
+    };
+  });
+  const ironSweep = (id, sights) => page.evaluate(async ([id, sights]) => {
+    const g = window.__gs, t = g.o2.t, st = () => g.ue.getState(), where = window.__gsxIrons, movedBy = window.__gsxIronsMoved;
+    await st().openPlatform(id);
+    await new Promise(r => setTimeout(r, 400));
+    if (!st().def || st().def.id !== id) return { err: 'not opened' };
+    const def = st().def, slot = k => def.slots.find(s => s.id === k);
+    const norm = p => JSON.stringify(Object.keys(p).filter(k => p[k] != null).sort().map(k => [k, p[k]]));
+    if (slot('optic')) st().setPick('optic', null);
+    if (sights) st().setPick('sights', sights);
+    if (st().build.picks.optic || (sights && st().build.picks.sights !== sights)) return { err: 'could not set ' + sights };
+    const base = { w: where(), picks: Object.assign({}, st().build.picks), key: norm(st().build.picks), code: st().code(), hold: t.zdHold(st().def, st().build) };
+    if (!Object.keys(base.w).length) return { err: 'no iron sight drawn' };
+    // the slots the record follows: a change to one of them is always a difference
+    const followed = new Set(['optic', 'sights']);
+    base.hold.forEach(e => (e.k === 'barrel' ? ['barrel', 'barrels'] : e.k === 'choke' ? ['choke', 'chokes'] : e.k === 'muzzle' ? ['muzzle'] : e.k === 'seat' ? [e.id.split(':')[0]] : /^seat:/.test(e.k) ? [e.k.slice(5)] : []).forEach(x => followed.add(x)));
+    const restore = async () => {
+      for (let pass = 0; pass < 4 && norm(st().build.picks) !== base.key; pass++)
+        Object.keys(Object.assign({}, base.picks, st().build.picks)).forEach(k => { if ((st().build.picks[k] || null) !== (base.picks[k] || null)) st().setPick(k, base.picks[k] || null); });
+      if (norm(st().build.picks) === base.key) return 0;
+      await st().openCode(base.code); // the app's own rules would not let the picks go back one by one
+      return norm(st().build.picks) === base.key ? 1 : 2;
+    };
+    // the sweep can see a sight move: some option of a slot the record follows draws a sight elsewhere
+    let seen = null;
+    for (const sl of def.slots) {
+      if (seen || sl.id === 'optic' || sl.id === 'sights' || !followed.has(sl.id)) continue;
+      for (const o of sl.options) { if ((base.picks[sl.id] || null) === o.id) continue; st().setPick(sl.id, o.id); const m = st().build.picks.optic ? null : movedBy(base.w, where()); await restore(); if (m) { seen = sl.id + '=' + o.id + ': ' + m; break; } }
+    }
+    const rec = { cart: 'x', load: 'y', ln: 'l', hold: base.hold };
+    let n = 0, moved = 0, lost = 0; const bad = [], movers = {};
+    for (const sl of def.slots) {
+      if (followed.has(sl.id) || (id === 'breakaction' && sl.id === 'action')) continue;
+      const opts = sl.options.map(o => o.id).concat(sl.optional ? [null] : []);
+      for (const oid of opts) {
+        if ((base.picks[sl.id] || null) === oid) continue;
+        st().setPick(sl.id, oid); n++;
+        const m = st().build.picks.optic ? 'an optic came with it' : movedBy(base.w, where());
+        if (m) { moved++; movers[sl.id] = 1; if (!t.zdDiff(rec, { cart: 'x', load: 'y', ln: 'l', hold: t.zdHold(st().def, st().build) }).length) bad.push(sl.id + '=' + oid + ': ' + m); }
+        if ((await restore()) === 2) lost++;
+      }
+    }
+    return { sights, keys: base.hold.map(e => e.k).join(), parts: Object.keys(base.w), followed: [...followed].filter(x => slot(x)), seen, n, moved, movers: Object.keys(movers), bad, lost };
+  }, [id, sights]);
+  const ironGroup = async (grp, plats) => {
+    const S = (name, cond, info) => all.push({ g: grp, name, ok: !!cond, got: cond ? undefined : info });
+    await ironWhereInstall();
+    const res = [];
+    for (const id of plats) for (const sights of IRON_CASES[id]) res.push(Object.assign(await ironSweep(id, sights), { id, sights }));
+    const keyOf = r => IRON_KEYS[r.id + ' ' + r.sights] || IRON_KEYS[r.id];
+    S('with iron sights, the record follows on each platform the parts the sights stand on: ' + plats.map(id => id + ' ' + IRON_KEYS[id].replace(/,/g, '+')).join('; '),
+      res.every(r => !r.err && r.keys === keyOf(r)), res.filter(r => r.err || r.keys !== keyOf(r)).map(r => r.id + ' ' + r.sights + ': ' + (r.err || r.keys)));
+    S('on every platform here, some change of a part the record follows draws an iron sight elsewhere in the model, so the sweep can see a move',
+      plats.every(id => res.some(r => r.id === id && r.seen)), plats.map(id => id + ': ' + ((res.find(r => r.id === id && r.seen) || {}).seen || 'none')));
+    for (const r of res) {
+      S('on the ' + r.id + ' platform with ' + (r.sights || 'its own sights') + ', no single change of a part the record does not follow moves an iron sight unnoticed (' + (r.n || 0) + ' changes, ' + (r.moved || 0) + ' moved one: ' + ((r.movers || []).join(', ') || 'none') + ')',
+        !r.err && r.n >= 5 && !r.bad.length && !r.lost, { err: r.err, n: r.n, bad: (r.bad || []).slice(0, 6), lost: r.lost, followed: r.followed });
+    }
+    return res;
+  };
+  if (run('irons')) try { await ironGroup('irons', ['ar15', 'ak', 'bolt', 'lever', 'rimfire', 'classic', 'pcc', 'bullpup']); } catch (e) { all.push({ g: 'irons', name: 'irons checks ran', ok: false, got: String(e).slice(0, 300) }); }
+  if (run('irons2')) try {
+    await ironGroup('irons2', ['shotgun', 'breakaction', 'm1911', 'revolver', 'pistol', 'hammer']);
+    const S = (name, cond, info) => all.push({ g: 'irons2', name, ok: !!cond, got: cond ? undefined : info });
+    await seatWhereInstall();
+    // the parts left out of the record on purpose, against the model: nothing left out moves what the owner aims with
+    const kept = await page.evaluate(async () => {
+      const g = window.__gs, t = g.o2.t, st = () => g.ue.getState(), irons = window.__gsxIrons, movedBy = window.__gsxIronsMoved, glass = window.__gsxWhere;
+      const open = async id => { await st().openPlatform(id); await new Promise(r => setTimeout(r, 400)); };
+      const hold = () => t.zdHold(st().def, st().build);
+      const differs = h0 => t.zdDiff({ cart: 'x', load: 'y', ln: 'l', hold: h0 }, { cart: 'x', load: 'y', ln: 'l', hold: hold() }).map(d => d.l);
+      const far = (a, b) => !a || !b || Math.abs(a[0] - b[0]) > 2 || Math.abs(a[1] - b[1]) > 0.5;
+      const out = {};
+      // the over/under drawn with its action open: the bead and the rib-mounted dot pivot with the barrels
+      await open('breakaction');
+      out.ba = [];
+      for (const optic of [null, 'po-507c']) {
+        st().setPick('action', 'ou-act-closed'); st().setPick('optic', optic);
+        const h0 = hold(), w0 = irons(), g0 = glass();
+        st().setPick('action', 'ou-act-open');
+        out.ba.push({ optic, open: st().build.picks.action, drawn: !!movedBy(w0, irons()) || (!!optic && far(g0, glass())), diff: differs(h0) });
+      }
+      st().setPick('action', 'ou-act-closed');
+      // the rimfire under an optic: sights on the barrel are not followed; a receiver sight stands on the scope base
+      await open('rimfire');
+      const dot = st().def.slots.find(s => s.id === 'optic').options.find(o => (o.tags || []).includes('dot'));
+      st().setPick('sights', 'rf-si-factory'); st().setPick('optic', dot.id);
+      const rh = hold(), rg = glass();
+      out.rf = { optic: dot.id, placed: !!rg, rows: [] };
+      for (const x of ['rf-si-fiber', null, 'rf-si-tsr', 'rf-si-williams']) { st().setPick('sights', x); out.rf.rows.push({ x, picked: st().build.picks.sights || null, glassMoved: far(rg, glass()), diff: differs(rh) }); }
+      // the revolver with iron sights: an optic mount on the top strap or barrel, with each kind of rear sight (the
+      // app takes no mount with a fixed rear sight)
+      await open('revolver'); st().setPick('optic', null);
+      out.rv = [];
+      for (const x of ['rv-sight-fixed', 'rv-sight-sa', 'rv-sight-red', 'rv-sight-patridge']) for (const m of ['rv-om-strap', 'rv-om-plate', 'rv-om-barrel']) {
+        st().setPick('opticMount', null); st().setPick('sights', x);
+        const h0 = hold(), w0 = irons();
+        st().setPick('opticMount', m);
+        out.rv.push({ x, m, mount: st().build.picks.opticMount || null, moved: movedBy(w0, irons()), diff: differs(h0) });
+      }
+      st().setPick('opticMount', null);
+      // the carbine: slid forward, the optic stands on the handguard once its foot reaches past the receiver's rail
+      await open('pcc'); st().setPick('handguard', 'pc-hg-long'); st().setPick('optic', 'op-510c');
+      const hgs = st().def.slots.find(s => s.id === 'handguard').options.map(o => o.id).filter(x => x !== 'pc-hg-long');
+      const off = () => (st().build.offsets || {}).optic || 0;
+      const slide = goal => { for (let i = 0; i < 90 && off() !== goal; i++) st().nudge('optic', goal > off() ? 1 : -1); return off() === goal; };
+      const tr = ((((st().assembly || {}).parts) || []).find(p => p.slot === 'optic' && p.travel) || {}).travel || null;
+      // the front of the optic's foot (its place plus the span the model gives the optic) and the front of the
+      // receiver: where the handguard's drawn shape starts
+      const span = t.opticSpan(st().def.slots.find(s => s.id === 'optic').options.find(o => o.id === 'op-510c').p.model);
+      const hgP = st().assembly.parts.find(p => p.slot === 'handguard'); let hg0 = Infinity;
+      (hgP && hgP.geo || []).forEach(it => { if (!it || !it.geo) return; it.geo.computeBoundingBox(); hg0 = Math.min(hg0, it.geo.boundingBox.min.x + hgP.at[0]); });
+      const foot = () => { const p = st().assembly.parts.find(x => x.slot === 'optic' && x.at); return p && span ? Math.round((p.at[0] + span[1]) * 10) / 10 : null; };
+      out.pc = { travel: tr, span, hg0: Math.round(hg0 * 10) / 10, rows: [] };
+      if (tr) {
+        const offs = []; for (let o = 0; o <= tr.max; o++) if (o <= 20 || o % 5 === 0 || o === tr.max) offs.push(o);
+        for (const o of offs) {
+          if (!slide(o)) { out.pc.rows.push({ o, err: 'could not slide' }); break; }
+          const g0 = glass(), follows = hold().some(e => e.k === 'seat:handguard'), f = foot(); let moves = 0;
+          for (const h of hgs) { st().setPick('handguard', h); if (far(g0, glass())) moves++; st().setPick('handguard', 'pc-hg-long'); slide(o); }
+          out.pc.rows.push({ o, follows, moves, foot: f });
+        }
+        slide(0);
+      }
+      return out;
+    });
+    S('on the over/under, the action drawn open pivots the barrels with the bead (and a rib-mounted dot) in the view, and is not reported as a difference',
+      kept.ba.length === 2 && kept.ba.every(r => r.open === 'ou-act-open' && r.drawn && !r.diff.length), kept.ba);
+    const rf = kept.rf, rfRow = x => rf.rows.find(r => r.x === x) || {};
+    S('on a rimfire under an optic, other sights on the barrel (or none) leave the optic where it is and are not reported; a receiver sight on the scope base moves the optic and is reported',
+      rf.placed && ['rf-si-fiber', null].every(x => !rfRow(x).glassMoved && !rfRow(x).diff.length) && ['rf-si-tsr', 'rf-si-williams'].every(x => rfRow(x).picked === x && rfRow(x).glassMoved && rfRow(x).diff.join() === 'Receiver sight'), rf);
+    const rv = kept.rv, fixed = r => r.x === 'rv-sight-fixed' || r.x === 'rv-sight-sa';
+    S('on a revolver, an optic mount takes the place of an adjustable rear sight and is reported; with a fixed rear sight the app takes no mount, and nothing is reported',
+      rv.length === 12 && rv.every(r => fixed(r) ? r.mount === null && !r.moved && !r.diff.length : r.mount === r.m && !!r.moved && r.diff.join() === 'Optic mount'), rv);
+    const pc = kept.pc.rows, hg0 = kept.pc.hg0, firstF = (pc.find(r => r.follows) || {}).o, firstM = (pc.find(r => r.moves) || {}).o;
+    S('on a carbine slid forward, the record follows the handguard once the optic\'s foot reaches it (within 3.5 mm of where the handguard\'s drawn shape starts) and from then on, and not before: no difference missed, none reported while the optic stands on the receiver (follows from ' + firstF + ' slots, a handguard swap first moves it at ' + firstM + ')',
+      !!kept.pc.travel && !!kept.pc.span && isFinite(hg0) && pc.length > 15 && !pc.some(r => r.err || r.foot == null) && pc.every(r => !r.moves || r.follows) && firstF != null && firstM != null && firstF <= firstM &&
+      pc.every(r => r.follows === (r.o >= firstF)) && pc.every(r => r.follows ? r.foot > hg0 - 3.5 : r.foot <= hg0), kept.pc);
+  } catch (e) { all.push({ g: 'irons2', name: 'irons2 checks ran', ok: false, got: String(e).slice(0, 300) }); }
+
   // ---------------------------------------------------------------- dates on the owner's own calendar
   // A second browser set to Los Angeles time with a fixed clock: saved dates must be the owner's day, not UTC's,
   // and a monthly battery reminder must start on a day that every month has.
@@ -1153,6 +2945,21 @@ const fs = require('fs');
     await tp.waitForFunction(() => window.__gs && window.__gs.o2 && window.__gs.o2.today, null, { timeout: 30000 });
     const day = await tp.evaluate(() => window.__gs.o2.today());
     D("saved dates use the owner's calendar day, not UTC's (9:30 pm on 9 December in Los Angeles)", day === '2026-12-09', day);
+    // the zero record's day box opens on the owner's day, and takes no later day
+    await tp.evaluate(async () => { await window.__gs.ue.getState().openFirearm('winchester-xpr'); }); await tp.waitForTimeout(1600);
+    for (const b of await tp.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total|msrp|listed price/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
+    await tp.waitForTimeout(700);
+    for (const t of await tp.$$('[role=tab]')) { const tx = (await t.innerText()).trim(); if (tx === 'Build' && await t.isVisible()) { await t.click(); break; } }
+    await tp.waitForTimeout(500);
+    for (const b of await tp.$$('section[aria-label="Ammo and performance"] [aria-label="Cartridges the maker lists"] button')) if ((await b.innerText()).trim() === '.308 Winchester') { await b.click(); await tp.waitForTimeout(600); break; }
+    await tp.evaluate(() => window.__gs.ue.getState().setPick('optic', 'ba-op-vxf')); await tp.waitForTimeout(900);
+    const zb = await tp.$('section[aria-label="Ammo and performance"] button.gsx-btn.p'); if (zb) { await zb.click(); await tp.waitForTimeout(800); }
+    const zBox = await tp.evaluate(() => { const d = document.querySelector('#gsx-zd-day'); return d ? { v: d.value, max: d.max } : null; });
+    if (zBox) { await tp.focus('#gsx-zd-rec'); await tp.keyboard.press('Enter'); await tp.waitForTimeout(450); }
+    const zRec = await tp.evaluate(() => { try { return ((JSON.parse(localStorage.getItem('gunsemble:zero-setup')) || {})['winchester-xpr'] || {}).zd || null; } catch (e) { return null; } });
+    D("the zero record's day box opens on the owner's day and takes no later one, and a record made then carries that day (9 December in Los Angeles while it is 10 December in UTC)",
+      !!zBox && zBox.v === '2026-12-09' && zBox.max === '2026-12-09' && !!zRec && zRec.at === '2026-12-09', { zBox, at: zRec && zRec.at });
+    await tp.keyboard.press('Escape'); await tp.waitForTimeout(300);
     const start = async (iso, months) => {
       await tp.clock.setFixedTime(new Date(iso));
       return tp.evaluate((m) => (window.__gs.o2.ics([{ part: 'Test light', batt: 'CR123A' }], m, 'Test').match(/DTSTART;VALUE=DATE:(\d{8})/) || [])[1], months);

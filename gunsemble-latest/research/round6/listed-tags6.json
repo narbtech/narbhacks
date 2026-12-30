@@ -1,0 +1,101 @@
+{
+ "palmetto-state-armory-ak-103": [
+  "firearm.rifle"
+ ],
+ "palmetto-state-armory-ak-74": [
+  "firearm.rifle"
+ ],
+ "palmetto-state-armory-ak-v": [
+  "firearm.rifle"
+ ],
+ "palmetto-state-armory-jakl-10": [
+  "firearm.rifle"
+ ],
+ "palmetto-state-armory-pa-10-16-inch-308": [
+  "firearm.rifle"
+ ],
+ "benelli-m4-tactical-pistol-grip": [
+  "firearm.shotgun"
+ ],
+ "benelli-ethos": [
+  "firearm.shotgun"
+ ],
+ "benelli-828u": [
+  "firearm.shotgun"
+ ],
+ "palmetto-state-armory-psak-47-gf5": [
+  "firearm.rifle"
+ ],
+ "fn-509-compact-mrd-comp": [
+  "firearm.handgun"
+ ],
+ "kel-tec-cp33": [
+  "firearm.handgun"
+ ],
+ "canik-mete-mc9": [
+  "firearm.handgun"
+ ],
+ "kel-tec-p32": [
+  "firearm.handgun"
+ ],
+ "kel-tec-p3at": [
+  "firearm.handgun"
+ ],
+ "kel-tec-p50": [
+  "firearm.handgun"
+ ],
+ "kel-tec-pf9": [
+  "firearm.handgun"
+ ],
+ "kel-tec-rdb-c": [
+  "firearm.rifle"
+ ],
+ "kel-tec-su-16c": [
+  "firearm.rifle"
+ ],
+ "kel-tec-sub2000-gen2": [
+  "firearm.rifle"
+ ],
+ "hi-point-c9": [
+  "firearm.handgun"
+ ],
+ "hi-point-cf380": [
+  "firearm.handgun"
+ ],
+ "hi-point-jcp": [
+  "firearm.handgun"
+ ],
+ "staccato-xl": [
+  "firearm.handgun"
+ ],
+ "staccato-p4": [
+  "firearm.handgun"
+ ],
+ "weatherby-model-307-alpine-ct": [
+  "firearm.rifle"
+ ],
+ "weatherby-model-307-adventure-sd": [
+  "firearm.rifle"
+ ],
+ "weatherby-model-307-alpine-mdt": [
+  "firearm.rifle"
+ ],
+ "weatherby-model-307-range-xp": [
+  "firearm.rifle"
+ ],
+ "wilson-combat-edc-x9": [
+  "firearm.handgun"
+ ],
+ "wilson-combat-sfx9": [
+  "firearm.handgun"
+ ],
+ "nighthawk-custom-falcon": [
+  "firearm.handgun"
+ ],
+ "nighthawk-custom-president": [
+  "firearm.handgun"
+ ],
+ "nighthawk-custom-lady-hawk": [
+  "firearm.handgun"
+ ]
+}

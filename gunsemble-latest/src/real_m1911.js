@@ -184,13 +184,15 @@ function gsxM1911Front(t, e) {
   }
   var x0 = e - 15.2, x1 = e - 5.2;
   n.add("slide", Pe(N(gsxM1911Crown(9.72, 0.02)), x0 + 0.05, x1 - 0.05, 0.2));
-  if (t === "fiber") {
+  if (t === "fiber" || t === "ff" || t === "ffw") {
     var bl = function (z0, z1, y) { return q(N([[x0 + 0.6, 10.9], [x1 - 0.4, 10.9], [x1 - 1, y], [x0 + 1.4, y]], 0.3), z0, z1, 0.15); };
     n.add("steel", bl(-1.6, 1.6, h - 2.1), bl(-1.6, -0.95, h), bl(0.95, 1.6, h));
     n.add("red", le(0.92, x0 + 1.4, x1 - 0.8, h - 1.15, 0, 12));
   } else {
     n.add("steel", q(N([[x0 + 0.6, 10.9], [x1 - 0.4, 10.9], [x1 - 1.4, h], [x0 + 2, h]], 0.4), -1.7, 1.7, 0.3));
-    t !== "plain" && x9(n, t === "supp" || t === "night3" || t === "eight" ? "tritium" : "white", x0 + 1.7, h - 2, [0]);
+    // wf: a gold bead (brass insert) in the front blade; the other dotted styles keep the base white or tritium dot
+    if (t === "wf") n.add("brass", le(1, x0 + 1.4, x0 + 2, h - 2, 0, 14));
+    else t !== "plain" && t !== "adj" && x9(n, t === "supp" || t === "night3" || t === "eight" || t === "tf" ? "tritium" : "white", x0 + 1.7, h - 2, [0]);
   }
   return n.build();
 }

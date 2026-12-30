@@ -27,7 +27,7 @@ const SECS = ['Muzzle threads and suppressors', 'Holster fit and travel', 'Case 
   const openSummary = async () => {
     const sec = await page.$('section[aria-label="Ammo and performance"]');
     if (sec && await sec.isVisible()) return;
-    for (const b of await page.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
+    for (const b of await page.$$('button')) { const tx = (await b.innerText()).trim(); if ((/estimate|est\.|total|msrp|listed price/i.test(tx) && /parts?/i.test(tx) || tx === 'Build') && await b.isVisible()) { await b.click(); break; } }
     await page.waitForTimeout(700);
     for (const t of await page.$$('[role=tab]')) { const tx = (await t.innerText()).trim(); if (tx === 'Build' && await t.isVisible()) { await t.click(); break; } }
     await page.waitForTimeout(500);
