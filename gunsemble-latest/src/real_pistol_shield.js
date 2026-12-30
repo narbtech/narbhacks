@@ -21,7 +21,9 @@
 // barrel's own ports (S&W: "Ported barrel & slide") are not drawn, as no photo shows the barrel out of the slide.
 var GSX_SP = {
   ids: { "smith-wesson-mp9-shield-plus": 1, "smith-wesson-mp9-shield-plus-threaded": 1, "smith-wesson-mp9-shield-plus-optics-ready": 1,
-    "smith-wesson-mp9-shield-plus-thumb-safety": 1, "smith-wesson-pc-mp9-shield-plus-carry-kit": 1 },
+    "smith-wesson-mp9-shield-plus-thumb-safety": 1, "smith-wesson-pc-mp9-shield-plus-carry-kit": 1,
+    // the M&P9 and M&P40 Shield M2.0 on this drawing (real_pistol_shield_m2.js, GSX_SH)
+    "smith-wesson-mp-shield-9": 1, "smith-wesson-mp40-shield": 1 },
   // with S&W's manual thumb safety (items 13246 and 13255)
   ts: { "smith-wesson-mp9-shield-plus-thumb-safety": 1, "smith-wesson-pc-mp9-shield-plus-carry-kit": 1 },
   N: 149.75,                           // the nose (the barrel's crown stands 0.7 mm proud of it)
@@ -153,7 +155,10 @@ function gsxSpInset() {
     var t = -BS.d(x, y); if (t <= 0) return 0;
     var D = B.d0 + lean * Math.max(0, y - yt) + B.nose * Math.max(0, x - B.bev[0][0]), w = gsxSs(-4.5, -2.5, y), a = D, c = D;
     if (t < B.h) { var r = (B.h * B.h + D * D) / (2 * D), u = B.h - t; a = D - (r - Math.sqrt(Math.max(0, r * r - u * u))); }
-    if (t < B.L) { var v = t / B.L; c = D * v * (2 - v); }
+    // (the ramp's crease at the rear edge rounded over e mm: sharp, it meshed ragged at the slide's 0.3 step; S&W's left
+    // photo shows the shading drop there sharp to about 0.5 mm, then the ramp easing out)
+    var e = 0.6, ts = t < e ? t * t / (2 * e) : t - e / 2;
+    if (ts < B.L) { var v = ts / B.L; c = D * v * (2 - v); }
     return a + (c - a) * w;
   };
   var f = function (x, y) { return nose(x) + band(x, y); };
@@ -183,7 +188,11 @@ function gsxSpSdf(v) {
     return { f: function (x, y, z) {
       var o = off(y), u = (x - x0 - o) / p, k = Math.floor(u), fr = u - k, dv = doff(y), cw = 1 / Math.sqrt(1 + dv * dv);
       var s = sd(x, y, z), yb = Math.max(y - y1, y0 - y), r = 1e9, F = fade ? 1 - gsxSs(y1 - fade, y1, y) : 1;
-      if (k >= 0 && k < n) r = Math.max(-fr * p * cw, -dep(1 - fr) * F - s, yb);
+      // (the last face runs out to the flat over its front half, where S&W's photos show it easing out into the flat: ending
+      // 0.1 mm deep its step meshed ragged at the slide's 0.3 step; its cut is taken 0.25 mm over the flat before it ends,
+      // since the soft subtraction would otherwise still leave its k/4 there)
+      var dd = k === n - 1 ? dep(1 - fr) * F * (1 - gsxSs(0.55, 1, fr)) - 0.25 * gsxSs(0.7, 1, fr) : dep(1 - fr) * F;
+      if (k >= 0 && k < n) r = Math.max(-fr * p * cw, -dd - s, yb);
       else if (k < 0 && first) r = Math.max(-dep(Math.min(1, -u)) * F - s, yb);
       if (k + 1 >= 0 && k + 1 < n) r = Math.min(r, Math.max((1 - fr) * p * cw, -D * F - s, yb));
       return r;
@@ -200,20 +209,26 @@ function gsxSpSdf(v) {
   var cuts = [], B = M.breech, E = M.ext;
   // underneath: the channel over the frame, the barrel's room from the breech face (its walls slanting back), the
   // barrel's tube and bore through the nose, the striker's channel, the recoil spring's hole
+  // (the room's top corners chamfered at 45 degrees from over the hood's 14 mm width: rounded 1.2 they came up to within
+  // 0.2 mm of the chamfer at the port's left edge, and that sliver of wall meshed into a row of bumps at the slide's 0.3 step)
   var rm = S.box(B - 2, 104.5, -22, 9.6, -8.1, 8.1, 1.2);
-  cuts.push(S.box(3.5, c0, -22, -5.6, -8.1, 8.1, 0.5), { f: function (x, y, z) { return Math.max(rm.f(x, y, z), B - 0.5 + 0.45 * Math.abs(z) - x); }, b: rm.b });
+  cuts.push(S.box(3.5, c0, -22, -5.6, -8.1, 8.1, 0.5), { f: function (x, y, z) { return Math.max(rm.f(x, y, z), B - 0.5 + 0.45 * Math.abs(z) - x, (y + Math.abs(z) - 16.65) * 0.7071); }, b: rm.b });
   cuts.push(S.cyl("x", 100, N - 10, M.bore, 0, tr + 0.15, 0), S.cyl("x", N - 12, N + 6, M.bore, 0, tr + 0.1, 0), S.cyl("x", -2, B - 6, 0.6, 0, 3.0, 0), S.cyl("x", N - 12, N + 4, Ds.SPRING_Y, 0, 2.95, 0));
   // the rear sight's seat and dovetail, the front sight's dovetail
   cuts.push(S.box(M.rear[0] - 2, M.seat[0], M.seat[1], 13, -14, 14, 0.15), S.box(M.rd[0], M.rd[1], M.rd[2], 13, -14, 14, 0), S.box(M.fd[0], M.fd[1], M.fd[2], 13, -14, 14, 0));
   // the ejection port through the right wall and over the top into the left chamfer; behind it the top opening back
-  // over the hood to the breech face, and the witness hole's half
+  // over the hood to the breech face, and the witness hole's half: cut on their own with edges rounded 0.6 (at 0.35 the
+  // round edges over the chamfers and round the witness hole meshed lumpy at the slide's 0.3 step)
   var po = M.port, ps = gsxShape([[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
-  cuts.push({ f: function (x, y, z) { return Math.max(ps.d(x, y), po.over - z); }, b: [po.x0 - 1, po.y - 1, po.over - 1, po.x1 + 1, 14, hw + 2] });
+  var pcut = [{ f: function (x, y, z) { return Math.max(ps.d(x, y), po.over - z); }, b: [po.x0 - 1, po.y - 1, po.over - 1, po.x1 + 1, 14, hw + 2] }];
   var W = M.wit, wy = top - W[2], wb = W[1] - W[2];
-  cuts.push(S.box(M.tab[0], po.x0 + 1, 6.0, 13, -M.tab[2], M.tab[2], 0.3), { f: function (x, y, z) {
-    var rr = Math.hypot(x - W[0], z), d = y > wy ? (rr - wb - (y - wy)) * 0.7071 : rr - wb;
+  // (the witness hole on its own with sharp edges, as S&W's top photos show it: rounded with the port's 0.6 its 45-degree
+  // countersink spread into a shallow dish; the countersink and the bore as one continuous field)
+  pcut.push(S.box(M.tab[0], po.x0 + 1, 6.0, 13, -M.tab[2], M.tab[2], 0.5));
+  var wcut = [{ f: function (x, y, z) {
+    var rr = Math.hypot(x - W[0], z), d = Math.min(rr - wb, (rr - wb - (y - wy)) * 0.7071);
     return Math.max(d, 6.0 - y, y - 13);
-  }, b: [W[0] - W[1] - 0.5, 5.5, -W[1] - 0.5, W[0] + W[1] + 0.5, 13.5, W[1] + 0.5] });
+  }, b: [W[0] - W[1] - 0.5, 5.5, -W[1] - 0.5, W[0] + W[1] + 0.5, 13.5, W[1] + 0.5] }];
   // the extractor's seat in the right flat, its rear end round; the extractor pin's counterbore in the right chamfer
   var es = gsxShape([[E[0], E[2], E[4]], [E[1], E[2], 0.3], [E[1], E[3], 0.3], [E[0], E[3], E[4]]], 0, 0.1);
   cuts.push({ f: function (x, y, z) { return Math.max(es.d(x, y), hw - 1.5 - z); }, b: [E[0] - 0.5, E[2] - 0.5, hw - 2.0, E[1] + 0.5, E[3] + 0.5, hw + 1] });
@@ -233,7 +248,7 @@ function gsxSpSdf(v) {
       return Math.max(d, -t - 4, t - PP.dep);
     }, b: [PP.x[0][0] - 0.5, 1.5, -13.5, PP.x[PP.x.length - 1][1] + 0.5, 13.5, 13.5] });
   }
-  return S.sub.apply(null, [S.sub.apply(null, [a, 0.35].concat(cuts)), 0.15].concat(soft));
+  return S.sub.apply(null, [S.sub(S.sub.apply(null, [S.sub.apply(null, [a, 0.35].concat(cuts)), 0.6].concat(pcut)), 0.08, wcut[0]), 0.15].concat(soft));
 }
 function gsxSpSlide(v) {
   var out = gsxSpSdf(v);
@@ -502,8 +517,10 @@ function gsxSpHood(yTop) {
 // across on the bore 0.48 mm under the datum (the muzzle's silhouette in S&W's photos of both models), the bore and
 // chamber as they were; black. A threaded barrel: the hood as drawn, the tube stretched to the thread protector's
 // seat, the thread brought inside the protector, the crown at 3.7 in (S&W item 14095)
-function gsxSpBarrel(g0, bb, thr, tube) {
+function gsxSpBarrel(g0, bb, thr, tube, rb) {
   var M = GSX_SP, T = M.thr, X, xs = null, bore = function (it) { return it.mat === "rubber"; };
+  // the bore's radius (rb: the .40's; else the platform's 9 mm, 4.5) and where the tube's radii start past it
+  var kb = rb ? rb / 4.5 : 1, r0 = rb ? rb + 0.06 : 4.5;
   // the platform's thread starts where a point past the hood first stands out of its tube (7.2)
   if (thr) g0.forEach(function (it) {
     if (bore(it)) return;
@@ -515,12 +532,12 @@ function gsxSpBarrel(g0, bb, thr, tube) {
   var g = g0.map(function (it) {
     return (gsxPsMoved([it], 0, 0, function (x, y, z) {
       var xx = X(x);
-      if (bore(it)) return [xx, y + M.bore, z];
+      if (bore(it)) return [xx, y * kb + M.bore, z * kb];
       var r = Math.hypot(y, z), t = gsxSs(104.4, 106.5, x), s = gsxSs(5.0, 6.5, r);
       var hy = y + ((y > 0 ? y * 0.978 : y * 0.786) - y) * s + M.bore, hz = z + (z * 0.814 - z) * s;
       // the tube's radii past the bore's: 7.2 to S&W's (6.75, the threaded model's 6.95); the thread (7.5 to 8) to 6.1
       // to 6.35, inside the protector
-      var k = r <= 4.55 ? 1 : (r > 7.3 ? 6.35 - (8.0 - r) * 0.54 : 4.5 + (r - 4.55) * (tube - 4.5) / 2.65) / r;
+      var k = r <= 4.55 ? kb : (r > 7.3 ? 6.35 - (8.0 - r) * 0.54 : r0 + (r - 4.55) * (tube - r0) / 2.65) / r;
       return [xx, hy + (y * k + M.bore - hy) * t, hz + (z * k - hz) * t];
     }) || [it])[0];
   });
@@ -552,7 +569,9 @@ function gsxSpPost(res, t) {
   var ps = by("slide"); if (!ps || !ps.geo) return true;
   // an optic-cut slide is S&W's optics-ready one (items 14095 and 13534)
   var v = Object.assign({}, M.vars[t.firearmId] || {}, { or: !!slp.optic, optic: !!by("optic") }), or = v.or;
-  put("slide", cache("slide/" + (v.tube || M.tube) + (or ? "/or" + (v.optic ? "o" : "") : "") + (v.pc ? "/pc" : ""), function () { return gsxSpSlide(v).concat(gsxSpTry("marks", gsxSpMarks) || []); }));
+  // the M2.0 (GSX_SH): its own lettering, and on the .40 the hood's "40 S&W" and the bore
+  var m2 = typeof GSX_SH !== "undefined" ? GSX_SH.ids[t.firearmId] : null, marks = m2 ? function () { return gsxShMarks(m2); } : gsxSpMarks;
+  put("slide", cache("slide/" + (v.tube || M.tube) + (or ? "/or" + (v.optic ? "o" : "") : "") + (v.pc ? "/pc" : "") + (m2 ? "/m" + m2 : ""), function () { return gsxSpSlide(v).concat(gsxSpTry("marks", marks) || []); }));
   put("extractor", cache("extractor" + (or ? "/or" : ""), function () { return gsxSpExtractor().concat(or ? [] : gsxSpTry("pin", gsxSpPin) || []); }));
   // its cover plate in the platform's place for one; with an optic on, the optic stands in S&W's cut
   if (or) {
@@ -577,11 +596,12 @@ function gsxSpPost(res, t) {
   var bp = by("barrel"), bbl = Ko(t, "barrel");
   if (bp && bp.geo && (!bbl || /^pf-bbl-/.test(bbl.id))) {
     var bb = gsxMpBox(bp), thr = bb[3] > M.N + 8, cap = thr && !Ko(t, "muzzle"), g0 = bp.geo;
-    var tube = (v && v.tube) || M.tube;
-    bp.geo = H("pistol/sp/barrel/" + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x") + "/" + tube + (cap ? "/p" : ""), function () {
-      var g = gsxSpBarrel(g0, bb, thr, tube), yt = -1e9;
-      g.forEach(function (it) { var q2 = it.geo.attributes.position; for (var j = 0; j < q2.count; j++) { var xx = q2.getX(j); if (xx > 86 && xx < 97 && Math.abs(q2.getZ(j)) < 2) yt = Math.max(yt, q2.getY(j)); } });
-      if (yt > 5) g = g.concat(gsxSpTry("hood", function () { return gsxSpHood(yt); }) || []);
+    var tube = (v && v.tube) || M.tube, rB = m2 === "40" ? GSX_SH.bore : 0;
+    bp.geo = H("pistol/sp/barrel/" + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x") + "/" + tube + (cap ? "/p" : "") + (rB ? "/40" : ""), function () {
+      var g = gsxSpBarrel(g0, bb, thr, tube, rB), yt = -1e9;
+      // the hood's top (one flat face from the breech to the hood's front, so only its corners are in the mesh)
+      g.forEach(function (it) { var q2 = it.geo.attributes.position; for (var j = 0; j < q2.count; j++) { var xx = q2.getX(j); if (xx < 106 && Math.abs(q2.getZ(j)) < 7.5) yt = Math.max(yt, q2.getY(j)); } });
+      if (yt > 5) g = g.concat(gsxSpTry("hood", function () { return rB ? gsxShHood(yt) : gsxSpHood(yt); }) || []);
       if (cap) g = g.concat(gsxSpTry("protector", gsxSpProtector) || []);
       return gsxByMat(g);
     });
@@ -603,7 +623,7 @@ var GSX_SPFR = {
   F: 149.7, hwB: 11.5, hwD: 10.5, hwG: 11.8,
   out: [[149.7, -11.6, "c"], [-0.3, -11.6, "c"], [-2.0, -19.2], [-0.6, -20.9], [3.5, -21.2], [6.6, -21.8], [10.3, -23.5], [12.1, -24.7], [14.3, -27.0], [15.9, -29.8], [17.2, -33.9], [17.2, -36.3],
     [16.5, -40.1], [14.4, -45.6], [9.9, -55.2], [6.2, -61.7], [4.6, -65.9], [3.4, -68.0], [2.4, -71.1], [0.0, -77.1], [-2.1, -84.5], [-3.7, -92.7], [-3.1, -94.1], [-1.8, -94.5, "s"], [6.9, -94.5],
-    [7.5, -93.0], [8.0, -90.6, "c"], [20.0, -90.8], [37.0, -91.0], [44.0, -93.0], [47.0, -94.0, "c"], [47.6, -93.5], [52.4, -79.6], [57.3, -62.0], [58.66, -59.8], [60.5, -57.0], [63.5, -54.0],
+    [7.5, -93.0], [8.0, -90.45, "c"], [44.0, -94.15], [47.0, -94.3, "c"], [47.6, -93.5], [52.4, -79.6], [57.3, -62.0], [58.66, -59.8], [60.5, -57.0], [63.5, -54.0],
     [65.8, -50.5], [66.17, -48.33], [65.49, -45.73], [65.35, -43.28], [65.76, -41.5], [66.44, -40.96], [68.35, -40.82], [69.31, -40.0], [69.58, -38.63], [68.9, -37.13], [70.81, -35.63], [71.5, -33.3],
     [72.6, -32.6, "s"], [88.0, -32.3], [95.8, -31.54], [100.0, -31.4], [110.0, -30.5], [121.87, -29.22, "s"], [143.4, -29.5, "c"], [146.3, -22.7, "c"], [148.6, -22.8], [149.3, -22.3], [149.7, -16.5]],
   // the guard's outer line (closed through the frame) and its opening
@@ -612,10 +632,11 @@ var GSX_SPFR = {
   gI: [[106.31, -38.63], [106.58, -40.41], [106.44, -42.87, "s"], [103.44, -51.88], [102.48, -53.38], [100.85, -55.02], [97.16, -56.66, "s"], [82.01, -56.66], [78.87, -56.25], [75.04, -55.29], [71.36, -53.65], [68.22, -51.47],
     [66.99, -49.97], [66.17, -48.33], [65.49, -45.73], [65.35, -43.28], [65.76, -41.5], [66.44, -40.96], [68.35, -40.82], [69.31, -40.0], [69.58, -38.63], [68.9, -37.13], [70.81, -35.63], [71.5, -33.3], [72.6, -32.6, "s"],
     [88.0, -32.3], [95.8, -31.54], [99.62, -31.95], [101.94, -32.9], [103.58, -34.13], [105.35, -36.31]],
-  // the back strap (x by height), the frame's foot (y by x), the rim's top (the stipple's foot)
+  // the back strap (x by height), the frame's foot (y by x: straight, 5.9 degrees down to the front, the right photos of
+  // items 13248 and 14280 within 0.3 mm), the rim's top (the stipple's foot, 2.5 mm over the foot)
   back: [[-94, -3.9], [-92.7, -3.7], [-84.5, -2.1], [-77.1, 0.0], [-71.1, 2.4], [-65.9, 4.6], [-61.7, 6.2], [-55.2, 9.9], [-45.6, 14.4], [-40.1, 16.5], [-35.0, 17.2]],
-  foot: [[-6, -94.5], [7.0, -94.5], [8.0, -90.6], [37.0, -91.0], [44.0, -93.0], [47.0, -94.0], [50, -94.0]],
-  rim: [[8.0, -88.1], [37.0, -88.5], [40.0, -89.6], [44.0, -91.5], [47.0, -92.5], [60, -92.5]],
+  foot: [[-6, -94.5], [7.0, -94.5], [8.0, -90.45], [44.0, -94.15], [47.0, -94.3], [50, -94.3]],
+  rim: [[8.0, -88.1], [14.0, -88.5], [16.6, -89.05], [30.0, -90.25], [37.0, -90.85], [38.4, -91.05], [40.5, -91.1], [60, -91.1]],
   well: [2.6, 36.6, 9.5, 3.0],         // the magazine well: front and rear walls behind the front strap, half width, corners
   ser: [25.4, 48.6, -20.1, -13.75],    // the serial number plate's window (right)
   logo: [24.0, 37.5, -88.5, -81.75],   // the logo's plate: smooth, nothing drawn in it
@@ -627,12 +648,13 @@ var GSX_SPFR = {
   // the stipple's fields (right side; the left mirrors it): behind the long groove, between it and the strip, the front strap's
   fields: [
     [[-10, -37.6], [16.9, -37.6], [24.5, -38.0], [27.5, -40.5], [28.0, -41.6], [30.3, -44.0], [31.4, -46.0], [32.1, -48.0], [33.0, -51.0], [33.6, -54.0], [34.0, -57.0], [34.2, -60.0], [34.2, -63.0], [33.9, -65.5], [33.3, -67.5], [31.9, -70.4], [29.6, -73.9], [27.3, -76.9], [24.5, -79.4], [21.7, -81.4], [18.7, -82.9], [15.6, -83.9], [12.1, -84.7], [10.0, -85.0], [8.6, -85.6], [7.6, -87.6], [6.8, -90.0], [4.5, -90.8], [-10, -90.8]],
-    [[32.2, -46.0], [33.0, -44.0], [34.5, -42.5], [36.5, -41.4], [38.5, -41.1], [46.0, -41.0], [46.8, -42.3], [47.5, -46.2], [47.7, -51.5], [48.3, -59.2], [48.3, -66.9], [47.5, -73.1], [46.4, -78.5], [44.5, -83.1], [42.2, -86.2], [40.2, -88.5], [16.5, -88.5], [15.2, -87.9], [14.6, -86.5], [14.9, -85.0], [15.6, -84.2], [18.7, -82.9], [21.7, -81.4], [24.5, -79.4], [27.3, -76.9], [29.6, -73.9], [31.9, -70.4], [33.3, -67.5], [33.9, -65.5], [34.2, -63.0], [34.2, -60.0], [34.0, -57.0], [33.6, -54.0], [33.0, -51.0], [32.1, -48.0]],
+    [[32.2, -46.0], [33.0, -44.0], [34.5, -42.5], [36.5, -41.4], [38.5, -41.1], [46.0, -41.0], [46.8, -42.3], [47.5, -46.2], [47.7, -51.5], [48.3, -59.2], [48.3, -66.9], [47.5, -73.1], [46.4, -78.5], [44.5, -83.1], [42.2, -86.2], [40.6, -87.7], [39.5, -88.8], [38.4, -90.0], [37.0, -90.75], [30.0, -90.15], [16.6, -88.95], [15.3, -88.4], [14.6, -86.5], [14.9, -85.0], [15.6, -84.2], [18.7, -82.9], [21.7, -81.4], [24.5, -79.4], [27.3, -76.9], [29.6, -73.9], [31.9, -70.4], [33.3, -67.5], [33.9, -65.5], [34.2, -63.0], [34.2, -60.0], [34.0, -57.0], [33.6, -54.0], [33.0, -51.0], [32.1, -48.0]],
     [[49.8, -63.1], [49.9, -60.0], [50.5, -57.6], [52.0, -56.9], [54.0, -57.0], [56.0, -57.8], [57.0, -59.0], [62.0, -64.0], [62.0, -100], [40.6, -100], [40.6, -90.0], [42.2, -88.1], [44.5, -85.4], [46.8, -81.5], [48.3, -76.9], [49.5, -70.8]]
   ],
-  // the 10-round magazine's flush base pad (S&W's photographs of item 14280), and the line the magazine is cut off at
-  pad: [[8.6, -94.3, 0.15], [8.5, -95.5, 0.2], [8.9, -96.3, 0.4], [17.2, -96.9], [41.0, -99.3, 1.0], [45.5, -99.5, 0.5], [46.3, -98.5, 0.4], [46.7, -96.0, 0.2], [46.5, -95.1, 0.15], [45.9, -94.8, 0.15]],
-  flat: [[8.6, -94.6], [45.9, -95.2]],
+  // the 10-round magazine's flush base pad (S&W's photographs of item 14280, laid on item 13248's by the grip's texture):
+  // its top 0.3 mm under the foot, its rear face leaning under the heel's step; the line the magazine is cut off at
+  pad: [[8.5, -90.8, 0.15], [8.3, -92.0], [7.25, -95.0, 0.4], [7.6, -95.55, 0.4], [9.0, -95.75], [40.0, -99.55, 1.2], [43.4, -99.6, 0.6], [44.75, -98.9, 0.4], [45.15, -96.5, 0.3], [44.5, -94.5, 0.15]],
+  flat: [[8.6, -92.0], [45.9, -95.85]],
   // the platform's magazine turned from its 20 degrees to the Shield's 18 about piv, then moved by d
   mag: { rot: 2, piv: [66, -38], d: [-0.67, 0.22], foot: [9.6, 44.6, 7.1] }
 };
@@ -645,10 +667,11 @@ function gsxSpTag(t) {
   if (!id || !GSX_SP.ids[id]) return "";
   try { var f = pT(t); if (!f || !/^pf-fr-slim/.test(f.id)) return ""; } catch (e) { return ""; }
   var pk = t.picks || {};
-  return pk.baseplate || pk.magwell ? "" : "sp" + GSX_SP.N + (GSX_SP.ts[id] ? "t" : "") + "/";
+  return pk.baseplate || pk.magwell ? "" : "sp" + GSX_SP.N + (typeof GSX_SH !== "undefined" && GSX_SH.ids[id] ? "m" : "") + (GSX_SP.ts[id] ? "t" : "") + "/";
 }
 function gsxSpFrame(t) {
-  var Q = GSX_SPFR, c = -11.6, F = Q.F, hwB = Q.hwB, hwD = Q.hwD, hwG = Q.hwG;
+  // the M2.0 ("m" in the tag): its narrower grip and well (GSX_SH.fr) and its release's recesses
+  var m2 = /^sp[0-9.]+m/.test(String(t.gk || "")), Q = m2 ? Object.assign({}, GSX_SPFR, GSX_SH.fr) : GSX_SPFR, c = -11.6, F = Q.F, hwB = Q.hwB, hwD = Q.hwD, hwG = Q.hwG;
   var S = GSXS.shape(gsxCurve(Q.out, true, 0.4), 0.25);
   var xbS = gsxTab(Q.back), ybot = gsxSpLin(Q.foot), xfS = function (y) { return 58.7 + (y + 59.8) * 0.329; };
   var frac = function (x, y) { var f0 = xfS(y), b0 = xbS(y); return Math.min(1, Math.max(0, (f0 - x) / Math.max(5, f0 - b0))); };
@@ -689,13 +712,23 @@ function gsxSpFrame(t) {
   cuts.push(rec([[73.0, -11.0, 0.5], [97.5, -11.0, 0.3], [97.5, -21.0, 1.0], [74.0, -21.0, 1.0], [72.3, -16.0, 0.5]], -1, 0.9, 0.5));
   // the thumb safety's pocket on the left, open at the top (the "t" in the tag)
   if (/t\/$/.test(String(t.gk || ""))) cuts.push(rec(GSX_SPTS.pocket, -1, 0.9));
-  var TD = gsxShape(GSX_SPR.td, 0, 0.15), TDo = { d: function (x, y) { return TD.d(x, y) - 0.5; }, b: [TD.b[0] - 0.6, TD.b[1] - 0.6, TD.b[2] + 0.6, TD.b[3] + 0.6] };
-  [1, -1].forEach(function (s) { cuts.push(GSXS.extrude(TDo, 3, 0.4, s * (hwG + 3 - 1.0))); });
+  // (cut on their own, the rims and the floors' edges rounded 0.8: rounded 0.4 a 1 mm wall's two edges fell within two
+  // of the frame's 0.55 cells and meshed saw-toothed). The M2.0's right side: the release's end in a hole 2 mm deep, its
+  // rim rounded 0.6, so the narrow gap round it reads dark as in S&W's right photo
+  var rcut = [], hcut = [];
+  if (m2) {
+    rcut.push(GSXS.extrude(gsxShape(GSX_SHR.recL, 0, 0.15), 3, 0.8, -(hwG + 3 - 1.0)));
+    hcut.push(GSXS.extrude(gsxShape(GSX_SHR.recR, 0, 0.15), 3, 0.4, hwG + 3 - 2.0));
+  } else {
+    var TD = gsxShape(GSX_SPR.td, 0, 0.15), TDo = { d: function (x, y) { return TD.d(x, y) - 0.5; }, b: [TD.b[0] - 0.6, TD.b[1] - 0.6, TD.b[2] + 0.6, TD.b[3] + 0.6] };
+    [1, -1].forEach(function (s) { rcut.push(GSXS.extrude(TDo, 3, 0.8, s * (hwG + 3 - 1.0))); });
+  }
   var sr = Q.ser;
   cuts.push(rec([[sr[0], sr[3], 0.6], [sr[1], sr[3], 0.6], [sr[1], sr[2], 0.6], [sr[0], sr[2], 0.6]], 1, 0.5, 0.2));
   // the pins' holes
   GSX_SPP.forEach(function (n) { cuts.push(GSXS.cyl("z", -20, 20, n[0], n[1], n[2] + 0.05)); });
-  frame = GSXS.sub.apply(null, [frame, 0.4].concat(cuts));
+  frame = GSXS.sub.apply(null, [GSXS.sub.apply(null, [frame, 0.4].concat(cuts)), 0.8].concat(rcut));
+  if (hcut.length) frame = GSXS.sub.apply(null, [frame, 0.6].concat(hcut));
   // the grooves cut into the surface along their lines; the logo's plate sunk 0.3 mm
   var G = Q.grooves, bands = G.map(function (g) { return gsxMpBand(g.p, g.w); }), fr0 = frame;
   var gcut = bands.map(function (Bd, i) { var dd = G[i].d; return { f: function (x, y, z) { return Math.max(Bd.d(x, y), -dd - fr0.f(x, y, z)); }, b: [Bd.b[0] - 1, Bd.b[1] - 1, -20, Bd.b[2] + 1, Bd.b[3] + 1, 20] }; });
@@ -843,9 +876,10 @@ function gsxSpFrameParts(P, t) {
   var cache = function (k, fn) { return H("pistol/sp/" + k, function () { return gsxSpTry(k, fn); }); };
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
   var uid = function (p) { return (p && p.geo && p.geo[0] && p.geo[0].geo && p.geo[0].geo.uuid) || "x"; };
-  var tr = Ko(t, "trigger"); if (!tr || /^gx-tr-factory(-flat)?$/.test(tr.id)) put("trigger", cache("trigger", gsxSpTrigger));
+  var m2 = typeof GSX_SH !== "undefined" ? GSX_SH.ids[t.firearmId] : null;
+  var tr = Ko(t, "trigger"); if (!tr || /^gx-tr-factory(-flat)?$/.test(tr.id)) put("trigger", m2 ? cache("trigger/m2", gsxShTrigger) : cache("trigger", gsxSpTrigger));
   if (!Ko(t, "controls")) { put("slide-stop", cache("stop", gsxSpStop)); put("slide-lock", cache("takedown", gsxSpTakedown)); }
-  put("mag-catch", cache("release", gsxSpRelease));
+  put("mag-catch", m2 ? cache("release/m2", gsxShRelease) : cache("release", gsxSpRelease));
   put("frame-pins", cache("pins", gsxSpPins));
   if (GSX_SP.ts[t.firearmId] && !by("thumb-safety")) {
     var tg = gsxSpTry("thumb", function () { return H("pistol/sp/thumb", gsxSpThumb); });
@@ -853,17 +887,18 @@ function gsxSpFrameParts(P, t) {
   }
   var mg = by("magazine"), Q = GSX_SPFR;
   if (mg && mg.geo) {
-    var g2 = mg.geo, MG = Q.mag;
-    mg.geo = H("pistol/sp/mag/" + uid(mg), function () {
+    // the M2.0's factory magazine: S&W's grip sleeve and base pad (GSX_SHM) for the Plus's flush pad
+    var g2 = mg.geo, MG = Q.mag, mk = Ko(t, "magazine"), ext = !!(m2 && mk && mk.id === GSX_SH.ext[m2]);
+    mg.geo = H("pistol/sp/mag/" + (ext ? "x/" : "") + uid(mg), function () {
       var g = g2.map(function (it) { var q2 = it.geo.clone(); q2.translate(-MG.piv[0], -MG.piv[1], 0); q2.rotateZ(MG.rot * Math.PI / 180); q2.translate(MG.piv[0] + MG.d[0], MG.piv[1] + MG.d[1], 0); q2.computeBoundingBox(); q2.computeBoundingSphere(); return { geo: q2, mat: it.mat }; });
-      var L0 = Q.flat, line = function (x) { return L0[0][1] + (x - L0[0][0]) * (L0[1][1] - L0[0][1]) / (L0[1][0] - L0[0][0]); };
+      var L0 = ext ? GSX_SHM.flat : Q.flat, line = function (x) { return L0[0][1] + (x - L0[0][0]) * (L0[1][1] - L0[0][1]) / (L0[1][0] - L0[0][0]); };
       // under the line everything (the platform's own base pad too) is gathered onto the tube's foot, inside S&W's pad
       var ft = MG.foot, flat = gsxPsMoved(g, 0, 0, function (x, y, z) { var m = line(x); return y < m ? [Math.min(ft[1], Math.max(ft[0], x)), line(Math.min(ft[1], Math.max(ft[0], x))), Math.min(ft[2], Math.max(-ft[2], z))] : [x, y, z]; });
-      return flat.concat(gsxSpTry("base", gsxSpBase) || []);
+      return gsxByMat(flat.concat((ext ? gsxSpTry("sleeve", gsxShMag) : gsxSpTry("base", gsxSpBase)) || []));
     });
   }
   var fr = by("frame");
   if (fr && fr.geo) { var g1 = fr.geo; fr.geo = H("pistol/sp/rails/" + uid(fr), function () { return g1.concat(gsxSpTry("rails", gsxSpRails) || [], gsxSpTry("serial", gsxSpSerial) || []); }); }
 }
 // test hook (automated browsers only)
-try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxSp = { M: GSX_SP, FR: GSX_SPFR, T: GSX_SPT, slide: gsxSpSlide, frame: gsxSpFrame, trigger: gsxSpTrigger, tag: gsxSpTag, E: gsxSpE, T2: gsxSpT }; } catch (e) {}
+try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxSp = { M: GSX_SP, FR: GSX_SPFR, T: GSX_SPT, slide: gsxSpSlide, sdf: gsxSpSdf, frame: gsxSpFrame, trigger: gsxSpTrigger, tag: gsxSpTag, E: gsxSpE, T2: gsxSpT }; } catch (e) {}
