@@ -1,0 +1,305 @@
+// Gunsemble photoreal pass: S&W's M&P Shield EZ frame, both catalog models, drawn at true size from S&W's
+// photographs of item 12437 (right, left, top, top-rear and three-quarter views). Heights and lengths are read on the
+// two side photographs with their nose-down turn taken out (GSX_EZ in real_pistol_ez.js has the coordinates: x from
+// the slide's rear-face foot, y from the bore), widths on the top one. Drawn: the frame with its beavertail over the
+// grip safety, the three stipple fields S&W's two long grooves part, the smooth plate S&W's logo sits on (nothing is
+// drawn in it), the rim at the foot and the heel behind the base pad; the trigger guard; the upper frame standing
+// 0.85 mm proud of the slide each side, the dust cover narrower, with its two panels (the right one S&W's code plate,
+// drawn plain) and the three-slot rail; the grip safety as its own part; the curved trigger with the rings on its left
+// face; the slide stop with its red mark, the take-down lever and the head of its shaft, the reversible magazine
+// release, the pins; the magazine turned to S&W's grip angle in S&W's well under S&W's base pad. No logo, maker's
+// name, warning text, serial or code is drawn.
+var GSX_EZFR = {
+  cals: { 9: 1 }, top: -10.15, F: 161.6, hwU: 13.1, hwD: 11.7, hwG: 13.1, hwT: 6.4,
+  // the side outline (both photographs' cut-out outlines; the grip safety's place included, cut out below)
+  out: [[161.6, -10.15, "c"], [0.62, -10.15, "c"], [0.2, -12.18], [-0.5, -12.8], [-3.1, -13.5], [-3.9, -14.0], [-4.3, -14.4], [-4.6, -15.4], [-4.6, -16.5], [-4.3, -17.5], [-3.5, -18.6], [-2.0, -19.1],
+    [0.3, -19.2], [1.7, -19.5], [5.8, -21.1], [7.8, -22.2], [9.1, -23.3], [10.7, -25.0], [12.3, -27.2], [13.4, -27.9], [14.0, -28.4, "c"], [13.9, -28.6, "c"], [10.6, -28.4], [10.0, -28.5], [8.7, -29.2],
+    [8.1, -30.3], [8.1, -31.4], [9.3, -34.0], [9.9, -36.2], [10.3, -40.9], [9.7, -44.9], [8.8, -49.0], [7.0, -62.3], [5.9, -74.4], [6.4, -75.2, "c"], [5.0, -76.2, "c"], [4.9, -77.5], [3.9, -82.2],
+    [3.4, -86.4], [2.9, -88.7], [2.5, -91.5], [2.2, -94.5], [1.6, -97.8], [2.3, -98.7, "c"], [2.3, -104.7], [2.9, -105.7], [4.2, -106.3], [8.3, -107.2], [9.5, -106.9], [9.8, -106.5], [10.2, -105.2],
+    [11.0, -104.4], [12.2, -100.3, "c"], [51.2, -100.7, "c"], [50.6, -98.5], [50.8, -94.4], [51.5, -92.1], [52.9, -87.1], [54.5, -82.1], [55.8, -77.9], [57.1, -73.4], [58.1, -69.4], [59.5, -64.0],
+    [60.9, -59.4], [61.7, -56.4], [63.5, -54.0], [66.2, -51.4], [68.6, -48.6], [69.6, -45.4], [68.5, -42.7], [68.1, -40.8], [68.0, -38.8], [68.3, -37.1], [68.7, -36.3], [70.1, -36.0], [70.8, -35.2],
+    [70.8, -33.9], [70.4, -33.0], [70.8, -32.3], [70.8, -31.7], [71.2, -31.2, "c"], [72.4, -27.5, "c"], [99.4, -27.5], [101.6, -27.9], [103.8, -28.9], [105.6, -30.4], [107.0, -31.0], [112.0, -28.6],
+    [116.0, -27.2], [120.2, -26.5, "c"], [158.5, -26.7, "c"], [160.5, -25.6], [160.9, -24.8], [161.2, -23.0], [161.6, -21.7, "c"]],
+  // the trigger guard: its outer line (closed through the frame) and the opening
+  gO: [[61.5, -57.4, "c"], [61.7, -56.3], [63.8, -54.0], [66.2, -52.5], [68.1, -52.0], [70.9, -52.2], [75.1, -53.8], [79.0, -54.3], [87.8, -53.5], [98.8, -53.5], [100.5, -53.2], [102.1, -52.6], [104.1, -51.5],
+    [105.6, -50.4], [107.4, -47.9], [108.3, -45.9, "s"], [112.8, -31.8], [113.9, -30.0], [115.9, -28.0], [118.2, -26.8], [120.2, -26.4, "c"], [121.0, -23.0, "c"], [64.0, -23.0, "c"]],
+  gI: [[72.4, -27.5, "c"], [99.4, -27.5], [101.6, -27.9], [103.8, -28.9], [105.6, -30.4], [106.6, -31.9], [107.3, -34.7], [107.2, -37.4, "s"], [104.9, -44.5], [104.0, -46.3], [102.6, -47.9], [101.2, -48.9],
+    [99.8, -49.5], [98.2, -49.8, "s"], [87.1, -49.6], [77.9, -50.2], [76.1, -50.0], [74.4, -49.4], [72.2, -48.1], [70.9, -47.0], [69.6, -45.4], [68.5, -42.7], [68.1, -40.8], [68.0, -38.8], [68.3, -37.1],
+    [68.7, -36.3], [70.1, -36.0], [70.8, -35.2], [70.8, -33.9], [70.4, -33.0], [70.8, -32.3], [70.8, -31.7], [71.2, -31.2, "c"]],
+  // the tab under the slide's rear notch: its rear face's x at the frame's top and lean, its top, front, half width
+  tab: [0.6, 0.27, -7.25, 4.0, 3.4],
+  // the grip safety (both photographs, row by row): its head under the beavertail (the gap's line in front of it, by
+  // height), the paddle below in the back strap 0.35 mm under the frame's surface (the seam along its side), its end
+  gs: { head: [[-39.4, 16.5], [-38.4, 16.9], [-37.0, 16.95], [-35.5, 16.85], [-34.0, 16.7], [-33.0, 16.5], [-32.0, 16.25], [-31.0, 15.9], [-30.0, 15.3], [-28.55, 14.15]],
+    seam: [[-75.2, 7.1], [-74.0, 7.5], [-72.0, 7.9], [-70.0, 8.2], [-67.0, 8.5], [-65.0, 8.8], [-63.0, 9.15], [-61.0, 9.7], [-59.0, 10.3], [-57.0, 10.95], [-55.0, 11.5], [-53.0, 12.1], [-51.0, 12.8],
+      [-49.0, 13.4], [-47.0, 14.05], [-45.0, 14.7], [-43.0, 15.35], [-41.0, 15.9], [-40.0, 16.0], [-39.55, 16.1]],
+    end: -75.65, rec: 0.35, gap: 0.3 },
+  // the magazine well at S&W's 18 degrees: front and rear walls back from the grip line, half width, corners
+  well: [-0.3, 32.3, 8.1, 2.5],
+  // the stipple (row and column profiles of both photographs): the fields' top edges (rear -34.8, dipping into the S
+  // groove, middle -35.8), the front field's top, the two grooves (bright bands with a sharp front edge), the middle
+  // field's front edge above the second groove, the smooth rim at the foot, the plate S&W's logo stands on (plain)
+  ftop: [[17.6, -37.2], [18.0, -36.0], [18.8, -35.2], [19.8, -34.8], [27.0, -34.8], [29.5, -35.6], [31.3, -37.4], [32.3, -38.6], [33.3, -37.6], [34.8, -36.3], [36.5, -35.8], [47.5, -35.8], [49.0, -36.6],
+    [49.6, -37.5]], ftopF: -51.6,
+  grooves: [
+    { p: [[32.0, -38.0], [33.1, -40.0], [34.3, -42.0], [35.65, -44.0], [36.85, -46.0], [37.8, -48.0], [38.45, -50.0], [38.95, -52.0], [39.2, -54.0], [39.45, -56.0], [39.45, -58.0], [39.25, -60.0], [38.9, -62.0],
+      [38.35, -64.0], [37.8, -66.0], [36.9, -68.0], [35.8, -70.0], [34.5, -72.0], [32.8, -74.0], [30.7, -76.0], [28.0, -78.0], [26.0, -79.25], [24.0, -80.25], [22.0, -81.0], [20.0, -81.65], [18.0, -82.5],
+      [16.0, -83.75], [14.0, -85.35], [12.3, -87.5], [11.0, -90.0], [10.6, -92.5], [10.9, -95.2]], w: 0.7, d: 0.4 },
+    { p: [[49.65, -51.6], [49.5, -54.0], [49.1, -56.0], [49.0, -58.0], [48.9, -60.0], [48.5, -62.0], [48.2, -64.0], [47.7, -66.0], [47.05, -68.0], [46.3, -70.0], [45.5, -72.0], [44.45, -74.0], [43.3, -76.0],
+      [41.9, -78.0], [40.35, -80.0], [38.5, -82.0], [36.3, -84.0], [34.2, -86.0], [33.0, -88.0], [32.45, -90.0], [32.4, -92.0], [32.7, -94.0], [33.4, -96.5]], w: 0.7, d: 0.4 }
+  ],
+  mEdge: 49.4,
+  rim: [[1.0, -94.9], [9.0, -95.0], [11.5, -97.0], [14.0, -98.2], [30.0, -98.4], [40.0, -98.7], [52.0, -99.0]],
+  logo: [[15.0, -87.6, 2.0], [30.4, -87.6, 2.0], [30.4, -93.3, 2.0], [14.3, -93.3, 2.0]],
+  // the slide stop's recess (left, open at the top); the take-down lever (left: its recess 0.55 mm round it) and the
+  // round head below it; the two panels on the dust cover (both sides; the right one holds S&W's code plate, drawn
+  // plain); the release's teardrop (both sides); the right head of the take-down shaft in its counterbore
+  rStop: [[44.2, -9.0, 0], [66.8, -9.0, 0], [66.4, -12.0, 1.2], [63.6, -19.0, 1.2], [62.2, -20.6, 1.0], [52.0, -20.6, 1.0], [50.6, -19.0, 1.0], [48.6, -15.0, 1.5], [45.6, -11.2, 1.2]],
+  lever: [[81.1, -10.95, 0.3], [101.4, -10.95, 1.0], [102.4, -11.9, 0.6], [102.4, -14.7, 0.6], [100.6, -16.3, 0.8], [100.2, -18.5, 0.6], [99.6, -20.6, 1.2], [97.5, -21.4, 1.0], [95.6, -21.3, 0.8],
+    [94.0, -20.1, 0.6], [93.0, -19.8, 0.3], [80.1, -19.8, 0.5]],
+  hub: [89.4, -21.1, 2.3, 2.75],
+  p1: [[126.5, -12.0, 0.9], [135.2, -12.0, 0.9], [134.6, -17.9, 0.9], [125.9, -17.9, 0.9]],
+  p2: [[137.2, -12.6, 1.2], [150.4, -12.6, 1.2], [150.0, -17.6, 1.2], [136.6, -17.6, 1.2]],
+  td: [[53.0, -44.8, 0.5], [56.6, -42.6, 2.0], [61.2, -41.8, 3.0], [66.0, -43.2, 3.0], [67.0, -47.0, 3.0], [65.2, -50.6, 3.0], [61.0, -51.2, 3.0], [56.8, -49.0, 2.0]],
+  tdHead: [97.2, -17.9, 3.85, 3.0],
+  // the rail's three slots and the groove along each side above them
+  slots: [[128.8, 132.5], [138.7, 142.3], [148.7, 151.9]], slotTop: -23.9, rg: [-22.3, -20.1, 1.1],
+  // the 8-round magazine's base pad (outline from both photographs), and where the magazine is cut off
+  pad: [[13.1, -100.5, 0.2], [11.7, -106.4, 0.3], [11.7, -107.2, 0.4], [12.4, -107.8, 0.5], [44.1, -110.5, 1.5], [49.6, -110.4, 0.8], [51.8, -109.7, 0.5], [52.0, -109.3, 0.3], [51.6, -103.9, 0.4],
+    [51.2, -103.4, 0.3], [49.9, -102.7, 0.3], [50.9, -102.2, 0.3], [51.3, -101.6, 0.3], [51.2, -100.7, 0.2]], padW: 11.6,
+  flat: [[13.0, -100.2], [51.0, -100.6]],
+  // the platform's magazine turned from its 20 degrees to S&W's 18 about piv, then moved by d
+  mag: { rot: 2, piv: [63.8, -38], d: [2.8, 0], foot: [13.6, 49.8, 7.2] }
+};
+// the grip coordinates: e back from the magazine's front line (18 degrees, through (46.2, -100))
+function gsxEzE(x, y) { return -(x - 46.2) * 0.9511 + (y + 100) * 0.309; }
+function gsxEzSmax(a, b, k) { var h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; }
+// whether a build gets S&W's frame: a Shield EZ on its factory frame with no magwell or base plate of another make
+function gsxEzFrTag(t) {
+  var id = t && t.firearmId;
+  if (!id || !GSX_EZ.ids[id]) return "";
+  try { var f = pT(t); if (!f || !/^pf-fr-slim/.test(f.id)) return ""; } catch (e) { return ""; }
+  // the .380 EZ waits until its own photographs are laid over this frame
+  if (!GSX_EZFR.cals[GSX_EZ.ids[id]]) return "";
+  var pk = t.picks || {};
+  return pk.baseplate || pk.magwell ? "" : "ez" + GSX_EZ.ids[id] + "/";
+}
+// the grip safety's outline on the side (the gap's centre line): head, paddle, end; behind it everything back to the
+// back strap
+var gsxEzGsR = null;
+function gsxEzGsShape() {
+  if (gsxEzGsR) return gsxEzGsR;
+  var G = GSX_EZFR.gs, pts = [[-8, -27.4, 0], [8.0, -27.6, 0], [12.0, -28.05, 0], [13.6, -28.35, 0]];
+  G.head.slice().reverse().forEach(function (p, i) { pts.push([p[1], p[0], i === 0 ? 0.3 : (p[0] === -38.4 ? 0.5 : (p[0] === -39.4 ? 0.3 : 0))]); });
+  G.seam.slice().reverse().forEach(function (p, i) { pts.push([p[1], p[0], i === 0 ? 0.2 : 0]); });
+  pts.push([7.1, -75.2, 0.8], [6.2, G.end, 0], [-8, G.end, 0]);
+  // the duplicate seam end (-75.2) from the table is dropped
+  var q2 = []; pts.forEach(function (p) { var l = q2[q2.length - 1]; if (!l || Math.abs(l[0] - p[0]) + Math.abs(l[1] - p[1]) > 0.05) q2.push(p); });
+  gsxEzGsR = gsxShape(q2, 0, 0.2);
+  return gsxEzGsR;
+}
+// the frame's body: the side outline extruded to its widths with its edges rounded
+function gsxEzBody() {
+  var Q = GSX_EZFR, S = GSXS;
+  var SH = S.shape(gsxCurve(Q.out, true, 0.4), 0.25), foot = gsxSpLin([[12.2, -100.3], [51.3, -100.7]]);
+  // widths: the upper frame (0.85 mm proud of the slide each side), its rear rounded in plan, narrowing to the dust
+  // cover; the grip
+  var wf = function (x, y) {
+    var w = Q.hwU - (Q.hwU - Q.hwD) * gsxSs(104, 114, x);
+    if (x < 3) w -= 0.55 * (3 - x);
+    var g = gsxSm((-31 - y) / 9);
+    return g <= 0 ? w : w + (Q.hwG - w) * g;
+  };
+  var rf = function (x, y) {
+    var rLow = 3.0 + (2.2 - 3.0) * gsxSs(108, 118, x);
+    var rU = 0.6 + (rLow - 0.6) * gsxSs(-13.5, -19, y);
+    if (x < 6) rU = Math.max(rU, 3.0 * gsxSm((6 - x) / 6));
+    var g = gsxSm((-31 - y) / 9);
+    if (g <= 0) return rU;
+    // the grip: rounder toward the back strap, the foot's edge tighter
+    var fx = 51.0 + (y + 100) * 0.27, bx = 6.0, fr = Math.min(1, Math.max(0, (fx - x) / Math.max(8, fx - bx)));
+    var rg = 4.2 + (6.2 - 4.2) * gsxSm(fr), dB = y - foot(x);
+    if (dB < 6) rg = Math.min(rg, 1.4 + (rg - 1.4) * gsxSm((dB - 0.5) / 5.5));
+    return rU + (rg - rU) * g;
+  };
+  return S.extrude(SH, wf, rf);
+}
+function gsxEzFrame(t) {
+  var Q = GSX_EZFR, S = GSXS, c = Q.top, F = Q.F;
+  var rim = gsxSpLin(Q.rim);
+  var guard = S.extrude(S.shape([gsxCurve(Q.gO, true, 0.4), gsxCurve(Q.gI, true, 0.4)], 0.25), Q.hwT, 2.2);
+  var frame = S.blend(1.0, gsxEzBody(), guard);
+  // ---- cuts
+  var cuts = [], W = Q.well;
+  cuts.push({ f: function (x, y, z) {
+    var e = gsxEzE(x, y), de2 = Math.max(W[0] - e, e - W[1]) + W[3], dz = Math.abs(z) - W[2] + W[3], oe = Math.max(de2, 0), oz = Math.max(dz, 0);
+    return Math.sqrt(oe * oe + oz * oz) + Math.min(Math.max(de2, dz), 0) - W[3];
+  }, b: [-6, -112, -W[2] - 2, 82, c + 6, W[2] + 2] });
+  // the channel the slide's internals run in, the one for the recoil spring, the notch for the slide's chin, the slot
+  // the trigger hangs through
+  cuts.push(S.box(1.6, 118, -20.6, c + 6, -7.8, 7.8, 0.6), S.box(100, F + 6, -18.6, c + 6, -4.7, 4.7, 0.6), S.box(159.6, F + 6, -22.2, c + 6, -5.3, 5.3, 0.5));
+  cuts.push(S.box(70.9, 90.0, -40.0, -17.6, -3.6, 3.6, 0.5));
+  // recesses: rec(points, side, depth, rounding, the surface's half width there); grow(shape, by)
+  var grow = function (sh, g) { return { d: function (x, y) { return sh.d(x, y) - g; }, b: [sh.b[0] - g - 0.1, sh.b[1] - g - 0.1, sh.b[2] + g + 0.1, sh.b[3] + g + 0.1] }; };
+  var recS = function (sh, side, d, rd, w) { return S.extrude(sh, 3, rd || 0.5, side * (w + 3 - d)); };
+  var rec = function (pts, side, d, rd, w) { return recS(gsxShape(pts, 0, 0.2), side, d, rd, w); };
+  cuts.push(rec(Q.rStop, -1, 1.3, 0.5, Q.hwU), recS(grow(gsxShape(Q.lever, 0, 0.2), 0.55), -1, 1.1, 0.4, Q.hwU));
+  var hb = Q.hub; cuts.push(S.cyl("z", -(Q.hwU + 2), -(Q.hwU - 0.9), hb[0], hb[1], hb[3], 0.3));
+  [1, -1].forEach(function (s) {
+    cuts.push(rec(Q.p1, s, s > 0 ? 0.5 : 0.6, 0.3, Q.hwD), rec(Q.p2, s, 0.6, 0.3, Q.hwD), rec(Q.td, s, 1.1, 0.4, Q.hwG));
+    // the rail's groove along the side
+    var R = Q.rg;
+    cuts.push(S.box(121.0, F + 2, R[0], R[1], s > 0 ? Q.hwD - R[2] : -Q.hwD - 3, s > 0 ? Q.hwD + 3 : -Q.hwD + R[2], 0.35));
+  });
+  var th = Q.tdHead; cuts.push(S.cyl("z", Q.hwU - 0.8, Q.hwU + 2, th[0], th[1], th[2], 0.3));
+  Q.slots.forEach(function (sl) { cuts.push(S.box(sl[0], sl[1], -32, Q.slotTop, -16, 16, 0.25)); });
+  // the pins' holes
+  GSX_EZP.forEach(function (n) { cuts.push(S.cyl("z", -20, 20, n[0], n[1], n[2] + 0.05)); });
+  frame = S.sub.apply(null, [frame, 0.35].concat(cuts));
+  // the tab that rises into the slide's rear notch (after the channel's cut, which would take its front)
+  var TB = Q.tab;
+  frame = S.blend(0.3, frame, { f: function (x, y, z) { return Math.max(TB[0] + (y - c) * TB[1] - x, x - TB[3], y - TB[2], Math.abs(z) - TB[4], c - 1.0 - y); }, b: [-0.5, c - 1.5, -TB[4] - 0.5, TB[3] + 0.5, TB[2] + 0.5, TB[4] + 0.5] });
+  // the grip safety's place, cut out with the gap round it (the part itself: gsxEzGripSafety)
+  var GR = gsxEzGsShape(), g2 = Q.gs.gap / 2;
+  frame = S.sub(frame, 0.15, { f: function (x, y, z) { return GR.d(x, y) - g2; }, b: [GR.b[0] - 1, GR.b[1] - 1, -16, GR.b[2] + 1, GR.b[3] + 1, 16] });
+  // the grooves along their lines and the logo's plate sunk 0.3 mm
+  var fr0 = frame, bands = Q.grooves.map(function (g) { return gsxMpBand(g.p, g.w); });
+  var gc = bands.map(function (Bd, i) { var dd = Q.grooves[i].d; return { f: function (x, y, z) { return Math.max(Bd.d(x, y), -dd - fr0.f(x, y, z)); }, b: [Bd.b[0] - 1, Bd.b[1] - 1, -20, Bd.b[2] + 1, Bd.b[3] + 1, 20] }; });
+  var LB = gsxShape(Q.logo, 0, 0.2);
+  gc.push({ f: function (x, y, z) { return Math.max(LB.d(x, y), -0.3 - fr0.f(x, y, z)); }, b: [LB.b[0] - 1, LB.b[1] - 1, -20, LB.b[2] + 1, LB.b[3] + 1, 20] });
+  frame = S.sub.apply(null, [frame, 0.2].concat(gc));
+  // ---- S&W's stipple: under the fields' top edges, in front of the grip safety, off the grooves, the logo's plate
+  // and the rim
+  var ftop = gsxSpLin(Q.ftop), hd = gsxSpLin(Q.gs.head), sm = gsxSpLin(Q.gs.seam);
+  var rearX = function (y) { if (y > -39.5) return hd(y) + 0.7; if (y > Q.gs.end) return sm(y) + 1.3; if (y > -76.4) return sm(-75.2) + 1.3; return -99; };
+  var tex = function (x, y, z) {
+    if (y > -34.6 || y < -99.5) return null;
+    var lim = x > Q.mEdge ? Q.ftopF : ftop(Math.max(17.6, x));
+    var m = Math.min(lim - y, y - rim(x) - 0.2, x - rearX(y));
+    if (m <= 0) return null;
+    for (var i = 0; i < bands.length; i++) m = Math.min(m, bands[i].d(x, y) - 0.15);
+    m = Math.min(m, LB.d(x, y) - 0.45);
+    if (m <= 0) return null;
+    return [1, 0, 0.95, Math.min(1, m / 0.7)];
+  };
+  return gsxPart().sdf("frame", frame, 0.55, { lip: 1.3, tex: tex }).out();
+}
+// the grip safety: the frame's own surface behind the gap, its head standing proud of the paddle below, which lies
+// 0.35 mm under the frame's surface in the back strap
+function gsxEzGripSafety() {
+  var Q = GSX_EZFR, G = Q.gs, body = gsxEzBody(), GR = gsxEzGsShape(), g2 = G.gap / 2;
+  var gs = { f: function (x, y, z) {
+    return gsxEzSmax(body.f(x, y, z) + G.rec * gsxSs(-39.3, -39.9, y), GR.d(x, y) + g2, 0.5);
+  }, b: [-5.0, G.end - 1, -14, 18.5, -27.5, 14] };
+  return gsxPart().sdf("frame", gs, 0.3, { lip: 1.3 }).out();
+}
+// the curved trigger (both photographs' outlines): its upper body in the frame's slot, the blade curving down to its
+// tip; on its left face the two rings S&W's left photograph shows
+var GSX_EZT = {
+  body: [[71.6, -24.0], [71.6, -28.8], [71.4, -31.0], [73.5, -32.2], [75.2, -32.6], [75.4, -32.9], [75.0, -35.6], [75.2, -38.7], [75.8, -41.1], [76.8, -43.3], [78.1, -45.1], [80.3, -47.2], [82.6, -48.7],
+    [84.3, -49.2, 0.3], [85.2, -48.7, 0.3], [85.5, -48.3, 0.3], [85.5, -47.8, 0.3], [83.4, -45.8], [81.6, -43.4], [80.6, -41.1], [80.2, -38.7], [80.3, -35.8], [81.3, -32.2], [82.4, -29.9], [82.6, -27.5], [82.8, -24.0]],
+  rings: [[78.4, -31.0, 2.1], [77.6, -26.5, 1.5]],
+  w: 3.2
+};
+function gsxEzTrigger() {
+  var T = GSX_EZT, w = T.w, S = GSXS;
+  var body = S.extrude(gsxShape(T.body, 0, 0.12), w, 0.9);
+  var cuts = T.rings.map(function (C) { return { f: function (x, y, z) { var d = Math.hypot(x - C[0], y - C[1]); return Math.max(Math.abs(d - C[2]) - 0.16, w - 0.25 + z); }, b: [C[0] - C[2] - 1, C[1] - C[2] - 1, -w - 1, C[0] + C[2] + 1, C[1] + C[2] + 1, 0] }; });
+  body = S.sub.apply(null, [body, 0.1].concat(cuts));
+  return gsxPart().sdf("polymer", body, 0.14, { lip: 1.3 }).out();
+}
+// the slide stop on the left (top photograph: its thumb piece 2.4 mm proud of the frame): the thumb piece, ridged, in
+// the recess; above it, under the slide, the lever's upper bar, red on its face
+function gsxEzStop() {
+  var b = new U(), w = GSX_EZFR.hwU, zo = 15.2, y, i = 0;
+  b.add("black", q(N([[53.7, -11.8, 0.8], [64.3, -11.8, 0.8], [63.5, -19.5, 1.0], [53.9, -19.6, 1.0]], 0.4), -zo, -(w - 1.2), 0.5, 2));
+  for (y = -12.4; y > -19.0; y -= 0.7, i++) { var x1 = 63.2 - (y + 12.4) * 0.11; b.add("black", z(54.6, x1, y - 0.2, y + 0.2, -(zo + 0.3), -(zo - 0.2), 0.1)); }
+  b.add("gsxRedPaint", q(N([[53.6, -10.25, 0.9], [65.4, -10.25, 0.2], [65.4, -13.8, 0.4], [64.4, -13.8, 0.2], [64.4, -12.0, 0], [53.6, -12.0, 0.9]], 0.2), -(w + 0.1), -(w - 1.0), 0.2, 1));
+  return b.build();
+}
+// the take-down lever on the left, flush with the frame: ridged at its rear, its front smooth with the notch S&W's
+// photographs show; the round head below it; on the right the steel head of the shaft in its counterbore, the line
+// across it
+function gsxEzTakedown() {
+  var Q = GSX_EZFR, b = new U(), w = Q.hwU, y, i = 0;
+  b.add("black", q(N(Q.lever, 0), -(w - 0.05), -(w - 1.0), 0.35, 2));
+  for (y = -11.45; y > -19.5; y -= 0.75, i++) { var x0 = 81.1 - (y + 10.95) * 0.113 + 0.45, x1 = 93.7 + (y + 11.45) * 0.21; b.add("black", z(x0, x1, y - 0.16, y + 0.16, -(w + 0.08), -(w - 0.2), 0.06)); }
+  var hb = Q.hub; b.add("black", gsxTurnZ([[-(w - 0.15), 0], [-(w - 0.15), hb[2] - 0.4], [-(w - 0.35), hb[2]], [-(w - 0.9), hb[2]], [-(w - 0.9), 0]], hb[0], hb[1], 28));
+  var th = Q.tdHead, r = th[3];
+  b.add("steel", gsxTurnZ([[w - 0.8, 0], [w - 0.8, r], [w - 0.25, r], [w - 0.05, r - 0.25], [w - 0.05, 0]], th[0], th[1], 40));
+  var ca = Math.cos(53.5 * Math.PI / 180), sa = Math.sin(53.5 * Math.PI / 180), hl = r - 0.35, hw2 = 0.12;
+  b.add("gsxEngrave", q(N([[th[0] - ca * hl - sa * hw2, th[1] - sa * hl + ca * hw2], [th[0] + ca * hl - sa * hw2, th[1] + sa * hl + ca * hw2], [th[0] + ca * hl + sa * hw2, th[1] + sa * hl - ca * hw2], [th[0] - ca * hl + sa * hw2, th[1] - sa * hl - ca * hw2]], 0), w - 0.12, w - 0.03, 0.02, 1));
+  return b.build();
+}
+// the reversible magazine release (both photographs): S&W's oval button with its tab to the rear, in the teardrop
+// recess on both sides; on the left the button stands 0.8 mm proud, moulded rough; on the right it is flush, the head
+// of the screw that holds it in its middle, slotted
+var GSX_EZR = { btn: [61.1, -46.55, 5.0, 3.95], tab: [[53.4, -44.3, 0.4], [57.6, -43.8, 0.3], [58.6, -44.6, 0], [58.6, -45.8, 0], [57.4, -46.2, 0.3], [53.9, -45.9, 0.4]], scr: [62.7, -46.5, 1.6, 75] };
+function gsxEzRelease() {
+  var R = GSX_EZR, w = GSX_EZFR.hwG, b = new U(), i;
+  var c = R.btn, e = [];
+  for (i = 0; i < 40; i++) { var t = i / 40 * 2 * Math.PI; e.push([c[0] + c[2] * Math.cos(t), c[1] + c[3] * Math.sin(t)]); }
+  b.add("polymer", q(N(e, 0), w - 1.0, w - 0.02, 0.45, 3), q(N(R.tab, 0), w - 1.0, w - 0.3, 0.25, 2), q(N(R.tab, 0), -(w + 0.3), -(w - 1.0), 0.25, 2));
+  b.add("polymer", gsxTex(q(N(e, 0), -(w + 0.8), -(w - 1.0), 0.6, 3), [1, 0, 0.5]));
+  // the screw: a round head, one slot across it
+  var s = R.scr, hd = [], ang = s[3] * Math.PI / 180, ca = Math.cos(ang), sa = Math.sin(ang);
+  for (i = 0; i < 32; i++) { var a = i / 32 * 2 * Math.PI; hd.push([s[0] + s[2] * Math.cos(a), s[1] + s[2] * Math.sin(a)]); }
+  b.add("black", q(N(hd, 0), w - 0.4, w + 0.12, 0.15, 1));
+  var hl = s[2] - 0.2, hw2 = 0.38;
+  b.add("gsxEngrave", q(N([[s[0] - ca * hl - sa * hw2, s[1] - sa * hl + ca * hw2], [s[0] + ca * hl - sa * hw2, s[1] + sa * hl + ca * hw2], [s[0] + ca * hl + sa * hw2, s[1] + sa * hl - ca * hw2], [s[0] - ca * hl + sa * hw2, s[1] - sa * hl - ca * hw2]], 0), w + 0.05, w + 0.14, 0.02, 1));
+  return b.build();
+}
+// pins through the frame: the beavertail's and the one low in the grip (roll pins, hollow, a ring round each end),
+// the one by the take-down lever's head
+var GSX_EZP = [[8.3, -15.4, 1.0, "roll", 1.6], [13.0, -71.7, 1.0, "roll", 1.6], [89.7, -20.9, 1.05, "head", 0]];
+function gsxEzPins() {
+  var b = new U(), Q = GSX_EZFR;
+  GSX_EZP.forEach(function (n) {
+    var r = n[2], h = n[1] > -30 ? Q.hwU - 0.15 : Q.hwG - 0.35;
+    if (n[3] === "roll") {
+      var ri = r * 0.55;
+      b.add("black", gsxTurnZ([[-h + 1.0, 0], [-h + 1.0, ri], [-h, ri], [-h, r - 0.15], [-h + 0.15, r], [h - 0.15, r], [h, r - 0.15], [h, ri], [h - 1.0, ri], [h - 1.0, 0]], n[0], n[1], 18));
+      var hr = n[1] > -30 ? Q.hwU : Q.hwG - 0.25;
+      [1, -1].forEach(function (s) { b.add("black", gsxTurnZ([[s * (hr - 0.5), r + 0.06], [s * (hr - 0.5), n[4]], [s * (hr - 0.05), n[4]], [s * (hr - 0.05), r + 0.06]], n[0], n[1], 24)); });
+    } else b.add("black", gsxTurnZ([[-h, 0], [-h, r - 0.2], [-h + 0.2, r], [h - 0.2, r], [h, r - 0.2], [h, 0]], n[0], n[1], 18));
+  });
+  return b.build();
+}
+// S&W's flush 8-round base pad
+function gsxEzBase() { var Q = GSX_EZFR; return new U().add("polymer", q(N(Q.pad, 0.2), -Q.padW, Q.padW, 1.3, 3)).build(); }
+// S&W's code plate on the right panel, plain
+function gsxEzPlate() {
+  var Q = GSX_EZFR, P = Q.p1, w = Q.hwD;
+  var pts = P.map(function (p, i) { var cx = 130.55, cy = -14.95; return [cx + (p[0] - cx) * 0.86, cy + (p[1] - cy) * 0.82, 0.5]; });
+  return new U().add("steel", q(N(pts, 0.2), w - 0.5, w - 0.12, 0.1, 1)).build();
+}
+// S&W's frame parts where the build carries S&W's frame: trigger, levers, release, pins, the grip safety, the magazine
+// turned and moved into S&W's well under S&W's base pad, the code plate
+function gsxEzFrameParts(P, t) {
+  var by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
+  var cache = function (k, fn) { return H("pistol/ez/fr/" + k, function () { return gsxEzTry(k, fn); }); };
+  var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
+  var uid = function (p) { return (p && p.geo && p.geo[0] && p.geo[0].geo && p.geo[0].geo.uuid) || "x"; };
+  var tr = Ko(t, "trigger"); if (!tr || /^gx-tr-factory(-flat)?$/.test(tr.id)) put("trigger", cache("trigger", gsxEzTrigger));
+  if (!Ko(t, "controls")) { put("slide-stop", cache("stop", gsxEzStop)); put("slide-lock", cache("takedown", gsxEzTakedown)); }
+  put("mag-catch", cache("release", gsxEzRelease));
+  put("frame-pins", cache("pins", gsxEzPins));
+  if (!by("grip-safety")) {
+    var gg = cache("gripsafety", gsxEzGripSafety);
+    if (gg) P.push({ key: "grip-safety", name: "Grip safety", group: "Frame", blurb: "S&W's grip safety in the back strap: the pistol fires only while the hand holds it in.", geo: gg, explode: [-26, 0, 0], at: [0, 0, 0] });
+  }
+  var mg = by("magazine"), Q = GSX_EZFR;
+  if (mg && mg.geo) {
+    var g2 = mg.geo, MG = Q.mag;
+    mg.geo = H("pistol/ez/mag/" + uid(mg), function () {
+      var g = g2.map(function (it) { var q2 = it.geo.clone(); q2.translate(-MG.piv[0], -MG.piv[1], 0); q2.rotateZ(MG.rot * Math.PI / 180); q2.translate(MG.piv[0] + MG.d[0], MG.piv[1] + MG.d[1], 0); q2.computeBoundingBox(); q2.computeBoundingSphere(); return { geo: q2, mat: it.mat }; });
+      var L0 = Q.flat, line = function (x) { return L0[0][1] + (x - L0[0][0]) * (L0[1][1] - L0[0][1]) / (L0[1][0] - L0[0][0]); };
+      var ft = MG.foot, flat = gsxPsMoved(g, 0, 0, function (x, y, z) { var m = line(x); return y < m ? [Math.min(ft[1], Math.max(ft[0], x)), line(Math.min(ft[1], Math.max(ft[0], x))), Math.min(ft[2], Math.max(-ft[2], z))] : [x, y, z]; });
+      return gsxByMat(flat.concat(gsxEzTry("base", gsxEzBase) || []));
+    });
+  }
+  var fr = by("frame");
+  if (fr && fr.geo) { var g1 = fr.geo; fr.geo = H("pistol/ez/plate/" + uid(fr), function () { return gsxByMat(g1.concat(gsxEzTry("plate", gsxEzPlate) || [])); }); }
+}
+// test hook (automated browsers only)
+try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxEzFr = { FR: GSX_EZFR, T: GSX_EZT, frame: gsxEzFrame, trigger: gsxEzTrigger, gs: gsxEzGripSafety, gsShape: gsxEzGsShape, tag: gsxEzFrTag }; } catch (e) {}

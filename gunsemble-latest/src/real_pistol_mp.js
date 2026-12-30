@@ -240,8 +240,9 @@ function gsxMpStrikerIn(P) {
   });
 }
 function gsxMpPost(res, t) {
-  // the Shield Plus has its own drawing (real_pistol_shield.js)
+  // the Shield Plus and the Shield EZ have their own drawings (real_pistol_shield.js, real_pistol_ez.js)
   if (typeof gsxSpPost === "function" && gsxSpPost(res, t)) return;
+  if (typeof gsxEzPost === "function" && gsxEzPost(res, t)) return;
   var info = gsxMpInfo(t && t.firearmId);
   if (!info || !res || !res.parts) return;
   var P = res.parts, by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
@@ -375,7 +376,7 @@ function gsxMpLen(t, plat) {
 // the app's fit to the published size (Q2t): left at 1 where the drawing is S&W's photo at its own size, since a stretch
 // would move every traced part (the trigger came out 5 mm forward)
 function gsxMpFitPost(res, t, e) {
-  if (!(t && t.id === "pistol" && e && (GSX_MP.len[e] || (typeof GSX_SP !== "undefined" && GSX_SP.ids[e])) && res && res.applied && res.fit)) return null;
+  if (!(t && t.id === "pistol" && e && (GSX_MP.len[e] || (typeof GSX_SP !== "undefined" && GSX_SP.ids[e]) || (typeof GSX_EZ !== "undefined" && GSX_EZ.ids[e])) && res && res.applied && res.fit)) return null;
   return { applied: true, fit: Object.assign({}, res.fit, { fx: 1, fy: 1, fz: 1 }) };
 }
 // whether a build gets S&W's frame: an M&P M2.0 drawn at S&W's size on its factory frame (full size, or compact for
@@ -384,6 +385,8 @@ function gsxMpTag(t) {
   var id = t && t.firearmId;
   // the Shield Plus on its factory frame: "sp149.75/" (real_pistol_shield.js)
   if (typeof GSX_SP !== "undefined" && GSX_SP.ids[id]) return gsxSpTag(t);
+  // the Shield EZ on its factory frame: "ez9/" or "ez380/" (real_pistol_ez.js)
+  if (typeof GSX_EZ !== "undefined" && GSX_EZ.ids[id]) return gsxEzTag(t);
   if (!gsxMpInfo(id) || !GSX_MP.len[id]) return "";
   var c = !!GSX_MP.cpt[id];
   try { var f = pT(t); if (!f || !(c ? /^pf-fr-compact/ : /^pf-fr-full/).test(f.id)) return ""; } catch (e) { return ""; }
