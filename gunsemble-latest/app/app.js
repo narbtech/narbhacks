@@ -31050,8 +31050,37 @@ function gsxEzBarrel(g0, bb) {
 }
 // after the platform has assembled a Shield EZ: S&W's slide and the parts in it on the factory slide, S&W's frame
 // parts on its frame (gsxEzTag); true for the Shield EZ (gsxMpPost then leaves it)
+// what the parts' labels say on a Shield EZ: S&W lists it as "ACTION: INTERNAL HAMMER FIRED" with a "Grip safety", and
+// "Disassembles without pulling trigger" (shop.smith-wesson.com); American Rifleman's review (2020) gives the rest: the
+// hammer is internal and low; the grip safety, pinned at the frame's bottom, works the trigger bar through the
+// disconnector, and until it is pressed a safety in the slide keeps the firing pin from moving forward even when the
+// hammer strikes it; the trigger draws the trigger bar back until the connector trips the sear and the hammer falls.
+// The striker platform's own words (a striker, GLOCK's takedown tabs) are wrong on it. Both calibres are hammer fired,
+// so these hold for the .380 while it is still on the platform's drawing.
+var GSX_EZW = {
+  ids: /^smith-wesson-mp(9|380)-shield-ez/,
+  slide: ["cocks the striker", "pushes the internal hammer back to cocked"],
+  striker: ["Firing pin", "Spring-loaded firing pin in the slide, struck by the internal hammer. Until the grip safety is squeezed, a safety in the slide keeps it from moving forward."],
+  "trigger-bar": [null, "Links the trigger to the sear. Squeezing the grip safety lifts it into play; the trigger then draws it back until the sear lets the hammer fall."],
+  "trigger-housing": ["Fire control housing and ejector", "Holds the internal hammer and its sear, low at the back of the frame under the slide. The steel ejector kicks the empty case out through the port."],
+  // gsxOwnBlurb: the app's note for other makers' striker triggers (real_fit.js) is not this one's
+  trigger: [null, "Pulling it draws the trigger bar back until the sear lets the internal hammer fall. The pistol fires only while the grip safety is squeezed."]
+};
+function gsxEzWords(P) {
+  var W = GSX_EZW;
+  P.forEach(function (p) {
+    if (!p) return;
+    if (p.key === "slide") { if (typeof p.blurb === "string") p.blurb = p.blurb.replace(W.slide[0], W.slide[1]); return; }
+    var w = W[p.key];
+    if (!w || p.key === "ids" || !Array.isArray(w)) return;
+    if (w[0]) p.name = w[0];
+    p.blurb = w[1];
+    if (p.key === "trigger") p.gsxOwnBlurb = true;
+  });
+}
 function gsxEzPost(res, t) {
   var M = GSX_EZ;
+  if (t && res && res.parts && GSX_EZW.ids.test(t.firearmId || "")) gsxEzTry("words", function () { gsxEzWords(res.parts); return 1; });
   if (!t || !M.ids[t.firearmId]) return false;
   if (!res || !res.parts) return true;
   var P = res.parts, by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
@@ -31385,12 +31414,19 @@ function gsxEzFrameParts(P, t) {
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
   var uid = function (p) { return (p && p.geo && p.geo[0] && p.geo[0].geo && p.geo[0].geo.uuid) || "x"; };
   var tr = Ko(t, "trigger"); if (!tr || /^gx-tr-factory(-flat)?$/.test(tr.id)) put("trigger", cache("trigger", gsxEzTrigger));
-  if (!Ko(t, "controls")) { put("slide-stop", cache("stop", gsxEzStop)); put("slide-lock", cache("takedown", gsxEzTakedown)); }
+  // the platform's "slide lock" is GLOCK's pair of takedown tabs: here it is S&W's take-down lever (S&W: "Disassembles
+  // without pulling trigger"), and the pins are S&W's, the grip safety's at the foot of the back strap
+  if (!Ko(t, "controls")) {
+    put("slide-stop", cache("stop", gsxEzStop));
+    var tdg = cache("takedown", gsxEzTakedown), tdp = put("slide-lock", tdg);
+    if (tdp && tdg) { tdp.name = "Take-down lever"; tdp.blurb = "With the slide locked open, turning this lever lets the slide come forward off the frame. The EZ comes apart without pulling the trigger."; }
+  }
   put("mag-catch", cache("release", gsxEzRelease));
-  put("frame-pins", cache("pins", gsxEzPins));
+  var png = cache("pins", gsxEzPins), pnp = put("frame-pins", png);
+  if (pnp && png) pnp.blurb = "Steel pins through the polymer frame, among them the grip safety's hinge pin at the bottom of the back strap.";
   if (!by("grip-safety")) {
     var gg = cache("gripsafety", gsxEzGripSafety);
-    if (gg) P.push({ key: "grip-safety", name: "Grip safety", group: "Frame", blurb: "S&W's grip safety in the back strap: the pistol fires only while the hand holds it in.", geo: gg, explode: [-26, 0, 0], at: [0, 0, 0] });
+    if (gg) P.push({ key: "grip-safety", name: "Grip safety", group: "Frame", blurb: "S&W's grip safety, hinged at the bottom of the back strap: until the hand squeezes it in, the trigger bar is out of play and a safety in the slide blocks the firing pin.", geo: gg, explode: [-26, 0, 0], at: [0, 0, 0] });
   }
   var mg = by("magazine"), Q = GSX_EZFR;
   if (mg && mg.geo) {

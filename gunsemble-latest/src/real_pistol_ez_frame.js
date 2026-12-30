@@ -281,12 +281,19 @@ function gsxEzFrameParts(P, t) {
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
   var uid = function (p) { return (p && p.geo && p.geo[0] && p.geo[0].geo && p.geo[0].geo.uuid) || "x"; };
   var tr = Ko(t, "trigger"); if (!tr || /^gx-tr-factory(-flat)?$/.test(tr.id)) put("trigger", cache("trigger", gsxEzTrigger));
-  if (!Ko(t, "controls")) { put("slide-stop", cache("stop", gsxEzStop)); put("slide-lock", cache("takedown", gsxEzTakedown)); }
+  // the platform's "slide lock" is GLOCK's pair of takedown tabs: here it is S&W's take-down lever (S&W: "Disassembles
+  // without pulling trigger"), and the pins are S&W's, the grip safety's at the foot of the back strap
+  if (!Ko(t, "controls")) {
+    put("slide-stop", cache("stop", gsxEzStop));
+    var tdg = cache("takedown", gsxEzTakedown), tdp = put("slide-lock", tdg);
+    if (tdp && tdg) { tdp.name = "Take-down lever"; tdp.blurb = "With the slide locked open, turning this lever lets the slide come forward off the frame. The EZ comes apart without pulling the trigger."; }
+  }
   put("mag-catch", cache("release", gsxEzRelease));
-  put("frame-pins", cache("pins", gsxEzPins));
+  var png = cache("pins", gsxEzPins), pnp = put("frame-pins", png);
+  if (pnp && png) pnp.blurb = "Steel pins through the polymer frame, among them the grip safety's hinge pin at the bottom of the back strap.";
   if (!by("grip-safety")) {
     var gg = cache("gripsafety", gsxEzGripSafety);
-    if (gg) P.push({ key: "grip-safety", name: "Grip safety", group: "Frame", blurb: "S&W's grip safety in the back strap: the pistol fires only while the hand holds it in.", geo: gg, explode: [-26, 0, 0], at: [0, 0, 0] });
+    if (gg) P.push({ key: "grip-safety", name: "Grip safety", group: "Frame", blurb: "S&W's grip safety, hinged at the bottom of the back strap: until the hand squeezes it in, the trigger bar is out of play and a safety in the slide blocks the firing pin.", geo: gg, explode: [-26, 0, 0], at: [0, 0, 0] });
   }
   var mg = by("magazine"), Q = GSX_EZFR;
   if (mg && mg.geo) {
