@@ -723,3 +723,9 @@ rep('(0,Ef.useEffect)(()=>{d.current||gsxHwReframe()||', '(0,Ef.useEffect)(()=>{
 # inside the gun's box, which would sink the gun behind the phone panel)
 rep('S(T,s.name==="hero"?x():TKe[s.name])},[s,u])', 'gsxCkReframe(s.name==="hero"?x():TKe[s.name])||S(T,s.name==="hero"?x():TKe[s.name])},[s,u])')
 rep('(Math.abs(T-E.w)/E.w>.05||Math.abs(C-E.h)/E.h>.22)&&S(!0)},[t])', '(Math.abs(T-E.w)/E.w>.05||Math.abs(C-E.h)/E.h>.22)&&(gsxCkReframe()||S(!0))},[t])')
+
+# ---------- catalog wording (12-30)
+# S&W's M&P9 M2.0 3.6 Inch Optics Ready Compact (item 13571) is the compact frame: S&W's photos show the compact grip,
+# and the entry itself lists 15 rounds. Its summary said a full-size grip.
+rep('summary:"Shorter-barrel Compact M&P9 M2.0 on a full-size grip with swappable back straps, listed with no thumb safety."',
+    'summary:"Compact M&P9 M2.0 with the shorter 3.6-inch barrel on the compact grip, with swappable back straps, listed with no thumb safety."')
