@@ -14,11 +14,16 @@
 // opening running back over the hood to the breech face with the countersunk witness hole's half in the slide; the
 // long extractor, its roll pin in a pocket milled into the right chamfer; the optics-ready models' cover plate (items
 // 14095 and 13534) its own part over S&W's cut; the rear sight's seat cut down 1.4 mm to the dovetail's front; white-dot
-// sights (the rear's square notch, two dots and set screw; the front's blade on a dovetail foot, one dot).
+// sights (the rear's square notch, two dots and set screw; the front's blade on a dovetail foot, one dot). The Thumb
+// Safety model (item 13246): the manual safety's lever in its pocket on the left of the frame. The Performance Center
+// carry kit (item 13255): three ports a side through the chamfers into the barrel's channel, fiber optic sights (two
+// red rods in the rear's windowed wings, its rear face serrated; a green rod in the front post), the thumb safety; its
+// barrel's own ports (S&W: "Ported barrel & slide") are not drawn, as no photo shows the barrel out of the slide.
 var GSX_SP = {
   ids: { "smith-wesson-mp9-shield-plus": 1, "smith-wesson-mp9-shield-plus-threaded": 1, "smith-wesson-mp9-shield-plus-optics-ready": 1,
-    "smith-wesson-mp9-shield-plus-thumb-safety": 1 },
-  ts: { "smith-wesson-mp9-shield-plus-thumb-safety": 1 },   // with S&W's manual thumb safety (item 13246)
+    "smith-wesson-mp9-shield-plus-thumb-safety": 1, "smith-wesson-pc-mp9-shield-plus-carry-kit": 1 },
+  // with S&W's manual thumb safety (items 13246 and 13255)
+  ts: { "smith-wesson-mp9-shield-plus-thumb-safety": 1, "smith-wesson-pc-mp9-shield-plus-carry-kit": 1 },
   N: 149.75,                           // the nose (the barrel's crown stands 0.7 mm proud of it)
   top: 10.3, bot: -10.8, hw: 11.3,     // section: the top flat, the flats' foot, half width
   // the chamfers, convex: from the flats at chY steeply (58 degrees, the band's cut meeting them at 6.85 in both side
@@ -64,7 +69,33 @@ var GSX_SP = {
   // SIGHTS"), its barrel 13.9 mm across where it stands out of the nose (its right and top photos); the Optics Ready
   // model the same slide, plate and sights on the standard barrel (item 13534: "Slide cut for optics", "SIGHTS: NIGHT
   // SIGHTS"); the optic cut itself comes with the app's optic-cut slide (pf-sl-31)
-  vars: { "smith-wesson-mp9-shield-plus-threaded": { night: 1, tube: 6.95 }, "smith-wesson-mp9-shield-plus-optics-ready": { night: 1 } },
+  // the Performance Center carry kit (item 13255: "Ported barrel & slide", "SIGHTS: FIBER-OPTIC", "SAFETY: THUMB",
+  // "OPTIC READY: NO"): the standard slide (laid over the standard's photos) with three ports a side, fiber sights
+  vars: { "smith-wesson-mp9-shield-plus-threaded": { night: 1, tube: 6.95 }, "smith-wesson-mp9-shield-plus-optics-ready": { night: 1 },
+    "smith-wesson-pc-mp9-shield-plus-carry-kit": { pc: 1, fiber: 1 } },
+  // its ports (item 13255's top, side and three-quarter photos): three slots a side through the chamfers, x from and
+  // to, 7.8 long; each opening runs from the top flat's edge (z 7.0, the top photo) to y 7.2 on the steep chamfer (the
+  // side photo), so its walls are square to that chord (axis a, into the slide, as y and z) from its middle c (z, y),
+  // the slot w across; cut through into the barrel's channel (dep along the axis)
+  pcp: { x: [[112.7, 120.5], [121.6, 129.3], [130.3, 138.0]], c: [8.7, 8.59], a: [-0.774, -0.633], w: 4.39, dep: 7.0 },
+  // its fiber optic sights (item 13255's side photo for lengths and heights, its top photo for widths: that photo's
+  // perspective carries the sights' tops about 1 mm out along the slide). Rear: the wings' side outline (x, y, corner
+  // radius), the wings from and to off the centre line (the notch 4 mm across), the notch's floor, the red rods (rear
+  // end x, y, front end x, y, radius, off the centre line: falling 5.6 degrees to the muzzle with the wings' tops,
+  // standing 0.55 mm out of the front), the windows over and beside them (x from, to) down to a sill under each
+  // rod's axis, the rear face's serrations (pitch); the set screw (x, head radius). Front: the post's side outline,
+  // its half width, the green rod (as the rear's), the windows through the post (x from, to; y from, to), the slot
+  // over the rod (half width) and the cross over the middle post (x from, to, bar half width)
+  fo: {
+    rear: { prof: [[5.85, 8.9, 0], [25.9, 8.9, 0], [25.9, 11.9, 0.3], [24.85, 12.1, 0.15], [24.85, 13.0, 0.25], [24.2, 13.72, 0.35], [22.0, 13.76, 0.6], [8.6, 14.82, 0.5], [7.65, 14.8, 0.3]],
+      wz: [2.0, 7.6], floor: [[5.85, 8.9, 0], [25.9, 8.9, 0], [25.9, 11.9, 0.3], [24.85, 12.1, 0.2], [7.3, 12.2, 0.3], [6.95, 12.1, 0.15]],
+      rod: [7.45, 13.72, 25.4, 12.38, 0.95, 3.65], win: [[9.9, 15.5], [16.4, 22.1]], sill: 0.75, wall: 0.45, ser: 0.5, scr: [21.7, 1.36],
+      // the windows' frame: the outer wall's top strip (its inner edge off the centre line, height) over the side
+      // windows (their corners' radius), the wings' top falling from (x, y) to (x, y)
+      frame: [7.2, 0.5, 0.35], top: [8.6, 14.82, 22.0, 13.76] },
+    front: { prof: [[132.5, 9.95, 0], [147.45, 9.95, 0], [147.45, 14.25, 1.3], [133.2, 14.25, 0.8], [132.55, 10.3, 0]], hw: 1.6,
+      rod: [132.7, 12.97, 147.4, 12.75, 0.88, 0], win: [[134.65, 139.5], [140.35, 145.2]], wy: [12.0, 13.85], slot: 0.9, x: [138.85, 141.15, 0.26] }
+  },
   // its optic cover plate (top and side photos): the rear edge and the round tongue in its middle (rear end, radius),
   // the front edge, the sides' seam on the flats just under the chamfers; two M3 button-head screws standing 0.15 mm
   // proud of the top (x, z, head radius, counterbore radius, head height)
@@ -189,6 +220,19 @@ function gsxSpSdf(v) {
   // the extractor pin's pocket (under the optics-ready model's cover plate there is none to see)
   var pk = M.pin.pk, pks = gsxShape([[pk[0] - pk[2], pk[1] - pk[3], pk[4]], [pk[0] + pk[2], pk[1] - pk[3], pk[4]], [pk[0] + pk[2], pk[1] + pk[3], pk[4]], [pk[0] - pk[2], pk[1] + pk[3], pk[4]]], 0, 0.1);
   if (!(v && v.or)) cuts.push({ f: function (x, y, z) { return Math.max(pks.d(x, z), pk[5] - y); }, b: [pk[0] - pk[2] - 0.5, pk[5] - 0.5, pk[1] - pk[3] - 0.5, pk[0] + pk[2] + 0.5, 14, pk[1] + pk[3] + 0.5] });
+  // the Performance Center's ports (GSX_SP.pcp): slots round at their ends, square to the chamfer's chord, through the
+  // wall into the barrel's channel
+  if (v && v.pc) {
+    var PP = M.pcp, pa = PP.a, pr = PP.w / 2;
+    cuts.push({ f: function (x, y, z) {
+      var dy = y - PP.c[1], dz = Math.abs(z) - PP.c[0], t = dy * pa[0] + dz * pa[1], w = -dy * pa[1] + dz * pa[0], d = 1e9;
+      for (var i = 0; i < PP.x.length; i++) {
+        var X = PP.x[i], u = Math.abs(x - (X[0] + X[1]) / 2) - ((X[1] - X[0]) / 2 - pr);
+        d = Math.min(d, Math.hypot(Math.max(u, 0), w) - pr);
+      }
+      return Math.max(d, -t - 4, t - PP.dep);
+    }, b: [PP.x[0][0] - 0.5, 1.5, -13.5, PP.x[PP.x.length - 1][1] + 0.5, 13.5, 13.5] });
+  }
   return S.sub.apply(null, [S.sub.apply(null, [a, 0.35].concat(cuts)), 0.15].concat(soft));
 }
 function gsxSpSlide(v) {
@@ -341,6 +385,79 @@ function gsxSpFront(night) {
   });
   return g.concat(dot);
 }
+// the Performance Center's fiber optic sights (GSX_SP.fo): the rod's distance from a point, its axis through
+// (R[0], R[1]) and (R[2], R[3]) at z = zc
+function gsxSpRodD(R, zc) {
+  var dx = R[2] - R[0], dy = R[3] - R[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  return function (x, y, z) { var px = x - R[0], py = y - R[1], t = px * ux + py * uy; return Math.hypot(px - t * ux, py - t * uy, z - zc); };
+}
+// the rear: two wings on the factory seat and in its dovetail, each a red rod from the rear face to stand out of the
+// front, held by posts at the rear, middle and front and open over and beside it between them down to a sill under
+// its axis (the wing's inner wall up to the axis); the rear face serrated across; a square notch over a flat floor
+// with its set screw
+function gsxSpFiberRear() {
+  var M = GSX_SP, F = M.fo.rear, R = F.rod, sm = gsxGkSmax, wing = gsxShape(F.prof, 0, 0.15), flo = gsxShape(F.floor, 0, 0.15);
+  var ry = function (x) { return R[1] + (x - R[0]) * (R[3] - R[1]) / (R[2] - R[0]); };
+  var rd = [gsxSpRodD(R, -R[5]), gsxSpRodD(R, R[5])], wz = F.wz, Fr = F.frame, T = F.top;
+  var yt = function (x) { return x < T[2] ? T[1] + (x - T[0]) * (T[3] - T[1]) / (T[2] - T[0]) : T[3]; };
+  var body = { f: function (x, y, z) {
+    var az = Math.abs(z), d = Math.min(sm(wing.d(x, y), Math.max(wz[0] - az, az - wz[1]), 0.3), sm(flo.d(x, y), az - wz[0] - 0.4, 0.2));
+    var win = 1e9, ay = ry(x), sy = ay - F.sill, sw = yt(x) - Fr[1];
+    for (var i = 0; i < F.win.length; i++) {
+      var W = F.win[i], dx = Math.max(W[0] - x, x - W[1]);
+      // open over the rod from the inner wall to the frame, down to the sill; over the rod's axis across the wing;
+      // through the outer wall under the frame, its corners round
+      var qx = Math.abs(x - (W[0] + W[1]) / 2) - ((W[1] - W[0]) / 2 - Fr[2]), qy = Math.abs(y - (sy + sw) / 2) - ((sw - sy) / 2 - Fr[2]);
+      var side = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - Fr[2];
+      win = Math.min(win, Math.max(dx, sy - y, wz[0] + F.wall - az, az - Fr[0]), Math.max(dx, ay - y, wz[0] - 0.01 - az, az - Fr[0]), Math.max(side, Fr[0] - 0.01 - az));
+    }
+    return Math.max(d, -win, R[4] + 0.05 - rd[z < 0 ? 0 : 1](x, y, z));
+  }, b: [F.prof[0][0] - 0.5, F.prof[0][1] - 0.3, -wz[1] - 0.5, F.prof[1][0] + 0.5, 15.3, wz[1] + 0.5] };
+  // the serrations on the rear face only (not on the posts' faces in the windows)
+  var xr = F.prof[F.prof.length - 1][0] + 0.4;
+  var tex = function (x, y, z, nx) { return nx < -0.75 && x < xr && y > F.prof[0][1] + 0.3 ? [3, 10, F.ser, 0.9] : null; };
+  var out = gsxPart().sdf("black", body, 0.12, { lip: 1.0, tex: tex }).out();
+  // the rods, their rear ends on the rear face, their front ends square
+  var f0 = F.prof[0], f1 = F.prof[F.prof.length - 1], sl = (f1[0] - f0[0]) / (f1[1] - f0[1]), cs = 1 / Math.hypot(1, sl);
+  [0, 1].forEach(function (k) {
+    var zc = k ? R[5] : -R[5];
+    out = out.concat(gsxPart().sdf("gsxFiberR", { f: function (x, y, z) {
+      return Math.max(rd[k](x, y, z) - R[4], (f0[0] + (y - f0[1]) * sl - 0.03 - x) * cs, x - R[2]);
+    }, b: [R[0] - 1.6, R[3] - R[4] - 0.4, zc - R[4] - 0.3, R[2] + 0.3, R[1] + R[4] + 0.4, zc + R[4] + 0.3] }, 0.08, { lip: 1.0 }).out());
+  });
+  // the foot in the dovetail, flush with the chamfers (as the factory rear's)
+  var d = M.rd, ys = M.seat[1], z0 = gsxSpChz(d[2]) - 0.05, z1 = gsxSpChz(ys) - 0.05;
+  var g = new U().add("black", Pe(N([[-z0, d[2]], [z0, d[2]], [z1, ys + 0.02], [-z1, ys + 0.02]], 0.1), d[0] + 0.05, d[1] - 0.05, 0.1)).build();
+  // the set screw in the notch's floor: its head's rim and hex socket
+  // (the top photo: a black head with its socket)
+  var S = F.scr, yf = F.floor[4][1] + 0.01, hx = new U().add("rubber", gsxTurnZ([[0, 0], [0, 0.75], [0.06, 0.75], [0.06, 0]], 0, 0, 6))
+    .add("gsxEngrave", gsxTurnZ([[0.75, 0], [0.75, 0.03], [S[1], 0.03], [S[1], 0]], 0, 0, 24)).build().map(function (it) {
+    it.geo.rotateX(-Math.PI / 2); it.geo.translate(S[0], yf, 0); it.geo.computeBoundingBox(); it.geo.computeBoundingSphere(); return it;
+  });
+  return out.concat(g, hx);
+}
+// the front: a post on the factory dovetail foot, its green rod through it in two windows and under a slot along the
+// top, the slot crossed over the middle post
+function gsxSpFiberFront() {
+  var M = GSX_SP, F = M.fo.front, R = F.rod, post = gsxShape(F.prof, 0, 0.15), rd = gsxSpRodD(R, 0), X = F.x;
+  var ry = function (x) { return R[1] + (x - R[0]) * (R[3] - R[1]) / (R[2] - R[0]); };
+  var xc = (X[0] + X[1]) / 2, hx = (X[1] - X[0]) / 2, k = F.slot / hx, kn = Math.sqrt(1 + k * k);
+  var body = { f: function (x, y, z) {
+    var az = Math.abs(z), d = gsxGkSmax(post.d(x, y), az - F.hw, 0.25), win = 1e9;
+    for (var i = 0; i < F.win.length; i++) { var W = F.win[i]; win = Math.min(win, Math.max(W[0] - x, x - W[1], F.wy[0] - y, y - F.wy[1])); }
+    var br = Math.max(Math.min(Math.abs(z - (x - xc) * k), Math.abs(z + (x - xc) * k)) / kn - X[2], Math.abs(x - xc) - hx);
+    var slot = Math.max(F.win[0][0] - x, x - F.win[F.win.length - 1][1], az - F.slot, ry(x) - y, -br);
+    return Math.max(d, -Math.min(win, slot), R[4] + 0.05 - rd(x, y, z));
+  }, b: [F.prof[0][0] - 0.5, F.prof[0][1] - 0.3, -F.hw - 0.5, F.prof[1][0] + 0.5, 14.8, F.hw + 0.5] };
+  var out = gsxPart().sdf("black", body, 0.1, { lip: 1.0 }).out();
+  // the rod, its ends on the post's rear face and square at the front
+  var p0 = F.prof[4], p1 = F.prof[3], sl = (p1[0] - p0[0]) / (p1[1] - p0[1]), cs = 1 / Math.hypot(1, sl);
+  out = out.concat(gsxPart().sdf("gsxFiberG", { f: function (x, y, z) {
+    return Math.max(rd(x, y, z) - R[4], (p0[0] + (y - p0[1]) * sl - 0.03 - x) * cs, x - R[2]);
+  }, b: [R[0] - 0.6, R[3] - R[4] - 0.4, -R[4] - 0.3, R[2] + 0.3, R[1] + R[4] + 0.4, R[4] + 0.3] }, 0.08, { lip: 1.0 }).out());
+  var d = M.fd, z0 = gsxSpChz(d[2]) - 0.05, z1 = M.chZ - 0.05;
+  return out.concat(new U().add("black", Pe(N([[-z0, d[2]], [z0, d[2]], [z1, M.top - 0.03], [-z1, M.top - 0.03]], 0.1), d[0] + 0.05, d[1] - 0.05, 0.1)).build());
+}
 // the slide's rear plate: the M&P's textured plate and its open steps (GSX_MPP) to the Shield's narrower, shorter face
 function gsxSpPlateTab() {
   var sz = 0.85, sy = function (y) { return -10.3 + (y + 10.7) * 18.3 / 19.4; };
@@ -435,7 +552,7 @@ function gsxSpPost(res, t) {
   var ps = by("slide"); if (!ps || !ps.geo) return true;
   // an optic-cut slide is S&W's optics-ready one (items 14095 and 13534)
   var v = Object.assign({}, M.vars[t.firearmId] || {}, { or: !!slp.optic, optic: !!by("optic") }), or = v.or;
-  put("slide", cache("slide/" + (v.tube || M.tube) + (or ? "/or" + (v.optic ? "o" : "") : ""), function () { return gsxSpSlide(v).concat(gsxSpTry("marks", gsxSpMarks) || []); }));
+  put("slide", cache("slide/" + (v.tube || M.tube) + (or ? "/or" + (v.optic ? "o" : "") : "") + (v.pc ? "/pc" : ""), function () { return gsxSpSlide(v).concat(gsxSpTry("marks", gsxSpMarks) || []); }));
   put("extractor", cache("extractor" + (or ? "/or" : ""), function () { return gsxSpExtractor().concat(or ? [] : gsxSpTry("pin", gsxSpPin) || []); }));
   // its cover plate in the platform's place for one; with an optic on, the optic stands in S&W's cut
   if (or) {
@@ -446,10 +563,13 @@ function gsxSpPost(res, t) {
   gsxMpStrikerIn(P);
   var si = Ko(t, "sights");
   if (!si || /^gx-si-factory/.test(si.id)) {
-    var night = !!((v && v.night) || (si && /night/.test(si.id)));
-    put("rear-sight", cache("rear" + (night ? "/n" : ""), function () { return gsxSpRear(night); }));
+    // the Performance Center's fiber optic sights (the factory pick on it, or the factory fiber pick on any of them)
+    var fiber = !!((v.fiber && !(si && /night/.test(si.id))) || (si && /fiber/.test(si.id)));
+    var night = !fiber && !!(v.night || (si && /night/.test(si.id)));
+    put("rear-sight", fiber ? cache("rear/f", gsxSpFiberRear) : cache("rear" + (night ? "/n" : ""), function () { return gsxSpRear(night); }));
     // drawn where it stands: the platform's offset for its slide's length (at) is cleared
-    var fsp = put("front-sight", cache("front" + (night ? "/n" : ""), function () { return gsxSpFront(night); })); if (fsp) fsp.at = [0, 0, 0];
+    var fsp = put("front-sight", fiber ? cache("front/f", gsxSpFiberFront) : cache("front" + (night ? "/n" : ""), function () { return gsxSpFront(night); }));
+    if (fsp) fsp.at = [0, 0, 0];
   }
   if (gsxSpTag(t)) gsxSpFrameParts(P, t);
   // the barrel: its hood's rear end at the breech face, its crown 0.7 mm proud of the nose (a threaded barrel's 15.24 mm
