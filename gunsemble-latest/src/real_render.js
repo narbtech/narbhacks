@@ -289,6 +289,7 @@ function gsxPrFamily(key, id, look) {
     case "gsxBerBbl": return "cerakote";  // the M9A4's tan barrel (src/real_hammer_ber.js)
     case "gsxPs90Grey": return "polymer";  // the grey band along the PS90's receiver (src/real_bullpup_ps90.js)
     case "gsxEngrave": return "plain";     // laser-engraved lettering on GLOCK slides, a matte grey (src/real_pistol_glock_mark.js)
+    case "gsxCavity": return "plain";      // the dark of an opening into a part (the Bodyguard 380's keyhole, src/real_pistol_bg.js)
     case "steel": case "steelCheck": return "phosphate";
     case "parkerized": return "parker";
     case "steelBright": return "bright";

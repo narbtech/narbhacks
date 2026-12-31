@@ -897,6 +897,9 @@ rep('gsxBerBbl:{color:"#887b66",metalness:.3,roughness:.55},', 'gsxBerBbl:{color
 # fiber optic rods: red-orange at the rear, yellow-green at the front, as S&W's photos of item 13255 show them
 # (median colours 214/109/63 and 156-241/220-246/90-141) (src/real_pistol_shield.js)
 rep('gsxEngrave:{color:"#5a5c5f",metalness:.2,roughness:.78},', 'gsxEngrave:{color:"#5a5c5f",metalness:.2,roughness:.78},gsxOrange:{color:"#e8741f",metalness:0,roughness:.45,rough:null,emissive:"#ff6a12",emissiveIntensity:.3},gsxFiberR:{color:"#d03a10",metalness:0,roughness:.45,rough:null,emissive:"#ff2a00",emissiveIntensity:.42},gsxFiberG:{color:"#a4ee3a",metalness:0,roughness:.45,rough:null,emissive:"#c4ff3a",emissiveIntensity:1.7},gsxRedPaint:{color:"#c0362c",metalness:0,roughness:.5,rough:null},')
+# the dark of an opening into a part's inside (the Bodyguard 380's keyhole in the slide's rear face): S&W's photo of
+# item 109381 from behind shows it black; little light and little shine, so it stays dark when it faces a light
+rep('gsxRedPaint:{color:"#c0362c",metalness:0,roughness:.5,rough:null},', 'gsxRedPaint:{color:"#c0362c",metalness:0,roughness:.5,rough:null},gsxCavity:{color:"#050506",metalness:0,roughness:1,rough:null,specularIntensity:.08},')
 rep('n("body","Polymer body",Y2,', 'n("body",o.p?.gsxPs90?"Synthetic stock":"Polymer body",Y2,')
 rep('H("bullpup/body",g_e)', '(o.p?.gsxPs90?H("bullpup/body/ps90",()=>(GSX_PS90.cur=1,g_e())):H("bullpup/body",g_e))')
 rep('"One-piece polymer chassis that wraps the action. The magazine well and hammer pack sit behind the grip, which is what makes the rifle so short for its barrel."',

@@ -245,8 +245,9 @@ function gsxMpPost(res, t) {
   if (typeof gsxEzPost === "function" && gsxEzPost(res, t)) return;
   // the SD9 VE and SD40 VE (real_pistol_sd.js)
   if (typeof gsxSdPost === "function" && gsxSdPost(res, t)) return;
-  // the Bodyguard 2.0 (real_pistol_bg.js)
+  // the Bodyguard 2.0 (real_pistol_bg.js) and the Bodyguard 380 (real_pistol_bo.js)
   if (typeof gsxBgPost === "function" && gsxBgPost(res, t)) return;
+  if (typeof gsxBoPost === "function" && gsxBoPost(res, t)) return;
   var info = gsxMpInfo(t && t.firearmId);
   if (!info || !res || !res.parts) return;
   var P = res.parts, by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
