@@ -82,6 +82,21 @@ var GSX_CSXFR = {
     [32.25, -66.0], [31.7, -67.5], [31.3, -69.0], [30.75, -70.5], [30.35, -72.0], [29.95, -73.45], [29.4, -74.95], [28.95, -76.45],
     [28.55, -77.95], [28.1, -79.4], [27.6, -80.85], [27.15, -82.35], [26.8, -83.95], [26.9, -85.55], [27.4, -87.0], [28.2, -87.9], [42.0, -88.5],
     [50.0, -55.0]],
+  // the E-Series' grip (S&W's photographs of items 13897 and 13957, both sides of each, their grips read against the
+  // frame's silhouette there: the right ones 0.75 forward, the left 0.1 to 0.3): the back strap's wings 1.2 smaller
+  // round their front, 0.7 along their bottom, than the CSX's (the stipple's edge read the same way on all six
+  // photographs: at x -6 to 6 the E-Series' 0.6 to 0.9 higher), easing to none over their top (ewE: by, from, to, less
+  // along the bottom); the front panel far larger than the CSX's (its rear edge 17.4 to 19.4
+  // behind the guard, its bottom 3.6 over the foot, reaching round the front strap), coarse like the wings; a smooth
+  // strip 1.2 wide down it 5.15 behind the front strap's edge (all four: no grain there; y, x)
+  ewE: [1.2, -38.0, -46.0, 0.5],
+  fpE: [[50, -57], [39, -53.2], [36.5, -52], [34.7, -51.2], [33.7, -50.65], [32.5, -50.3], [31.5, -49.9], [30.6, -49.2], [29.5, -48.1],
+    [28.5, -47], [27.4, -46.05], [26.3, -45.45], [25, -45.1], [23, -44.9], [21.5, -44.95], [20.5, -45.1], [19.5, -45.4], [18.5, -45.95],
+    [17.65, -47], [17.35, -48], [17.45, -49], [17.71, -50], [18.18, -52], [18.68, -54], [19.15, -56], [19.37, -58], [19.43, -60],
+    [19.34, -62], [19.09, -64], [18.65, -66], [18.06, -68], [17.56, -70], [16.49, -72], [15.34, -74], [13.81, -76], [12.21, -78],
+    [10.59, -80], [9.97, -81], [9.74, -82], [9.9, -83], [10.18, -84], [10.87, -85], [12, -85.55], [13.5, -85.7], [16, -85.6],
+    [20, -85.45], [24, -85.3], [28, -85.15], [32, -85], [50, -84.3]],
+  fsE: { w: 0.6, pts: [[-86, 24.9], [-84, 25.45], [-80, 26.8], [-74, 28.75], [-68, 30.65], [-62, 32.5], [-58, 33.35], [-56, 33.65], [-54, 34.1], [-53, 34.55]] },
   // the joint across the beavertail where the back strap's top meets the frame (both side photographs and the top one)
   bj: [[-15.4, -13.9], [-15.15, -17.4], [-14.9, -20.9]],
   // the joint along the back strap heel's sloping front edge (both photographs)
@@ -205,23 +220,43 @@ function gsxCsxFrSdf() {
     // the aluminium: plain
     return [1, 2, 0.4, 0.04];
   };
-  return { f: frame, tex: tex, base: base, body: body };
+  // the E-Series': its smaller wings; its front panel coarse like them, with the smooth strip down it
+  var OVE = S.shape(gsxCurve(gsxCsxOvE(), true, 0.3), 0.15), FPE = S.shape(gsxCurve(Q.fpE, true, 0.3), 0.15), FS = Q.fsE;
+  var texE = function (x, y, z, nx, ny, nz) {
+    if (y > c - 0.6 && ny > 0.6) return null;
+    var dv = OVE.d(x, y);
+    if (dv < 0) return dv < -0.5 ? [1, 3, 0.4, 0.85] : [1, 2, 0.4, 0.05];
+    if (FPE.d(x, y) < 0) return Math.abs(x - gsxCsxLerp(FS.pts, y)) < FS.w ? [1, 2, 0.4, 0.04] : [1, 3, 0.4, 0.85];
+    return [1, 2, 0.4, 0.04];
+  };
+  return { f: frame, tex: tex, texE: texE, base: base, body: body };
+}
+// the E-Series' wings: the CSX's outline moved in by ewE[0] (its points run over the top, down the front and back under
+// it, so inward is to the right of their run), easing to none over the top
+function gsxCsxOvE() {
+  return H("pistol/csx/fr/ove", function () {
+    var Q = GSX_CSXFR, L = Q.ov, E = Q.ewE, n = L.length;
+    return L.map(function (p, i) {
+      var a = L[Math.max(i - 1, 0)], b = L[Math.min(i + 1, n - 1)], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1, k = (E[0] - E[3] * (tx / tl) * (tx / tl)) * gsxSs(E[1], E[2], p[1]);
+      return [p[0] + k * ty / tl, p[1] - k * tx / tl];
+    });
+  });
 }
 function gsxCsxFrSdfC() { return H("pistol/csx/fr/sdf", gsxCsxFrSdf); }
 // the dark joints round the back strap's wings, along the front panel's rear edge and across the beavertail, and the
 // dark floor of the hammer's channel
-function gsxCsxFrTrim(R) {
+function gsxCsxFrTrim(R, ce) {
   var Q = GSX_CSXFR, S = GSXS, b = new U(), out = [];
   var prof = [[-0.17, -0.09], [-0.12, 0.03], [0.12, 0.03], [0.17, -0.09]];
-  var ov = Q.ov.slice(1, Q.ov.length - 1), fp = Q.fp.slice(0, 24);
+  var oL = ce ? gsxCsxOvE() : Q.ov, ov = oL.slice(1, oL.length - 1), fp = ce ? Q.fpE.slice(2, Q.fpE.length - 2) : Q.fp.slice(0, 24);
   [ov, fp, Q.bj, Q.bh].forEach(function (L) { [1, -1].forEach(function (s) { b.add("gsxCavity", gsxBgSweepS(L, prof, R.f.f, s)); }); });
   var CH = Q.ch;
   out = out.concat(gsxPart().sdf("gsxCavity", S.box(CH[0] + 0.3, CH[1] - 0.6, CH[2] - 0.3, CH[2] + 0.05, -CH[3] + 0.05, CH[3] - 0.05, 0.2), 0.15, { lip: 1.3 }).out());
   return b.build().concat(out);
 }
 function gsxCsxFrame(t) {
-  var R = gsxCsxFrSdfC();
-  return gsxByMat(gsxPart().sdf("frame", R.f, 0.42, { lip: 1.3, tex: R.tex }).out().concat(gsxBgTry("csx trim", function () { return gsxCsxFrTrim(R); }) || []));
+  var R = gsxCsxFrSdfC(), ce = /^csxe/.test((t && t.gk) || "");
+  return gsxByMat(gsxPart().sdf("frame", R.f, 0.42, { lip: 1.3, tex: ce ? R.texE : R.tex }).out().concat(gsxBgTry("csx trim", function () { return gsxCsxFrTrim(R, ce); }) || []));
 }
 // ---- the parts in S&W's frame, as S&W pictures them: the hammer down, the thumb safety on SAFE, the slide stop down,
 // the release's button on the left; each traced on both side photographs with a millimetre grid laid on them, how far
@@ -262,13 +297,39 @@ var GSX_CSXPT = {
   rel: { L: { c: [35.8, -41.6, 4.0], t: [43.0, -37.9, 2.2], gap: 0.55, dep: 1.5, up: 0.5 },
     R: { c: [40.6, -41.3, 3.9], t: [33.4, -37.6, 1.7], gap: 0.3, dep: 0.8, cap: [40.6, -41.2, 2.3, 2.9], sl: [-40.55, -41.85] } },
   // the trigger: the fan-shaped body in the frame's window and its flat face (the opening's rear edge on both
-  // photographs), half width, the two pins through it, the integrated safety's blade in the face (y from, to, half
-  // width, how far in front of the face)
+  // photographs; its bottom behind the blade's foot, -45.55, read in columns on both), half width, the two pins through
+  // it, the integrated safety's blade in the face (y from, to, half width, how far in front of the face)
   trg: { hw: 3.4, pts: [[55.6, -21.0, "c"], [55.2, -24.3], [53.9, -26.5], [52.0, -28.0], [50.55, -30.0], [49.6, -32.0], [48.95, -34.0], [48.5, -36.0],
-    [48.5, -38.0], [48.55, -40.0], [49.45, -42.0], [50.7, -43.5], [51.7, -44.6, "c"], [58.8, -44.5], [59.6, -43.9, "c"], [59.5, -42.9], [59.2, -41.8],
+    [48.5, -38.0], [48.55, -40.0], [49.45, -42.0], [50.7, -43.5], [51.4, -44.6], [52.2, -45.35], [53.0, -45.55, "c"], [56.3, -45.55, "c"], [56.75, -45.2],
+    [57.05, -44.6, "c"], [58.8, -44.5], [59.6, -43.9, "c"], [59.5, -42.9], [59.2, -41.8],
     [59.0, -40.8], [58.8, -39.8], [58.6, -38.7], [58.5, -37.7], [58.3, -36.6], [58.2, -35.6], [58.0, -34.5], [58.0, -33.5], [57.9, -32.5],
     [58.0, -31.4], [58.2, -30.4], [58.6, -29.4], [59.0, -28.3], [59.6, -27.4], [60.2, -26.5], [60.8, -25.6], [61.6, -24.9], [61.9, -24.2],
     [62.0, -21.0, "c"]], pins: [[53.5, -33.4, 0.75, 1.0], [52.8, -41.3, 0.75, 1.0]], blade: [-28.6, -43.0, 0.9, 0.45] },
+  // the E-Series' trigger (S&W's photographs, both sides alike): two pockets sunk in each side, traced along their dark
+  // walls at 20 px/mm on all four photographs and placed by the pins (the right ones' read within 0.1 of the CSX's);
+  // the numeral in the lower one and the ejector-pin rings are not drawn; their depth (dep, pk, below)
+  trge: {
+  // its body is not the CSX's (all four side photographs: the light side face's edges in rows and columns, the
+  // silhouette against the guard's opening): the rear edge the same, the bottom flat at -45.55 out to a toe at 60.4
+  // under the blade, the face about 1 mm further forward (the light face's edge plus the 0.6 round); the safety blade a
+  // wedge standing out of the face from -30.8 down to its foot at -43.62, 3.5 proud there (the silhouette's front
+  // edge; both front three-quarter photographs show it as a paddle out of a slot in the face); the blade's half width
+  // taken as the CSX's (not measured: it reads dark, in shadow inside the body's sides, on every side photograph)
+  pts: [[55.6, -21.0, "c"], [55.2, -24.3], [53.9, -26.5], [52.0, -28.0], [50.55, -30.0], [49.6, -32.0], [48.95, -34.0], [48.5, -36.0],
+    [48.5, -38.0], [48.55, -40.0], [49.45, -42.0], [50.7, -43.5], [51.4, -44.6], [52.2, -45.35], [53.0, -45.55, "c"], [59.3, -45.55, "c"],
+    [59.95, -45.3], [60.35, -44.7], [60.45, -43.6], [60.2, -42.4], [59.86, -41.0], [59.74, -40.0], [59.47, -38.0], [59.28, -36.0],
+    [59.16, -34.0], [59.13, -32.0], [59.3, -31.0], [59.79, -30.0], [60.47, -28.0], [61.25, -26.0], [61.7, -25.2], [62.0, -24.2], [62.0, -21.0, "c"]],
+  bw: 0.9, bl: [[58.6, -30.8, 0.2], [59.75, -30.8, 0.3], [59.81, -32.0, 0], [60.27, -34.0, 0], [60.93, -36.0, 0], [61.67, -38.0, 0], [62.54, -40.0, 0],
+    [63.46, -42.0, 0], [63.72, -43.62, 0.6], [59.6, -43.62, 0], [59.2, -41.5, 0], [58.85, -39.0, 0], [58.6, -36.0, 0], [58.5, -33.0, 0]],
+  dep: 0.4, pk: [
+    [[56.67, -25.83], [57.17, -25.83], [57.52, -25.98], [57.95, -26.43], [58.09, -26.88], [57.72, -28.28], [57.42, -29.78], [57.31, -31.18],
+      [57.29, -31.73], [57.12, -32.16], [56.47, -32.71], [56.02, -32.76], [55.62, -32.61], [54.8, -31.73], [54.25, -31.45], [53.37, -31.36],
+      [52.52, -31.43], [51.97, -30.98], [51.9, -30.63], [52.59, -29.5], [53.57, -28.33], [54.57, -27.33], [55.67, -26.43]],
+    [[51.02, -33.93], [51.42, -34.03], [52.27, -34.98], [53.07, -35.33], [54.02, -35.33], [54.47, -35.18], [55.42, -34.36], [55.62, -34.28],
+      [56.74, -34.33], [57.07, -34.5], [57.37, -34.88], [57.59, -37.48], [57.95, -40.28], [58.52, -43.28], [58.45, -43.73], [58.02, -44.13],
+      [54.77, -44.16], [54.42, -44.03], [54.04, -43.68], [53.93, -43.33], [54.07, -42.98], [54.55, -42.4], [54.74, -41.73], [54.72, -40.81],
+      [54.32, -40], [53.9, -39.66], [53.17, -39.38], [52.47, -39.38], [51.77, -39.63], [51.27, -39.93], [50.85, -39.93], [50.4, -39.53],
+      [50.24, -39.08], [50.15, -38], [50.19, -35.38], [50.37, -34.5], [50.8, -34.05]]] },
   // the hammer down against the slide's rear face: the ring's outer edge (both cut-out edges), its opening, the body
   // below it (seen only in the ring's leg behind the face: the body runs inside the slide's foot and down into the
   // beavertail's channel between the ears); half width; the ring's serrations round its back (centre, radius,
@@ -288,14 +349,32 @@ var GSX_CSXPT = {
   mag: { f: [72.2, -16.0], ga: 21.6, dy: -1.4, cl: 0.3, k: 0.97, zk: 5.4, zs: 0.2, cut: -85.8, foot: [-8.0, 24.0, 5.6] },
   // the E-Series' (the catalog's subcompact 12-round magazine: its front line from 45.2 at -91 to 72.2 at -17, 20.0
   // degrees; its top rounds to the CSX's height; its body 11.4 out, squeezed into the well)
-  mage: { f: [72.2, -17.0], ga: 20.0, dy: -0.8, cl: 0.3, k: 0.97, zk: 5.4, zs: 0.1, cut: -85.8, foot: [-8.0, 24.0, 5.6] },
+  mage: { f: [72.2, -17.0], ga: 20.0, dy: -0.8, cl: 0.3, k: 0.97, zk: 5.4, zs: 0.1, cut: -85.8, foot: [-8.0, 24.0, 5.6],
+    // down to the base plate: the stretch from ys, the 12-round stand-in's walls ending at yw (its floor plate below,
+    // read from the folded mesh), the folded floor's box inside the walls' foot (rear over the plate, front, half width)
+    ys: -80.0, yw: -87.2, footE: [-11.2, 20.0, 5.6] },
   // on the E-Series the platform's parts inside the frame are its larger subcompact's: each fitted box to box into the
   // slimline platform's places on the CSX (x, y, z from; to)
   fit: { "locking-block": [76.0, -20.7, -5.8, 104.0, -10.2, 5.8], "trigger-bar": [24.0, -23.3, -1.4, 86.0, -12.3, 9.9], "trigger-housing": [3.0, -21.3, -7.2, 32.5, -4.1, 7.2] },
   // the base plate (both photographs, under the 12-round magazine's sleeve; the 10-round one sits under the frame's
   // foot, tilted with it, its rear end against the heel's front): its rear and front ends, thickness, its ends' rounds,
   // half width
-  pad: { x: [-12.2, 26.0], th: 3.7, r: [1.4, 2.0], hw: 6.6 }
+  pad: { x: [-12.2, 26.0], th: 3.7, r: [1.4, 2.0], hw: 6.6 },
+  // the E-Series' short grip adapter (S&W's photographs, both sides of each 3.1 and 3.6: silhouettes and the joints'
+  // dark lines, read in columns and rows at 0.05 mm against the frame's): under the frame's foot and heel 0.15 clear and
+  // flush with its sides; its back face (top corner, the face), its front continuing the front strap's slope; its band
+  // down to 7.13 under the foot line, ending at the front corner fb; the block under the heel, its bottom a line falling
+  // 0.19 a mm to the front (y at x), its rear and front corners' rounds; the notch at nx where the block meets the base
+  // plate; half width, edge round
+  ad: { band: 7.13, nx: -11.8, fb: 25.3, blk: [-96.53, -0.19, -17], rc: 2.8, fc: 1.5, hw: 12.35, r: 0.6,
+    back: [[-21.37, -90.25], [-21.35, -92.5]],
+    front: [[28.0, -90.38], [27.7, -91.0], [27.48, -92.0], [27.05, -93.0], [26.62, -94.0], [26.2, -95.0], [25.7, -96.0], [25.45, -96.6]] },
+  // the 12-round magazine's base plate under it: its ends (rear, front at the top), its top under the foot line, its
+  // front and bottom read on the four photographs (the bottom flattens and rises into the front), its rear-bottom
+  // corner; half width (0.35 inside the adapter's: the lit lip at the band's foot on the three-quarter photographs)
+  pade: { x: [-11.7, 25.25], top: 7.23, hw: 12.0, rb: [-11.7, -97.38],
+    low: [[25.1, -97.5], [24.81, -98.0], [24.49, -98.5], [24.23, -99.0], [23.95, -99.35], [23.5, -99.6], [23.0, -99.72], [22.0, -99.8],
+      [21.0, -99.83], [19.0, -99.8], [17.0, -99.73], [15.0, -99.62], [10.0, -99.25], [5.0, -98.83], [0.0, -98.39], [-5.0, -97.96], [-10.0, -97.53]] }
 };
 // a smooth profile through a table (cubic Hermite, each point's slope from its neighbours): the levers' faces turn
 // evenly instead of in flat facets
@@ -398,13 +477,28 @@ function gsxCsxRelease() {
   return gsxByMat(out);
 }
 // S&W's flat-faced trigger: the fan, its two pins, the safety blade in its face
-function gsxCsxTrigger() {
-  var K = GSX_CSXPT.trg, S = GSXS, sh = S.shape(gsxCurve(K.pts, true, 0.15), 0.06), B = K.blade, out = [];
+function gsxCsxTrigger(ce) {
+  var K = GSX_CSXPT.trg, E = GSX_CSXPT.trge, S = GSXS, sh = S.shape(gsxCurve(ce ? E.pts : K.pts, true, 0.15), 0.06), B = K.blade, out = [], f;
   var body = S.extrude(sh, K.hw, 0.6);
-  // the blade: a strip of the face standing in front of it (the face read by marching the outline's field forward)
-  var bl = { f: function (x, y, z) { var d = sh.d(x, y); return Math.max(d - B[3], Math.abs(z) - B[2], y - B[0], B[1] - y, -d - 2.0, 56.0 - x); }, b: [56.0, B[1] - 0.5, -B[2] - 0.5, 61.0, B[0] + 0.5, B[2] + 0.5] };
-  var f = S.sub(S.union(body, bl), 0.05, { f: function (x, y, z) { var d = sh.d(x, y); return Math.max(Math.abs(Math.abs(z) - B[2] - 0.08) - 0.06, -d - 1.2, d - B[3] - 0.1, y - B[0] - 0.2, B[1] - 0.2 - y, 55.5 - x); }, b: [55.5, B[1] - 1, -B[2] - 1, 61.5, B[0] + 1, B[2] + 1] });
-  out = out.concat(gsxPart().sdf("black", f, 0.06, { lip: 1.3 }).out());
+  if (ce) {
+    // the E-Series' blade: its outline extruded, rounded, out of slits in the face beside it
+    var bs = gsxShape(E.bl, 0, 0.05), bw = E.bw;
+    var blade = { f: function (x, y, z) { return gsxSdRmax(bs.d(x, y), Math.abs(z) - bw, 0.25); }, b: [bs.b[0] - 0.4, bs.b[1] - 0.4, -bw - 0.4, bs.b[2] + 0.4, bs.b[3] + 0.4, bw + 0.4] };
+    f = S.sub(S.union(body, blade), 0.05, { f: function (x, y, z) { var d = sh.d(x, y); return Math.max(Math.abs(Math.abs(z) - bw - 0.08) - 0.06, bs.d(x, y) - 0.1, -d - 1.0, d - 0.3); }, b: [bs.b[0] - 0.5, bs.b[1] - 0.5, -bw - 0.5, bs.b[2] + 0.5, bs.b[3] + 0.5, bw + 0.5] });
+  } else {
+    // the blade: a strip of the face standing in front of it (the face read by marching the outline's field forward)
+    var bl = { f: function (x, y, z) { var d = sh.d(x, y); return Math.max(d - B[3], Math.abs(z) - B[2], y - B[0], B[1] - y, -d - 2.0, 56.0 - x); }, b: [56.0, B[1] - 0.5, -B[2] - 0.5, 61.0, B[0] + 0.5, B[2] + 0.5] };
+    f = S.sub(S.union(body, bl), 0.05, { f: function (x, y, z) { var d = sh.d(x, y); return Math.max(Math.abs(Math.abs(z) - B[2] - 0.08) - 0.06, -d - 1.2, d - B[3] - 0.1, y - B[0] - 0.2, B[1] - 0.2 - y, 55.5 - x); }, b: [55.5, B[1] - 1, -B[2] - 1, 61.5, B[0] + 1, B[2] + 1] });
+  }
+  // the E-Series' pockets, sunk in each side, their walls drawn in (moulded): the traced line is the middle of the
+  // wall, which reads 0.25 to 0.38 wide on the side photographs (0.15 out at the face, 0.15 in at the floor)
+  if (ce) GSX_CSXPT.trge.pk.forEach(function (L) {
+    var D = GSX_CSXPT.trge.dep, ps = S.shape(gsxCurve(L, true, 0.12), 0.05);
+    f = S.sub(f, 0.06, { f: function (x, y, z) { var t = (K.hw - Math.abs(z)) / D; return Math.max(ps.d(x, y) - 0.15 + 0.3 * t, K.hw - D - Math.abs(z)); }, b: [ps.b[0] - 0.5, ps.b[1] - 0.5, -K.hw - 0.5, ps.b[2] + 0.5, ps.b[3] + 0.5, K.hw + 0.5] });
+  });
+  // smooth moulded polymer: its faces read lighter than the frame's side on every photograph of both (as the Bodyguard
+  // 380's do), and the E-Series' carries ejector-pin rings and moulded numerals in its pockets
+  out = out.concat(gsxPart().sdf("gsxSmoothPoly", f, 0.06, { lip: 1.3 }).out());
   var b2 = new U();
   K.pins.forEach(function (n) {
     var zr = K.hw + 0.02;
@@ -444,6 +538,22 @@ function gsxCsxPad() {
   var sh = gsxShape([[x0, y0 - 0.15, K.r[0]], [x1, y1 - 0.15, K.r[1]], [x1, y1 - 0.15 - th, K.r[1]], [x0, y0 - 0.15 - th, K.r[0]]], 0, 0.1);
   return gsxPart().sdf("polymer", S.extrude(sh, K.hw, 0.9), 0.18, { lip: 1.3 }).out();
 }
+// the E-Series' short grip adapter: its side outline (the top under the heel, its step and the foot; the front; the
+// band's foot; the notch; the block under the heel; the back) extruded flush with the frame's foot
+function gsxCsxAdapter() {
+  var K = GSX_CSXPT.ad, S = GSXS, F = gsxCsxFootL, g = 0.15, B = K.back, Fr = K.front, bl = function (x) { return K.blk[0] + K.blk[1] * (x - K.blk[2]); };
+  var pts = [[B[0][0], B[0][1], 0.6], [-13.1, -90.1 - g, 0], [-11.9, F(-11.9) - g, 0], [Fr[0][0], Fr[0][1], 0.4]]
+    .concat(Fr.slice(1).map(function (p) { return [p[0], p[1], 0]; }))
+    .concat([[K.fb, F(K.fb) - K.band, 0.3], [K.nx, F(K.nx) - K.band, 0.3], [K.nx, bl(K.nx), K.fc], [B[1][0], bl(B[1][0]), K.rc], [B[1][0], B[1][1], 0]]);
+  var sh = gsxShape(pts, 0, 0.08);
+  return gsxPart().sdf("polymer", { f: function (x, y, z) { return gsxSdRmax(sh.d(x, y), Math.abs(z) - K.hw, K.r); }, b: [sh.b[0] - 0.5, sh.b[1] - 0.5, -K.hw - 0.5, sh.b[2] + 0.5, sh.b[3] + 0.5, K.hw + 0.5] }, 0.12, { lip: 1.3 }).out();
+}
+// the 12-round magazine's base plate under the E-Series' adapter, tilted with the foot
+function gsxCsxPadE() {
+  var K = GSX_CSXPT.pade, S = GSXS, F = gsxCsxFootL, x0 = K.x[0], x1 = K.x[1];
+  var sh = gsxShape([[x0, F(x0) - K.top, 0.3], [x1, F(x1) - K.top, 0.3]].concat(K.low.map(function (p) { return [p[0], p[1], 0]; }), [[K.rb[0], K.rb[1], 0.4]]), 0, 0.08);
+  return gsxPart().sdf("polymer", { f: function (x, y, z) { return gsxSdRmax(sh.d(x, y), Math.abs(z) - K.hw, 0.6); }, b: [sh.b[0] - 0.5, sh.b[1] - 0.5, -K.hw - 0.5, sh.b[2] + 0.5, sh.b[3] + 0.5, K.hw + 0.5] }, 0.12, { lip: 1.3 }).out();
+}
 // S&W's frame parts where the build carries S&W's frame: the trigger, both levers, the release, the pins, the thumb
 // safety and the hammer (new parts), the magazine set in S&W's well on S&W's base plate; the platform's take-down lever
 // has no place on the CSX (its slide stop is the take-down pin)
@@ -452,7 +562,8 @@ function gsxCsxFrameParts(P, t) {
   var cache = function (k, fn) { return H("pistol/csx/fr/" + k, function () { return gsxBgTry("csx " + k, fn); }); };
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
   var uid = function (p) { return (p && p.geo && p.geo[0] && p.geo[0].geo && p.geo[0].geo.uuid) || "x"; };
-  var tr = Ko(t, "trigger"); if (!tr || /^gx-tr-factory(-flat)?$/.test(tr.id)) put("trigger", cache("trigger", gsxCsxTrigger));
+  var ce = /^csxe/.test(gsxCsxFrTag(t)), FT = GSX_CSXPT.fit;
+  var tr = Ko(t, "trigger"); if (!tr || /^gx-tr-factory(-flat)?$/.test(tr.id)) put("trigger", cache(ce ? "trigger-e" : "trigger", function () { return gsxCsxTrigger(ce); }));
   if (!Ko(t, "controls")) {
     put("slide-stop", cache("stop", gsxCsxStop));
     for (var i = P.length - 1; i >= 0; i--) if (P[i] && P[i].key === "slide-lock") P.splice(i, 1);
@@ -467,7 +578,10 @@ function gsxCsxFrameParts(P, t) {
     var hg = cache("hammer", gsxCsxHammer);
     if (hg) P.push({ key: "hammer", name: "Hammer", group: "Frame", blurb: "The CSX's exposed hammer with its ring spur, serrated round its back to thumb it.", geo: hg, explode: [-30, 30, 0], at: [0, 0, 0] });
   }
-  var ce = /^csxe/.test(gsxCsxFrTag(t)), FT = GSX_CSXPT.fit;
+  if (ce && !by("grip-adapter")) {
+    var ag = cache("adapter", gsxCsxAdapter);
+    if (ag) P.push({ key: "grip-adapter", name: "Grip adapter", group: "Frame", blurb: "S&W's modular grip adapter under the frame, here the short one, sizing the grip as a micro-compact. S&W ships the E-Series with adapters and 12, 15 and 17-round magazines, to size it up to a compact.", geo: ag, explode: [0, -16, 0], at: [0, 0, 0] });
+  }
   if (ce) Object.keys(FT).forEach(function (k) {
     var p = by(k); if (!p || !p.geo || !p.geo.length) return;
     var b = gsxMpBox(p), a = p.at || [0, 0, 0], B = FT[k], g0 = p.geo;
@@ -482,12 +596,25 @@ function gsxCsxFrameParts(P, t) {
     mg.geo = H("pistol/csx/mag/" + (ce ? "e/" : "") + uid(mg), function () {
       var tg2 = Math.tan(MG.ga * Math.PI / 180), tb2 = Math.tan(Q.ang * Math.PI / 180), ml = Q.ml;
       var g = gsxPsMoved(g2, 0, 0, function (x, y, z) {
-        var u = x - (MG.f[0] + (y - MG.f[1]) * tg2), Y = y + MG.dy, X = ml[0] - MG.cl + (Y - ml[1]) * tb2 + MG.k * u, az = Math.abs(z);
+        var u = x - (MG.f[0] + (y - MG.f[1]) * tg2), Y = y + MG.dy, az = Math.abs(z);
         var Z = az > MG.zk ? (z < 0 ? -1 : 1) * (MG.zk + (az - MG.zk) * MG.zs) : z;
+        var xAt = function (Yv) { return ml[0] - MG.cl + (Yv - ml[1]) * tb2 + MG.k * u; };
+        if (ce) {
+          // the E-Series' 12-round body runs on down through the adapter to its base plate: the stand-in's walls
+          // stretched from ys down to its floor plate's top (yw) so they meet the plate, the floor plate folded flat
+          // there inside them, the back kept over the plate's rear edge (the rake would carry it into the block)
+          var top = function (Xv) { return gsxCsxFootL(Xv) - GSX_CSXPT.pade.top + 0.1; }, F = MG.footE;
+          if (Y >= MG.ys) return [xAt(Y), Y, Z];
+          var c0 = top(xAt(Y));
+          if (Y >= MG.yw) { var Y2 = MG.ys + (Y - MG.ys) * (MG.ys - c0) / (MG.ys - MG.yw); return [Math.max(xAt(Y2), F[0]), Y2, Z]; }
+          var Xc = Math.min(F[1], Math.max(F[0], xAt(c0)));
+          return [Xc, top(Xc), Math.min(F[2], Math.max(-F[2], Z))];
+        }
+        var X = xAt(Y);
         if (Y >= MG.cut) return [X, Y, Z];
         return [Math.min(MG.foot[1], Math.max(MG.foot[0], X)), MG.cut, Math.min(MG.foot[2], Math.max(-MG.foot[2], Z))];
       });
-      return gsxByMat(g.concat(gsxBgTry("csx pad", gsxCsxPad) || []));
+      return gsxByMat(g.concat(gsxBgTry("csx pad", ce ? gsxCsxPadE : gsxCsxPad) || []));
     });
   }
 }
@@ -510,8 +637,15 @@ var GSX_CSXW = {
   "trigger-bar": [null, "Links the trigger to the sear: the pull trips the sear and lets the cocked hammer fall."],
   "trigger-housing": ["Fire control housing", "Holds the hammer's sear at the back of the frame, and the steel ejector that kicks the empty case out through the port."]
 };
+// the E-Series' own (S&W's page: "extensive grip texture coverage", 12, 15 and 17-round magazines, "Newly enhanced
+// E-series trigger that has a light, clean break, and an improved reset", a straighter pull to the rear)
+var GSX_CSXWE = {
+  frame: [null, "Aluminium alloy frame in a flat black finish: the serialised part, and legally the firearm. No accessory rail; stippled panels on the back strap and round the front strap cover much of the grip."],
+  magazine: [null, "S&W's 12-round magazine on its base plate, under the short grip adapter. The E-Series ships with 12, 15 and 17-round magazines."],
+  trigger: [null, "S&W's E-Series trigger: flat faced, two pockets sunk in each side, its safety blade standing out of the face, furthest at its foot. S&W gives it a light, clean break, an improved reset and a straighter pull to the rear; single action, the pull only releases the cocked hammer."]
+};
 function gsxCsxWords(P, t) {
-  var W = GSX_CSXW, fr = !!gsxCsxFrTag(t), own = function (k, re) { var q = Ko(t, k); return !q || re.test(q.id); };
+  var ce = /^csxe/.test(gsxCsxFrTag(t)), W = ce ? Object.assign({}, GSX_CSXW, GSX_CSXWE) : GSX_CSXW, fr = !!gsxCsxFrTag(t), own = function (k, re) { var q = Ko(t, k); return !q || re.test(q.id); };
   P.forEach(function (p) {
     if (!p) return;
     var w = W[p.key];
@@ -521,7 +655,7 @@ function gsxCsxWords(P, t) {
     if (!fr) return;
     if (p.key === "slide") { if (typeof p.blurb === "string") p.blurb = p.blurb.replace(w[0], w[1]); return; }
     if (p.key === "trigger" && !own("trigger", /^gx-tr-factory(-flat)?$/)) return;
-    if (p.key === "magazine" && !own("magazine", /^gx-mag-slim10s$/)) return;
+    if (p.key === "magazine" && !own("magazine", ce ? /^gx-mag-s12$/ : /^gx-mag-slim10s$/)) return;
     if (p.key === "slide-stop" && Ko(t, "controls")) return;
     if (w[0]) p.name = w[0];
     p.blurb = w[1];
