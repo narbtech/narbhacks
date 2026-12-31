@@ -30732,7 +30732,8 @@ function gsxPistolBottom(o) { return gsxGripShear(o); }
 // deepest at the rear wall and rising forward, so each overlaps the next and they meet in sharp crests (the right
 // photograph's light shows a dark crease along each rear wall and foot); square cuts across the bevels carry three of
 // the rear ones and seven of the front ones over the top's edge, and three more stand alone ahead of the rear ones.
-// The port over the top from the right side, down the left bevel and a little into the left side; the outside
+// The port over the top from the right side, down the left bevel and a little into the left side, and a notch behind
+// it in the top flat for the barrel's tongue; the outside
 // extractor in a slot in the right side with its pin's head in a U pocket in the right bevel; dovetailed sights (a
 // black U notch rear with serrated ears and a set screw, a black front with S&W's orange ring round a tritium vial and
 // a window through its blade); a black plate on the rear face; the take-down lever's notch in the left foot.
@@ -30766,6 +30767,11 @@ var GSX_BG = {
   // the left side from lw[0] to lw[1] down to lw[2] (ends round lw[3])
   port: { x0: 65.0, x1: 88.4, xt: 87.9, y: -2.75, rr: 1.8, rf: 3.0, lc: [65.9, 87.8], lw: [66.8, 87.6, 3.9, 0.7] },
   room: [65.9, 88.0, 6.85],            // the barrel's room inside: x from, to, half width
+  // the barrel's tongue in a notch in the top flat behind the port (the top photograph, read at the side photographs'
+  // scale): the notch's rear wall x0, its half width hw and floor fl; the tongue as wide as the hood's top flat, down
+  // to bot; S&W's witness hole, a half moon r round the middle of the notch's rear wall, through the tongue;
+  // inside the notch the hood's right bevel starts at rb, its left at the hood's rear face
+  tg: { x0: 62.55, hw: 4.85, fl: 4.0, bot: 4.9, r: 2.0, rb: 64.7 },
   // the outside extractor (right photograph: x 29.35-64.9, its rear end round), t thick; its pin's head in a U pocket
   // in the right bevel (top photograph: the pocket's round end at x, z, radius r, floor y; the pin's head radius pr in
   // a hole hr)
@@ -30781,8 +30787,11 @@ var GSX_BG = {
   // line from lo up to sy, bevels from there to the top flat tw each side; the chamber's radius, the tube's, the crown
   // inside the nose, the bore
   bbl: { x0: 66.0, x1: 87.8, t0: 7.3, t1: 6.97, hw: 6.6, lo: -1.7, sy: 5.25, tw: 3.75, ch: 6.2, tube: 5.4, crown: 0.6, bore: 4.5 },
-  // the plate on the rear face: half width, from y0 up to y1 (its top round), out from the face by t
-  cap: { hw: 3.2, y0: -7.0, y1: 4.8, t: 0.6 },
+  // the plate on the rear face (traced on the top-back photograph, mapped onto the face by its corners; the right
+  // photograph shows its edge from about y0 + 0.7 up to y1): straight sides hw from its top y1, which has a notch nw
+  // each side and nd deep in the middle, down to ys, curving in to a tab hn each side from ym down to y0; out from the
+  // face by t
+  cap: { hw: 3.4, y1: 7.3, nw: 1.0, nd: 0.35, ys: -2.2, hn: 1.85, ym: -4.2, y0: -5.0, t: 0.6 },
   // the rear sight: its side outline (x, y, corner), half width, its foot's half width in the dovetail; the U notch (half
   // width, floor, where its round front end starts); the set screw (x, head radius, head top); the ears' serrations' pitch
   rs: { prof: [[16.3, 7.6, 0], [15.8, 8.2, 0.2], [13.6, 8.8, 0.2], [13.2, 9.0, 0.15], [13.05, 10.6, 0.1], [12.8, 11.2, 0.25], [4.5, 12.4, 0.3], [3.8, 12.3, 0.3], [2.6, 8.0, 0.2], [2.3, 7.7, 0], [2.3, 7.4, 0], [16.3, 7.4, 0]],
@@ -30891,6 +30900,9 @@ function gsxBgSdf() {
   var W = po.lw, plw = gsxShape([[W[0], W[2], W[3]], [W[1], W[2], W[3]], [W[1], 20, 0], [W[0], 20, 0]], 0, 0.15);
   cuts.push({ f: function (x, y, z) { return Math.min(Math.max(pr.d(x, y), zl - z), Math.max(plc.d(x, y), z - zl), Math.max(plw.d(x, y), z)); },
     b: [po.x0 - 1, po.y - 1, -hw - 2, po.x1 + 1, top + 2, hw + 2] });
+  // the barrel's tongue's notch in the top flat behind the port
+  var TG = M.tg;
+  cuts.push(S.box(TG.x0, po.x0 + 1.0, TG.fl, top + 2, -TG.hw, TG.hw, 0.2));
   // the extractor's slot in the right side, its rear end round
   var E = M.ext, er = (E.y1 - E.y0) / 2 + 0.08, es = gsxShape([[E.x0 - 0.08, E.y0 - 0.08, er], [E.x1 + 1, E.y0 - 0.08, 0], [E.x1 + 1, E.y1 + 0.08, 0], [E.x0 - 0.08, E.y1 + 0.08, er]], 0, 0.1);
   cuts.push({ f: function (x, y, z) { return Math.max(es.d(x, y), hw - E.t - 0.1 - z); }, b: [E.x0 - 1, E.y0 - 1, hw - E.t - 0.6, E.x1 + 1.5, E.y1 + 1, hw + 2] });
@@ -30910,18 +30922,26 @@ function gsxBgSdf() {
   core = S.sub(core, 0.1, gsxBgFlutes());
   return S.sub(core, 0.25, gsxBgCuts());
 }
-function gsxBgSlide() { return gsxPart().sdf("slide", gsxBgSdf(), 0.25, { lip: 1.0 }).out(); }
+// the slide, and a dark floor in the notch under the witness hole (the chamber's darkness, as the barrel's bore lining:
+// the light in the pictures has no shadow there)
+function gsxBgSlide() {
+  var TG = GSX_BG.tg;
+  return gsxPart().sdf("slide", gsxBgSdf(), 0.25, { lip: 1.0 }).out()
+    .concat(gsxPart().sdf("rubber", GSXS.cyl("y", TG.fl - 0.5, TG.fl + 0.12, TG.x0, 0, TG.r + 0.1, 0), 0.1, { lip: 1.0 }).out());
+}
 // the extractor pin's head in its hole in the pocket's floor
 function gsxBgPin() {
   var M = GSX_BG, Pn = M.pin;
   return gsxPart().sdf("slide", GSXS.cyl("y", Pn.y - 3.9, Pn.y - 0.03, Pn.x, Pn.z, Pn.pr, 0.15), 0.08, { lip: 1.0 }).out();
 }
-// the plate on the rear face: black steel, upright with a round top, standing out t
+// the plate on the rear face: black, its outline as S&W's photographs show it, standing out t
 function gsxBgCap() {
-  var M = GSX_BG, K = M.cap, ln = M.lean, cl = 1 / Math.sqrt(1 + ln * ln), bot = M.bot, yc = K.y1 - K.hw;
+  var M = GSX_BG, K = M.cap, ln = M.lean, cl = 1 / Math.sqrt(1 + ln * ln), bot = M.bot;
+  var sh = gsxShape([[-K.hn, K.y0, 0.4], [K.hn, K.y0, 0.4], [K.hn, K.ym, 0.8], [K.hw, K.ys, 1.2], [K.hw, K.y1, 0.3], [K.nw, K.y1, 0.08],
+    [K.nw, K.y1 - K.nd, 0.1], [-K.nw, K.y1 - K.nd, 0.1], [-K.nw, K.y1, 0.08], [-K.hw, K.y1, 0.3], [-K.hw, K.ys, 1.2], [-K.hn, K.ym, 0.8]], 0, 0.05);
   var cap = { f: function (x, y, z) {
-    var u = (x - ln * (y - bot)) * cl, az = Math.abs(z), p = y > yc ? Math.hypot(az, y - yc) - K.hw : Math.max(az - K.hw, K.y0 - y);
-    return gsxSdRmax(Math.max(-K.t - u, u - 0.5), p, 0.25);
+    var u = (x - ln * (y - bot)) * cl;
+    return gsxSdRmax(Math.max(-K.t - u, u - 0.5), sh.d(z, y), 0.25);
   }, b: [ln * (K.y0 - bot) - K.t - 1, K.y0 - 0.5, -K.hw - 0.5, ln * (K.y1 - bot) + 1.5, K.y1 + 0.5, K.hw + 0.5] };
   return gsxPart().sdf("black", cap, 0.1, { lip: 1.0 }).out();
 }
@@ -30969,8 +30989,9 @@ function gsxBgFront() {
   return out.concat(dot);
 }
 // S&W's barrel at its own size: the hood (its top a little under the slide's, falling toward the front, its long top
-// edges bevelled) from the barrel's rear face to the port's front, the chamber under it, the cam lug, the tube to the
-// crown inside the nose, the bore; "380 AUTO" on the hood's right face (gsxBgHood)
+// edges bevelled) from the barrel's rear face to the port's front, its top flat going on back as a tongue with S&W's
+// half-moon witness hole in its rear edge, the chamber under it, the cam lug, the tube to the crown inside the nose,
+// the bore; "380 AUTO" on the hood's right face (gsxBgHood)
 function gsxBgBarrel() {
   var S = GSXS, M = GSX_BG, B = M.bbl, cr = M.N - B.crown;
   var hood = { f: function (x, y, z) {
@@ -30978,9 +30999,17 @@ function gsxBgBarrel() {
     var ez = B.tw - B.hw, ey = tp - B.sy, el = Math.hypot(ez, ey), bev = (ey * (az - B.hw) - ez * (y - B.sy)) / el;
     return Math.max(az - B.hw, y - tp, bev, B.x0 - x, x - B.x1, B.lo - y);
   }, b: [B.x0 - 0.5, B.lo - 0.5, -B.hw - 0.5, B.x1 + 0.5, B.t0 + 0.5, B.hw + 0.5] };
-  var body = S.union(hood, S.cyl("x", B.x0, B.x1, 0, 0, B.ch, 0.3), S.cyl("x", B.x1 - 1.5, cr, 0, 0, B.tube, 0.4));
+  // the tongue back from the hood's top flat into the slide's notch, and the hood's right bevel inside the notch
+  var TG = M.tg, tz = TG.hw - 0.15, ez = B.tw - B.hw, ey = B.t0 - B.sy, el = Math.hypot(ez, ey);
+  var tongue = { f: function (x, y, z) {
+    var bev = (ey * (z - B.hw) - ez * (y - B.sy)) / el;
+    var flat = Math.max(Math.abs(z) - B.tw, TG.x0 + 0.05 - x), wedge = Math.max(bev, z - tz, B.tw - 0.3 - z, TG.rb - x);
+    return Math.max(Math.min(flat, wedge), y - B.t0, TG.bot - y, x - B.x0 - 0.3);
+  }, b: [TG.x0 - 0.5, TG.bot - 0.5, -B.tw - 0.5, B.x0 + 0.8, B.t0 + 0.5, tz + 0.5] };
+  var body = S.union(hood, tongue, S.cyl("x", B.x0, B.x1, 0, 0, B.ch, 0.3), S.cyl("x", B.x1 - 1.5, cr, 0, 0, B.tube, 0.4));
   var bb = S.blend(0.6, body, S.box(72.0, 86.0, -12.5, -4.0, -4.0, 4.0, 0.8));
-  bb = S.sub(bb, 0.15, S.cyl("x", B.x0 - 2, cr + 2, 0, 0, B.bore, 0), S.cyl("x", B.x0 - 2, B.x0 + 17, 0, 0, B.bore + 0.3, 0));
+  bb = S.sub(bb, 0.15, S.cyl("x", B.x0 - 2, cr + 2, 0, 0, B.bore, 0), S.cyl("x", B.x0 - 2, B.x0 + 17, 0, 0, B.bore + 0.3, 0),
+    S.cyl("y", TG.bot - 1, B.t0 + 1, TG.x0, 0, TG.r, 0));
   var steel = gsxPart().sdf("barrel", bb, 0.2, { lip: 1.1 }).out();
   // the bore's dark lining (the platform's "rubber" piece): a tube just inside the hole
   var lin = S.sub(S.cyl("x", B.x0 + 0.5, cr - 0.4, 0, 0, B.bore + 0.02, 0), 0, S.cyl("x", B.x0, cr, 0, 0, B.bore - 0.4, 0));
