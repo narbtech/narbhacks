@@ -31140,14 +31140,18 @@ function gsxBgBarrel() {
   bb = S.sub(bb, 0.15, S.cyl("x", B.x0 - 2, cr + 2, 0, 0, B.bore, 0), S.cyl("x", B.x0 - 2, B.x0 + 17, 0, 0, B.bore + 0.3, 0),
     S.cyl("y", TG.bot - 1, B.t0 + 1, TG.x0, 0, TG.r, 0));
   // the Carry Comp's: its port at 12 o'clock under the slide's Power-Port, a stadium across the top
+  var bport = null;
   if (B.port) {
     var BP = B.port, bpr = (BP[1] - BP[0]) / 2, bpx = (BP[0] + BP[1]) / 2;
-    bb = S.sub(bb, 0.15, { f: function (x, y, z) { return Math.max(Math.hypot(x - bpx, Math.max(0, Math.abs(z) - (BP[2] - bpr))) - bpr, 1.5 - y); },
-      b: [BP[0] - 0.5, 1, -BP[2] - 0.5, BP[1] + 0.5, B.tube + 1, BP[2] + 0.5] });
+    bport = { f: function (x, y, z) { return Math.max(Math.hypot(x - bpx, Math.max(0, Math.abs(z) - (BP[2] - bpr))) - bpr, 1.5 - y); },
+      b: [BP[0] - 0.5, 1, -BP[2] - 0.5, BP[1] + 0.5, B.tube + 1, BP[2] + 0.5] };
+    bb = S.sub(bb, 0.15, bport);
   }
   var steel = gsxPart().sdf("barrel", bb, 0.2, { lip: 1.1 }).out();
-  // the bore's dark lining (the platform's "rubber" piece): a tube just inside the hole
+  // the bore's dark lining (the platform's "rubber" piece): a tube just inside the hole, open under the port (S&W's
+  // top photograph: black down through it)
   var lin = S.sub(S.cyl("x", B.x0 + 0.5, cr - 0.4, 0, 0, B.bore + 0.02, 0), 0, S.cyl("x", B.x0, cr, 0, 0, B.bore - 0.4, 0));
+  if (bport) lin = S.sub(lin, 0, bport);
   return steel.concat(gsxPart().sdf("rubber", lin, 0.2, { lip: 1.1 }).out());
 }
 // "BODYGUARD 2.0" on the left side, each letter's middle where S&W's photograph has it, slanted as S&W's
