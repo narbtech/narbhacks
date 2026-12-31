@@ -900,6 +900,10 @@ rep('gsxEngrave:{color:"#5a5c5f",metalness:.2,roughness:.78},', 'gsxEngrave:{col
 # the dark of an opening into a part's inside (the Bodyguard 380's keyhole in the slide's rear face): S&W's photo of
 # item 109381 from behind shows it black; little light and little shine, so it stays dark when it faces a light
 rep('gsxRedPaint:{color:"#c0362c",metalness:0,roughness:.5,rough:null},', 'gsxRedPaint:{color:"#c0362c",metalness:0,roughness:.5,rough:null},gsxCavity:{color:"#050506",metalness:0,roughness:1,rough:null,specularIntensity:.08},')
+# smooth satin black polymer (the Bodyguard 380's trigger and magazine base pad): S&W's photographs of item 109381 show
+# both smooth with a soft shine, reading lighter than the matte frame beside them (trigger about 100 of 255 against the
+# frame's 60 to 100), where the platform's polymer is stippled
+rep('gsxCavity:{color:"#050506",metalness:0,roughness:1,rough:null,specularIntensity:.08},', 'gsxCavity:{color:"#050506",metalness:0,roughness:1,rough:null,specularIntensity:.08},gsxSmoothPoly:{color:"#3a3c40",metalness:0,roughness:.52,rough:null},')
 rep('n("body","Polymer body",Y2,', 'n("body",o.p?.gsxPs90?"Synthetic stock":"Polymer body",Y2,')
 rep('H("bullpup/body",g_e)', '(o.p?.gsxPs90?H("bullpup/body/ps90",()=>(GSX_PS90.cur=1,g_e())):H("bullpup/body",g_e))')
 rep('"One-piece polymer chassis that wraps the action. The magazine well and hammer pack sit behind the grip, which is what makes the rifle so short for its barrel."',

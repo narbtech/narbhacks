@@ -110,21 +110,45 @@ function gsxBoHood() {
   });
   return gsxByMat(out);
 }
+// whether a build gets S&W's frame (real_pistol_bo_frame.js)
+// the inner walls of the slide's notches over the left controls, dark: S&W's left photograph reads them 14 to 37 of 255
+// in their shadow (the slide's side above them 160); a lining a hair in front of each wall, from the frame's top up
+function gsxBoNotchDark() {
+  var M = GSX_BG, hw = M.hw, out = [];
+  (M.ln || []).forEach(function (Q) {
+    var SH = gsxShape(Q.pts, 0, 0.06), zw = -(hw - Q.d);
+    var f = { f: function (x, y, z) { return Math.max(SH.d(x, y) + 0.1, Math.abs(z - (zw - 0.05)) - 0.045, -8.0 - y); }, b: [SH.b[0] - 0.2, -8.2, zw - 0.2, SH.b[2] + 0.2, SH.b[3] + 0.2, zw + 0.1] };
+    out = out.concat(gsxPart().sdf("gsxCavity", f, 0.04, { lip: 1.3 }).out());
+  });
+  return out;
+}
+function gsxBoTag(t) { return typeof gsxBoFrTag === "function" ? gsxBoFrTag(t) : ""; }
 // after the platform has assembled a Bodyguard 380: S&W's slide and the parts that ride in it, where the build carries a
 // plain factory slide (no plate on the rear face: the keyhole); S&W's barrel and sights where it carries the factory ones
 function gsxBoPost(res, t) {
   if (!t || !GSX_BO.ids[t.firearmId]) return false;
   if (!res || !res.parts) return true;
+  if (typeof gsxBoWords === "function") gsxBgTry("bo words", function () { gsxBoWords(res.parts); });
   var P = res.parts, T = gsxBoM(), by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
   var cache = function (k, fn) { return H("pistol/bo/" + k, function () { return gsxBgTry(k, function () { return gsxBgAs(T, fn); }); }); };
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
+  // S&W's frame parts go with S&W's frame, whatever slide is on it (real_pistol_bo_frame.js)
+  if (typeof gsxBoFrameParts === "function" && gsxBoTag(t)) gsxBgTry("bo frame parts", function () { gsxBoFrameParts(P, t); });
   var sl = Ko(t, "slide"), slp = sl && sl.p;
   if (!(slp && slp.mat !== "stainless" && !slp.optic && /^pf-sl-/.test(sl.id))) return true;
   var ps = by("slide"); if (!ps || !ps.geo) return true;
-  put("slide", cache("slide", function () { return gsxByMat(gsxBgSlide().concat(gsxBgTry("marks", gsxBgMarks) || [], gsxBgTry("pin", gsxBgPin) || [])); }));
+  put("slide", cache("slide", function () { return gsxByMat(gsxBgSlide().concat(gsxBgTry("marks", gsxBgMarks) || [], gsxBgTry("pin", gsxBgPin) || [], gsxBgTry("notch dark", gsxBoNotchDark) || [])); }));
   put("extractor", cache("extractor", function () { return gsxByMat(gsxBgExtractor()); }));
   if (!Ko(t, "backplate")) { for (var i = P.length - 1; i >= 0; i--) if (P[i] && P[i].key === "slide-cover-plate") P.splice(i, 1); }
   gsxBgAs(T, function () { gsxBgStrikerIn(P); });
+  // the platform's striker is the firing pin here (struck by the internal hammer): shortened to end at the breech face
+  var st = by("striker");
+  if (st && st.geo && st.geo.length) {
+    var sb = gsxMpBox(st), sa = (st.at && st.at[0]) || 0, s0 = sb[0] + sa, s1 = sb[3] + sa, br = GSX_BO.bbl.x0 - 0.3, g5 = st.geo;
+    if (s1 > br && s1 - s0 > 10) st.geo = H("pistol/bo/pin/" + ((g5[0] && g5[0].geo && g5[0].geo.uuid) || "x"), function () {
+      return gsxPsMoved(g5, 0, 0, function (x, y, z) { return [s0 + (x + sa - s0) * (br - s0) / (s1 - s0) - sa, y, z]; });
+    });
+  }
   var si = Ko(t, "sights");
   if (!si || /^gx-si-factory/.test(si.id)) {
     put("rear-sight", cache("rear", function () { return gsxByMat(gsxBgRear()); }));
@@ -133,6 +157,7 @@ function gsxBoPost(res, t) {
   }
   var bbl = Ko(t, "barrel");
   if (!bbl || /^pf-bbl-/.test(bbl.id)) put("barrel", cache("barrel", function () { return gsxByMat(gsxBgBarrel().concat(gsxBgTry("hood", gsxBoHood) || [])); }));
+  if (typeof gsxBoSpring === "function") gsxBgTry("bo spring", function () { gsxBoSpring(P, t); });
   return true;
 }
 try { if (typeof navigator !== "undefined" && navigator.webdriver) window.__gsxBo = { M: gsxBoM, as: gsxBgAs, sdf: gsxBgSdf, key: gsxBgKey }; } catch (e) {}

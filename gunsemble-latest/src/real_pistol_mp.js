@@ -396,6 +396,8 @@ function gsxMpTag(t) {
   if (typeof GSX_SD !== "undefined" && GSX_SD.ids[id]) return gsxSdTag(t);
   // the Bodyguard 2.0 on its factory frame: "bg380/" (real_pistol_bg.js)
   if (typeof GSX_BG !== "undefined" && GSX_BG.ids[id]) return gsxBgTag(t);
+  // the Bodyguard 380 on its factory frame: "bo380/" (real_pistol_bo_frame.js)
+  if (typeof GSX_BO !== "undefined" && GSX_BO.ids[id]) return gsxBoTag(t);
   if (!gsxMpInfo(id) || !GSX_MP.len[id]) return "";
   var c = !!GSX_MP.cpt[id];
   try { var f = pT(t); if (!f || !(c ? /^pf-fr-compact/ : /^pf-fr-full/).test(f.id)) return ""; } catch (e) { return ""; }

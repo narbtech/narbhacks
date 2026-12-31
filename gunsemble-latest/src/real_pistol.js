@@ -20,6 +20,8 @@ function gsxPistolFrame(t) {
   if (/^sd/.test(t.gk || "") && typeof gsxSdFrame === "function") { var sdf = gsxSdTry("frame", function () { return gsxSdFrame(t); }); if (sdf) return sdf; }
   // S&W's own frame on a Bodyguard 2.0 (real_pistol_bg_frame.js)
   if (/^bg/.test(t.gk || "") && typeof gsxBgFrame === "function") { var bgf = gsxBgTry("frame", function () { return gsxBgFrame(t); }); if (bgf) return bgf; }
+  // S&W's own frame on a Bodyguard 380 (real_pistol_bo_frame.js)
+  if (/^bo/.test(t.gk || "") && typeof gsxBoFrame === "function") { var bof = gsxBgTry("bo frame", function () { return gsxBoFrame(t); }); if (bof) return bof; }
   var P = GSX_PS, E = t.end ?? ff, dL = t.dL ?? 0, rail = t.rail ?? "full", slim = !!t.slim, fingers = !!t.fingers, comp = !!t.comp;
   var L = Ds.SLIDE_LEN + dL, F = L + P.fFront, c = P.fTop, K = gsxGk(), ext = comp ? 6 : 0;
   // a GLOCK's own frame (real_pistol_glock.js): t.gk "gk3/", "gk4/" or "gk5/" from the catalog gun's generation
