@@ -517,6 +517,30 @@ var GSX_PR_FPARS = [
   "  }",
   "  return vec4( grad / pitch, best );",
   "}",
+  // 1 with 2 to 3 in the angle slot: S&W's moulded points (the Bodyguard 2.0's grip and index panels; S&W's photos
+  // of item 13926 at 13.6 px/mm show three- and four-sided points 0.6 to 0.9 mm across, about 1.1 mm apart, each
+  // turned its own way, their faces catching the light one by one, on a finely textured floor; reviews call the grip
+  // M&P M2.0-like): a small regular tetrahedron, turned at random, in every cell of a lattice 2.2 times the pitch
+  // slot (so the fine domes round a panel, 0.4, and its points, 0.88, share one pitch and a border between them never
+  // changes it). The surface cuts through them, so they come out as triangles and squares of different sizes, about
+  // one to a square millimetre as on the photo; their faces are flat but soften at the foot, so the small cuts near a
+  // corner stay faint. (Corners stay within 0.88 of a cell of their centre, which the 8 cells searched always cover:
+  // jitter 0.1, inradius under 0.29.)
+  "vec4 gsxPyr( vec3 p, float pitch ) {",
+  "  vec3 q = p / pitch; vec3 ci = floor( q - 0.5 ); float best = 0.0; vec3 grad = vec3( 0.0 );",
+  "  for ( int k = 0; k < 8; k ++ ) {",
+  "    vec3 c = ci + vec3( float( k & 1 ), float( ( k >> 1 ) & 1 ), float( ( k >> 2 ) & 1 ) );",
+  "    vec4 r = textureLod( gsxNz, ( c + 0.5 ) / 64.0, 0.0 );",
+  "    vec4 u = normalize( textureLod( gsxNz, ( c + vec3( 31.5, 7.5, 19.5 ) ) / 64.0, 0.0 ) * 2.0 - 1.0 + vec4( 0.0, 0.0, 0.0, 1e-3 ) );",
+  "    vec3 d = q - ( c + 0.5 + ( r.xyz - 0.5 ) * 0.2 ); vec3 e = d + 2.0 * cross( u.xyz, cross( u.xyz, d ) + u.w * d );",
+  "    float s = 0.25 + 0.04 * r.a; vec3 n = vec3( 1.0 ); float t = e.x + e.y + e.z; float t2 = e.x - e.y - e.z;",
+  "    if ( t2 > t ) { t = t2; n = vec3( 1.0, -1.0, -1.0 ); } t2 = e.y - e.x - e.z; if ( t2 > t ) { t = t2; n = vec3( -1.0, 1.0, -1.0 ); }",
+  "    t2 = e.z - e.x - e.y; if ( t2 > t ) { t = t2; n = vec3( -1.0, -1.0, 1.0 ); }",
+  "    float h = 1.0 - 0.57735 * t / s;",
+  "    if ( h > best ) { best = h; grad = - 0.57735 / s * smoothstep( 0.0, 0.2, h ) * ( n + 2.0 * cross( u.xyz, cross( u.xyz, n ) - u.w * n ) ); }",
+  "  }",
+  "  return vec4( grad / pitch, best );",
+  "}",
   // 0 BCM's moulded squiggles (the Gunfighter grips' panels): thin raised curls packed close and lying over one
   // another, as on the real grips: each an arc of a circle about a pitch across with a gap in it, two to every cell of
   // a jittered lattice one pitch wide, drawn in the plane the angle picks (0 x-y, 10 z-y, 20 x-z)
@@ -766,6 +790,10 @@ var GSX_PR_FBODY = [
   "    if ( tQ.x > 0.5 && tQ.x < 1.5 && tQ.y < 0.0 ) tW *= 1.0 - 0.25 * clamp( - tQ.y / 20.0, 0.0, 1.0 );",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
   "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1009.5 ? 1.2 : tQ.x > 1008.5 ? 1.4 : ( tQ.x > 1007.5 ? 3.0 : 2.2 ) ) : ( tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ) ); gsxTxPx = tPx;",
+  // (S&W's points, 2 to 3 in a stipple's angle slot, stand on a lattice 2.2 times the pitch slot: they show, and
+  // stand, as that pitch; the domes on their floor keep their own. Only where the type is a whole 1, so a triangle
+  // that blends a stipple with another texture never grows points)
+  "    float tPs = abs( tQ.x - 1.0 ) < 0.01 && tQ.y > 1.5 && tQ.y < 3.5 ? clamp( tQ.y - 2.0, 0.0, 1.0 ) : -1.0; if ( tPs > 0.0 ) tPit *= 1.0 + 1.2 * tPs;",
   "    float tRes = tSn ? smoothstep( 5.0, 11.0, tPit / tPx ) : smoothstep( 1.3, 3.2, ( tQ.x < 0.5 ? 0.33 : 1.0 ) * tPit / tPx );",
   // where two textures meet, the mesh's triangles blend their angles and pitches. The pattern's phase runs with the
   // distance from the part's origin, so a pitch or an angle that changes across a pixel scrambles the pattern pixel by
@@ -780,7 +808,14 @@ var GSX_PR_FBODY = [
   "      if ( tQ.x > 1009.5 ) { float tMk = clamp( tQ.y, 0.0, 1.0 ); tH0 = 1.0 - tMk * ( 1.0 - tH0 ); tHx = 1.0 - tMk * ( 1.0 - tHx ); tHy = 1.0 - tMk * ( 1.0 - tHy ); tOp = 1.0 - tMk * ( 1.0 - tOp ); } }",
   "    else if ( tWv ) { vec2 tSx = dFdx( tQ.yz ); vec2 tSy = dFdy( tQ.yz ); tH0 = gsxWeave( tQ.yz ); tHx = gsxWeave( tQ.yz + tSx ); tHy = gsxWeave( tQ.yz + tSy ); }",
   "    else if ( tQ.x < 0.5 ) { tH0 = gsxWorm( gP, tQ.z, tQ.y ); tHx = gsxWorm( gP + tDx, tQ.z, tQ.y ); tHy = gsxWorm( gP + tDy, tQ.z, tQ.y ); }",
-  "    else if ( tQ.x < 1.5 ) { vec4 tSt = gsxStip( gP, tQ.z ); tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tDx ); tHy = tH0 + dot( tSt.xyz, tDy ); if ( tQ.y > 0.001 && tQ.y < 1.001 ) { tH0 = 1.0 - tH0; tHx = 1.0 - tHx; tHy = 1.0 - tHy; } }",
+  "    else if ( tQ.x < 1.5 ) { vec3 tSp = gP; vec3 tSx = tDx; vec3 tSy = tDy;",
+  // (2 to 3: the lattice turned off the part's planes, so a flat side cuts through several layers of it and the domes
+  // don't line up in rows; the points' floor keeps the domes, faint (the photo's floor is finer than the grip round
+  // the panels), fading as they do when too small to draw)
+  "      if ( tPs > -0.5 ) { mat3 tSm = mat3( 0.64864, 0.68211, -0.33762, -0.57400, 0.72972, 0.37152, 0.49979, -0.04719, 0.86486 ); tSp = tSm * gP; tSx = tSm * tDx; tSy = tSm * tDy; }",
+  "      vec4 tSt = gsxStip( tSp, tQ.z );",
+  "      if ( tPs > 0.001 ) { vec4 tPr = gsxPyr( tSp, 2.2 * tQ.z ); vec4 tFl = tSt * ( 0.15 / ( 1.0 + 1.2 * tPs ) ) * smoothstep( 1.3, 3.2, tQ.z / tPx ); if ( tPr.w < tFl.w ) tPr = tFl; tSt = mix( tSt / ( 1.0 + 1.2 * tPs ), tPr, tPs ); }",
+  "      tH0 = tSt.w; tHx = tH0 + dot( tSt.xyz, tSx ); tHy = tH0 + dot( tSt.xyz, tSy ); if ( tQ.y > 0.001 && tQ.y < 1.001 ) { tH0 = 1.0 - tH0; tHx = 1.0 - tHx; tHy = 1.0 - tHy; } }",
   // (a laser burns pits, so burnt stipple is the domes turned over: craters with ridges between them)
   "    else { tH0 = gsxTxH( gP, tQ ); tHx = gsxTxH( gP + tDx, tQ ); tHy = gsxTxH( gP + tDy, tQ ); }",
   "    if ( tRes > 0.0 ) {",
