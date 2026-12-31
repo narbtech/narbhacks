@@ -32887,11 +32887,19 @@ function gsxCsxOpen() { return H("pistol/csx/fr/open", function () { return GSXS
 // BT.x, over BT.y) are the beavertail's plan, eased into the grip's widths under it
 function gsxCsxFrBody() {
   var Q = GSX_CSXFR, S = GSXS, SH = S.shape(gsxCurve(Q.out, true, 0.4), 0.25), BT = Q.bt, GI = gsxCsxOpen();
-  var wf = S.bake2(SH, function (x, y) {
+  var wfn = function (x, y) {
     var hg = Q.hwG + (Q.hwF - Q.hwG) * gsxSs(-70, -88, y), w = Q.hwU + (hg - Q.hwU) * gsxSs(-23.5, -32, y) * (1 - gsxSs(40, 47, x));
     // the walls round the trigger: curving in to the guard's width over 7 mm from the window, under the dust cover
     var k = gsxSs(-23.8, -25.5, y), t = gsxSs(0.3, 7.0, GI.d(x, y));
     return w + (Q.hwT + (w - Q.hwT) * t - w) * k;
+  };
+  var wf = S.bake2(SH, wfn);
+  // the sides' slope: where the walls curve in under the dust cover the width falls up to 6 mm in 2, so the sides' field
+  // is divided by it to stay a distance (as it was, five times too large there, the mesher skipped cells the surface
+  // crossed and left holes in the walls behind the trigger)
+  var sf = S.bake2(SH, function (x, y) {
+    var e = 0.05, gx = wfn(x + e, y) - wfn(x - e, y), gy = wfn(x, y + e) - wfn(x, y - e);
+    return Math.sqrt(1 + (gx * gx + gy * gy) / (4 * e * e));
   });
   var rf = S.bake2(SH, function (x, y) {
     var r = 0.9 + (2.2 - 0.9) * gsxSs(-14, -21, y);
@@ -32909,7 +32917,7 @@ function gsxCsxFrBody() {
   for (var k = pl.length - 1; k >= 1; k--) P2.push([pl[k][0], -pl[k][1]]);
   var PL = S.shape(gsxCurve(P2, true, 0.25), 0.15), wm = Q.hwG + 0.3;
   return { f: function (x, y, z) {
-    var d2 = SH.d(x, y), rr = rf(x, y), ww = wf(x, y), g = Math.abs(z) - ww;
+    var d2 = SH.d(x, y), rr = rf(x, y), ww = wf(x, y), g = (Math.abs(z) - ww) / sf(x, y);
     if (x < BT.x + 2 && y > BT.y1) {
       var e = gsxSs(BT.y, BT.y1, y) + gsxSs(BT.x, BT.x + 2, x); if (e > 1) e = 1;
       g = PL.d(x, z) * (1 - e) + g * e;
@@ -33070,7 +33078,12 @@ function gsxCsxLever(sh, s, o, fl, r) {
 }
 function gsxCsxSpShape(k) { return H("pistol/csx/pt/sp/" + k, function () { return GSXS.shape(gsxCurve(GSX_CSXPT.sp[k].pts, true, 0.15), 0.06); }); }
 function gsxCsxSafShape(k) { return H("pistol/csx/pt/saf/" + k, function () { return GSXS.shape(gsxCurve(GSX_CSXPT.saf[k].pts, true, 0.15), 0.06); }); }
-function gsxCsxSafIn(x, y) { var K = GSX_CSXPT.saf, i = gsxCsxSmooth(K.out, x) - K.th; return x > -5.4 && y > -11.4 ? Math.max(i, 11.65) : i; }
+// each safety lever's inner face; behind -5.4 and over -11.4 the lever is no deeper than 11.65 (it rides over the
+// frame's top there), the step eased over 2 mm so the field stays whole (a hard step left cracks in the lever's inside)
+function gsxCsxSafIn(x, y) {
+  var K = GSX_CSXPT.saf, i = gsxCsxSmooth(K.out, x) - K.th;
+  return i + Math.max(11.65 - i, 0) * gsxSs(-12.4, -10.4, y) * gsxSs(-6.4, -4.4, x);
+}
 // the frame's cuts for the parts: the slide stop's recesses, the safety's (to each lever's inner face), the release's
 function gsxCsxFrPartCuts(base) {
   var K = GSX_CSXPT, S = GSXS, cuts = [], SP = K.sp;
@@ -33265,7 +33278,7 @@ function gsxCsxWords(P, t) {
   });
 }
 // test hook (automated browsers only)
-try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxCsxFr = { FR: GSX_CSXFR, frame: gsxCsxFrame, sdf: gsxCsxFrSdf, body: gsxCsxFrBody, tag: gsxCsxFrTag }; } catch (e) {}
+try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxCsxFr = { FR: GSX_CSXFR, frame: gsxCsxFrame, sdf: gsxCsxFrSdf, body: gsxCsxFrBody, tag: gsxCsxFrTag, S: GSXS }; } catch (e) {}
 
 // Gunsemble photoreal pass, striker pistol: trigger, slide stop, slide lock, magazine catch and frame pins, placed
 // where the reference photograph has them (layout table GSX_PS in real_pistol_slide.js). The trigger hangs from its
