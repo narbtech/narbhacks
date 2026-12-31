@@ -24,9 +24,11 @@
 // a window through its blade); a black plate on the rear face; the take-down lever's notch in the left foot.
 var GSX_BG = {
   // the catalog guns drawn here, by calibre
-  ids: { "smith-wesson-bodyguard-2-0": 380, "smith-wesson-bodyguard-2-0-thumb-safety": 380 },
+  ids: { "smith-wesson-bodyguard-2-0": 380, "smith-wesson-bodyguard-2-0-thumb-safety": 380, "smith-wesson-pc-bodyguard-2-0-carry-comp": 380 },
   // with S&W's manual thumb safety, a lever each side of the frame (real_pistol_bg_frame.js: the "t" in the frame's tag)
   ts: { "smith-wesson-bodyguard-2-0-thumb-safety": 1 },
+  // S&W's Performance Center Carry Comp: its own slide, barrel and sights (GSX_BGCC) and colours (gsxBgPrep)
+  comp: { "smith-wesson-pc-bodyguard-2-0-carry-comp": 1 },
   N: 132.4, top: 7.67, bot: -7.85, hw: 9.55, lean: 0.206,
   // the section: the sides upright to ys, the bevels from there to the top flat's edge zf off the centre line; er the
   // section's edges' round
@@ -93,6 +95,75 @@ var GSX_BG = {
   fs: { prof: [[117.8, 7.9, 0], [119.1, 10.5, 0.2], [119.5, 10.8, 0.3], [126.1, 10.7, 0.4], [126.7, 10.5, 0.3], [127.2, 10.2, 0.3], [127.7, 9.6, 0.3], [127.8, 9.2, 0.2], [128.0, 7.9, 0], [128.0, 7.5, 0], [117.8, 7.5, 0]],
     hw: 1.6, win: [121.7, 126.8, 8.3, 9.8], dot: [9.2, 1.1, 0.55] }
 };
+// S&W's Performance Center Bodyguard 2.0 Carry Comp (item 14847), from S&W's photographs of it (right, left, top,
+// top-back and both three-quarter views; laid on the plain model's by the frame, which matches it, IoU 0.98): the same
+// frame, hood, extractor, rear plate, relief and lettering; a slide 8.5 mm longer (S&W: a 3.1 in barrel against the
+// plain model's 2.75 in), with 10 and 12 serrations at 2.56 mm (S&W: "increased
+// serration coverage"), no cuts across the bevels, S&W's "lightening cuts" in the top (four each side at the rear, two at
+// the front: a shallow pocket ramping down from its rear diagonal edge to a wave-shaped wall), two slots through each
+// side of the nose and S&W's Power-Port across the top over the barrel's own port at 12 o'clock; the nose's front edges
+// chamfered all round; a bevel along the nose's lower edge and a long chin under the nose round the guide rod's hole,
+// from the frame's dust cover to the front; AmeriGlo's Protector sights (a black rear with a square notch and a serrated
+// rear face, a black front with a LumiGreen ring round its tritium lamp). In mm on the plain model's axes, read on the
+// right photograph (the left one's slide reads 1.0 mm further forward all along, its fit on the frame's outline off by
+// that much: its serrations, slots and nose agree with the right one's once moved back by it).
+var GSX_BGCC = {
+  N: 140.9, tap: [124.3, 127.6, 8.7], nt: 1.0, nr: 1.0,
+  // the channel over the frame's rails ends behind the nose (its walls there stand down to the foot under the bevel)
+  chx: 121.0,
+  // the nose's edges chamfered (the three-quarter photograph: a flat front face framed by chamfers all round): the top's
+  // and bevels' from ntc[0] behind the front face to ntc[1] under them, the sides' from npc[0] behind it to npc[1] in
+  // (the top photograph)
+  ntc: [1.9, 1.9], npc: [1.9, 2.0],
+  // the bevel along the nose's lower edge, in place of bev: its top edge level at y from x + r forward, curving down to
+  // the foot at x (round r), a degrees off the side, down to the chin's sides
+  lb: { x: 121.7, y: -4.35, r: 3.4, a: 31 },
+  // the serrations as the plain model's, closer: the creases at y 3 on both photographs 2.564 apart, leaning 0.32; the
+  // last one's front edge 3.0 ahead of its rear wall; spoon-ended feet level at y -5.0 (rear) and -4.4 (front)
+  fl: { d: 0.8, u1: 0.5, e: 1.0, rf: 1.4, Ll: 3.0,
+    rear: { x5: [4.74, 7.30, 9.87, 12.43, 15.00, 17.56, 20.12, 22.69, 25.25, 27.82], sl: 0.32, yk: -99, yb: [-5.0, 0], r: 1.2 },
+    front: { x5: [88.42, 90.98, 93.54, 96.11, 98.67, 101.23, 103.79, 106.35, 108.92, 111.48, 114.04, 116.60], sl: 0.32, yk: -99, yb: [-4.4, 0], r: 1.2 } },
+  cc: { w: 2.4, d: 0.7, sk: 0.34, x: [] },
+  // the slots through each side of the nose: stadiums (their round ends' centres, radius), 48 degrees off upright
+  // (laid on the right photograph at the side's depth)
+  sp: [[124.4, 0.45, 128.8, 4.45, 1.5], [131.07, 0.45, 135.47, 4.45, 1.5]],
+  // the Power-Port: a stadium across the top (x from, to, half length across, the rim's chamfer), through into the
+  // barrel's hole
+  tw: [132.2, 137.0, 4.9, 0.6],
+  // the lightening cuts, mirrored each side: outline offsets (x from x0, out from the centre line) from the rear
+  // diagonal's outer end round the tip to the wave-shaped wall; the floor ramping from flush at the diagonal to d deep
+  // at the wall (the top photograph, traced along lines across it)
+  wv: { x0: [20.6, 28.8, 37.0, 45.2, 97.25, 105.45], d: 0.4,
+    pts: [[0, 6.1, 0.2], [5.25, 0.85, 0.5], [6.5, 0.85, 0.5], [7.55, 2.3, 1.2], [6.25, 4.6, 1.0], [6.6, 6.1, 0.2]] },
+  // the chin: from the dust cover's front to the front face, which leans back toward the foot (both side photographs'
+  // outlines), hw each side; the guide rod's hole through it, as the plain model's
+  chin: { x0: 129.8, x1: 140.9, hw: 6.0, bot: -18.6, r: 0.6,
+    pts: [[129.8, -7.25, 0], [140.9, -7.25, 0], [140.6, -8.5, 1.0], [140.2, -10.0, 1.5], [139.55, -12.0, 2.0], [138.95, -14.0, 2.0], [138.25, -16.0, 1.5], [137.75, -17.5, 0.8],
+      [137.2, -18.6, 0.6], [129.8, -18.6, 0.8]] },
+  fd: [124.9, 6.2, 6.2, 0.577],
+  // the barrel as the plain model's, to the longer nose, with its port at 12 o'clock under the Power-Port (x from, to,
+  // half length across)
+  bbl: { port: [133.1, 136.1, 3.0] },
+  // AmeriGlo's rear sight: its side outline (both side photographs, the tops read at the sight's width: the rear face
+  // serrated, leaning, standing 0.6 clear of the slide's top; the ears' tops falling forward; a step down to the flat
+  // ahead of them; the front sloping down to its base, which stands 0.4 over the slide's top from 7.3 forward), half
+  // width; a square notch (half width, floor) from the rear face to the D-shaped flat (its round rear's centre, radius,
+  // height) that the step leaves in the ears' fronts (the top photograph)
+  rs: { prof: [[1.8, 8.25, 0.1], [2.8, 12.4, 0.3], [11.9, 11.25, 0.15], [12.05, 10.25, 0.15], [12.4, 10.15, 0.3], [15.3, 8.8, 0.3], [15.5, 8.1, 0.15], [16.2, 8.1, 0],
+    [16.2, 7.4, 0], [7.3, 7.4, 0], [7.3, 8.25, 0.1]], hw: 5.7, base: 7.7, sq: [2.15, 10.2], dc: [13.5, 4.15, 10.25], ser: 0.45 },
+  // the lettering's fill (the photographs: black on the gray slide)
+  mk: "rubber",
+  // AmeriGlo's front sight: a black blade, its rear face upright, its top's front corner round; no window; the
+  // LumiGreen ring round the tritium lamp on its rear face (height, ring's radius, lamp's)
+  fs: { prof: [[120.8, 7.5, 0], [120.8, 11.75, 0.2], [130.1, 11.75, 1.8], [130.1, 7.5, 0]], hw: 1.6, win: null, dot: [9.95, 1.2, 0.55], ring: "gsxFiberG" }
+};
+// the Carry Comp's whole table, and a drawing done with it (every function reads GSX_BG when it runs)
+var GSX_BGCCM = null;
+function gsxBgCcM() {
+  if (!GSX_BGCCM) { GSX_BGCCM = Object.assign({}, GSX_BG, GSX_BGCC); GSX_BGCCM.bbl = Object.assign({}, GSX_BG.bbl, GSX_BGCC.bbl); }
+  return GSX_BGCCM;
+}
+function gsxBgAs(T, fn) { var o = GSX_BG; GSX_BG = T; try { return fn(); } finally { GSX_BG = o; } }
 // S&W's lettering (model and calibre; S&W's name and logo, the address and the serial are not drawn). side: "BODYGUARD"
 // and "2.0" on the left side in a heavy slanted face (Barlow Bold, the closest open face: its letters' widths and the
 // round "G" and "D" match the photograph), each letter's middle at half height placed where the left photograph has
@@ -125,10 +196,17 @@ function gsxBgHw(x) {
 function gsxBgBody() {
   var M = GSX_BG, N = M.N, hw = M.hw, top = M.top, bot = M.bot, ln = M.lean, cl = 1 / Math.sqrt(1 + ln * ln), rm = gsxSdRmax, C = gsxBgCham();
   var B = M.bev, bl = Math.hypot(B[2] - B[0], B[3] - B[1]), bx = (B[3] - B[1]) / bl, by = -(B[2] - B[0]) / bl, bs = Math.sin(B[4] * Math.PI / 180), bc = Math.cos(B[4] * Math.PI / 180);
+  // the Carry Comp: the nose's edges chamfered, and the bevel along its lower edge (gsxShape: the region under that edge)
+  var TC = M.ntc, tcl = TC ? Math.hypot(TC[0], TC[1]) : 1, PC = M.npc, pcl = PC ? Math.hypot(PC[0], PC[1]) : 1, LB = M.lb;
+  var lbs = LB ? gsxShape([[LB.x, LB.y - 8, 0], [LB.x, LB.y, LB.r], [N + 2, LB.y, 0], [N + 2, LB.y - 8, 0]], 0, 0.1) : null;
+  var ls = LB ? Math.sin(LB.a * Math.PI / 180) : 0, lc = LB ? Math.cos(LB.a * Math.PI / 180) : 1;
   return { f: function (x, y, z) {
     var az = Math.abs(z), ds = az - gsxBgHw(x), dc = C.nz * az + C.ny * y - C.c, dt = rm(y - top, dc, M.er);
     var dr = (ln * (y - bot) - x) * cl, dn = x - N, db = bot - y;
     var d = Math.max(rm(ds, dt, M.er), rm(ds, dr, M.rr), rm(dt, dr, M.rt), rm(dt, dn, M.nt), rm(ds, dn, M.nr), rm(ds, db, M.br), db);
+    if (TC) { var dh = (dn * TC[1] + dt * TC[0] + TC[0] * TC[1]) / tcl; d = Math.max(d, rm(dt, dh, 0.5), rm(dh, dn, 0.5)); }
+    if (PC) { var dp = (dn * PC[1] + ds * PC[0] + PC[0] * PC[1]) / pcl; d = Math.max(d, rm(ds, dp, 0.5), rm(dp, dn, 0.5)); }
+    if (LB) return Math.max(d, -lbs.d(x, y) * ls + ds * lc);
     return Math.max(d, ((x - B[0]) * bx + (y - B[1]) * by) * bs + ds * bc);
   }, b: [-1, bot - 0.5, -hw - 0.5, N + 0.5, top + 0.5, hw + 0.5] };
 }
@@ -176,15 +254,29 @@ function gsxBgCuts() {
 function gsxBgSdf() {
   var S = GSXS, M = GSX_BG, N = M.N, hw = M.hw, top = M.top, bot = M.bot, body = gsxBgBody(), rm = gsxSdRmax, Cv = gsxBgCham();
   // the chin under the nose, blended into the foot
-  var C = M.chin, cs = gsxShape([[C.x0, bot + 0.6, 0], [C.x1, bot + 0.6, 0], [C.x1, C.bot, C.r], [C.x0, C.bot, 0.8]], 0, 0.15);
+  var C = M.chin, cs = gsxShape(C.pts || [[C.x0, bot + 0.6, 0], [C.x1, bot + 0.6, 0], [C.x1, C.bot, C.r], [C.x0, C.bot, 0.8]], 0, 0.15);
   var chin = { f: function (x, y, z) { return rm(cs.d(x, y), Math.abs(z) - C.hw, 0.8); }, b: [C.x0 - 0.5, C.bot - 0.5, -C.hw - 0.5, C.x1 + 0.5, bot + 1.2, C.hw + 0.5] };
   var a = S.blend(0.5, body, chin), cuts = [];
   // underneath: the channel over the frame's rails, the barrel's room, the tube's hole to the nose, the striker's
   // channel, the guide rod's hole through the chin
   var R = M.room;
-  cuts.push(S.box(2.0, C.x0, -14, -4.5, -7.3, 7.3, 0.4));
+  cuts.push(S.box(2.0, M.chx || C.x0, -14, -4.5, -7.3, 7.3, 0.4));
   cuts.push(S.box(R[0], R[1], -9.5, 7.2, -R[2], R[2], 0.5));
   cuts.push(S.cyl("x", R[1] - 0.5, N + 2, 0, 0, M.bbl.tube + 0.15, 0), S.cyl("x", -2, R[0] + 0.5, 0, 0, 2.4, 0), S.cyl("x", C.x0 - 1, N + 2, M.rod[0], 0, M.rod[1], 0));
+  // the Carry Comp: the slots through each side of the nose, into the barrel's hole; the Power-Port across the top, its
+  // rim chamfered
+  (M.sp || []).forEach(function (P) {
+    var ax = P[2] - P[0], ay = P[3] - P[1], al = ax * ax + ay * ay;
+    cuts.push({ f: function (x, y, z) { var h = Math.max(0, Math.min(1, ((x - P[0]) * ax + (y - P[1]) * ay) / al)); return Math.max(Math.hypot(x - P[0] - ax * h, y - P[1] - ay * h) - P[4], 3.5 - Math.abs(z)); },
+      b: [Math.min(P[0], P[2]) - P[4] - 0.5, Math.min(P[1], P[3]) - P[4] - 0.5, -hw - 1, Math.max(P[0], P[2]) + P[4] + 0.5, Math.max(P[1], P[3]) + P[4] + 0.5, hw + 1] });
+  });
+  if (M.tw) {
+    var TW = M.tw, twr = (TW[1] - TW[0]) / 2, twx = (TW[0] + TW[1]) / 2;
+    cuts.push({ f: function (x, y, z) {
+      var st = Math.hypot(x - twx, Math.max(0, Math.abs(z) - (TW[2] - twr))) - twr;
+      return Math.min(Math.max(st, 2.5 - y), (st - (y - (top - TW[3]))) / Math.SQRT2);
+    }, b: [TW[0] - TW[3] - 0.5, 2, -TW[2] - TW[3] - 0.5, TW[1] + TW[3] + 0.5, top + 1, TW[2] + TW[3] + 0.5] });
+  }
   // the port: through the right side and over the top to the flat's left edge, down the left bevel, into the left side
   var po = M.port, zl = -M.zf;
   var pr = gsxShape([[po.x0, po.y, po.rr], [po.x1, po.y, po.rf], [po.xt, top, 0], [po.xt, 20, 0], [po.x0, 20, 0]], 0, 0.15);
@@ -215,7 +307,25 @@ function gsxBgSdf() {
   core = S.sub(core, 0.45, S.extrude(gsxShape(M.rl.pts, 0, 0.1), 1.9, 0.1, M.rl.z0 + 1.9));
   // the serrations, then the cuts across the bevels (sharp edges)
   core = S.sub(core, 0.1, gsxBgFlutes());
-  return S.sub(core, 0.25, gsxBgCuts());
+  if (M.wv) core = S.sub(core, 0.15, gsxBgWaves());
+  return M.cc.x.length ? S.sub(core, 0.25, gsxBgCuts()) : core;
+}
+// the Carry Comp's lightening cuts in the top, mirrored each side: each a shallow pocket inside its outline, its floor
+// ramping from flush at the rear diagonal edge to W.d deep at the wave-shaped wall in front (along the top and bevels)
+function gsxBgWaves() {
+  var M = GSX_BG, W = M.wv, C = gsxBgCham(), top = M.top, rm = gsxSdRmax, X = W.x0, sh = gsxShape(W.pts, 0, 0.05), zo = W.pts[0][1], u1 = 0;
+  W.pts.forEach(function (p) { u1 = Math.max(u1, p[0]); });
+  return { f: function (x, y, z) {
+    var az = Math.abs(z), dt = rm(y - top, C.nz * az + C.ny * y - C.c, M.er);
+    if (dt < -1.5) return -dt - W.d;
+    var best = 9;
+    for (var i = 0; i < X.length; i++) {
+      var u = x - X[i]; if (u < -1 || u > u1 + 1) continue;
+      var ud = zo - az, t = Math.max(0, Math.min(1, (u - ud) / Math.max(0.8, u1 - 1.0 - ud)));
+      best = Math.min(best, Math.max(sh.d(u, az), -dt - W.d * t));
+    }
+    return best;
+  }, b: [X[0] - 1, M.ys - 1, -M.hw - 0.5, X[X.length - 1] + u1 + 1, top + 1, M.hw + 0.5] };
 }
 // the slide, and a dark floor in the notch under the witness hole (the chamber's darkness, as the barrel's bore lining:
 // the light in the pictures has no shadow there) and a dark back to the right side's relief, inside the wall
@@ -259,28 +369,35 @@ function gsxBgFoot(D, hwF) {
 // the rear sight: black steel, a U notch between two ears whose rear faces carry fine level serrations, the set screw's
 // head (a plain disc) in a counterbore ahead of the notch, the foot in the dovetail
 function gsxBgRear() {
-  var M = GSX_BG, R = M.rs, sh = gsxShape(R.prof, 0, 0.1), hw = R.hw, NT = R.notch, Sc = R.scr, top = M.top;
+  var M = GSX_BG, R = M.rs, sh = gsxShape(R.prof, 0, 0.1), hw = R.hw, NT = R.notch, Sc = R.scr, SQ = R.sq, DC = R.dc, top = M.top;
   var body = { f: function (x, y, z) {
     var az = Math.abs(z), d = gsxSdRmax(sh.d(x, y), az - hw, 0.35);
+    if (SQ) {
+      // (AmeriGlo's: the square notch from the rear face to the D-shaped flat cut into the ears' fronts)
+      var dd = x < DC[0] ? Math.hypot(x - DC[0], z) - DC[1] : az - DC[1];
+      return Math.max(d, -Math.max(az - SQ[0], SQ[1] - y, -dd), -Math.max(dd, DC[2] - y));
+    }
     var q = Math.hypot(Math.max(x - NT[2], 0), z), yc = NT[1] + NT[0], un = y > yc ? q - NT[0] : Math.hypot(q, y - yc) - NT[0];
     var cb = Math.max(Math.hypot(x - Sc[0], z) - Sc[1] - 0.25, Sc[2] - y);
     return Math.max(d, -un, -cb);
   }, b: [sh.b[0] - 0.5, sh.b[1] - 0.5, -hw - 0.5, sh.b[2] + 0.5, sh.b[3] + 0.5, hw + 0.5] };
   var tex = function (x, y, z, nx) { return nx < -0.7 && x < 5.5 && y > top + 0.35 ? [3, 10, R.ser, 0.9] : null; };
   var out = gsxPart().sdf("black", GSXS.union(body, gsxBgFoot(M.rd, R.base)), 0.1, { lip: 1.0, tex: tex }).out();
-  return out.concat(gsxPart().sdf("black", GSXS.cyl("y", top + 0.3, Sc[2], Sc[0], 0, Sc[1], 0.15), 0.08, { lip: 1.0 }).out());
+  return Sc ? out.concat(gsxPart().sdf("black", GSXS.cyl("y", top + 0.3, Sc[2], Sc[0], 0, Sc[1], 0.15), 0.08, { lip: 1.0 }).out()) : out;
 }
 // the front sight: a black blade with a window through it, its foot in the dovetail, S&W's orange ring round a tritium
 // vial on its leaning rear face
 function gsxBgFront() {
-  var M = GSX_BG, F = M.fs, sh = gsxShape(F.prof, 0, 0.1), Wn = F.win, wx = (Wn[0] + Wn[1]) / 2, wy = (Wn[2] + Wn[3]) / 2;
+  var M = GSX_BG, F = M.fs, sh = gsxShape(F.prof, 0, 0.1), Wn = F.win, wx = Wn ? (Wn[0] + Wn[1]) / 2 : 0, wy = Wn ? (Wn[2] + Wn[3]) / 2 : 0;
   var blade = { f: function (x, y, z) {
-    var d = gsxSdRmax(sh.d(x, y), Math.abs(z) - F.hw, 0.25), wd = gsxSdRmax(Math.abs(x - wx) - (Wn[1] - Wn[0]) / 2, Math.abs(y - wy) - (Wn[3] - Wn[2]) / 2, 0.5);
+    var d = gsxSdRmax(sh.d(x, y), Math.abs(z) - F.hw, 0.25);
+    if (!Wn) return d;
+    var wd = gsxSdRmax(Math.abs(x - wx) - (Wn[1] - Wn[0]) / 2, Math.abs(y - wy) - (Wn[3] - Wn[2]) / 2, 0.5);
     return Math.max(d, -wd);
   }, b: [sh.b[0] - 0.5, sh.b[1] - 0.5, -F.hw - 0.5, sh.b[2] + 0.5, sh.b[3] + 0.5, F.hw + 0.5] };
   var out = gsxPart().sdf("black", GSXS.union(blade, gsxBgFoot(M.fd, M.hw)), 0.1, { lip: 1.0 }).out();
   var p0 = F.prof[0], p1 = F.prof[1], lean = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]), D = F.dot, xf = p0[0] + (D[0] - p0[1]) * Math.tan(lean);
-  var dot = new U().add("gsxOrange", le(D[1], -0.03, 0.45, 0, 0, 16)).add("tritium", le(D[2], -0.05, 0.45, 0, 0, 16)).build().map(function (it) {
+  var dot = new U().add(F.ring || "gsxOrange", le(D[1], -0.03, 0.45, 0, 0, 16)).add("tritium", le(D[2], -0.05, 0.45, 0, 0, 16)).build().map(function (it) {
     it.geo.rotateZ(-lean); it.geo.translate(xf - 0.02, D[0], 0); it.geo.computeBoundingBox(); it.geo.computeBoundingSphere(); return it; });
   return out.concat(dot);
 }
@@ -306,6 +423,12 @@ function gsxBgBarrel() {
   var bb = S.blend(0.6, body, S.box(72.0, 86.0, -12.5, -4.0, -4.0, 4.0, 0.8));
   bb = S.sub(bb, 0.15, S.cyl("x", B.x0 - 2, cr + 2, 0, 0, B.bore, 0), S.cyl("x", B.x0 - 2, B.x0 + 17, 0, 0, B.bore + 0.3, 0),
     S.cyl("y", TG.bot - 1, B.t0 + 1, TG.x0, 0, TG.r, 0));
+  // the Carry Comp's: its port at 12 o'clock under the slide's Power-Port, a stadium across the top
+  if (B.port) {
+    var BP = B.port, bpr = (BP[1] - BP[0]) / 2, bpx = (BP[0] + BP[1]) / 2;
+    bb = S.sub(bb, 0.15, { f: function (x, y, z) { return Math.max(Math.hypot(x - bpx, Math.max(0, Math.abs(z) - (BP[2] - bpr))) - bpr, 1.5 - y); },
+      b: [BP[0] - 0.5, 1, -BP[2] - 0.5, BP[1] + 0.5, B.tube + 1, BP[2] + 0.5] });
+  }
   var steel = gsxPart().sdf("barrel", bb, 0.2, { lip: 1.1 }).out();
   // the bore's dark lining (the platform's "rubber" piece): a tube just inside the hole
   var lin = S.sub(S.cyl("x", B.x0 + 0.5, cr - 0.4, 0, 0, B.bore + 0.02, 0), 0, S.cyl("x", B.x0, cr, 0, 0, B.bore - 0.4, 0));
@@ -327,7 +450,9 @@ function gsxBgMarks() {
   };
   lay(K.L, K.cap, K.sx, K.base);
   lay(K.sub.L, K.sub.cap, K.sub.sx, K.sub.base);
-  return gsxMpLetters(words, K.sl, function (x, y) { return [x, y, z0]; }, [0, 0, -1], true);
+  var out = gsxMpLetters(words, K.sl, function (x, y) { return [x, y, z0]; }, [0, 0, -1], true);
+  if (M.mk) out.forEach(function (it) { it.mat = M.mk; });
+  return out;
 }
 // "380 AUTO" on the hood's right face, reading rear to front
 function gsxBgHood() {
@@ -358,7 +483,9 @@ function gsxBgPost(res, t) {
   if (!t || !M.ids[t.firearmId]) return false;
   if (!res || !res.parts) return true;
   var P = res.parts, by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
-  var cache = function (k, fn) { return H("pistol/bg/" + k, function () { return gsxBgTry(k, fn); }); };
+  // (the Carry Comp's parts drawn with its own table, cached apart)
+  var T = M.comp && M.comp[t.firearmId] ? gsxBgCcM() : null, pre = T ? "pistol/bg/cc/" : "pistol/bg/";
+  var cache = function (k, fn) { return H(pre + k, function () { return gsxBgTry(k, T ? function () { return gsxBgAs(T, fn); } : fn); }); };
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
   // S&W's frame parts go with S&W's frame, whatever slide is on it
   if (typeof gsxBgFrameParts === "function" && gsxBgTag(t)) gsxBgTry("frame parts", function () { gsxBgFrameParts(P, t); });
@@ -383,5 +510,17 @@ function gsxBgPost(res, t) {
 }
 // whether a build gets S&W's frame (real_pistol_bg_frame.js)
 function gsxBgTag(t) { return typeof gsxBgFrTag === "function" ? gsxBgFrTag(t) : ""; }
+// before a Carry Comp opens (hook on the base app's Om, with gsxFitPrep): S&W's colours for item 14847, the slide in
+// PC Gray, the frame in Blue Titanium Cerakote, the barrel black (Armornite); both colours join the striker
+// pistol's slide and frame zones
+function gsxBgPrep(def, faId) {
+  try {
+    if (!(GSX_BG.comp && GSX_BG.comp[faId])) return null;
+    var fa = typeof cr === "function" ? cr(faId) : null;
+    if (fa && !fa.gsxBgFin) { fa.finishes = Object.assign({}, fa.finishes || {}, { slide: "pcgray", frame: "bluetitanium", barrel: "nitride" }); fa.gsxBgFin = 1; }
+  } catch (e) {}
+  return null;
+}
+try { if (typeof GSX_FEAT_ZONES !== "undefined") { var z0 = GSX_FEAT_ZONES.pistol || (GSX_FEAT_ZONES.pistol = {}); z0.slide = (z0.slide || []).concat(["pcgray"]); z0.frame = (z0.frame || []).concat(["bluetitanium"]); } } catch (e) {}
 // test hook (automated browsers only)
-try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxBg = { M: GSX_BG, K: GSX_BGK, sdf: gsxBgSdf, body: gsxBgBody, marks: gsxBgMarks, hood: gsxBgHood, tag: gsxBgTag }; } catch (e) {}
+try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxBg = { M: GSX_BG, K: GSX_BGK, cc: gsxBgCcM, as: gsxBgAs, sdf: gsxBgSdf, body: gsxBgBody, marks: gsxBgMarks, hood: gsxBgHood, tag: gsxBgTag }; } catch (e) {}
