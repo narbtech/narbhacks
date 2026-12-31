@@ -12,8 +12,9 @@
 // code on the right are not drawn.
 var GSX_CSXFR = {
   // the frame's top under the slide (both photographs: the slide's foot at -10.7, then a dark band to -12.1 where the
-  // frame's side is lit: its top edge in the slide's shadow); its front
-  top: -11.0, F: 130.1,
+  // frame's side is lit: its top edge in the slide's shadow); its front (the dust cover's: the block under the muzzle
+  // ahead of it is the slide's chin, on all three guns' side photographs as bright as the slide)
+  top: -11.0, F: 124.0,
   // half widths: under the slide (hidden by the slide's 11.5 in the top photograph), the grip (S&W: 1.01 in), the grip
   // at its foot, the guard's bar and the walls round the trigger (no photograph shows them from above; the front
   // three-quarter ones show the guard a third of the grip's width and the frame's side curving in to the trigger)
@@ -23,8 +24,9 @@ var GSX_CSXFR = {
   // every 0.5 mm: 0.17 behind the slide's rear face from -4.75 down to -7.5, then leaning back to 2.0 behind its foot
   // at the frame's top; the top one: lit strips 9 to 11 out at x -5.5 to -7), their fronts inside the slide, the beavertail and the web under it, the back strap, the back strap's heel and the frame's foot over the
   // magazine, the front strap, up the trigger window's rear edge (the dark line behind the trigger, less 0.15), over the
-  // guard's opening, the dust cover's foot and its notched front
-  out: [[130.1, -11.0, "c"], [-4.1, -11.0, "c"], [-2.6, -4.75, "c"], [-3.81, -4.75, "c"], [-3.87, -5.0], [-4.02, -5.5], [-4.13, -6.0],
+  // guard's opening, the dust cover's foot and its front's lower corner rising round to the chin (all three guns' side
+  // photographs: from 121.2 at -24.0 to 124.0 at -21.4)
+  out: [[124.0, -11.0, "c"], [-4.1, -11.0, "c"], [-2.6, -4.75, "c"], [-3.81, -4.75, "c"], [-3.87, -5.0], [-4.02, -5.5], [-4.13, -6.0],
     [-4.23, -6.5], [-4.35, -7.0], [-4.5, -7.5], [-4.89, -8.0], [-5.15, -8.5], [-5.43, -9.0], [-5.74, -9.5], [-6.15, -10.0], [-6.6, -10.5],
     [-7.11, -11.0], [-7.68, -11.5], [-8.5, -11.9], [-10.2, -12.6], [-12.8, -13.3], [-15.4, -13.9], [-19.0, -14.4],
     [-22.5, -14.8], [-23.7, -15.7], [-24.3, -17.2], [-24.0, -18.6], [-23.2, -19.8], [-22.2, -20.4], [-19.5, -20.8], [-16.9, -21.0], [-14.8, -21.7],
@@ -37,8 +39,7 @@ var GSX_CSXFR = {
     [37.6, -62.3], [38.1, -60.2], [38.5, -58.2], [38.8, -56.1], [38.9, -55.0], [39.3, -53.8], [40.0, -52.5], [40.9, -51.0], [42.0, -49.9],
     [43.3, -49.0], [45.0, -48.1], [46.8, -47.6], [48.5, -47.3], [50.6, -46.4], [52.4, -45.6, "c"], [51.3, -44.6], [50.4, -43.5], [49.15, -42.0],
     [48.25, -40.0], [48.2, -38.0], [48.2, -36.0], [48.65, -34.0], [49.3, -32.0], [50.25, -30.0], [51.7, -28.0], [53.6, -26.5], [54.9, -24.8],
-    [55.6, -24.3, "c"], [121.2, -24.0], [122.2, -23.7], [122.9, -22.8], [123.7, -22.1, "c"], [127.8, -22.2], [128.9, -21.6], [129.5, -20.7],
-    [129.8, -19.7], [130.0, -18.6], [130.1, -17.2]],
+    [55.6, -24.3, "c"], [121.2, -24.0], [122.2, -23.75], [123.0, -23.2], [123.6, -22.4], [124.0, -21.4, "c"]],
   // the guard's outer edge (from the dust cover's foot round the front and the bar into the front strap) and its opening
   // with the trigger's window behind it (the right photograph's opening; the left one's within 0.3)
   gO: [[52.0, -23.5, "c"], [93.1, -23.5, "c"], [93.1, -24.0], [92.0, -24.4], [91.0, -24.9], [90.0, -25.5], [89.1, -25.9], [88.2, -26.7],
@@ -63,9 +64,10 @@ var GSX_CSXFR = {
   // the magazine well (grip coordinates, S&W's 18 degree grip): a point on its front line and the angle, its depth from
   // that line back, half width, rounding
   ml: [25.0, -89.0], ang: 18.0, well: [0.0, 32.0, 6.2, 1.5],
-  // rooms under the slide: the recoil spring and the slide's chin (x from, floor, half width), the barrel's lug (x from,
-  // to, floor, half width)
-  rsp: [74.0, -17.8, 5.6], lug: [50.0, 76.0, -16.0, 5.2],
+  // rooms under the slide: the recoil spring (x from, floor, half width), the barrel's lug (x from, to, floor, half
+  // width), the slide's chin in the dust cover's front (x from, floor, half width, the floor's corners' radius: 0.15
+  // clear of the chin all round)
+  rsp: [74.0, -17.8, 5.6], lug: [50.0, 76.0, -16.0, 5.2], chin: [111.0, -22.25, 8.9, 6.15],
   // the back strap's stipple: the oval wing on each side (both photographs' grainy area, the left and the right ones
   // averaged; they agree within 0.3), open behind (the stipple runs round the back)
   ov: [[-35.0, -26.0], [-6.0, -26.8], [-5.0, -27.0], [-3.6, -27.5], [-2.0, -27.6], [-0.9, -28.7], [0.6, -28.7], [1.8, -27.8], [3.4, -27.85],
@@ -93,14 +95,14 @@ var GSX_CSXFR = {
     [15.25, -17.0], [15.65, -16.0], [15.85, -15.0], [16.25, -14.0], [16.6, -13.0], [16.6, -11.4, "cs"], [0.9, -11.4, "cs"]],
     z: 12.2, z0: 11.3, cw: 1.5, cr: 0.6, ct: 0.4 }
 };
-// whether a build gets S&W's frame: the CSX on its factory frame (the catalog's slimline subcompact one) with no magwell
-// or base plate of another make
+// whether a build gets S&W's frame: the CSX on its factory frame (the catalog's slimline subcompact one), the E-Series
+// on theirs (the catalog's subcompact one: "csxe/"), with no magwell or base plate of another make
 function gsxCsxFrTag(t) {
-  var id = t && t.firearmId;
-  if (!id || !GSX_CSX.ids[id]) return "";
-  try { var f = pT(t); if (!f || !/^gx-fr-slim-sub$/.test(f.id)) return ""; } catch (e) { return ""; }
+  var id = t && t.firearmId, v = id && GSX_CSX.ids[id];
+  if (!v) return "";
+  try { var f = pT(t); if (!f || !(v === "csx" ? /^gx-fr-slim-sub$/ : /^pf-fr-sub$/).test(f.id)) return ""; } catch (e) { return ""; }
   var pk = t.picks || {};
-  return pk.baseplate || pk.magwell ? "" : "csx/";
+  return pk.baseplate || pk.magwell ? "" : v === "csx" ? "csx/" : "csxe/";
 }
 // the frame's foot at x (both photographs: the dark joint over the magazine falls 0.0885 mm per mm toward the front),
 // the back strap's heel behind it
@@ -129,6 +131,8 @@ function gsxCsxFrBody() {
   });
   var rf = S.bake2(SH, function (x, y) {
     var r = 0.9 + (2.2 - 0.9) * gsxSs(-14, -21, y);
+    // the dust cover's front corners round in plan (the top photographs: a dark gradient from 121.25 to 124)
+    r += (2.5 - r) * gsxSs(119.5, 121.5, x);
     var g = gsxSs(-26, -34, y) * (1 - gsxSs(40, 47, x));
     if (g > 0) {
       var rg = 5.0, dB = y - gsxCsxFootY(x);
@@ -177,6 +181,12 @@ function gsxCsxFrSdf() {
   }, b: [-12, -95, -W[2] - 1, 52, c + 3, W[2] + 1] });
   var RS = Q.rsp, LG = Q.lug, CH = Q.ch;
   cuts.push(S.box(RS[0], Q.F + 4, RS[1], c + 4, -RS[2], RS[2], 0.6), S.box(LG[0], LG[1], LG[2], c + 4, -LG[3], LG[3], 0.5));
+  // the channel for the slide's chin: a U, open at the top and the front
+  var CC = Q.chin;
+  cuts.push({ f: function (x, y, z) {
+    var qz = Math.abs(z) - (CC[2] - CC[3]), qy = CC[1] + CC[3] - y;
+    return Math.max(Math.min(Math.max(qz, qy), 0) + Math.hypot(Math.max(qz, 0), Math.max(qy, 0)) - CC[3], CC[0] - x);
+  }, b: [CC[0] - 0.5, CC[1] - 0.5, -CC[2] - 0.5, Q.F + 4, c + 4, CC[2] + 0.5] });
   // the hammer's channel in the beavertail's top
   cuts.push(S.box(CH[0], CH[1], CH[2], c + 6, -CH[3], CH[3], 0.4));
   // the guard's opening and the trigger's window, through
@@ -276,6 +286,12 @@ var GSX_CSXPT = {
   // clearance to the well's front, the depth scale, the width squeezed past zk by zs, the y under which it is folded
   // into the grip (box: x from, to, half width)
   mag: { f: [72.2, -16.0], ga: 21.6, dy: -1.4, cl: 0.3, k: 0.97, zk: 5.4, zs: 0.2, cut: -85.8, foot: [-8.0, 24.0, 5.6] },
+  // the E-Series' (the catalog's subcompact 12-round magazine: its front line from 45.2 at -91 to 72.2 at -17, 20.0
+  // degrees; its top rounds to the CSX's height; its body 11.4 out, squeezed into the well)
+  mage: { f: [72.2, -17.0], ga: 20.0, dy: -0.8, cl: 0.3, k: 0.97, zk: 5.4, zs: 0.1, cut: -85.8, foot: [-8.0, 24.0, 5.6] },
+  // on the E-Series the platform's parts inside the frame are its larger subcompact's: each fitted box to box into the
+  // slimline platform's places on the CSX (x, y, z from; to)
+  fit: { "locking-block": [76.0, -20.7, -5.8, 104.0, -10.2, 5.8], "trigger-bar": [24.0, -23.3, -1.4, 86.0, -12.3, 9.9], "trigger-housing": [3.0, -21.3, -7.2, 32.5, -4.1, 7.2] },
   // the base plate (both photographs, under the 12-round magazine's sleeve; the 10-round one sits under the frame's
   // foot, tilted with it, its rear end against the heel's front): its rear and front ends, thickness, its ends' rounds,
   // half width
@@ -451,10 +467,19 @@ function gsxCsxFrameParts(P, t) {
     var hg = cache("hammer", gsxCsxHammer);
     if (hg) P.push({ key: "hammer", name: "Hammer", group: "Frame", blurb: "The CSX's exposed hammer with its ring spur, serrated round its back to thumb it.", geo: hg, explode: [-30, 30, 0], at: [0, 0, 0] });
   }
-  var mg = by("magazine"), Q = GSX_CSXFR, MG = GSX_CSXPT.mag;
+  var ce = /^csxe/.test(gsxCsxFrTag(t)), FT = GSX_CSXPT.fit;
+  if (ce) Object.keys(FT).forEach(function (k) {
+    var p = by(k); if (!p || !p.geo || !p.geo.length) return;
+    var b = gsxMpBox(p), a = p.at || [0, 0, 0], B = FT[k], g0 = p.geo;
+    var sc = [0, 1, 2].map(function (i) { return (B[i + 3] - B[i]) / Math.max(1e-6, b[i + 3] - b[i]); });
+    p.geo = H("pistol/csx/fit/" + k + "/" + uid(p), function () {
+      return gsxPsMoved(g0, 0, 0, function (x, y, z) { return [x, y, z].map(function (u, i) { return B[i] + (u - b[i]) * sc[i] - (a[i] || 0); }); });
+    });
+  });
+  var mg = by("magazine"), Q = GSX_CSXFR, MG = ce ? GSX_CSXPT.mage : GSX_CSXPT.mag;
   if (mg && mg.geo) {
     var g2 = mg.geo;
-    mg.geo = H("pistol/csx/mag/" + uid(mg), function () {
+    mg.geo = H("pistol/csx/mag/" + (ce ? "e/" : "") + uid(mg), function () {
       var tg2 = Math.tan(MG.ga * Math.PI / 180), tb2 = Math.tan(Q.ang * Math.PI / 180), ml = Q.ml;
       var g = gsxPsMoved(g2, 0, 0, function (x, y, z) {
         var u = x - (MG.f[0] + (y - MG.f[1]) * tg2), Y = y + MG.dy, X = ml[0] - MG.cl + (Y - ml[1]) * tb2 + MG.k * u, az = Math.abs(z);

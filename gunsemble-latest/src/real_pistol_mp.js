@@ -381,9 +381,10 @@ function gsxMpLen(t, plat) {
   return Math.round((plat - 4.5) * 10) / 10;
 }
 // the app's fit to the published size (Q2t): left at 1 where the drawing is S&W's photo at its own size, since a stretch
-// would move every traced part (the trigger came out 5 mm forward)
+// would move every traced part (the trigger came out 5 mm forward; the CSX E-Series' came out 7 % taller, to S&W's
+// rounded 4.60 in)
 function gsxMpFitPost(res, t, e) {
-  if (!(t && t.id === "pistol" && e && (GSX_MP.len[e] || (typeof GSX_SP !== "undefined" && GSX_SP.ids[e]) || (typeof GSX_EZ !== "undefined" && GSX_EZ.ids[e]) || (typeof GSX_SD !== "undefined" && GSX_SD.ids[e]) || (typeof GSX_BG !== "undefined" && GSX_BG.ids[e])) && res && res.applied && res.fit)) return null;
+  if (!(t && t.id === "pistol" && e && (GSX_MP.len[e] || (typeof GSX_SP !== "undefined" && GSX_SP.ids[e]) || (typeof GSX_EZ !== "undefined" && GSX_EZ.ids[e]) || (typeof GSX_SD !== "undefined" && GSX_SD.ids[e]) || (typeof GSX_BG !== "undefined" && GSX_BG.ids[e]) || (typeof GSX_CSX !== "undefined" && GSX_CSX.ids[e])) && res && res.applied && res.fit)) return null;
   return { applied: true, fit: Object.assign({}, res.fit, { fx: 1, fy: 1, fz: 1 }) };
 }
 // whether a build gets S&W's frame: an M&P M2.0 drawn at S&W's size on its factory frame (full size, or compact for
