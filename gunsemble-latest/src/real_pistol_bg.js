@@ -59,6 +59,11 @@ var GSX_BG = {
   // to bot; S&W's witness hole, a half moon r round the middle of the notch's rear wall, through the tongue;
   // inside the notch the hood's right bevel starts at rb, its left at the hood's rear face
   tg: { x0: 62.55, hw: 4.85, fl: 4.0, bot: 4.9, r: 2.0, rb: 64.7 },
+  // a relief in the right side's lower edge ahead of the rear serrations (S&W's right photographs of both models: the
+  // edge ramps up from 25.8 to its top, level near y -6.2, and drops at 35.2; the left side has none), cut through the
+  // wall to z0; the steel in it is the frame's (real_pistol_bg_frame.js), dark behind (the photographs: 16 to 40)
+  rl: { pts: [[25.6, -8.6, 0], [25.8, -7.85, 0.3], [27.5, -6.85, 0.6], [29.0, -6.5, 0.8], [32.0, -6.15, 0.8], [34.4, -6.25, 0.4], [35.2, -6.9, 0.3],
+    [35.2, -8.6, 0]], z0: 7.2 },
   // the outside extractor (right photograph: x 29.35-64.9, its rear end round), t thick; its pin's head in a U pocket
   // in the right bevel (top photograph: the pocket's round end at x, z, radius r, floor y; the pin's head radius pr in
   // a hole hr)
@@ -205,16 +210,20 @@ function gsxBgSdf() {
   var TN = M.tdN;
   cuts.push(S.box(TN[0], TN[1], bot - 2, TN[2], -hw - 2, -hw + 2.6, 0.5));
   var core = S.sub.apply(null, [a, 0.2].concat(cuts));
+  // the relief in the right side's lower edge, cut on its own so its rim rounds over two of the mesh's cells (at the
+  // 0.2 of the other cuts it meshed ragged)
+  core = S.sub(core, 0.45, S.extrude(gsxShape(M.rl.pts, 0, 0.1), 1.9, 0.1, M.rl.z0 + 1.9));
   // the serrations, then the cuts across the bevels (sharp edges)
   core = S.sub(core, 0.1, gsxBgFlutes());
   return S.sub(core, 0.25, gsxBgCuts());
 }
 // the slide, and a dark floor in the notch under the witness hole (the chamber's darkness, as the barrel's bore lining:
-// the light in the pictures has no shadow there)
+// the light in the pictures has no shadow there) and a dark back to the right side's relief, inside the wall
 function gsxBgSlide() {
   var TG = GSX_BG.tg;
   return gsxPart().sdf("slide", gsxBgSdf(), 0.25, { lip: 1.0 }).out()
-    .concat(gsxPart().sdf("rubber", GSXS.cyl("y", TG.fl - 0.5, TG.fl + 0.12, TG.x0, 0, TG.r + 0.1, 0), 0.1, { lip: 1.0 }).out());
+    .concat(gsxPart().sdf("rubber", GSXS.cyl("y", TG.fl - 0.5, TG.fl + 0.12, TG.x0, 0, TG.r + 0.1, 0), 0.1, { lip: 1.0 }).out(),
+      gsxPart().sdf("rubber", GSXS.box(25.6, 35.4, -8.0, -5.9, 7.21, 7.29, 0), 0.03, { lip: 1.0 }).out());
 }
 // the extractor pin's head in its hole in the pocket's floor
 function gsxBgPin() {

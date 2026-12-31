@@ -350,7 +350,7 @@ function gsxBgTang() {
 function gsxBgFrame(t) {
   var ts = /t\/$/.test(String((t && t.gk) || "")), R = gsxBgFrSdfC(ts);
   return gsxByMat(gsxPart().sdf("frame", R.f, 0.45, { lip: 1.3, tex: R.tex }).out().concat(gsxBgTry("rim", function () { return gsxBgRim(R); }) || [], gsxBgTry("tang", gsxBgTang) || [],
-    ts ? gsxBgTry("safety steel", gsxBgSafSteel) || [] : []));
+    gsxBgTry("relief steel", gsxBgRlSteel) || [], ts ? gsxBgTry("safety steel", gsxBgSafSteel) || [] : []));
 }
 // S&W's trigger: the body, the safety blade in its face, ring grooves round its pins (steel, flush), the trigger bar's end
 function gsxBgTrigger() {
@@ -386,6 +386,17 @@ function gsxBgThumb() {
     out = out.concat(gsxPart().sdf("black", pad, 0.08, { lip: 1.3, tex: tx }).out());
   });
   return gsxByMat(out);
+}
+// the steel seen through the slide's relief in its lower right edge (S&W's right photographs of both models, brightness
+// profiles: a bright block with a rounded top from 26.0 to 30.45, its foot showing back to 23.0 in the gap under the
+// slide, a dull one from 31.15 to 33.3 and a small bright one from 33.75 to 34.9, standing on the frame's top inside
+// the slide's wall; part of the frame)
+function gsxBgRlSteel() {
+  var S = GSXS, z0 = 7.4, z1 = 8.0, zc = (z0 + z1) / 2, hz = (z1 - z0) / 2;
+  var blk = S.extrude(gsxShape([[23.0, -8.1, 0], [23.0, -7.88, 0], [25.9, -7.88, 0.15], [26.0, -7.6, 0.2], [27.0, -7.15, 0.5], [28.5, -6.8, 0.6], [29.4, -6.72, 0.4], [30.2, -7.1, 0.4], [30.45, -7.6, 0.2], [30.45, -8.1, 0]], 0, 0.05), hz, 0.12, zc);
+  return gsxPart().sdf("steelBright", blk, 0.05, { lip: 1.3 }).out()
+    .concat(gsxPart().sdf("gsxSatin", S.box(31.15, 33.3, -8.1, -7.15, z0, z1, 0.12), 0.05, { lip: 1.3 }).out(),
+      gsxPart().sdf("steelBright", S.box(33.75, 34.9, -8.1, -7.05, z0, z1, 0.12), 0.05, { lip: 1.3 }).out());
 }
 // the steel seen in the thumb-safety model's deeper recesses (part of the frame: it stays when the levers come out):
 // the wire on the left, the hook on the right
