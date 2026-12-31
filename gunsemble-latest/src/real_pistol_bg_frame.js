@@ -1,13 +1,16 @@
 // Gunsemble photoreal pass, S&W Bodyguard 2.0: S&W's polymer frame and the parts in it (the slide: real_pistol_bg.js),
-// traced from S&W's photographs of item 13927 at their true scale: the right one for the outline (the gun's silhouette
-// from the photograph's cut-out edge), the guard's opening, the trigger and the right side's parts; the left one for the
-// left side's parts; the top one for the widths (the frame no wider than the slide under it, the grip 20.7 mm across, the
-// slide stop and the take-down lever standing out on the left; that camera looks a little from behind, so the lower a
-// part the further back it shows); the top-back and quarter ones for the steel block behind the slide, the back strap
-// and the dust cover's panels. Moulded as S&W moulds it: a panel of coarse stipple behind the grip's middle, wrapping
+// traced from S&W's photographs on its page for item 13926 (they show the gun without its thumb safety) at their true
+// scale: the right one for the outline (the gun's silhouette from the photograph's cut-out edge), the guard's opening,
+// the trigger and the right side's parts; the left one for the left side's parts; the top one for the widths (the
+// frame no wider than the slide under it, the grip 20.7 mm across, the slide stop and the take-down lever standing out
+// on the left; that camera looks a little from behind, so the lower a part the further back it shows); the top-back
+// and quarter ones for the steel block behind the slide, the back strap and the dust cover's panels. Moulded as S&W
+// moulds it: a panel of coarse stipple behind the grip's middle, wrapping
 // round the back strap, and another along the front strap, each edged by a fine raised bead, fine stipple between and
 // over the rest of the frame, the plain medallion low on each side (S&W's logo is not drawn), a coarse panel sunk in
 // each side of the dust cover, a flared lip round the grip's foot. The text moulded on the right is not drawn.
+// The thumb-safety model (S&W's photographs of item 14614, the same gun with a gray frame): a pocket in each side of the
+// frame's top behind the slide stop, open under the slide, and the safety's two levers in them (gsxBgThumb).
 var GSX_BGFR = {
   cals: { 380: 1 }, top: -8.1, F: 129.4,
   // half widths: under the slide (the top photograph's outline there is the slide's), the grip (the outline behind the
@@ -51,6 +54,23 @@ var GSX_BGFR = {
   // room under the slide for the barrel's lug (x from, to, floor, half width), the recoil spring (x from, floor, half
   // width), the trigger's slot (x from, to, y from, to, half width)
   lug: [71.0, 87.5, -13.3, 4.6], rsp: [86.0, -18.8, 4.8], tsl: [62.0, 78.4, -34.0, -15.5, 3.35],
+  // the thumb safety (item 14614's left and right photographs at 8.72 px/mm, their brightness profiles across the edges
+  // and the texture's local contrast; the top one for the levers' standout; both sides alike but for the steel in the
+  // deeper recess): the pocket (its front wall leaning back 0.08 mm a mm as it goes down), d deep from the side's face,
+  // open at the top; each lever's pad, black and textured, its top tilted 9 degrees, standing out to out off the centre
+  // line and rising above the frame's top beside the slide (clear of the slide's side by cl: above y cl[0] the pad starts
+  // at cl[1]); behind the pad and under its rear a deeper recess, dw from the face (its floor reads mid grey on the gray
+  // frame, against the pad's black; on the right its bottom at wbR), its front edge curving forward as it goes down; in
+  // it on the left a steel wire down
+  // that edge (wire: its points, radius), on the right a steel hook (hk: its upright x from, to, y top; its foot x to,
+  // y top; the bottom y; standing ht off the recess's floor). Drawn on SAFE, as S&W pictures it: the room in the pocket
+  // ahead of the deeper recess is where the pad swings down to FIRE
+  saf: { pk: [[18.0, -7.9, 0], [28.2, -7.9, 0], [27.5, -16.5, 1.0], [18.0, -16.5, 1.0]], d: 1.2,
+    pad: [[27.3, -6.6, 0.6], [19.1, -7.8, 0.6], [20.0, -11.8, 0.6], [27.5, -10.4, 0.6]], out: 10.55, cl: [-8.0, 9.65],
+    win: [[18.0, -7.9, 0], [22.05, -7.9, 0], [22.2, -11.9, 0.5], [22.6, -12.8, 0.8], [22.95, -13.4, 0.3], [22.95, -14.2, 0.4],
+      [18.0, -14.2, 0.4]], dw: 2.05, wbR: -14.9,
+    wire: [[22.05, -11.5], [22.25, -12.35], [22.55, -13.0], [22.8, -13.55]], wr: 0.15,
+    hk: [20.5, 21.5, -12.3, 22.7, -13.6, -14.45], ht: 0.45 },
   // the beavertail's plan (the top photograph's outline, moved for its camera: half widths from its end)
   bt: { tip: -6.8, pl: [[-6.5, 4.0], [-5.5, 7.6], [-4.5, 8.7], [-3.5, 9.2], [-2.0, 9.45]], x: 7.0, y: -17.6 },
   // the grip's panels of coarse stipple: their beads' centre lines (both photographs agree), the rear panel's from the
@@ -139,7 +159,7 @@ function gsxBgFrTag(t) {
   if (!id || !GSX_BG.ids[id] || !GSX_BGFR.cals[GSX_BG.ids[id]]) return "";
   try { var f = pT(t); if (!f || !/^(gx-fr-slim-sub$|pf-fr-full)/.test(f.id)) return ""; } catch (e) { return ""; }
   var pk = t.picks || {};
-  return pk.baseplate || pk.magwell ? "" : "bg" + GSX_BG.ids[id] + "/";
+  return pk.baseplate || pk.magwell ? "" : "bg" + GSX_BG.ids[id] + (GSX_BG.ts && GSX_BG.ts[id] ? "t" : "") + "/";
 }
 // the foot line's height at x
 function gsxBgFootY(x) { var F0 = GSX_BGFR.foot; return F0[0][1] + (x - F0[0][0]) * (F0[1][1] - F0[0][1]) / (F0[1][0] - F0[0][0]); }
@@ -200,7 +220,7 @@ function gsxBgFrBody() {
 function gsxBgTdShape() { return gsxShape(GSX_BGFR.td.pts, 0, 0.08); }
 function gsxBgRelT(side, inset) { var R = GSX_BGFR.rel[side]; return gsxBgTear(R.c, R.c[2] - inset, R.t, R.t[2] - inset); }
 // the frame's field and its texture callback
-function gsxBgFrSdf() {
+function gsxBgFrSdf(ts) {
   var Q = GSX_BGFR, S = GSXS, c = Q.top, F = Q.F;
   var guard = S.extrude(S.shape([gsxCurve(Q.gO, true, 0.4), gsxCurve(Q.gI, true, 0.3)], 0.2), Q.hwT, 0.7);
   var frame = S.blend(1.0, gsxBgFrBody(), guard), base = frame;
@@ -218,6 +238,11 @@ function gsxBgFrSdf() {
   // recesses: rec(shape, side, depth, rounding, the surface's half width there)
   var recS = function (sh, side, d, rd, w) { return S.extrude(sh, 3, rd || 0.5, side * (w + 3 - d)); };
   cuts.push(recS(gsxShape(Q.sp.pk, 0, 0.15), -1, Q.sp.d, 0.4, Q.hwU));
+  // the thumb safety's pockets, both sides (the "t" in the tag)
+  if (ts) [1, -1].forEach(function (s) {
+    var wn = s > 0 ? Q.saf.win.map(function (p, k) { return k >= 5 ? [p[0], Q.saf.wbR, p[2]] : p; }) : Q.saf.win;
+    cuts.push(recS(gsxShape(Q.saf.pk, 0, 0.15), s, Q.saf.d, 0.4, Q.hwU), recS(gsxShape(wn, 0, 0.1), s, Q.saf.dw, 0.3, Q.hwU));
+  });
   var TDs = gsxBgTdShape(), TG = Q.td.gap;
   cuts.push(recS({ d: function (x, y) { return TDs.d(x, y) - TG; }, b: [TDs.b[0] - TG, TDs.b[1] - TG, TDs.b[2] + TG, TDs.b[3] + TG] }, -1, Q.td.back, 0.3, Q.hwU));
   [1, -1].forEach(function (s) { cuts.push(recS(gsxShape(Q.ip, 0, 0.15), s, Q.ipD, 0.3, Q.hwU)); });
@@ -263,7 +288,7 @@ function gsxBgFrSdf() {
   };
   return { f: frame, tex: tex, base: base };
 }
-function gsxBgFrSdfC() { return H("pistol/bg/fr/sdf", gsxBgFrSdf); }
+function gsxBgFrSdfC(ts) { return ts ? H("pistol/bg/fr/sdf/t", function () { return gsxBgFrSdf(true); }) : H("pistol/bg/fr/sdf", function () { return gsxBgFrSdf(false); }); }
 // a profile swept along a run of points (x, y) on the frame's side, laid on the frame's own surface (found along z by
 // the field), its ends sinking under the surface over 0.8 mm: prof [across, height over the surface]; s +1 right, -1 left
 function gsxBgSweepS(pts, prof, fld, s) {
@@ -323,8 +348,9 @@ function gsxBgTang() {
   return gsxPart().sdf("black", body, 0.08, { lip: 1.3 }).out();
 }
 function gsxBgFrame(t) {
-  var R = gsxBgFrSdfC();
-  return gsxByMat(gsxPart().sdf("frame", R.f, 0.45, { lip: 1.3, tex: R.tex }).out().concat(gsxBgTry("rim", function () { return gsxBgRim(R); }) || [], gsxBgTry("tang", gsxBgTang) || []));
+  var ts = /t\/$/.test(String((t && t.gk) || "")), R = gsxBgFrSdfC(ts);
+  return gsxByMat(gsxPart().sdf("frame", R.f, 0.45, { lip: 1.3, tex: R.tex }).out().concat(gsxBgTry("rim", function () { return gsxBgRim(R); }) || [], gsxBgTry("tang", gsxBgTang) || [],
+    ts ? gsxBgTry("safety steel", gsxBgSafSteel) || [] : []));
 }
 // S&W's trigger: the body, the safety blade in its face, ring grooves round its pins (steel, flush), the trigger bar's end
 function gsxBgTrigger() {
@@ -344,6 +370,31 @@ function gsxBgTrigger() {
   var out = gsxPart().sdf("polymer", body, 0.08, { lip: 1.3 }).out().concat(gsxPart().sdf("polymer", shoe, 0.07, { lip: 1.3 }).out(), gsxPart().sdf("polymer", blade, 0.07, { lip: 1.3 }).out());
   out = out.concat(gsxPart().sdf("gsxSatin", S.extrude(S.shape(gsxCurve(T.barP, true, 0.1), 0.05), T.bar[4], 0.3), 0.08, { lip: 1.3 }).out());
   return gsxByMat(out.concat(b.build()));
+}
+// S&W's thumb safety, drawn on SAFE: a lever each side, its pad round edged and covered in S&W's points, finer than the
+// grip's as on the take-down lever's arm in the same photograph (Shooting Illustrated: the texture is on every
+// control), black
+function gsxBgThumb() {
+  var Q = GSX_BGFR, K = Q.saf, fl = Q.hwU - K.d, PD = gsxShape(K.pad, 0, 0.08), out = [];
+  [1, -1].forEach(function (s) {
+    var zp = s > 0 ? [fl - 0.6, K.out + 0.5] : [-K.out - 0.5, -(fl - 0.6)];
+    var pad = { f: function (x, y, z) {
+      var u = s * z, f = Math.max(gsxSdRmax(PD.d(x, y), u - K.out, 0.35), fl - 0.15 - u);
+      return Math.max(f, Math.min(y - K.cl[0], K.cl[1] - u));
+    }, b: [PD.b[0] - 0.5, PD.b[1] - 0.5, zp[0], PD.b[2] + 0.5, PD.b[3] + 0.5, zp[1]] };
+    var tx = function (x, y, z, nx, ny, nz) { return ny > -0.5 && (s * nz > 0.35 || ny > 0.5 || Math.abs(nx) > 0.6) ? [1, 3, 0.22, 0.9] : null; };
+    out = out.concat(gsxPart().sdf("black", pad, 0.08, { lip: 1.3, tex: tx }).out());
+  });
+  return gsxByMat(out);
+}
+// the steel seen in the thumb-safety model's deeper recesses (part of the frame: it stays when the levers come out):
+// the wire on the left, the hook on the right
+function gsxBgSafSteel() {
+  var K = GSX_BGFR.saf, S = GSXS, wf = GSX_BGFR.hwU - K.dw, WI = K.wire, wu = -(wf + 0.35), wire = [], H = K.hk;
+  for (var i = 0; i + 1 < WI.length; i++) wire.push(S.capsule(WI[i][0], WI[i][1], wu, WI[i + 1][0], WI[i + 1][1], wu, K.wr));
+  var hook = S.extrude(gsxShape([[H[0], H[5], 0.15], [H[3], H[5], 0.15], [H[3], H[4], 0.15], [H[1], H[4], 0.1], [H[1], H[2], 0.15], [H[0], H[2], 0.15]], 0, 0.05),
+    (K.ht + 0.1) / 2, 0.12, wf + (K.ht - 0.1) / 2);
+  return gsxPart().sdf("steelBright", S.union.apply(null, wire), 0.04, { lip: 1.3 }).out().concat(gsxPart().sdf("steelBright", hook, 0.05, { lip: 1.3 }).out());
 }
 // the take-down lever on the left (steel head, stippled arm, its tab up in the slide's notch), its axle's end on the right
 function gsxBgTakedown() {
@@ -425,9 +476,16 @@ function gsxBgFrameParts(P, t) {
   if (!Ko(t, "controls")) { put("slide-lock", cache("takedown", gsxBgTakedown)); put("slide-stop", cache("stop", gsxBgStop)); }
   put("mag-catch", cache("release", gsxBgRelease));
   put("frame-pins", cache("pins", gsxBgPins));
-  // the platform's trigger bar reaches 9.9 mm to the right: pressed in to 8.5 inside S&W's 9.45
-  var tb = by("trigger-bar");
-  if (tb && tb.geo) { var g3 = tb.geo; tb.geo = H("pistol/bg/tbar/" + uid(tb), function () { return gsxPsMoved(g3, 0, 0, function (x, y, z) { return [x, y, z > 0 ? z * 0.86 : z]; }); }); }
+  // the thumb-safety model's levers (the "t" in the frame's tag; Guns & Ammo: "that same safety" as S&W's Shield, whose
+  // manual puts SAFE fully up and FIRE fully down)
+  if (/t\/$/.test(gsxBgTag(t)) && !by("thumb-safety")) {
+    var tg = cache("thumb", gsxBgThumb);
+    if (tg) P.push({ key: "thumb-safety", name: "Thumb safety", group: "Frame", blurb: "S&W's manual thumb safety, a lever on each side of the frame behind the slide stop. Pushed up, as here, it is on SAFE; pushed down into the pocket below it, FIRE.", geo: tg, explode: [-42, 4, 0], at: [0, 0, 0] });
+  }
+  // the platform's trigger bar reaches 9.9 mm to the right: pressed in to 8.5 inside S&W's 9.45 (to 7.9 on the
+  // thumb-safety model, under its right pocket's floor at 8.25, where its rear end showed through)
+  var tb = by("trigger-bar"), tbT = /t\/$/.test(gsxBgTag(t)), tbK = tbT ? 0.8 : 0.86;
+  if (tb && tb.geo) { var g3 = tb.geo; tb.geo = H("pistol/bg/tbar/" + (tbT ? "t/" : "") + uid(tb), function () { return gsxPsMoved(g3, 0, 0, function (x, y, z) { return [x, y, z > 0 ? z * tbK : z]; }); }); }
   var mg = by("magazine"), Q = GSX_BGFR;
   if (mg && mg.geo) {
     var g2 = mg.geo, MG = Q.mag, ft = MG.foot;
@@ -459,4 +517,4 @@ function gsxBgSpring(P, t) {
   });
 }
 // test hook (automated browsers only)
-try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxBgFr = { FR: GSX_BGFR, frame: gsxBgFrame, sdf: gsxBgFrSdf, body: gsxBgFrBody, trigger: gsxBgTrigger, takedown: gsxBgTakedown, stop: gsxBgStop, release: gsxBgRelease, pins: gsxBgPins, pad: gsxBgPad, tang: gsxBgTang, rim: gsxBgRim, tag: gsxBgFrTag, faceZ: gsxBgFaceZ }; } catch (e) {}
+try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxBgFr = { FR: GSX_BGFR, frame: gsxBgFrame, sdf: gsxBgFrSdf, body: gsxBgFrBody, trigger: gsxBgTrigger, takedown: gsxBgTakedown, stop: gsxBgStop, release: gsxBgRelease, pins: gsxBgPins, pad: gsxBgPad, tang: gsxBgTang, rim: gsxBgRim, tag: gsxBgFrTag, faceZ: gsxBgFaceZ, thumb: gsxBgThumb, safSteel: gsxBgSafSteel }; } catch (e) {}

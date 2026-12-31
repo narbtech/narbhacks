@@ -1,8 +1,9 @@
 // Gunsemble photoreal pass, S&W Bodyguard 2.0 (Dominic, 12-29: "fix this and any of the other ones that do look like
 // this ... every detail should show that is on the gun"). The app drew it on the striker platform's slide and frame,
 // GLOCK's shapes. This file draws S&W's own Bodyguard 2.0 slide at its true size, and the barrel, sights, extractor and
-// cover plate that ride in it (its frame: real_pistol_bg_frame.js), from S&W's product photographs of item 13927
-// (right, left, top, top-rear and both three-quarter views). The right photograph is 8.735 px/mm, the left 8.708, the
+// cover plate that ride in it (its frame: real_pistol_bg_frame.js), from S&W's product photographs on its page for item
+// 13926 (right, left, top, top-rear and both three-quarter views; they show the gun without the thumb safety that item
+// has, as the catalog's plain Bodyguard 2.0 is). The right photograph is 8.735 px/mm, the left 8.708, the
 // top 8.99: S&W's 5.5 in length (the guide rod's head to the beavertail) and American Rifleman's 0.88 in grip width
 // hold there, and the rear sight, port and front sight fall on the same places in all three.
 // Engraved as S&W engraves them, model and calibre only: "BODYGUARD 2.0" on the left side, "380 AUTO" outlined on the
@@ -23,7 +24,9 @@
 // a window through its blade); a black plate on the rear face; the take-down lever's notch in the left foot.
 var GSX_BG = {
   // the catalog guns drawn here, by calibre
-  ids: { "smith-wesson-bodyguard-2-0": 380 },
+  ids: { "smith-wesson-bodyguard-2-0": 380, "smith-wesson-bodyguard-2-0-thumb-safety": 380 },
+  // with S&W's manual thumb safety, a lever each side of the frame (real_pistol_bg_frame.js: the "t" in the frame's tag)
+  ts: { "smith-wesson-bodyguard-2-0-thumb-safety": 1 },
   N: 132.4, top: 7.67, bot: -7.85, hw: 9.55, lean: 0.206,
   // the section: the sides upright to ys, the bevels from there to the top flat's edge zf off the centre line; er the
   // section's edges' round
