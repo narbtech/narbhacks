@@ -23,8 +23,9 @@ var GSX_MP = {
   N: 180.4,                            // the full-size slide's nose (4.25 in barrel), from the foot of the rear face
   // the models drawn at S&W's own size (their slide length): frame, controls and slide as traced, and the app's fit
   // to the published size left at 1 (gsxMpFitPost); the others keep the slide only, sized by the fit
-  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0 },
+  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4 },
   cpt: { "smith-wesson-mp9-m2-compact-optics-ready": 1, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 1 },   // on the compact frame
+  metal: { "smith-wesson-mp9-m2-metal": 1 },   // on S&W's aluminium frame (GSX_MPFM), with its own lower sights and a black optic plate
   top: 10.5, chY: 6.0, chZ: 7.8,       // section: the flats up to 6.0, chamfers to 7.8 from the centre line at the top
   rear: [-0.75, 4.6],                  // the rear face: x at its foot (under the flats) and at the top
   D: 0.85, p: 4.58,                    // serrations: the step at each wall, and the pitch
@@ -45,11 +46,12 @@ var GSX_MP = {
 GSX_GKF.M = [715, [[[560, 700, 612, 700, 620, 698, 622, 690, 622, 10, 620, 2, 612, 0, 561, 0, 554, 2, 551, 10, 551, 566, 550, 568, 549, 570, 547, 570, 546, 568, 383, 318, 378, 313, 371, 311, 345, 311, 338, 312, 333, 317, 170, 565, 169, 567, 167, 567, 166, 566, 165, 563, 165, 10, 162, 2, 155, 0, 104, 0, 96, 2, 94, 10, 94, 690, 96, 698, 104, 700, 156, 700, 163, 698, 168, 694, 356, 409, 358, 407, 360, 407, 362, 409, 552, 694, 556, 698]]]];
 GSX_GKM.mp = [GSX_MP.mark.h, 1.0];
 GSX_GKM.mpHood = [GSX_MP.hood.h, 1.0];
-// the catalog's polymer-frame M&P M2.0 pistols on the factory slide (not the Metal, the Performance Center slides or
-// the compensated Carry Comp, which have their own cuts); null for anything else
+// the catalog's M&P M2.0 pistols on the factory slide: the polymer frames and the M2.0 Metal (GSX_MP.metal); not the
+// Metal's other versions, the Performance Center slides or the compensated Carry Comp, which have their own cuts;
+// null for anything else
 function gsxMpInfo(id) {
   var m = /^smith-wesson-mp(9|40|45|10mm)-m2(?:-|$)/.exec(id || "");
-  if (!m || /metal|carry-comp/.test(id)) return null;
+  if (!m || (/metal|carry-comp/.test(id) && !GSX_MP.metal[id])) return null;
   return { c: m[1], hood: m[1] === "9" ? "9MM" : "" };
 }
 function gsxMpTry(k, fn) { try { return fn(); } catch (e) { gsxRErr("gsxMp " + k, e); return null; } }
@@ -147,11 +149,49 @@ function gsxMpFront(L) {
   b.add("steel", q(N([[x0, 12.9], [x1, 12.9], [x1, 16.4, 0.2], [x1 - 2.0, 18.4, 2.0], [x0 + 0.4, 18.4, 0.4], [x0, 18.0, 0.3]], 0.2), -1.75, 1.75, 0.3, 1));
   return b.build().concat(gsxMpDots([[x0 - 0.05, 16.2, 0]], 1.1));
 }
+// the M2.0 Metal's lower steel sights (S&W's photos of item 13194, both sides, top and rear): the rear's block on the
+// same dovetail, its top falling from 15.35 over its rear face to 14.75 at its front, its rear face upright and
+// serrated across (0.15 mm teeth, 0.4 apart), two white dots near its top; the front a single blade with its rear face
+// raked 1.45 mm forward, its top 14.75 falling to 14.55, one white dot on the rake
+// the rear across (S&W's top photo of item 13194 at 6.44 px/mm, its rear three-quarter one and both sides): its sides
+// sloping in from 8.2 out at the slide's top to 5.3 at its top (0.617 per mm up), the foot filling the dovetail between
+// them; a block on each side's lower front, x 9.9 to the front face, up to 12.6 and out to 8.8 (both side photos and the
+// top one, both sides; the dovetail's open floor beyond it); the notch 1.8 each side of the middle and the dots 3.75
+// out, midway across each ear's face (the rear one's ratios along the dots' line: the face's edges, the notch's, the
+// dots'), flush with the teeth (the rear one shows no edge standing proud); the set screw's head in a counterbore in
+// the notch's floor at x 10.6, r 2.33 (the top one)
+var GSX_MPRM = { hb: 8.2, kt: 0.617, nh: 1.8, fl: [12.75, 12.15], tab: [9.9, 12.6, 8.8, 0.3], dot: [5.13, 13.9, 3.75, 1.05],
+  scr: [10.6, 2.33, 1.0, 2.05] };
+function gsxMpRearM() {
+  var d = GSX_MP.rd, R = GSX_MPRM, kn = Math.sqrt(1 + R.kt * R.kt), y0 = 15.35, y1 = 14.75, yb = 10.25;
+  var p = [[d[1], d[2]], [d[1], 10.35], [14.0, 10.35], [14.0, y1 - 0.6, 0.5], [13.4, y1, 0.5], [5.4, y0, 0.5], [4.8, y0 - 0.5, 0.3]];
+  for (var yy = y0 - 0.9; yy > 11.0; yy -= 0.4) p.push([4.8, yy, 0.02], [4.95, yy - 0.2, 0.02]);
+  p.push([4.8, yb, 0.05], [d[0], yb], [d[0], d[2]]);
+  var sh = gsxShape(p.reverse(), 0, 0.05), T = R.tab, tsh = gsxShape([[T[0], d[2]], [T[0], T[1], T[3]], [14.0, T[1], T[3]], [14.0, d[2]]], 0, 0.05);
+  var fl = function (x) { return R.fl[0] - Math.max(0, x - 5.4) * (R.fl[0] - R.fl[1]) / 8.0; }, S = R.scr, fs = fl(S[0]);
+  var cb = GSXS.cyl("y", fs - S[2], 17, S[0], 0, S[1], 0);
+  var body = { f: function (x, y, z) {
+    var az = Math.abs(z), side = Math.max((az - R.hb + R.kt * (y - 10.5)) / kn, az - R.hb - 0.25 * R.kt);
+    var v = Math.min(gsxSdRmax(sh.d(x, y), side, 0.35), gsxSdRmax(tsh.d(x, y), az - T[2], T[3]));
+    v = Math.max(v, Math.min(R.nh - az, y - fl(x)));
+    return Math.max(v, -cb.f(x, y, z));
+  }, b: [4.3, d[2] - 0.5, -T[2] - 0.6, d[1] + 0.5, y0 + 0.5, T[2] + 0.6] };
+  return gsxPart().sdf("steel", body, 0.1, { lip: 1.0 }).out()
+    .concat(gsxCsxHead(S[0], 0, S[3], fs - S[2], fs - 0.15, 0.3, 0.6), gsxMpDots([[R.dot[0], R.dot[1], -R.dot[2]], [R.dot[0], R.dot[1], R.dot[2]]], R.dot[3]));
+}
+function gsxMpFrontM(L) {
+  var b = new U(), d = GSX_MP.fd, x0 = L - 13.1, x1 = L - 3.1, yd = 12.7, xd = x0 + 1.45 * (yd - 10.4) / 4.35;
+  b.add("steel", q(N([[L - d[0], d[2]], [L - d[1], d[2]], [L - d[1], 10.6], [L - d[0], 10.6]], 0.2), -3.0, 3.0, 0.3, 1));
+  b.add("steel", q(N([[x0, 10.4], [x1, 10.4], [x1, 13.4, 0.2], [x1 - 1.2, 14.55, 1.1], [x0 + 1.45, 14.75, 0.4]], 0.2), -1.75, 1.75, 0.3, 1));
+  var dot = gsxPsMoved(gsxMpDots([[xd - 0.05, yd, 0]], 1.05), 0, 0, function (x, y, z) { return [x + (y - yd) * 1.45 / 4.35, y, z]; });
+  return b.build().concat(dot || []);
+}
 // the Optics Ready cover plate over the optic cut: its sides follow the chamfers, its top moulded rough, two screws
-function gsxMpCover() {
+// (black on the Metal, in the slide's colour on the polymer models, as S&W's photos show them)
+function gsxMpCover(mat) {
   var x0 = Ds.DECK_X0 + 0.15, x1 = Ds.DECK_X1 - 0.15, M = GSX_MP, zb = GSX_PS.hw - (8.05 - M.chY) / 0.909;
   var plate = Pe(N([[-zb, 8.05], [zb, 8.05], [M.chZ, M.top, 1.0], [-M.chZ, M.top, 1.0]], 0.3), x0, x1, 0.3);
-  return new U().add("slide", gsxTex(plate, [1, 0, 0.42])).add("steel", de(1.75, 10.25, 10.7, 36.6, 5.5, 12), de(1.75, 10.25, 10.7, 36.6, -5.5, 12)).build();
+  return new U().add(mat || "slide", gsxTex(plate, [1, 0, 0.42])).add("steel", de(1.75, 10.25, 10.7, 36.6, 5.5, 12), de(1.75, 10.25, 10.7, 36.6, -5.5, 12)).build();
 }
 // the slide's rear plate (S&W's top-rear photograph, 5.1 px a mm): a textured field inside a raised rim, the plate's
 // lower edge stepped round the frame's rails and the sear housing, where the rear face is open (dark)
@@ -265,16 +305,16 @@ function gsxMpPost(res, t) {
   // the rear face's own textured plate (a back plate of another maker is left as it is)
   if (!Ko(t, "backplate")) put("slide-cover-plate", cache("plate", gsxMpPlate));
   gsxMpStrikerIn(P);
-  // the factory sights: the Optics Ready slides' tall ones as S&W pictures them
-  var si = Ko(t, "sights");
+  // the factory sights: the Optics Ready slides' tall ones as S&W pictures them, the Metal's lower ones
+  var si = Ko(t, "sights"), mt = !!GSX_MP.metal[t.firearmId];
   if (op && (!si || /^gx-si-factory/.test(si.id))) {
-    put("rear-sight", cache("rear", gsxMpRear));
+    put("rear-sight", mt ? cache("rear/m", gsxMpRearM) : cache("rear", gsxMpRear));
     // drawn where it stands on S&W's slide: the platform's offset for its own slide's length (at, -7.6 mm on the
     // 3.6 in Compact) is cleared
-    var fsp = put("front-sight", cache("front/" + L, function () { return gsxMpFront(L); })); if (fsp) fsp.at = [0, 0, 0];
+    var fsp = put("front-sight", mt ? cache("front/m/" + L, function () { return gsxMpFrontM(L); }) : cache("front/" + L, function () { return gsxMpFront(L); })); if (fsp) fsp.at = [0, 0, 0];
   }
-  if (op && by("optic-cover")) put("optic-cover", cache("cover", gsxMpCover));
-  if (gsxMpTag(t)) gsxMpFrameParts(P, t);
+  if (op && by("optic-cover")) put("optic-cover", mt ? cache("cover/m", function () { return gsxMpCover("black"); }) : cache("cover", gsxMpCover));
+  if (gsxMpTag(t)) { gsxMpFrameParts(P, t); gsxMpWords(P, t); }
   // the barrel: its rear end at the breech face, its muzzle 0.4 mm inside the nose (a threaded barrel keeps its length)
   var bp = by("barrel"), bbl = Ko(t, "barrel");
   if (bp && bp.geo && (!bbl || /^pf-bbl-/.test(bbl.id))) {
@@ -364,6 +404,45 @@ var GSX_MPFC = Object.assign({}, GSX_MPF, {
   slots: [139.8, 149.8], slotW: [4.6, 4.6],
   pad: [[3.9, -102.6], [3.6, -104.5], [3.7, -107.6], [4.4, -109.2, 0.6], [6.0, -110.1], [20.0, -111.4], [38.0, -112.9, 1.0], [43.5, -112.9, 1.0], [45.0, -111.7, 0.8], [45.2, -107.0], [44.8, -106.3]]
 });
+// the M2.0 Metal's frame (S&W's photos of item 13194, both sides at 6.5 px a mm, laid on the full size's: outline,
+// controls and trigger agree within 0.5 mm): T6 aluminium under Tungsten Gray Cerakote, with a black polymer palmswell
+// wrapping the back strap and the grip's back half and a black polymer front strap insert, both stippled and set in
+// with a thin joint. Milled into the aluminium: flat panels 0.5 mm deep along the upper frame and the dust cover (their
+// outlines traced on both sides, within 0.3 mm; the two sides differ ahead of the trigger) and a crease up the web.
+// None of the polymer frame's grooves but the palmswell's edge along the back strap, no logo box (S&W's logo and the
+// warning in the first panel are not drawn), the left stop's recess shorter and no pocket under the take-down lever.
+var GSX_MPFM = Object.assign({}, GSX_MPF, {
+  metal: 1,
+  grooves: [GSX_MPF.grooves[0]],
+  logo: null, win: [],
+  // the palmswell: its top from the web's back (16.85, -36.45) to the stipple's front corner, its front edge (the two
+  // photos' mean, within 0.3), its foot at -109.4 over the aluminium heel; behind the back strap the line runs
+  // outside the frame
+  ins: [[-15, -36.45, "c"], [16.85, -36.45], [22.5, -39.45], [28.15, -42.5], [30.65, -45.0], [32.6, -47.5], [34.1, -50.0], [35.35, -52.5], [36.3, -55.0], [37.0, -57.5], [37.55, -60.0],
+    [37.75, -62.5], [37.8, -65.0], [37.6, -67.5], [37.1, -70.0], [36.5, -72.5], [35.6, -75.0], [34.4, -77.5], [32.9, -80.0], [31.05, -82.5], [28.7, -85.0], [25.6, -87.5], [21.35, -90.0],
+    [15.1, -92.5], [11.0, -95.0], [8.1, -97.5], [5.9, -100.0], [4.3, -102.5], [3.15, -105.0], [2.3, -107.5], [1.2, -108.9], [0.0, -109.4], [-15, -109.4, "c"]],
+  // the front strap insert: its top under the trigger guard, out past the strap, its foot over the well's lip, its
+  // rear edge
+  fs: [[52.0, -61.5], [56.0, -61.5], [58.0, -62.0], [61.5, -62.6, "c"], [61.5, -113.5, "c"], [44.7, -111.8], [42.0, -111.3], [40.0, -110.8], [38.0, -110.55], [36.0, -109.8], [33.5, -107.5],
+    [32.0, -105.0], [31.4, -102.5], [31.45, -100.0], [32.2, -97.5], [33.85, -95.0], [36.5, -92.5], [38.85, -90.0], [40.6, -87.5], [42.3, -85.0], [43.75, -82.5], [45.0, -80.0], [46.0, -77.5],
+    [46.8, -75.0], [47.5, -72.5], [48.0, -70.0], [48.3, -67.5], [48.7, -65.0], [50.4, -62.5]],
+  // the crease up the web, from the beavertail's underside to the palmswell's top (a dark line on both photos)
+  crease: [[11.0, -22.2], [13.0, -23.6], [15.0, -24.9], [17.0, -26.0], [19.0, -27.0], [21.0, -28.1], [23.0, -29.7], [24.2, -31.0], [25.4, -33.0], [26.1, -35.0], [26.4, -37.0], [26.35, -39.0], [26.2, -41.3]],
+  // the milled panels, s the side (1 right, -1 left): the long one behind the stop (its rear end round, its foot
+  // falling forward; it ends 2.6 mm further forward on the right), the right's short one ahead of the stop and the
+  // left's between stop and take-down lever (both raked at their rear), the long one over the locking block (its foot
+  // stepped up round the block's pin; on the left from the take-down lever's front), the dust cover's to 163
+  pan: [
+    { s: 1, p: [[13.85, -13.85, 2.45], [47.9, -13.85, 1.0], [47.9, -22.7, 2.0], [13.85, -18.75, 2.4]] },
+    { s: -1, p: [[13.85, -13.85, 2.45], [45.3, -13.85, 1.0], [45.3, -22.4, 2.0], [13.85, -18.75, 2.4]] },
+    { s: 1, p: [[74.9, -13.9, 0.5], [85.8, -13.9, 0.8], [85.8, -22.1, 2.0], [72.75, -22.1, 0.8], [72.75, -19.5, 1.5]] },
+    { s: -1, p: [[72.1, -13.95, 0.8], [79.3, -13.95, 0.8], [76.7, -22.2, 1.0], [69.0, -22.2, 1.0]] },
+    { s: 1, p: [[89.5, -13.9, 1.2], [123.2, -13.9, 1.5], [123.2, -21.5, 1.5], [108.5, -21.55, 0.6], [107.5, -20.5, 0.8], [101.0, -20.5, 0.8], [100.0, -21.7, 0.6], [89.5, -21.85, 1.5]] },
+    { s: -1, p: [[104.3, -13.95, 0.8], [123.0, -13.95, 1.5], [123.0, -21.5, 1.5], [108.6, -21.55, 0.6], [107.6, -19.95, 0.8], [104.3, -19.95, 0.5]] },
+    { s: 1, p: [[133.0, -13.85, 1.5], [163.0, -13.85, 2.0], [163.0, -19.7, 2.0], [133.0, -19.7, 1.5]] },
+    { s: -1, p: [[133.0, -13.85, 1.5], [163.0, -13.85, 2.0], [163.0, -19.7, 2.0], [133.0, -19.7, 1.5]] }
+  ]
+});
 // a band 2w wide round an open line of points, as a closed loop for GSXS.shape
 function gsxMpBand(pts, w) {
   var L = [], R = [], n = pts.length;
@@ -407,12 +486,16 @@ function gsxMpTag(t) {
   var c = !!GSX_MP.cpt[id];
   try { var f = pT(t); if (!f || !(c ? /^pf-fr-compact/ : /^pf-fr-full/).test(f.id)) return ""; } catch (e) { return ""; }
   var pk = t.picks || {};
-  // the frame and the slide length ride in the tag ("mp180.4/", "mpc165/"), which keys the frame's cache and reaches
-  // gsxMpFrame
-  return pk.baseplate || pk.magwell ? "" : "mp" + (c ? "c" : "") + GSX_MP.len[id] + "/";
+  // the frame and the slide length ride in the tag ("mp180.4/", "mpc165/", "mpm180.4/" for the Metal), which keys the
+  // frame's cache and reaches gsxMpFrame
+  return pk.baseplate || pk.magwell ? "" : "mp" + (c ? "c" : GSX_MP.metal[id] ? "m" : "") + GSX_MP.len[id] + "/";
 }
 // the frame table a tag or a firearm names
-function gsxMpQ(t) { return /^mpc/.test(String(t && t.gk || "")) || (t && GSX_MP.cpt[t.firearmId]) ? GSX_MPFC : GSX_MPF; }
+function gsxMpQ(t) {
+  var g = String(t && t.gk || ""), id = t && t.firearmId;
+  if (/^mpc/.test(g) || (id && GSX_MP.cpt[id])) return GSX_MPFC;
+  return /^mpm/.test(g) || (id && GSX_MP.metal[id]) ? GSX_MPFM : GSX_MPF;
+}
 function gsxMpFrame(t) {
   var P = GSX_PS, Q = gsxMpQ(t), K = gsxGk(), c = P.fTop, F = Q.F;
   var gf = gsxTab(Q.gf), gb = gsxTab(Q.gb);
@@ -475,17 +558,27 @@ function gsxMpFrame(t) {
     },
     b: [-12, -135, -hzM - 5, 75, c + 6, hzM + 5]
   });
+  var wellC = cuts[cuts.length - 1];
   // the channel the slide's underside runs in, the slot the trigger hangs through
   cuts.push(GSXS.box(1.6, 127, -21.4, c + 6, -8.2, 8.2, 0.7), GSXS.box(120, F + 6, -20.6, c + 6, -8.2, 8.2, 0.7));
   cuts.push(GSXS.box(71.2, 92.6, -40.5, -17.6, -3.6, 3.6, 0.6));
   // recesses: the slide stop lever's on both sides, the take-down lever's on the left; the magazine release's dish
   var rec = function (pts, side, d, rd) { var sh = gsxShape(pts, 0, 0.3); return GSXS.extrude(sh, 3, rd || 0.9, side * (hwB + 3 - d)); };
-  cuts.push(rec([[49.2, -11.0, 0.5], [74.2, -11.0, 0.5], [74.2, -15.0, 1.5], [69.0, -22.7, 2.5], [49.2, -22.7, 2.5]], -1, 0.9));
-  cuts.push(rec([[50.5, -11.0, 0.5], [67.6, -11.0, 0.5], [67.6, -21.6, 2.0], [50.5, -21.6, 2.0]], 1, 0.8));
-  cuts.push(rec([[78.6, -11.0, 0.5], [106.2, -11.0, 0.5], [106.2, -21.4, 3.0], [92.4, -25.6, 2.0], [78.6, -25.6, 2.0]], -1, 0.9));
+  if (Q.metal) {
+    // the Metal's (S&W's photos of item 13194): the left stop's recess ends at 65.4 (the lever's arm runs inside the
+    // aluminium), the take-down lever's fits round the lever with no pocket under it
+    cuts.push(rec([[50.2, -11.0, 0.5], [65.4, -11.0, 0.5], [65.4, -21.85, 2.0], [50.2, -21.85, 2.0]], -1, 0.9));
+    cuts.push(rec([[50.5, -11.0, 0.5], [67.6, -11.0, 0.5], [67.6, -21.6, 2.0], [50.5, -21.6, 2.0]], 1, 0.8));
+    cuts.push(rec([[79.65, -11.0, 0.5], [104.0, -11.0, 0.5], [104.0, -21.0, 3.0], [79.65, -21.0, 1.5]], -1, 0.9));
+  } else {
+    cuts.push(rec([[49.2, -11.0, 0.5], [74.2, -11.0, 0.5], [74.2, -15.0, 1.5], [69.0, -22.7, 2.5], [49.2, -22.7, 2.5]], -1, 0.9));
+    cuts.push(rec([[50.5, -11.0, 0.5], [67.6, -11.0, 0.5], [67.6, -21.6, 2.0], [50.5, -21.6, 2.0]], 1, 0.8));
+    cuts.push(rec([[78.6, -11.0, 0.5], [106.2, -11.0, 0.5], [106.2, -21.4, 3.0], [92.4, -25.6, 2.0], [78.6, -25.6, 2.0]], -1, 0.9));
+  }
   cuts.push(GSXS.ellipsoid(59.0, -52.2, -(wf(59, -52.2) + 4.0), 9.0, 6.0, 4.9));
-  // pin holes: the sear housing block's, the trigger's, the locking block's
-  [[6.5, -16.5, 1.6], [85.5, -19.5, 1.45], [103.2, -22.9, 1.7]].forEach(function (q) { cuts.push(GSXS.cyl("z", -20, 20, q[0], q[1], q[2])); });
+  // pin holes: the sear housing block's, the trigger's, the locking block's (their rings' centres on S&W's photos of
+  // three M2.0s, both sides of each: 8.0, 87.4 and 104.4 within 0.4 mm; they had been drawn at the rings' rear edges)
+  [[8.0, -16.5, 1.6], [87.4, -19.5, 1.45], [104.4, -22.9, 1.7]].forEach(function (q) { cuts.push(GSXS.cyl("z", -20, 20, q[0], q[1], q[2])); });
   // the rail: a narrow groove along each side over its lip (a dark line at -23.1 over the lip's lit top in all four of
   // S&W's photos), the lip, a chamfer and the sloped face under it; the cross slots
   var lipW = 10.6, flo = 9.6, db = -28.9;
@@ -495,6 +588,9 @@ function gsxMpFrame(t) {
   Q.slots.forEach(function (s0, i) { cuts.push(GSXS.box(s0, s0 + Q.slotW[i], db - 3, -26.0, -hwD - 3, hwD + 3, 0.3)); });
   // the dust cover's panels, 0.5 mm deep with crisp walls (a sharp dark outline in the photos)
   [1, -1].forEach(function (sd) { Q.win.forEach(function (r) { cuts.push(rec([[r[0], r[3], 1.0], [r[1], r[3], 1.0], [r[1], r[2], 1.0], [r[0], r[2], 1.0]], sd, 0.5 + (hwB - hwD), 0.35)); }); });
+  // the Metal's milled panels, 0.5 mm deep, each on its own side (on the dust cover from its narrower face)
+  // (their edges rounded 0.7: at 0.35 the 0.6 mm mesh left the sloped edges dented)
+  if (Q.metal) Q.pan.forEach(function (pn) { cuts.push(rec(pn.p, pn.s, 0.5 + (pn.p[0][0] > 128 ? hwB - hwD : 0), 0.7)); });
   // the relief scoops, 1.2 mm deep at their middle, their outline the arch in the photos
   var rl = Q.relief, yb = Q.bot[0][1] + (rl[0] - Q.bot[0][0]) * (Q.bot[1][1] - Q.bot[0][1]) / (Q.bot[1][0] - Q.bot[0][0]);
   [1, -1].forEach(function (sd) { cuts.push(GSXS.ellipsoid(rl[0], yb - 0.5, sd * (wf(rl[0], yb + 1.5) + 1.8), rl[1] / 1.6, (rl[2] + 0.5) / 0.8, 3.0)); });
@@ -502,22 +598,44 @@ function gsxMpFrame(t) {
   // the grip's grooves, cut into the surface along their lines; the logo's box sunk 0.3 mm
   var bands = Q.grooves.map(function (g) { return gsxMpBand(g.p, g.w); }), fr0 = frame;
   var gcut = bands.map(function (B, i) { var dd = Q.grooves[i].d; return { f: function (x, y, z) { return Math.max(B.d(x, y), -dd - fr0.f(x, y, z)); }, b: [B.b[0] - 1, B.b[1] - 1, -20, B.b[2] + 1, B.b[3] + 1, 20] }; });
-  var lg = Q.logo, LB = gsxShape([[lg[0], lg[2], 1.5], [lg[1], lg[2], 1.5], [lg[1], lg[3], 1.5], [lg[0], lg[3], 1.5]], 0, 0.25);
-  gcut.push({ f: function (x, y, z) { return Math.max(LB.d(x, y), -0.3 - fr0.f(x, y, z)); }, b: [lg[0] - 1, lg[2] - 1, -20, lg[1] + 1, lg[3] + 1, 20] });
+  var lg = Q.logo, LB = lg ? gsxShape([[lg[0], lg[2], 1.5], [lg[1], lg[2], 1.5], [lg[1], lg[3], 1.5], [lg[0], lg[3], 1.5]], 0, 0.25) : null;
+  if (LB) gcut.push({ f: function (x, y, z) { return Math.max(LB.d(x, y), -0.3 - fr0.f(x, y, z)); }, b: [lg[0] - 1, lg[2] - 1, -20, lg[1] + 1, lg[3] + 1, 20] });
   frame = GSXS.sub(frame, 0.2, ...gcut);
+  // the Metal's crease up the web and the joint round the polymer palmswell and front strap, 0.3 mm deep and blended
+  // round (none inside the magazine well: wl > 0 within 0.4 mm of it; at 1.2 the front strap's thin corners came out
+  // aluminium)
+  var insD = null, insS = null, wl = function (x, y, z) { return 0.4 - wellC.f(x, y, z); };
+  if (Q.metal) {
+    var SI = GSXS.shape(gsxCurve(Q.ins, true, 0.5), 0.3), SF = GSXS.shape(gsxCurve(Q.fs, true, 0.5), 0.3), CB = gsxMpBand(Q.crease, 0.45);
+    insD = function (x, y) { return Math.min(SI.d(x, y), SF.d(x, y)); };
+    insS = function (x, y, z) { return Math.max(insD(x, y), wl(x, y, z)); };
+    frame = GSXS.sub(frame, 0.45,
+      { f: function (x, y, z) { return Math.max(CB.d(x, y), -0.3 - fr0.f(x, y, z), wl(x, y, z)); }, b: [CB.b[0] - 1, CB.b[1] - 1, -20, CB.b[2] + 1, CB.b[3] + 1, 20] },
+      { f: function (x, y, z) { return Math.max(Math.abs(insD(x, y)) - 0.4, -0.3 - fr0.f(x, y, z), wl(x, y, z)); }, b: [-10, -115, -20, 63, -35, 20] });
+  }
   // ---- S&W's aggressive stipple over the grip below the web and the thumb rest, off the grooves, the logo's box,
   // the rim round the well and the frame ahead of the thumb rest's panel
   var SM = Q.smooth ? gsxShape(Q.smooth, 0, 0.25) : null;
   var tex = function (x, y, z, nx, ny, nz) {
+    if (insD) {
+      // the Metal: S&W's stipple on the polymer palmswell and front strap only, off their joint and the palmswell's edge
+      var di = insD(x, y);
+      if (di > -0.6 || gsxGT(x, y) > tb(gsxGE(x, y)) - Q.rimS || wl(x, y, z) > 0) return null;
+      if (bands[0].d(x, y) < Q.grooves[0].s - Q.grooves[0].w) return null;
+      return [1, 0, 0.95, Math.min(1, (-0.6 - di) / 0.8)];
+    }
     if (y > -37.5) return null;
     var tt = gsxGT(x, y), ee = gsxGE(x, y);
     if (tt > tb(ee) - Q.rimS || tt < 14) return null;
     if (y > -58.6 && x > 52.6) return null;
-    if (LB.d(x, y) < 0.4) return null;
+    if (LB && LB.d(x, y) < 0.4) return null;
     if (SM && SM.d(x, y) < 0) return null;
     for (var i = 0; i < bands.length; i++) if (bands[i].d(x, y) < Q.grooves[i].s - Q.grooves[i].w) return null;
     return [1, 0, 0.95, Math.min(1, (tb(ee) - Q.rimS - tt) / 1.5, (-37.5 - y) / 1.5)];
   };
+  // the Metal's frame meshed once (on a 0.5 mm grid: at 0.6 the panels' sloped edges came out dented) and split into
+  // the black polymer inserts and the aluminium, the stipple kept
+  if (insS) return gsxPart().split("polymer", "frame", frame, 0.5, { lip: 1.3, tex: tex, keepTx: 1 }, insS).out();
   return gsxPart().sdf("frame", frame, 0.6, { lip: 1.3, tex: tex }).out();
 }
 // ---- the frame's parts
@@ -553,10 +671,11 @@ function gsxMpTrigger() {
   return [{ geo: gsxMergeGeos(gs), mat: "polymer" }].concat(b.build());
 }
 // the slide stop: on the left its ridged pad and the arm forward to its pin, on the right the ambidextrous pad
-function gsxMpStop() {
+function gsxMpStop(metal) {
   var b = new U(), w = GSX_PS.fwB, y;
   b.add("black", q(N([[52.0, -12.4, 1.2], [63.8, -12.4, 0.8], [63.8, -19.8, 1.0], [52.0, -19.8, 1.6]], 0.6), -(w + 1.0), -(w - 1.0), 0.5, 2));
-  b.add("black", q(N([[63.0, -16.3, 0.5], [70.6, -16.3, 1.0], [72.8, -18.4, 2.0], [70.6, -20.6, 1.0], [63.0, -20.6, 0.5]], 0.4), -(w + 0.4), -(w - 1.0), 0.3, 2));
+  // (on the Metal the arm runs inside the aluminium: none of it shows in S&W's photos)
+  if (!metal) b.add("black", q(N([[63.0, -16.3, 0.5], [70.6, -16.3, 1.0], [72.8, -18.4, 2.0], [70.6, -20.6, 1.0], [63.0, -20.6, 0.5]], 0.4), -(w + 0.4), -(w - 1.0), 0.3, 2));
   for (y = -13.6; y > -19.2; y -= 1.2) b.add("black", z(52.8, 63.0, y - 0.32, y + 0.32, -(w + 1.42), -(w + 0.9), 0.2));
   b.add("black", q(N([[51.2, -12.4, 1.0], [67.0, -12.4, 1.0], [67.0, -21.1, 1.6], [51.2, -21.1, 1.6]], 0.6), w - 0.9, w + 0.7, 0.5, 2));
   for (y = -13.8; y > -20.2; y -= 1.3) b.add("black", z(52.2, 66.0, y - 0.35, y + 0.35, w + 0.5, w + 1.05, 0.2));
@@ -580,7 +699,7 @@ function gsxMpRelease() {
 // pins through the frame: the sear housing block's, the trigger's, the locking block's
 function gsxMpPins() {
   var b = new U();
-  [[6.5, -16.5, 1.5, 13.0], [85.5, -19.5, 1.35, 13.65], [103.2, -22.9, 1.6, 13.65]].forEach(function (n) { var r = n[2], h = n[3]; b.add("black", gsxTurnZ([[-h, 0], [-h, r - 0.3], [-h + 0.3, r], [h - 0.3, r], [h, r - 0.3], [h, 0]], n[0], n[1], 18)); });
+  [[8.0, -16.5, 1.5, 13.0], [87.4, -19.5, 1.35, 13.65], [104.4, -22.9, 1.6, 13.65]].forEach(function (n) { var r = n[2], h = n[3]; b.add("black", gsxTurnZ([[-h, 0], [-h, r - 0.3], [-h + 0.3, r], [h - 0.3, r], [h, r - 0.3], [h, 0]], n[0], n[1], 18)); });
   return b.build();
 }
 // S&W's magazine base pad, its lip standing forward under the well's flare
@@ -598,8 +717,11 @@ function gsxMpFrameParts(P, t) {
   var cache = function (k, fn) { return H("pistol/mp/" + k, function () { return gsxMpTry(k, fn); }); };
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
   var uid = function (p) { return (p && p.geo && p.geo[0] && p.geo[0].geo && p.geo[0].geo.uuid) || "x"; };
-  var tr = Ko(t, "trigger"); if (!tr || /^gx-tr-factory$/.test(tr.id)) put("trigger", cache("trigger", gsxMpTrigger));
-  if (!Ko(t, "controls")) { put("slide-stop", cache("stop", gsxMpStop)); put("slide-lock", cache("takedown", gsxMpTakedown)); }
+  // (the Metal's factory trigger, listed flat-faced, is the same hinged trigger in S&W's photos: outline, pocket,
+  // pins and safety within 0.5 mm of the drawn one)
+  var mt = !!GSX_MP.metal[t.firearmId], tr = Ko(t, "trigger");
+  if (!tr || /^gx-tr-factory$/.test(tr.id) || (mt && tr.id === "gx-tr-factory-flat")) put("trigger", cache("trigger", gsxMpTrigger));
+  if (!Ko(t, "controls")) { put("slide-stop", cache(mt ? "stop/m" : "stop", function () { return gsxMpStop(mt); })); put("slide-lock", cache("takedown", gsxMpTakedown)); }
   put("mag-catch", cache("release", gsxMpRelease));
   put("frame-pins", cache("pins", gsxMpPins));
   var Q = gsxMpQ(t), qk = Q === GSX_MPFC ? "c/" : "", mg = by("magazine");
@@ -613,5 +735,40 @@ function gsxMpFrameParts(P, t) {
   var fr = by("frame");
   if (fr && fr.geo) { var g1 = fr.geo; fr.geo = H("pistol/mp/ridge/" + uid(fr), function () { return g1.concat(gsxMpTry("ridges", function () { return gsxGkRidges(2.0, Q.F - 9.8); }) || []); }); }
 }
+// before an M2.0 Metal opens (hook on the base app's Om, with gsxFitPrep): S&W's colours for item 13194, the slide and
+// the aluminium frame in Tungsten Gray Cerakote, the barrel black (Armornite); the colour joins the striker pistol's
+// slide and frame zones
+function gsxMpPrep(def, faId) {
+  try {
+    if (!GSX_MP.metal[faId]) return null;
+    var fa = typeof cr === "function" ? cr(faId) : null;
+    if (fa && !fa.gsxMpFin) { fa.finishes = Object.assign({}, fa.finishes || {}, { slide: "tungstengray", frame: "tungstengray", barrel: "nitride" }); fa.gsxMpFin = 1; }
+  } catch (e) {}
+  return null;
+}
+try { if (typeof GSX_FEAT_ZONES !== "undefined") { var z1 = GSX_FEAT_ZONES.pistol || (GSX_FEAT_ZONES.pistol = {}); z1.slide = (z1.slide || []).concat(["tungstengray"]); z1.frame = (z1.frame || []).concat(["tungstengray"]); } } catch (e) {}
+// the parts' words where S&W's frame is drawn: the hinged trigger and the take-down lever on every M2.0, the Metal's
+// aluminium frame (S&W's page for item 13194)
+var GSX_MPW = {
+  trigger: ["Trigger", "S&W's hinged trigger: its lower half has to hinge back before the trigger will move, so pressure on the top of the shoe alone does not fire it."],
+  "slide-lock": ["Take-down lever", "On the left above the trigger. With the gun unloaded and the slide locked back, it turns down to let the slide off the frame."]
+};
+var GSX_MPWM = {
+  frame: [null, "T6 aluminium frame in Tungsten Gray Cerakote: the serialised part, and legally the firearm. The black polymer palmswell (one of four sizes) and front strap carry the stipple; the rail is machined in."]
+};
+function gsxMpWords(P, t) {
+  var mt = !!GSX_MP.metal[t.firearmId], W = mt ? Object.assign({}, GSX_MPW, GSX_MPWM) : GSX_MPW, tr = Ko(t, "trigger");
+  // (the trigger's words where the drawn trigger stands: gsxMpFrameParts)
+  var own = !tr || tr.id === "gx-tr-factory" || (mt && tr.id === "gx-tr-factory-flat");
+  P.forEach(function (p) {
+    var w = p && W[p.key];
+    if (!w) return;
+    if (p.key === "trigger" && !own) return;
+    if (p.key === "slide-lock" && Ko(t, "controls")) return;
+    if (w[0]) p.name = w[0];
+    p.blurb = w[1];
+    if (p.key === "trigger") p.gsxOwnBlurb = true;
+  });
+}
 // test hook (automated browsers only): the M&P builders, to measure their shapes
-try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMp = { T: GSX_MPT, F: GSX_MPF, FC: GSX_MPFC, trigger: gsxMpTrigger, stop: gsxMpStop, takedown: gsxMpTakedown, release: gsxMpRelease, pins: gsxMpPins, base: gsxMpBase, frame: gsxMpFrame, tag: gsxMpTag }; } catch (e) {}
+try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMp = { T: GSX_MPT, F: GSX_MPF, FC: GSX_MPFC, FM: GSX_MPFM, rearM: gsxMpRearM, frontM: gsxMpFrontM, trigger: gsxMpTrigger, stop: gsxMpStop, takedown: gsxMpTakedown, release: gsxMpRelease, pins: gsxMpPins, base: gsxMpBase, frame: gsxMpFrame, tag: gsxMpTag }; } catch (e) {}
