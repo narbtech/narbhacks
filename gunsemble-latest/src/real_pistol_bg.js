@@ -227,6 +227,7 @@ function gsxBgFlutes() {
     var n = R.x5.length;
     R.x5.forEach(function (x5, k) { list.push({ x5: x5, sl: R.sl, cw: 1 / Math.sqrt(1 + R.sl * R.sl), yk: R.yk, yb: R.yb[0] + R.yb[1] * k, r: R.r, L: k < n - 1 ? R.x5[k + 1] - x5 : F.Ll, wv: R.wv }); });
   });
+  // (lin: the CSX's floors fall straight from the crest to the rear wall, S&W's photographs reading them evenly lit)
   var D = F.d, u1 = F.u1, e = F.e, rf = F.rf, kk = 0.2;
   var smin = function (a, b, k) { var h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
   return { f: function (x, y, z) {
@@ -239,12 +240,25 @@ function gsxBgFlutes() {
       if (c.wv) { var wa = 2 * Math.PI * (ys - c.wv[2]) / c.wv[1]; u -= c.wv[0] * Math.sin(wa); var sw = c.sl + c.wv[0] * 2 * Math.PI / c.wv[1] * Math.cos(wa); cw = 1 / Math.sqrt(1 + sw * sw); }
       if (u < -1.5 || u > L + 1) continue;
       // (beyond L, and under the foot, the floor rises clear of the side so the side there is left untouched)
-      var uc = Math.max(0, Math.min(u, L)), ud = Math.max(0, u), t = ud < u1 ? 0 : (ud - u1) / (L - u1), da = D * (1 - t * t), dda = ud < u1 ? 0 : -2 * D * t / (L - u1);
+      var uc = Math.max(0, Math.min(u, L)), ud = Math.max(0, u), t = ud < u1 ? 0 : (ud - u1) / (L - u1), da = F.lin ? D * (1 - t) : D * (1 - t * t), dda = ud < u1 ? 0 : F.lin ? -D / (L - u1) : -2 * D * t / (L - u1);
+      if (F.rnd) {
+        // (the CSX's scoops: a half round across the scoop at each end, the floor rising to the side under yb + lift and
+        // over yt - lift; the lift's slope held to 4 where it stands upright, for the field's scale only)
+        var Rp = L / 2, w0 = uc - Rp, hh = Math.sqrt(Math.max(1e-4, Rp * Rp - w0 * w0)), lift = Rp - hh, dl = Math.max(-4, Math.min(4, w0 / hh));
+        var s = (y - c.yb - lift) / e, q = s >= 1 ? 1 : s <= 0 ? 0 : 1 - (1 - s) * (1 - s), dq = s >= 1 || s <= 0 ? 0 : 2 * (1 - s) / e;
+        var st = (F.yt - lift - y) / e, qt = st >= 1 ? 1 : st <= 0 ? 0 : 1 - (1 - st) * (1 - st), dqt = st >= 1 || st <= 0 ? 0 : 2 * (1 - st) / e;
+        var qu = -dq * dl, qy = dq;
+        if (qt < q) { q = qt; qu = -dqt * dl; qy = -dqt; }
+        var dep = da * q - 0.4 * (1 - q), gu = dda * q + (da + 0.4) * qu, gy = (da + 0.4) * qy;
+      } else {
       var wr = uc < c.r ? 1 - uc / c.r : 0, cr = c.r * wr * wr, wf = uc > L - rf ? (uc - (L - rf)) / rf : 0, cf = rf * wf * wf;
       var fb = c.yb + Math.max(cr, cf), dfb = cr >= cf ? -2 * wr : 2 * wf;
       var s = (y - fb) / e, q = s >= 1 ? 1 : s <= 0 ? 0 : 1 - (1 - s) * (1 - s), dq = s >= 1 || s <= 0 ? 0 : 2 * (1 - s) / e;
       var dep = da * q - 0.4 * (1 - q), gu = dda * q - (da + 0.4) * dq * dfb, gy = (da + 0.4) * dq;
-      var v = Math.max(-u * cw, (hw - dep - az) / Math.sqrt(1 + gu * gu + gy * gy));
+      }
+      // (dft: the rear walls drawn out a little toward the floor, so that a side view does not meet them edge on, where the
+      // rasteriser dots their slivers along the crest; S&W's walls read as a fine dark line, not a face)
+      var v = Math.max(F.dft ? (F.dft * (hw - az) - u) * cw / Math.sqrt(1 + F.dft * F.dft) : -u * cw, (hw - dep - az) / Math.sqrt(1 + gu * gu + gy * gy));
       best = smin(best, v, kk);
     }
     return best;

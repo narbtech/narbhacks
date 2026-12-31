@@ -248,6 +248,8 @@ function gsxMpPost(res, t) {
   // the Bodyguard 2.0 (real_pistol_bg.js) and the Bodyguard 380 (real_pistol_bo.js)
   if (typeof gsxBgPost === "function" && gsxBgPost(res, t)) return;
   if (typeof gsxBoPost === "function" && gsxBoPost(res, t)) return;
+  // the CSX (real_pistol_csx.js)
+  if (typeof gsxCsxPost === "function" && gsxCsxPost(res, t)) return;
   var info = gsxMpInfo(t && t.firearmId);
   if (!info || !res || !res.parts) return;
   var P = res.parts, by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
@@ -398,6 +400,8 @@ function gsxMpTag(t) {
   if (typeof GSX_BG !== "undefined" && GSX_BG.ids[id]) return gsxBgTag(t);
   // the Bodyguard 380 on its factory frame: "bo380/" (real_pistol_bo_frame.js)
   if (typeof GSX_BO !== "undefined" && GSX_BO.ids[id]) return gsxBoTag(t);
+  // the CSX on its factory frame: "csx/" (real_pistol_csx_frame.js)
+  if (typeof GSX_CSX !== "undefined" && GSX_CSX.ids[id]) return gsxCsxTag(t);
   if (!gsxMpInfo(id) || !GSX_MP.len[id]) return "";
   var c = !!GSX_MP.cpt[id];
   try { var f = pT(t); if (!f || !(c ? /^pf-fr-compact/ : /^pf-fr-full/).test(f.id)) return ""; } catch (e) { return ""; }
