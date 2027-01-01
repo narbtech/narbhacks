@@ -10,9 +10,9 @@
 // scales: each a wall facing forward, 0.85 mm deep where it meets the face ahead of it, a shallow scoop that runs back
 // out nearly to the flat at the next wall (S&W's top view shows the steps in the slide's outline), 4.58 mm apart: seven waves at the rear
 // (leaning 21 degrees, rippling 0.36 mm), and at the front two rows of six arcs, the upper row running up onto the
-// chamfer, the lower one a pitch further back and open at the slide's foot. Ahead of the port the side above a crease
-// 3.8 mm under the bore leans in toward the top, and the nose is bevelled back 15.9 mm along the slide's foot, the
-// bevel's edge sweeping forward toward the top. The tall steel sights of the Optics Ready models (rear 9.2 mm above
+// chamfer, the lower one a pitch further back and open at the slide's foot. From the nose back to a rounded end at 54.4 mm the
+// flank is set in 1.8 mm over a cove from a crisp edge 6.4 mm under the bore (GSX_MP.relief), and the nose is bevelled
+// back 15.9 mm along the slide's foot, the bevel's edge sweeping forward toward the top. The tall steel sights of the Optics Ready models (rear 9.2 mm above
 // the slide, front 7.8 mm), the long extractor, and the optic cover plate's moulded texture are S&W's.
 // The 3.6 in Compact (12-29, S&W's photos of items 13571 and 13570, 7.19 px/mm, scale found by matching the parts the
 // two guns share): the same slide and frame back to front as far as the ejection port's front and the dust cover's
@@ -27,15 +27,33 @@ var GSX_MP = {
   cpt: { "smith-wesson-mp9-m2-compact-optics-ready": 1, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 1 },   // on the compact frame
   metal: { "smith-wesson-mp9-m2-metal": 1, "smith-wesson-mp9-m2-metal-threaded": 1 },   // on S&W's aluminium frame (GSX_MPFM), with its own lower sights and a black optic plate
   tall: { "smith-wesson-mp9-m2-metal-threaded": "t" },   // a Metal with the tall sights (S&W's photos of item 14162), its rear's own front
-  top: 10.5, chY: 6.0, chZ: 7.8,       // section: the flats up to 6.0, chamfers to 7.8 from the centre line at the top
+  // section: the flats up to chY, convex chamfers through chM (z, y, round) to the top flat chZ off the centre line.
+  // Behind the relief all four of S&W's side photos end the flats at 4.15 (3.9 to 4.25; it had been drawn at 6.0);
+  // chM keeps the old chamfer from the relief's line up (7.55 to 7.95 on the photos)
+  top: 10.5, chY: 4.15, chM: [10.95, 7.64, 2.0], chZ: 7.8,
   rear: [-0.75, 4.6],                  // the rear face: x at its foot (under the flats) and at the top
   D: 0.85, p: 4.58,                    // serrations: the step at each wall, and the pitch
   rs: { x0: 8.7, n: 7, yc: 2.0, lean: 0.39, A: 0.36, lam: 5.8, ph: -0.9, top: 6.4 },
   fu: { b: 40.4, n: 6, bot: -1.3, top: 8.7, tab: [[-1.3, 2.4], [-0.8, 1.6], [-0.2, 0.9], [0.4, 0.5], [1.0, 0.2], [1.6, 0], [2.2, 0], [2.8, 0.1], [3.5, 0.3], [4.1, 0.6], [4.7, 1.1], [5.3, 1.8], [5.9, 2.3], [8.7, 2.4]] },
   fl: { b: 45.3, n: 6, top: -4.6, tab: [[-12, 0], [-10.6, 0], [-10.0, 0.1], [-9.4, 0.2], [-8.7, 0.3], [-8.1, 0.6], [-7.5, 1.2], [-6.9, 1.8], [-6.3, 2.3], [-4.6, 2.4]] },
-  crease: [-3.8, 0.045, 60, 95],       // above the crease the side leans in this much per mm, growing from 60 to 95 mm
-  bev: [15.9, 11.5, 10.8],             // nose bevel: from 15.9 mm behind the nose at the crease and under it, its edge 11.5 mm further forward 10.8 mm higher
-  port: { x0: 76, x1: 105, y: -3.0, r: 2.0, over: -2.0 },
+  // the relief along each side (S&W's side photos of items 13564 and 14162, both sides, each photo's heights scaled to
+  // its own slide top and foot): the flank set in d from a crisp edge 6.4 mm under the bore (6.15 to 6.55), from the
+  // nose back to a rounded end at 54.4 mm (out: the edge, traced on three photos to about 1 mm, up to the chamfer's
+  // foot). It ramps in over a cove S tall along the foot (the photos' shading fades 2.0 to 2.5 under the bore) and
+  // S / k long at the rear end and up the chamfer (the shading at mid-height fades by 62 mm; S&W's top photo shows the
+  // set-in flank's edge from 62 to 65 mm on; the chamfer's foot, traced on the photos, rises to 7.6 within 0.4 mm of
+  // the ramp's line). d: 1.6 to 2.4 from the top photo's band and the chamfer's line. (It replaces a 2.6 degree lean
+  // above 3.8 mm under the bore that no render showed.)
+  relief: { d: 1.8, S: 4.0, k: 0.5, out: [[64.0, -6.4], [61.6, -5.8], [60.0, -5.3], [58.8, -4.8], [57.6, -4.3], [56.4, -3.8],
+    [55.6, -3.3], [55.0, -2.8], [54.5, -2.0], [54.4, -1.0], [54.4, 0.5], [54.6, 1.7], [55.2, 2.65], [56.4, 3.65], [56.9, 4.15],
+    [56.9, 20]] },
+  // nose bevel: from 15.9 mm behind the nose at 4 mm under the bore and below (S&W's top photo: the outline narrows
+  // from 15.2 mm back, 2.2 mm a side), its start 4.3 mm further forward 11 mm higher, so that where it passes the
+  // relief's depth it runs from 171 mm at 4 under the bore to 175.3 at 7 above, as on three of S&W's side photos
+  // (171.1 to 175.2; it had been drawn sweeping 11.5 mm forward, which took that line off the nose)
+  bev: [15.9, 4.3, 11.0, -4.0],
+  // the ejection port; its lower edge 4.1 and 4.3 under the bore on S&W's two right photos (the hood shows down to it)
+  port: { x0: 76, x1: 105, y: -4.2, r: 2.0, over: -2.0 },
   ext: [44.0, 76.3, -3.1, 1.1],        // the extractor's seat
   rd: [7.1, 14.8, 7.75],               // the rear sight's dovetail: x, and its floor
   fd: [10.1, 3.1, 9.35],               // the front sight's dovetail: from and to (mm behind the nose), floor
@@ -58,13 +76,30 @@ function gsxMpInfo(id) {
 function gsxMpTry(k, fn) { try { return fn(); } catch (e) { gsxRErr("gsxMp " + k, e); return null; } }
 // how far the side stands in from the flat (mm) at (x, y) on a slide whose nose is at N
 function gsxMpInset(N) {
-  var M = GSX_MP, C = M.crease, B = M.bev;
+  var M = GSX_MP, B = M.bev;
   var ramp = function (d, w) { return d >= w ? d : d <= -w ? 0 : (d + w) * (d + w) / (4 * w); };
   return function (x, y) {
-    var a = y > C[0] ? C[1] * (y - C[0]) * gsxSs(C[2], C[3], x) : 0;
-    var d = x - (N - B[0] + B[1] * gsxSm((y - C[0]) / B[2]));
+    var a = 0, d = x - (N - B[0] + B[1] * gsxSm((y - B[3]) / B[2]));
     if (d > -1.5) a += 0.065 * ramp(d, 1) + 0.275 * (ramp(d, 1) - ramp(d - 5, 1.5));
     return a;
+  };
+}
+// how far the relief sets the side in (mm) at (x, y) on a slide whose nose is at N, and its slope across the edge:
+// [inset, slope]. A concave round of radius rho from the crisp edge (where it meets the flat at te from upright) to the
+// set-in flank: at s inside the edge sin(t) = sin(te) - s / rho, inset d - rho (1 - cos t), slope tan t (the steepest,
+// across the foot). s is measured with the slide's length squeezed k times about the rear end, so the ramp runs S / k
+// along the slide
+function gsxMpRelief(N) {
+  var R = GSX_MP.relief, d = R.d, S = R.S, te = 2 * Math.atan(d / S), rho = S / Math.sin(te), se = Math.sin(te), o = R.out;
+  var x0 = Math.min.apply(null, o.map(function (q) { return q[0]; })), k = R.k, X = function (x) { return x0 + k * (x - x0); };
+  var sh = gsxShape([[X(N + 30), o[0][1]]].concat(o.map(function (q) { return [X(q[0]), q[1]]; }), [[X(N + 30), o[o.length - 1][1]]]), 0, 0.2);
+  return function (x, y) {
+    if (x < x0 - 0.5 || y < o[0][1] - 0.5) return [0, 0];
+    var s = -sh.d(X(x), y);
+    if (s <= 0) return [0, 0];
+    if (s >= S) return [d, 0];
+    var st = se - s / rho, ct = Math.sqrt(Math.max(1e-6, 1 - st * st));
+    return [d - rho * (1 - ct), st / ct];
   };
 }
 // ---- the slide: S&W's section, the leaning rear face, the nose's bevels and round top edge, scale serrations at the
@@ -74,9 +109,18 @@ function gsxMpInset(N) {
 // fr: the front rows' distances behind the nose and counts ({ u: [b, n], l: [b, n] }), else the full size's
 function gsxMpSlide(N, optic, fr) {
   var S = GSXS, P = GSX_PS, M = GSX_MP, hw = P.hw, top = M.top, bot = P.bot, sm = gsxGkSmax, ins = gsxMpInset(N);
-  var sec = gsxShape([[-hw, bot, 0.45], [hw, bot, 0.45], [hw, M.chY, 0.9], [M.chZ, top, 1.2], [-M.chZ, top, 1.2], [-hw, M.chY, 0.9]], 0, 0.2);
+  var cm = M.chM, sec = gsxShape([[-hw, bot, 0.45], [hw, bot, 0.45], [hw, M.chY, 0.6], [cm[0], cm[1], cm[2]], [M.chZ, top, 1.2], [-M.chZ, top, 1.2],
+    [-cm[0], cm[1], cm[2]], [-hw, M.chY, 0.6]], 0, 0.2);
   var side = gsxShape([[M.rear[0], bot - 0.6, 0.4], [N, bot - 0.6, 0.6], [N, top, 2.2], [M.rear[1], top, 0.9]], 0, 0.2);
-  var sd = function (x, y, z) { return sec.d(Math.abs(z) + ins(x, y), y); };
+  // the section, its flanks cut back by the relief and the nose bevel: both cuts into the full flank, so the deeper
+  // one shows (added, they left 0.15 mm of wall over the barrel's room), and the chamfers and top flat are left as
+  // they are (shifting the whole section for the bevel bent its line back along the chamfer's foot, where S&W's side
+  // photos show it running straight up to the chamfer). The distance is divided by the steeper cut's stretch
+  var rel = gsxMpRelief(N);
+  var sd = function (x, y, z) {
+    var i = ins(x, y), r = rel(x, y), m = Math.max(i, r[0]), a = sec.d(Math.abs(z), y), g = Math.max(r[1], 0.35);
+    return m > 0 ? Math.max(a, (Math.abs(z) + m - hw) / Math.sqrt(1 + g * g)) : a;
+  };
   var body = { f: function (x, y, z) { return sm(sd(x, y, z), side.d(x, y), 0.6); }, b: [M.rear[0] - 0.8, bot - 0.8, -hw - 0.6, N + 0.6, top + 0.6, hw + 0.6] };
   var cs = gsxShape([[-P.chinZ, P.chinY, 3.4], [P.chinZ, P.chinY, 3.4], [P.chinZ, bot + 1.2, 0], [-P.chinZ, bot + 1.2, 0]], 0, 0.2);
   var c0 = N - 9.5, c1 = N - 1.1;
@@ -117,16 +161,25 @@ function gsxMpSlide(N, optic, fr) {
   // the ejection port: through the right wall above its lower edge and over the top to just past the centre line
   var po = M.port, ps = gsxShape([[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
   cuts.push({ f: function (x, y, z) { return Math.max(ps.d(x, y), po.over - z); }, b: [po.x0 - 1, po.y - 1, po.over - 1, po.x1 + 1, 14, hw + 2] });
-  // the long extractor's seat in the right flat
-  var E = M.ext;
-  cuts.push(S.box(E[0], E[1], E[2], E[3], hw - 1.1, hw + 1, 0.25));
+  // the long extractor's seat in the right flat, its rear end a half round, 1.1 mm deep wherever the relief sets the
+  // flank in
+  var E = M.ext, er = (E[3] - E[2]) / 2 - 0.02, es = gsxShape([[E[0], E[2], er], [E[1], E[2], 0.25], [E[1], E[3], 0.25], [E[0], E[3], er]], 0, 0.05);
+  cuts.push({ f: function (x, y, z) { var r = rel(x, y); return Math.max(es.d(x, y), (hw - 1.1 - r[0] - z) / Math.sqrt(1 + r[1] * r[1])); }, b: [E[0] - 0.3, E[2] - 0.3, hw - 3, E[1] + 0.3, E[3] + 0.3, hw + 1] });
   var out = S.sub.apply(null, [S.sub.apply(null, [a, 0.4].concat(cuts)), 0.15].concat(soft));
   return gsxPart().sdf("slide", out, 0.3, { lip: 1.0 }).out();
 }
 // the extractor: a long bar let flush into the right flat, its claw at the port's rear edge
 function gsxMpExtractor() {
-  var hw = GSX_PS.hw, E = GSX_MP.ext;
-  return new U().add("slide", z(E[0] + 0.3, E[1] - 0.3, E[2] + 0.25, E[3] - 0.25, hw - 1.0, hw - 0.07, 0.35), X(E[1] - 3.2, E[1] - 0.2, E[2] + 0.4, E[3] - 0.15, 10.5, hw - 0.9)).build();
+  // its face 0.07 under the flank and set in with it where the relief crosses it (S&W's two right photos show the
+  // relief's edge as a line across the bar at 54 to 56 mm), its rear end a half round (both photos), the claw with it
+  var hw = GSX_PS.hw, E = GSX_MP.ext, rel = gsxMpRelief(GSX_MP.N), sm = gsxGkSmax, y0 = E[2] + 0.25, y1 = E[3] - 0.25, rb = (y1 - y0) / 2 - 0.02;
+  var bar = gsxShape([[E[0] + 0.3, y0, rb], [E[1] - 0.3, y0, 0.35], [E[1] - 0.3, y1, 0.35], [E[0] + 0.3, y1, rb]], 0, 0.05);
+  var claw = GSXS.box(E[1] - 3.2, E[1] - 0.2, E[2] + 0.4, E[3] - 0.15, 7.5, hw, 0);
+  var f = function (x, y, z) {
+    var q = rel(x, y), r = q[0], k = Math.sqrt(1 + q[1] * q[1]);
+    return Math.min(sm(bar.d(x, y), Math.max((hw - 1.0 - r - z) / k, (z - (hw - 0.07 - r)) / k), 0.6), Math.max(claw.f(x, y, z), (10.5 - r - z) / k, (z - (hw - 0.9 - r)) / k));
+  };
+  return gsxPart().sdf("slide", { f: f, b: [E[0], E[2] - 0.5, 7.0, E[1] + 0.5, E[3] + 0.5, hw + 0.5] }, 0.12, { lip: 1.0 }).out();
 }
 // white dots let into a sight's rear face (facing back): [x, y, z] of each, radius
 function gsxMpDots(list, r) {
@@ -265,7 +318,7 @@ function gsxMpFrontM(L) {
 // the Optics Ready cover plate over the optic cut: its sides follow the chamfers, its top moulded rough, two screws
 // (black on the Metal, in the slide's colour on the polymer models, as S&W's photos show them)
 function gsxMpCover(mat) {
-  var x0 = Ds.DECK_X0 + 0.15, x1 = Ds.DECK_X1 - 0.15, M = GSX_MP, zb = GSX_PS.hw - (8.05 - M.chY) / 0.909;
+  var x0 = Ds.DECK_X0 + 0.15, x1 = Ds.DECK_X1 - 0.15, M = GSX_MP, zb = M.chM[0] - (8.05 - M.chM[1]) * (M.chM[0] - M.chZ) / (M.top - M.chM[1]);
   var plate = Pe(N([[-zb, 8.05], [zb, 8.05], [M.chZ, M.top, 1.0], [-M.chZ, M.top, 1.0]], 0.3), x0, x1, 0.3);
   return new U().add(mat || "slide", gsxTex(plate, [1, 0, 0.42])).add("steel", de(1.75, 10.25, 10.7, 36.6, 5.5, 12), de(1.75, 10.25, 10.7, 36.6, -5.5, 12)).build();
 }
@@ -321,8 +374,8 @@ function gsxMpLetters(words, sl, put, nrm, flip) {
 }
 // "M2.0" on the left flat, reading front to rear, in S&W's slanted face
 function gsxMpMarks(L) {
-  var M = GSX_MP.mark, ins = gsxMpInset(L), hw = GSX_PS.hw;
-  return gsxMpLetters([[gsxGkWord("M2.0", "mp"), M.x, M.y]], M.sl, function (x, y) { return [x, y, -(hw - ins(x, y)) - 0.05]; }, [0, 0, -1], true);
+  var M = GSX_MP.mark, ins = gsxMpInset(L), rel = gsxMpRelief(L), hw = GSX_PS.hw;
+  return gsxMpLetters([[gsxGkWord("M2.0", "mp"), M.x, M.y]], M.sl, function (x, y) { return [x, y, -(hw - Math.max(ins(x, y), rel(x, y)[0])) - 0.05]; }, [0, 0, -1], true);
 }
 // "9MM" on the barrel's hood, reading front to rear as seen from the left, the letters' tops to the right
 function gsxMpHood(txt, yTop) {
