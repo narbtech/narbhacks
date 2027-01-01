@@ -66,7 +66,7 @@ var GSX_SP = {
   bore: -0.48, tube: 6.75,             // the bore's height and the tube's radius: the muzzle's silhouette in both S&W side photos
   // the threaded model (S&W item 14095, barrel 3.7 in): its crown 15.24 mm further out, the thread protector's seat,
   // the protector (from, to, radius, front hole), its diamond knurl (diamonds round, pitch along)
-  thr: { muz: 165.69, seat: 158.1, prot: [158.1, 169.9, 7.45, 5.3], kn: [64, 0.72] },
+  thr: { muz: 165.69, seat: 158.1, prot: [158.1, 169.9, 7.45, 5.3], kn: [64, 0.7] },
   // the threaded model is S&W's optics-ready one with night sights (item 14095: "OPTIC READY: YES", "SIGHTS: NIGHT
   // SIGHTS"), its barrel 13.9 mm across where it stands out of the nose (its right and top photos); the Optics Ready
   // model the same slide, plate and sights on the standard barrel (item 13534: "Slide cut for optics", "SIGHTS: NIGHT
@@ -548,12 +548,13 @@ function gsxSpBarrel(g0, bb, thr, tube, rb) {
 function gsxSpProtector() {
   // (its rear face 0.05 mm behind the seat, inside the tube, so no sliver of the thread shows)
   var M = GSX_SP, T = M.thr, P = T.prot, x0 = P[0] - 0.05, x1 = P[1], R = P[2], e = 0.5, i;
-  var turn = function (prof) { var g = gsxTurnZ(prof, 0, 0, 72); g.rotateY(Math.PI / 2); g.translate(0, M.bore, 0); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
+  // (drawn on gsxMpLathe, which knows each face's outside: the base's lathe turned the front piece inside out)
+  var turn = function (prof) { var g = gsxMpLathe(prof, 72); g.translate(0, M.bore, 0); g.computeBoundingBox(); g.computeBoundingSphere(); return g; };
   var arc = function (cx, cr, a0, a1) { var o = []; for (i = 0; i <= 6; i++) { var a = (a0 + (a1 - a0) * i / 6) * Math.PI / 180; o.push([cx + e * Math.cos(a), cr + e * Math.sin(a)]); } return o; };
   var rear = [[x0, 6.4]].concat(arc(x0 + e, R - e, 180, 90));
   var front = arc(x1 - e, R - e, 90, 0).concat([[x1, P[3] + 0.3], [x1 - 0.3, P[3]], [T.muz + 0.06, P[3]], [T.muz + 0.06, 6.4]]);
   var band = gsxTex(turn([[x0 + e, R], [x1 - e, R]]), [8, M.bore, T.kn[0] * 1000 + T.kn[1]]);
-  return [{ geo: turn(rear), mat: "black" }, { geo: band, mat: "black" }, { geo: turn(front), mat: "black" }];
+  return [{ geo: bht(turn(rear)), mat: "black" }, { geo: band, mat: "black" }, { geo: bht(turn(front)), mat: "black" }];
 }
 // after the platform has assembled a Shield Plus: S&W's slide and the parts in it on the factory slide, S&W's frame
 // parts on its frame (gsxSpTag); true for the Shield Plus (gsxMpPost then leaves it)

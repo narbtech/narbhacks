@@ -23,9 +23,10 @@ var GSX_MP = {
   N: 180.4,                            // the full-size slide's nose (4.25 in barrel), from the foot of the rear face
   // the models drawn at S&W's own size (their slide length): frame, controls and slide as traced, and the app's fit
   // to the published size left at 1 (gsxMpFitPost); the others keep the slide only, sized by the fit
-  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4 },
+  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4 },
   cpt: { "smith-wesson-mp9-m2-compact-optics-ready": 1, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 1 },   // on the compact frame
-  metal: { "smith-wesson-mp9-m2-metal": 1 },   // on S&W's aluminium frame (GSX_MPFM), with its own lower sights and a black optic plate
+  metal: { "smith-wesson-mp9-m2-metal": 1, "smith-wesson-mp9-m2-metal-threaded": 1 },   // on S&W's aluminium frame (GSX_MPFM), with its own lower sights and a black optic plate
+  tall: { "smith-wesson-mp9-m2-metal-threaded": "t" },   // a Metal with the tall sights (S&W's photos of item 14162), its rear's own front
   top: 10.5, chY: 6.0, chZ: 7.8,       // section: the flats up to 6.0, chamfers to 7.8 from the centre line at the top
   rear: [-0.75, 4.6],                  // the rear face: x at its foot (under the flats) and at the top
   D: 0.85, p: 4.58,                    // serrations: the step at each wall, and the pitch
@@ -137,14 +138,89 @@ function gsxMpDots(list, r) {
 }
 // the Optics Ready slides' tall steel sights (S&W's photographs): the rear's block over its dovetail with a square
 // notch and two white dots, the front's blade on a wider foot with one white dot; both stand in dovetails
-function gsxMpRear() {
-  var b = new U(), d = GSX_MP.rd, w = 8.6;
-  var prof = function (yt) { return [[d[0], d[2]], [d[1], d[2]], [d[1], 10.5], [13.9, 10.5], [13.7, 12.6], [13.7, yt - 0.7, 0.6], [13.1, yt, 0.5], [5.4, yt, 0.6], [4.8, yt - 0.6, 0.5], [4.8, 13.4], [5.6, 11.4], [d[0], 10.5]]; };
-  b.add("steel", q(N(prof(19.7), 0.25), -w, -1.8, 0.35, 2), q(N(prof(19.7), 0.25), 1.8, w, 0.35, 2), q(N(prof(17.1), 0.2), -1.9, 1.9, 0.2, 1));
-  return b.build().concat(gsxMpDots([[4.75, 17.5, -4.7], [4.75, 17.5, 4.7]], 1.05));
+// the threaded Metal's muzzle (S&W's side, top and front three-quarter photos of item 14162): the barrel 14.0 mm across
+// from inside the slide's nose to its shoulder at 184.4, its threaded end inside S&W's thread protector to the crown at
+// 189.5 (4.625 in from the breech face; S&W's 7.80 in depth runs to it); the protector 15.0 across from 184.4 to 197.4,
+// its back edge rounded 0.5, diamond knurled (64 round, 0.7 along) to a front edge rounded 1.0 (the side photo's outline
+// leaves the knurl's radius 1.4 mm before the front; the three-quarter photo shows the round as a bright rim), its
+// front face holed 10.7 across with a 0.4 chamfer
+var GSX_MPMZ = { x0: 180.2, rb: 7.0, xs: 184.4, xc: 189.5, rt: 5.9, bore: 4.5, rp: 7.5, xf: 197.4, rr: [0.5, 1.0],
+  hole: [5.35, 5.75, 195.4], ri: 5.95, kn: 64000.7 };
+// a lathe about the x axis from a profile [[x, r], ...] drawn clockwise (x right, r up), so each face's outside is
+// known: for a piece that is not a closed solid (the base's lathe guesses its side from its larger surface, and turned
+// the protectors' ends inside out). Normals smooth round; along the profile shared where two segments meet within 35
+// degrees (a rounded edge), crisp at sharper corners
+function gsxMpLathe(prof, n) {
+  var P = [], N = [], m = prof.length - 1, sn = [], k, j;
+  for (k = 0; k < m; k++) {
+    var dx = prof[k + 1][0] - prof[k][0], dr = prof[k + 1][1] - prof[k][1], L = Math.hypot(dx, dr) || 1;
+    sn.push([-dr / L, dx / L]);
+  }
+  var at = function (k, i) {
+    var o = sn[k + (i ? 1 : -1)];
+    if (!o || sn[k][0] * o[0] + sn[k][1] * o[1] < 0.82) return sn[k];
+    var x = sn[k][0] + o[0], r = sn[k][1] + o[1], L = Math.hypot(x, r);
+    return [x / L, r / L];
+  };
+  for (k = 0; k < m; k++) {
+    var x0 = prof[k][0], r0 = prof[k][1], x1 = prof[k + 1][0], r1 = prof[k + 1][1], n0 = at(k, 0), n1 = at(k, 1);
+    for (j = 0; j < n; j++) {
+      var t0 = 2 * Math.PI * j / n, t1 = 2 * Math.PI * (j + 1) / n, c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+      var A = [x0, r0 * c0, r0 * s0], B = [x1, r1 * c0, r1 * s0], C = [x1, r1 * c1, r1 * s1], D = [x0, r0 * c1, r0 * s1];
+      var nA = [n0[0], n0[1] * c0, n0[1] * s0], nD = [n0[0], n0[1] * c1, n0[1] * s1], nB = [n1[0], n1[1] * c0, n1[1] * s0], nC = [n1[0], n1[1] * c1, n1[1] * s1];
+      P.push.apply(P, A.concat(D, B, B, D, C)); N.push.apply(N, nA.concat(nD, nB, nB, nD, nC));
+    }
+  }
+  var g = new Cr();
+  g.setAttribute("position", new pn(new Float32Array(P), 3)); g.setAttribute("normal", new pn(new Float32Array(N), 3));
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+function gsxMpMuzzle() {
+  var M = GSX_MPMZ, b = new U(), r = M.rp, a = M.xs + M.rr[0], e = M.xf - M.rr[1], H = M.hole, i;
+  b.add("black", it(M.rb, M.bore, M.x0, M.xs, 0, 0, 96), it(M.rt, M.bore, M.xs - 0.05, M.xc, 0, 0, 96));
+  // quarter rounds: the front edge from the knurl's end down to the face, the back edge from the back face up to it
+  var q = function (cx, cr, rd, a0, a1) { var o = []; for (i = 0; i <= 8; i++) { var t = (a0 + (a1 - a0) * i / 8) * Math.PI / 180; o.push([cx + rd * Math.cos(t), cr + rd * Math.sin(t)]); } return o; };
+  var ends = bht(gsxMpLathe(q(e, r - M.rr[1], M.rr[1], 90, 0).concat([[M.xf, H[1]], [M.xf - (H[1] - H[0]), H[0]], [H[2], H[0]], [H[2], M.ri],
+    [M.xs, M.ri]], q(a, r - M.rr[0], M.rr[0], 180, 90)), 128));
+  // (the knurled band on its own, with no kit uvs: the kit builder's merge drops the texture attribute, and the kit's
+  // per-face uvs scramble the pattern's normal)
+  var band = gsxTex(gsxMpLathe([[a, r], [e, r]], 128), [8, 0, M.kn]);
+  return b.build().concat([{ geo: ends, mat: "black" }, { geo: band, mat: "black" }]);
+}
+// the tall rear sight across and along (S&W's top, rear three-quarter and side photos of items 13564 and 14162): ears
+// 6.6 out with square tops and the notch 2.0 each side (both top photos); below 12.8 each side flares out in a concave
+// round (up to r 1.6: the side photos' lighter band from 11.2 to 12.8) onto a foot widening from the ears' width at
+// x 6.0 to 9.0 out from x 9.5 (the top photos' S-shaped edge), the dovetail's open floor beyond it; the rear face smooth
+// and upright at 4.4, the top level at 19.7 to x 7.0 and falling 0.136 per mm (18.8 at 13.5 on all three side photos);
+// the Optics Ready one's front corner cut down to 17.85 at 14.9 and its front face raked forward to 15.55 at its foot
+// (both 13564 photos), the threaded Metal's front upright at 14.05 (its photo); the set screw's head (r 1.4) in a 1.75 hole in the notch's
+// floor with a strip of the floor left in front of it (both top photos: about 0.7 mm on the Optics Ready, 0.5 on the
+// threaded Metal, whose hole would otherwise cut through its upright front), at 12.3 and 11.8; the dots midway across
+// each ear, flush with the face (no edge stands proud on either rear photo)
+var GSX_MPRT = { xr: 4.4, wb: 6.6, nh: 2.0, yn: 17.1, wf: 9.0, xf: [6.0, 9.5], yf: 11.2, rf: 1.6, top: [19.7, 7.0, 0.136],
+  front: { p: [[13.5, "top", 0.8], [14.9, 17.85, 0.4], [15.55, 11.0], [15.6, 10.35]], t: [[14.05, "top", 0.6], [14.05, 10.35]] },
+  scr: [12.3, 1.75, 0.8, 1.4], scrT: 11.8, dot: [4.73, 17.5, 4.3, 1.05] };
+function gsxMpRear(v) {
+  var d = GSX_MP.rd, R = GSX_MPRT, T = R.top, yt = function (x) { return T[0] - Math.max(0, x - T[1]) * T[2]; };
+  var p = [[R.xr, 10.25], [R.xr, T[0], 0.6], [T[1], T[0], 2.0]].concat(R.front[v === "t" ? "t" : "p"].map(function (q) { return [q[0], q[1] === "top" ? yt(q[0]) : q[1], q[2] || 0]; }));
+  p.push([d[1], 10.35], [d[1], d[2]], [d[0], d[2]], [d[0], 10.25]);
+  var sh = gsxShape(p, 0, 0.05), S = R.scr, sx = v === "t" ? R.scrT : S[0];
+  var sm = function (x) { var t = Math.min(1, Math.max(0, (x - R.xf[0]) / (R.xf[1] - R.xf[0]))); return t * t * (3 - 2 * t); };
+  var rmin = function (a, b, r) { return Math.max(r, Math.min(a, b)) - Math.hypot(Math.max(r - a, 0), Math.max(r - b, 0)); };
+  var cb = GSXS.cyl("y", R.yn - S[2], 22, sx, 0, S[1], 0);
+  var body = { f: function (x, y, z) {
+    var az = Math.abs(z), wf = R.wb + (R.wf - R.wb) * sm(x), rf = Math.min(R.rf, wf - R.wb);
+    var ears = az - R.wb, foot = Math.max(az - wf, y - R.yf), side = rf > 0.05 ? rmin(ears, foot, rf) : Math.min(ears, foot);
+    var q = gsxSdRmax(sh.d(x, y), side, 0.35);
+    q = Math.max(q, Math.min(R.nh - az, y - R.yn));
+    return Math.max(q, -cb.f(x, y, z));
+  }, b: [R.xr - 0.4, d[2] - 0.5, -R.wf - 0.6, 16.2, T[0] + 0.5, R.wf + 0.6] };
+  return gsxPart().sdf("steel", body, 0.1, { lip: 1.0 }).out()
+    .concat(gsxCsxHead(sx, 0, S[3], R.yn - S[2], R.yn - 0.12, 0.25, 0.5), gsxMpDots([[R.dot[0], R.dot[1], -R.dot[2]], [R.dot[0], R.dot[1], R.dot[2]]], R.dot[3]));
 }
 function gsxMpFront(L) {
-  var b = new U(), d = GSX_MP.fd, x0 = L - 12.0, x1 = L - 2.5;
+  var b = new U(), d = GSX_MP.fd, x0 = L - 12.55, x1 = L - 2.25;   // (the blade 167.85 to 178.15 on all three side photos)
   b.add("steel", q(N([[L - d[0], d[2]], [L - d[1], d[2]], [L - d[1], 10.6], [x1, 10.8], [x1, 13.1], [x0, 13.1], [x0, 10.8], [L - d[0], 10.6]], 0.2), -3.0, 3.0, 0.3, 1));
   b.add("steel", q(N([[x0, 12.9], [x1, 12.9], [x1, 16.4, 0.2], [x1 - 2.0, 18.4, 2.0], [x0 + 0.4, 18.4, 0.4], [x0, 18.0, 0.3]], 0.2), -1.75, 1.75, 0.3, 1));
   return b.build().concat(gsxMpDots([[x0 - 0.05, 16.2, 0]], 1.1));
@@ -308,10 +384,11 @@ function gsxMpPost(res, t) {
   // the factory sights: the Optics Ready slides' tall ones as S&W pictures them, the Metal's lower ones
   var si = Ko(t, "sights"), mt = !!GSX_MP.metal[t.firearmId];
   if (op && (!si || /^gx-si-factory/.test(si.id))) {
-    put("rear-sight", mt ? cache("rear/m", gsxMpRearM) : cache("rear", gsxMpRear));
+    var tl = GSX_MP.tall[t.firearmId];
+    put("rear-sight", tl ? cache("rear/" + tl, function () { return gsxMpRear(tl); }) : mt ? cache("rear/m", gsxMpRearM) : cache("rear/p", function () { return gsxMpRear("p"); }));
     // drawn where it stands on S&W's slide: the platform's offset for its own slide's length (at, -7.6 mm on the
     // 3.6 in Compact) is cleared
-    var fsp = put("front-sight", mt ? cache("front/m/" + L, function () { return gsxMpFrontM(L); }) : cache("front/" + L, function () { return gsxMpFront(L); })); if (fsp) fsp.at = [0, 0, 0];
+    var fsp = put("front-sight", mt && !tl ? cache("front/m/" + L, function () { return gsxMpFrontM(L); }) : cache("front/" + L, function () { return gsxMpFront(L); })); if (fsp) fsp.at = [0, 0, 0];
   }
   if (op && by("optic-cover")) put("optic-cover", mt ? cache("cover/m", function () { return gsxMpCover("black"); }) : cache("cover", gsxMpCover));
   if (gsxMpTag(t)) { gsxMpFrameParts(P, t); gsxMpWords(P, t); }
@@ -319,7 +396,7 @@ function gsxMpPost(res, t) {
   var bp = by("barrel"), bbl = Ko(t, "barrel");
   if (bp && bp.geo && (!bbl || /^pf-bbl-/.test(bbl.id))) {
     var bb = gsxMpBox(bp), dx = GSX_MP.breech - bb[0], thr = bb[3] > L + 8, sx = thr ? 1 : (L - 0.4 - GSX_MP.breech) / (bb[3] - bb[0]), g0 = bp.geo;
-    bp.geo = H("pistol/mp/barrel/" + L + "/" + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x"), function () {
+    bp.geo = H("pistol/mp/barrel/" + L + "/" + (GSX_MP.tall[t.firearmId] && !Ko(t, "muzzle") ? GSX_MP.tall[t.firearmId] + "/" : "") + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x"), function () {
       var g = gsxPsMoved(g0, 0, 0, function (x, y, z) { return [GSX_MP.breech + (x - bb[0]) * sx, y, z]; }) || g0;
       // S&W's barrels are stainless under a black Armornite finish
       g = g.map(function (it) { return it.mat === "steel" ? Object.assign({}, it, { mat: "black" }) : it; });
@@ -327,6 +404,12 @@ function gsxMpPost(res, t) {
         var yt = -1e9, pa = g[0] && g[0].geo.attributes.position;
         g.forEach(function (it) { var q = it.geo.attributes.position; for (var j = 0; j < q.count; j++) { var xx = q.getX(j); if (xx > 79 && xx < 86 && Math.abs(q.getZ(j)) < 2) yt = Math.max(yt, q.getY(j)); } });
         if (yt > 5) g = g.concat(gsxMpTry("hood", function () { return gsxMpHood(info.hood, yt); }) || []);
+      }
+      // the threaded Metal's own muzzle and thread protector in place of the platform's bare threads (unless a muzzle
+      // device is fitted)
+      if (thr && GSX_MP.tall[t.firearmId] === "t" && !Ko(t, "muzzle")) {
+        var X0 = GSX_MPMZ.x0;
+        g = (gsxPsMoved(g, 0, 0, function (x, y, z) { return [Math.min(x, X0), y, z]; }) || g).concat(gsxMpTry("muzzle", gsxMpMuzzle) || []);
       }
       return g;
     });

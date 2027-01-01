@@ -592,11 +592,14 @@ var GSX_PR_FPARS = [
   // (x = 0, y = q.y); 10 to 150: axis along x through (y = q.y, z = q.x - 100), for a part whose axis is off the
   // middle (the Scout Light Pro beside its rail); over 150: axis along z through (x = q.x - 200, y = q.y), for a knob
   // on a side away from the part's origin (the Aimpoint T-2's intensity knob). q.z packs the count round the part
-  // (thousands) and the pitch along it
+  // (thousands) and the pitch along it. The pitch is read to the nearest 0.05 mm: a packed value of 64000 comes
+  // through the rasterizer a few thousandths off, a different few in each pixel, and the phase along a part 190 mm
+  // from the origin is some 260 pitches, so each pixel landed on a different point of the pattern (speckle in
+  // close-ups of the M&P and Shield thread protectors). Pitches are whole twentieths of a millimetre
   "float gsxKnurl( vec3 p, vec3 q ) {",
   "  bool kx = q.x < 8.5 || ( q.x > 9.5 && q.x < 150.0 ); float kz = kx && q.x > 9.5 ? q.x - 100.0 : 0.0; float ko = q.x > 150.0 ? q.x - 200.0 : 0.0;",
   "  vec2 c = kx ? vec2( p.y - q.y, p.z - kz ) : vec2( p.y - q.y, p.x - ko ); float s = kx ? p.x : p.z;",
-  "  float n = floor( q.z / 1000.0 ); float pit = q.z - n * 1000.0;",
+  "  float n = floor( q.z / 1000.0 ); float pit = max( 0.05, floor( ( q.z - n * 1000.0 ) * 20.0 + 0.5 ) * 0.05 );",
   "  float th = atan( c.y, c.x ) * n / 6.2831853; vec2 g = abs( fract( vec2( s / pit + th, s / pit - th ) ) - 0.5 ) * 2.0;",
   "  return 1.0 - max( g.x, g.y );",
   "}",
@@ -792,7 +795,7 @@ var GSX_PR_FBODY = [
   // is taken back to the stipple round it, smoothly across the border's triangles)
   "    if ( tQ.x > 0.5 && tQ.x < 1.5 && tQ.y < 0.0 ) tW *= 1.0 - 0.25 * clamp( - tQ.y / 20.0, 0.0, 1.0 );",
   "    vec3 tDx = dFdx( gP ); vec3 tDy = dFdy( gP ); float tPx = max( length( tDx ), length( tDy ) ) + 1e-6;",
-  "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1009.5 ? 1.2 : tQ.x > 1008.5 ? 1.4 : ( tQ.x > 1007.5 ? 3.0 : 2.2 ) ) : ( tWv ? 0.62 : ( tKn ? tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) : tQ.z ) ); gsxTxPx = tPx;",
+  "    bool tOwn = tQ.x > 999.5; bool tWv = tQ.x > 5.5 && tQ.x < 6.5; bool tSn = tQ.x > 6.5 && tQ.x < 7.5; bool tKn = tQ.x > 7.5 && ! tOwn; float tPit = tOwn ? ( tQ.x > 1009.5 ? 1.2 : tQ.x > 1008.5 ? 1.4 : ( tQ.x > 1007.5 ? 3.0 : 2.2 ) ) : ( tWv ? 0.62 : ( tKn ? max( 0.05, floor( ( tQ.z - 1000.0 * floor( tQ.z / 1000.0 ) ) * 20.0 + 0.5 ) * 0.05 ) : tQ.z ) ); gsxTxPx = tPx;",
   // (S&W's points, 2 to 3 in a stipple's angle slot, stand on a lattice 2.2 times the pitch slot: they show, and
   // stand, as that pitch; the domes on their floor keep their own. Only where the type is a whole 1, so a triangle
   // that blends a stipple with another texture never grows points)
