@@ -149,13 +149,34 @@ var GSX_MP = {
   // relief's depth it runs from 171 mm at 4 under the bore to 175.3 at 7 above, as on three of S&W's side photos
   // (171.1 to 175.2; it had been drawn sweeping 11.5 mm forward, which took that line off the nose)
   bev: [15.9, 4.3, 11.0, -4.0],
-  // the ejection port; its lower edge 4.1 and 4.3 under the bore on S&W's two right photos (the hood shows down to it)
-  port: { x0: 76, x1: 105, y: -4.2, r: 2.0, over: -2.0 },
+  // the ejection port; its lower edge 4.1 and 4.3 under the bore on S&W's two right photos (the hood shows down to it).
+  // Over the top it runs on to left, 10.3 mm left of the centre line, where S&W's top photos of items 11521 and 11684
+  // show its edge (0.7 mm of the chamfer left beyond it; 11521's left photo shows the cut's edge 8.3 up, where the drawn
+  // chamfer is at that width), over a ledge (ledge high) whose inner edge (wall) stands 0.85 mm off the hood's side, the
+  // dark gap both top photos show (the barrel's room is 9.2 wide elsewhere). It had stopped 2 mm left of the centre line.
+  // Its lower front corner rounded rf: the dark gap round the hood on S&W's right photos of 11521 and 13194 runs a
+  // 5.0 to 5.1 mm round there (the rear corner r; it was 2.0 like that one)
+  port: { x0: 76, x1: 105, y: -4.2, r: 2.0, rf: 5.2, over: -2.0, left: -10.3, ledge: 7.3, wall: -8.35 },
   ext: [44.0, 76.3, -3.1, 1.1],        // the extractor's seat
   rd: [7.1, 14.8, 7.75],               // the rear sight's dovetail: x, and its floor
   fd: [10.1, 3.1, 9.35],               // the front sight's dovetail: from and to (mm behind the nose), floor
   breech: 72.0,                        // the breech face: the barrel's rear end in battery
   mark: { x: 78.1, y: -0.35, h: 2.5, sl: 0.21 },          // "M2.0": front end, baseline, cap height, italic slant
+  // S&W's barrel hood (S&W's top photos of items 11521 and 11684, across at 7.02 and 7.14 px/mm from the slide's width,
+  // along from the hood's ends as for hoodL; 11521's side photos for the heights): half its width hw (the platform's
+  // 8.6), the flat top's half width zf, the top (0.45 under the slide's on both side photos; the platform's 10.2) and
+  // the bevels' foot yb (a dark line on both). Its rear face at x0 (the platform's at the breech face); behind xs (where
+  // the side photos' hood begins) only a tongue wt each side of the centre rises to the top (gsxMpTongue). Its front
+  // face at x1: 11521's right photo ends the hood's side at 104.2 to 104.4, a 0.5 mm dark gap short of the port's front
+  // wall, and its top photo shows that gap too (the platform's hood ran on 2.5 mm under the slide). On the right, where
+  // the extractor's front end stands in the port, the hood's side starts at xe: 11521's and 13194's right photos show a
+  // dark slot from the port's rear wall (76.3) to 77.2 to 77.45 the whole height of the port (its depth, not seen on any
+  // photo, taken as 1.5 mm)
+  hd: { x0: 73.8, xs: 77.0, xe: 77.35, x1: 104.4, hw: 7.45, zf: 4.4, top: 10.05, yb: 9.5, wt: 4.4 },
+  // the witness hole: the notch in the port's rear edge (from xn, wn each side) that the tongue runs back into, and the
+  // round hole on the notch's rear edge, half in the slide and half in the tongue (its centre xh, ro across at the top,
+  // countersunk to rc): 4.75 and 4.55 mm across on the two top photos
+  wit: { xn: 73.35, wn: 4.9, xh: 73.5, ro: 2.37, rc: 1.9 },
   // the calibre on the barrel's hood, reading rear to front with the letters' tops to the gun's left, as S&W's top
   // photos show it (items 13564 and 11521 for "9MM", 11684 for "40 S&W"), read against the hood's own ends (its full
   // width 186 and 187 px long on all three, 27.4 mm from 77.0 on the right photos; 105 px across, the slide 182): each
@@ -406,15 +427,23 @@ function gsxMpRodHead(xf) {
 // the facet turns in; item 12637's close-up shows one smooth facet from the chamfer to the strip below the relief),
 // taken as where the facet's start shows on the strip below the relief and, over the relief, where it passes the
 // relief's depth (6.5 mm past its start, as on the 9 mm slides); relX the relief's rear end 0.8 further forward (55.55
-// against 54.55 across the extractor, 0.35 to 1.05 above it); the port 79.9 to 111.7 (its edges at 80.35 and 110.8, 3.8
-// and 6.7 further forward than the 9 mm's drawn ones); the extractor 46.5 to 79.3 (2.5 and 3.0); the breech face
-// 75.9, the port's rear edge less the 9 mm's 4.0. pl: the plain row 3.55 further forward (its walls 142.55 to 160.8
+// against 54.55 across the extractor, 0.35 to 1.05 above it); the port 79.9 to 111.2 (its rear edge at 80.35, 3.8
+// further forward than the 9 mm's drawn one; its front wall at 111.05 on the right photo and 111.0 on the top one, 0.4
+// behind the hood's front, 110.6 on both; it was 111.7), its lower front corner rounded 5.4 and its lower edge 1.0
+// higher than the 9 mm's (the dark line under the hood 3.0 under the bore on the right photo, 4.0 on the 9 mm's, the
+// two reading the slide's top alike, 11.1 to 11.27); the extractor 46.5 to 79.3 (2.5 and 3.0); the breech face
+// 75.9, the port's rear edge less the 9 mm's 4.0; over the top the port's edge 10.5 left of the centre line and the
+// ledge's inner edge 8.9 (the top photo, 6.28 px/mm both ways as the slide's width gives it). hd: the hood 16.0 mm
+// across with its flat 8.5 wide (the top photo), its top 0.36 under the slide's and the bevels' foot 0.8 under that on
+// both side photos, its rear face at 77.9, the tongue 11.6 wide; wit: the notch 12.4 wide from 77.5 and the hole 3.9 mm
+// across on its rear edge (the top photo). pl: the plain row 3.55 further forward (its walls 142.55 to 160.8
 // at 6 under the bore). bore: the .45's radius (11.43 mm across), the barrel's outside kept (its muzzle's ring 1.25
 // times the bore across on 12637's close-up)
 var GSX_MPX = {
   45: { wx: { a: 3.0, x0: 36, y0: -30, s: 0.18, h: 8, b: 0.75, b0: 95, b1: 120, key: "x45" },
     sl: { bev: { pts: [[-9.5, -23.4], [-7.5, -23.1], [-6.0, -23.7], [-4.5, -25.5], [-3.0, -26.6], [0, -26.1], [3, -25.1], [6, -23.85], [8, -22.9]] },
-      relX: 0.8, port: { x0: 79.9, x1: 111.7, y: -4.2, r: 2.0, over: -2.0 }, ext: [46.5, 79.3, -3.1, 1.1], breech: 75.9 },
+      relX: 0.8, port: { x0: 79.9, x1: 111.2, y: -3.2, r: 2.0, rf: 5.4, over: -2.0, left: -10.5, ledge: 7.3, wall: -8.9 }, ext: [46.5, 79.3, -3.1, 1.1], breech: 75.9,
+      hd: { x0: 77.9, xs: 80.35, xe: 80.35, x1: 110.6, hw: 8.0, zf: 4.25, top: 10.14, yb: 9.35, wt: 5.8 }, wit: { xn: 77.5, wn: 6.2, xh: 77.55, ro: 1.95, rc: 1.5 } },
     pl: { x0: 139.15 }, bore: 5.715 }
 };
 // the large frame's table: the 9 mm full size's, moved (wx), with the M&P45's lip front (GSX_MPLIP.front45)
@@ -542,7 +571,13 @@ function gsxMpSlide(N, optic, fr, ac, sp, pl, ch, ov) {
   // (under a long chin the barrel's room goes on only above the chin, to where the short one begins)
   var rm = S.box(M.breech - 2, c0, -22, 7.3, -9.2, 9.2, 1.2);
   if (c0 < c0o) cuts.push(S.box(c0 - 1, c0o, bot + 1.3, 7.3, -9.2, 9.2, 1.2));
-  cuts.push(S.box(4, c0, -22, -6.2, -9.2, 9.2, 0.5), { f: function (x, y, z) { return Math.max(rm.f(x, y, z), M.breech - 0.5 + 0.45 * Math.abs(z) - x); }, b: rm.b });
+  // (by the port the left wall stands in to port.wall from 3 mm over the bore up: the ledge's inner edge; the room's
+  // rear wall, the breech face, at the witness notch's rear edge where it has one, the barrel's rear face 0.45 ahead)
+  var pw = M.port, bf = M.wit ? M.wit.xn : M.breech - 0.5;
+  cuts.push(S.box(4, c0, -22, -6.2, -9.2, 9.2, 0.5), { f: function (x, y, z) {
+    var f = Math.max(rm.f(x, y, z), bf + 0.45 * Math.abs(z) - x);
+    return pw.wall == null ? f : Math.max(f, Math.min(pw.wall - z, y - 3, x - pw.x0 + 0.5, pw.x1 + 0.5 - x));
+  }, b: rm.b });
   cuts.push(S.cyl("x", -2, M.breech - 6, 0.8, 0, 3.3, 0), S.cyl("x", N - 14, N + 6, 0, 0, 7.2, 0), S.cyl("x", Math.min(N - 12, c0 - 1), N + 4, ch ? GSX_MPRH.y : Ds.SPRING_Y, 0, ch ? GSX_MPRH.hole : 2.95, 0));
   // the sights' dovetails across the top, the optic cut (GSX_MP.deck; the ACRO-cut Metal's own, GSX_MP.acro)
   // (a plain slide's rear dovetail its own, further forward: GSX_MPPL.rd)
@@ -552,9 +587,15 @@ function gsxMpSlide(N, optic, fr, ac, sp, pl, ch, ov) {
   else if (optic) cuts.push(S.box(M.deck.x0, M.deck.x1, M.deck.y, 13, -14, 14, 0.3));
   // the Spec Series' window over the barrel and the cuts in its nose
   if (sp) cuts.push.apply(cuts, gsxMpSpecCuts(sp));
-  // the ejection port: through the right wall above its lower edge and over the top to just past the centre line
-  var po = M.port, ps = gsxShape([[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
+  // the ejection port: through the right wall above its lower edge and over the top to just past the centre line, and
+  // on over the top to port.left above the ledge (GSX_MP.port)
+  var po = M.port, ps = gsxShape([[po.x0, po.y, po.r], [po.x1, po.y, po.rf || po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
   cuts.push({ f: function (x, y, z) { return Math.max(ps.d(x, y), po.over - z); }, b: [po.x0 - 1, po.y - 1, po.over - 1, po.x1 + 1, 14, hw + 2] });
+  if (po.left != null) cuts.push({ f: function (x, y, z) { return Math.max(ps.d(x, y), po.left - z, po.ledge - y); }, b: [po.x0 - 1, po.ledge - 1, po.left - 1, po.x1 + 1, 14, po.over + 1] });
+  // the notch in the port's rear edge over the hood's tongue, and the slide's half of the witness hole on the notch's
+  // rear edge, countersunk (GSX_MP.wit)
+  var W = M.wit;
+  if (W) cuts.push(S.box(W.xn, po.x0 + 1, po.ledge, 14, -W.wn, W.wn, 0.3), { f: function (x, y, z) { return Math.max(Math.hypot(x - W.xh, z) - W.rc - Math.max(0, y - top + W.ro - W.rc), 5.0 - y); }, b: [W.xh - W.ro - 1, 4.5, -W.ro - 1, W.xh + W.ro + 1, top + 1, W.ro + 1] });
   // the long extractor's seat in the right flat, its rear end a half round, 1.1 mm deep wherever the relief sets the
   // flank in
   var E = M.ext, er = (E[3] - E[2]) / 2 - 0.02, es = gsxShape([[E[0], E[2], er], [E[1], E[2], 0.25], [E[1], E[3], 0.25], [E[0], E[3], er]], 0, 0.05);
@@ -1040,6 +1081,111 @@ function gsxMpBox(p) {
   (p && p.geo || []).forEach(function (it) { it.geo.computeBoundingBox(); var q = it.geo.boundingBox; b = [Math.min(b[0], q.min.x), Math.min(b[1], q.min.y), Math.min(b[2], q.min.z), Math.max(b[3], q.max.x), Math.max(b[4], q.max.y), Math.max(b[5], q.max.z)]; });
   return b;
 }
+// S&W's hood on the platform's barrel (GSX_MP.hd): the platform's hood box (8.6 each side of the centre, its top 10.2,
+// its edges rounded 1.2) drawn in to hw, its top lowered to hd.top and falling from zf each side to the bevels' foot
+// yb at hw, its rear face moved up to x0 (the platform's is at the breech face), and behind xs its top down to the
+// tongue's foot (GSX_MPTG.y), under the tongue; its last 8 mm drawn out or in to put its front face at x1; on the
+// right behind xe its side set in 1.5 (the tube with it, 0.3 further, out of sight). The tube inside it (7.2 from the
+// axis) and the bore are otherwise left as they are
+var GSX_MPTG = { y: 5.5, r: 0.5 };
+function gsxMpHoodFit(g, M) {
+  var D = M.hd, Y = GSX_MPTG.y;
+  // the hood box's points: off the tube, and not the lug under the hood (its top reaches 7.93 under the axis, 6.4 each
+  // side; the lug is left as it is)
+  var lug = function (y, z) { return y < -7.85 && Math.abs(z) < 6.6; };
+  var box = function (x, y, z) { return Math.hypot(y, z) > 7.3 && y > -8.3 && !lug(y, z) && !(y < -8.0 && Math.abs(z) < 7.0); };
+  var X1 = -1e9, Y0 = 0, Z0 = 0;
+  g.forEach(function (it) {
+    if (it.mat !== "black") return;
+    var q = it.geo.attributes.position;
+    for (var j = 0; j < q.count; j++) { var x = q.getX(j), y = q.getY(j), z = q.getZ(j); if (x < D.x0 + 60 && box(x, y, z)) { X1 = Math.max(X1, x); Y0 = Math.max(Y0, y); Z0 = Math.max(Z0, Math.abs(z)); } }
+  });
+  if (!(Z0 > D.hw && Y0 > D.top && X1 > D.xs)) return null;
+  var kz = D.hw / Z0, ky = D.top / Y0, sl = (D.top - D.yb) / (D.hw - D.zf), xa = D.x1 ? D.x1 - 8 : 1e9, kx = X1 > xa + 0.5 ? (D.x1 - xa) / (X1 - xa) : 1;
+  return g.map(function (it) {
+    if (it.mat !== "black") return it;
+    // cut along the flat's edges, across where the top falls behind xs, and along the tongue's foot
+    var xe = D.xe > D.xs + 0.1 ? D.xe : D.xs, zc = D.hw - 1.5;
+    var c = gsxEzCutX(gsxEzCutX(gsxEzCutX(it.geo, [-D.zf / kz, D.zf / kz], 2), xe > D.xs ? [D.xs - 0.05, D.xs, xe - 0.05, xe] : [D.xs - 0.05, D.xs], 0), [Y / ky], 1);
+    var p = c.attributes.position, a = p.array, a0 = a.slice();
+    for (var j = 0; j < p.count; j++) {
+      var x = a[3 * j], y = a[3 * j + 1], z = a[3 * j + 2];
+      if (x > X1 + 0.01) continue;
+      var ol = lug(y, z), inb = box(x, y, z);
+      if (x > xa && y > -8.3 && !ol && (Math.hypot(y, z) > 7.3 || x > X1 - 0.05)) x = xa + (x - xa) * kx;
+      if (inb) { z *= kz; if (y > 0) y *= ky; var az = Math.abs(z); if (az > D.zf) y = Math.min(y, D.top - (az - D.zf) * sl); }
+      if (x < xe - 0.025 && y > -8.3 && !ol && z > zc) z = inb ? zc : zc - 0.3;
+      if (x < D.x0) x = D.x0;
+      if (x < D.xs - 0.025 && y > Y) y = Y;
+      a[3 * j] = x; a[3 * j + 1] = y; a[3 * j + 2] = z;
+    }
+    p.needsUpdate = true;
+    gsxMpFaceN(c, a0);
+    c.computeBoundingBox(); c.computeBoundingSphere();
+    return { geo: c, mat: it.mat };
+  });
+}
+// the triangles of a non-indexed mesh that a reshape moved (a0: its positions before) shaded by their own faces
+function gsxMpFaceN(geo, a0) {
+  var P = geo.attributes.position.array, Nn = geo.attributes.normal;
+  if (!Nn) return;
+  var N = Nn.array;
+  for (var f = 0; f < P.length; f += 9) {
+    var mv = false;
+    for (var k = 0; k < 9 && !mv; k++) mv = Math.abs(P[f + k] - a0[f + k]) > 1e-6;
+    if (!mv) continue;
+    var ux = P[f + 3] - P[f], uy = P[f + 4] - P[f + 1], uz = P[f + 5] - P[f + 2], wx = P[f + 6] - P[f], wy = P[f + 7] - P[f + 1], wz = P[f + 8] - P[f + 2];
+    var nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, L = Math.hypot(nx, ny, nz);
+    if (L < 1e-9) continue;
+    if (nx * N[f] + ny * N[f + 1] + nz * N[f + 2] < 0) L = -L;
+    for (var v = 0; v < 9; v += 3) { N[f + v] = nx / L; N[f + v + 1] = ny / L; N[f + v + 2] = nz / L; }
+  }
+  Nn.needsUpdate = true;
+}
+// the hood's tongue behind hd.xs (S&W's top photos): wt each side of the centre with the hood's own top (the flat, and
+// the bevels where wt is past zf), from GSX_MPTG.y up, its rear corners rounded (the photos' 0.5 mm), with the front
+// half of the witness hole countersunk as in the slide (GSX_MP.wit); ahead of hd.xs its top runs on 1.5 under the
+// hood's, falling away 0.2 per mm, so no crack opens along the joint (its front edge 0.3 down, past the depth
+// buffer's reach: at 0.1 it showed through the hood's top as a line)
+function gsxMpTongue(M) {
+  var D = M.hd, W = M.wit, T = GSX_MPTG, be = Math.atan2(D.top - D.yb, D.hw - D.zf), cb = Math.cos(be), sb = Math.sin(be);
+  var bx = GSXS.box(D.x0, D.xs + 2, T.y, D.top + 2, -D.wt, D.wt, T.r);
+  var f = { f: function (x, y, z) {
+    var yt = y - D.top + 0.2 * Math.max(0, x - D.xs), d = Math.max(bx.f(x, y, z), x - D.xs - 1.5, yt, (Math.abs(z) - D.zf) * sb + yt * cb);
+    // the hole: its bore rc across and the 45 degree countersink above it, each as a true distance (as one expression
+    // the cone's slope made it 1.4 times one, and the mesher left a pinhole in the countersink)
+    if (!W) return d;
+    var rr = Math.hypot(x - W.xh, z);
+    return Math.max(d, W.rc - rr, (y - D.top + W.ro - rr) * Math.SQRT1_2);
+  }, b: [D.x0 - 0.5, T.y - 0.5, -D.wt - 0.5, D.xs + 2, D.top + 0.5, D.wt + 0.5] };
+  return gsxMpTongueTop(gsxPart().sdf("black", f, 0.12, { lip: 1.0 }).out(), D, Math.tan(be));
+}
+// the tongue's top laid exactly on the hood's, as one face of steel: the mesher leaves it up to 0.002 under (so the
+// edge pass, real_render.js, filed the two under different planes and drew a bevel line across the joint) and gives the
+// vertices along its front edge a 45 degree normal and a curvature (a dark and a light line). Every vertex on the flat
+// or the bevels takes their height; a triangle with all three there takes its face's normal and no curvature
+function gsxMpTongueTop(items, D, sl) {
+  var ys = function (z) { return D.top - Math.max(0, Math.abs(z) - D.zf) * sl; };
+  return (items || []).map(function (it) {
+    var g = it.geo.index ? it.geo.toNonIndexed() : it.geo, A = g.attributes.position.array, B = g.attributes.normal.array;
+    var C = g.attributes.gsxCv ? g.attributes.gsxCv.array : null, n = g.attributes.position.count, on = new Uint8Array(n), i, k;
+    for (i = 0; i < n; i++) { var t = ys(A[i * 3 + 2]); if (Math.abs(A[i * 3 + 1] - t) < 0.004) { A[i * 3 + 1] = t; on[i] = 1; } }
+    for (i = 0; i + 2 < n; i += 3) {
+      if (!(on[i] && on[i + 1] && on[i + 2])) continue;
+      var a = i * 3, ax = A[a + 3] - A[a], ay = A[a + 4] - A[a + 1], az = A[a + 5] - A[a + 2], bx = A[a + 6] - A[a], by = A[a + 7] - A[a + 1], bz = A[a + 8] - A[a + 2];
+      var nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = Math.hypot(nx, ny, nz);
+      if (!(l > 0)) continue;
+      if (ny < 0) l = -l;
+      nx /= l; ny /= l; nz /= l;
+      if (ny < 0.95) continue;
+      for (k = 0; k < 3; k++) { B[a + k * 3] = nx; B[a + k * 3 + 1] = ny; B[a + k * 3 + 2] = nz; if (C) C[(i + k) * 2] = 0; }
+    }
+    g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
+    if (C) g.attributes.gsxCv.needsUpdate = true;
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    return Object.assign({}, it, { geo: g });
+  });
+}
 // after the platform has assembled an M&P M2.0: S&W's slide and the parts that ride in it, where the build carries
 // the factory slide; the barrel goes back to the breech face and ends inside the shorter nose, the recoil spring with it
 // the striker's rear end inside the slide: the platform puts it at x 3, square, where S&W's rear face leans forward,
@@ -1134,6 +1280,11 @@ function gsxMpPost(res, t) {
         var r = Math.sqrt(y * y + z * z), k = r <= 4.6 ? brr / 4.6 : r < 7.2 ? (brr + (r - 4.6) * (7.2 - brr) / (7.2 - 4.6)) / r : 1;
         return [x, y * k, z * k];
       }) || g;
+      // S&W's hood (GSX_MP.hd): the platform's drawn in, lowered and bevelled, its rear face moved up to hd.x0 and its
+      // top behind hd.xs fallen away under the tongue, which carries the front half of the witness hole (one black mesh
+      // with the barrel, so both take the same finish)
+      var Mh = ox ? gsxMpSl(ox) : GSX_MP;
+      if (Mh.hd) { var gf = gsxMpTry("hood fit", function () { return gsxMpHoodFit(g, Mh); }); if (gf) g = gsxByMat(gf.concat(gsxMpTry("tongue", function () { return gsxMpTongue(Mh); }) || [])); }
       if (info.hood) {
         var yt = -1e9, pa = g[0] && g[0].geo.attributes.position;
         // (the hood's top: the highest point over the port's length off the outer edges; the platform's barrel has
