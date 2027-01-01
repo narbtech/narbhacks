@@ -35102,11 +35102,15 @@ function gsxGkMarks(L, t, fs) {
 // frame's outline): the 4 in Compact's polymer frame, which is the full size's dust cover (its two panels, three rail
 // slots and the seam at 174.5) on the Compact's grip and base pad (GSX_MPFK); the plain slide at the Metal Compact's
 // length (177.6) with the 5-Inch's row of five round-topped scales, S&W's plain rear sight and the Metal's front, and
-// the slide's lip hanging 3 mm in front of the seam; its "M2.0" 5.5 mm further back and 2.5 mm lower than the 9 mm
+// the slide's lip hanging 3 mm in front of the seam; its "M2.0" about 5 mm further back and 2.5 mm lower than the 9 mm
 // slides' (GSX_MP.markAt); the .40's bore, 10.16 mm across; "40 S&W" on the barrel's hood. The hood's lettering
 // (GSX_MP.hoodL) reads rear to front with the letters' tops to the gun's left, each letter between its own ends on
 // S&W's top photos (13564 and 11521 for "9MM", 11684 for "40 S&W"); "9MM" had not been showing, since the barrel's
 // mesh has no points over the letters, where its hood's height was read.
+// The guide rod's head (01-01, S&W's front three-quarter photos of items 11684 and 14101): where S&W's lip is drawn,
+// the recoil spring's guide rod ends in a black hex head filling a round hole through the lip, 1.7 mm lower than the
+// platform's spring ran (GSX_MPRH), where it had ended in a bright disc in a smaller hole; the Metals and the other
+// Compacts keep the platform's short chin for now.
 // The 3.6 in Compact (12-29, S&W's photos of items 13571 and 13570, 7.19 px/mm, scale found by matching the parts the
 // two guns share): the same slide and frame back to front as far as the ejection port's front and the dust cover's
 // second rail slot, the slide 15.4 mm shorter with three scales in each front row, the dust cover 15.1 mm shorter
@@ -35344,6 +35348,42 @@ var GSX_MPLIP = { x0: 174.6, yb: -22.0, hz: 10.2, rb: 6.0, rp: 4.0,
   front5: [[-1.3, -10.0], [-1.2, -11.2], [-1.66, -12.5], [-3.08, -17.0], [-4.64, -22.0, 5.0]] };
 // the lip's front at height y (x from the muzzle), from its front list
 function gsxMpLipX(cf, y) { for (var i = 1; i < cf.length; i++) { var a = cf[i - 1], b = cf[i]; if (y >= b[1]) return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); } return cf[cf.length - 1][0]; }
+// the guide rod's head in the lip (measured 01-01 on S&W's front three-quarter photos of items 11684 and 14101, each
+// straightened onto the nose's face by the bore's outline, a circle in the same face; on 11521's the hole's edge is
+// lost in shadow): a round hole through the lip, 0.78 and 0.86 of the bore's width on the two photos (8.1 and 7.8 mm
+// on the drawn .40 and 9 mm bores), and in it the rod's black hex head, 0.73 and 0.76 of the hole across its flats,
+// its corners just clear of the hole's edge, its face about flush with the lip's, a bright chamfer round its front
+// edge; it stands turned about 30 degrees differently on the two photos (the rod turns in the hole), drawn with a flat
+// up. The rod's axis stands 15.1 and 15.6 mm under the bore's on the two photos (from the centre of the slide's hole
+// round the barrel, in the face, to the rod's hole; the lip's face 0.35 mm behind the nose allowed for), where the
+// platform's spring runs at 13.6, and there the larger hole cut the slide's edge above the lip. hole: the hole's
+// radius; y: the rod's axis; af: the head's width across its flats; set: its face behind the lip's; len: its
+// length; ch: its front chamfer
+var GSX_MPRH = { hole: 4.0, y: -15.3, af: 6.0, set: 0.3, len: 2.5, ch: 0.35 };
+// the guide rod's hex head (GSX_MPRH) on the rod's axis, its face at xf, with flat faces and crisp edges
+function gsxMpRodHead(xf) {
+  var R = GSX_MPRH, a = R.af / 2, c = R.ch, xb = xf - R.len, yc = R.y, k30 = Math.cos(Math.PI / 6), s2 = Math.SQRT1_2;
+  var P = [], N = [], k;
+  // a corner of the hexagon whose flats stand r from the axis; corner 0 to the right side, so corners 1 and 2 bound the top flat
+  var v = function (x, r, k) { var t = k * Math.PI / 3; return [x, yc + r / k30 * Math.sin(t), r / k30 * Math.cos(t)]; };
+  // each triangle wound counter-clockwise seen from the side its normal faces
+  var tri = function (A, B, C, n) {
+    var u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+    if ((u[1] * w[2] - u[2] * w[1]) * n[0] + (u[2] * w[0] - u[0] * w[2]) * n[1] + (u[0] * w[1] - u[1] * w[0]) * n[2] < 0) { var T = B; B = C; C = T; }
+    P.push.apply(P, A.concat(B, C)); N.push.apply(N, n.concat(n, n));
+  };
+  for (k = 0; k < 6; k++) {
+    var t = (k + 0.5) * Math.PI / 3, ny = Math.sin(t), nz = Math.cos(t);
+    var b0 = v(xb, a, k), b1 = v(xb, a, k + 1), m0 = v(xf - c, a, k), m1 = v(xf - c, a, k + 1), f0 = v(xf, a - c, k), f1 = v(xf, a - c, k + 1);
+    tri(b0, b1, m1, [0, ny, nz]); tri(b0, m1, m0, [0, ny, nz]);
+    tri(m0, m1, f1, [s2, s2 * ny, s2 * nz]); tri(m0, f1, f0, [s2, s2 * ny, s2 * nz]);
+    tri([xf, yc, 0], f0, f1, [1, 0, 0]); tri([xb, yc, 0], b1, b0, [-1, 0, 0]);
+  }
+  var g = new Cr();
+  g.setAttribute("position", new pn(new Float32Array(P), 3)); g.setAttribute("normal", new pn(new Float32Array(N), 3));
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return [{ geo: bht(g), mat: "black" }];
+}
 // ---- the slide: S&W's section, the leaning rear face, the nose's bevels and round top edge, scale serrations at the
 // rear and two rows at the front, the port over the top, the long extractor's seat, the sights' dovetails, the optic
 // cut on Optics Ready slides; underneath, the channel over the frame, the barrel's room from the breech face and the
@@ -35418,12 +35458,13 @@ function gsxMpSlide(N, optic, fr, ac, sp, pl, ch) {
   ]);
   var cuts = [];
   // underneath: the channel over the frame, the barrel's room from the breech face (slanting back to the walls), the
-  // striker's channel, the barrel's hole and the recoil spring's hole in the nose
+  // striker's channel, the barrel's hole and the recoil spring's hole in the nose (through S&W's lip the larger hole
+  // round the guide rod's head, GSX_MPRH)
   // (under a long chin the barrel's room goes on only above the chin, to where the short one begins)
   var rm = S.box(M.breech - 2, c0, -22, 7.3, -9.2, 9.2, 1.2);
   if (c0 < c0o) cuts.push(S.box(c0 - 1, c0o, bot + 1.3, 7.3, -9.2, 9.2, 1.2));
   cuts.push(S.box(4, c0, -22, -6.2, -9.2, 9.2, 0.5), { f: function (x, y, z) { return Math.max(rm.f(x, y, z), M.breech - 0.5 + 0.45 * Math.abs(z) - x); }, b: rm.b });
-  cuts.push(S.cyl("x", -2, M.breech - 6, 0.8, 0, 3.3, 0), S.cyl("x", N - 14, N + 6, 0, 0, 7.2, 0), S.cyl("x", Math.min(N - 12, c0 - 1), N + 4, Ds.SPRING_Y, 0, 2.95, 0));
+  cuts.push(S.cyl("x", -2, M.breech - 6, 0.8, 0, 3.3, 0), S.cyl("x", N - 14, N + 6, 0, 0, 7.2, 0), S.cyl("x", Math.min(N - 12, c0 - 1), N + 4, ch ? GSX_MPRH.y : Ds.SPRING_Y, 0, ch ? GSX_MPRH.hole : 2.95, 0));
   // the sights' dovetails across the top, the optic cut (GSX_MP.deck; the ACRO-cut Metal's own, GSX_MP.acro)
   // (a plain slide's rear dovetail its own, further forward: GSX_MPPL.rd)
   var rdv = pl ? pl.rd : M.rd;
@@ -35969,7 +36010,7 @@ function gsxMpPost(res, t) {
   var ch = /l\/$/.test(gsxMpTag(t)) ? Object.assign({}, GSX_MPLIP, { front: l5 ? GSX_MPLIP.front5 : GSX_MPLIP.front }) : null;
   var ma = GSX_MP.markAt[t.firearmId] || null;
   // (the Spec Series' slide carries no "M2.0": its photos show none on either side)
-  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" + (fq === GSX_MPFC.rows ? "" : fq.u.concat(fq.l).join(",")) : "") + (ac ? "/a" + ac.join(",") : "") + (sp ? "/s" : "") + (pl ? "/p" : "") + (ch ? "/lip" + (l5 ? "5" : "") : "") + (ma ? "/m" + ma.join(",") : ""), function () { return gsxMpSlide(L, op, fq, ac, sp, pl, ch).concat(sp ? [] : gsxMpTry("marks", function () { return gsxMpMarks(L, ma); }) || []); }));
+  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" + (fq === GSX_MPFC.rows ? "" : fq.u.concat(fq.l).join(",")) : "") + (ac ? "/a" + ac.join(",") : "") + (sp ? "/s" : "") + (pl ? "/p" : "") + (ch ? "/lip" + (l5 ? "5" : "") + "/h" + GSX_MPRH.hole + "," + GSX_MPRH.y : "") + (ma ? "/m" + ma.join(",") : ""), function () { return gsxMpSlide(L, op, fq, ac, sp, pl, ch).concat(sp ? [] : gsxMpTry("marks", function () { return gsxMpMarks(L, ma); }) || []); }));
   // an optic's plate follows S&W's cut (gsxMpPlatePost, after the app's gsxFitAssemble)
   res.gsxMpDeck = op && !ac ? GSX_MP.deck : null;
   put("extractor", cache("extractor", gsxMpExtractor));
@@ -36030,10 +36071,15 @@ function gsxMpPost(res, t) {
     // (on the 5-Inch's longer slide the spring and its guide rod reach on to the nose from where the full size's begin:
     // stretched)
     if (rs && rs.geo) {
-      // (its front at the 5-Inch's sloping lip face round the guide rod)
-      var sfx = l5 && ch ? L + gsxMpLipX(ch.front, Ds.SPRING_Y) - 0.1 : L - 0.3;
-      var rb = gsxMpBox(rs), g1 = rs.geo, rdx = L - 0.3 - rb[3], xr = rb[0] + 180.1 - rb[3], rk = (sfx - xr) / Math.max(1, rb[3] - rb[0]);
-      rs.geo = H("pistol/mp/spring/" + L + "/" + sfx.toFixed(2) + "/" + ((g1[0] && g1[0].geo && g1[0].geo.uuid) || "x"), function () { return l5 && ch ? gsxPsMoved(g1, 0, 0, function (x, y, z) { return [xr + (x - rb[0]) * rk, y, z]; }) : gsxPsMoved(g1, rdx, 0); });
+      // (in S&W's lip the spring lowered to the rod's axis there, GSX_MPRH.y, and the rod's black hex head, its face
+      // GSX_MPRH.set behind the lip's face, the rod's own end 0.2 inside it; else its front 0.3 inside the nose)
+      var hf = ch ? L + gsxMpLipX(ch.front, GSX_MPRH.y) - GSX_MPRH.set : null, rdy = ch ? GSX_MPRH.y - Ds.SPRING_Y : 0;
+      var sfx = ch ? hf - 0.2 : L - 0.3;
+      var rb = gsxMpBox(rs), g1 = rs.geo, rdx = sfx - rb[3], xr = rb[0] + 180.1 - rb[3], rk = (sfx - xr) / Math.max(1, rb[3] - rb[0]);
+      rs.geo = H("pistol/mp/spring/" + L + "/" + sfx.toFixed(2) + (ch ? "/h" + hf.toFixed(2) + "," + rdy.toFixed(2) : "") + "/" + ((g1[0] && g1[0].geo && g1[0].geo.uuid) || "x"), function () {
+        var g = l5 && ch ? gsxPsMoved(g1, 0, rdy, function (x, y, z) { return [xr + (x - rb[0]) * rk, y, z]; }) : gsxPsMoved(g1, rdx, rdy);
+        return ch && g ? g.concat(gsxMpTry("rod head", function () { return gsxMpRodHead(hf); }) || []) : g;
+      });
     }
   }
 }
