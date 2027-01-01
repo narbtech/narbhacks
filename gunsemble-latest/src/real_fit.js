@@ -3355,6 +3355,8 @@ function gsxFitAssemble(res, build) {
   // a rear sight that sits in the slide's filler plate (Beretta APX A1 Carry) comes off with it when a plate goes on
   if (gsxFitNoRear(build)) res.parts = res.parts.filter(function (p) { return p.key !== "rear-sight"; });
   if (res.anchors) res.anchors.opticPlate = [(Ds.DECK_X0 + Ds.DECK_X1) / 2 - 14, Ds.DECK_Y + T * 0.5, Ds.HALF_W * (slim ? GH : 1) + 6];
+  // an S&W M&P M2.0's own slide (real_pistol_mp.js): the plate drawn to S&W's cut, the optic centred on it
+  if (res.gsxMpDeck && typeof gsxMpPlatePost === "function") gsxMpPlatePost(res, optic, fp);
   return null;
 }
 

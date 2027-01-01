@@ -17,6 +17,10 @@
 // The M2.0 Metal with S&W's cut for the Aimpoint ACRO (01-01, S&W's photos of item 14792): the Metal's drawing with its
 // own cut and smooth cover (GSX_MP.acro), the tall sights as night sights, the black Armornite slide and barrel and the
 // black anodized frame; an ACRO fitted sits in the cut.
+// The optic cut and its cover plate (01-01, S&W's side photos of items 13564, 13194 and 14162 and 13194's top photo):
+// the cut 17.75 to 68.5 mm over a floor 7.3 mm above the bore (GSX_MP.deck; it had been the platform's 17 to 63 over 8),
+// the cover's two oval-head screws 6.9 mm off the centre line in countersinks that break out through the chamfers; an
+// optic's plate is drawn to the same cut and the optic centred on it (gsxMpPlatePost).
 // The 3.6 in Compact (12-29, S&W's photos of items 13571 and 13570, 7.19 px/mm, scale found by matching the parts the
 // two guns share): the same slide and frame back to front as far as the ejection port's front and the dust cover's
 // second rail slot, the slide 15.4 mm shorter with three scales in each front row, the dust cover 15.1 mm shorter
@@ -38,6 +42,17 @@ var GSX_MP = {
   // its tall sights are night sights (S&W's page: "OPTIC HEIGHT NIGHT SIGHTS"): the threaded Metal's shapes (their
   // outlines on both right photos within 0.2 mm) with tritium vials in white rings (its rear three-quarter photo)
   night: { "smith-wesson-mp9-m2-metal-acro": 1 },
+  // the optic cut and its cover plate (S&W's side photos of items 13564, 13194 and 14162, both sides, and 13194's top
+  // photo): the plate from 17.9 to 68.35 mm (its ends at 16.9 to 18.45 and 67.6 to 69.4 on the six side photos, 17.75
+  // to 18.15 and 68.15 to 68.45 across the top photo; it had been drawn 17.15 to 62.85), its joint with the chamfers
+  // 7.3 over the bore (7.0 to 7.7 on the six; drawn 8.05), the cut's walls 0.15 outside its ends. Its two screws stand
+  // across it at 36.6 mm, 6.9 each side of the centre line (the top photo; drawn 5.5): oval heads 5.6 across their rims
+  // (the photo's bright heads 5.5), domed to 10.3 (every side photo), a hex socket in each, in 90 degree countersinks
+  // 7.7 across at the top (the top photo's dark rings) that break out through the chamfers: the notch in the plate's top
+  // edge over each screw on all six side photos. grain: the pitch and weight of the stipple on the plate's faces, an even
+  // grain much finer and fainter than the frame's stipple on every photo (at their 6 to 7 px/mm a speckle of one or two
+  // pixels, so under 0.3 mm), the countersinks' walls left smooth (bright against the grain on every side photo)
+  deck: { x0: 17.75, x1: 68.5, y: 7.3, scr: [36.6, 6.9], cs: 3.85, rim: 9.5, dome: 10.3, hex: 1.0, grain: [0.22, 0.65] },
   // section: the flats up to chY, convex chamfers through chM (z, y, round) to the top flat chZ off the centre line.
   // Behind the relief all four of S&W's side photos end the flats at 4.15 (3.9 to 4.25; it had been drawn at 6.0);
   // chM keeps the old chamfer from the relief's line up (7.55 to 7.95 on the photos)
@@ -166,10 +181,10 @@ function gsxMpSlide(N, optic, fr, ac) {
   var rm = S.box(M.breech - 2, c0, -22, 7.3, -9.2, 9.2, 1.2);
   cuts.push(S.box(4, c0, -22, -6.2, -9.2, 9.2, 0.5), { f: function (x, y, z) { return Math.max(rm.f(x, y, z), M.breech - 0.5 + 0.45 * Math.abs(z) - x); }, b: rm.b });
   cuts.push(S.cyl("x", -2, M.breech - 6, 0.8, 0, 3.3, 0), S.cyl("x", N - 14, N + 6, 0, 0, 7.2, 0), S.cyl("x", N - 12, N + 4, Ds.SPRING_Y, 0, 2.95, 0));
-  // the sights' dovetails across the top, the optic cut (the ACRO-cut Metal's own, GSX_MP.acro)
+  // the sights' dovetails across the top, the optic cut (GSX_MP.deck; the ACRO-cut Metal's own, GSX_MP.acro)
   cuts.push(S.box(M.rd[0], M.rd[1], M.rd[2], 13, -14, 14, 0), S.box(N - M.fd[0], N - M.fd[1], M.fd[2], 13, -14, 14, 0));
   if (ac) cuts.push(S.box(ac[0], ac[1], ac[2], 13, -14, 14, 0.3));
-  else if (optic) cuts.push(S.box(Ds.DECK_X0, Ds.DECK_X1, Ds.DECK_Y, 13, -14, 14, 0.3));
+  else if (optic) cuts.push(S.box(M.deck.x0, M.deck.x1, M.deck.y, 13, -14, 14, 0.3));
   // the ejection port: through the right wall above its lower edge and over the top to just past the centre line
   var po = M.port, ps = gsxShape([[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
   cuts.push({ f: function (x, y, z) { return Math.max(ps.d(x, y), po.over - z); }, b: [po.x0 - 1, po.y - 1, po.over - 1, po.x1 + 1, 14, hw + 2] });
@@ -338,12 +353,85 @@ function gsxMpFrontM(L) {
   var dot = gsxPsMoved(gsxMpDots([[xd - 0.05, yd, 0]], 1.05), 0, 0, function (x, y, z) { return [x + (y - yd) * 1.45 / 4.35, y, z]; });
   return b.build().concat(dot || []);
 }
-// the Optics Ready cover plate over the optic cut: its sides follow the chamfers, its top moulded rough, two screws
-// (black on the Metal, in the slide's colour on the polymer models, as S&W's photos show them)
+// the slide's own section over the optic cut, from y0 up (to yt where given), its ends square across x0 and x1 and
+// their edges rounded k: the cover and the plates follow the chamfers and the relief as the slide's flanks do
+function gsxMpDeckFill(x0, x1, y0, yt, k) {
+  var M = GSX_MP, hw = GSX_PS.hw, cm = M.chM, sm = gsxGkSmax, rel = gsxMpRelief(M.N), yb = Math.min(y0, M.chY) - 1;
+  var sec = gsxShape([[-hw, yb, 0], [hw, yb, 0], [hw, M.chY, 0.6], [cm[0], cm[1], cm[2]], [M.chZ, M.top, 1.2], [-M.chZ, M.top, 1.2],
+    [-cm[0], cm[1], cm[2]], [-hw, M.chY, 0.6]], 0, 0.2);
+  return function (x, y, z) {
+    var r = rel(x, y), a = sec.d(Math.abs(z), y);
+    if (r[0] > 0) a = Math.max(a, (Math.abs(z) + r[0] - hw) / Math.sqrt(1 + r[1] * r[1]));
+    if (yt != null) a = Math.max(a, y - yt);
+    return Math.max(sm(a, Math.max(x0 - x, x - x1), k), y0 - y);
+  };
+}
+// the Optics Ready cover plate in the optic cut (GSX_MP.deck): the slide's own section, so that its top flat and
+// chamfers run on with the slide's, its ends 0.15 inside the cut's walls, its faces bead-blasted rough (the grain on all
+// of S&W's photos; black on the Metal, in the slide's colour on the polymer models), the screws' countersinks breaking
+// out through the chamfers
 function gsxMpCover(mat) {
-  var x0 = Ds.DECK_X0 + 0.15, x1 = Ds.DECK_X1 - 0.15, M = GSX_MP, zb = M.chM[0] - (8.05 - M.chM[1]) * (M.chM[0] - M.chZ) / (M.top - M.chM[1]);
-  var plate = Pe(N([[-zb, 8.05], [zb, 8.05], [M.chZ, M.top, 1.0], [-M.chZ, M.top, 1.0]], 0.3), x0, x1, 0.3);
-  return new U().add(mat || "slide", gsxTex(plate, [1, 0, 0.42])).add("steel", de(1.75, 10.25, 10.7, 36.6, 5.5, 12), de(1.75, 10.25, 10.7, 36.6, -5.5, 12)).build();
+  var M = GSX_MP, D = M.deck, s = D.scr, hw = GSX_PS.hw, x0 = D.x0 + 0.15, x1 = D.x1 - 0.15, y0 = D.y + 0.03, ya = M.top - D.cs;
+  var fill = gsxMpDeckFill(x0, x1, y0, null, 0.4);
+  var f = function (x, y, z) {
+    var u = x - s[0], v = Math.abs(z) - s[1];
+    return Math.max(fill(x, y, z), -Math.max((Math.sqrt(u * u + v * v) - (y - ya)) / Math.SQRT2, D.rim - y));
+  };
+  var pl = gsxPart().sdf(mat || "slide", { f: f, b: [x0 - 0.3, y0 - 0.3, -hw - 0.3, x1 + 0.3, M.top + 0.3, hw + 0.3] }, 0.15, { lip: 1.0 }).out();
+  var wall = function (x, y, z) { var u = x - s[0], v = Math.abs(z) - s[1]; return y > D.rim - 0.03 && Math.sqrt(u * u + v * v) < y - ya + 0.03; };
+  return pl.map(function (o) { return { geo: gsxMpGrain(o.geo, D.grain[0], D.grain[1], wall), mat: o.mat }; }).concat(gsxMpHeads(D));
+}
+// a stipple (gsxTex's type 1) of pitch pit at weight w, left off where off(x, y, z) holds
+function gsxMpGrain(geo, pit, w, off) {
+  var P = geo.attributes.position, n = P.count, T = new Float32Array(n * 4);
+  for (var i = 0; i < n; i++) { T[i * 4] = off(P.getX(i), P.getY(i), P.getZ(i)) ? 0 : w; T[i * 4 + 1] = 1; T[i * 4 + 2] = 0; T[i * 4 + 3] = pit; }
+  geo.setAttribute("gsxTx", new pn(T, 4));
+  return geo;
+}
+// the cover's two oval-head screws (bright on all of S&W's photos), seated 0.05 inside their countersinks' walls, a hex
+// socket in each
+function gsxMpHeads(D) {
+  var s = D.scr, R = D.cs - (GSX_MP.top - D.rim) - 0.05, h = D.dome - D.rim, Rs = (R * R + h * h) / (2 * h), yc = D.dome - Rs, a = D.hex;
+  var f = function (x, y, z) {
+    var u = x - s[0], v = Math.abs(z) - s[1], au = Math.abs(u), av = Math.abs(v);
+    var d = Math.max(Math.sqrt(u * u + (y - yc) * (y - yc) + v * v) - Rs, D.rim - y);
+    return Math.max(d, -Math.max(Math.max(au, 0.5 * au + 0.866 * av) - a, D.rim + 0.15 - y));
+  };
+  return gsxPart().sdf("steel", { f: f, b: [s[0] - R - 0.3, D.rim - 0.3, -s[1] - R - 0.3, s[0] + R + 0.3, D.dome + 0.3, s[1] + R + 0.3] }, 0.08, { lip: 1.0 }).out();
+}
+// the plate an optic stands on in the cut (S&W's C.O.R.E. plates fill the cut as the cover does): the slide's section
+// from the cut's floor to the app's seat for an optic (its deck plus its plate, 2.2 mm), so its sides stay within the
+// slide's (the app's own plate stood 1.75 mm out past the chamfers each side); its two screws flush in the slide's
+// holes, under the optic; the optic's own bosses where the app's plate has them (gsxFitPlateGeo), about the cut's middle
+function gsxMpFitPlate(fp) {
+  var M = GSX_MP, D = M.deck, s = D.scr, hw = GSX_PS.hw, x0 = D.x0 + 0.15, x1 = D.x1 - 0.15, y0 = D.y + 0.03, y1 = Ds.DECK_Y + GSX_FIT_PLATE_T, cx = (D.x0 + D.x1) / 2;
+  var fill = gsxMpDeckFill(x0, x1, y0, y1, 0.3);
+  var f = function (x, y, z) { var u = x - s[0], v = Math.abs(z) - s[1]; return Math.max(fill(x, y, z), -Math.max(Math.sqrt(u * u + v * v) - 2.1, y1 - 0.3 - y)); };
+  var out = gsxPart().sdf("black", { f: f, b: [x0 - 0.3, y0 - 0.3, -hw - 0.3, x1 + 0.3, y1 + 0.3, hw + 0.3] }, 0.15, { lip: 1.0 }).out();
+  var b = new U().add("steel", de(2.0, y1 - 0.32, y1 - 0.05, s[0], s[1], 14), de(2.0, y1 - 0.32, y1 - 0.05, s[0], -s[1], 14));
+  if (fp === "acro") {
+    b.add("black", Pe(N([[-8.6, y1 - 0.1], [8.6, y1 - 0.1], [9.6, y1 + 1.6], [-9.6, y1 + 1.6]]), cx - 15, cx + 15, 0.2));
+    b.add("steel", Q(1.6, 9.4, 11.4, cx - 9, y1 + 0.8, 10));
+  } else {
+    var o = fp === "rmr" ? 11.5 : 9, w = fp === "rmr" ? 6.5 : 5;
+    b.add("steel", de(1.9, y1 - 0.1, y1 + 1.2, cx - o, w, 12), de(1.9, y1 - 0.1, y1 + 1.2, cx - o, -w, 12), de(1.5, y1 - 0.1, y1 + 0.4, cx + o, 0, 10));
+  }
+  return out.concat(b.build());
+}
+// after the app has put its plate in the cut and the optic on it (gsxFitAssemble, real_fit.js): on S&W's M2.0 slide the
+// plate is drawn to S&W's cut and the optic centred on it, as the app centres every plate's optic on its cut (no photo
+// shows where on S&W's plates an optic stands); its height is left as the app's
+function gsxMpPlatePost(res, optic, fp) {
+  var D = res && res.gsxMpDeck, pl = null;
+  if (!D || !res.parts || !optic || !optic.at) return;
+  res.parts.forEach(function (p) { if (p && p.key === "optic-plate") pl = p; });
+  if (!pl) return;
+  var g = H("pistol/mp/fitplate/" + fp, function () { return gsxMpTry("fitplate", function () { return gsxMpFitPlate(fp); }); });
+  if (!g) return;
+  var cx = (D.x0 + D.x1) / 2;
+  pl.geo = g;
+  optic.at = [cx, optic.at[1], optic.at[2]];
+  if (res.anchors) res.anchors.opticPlate = [cx - 14, (D.y + Ds.DECK_Y + GSX_FIT_PLATE_T) / 2, GSX_PS.hw + 6];
 }
 // the ACRO cut's cover (S&W's side, top and three-quarter photos of item 14792): one smooth piece filling the cut, with
 // no screws on top; the slide's own section above the cut's floor, so that its top flat and chamfers run on with the
@@ -448,6 +536,7 @@ function gsxMpStrikerIn(P) {
   });
 }
 function gsxMpPost(res, t) {
+  if (res) res.gsxMpDeck = null;
   // the Shield Plus and the Shield EZ have their own drawings (real_pistol_shield.js, real_pistol_ez.js)
   if (typeof gsxSpPost === "function" && gsxSpPost(res, t)) return;
   if (typeof gsxEzPost === "function" && gsxEzPost(res, t)) return;
@@ -470,6 +559,8 @@ function gsxMpPost(res, t) {
   var L = gsxMpLen(t, gsxMpBox(ps)[3]), op = !!slp.optic, fq = GSX_MP.cpt[t.firearmId] ? GSX_MPFC.rows : null;
   var ac = op ? GSX_MP.acro[t.firearmId] || null : null, nt = !!GSX_MP.night[t.firearmId];
   put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" : "") + (ac ? "/a" + ac.join(",") : ""), function () { return gsxMpSlide(L, op, fq, ac).concat(gsxMpTry("marks", function () { return gsxMpMarks(L); }) || []); }));
+  // an optic's plate follows S&W's cut (gsxMpPlatePost, after the app's gsxFitAssemble)
+  res.gsxMpDeck = op && !ac ? GSX_MP.deck : null;
   put("extractor", cache("extractor", gsxMpExtractor));
   // the rear face's own textured plate (a back plate of another maker is left as it is)
   if (!Ko(t, "backplate")) put("slide-cover-plate", cache("plate", gsxMpPlate));
