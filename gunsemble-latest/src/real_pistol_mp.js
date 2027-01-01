@@ -17,6 +17,11 @@
 // The M2.0 Metal with S&W's cut for the Aimpoint ACRO (01-01, S&W's photos of item 14792): the Metal's drawing with its
 // own cut and smooth cover (GSX_MP.acro), the tall sights as night sights, the black Armornite slide and barrel and the
 // black anodized frame; an ACRO fitted sits in the cut.
+// The M2.0 Metal Spec Series (01-01, S&W's right and front-left photos of item 13974, the right one read through a
+// perspective pose fitted to its frame pins, plate screws and outline; Faxon's print of its M&P compensator): the Metal's
+// drawing with S&W's Performance Center slide (straight scale serrations, a window over the barrel and a cut each side
+// of the nose in a set-in panel; no "M2.0", which its photos do not show), the Faxon compensator on the 4.8 in threaded barrel, the tall
+// sights as night sights, and slide and frame in OD green (GSX_MPSP, GSX_MPSC).
 // The optic cut and its cover plate (01-01, S&W's side photos of items 13564, 13194 and 14162 and 13194's top photo):
 // the cut 17.75 to 68.5 mm over a floor 7.3 mm above the bore (GSX_MP.deck; it had been the platform's 17 to 63 over 8),
 // the cover's two oval-head screws 6.9 mm off the centre line in countersinks that break out through the chamfers; an
@@ -30,10 +35,10 @@ var GSX_MP = {
   N: 180.4,                            // the full-size slide's nose (4.25 in barrel), from the foot of the rear face
   // the models drawn at S&W's own size (their slide length): frame, controls and slide as traced, and the app's fit
   // to the published size left at 1 (gsxMpFitPost); the others keep the slide only, sized by the fit
-  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4 },
+  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4, "smith-wesson-mp9-m2-spec-series-metal": 180.4 },
   cpt: { "smith-wesson-mp9-m2-compact-optics-ready": 1, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 1 },   // on the compact frame
-  metal: { "smith-wesson-mp9-m2-metal": 1, "smith-wesson-mp9-m2-metal-threaded": 1, "smith-wesson-mp9-m2-metal-acro": 1 },   // on S&W's aluminium frame (GSX_MPFM), with its own lower sights and a black optic plate
-  tall: { "smith-wesson-mp9-m2-metal-threaded": "t", "smith-wesson-mp9-m2-metal-acro": "t" },   // a Metal with the tall sights (S&W's photos of item 14162), its rear's own front
+  metal: { "smith-wesson-mp9-m2-metal": 1, "smith-wesson-mp9-m2-metal-threaded": 1, "smith-wesson-mp9-m2-metal-acro": 1, "smith-wesson-mp9-m2-spec-series-metal": 1 },   // on S&W's aluminium frame (GSX_MPFM), with its own lower sights and a black optic plate
+  tall: { "smith-wesson-mp9-m2-metal-threaded": "t", "smith-wesson-mp9-m2-metal-acro": "t", "smith-wesson-mp9-m2-spec-series-metal": "t" },   // a Metal with the tall sights (S&W's photos of item 14162), its rear's own front
   // the Metal with S&W's slide cut for the Aimpoint ACRO (S&W's side and top photos of item 14792, laid on the threaded
   // Metal's by the frame's outline): the cut from 18.3 to 65.95 mm (the cover's ends at 18.5 and 66.1 on the right photo,
   // 17.8 and 65.7 on the left one, 18.9 and 65.9 on the top one) with its floor 7.45 mm over the bore (the cover's lower
@@ -41,7 +46,11 @@ var GSX_MP = {
   acro: { "smith-wesson-mp9-m2-metal-acro": [18.3, 65.95, 7.45] },
   // its tall sights are night sights (S&W's page: "OPTIC HEIGHT NIGHT SIGHTS"): the threaded Metal's shapes (their
   // outlines on both right photos within 0.2 mm) with tritium vials in white rings (its rear three-quarter photo)
-  night: { "smith-wesson-mp9-m2-metal-acro": 1 },
+  // (and the Spec Series': S&W's page lists suppressor-height three-dot tritium night sights; its photos show the same
+  // tall shapes with white rings)
+  night: { "smith-wesson-mp9-m2-metal-acro": 1, "smith-wesson-mp9-m2-spec-series-metal": 1 },
+  // the Spec Series (GSX_MPSP): its own slide cuts and the compensator in place of the threaded Metal's protector
+  spec: { "smith-wesson-mp9-m2-spec-series-metal": 1 },
   // the optic cut and its cover plate (S&W's side photos of items 13564, 13194 and 14162, both sides, and 13194's top
   // photo): the plate from 17.9 to 68.35 mm (its ends at 16.9 to 18.45 and 67.6 to 69.4 on the six side photos, 17.75
   // to 18.15 and 68.15 to 68.45 across the top photo; it had been drawn 17.15 to 62.85), its joint with the chamfers
@@ -87,6 +96,71 @@ var GSX_MP = {
   mark: { x: 78.1, y: -0.35, h: 2.5, sl: 0.21 },          // "M2.0": front end, baseline, cap height, italic slant
   hood: { x: 85.2, h: 2.3 }                                // "9MM": front end on the hood, cap height
 };
+// the Spec Series' slide (S&W's right photo of item 13974 rectified onto the slide's flank and top through its fitted
+// pose; the left one for the same cuts on that side)
+var GSX_MPSP = {
+  // the serrations, read at the bore's height from the wall lines (each face's rear edge, in shadow): each wall's x, the
+  // last face's length, the walls' lean (dx/dy; straight, where the other M2.0s' ripple: "non-wavy" in Shooting
+  // Illustrated's review), the faces' foot and top and the round of their lower ends. Rear: eight walls 4.54 apart
+  // (the first gap 4.79) up to just under the optic plate's joint; front: seven 4.40 apart, up onto the chamfer.
+  // The walls stand upright low down (yj: where the lean runs out, over kj; the rear ones 0.85 mm ahead of a straight
+  // line at the foot, the front ones upright from 4 under the bore, in the relief's cove, traced on the same photo);
+  // rc rounds the wall into the floor, rf the floor into the next wall (about 0.7 on the photo); each face's top meets
+  // the chamfer at y1 by its wall and drop lower by the next wall (the photo's saw teeth: 7.0-7.24 to 6.49 at the
+  // rear, 8.55 to 8.02 at the front): at the rear in a 45 degree end (tn: its slope's scale on that chamfer); at the
+  // front, where the tops sit in the chamfer's round and such an end meshed in slivers, the depth runs out over tl
+  // under the top instead. D: each face's depth
+  // at its wall, running out straight to f0 of it by the next wall, its floor rounded (fr) into the foot: the photo's
+  // shading over the rear feet's round (7.8 px high 1.2 mm ahead of a wall, 2.2 px by the next) needs 1.05 there
+  // falling to 0.3, where the other M2.0s' 0.85 step would give 0.58; the front walls' shadow lines are darker and
+  // wider than the rear's (0.45-0.50 mm against 0.30-0.40), so as deep at least. The front floors run smooth through
+  // the relief's edge (no step down a face on the photo); the last front face ramps back up to the flank over er (a
+  // bright wedge ahead of it on the photo)
+  rear: { x: [8.54, 13.33, 17.87, 22.41, 26.94, 31.48, 36.03, 40.57], last: 4.54, lean: 0.328, y0: -9.2, y1: 7.1, rc: 1.8,
+    rf: 0.8, yj: -5.4, kj: 2.7, drop: 0.7, tn: 0.961, D: 1.35, f0: 0.12, fr: 1.0 },
+  front: { x: [132.79, 137.2, 141.62, 145.99, 150.4, 154.79, 159.17], last: 4.40, lean: 0.26, y0: -8.8, y1: 8.55, rc: 1.8,
+    rf: 0.7, yj: -4.0, kj: 2.4, drop: 0.5, tl: 0.9, er: 1.5, D: 1.35, f0: 0.12, fr: 1.0 },
+  // the window through the top over the barrel: from, to, half its width (centred), its corners' radius
+  win: [132.9, 163.6, 3.95, 2.3],
+  // the cut each side of the nose, through into the barrel's hole: its rear and front edges at the bore's height, their
+  // lean forward (dx/dy), foot, top and corners' radius
+  nose: { x0: 168.5, x1: 174.6, lean: 0.2, y0: -3.4, y1: 5.5, r: 2.0 },
+  // the panel each nose cut sits in (its edge traced on S&W's right photo: 2.4 behind the cut, 1.8 under it, its top
+  // at the chamfer's foot, its floor ending in a wall across the relief's cove that falls to the crisp edge at the
+  // nose); d: its floor under the set-in flank (from the wall's band on the front-left photo), rf: the floor's round
+  pan: { d: 0.7, rf: 0.4, p: [[166.31, -2.23], [166.48, -3.18], [166.9, -4.0], [167.6, -4.75], [168.8, -5.1], [170.5, -5.2],
+    [171.9, -5.45], [173.3, -5.68], [174.7, -5.87], [176.1, -6.03], [177.5, -6.2], [185, -6.75], [185, 8.1], [178.3, 7.98],
+    [176.0, 7.9], [174.0, 7.84], [172.5, 7.74], [171.2, 7.62], [169.9, 7.3], [168.5, 6.47], [167.68, 5.33], [167.25, 4.39],
+    [166.99, 3.44], [166.74, 2.5], [166.48, 1.55], [166.23, 0.61], [166.14, -0.34], [166.14, -1.29]] }
+};
+// the Faxon compensator: Faxon's print of its EXOS-514 M&P compensator gives 0.900 in across (22.86 mm) and 1.30 in
+// from top to foot (33.0), and both photos fit it (the left one's face is 1.12 times as wide as tall; on the right one
+// the top's near and far edges put the top flat 11.65 up and 5.4 each side, so the chamfers to the sides are shallow,
+// 24 degrees, down to where the side pockets begin at 8.94, and the lug's outline puts its foot 21.3 under the bore:
+// 32.95 in all). Its ends from the right photo: the rear 0.5 mm ahead of the slide's nose, the front 29.4 on (the far
+// top corner and the near side's edge; Faxon gives its own 28.6 long, within the pose's 1 mm there). Lower chamfers at
+// 45 degrees, each with a 6-32 set screw (the review: "4 and 7 o'clock"; the photo's socket at 185.3); the lug 7.23 each
+// side (on from the lower chamfers), its foot rounded 2.5, its front slanting from 190.0 at the foot to 198.9 under the body, its rear face holed
+// for the guide rod's tip ("A recess on its rear lower portion catches the guide rod when the slide is retracted");
+// each side a pocket 0.8 deep over the side's full height, a slanted land, and a slanted panel round the side port; the
+// top port over the expansion chamber (Faxon: three ports, angled 45 degrees); the exit countersunk in the front face,
+// whose edges are chamfered 1.2
+var GSX_MPSC = {
+  x0: 180.9, x1: 210.3, top: 11.65, tf: 5.4, hw: 11.43, ch: 8.94, lc: [-5.9, 7.23, -10.1],
+  lug: { hw: 7.23, bot: -21.3, r: 2.5, f: [190.0, -21.3, 198.9, -10.1] },
+  ec: 1.2, rc: 0.8,
+  pocket: { x0: 181.9, xt: 194.3, xb: 192.8, d: 0.8 },
+  panel: { xb: 195.8, xt: 199.7, x1: 208.9, top: 9.6, bot: -6.65, d: 0.8 },
+  slot: [201.9, -4.8, 204.6, 8.2, 1.6],                  // the side ports: their ends (x, y) and half width
+  port: [197.5, 207.0, 4.6, 1.8],                        // the top port: from, to, half width, corners' radius
+  bore: [5.25, 7.5, 2.25],                               // the exit's radius, its countersink's at the face, and depth
+  cham: [193.9, 207.5, 7.5],                             // the expansion chamber: the barrel's muzzle to the front wall
+  thr: [6.0, 7.05, 184.4],                               // the thread's and the rear counterbore's radii, its end
+  rod: [-13.6, 3.5, 12.0],                               // the guide rod's recess: height, radius, depth
+  scr: { x: 185.3, y: -8.68, z: 8.65, r: 1.75, hx: 0.79, top: 0.35, sock: 1.6, deep: 2.5 },   // 1/16 in hex key
+  // the barrel's end inside it: full size to the shoulder, the threads to the muzzle, 4.8 in from the breech face
+  bbl: { x0: 180.2, rb: 7.0, xs: 184.4, rt: 5.9, xm: 193.9, bore: 4.5 }
+};
 // the letter M for the lettering face (Barlow Regular, as the rest of GSX_GKF; tools/gkfont.py)
 GSX_GKF.M = [715, [[[560, 700, 612, 700, 620, 698, 622, 690, 622, 10, 620, 2, 612, 0, 561, 0, 554, 2, 551, 10, 551, 566, 550, 568, 549, 570, 547, 570, 546, 568, 383, 318, 378, 313, 371, 311, 345, 311, 338, 312, 333, 317, 170, 565, 169, 567, 167, 567, 166, 566, 165, 563, 165, 10, 162, 2, 155, 0, 104, 0, 96, 2, 94, 10, 94, 690, 96, 698, 104, 700, 156, 700, 163, 698, 168, 694, 356, 409, 358, 407, 360, 407, 362, 409, 552, 694, 556, 698]]]];
 GSX_GKM.mp = [GSX_MP.mark.h, 1.0];
@@ -128,12 +202,29 @@ function gsxMpRelief(N) {
     return [d - rho * (1 - ct), st / ct];
   };
 }
+// the relief's inset with its crisp edge rounded over about k (a smooth max of the cove, carried on past the edge
+// along its tangent, and the flank): for floors cut through the edge, which S&W's photo shows running smooth
+function gsxMpReliefF(N, k) {
+  var R = GSX_MP.relief, d = R.d, S = R.S, te = 2 * Math.atan(d / S), rho = S / Math.sin(te), se = Math.sin(te), o = R.out;
+  var x0 = Math.min.apply(null, o.map(function (q) { return q[0]; })), kk = R.k, X = function (x) { return x0 + kk * (x - x0); };
+  var sh = gsxShape([[X(N + 30), o[0][1]]].concat(o.map(function (q) { return [X(q[0]), q[1]]; }), [[X(N + 30), o[o.length - 1][1]]]), 0, 0.2);
+  var t0 = se / Math.sqrt(1 - se * se);
+  return function (x, y) {
+    if (x < x0 - 0.5 - k || y < o[0][1] - 0.5 - k) return 0;
+    var s = -sh.d(X(x), y), m;
+    if (s >= S) m = d;
+    else if (s > 0) { var st = se - s / rho, ct = Math.sqrt(Math.max(1e-6, 1 - st * st)); m = d - rho * (1 - ct); }
+    else m = t0 * s;
+    var h = Math.max(k - Math.abs(m), 0) / k;
+    return Math.max(m, 0) + h * h * k / 4;
+  };
+}
 // ---- the slide: S&W's section, the leaning rear face, the nose's bevels and round top edge, scale serrations at the
 // rear and two rows at the front, the port over the top, the long extractor's seat, the sights' dovetails, the optic
 // cut on Optics Ready slides; underneath, the channel over the frame, the barrel's room from the breech face and the
 // striker's channel, and the recoil spring's ring under the nose
 // fr: the front rows' distances behind the nose and counts ({ u: [b, n], l: [b, n] }), else the full size's
-function gsxMpSlide(N, optic, fr, ac) {
+function gsxMpSlide(N, optic, fr, ac, sp) {
   var S = GSXS, P = GSX_PS, M = GSX_MP, hw = P.hw, top = M.top, bot = P.bot, sm = gsxGkSmax, ins = gsxMpInset(N);
   var cm = M.chM, sec = gsxShape([[-hw, bot, 0.45], [hw, bot, 0.45], [hw, M.chY, 0.6], [cm[0], cm[1], cm[2]], [M.chZ, top, 1.2], [-M.chZ, top, 1.2],
     [-cm[0], cm[1], cm[2]], [-hw, M.chY, 0.6]], 0, 0.2);
@@ -170,7 +261,11 @@ function gsxMpSlide(N, optic, fr, ac) {
   };
   var R = M.rs, wv = 2 * Math.PI / R.lam;
   var tu = gsxTab(M.fu.tab), tl = gsxTab(M.fl.tab), dt = function (f) { return function (y) { return (f(y + 0.05) - f(y - 0.05)) / 0.1; }; };
-  var soft = [
+  // (the Spec Series' own straight rows, GSX_MPSP)
+  // (the Spec Series' front floors: the surface with the relief's edge rounded)
+  var relF = sp ? gsxMpReliefF(N, 1.2) : null;
+  var sdP = function (x, y, z) { return Math.max(sec.d(Math.abs(z), y), Math.abs(z) + Math.max(ins(x, y), relF(x, y)) - hw); };
+  var soft = sp ? [gsxMpRowS(sp.rear, sd), gsxMpRowS(sp.front, sd, sdP)] : [
     row(R.x0, R.n, function (y) { return R.lean * (y - R.yc) + R.A * Math.sin(wv * (y - R.ph)); }, function (y) { return R.lean + R.A * wv * Math.cos(wv * (y - R.ph)); }, bot - 2, R.top, true),
     row(N - (fr ? fr.u[0] : M.fu.b), fr ? fr.u[1] : M.fu.n, tu, dt(tu), M.fu.bot, M.fu.top, false),
     row(N - (fr ? fr.l[0] : M.fl.b), fr ? fr.l[1] : M.fl.n, tl, dt(tl), bot - 2, M.fl.top, false)
@@ -185,6 +280,8 @@ function gsxMpSlide(N, optic, fr, ac) {
   cuts.push(S.box(M.rd[0], M.rd[1], M.rd[2], 13, -14, 14, 0), S.box(N - M.fd[0], N - M.fd[1], M.fd[2], 13, -14, 14, 0));
   if (ac) cuts.push(S.box(ac[0], ac[1], ac[2], 13, -14, 14, 0.3));
   else if (optic) cuts.push(S.box(M.deck.x0, M.deck.x1, M.deck.y, 13, -14, 14, 0.3));
+  // the Spec Series' window over the barrel and the cuts in its nose
+  if (sp) cuts.push.apply(cuts, gsxMpSpecCuts(sp));
   // the ejection port: through the right wall above its lower edge and over the top to just past the centre line
   var po = M.port, ps = gsxShape([[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
   cuts.push({ f: function (x, y, z) { return Math.max(ps.d(x, y), po.over - z); }, b: [po.x0 - 1, po.y - 1, po.over - 1, po.x1 + 1, 14, hw + 2] });
@@ -194,6 +291,124 @@ function gsxMpSlide(N, optic, fr, ac) {
   cuts.push({ f: function (x, y, z) { var r = rel(x, y); return Math.max(es.d(x, y), (hw - 1.1 - r[0] - z) / Math.sqrt(1 + r[1] * r[1])); }, b: [E[0] - 0.3, E[2] - 0.3, hw - 3, E[1] + 0.3, E[3] + 0.3, hw + 1] });
   var out = S.sub.apply(null, [S.sub.apply(null, [a, 0.4].concat(cuts)), 0.15].concat(soft));
   return gsxPart().sdf("slide", out, 0.3, { lip: 1.0 }).out();
+}
+// a row of the Spec Series' straight scales (GSX_MPSP.rear or .front) on the slide whose surface is sd: wall k at
+// R.x[k] + R.lean y, facing forward; the face ahead of it cut GSX_MP.D deep at the wall and running out to 0.12 of
+// that at the next wall (the last face R.last long), between R.y0 and R.y1, its lower corners rounded R.rc (the
+// photos' round-bottomed faces)
+function gsxMpRowS(R, sd, sdf) {
+  var D = R.D, xs = R.x, n = xs.length, rc = R.rc, rf = R.rf, hw = GSX_PS.hw;
+  // the walls' height term: y itself above yj, yj below it, a smooth max between ([value, slope])
+  var bend = function (y) {
+    var h = Math.max(R.kj - Math.abs(y - R.yj), 0) / R.kj;
+    return [Math.max(y, R.yj) + h * h * R.kj / 4, y > R.yj ? 1 - h / 2 : h / 2];
+  };
+  var face = function (k, x, y, s, fs, Y, cw) {
+    var g = k < n - 1 ? xs[k + 1] - xs[k] : R.last, er = k < n - 1 ? 0 : R.er || 0, a = x - xs[k] - R.lean * Y,
+      ww = (g + er) * cw, u = a * cw, v = y - R.y0, e;
+    // the face's outline across it (u from its wall) and up from its floor, open at the top
+    if (u < rc && v < rc) e = Math.sqrt((u - rc) * (u - rc) + (v - rc) * (v - rc)) - rc;
+    else if (u > ww - rf && v < rf) e = Math.sqrt((u - ww + rf) * (u - ww + rf) + (v - rf) * (v - rf)) - rf;
+    else e = Math.max(-u, u - ww, -v);
+    // its depth: D by its wall, running out to f0 of that by the next (the last face's end ramped back up over er),
+    // and (tl) out over tl under its top, y1 by its wall and drop lower by the next
+    var w = Math.min(1, Math.max(0, a / g)), q = R.tl ? Math.min(1, Math.max(0, (R.y1 - R.drop * w - y) / R.tl)) : 1,
+      rp = a <= g || !(er > 0) ? 1 : Math.max(0, 1 - (a - g) / er),
+      dep = D * (R.f0 + (1 - R.f0) * (1 - w)) * q * q * (3 - 2 * q) * rp, fl = -dep - fs;
+    // the floor's round into the foot and the wall's lower end (none up the walls), no larger than most of the depth
+    var t = Math.min(1, Math.max(0, (rc + 1.8 - v) / 1.2)), rr = Math.min(R.fr, 0.8 * dep) * t * t * (3 - 2 * t);
+    var c1 = Math.max(e + rr, 0), c2 = Math.max(fl + rr, 0), cut = Math.sqrt(c1 * c1 + c2 * c2) + Math.min(Math.max(e, fl) + rr, 0) - rr;
+    // (tn) its top: a 45 degree end, so the face meets the chamfer in an edge with no ledge over it
+    return R.tn ? Math.max(cut, (y - R.y1 + R.drop * w - s) * R.tn) : cut;
+  };
+  var l0 = Math.min(R.lean * R.y0, R.lean * R.y1), l1 = Math.max(R.lean * R.y0, R.lean * R.y1);
+  return { f: function (x, y, z) {
+    var B = bend(y), Y = B[0], cw = 1 / Math.sqrt(1 + R.lean * R.lean * B[1] * B[1]), xp = x - R.lean * Y, k = 0;
+    while (k < n - 1 && xp >= xs[k + 1]) k++;
+    var s = sd(x, y, z), fs = sdf ? sdf(x, y, z) : s, r = face(k, x, y, s, fs, Y, cw);
+    if (k > 0) r = Math.min(r, face(k - 1, x, y, s, fs, Y, cw));
+    if (k < n - 1) r = Math.min(r, face(k + 1, x, y, s, fs, Y, cw));
+    return r;
+  }, b: [xs[0] + l0 - 1, R.y0 - 0.5, -hw - 1, xs[n - 1] + R.last + (R.er || 0) + l1 + 1, R.y1 + 0.5, hw + 1] };
+}
+// the Spec Series' window over the barrel, through the top wall into the barrel's room, and the cut each side of the
+// nose through into the barrel's hole (GSX_MPSP)
+function gsxMpSpecCuts(sp) {
+  var W = sp.win, C = sp.nose, hw = GSX_PS.hw;
+  var ws = gsxShape([[W[0], -W[2], W[3]], [W[1], -W[2], W[3]], [W[1], W[2], W[3]], [W[0], W[2], W[3]]], 0, 0.1);
+  var ns = gsxShape([[C.x0 + C.lean * C.y0, C.y0, C.r], [C.x1 + C.lean * C.y0, C.y0, C.r], [C.x1 + C.lean * C.y1, C.y1, C.r], [C.x0 + C.lean * C.y1, C.y1, C.r]], 0, 0.1);
+  var P = sp.pan, pn = gsxShape(P.p.map(function (q) { return [q[0], q[1], 0]; }), 0, 0.1), rf = P.rf,
+    zf = hw - GSX_MP.relief.d - P.d;
+  return [
+    { f: function (x, y, z) { return Math.max(ws.d(x, z), 5.5 - y); }, b: [W[0] - 0.5, 5.0, -W[2] - 0.5, W[1] + 0.5, 14, W[2] + 0.5] },
+    { f: function (x, y, z) { return Math.max(ns.d(x, y), 3.0 - Math.abs(z)); }, b: [C.x0 + C.lean * C.y0 - 0.5, C.y0 - 0.5, -hw - 2, C.x1 + C.lean * C.y1 + 0.5, C.y1 + 0.5, hw + 2] },
+    // the panel: inside its edge and outside its floor, the two met in a round
+    { f: function (x, y, z) {
+      var a = pn.d(x, y) + rf, b = zf - Math.abs(z) + rf, c1 = Math.max(a, 0), c2 = Math.max(b, 0);
+      return Math.sqrt(c1 * c1 + c2 * c2) + Math.min(Math.max(a, b), 0) - rf;
+    }, b: [pn.b[0] - 0.5, pn.b[1] - 0.5, -hw - 2, pn.b[2] + 0.5, pn.b[3] + 0.5, hw + 2] }
+  ];
+}
+// the Spec Series' Faxon compensator (GSX_MPSC) in black anodized aluminium, with its two set screws, and the barrel's
+// threaded end inside it
+function gsxMpComp() {
+  var S = GSXS, C = GSX_MPSC, L = C.lug, hw = C.hw, R2 = Math.SQRT2;
+  // the body: its section along it, the front face's edges chamfered ec, the rear's rc
+  var sec = gsxShape([[-C.tf, C.top, 0.5], [C.tf, C.top, 0.5], [hw, C.ch, 0.6], [hw, C.lc[0], 0.5], [C.lc[1], C.lc[2], 0.5],
+    [-C.lc[1], C.lc[2], 0.5], [-hw, C.lc[0], 0.5], [-hw, C.ch, 0.6]], 0, 0.1);
+  var body = { f: function (x, y, z) {
+    var d = sec.d(z, y);
+    return Math.max(d, C.x0 - x, x - C.x1, (d + x - C.x1 + C.ec) / R2, (d + C.x0 - x + C.rc) / R2);
+  }, b: [C.x0 - 0.5, C.lc[2] - 0.5, -hw - 0.5, C.x1 + 0.5, C.top + 0.5, hw + 0.5] };
+  // the lug under it, its front slanting back to the foot
+  var ls = gsxShape([[-L.hw, C.lc[2] + 1.5, 0], [L.hw, C.lc[2] + 1.5, 0], [L.hw, L.bot, L.r], [-L.hw, L.bot, L.r]], 0, 0.1);
+  var F = L.f, fl = Math.sqrt((F[2] - F[0]) * (F[2] - F[0]) + (F[3] - F[1]) * (F[3] - F[1]));
+  var lug = { f: function (x, y, z) {
+    var d = ls.d(z, y), fr = ((x - F[0]) * (F[3] - F[1]) - (y - F[1]) * (F[2] - F[0])) / fl;
+    return Math.max(d, C.x0 - x, fr, (d + fr + 1.0) / R2, (d + C.x0 - x + C.rc) / R2);
+  }, b: [C.x0 - 0.5, L.bot - 0.5, -L.hw - 0.5, F[2] + 0.5, C.lc[2] + 2, L.hw + 0.5] };
+  // (a plain union: a blend's fillet also swells the faces the two share, the rear face by k / 4)
+  var a = S.union(body, lug);
+  // the side pockets and the panels round the side ports, 0.8 deep, over the sides between the chamfers
+  var P = C.pocket, Q = C.panel;
+  var ps = gsxShape([[P.x0, C.lc[0], 1.2], [P.xb, C.lc[0], 1.5], [P.xt, C.ch, 3.0], [P.x0, C.ch, 1.0]], 0, 0.1);
+  var qs = gsxShape([[Q.xb, Q.bot, 1.5], [Q.x1, Q.bot, 1.2], [Q.x1, Q.top, 1.2], [Q.xt, Q.top, 2.5]], 0, 0.1);
+  var side = function (sh, dep) { return { f: function (x, y, z) { return Math.max(sh.d(x, y), hw - dep - Math.abs(z)); }, b: [sh.b[0], sh.b[1], -hw - 1, sh.b[2], sh.b[3], hw + 1] }; };
+  // the side ports through into the chamber, the top port, the chamber, the exit and its countersink, the thread's
+  // bore and the counterbore behind it, the guide rod's recess
+  var T = C.slot, tu = T[2] - T[0], tv = T[3] - T[1], tl2 = tu * tu + tv * tv;
+  var slot = { f: function (x, y, z) {
+    var h = Math.min(1, Math.max(0, ((x - T[0]) * tu + (y - T[1]) * tv) / tl2)), dx = x - T[0] - tu * h, dy = y - T[1] - tv * h;
+    return Math.max(Math.sqrt(dx * dx + dy * dy) - T[4], 4.0 - Math.abs(z));
+  }, b: [Math.min(T[0], T[2]) - T[4] - 0.5, Math.min(T[1], T[3]) - T[4] - 0.5, -hw - 1, Math.max(T[0], T[2]) + T[4] + 0.5, Math.max(T[1], T[3]) + T[4] + 0.5, hw + 1] };
+  var O = C.port, os = gsxShape([[O[0], -O[2], O[3]], [O[1], -O[2], O[3]], [O[1], O[2], O[3]], [O[0], O[2], O[3]]], 0, 0.1);
+  var port = { f: function (x, y, z) { return Math.max(os.d(x, z), 3.0 - y); }, b: [O[0] - 0.5, 2.5, -O[2] - 0.5, O[1] + 0.5, C.top + 1, O[2] + 0.5] };
+  var B = C.bore, cone = S.revolveX(gsxShape([[C.x1 - B[2], 0], [C.x1 - B[2], B[0]], [C.x1, B[1]], [C.x1 + 1, B[1]], [C.x1 + 1, 0]], 0, 0.05), 0, 0);
+  var cuts = [side(ps, P.d), side(qs, Q.d), slot, port, S.cyl("x", C.cham[0], C.cham[1], 0, 0, C.cham[2], 1.0), S.cyl("x", C.cham[1] - 1, C.x1 + 1, 0, 0, B[0], 0), cone,
+    S.cyl("x", C.x0 - 1, C.thr[2], 0, 0, C.thr[1], 0), S.cyl("x", C.thr[2] - 0.1, C.cham[0] + 0.5, 0, 0, C.thr[0], 0), S.cyl("x", C.x0 - 1, C.x0 + C.rod[2], C.rod[0], 0, C.rod[1], 0.3)];
+  // the set screws' holes, square to the lower chamfers
+  var K = C.scr, sl = Math.SQRT1_2;
+  var loc = function (x, y, z) {
+    var sz = z < 0 ? -1 : 1, py = y - K.y, pz = z - sz * K.z;
+    return [py * -sl + pz * sz * sl, x - K.x, py * sl + pz * sz * sl];
+  };
+  cuts.push({ f: function (x, y, z) { var l = loc(x, y, z); return Math.max(Math.sqrt(l[1] * l[1] + l[2] * l[2]) - K.r, -K.deep - l[0], l[0] - 1.0); },
+    b: [K.x - K.r - 0.5, K.y - 3.5, -K.z - 3.5, K.x + K.r + 0.5, K.y + 3.5, K.z + 3.5] });
+  var out = gsxPart().sdf("black", S.sub.apply(null, [a, 0.3].concat(cuts)), 0.2, { lip: 1.0 }).out();
+  // the screws: cup-point set screws standing 0.35 inside their holes, a hex socket in each (one mesh each side, in
+  // its own small box)
+  [1, -1].forEach(function (sz) {
+    var scr = { f: function (x, y, z) {
+      var l = loc(x, y, z), au = Math.abs(l[1]), av = Math.abs(l[2]);
+      var d = Math.max(Math.sqrt(l[1] * l[1] + l[2] * l[2]) - (K.r - 0.05), -K.deep - l[0], l[0] + K.top);
+      return Math.max(d, -Math.max(Math.max(au, 0.5 * au + 0.866 * av) - K.hx, -K.top - K.sock - l[0]));
+    }, b: [K.x - K.r - 0.3, K.y - 3.0, sz * K.z - 3.0, K.x + K.r + 0.3, K.y + 3.0, sz * K.z + 3.0] };
+    out = out.concat(gsxPart().sdf("black", scr, 0.06, { lip: 1.0 }).out());
+  });
+  // the barrel's end: full size to its shoulder, then the threads to the muzzle
+  var Bb = C.bbl, b = new U();
+  b.add("black", it(Bb.rb, Bb.bore, Bb.x0, Bb.xs, 0, 0, 96), it(Bb.rt, Bb.bore, Bb.xs - 0.05, Bb.xm, 0, 0, 96));
+  return b.build().concat(out);
 }
 // the extractor: a long bar let flush into the right flat, its claw at the port's rear edge
 function gsxMpExtractor() {
@@ -557,8 +772,9 @@ function gsxMpPost(res, t) {
   var ps = by("slide"); if (!ps || !ps.geo) return;
   // the platform's slide is 4.5 mm longer than S&W's (its nose at 184.9 mm on the 4.25 in barrel, S&W's at 180.4)
   var L = gsxMpLen(t, gsxMpBox(ps)[3]), op = !!slp.optic, fq = GSX_MP.cpt[t.firearmId] ? GSX_MPFC.rows : null;
-  var ac = op ? GSX_MP.acro[t.firearmId] || null : null, nt = !!GSX_MP.night[t.firearmId];
-  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" : "") + (ac ? "/a" + ac.join(",") : ""), function () { return gsxMpSlide(L, op, fq, ac).concat(gsxMpTry("marks", function () { return gsxMpMarks(L); }) || []); }));
+  var ac = op ? GSX_MP.acro[t.firearmId] || null : null, nt = !!GSX_MP.night[t.firearmId], sp = GSX_MP.spec[t.firearmId] ? GSX_MPSP : null;
+  // (the Spec Series' slide carries no "M2.0": its photos show none on either side)
+  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" : "") + (ac ? "/a" + ac.join(",") : "") + (sp ? "/s" : ""), function () { return gsxMpSlide(L, op, fq, ac, sp).concat(sp ? [] : gsxMpTry("marks", function () { return gsxMpMarks(L); }) || []); }));
   // an optic's plate follows S&W's cut (gsxMpPlatePost, after the app's gsxFitAssemble)
   res.gsxMpDeck = op && !ac ? GSX_MP.deck : null;
   put("extractor", cache("extractor", gsxMpExtractor));
@@ -586,7 +802,8 @@ function gsxMpPost(res, t) {
   var bp = by("barrel"), bbl = Ko(t, "barrel");
   if (bp && bp.geo && (!bbl || /^pf-bbl-/.test(bbl.id))) {
     var bb = gsxMpBox(bp), dx = GSX_MP.breech - bb[0], thr = bb[3] > L + 8, sx = thr ? 1 : (L - 0.4 - GSX_MP.breech) / (bb[3] - bb[0]), g0 = bp.geo;
-    bp.geo = H("pistol/mp/barrel/" + L + "/" + (GSX_MP.tall[t.firearmId] && !Ko(t, "muzzle") ? GSX_MP.tall[t.firearmId] + "/" : "") + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x"), function () {
+    var cmp = !!(sp && thr && !Ko(t, "muzzle"));
+    bp.geo = H("pistol/mp/barrel/" + L + "/" + (GSX_MP.tall[t.firearmId] && !Ko(t, "muzzle") ? GSX_MP.tall[t.firearmId] + "/" : "") + (cmp ? "s/" : "") + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x"), function () {
       var g = gsxPsMoved(g0, 0, 0, function (x, y, z) { return [GSX_MP.breech + (x - bb[0]) * sx, y, z]; }) || g0;
       // S&W's barrels are stainless under a black Armornite finish
       g = g.map(function (it) { return it.mat === "steel" ? Object.assign({}, it, { mat: "black" }) : it; });
@@ -596,13 +813,14 @@ function gsxMpPost(res, t) {
         if (yt > 5) g = g.concat(gsxMpTry("hood", function () { return gsxMpHood(info.hood, yt); }) || []);
       }
       // the threaded Metal's own muzzle and thread protector in place of the platform's bare threads (unless a muzzle
-      // device is fitted)
+      // device is fitted); on the Spec Series the 4.8 in barrel's end and its Faxon compensator
       if (thr && GSX_MP.tall[t.firearmId] === "t" && !Ko(t, "muzzle")) {
         var X0 = GSX_MPMZ.x0;
-        g = (gsxPsMoved(g, 0, 0, function (x, y, z) { return [Math.min(x, X0), y, z]; }) || g).concat(gsxMpTry("muzzle", gsxMpMuzzle) || []);
+        g = (gsxPsMoved(g, 0, 0, function (x, y, z) { return [Math.min(x, X0), y, z]; }) || g).concat((cmp ? gsxMpTry("comp", gsxMpComp) : gsxMpTry("muzzle", gsxMpMuzzle)) || []);
       }
       return g;
     });
+    if (cmp) { bp.name = GSX_MPWC[0]; bp.blurb = GSX_MPWC[1]; }
     var rs = by("recoil-spring");
     if (rs && rs.geo) { var rb = gsxMpBox(rs), g1 = rs.geo, rdx = L - 0.3 - rb[3]; rs.geo = H("pistol/mp/spring/" + L + "/" + ((g1[0] && g1[0].geo && g1[0].geo.uuid) || "x"), function () { return gsxPsMoved(g1, rdx, 0); }); }
   }
@@ -1016,12 +1234,14 @@ function gsxMpPrep(def, faId) {
     if (!GSX_MP.metal[faId]) return null;
     var fa = typeof cr === "function" ? cr(faId) : null;
     // the ACRO-cut Metal's slide and barrel are black Armornite and its frame black anodized (S&W's page for item 14792)
-    var fin = GSX_MP.acro[faId] ? { slide: "nitride", frame: "black", barrel: "nitride" } : { slide: "tungstengray", frame: "tungstengray", barrel: "nitride" };
+    // the Spec Series' slide and aluminium frame in OD green Cerakote (S&W's page for item 13974; the colour set from its
+    // photos against 13194's Tungsten Gray, in S&W's same studio light)
+    var fin = GSX_MP.acro[faId] ? { slide: "nitride", frame: "black", barrel: "nitride" } : GSX_MP.spec[faId] ? { slide: "swodg", frame: "swodg", barrel: "nitride" } : { slide: "tungstengray", frame: "tungstengray", barrel: "nitride" };
     if (fa && !fa.gsxMpFin) { fa.finishes = Object.assign({}, fa.finishes || {}, fin); fa.gsxMpFin = 1; }
   } catch (e) {}
   return null;
 }
-try { if (typeof GSX_FEAT_ZONES !== "undefined") { var z1 = GSX_FEAT_ZONES.pistol || (GSX_FEAT_ZONES.pistol = {}); z1.slide = (z1.slide || []).concat(["tungstengray"]); z1.frame = (z1.frame || []).concat(["tungstengray"]); } } catch (e) {}
+try { if (typeof GSX_FEAT_ZONES !== "undefined") { var z1 = GSX_FEAT_ZONES.pistol || (GSX_FEAT_ZONES.pistol = {}); z1.slide = (z1.slide || []).concat(["tungstengray", "swodg"]); z1.frame = (z1.frame || []).concat(["tungstengray", "swodg"]); } } catch (e) {}
 // the parts' words where S&W's frame is drawn: the hinged trigger and the take-down lever on every M2.0, the Metal's
 // aluminium frame (S&W's page for item 13194)
 var GSX_MPW = {
@@ -1035,8 +1255,15 @@ var GSX_MPWM = {
 var GSX_MPWA = {
   frame: [null, "Aluminium frame, black anodized: the serialised part, and legally the firearm. The black polymer palmswell and front strap carry the stipple."]
 };
+// the Spec Series' (S&W's page for item 13974: aluminium frame, OD green Cerakote); its barrel with the compensator
+// (S&W's page: 4.8 in threaded stainless barrel, Faxon compensator; Faxon: three ports angled 45 degrees, two set
+// screws; Shooting Illustrated's review: the recess that catches the guide rod)
+var GSX_MPWS = {
+  frame: [null, "Aluminium frame in OD green Cerakote: the serialised part, and legally the firearm. The black polymer palmswell and front strap carry the stipple; the rail is machined in."]
+};
+var GSX_MPWC = ["Barrel and compensator", "The 4.8 in threaded stainless barrel with a Faxon compensator screwed on and held by two set screws. Its top port and two angled side ports turn the gas up and out, which holds the muzzle down; a recess in its lug takes the guide rod's tip as the slide runs back."];
 function gsxMpWords(P, t) {
-  var mt = !!GSX_MP.metal[t.firearmId], W = mt ? Object.assign({}, GSX_MPW, GSX_MPWM, GSX_MP.acro[t.firearmId] ? GSX_MPWA : {}) : GSX_MPW, tr = Ko(t, "trigger");
+  var mt = !!GSX_MP.metal[t.firearmId], W = mt ? Object.assign({}, GSX_MPW, GSX_MPWM, GSX_MP.acro[t.firearmId] ? GSX_MPWA : GSX_MP.spec[t.firearmId] ? GSX_MPWS : {}) : GSX_MPW, tr = Ko(t, "trigger");
   // (the trigger's words where the drawn trigger stands: gsxMpFrameParts)
   var own = !tr || tr.id === "gx-tr-factory" || (mt && tr.id === "gx-tr-factory-flat");
   P.forEach(function (p) {
@@ -1050,4 +1277,4 @@ function gsxMpWords(P, t) {
   });
 }
 // test hook (automated browsers only): the M&P builders, to measure their shapes
-try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMp = { T: GSX_MPT, F: GSX_MPF, FC: GSX_MPFC, FM: GSX_MPFM, rearM: gsxMpRearM, frontM: gsxMpFrontM, trigger: gsxMpTrigger, stop: gsxMpStop, takedown: gsxMpTakedown, release: gsxMpRelease, pins: gsxMpPins, base: gsxMpBase, frame: gsxMpFrame, tag: gsxMpTag }; } catch (e) {}
+try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMp = { SP: GSX_MPSP, SC: GSX_MPSC, comp: gsxMpComp, T: GSX_MPT, F: GSX_MPF, FC: GSX_MPFC, FM: GSX_MPFM, rearM: gsxMpRearM, frontM: gsxMpFrontM, trigger: gsxMpTrigger, stop: gsxMpStop, takedown: gsxMpTakedown, release: gsxMpRelease, pins: gsxMpPins, base: gsxMpBase, frame: gsxMpFrame, tag: gsxMpTag }; } catch (e) {}

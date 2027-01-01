@@ -2523,7 +2523,9 @@ var GSX_FIT_LO = {
     "mp9-m2-metal": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", { trigger: F }),
     "mp9-m2-metal-threaded": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40t", "gx-mag-f17", { trigger: F }),
     "mp9-m2-compact-metal": lo("pf-fr-compact", "pf-sl-40", "pf-bbl-40", "gx-mag-c15", { trigger: F }),
-    "mp9-m2-spec-series-metal": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f23", { sights: T }),
+    // (the Spec Series with its 17-round magazine, as both of S&W's photos of item 13974 show it; two 23-round ones come
+    // in its case)
+    "mp9-m2-spec-series-metal": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f17", { sights: T }),
     // direct cuts
     "mp9-m2-metal-acro": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", { trigger: F, sights: T }),
     "mp9-shield-plus-optics-ready": lo("pf-fr-slim", "pf-sl-31", "pf-bbl-31", "pf-mag-slim10", { trigger: F, sights: N }),
