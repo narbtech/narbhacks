@@ -35087,6 +35087,9 @@ function gsxGkMarks(L, t, fs) {
 // the cut 17.75 to 68.5 mm over a floor 7.3 mm above the bore (GSX_MP.deck; it had been the platform's 17 to 63 over 8),
 // the cover's two oval-head screws 6.9 mm off the centre line in countersinks that break out through the chamfers; an
 // optic's plate is drawn to the same cut and the optic centred on it (gsxMpPlatePost).
+// The Optics Ready full size with the 4.625 in threaded barrel (01-01, S&W's photos of item 13585, laid on 13564's by
+// the frame's outline): the full size Optics Ready's frame, slide and tall sights, with the threaded Metal's muzzle
+// and thread protector (GSX_MP.thread), all black.
 // The 3.6 in Compact (12-29, S&W's photos of items 13571 and 13570, 7.19 px/mm, scale found by matching the parts the
 // two guns share): the same slide and frame back to front as far as the ejection port's front and the dust cover's
 // second rail slot, the slide 15.4 mm shorter with three scales in each front row, the dust cover 15.1 mm shorter
@@ -35096,7 +35099,7 @@ var GSX_MP = {
   N: 180.4,                            // the full-size slide's nose (4.25 in barrel), from the foot of the rear face
   // the models drawn at S&W's own size (their slide length): frame, controls and slide as traced, and the app's fit
   // to the published size left at 1 (gsxMpFitPost); the others keep the slide only, sized by the fit
-  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4, "smith-wesson-mp9-m2-compact-metal": 177.6, "smith-wesson-mp9-m2-spec-series-metal": 180.4 },
+  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-threaded-full-size": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4, "smith-wesson-mp9-m2-compact-metal": 177.6, "smith-wesson-mp9-m2-spec-series-metal": 180.4 },
   cpt: { "smith-wesson-mp9-m2-compact-optics-ready": 1, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 1 },   // on the compact frame
   metal: { "smith-wesson-mp9-m2-metal": 1, "smith-wesson-mp9-m2-metal-threaded": 1, "smith-wesson-mp9-m2-metal-acro": 1, "smith-wesson-mp9-m2-spec-series-metal": 1, "smith-wesson-mp9-m2-compact-metal": "c" },   // on S&W's aluminium frame (GSX_MPFM; "c" the Metal Compact's, GSX_MPFMC), with its own lower sights and a black optic plate
   tall: { "smith-wesson-mp9-m2-metal-threaded": "t", "smith-wesson-mp9-m2-metal-acro": "t", "smith-wesson-mp9-m2-spec-series-metal": "t" },   // a Metal with the tall sights (S&W's photos of item 14162), its rear's own front
@@ -35111,6 +35114,13 @@ var GSX_MP = {
   // tall shapes with white rings)
   night: { "smith-wesson-mp9-m2-metal-acro": 1, "smith-wesson-mp9-m2-spec-series-metal": 1 },
   // the Spec Series (GSX_MPSP): its own slide cuts and the compensator in place of the threaded Metal's protector
+  // (and S&W's threaded muzzle and protector on the polymer Optics Ready with the threaded barrel, item 13585: its side
+  // photos show the barrel 14.2 across to 184.5 and the protector 14.9 to 15.0 across ending at 197.3, the threaded
+  // Metal's within 0.3 mm, and the plain Optics Ready's raked tall rear sight within 0.3, its top within 0.2; but its
+  // front sight stands 0.9 taller: its top 19.4 and 19.1 on the two photos against 18.4 on 13564's, the front face
+  // rounding off 1.0 higher, with the slide's top line and the frame's foot level with 13564's within 0.25, so no tilt)
+  thread: { "smith-wesson-mp9-m2-threaded-full-size": 1 },
+  ftall: { "smith-wesson-mp9-m2-threaded-full-size": 0.9 },
   spec: { "smith-wesson-mp9-m2-spec-series-metal": 1 },
   // the optic cut and its cover plate (S&W's side photos of items 13564, 13194 and 14162, both sides, and 13194's top
   // photo): the plate from 17.9 to 68.35 mm (its ends at 16.9 to 18.45 and 67.6 to 69.4 on the six side photos, 17.75
@@ -35585,12 +35595,14 @@ function gsxMpRear(v, night) {
   return gsxPart().sdf("black", body, 0.1, { lip: 1.0 }).out()
     .concat(gsxCsxHead(sx, 0, S[3], R.yn - S[2], R.yn - 0.12, 0.25, 0.5), (night ? gsxMpNight : gsxMpDots)([[R.dot[0], R.dot[1], -R.dot[2]], [R.dot[0], R.dot[1], R.dot[2]]], R.dot[3]));
 }
-function gsxMpFront(L, night) {
+function gsxMpFront(L, night, h) {
+  h = h || 0;
   var b = new U(), d = GSX_MP.fd, x0 = L - 12.55, x1 = L - 2.25;   // (the blade 167.85 to 178.15 on all three side photos)
   b.add("black", q(N([[L - d[0], d[2]], [L - d[1], d[2]], [L - d[1], 10.6], [x1, 10.8], [x1, 13.1], [x0, 13.1], [x0, 10.8], [L - d[0], 10.6]], 0.2), -3.0, 3.0, 0.3, 1));
-  b.add("black", q(N([[x0, 12.9], [x1, 12.9], [x1, 16.4, 0.2], [x1 - 2.0, 18.4, 2.0], [x0 + 0.4, 18.4, 0.4], [x0, 18.0, 0.3]], 0.2), -1.75, 1.75, 0.3, 1));
+  // (the blade h taller above its base where S&W's photos show a taller one, GSX_MP.ftall)
+  b.add("black", q(N([[x0, 12.9], [x1, 12.9], [x1, 16.4 + h, 0.2], [x1 - 2.0, 18.4 + h, 2.0], [x0 + 0.4, 18.4 + h, 0.4], [x0, 18.0 + h, 0.3]], 0.2), -1.75, 1.75, 0.3, 1));
   // (a night sight's ring flush with the blade's rear face, as S&W's rear three-quarter photo of item 14792 shows it)
-  return b.build().concat(night ? gsxMpNight([[x0 + 0.33, 16.2, 0]], 1.1) : gsxMpDots([[x0 - 0.05, 16.2, 0]], 1.1));
+  return b.build().concat(night ? gsxMpNight([[x0 + 0.33, 16.2 + h, 0]], 1.1) : gsxMpDots([[x0 - 0.05, 16.2 + h, 0]], 1.1));
 }
 // the M2.0 Metal's lower steel sights (S&W's photos of item 13194, both sides, top and rear): the rear's block on the
 // same dovetail, its top falling from 15.35 over its rear face to 14.75 at its front, its rear face upright and
@@ -35850,7 +35862,7 @@ function gsxMpPost(res, t) {
     put("rear-sight", tl ? cache("rear/" + tl + (nt ? "/n" : ""), function () { return gsxMpRear(tl, nt); }) : mt ? cache("rear/m", gsxMpRearM) : cache("rear/p", function () { return gsxMpRear("p"); }));
     // drawn where it stands on S&W's slide: the platform's offset for its own slide's length (at, -7.6 mm on the
     // 3.6 in Compact) is cleared
-    var fsp = put("front-sight", mt && !tl ? cache("front/m/" + L, function () { return gsxMpFrontM(L); }) : cache("front/" + L + (nt ? "/n" : ""), function () { return gsxMpFront(L, nt); })); if (fsp) fsp.at = [0, 0, 0];
+    var fsp = put("front-sight", mt && !tl ? cache("front/m/" + L, function () { return gsxMpFrontM(L); }) : cache("front/" + L + (nt ? "/n" : "") + (GSX_MP.ftall[t.firearmId] ? "/h" + GSX_MP.ftall[t.firearmId] : ""), function () { return gsxMpFront(L, nt, GSX_MP.ftall[t.firearmId]); })); if (fsp) fsp.at = [0, 0, 0];
   }
   if (op && by("optic-cover")) {
     var cvp = put("optic-cover", ac ? cache("cover/a/" + ac.join(","), function () { return gsxMpAcroCover(ac); }) : mt ? cache("cover/m", function () { return gsxMpCover("black"); }) : cache("cover", gsxMpCover));
@@ -35865,7 +35877,8 @@ function gsxMpPost(res, t) {
   if (bp && bp.geo && (!bbl || /^pf-bbl-/.test(bbl.id))) {
     var bb = gsxMpBox(bp), dx = GSX_MP.breech - bb[0], thr = bb[3] > L + 8, sx = thr ? 1 : (L - 0.4 - GSX_MP.breech) / (bb[3] - bb[0]), g0 = bp.geo;
     var cmp = !!(sp && thr && !Ko(t, "muzzle"));
-    bp.geo = H("pistol/mp/barrel/" + L + "/" + (GSX_MP.tall[t.firearmId] && !Ko(t, "muzzle") ? GSX_MP.tall[t.firearmId] + "/" : "") + (cmp ? "s/" : "") + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x"), function () {
+    var thp = !!GSX_MP.thread[t.firearmId] && !Ko(t, "muzzle");
+    bp.geo = H("pistol/mp/barrel/" + L + "/" + (GSX_MP.tall[t.firearmId] && !Ko(t, "muzzle") ? GSX_MP.tall[t.firearmId] + "/" : thp ? "th/" : "") + (cmp ? "s/" : "") + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x"), function () {
       var g = gsxPsMoved(g0, 0, 0, function (x, y, z) { return [GSX_MP.breech + (x - bb[0]) * sx, y, z]; }) || g0;
       // S&W's barrels are stainless under a black Armornite finish
       g = g.map(function (it) { return it.mat === "steel" ? Object.assign({}, it, { mat: "black" }) : it; });
@@ -35876,7 +35889,7 @@ function gsxMpPost(res, t) {
       }
       // the threaded Metal's own muzzle and thread protector in place of the platform's bare threads (unless a muzzle
       // device is fitted); on the Spec Series the 4.8 in barrel's end and its Faxon compensator
-      if (thr && GSX_MP.tall[t.firearmId] === "t" && !Ko(t, "muzzle")) {
+      if (thr && (GSX_MP.tall[t.firearmId] === "t" || thp) && !Ko(t, "muzzle")) {
         var X0 = GSX_MPMZ.x0;
         g = (gsxPsMoved(g, 0, 0, function (x, y, z) { return [Math.min(x, X0), y, z]; }) || g).concat((cmp ? gsxMpTry("comp", gsxMpComp) : gsxMpTry("muzzle", gsxMpMuzzle)) || []);
       }
