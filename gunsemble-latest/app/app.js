@@ -35065,6 +35065,9 @@ function gsxGkMarks(L, t, fs) {
 // flank is set in 1.8 mm over a cove from a crisp edge 6.4 mm under the bore (GSX_MP.relief), and the nose is bevelled
 // back 15.9 mm along the slide's foot, the bevel's edge sweeping forward toward the top. The tall steel sights of the Optics Ready models (rear 9.2 mm above
 // the slide, front 7.8 mm), the long extractor, and the optic cover plate's moulded texture are S&W's.
+// The M2.0 Metal with S&W's cut for the Aimpoint ACRO (01-01, S&W's photos of item 14792): the Metal's drawing with its
+// own cut and smooth cover (GSX_MP.acro), the tall sights as night sights, the black Armornite slide and barrel and the
+// black anodized frame; an ACRO fitted sits in the cut.
 // The 3.6 in Compact (12-29, S&W's photos of items 13571 and 13570, 7.19 px/mm, scale found by matching the parts the
 // two guns share): the same slide and frame back to front as far as the ejection port's front and the dust cover's
 // second rail slot, the slide 15.4 mm shorter with three scales in each front row, the dust cover 15.1 mm shorter
@@ -35074,10 +35077,18 @@ var GSX_MP = {
   N: 180.4,                            // the full-size slide's nose (4.25 in barrel), from the foot of the rear face
   // the models drawn at S&W's own size (their slide length): frame, controls and slide as traced, and the app's fit
   // to the published size left at 1 (gsxMpFitPost); the others keep the slide only, sized by the fit
-  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4 },
+  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4 },
   cpt: { "smith-wesson-mp9-m2-compact-optics-ready": 1, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 1 },   // on the compact frame
-  metal: { "smith-wesson-mp9-m2-metal": 1, "smith-wesson-mp9-m2-metal-threaded": 1 },   // on S&W's aluminium frame (GSX_MPFM), with its own lower sights and a black optic plate
-  tall: { "smith-wesson-mp9-m2-metal-threaded": "t" },   // a Metal with the tall sights (S&W's photos of item 14162), its rear's own front
+  metal: { "smith-wesson-mp9-m2-metal": 1, "smith-wesson-mp9-m2-metal-threaded": 1, "smith-wesson-mp9-m2-metal-acro": 1 },   // on S&W's aluminium frame (GSX_MPFM), with its own lower sights and a black optic plate
+  tall: { "smith-wesson-mp9-m2-metal-threaded": "t", "smith-wesson-mp9-m2-metal-acro": "t" },   // a Metal with the tall sights (S&W's photos of item 14162), its rear's own front
+  // the Metal with S&W's slide cut for the Aimpoint ACRO (S&W's side and top photos of item 14792, laid on the threaded
+  // Metal's by the frame's outline): the cut from 18.3 to 65.95 mm (the cover's ends at 18.5 and 66.1 on the right photo,
+  // 17.8 and 65.7 on the left one, 18.9 and 65.9 on the top one) with its floor 7.45 mm over the bore (the cover's lower
+  // edge: 7.45 to 7.55 on the right photo, 7.35 on the left), open at the sides as the Optics Ready cut is
+  acro: { "smith-wesson-mp9-m2-metal-acro": [18.3, 65.95, 7.45] },
+  // its tall sights are night sights (S&W's page: "OPTIC HEIGHT NIGHT SIGHTS"): the threaded Metal's shapes (their
+  // outlines on both right photos within 0.2 mm) with tritium vials in white rings (its rear three-quarter photo)
+  night: { "smith-wesson-mp9-m2-metal-acro": 1 },
   // section: the flats up to chY, convex chamfers through chM (z, y, round) to the top flat chZ off the centre line.
   // Behind the relief all four of S&W's side photos end the flats at 4.15 (3.9 to 4.25; it had been drawn at 6.0);
   // chM keeps the old chamfer from the relief's line up (7.55 to 7.95 on the photos)
@@ -35158,7 +35169,7 @@ function gsxMpRelief(N) {
 // cut on Optics Ready slides; underneath, the channel over the frame, the barrel's room from the breech face and the
 // striker's channel, and the recoil spring's ring under the nose
 // fr: the front rows' distances behind the nose and counts ({ u: [b, n], l: [b, n] }), else the full size's
-function gsxMpSlide(N, optic, fr) {
+function gsxMpSlide(N, optic, fr, ac) {
   var S = GSXS, P = GSX_PS, M = GSX_MP, hw = P.hw, top = M.top, bot = P.bot, sm = gsxGkSmax, ins = gsxMpInset(N);
   var cm = M.chM, sec = gsxShape([[-hw, bot, 0.45], [hw, bot, 0.45], [hw, M.chY, 0.6], [cm[0], cm[1], cm[2]], [M.chZ, top, 1.2], [-M.chZ, top, 1.2],
     [-cm[0], cm[1], cm[2]], [-hw, M.chY, 0.6]], 0, 0.2);
@@ -35206,9 +35217,10 @@ function gsxMpSlide(N, optic, fr) {
   var rm = S.box(M.breech - 2, c0, -22, 7.3, -9.2, 9.2, 1.2);
   cuts.push(S.box(4, c0, -22, -6.2, -9.2, 9.2, 0.5), { f: function (x, y, z) { return Math.max(rm.f(x, y, z), M.breech - 0.5 + 0.45 * Math.abs(z) - x); }, b: rm.b });
   cuts.push(S.cyl("x", -2, M.breech - 6, 0.8, 0, 3.3, 0), S.cyl("x", N - 14, N + 6, 0, 0, 7.2, 0), S.cyl("x", N - 12, N + 4, Ds.SPRING_Y, 0, 2.95, 0));
-  // the sights' dovetails across the top, the optic cut
+  // the sights' dovetails across the top, the optic cut (the ACRO-cut Metal's own, GSX_MP.acro)
   cuts.push(S.box(M.rd[0], M.rd[1], M.rd[2], 13, -14, 14, 0), S.box(N - M.fd[0], N - M.fd[1], M.fd[2], 13, -14, 14, 0));
-  if (optic) cuts.push(S.box(Ds.DECK_X0, Ds.DECK_X1, Ds.DECK_Y, 13, -14, 14, 0.3));
+  if (ac) cuts.push(S.box(ac[0], ac[1], ac[2], 13, -14, 14, 0.3));
+  else if (optic) cuts.push(S.box(Ds.DECK_X0, Ds.DECK_X1, Ds.DECK_Y, 13, -14, 14, 0.3));
   // the ejection port: through the right wall above its lower edge and over the top to just past the centre line
   var po = M.port, ps = gsxShape([[po.x0, po.y, po.r], [po.x1, po.y, po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
   cuts.push({ f: function (x, y, z) { return Math.max(ps.d(x, y), po.over - z); }, b: [po.x0 - 1, po.y - 1, po.over - 1, po.x1 + 1, 14, hw + 2] });
@@ -35232,11 +35244,21 @@ function gsxMpExtractor() {
   };
   return gsxPart().sdf("slide", { f: f, b: [E[0], E[2] - 0.5, 7.0, E[1] + 0.5, E[3] + 0.5, hw + 0.5] }, 0.12, { lip: 1.0 }).out();
 }
+// (the sights' steel bodies are drawn black: all four sets of S&W's M2.0 photos show them black, not bare steel)
 // white dots let into a sight's rear face (facing back): [x, y, z] of each, radius
 function gsxMpDots(list, r) {
   var b = new U();
   list.forEach(function (d) {
     b.add("white", le(r, d[0] - 0.35, d[0] + 0.25, d[1], d[2], 16));
+  });
+  return b.build();
+}
+// night sights' dots in the same places: a tritium vial (r 0.5, just proud) in each white ring (S&W's rear three-quarter
+// photo of item 14792: the vial about half the ring across)
+function gsxMpNight(list, r) {
+  var b = new U();
+  list.forEach(function (d) {
+    b.add("white", le(r, d[0] - 0.35, d[0] + 0.25, d[1], d[2], 16)).add("tritium", le(0.5, d[0] - 0.37, d[0] + 0.2, d[1], d[2], 16));
   });
   return b.build();
 }
@@ -35305,7 +35327,7 @@ function gsxMpMuzzle() {
 var GSX_MPRT = { xr: 4.4, wb: 6.6, nh: 2.0, yn: 17.1, wf: 9.0, xf: [6.0, 9.5], yf: 11.2, rf: 1.6, top: [19.7, 7.0, 0.136],
   front: { p: [[13.5, "top", 0.8], [14.9, 17.85, 0.4], [15.55, 11.0], [15.6, 10.35]], t: [[14.05, "top", 0.6], [14.05, 10.35]] },
   scr: [12.3, 1.75, 0.8, 1.4], scrT: 11.8, dot: [4.73, 17.5, 4.3, 1.05] };
-function gsxMpRear(v) {
+function gsxMpRear(v, night) {
   var d = GSX_MP.rd, R = GSX_MPRT, T = R.top, yt = function (x) { return T[0] - Math.max(0, x - T[1]) * T[2]; };
   var p = [[R.xr, 10.25], [R.xr, T[0], 0.6], [T[1], T[0], 2.0]].concat(R.front[v === "t" ? "t" : "p"].map(function (q) { return [q[0], q[1] === "top" ? yt(q[0]) : q[1], q[2] || 0]; }));
   p.push([d[1], 10.35], [d[1], d[2]], [d[0], d[2]], [d[0], 10.25]);
@@ -35320,14 +35342,15 @@ function gsxMpRear(v) {
     q = Math.max(q, Math.min(R.nh - az, y - R.yn));
     return Math.max(q, -cb.f(x, y, z));
   }, b: [R.xr - 0.4, d[2] - 0.5, -R.wf - 0.6, 16.2, T[0] + 0.5, R.wf + 0.6] };
-  return gsxPart().sdf("steel", body, 0.1, { lip: 1.0 }).out()
-    .concat(gsxCsxHead(sx, 0, S[3], R.yn - S[2], R.yn - 0.12, 0.25, 0.5), gsxMpDots([[R.dot[0], R.dot[1], -R.dot[2]], [R.dot[0], R.dot[1], R.dot[2]]], R.dot[3]));
+  return gsxPart().sdf("black", body, 0.1, { lip: 1.0 }).out()
+    .concat(gsxCsxHead(sx, 0, S[3], R.yn - S[2], R.yn - 0.12, 0.25, 0.5), (night ? gsxMpNight : gsxMpDots)([[R.dot[0], R.dot[1], -R.dot[2]], [R.dot[0], R.dot[1], R.dot[2]]], R.dot[3]));
 }
-function gsxMpFront(L) {
+function gsxMpFront(L, night) {
   var b = new U(), d = GSX_MP.fd, x0 = L - 12.55, x1 = L - 2.25;   // (the blade 167.85 to 178.15 on all three side photos)
-  b.add("steel", q(N([[L - d[0], d[2]], [L - d[1], d[2]], [L - d[1], 10.6], [x1, 10.8], [x1, 13.1], [x0, 13.1], [x0, 10.8], [L - d[0], 10.6]], 0.2), -3.0, 3.0, 0.3, 1));
-  b.add("steel", q(N([[x0, 12.9], [x1, 12.9], [x1, 16.4, 0.2], [x1 - 2.0, 18.4, 2.0], [x0 + 0.4, 18.4, 0.4], [x0, 18.0, 0.3]], 0.2), -1.75, 1.75, 0.3, 1));
-  return b.build().concat(gsxMpDots([[x0 - 0.05, 16.2, 0]], 1.1));
+  b.add("black", q(N([[L - d[0], d[2]], [L - d[1], d[2]], [L - d[1], 10.6], [x1, 10.8], [x1, 13.1], [x0, 13.1], [x0, 10.8], [L - d[0], 10.6]], 0.2), -3.0, 3.0, 0.3, 1));
+  b.add("black", q(N([[x0, 12.9], [x1, 12.9], [x1, 16.4, 0.2], [x1 - 2.0, 18.4, 2.0], [x0 + 0.4, 18.4, 0.4], [x0, 18.0, 0.3]], 0.2), -1.75, 1.75, 0.3, 1));
+  // (a night sight's ring flush with the blade's rear face, as S&W's rear three-quarter photo of item 14792 shows it)
+  return b.build().concat(night ? gsxMpNight([[x0 + 0.33, 16.2, 0]], 1.1) : gsxMpDots([[x0 - 0.05, 16.2, 0]], 1.1));
 }
 // the M2.0 Metal's lower steel sights (S&W's photos of item 13194, both sides, top and rear): the rear's block on the
 // same dovetail, its top falling from 15.35 over its rear face to 14.75 at its front, its rear face upright and
@@ -35356,13 +35379,13 @@ function gsxMpRearM() {
     v = Math.max(v, Math.min(R.nh - az, y - fl(x)));
     return Math.max(v, -cb.f(x, y, z));
   }, b: [4.3, d[2] - 0.5, -T[2] - 0.6, d[1] + 0.5, y0 + 0.5, T[2] + 0.6] };
-  return gsxPart().sdf("steel", body, 0.1, { lip: 1.0 }).out()
+  return gsxPart().sdf("black", body, 0.1, { lip: 1.0 }).out()
     .concat(gsxCsxHead(S[0], 0, S[3], fs - S[2], fs - 0.15, 0.3, 0.6), gsxMpDots([[R.dot[0], R.dot[1], -R.dot[2]], [R.dot[0], R.dot[1], R.dot[2]]], R.dot[3]));
 }
 function gsxMpFrontM(L) {
   var b = new U(), d = GSX_MP.fd, x0 = L - 13.1, x1 = L - 3.1, yd = 12.7, xd = x0 + 1.45 * (yd - 10.4) / 4.35;
-  b.add("steel", q(N([[L - d[0], d[2]], [L - d[1], d[2]], [L - d[1], 10.6], [L - d[0], 10.6]], 0.2), -3.0, 3.0, 0.3, 1));
-  b.add("steel", q(N([[x0, 10.4], [x1, 10.4], [x1, 13.4, 0.2], [x1 - 1.2, 14.55, 1.1], [x0 + 1.45, 14.75, 0.4]], 0.2), -1.75, 1.75, 0.3, 1));
+  b.add("black", q(N([[L - d[0], d[2]], [L - d[1], d[2]], [L - d[1], 10.6], [L - d[0], 10.6]], 0.2), -3.0, 3.0, 0.3, 1));
+  b.add("black", q(N([[x0, 10.4], [x1, 10.4], [x1, 13.4, 0.2], [x1 - 1.2, 14.55, 1.1], [x0 + 1.45, 14.75, 0.4]], 0.2), -1.75, 1.75, 0.3, 1));
   var dot = gsxPsMoved(gsxMpDots([[xd - 0.05, yd, 0]], 1.05), 0, 0, function (x, y, z) { return [x + (y - yd) * 1.45 / 4.35, y, z]; });
   return b.build().concat(dot || []);
 }
@@ -35372,6 +35395,22 @@ function gsxMpCover(mat) {
   var x0 = Ds.DECK_X0 + 0.15, x1 = Ds.DECK_X1 - 0.15, M = GSX_MP, zb = M.chM[0] - (8.05 - M.chM[1]) * (M.chM[0] - M.chZ) / (M.top - M.chM[1]);
   var plate = Pe(N([[-zb, 8.05], [zb, 8.05], [M.chZ, M.top, 1.0], [-M.chZ, M.top, 1.0]], 0.3), x0, x1, 0.3);
   return new U().add(mat || "slide", gsxTex(plate, [1, 0, 0.42])).add("steel", de(1.75, 10.25, 10.7, 36.6, 5.5, 12), de(1.75, 10.25, 10.7, 36.6, -5.5, 12)).build();
+}
+// the ACRO cut's cover (S&W's side, top and three-quarter photos of item 14792): one smooth piece filling the cut, with
+// no screws on top; the slide's own section above the cut's floor, so that its top flat and chamfers run on with the
+// slide's (the top photo's bright top flat 17 mm across on both), its ends square across 0.12 mm inside the cut's walls
+// and their top edges rounded (about 0.4 mm on both side photos)
+function gsxMpAcroCover(ac) {
+  var M = GSX_MP, hw = GSX_PS.hw, cm = M.chM, sm = gsxGkSmax, rel = gsxMpRelief(M.N);
+  var sec = gsxShape([[-hw, ac[2] - 1, 0], [hw, ac[2] - 1, 0], [hw, M.chY, 0.6], [cm[0], cm[1], cm[2]], [M.chZ, M.top, 1.2], [-M.chZ, M.top, 1.2],
+    [-cm[0], cm[1], cm[2]], [-hw, M.chY, 0.6]], 0, 0.2);
+  var x0 = ac[0] + 0.12, x1 = ac[1] - 0.12, y0 = ac[2] + 0.03;
+  var f = function (x, y, z) {
+    var r = rel(x, y), a = sec.d(Math.abs(z), y);
+    if (r[0] > 0) a = Math.max(a, (Math.abs(z) + r[0] - hw) / Math.sqrt(1 + r[1] * r[1]));
+    return Math.max(sm(a, Math.max(x0 - x, x - x1), 0.5), y0 - y);
+  };
+  return gsxPart().sdf("slide", { f: f, b: [x0 - 0.3, y0 - 0.3, -hw - 0.3, x1 + 0.3, M.top + 0.3, hw + 0.3] }, 0.15, { lip: 1.0 }).out();
 }
 // the slide's rear plate (S&W's top-rear photograph, 5.1 px a mm): a textured field inside a raised rim, the plate's
 // lower edge stepped round the frame's rails and the sear housing, where the rear face is open (dark)
@@ -35480,7 +35519,8 @@ function gsxMpPost(res, t) {
   var ps = by("slide"); if (!ps || !ps.geo) return;
   // the platform's slide is 4.5 mm longer than S&W's (its nose at 184.9 mm on the 4.25 in barrel, S&W's at 180.4)
   var L = gsxMpLen(t, gsxMpBox(ps)[3]), op = !!slp.optic, fq = GSX_MP.cpt[t.firearmId] ? GSX_MPFC.rows : null;
-  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" : ""), function () { return gsxMpSlide(L, op, fq).concat(gsxMpTry("marks", function () { return gsxMpMarks(L); }) || []); }));
+  var ac = op ? GSX_MP.acro[t.firearmId] || null : null, nt = !!GSX_MP.night[t.firearmId];
+  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" : "") + (ac ? "/a" + ac.join(",") : ""), function () { return gsxMpSlide(L, op, fq, ac).concat(gsxMpTry("marks", function () { return gsxMpMarks(L); }) || []); }));
   put("extractor", cache("extractor", gsxMpExtractor));
   // the rear face's own textured plate (a back plate of another maker is left as it is)
   if (!Ko(t, "backplate")) put("slide-cover-plate", cache("plate", gsxMpPlate));
@@ -35489,12 +35529,18 @@ function gsxMpPost(res, t) {
   var si = Ko(t, "sights"), mt = !!GSX_MP.metal[t.firearmId];
   if (op && (!si || /^gx-si-factory/.test(si.id))) {
     var tl = GSX_MP.tall[t.firearmId];
-    put("rear-sight", tl ? cache("rear/" + tl, function () { return gsxMpRear(tl); }) : mt ? cache("rear/m", gsxMpRearM) : cache("rear/p", function () { return gsxMpRear("p"); }));
+    put("rear-sight", tl ? cache("rear/" + tl + (nt ? "/n" : ""), function () { return gsxMpRear(tl, nt); }) : mt ? cache("rear/m", gsxMpRearM) : cache("rear/p", function () { return gsxMpRear("p"); }));
     // drawn where it stands on S&W's slide: the platform's offset for its own slide's length (at, -7.6 mm on the
     // 3.6 in Compact) is cleared
-    var fsp = put("front-sight", mt && !tl ? cache("front/m/" + L, function () { return gsxMpFrontM(L); }) : cache("front/" + L, function () { return gsxMpFront(L); })); if (fsp) fsp.at = [0, 0, 0];
+    var fsp = put("front-sight", mt && !tl ? cache("front/m/" + L, function () { return gsxMpFrontM(L); }) : cache("front/" + L + (nt ? "/n" : ""), function () { return gsxMpFront(L, nt); })); if (fsp) fsp.at = [0, 0, 0];
   }
-  if (op && by("optic-cover")) put("optic-cover", mt ? cache("cover/m", function () { return gsxMpCover("black"); }) : cache("cover", gsxMpCover));
+  if (op && by("optic-cover")) {
+    var cvp = put("optic-cover", ac ? cache("cover/a/" + ac.join(","), function () { return gsxMpAcroCover(ac); }) : mt ? cache("cover/m", function () { return gsxMpCover("black"); }) : cache("cover", gsxMpCover));
+    if (ac && cvp) cvp.blurb = "S&W's cover for the ACRO cut, for use when no sight is fitted (S&W's page for this model).";
+  }
+  // an optic on the ACRO cut sits in it: centred along the cut, on its floor
+  var opp = ac && by("optic");
+  if (opp && opp.at) opp.at = [(ac[0] + ac[1]) / 2, ac[2], opp.at[2]];
   if (gsxMpTag(t)) { gsxMpFrameParts(P, t); gsxMpWords(P, t); }
   // the barrel: its rear end at the breech face, its muzzle 0.4 mm inside the nose (a threaded barrel keeps its length)
   var bp = by("barrel"), bbl = Ko(t, "barrel");
@@ -35929,7 +35975,9 @@ function gsxMpPrep(def, faId) {
   try {
     if (!GSX_MP.metal[faId]) return null;
     var fa = typeof cr === "function" ? cr(faId) : null;
-    if (fa && !fa.gsxMpFin) { fa.finishes = Object.assign({}, fa.finishes || {}, { slide: "tungstengray", frame: "tungstengray", barrel: "nitride" }); fa.gsxMpFin = 1; }
+    // the ACRO-cut Metal's slide and barrel are black Armornite and its frame black anodized (S&W's page for item 14792)
+    var fin = GSX_MP.acro[faId] ? { slide: "nitride", frame: "black", barrel: "nitride" } : { slide: "tungstengray", frame: "tungstengray", barrel: "nitride" };
+    if (fa && !fa.gsxMpFin) { fa.finishes = Object.assign({}, fa.finishes || {}, fin); fa.gsxMpFin = 1; }
   } catch (e) {}
   return null;
 }
@@ -35943,8 +35991,12 @@ var GSX_MPW = {
 var GSX_MPWM = {
   frame: [null, "T6 aluminium frame in Tungsten Gray Cerakote: the serialised part, and legally the firearm. The black polymer palmswell (one of four sizes) and front strap carry the stipple; the rail is machined in."]
 };
+// the ACRO-cut Metal's (S&W's page for item 14792: "Aluminum frame w/black anodized finish")
+var GSX_MPWA = {
+  frame: [null, "Aluminium frame, black anodized: the serialised part, and legally the firearm. The black polymer palmswell and front strap carry the stipple."]
+};
 function gsxMpWords(P, t) {
-  var mt = !!GSX_MP.metal[t.firearmId], W = mt ? Object.assign({}, GSX_MPW, GSX_MPWM) : GSX_MPW, tr = Ko(t, "trigger");
+  var mt = !!GSX_MP.metal[t.firearmId], W = mt ? Object.assign({}, GSX_MPW, GSX_MPWM, GSX_MP.acro[t.firearmId] ? GSX_MPWA : {}) : GSX_MPW, tr = Ko(t, "trigger");
   // (the trigger's words where the drawn trigger stands: gsxMpFrameParts)
   var own = !tr || tr.id === "gx-tr-factory" || (mt && tr.id === "gx-tr-factory-flat");
   P.forEach(function (p) {
