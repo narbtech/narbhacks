@@ -35127,7 +35127,7 @@ var GSX_MP = {
   N: 180.4,                            // the full-size slide's nose (4.25 in barrel), from the foot of the rear face
   // the models drawn at S&W's own size (their slide length): frame, controls and slide as traced, and the app's fit
   // to the published size left at 1 (gsxMpFitPost); the others keep the slide only, sized by the fit
-  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-full-size-5-inch": 199.1, "smith-wesson-mp9-m2-threaded-full-size": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4, "smith-wesson-mp9-m2-compact-metal": 177.6, "smith-wesson-mp9-m2-spec-series-metal": 180.4, "smith-wesson-mp40-m2-compact": 177.6 },
+  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-full-size-5-inch": 199.1, "smith-wesson-mp9-m2-threaded-full-size": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4, "smith-wesson-mp9-m2-compact-metal": 177.6, "smith-wesson-mp9-m2-spec-series-metal": 180.4, "smith-wesson-mp40-m2-compact": 177.6, "smith-wesson-mp45-m2": 192.9 },
   cpt: { "smith-wesson-mp9-m2-compact-optics-ready": 1, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 1 },   // on the compact frame
   // on the 4 in Compact's polymer frame (GSX_MPFK: the full size's dust cover on the Compact's grip)
   k4: { "smith-wesson-mp40-m2-compact": 1 },
@@ -35152,14 +35152,21 @@ var GSX_MP = {
   thread: { "smith-wesson-mp9-m2-threaded-full-size": 1 },
   ftall: { "smith-wesson-mp9-m2-threaded-full-size": 0.9 },
   // the plain (not Optics Ready) slides drawn after S&W's photos (GSX_MPPL, gsxMpRearP): the Full Size 5-Inch and the
-  // M&P40 Compact (its photos show the 5-Inch's row of five scales within 0.3 mm, reckoned from the rear)
-  plain: { "smith-wesson-mp9-m2-full-size-5-inch": 1, "smith-wesson-mp40-m2-compact": 1 },
+  // M&P40 Compact (its photos show the 5-Inch's row of five scales within 0.3 mm, reckoned from the rear), and the
+  // M&P45 (the same row 3.55 mm further forward: GSX_MPX)
+  plain: { "smith-wesson-mp9-m2-full-size-5-inch": 1, "smith-wesson-mp40-m2-compact": 1, "smith-wesson-mp45-m2": 1 },
   // the 5-Inch's lip under the nose, from the frame to the muzzle with a sloping front (GSX_MPLIP.front5)
   lip5: { "smith-wesson-mp9-m2-full-size-5-inch": 1 },
+  // on S&W's large frame (GSX_MPX: the 9 mm full size's frame moved forward, the slide's own settings)
+  big: { "smith-wesson-mp45-m2": "45" },
+  // with S&W's first M2.0 trigger, the curved one (GSX_MPTC), as both M&P45 items' photos show it
+  trigC: { "smith-wesson-mp45-m2": 1 },
   // "M2.0" where a slide's own roll mark puts it, front end and foot (GSX_MP.mark elsewhere): S&W's left photo of the
   // M&P40 Compact (item 11684) shows it from 65.95 to 73.55 mm with its foot at -2.9, where the 9 mm slides' five left
   // photos put it from 77.9 to 79.5 with its foot at -1.1 to 0.05 (drawn 78.1 and -0.35 after 13564's 77.9 and -0.35)
-  markAt: { "smith-wesson-mp40-m2-compact": [73.75, -2.9] },
+  // (the M&P45's, item 11523's left photo: 69.2 to 76.8 with its foot at -2.1 on the slide's height rescaled to its top
+  // and foot, 1.75 lower than 13564's)
+  markAt: { "smith-wesson-mp40-m2-compact": [73.75, -2.9], "smith-wesson-mp45-m2": [76.9, -2.1] },
   spec: { "smith-wesson-mp9-m2-spec-series-metal": 1 },
   // the optic cut and its cover plate (S&W's side photos of items 13564, 13194 and 14162, both sides, and 13194's top
   // photo): the plate from 17.9 to 68.35 mm (its ends at 16.9 to 18.45 and 67.6 to 69.4 on the six side photos, 17.75
@@ -35210,7 +35217,11 @@ var GSX_MP = {
   // letter's rear and front end (a shorter letter's height as a share of the cap), the cap height and the letters'
   // middle off the centre line (to the left negative)
   hoodL: { 9: { cap: 3.5, z: 0, g: [["9", 80.75, 82.7], ["M", 83.9, 87.6], ["M", 88.35, 92.3]] },
-    40: { cap: 3.7, z: -0.35, g: [["4", 77.9, 79.95], ["0", 80.35, 82.55], ["S", 83.9, 86.25], ["&", 86.8, 89.3, 0.93], ["W", 89.6, 92.7]] } }
+    40: { cap: 3.7, z: -0.35, g: [["4", 77.9, 79.95], ["0", 80.35, 82.55], ["S", 83.9, 86.25], ["&", 86.8, 89.3, 0.93], ["W", 89.6, 92.7]] },
+    // (the M&P45's "45 AUTO", item 11523's top photo, read from the port's rear and front edges, 80.35 and 110.8 on
+    // its right photo: each letter's ends within 0.2 mm of the photo's on a render from above, their band 0.4 mm to the
+    // right of the hood's middle, which is read from the hood's edges on that photo)
+    45: { cap: 3.55, z: 0.35, g: [["4", 81.65, 84.0], ["5", 84.2, 86.5], ["A", 88.1, 90.55], ["U", 90.8, 92.8], ["T", 92.9, 95.1], ["O", 95.3, 97.4]] } }
 };
 // the Spec Series' slide (S&W's right photo of item 13974 rectified onto the slide's flank and top through its fitted
 // pose; the left one for the same cuts on that side)
@@ -35290,11 +35301,14 @@ function gsxMpInfo(id) {
 }
 function gsxMpTry(k, fn) { try { return fn(); } catch (e) { gsxRErr("gsxMp " + k, e); return null; } }
 // how far the side stands in from the flat (mm) at (x, y) on a slide whose nose is at N
-function gsxMpInset(N) {
-  var M = GSX_MP, B = M.bev;
+// (B0 a slide's own bevel: GSX_MP.bev's four numbers, or its start line through measured points, pts: [y, x from the
+// nose], gsxMpCurve)
+function gsxMpInset(N, B0) {
+  var B = B0 || GSX_MP.bev;
   var ramp = function (d, w) { return d >= w ? d : d <= -w ? 0 : (d + w) * (d + w) / (4 * w); };
+  var st = B.pts ? function (y) { return N + gsxMpCurve(B.pts, y); } : function (y) { return N - B[0] + B[1] * gsxSm((y - B[3]) / B[2]); };
   return function (x, y) {
-    var a = 0, d = x - (N - B[0] + B[1] * gsxSm((y - B[3]) / B[2]));
+    var a = 0, d = x - st(y);
     if (d > -1.5) a += 0.065 * ramp(d, 1) + 0.275 * (ramp(d, 1) - ramp(d - 5, 1.5));
     return a;
   };
@@ -35304,8 +35318,8 @@ function gsxMpInset(N) {
 // set-in flank: at s inside the edge sin(t) = sin(te) - s / rho, inset d - rho (1 - cos t), slope tan t (the steepest,
 // across the foot). s is measured with the slide's length squeezed k times about the rear end, so the ramp runs S / k
 // along the slide
-function gsxMpRelief(N) {
-  var R = GSX_MP.relief, d = R.d, S = R.S, te = 2 * Math.atan(d / S), rho = S / Math.sin(te), se = Math.sin(te), o = R.out;
+function gsxMpRelief(N, R0) {
+  var R = R0 || GSX_MP.relief, d = R.d, S = R.S, te = 2 * Math.atan(d / S), rho = S / Math.sin(te), se = Math.sin(te), o = R.out;
   var x0 = Math.min.apply(null, o.map(function (q) { return q[0]; })), k = R.k, X = function (x) { return x0 + k * (x - x0); };
   var sh = gsxShape([[X(N + 30), o[0][1]]].concat(o.map(function (q) { return [X(q[0]), q[1]]; }), [[X(N + 30), o[o.length - 1][1]]]), 0, 0.2);
   return function (x, y) {
@@ -35359,7 +35373,9 @@ var GSX_MPLIP = { yb: -22.0, hz: 10.2, rb: 6.0, rp: 0.8,
   // its foot 0.3 to 0.5 mm fuller than the full size's; the 3.6 in Compact's (items 13571 and 13570) nearly flush with
   // the nose down to -19
   frontK: [[-0.9, -10.0], [-0.55, -11.5, 0.4], [-0.3, -13.3], [-0.45, -16.0], [-0.55, -18.0], [-0.81, -20.0], [-1.15, -21.0], [-1.7, -22.0, 0.5]],
-  frontC: [[-0.9, -10.0], [-0.55, -11.5, 0.4], [-0.3, -13.3], [-0.15, -17.0], [-0.15, -19.0], [-0.28, -20.0], [-0.42, -21.0], [-0.9, -22.0, 0.4]] };
+  frontC: [[-0.9, -10.0], [-0.55, -11.5, 0.4], [-0.3, -13.3], [-0.15, -17.0], [-0.15, -19.0], [-0.28, -20.0], [-0.42, -21.0], [-0.9, -22.0, 0.4]],
+  // the M&P45's (item 11523, both sides): 1.0 behind the nose from -10 to -15.5, sloping back below into its foot
+  front45: [[-1.2, -10.0], [-1.0, -11.5, 0.4], [-1.0, -13.3], [-1.0, -15.5], [-1.3, -17.0], [-1.45, -18.5], [-1.65, -19.5], [-2.0, -20.5], [-2.5, -21.2], [-3.1, -22.0, 0.6]] };
 // the lip's front at height y (x from the muzzle), from its front list
 function gsxMpLipX(cf, y) { for (var i = 1; i < cf.length; i++) { var a = cf[i - 1], b = cf[i]; if (y >= b[1]) return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); } return cf[cf.length - 1][0]; }
 // the seam's raked foot under S&W's lip (measured 01-01 on S&W's side photos, both sides, as the first drop from the
@@ -35387,6 +35403,8 @@ function gsxMpLipRear(Q) {
 // rear (gsxMpLipRear) and rearmost x, where the rod's head stands proud its face from the
 // nose (Q.rod), and a key for the slide's cache
 function gsxMpLipFor(Q, l5) {
+  // (a frame moved forward, Q.wx: the M&P45's lip behind its moved front and seam)
+  if (Q.wx) Q = Object.assign({}, Q, { F: Q.F + gsxMpWd(Q.wx, Q.F, -20), seam: Q.seam + gsxMpWd(Q.wx, Q.seam, -20) });
   var fn = l5 ? "front5" : Q.lipF || "front", rear = gsxMpLipRear(Q), x0 = Math.min.apply(null, rear.map(function (p) { return p[0]; }));
   return Object.assign({}, GSX_MPLIP, { front: GSX_MPLIP[fn], rear: rear, x0: x0, rod: Q.rod != null ? Q.rod : null,
     sig: fn + ":" + rear.map(function (p) { return p[0].toFixed(2) + "," + p[1].toFixed(2); }).join(";") });
@@ -35427,6 +35445,77 @@ function gsxMpRodHead(xf) {
   g.computeBoundingBox(); g.computeBoundingSphere();
   return [{ geo: bht(g), mat: "black" }];
 }
+// ---- the M&P45 M2.0 (01-01, S&W's side, top and three-quarter photos of item 11523, the 4.6 in barrel with no thumb
+// safety, and the close-ups of the same gun as item 12637; makers' photos for shape only): the 9 mm's slide section,
+// rear serrations, rear sight and tang within 0.2 mm, the nose 12.5 mm further forward (192.9 from the rear face,
+// GSX_MP.len), and the rest as follows.
+// wx: the frame is the 9 mm full size's (GSX_MPF) moved forward by gsxMpWd mm, read in the 9 mm's own coordinates:
+// nothing behind the magazine well's middle line (the tang, the rear pin and the frame's upper rear within 0.2 of the
+// 9 mm's; the back strap reads 1.8 to 2.7 further back, likely a larger palmswell insert, left as the 9 mm's), a each
+// ahead of it (the grip's front strap 3.0, the guard 3.0 to 3.8, the slide stop 3.1 to 3.4, the magazine release 2.8,
+// the pins 2.8 and 3.0), over 2 h mm about the line x = x0 + (y - y0) s that follows the grip's slant, so the well
+// comes out 3 mm longer, as the .45's longer cartridge needs; then b more along the dust cover from b0 to b1 (the
+// rail's slots 3.75 to 3.95 further forward, its front end 3.65, the panels 3.6, the seam 3.6 at 178.0)
+// sl: the slide's own settings over GSX_MP's (gsxMpSl): bev, the nose facet's start line [y, x from the nose] through
+// the line S&W's right photo shows (169.6 at 8.5 under the bore to 175.6 at 6 over it, a band 3.4 to 4.7 mm wide where
+// the facet turns in; item 12637's close-up shows one smooth facet from the chamfer to the strip below the relief),
+// taken as where the facet's start shows on the strip below the relief and, over the relief, where it passes the
+// relief's depth (6.5 mm past its start, as on the 9 mm slides); relX the relief's rear end 0.8 further forward (55.55
+// against 54.55 across the extractor, 0.35 to 1.05 above it); the port 79.9 to 111.7 (its edges at 80.35 and 110.8, 3.8
+// and 6.7 further forward than the 9 mm's drawn ones); the extractor 46.5 to 79.3 (2.5 and 3.0); the breech face
+// 75.9, the port's rear edge less the 9 mm's 4.0. pl: the plain row 3.55 further forward (its walls 142.55 to 160.8
+// at 6 under the bore). bore: the .45's radius (11.43 mm across), the barrel's outside kept (its muzzle's ring 1.25
+// times the bore across on 12637's close-up)
+var GSX_MPX = {
+  45: { wx: { a: 3.0, x0: 36, y0: -30, s: 0.18, h: 8, b: 0.75, b0: 95, b1: 120, key: "x45" },
+    sl: { bev: { pts: [[-9.5, -23.4], [-7.5, -23.1], [-6.0, -23.7], [-4.5, -25.5], [-3.0, -26.6], [0, -26.1], [3, -25.1], [6, -23.85], [8, -22.9]] },
+      relX: 0.8, port: { x0: 79.9, x1: 111.7, y: -4.2, r: 2.0, over: -2.0 }, ext: [46.5, 79.3, -3.1, 1.1], breech: 75.9 },
+    pl: { x0: 139.15 }, bore: 5.715 }
+};
+// the large frame's table: the 9 mm full size's, moved (wx), with the M&P45's lip front (GSX_MPLIP.front45)
+var GSX_MPFX = null;
+function gsxMpFX() { return GSX_MPFX || (GSX_MPFX = Object.assign({}, GSX_MPF, { wx: GSX_MPX[45].wx, lipF: "front45" })); }
+// how far the large frame stands forward of the 9 mm's at (x, y) in the 9 mm's coordinates (GSX_MPX[..].wx)
+function gsxMpWd(W, x, y) { var xr = W.x0 + (y - W.y0) * W.s; return W.a * gsxSm((x - xr + W.h) / (2 * W.h)) + W.b * gsxSm((x - W.b0) / (W.b1 - W.b0)); }
+// a part moved point by point by gsxMpWd (a fresh copy), its normals turned with the stretch
+function gsxMpWarp(o, W) {
+  if (!Array.isArray(o)) return o;
+  return o.map(function (it) {
+    var g = it.geo.clone(), p = g.attributes.position, n = g.attributes.normal, e = 0.01;
+    for (var i = 0; i < p.count; i++) {
+      var x = p.getX(i), y = p.getY(i);
+      if (n) {
+        var dx = (gsxMpWd(W, x + e, y) - gsxMpWd(W, x - e, y)) / (2 * e), dy = (gsxMpWd(W, x, y + e) - gsxMpWd(W, x, y - e)) / (2 * e);
+        var nx = n.getX(i) / (1 + dx), ny = n.getY(i) - dy * nx, nz = n.getZ(i), l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        n.setXYZ(i, nx / l, ny / l, nz / l);
+      }
+      p.setX(i, x + gsxMpWd(W, x, y));
+    }
+    p.needsUpdate = true; if (n) n.needsUpdate = true;
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    return Object.assign({}, it, { geo: g });
+  });
+}
+// a smooth curve through points [y, v] in rising y: a cubic between each pair, its slope at each point the chord's
+// across its neighbours, flat at and beyond the ends
+function gsxMpCurve(P, y) {
+  var n = P.length;
+  if (y <= P[0][0]) return P[0][1];
+  if (y >= P[n - 1][0]) return P[n - 1][1];
+  var i = 0; while (i < n - 2 && y > P[i + 1][0]) i++;
+  var a = P[i], b = P[i + 1], h = b[0] - a[0], t = (y - a[0]) / h, t2 = t * t, t3 = t2 * t;
+  var m = function (k) { return k <= 0 || k >= n - 1 ? 0 : (P[k + 1][1] - P[k - 1][1]) / (P[k + 1][0] - P[k - 1][0]); };
+  return (2 * t3 - 3 * t2 + 1) * a[1] + (t3 - 2 * t2 + t) * h * m(i) + (-2 * t3 + 3 * t2) * b[1] + (t3 - t2) * h * m(i + 1);
+}
+// the slide's table for a model's own settings (GSX_MPX[..].sl over GSX_MP, the relief's outline moved relX), else GSX_MP
+function gsxMpSl(ov) {
+  if (!ov) return GSX_MP;
+  if (!ov.M) {
+    var s = ov.sl, R = GSX_MP.relief;
+    ov.M = Object.assign({}, GSX_MP, s, s.relX ? { relief: Object.assign({}, R, { out: R.out.map(function (q) { return [q[0] + s.relX, q[1]]; }) }) } : {});
+  }
+  return ov.M;
+}
 // ---- the slide: S&W's section, the leaning rear face, the nose's bevels and round top edge, scale serrations at the
 // rear and two rows at the front, the port over the top, the long extractor's seat, the sights' dovetails, the optic
 // cut on Optics Ready slides; underneath, the channel over the frame, the barrel's room from the breech face and the
@@ -35434,8 +35523,8 @@ function gsxMpRodHead(xf) {
 // fr: the front rows' distances behind the nose and counts ({ u: [b, n], l: [b, n] }), else the full size's; pl: a
 // plain slide's own front row and rear dovetail (GSX_MPPL); ch: S&W's lip in front of the frame's seam (gsxMpLipFor:
 // GSX_MPLIP with the frame table's front and rear), else the platform's short chin inside the dust cover
-function gsxMpSlide(N, optic, fr, ac, sp, pl, ch) {
-  var S = GSXS, P = GSX_PS, M = GSX_MP, hw = P.hw, top = M.top, bot = P.bot, sm = gsxGkSmax, ins = gsxMpInset(N);
+function gsxMpSlide(N, optic, fr, ac, sp, pl, ch, ov) {
+  var S = GSXS, P = GSX_PS, M = gsxMpSl(ov), hw = P.hw, top = M.top, bot = P.bot, sm = gsxGkSmax, ins = gsxMpInset(N, M.bev);
   var cm = M.chM, sec = gsxShape([[-hw, bot, 0.45], [hw, bot, 0.45], [hw, M.chY, 0.6], [cm[0], cm[1], cm[2]], [M.chZ, top, 1.2], [-M.chZ, top, 1.2],
     [-cm[0], cm[1], cm[2]], [-hw, M.chY, 0.6]], 0, 0.2);
   var side = gsxShape([[M.rear[0], bot - 0.6, 0.4], [N, bot - 0.6, 0.6], [N, top, 2.2], [M.rear[1], top, 0.9]], 0, 0.2);
@@ -35443,7 +35532,7 @@ function gsxMpSlide(N, optic, fr, ac, sp, pl, ch) {
   // one shows (added, they left 0.15 mm of wall over the barrel's room), and the chamfers and top flat are left as
   // they are (shifting the whole section for the bevel bent its line back along the chamfer's foot, where S&W's side
   // photos show it running straight up to the chamfer). The distance is divided by the steeper cut's stretch
-  var rel = gsxMpRelief(N);
+  var rel = gsxMpRelief(N, M.relief);
   var sd = function (x, y, z) {
     var i = ins(x, y), r = rel(x, y), m = Math.max(i, r[0]), a = sec.d(Math.abs(z), y), g = Math.max(r[1], 0.35);
     return m > 0 ? Math.max(a, (Math.abs(z) + m - hw) / Math.sqrt(1 + g * g)) : a;
@@ -35647,10 +35736,10 @@ function gsxMpComp() {
   return b.build().concat(out);
 }
 // the extractor: a long bar let flush into the right flat, its claw at the port's rear edge
-function gsxMpExtractor() {
+function gsxMpExtractor(ov) {
   // its face 0.07 under the flank and set in with it where the relief crosses it (S&W's two right photos show the
   // relief's edge as a line across the bar at 54 to 56 mm), its rear end a half round (both photos), the claw with it
-  var hw = GSX_PS.hw, E = GSX_MP.ext, rel = gsxMpRelief(GSX_MP.N), sm = gsxGkSmax, y0 = E[2] + 0.25, y1 = E[3] - 0.25, rb = (y1 - y0) / 2 - 0.02;
+  var M = gsxMpSl(ov), hw = GSX_PS.hw, E = M.ext, rel = gsxMpRelief(GSX_MP.N, M.relief), sm = gsxGkSmax, y0 = E[2] + 0.25, y1 = E[3] - 0.25, rb = (y1 - y0) / 2 - 0.02;
   var bar = gsxShape([[E[0] + 0.3, y0, rb], [E[1] - 0.3, y0, 0.35], [E[1] - 0.3, y1, 0.35], [E[0] + 0.3, y1, rb]], 0, 0.05);
   var claw = GSXS.box(E[1] - 3.2, E[1] - 0.2, E[2] + 0.4, E[3] - 0.15, 7.5, hw, 0);
   var f = function (x, y, z) {
@@ -36051,14 +36140,16 @@ function gsxMpPost(res, t) {
   var L = gsxMpLen(t, gsxMpBox(ps)[3]), op = !!slp.optic, fq = gsxMpQ(t).rows || null;
   var ac = op ? GSX_MP.acro[t.firearmId] || null : null, nt = !!GSX_MP.night[t.firearmId], sp = GSX_MP.spec[t.firearmId] ? GSX_MPSP : null;
   // (S&W's lip under the nose, in front of the seam the frame's dust cover then ends at: "l/" in its tag)
-  var pl = !op && GSX_MP.plain[t.firearmId] ? GSX_MPPL : null, l5 = !!GSX_MP.lip5[t.firearmId];
+  // (the M&P45's own settings, GSX_MPX, its plain row further forward)
+  var ox = GSX_MP.big[t.firearmId] ? GSX_MPX[GSX_MP.big[t.firearmId]] : null;
+  var pl = !op && GSX_MP.plain[t.firearmId] ? (ox && ox.pl ? Object.assign({}, GSX_MPPL, ox.pl) : GSX_MPPL) : null, l5 = !!GSX_MP.lip5[t.firearmId];
   var ch = /l\/$/.test(gsxMpTag(t)) ? gsxMpLipFor(gsxMpQ(t), l5) : null;
   var ma = GSX_MP.markAt[t.firearmId] || null;
   // (the Spec Series' slide carries no "M2.0": its photos show none on either side)
-  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" + (fq === GSX_MPFC.rows ? "" : fq.u.concat(fq.l).join(",")) : "") + (ac ? "/a" + ac.join(",") : "") + (sp ? "/s" : "") + (pl ? "/p" : "") + (ch ? "/lip" + ch.sig + "/h" + GSX_MPRH.hole + "," + GSX_MPRH.y : "") + (ma ? "/m" + ma.join(",") : ""), function () { return gsxMpSlide(L, op, fq, ac, sp, pl, ch).concat(sp ? [] : gsxMpTry("marks", function () { return gsxMpMarks(L, ma); }) || []); }));
+  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" + (fq === GSX_MPFC.rows ? "" : fq.u.concat(fq.l).join(",")) : "") + (ac ? "/a" + ac.join(",") : "") + (sp ? "/s" : "") + (pl ? "/p" : "") + (ch ? "/lip" + ch.sig + "/h" + GSX_MPRH.hole + "," + GSX_MPRH.y : "") + (ma ? "/m" + ma.join(",") : "") + (ox ? "/" + ox.wx.key : ""), function () { return gsxMpSlide(L, op, fq, ac, sp, pl, ch, ox).concat(sp ? [] : gsxMpTry("marks", function () { return gsxMpMarks(L, ma); }) || []); }));
   // an optic's plate follows S&W's cut (gsxMpPlatePost, after the app's gsxFitAssemble)
   res.gsxMpDeck = op && !ac ? GSX_MP.deck : null;
-  put("extractor", cache("extractor", gsxMpExtractor));
+  put("extractor", ox ? cache("extractor/" + ox.wx.key, function () { return gsxMpExtractor(ox); }) : cache("extractor", gsxMpExtractor));
   // the rear face's own textured plate (a back plate of another maker is left as it is)
   if (!Ko(t, "backplate")) put("slide-cover-plate", cache("plate", gsxMpPlate));
   gsxMpStrikerIn(P);
@@ -36083,17 +36174,19 @@ function gsxMpPost(res, t) {
   // the barrel: its rear end at the breech face, its muzzle 0.4 mm inside the nose (a threaded barrel keeps its length)
   var bp = by("barrel"), bbl = Ko(t, "barrel");
   if (bp && bp.geo && (!bbl || /^pf-bbl-/.test(bbl.id))) {
-    var bb = gsxMpBox(bp), dx = GSX_MP.breech - bb[0], thr = bb[3] > L + 8, sx = thr ? 1 : (L - 0.4 - GSX_MP.breech) / (bb[3] - bb[0]), g0 = bp.geo;
+    var BR = ox ? ox.sl.breech : GSX_MP.breech, bb = gsxMpBox(bp), dx = BR - bb[0], thr = bb[3] > L + 8, sx = thr ? 1 : (L - 0.4 - BR) / (bb[3] - bb[0]), g0 = bp.geo;
     var cmp = !!(sp && thr && !Ko(t, "muzzle"));
     var thp = !!GSX_MP.thread[t.firearmId] && !Ko(t, "muzzle");
     bp.geo = H("pistol/mp/barrel/" + L + "/" + info.c + "/" + (GSX_MP.tall[t.firearmId] && !Ko(t, "muzzle") ? GSX_MP.tall[t.firearmId] + "/" : thp ? "th/" : "") + (cmp ? "s/" : "") + ((g0[0] && g0[0].geo && g0[0].geo.uuid) || "x"), function () {
-      var g = gsxPsMoved(g0, 0, 0, function (x, y, z) { return [GSX_MP.breech + (x - bb[0]) * sx, y, z]; }) || g0;
+      var g = gsxPsMoved(g0, 0, 0, function (x, y, z) { return [BR + (x - bb[0]) * sx, y, z]; }) || g0;
       // S&W's barrels are stainless under a black Armornite finish
       g = g.map(function (it) { return it.mat === "steel" ? Object.assign({}, it, { mat: "black" }) : it; });
       // the .40's bore, 10.16 mm across where the platform's is the 9 mm's 9.0 (its wall at 4.5 to 4.6 from the axis):
       // the points inside 4.6 moved out by 5.18 / 4.6, those out to the barrel's outside (7.2) eased between
-      if (info.c === "40") g = gsxPsMoved(g, 0, 0, function (x, y, z) {
-        var r = Math.sqrt(y * y + z * z), k = r <= 4.6 ? 5.18 / 4.6 : r < 7.2 ? (5.18 + (r - 4.6) * (7.2 - 5.18) / (7.2 - 4.6)) / r : 1;
+      // (the .45's, 11.43 mm across, the same way: GSX_MPX)
+      var brr = info.c === "40" ? 5.18 : ox && ox.bore ? ox.bore : 0;
+      if (brr) g = gsxPsMoved(g, 0, 0, function (x, y, z) {
+        var r = Math.sqrt(y * y + z * z), k = r <= 4.6 ? brr / 4.6 : r < 7.2 ? (brr + (r - 4.6) * (7.2 - brr) / (7.2 - 4.6)) / r : 1;
         return [x, y * k, z * k];
       }) || g;
       if (info.hood) {
@@ -36121,9 +36214,9 @@ function gsxMpPost(res, t) {
       // inside it; else its front 0.3 inside the nose)
       var hf = ch ? (ch.rod != null ? L + ch.rod : L + gsxMpLipX(ch.front, GSX_MPRH.y) - GSX_MPRH.set) : null, rdy = ch ? GSX_MPRH.y - Ds.SPRING_Y : 0;
       var sfx = ch ? hf - 0.2 : L - 0.3;
-      var rb = gsxMpBox(rs), g1 = rs.geo, rdx = sfx - rb[3], xr = rb[0] + 180.1 - rb[3], rk = (sfx - xr) / Math.max(1, rb[3] - rb[0]);
+      var rb = gsxMpBox(rs), g1 = rs.geo, rdx = sfx - rb[3], xr = rb[0] + 180.1 - rb[3] + (ox ? BR - GSX_MP.breech : 0), rk = (sfx - xr) / Math.max(1, rb[3] - rb[0]);
       rs.geo = H("pistol/mp/spring/" + L + "/" + sfx.toFixed(2) + (ch ? "/h" + hf.toFixed(2) + "," + rdy.toFixed(2) : "") + "/" + ((g1[0] && g1[0].geo && g1[0].geo.uuid) || "x"), function () {
-        var g = l5 && ch ? gsxPsMoved(g1, 0, rdy, function (x, y, z) { return [xr + (x - rb[0]) * rk, y, z]; }) : gsxPsMoved(g1, rdx, rdy);
+        var g = (l5 || ox) && ch ? gsxPsMoved(g1, 0, rdy, function (x, y, z) { return [xr + (x - rb[0]) * rk, y, z]; }) : gsxPsMoved(g1, rdx, rdy);
         return ch && g ? g.concat(gsxMpTry("rod head", function () { return gsxMpRodHead(hf); }) || []) : g;
       });
     }
@@ -36306,13 +36399,13 @@ var GSX_MPFMC = Object.assign({}, GSX_MPFM, {
   tool: [[-15, -97.0, "c"], [-5.5, -98.9], [-4.0, -99.5], [-2.0, -100.5], [0.0, -101.35], [1.5, -101.9], [2.5, -102.2], [3.9, -102.65], [4.4, -116, "c"], [-15, -116, "c"]]
 });
 // a band 2w wide round an open line of points, as a closed loop for GSXS.shape
-function gsxMpBand(pts, w) {
+function gsxMpBand(pts, w, cs) {
   var L = [], R = [], n = pts.length;
   for (var i = 0; i < n; i++) {
     var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1;
     L.push([pts[i][0] - dy / l * w, pts[i][1] + dx / l * w]); R.push([pts[i][0] + dy / l * w, pts[i][1] - dx / l * w]);
   }
-  return GSXS.shape([L.concat(R.reverse())], 0.25);
+  return GSXS.shape([L.concat(R.reverse())], cs || 0.25);
 }
 // the slide's length: S&W's own where the model is drawn at its size, else 4.5 mm short of the platform's (its nose
 // stands 4.5 mm further forward than S&W's on the 4.25 in barrel), which the app's size fit then stretches
@@ -36354,11 +36447,12 @@ function gsxMpTag(t) {
   // ("l/" when S&W's slide is drawn: the slide's lip under the nose, the dust cover ending at the frame table's seam,
   // Q.seam, Q.rake and gsxMpLipFor)
   var sl = Ko(t, "slide"), slp = sl && sl.p, lip = !!slp && slp.style === "standard" && slp.mat !== "stainless" && /^(pf-sl-|ff-)/.test(sl.id);
-  return pk.baseplate || pk.magwell ? "" : "mp" + (c ? "c" : k4 ? "k" : mc ? "mc" : GSX_MP.metal[id] ? "m" : "") + GSX_MP.len[id] + "/" + (lip ? "l/" : "");
+  return pk.baseplate || pk.magwell ? "" : "mp" + (c ? "c" : k4 ? "k" : mc ? "mc" : GSX_MP.metal[id] ? "m" : GSX_MP.big[id] ? "x" : "") + GSX_MP.len[id] + "/" + (lip ? "l/" : "");
 }
 // the frame table a tag or a firearm names
 function gsxMpQ(t) {
   var g = String(t && t.gk || ""), id = t && t.firearmId;
+  if (/^mpx/.test(g) || (id && GSX_MP.big[id])) return gsxMpFX();
   if (/^mpc/.test(g) || (id && GSX_MP.cpt[id])) return GSX_MPFC;
   if (/^mpk/.test(g) || (id && GSX_MP.k4[id])) return GSX_MPFK;
   if (/^mpmc/.test(g) || (id && GSX_MP.metal[id] === "c")) return GSX_MPFMC;
@@ -36516,7 +36610,9 @@ function gsxMpFrame(t) {
   // the Metal's frame meshed once (on a 0.5 mm grid: at 0.6 the panels' sloped edges came out dented) and split into
   // the black polymer inserts and the aluminium, the stipple kept
   if (insS) return gsxPart().split("polymer", "frame", frame, 0.5, { lip: 1.3, tex: tex, keepTx: 1 }, insS).out();
-  return gsxPart().sdf("frame", frame, 0.6, { lip: 1.3, tex: tex }).out();
+  var fo = gsxPart().sdf("frame", frame, 0.6, { lip: 1.3, tex: tex }).out();
+  // (the M&P45's: the 9 mm's moved forward, Q.wx)
+  return Q.wx ? gsxMpWarp(fo, Q.wx) : fo;
 }
 // ---- the frame's parts
 // S&W's hinged trigger (M2.0), traced from the photograph at 39 px a mm: the plate with its two pins, the flag at the
@@ -36534,6 +36630,30 @@ var GSX_MPT = {
   pins: [[82.34, -32.74, 0.8], [80.43, -40.43, 0.75]],
   w: 3.0, ws: 2.0
 };
+// S&W's first M2.0 trigger, the curved one (S&W's right photos of items 11521, the plain 4.25 in M&P9, and 11523, the
+// M&P45; both show it, as do both sides of item 12637): the outline read from each photo's cut-out edge in the trigger
+// guard (6.44 and 5.56 px a mm), the 45's 3.0 mm further forward with its frame (3.1 on the photos: the two outlines
+// agree within 0.3 mm and the table is their mean, on the 9 mm's frame). A curved shoe: the plate with the flag at the
+// top rear and the trigger pin (the darkest ring's fit on both photos), the lower half hinging on the lower pin with
+// the split line under it (the rear face steps 0.5 mm forward there), the foot curled forward into a toe with a short
+// tab under it. No pocket and no separate safety: those are the later trigger's (GSX_MPT).
+var GSX_MPTC = {
+  body: [[72.3, -26.0], [72.6, -30.4], [71.45, -33.5], [72.0, -34.0], [72.62, -34.5], [72.88, -35.0], [72.57, -35.5], [71.95, -36.0],
+    [71.53, -36.5, 0.2], [72.04, -37.0], [73.92, -37.5], [76.05, -38.0], [76.43, -38.5, 0.2], [76.55, -39.0], [76.75, -40.0], [76.93, -41.0],
+    [76.93, -42.15], [77.3, -42.3], [77.5, -42.5], [77.93, -43.5], [78.44, -44.5], [79.05, -45.5], [79.74, -46.5], [80.54, -47.5],
+    [81.5, -48.5], [82.72, -49.5], [84.21, -50.5], [85.22, -51.5], [85.7, -52.5], [85.92, -53.0], [86.5, -53.3, 0.3], [87.2, -53.0],
+    [87.6, -52.6], [88.0, -52.35, 0.2], [88.5, -52.32], [89.5, -52.44], [90.5, -52.4], [91.26, -52.0], [91.81, -51.5], [92.09, -51.0, 0.4],
+    [92.06, -50.5], [91.5, -50.0], [90.5, -49.8], [89.5, -49.6], [88.5, -49.25], [87.92, -49.0, 0.2], [87.03, -48.5], [86.3, -48.0],
+    [85.64, -47.5], [85.09, -47.0], [84.63, -46.5], [84.24, -46.0], [83.89, -45.5], [83.59, -45.0], [83.32, -44.5], [83.09, -44.0],
+    [82.89, -43.5], [82.72, -43.0], [82.55, -42.5], [82.42, -42.0], [82.34, -41.5], [82.23, -41.0], [82.16, -40.5], [82.27, -40.0],
+    [82.61, -39.5], [82.79, -39.0], [83.0, -38.5], [83.25, -38.0], [83.48, -37.5], [83.78, -37.0], [84.1, -36.5], [84.46, -36.0],
+    [84.87, -35.5], [85.31, -35.0], [85.82, -34.5], [86.4, -34.0], [87.05, -33.5], [87.83, -33.0], [88.8, -32.5], [90.43, -32.0],
+    [91.5, -31.5], [91.75, -31.0], [92.38, -30.5], [92.8, -26.0]],
+  // the split line (the darkest line down five columns on both photos), cut 0.4 mm into each side
+  split: [[76.4, -42.3], [77.5, -42.6], [78.5, -42.75], [80.0, -42.5], [81.5, -42.32], [83.0, -42.25]],
+  pins: [[82.05, -32.98, 0.8], [79.9, -40.75, 0.53]],
+  w: 3.0
+};
 function gsxMpTrigger() {
   var T = GSX_MPT, w = T.w, S = GSXS;
   var body = S.extrude(gsxShape(T.body, 0, 0.12), w, 0.7);
@@ -36546,6 +36666,19 @@ function gsxMpTrigger() {
   if (GSX_MPT.dbg) return { body: body, safe: safe, cuts: cuts };
   // the two moulded pieces merged into one polymer mesh (a part hands back one mesh per material)
   var gs = gsxPart().sdf("polymer", body, 0.16, { lip: 1.3 }).out().concat(gsxPart().sdf("polymer", safe, 0.1, { lip: 1.3 }).out()).map(function (it) { return it.geo; });
+  var b = new U();
+  T.pins.forEach(function (p) { var h = w - 0.12, r = p[2]; b.add("steel", gsxTurnZ([[-h, 0], [-h, r - 0.12], [-h + 0.12, r], [h - 0.12, r], [h, r - 0.12], [h, 0]], p[0], p[1], 16)); });
+  return [{ geo: gsxMergeGeos(gs), mat: "polymer" }].concat(b.build());
+}
+// the first M2.0 trigger (GSX_MPTC): one polymer shoe with the split line cut into its sides, and its two steel pins
+function gsxMpTriggerC() {
+  var T = GSX_MPTC, w = T.w, S = GSXS;
+  var body = S.extrude(gsxShape(T.body, 0, 0.12), w, 0.7);
+  var sp = gsxMpBand(T.split, 0.15, 0.05);
+  var cuts = [{ f: function (x, y, z) { return Math.max(sp.d(x, y), w - 0.4 - Math.abs(z)); }, b: [sp.b[0] - 0.5, sp.b[1] - 0.5, -w - 1, sp.b[2] + 0.5, sp.b[3] + 0.5, w + 1] }];
+  T.pins.forEach(function (p) { var cx = p[0], cy = p[1], r = p[2]; cuts.push({ f: function (x, y, z) { var d = Math.hypot(x - cx, y - cy); return Math.max(d - r - 0.3, r - d, w - 0.3 - Math.abs(z)); }, b: [cx - r - 1, cy - r - 1, -w - 1, cx + r + 1, cy + r + 1, w + 1] }); });
+  body = S.sub(body, 0.12, cuts[0], cuts[1], cuts[2]);
+  var gs = gsxPart().sdf("polymer", body, 0.16, { lip: 1.3 }).out().map(function (it) { return it.geo; });
   var b = new U();
   T.pins.forEach(function (p) { var h = w - 0.12, r = p[2]; b.add("steel", gsxTurnZ([[-h, 0], [-h, r - 0.12], [-h + 0.12, r], [h - 0.12, r], [h, r - 0.12], [h, 0]], p[0], p[1], 16)); });
   return [{ geo: gsxMergeGeos(gs), mat: "polymer" }].concat(b.build());
@@ -36594,13 +36727,16 @@ function gsxMpFlat(list, line) {
 // moved forward into S&W's well with S&W's base pad under it, and the frame's top edges inside the slide
 function gsxMpFrameParts(P, t) {
   var by = function (k) { for (var i = 0; i < P.length; i++) if (P[i] && P[i].key === k) return P[i]; return null; };
-  var cache = function (k, fn) { return H("pistol/mp/" + k, function () { return gsxMpTry(k, fn); }); };
+  // (on the M&P45's frame, moved forward, Q.wx, each part moved with it)
+  var W = gsxMpQ(t).wx || null;
+  var cache = function (k, fn) { return H("pistol/mp/" + (W ? W.key + "/" : "") + k, function () { return gsxMpTry(k, function () { var o = fn(); return W ? gsxMpWarp(o, W) : o; }); }); };
   var put = function (k, geo) { var p = by(k); if (p && geo) p.geo = geo; return p; };
   var uid = function (p) { return (p && p.geo && p.geo[0] && p.geo[0].geo && p.geo[0].geo.uuid) || "x"; };
   // (the Metal's factory trigger, listed flat-faced, is the same hinged trigger in S&W's photos: outline, pocket,
   // pins and safety within 0.5 mm of the drawn one)
   var mt = !!GSX_MP.metal[t.firearmId], tr = Ko(t, "trigger");
-  if (!tr || /^gx-tr-factory$/.test(tr.id) || (mt && tr.id === "gx-tr-factory-flat")) put("trigger", cache("trigger", gsxMpTrigger));
+  var tc = !!GSX_MP.trigC[t.firearmId];
+  if (!tr || /^gx-tr-factory$/.test(tr.id) || (mt && tr.id === "gx-tr-factory-flat")) put("trigger", tc ? cache("trigger/c", gsxMpTriggerC) : cache("trigger", gsxMpTrigger));
   if (!Ko(t, "controls")) { put("slide-stop", cache(mt ? "stop/m" : "stop", function () { return gsxMpStop(mt); })); put("slide-lock", cache("takedown", gsxMpTakedown)); }
   put("mag-catch", cache("release", gsxMpRelease));
   put("frame-pins", cache("pins", gsxMpPins));
@@ -36608,13 +36744,14 @@ function gsxMpFrameParts(P, t) {
   var Q = gsxMpQ(t), qk = Q === GSX_MPFC || Q === GSX_MPFMC || Q === GSX_MPFK ? "c/" : "", mg = by("magazine");
   if (mg && mg.geo) {
     var g2 = mg.geo, b0 = Q.bot[0], b1 = Q.bot[1];
-    mg.geo = H("pistol/mp/mag/" + qk + uid(mg), function () {
+    mg.geo = H("pistol/mp/mag/" + (W ? W.key + "/" : "") + qk + uid(mg), function () {
       var line = function (x) { return b0[1] + (x - b0[0]) * (b1[1] - b0[1]) / (b1[0] - b0[0]) - 0.6; };
-      return gsxMpFlat(gsxPsMoved(g2, Q.magDx, 0) || g2, line).concat(gsxMpTry("base", function () { return gsxMpBase(Q); }) || []);
+      var o = gsxMpFlat(gsxPsMoved(g2, Q.magDx, 0) || g2, line).concat(gsxMpTry("base", function () { return gsxMpBase(Q); }) || []);
+      return W ? gsxMpWarp(o, W) : o;
     });
   }
   var fr = by("frame");
-  if (fr && fr.geo) { var g1 = fr.geo; fr.geo = H("pistol/mp/ridge/" + uid(fr), function () { return g1.concat(gsxMpTry("ridges", function () { return gsxGkRidges(2.0, Q.F - 9.8); }) || []); }); }
+  if (fr && fr.geo) { var g1 = fr.geo; fr.geo = H("pistol/mp/ridge/" + uid(fr), function () { return g1.concat(gsxMpTry("ridges", function () { var rg = gsxGkRidges(2.0, Q.F - 9.8); return W ? gsxMpWarp(rg, W) : rg; }) || []); }); }
 }
 // before an M2.0 Metal opens (hook on the base app's Om, with gsxFitPrep): S&W's colours for item 13194, the slide and
 // the aluminium frame in Tungsten Gray Cerakote, the barrel black (Armornite); the colour joins the striker pistol's
@@ -36765,7 +36902,7 @@ var GSX_SDK = {
 // contours inward, holes outward): [advance, [[ring outline, ring hole], ...]]; the hood's in Barlow Regular, whose
 // thin strokes and round "9" are closest to the photograph's stamp
 var GSX_SDF = {"S":[641,[[[330,-8,362,-8,393,-5,422,0,449,6,474,14,497,23,519,34,538,47,555,62,570,78,583,95,594,115,602,135,609,158,612,182,614,207,613,226,610,245,607,263,601,280,594,297,585,312,574,327,562,341,548,354,532,367,514,378,494,388,472,398,448,407,423,414,395,421,337,433,314,439,295,445,278,452,266,459,256,468,249,477,245,488,243,500,245,513,250,524,258,534,270,542,286,548,305,552,328,553,350,552,368,548,384,542,397,534,407,524,414,512,419,497,422,481,604,481,603,506,599,530,593,553,584,575,574,595,561,614,546,631,529,647,510,661,490,673,467,684,442,693,416,700,388,705,359,708,328,709,297,708,268,705,240,700,214,693,189,684,165,674,144,662,124,648,106,632,91,616,77,597,66,578,57,557,50,534,46,511,45,487,46,467,49,448,53,430,59,413,66,398,76,383,86,370,98,357,112,345,127,334,143,325,161,316,180,308,200,301,222,295,244,289,315,274,342,268,364,261,382,254,396,246,407,238,414,228,419,218,420,207,418,194,414,183,406,173,396,164,383,157,367,152,348,149,327,148,308,148,290,151,274,155,260,161,247,168,236,177,226,188,219,200,213,214,210,229,208,246,27,246,29,214,33,185,40,157,49,132,61,109,75,88,92,70,110,53,131,38,154,26,179,15,206,7,234,0,264,-5,296,-8],[330,47,359,47,386,50,412,54,435,59,456,65,474,73,491,82,505,91,518,102,528,113,537,125,544,138,550,153,555,169,558,187,558,207,558,222,556,236,553,249,550,261,545,272,539,283,531,293,523,303,512,312,500,322,486,330,470,339,452,347,431,354,408,361,382,367,325,380,300,386,276,393,254,402,233,414,215,430,200,451,191,475,188,500,191,527,202,553,221,575,244,591,270,601,298,607,328,608,356,607,383,602,409,592,432,577,451,558,464,535,473,510,469,536,546,536,548,500,545,519,540,536,534,552,527,566,517,580,506,593,494,604,480,615,464,625,446,633,426,640,404,646,381,651,355,653,328,654,301,654,276,651,252,646,230,641,209,633,190,625,173,615,158,605,145,593,133,580,123,567,115,553,109,538,104,522,101,505,100,486,101,472,103,458,106,446,110,435,115,424,121,415,128,406,136,397,146,389,157,381,170,373,184,366,200,359,217,353,236,348,256,343,327,328,356,321,382,313,406,304,427,292,446,276,462,256,472,232,475,207,472,181,462,156,447,135,427,118,405,106,380,98,354,94,327,92,303,94,279,97,257,103,235,111,215,123,197,138,182,155,170,175,161,197,155,220,158,191,85,191,84,220,87,195,92,174,100,154,108,137,119,122,131,108,145,96,160,85,178,75,198,67,220,60,245,54,271,50,300,47]]]],"D":[695,[[[315,0,354,2,391,6,426,14,459,24,490,37,518,53,544,72,568,93,590,117,608,143,625,172,638,203,649,236,656,272,661,310,662,350,661,390,656,427,649,463,638,497,625,528,608,557,590,583,568,607,544,628,518,647,489,663,458,676,424,686,389,694,351,698,312,700,45,700,45,0],[314,55,349,56,382,60,412,67,440,76,465,86,489,100,510,115,530,132,547,151,562,172,575,196,586,222,595,250,602,281,606,314,607,350,606,385,602,418,595,449,586,478,575,503,562,527,547,548,529,568,510,585,488,600,465,613,439,624,410,633,380,640,347,644,311,645,100,645,100,55]],[[180,107,180,593,302,593,325,593,347,591,369,588,390,582,411,575,431,565,450,553,467,538,482,520,495,501,505,480,513,457,519,432,524,406,526,379,527,350,526,320,524,293,519,267,513,243,505,220,495,199,483,180,468,162,451,147,433,135,413,125,393,118,372,112,351,109,329,107,308,107],[235,162,235,538,302,538,322,538,340,536,358,534,375,530,390,524,404,517,416,509,428,499,438,487,447,474,454,458,461,441,465,421,469,400,471,376,472,350,471,323,469,300,465,278,461,258,454,241,447,226,438,212,429,201,417,191,405,182,392,176,377,170,361,166,344,164,326,162,307,162]]]],"9":[649,[[[312,-11,346,-10,378,-5,408,3,437,15,464,29,489,46,512,66,533,88,552,114,568,142,583,172,595,205,604,240,611,277,615,316,616,358,615,404,610,446,602,485,592,521,579,553,564,582,546,607,526,630,504,650,481,667,456,681,429,692,402,700,373,706,343,710,313,711,283,710,254,707,226,701,200,693,175,683,152,671,130,658,111,642,94,624,78,605,65,585,53,562,45,539,38,514,34,487,33,460,34,436,37,413,42,391,48,371,56,351,66,333,78,316,91,300,106,286,122,274,140,263,158,254,178,247,200,242,222,239,245,238,263,238,281,240,299,244,315,248,332,254,347,261,361,269,375,278,387,289,398,300,408,312,417,326,424,340,428,340,427,318,426,297,423,277,420,258,415,241,410,225,403,210,396,196,387,185,377,174,367,166,355,159,342,154,327,151,312,150,295,152,279,155,265,161,252,170,242,180,234,194,228,210,41,210,45,187,50,166,57,145,67,124,78,105,91,87,106,70,123,54,142,40,162,27,183,16,206,6,231,-1,256,-7,284,-10],[312,44,340,45,366,49,391,56,414,65,435,76,455,90,474,105,490,124,506,144,520,168,532,193,542,221,550,252,556,285,560,320,561,358,560,400,556,438,549,472,540,502,529,529,516,553,502,574,487,592,470,607,451,620,432,631,410,640,388,647,364,652,339,655,313,656,287,655,262,652,239,648,218,641,198,633,179,624,163,613,148,601,134,588,123,573,112,557,104,540,97,522,92,503,89,482,88,459,89,440,91,422,95,406,100,390,106,375,113,362,122,350,131,338,142,328,153,319,166,312,180,305,194,300,210,296,227,294,246,293,259,293,273,295,286,297,299,301,311,305,322,310,332,316,342,322,350,329,357,337,364,344,369,353,389,395,484,395,482,316,480,292,478,269,474,247,468,225,461,205,453,185,442,167,429,149,414,134,397,120,378,109,357,101,335,97,312,95,287,97,263,102,239,112,217,127,198,146,183,170,188,154,105,154,99,198,103,182,108,166,116,150,124,135,134,121,146,108,159,96,173,85,189,75,206,66,225,58,244,52,266,48,288,45]],[[315,311,290,313,266,319,244,328,224,340,205,356,190,374,178,395,169,417,164,441,162,466,164,491,169,515,178,537,190,558,206,576,224,592,244,604,266,613,290,619,315,621,340,619,363,613,386,604,406,591,424,576,439,557,451,537,460,514,465,491,467,466,465,441,460,418,451,395,439,375,424,356,406,341,386,328,363,319,340,313],[315,366,298,368,283,371,269,377,256,385,245,395,235,406,228,419,222,434,218,449,217,466,218,483,222,498,228,513,235,526,245,537,256,547,269,555,283,561,298,564,315,566,331,564,346,561,360,555,373,547,384,537,394,526,401,513,407,498,410,483,412,466,410,449,407,434,401,419,394,406,384,395,373,385,360,377,346,371,331,368]]]],"V":[765,[[[256,0,516,0,743,700,531,700,453,428,448,411,444,393,439,376,434,358,430,340,425,323,421,305,416,287,412,269,408,251,404,233,400,215,396,197,392,178,388,160,383,178,379,197,375,215,370,233,366,251,362,269,357,287,352,305,348,323,343,340,338,358,333,376,328,393,323,411,318,428,237,700,22,700],[296,55,476,55,668,645,572,645,506,414,501,396,497,379,492,362,487,344,483,327,478,309,474,292,470,274,466,256,461,239,457,221,453,203,449,185,445,167,389,23,330,166,326,184,321,202,317,220,313,238,308,256,304,273,299,291,295,309,290,326,285,344,280,361,276,378,270,395,265,413,196,645,98,645]]]],"E":[590,[[[45,0,548,0,548,153,235,153,235,279,523,279,523,428,235,428,235,547,550,547,550,700,45,700],[100,55,493,55,493,98,180,98,180,334,468,334,468,374,180,374,180,602,495,602,495,645,100,645]]]],"4":[676,[[[40,109,380,109,380,0,562,0,562,109,643,109,643,256,562,256,562,700,321,700,40,256],[94,164,435,164,435,55,507,55,507,164,588,164,588,202,507,202,507,645,352,645,94,240]],[[439,202,171,202,171,278,348,558,439,558],[384,256,226,256,226,262,379,503,384,503]]]],"0":[684,[[[342,-9,378,-8,411,-3,443,4,473,15,500,28,526,45,549,64,570,85,588,110,605,137,619,166,630,198,639,232,646,269,650,308,651,350,650,391,646,430,639,467,630,501,619,533,605,563,588,590,570,614,548,636,525,655,500,671,472,685,443,696,411,703,378,708,342,709,306,708,273,703,241,696,212,685,184,672,159,655,136,636,114,614,96,590,79,563,65,533,54,501,45,467,38,430,34,391,33,350,34,308,38,269,45,232,54,198,65,166,79,137,96,110,114,85,136,64,159,45,184,28,212,15,241,4,273,-3,306,-8],[342,46,373,47,401,51,427,57,451,66,473,76,493,89,511,104,528,121,543,141,556,163,568,187,578,214,586,244,591,277,595,312,596,350,595,387,591,422,586,455,578,485,568,512,556,537,543,559,528,578,511,596,493,611,473,624,451,634,427,643,401,649,373,653,342,654,311,653,283,649,257,643,233,634,211,624,191,611,173,596,156,578,141,559,128,537,116,512,106,485,98,455,93,422,89,387,88,350,89,312,93,277,98,244,106,214,116,187,128,163,141,141,156,121,173,104,191,89,211,76,233,66,257,57,283,51,311,47]],[[342,90,322,91,302,95,282,102,264,111,248,124,234,138,221,154,210,171,202,189,194,209,188,230,183,251,180,274,177,298,176,323,175,350,176,376,177,401,180,425,184,448,188,470,194,491,202,510,211,529,221,546,234,562,248,577,264,589,282,599,301,606,322,610,342,611,363,610,383,606,402,599,420,589,436,577,450,562,463,546,474,529,482,511,490,491,496,470,501,448,504,425,507,401,508,376,509,350,508,323,507,298,504,274,501,251,496,229,490,209,482,189,473,171,463,154,450,138,436,124,420,111,402,102,382,95,362,91],[342,145,329,146,316,148,305,152,294,158,284,165,275,174,266,185,259,197,252,211,246,226,242,243,237,261,234,281,232,303,231,325,230,350,231,374,232,397,234,418,238,438,242,456,247,473,252,489,259,503,267,515,275,526,284,535,294,543,305,549,317,553,329,555,342,556,355,555,368,553,379,549,390,543,400,535,409,526,418,515,425,503,432,489,438,474,442,457,446,438,450,418,452,397,453,374,454,350,453,325,452,303,450,281,446,261,442,243,438,226,432,211,425,197,418,185,409,174,400,165,390,158,379,152,368,148,355,146]]]]};
-var GSX_SDFH = {"9":[521,[[[456,483,456,171,455,145,450,120,442,97,432,77,418,58,402,40,383,26,362,14,340,4,315,-3,289,-7,261,-8,234,-7,209,-3,185,4,163,13,143,25,124,40,108,56,95,74,85,94,78,116,73,138,72,163,72,177,74,184,82,187,133,187,140,184,143,177,143,169,145,145,151,123,162,103,176,86,194,72,214,62,236,56,261,54,287,56,310,62,331,73,350,88,365,106,376,126,383,150,385,176,385,322,384,324,383,324,381,324,380,323,364,305,346,290,325,279,302,271,276,266,248,264,224,265,201,268,180,274,160,282,142,292,123,307,105,326,90,347,78,371,70,389,65,409,60,432,58,457,57,485,58,514,61,540,65,564,72,585,81,607,93,627,106,645,122,661,140,675,159,687,180,695,203,702,228,706,254,707,282,706,308,701,332,695,355,685,376,672,394,658,410,641,424,622,435,600,444,577,449,556,453,534,455,509],[374,407,380,429,384,456,385,488,384,515,381,540,376,561,366,585,352,605,333,622,311,635,285,642,257,645,230,643,205,635,183,624,164,607,150,586,139,561,133,540,129,515,128,485,129,453,134,427,141,405,151,383,165,363,183,348,205,336,229,328,257,326,285,328,310,336,332,348,350,364,364,384]]]],"M":[715,[[[560,700,612,700,620,698,622,690,622,10,620,2,612,0,561,0,554,2,551,10,551,566,550,568,549,570,547,570,546,568,383,318,378,313,371,311,345,311,338,312,333,317,170,565,169,567,167,567,166,566,165,563,165,10,162,2,155,0,104,0,96,2,94,10,94,690,96,698,104,700,156,700,163,698,168,694,356,409,357,408,359,408,361,408,362,409,548,693,554,698]]]],"4":[551,[[[490,247,490,203,488,196,480,193,437,193,434,192,433,189,433,10,430,2,423,0,372,0,364,2,362,10,362,189,361,192,358,193,59,193,52,196,49,203,49,240,50,246,52,252,257,693,261,698,268,700,321,700,325,699,328,696,330,693,329,688,130,262,130,260,130,258,131,257,133,257,358,257,361,258,362,261,362,422,364,430,372,432,423,432,430,430,433,422,433,261,434,258,437,257,480,257,488,254]]]],"0":[565,[[[71,192,71,508,72,534,76,558,81,580,90,601,100,620,113,638,128,654,145,669,164,681,184,691,206,699,229,705,254,708,281,709,308,708,333,705,357,699,379,691,400,681,419,669,436,654,451,638,464,620,475,600,483,579,489,557,493,533,494,508,494,192,493,166,489,142,483,120,475,99,464,79,451,61,436,45,419,30,400,18,379,8,357,0,333,-6,308,-9,281,-10,254,-9,229,-6,206,0,184,8,164,18,145,30,128,45,113,61,100,79,90,99,81,120,76,142,72,166],[423,188,423,511,421,534,417,556,409,576,398,593,384,609,368,622,349,633,329,640,306,645,281,646,257,645,235,640,214,633,196,622,180,609,166,593,156,576,148,556,144,534,142,511,142,188,144,164,148,142,156,123,166,105,180,89,196,76,214,65,235,58,257,53,281,52,306,53,328,58,349,65,367,76,384,89,398,105,409,123,417,142,421,164]]]],"S":[584,[[[52,179,52,210,54,218,62,220,111,220,118,218,121,210,121,183,123,161,129,140,138,122,152,105,169,90,186,79,205,70,226,63,249,58,275,55,302,54,331,55,358,59,381,66,402,75,419,86,436,104,449,124,456,147,459,173,457,195,451,215,440,233,426,249,407,265,384,280,367,289,348,299,326,309,302,320,275,331,246,343,220,354,197,364,176,374,158,384,139,396,121,409,105,425,92,442,80,460,72,482,68,505,66,531,68,558,72,583,81,606,92,626,107,645,124,662,142,674,161,684,183,693,206,699,230,704,257,707,285,708,316,707,345,704,372,698,397,691,420,681,441,670,460,656,477,640,491,624,503,605,512,585,519,564,523,542,524,518,524,496,522,488,514,486,464,486,456,488,454,496,454,514,452,536,447,557,438,576,425,593,408,609,389,622,366,633,341,640,313,645,282,646,255,645,230,641,209,636,190,627,173,617,156,601,144,582,137,559,135,533,137,510,143,491,154,474,168,458,185,445,206,432,222,425,240,417,261,408,286,398,313,387,341,375,367,364,390,352,412,342,430,331,452,317,471,302,488,286,502,268,515,248,523,226,528,202,530,176,528,149,523,124,514,100,502,79,487,60,468,42,449,29,429,18,406,8,381,1,355,-4,326,-7,296,-8,268,-7,242,-5,218,-1,195,5,173,12,153,21,135,31,118,43,100,58,85,75,73,93,64,112,57,133,53,155]]]],"&":[658,[[[596,6,596,4,594,2,592,0,588,0,529,0,523,2,517,6,499,26,484,44,470,60,459,74,456,76,453,74,434,58,415,43,395,31,376,20,356,12,332,3,306,-3,278,-7,250,-8,221,-7,195,-3,170,2,147,10,126,21,106,34,90,48,76,65,66,84,58,106,54,129,52,154,54,181,58,206,66,230,77,252,92,272,106,288,121,305,139,321,158,337,179,353,202,369,205,371,203,374,181,401,163,425,147,447,135,466,126,482,115,506,109,531,107,556,109,582,114,606,124,628,136,648,153,666,173,681,195,693,219,701,246,706,275,708,300,707,323,703,344,697,364,689,383,678,400,666,418,647,431,627,441,605,447,581,449,555,448,531,443,509,436,488,425,468,412,449,396,431,378,413,357,395,334,376,308,358,306,356,307,353,321,336,335,319,351,300,367,281,384,260,403,239,422,217,443,191,456,176,459,174,462,176,481,200,498,222,513,243,527,262,534,267,541,265,579,243,584,236,582,229,565,205,549,183,533,162,517,143,502,125,502,123,503,120,506,115,508,113,515,104,529,88,550,63,576,32,594,12,596,10],[178,551,182,526,193,500,203,484,217,464,235,440,258,411,261,409,264,410,290,429,313,447,332,464,348,481,361,498,371,516,376,535,378,555,375,579,366,600,350,618,329,631,305,639,277,642,249,639,225,631,205,618,190,599,181,577],[411,123,412,126,411,129,376,171,359,191,346,207,335,219,251,316,249,318,246,317,224,301,204,286,186,271,170,255,156,240,143,220,133,200,127,177,125,154,127,131,134,111,144,94,159,80,178,68,199,60,224,55,252,53,273,54,294,57,314,63,334,70,353,80,372,92,392,107]]]],"W":[878,[[[220,8,28,689,27,692,30,698,37,700,90,700,97,698,101,692,253,144,254,142,256,142,257,142,258,144,399,691,403,698,410,700,464,700,471,698,475,691,622,144,623,142,624,142,626,142,627,144,779,692,783,698,790,700,841,700,845,699,848,697,850,694,850,689,661,8,657,2,650,0,597,0,590,2,586,9,440,569,439,570,438,571,436,570,435,569,292,9,289,2,281,0,231,0,224,2]]]]};
+var GSX_SDFH = {"9":[521,[[[456,483,456,171,455,145,450,120,442,97,432,77,418,58,402,40,383,26,362,14,340,4,315,-3,289,-7,261,-8,234,-7,209,-3,185,4,163,13,143,25,124,40,108,56,95,74,85,94,78,116,73,138,72,163,72,177,74,184,82,187,133,187,140,184,143,177,143,169,145,145,151,123,162,103,176,86,194,72,214,62,236,56,261,54,287,56,310,62,331,73,350,88,365,106,376,126,383,150,385,176,385,322,384,324,383,324,381,324,380,323,364,305,346,290,325,279,302,271,276,266,248,264,224,265,201,268,180,274,160,282,142,292,123,307,105,326,90,347,78,371,70,389,65,409,60,432,58,457,57,485,58,514,61,540,65,564,72,585,81,607,93,627,106,645,122,661,140,675,159,687,180,695,203,702,228,706,254,707,282,706,308,701,332,695,355,685,376,672,394,658,410,641,424,622,435,600,444,577,449,556,453,534,455,509],[374,407,380,429,384,456,385,488,384,515,381,540,376,561,366,585,352,605,333,622,311,635,285,642,257,645,230,643,205,635,183,624,164,607,150,586,139,561,133,540,129,515,128,485,129,453,134,427,141,405,151,383,165,363,183,348,205,336,229,328,257,326,285,328,310,336,332,348,350,364,364,384]]]],"M":[715,[[[560,700,612,700,620,698,622,690,622,10,620,2,612,0,561,0,554,2,551,10,551,566,550,568,549,570,547,570,546,568,383,318,378,313,371,311,345,311,338,312,333,317,170,565,169,567,167,567,166,566,165,563,165,10,162,2,155,0,104,0,96,2,94,10,94,690,96,698,104,700,156,700,163,698,168,694,356,409,357,408,359,408,361,408,362,409,548,693,554,698]]]],"4":[551,[[[490,247,490,203,488,196,480,193,437,193,434,192,433,189,433,10,430,2,423,0,372,0,364,2,362,10,362,189,361,192,358,193,59,193,52,196,49,203,49,240,50,246,52,252,257,693,261,698,268,700,321,700,325,699,328,696,330,693,329,688,130,262,130,260,130,258,131,257,133,257,358,257,361,258,362,261,362,422,364,430,372,432,423,432,430,430,433,422,433,261,434,258,437,257,480,257,488,254]]]],"0":[565,[[[71,192,71,508,72,534,76,558,81,580,90,601,100,620,113,638,128,654,145,669,164,681,184,691,206,699,229,705,254,708,281,709,308,708,333,705,357,699,379,691,400,681,419,669,436,654,451,638,464,620,475,600,483,579,489,557,493,533,494,508,494,192,493,166,489,142,483,120,475,99,464,79,451,61,436,45,419,30,400,18,379,8,357,0,333,-6,308,-9,281,-10,254,-9,229,-6,206,0,184,8,164,18,145,30,128,45,113,61,100,79,90,99,81,120,76,142,72,166],[423,188,423,511,421,534,417,556,409,576,398,593,384,609,368,622,349,633,329,640,306,645,281,646,257,645,235,640,214,633,196,622,180,609,166,593,156,576,148,556,144,534,142,511,142,188,144,164,148,142,156,123,166,105,180,89,196,76,214,65,235,58,257,53,281,52,306,53,328,58,349,65,367,76,384,89,398,105,409,123,417,142,421,164]]]],"S":[584,[[[52,179,52,210,54,218,62,220,111,220,118,218,121,210,121,183,123,161,129,140,138,122,152,105,169,90,186,79,205,70,226,63,249,58,275,55,302,54,331,55,358,59,381,66,402,75,419,86,436,104,449,124,456,147,459,173,457,195,451,215,440,233,426,249,407,265,384,280,367,289,348,299,326,309,302,320,275,331,246,343,220,354,197,364,176,374,158,384,139,396,121,409,105,425,92,442,80,460,72,482,68,505,66,531,68,558,72,583,81,606,92,626,107,645,124,662,142,674,161,684,183,693,206,699,230,704,257,707,285,708,316,707,345,704,372,698,397,691,420,681,441,670,460,656,477,640,491,624,503,605,512,585,519,564,523,542,524,518,524,496,522,488,514,486,464,486,456,488,454,496,454,514,452,536,447,557,438,576,425,593,408,609,389,622,366,633,341,640,313,645,282,646,255,645,230,641,209,636,190,627,173,617,156,601,144,582,137,559,135,533,137,510,143,491,154,474,168,458,185,445,206,432,222,425,240,417,261,408,286,398,313,387,341,375,367,364,390,352,412,342,430,331,452,317,471,302,488,286,502,268,515,248,523,226,528,202,530,176,528,149,523,124,514,100,502,79,487,60,468,42,449,29,429,18,406,8,381,1,355,-4,326,-7,296,-8,268,-7,242,-5,218,-1,195,5,173,12,153,21,135,31,118,43,100,58,85,75,73,93,64,112,57,133,53,155]]]],"&":[658,[[[596,6,596,4,594,2,592,0,588,0,529,0,523,2,517,6,499,26,484,44,470,60,459,74,456,76,453,74,434,58,415,43,395,31,376,20,356,12,332,3,306,-3,278,-7,250,-8,221,-7,195,-3,170,2,147,10,126,21,106,34,90,48,76,65,66,84,58,106,54,129,52,154,54,181,58,206,66,230,77,252,92,272,106,288,121,305,139,321,158,337,179,353,202,369,205,371,203,374,181,401,163,425,147,447,135,466,126,482,115,506,109,531,107,556,109,582,114,606,124,628,136,648,153,666,173,681,195,693,219,701,246,706,275,708,300,707,323,703,344,697,364,689,383,678,400,666,418,647,431,627,441,605,447,581,449,555,448,531,443,509,436,488,425,468,412,449,396,431,378,413,357,395,334,376,308,358,306,356,307,353,321,336,335,319,351,300,367,281,384,260,403,239,422,217,443,191,456,176,459,174,462,176,481,200,498,222,513,243,527,262,534,267,541,265,579,243,584,236,582,229,565,205,549,183,533,162,517,143,502,125,502,123,503,120,506,115,508,113,515,104,529,88,550,63,576,32,594,12,596,10],[178,551,182,526,193,500,203,484,217,464,235,440,258,411,261,409,264,410,290,429,313,447,332,464,348,481,361,498,371,516,376,535,378,555,375,579,366,600,350,618,329,631,305,639,277,642,249,639,225,631,205,618,190,599,181,577],[411,123,412,126,411,129,376,171,359,191,346,207,335,219,251,316,249,318,246,317,224,301,204,286,186,271,170,255,156,240,143,220,133,200,127,177,125,154,127,131,134,111,144,94,159,80,178,68,199,60,224,55,252,53,273,54,294,57,314,63,334,70,353,80,372,92,392,107]]]],"W":[878,[[[220,8,28,689,27,692,30,698,37,700,90,700,97,698,101,692,253,144,254,142,256,142,257,142,258,144,399,691,403,698,410,700,464,700,471,698,475,691,622,144,623,142,624,142,626,142,627,144,779,692,783,698,790,700,841,700,845,699,848,697,850,694,850,689,661,8,657,2,650,0,597,0,590,2,586,9,440,569,439,570,438,571,436,570,435,569,292,9,289,2,281,0,231,0,224,2]]]],"5":[514,[[[464,216,463,192,462,170,459,150,455,132,447,107,436,85,422,65,406,47,387,30,366,17,343,7,318,-1,292,-6,264,-7,236,-6,211,-1,186,6,164,16,143,29,124,44,108,62,95,81,83,102,75,125,69,147,66,169,66,171,68,177,75,179,128,179,136,176,139,169,140,161,143,149,149,129,158,110,170,94,184,80,201,69,220,61,240,57,263,55,286,57,307,62,326,70,344,82,358,97,370,114,380,134,386,156,389,173,391,193,392,216,391,238,390,260,387,281,382,303,374,322,362,338,347,351,330,362,310,369,288,374,265,375,244,374,223,370,204,364,186,355,165,340,150,323,141,302,137,295,130,293,76,293,68,296,66,303,66,690,68,698,76,700,426,700,434,698,436,690,436,648,434,640,426,638,141,638,138,637,137,634,136,392,136,390,138,389,139,389,141,390,159,404,178,416,200,426,223,432,247,437,272,438,300,437,325,432,349,426,372,416,392,404,410,389,426,371,438,352,448,330,455,306,459,284,462,262,463,239]]]],"A":[607,[[[497,8,457,134,456,136,453,137,154,137,152,136,150,134,110,8,106,2,98,0,44,0,36,3,36,11,257,692,262,698,269,700,337,700,344,698,349,692,571,11,572,7,570,2,563,0,509,0,502,2],[174,195,432,195,434,195,436,196,436,198,436,200,306,608,305,610,303,610,301,610,300,608,170,200,170,198,170,196,172,195]]]],"U":[648,[[[86,216,86,690,88,698,96,700,147,700,154,698,157,690,157,214,159,187,164,161,174,138,186,117,203,98,223,82,244,70,269,61,295,56,324,54,353,56,379,61,404,70,425,82,445,98,462,117,474,138,484,161,489,187,491,214,491,690,494,698,501,700,552,700,560,698,562,690,562,216,561,190,557,165,551,142,543,119,532,98,520,79,505,62,488,46,470,32,449,20,427,10,403,2,378,-4,352,-7,324,-8,297,-7,271,-4,246,2,222,10,200,20,179,32,161,46,144,62,129,79,116,98,105,119,97,142,91,165,87,190]]]],"T":[569,[[[526,690,526,647,524,640,516,637,320,637,317,636,316,633,316,10,314,2,306,0,255,0,248,2,245,10,245,633,244,636,241,637,53,637,46,640,43,647,43,690,46,698,53,700,516,700,524,698]]]],"O":[622,[[[72,224,72,476,73,503,77,529,83,553,91,576,102,598,114,618,129,636,146,652,164,666,185,679,207,689,231,698,256,703,282,707,310,708,338,707,364,703,389,698,413,689,436,679,456,666,475,652,492,636,507,618,520,598,530,576,538,553,544,529,548,503,549,476,549,224,548,197,544,171,538,147,530,124,520,102,507,82,492,64,475,48,456,34,436,21,413,11,389,2,364,-3,338,-7,310,-8,282,-7,256,-3,231,2,207,11,185,21,164,34,146,48,129,64,114,82,102,102,91,124,83,147,77,171,73,197],[478,221,478,477,477,502,473,524,466,546,458,565,446,583,432,600,416,614,398,625,378,634,357,641,334,645,310,646,286,645,263,641,242,634,223,625,205,614,189,600,175,583,163,565,154,546,148,524,144,502,143,477,143,221,144,196,148,174,154,152,163,133,175,115,189,99,205,85,223,73,242,64,263,58,286,54,310,53,334,54,357,58,378,64,398,73,416,85,432,99,446,115,458,133,466,152,473,174,477,196]]]]};
 function gsxSdTry(k, fn) { try { return fn(); } catch (e) { gsxRErr("gsxSd " + k, e); return null; } }
 // the chamfer's arc in the section (y, |z|): d() its field inside its sector (else -1e9), z(y) its offset at height y
 var gsxSdArcC = null;
