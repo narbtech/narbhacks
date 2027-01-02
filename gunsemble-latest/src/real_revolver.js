@@ -63,6 +63,8 @@ function gsxClipHalf(P, ax, ay, bx, by, keepSide) {
   return out;
 }
 function gsxRevSaGrip(t) {
+  var g2 = gsxRevSaGrip2(t);                  // real-size grip frame (real_rev_sa.js); the old one stays as a fallback
+  if (g2) return g2;
   var e = h0t[t];
   if (!e) return null;
   var r = Qe(q(N(e.frame, 1), -7.2, 7.2, 1, 1), X(-34, -10, -32, 4, -3.6, 3.6));
@@ -79,6 +81,9 @@ function gsxRevSaGrip(t) {
 // guard loop. Rounded back round the hammer, crisp window edges, a rounded nose under the barrel, the grooved top
 // strap and a flat strap trigger guard blended into the frame. Same outline, window, bores and slots as before.
 function gsxRevSaFrame() {
+  var gv = GSX_SA.cur; GSX_SA.cur = null;     // the build's guard style, set at the call site (hooks.py)
+  var f2 = gsxRevSaFrameG(gv);                // measured frame (real_rev_sa.js); the old one stays as a fallback
+  if (f2) return f2;
   var hw = xr.HALF_W;
   var S = gsxShape(f0t, 1, 0.25);
   var rf = function (x, y) {
@@ -126,7 +131,9 @@ function gsxRevHammer(t) {
     return T[T.length - 1][1];
   };
   var fn = function (x, y, z) { return Math.max(topY(x) - 1.3 - y, x + 21.5, -42.6 - x); };
-  return gsxPart().split("steelCheck", "steel", s, 0.4, null, fn)
+  // body in the frame's own finish (blued, stainless or nickel; the dark parts steel read as a fin on the bright
+  // frames), the knurled band stays dark
+  return gsxPart().split("steelCheck", "metal", s, 0.4, null, fn)
     .kit("steelBright", Q(2.4, -3.6, 3.6, -14, -14, 16))
     .out();
 }

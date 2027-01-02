@@ -116,7 +116,7 @@ function gsxM1911ThumbSafety(t) {
 }
 // ---- magazine catch: a checkered button on the left, the catch lock's slotted head on the right
 function gsxM1911MagCatch(t) {
-  var W = (t ?? 11) > 12 ? 14.2 : 9.6, x = 49, y = -47.8, zo = -(W + 2.15);
+  var W = (t ?? 11) > 12 ? Math.min(t, 14.2) : 9.6, x = 49, y = -47.8, zo = -(W + 2.15);   // (the KDS9c's wide grip passes its own width)
   var slot = X(-2.1, 2.1, -0.3, 0.3, W - 0.2, W + 0.12);
   Ut(slot, 35); Rt(slot, x, y, 0);
   return gsxPart().kit("metal", gsxTurnZ([[zo, 0], [zo, 3.05], [zo + 0.35, 3.62], [W - 0.05, 3.62], [W - 0.05, 0]], x, y, 28))

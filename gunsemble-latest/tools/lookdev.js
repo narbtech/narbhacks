@@ -23,7 +23,10 @@ const SHOTS = {
   if (process.env.SHOTS) Object.assign(SHOTS, JSON.parse(process.env.SHOTS));
   const names = which === 'all' ? Object.keys(SHOTS) : which.split(',');
   const browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: +(process.env.DSF || 1) });
+  // env VIEW=WxH sets the window (default 1600x1000), DSF the pixel density (2 for pictures people will see;
+  // with the software renderer keep W x H x DSF^2 near 2.5 million pixels or the screenshot times out)
+  const vw = (process.env.VIEW || '1600x1000').split('x').map(Number);
+  const page = await browser.newPage({ viewport: { width: vw[0] || 1600, height: vw[1] || 1000 }, deviceScaleFactor: +(process.env.DSF || 1) });
   const logs = [];
   page.on('pageerror', e => logs.push('PAGEERROR: ' + e.message));
   page.on('console', m => { const t = m.text(); if (m.type() === 'error' || /gsx/.test(t)) logs.push('CONSOLE ' + m.type() + ': ' + t.slice(0, 300)); });

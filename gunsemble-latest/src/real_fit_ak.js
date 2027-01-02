@@ -389,6 +389,7 @@ function gsxAkReconcile(res, before) {
 // a part made for this rifle are named as that part
 function gsxAkAssemble(res, build) {
   try {
+    try { gsxAkfPost(res); } catch (e) { gsxRErr("gsxAkfPost", e); }   // the AKM's stock and grip after its photo (real_ak_furn.js)
     gsxAkStockMat(res);
     if (!res || !res.parts || !build || !gsxAkFitFor(build)) return null;
     res.parts.forEach(function (p) {

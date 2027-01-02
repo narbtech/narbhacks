@@ -325,7 +325,7 @@ function gsxRevHammer2(t) {
 
 // ---------- trigger: a crescent blade under the rear of the cylinder
 function gsxRevTrigger(t) {
-  if (t === "sa") return null;
+  if (t === "sa") { var pol = GSX_SA.pol; GSX_SA.pol = null; return gsxRevSaTrigger(pol); }
   var G = GSXS, R = GSX_RV;
   var P = [[3, -37, 1.5], [15, -37, 2], [14.8, -45.5, 4], [13.4, -46.7, 4], [9.6, -53.4, 5], [8.6, -54.6, 5], [7.6, -58.7, 30], [7.9, -63, 30], [9.1, -66.6, 30],
     [11.8, -69.8, 30], [15.4, -71.6, 30], [18.95, -72.15, 0.55], [18.6, -73.4, 0.55], [13.9, -73.1, 30], [9.6, -71.2, 30], [6.4, -68, 30], [4.4, -63.7, 30],
@@ -339,7 +339,10 @@ function gsxRevTrigger(t) {
     .kit("steelBright", Q(1.6, -4.3, 4.3, R.TRG[0], R.TRG[1], 12))
     .out();
 }
-function gsxRevHammerAll(t) { return t === "sa" ? gsxRevHammer(t) : gsxRevHammer2(t); }
+function gsxRevHammerAll(t) {
+  var hv = GSX_SA.ham; GSX_SA.ham = null;     // the Super Blackhawk's own hammer, flagged at the call site (hooks.py)
+  return t === "sa" ? (hv === "sbh" ? gsxRevSaHammerSbh() : gsxRevHammer(t)) : gsxRevHammer2(t);
+}
 
 // ---------- rear sights. Adjustable: a leaf screwed into the top strap's groove, a body with the elevation screw
 // and a notched blade moved by the windage screw. Fixed: a hump on the frame with a square notch through it.
@@ -371,7 +374,7 @@ function gsxRevFront(t, e, L, n) {
   if (t === "sablade") return null;
   var G = GSXS, a = rw(L), i = DV(n), o = gsxRevFrontTop(e), ex = a - xr.NOSE_X, l = a - 2.6, s = l - Math.max(11, Math.min(19, ex * 0.23));
   var u = t === "bigdot" || t === "xsfo" ? 2.2 : t === "patridge" ? 1.9 : t === "bead" ? 1.3 : 1.6;
-  var mat = t === "ramp" && e === "fixed" ? "metal" : "steel";
+  var mat = t === "ramp" && (e === "fixed" || n === "sa") ? "metal" : "steel";   // single-action ramps are part of the blued barrel
   // the ramp's face rises at about 22 degrees and levels off before the front
   var xt = Math.min(s - 0.5 + (o - i - 0.35) / 0.404, l - 3.5), P;
   if (t === "ramp" || t === "redramp") P = [[l + 0.3, i - 0.4], [s - 0.5, i - 0.4], [s - 0.5, i + 0.35], [xt, o, 0.7], [l - 0.6, o, 0.5], [l + 0.3, i + 1, 0.8]];

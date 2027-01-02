@@ -231,7 +231,10 @@ function gsxThin(m, h, TX) {
           var cost = Qd[qv] * ux * ux + Qd[qv + 4] * uy * uy + Qd[qv + 7] * uz * uz + 2 * (Qd[qv + 1] * ux * uy + Qd[qv + 2] * ux * uz + Qd[qv + 5] * uy * uz + Qd[qv + 3] * ux + Qd[qv + 6] * uy + Qd[qv + 8] * uz) + Qd[qv + 9];
           if (cost > E2) continue;
           var ub = u * CAP, nu = VN[u];
-          if (nu + nd - 4 > CAP) continue;
+          // the merged fan is nu + nd - 4 triangles, but while it is merged v's triangles may join u's list before the two
+          // on the edge leave it, so the list must hold two more: past its slots it wrote over the next vertex's list,
+          // whose later merges then opened gaps in the surface (long see-through slivers on a flat face)
+          if (nu + nd - 2 > CAP) continue;
           // the edge v-u must be an ordinary inside edge: two triangles on it, and no other shared neighbour
           var shared = 0, common = 0, j, w;
           stamp++;
@@ -408,7 +411,7 @@ function gsxPart() {
         gsxTimes.push([sd[i].mat, Math.round(performance.now() - t0), g.index ? g.index.count / 3 : g.attributes.position.count / 3].concat(gsxGeoT));
         if (gsxTimes.length > 400) gsxTimes.splice(0, 200);
         if (sd[i].fn) {
-          var sp = gsxSplitGeo(g, sd[i].fn);
+          var sp = gsxSplitGeo(g, sd[i].fn, sd[i].opt && sd[i].opt.keepTx);
           if (sd[i].xf) sp = sp.map(function (q) { if (!q) return q; q = sd[i].xf(q) || q; q.computeBoundingBox(); q.computeBoundingSphere(); return q; });
           if (sp[0]) r.push({ geo: sp[0], mat: sd[i].matIn });
           if (sp[1]) r.push({ geo: sp[1], mat: sd[i].mat });
@@ -425,10 +428,12 @@ function gsxPart() {
 function gsxBoth(g) { return [g, Ur(g)]; }
 // split an indexed SDF mesh along the zero line of fn(x,y,z): triangles where fn < 0 go to the first geometry
 // (non-indexed, per-face box uvs like the kit's, so coarse surface textures do not smear on curved faces), the
-// rest to the second (indexed). Border triangles are cut exactly, so the two meshes meet without gaps.
-function gsxSplitGeo(g, fn) {
+// rest to the second (indexed). Border triangles are cut exactly, so the two meshes meet without gaps. With keepTx
+// both keep the mesher's texture attribute (gsxTx: strength, type, angle, pitch), for a split through a stipple.
+function gsxSplitGeo(g, fn, keepTx) {
   var P = g.attributes.position.array, Nn = g.attributes.normal.array, UV = g.attributes.uv.array, I = g.index.array;
   var CVs = g.attributes.gsxCv ? g.attributes.gsxCv.array : null, xc = [];
+  var TXs = keepTx && g.attributes.gsxTx ? g.attributes.gsxTx.array : null, xt = [];
   var nv = P.length / 3, gv = new Float32Array(nv);
   for (var i = 0; i < nv; i++) gv[i] = fn(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
   var xp = [], xn = [], xu = [], emap = new Map(), inT = [], outT = [];
@@ -440,6 +445,8 @@ function gsxSplitGeo(g, fn) {
     var mx = Nn[a * 3] + (Nn[b * 3] - Nn[a * 3]) * t, my = Nn[a * 3 + 1] + (Nn[b * 3 + 1] - Nn[a * 3 + 1]) * t, mz = Nn[a * 3 + 2] + (Nn[b * 3 + 2] - Nn[a * 3 + 2]) * t, L = Math.sqrt(mx * mx + my * my + mz * mz) || 1;
     xp.push(px, py, pz); xn.push(mx / L, my / L, mz / L); xu.push(UV[a * 2] + (UV[b * 2] - UV[a * 2]) * t, UV[a * 2 + 1] + (UV[b * 2 + 1] - UV[a * 2 + 1]) * t);
     if (CVs) xc.push(CVs[a * 2] + (CVs[b * 2] - CVs[a * 2]) * t, 1);
+    // (the strength blends along the edge; type, angle and pitch come from whichever end carries the pattern)
+    if (TXs) { var ta = TXs[a * 4] > 0 ? a : b; xt.push(TXs[a * 4] + (TXs[b * 4] - TXs[a * 4]) * t, TXs[ta * 4 + 1], TXs[ta * 4 + 2], TXs[ta * 4 + 3]); }
     k = nv + xp.length / 3 - 1; emap.set(key, k);
     return k;
   };
@@ -456,6 +463,8 @@ function gsxSplitGeo(g, fn) {
   AP.set(P); AP.set(xp, nv * 3); AN.set(Nn); AN.set(xn, nv * 3); AU.set(UV); AU.set(xu, nv * 2);
   var AC = null;
   if (CVs) { AC = new Float32Array(tot * 2); AC.set(CVs); AC.set(xc, nv * 2); }
+  var AT = null;
+  if (TXs) { AT = new Float32Array(tot * 4); AT.set(TXs); AT.set(xt, nv * 4); }
   var mk = function (T, flat) {
     var m = new Cr();
     if (flat) {
@@ -463,13 +472,68 @@ function gsxSplitGeo(g, fn) {
       for (var j = 0; j < n3; j++) { var v = T[j]; FP[j * 3] = AP[v * 3]; FP[j * 3 + 1] = AP[v * 3 + 1]; FP[j * 3 + 2] = AP[v * 3 + 2]; FN[j * 3] = AN[v * 3]; FN[j * 3 + 1] = AN[v * 3 + 1]; FN[j * 3 + 2] = AN[v * 3 + 2]; }
       m.setAttribute("position", new pn(FP, 3)); m.setAttribute("normal", new pn(FN, 3)); bht(m);
       if (AC) { var FC = new Float32Array(n3 * 2); for (j = 0; j < n3; j++) { FC[j * 2] = AC[T[j] * 2]; FC[j * 2 + 1] = 1; } m.setAttribute("gsxCv", new pn(FC, 2)); }
+      if (AT) { var FT = new Float32Array(n3 * 4); for (j = 0; j < n3; j++) { var w4 = T[j] * 4; FT[j * 4] = AT[w4]; FT[j * 4 + 1] = AT[w4 + 1]; FT[j * 4 + 2] = AT[w4 + 2]; FT[j * 4 + 3] = AT[w4 + 3]; } m.setAttribute("gsxTx", new pn(FT, 4)); }
     } else {
       m.setAttribute("position", new pn(AP, 3)); m.setAttribute("normal", new pn(AN, 3)); m.setAttribute("uv", new pn(AU, 2));
       if (AC) m.setAttribute("gsxCv", new pn(AC, 2));
+      if (AT) m.setAttribute("gsxTx", new pn(AT, 4));
       m.setIndex(new pn(tot < 65536 ? new Uint16Array(T) : new Uint32Array(T), 1));
     }
     m.computeBoundingBox(); m.computeBoundingSphere();
     return m;
   };
   return [inT.length ? mk(inT, true) : null, outT.length ? mk(outT, false) : null];
+}
+// a smooth function through a table [[x, y], ...]: cubic between the knots, level beyond the first and the last
+function gsxTab(T) {
+  var n = T.length;
+  return function (x) {
+    if (x <= T[0][0]) return T[0][1];
+    if (x >= T[n - 1][0]) return T[n - 1][1];
+    var i = 0; while (i < n - 2 && x > T[i + 1][0]) i++;
+    var x0 = T[i][0], x1 = T[i + 1][0], y0 = T[i][1], y1 = T[i + 1][1], h = x1 - x0, s = (x - x0) / h;
+    var m0 = i > 0 ? (y1 - T[i - 1][1]) / (x1 - T[i - 1][0]) : 0, m1 = i < n - 2 ? (T[i + 2][1] - y0) / (T[i + 2][0] - x0) : 0;
+    var s2 = s * s, s3 = s2 * s;
+    return (2 * s3 - 3 * s2 + 1) * y0 + (s3 - 2 * s2 + s) * h * m0 + (-2 * s3 + 3 * s2) * y1 + (s3 - s2) * h * m1;
+  };
+}
+// A smooth outline through traced points, for GSXS.shape: a centripetal Catmull-Rom curve sampled about every
+// `step` mm. A third entry holds flags: "s" makes the run from this point to the next one straight (the curve
+// turns into it within a couple of millimetres), "c" is a corner that the curve does not round.
+function gsxCurve(list, closed, step) {
+  step = step || 0.5;
+  var pts = [], n = list.length, i, k;
+  for (i = 0; i < n; i++) {
+    var a = list[i], b = list[(i + 1) % n], fl = typeof a[2] === "string" ? a[2] : "";
+    pts.push([a[0], a[1], fl.indexOf("c") >= 0]);
+    if (fl.indexOf("s") >= 0 && (closed || i < n - 1)) {
+      var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy), d = Math.min(2.5, L * 0.22);
+      if (L > 1.2) { pts.push([a[0] + dx * d / L, a[1] + dy * d / L, false]); pts.push([b[0] - dx * d / L, b[1] - dy * d / L, false]); }
+    }
+  }
+  pts = pts.filter(function (p, j) { var q = pts[(j + pts.length - 1) % pts.length]; return j === 0 || Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) > 1e-6; });
+  n = pts.length;
+  var out = [], run = function (R, loop) {
+    // one run of the curve; its last point is left for the next run (or the closing) to give
+    var m = R.length, segs = loop ? m : m - 1;
+    if (m < 3) { out.push([R[0][0], R[0][1]]); return; }
+    var cur = new pt.CatmullRomCurve3(R.map(function (p) { return new pt.Vector3(p[0], p[1], 0); }), !!loop, "centripetal"), v = new pt.Vector3();
+    for (var s = 0; s < segs; s++) {
+      var p0 = R[s], p1 = R[(s + 1) % m], len = Math.sqrt((p1[0] - p0[0]) * (p1[0] - p0[0]) + (p1[1] - p0[1]) * (p1[1] - p0[1])), cnt = Math.max(1, Math.ceil(len / step));
+      for (var q = 0; q < cnt; q++) { cur.getPoint((s + q / cnt) / segs, v); out.push([v.x, v.y]); }
+    }
+  };
+  var first = -1;
+  for (i = 0; i < n; i++) if (pts[i][2]) { first = i; break; }
+  if (closed && first < 0) { run(pts, true); return out; }
+  if (!closed) {
+    var st = 0;
+    for (i = 1; i < n; i++) if (pts[i][2] || i === n - 1) { run(pts.slice(st, i + 1), false); st = i; }
+    out.push([pts[n - 1][0], pts[n - 1][1]]);
+    return out;
+  }
+  // closed, with corners: start at a corner and close each run on the next corner
+  var rot = pts.slice(first).concat(pts.slice(0, first)), s0 = 0;
+  for (k = 1; k <= n; k++) if (k === n || rot[k][2]) { run(rot.slice(s0, k).concat([rot[k % n]]), false); s0 = k; }
+  return out;
 }

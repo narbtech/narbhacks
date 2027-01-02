@@ -61,7 +61,14 @@ function gsxArMag(t, e, r) {
   if (t === "drum") return null;
   r = r || "clear";
   var G = GSXS, M = GSX_AR.mouth, ax = gsxArMagAxis(), a = ax.a, i = ax.i;
-  var n = ({ 10: 91.5, 20: 119, 30: 169, 40: 219 })[e] || 169;
+  // 2026-12-28: the PMAG 30 Gen M3 (pmag, window) measured on Magpul's own near-side photo (5.69 px/mm from its
+  // 66 mm width; Magpul gives 7.5 in overall) and on Springfield's straight side photo of the Hellion with one in it
+  // (2.837 px/mm): from the widening under the well to the floor plate's seam it is 103.4 mm, 8.4 mm longer than drawn
+  // before, and the plate is about 7.3 mm deep. Its side is a grid of nine shallow pockets (three rows of a narrow
+  // front, a wide middle and a narrow back one) above the dotted marking panel; the moulded ribs are on the two
+  // spines only. The other styles and capacities keep their measurements.
+  var pm3 = (t === "pmag" || t === "window") && (!e || e === 30);
+  var n = pm3 ? 177.4 : ({ 10: 91.5, 20: 119, 30: 169, 40: 219 })[e] || 169;
   var usgi = t === "usgi", poly = !usgi, lancer = t === "lancer", hex = t === "hex";
   var hw0 = 11.05, hw1 = poly ? 12 : hw0, tF = 31.3, tR0 = -31.3, tR1 = poly ? -34.7 : tR0;
   // height above the well's mouth, which slopes (the front is higher); negative below it
@@ -69,14 +76,20 @@ function gsxArMag(t, e, r) {
   var S = gsxShape(poly ? [[tR0, 0, 1.2], [tF, 0, 1.2], [tF, -n, 0.8], [tR1, -n, 0.8], [tR1, -75.6, 1.5], [tR0, -72.8, 2.5]]
     : [[tR0, 0, 0.8], [tF, 0, 0.8], [tF, -n, 0.5], [tR0, -n, 0.5]], 0, 0.3);
   // a panel of small dimples near the base for marking the magazine (the long polymer ones)
-  var pnl = (t === "pmag" || t === "window") && n > 130 ? [-2, -(n - 21), 12.5, 8.5] : null;
+  var pnl = pm3 ? [-5.3, -(n - 12.4), 22.6, 7.4] : (t === "pmag" || t === "window") && n > 130 ? [-2, -(n - 21), 12.5, 8.5] : null;
+  // the Gen M3's side pockets: t from, to; depth below the top from, to (v = -depth)
+  var pk = pm3 && t === "pmag" ? [[23, 28], [-12.5, 18.7], [-30.9, -18.2]].reduce(function (o, c) {
+    [[82.8, 103.4], [108.3, 128.8], [133.6, 154.1]].forEach(function (r) { o.push([(c[0] + c[1]) / 2, -(r[0] + r[1]) / 2, (c[1] - c[0]) / 2, (r[1] - r[0]) / 2]); });
+    return o;
+  }, []) : null;
   var win = t === "window" && n > 150 ? [-22.6, -17.4, 86, n - 30] : null;                    // the window: t0, t1, depth from, to
   var cap = function (tt, v, tg, vA, vB) { return Math.hypot(tt - tg, Math.max(0, v - vA, vB - v)) - 1.6; };
   var wf = function (tt, v) {
     var w = hw0 + (hw1 - hw0) * gsxSs(0.2, -1.6, dM(tt, v));
     if (pnl) {
       w -= 0.35 * gsxSs(0.5, -0.5, gsxRRd(tt, v, pnl[0], pnl[1], pnl[2], pnl[3], 1.6));
-      w -= 0.3 * gsxSs(0.7, -0.7, gsxRRd(tt, v, win ? 2.5 : -1.5, -(n + 58) / 2, win ? 14.5 : 16.5, (n - 126) / 2, 4));   // a long shallow panel above it
+      if (pk) { var pd = 0; pk.forEach(function (c) { pd = Math.max(pd, gsxSs(0.6, -0.6, gsxRRd(tt, v, c[0], c[1], c[2], c[3], 2))); }); w -= 0.6 * pd; }
+      else w -= 0.3 * gsxSs(0.7, -0.7, gsxRRd(tt, v, win ? 2.5 : -1.5, -(n + 58) / 2, win ? 14.5 : 16.5, (n - 126) / 2, 4));   // a long shallow panel above it
     }
     // sheet-metal body: two long stiffening grooves pressed into each side
     if (usgi) w -= 0.7 * gsxSs(0.55, -0.55, Math.min(cap(tt, v, 13, -15, -(n - 9)), cap(tt, v, -9.5, -32, -(n - 9))));
@@ -90,18 +103,19 @@ function gsxArMag(t, e, r) {
     G.box(tR0 + 3.6, 17, -2.4, 0, hw0 - 5.4, hw0 - 1, 0.8), G.box(tR0 + 3.6, 17, -2.4, 0, -(hw0 - 1), -(hw0 - 5.4), 0.8));
   // moulded ribs across the front and the back, running a little way round onto the sides
   var ribP = lancer ? 3.9 : hex ? 5.4 : 4.6, ribW = ribP * 0.24;
-  var fz = tF - (hex ? 6.5 : lancer ? 8 : 11), rz = tR1 + (hex ? 5.5 : 8), cb = core.b;
+  var fz = tF - (pk ? 2 : hex ? 6.5 : lancer ? 8 : 11), rz = tR1 + (pk ? 2 : hex ? 5.5 : 8), cb = core.b;
   var ribTop = hex || lancer ? [6, 6] : [13, 19];                                             // how far below the mouth the ribs start, front and back
   var loc = poly ? {
     f: function (tt, v, z) {
       var d = core.f(tt, v, z);
       if (d > 2.5 || d < -3) return d;
       var q = ((v % ribP) + ribP) % ribP - ribP / 2;
-      // full height at the spines, fading out over a few millimetres on the sides
-      var hgt = 0.8 * Math.max(gsxSs(fz - 0.5, fz + 3.5, tt), gsxSs(rz + 0.5, rz - 3, tt));
-      if (hgt <= 0.01) return d;
+      // full height round the spines, each rib ending on the side in a clean rounded end (they used to fade out over
+      // a few millimetres, a wedge too thin for the mesh: the ends came out as ragged teeth)
+      var endF = Math.min(fz + 1.5 - tt, tt - (rz - 1));
+      if (endF > 2.5) return d;
       var zone = Math.max(dM(tt, v) + (tt > 0 ? ribTop[0] : ribTop[1]), -(n - 5.5) - v);
-      return G.smin(d, Math.max(d - hgt, G.smax(Math.abs(q) - ribW, zone, 0.9)), 0.5);
+      return G.smin(d, Math.max(d - 0.8, G.smax(G.smax(Math.abs(q) - ribW, endF, 0.8), zone, 0.9)), 0.45);
     },
     b: [cb[0] - 1, cb[1], cb[2] - 1, cb[3] + 1, cb[4], cb[5] + 1]
   } : core;
@@ -120,7 +134,8 @@ function gsxArMag(t, e, r) {
   if (lancer) P.split("steel", r === "clear" ? "glass" : "smokePolymer", W, 0.62, opt, function (x, y) { return i - 31 - y; });
   else P.sdf(usgi ? "black" : "furniture", W, 0.62, opt);
   // floor plate: a little larger than the body all round, with a toe at the front on the polymer ones
-  var pl = poly ? gsxShape([[tR1 - 1.3, -n + 0.9, 1.2], [tF + 1.5, -n + 0.9, 0.9], [tF + 4.4, -n - 1.7, 1.3], [tF + 3, -n - 5.5, 2], [tR1 - 1.6, -n - 5.5, 2.2]], 0, 0.25)
+  var fpF = pm3 ? 7 : 5.5, fpR = pm3 ? 7.4 : 5.5;
+  var pl = poly ? gsxShape([[tR1 - 1.3, -n + 0.9, 1.2], [tF + 1.5, -n + 0.9, 0.9], [tF + 4.4, -n - 1.7, 1.3], [tF + 3, -n - fpF, 2], [tR1 - 1.6, -n - fpR, 2.2]], 0, 0.25)
     : gsxShape([[tR0 - 0.95, -n + 3.4, 0.5], [tF + 0.95, -n + 3.4, 0.5], [tF + 0.95, -n - 1.5, 0.9], [tR0 - 0.95, -n - 1.5, 0.9]], 0, 0.25);
   P.sdf(lancer ? "polymer" : usgi ? "steel" : "furniture", ax.bend(G.extrude(pl, poly ? hw1 + 0.9 : hw0 + 0.95, poly ? 1.7 : 0.8)), 0.62, { lip: 1.15 });
   // cartridges: the top one under the feed lips, the whole stack where the body is clear, then the follower

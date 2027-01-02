@@ -73,6 +73,12 @@ var GSX_LB_CSS = [
   "@keyframes gsxLbBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}",
   ".gsx-lbc-swap{animation:gsxLbSwap .32s ease both}",
   ".gsx-lbx[data-compact] .gsx-lbc{padding:0 0 10px}",
+  ".gsx-lbx[data-bg=light]{--lb-acc:#74bcff}",
+  ".gsx-lbx[data-bg=light] .gsx-lb-k{color:#e1e7ee;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.5)}",
+  ".gsx-lbx[data-bg=light] .gsx-lb-k i{color:#bcc5d0}",
+  ".gsx-lbx[data-bg=light] .gsx-lb-n{color:#f4f6f9;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.5)}",
+  ".gsx-lbx[data-bg=light] .gsx-lbc::before{inset:-10px -16px -6px;background:rgba(13,16,20,.76);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.2)}",
+  ".gsx-lbx[data-bg=light][data-compact] .gsx-lbc::before{inset:-8px -10px -4px}",
   ".gsx-lbx[data-compact] .gsx-lbc-top{min-height:30px;padding:0 66px 0 34px;gap:8px}",
   ".gsx-lbx[data-compact] .gsx-lbc-top s{width:10px}",
   ".gsx-lbx[data-compact] .gsx-lbc-n{margin-top:1px}",
@@ -241,11 +247,22 @@ function gsxLbBuild(S, parts, st) {
 }
 
 // ---------- the pieces on the page
+// the light grey studio (Dominic's pick, 2026-12-21): the labels sit where the backdrop is mid grey, so they keep
+// white names but get a firmer shadow and brighter categories, and the caption a dark card instead of a shade
+function gsxLbBgLight() {
+  try {
+    var c = typeof GSX_PR !== "undefined" && GSX_PR.bg && GSX_PR.bg[1];
+    if (!c) return false;
+    var n = parseInt(c.slice(1), 16);
+    return (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255 > 0.35;
+  } catch (e) { return false; }
+}
 function gsxLbIcon(d) { return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
 function gsxLbDom(S, root) {
   gsxLbCss();
   if (S.box && S.box.parentNode) S.box.parentNode.removeChild(S.box);
   var box = document.createElement("div"); box.className = "gsx-lbx"; box.style.display = "none";
+  if (gsxLbBgLight()) box.setAttribute("data-bg", "light");
   var cv = document.createElement("canvas"); cv.setAttribute("aria-hidden", "true"); box.appendChild(cv);
   var list = document.createElement("div"); list.setAttribute("role", "group"); list.setAttribute("aria-label", "Parts of this firearm"); box.appendChild(list);
   var fl = document.createElement("div"); fl.className = "gsx-lb gsx-lb-fl"; fl.setAttribute("aria-hidden", "true");
