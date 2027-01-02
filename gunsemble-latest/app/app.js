@@ -35130,12 +35130,23 @@ function gsxGkMarks(L, t, fs) {
 // second rail slot, the slide 15.4 mm shorter with three scales in each front row, the dust cover 15.1 mm shorter
 // with two slots and a shorter step under the nose, the grip 11 mm shorter with its own palm swell insert (its edge
 // runs closer to the back strap and turns along the insert's foot), a smaller logo box, and S&W's compact base pad.
+// The M2.0 Subcompact (01-02, S&W's photos of item 12482, both sides at 6.43 px/mm, scale and place found by matching
+// the slide and dust cover it shares with the 3.6 in Compact, within 0.3 mm): the 3.6 in's slide plain (three front
+// scales, no optic cut), its dust cover, guard and front strap, on its own grip (GSX_MPFS): the frame's foot 15.8 to
+// 16.6 mm higher (with the finger-rest base pad the grip ends 4.3 mm higher), the back strap 1.6 to 2.4 mm further
+// forward low down, the insert's edge and the long curve traced again, the frame tool's head under the heel with its
+// joint, the logo box lower, a relief arch at the foot, and the pad's textured panel (the platform's magazine clamped
+// inside the grip).
 var GSX_MP = {
   N: 180.4,                            // the full-size slide's nose (4.25 in barrel), from the foot of the rear face
   // the models drawn at S&W's own size (their slide length): frame, controls and slide as traced, and the app's fit
   // to the published size left at 1 (gsxMpFitPost); the others keep the slide only, sized by the fit
-  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-full-size-5-inch": 199.1, "smith-wesson-mp9-m2-threaded-full-size": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4, "smith-wesson-mp9-m2-compact-metal": 177.6, "smith-wesson-mp9-m2-spec-series-metal": 180.4, "smith-wesson-mp40-m2-compact": 177.6, "smith-wesson-mp45-m2": 192.9, "smith-wesson-mp10mm-m2": 192.9 },
+  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-full-size-5-inch": 199.1, "smith-wesson-mp9-m2-threaded-full-size": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4, "smith-wesson-mp9-m2-compact-metal": 177.6, "smith-wesson-mp9-m2-spec-series-metal": 180.4, "smith-wesson-mp40-m2-compact": 177.6, "smith-wesson-mp45-m2": 192.9, "smith-wesson-mp10mm-m2": 192.9, "smith-wesson-mp9-m2-compact-3-6": 165.0 },
   cpt: { "smith-wesson-mp9-m2-compact-optics-ready": 1, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 1 },   // on the compact frame
+  // on the Subcompact's frame (GSX_MPFS: the 3.6 in Compact's dust cover on the Subcompact's own short grip); the app's
+  // M&P9 M2.0 Subcompact (catalog id "compact-3-6", S&W's item 12482 with a thumb safety, 12481 without; the app's has
+  // none, so none is drawn)
+  sub: { "smith-wesson-mp9-m2-compact-3-6": 1 },
   // on the 4 in Compact's polymer frame (GSX_MPFK: the full size's dust cover on the Compact's grip)
   k4: { "smith-wesson-mp40-m2-compact": 1 },
   metal: { "smith-wesson-mp9-m2-metal": 1, "smith-wesson-mp9-m2-metal-threaded": 1, "smith-wesson-mp9-m2-metal-acro": 1, "smith-wesson-mp9-m2-spec-series-metal": 1, "smith-wesson-mp9-m2-compact-metal": "c" },   // on S&W's aluminium frame (GSX_MPFM; "c" the Metal Compact's, GSX_MPFMC), with its own lower sights and a black optic plate
@@ -35161,7 +35172,10 @@ var GSX_MP = {
   // the plain (not Optics Ready) slides drawn after S&W's photos (GSX_MPPL, gsxMpRearP): the Full Size 5-Inch and the
   // M&P40 Compact (its photos show the 5-Inch's row of five scales within 0.3 mm, reckoned from the rear), and the
   // M&P45 (the same row 3.55 mm further forward: GSX_MPX)
-  plain: { "smith-wesson-mp9-m2-full-size-5-inch": 1, "smith-wesson-mp40-m2-compact": 1, "smith-wesson-mp45-m2": 1 },
+  // (and the Subcompact: S&W's photos of item 12482 show three of the scales, their walls at 135.4 mm and the
+  // rear serrations' pitch on both sides, 0.2 mm behind the 5-Inch's first three: GSX_MP.plS)
+  plain: { "smith-wesson-mp9-m2-full-size-5-inch": 1, "smith-wesson-mp40-m2-compact": 1, "smith-wesson-mp45-m2": 1, "smith-wesson-mp9-m2-compact-3-6": 1 },
+  plS: { "smith-wesson-mp9-m2-compact-3-6": { x0: 135.4, n: 3 } },
   // the 5-Inch's lip under the nose, from the frame to the muzzle with a sloping front (GSX_MPLIP.front5)
   lip5: { "smith-wesson-mp9-m2-full-size-5-inch": 1 },
   // on S&W's large frame (GSX_MPX: the 9 mm full size's frame moved forward, the slide's own settings)
@@ -35170,7 +35184,8 @@ var GSX_MP = {
   // with its own front rows, rear serrations and hood: GSX_MPX[10])
   big: { "smith-wesson-mp45-m2": "45", "smith-wesson-mp10mm-m2": "10" },
   // with S&W's first M2.0 trigger, the curved one (GSX_MPTC), as both M&P45 items' photos show it
-  trigC: { "smith-wesson-mp45-m2": 1 },
+  // (and the Subcompact's: both photos of item 12482, its outline on the 9 mm frame within 0.3 mm of the table's)
+  trigC: { "smith-wesson-mp45-m2": 1, "smith-wesson-mp9-m2-compact-3-6": 1 },
   // "M2.0" where a slide's own roll mark puts it, front end and foot (GSX_MP.mark elsewhere): S&W's left photo of the
   // M&P40 Compact (item 11684) shows it from 65.95 to 73.55 mm with its foot at -2.9, where the 9 mm slides' five left
   // photos put it from 77.9 to 79.5 with its foot at -1.1 to 0.05 (drawn 78.1 and -0.35 after 13564's 77.9 and -0.35)
@@ -35178,7 +35193,9 @@ var GSX_MP = {
   // and foot, 1.75 lower than 13564's)
   // (the M&P10mm's, item 13387's left photo: the letters' middle where the photo's ink has its middle, 72.0 along and
   // 1.1 under the bore, checked on a render)
-  markAt: { "smith-wesson-mp40-m2-compact": [73.75, -2.9], "smith-wesson-mp45-m2": [76.9, -2.1], "smith-wesson-mp10mm-m2": [75.7, -2.37] },
+  // (the Subcompact's, item 12482's left photo: the ink from 71.35 to 78.8 and -1.2 to 1.45, its middle 0.65 further
+  // forward and 0.8 lower than the drawn 9 mm slides')
+  markAt: { "smith-wesson-mp40-m2-compact": [73.75, -2.9], "smith-wesson-mp45-m2": [76.9, -2.1], "smith-wesson-mp10mm-m2": [75.7, -2.37], "smith-wesson-mp9-m2-compact-3-6": [78.75, -1.15] },
   // the calibre in the same slanted face on the left flat, beside the M&P logo (the logo is not drawn): each letter's
   // front end at its foot and its width against Barlow's, h the cap height, y the foot. The M&P10mm's "10MM" (item
   // 13387's left photo, each letter between its own ends there, as "M2.0" on that photo): 2.35 high where "M2.0" is
@@ -36354,11 +36371,13 @@ function gsxMpPost(res, t) {
   // (S&W's lip under the nose, in front of the seam the frame's dust cover then ends at: "l/" in its tag)
   // (the M&P45's own settings, GSX_MPX, its plain row further forward)
   var ox = GSX_MP.big[t.firearmId] ? GSX_MPX[GSX_MP.big[t.firearmId]] : null;
-  var pl = !op && GSX_MP.plain[t.firearmId] ? (ox && ox.pl ? Object.assign({}, GSX_MPPL, ox.pl) : GSX_MPPL) : null, l5 = !!GSX_MP.lip5[t.firearmId];
+  // (the Subcompact's three scales: GSX_MP.plS)
+  var plo = GSX_MP.plS[t.firearmId] || (ox && ox.pl) || null;
+  var pl = !op && GSX_MP.plain[t.firearmId] ? (plo ? Object.assign({}, GSX_MPPL, plo) : GSX_MPPL) : null, l5 = !!GSX_MP.lip5[t.firearmId];
   var ch = /l\/$/.test(gsxMpTag(t)) ? gsxMpLipFor(gsxMpQ(t), l5) : null;
   var ma = GSX_MP.markAt[t.firearmId] || null, cw = GSX_MP.calL[t.firearmId] || null;
   // (the Spec Series' slide carries no "M2.0": its photos show none on either side)
-  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" + (fq === GSX_MPFC.rows ? "" : fq.u.concat(fq.l).join(",")) : "") + (ac ? "/a" + ac.join(",") : "") + (sp ? "/s" : "") + (pl ? "/p" : "") + (ch ? "/lip" + ch.sig + "/h" + GSX_MPRH.hole + "," + GSX_MPRH.y : "") + (ma ? "/m" + ma.join(",") : "") + (cw ? "/w" : "") + (ox ? "/" + ox.wx.key + (ox.key ? "/" + ox.key : "") : ""), function () { return gsxMpSlide(L, op, fq, ac, sp, pl, ch, ox).concat(sp ? [] : gsxMpTry("marks", function () { return gsxMpMarks(L, ma, cw); }) || []); }));
+  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" + (fq === GSX_MPFC.rows ? "" : fq.u.concat(fq.l).join(",")) : "") + (ac ? "/a" + ac.join(",") : "") + (sp ? "/s" : "") + (pl ? "/p" + (GSX_MP.plS[t.firearmId] ? pl.x0 + "," + pl.n : "") : "") + (ch ? "/lip" + ch.sig + "/h" + GSX_MPRH.hole + "," + GSX_MPRH.y : "") + (ma ? "/m" + ma.join(",") : "") + (cw ? "/w" : "") + (ox ? "/" + ox.wx.key + (ox.key ? "/" + ox.key : "") : ""), function () { return gsxMpSlide(L, op, fq, ac, sp, pl, ch, ox).concat(sp ? [] : gsxMpTry("marks", function () { return gsxMpMarks(L, ma, cw); }) || []); }));
   // an optic's plate follows S&W's cut (gsxMpPlatePost, after the app's gsxFitAssemble)
   res.gsxMpDeck = op && !ac ? GSX_MP.deck : null;
   put("extractor", ox ? cache("extractor/" + ox.wx.key, function () { return gsxMpExtractor(ox); }) : cache("extractor", gsxMpExtractor));
@@ -36521,6 +36540,53 @@ var GSX_MPFC = Object.assign({}, GSX_MPF, {
   slots: [139.8, 149.8], slotW: [4.6, 4.6],
   pad: [[3.9, -102.6], [3.6, -104.5], [3.7, -107.6], [4.4, -109.2, 0.6], [6.0, -110.1], [20.0, -111.4], [38.0, -112.9, 1.0], [43.5, -112.9, 1.0], [45.0, -111.7, 0.8], [45.2, -107.0], [44.8, -106.3]]
 });
+// the M2.0 Subcompact's frame (S&W's right and left photos of item 12482, 6.43 px a mm: the scale from the rear
+// serrations' pitch, the slide 164.2 to 164.7 long on them, the left photo's pins laid on the drawn ones): the 3.6 in
+// Compact's dust cover, guard and front strap (the two photos laid on 13571's by the slide and the dust cover: within
+// 0.5 mm), on a grip 16 mm shorter, its frame ending over the magazine's finger-rest base pad. Each line below is the
+// mean of the two photos' readings (the left photo mirrored), which agree within 0.3 mm unless noted
+var GSX_MPFS = Object.assign({}, GSX_MPFC, {
+  // the back strap from 44 mm under the bore: 0.4 further forward there, 1.6 at 60 and 2.3 at 84 (the photos'
+  // outlines), down to the frame tool's block at the heel; its grip coordinates for the grip's width (gb)
+  bs: [[14.75, -44.0], [12.7, -48.0], [10.75, -52.0], [9.05, -56.0], [7.55, -60.0], [5.95, -64.0], [4.35, -68.0], [3.1, -72.0], [2.0, -76.0], [1.0, -80.0], [0.15, -84.0]],
+  gb: [[14.5, 46.96], [17.1, 46.45], [21.7, 46.26], [23.2, 46.11], [27.6, 46.67], [32.1, 47.13], [36.4, 47.36], [40.7, 47.4], [45.0, 47.54], [49.3, 47.67], [53.5, 47.48], [57.6, 47.14], [61.7, 46.72], [65.7, 46.15], [69.1, 45.09], [72.3, 44.15]],
+  // the frame's foot over the pad, sloping 5 degrees down to the front (its lower edge 86.9 under the bore at 12 mm,
+  // 89.6 at 44, then level); the frame tool's block at the heel with the slit ahead of it (the background shows
+  // through it on both photos from 87 to 90 mm down); the front strap's foot
+  bot: [[10.9, -86.85], [44.0, -89.75]],
+  back: [[0.0, -87.5], [-0.15, -89.0], [-0.2, -90.8], [0.3, -91.6], [1.6, -92.05], [4.0, -92.55], [6.0, -93.0], [7.3, -93.3], [7.9, -93.1], [8.4, -92.0], [8.8, -91.0], [9.3, -90.0], [9.8, -89.0], [10.1, -88.0], [10.35, -87.0]],
+  front: [[47.0, -89.8], [48.8, -89.65], [49.7, -89.35], [50.4, -88.7], [50.9, -87.6], [51.3, -86.0]],
+  // the grooves (each the middle of its smooth strip, traced across rows and columns of both photos): the insert's
+  // edge 0.5 to 0.75 further forward low down than the Compact's; the long curve with the Compact's from the web to 54
+  // mm down, then turning back sooner (2.4 mm behind the Compact's at 70 mm down) and along the insert's foot (82.8
+  // mm down at its lowest) to the insert's edge; the front strap panel's edge with the Compact's to 78 mm down, then
+  // 0.7 behind it, hooking forward at its foot (the dark line 86.8 down at its lowest, both photos within 0.1); the
+  // frame tool's upper edge, a dark joint from the back strap down into the slit (83.4 mm down at 1.5 mm, 86.75 at
+  // 9), cut 0.3 deep from the side faces and blended round (zw, bl)
+  grooves: [
+    { p: [[18.3, -42.6], [16.95, -45.0], [14.4, -50.0], [12.15, -55.0], [9.95, -60.0], [8.1, -65.0], [6.5, -70.0], [5.6, -74.0], [5.0, -77.0], [4.65, -79.0], [4.4, -80.2], [4.3, -80.9]], w: 0.6, d: 0.5, s: 0.75 },
+    { p: [[19.0, -36.5], [24.5, -39.5], [28.6, -42.3], [30.3, -43.6], [31.0, -44.6], [31.9, -46.2], [32.9, -48.0], [34.0, -50.0], [34.8, -52.0], [35.3, -54.0], [35.75, -56.0], [36.0, -58.0], [36.1, -60.0], [36.0, -62.0], [35.8, -64.0], [35.4, -66.0], [34.7, -68.0], [33.75, -70.0], [32.7, -72.0], [31.5, -74.0], [30.0, -76.0], [28.0, -78.0], [26.9, -78.9], [25.25, -80.0], [23.5, -81.0], [22.0, -81.7], [20.5, -82.3], [19.0, -82.7], [17.5, -82.8], [15.5, -82.65], [13.0, -82.35], [11.0, -82.1], [9.0, -81.8], [7.0, -81.45], [5.5, -81.15], [4.5, -80.85], [3.8, -80.4]], w: 0.3, d: 0.35, s: 1.5 },
+    { p: [[52.4, -58.6], [50.0, -59.3], [49.0, -61.0], [48.5, -62.3], [48.35, -64.0], [48.0, -66.0], [47.6, -68.0], [47.1, -70.0], [46.5, -72.0], [45.65, -74.0], [44.8, -76.0], [43.7, -78.0], [43.2, -80.0], [43.05, -82.0], [43.2, -83.0], [43.7, -84.0], [44.35, -84.9], [45.2, -85.6], [46.3, -86.15], [47.3, -86.6], [48.2, -86.8], [48.9, -86.6], [49.5, -86.1], [49.9, -85.4]], w: 0.35, d: 0.35, s: 0.8 },
+    { p: [[0.5, -82.75], [1.5, -83.35], [2.5, -83.95], [3.0, -84.25], [4.0, -84.7], [5.0, -85.1], [6.0, -85.5], [7.0, -85.9], [8.0, -86.4], [9.0, -86.75], [10.0, -87.05], [10.7, -87.3]], w: 0.4, d: 0.3, s: 0, zw: 1, bl: 0.45 }
+  ],
+  logo: [29.5, 40.5, -84.5, -79.5],    // the logo's box, plain (no logo drawn)
+  // the stipple stops 2.0 to 2.5 mm above the frame's lower edge on both photos (the middle and front panels)
+  rimS: 1.9,
+  // meshed on a 0.5 mm grid, as the Metal's frame is: at 0.6 the frame tool's joint came out flecked
+  mesh: 0.5,
+  // the relief arch at the frame's foot: centred at 24.1 on both photos, 6.0 wide 2.4 above the foot, 9.75 at 0.6
+  relief: [24.1, 10.5, 3.0],
+  // smooth: the frame under the insert's foot and behind the middle panel (its stipple starts at 26.3 on both photos)
+  smooth: [[-9, -79.2], [3.8, -80.4], [4.5, -80.85], [5.5, -81.15], [7.0, -81.45], [9.0, -81.8], [11.0, -82.1], [13.0, -82.35], [15.5, -82.65], [17.5, -82.8], [19.0, -82.7], [20.5, -82.3], [22.0, -81.7], [23.5, -81.0], [24.7, -80.35], [25.6, -80.5], [26.3, -81.4], [26.3, -84.6], [26.7, -85.7], [27.6, -86.5], [29.0, -87.0], [29.0, -96], [-9, -96]],
+  // the magazine's finger-rest base pad, side profile (its top on the frame's foot, its rear face behind the slit,
+  // its foot sloping 23.6 degrees down to the front, 108.6 under the bore at its lowest), and its panel moulded rough
+  // (both photos: from 93.2 mm down, 24.4 back from the front strap, its lower edge 4.4 above the pad's foot, down to
+  // 107.3 at the front)
+  pad: [[10.9, -86.85, 0.4], [10.95, -88.0], [10.6, -89.0], [10.3, -90.0], [10.0, -91.0], [9.8, -92.0], [9.6, -93.2, 0.5], [10.1, -94.0], [14.35, -96.0], [18.9, -98.0], [22.9, -100.0], [27.3, -102.0], [31.6, -104.0], [36.3, -106.0], [41.8, -108.0], [43.6, -108.6, 1.0], [45.5, -108.0, 0.8], [46.0, -106.0], [46.5, -102.0], [47.3, -98.0], [48.3, -94.0], [49.1, -92.0], [49.7, -90.0], [49.2, -89.8], [44.0, -89.75]],
+  // (the platform magazine's floor plate, 26.6 mm across and reaching 53.7 mm forward, drawn inside the pad)
+  magCl: [11.8, 48.6, 11.6, -86.2],
+  padTx: [[24.4, -93.2], [49.0, -93.2], [48.0, -98.0], [47.0, -103.0], [46.3, -107.3], [43.3, -107.3], [42.6, -105.5], [42.3, -104.2], [41.0, -103.55], [38.0, -102.55], [35.0, -101.6], [32.0, -100.3], [29.0, -98.6], [27.0, -97.75], [25.0, -96.65], [24.4, -95.8]]
+});
 // the 4 in Compact's polymer frame (S&W's right and left photos of the M&P40 M2.0 Compact, item 11684, at 6.74 and 6.65
 // px a mm, laid on the Metal Compact's by the frame's outline): the full size's dust cover, its two panels and three
 // rail slots within 0.3 mm and its seam at the same place (174.5 on the right photo, 175.2 on the left, which reads
@@ -36657,20 +36723,22 @@ function gsxMpTag(t) {
   // the CSX on its factory frame: "csx/" (real_pistol_csx_frame.js)
   if (typeof GSX_CSX !== "undefined" && GSX_CSX.ids[id]) return gsxCsxTag(t);
   if (!gsxMpInfo(id) || !GSX_MP.len[id]) return "";
-  var c = !!GSX_MP.cpt[id], k4 = !!GSX_MP.k4[id], mc = GSX_MP.metal[id] === "c";
-  try { var f = pT(t); if (!f || !(c || k4 || mc ? /^pf-fr-compact/ : /^pf-fr-full/).test(f.id)) return ""; } catch (e) { return ""; }
+  var c = !!GSX_MP.cpt[id], k4 = !!GSX_MP.k4[id], mc = GSX_MP.metal[id] === "c", sb = !!GSX_MP.sub[id];
+  try { var f = pT(t); if (!f || !(sb ? /^pf-fr-sub/ : c || k4 || mc ? /^pf-fr-compact/ : /^pf-fr-full/).test(f.id)) return ""; } catch (e) { return ""; }
   var pk = t.picks || {};
   // the frame and the slide length ride in the tag ("mp180.4/", "mpc165/", "mpm180.4/" for the Metal, "mpmc177.6/" for
-  // the Metal Compact, "mpk177.6/" for the 4 in Compact's polymer frame), which keys the frame's cache and reaches
+  // the Metal Compact, "mpk177.6/" for the 4 in Compact's polymer frame, "mps165/" for the Subcompact's), which keys the
+  // frame's cache and reaches
   // gsxMpFrame
   // ("l/" when S&W's slide is drawn: the slide's lip under the nose, the dust cover ending at the frame table's seam,
   // Q.seam, Q.rake and gsxMpLipFor)
   var sl = Ko(t, "slide"), slp = sl && sl.p, lip = !!slp && slp.style === "standard" && slp.mat !== "stainless" && /^(pf-sl-|ff-)/.test(sl.id);
-  return pk.baseplate || pk.magwell ? "" : "mp" + (c ? "c" : k4 ? "k" : mc ? "mc" : GSX_MP.metal[id] ? "m" : GSX_MP.big[id] ? "x" : "") + GSX_MP.len[id] + "/" + (lip ? "l/" : "");
+  return pk.baseplate || pk.magwell ? "" : "mp" + (sb ? "s" : c ? "c" : k4 ? "k" : mc ? "mc" : GSX_MP.metal[id] ? "m" : GSX_MP.big[id] ? "x" : "") + GSX_MP.len[id] + "/" + (lip ? "l/" : "");
 }
 // the frame table a tag or a firearm names
 function gsxMpQ(t) {
   var g = String(t && t.gk || ""), id = t && t.firearmId;
+  if (/^mps/.test(g) || (id && GSX_MP.sub[id])) return GSX_MPFS;
   if (/^mpx/.test(g) || (id && GSX_MP.big[id])) return gsxMpFX();
   if (/^mpc/.test(g) || (id && GSX_MP.cpt[id])) return GSX_MPFC;
   if (/^mpk/.test(g) || (id && GSX_MP.k4[id])) return GSX_MPFK;
@@ -36687,8 +36755,9 @@ function gsxMpFrame(t) {
   // ---- side outline (world mm), front top first, then back along the top, down the back, forward along the foot
   var o = [], W = function (x, y, f) { o.push(f ? [x, y, f] : [x, y]); };
   W(sx || F, c, "c"); W(GSX_MP.rear[0] + 0.1, c, "c"); W(-2.0, -16.8);
-  [[-2.0, -18.5], [-1.4, -19.7], [-0.3, -20.5], [3.7, -20.8], [7.2, -21.7], [12.2, -24.8], [14.3, -27.0], [15.7, -29.3], [16.6, -32.2], [16.9, -35.6], [16.5, -38.2], [15.1, -42.6],
-    [10.5, -51.5], [6.0, -59.9], [3.5, -65.7], [1.8, -69.9], [-0.6, -77.6]].forEach(function (q) { W(q[0], q[1]); });
+  // (the Subcompact's back strap its own below 42.6 mm: Q.bs)
+  [[-2.0, -18.5], [-1.4, -19.7], [-0.3, -20.5], [3.7, -20.8], [7.2, -21.7], [12.2, -24.8], [14.3, -27.0], [15.7, -29.3], [16.6, -32.2], [16.9, -35.6], [16.5, -38.2], [15.1, -42.6]].concat(Q.bs ||
+    [[10.5, -51.5], [6.0, -59.9], [3.5, -65.7], [1.8, -69.9], [-0.6, -77.6]]).forEach(function (q) { W(q[0], q[1]); });
   Q.back.forEach(function (q) { W(q[0], q[1], q[2]); });
   W(Q.bot[0][0], Q.bot[0][1], "c"); W(Q.bot[1][0], Q.bot[1][1], "c");
   Q.front.forEach(function (q) { W(q[0], q[1], q[2]); });
@@ -36784,10 +36853,15 @@ function gsxMpFrame(t) {
   frame = GSXS.sub(frame, 0.45, ...cuts);
   // the grip's grooves, cut into the surface along their lines; the logo's box sunk 0.3 mm
   var bands = Q.grooves.map(function (g) { return gsxMpBand(g.p, g.w); }), fr0 = frame;
-  var gcut = bands.map(function (B, i) { var dd = Q.grooves[i].d; return { f: function (x, y, z) { return Math.max(B.d(x, y), -dd - fr0.f(x, y, z)); }, b: [B.b[0] - 1, B.b[1] - 1, -20, B.b[2] + 1, B.b[3] + 1, 20] }; });
+  // (zw: a groove cut d deep from the grip's side faces, |z| past the width wf less d; bl: cut on its own, blended bl
+  // round, as the Metal's joints are: the Subcompact's frame tool joint, in the heel's rounding change, came out in
+  // splinters cut d under the field's surface and blended 0.2, at 0.7 and 1.1 mm wide alike)
+  var gcut = [], gsoft = [];
+  bands.forEach(function (B, i) { var G = Q.grooves[i], dd = G.d, zw = G.zw; (G.bl ? gsoft : gcut).push({ f: function (x, y, z) { return Math.max(B.d(x, y), zw ? wf(x, y) - dd - Math.abs(z) : -dd - fr0.f(x, y, z)); }, b: [B.b[0] - 1, B.b[1] - 1, -20, B.b[2] + 1, B.b[3] + 1, 20] }); });
   var lg = Q.logo, LB = lg ? gsxShape([[lg[0], lg[2], 1.5], [lg[1], lg[2], 1.5], [lg[1], lg[3], 1.5], [lg[0], lg[3], 1.5]], 0, 0.25) : null;
   if (LB) gcut.push({ f: function (x, y, z) { return Math.max(LB.d(x, y), -0.3 - fr0.f(x, y, z)); }, b: [lg[0] - 1, lg[2] - 1, -20, lg[1] + 1, lg[3] + 1, 20] });
   frame = GSXS.sub(frame, 0.2, ...gcut);
+  if (gsoft.length) frame = GSXS.sub(frame, Q.grooves.filter(function (G) { return G.bl; })[0].bl, ...gsoft);
   // the Metal's crease up the web and the joint round the polymer palmswell and front strap, 0.3 mm deep and blended
   // round (none inside the magazine well: wl > 0 within 0.4 mm of it; at 1.2 the front strap's thin corners came out
   // aluminium)
@@ -36829,7 +36903,7 @@ function gsxMpFrame(t) {
   // the Metal's frame meshed once (on a 0.5 mm grid: at 0.6 the panels' sloped edges came out dented) and split into
   // the black polymer inserts and the aluminium, the stipple kept
   if (insS) return gsxPart().split("polymer", "frame", frame, 0.5, { lip: 1.3, tex: tex, keepTx: 1 }, insS).out();
-  var fo = gsxPart().sdf("frame", frame, 0.6, { lip: 1.3, tex: tex }).out();
+  var fo = gsxPart().sdf("frame", frame, Q.mesh || 0.6, { lip: 1.3, tex: tex }).out();
   // (the M&P45's: the 9 mm's moved forward, Q.wx)
   return Q.wx ? gsxMpWarp(fo, Q.wx) : fo;
 }
@@ -36936,11 +37010,28 @@ function gsxMpPins() {
 }
 // S&W's magazine base pad, its lip standing forward under the well's flare
 function gsxMpBase(Q) {
+  // (the Subcompact's finger rest: its side panel moulded rough, Q.padTx, on its flat faces)
+  if (Q && Q.padTx) {
+    var TX = gsxShape(Q.padTx, 0.8, 0.2), body = GSXS.extrude(gsxShape(Q.pad, 0.5, 0.2), 12.4, 1.4);
+    return gsxPart().sdf("polymer", body, 0.45, { lip: 1.3, tex: function (x, y, z, nx, ny, nz) {
+      if (Math.abs(nz) < 0.7) return null;
+      var d = TX.d(x, y);
+      return d < 0 ? [1, 0, 0.95, Math.min(1, -d / 0.6)] : null;
+    } }).out();
+  }
   return new U().add("polymer", q(N((Q || GSX_MPF).pad, 0.5), -12.4, 12.4, 1.4, 3)).build();
 }
 // a copy of a part with every point below the line y = line(x) raised onto it (the magazine's foot, hidden under S&W's pad)
-function gsxMpFlat(list, line) {
-  return gsxPsMoved(list, 0, 0, function (x, y, z) { var m = line(x); return [x, y < m ? m : y, z]; });
+// (cl: [x0, x1, z, y] where the platform magazine's floor plate reaches past S&W's pad, the Subcompact's: every point
+// under y pulled inside x0 to x1 and z either side, and where that moved it, onto the line, inside the pad)
+function gsxMpFlat(list, line, cl) {
+  return gsxPsMoved(list, 0, 0, function (x, y, z) {
+    if (cl && y < cl[3]) {
+      var x2 = Math.max(cl[0], Math.min(cl[1], x)), z2 = Math.max(-cl[2], Math.min(cl[2], z));
+      if (x2 !== x || z2 !== z) return [x2, line(x2), z2];
+    }
+    var m = line(x); return [x, y < m ? m : y, z];
+  });
 }
 // S&W's frame parts, where the build carries S&W's frame (gsxMpTag): trigger, levers, release, pins, the magazine
 // moved forward into S&W's well with S&W's base pad under it, and the frame's top edges inside the slide
@@ -36960,12 +37051,13 @@ function gsxMpFrameParts(P, t) {
   put("mag-catch", cache("release", gsxMpRelease));
   put("frame-pins", cache("pins", gsxMpPins));
   // (the Metal Compact's and the 4 in Compact's rim foot and base pad are the Compact's)
-  var Q = gsxMpQ(t), qk = Q === GSX_MPFC || Q === GSX_MPFMC || Q === GSX_MPFK ? "c/" : "", mg = by("magazine");
+  // (the Subcompact's its own: "s/")
+  var Q = gsxMpQ(t), qk = Q === GSX_MPFS ? "s/" : Q === GSX_MPFC || Q === GSX_MPFMC || Q === GSX_MPFK ? "c/" : "", mg = by("magazine");
   if (mg && mg.geo) {
     var g2 = mg.geo, b0 = Q.bot[0], b1 = Q.bot[1];
     mg.geo = H("pistol/mp/mag/" + (W ? W.key + "/" : "") + qk + uid(mg), function () {
       var line = function (x) { return b0[1] + (x - b0[0]) * (b1[1] - b0[1]) / (b1[0] - b0[0]) - 0.6; };
-      var o = gsxMpFlat(gsxPsMoved(g2, Q.magDx, 0) || g2, line).concat(gsxMpTry("base", function () { return gsxMpBase(Q); }) || []);
+      var o = gsxMpFlat(gsxPsMoved(g2, Q.magDx, 0) || g2, line, Q.magCl).concat(gsxMpTry("base", function () { return gsxMpBase(Q); }) || []);
       return W ? gsxMpWarp(o, W) : o;
     });
   }
@@ -37023,7 +37115,7 @@ function gsxMpWords(P, t) {
   });
 }
 // test hook (automated browsers only): the M&P builders, to measure their shapes
-try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMp = { SP: GSX_MPSP, SC: GSX_MPSC, comp: gsxMpComp, T: GSX_MPT, F: GSX_MPF, FC: GSX_MPFC, FK: GSX_MPFK, FM: GSX_MPFM, FMC: GSX_MPFMC, rearM: gsxMpRearM, frontM: gsxMpFrontM, trigger: gsxMpTrigger, stop: gsxMpStop, takedown: gsxMpTakedown, release: gsxMpRelease, pins: gsxMpPins, base: gsxMpBase, frame: gsxMpFrame, tag: gsxMpTag }; } catch (e) {}
+try { if (typeof window !== "undefined" && typeof navigator !== "undefined" && navigator.webdriver) window.__gsxMp = { SP: GSX_MPSP, SC: GSX_MPSC, comp: gsxMpComp, T: GSX_MPT, F: GSX_MPF, FC: GSX_MPFC, FS: GSX_MPFS, FK: GSX_MPFK, FM: GSX_MPFM, FMC: GSX_MPFMC, rearM: gsxMpRearM, frontM: gsxMpFrontM, trigger: gsxMpTrigger, stop: gsxMpStop, takedown: gsxMpTakedown, release: gsxMpRelease, pins: gsxMpPins, base: gsxMpBase, frame: gsxMpFrame, tag: gsxMpTag }; } catch (e) {}
 
 // Gunsemble photoreal pass, S&W SD9 VE and SD40 VE (Dominic, 12-29: "fix this and any of the other ones that do look
 // like this ... every detail should show that is on the gun"). The app drew them on the striker platform's slide and
