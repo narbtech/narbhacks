@@ -182,7 +182,11 @@ var GSX_MP = {
   // the extractor's front end stands in the port, the hood's side starts at xe: 11521's and 13194's right photos show a
   // dark slot from the port's rear wall (76.3) to 77.2 to 77.45 the whole height of the port (its depth, not seen on any
   // photo, taken as 1.5 mm)
-  hd: { x0: 73.8, xs: 77.0, xe: 77.35, x1: 104.4, hw: 7.45, zf: 4.4, top: 10.05, yb: 9.5, wt: 4.4 },
+  // (rx, rw: the relief over the hood's front, gsxMpHoodFit. S&W's top photos show the flat's edges running out over
+  // the hood's last 5.4 to 5.8 mm: 0.7 each side on 11521's, 0.45 to 0.8 on 13194's, 0.75 to 0.8 on the M&P40
+  // Compact's (11684), from 98.5 to 99.0; 13194's shows a line across the flat where it starts. Drawn as the flat
+  // falling, the bevels' planes kept, most likely the barrel's relief for its tilt)
+  hd: { x0: 73.8, xs: 77.0, xe: 77.35, x1: 104.4, hw: 7.45, zf: 4.4, top: 10.05, yb: 9.5, wt: 4.4, rx: 98.8, rw: 0.75 },
   // the witness hole: the notch in the port's rear edge (from xn, wn each side) that the tongue runs back into, and the
   // round hole on the notch's rear edge, half in the slide and half in the tongue (its centre xh, ro across at the top,
   // countersunk to rc): 4.75 and 4.55 mm across on the two top photos
@@ -456,7 +460,9 @@ var GSX_MPX = {
   45: { wx: { a: 3.0, x0: 36, y0: -30, s: 0.18, h: 8, b: 0.75, b0: 95, b1: 120, key: "x45" },
     sl: { bev: { pts: [[-9.5, -23.4], [-7.5, -23.1], [-6.0, -23.7], [-4.5, -25.5], [-3.0, -26.6], [0, -26.1], [3, -25.1], [6, -23.85], [8, -22.9]] },
       relX: 0.8, port: { x0: 79.9, x1: 111.2, y: -3.2, r: 2.0, rf: 5.4, over: -2.0, left: -10.5, ledge: 7.3, wall: -8.9 }, ext: [46.5, 79.3, -3.1, 1.1], breech: 75.9,
-      hd: { x0: 77.9, xs: 80.35, xe: 80.35, x1: 110.6, hw: 8.0, zf: 4.25, top: 10.14, yb: 9.35, wt: 5.8 }, wit: { xn: 77.5, wn: 6.2, xh: 77.55, ro: 1.95, rc: 1.5 } },
+      // (the relief: 1.3 each side over the last 5.8 mm on both M&P45 top photos, 11523's and 12637's, the
+      // latter with a line across the flat at 104.6 and the flat darkening ahead of it)
+      hd: { x0: 77.9, xs: 80.35, xe: 80.35, x1: 110.6, hw: 8.0, zf: 4.25, top: 10.14, yb: 9.35, wt: 5.8, rx: 104.8, rw: 1.3 }, wit: { xn: 77.5, wn: 6.2, xh: 77.55, ro: 1.95, rc: 1.5 } },
     pl: { x0: 139.15 }, bore: 5.715 }
 };
 // the M&P10mm M2.0 (item 13387): the M&P45's slide (its right photo on 11523's within 0.5 mm) with its own rows, rear
@@ -477,7 +483,8 @@ GSX_MPX[10] = { wx: GSX_MPX[45].wx, key: "10", bore: 5.18,
     plL: { x0: 140.85, n: 6, cap: [3.4, -7.5, 0.14, 0.10] },
     rs: Object.assign({}, GSX_MP.rs, { x0: 10.65, p: 4.7 }), fsx: -0.55, fd: [10.65, 3.65, 9.35],
     port: Object.assign({}, GSX_MPX[45].sl.port, { wall: -8.3 }),
-    hd: Object.assign({}, GSX_MPX[45].sl.hd, { hw: 7.2, zf: 3.6, wt: 5.0 }),
+    // (its relief 0.35 each side over the last 5.4 mm, a line across the flat at 105.3 on the top photo)
+    hd: Object.assign({}, GSX_MPX[45].sl.hd, { hw: 7.2, zf: 3.6, wt: 5.0, rx: 105.2, rw: 0.35 }),
     wit: Object.assign({}, GSX_MPX[45].sl.wit, { wn: 5.4 }) }) };
 // the large frame's table: the 9 mm full size's, moved (wx), with the M&P45's lip front (GSX_MPLIP.front45)
 var GSX_MPFX = null;
@@ -1143,11 +1150,14 @@ function gsxMpHoodFit(g, M) {
   });
   if (!(Z0 > D.hw && Y0 > D.top && X1 > D.xs)) return null;
   var kz = D.hw / Z0, ky = D.top / Y0, sl = (D.top - D.yb) / (D.hw - D.zf), xa = D.x1 ? D.x1 - 8 : 1e9, kx = X1 > xa + 0.5 ? (D.x1 - xa) / (X1 - xa) : 1;
+  // (where the relief over the front starts, D.rx, in the platform's x before its last 8 mm are drawn out or in)
+  var xr = D.rx ? (D.rx > xa ? xa + (D.rx - xa) / kx : D.rx) : null;
   return g.map(function (it) {
     if (it.mat !== "black") return it;
-    // cut along the flat's edges, across where the top falls behind xs, and along the tongue's foot
+    // cut along the flat's edges, across where the top falls behind xs and where the relief starts, and along the
+    // tongue's foot
     var xe = D.xe > D.xs + 0.1 ? D.xe : D.xs, zc = D.hw - 1.5;
-    var c = gsxEzCutX(gsxEzCutX(gsxEzCutX(it.geo, [-D.zf / kz, D.zf / kz], 2), xe > D.xs ? [D.xs - 0.05, D.xs, xe - 0.05, xe] : [D.xs - 0.05, D.xs], 0), [Y / ky], 1);
+    var c = gsxEzCutX(gsxEzCutX(gsxEzCutX(it.geo, [-D.zf / kz, D.zf / kz], 2), (xe > D.xs ? [D.xs - 0.05, D.xs, xe - 0.05, xe] : [D.xs - 0.05, D.xs]).concat(xr ? [xr] : []), 0), [Y / ky], 1);
     var p = c.attributes.position, a = p.array, a0 = a.slice();
     for (var j = 0; j < p.count; j++) {
       var x = a[3 * j], y = a[3 * j + 1], z = a[3 * j + 2];
@@ -1155,6 +1165,14 @@ function gsxMpHoodFit(g, M) {
       var ol = lug(y, z), inb = box(x, y, z);
       if (x > xa && y > -8.3 && !ol && (Math.hypot(y, z) > 7.3 || x > X1 - 0.05)) x = xa + (x - xa) * kx;
       if (inb) { z *= kz; if (y > 0) y *= ky; var az = Math.abs(z); if (az > D.zf) y = Math.min(y, D.top - (az - D.zf) * sl); }
+      // (the relief: ahead of rx the flat falls, rw * sl at the front face, so its edges run out rw more each side
+      // over the bevels' own planes)
+      if (inb && xr && x > D.rx && y > D.yb - 0.01) {
+        var w = D.rw * Math.min(1, (x - D.rx) / (D.x1 - D.rx)), az2 = Math.abs(z);
+        if (az2 <= D.zf) z *= (D.zf + w) / D.zf;
+        else if (az2 < D.hw) z = (z < 0 ? -1 : 1) * (D.zf + w + (az2 - D.zf) * (D.hw - D.zf - w) / (D.hw - D.zf));
+        y = Math.min(y, D.top - Math.max(w, Math.abs(z) - D.zf) * sl);
+      }
       if (x < xe - 0.025 && y > -8.3 && !ol && z > zc) z = inb ? zc : zc - 0.3;
       if (x < D.x0) x = D.x0;
       if (x < D.xs - 0.025 && y > Y) y = Y;
