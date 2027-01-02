@@ -61,6 +61,7 @@ Object.assign(GSX_FIT_SRC, {
   swMetalC: gsxFitS("https://shop.smith-wesson.com/m-p-9-m2-0-4-inch-metal-compact-no-thumb-safety", "Smith & Wesson", "manufacturer", "M&P9 M2.0 4\" Metal Compact"),
   swSpec: gsxFitS("https://shop.smith-wesson.com/2023-spec-series", "Smith & Wesson", "manufacturer", "2023 Spec Series M&P9 Metal M2.0"),
   swCc: gsxFitS("https://shop.smith-wesson.com/performance-center-mp9-compact-carry-comp", "Smith & Wesson", "manufacturer", "Performance Center M&P9 M2.0 Compact Carry Comp"),
+  swChd: gsxFitS("https://shop.smith-wesson.com/performance-center-m-p-9-m2-0-competitor-hd-no-thumb-safety", "Smith & Wesson", "manufacturer", "Performance Center M&P9 M2.0 Competitor HD (item 14068)"),
   ppCc: gsxFitS("https://www.pewpewtactical.com/smith-wesson-mp-carry-comp-review/", "Pew Pew Tactical", "other", "Review: Smith & Wesson M&P Carry Comp"),
   swAcro: gsxFitS("https://shop.smith-wesson.com/m-p-9-m2-0-metal-with-aimpoint-acro-cut", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Metal with Aimpoint ACRO cut"),
   swSpOr: gsxFitS("https://shop.smith-wesson.com/m-p-9-shield-plus-optics-ready", "Smith & Wesson", "manufacturer", "M&P9 Shield Plus Optics Ready"),
@@ -626,7 +627,7 @@ function gsxFitGlockPlates() {
 // (item 13387: "OPTIC READY: YES", "Slide cut for optics", read 01-01). So each S&W plate has two
 // records, limited by guns: one that comes with the pistol, one that does not.
 var GSX_FIT_SW_BOX = ["smith-wesson-mp9-m2-full-size-optics-ready", "smith-wesson-mp9-m2-compact-optics-ready", "smith-wesson-mp9-m2-3-6-compact-optics-ready", "smith-wesson-mp9-m2-threaded-full-size", "smith-wesson-mp9-m2-compact-carry-comp"];
-var GSX_FIT_SW_OWN = ["smith-wesson-mp9-m2-metal", "smith-wesson-mp9-m2-metal-threaded", "smith-wesson-mp9-m2-compact-metal", "smith-wesson-mp9-m2-spec-series-metal", "smith-wesson-mp10mm-m2"];
+var GSX_FIT_SW_OWN = ["smith-wesson-pc-mp9-m2-competitor-hd", "smith-wesson-mp9-m2-metal", "smith-wesson-mp9-m2-metal-threaded", "smith-wesson-mp9-m2-compact-metal", "smith-wesson-mp9-m2-spec-series-metal", "smith-wesson-mp10mm-m2"];
 function gsxFitSwPlates() {
   var SW = "Smith & Wesson", CH = "C&H Precision Weapons", S = "S&W M&P M2.0 C.O.R.E. slide", all = GSX_FIT_SW_BOX.concat(GSX_FIT_SW_OWN);
   var core = [
@@ -2290,7 +2291,8 @@ var GSX_FIT_GUNS = {
 // cut for optics", "Seven mounting plates included"), the Metal and Metal threaded ("Slide cut for optics"), the Metal
 // Compact ("Slide cut to fit a variety of optical sights using C.O.R.E. system plates"), the 2023 Spec Series ("C.O.R.E.
 // system for mounting red dots") and the Carry Comp ("Optic ready"; its "ClearSight cut" is the porting that keeps gas
-// off the optic; a review mounts its optic on the C.O.R.E. plate from the box). Direct cuts: the Shield Plus Optics Ready, the Shield Plus with Threaded Barrel (12-30)
+// off the optic; a review mounts its optic on the C.O.R.E. plate from the box) and the Performance Center Competitor HD
+// (item 14068: "Optic Ready: Yes", no plates named; its top photo shows the C.O.R.E. cover plate, 17.9 to 68.3 mm). Direct cuts: the Shield Plus Optics Ready, the Shield Plus with Threaded Barrel (12-30)
 // and the CSX E-Series ("Optic ready modified RMS-C/507K footprint"), with the optics S&W's guide lists for them; the
 // M2.0 Metal ACRO cut ("Slide is cut for AIMPOINT ACRO sight").
 Object.assign(GSX_FIT_GUNS, {
@@ -2299,6 +2301,7 @@ Object.assign(GSX_FIT_GUNS, {
   "smith-wesson-mp9-m2-3-6-compact-optics-ready": { sys: "sw-core", name: "M&P9 M2.0 Compact Optics Ready", src: "swOrC" },
   "smith-wesson-mp9-m2-threaded-full-size": { sys: "sw-core", name: "M&P9 M2.0 Optics Ready (threaded)", src: "swThrOr" },
   "smith-wesson-mp9-m2-compact-carry-comp": { sys: "sw-core", name: "M&P9 M2.0 Compact Carry Comp", src: "swCc" },
+  "smith-wesson-pc-mp9-m2-competitor-hd": { sys: "sw-core", name: "Performance Center M&P9 M2.0 Competitor HD", src: "swChd" },
   "smith-wesson-mp9-m2-metal": { sys: "sw-core", name: "M&P9 M2.0 Metal", src: "swMetal" },
   "smith-wesson-mp9-m2-metal-threaded": { sys: "sw-core", name: "M&P9 M2.0 Metal (threaded)", src: "swMetalT" },
   "smith-wesson-mp9-m2-compact-metal": { sys: "sw-core", name: "M&P9 M2.0 Metal Compact", src: "swMetalC" },
@@ -2540,8 +2543,10 @@ var GSX_FIT_LO = {
     "mp9-shield-plus-threaded": lo("pf-fr-slim", "pf-sl-31", "pf-bbl-31t", "pf-mag-slim10", { trigger: F, sights: N }),
     "csx-e-series-3-1": lo("pf-fr-sub", "pf-sl-31", "pf-bbl-31", "gx-mag-s12"),
     "csx-e-series-3-6": lo("pf-fr-sub", "pf-sl-37", "pf-bbl-37", "gx-mag-s12"),
+    // (the Performance Center Competitor HD, item 14068: S&W's page says "Optic Ready: Yes", a flat-face trigger; it had
+    // been listed with no cut)
+    "pc-mp9-m2-competitor-hd": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f17", { trigger: F, sights: "gx-si-factory-tgfb" }),
     // no optic cut
-    "pc-mp9-m2-competitor-hd": lo("pf-fr-full", "pf-sl-50-plain", "pf-bbl-50", "gx-mag-f17"),
     "mp9-m2-full-size-5-inch": lo("pf-fr-full", "pf-sl-50-plain", "pf-bbl-50", "gx-mag-f17"),
     "mp9-m2-compact-3-6": lo("pf-fr-sub-rail", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-s12"),
     "mp40-m2-compact": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c13"),
@@ -3523,7 +3528,10 @@ function gsxFitSights() {
     // sights" with no colours; "Front Sight: Fiber Optic Green" and "Rear Sight: Fiber Optic Red" are from the item's
     // listings at the distributor Chattanooga Shooting Supply (SW13255) and at GunBuyer (read 12-30). The base drawing
     // has no rear fibre, so there the rear is drawn plain black.
-    { id: "gx-si-factory-fgr", brand: "Factory", name: "Factory fibre-optic sights, green front, red rear", price: 60, blurb: "The sights the pistol ships with: a green fibre-optic front over a red fibre-optic rear.", specs: [["Height", "Standard"], ["Front", "Green fibre optic"], ["Rear", "Red fibre optic"]], p: { tall: !1, dot: "fiberGreen", front: "fiberGreen", rear: "fiberRed" } }
+    { id: "gx-si-factory-fgr", brand: "Factory", name: "Factory fibre-optic sights, green front, red rear", price: 60, blurb: "The sights the pistol ships with: a green fibre-optic front over a red fibre-optic rear.", specs: [["Height", "Standard"], ["Front", "Green fibre optic"], ["Rear", "Red fibre optic"]], p: { tall: !1, dot: "fiberGreen", front: "fiberGreen", rear: "fiberRed" } },
+    // S&W step (01-02): the Performance Center M&P9 M2.0 Competitor HD's "tritium/fiber optic" front over a "blacked out
+    // serrated U-notch" rear (S&W's page for item 14068; its photos show the fibre green)
+    { id: "gx-si-factory-tgfb", brand: "Factory", name: "Factory sights, tritium and green fibre front, blacked-out rear", price: 100, blurb: "The sights the pistol ships with: a front with a green fibre-optic rod and a tritium lamp, over a blacked-out serrated U-notch rear.", specs: [["Height", "Standard"], ["Front", "Tritium and green fibre optic"], ["Rear", "Blacked-out serrated U-notch"]], p: { tall: !1, dot: "fiberGreen", front: "fiberGreen", rear: "serrated" } }
   ];
 }
 // [id, grip, rounds, end (mm below the grip's top, as the base app's), single-stack width]

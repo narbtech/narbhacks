@@ -267,6 +267,8 @@ function gsxPrFamily(key, id, look) {
     if (fin === "splatter" || fin === "speckle") return "splatter";   // the speckle shares the shader (gsxSpl.w = 1)
     if (fin === "g10" || fin === "ivory") return "plain";
     // (S&W's Tungsten Gray is a Cerakote, on the M2.0 Metal's aluminium frame)
+    // (and a frame in nitride is the Competitor HD's stainless steel one in Armornite)
+    if (z === "frame" && fin === "nitride") return "nitride";
     if (z === "furniture" || z === "frame" || z === "grips") return fin === "camo" || fin === "tungstengray" ? "cerakote" : "polymer";
     var alloy = z === "receiver" || z === "handguard";
     if (fin === "black") return alloy ? (z === "handguard" ? "hardcoatM" : "hardcoat") : "cerakote";
