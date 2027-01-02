@@ -56,6 +56,7 @@ Object.assign(GSX_FIT_SRC, {
   swOrC: gsxFitS("https://www.smith-wesson.com/product/m-p-9-m2.0-3.6-inch-no-thumb-safety-optics-ready-compact-series", "Smith & Wesson", "manufacturer", "M&P9 M2.0 3.6\" Optics Ready Compact"),
   swThrOr: gsxFitS("https://shop.smith-wesson.com/m-p-9-m2.0-threaded-barrel-optics-ready-full-size", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Threaded Barrel Optics Ready Full Size"),
   swMetal: gsxFitS("https://www.smith-wesson.com/product/m-p-9-m2.0-metal", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Metal"),
+  sw10mm: gsxFitS("https://shop.smith-wesson.com/m-p-10mm-m2.0-optics-ready-slide", "Smith & Wesson", "manufacturer", "M&P10mm M2.0 4.6\" (item 13387)"),
   swMetalT: gsxFitS("https://shop.smith-wesson.com/mp-9-metal-with-threaded-barrel", "Smith & Wesson", "manufacturer", "M&P9 M2.0 Metal with Threaded Barrel"),
   swMetalC: gsxFitS("https://shop.smith-wesson.com/m-p-9-m2-0-4-inch-metal-compact-no-thumb-safety", "Smith & Wesson", "manufacturer", "M&P9 M2.0 4\" Metal Compact"),
   swSpec: gsxFitS("https://shop.smith-wesson.com/2023-spec-series", "Smith & Wesson", "manufacturer", "2023 Spec Series M&P9 Metal M2.0"),
@@ -621,10 +622,11 @@ function gsxFitGlockPlates() {
 // ---- Smith & Wesson's C.O.R.E. cut (M&P M2.0 optics-ready slides). S&W's fitment guide names a numbered C.O.R.E. plate
 // for each optic, or a plate made for the optic (509T, 508T, ACRO, MPS). Whether the plates come in the box differs by
 // model: S&W's pages for the polymer Optics Ready models say "Seven mounting plates included" (and a review says the
-// Carry Comp comes with them); the Metal, Metal Compact and Spec Series pages name no plates. So each S&W plate has two
+// Carry Comp comes with them); the Metal, Metal Compact and Spec Series pages name no plates, nor does the M&P10mm M2.0's
+// (item 13387: "OPTIC READY: YES", "Slide cut for optics", read 01-01). So each S&W plate has two
 // records, limited by guns: one that comes with the pistol, one that does not.
 var GSX_FIT_SW_BOX = ["smith-wesson-mp9-m2-full-size-optics-ready", "smith-wesson-mp9-m2-compact-optics-ready", "smith-wesson-mp9-m2-3-6-compact-optics-ready", "smith-wesson-mp9-m2-threaded-full-size", "smith-wesson-mp9-m2-compact-carry-comp"];
-var GSX_FIT_SW_OWN = ["smith-wesson-mp9-m2-metal", "smith-wesson-mp9-m2-metal-threaded", "smith-wesson-mp9-m2-compact-metal", "smith-wesson-mp9-m2-spec-series-metal"];
+var GSX_FIT_SW_OWN = ["smith-wesson-mp9-m2-metal", "smith-wesson-mp9-m2-metal-threaded", "smith-wesson-mp9-m2-compact-metal", "smith-wesson-mp9-m2-spec-series-metal", "smith-wesson-mp10mm-m2"];
 function gsxFitSwPlates() {
   var SW = "Smith & Wesson", CH = "C&H Precision Weapons", S = "S&W M&P M2.0 C.O.R.E. slide", all = GSX_FIT_SW_BOX.concat(GSX_FIT_SW_OWN);
   var core = [
@@ -2301,6 +2303,9 @@ Object.assign(GSX_FIT_GUNS, {
   "smith-wesson-mp9-m2-metal-threaded": { sys: "sw-core", name: "M&P9 M2.0 Metal (threaded)", src: "swMetalT" },
   "smith-wesson-mp9-m2-compact-metal": { sys: "sw-core", name: "M&P9 M2.0 Metal Compact", src: "swMetalC" },
   "smith-wesson-mp9-m2-spec-series-metal": { sys: "sw-core", name: "M&P9 Metal M2.0 Spec Series", src: "swSpec" },
+  // (the M&P10mm M2.0, item 13387: "Slide cut for optics"; its six photos show the C.O.R.E. cut under a cover plate,
+  // read 01-01; it had been listed with no cut)
+  "smith-wesson-mp10mm-m2": { sys: "sw-core", name: "M&P10mm M2.0", src: "sw10mm" },
   "smith-wesson-mp9-m2-metal-acro": { sys: "sw-acro", name: "M&P9 M2.0 Metal ACRO", src: "swAcro" },
   "smith-wesson-mp9-shield-plus-optics-ready": { sys: "sw-shield-plus", name: "M&P9 Shield Plus Optics Ready", src: "swSpOr" },
   // S&W's page for item 14095 (read 12-30): "OPTIC READY: YES", "SIGHTS: NIGHT SIGHTS", barrel 3.7, three magazines
@@ -2526,6 +2531,9 @@ var GSX_FIT_LO = {
     // (the Spec Series with its 17-round magazine, as both of S&W's photos of item 13974 show it; two 23-round ones come
     // in its case)
     "mp9-m2-spec-series-metal": lo("pf-fr-full", "pf-sl-50", "pf-bbl-50", "gx-mag-f17", { sights: T }),
+    // (the M&P10mm M2.0, item 13387: S&W's page says "OPTIC READY: YES", "SIGHTS: WHITE DOT", "SAFETY: NONE", 15 rounds;
+    // its photos show front and rear serrations, read 01-01)
+    "mp10mm-m2": lo("pf-fr-full", "pf-sl-45", "pf-bbl-45", "gx-mag-f15"),
     // direct cuts
     "mp9-m2-metal-acro": lo("pf-fr-full", "pf-sl-40", "pf-bbl-40", "gx-mag-f17", { trigger: F, sights: T }),
     "mp9-shield-plus-optics-ready": lo("pf-fr-slim", "pf-sl-31", "pf-bbl-31", "pf-mag-slim10", { trigger: F, sights: N }),
@@ -2538,7 +2546,6 @@ var GSX_FIT_LO = {
     "mp9-m2-compact-3-6": lo("pf-fr-sub-rail", "pf-sl-37-plain", "pf-bbl-37", "gx-mag-s12"),
     "mp40-m2-compact": lo("pf-fr-compact", "pf-sl-40-plain", "pf-bbl-40", "gx-mag-c13"),
     "mp45-m2": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f10"),
-    "mp10mm-m2": lo("pf-fr-full", "pf-sl-45-plain", "pf-bbl-45", "gx-mag-f15"),
     "mp9-shield-plus": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
     "mp9-shield-plus-thumb-safety": lo("pf-fr-slim", "pf-sl-31-plain", "pf-bbl-31", "pf-mag-slim10", { trigger: F }),
     // Performance Center with Carry Kit (item 13255): S&W's page says "SIGHTS: FIBER-OPTIC", "OPTIC READY: NO", "SAFETY:
