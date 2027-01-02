@@ -79,14 +79,14 @@ var GSX_MP = {
   N: 180.4,                            // the full-size slide's nose (4.25 in barrel), from the foot of the rear face
   // the models drawn at S&W's own size (their slide length): frame, controls and slide as traced, and the app's fit
   // to the published size left at 1 (gsxMpFitPost); the others keep the slide only, sized by the fit
-  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-full-size-5-inch": 199.1, "smith-wesson-mp9-m2-threaded-full-size": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4, "smith-wesson-mp9-m2-compact-metal": 177.6, "smith-wesson-mp9-m2-spec-series-metal": 180.4, "smith-wesson-mp40-m2-compact": 177.6, "smith-wesson-mp45-m2": 192.9, "smith-wesson-mp10mm-m2": 192.9, "smith-wesson-mp9-m2-compact-3-6": 165.0 },
+  len: { "smith-wesson-mp9-m2-full-size-optics-ready": 180.4, "smith-wesson-mp9-m2-full-size-5-inch": 199.1, "smith-wesson-mp9-m2-threaded-full-size": 180.4, "smith-wesson-mp9-m2-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 165.0, "smith-wesson-mp9-m2-metal": 180.4, "smith-wesson-mp9-m2-metal-threaded": 180.4, "smith-wesson-mp9-m2-metal-acro": 180.4, "smith-wesson-mp9-m2-compact-metal": 177.6, "smith-wesson-mp9-m2-spec-series-metal": 180.4, "smith-wesson-mp40-m2-compact": 177.6, "smith-wesson-mp45-m2": 192.9, "smith-wesson-mp10mm-m2": 192.9, "smith-wesson-mp9-m2-compact-3-6": 165.0, "smith-wesson-mp9-m2-compact-carry-comp": 179.1 },
   cpt: { "smith-wesson-mp9-m2-compact-optics-ready": 1, "smith-wesson-mp9-m2-3-6-compact-optics-ready": 1 },   // on the compact frame
   // on the Subcompact's frame (GSX_MPFS: the 3.6 in Compact's dust cover on the Subcompact's own short grip); the app's
   // M&P9 M2.0 Subcompact (catalog id "compact-3-6", S&W's item 12482 with a thumb safety, 12481 without; the app's has
   // none, so none is drawn)
   sub: { "smith-wesson-mp9-m2-compact-3-6": 1 },
   // on the 4 in Compact's polymer frame (GSX_MPFK: the full size's dust cover on the Compact's grip)
-  k4: { "smith-wesson-mp40-m2-compact": 1 },
+  k4: { "smith-wesson-mp40-m2-compact": 1, "smith-wesson-mp9-m2-compact-carry-comp": 1 },
   metal: { "smith-wesson-mp9-m2-metal": 1, "smith-wesson-mp9-m2-metal-threaded": 1, "smith-wesson-mp9-m2-metal-acro": 1, "smith-wesson-mp9-m2-spec-series-metal": 1, "smith-wesson-mp9-m2-compact-metal": "c" },   // on S&W's aluminium frame (GSX_MPFM; "c" the Metal Compact's, GSX_MPFMC), with its own lower sights and a black optic plate
   tall: { "smith-wesson-mp9-m2-metal-threaded": "t", "smith-wesson-mp9-m2-metal-acro": "t", "smith-wesson-mp9-m2-spec-series-metal": "t" },   // a Metal with the tall sights (S&W's photos of item 14162), its rear's own front
   // the Metal with S&W's slide cut for the Aimpoint ACRO (S&W's side and top photos of item 14792, laid on the threaded
@@ -133,13 +133,17 @@ var GSX_MP = {
   // 1.1 under the bore, checked on a render)
   // (the Subcompact's, item 12482's left photo: the ink from 71.35 to 78.8 and -1.2 to 1.45, its middle 0.65 further
   // forward and 0.8 lower than the drawn 9 mm slides')
-  markAt: { "smith-wesson-mp40-m2-compact": [73.75, -2.9], "smith-wesson-mp45-m2": [76.9, -2.1], "smith-wesson-mp10mm-m2": [75.7, -2.37], "smith-wesson-mp9-m2-compact-3-6": [78.75, -1.15] },
+  markAt: { "smith-wesson-mp40-m2-compact": [73.75, -2.9], "smith-wesson-mp45-m2": [76.9, -2.1], "smith-wesson-mp10mm-m2": [75.7, -2.37], "smith-wesson-mp9-m2-compact-3-6": [78.75, -1.15],
+    "smith-wesson-mp9-m2-compact-carry-comp": [79.05, -0.15] },
   // the calibre in the same slanted face on the left flat, beside the M&P logo (the logo is not drawn): each letter's
   // front end at its foot and its width against Barlow's, h the cap height, y the foot. The M&P10mm's "10MM" (item
   // 13387's left photo, each letter between its own ends there, as "M2.0" on that photo): 2.35 high where "M2.0" is
   // 2.5, its M's 17 % wider than Barlow's at that height and its 0 16 % narrower
   calL: { "smith-wesson-mp10mm-m2": { h: 2.35, y: -2.2, g: [["1", 125.19, 1], ["0", 123.16, 0.84], ["M", 121.12, 1.17], ["M", 118.1, 1.17]] } },
   spec: { "smith-wesson-mp9-m2-spec-series-metal": 1 },
+  // the Performance Center M&P9 M2.0 Compact Carry Comp (S&W's item 13989): the 4 in Compact's polymer frame (k4) under
+  // the Performance Center's own ported slide (GSX_MPCC), its nose 1.5 mm further forward (len)
+  cc: { "smith-wesson-mp9-m2-compact-carry-comp": 1 },
   // the optic cut and its cover plate (S&W's side photos of items 13564, 13194 and 14162, both sides, and 13194's top
   // photo): the plate from 17.9 to 68.35 mm (its ends at 16.9 to 18.45 and 67.6 to 69.4 on the six side photos, 17.75
   // to 18.15 and 68.15 to 68.45 across the top photo; it had been drawn 17.15 to 62.85), its joint with the chamfers
@@ -288,6 +292,223 @@ var GSX_MPSC = {
   // the barrel's end inside it: full size to the shoulder, the threads to the muzzle, 4.8 in from the breech face
   bbl: { x0: 180.2, rb: 7.0, xs: 184.4, rt: 5.9, xm: 193.9, bore: 4.5 }
 };
+// the Performance Center M&P9 M2.0 Compact Carry Comp's own slide (S&W's photos of item 13989: both sides, the top and
+// the three-quarter ones, shape only), on the 4 in Compact's frame (GSX_MP.k4). The side photos laid on the app's frame
+// by its three pins (their own maps read the pins 1.1 to 1.7 mm back: x here = x on the photo's map + 0.68 + 0.00458
+// (x + 1.29)); heights read on the photos rectified to the slide's top and foot; the top photo's x moved 3.25 mm
+// forward from the ports' front wall, the hood's front and the right photo's dips over the top cuts (1.6 over the
+// nose, where the Power-Port lines up so). All mm, x from the rear face's foot, y from the bore, z to the right
+var GSX_MPCC = {
+  // (the slide's own settings over S&W's, gsxMpSl: the front sight's dovetail from 153.7 to 160.7 under the sight's
+  // base on both side photos and the top one, 7 mm further back than the 4 in Compact's)
+  ov: { sl: { fd: [25.4, 18.4, 9.35] } },
+  // the nose block: ahead of its edge (p: the right photo's line, the same on the left) the section is its own (sec,
+  // across and up): the sides 10.7 out (the top photo: 10.5 to 10.8) and upright to 9.15 (both side photos' dark line
+  // under the top's band there, where the slide's own is at 7.9), a shallow chamfer up to the top flat, whose edge
+  // stands 7.0 out (the top photo's band from 7.0 to the side, ahead of and behind the Power-Port alike); behind and
+  // under it the slide's own section with the relief
+  nose: { er: 0.3, sec: [[-10.7, -13], [10.7, -13], [10.7, 9.15, 0.5], [7.2, 10.5, 1.2], [-7.2, 10.5, 1.2], [-10.7, 9.15, 0.5]],
+    p: [[156.4, 12], [156.4, 8], [156.2, 7], [156, 6], [156, 4], [156.3, 3], [157, 2], [157.85, 1], [158.8, 0], [159.3,
+    -0.5], [160.4, -1.8], [161.4, -2.65], [162.4, -3.15], [163.4, -3.3], [169.4, -3.35], [171.4, -3.85], [172.4,
+    -4.1], [173.4, -4.6], [174.4, -5.2], [175.4, -5.95], [176.4, -7.05], [177.4, -8.05], [181, -9], [181, 12]] },
+  // the scoop under the block (both side photos alike: down every column from the block's lower edge to the slide's
+  // foot the skirt turns away from 164.2, darkest at 168, and faces the camera again from 172.2; past the block's edge the
+  // top photo shows a matte band from 161 to 171; the front three-quarter photos show the block's lower edge
+  // standing proud all the way round to the nose, and the lip's top lit under it): the skirt ramps in over ramp to a
+  // floor w out, 0.5 mm outside the slide's room over the frame (its depth not measured: the side photos cannot show
+  // it); over the lip the floor stops at its top (ly: its face lit from -10.5 on both side photos), the skirt below
+  // flush with the lip's face
+  scoop: { ramp: [164.2, 172.2], w: 9.7, ly: -10.5, rf: 0.4 },
+  // the rear pocket: a flat floor d deep inside its outline (both side photos), the floor's edge rounded rf
+  pocket: { d: 0.6, rf: 0.3,
+    p: [[7.06, 2.2, 1.2], [9.22, 2.95], [10.73, 2.9], [12.24, 1.9], [13.41, 0.5], [14.82, -1], [16.16, -2.5], [16.83, -4,
+    1], [16.36, -5.6], [15.65, -6.3], [13.75, -6.75], [9.22, -6.8], [7.62, -6.4, 0.8], [7.06, -4], [7.01, 0]] },
+  // the rear's three wave-shaped channels, 6.1 mm apart (traced at every 0.5 mm of height on both side photos; their
+  // tops running out in a round tip on the chamfer, open at the foot), d deep along the surface, floor corners rf
+  chan: { d: 0.6, rf: 0.3, p: [
+    [[13.03, -13], [14.92, -11], [15.39, -10.5], [15.88, -10], [16.34, -9.5], [16.8, -9], [17.26, -8.5], [17.72, -8], [18.18, -7.5], [18.63, -7], [19.05, -6.5], [19.37, -6], [19.59, -5.5], [19.77, -5], [19.83, -4.5], [19.82, -4], [19.75, -3.5], [19.6, -3], [19.36, -2.5], [19.01, -2], [18.62, -1.5], [18.14, -1], [17.6, -0.5], [17.07, 0], [16.6, 0.5], [16.12, 1], [15.65, 1.5], [15.18, 2], [14.72, 2.5], [14.34, 3], [14.11, 3.5], [14.03, 4], [14.09, 4.5], [14.26, 5], [14.54, 5.5], [14.87, 6], [15.37, 6.5], [15.95, 7], [16.56, 7.5], [17.11, 8], [17.96, 8.6, 0.5], [18.27, 8], [17.96, 7.5], [17.68, 7], [17.39, 6.5], [17.09, 6], [16.77, 5.5], [16.47, 5], [16.24, 4.5], [16.13, 4], [16.18, 3.5], [16.28, 3], [16.53, 2.5], [16.87, 2], [17.33, 1.5], [17.79, 1], [18.3, 0.5], [18.72, 0], [19.01, -0.5], [19.62, -1], [20.14, -1.5], [20.61, -2], [21.11, -2.5], [21.45, -3], [21.69, -3.5], [21.77, -4], [21.79, -4.5], [21.68, -5], [21.49, -5.5], [21.14, -6], [20.7, -6.5], [20.27, -7], [19.78, -7.5], [19.29, -8], [18.83, -8.5], [18.38, -9], [17.9, -9.5], [17.43, -10], [16.97, -10.5], [16.51, -11], [14.66, -13]],
+    [[19.13, -13], [21.02, -11], [21.49, -10.5], [21.97, -10], [22.44, -9.5], [22.9, -9], [23.36, -8.5], [23.82, -8], [24.27, -7.5], [24.73, -7], [25.15, -6.5], [25.47, -6], [25.69, -5.5], [25.87, -5], [25.93, -4.5], [25.92, -4], [25.85, -3.5], [25.7, -3], [25.46, -2.5], [25.11, -2], [24.72, -1.5], [24.23, -1], [23.7, -0.5], [23.17, 0], [22.7, 0.5], [22.21, 1], [21.75, 1.5], [21.28, 2], [20.82, 2.5], [20.44, 3], [20.2, 3.5], [20.12, 4], [20.18, 4.5], [20.36, 5], [20.64, 5.5], [20.97, 6], [21.47, 6.5], [22.04, 7], [22.66, 7.5], [23.21, 8], [24.06, 8.6, 0.5], [24.36, 8], [24.06, 7.5], [23.78, 7], [23.49, 6.5], [23.19, 6], [22.87, 5.5], [22.57, 5], [22.33, 4.5], [22.22, 4], [22.27, 3.5], [22.37, 3], [22.63, 2.5], [22.97, 2], [23.43, 1.5], [23.89, 1], [24.39, 0.5], [24.82, 0], [25.11, -0.5], [25.72, -1], [26.24, -1.5], [26.7, -2], [27.21, -2.5], [27.55, -3], [27.79, -3.5], [27.87, -4], [27.89, -4.5], [27.78, -5], [27.59, -5.5], [27.24, -6], [26.79, -6.5], [26.36, -7], [25.88, -7.5], [25.39, -8], [24.93, -8.5], [24.47, -9], [24, -9.5], [23.53, -10], [23.07, -10.5], [22.61, -11], [20.76, -13]],
+    [[25.23, -13], [27.12, -11], [27.59, -10.5], [28.07, -10], [28.53, -9.5], [28.99, -9], [29.46, -8.5], [29.92, -8], [30.37, -7.5], [30.82, -7], [31.25, -6.5], [31.57, -6], [31.79, -5.5], [31.97, -5], [32.03, -4.5], [32.02, -4], [31.95, -3.5], [31.8, -3], [31.56, -2.5], [31.21, -2], [30.81, -1.5], [30.33, -1], [29.8, -0.5], [29.27, 0], [28.79, 0.5], [28.31, 1], [27.85, 1.5], [27.38, 2], [26.92, 2.5], [26.53, 3], [26.3, 3.5], [26.22, 4], [26.28, 4.5], [26.45, 5], [26.73, 5.5], [27.07, 6], [27.57, 6.5], [28.14, 7], [28.75, 7.5], [29.31, 8], [30.16, 8.6, 0.5], [30.46, 8], [30.16, 7.5], [29.88, 7], [29.59, 6.5], [29.29, 6], [28.96, 5.5], [28.66, 5], [28.43, 4.5], [28.32, 4], [28.37, 3.5], [28.47, 3], [28.72, 2.5], [29.07, 2], [29.53, 1.5], [29.99, 1], [30.49, 0.5], [30.91, 0], [31.21, -0.5], [31.82, -1], [32.34, -1.5], [32.8, -2], [33.3, -2.5], [33.65, -3], [33.89, -3.5], [33.97, -4], [33.99, -4.5], [33.88, -5], [33.69, -5.5], [33.33, -6], [32.89, -6.5], [32.46, -7], [31.98, -7.5], [31.49, -8], [31.02, -8.5], [30.57, -9], [30.1, -9.5], [29.63, -10], [29.17, -10.5], [28.7, -11], [26.86, -13]]] },
+  // the narrow groove that closes the rear pattern ahead of them (w each side of its line, d deep)
+  groove: { w: 0.3, d: 0.45, rf: 0.2,
+    p: [[35.44, 7.7], [34.74, 7], [34.04, 6.5], [33.44, 6], [32.93, 5.5], [32.73, 4], [33.18, 3], [34.14, 2], [36.04, 0],
+    [37.95, -2], [38.59, -4], [38.03, -6], [36.34, -8], [34.39, -10], [33.4, -11], [32.93, -11.5], [31.55, -13]] },
+  // the front fins: an upper field (up) and a lower one (lo) cut d along the surface, the six upper ribs and the six
+  // lower blades left standing in them (both traced line by line at every 0.5 to 1 mm of height on the right photo,
+  // the left's the same): the fields' edges 0.3 outside the outer ribs' and blades' (the narrow grooves the photos
+  // show there), the upper field's foot over the lower's top, so the band between the rows is cut too and the blades'
+  // tops stand crisp (-3.54 to -3.84 on the photo, the ribs' rounded ends to -3.1); the band runs on under the nose
+  // block's rear edge, its depth easing out between ramp[0] and ramp[1] (the photos' shading)
+  field: { d: 0.6, rf: 0.3, ramp: [157.0, 162.0],
+    up: [[110.5, 9.8], [109.74, 9], [109.27, 8.5], [108.99, 8], [108.87, 7.5], [108.66, 7], [108.55, 6], [109.02, 5],
+    [109.92, 4], [110.93, 3], [111.94, 2], [112.97, 1], [113.99, 0], [114.91, -1], [115.44, -1.5], [115.88, -2],
+    [116.34, -2.5], [118.1, -4.4], [162.02, -4.4, 1], [162.02, -2.2, 1], [149.94, -2.2], [149.81, -2.5], [150.03,
+    -2], [150.11, -1.5], [150.06, -1], [149.44, 0], [148.42, 1], [147.39, 2], [146.38, 3], [145.38, 4], [144.36, 5],
+    [143.67, 6], [143.57, 7], [143.73, 7.5], [144.04, 8], [144.36, 8.5], [144.85, 9], [145.64, 9.8]],
+    lo: [[118.67, -4], [118.71, -4.5], [118.75, -5], [120.12, -6], [121.24, -7], [122, -8], [122.17, -9], [121.77, -10],
+    [121.3, -10.5], [120.65, -11], [118.72, -12.5], [155.55, -12.5], [156.82, -11], [157.24, -10.5], [157.71, -10],
+    [158.06, -9], [157.79, -8], [156.79, -7], [155.79, -6], [154.8, -5], [154.44, -4.5], [154.08, -4]],
+    ribs: [
+    [[112.23, 11], [110.35, 9], [109.87, 8.5], [109.59, 8], [109.47, 7.5], [109.26, 7], [109.15, 6], [109.62, 5], [110.53, 4], [111.53, 3], [112.55, 2], [113.57, 1], [114.6, 0], [115.51, -1], [116.04, -1.5], [116.48, -2], [116.95, -2.5], [117.5, -3.1, 1], [118.7, -3.1, 1], [119.04, -2.5], [119.32, -2], [119.39, -1.5], [119.39, -1], [118.83, 0], [117.87, 1], [116.85, 2], [115.85, 3], [114.86, 4], [113.85, 5], [113.06, 6], [112.93, 7], [113.05, 7.5], [113.32, 8], [113.65, 8.5], [114.06, 9], [115.71, 11]],
+    [[117.26, 11], [116.13, 9], [115.85, 8.5], [115.56, 8], [115.3, 7.5], [115.08, 7], [114.97, 6], [115.32, 5], [116.22, 4], [117.34, 3], [118.35, 2], [119.35, 1], [120.35, 0], [121.37, -1], [121.83, -1.5], [122.26, -2], [122.64, -2.5], [123.1, -3.1, 1], [124.88, -3.1, 1], [125.17, -2.5], [125.41, -2], [125.49, -1.5], [125.47, -1], [124.9, 0], [123.92, 1], [122.92, 2], [121.94, 3], [120.89, 4], [119.88, 5], [119.14, 6], [119.01, 7], [119.15, 7.5], [119.42, 8], [119.76, 8.5], [120.4, 9], [122.97, 11]],
+    [[123.29, 11], [122.21, 9], [121.94, 8.5], [121.63, 8], [121.38, 7.5], [121.18, 7], [121.05, 6], [121.41, 5], [122.33, 4], [123.4, 3], [124.44, 2], [125.42, 1], [126.43, 0], [127.46, -1], [127.87, -1.5], [128.34, -2], [128.77, -2.5], [129.29, -3.1, 1], [130.88, -3.1, 1], [131.22, -2.5], [131.5, -2], [131.59, -1.5], [131.55, -1], [130.98, 0], [130, 1], [128.97, 2], [128, 3], [126.96, 4], [125.95, 5], [125.19, 6], [125.08, 7], [125.21, 7.5], [125.48, 8], [125.82, 8.5], [126.52, 9], [129.33, 11]],
+    [[129.56, 11], [128.36, 9], [128.06, 8.5], [127.77, 8], [127.45, 7.5], [127.25, 7], [127.06, 6], [127.45, 5], [128.44, 4], [129.49, 3], [130.47, 2], [131.48, 1], [132.55, 0], [133.53, -1], [133.99, -1.5], [134.44, -2], [134.82, -2.5], [135.28, -3.1, 1], [136.94, -3.1, 1], [137.29, -2.5], [137.58, -2], [137.66, -1.5], [137.64, -1], [137.03, 0], [136.03, 1], [135.04, 2], [134.02, 3], [133.01, 4], [131.98, 5], [131.26, 6], [131.14, 7], [131.29, 7.5], [131.56, 8], [131.91, 8.5], [132.64, 9], [135.53, 11]],
+    [[135.92, 11], [134.48, 9], [134.11, 8.5], [133.82, 8], [133.55, 7.5], [133.33, 7], [133.21, 6], [133.49, 5], [134.5, 4], [135.51, 3], [136.56, 2], [137.56, 1], [138.55, 0], [139.59, -1], [140.06, -1.5], [140.47, -2], [140.94, -2.5], [141.49, -3.1, 1], [143.22, -3.1, 1], [143.46, -2.5], [143.66, -2], [143.75, -1.5], [143.71, -1], [143.09, 0], [142.06, 1], [141.11, 2], [140.07, 3], [139.05, 4], [138.01, 5], [137.3, 6], [137.22, 7], [137.35, 7.5], [137.64, 8], [138, 8.5], [138.76, 9], [141.77, 11]],
+    [[141.58, 11], [140.45, 9], [140.17, 8.5], [139.89, 8], [139.61, 7.5], [139.45, 7], [139.29, 6], [139.52, 5], [140.5, 4], [141.56, 3], [142.56, 2], [143.58, 1], [144.59, 0], [145.61, -1], [146.1, -1.5], [146.51, -2], [146.97, -2.5], [147.53, -3.1, 1], [148.94, -3.1, 1], [149.2, -2.5], [149.42, -2], [149.5, -1.5], [149.45, -1], [148.84, 0], [147.82, 1], [146.79, 2], [145.78, 3], [144.77, 4], [143.76, 5], [143.07, 6], [142.96, 7], [143.13, 7.5], [143.44, 8], [143.76, 8.5], [144.25, 9], [146.22, 11]]],
+    blades: [
+    [[119.26, -3.76, 0.4], [123.18, -3.76, 0.4], [123.72, -4.5], [124.08, -5], [125.09, -6], [126.13, -7], [127.04, -8], [127.32, -9], [126.88, -10], [126.5, -10.5], [125.9, -11], [124.09, -12.5], [119.33, -12.5], [121.26, -11], [121.9, -10.5], [122.37, -10], [122.77, -9], [122.6, -8], [121.84, -7], [120.72, -6], [119.36, -5], [119.32, -4.5]],
+    [[124.53, -3.72, 0.4], [129.12, -3.72, 0.4], [129.76, -4.5], [130.18, -5], [131.19, -6], [132.23, -7], [133.16, -8], [133.4, -9], [132.99, -10], [132.61, -10.5], [131.98, -11], [130.12, -12.5], [125.69, -12.5], [127.37, -11], [127.94, -10.5], [128.35, -10], [128.65, -9], [128.37, -8], [127.54, -7], [126.5, -6], [125.56, -5], [125.15, -4.5]],
+    [[130.89, -3.79, 0.4], [135.27, -3.79, 0.4], [135.85, -4.5], [136.26, -5], [137.29, -6], [138.29, -7], [139.25, -8], [139.5, -9], [139.13, -10], [138.61, -10.5], [138.11, -11], [136.61, -12.5], [131.6, -12.5], [133.47, -11], [134.09, -10.5], [134.46, -10], [134.76, -9], [134.46, -8], [133.58, -7], [132.58, -6], [131.66, -5], [131.34, -4.5]],
+    [[137.17, -3.84, 0.4], [141.42, -3.84, 0.4], [141.94, -4.5], [142.33, -5], [143.37, -6], [144.37, -7], [145.35, -8], [145.6, -9], [145.23, -10], [144.75, -10.5], [144.22, -11], [142.62, -12.5], [137.94, -12.5], [139.6, -11], [140.15, -10.5], [140.54, -10], [140.84, -9], [140.57, -8], [139.68, -7], [138.68, -6], [137.66, -5], [137.45, -4.5]],
+    [[143.29, -3.72, 0.4], [147.51, -3.72, 0.4], [148.06, -4.5], [148.41, -5], [149.44, -6], [150.5, -7], [151.4, -8], [151.68, -9], [151.32, -10], [150.85, -10.5], [150.35, -11], [148.84, -12.5], [144.05, -12.5], [145.71, -11], [146.26, -10.5], [146.67, -10], [146.96, -9], [146.67, -8], [145.76, -7], [144.74, -6], [143.65, -5], [143.51, -4.5]],
+    [[149.11, -3.54, 0.4], [153.14, -3.54, 0.4], [153.83, -4.5], [154.2, -5], [155.19, -6], [156.18, -7], [157.19, -8], [157.46, -9], [157.11, -10], [156.64, -10.5], [156.21, -11], [154.95, -12.5], [149.88, -12.5], [151.74, -11], [152.37, -10.5], [152.75, -10], [153.01, -9], [152.78, -8], [151.88, -7], [150.82, -6], [149.85, -5], [149.59, -4.5]]] },
+  // the three ports each side through the nose block's walls: stadiums r across from a (the first's lower centre) to
+  // b (its upper), leaning forward, p apart (both side photos)
+  ports: { a: [161.9, 1.2], b: [163.0, 5.8], r: 1.8, p: 4.975, n: 3, z: 4.0 },
+  // the Power-Port: a trough across the top inside a stadium (tr: from, to, half width across; the top photo: its
+  // ends round to 10.2 each side, over the block's chamfers), its floor's depth by x (both side photos' dip in the
+  // outline, 1.2 to 1.4 deep at 168 to 169 where the chamfers are cut away), the wall rounded rf into it; a hole
+  // through its floor into the barrel's room (from, to, half width across: the top photo, its ends round)
+  pp: { tr: [163.7, 172.0, 10.2], rf: 0.8, hole: [164.7, 170.6, 4.3],
+    tab: [[162.84, 0], [163.75, 0.12], [164.67, 0.4], [165.58, 0.8], [166.48, 1.11], [167.39, 1.33], [168.3, 1.48], [168.75,
+    1.51], [169.21, 1.49], [170.11, 1.27], [171.02, 0.86], [171.93, 0.17], [172.38, 0.05]] },
+  // the flat bands across the top (the top photo): each between two lines x = a + k s sqrt(z^2 + c^2) (k 1: pointing
+  // back, -1: forward), cut down to y; the window over the barrel between them, through into the barrel's room, its
+  // rounded tips at 117.45 and 139.75
+  bands: { s: 0.735, c: 0.7, y: 10.2, b: [[105.47, 109.17, 1], [111.14, 114.86, 1], [142.46, 146.22, -1], [148.21, 152, -1]] },
+  win: { p: [[117.23, 0, 0.9], [120.6, -4.58, 1.5], [136.6, -4.58, 1.5], [139.97, 0, 0.9], [136.6, 4.58, 1.5], [120.6, 4.58, 1.5]] },
+  // the front sight: a black blade from x0 to x1 (both side photos: 150.45 to 161.8), hw each side, its top falling
+  // from 14.15 to 13.9, the front corner rounded rf; its base filling the dovetail; on its
+  // upright rear face a yellow-green ring round a tritium lamp (height, ring's radius, lamp's: the side photos and the
+  // top one, where it reads 220/234/50)
+  fs: { x0: 150.45, x1: 161.8, hw: 1.85, top: [14.15, 13.9], rf: 2.0, dot: [12.0, 0.62, 0.3] },
+  // the rear sight: S&W's blacked-out steel block on the standard dovetail (both side photos, the top one and the two
+  // three-quarter ones): the rear face upright at xr and serrated across (teeth 0.15 deep, 0.4 apart: the rear
+  // three-quarter photo shows eleven or so; their pitch the Metal's), the front at xf, the top falling from y0 to y1;
+  // its sides sloping in from hb out at the slide's top (kt per mm up: 5.6 at the top, the top photo's outer edges);
+  // a square notch nh each side down to fl with its floor's corners rounded nr (the rear three-quarter photo); a tab
+  // at the foot on to the dovetail's front (14.8) up to 11.7; the set screw's head in a counterbore in the notch's
+  // floor (x, bore's radius, depth, head's radius); no dots
+  rs: { xr: 4.4, xf: 14.1, y0: 15.2, y1: 14.85, hb: 8.5, kt: 0.617, nh: 2.1, fl: 12.5, nr: 1.2, tab: 11.7, scr: [11.9, 2.05, 1.0, 1.8] }
+};
+// a signed distance raster of several closed outlines ([x, y, corner radius] points, rr where none is given)
+function gsxMpCcShape(loops, rr, cs) {
+  return GSXS.shape(loops.map(function (L) { return GSXS.fillet(L.map(function (p) { return [p[0], p[1], p.length > 2 ? p[2] : rr]; })); }), cs);
+}
+// the slide's section with the Carry Comp's nose block: ahead of the block's edge the box, elsewhere the section (sd);
+// the block's edge rounded er (its edge meshed in steps where it stood square over the scoop)
+function gsxMpCcNose(C, sd) {
+  var B = C.nose, pn = gsxShape(B.p, 0.4, 0.1), ns = gsxShape(B.sec, 0, 0.05), er = B.er;
+  return function (x, y, z) {
+    var p = pn.d(x, y);
+    return Math.min(Math.max(sd(x, y, z), -p), gsxMpCcRmax(ns.d(z, y), p, er));
+  };
+}
+// a rounded intersection of two fields (the cut's floor corners rounded rf), and a cut d deep along the surface (s:
+// the slide's distance) inside an outline (a: its distance)
+function gsxMpCcRmax(a, b, rf) {
+  var u = a + rf, v = b + rf, c1 = Math.max(u, 0), c2 = Math.max(v, 0);
+  return Math.sqrt(c1 * c1 + c2 * c2) + Math.min(Math.max(u, v), 0) - rf;
+}
+function gsxMpCcCut(a, s, d, rf) { return gsxMpCcRmax(a, -d - s, rf); }
+// the Carry Comp's cuts that follow the surface (taken off with the rows' small blend): the rear pocket, channels and
+// groove, the front fields round their ribs and blades, the bands over the top and the Power-Port's trough; all on the
+// flanks (over 5.5 out) but the last two
+function gsxMpCcRows(C, sd, ch) {
+  var hw = GSX_PS.hw, cut = gsxMpCcCut, fl = function (z) { return 5.5 - Math.abs(z); }, out = [];
+  var bx = function (b) { return [b[0] - 0.5, b[1] - 0.5, -hw - 1, b[2] + 0.5, b[3] + 0.5, hw + 1]; };
+  var P = C.pocket, ps = gsxShape(P.p, 0.3, 0.05);
+  out.push({ f: function (x, y, z) { return Math.max(cut(ps.d(x, y), sd(x, y, z), P.d, P.rf), fl(z)); }, b: bx(ps.b) });
+  var K = C.chan, ks = gsxMpCcShape(K.p, 0.15, 0.05);
+  out.push({ f: function (x, y, z) { return Math.max(cut(ks.d(x, y), sd(x, y, z), K.d, K.rf), fl(z)); }, b: bx(ks.b) });
+  // (the groove: the distance to its line)
+  var G = C.groove, gp = G.p, gb = [1e9, 1e9, -1e9, -1e9];
+  gp.forEach(function (q) { gb = [Math.min(gb[0], q[0]), Math.min(gb[1], q[1]), Math.max(gb[2], q[0]), Math.max(gb[3], q[1])]; });
+  var gd = function (x, y) {
+    var d = 1e9;
+    for (var i = 0; i < gp.length - 1; i++) {
+      var a = gp[i], b = gp[i + 1], ux = b[0] - a[0], uy = b[1] - a[1], t = ((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy);
+      t = t < 0 ? 0 : t > 1 ? 1 : t; d = Math.min(d, Math.hypot(x - a[0] - t * ux, y - a[1] - t * uy));
+    }
+    return d - G.w;
+  };
+  out.push({ f: function (x, y, z) { return Math.max(cut(gd(x, y), sd(x, y, z), G.d, G.rf), fl(z)); }, b: bx([gb[0] - 1, gb[1] - 1, gb[2] + 1, gb[3] + 1]) });
+  var Fd = C.field, fu = gsxShape(Fd.up, 0.3, 0.08), fo = gsxShape(Fd.lo, 0.3, 0.08), is = gsxMpCcShape(Fd.ribs.concat(Fd.blades), 0.2, 0.08);
+  var dep = function (x) { var t = (x - Fd.ramp[0]) / (Fd.ramp[1] - Fd.ramp[0]); t = t < 0 ? 0 : t > 1 ? 1 : t; return Fd.d * (1 - t * t * (3 - 2 * t)); };
+  out.push({ f: function (x, y, z) {
+    var a = Math.max(Math.min(fu.d(x, y), fo.d(x, y)), -is.d(x, y));
+    return Math.max(cut(a, sd(x, y, z), dep(x), Fd.rf), fl(z));
+  }, b: bx([Math.min(fu.b[0], fo.b[0]), Math.min(fu.b[1], fo.b[1]), Math.max(fu.b[2], fo.b[2]), Math.max(fu.b[3], fo.b[3])]) });
+  // (the bands: each line's distance across it, the chevron's slope s |z| / sqrt(z^2 + c^2))
+  var T = C.bands, c2 = T.c * T.c;
+  out.push({ f: function (x, y, z) {
+    var q = Math.sqrt(z * z + c2), g = T.s * Math.abs(z) / q, n = 1 / Math.sqrt(1 + g * g), d = 1e9;
+    for (var i = 0; i < T.b.length; i++) { var B = T.b[i], e = B[2] * T.s * q; d = Math.min(d, Math.max(B[0] + e - x, x - B[1] - e) * n); }
+    return Math.max(d, T.y - y);
+  }, b: [T.b[0][0] - 1, T.y - 0.5, -hw - 1, T.b[T.b.length - 1][1] + 1, GSX_MP.top + 1, hw + 1] });
+  // (the scoop under the block: the flank beyond its surface, the ramp's distance divided by its stretch, never inside
+  // the block's outline, the floor's corner under the block's edge rounded rf (square, it meshed in streaks); over the lip (from its rear face's top, xl) only above its top, and below that the skirt off to
+  // the lip's face)
+  var Sc = C.scoop, pn = gsxShape(C.nose.p, 0.4, 0.1), r0 = Sc.ramp[0], r1 = Sc.ramp[1], dw = hw - Sc.w;
+  var xl = ch ? ch.rear[ch.rear.length - 1][0] : 1e9, lw = ch ? ch.hz + 0.02 : hw;
+  out.push({ f: function (x, y, z) {
+    var t = (x - r0) / (r1 - r0); t = t < 0 ? 0 : t > 1 ? 1 : t;
+    var w = hw - dw * t * t * (3 - 2 * t), g = 6 * t * (1 - t) * dw / (r1 - r0), az = Math.abs(z), bl = -pn.d(x, y);
+    return Math.min(Math.max(gsxMpCcRmax((w - az) / Math.sqrt(1 + g * g), bl, Sc.rf), Math.min(x - xl, Sc.ly - y)), Math.max(lw - az, y - Sc.ly, xl - x, bl));
+  }, b: [r0 - 0.5, GSX_PS.bot - 1.5, -hw - 1, 182, 0, hw + 1] });
+  var Pp = C.pp, tp = gsxTab(Pp.tab), Tr = Pp.tr, tx = (Tr[0] + Tr[1]) / 2, tr = (Tr[1] - Tr[0]) / 2, top = GSX_MP.top;
+  out.push({ f: function (x, y, z) {
+    var a = Math.hypot(x - tx, Math.max(Math.abs(z) - Tr[2] + tr, 0)) - tr;
+    return gsxMpCcRmax(a, top - tp(x) - y, Pp.rf);
+  }, b: [Tr[0] - 0.5, top - 2.5, -Tr[2] - 0.5, Tr[1] + 0.5, top + 1, Tr[2] + 0.5] });
+  return out;
+}
+// the Carry Comp's cuts through the walls (taken off with the cuts' blend): the side ports, the Power-Port's hole and
+// the window over the barrel (as the Spec Series')
+function gsxMpCcCuts(C, sd) {
+  var hw = GSX_PS.hw, Q = C.ports, ax = Q.b[0] - Q.a[0], ay = Q.b[1] - Q.a[1], l2 = ax * ax + ay * ay, out = [];
+  out.push({ f: function (x, y, z) {
+    var d = 1e9;
+    for (var i = 0; i < Q.n; i++) {
+      var px = x - Q.a[0] - i * Q.p, py = y - Q.a[1], t = (px * ax + py * ay) / l2;
+      t = t < 0 ? 0 : t > 1 ? 1 : t; d = Math.min(d, Math.hypot(px - t * ax, py - t * ay) - Q.r);
+    }
+    return Math.max(d, Q.z - Math.abs(z));
+  }, b: [Q.a[0] - Q.r - 0.5, Q.a[1] - Q.r - 0.5, -hw - 1, Q.b[0] + (Q.n - 1) * Q.p + Q.r + 0.5, Q.b[1] + Q.r + 0.5, hw + 1] });
+  var H = C.pp.hole, hx = (H[0] + H[1]) / 2, hr = (H[1] - H[0]) / 2;
+  out.push({ f: function (x, y, z) { return Math.max(Math.hypot(x - hx, Math.max(Math.abs(z) - H[2] + hr, 0)) - hr, 5.5 - y); }, b: [H[0] - 0.5, 5.0, -H[2] - 0.5, H[1] + 0.5, 14, H[2] + 0.5] });
+  var ws = gsxShape(C.win.p, 0, 0.05);
+  out.push({ f: function (x, y, z) { return Math.max(ws.d(x, z), 5.5 - y); }, b: [ws.b[0] - 0.5, 5.0, ws.b[1] - 0.5, ws.b[2] + 0.5, 14, ws.b[3] + 0.5] });
+  return out;
+}
+// the Carry Comp's rear sight (GSX_MPCC.rs), drawn as the Metal's (gsxMpRearM) to its own measures
+function gsxMpCcRear() {
+  var d = GSX_MP.rd, R = GSX_MPCC.rs, kn = Math.sqrt(1 + R.kt * R.kt), y0 = R.y0, y1 = R.y1, yb = 10.25;
+  var p = [[d[1], d[2]], [d[1], R.tab, 0.3], [R.xf, R.tab, 0.3], [R.xf, y1 - 0.6, 0.5], [R.xf - 0.6, y1, 0.5], [R.xr + 0.6, y0, 0.5], [R.xr, y0 - 0.5, 0.3]];
+  for (var yy = y0 - 0.9; yy > 11.0; yy -= 0.4) p.push([R.xr, yy, 0.02], [R.xr + 0.15, yy - 0.2, 0.02]);
+  p.push([R.xr, yb, 0.05], [d[0], yb], [d[0], d[2]]);
+  var sh = gsxShape(p.reverse(), 0, 0.05), S = R.scr, nr = R.nr, n0 = R.nh - nr, f0 = R.fl + nr;
+  var cb = GSXS.cyl("y", R.fl - S[2], 17, S[0], 0, S[1], 0);
+  var body = { f: function (x, y, z) {
+    var az = Math.abs(z), side = Math.max((az - R.hb + R.kt * (y - 10.5)) / kn, az - R.hb - 0.25 * R.kt);
+    var v = gsxSdRmax(sh.d(x, y), side, 0.35), qz = az - n0, qy = f0 - y;
+    v = Math.max(v, -(qz > 0 && qy > 0 ? Math.hypot(qz, qy) - nr : Math.max(qz, qy) - nr));
+    return Math.max(v, -cb.f(x, y, z));
+  }, b: [R.xr - 0.5, d[2] - 0.5, -R.hb - 0.6, d[1] + 0.5, y0 + 0.5, R.hb + 0.6] };
+  return gsxPart().sdf("black", body, 0.1, { lip: 1.0 }).out().concat(gsxCsxHead(S[0], 0, S[3], R.fl - S[2], R.fl - 0.15, 0.3, 0.6));
+}
+// the Carry Comp's front sight (GSX_MPCC.fs) on its own dovetail, L the slide's nose
+function gsxMpCcFront(L) {
+  var F = GSX_MPCC.fs, d = GSX_MPCC.ov.sl.fd, D = F.dot, b = new U(), x0 = L - d[0], x1 = L - d[1];
+  // (the base fills the dovetail to the slide's own surfaces, its section and the nose block's: no notch shows in
+  // either side photo's outline over it)
+  var nz = gsxMpCcNose(GSX_MPCC, gsxMpDeckFill(x0, x1, d[2], null, 0.2));
+  var base = gsxPart().sdf("black", { f: function (x, y, z) { return Math.max(nz(x, y, z), x0 - x, x - x1, d[2] - y); }, b: [x0 - 0.5, d[2] - 0.5, -12, x1 + 0.5, 11, 12] }, 0.1, { lip: 1.0 }).out();
+  // (its foot 0.4 under the slide's top, under the fourth band's tip)
+  b.add("black", q(N([[F.x0, 10.1], [F.x1, 10.1], [F.x1, F.top[1], F.rf], [F.x0, F.top[0], 0.3]], 0.2), -F.hw, F.hw, 0.3, 1));
+  var dot = new U().add("gsxFiberG", le(D[1], F.x0 - 0.03, F.x0 + 0.4, D[0], 0, 24)).add("tritium", le(D[2], F.x0 - 0.05, F.x0 + 0.4, D[0], 0, 16)).build();
+  return base.concat(b.build(), dot);
+}
 // the letter M for the lettering face (Barlow Regular, as the rest of GSX_GKF; tools/gkfont.py)
 GSX_GKF.M = [715, [[[560, 700, 612, 700, 620, 698, 622, 690, 622, 10, 620, 2, 612, 0, 561, 0, 554, 2, 551, 10, 551, 566, 550, 568, 549, 570, 547, 570, 546, 568, 383, 318, 378, 313, 371, 311, 345, 311, 338, 312, 333, 317, 170, 565, 169, 567, 167, 567, 166, 566, 165, 563, 165, 10, 162, 2, 155, 0, 104, 0, 96, 2, 94, 10, 94, 690, 96, 698, 104, 700, 156, 700, 163, 698, 168, 694, 356, 409, 358, 407, 360, 407, 362, 409, 552, 694, 556, 698]]]];
 GSX_GKM.mp = [GSX_MP.mark.h, 1.0];
@@ -296,7 +517,7 @@ GSX_GKM.mp = [GSX_MP.mark.h, 1.0];
 // null for anything else
 function gsxMpInfo(id) {
   var m = /^smith-wesson-mp(9|40|45|10mm)-m2(?:-|$)/.exec(id || "");
-  if (!m || (/metal|carry-comp/.test(id) && !GSX_MP.metal[id])) return null;
+  if (!m || (/metal|carry-comp/.test(id) && !GSX_MP.metal[id] && !GSX_MP.cc[id])) return null;
   return { c: m[1], hood: GSX_MP.hoodL[m[1]] ? m[1] : "" };
 }
 function gsxMpTry(k, fn) { try { return fn(); } catch (e) { gsxRErr("gsxMp " + k, e); return null; } }
@@ -374,6 +595,11 @@ var GSX_MPLIP = { yb: -22.0, hz: 10.2, rb: 6.0, rp: 0.8,
   // the nose down to -19
   frontK: [[-0.9, -10.0], [-0.55, -11.5, 0.4], [-0.3, -13.3], [-0.45, -16.0], [-0.55, -18.0], [-0.81, -20.0], [-1.15, -21.0], [-1.7, -22.0, 0.5]],
   frontC: [[-0.9, -10.0], [-0.55, -11.5, 0.4], [-0.3, -13.3], [-0.15, -17.0], [-0.15, -19.0], [-0.28, -20.0], [-0.42, -21.0], [-0.9, -22.0, 0.4]],
+  // the Carry Comp's (item 13989, both side photos' outlines against their nose at 179.14: 0.30 and 0.22 behind it from
+  // its top to -13, 0.18 at -14, the rod's head in front of it from -14 to -18.5, then 0.32 at -20, 0.44 at -21 and 0.63
+  // at -22 on both), its top under the scoop (GSX_MPCC.scoop), the rod's head flush with the nose (both photos' outlines
+  // 179.10 to 179.18 across it)
+  frontCC: [[-0.25, -10.0], [-0.25, -11.5, 0.3], [-0.22, -13.3], [-0.2, -17.0], [-0.22, -19.0], [-0.32, -20.0], [-0.44, -21.0], [-0.63, -22.0, 0.4]],
   // the M&P45's (item 11523, both sides): 1.0 behind the nose from -10 to -15.5, sloping back below into its foot
   front45: [[-1.2, -10.0], [-1.0, -11.5, 0.4], [-1.0, -13.3], [-1.0, -15.5], [-1.3, -17.0], [-1.45, -18.5], [-1.65, -19.5], [-2.0, -20.5], [-2.5, -21.2], [-3.1, -22.0, 0.6]] };
 // the lip's front at height y (x from the muzzle), from its front list
@@ -554,7 +780,7 @@ function gsxMpSl(ov) {
 // fr: the front rows' distances behind the nose and counts ({ u: [b, n], l: [b, n] }), else the full size's; pl: a
 // plain slide's own front row and rear dovetail (GSX_MPPL); ch: S&W's lip in front of the frame's seam (gsxMpLipFor:
 // GSX_MPLIP with the frame table's front and rear), else the platform's short chin inside the dust cover
-function gsxMpSlide(N, optic, fr, ac, sp, pl, ch, ov) {
+function gsxMpSlide(N, optic, fr, ac, sp, pl, ch, ov, cc) {
   var S = GSXS, P = GSX_PS, M = gsxMpSl(ov), hw = P.hw, top = M.top, bot = P.bot, sm = gsxGkSmax, ins = gsxMpInset(N, M.bev);
   var cm = M.chM, sec = gsxShape([[-hw, bot, 0.45], [hw, bot, 0.45], [hw, M.chY, 0.6], [cm[0], cm[1], cm[2]], [M.chZ, top, 1.2], [-M.chZ, top, 1.2],
     [-cm[0], cm[1], cm[2]], [-hw, M.chY, 0.6]], 0, 0.2);
@@ -568,6 +794,8 @@ function gsxMpSlide(N, optic, fr, ac, sp, pl, ch, ov) {
     var i = ins(x, y), r = rel(x, y), m = Math.max(i, r[0]), a = sec.d(Math.abs(z), y), g = Math.max(r[1], 0.35);
     return m > 0 ? Math.max(a, (Math.abs(z) + m - hw) / Math.sqrt(1 + g * g)) : a;
   };
+  // (the Carry Comp's nose block: GSX_MPCC.nose)
+  if (cc) sd = gsxMpCcNose(cc, sd);
   var body = { f: function (x, y, z) { return sm(sd(x, y, z), side.d(x, y), 0.6); }, b: [M.rear[0] - 0.8, bot - 0.8, -hw - 0.6, N + 0.6, top + 0.6, hw + 0.6] };
   var cY = ch ? ch.yb : P.chinY, cz = ch ? ch.hz : P.chinZ, cr = ch ? ch.rb : 3.4;
   var cs = gsxShape([[-cz, cY, cr], [cz, cY, cr], [cz, bot + 1.2, 0], [-cz, bot + 1.2, 0]], 0, 0.2);
@@ -613,7 +841,8 @@ function gsxMpSlide(N, optic, fr, ac, sp, pl, ch, ov) {
   // (the Spec Series' front floors: the surface with the relief's edge rounded)
   var relF = sp ? gsxMpReliefF(N, 1.2) : null;
   var sdP = function (x, y, z) { return Math.max(sec.d(Math.abs(z), y), Math.abs(z) + Math.max(ins(x, y), relF(x, y)) - hw); };
-  var soft = sp ? [gsxMpRowS(sp.rear, sd), gsxMpRowS(sp.front, sd, sdP)] : [
+  // (the Carry Comp's own rows: GSX_MPCC)
+  var soft = sp ? [gsxMpRowS(sp.rear, sd), gsxMpRowS(sp.front, sd, sdP)] : cc ? gsxMpCcRows(cc, sd, ch) : [
     row(R.x0, R.n, function (y) { return R.lean * (y - R.yc) + R.A * Math.sin(wv * (y - R.ph)); }, function (y) { return R.lean + R.A * wv * Math.cos(wv * (y - R.ph)); }, bot - 2, R.top, true, null, R.p)
   ].concat(pl ? [
     // (a plain slide's one row of round-topped scales, where the 4.25 in slide has them whatever its length)
@@ -647,6 +876,8 @@ function gsxMpSlide(N, optic, fr, ac, sp, pl, ch, ov) {
   else if (optic) cuts.push(S.box(M.deck.x0, M.deck.x1, M.deck.y, 13, -14, 14, 0.3));
   // the Spec Series' window over the barrel and the cuts in its nose
   if (sp) cuts.push.apply(cuts, gsxMpSpecCuts(sp));
+  // the Carry Comp's pocket, ports, window and top flats (GSX_MPCC)
+  if (cc) cuts.push.apply(cuts, gsxMpCcCuts(cc, sd));
   // the ejection port: through the right wall above its lower edge and over the top to just past the centre line, and
   // on over the top to port.left above the ledge (GSX_MP.port)
   var po = M.port, ps = gsxShape([[po.x0, po.y, po.r], [po.x1, po.y, po.rf || po.r], [po.x1, 30, 0], [po.x0, 30, 0]], 0, 0.2);
@@ -1305,17 +1536,20 @@ function gsxMpPost(res, t) {
   // the platform's slide is 4.5 mm longer than S&W's (its nose at 184.9 mm on the 4.25 in barrel, S&W's at 180.4)
   // (the front rows the frame table's: the Compact's and the Metal Compact's)
   var L = gsxMpLen(t, gsxMpBox(ps)[3]), op = !!slp.optic, fq = gsxMpQ(t).rows || null;
-  var ac = op ? GSX_MP.acro[t.firearmId] || null : null, nt = !!GSX_MP.night[t.firearmId], sp = GSX_MP.spec[t.firearmId] ? GSX_MPSP : null;
+  var ac = op ? GSX_MP.acro[t.firearmId] || null : null, nt = !!GSX_MP.night[t.firearmId], sp = GSX_MP.spec[t.firearmId] ? GSX_MPSP : null, cc = GSX_MP.cc[t.firearmId] ? GSX_MPCC : null;
   // (S&W's lip under the nose, in front of the seam the frame's dust cover then ends at: "l/" in its tag)
   // (the M&P45's own settings, GSX_MPX, its plain row further forward)
   var ox = GSX_MP.big[t.firearmId] ? GSX_MPX[GSX_MP.big[t.firearmId]] : null;
   // (the Subcompact's three scales: GSX_MP.plS)
   var plo = GSX_MP.plS[t.firearmId] || (ox && ox.pl) || null;
   var pl = !op && GSX_MP.plain[t.firearmId] ? (plo ? Object.assign({}, GSX_MPPL, plo) : GSX_MPPL) : null, l5 = !!GSX_MP.lip5[t.firearmId];
-  var ch = /l\/$/.test(gsxMpTag(t)) ? gsxMpLipFor(gsxMpQ(t), l5) : null;
+  // (the Carry Comp's own lip on the 4 in Compact's frame, its rod's head flush with the nose: GSX_MPLIP.frontCC)
+  var lq = /l\/$/.test(gsxMpTag(t)) ? gsxMpQ(t) : null;
+  if (lq && GSX_MP.cc[t.firearmId]) lq = Object.assign({}, lq, { lipF: "frontCC", rod: 0 });
+  var ch = lq ? gsxMpLipFor(lq, l5) : null;
   var ma = GSX_MP.markAt[t.firearmId] || null, cw = GSX_MP.calL[t.firearmId] || null;
   // (the Spec Series' slide carries no "M2.0": its photos show none on either side)
-  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" + (fq === GSX_MPFC.rows ? "" : fq.u.concat(fq.l).join(",")) : "") + (ac ? "/a" + ac.join(",") : "") + (sp ? "/s" : "") + (pl ? "/p" + (GSX_MP.plS[t.firearmId] ? pl.x0 + "," + pl.n : "") : "") + (ch ? "/lip" + ch.sig + "/h" + GSX_MPRH.hole + "," + GSX_MPRH.y : "") + (ma ? "/m" + ma.join(",") : "") + (cw ? "/w" : "") + (ox ? "/" + ox.wx.key + (ox.key ? "/" + ox.key : "") : ""), function () { return gsxMpSlide(L, op, fq, ac, sp, pl, ch, ox).concat(sp ? [] : gsxMpTry("marks", function () { return gsxMpMarks(L, ma, cw); }) || []); }));
+  put("slide", cache("slide/" + L + "/" + op + (fq ? "/c" + (fq === GSX_MPFC.rows ? "" : fq.u.concat(fq.l).join(",")) : "") + (ac ? "/a" + ac.join(",") : "") + (sp ? "/s" : "") + (cc ? "/cc" : "") + (pl ? "/p" + (GSX_MP.plS[t.firearmId] ? pl.x0 + "," + pl.n : "") : "") + (ch ? "/lip" + ch.sig + "/h" + GSX_MPRH.hole + "," + GSX_MPRH.y : "") + (ma ? "/m" + ma.join(",") : "") + (cw ? "/w" : "") + (ox ? "/" + ox.wx.key + (ox.key ? "/" + ox.key : "") : ""), function () { return gsxMpSlide(L, op, fq, ac, sp, pl, ch, ox || (cc && cc.ov), cc).concat(sp ? [] : gsxMpTry("marks", function () { return gsxMpMarks(L, ma, cw); }) || []); }));
   // an optic's plate follows S&W's cut (gsxMpPlatePost, after the app's gsxFitAssemble)
   res.gsxMpDeck = op && !ac ? GSX_MP.deck : null;
   put("extractor", ox ? cache("extractor/" + ox.wx.key, function () { return gsxMpExtractor(ox); }) : cache("extractor", gsxMpExtractor));
@@ -1327,11 +1561,12 @@ function gsxMpPost(res, t) {
   var si = Ko(t, "sights"), mt = !!GSX_MP.metal[t.firearmId];
   if ((op || pl) && (!si || /^gx-si-factory/.test(si.id))) {
     var tl = GSX_MP.tall[t.firearmId];
-    put("rear-sight", pl ? cache("rear/pl", gsxMpRearP) : tl ? cache("rear/" + tl + (nt ? "/n" : ""), function () { return gsxMpRear(tl, nt); }) : mt ? cache("rear/m", gsxMpRearM) : cache("rear/p", function () { return gsxMpRear("p"); }));
+    // (the Carry Comp's own: GSX_MPCC.rs, .fs)
+    put("rear-sight", cc ? cache("rear/cc", gsxMpCcRear) : pl ? cache("rear/pl", gsxMpRearP) : tl ? cache("rear/" + tl + (nt ? "/n" : ""), function () { return gsxMpRear(tl, nt); }) : mt ? cache("rear/m", gsxMpRearM) : cache("rear/p", function () { return gsxMpRear("p"); }));
     // drawn where it stands on S&W's slide: the platform's offset for its own slide's length (at, -7.6 mm on the
     // 3.6 in Compact) is cleared
     // (the M&P10mm's 0.55 mm further back: GSX_MPX[10].sl.fsx)
-    var fL = L + (ox && ox.sl.fsx || 0), fsp = put("front-sight", (mt && !tl) || pl ? cache("front/m/" + L, function () { return gsxMpFrontM(L); }) : cache("front/" + fL + (nt ? "/n" : "") + (GSX_MP.ftall[t.firearmId] ? "/h" + GSX_MP.ftall[t.firearmId] : ""), function () { return gsxMpFront(fL, nt, GSX_MP.ftall[t.firearmId]); })); if (fsp) fsp.at = [0, 0, 0];
+    var fL = L + (ox && ox.sl.fsx || 0), fsp = put("front-sight", cc ? cache("front/cc/" + L, function () { return gsxMpCcFront(L); }) : (mt && !tl) || pl ? cache("front/m/" + L, function () { return gsxMpFrontM(L); }) : cache("front/" + fL + (nt ? "/n" : "") + (GSX_MP.ftall[t.firearmId] ? "/h" + GSX_MP.ftall[t.firearmId] : ""), function () { return gsxMpFront(fL, nt, GSX_MP.ftall[t.firearmId]); })); if (fsp) fsp.at = [0, 0, 0];
   }
   if (op && by("optic-cover")) {
     var cvp = put("optic-cover", ac ? cache("cover/a/" + ac.join(","), function () { return gsxMpAcroCover(ac); }) : mt ? cache("cover/m", function () { return gsxMpCover("black"); }) : cache("cover", gsxMpCover));
@@ -1984,7 +2219,9 @@ function gsxMpFrameParts(P, t) {
   // pins and safety within 0.5 mm of the drawn one)
   var mt = !!GSX_MP.metal[t.firearmId], tr = Ko(t, "trigger");
   var tc = !!GSX_MP.trigC[t.firearmId];
-  if (!tr || /^gx-tr-factory$/.test(tr.id) || (mt && tr.id === "gx-tr-factory-flat")) put("trigger", tc ? cache("trigger/c", gsxMpTriggerC) : cache("trigger", gsxMpTrigger));
+  // (the Carry Comp's, listed flat-faced too, the same on S&W's photos: the pins, pocket and safety within 0.3 mm)
+  var fl = mt || !!GSX_MP.cc[t.firearmId];
+  if (!tr || /^gx-tr-factory$/.test(tr.id) || (fl && tr.id === "gx-tr-factory-flat")) put("trigger", tc ? cache("trigger/c", gsxMpTriggerC) : cache("trigger", gsxMpTrigger));
   if (!Ko(t, "controls")) { put("slide-stop", cache(mt ? "stop/m" : "stop", function () { return gsxMpStop(mt); })); put("slide-lock", cache("takedown", gsxMpTakedown)); }
   put("mag-catch", cache("release", gsxMpRelease));
   put("frame-pins", cache("pins", gsxMpPins));
@@ -2038,14 +2275,30 @@ var GSX_MPWS = {
   frame: [null, "Aluminium frame in OD green Cerakote: the serialised part, and legally the firearm. The black polymer palmswell and front strap carry the stipple; the rail is machined in."]
 };
 var GSX_MPWC = ["Barrel and compensator", "The 4.8 in threaded stainless barrel with a Faxon compensator screwed on and held by two set screws. Its top port and two angled side ports turn the gas up and out, which holds the muzzle down; a recess in its lug takes the guide rod's tip as the slide runs back."];
+// the Performance Center Carry Comp's (S&W's page for item 13989: "Stainless steel slide ported w/Armornite finish",
+// the Carry Comp's PowerPort diverting gas upward to reduce felt recoil, the ClearSight cut keeping gases off the
+// optic, a 4.22 in 1:10 twist stainless barrel in Armornite, a blacked-out serrated rear sight and a night sight front
+// (its photos: "H3" on the front sight, a lit ring round its dot), the flat-face trigger with PC tuned action)
+var GSX_MPWCC = {
+  slide: [null, "The Performance Center's ported stainless slide in black Armornite. The Carry Comp's PowerPort at the nose turns gas upward to cut felt recoil, and its ClearSight cut keeps that gas off an optic; the cut for the optic sits under the cover plate. It rides on the frame rails and cycles with every shot."],
+  "rear-sight": [null, "Blacked-out and serrated, with no dots, so the eye goes to the front sight's glowing dot; a set screw holds it in its dovetail."],
+  "front-sight": [null, "Night sight: a tritium dot in a bright ring, for aiming in poor light. Centre it in the rear notch, level across the top."],
+  barrel: [null, "4.22 in stainless barrel in black Armornite, one turn in 10 in. The squared chamber hood locks up into the ejection port; on firing the barrel tilts down to unlock from the slide."],
+  trigger: [null, "S&W's hinged flat-face trigger with the Performance Center's tuned action: its lower half has to hinge back before the trigger will move, so pressure on the top of the shoe alone does not fire it."]
+};
 function gsxMpWords(P, t) {
-  var mt = !!GSX_MP.metal[t.firearmId], W = mt ? Object.assign({}, GSX_MPW, GSX_MPWM, GSX_MP.acro[t.firearmId] ? GSX_MPWA : GSX_MP.spec[t.firearmId] ? GSX_MPWS : {}) : GSX_MPW, tr = Ko(t, "trigger");
+  var mt = !!GSX_MP.metal[t.firearmId], W = mt ? Object.assign({}, GSX_MPW, GSX_MPWM, GSX_MP.acro[t.firearmId] ? GSX_MPWA : GSX_MP.spec[t.firearmId] ? GSX_MPWS : {}) : GSX_MP.cc[t.firearmId] ? Object.assign({}, GSX_MPW, GSX_MPWCC) : GSX_MPW, tr = Ko(t, "trigger");
   // (the trigger's words where the drawn trigger stands: gsxMpFrameParts)
-  var own = !tr || tr.id === "gx-tr-factory" || (mt && tr.id === "gx-tr-factory-flat");
+  var own = !tr || tr.id === "gx-tr-factory" || ((mt || !!GSX_MP.cc[t.firearmId]) && tr.id === "gx-tr-factory-flat");
+  // (the Carry Comp's sights' and barrel's words only on its own: the factory sights, where gsxMpPost draws them, and
+  // its factory barrel)
+  var si = Ko(t, "sights"), bb = Ko(t, "barrel"), fsi = !si || /^gx-si-factory/.test(si.id), fbb = !bb || bb.id === "pf-bbl-40";
   P.forEach(function (p) {
     var w = p && W[p.key];
     if (!w) return;
     if (p.key === "trigger" && !own) return;
+    if (/-sight$/.test(p.key) && !fsi) return;
+    if (p.key === "barrel" && !fbb) return;
     if (p.key === "slide-lock" && Ko(t, "controls")) return;
     if (w[0]) p.name = w[0];
     p.blurb = w[1];
